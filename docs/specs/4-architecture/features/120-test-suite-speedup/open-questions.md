@@ -1,0 +1,74 @@
+# Open Questions – Feature 120
+
+Open questions for [Feature 120](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| Q-120-01 | 120 | High | Coverage driver in CI: PCOV (A) or Xdebug (B) | Open | 2026-11-28 | 2026-11-28 |
+| Q-120-02 | 120 | High | Which CI jobs collect coverage: SQLite only (A), all (B), master pushes only (C) | Open | 2026-11-28 | 2026-11-28 |
+| Q-120-03 | 120 | High | Feature_v2 fixture lifecycle ("seeded database"): once per class (A), trim the queries (B), once per process (C) | Open | 2026-11-28 | 2026-11-28 |
+| Q-120-04 | 120 | Medium | Parallel test processes in CI: defer until measured (A), now (B), never (C) | Open | 2026-11-28 | 2026-11-28 |
+
+## Question Details
+
+### Q-120-01 — Coverage driver in CI
+
+**Context.** Every PHP test job installs Xdebug (`coverage: xdebug`) and runs PHPUnit with `XDEBUG_MODE=coverage`. On the probe, Xdebug coverage multiplies fixture creation by 11 and the whole probe run by 5.5 (spec Appendix A.2). CI reports line coverage only (`clover.xml` plus the text summary). PCOV is a PHP extension that records line coverage only. `shivammathur/setup-php` installs it with `coverage: pcov`, which also leaves Xdebug unloaded. No Composer change is needed. It is still a change to CI dependencies, so it needs owner approval (NFR-120-05).
+
+**Option A (recommended): PCOV.** `coverage: pcov` with `ini-values: pcov.directory=app`, and `XDEBUG_MODE=coverage` removed from the test step. PHPUnit picks PCOV up automatically.
+- Pros: removes most of the coverage overhead in the jobs that collect coverage. Same reports, same Codecov upload.
+- Cons: no branch or path coverage (not used today). Drivers can count slightly different lines as executable, so the totals may shift a little (NFR-120-04 allows 1 percentage point). The gain is an estimate until the first pull-request run measures it.
+
+**Option B: keep Xdebug.**
+- Pros: coverage numbers are produced exactly as today.
+- Cons: the jobs that collect coverage stay about 5× slower. NFR-120-01 can then only be reached through Q-120-03 and Q-120-04.
+
+### Q-120-02 — Which CI jobs collect coverage
+
+**Context.** Coverage is collected and uploaded to Codecov by all 27 PHP test jobs: every suite on SQLite, MariaDB and PostgreSQL. Codecov merges the uploads. The three databases mostly run the same lines; only code that branches on the database driver differs.
+
+**Option A (recommended): SQLite jobs only.** MariaDB and PostgreSQL jobs use `coverage: none` and `--no-coverage`, and skip the Codecov step. They still run every test (NFR-120-03).
+- Pros: two thirds of the jobs run without coverage overhead. Codecov still receives every suite once.
+- Cons: lines reached only on MariaDB or PostgreSQL are no longer counted, so Codecov's project figure may drop slightly.
+
+**Option B: all jobs (as today).**
+- Pros: Codecov unchanged.
+- Cons: the overhead stays on every job; smaller with Q-120-01 A, but still there.
+
+**Option C: master pushes only.** Pull requests run without coverage; master pushes and tags collect it as today.
+- Pros: fastest pull requests.
+- Cons: no patch coverage or Codecov status on pull requests. Master runs stay slow.
+
+### Q-120-03 — Feature_v2 fixture lifecycle ("seeded database")
+
+**Context.** `BaseApiWithDataTest::setUp()` rebuilds the same fixture set (FX-120-01) for every test. That is 829 queries: 657 selects (mostly the same relations reloaded), 135 inserts and 37 updates. It costs 0.23 s with Xdebug off and 2.33 s under Xdebug coverage, against 0.03–0.07 s of SQL (spec Appendix A.3, A.4). About 215 classes extend it, 1,391 tests in all. Each test already runs inside a transaction that is rolled back. The `RequiresEmpty*` setup checks assert that the guarded tables are empty before the fixtures are built.
+
+**Option A (recommended): seed once per test class.** The first test of a class builds FX-120-01 in one committed transaction. Every test then runs in its own rolled-back transaction, as today. Each test gets fresh model instances, so in-memory changes cannot leak to the next test. After the last test of the class (`tearDownAfterClass`, also after a failure), the rows, the files and the `owner_id` config are removed, so the `RequiresEmpty*` checks still hold between classes. Inside a seeded class those checks compare against the fixture rows instead of zero. Classes that commit, change the schema or replace the connection opt out and keep building fixtures per test (for example `WebAuthnCredentialMigrationTest`; the plan lists the others).
+- Pros: fixtures are built about 215 times instead of 1,391. That saves about 4.5 minutes per job with Xdebug off, and about 45 minutes under Xdebug coverage. A leak stays inside one class. The tests and their assertions do not change.
+- Cons: touches the base class of about 215 classes. Committed fixtures on MariaDB and PostgreSQL need careful removal (nested set `_lft`/`_rgt`, foreign keys). Tests that depend on fixture timestamps (`created_at` against `Carbon::setTestNow()`) may need attention. Larger review.
+
+**Option B: keep per-test fixtures, cut the reload queries.** Trace where the 657 selects come from (factories, `RecomputeAlbumStatsJob`, relations loaded by default), and avoid them in the test factories and the fixture code.
+- Pros: no lifecycle change, lowest risk.
+- Cons: the gain is unknown until the sources are traced. Some sources may sit in application models or jobs, which N6 excludes.
+
+**Option C: seed once per process.** FX-120-01 is built once for the whole PHPUnit run.
+- Pros: largest gain. Fixtures are built once per job.
+- Cons: one test that leaks committed state breaks every later class, and failures then depend on test order. It saves only about 50 seconds more than A (215 builds × 0.23 s).
+
+### Q-120-04 — Parallel test processes in CI
+
+**Context.** `brianium/paratest` ^7.25 is already a dev dependency. `php artisan test --parallel` gives each worker its own database, including for `DatabaseTransactions`. All workers share `public/uploads/`, and `cleanPublicFolders()` deletes every file under it after each test. `LoadedSubscriber` migrates and cleans only the base database. GitHub-hosted Linux runners for public repositories have 4 vCPUs (spec Appendix A.5).
+
+**Option A (recommended): defer until measured.** Implement the answers to Q-120-01..03 first, record the timings, and move parallel runs to the backlog if NFR-120-01 and NFR-120-02 are already met.
+- Pros: avoids the shared-state work if it is not needed. The measurements decide.
+- Cons: a second round of CI changes if the targets are missed.
+
+**Option B: include now.** CI runs `php artisan test --parallel --processes=4`. Each worker gets its own uploads directory (`LYCHEE_UPLOADS_DIR` keyed on `TEST_TOKEN`), and the cleanup reads that path from configuration. Paratest merges the coverage.
+- Pros: up to about 3× faster on top of the other changes.
+- Cons: shared state to hunt down (uploads, `storage/`, `LoadedSubscriber` on the base database only), probable flaky failures at first, more memory, and CI then runs tests differently from local runs.
+
+**Option C: not pursued.**
+- Pros: simplest.
+- Cons: leaves the largest remaining lever unused if the targets are missed.
