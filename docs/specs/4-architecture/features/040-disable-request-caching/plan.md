@@ -143,6 +143,8 @@ Record results in this plan's Scenario Tracking table.
 
 _To be completed before coding begins._
 
+> Not run before implementation: the feature shipped in [PR #4362](https://github.com/LycheeOrg/Lychee/pull/4362) on 2026-05-19 with this checklist unticked (closed in Q-040-01, 2026-11-30).
+
 - [ ] All four FRs are unambiguous and traceable to tasks.
 - [ ] All six scenarios map to at least one increment/task.
 - [ ] No open questions logged in `open-questions.md` for Feature 040.

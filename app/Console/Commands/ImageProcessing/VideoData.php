@@ -112,7 +112,6 @@ class VideoData extends Command
 					$this->line('Updated metadata');
 				}
 
-				// TODO: Fix this line before PR; init needs more parameters
 				$size_variant_factory->init($photo);
 				$size_variant_factory->createSizeVariants();
 

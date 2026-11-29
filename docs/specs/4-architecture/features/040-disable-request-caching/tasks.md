@@ -89,7 +89,7 @@ _Last updated: 2026-05-18_
   - `make phpstan`  
   _Notes:_ All three must exit 0 before proceeding.
 
-- [ ] T-040-08 – Update `roadmap.md`: move Feature 040 from Active to Completed.  
+- [x] T-040-08 – Update `roadmap.md`: move Feature 040 from Active to Completed.  
   _Intent:_ Add Feature 040 row to the Completed table with today's date and a one-line summary. Remove it from Active Features. Update the "Last updated" footer.  
   _Verification commands:_ Manual review.  
   _Notes:_ Follow the pattern of completed rows (e.g., Feature 037).
