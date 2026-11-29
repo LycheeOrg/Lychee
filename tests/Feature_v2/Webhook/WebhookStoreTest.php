@@ -35,7 +35,6 @@ class WebhookStoreTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebhooks();
 		Config::set('features.webhook', true);
 
 		$this->validPayload = [
@@ -50,12 +49,6 @@ class WebhookStoreTest extends BaseApiWithDataTest
 			'send_title' => true,
 			'send_size_variants' => false,
 		];
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyWebhooks();
-		parent::tearDown();
 	}
 
 	public function testStoreRequiresAuthentication(): void

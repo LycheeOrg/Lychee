@@ -10,6 +10,7 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 | ~~Q-120-02~~ | 120 | High | Which CI jobs collect coverage: SQLite only (A), all (B), master pushes only (C) | Resolved (A, owner 2026-11-29, spec FR-120-02, ADR-120-01) | 2026-11-28 | 2026-11-29 |
 | ~~Q-120-03~~ | 120 | High | Feature_v2 fixture lifecycle ("seeded database"): once per class (A), trim the queries (B), once per process (C) | Resolved (C, owner 2026-11-29, spec FR-120-07, FR-120-09..13, NFR-120-07, NFR-120-08, ADR-120-02) | 2026-11-28 | 2026-11-29 |
 | ~~Q-120-04~~ | 120 | Medium | Parallel test processes in CI: defer until measured (A), now (B), never (C) | Resolved (A, owner 2026-11-29: "not yet: we are using the same database", spec N7, FR-120-08, roadmap backlog) | 2026-11-28 | 2026-11-29 |
+| ~~Q-120-05~~ | 120 | High | Which suites share the fixtures: every subclass of the Feature_v2 base (A), Feature_v2 and Feature_v3 (B), Feature_v2 only (C) | Resolved (A, owner 2026-11-29, spec N5, FR-120-07, NFR-120-07, ADR-120-02) | 2026-11-29 | 2026-11-29 |
 
 ## Question Details
 
@@ -80,3 +81,38 @@ Owner selected C on 2026-11-29. Normative outcome: spec FR-120-07, FR-120-09..13
 - Cons: leaves the largest remaining lever unused if the targets are missed.
 
 Owner selected A on 2026-11-29: "not yet: we are using the same database, this would possibly create inter dependencies." Normative outcome: spec N7, FR-120-08 (one PHPUnit process per job), backlog row in the roadmap. A later feature that takes this up must give each worker its own database and uploads directory, and must decide how the shared fixtures (FR-120-07) are built per worker.
+
+### ~~Q-120-05~~ — Which suites share the fixtures
+
+**Context.** Found while implementing T-120-12. `Tests\Feature_v2\Base\BaseApiWithDataTest` is not used by Feature_v2 alone. `tests/Feature_v3/Base/BaseApiWithDataTest.php` extends it (line 36), and so do these classes:
+
+| Suite | Classes on the Feature_v2 base | CI duration (run 45723620995) |
+|-------|-------------------------------|-------------------------------|
+| Feature_v2 | about 215 | 67–75 min |
+| Feature_v3 | 82, through its own base | 37–55 min |
+| AssistedVision | 41 | 37–43 min |
+| ImageProcessing | 35, plus 4 through `BaseImageHandler` | 26–38 min |
+| Webshop | 15, plus 8 through `BaseCheckoutControllerTest` | 12–16 min |
+| Unit | 6 | 12–14 min |
+
+Spec N5 assumed the other suites had their own fixtures; they do not. Switching the base class (FR-120-07) therefore changes every one of these suites unless the switch is limited. The holder, the integrity check, the release before non-sharing tests and the opt-out are already implemented and tested (T-120-08..11), so the choice comes down to the condition in `BaseApiWithDataTest::sharesFixtures()`.
+
+**Option A (recommended): every subclass shares.** `sharesFixtures()` returns `true` for all subclasses, except opted-out classes (FR-120-12). N5 is narrowed to "no fixture *content* changes": every suite using the base gets the shared lifecycle.
+- Pros:
+  - Fixture creation is removed from about 400 classes instead of 215.
+  - Feature_v3 (up to 55 min) and AssistedVision (up to 43 min) would otherwise become the longest jobs once Feature_v2 is fast, so NFR-120-02 (workflow ≤ 45 min) depends on them.
+  - One lifecycle for every API test, with no namespace special case.
+- Cons:
+  - Wider blast radius. ImageProcessing processes files and runs commands; Webshop and AssistedVision have their own setups. More classes may need the opt-out.
+  - The verification sweep (T-120-13) covers six suites instead of one.
+  - More rebuilds are possible. Each costs 0.23 s, so this is about time, not correctness.
+
+**Option B: Feature_v2 and Feature_v3.** `sharesFixtures()` returns `true` only for classes under `Tests\Feature_v2\` and `Tests\Feature_v3\`. The other suites build per test as today (the opt-out path).
+- Pros: covers the two API suites, including the second-longest job. Keeps the file-processing suites on today's lifecycle.
+- Cons: a namespace list in the base class. AssistedVision (37–43 min) and ImageProcessing keep paying per-test fixtures.
+
+**Option C: Feature_v2 only.** `sharesFixtures()` returns `true` only under `Tests\Feature_v2\`, as the spec assumed.
+- Pros: smallest blast radius. Matches the spec as written.
+- Cons: Feature_v3 (up to 55 min) likely becomes the longest job, and NFR-120-02 is probably out of reach. Two lifecycles under one base class.
+
+Owner selected A on 2026-11-29. Normative outcome: spec N5 (narrowed to fixture contents), FR-120-07 (every subclass of the Feature_v2 base shares, opted-out classes excepted), NFR-120-07 (builds per job), Test Strategy (sweep over six suites), ADR-120-02 §1.

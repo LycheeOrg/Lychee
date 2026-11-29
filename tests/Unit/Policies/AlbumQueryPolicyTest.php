@@ -31,24 +31,17 @@ use Tests\Traits\RequiresEmptyUsers;
  */
 class AlbumQueryPolicyTest extends AbstractTestCase
 {
-	use RequiresEmptyUsers;
+	// No DatabaseTransactions here: rows are committed, so the order matters. Laravel runs the
+	// tearDown<Trait>() hooks in `use` order, children before parents (Feature 120, FR-120-03).
 	use RequiresEmptyAlbums;
+	use RequiresEmptyUsers;
 
 	private AlbumQueryPolicy $policy;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyUsers();
-		$this->setUpRequiresEmptyAlbums();
 		$this->policy = new AlbumQueryPolicy();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyAlbums();
-		$this->tearDownRequiresEmptyUsers();
-		parent::tearDown();
 	}
 
 	public function testJoinBaseAlbumBulkEditFieldsProvidesExpectedColumns(): void

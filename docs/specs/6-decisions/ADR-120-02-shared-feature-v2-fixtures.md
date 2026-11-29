@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-29
 - **Related features/specs:** Feature 120 (docs/specs/4-architecture/features/120-test-suite-speedup/spec.md)
-- **Related open questions:** Q-120-03, Q-120-04
+- **Related open questions:** Q-120-03, Q-120-04, Q-120-05
 
 ## Context
 
@@ -15,7 +15,7 @@ A Feature_v2 run is a single PHPUnit process with a single database. Only 4 Feat
 
 ## Decision
 
-1. **Build once.** A process-wide holder (`tests/Support/SharedFixtures.php`) builds the fixture set at most once per PHPUnit process, and commits it. The build happens when the first test of a sharing class starts, before its transaction. The build empties the guarded tables first and runs on the real clock. The builder stays in `BaseApiWithDataTest`.
+1. **Build once.** A process-wide holder (`tests/Support/SharedFixtures.php`) builds the fixture set at most once per PHPUnit process, and commits it. Every subclass of `Tests\Feature_v2\Base\BaseApiWithDataTest` shares it, whatever its suite: Feature_v2, Feature_v3 (whose base extends it), ImageProcessing, Webshop, AssistedVision and 6 Unit classes (Q-120-05 A). The holder keys the set by the class that declares the builder, so another builder never reuses it. The build happens when the first test of a sharing class starts, before its transaction. The build empties the guarded tables first and runs on the real clock. The builder stays in `BaseApiWithDataTest`.
 2. **Roll back per test.** Every test still runs in its own rolled-back transaction, so a test's changes to fixture rows never outlive it.
 3. **Fresh instances.** A snapshot (`serialize()`) is taken right after the build. Each test restores its own copies (`unserialize()`), with no query and no instance shared between tests.
 4. **Check before each sharing test.** Outside the test's transaction, the holder compares a signature of the guarded tables with the post-build signature. The signature is the row count per table, plus the highest `updated_at` where the table has one. On a mismatch, the holder rebuilds and writes one STDERR line naming the previous test and the changed tables.

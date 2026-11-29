@@ -35,7 +35,6 @@ class LandingPageContentTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyLandingLinks();
 		foreach (self::KEYS as $key) {
 			$this->original[$key] = Configs::query()->where('key', '=', $key)->value('value');
 		}
@@ -48,7 +47,6 @@ class LandingPageContentTest extends BaseApiWithDataTest
 				Configs::set($key, $value);
 			}
 		}
-		$this->tearDownRequiresEmptyLandingLinks();
 		parent::tearDown();
 	}
 

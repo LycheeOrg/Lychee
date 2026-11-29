@@ -24,18 +24,6 @@ class LandingLinkBuiltInProtectionTest extends BaseApiWithDataTest
 {
 	use RequiresEmptyLandingLinks;
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyLandingLinks();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyLandingLinks();
-		parent::tearDown();
-	}
-
 	public function testDestroyRejectsBuiltInLink(): void
 	{
 		$built_in = LandingLink::factory()->builtIn()->create();

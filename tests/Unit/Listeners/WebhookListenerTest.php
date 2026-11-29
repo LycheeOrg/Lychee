@@ -49,19 +49,12 @@ class WebhookListenerTest extends AbstractTestCase
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebhooks();
 
 		// Enable the webhook feature for all tests in this class.
 		Config::set('features.webhook', true);
 
 		$builder = new WebhookPayloadBuilder();
 		$this->listener = new WebhookListener($builder);
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyWebhooks();
-		parent::tearDown();
 	}
 
 	// ── feature gate ─────────────────────────────────────────────────────────

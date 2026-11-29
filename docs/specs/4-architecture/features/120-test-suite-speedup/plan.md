@@ -76,7 +76,7 @@ Run after T-120-16 with the pull-request run available:
    - _Goal:_ the cleanup leaves `public/uploads/` as it found it, and stops chmod-ing every directory.
    - _Steps:_
      - Write `tests/Unit/Testing/CleanPublicFoldersTest.php` (T-120-03) and confirm it fails.
-     - Change `RequiresEmptyPhotos::cleanupHelper()`: delete files as today; remove empty directories at depth ≥ 2; `chmod` only owned directories whose mode is not `02775` (T-120-04).
+     - Change `RequiresEmptyPhotos::cleanupHelper()`: delete files as today; remove empty directories at depth ≥ 2; `chmod` only owned directories whose permission bits are not `0775` (T-120-04).
    - _Commands:_ `--filter=CleanPublicFoldersTest`, `--filter='Tests\\Feature_v2\\Photo\\UploadRightTest'` (uploads files), php-cs-fixer.
    - _Exit:_ green. After the run, `find public/uploads -mindepth 2 -type d -empty | wc -l` returns 0.
 
@@ -143,6 +143,7 @@ Run after T-120-16 with the pull-request run available:
      - Fix the fallout.
      - Time the ensure and restore steps over 20 tests and record NFR-120-08 below.
    - _Directory sample:_ Admin, Album, BulkAlbumEdit, Contact, Diagnostics, Embed, Flow, Frame, Gallery, Jobs, LandingFeaturedItem, LandingLink, LandingPageResource, Maintenance, Map, Metrics, MoveGrant, Oauth, Photo, RenamerRules, Search, SecurityAdvisories, Settings, Sitemap, SmartAlbums, Statistics, Tags, Timeline, TrustLevel, User, UserGroup, UserGroups, UserManagement, Webhook. Pick the first test class of each directory, alphabetically.
+   - _Other suites on the base (Q-120-05 A):_ the first class of each directory of Feature_v3, ImageProcessing, Webshop and AssistedVision, and the 6 Unit classes extending the base.
    - _Exit:_ every listed class is green, alone and in the mixed run. The summary line shows the expected build count.
 
 9. **I7 – Documentation** (Documentation Deliverables)
@@ -205,6 +206,8 @@ Completed 2026-11-29 (agent self-review against [analysis-gate-checklist.md](../
    - The holder keeps control flow flat: signature, diff and wipe are separate helpers.
 6. **Tooling readiness:** PASS. Commands are listed per increment, including the `php8.4` workaround.
 
+**Reopened and closed 2026-11-29 during implementation:** Q-120-05 (high). The Feature_v2 base class is also the base of Feature_v3, ImageProcessing, Webshop, AssistedVision and 6 Unit classes. The owner selected A: every subclass shares. I6b now samples every suite on the base. I1–I5b are implemented. T-120-02 still awaits a green re-run, which the log-file permission currently blocks (tasks.md notes).
+
 ## Exit Criteria
 
 - T-120-01..16 are `[x]`.
@@ -227,4 +230,12 @@ Completed 2026-11-29 (agent self-review against [analysis-gate-checklist.md](../
 
 ## Drift Gate Report
 
-_Pending (I8)._
+_Pending (I8): needs the pull-request run._
+
+Local results (2026-11-29, PHP 8.4.28, SQLite, Xdebug off):
+- T-120-01 to T-120-14 are done.
+- PHPStan: no errors. php-cs-fixer: clean.
+- Sweep: 77 classes over six suites. One local-only failure, caused by an untracked empty `tests/Frontend`; see tasks.md.
+- NFR-120-08: 2.69 ms median per test (budget 10 ms).
+- `MoveGrant`: 124 s → 9.3 s.
+- `BaseApiWithDataTest::setUp()`: 0.21 s → 0.027 s.

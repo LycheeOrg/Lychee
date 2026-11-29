@@ -39,7 +39,6 @@ class LandingFeaturedItemsManualTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyLandingFeaturedItems();
 		foreach (['landing_featured_items_enabled', 'landing_featured_items_mode'] as $key) {
 			$this->original[$key] = Configs::query()->where('key', '=', $key)->value('value');
 		}
@@ -61,7 +60,6 @@ class LandingFeaturedItemsManualTest extends BaseApiWithDataTest
 			}
 		}
 		$this->resetSe();
-		$this->tearDownRequiresEmptyLandingFeaturedItems();
 		parent::tearDown();
 	}
 

@@ -36,16 +36,15 @@ class WebAuthnCredentialMigrationTest extends BaseApiWithDataTest
 	/** Public key of the recorded login fixture in WebAuthTest, as Laragear stored it. */
 	public const FIXTURE_PEM = "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEF25MWDQwaeFqZJ2Gy/7HEdZkWaW+\nQCbWjLiplbklmqIq6MSSRhLqJLoegR5PqG2JOqhSLcQDAmf/tzdAvO5MmQ==\n-----END PUBLIC KEY-----\n";
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyWebAuthnCredentials();
-	}
+	/**
+	 * The migration changes the schema, which commits the open transaction on MySQL and MariaDB:
+	 * these tests cannot run on the shared fixtures (Feature 120, FR-120-12).
+	 */
+	protected static bool $share_fixtures = false;
 
 	public function tearDown(): void
 	{
 		try {
-			$this->tearDownRequiresEmptyWebAuthnCredentials();
 			// SQLite and PostgreSQL roll schema changes back with the test transaction, MySQL and
 			// MariaDB commit them at once: put the table back when a test stopped after `down()`.
 			if (Schema::hasColumn('webauthn_credentials', 'user_id')) {
