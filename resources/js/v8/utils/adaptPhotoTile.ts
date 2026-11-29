@@ -140,7 +140,7 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		taken_at: takenAt,
 		taken_at_orig_tz: takenAtTz,
 		title: ratios.titles[i],
-		type: ratios.types[i],
+		mime_type: ratios.mime_types[i],
 		updated_at: createdAt,
 		// Never read from here for the SoA path — next/previous are
 		// recomputed client-side from array order (FR-065-15) via the

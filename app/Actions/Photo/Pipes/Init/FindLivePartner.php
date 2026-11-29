@@ -45,8 +45,8 @@ class FindLivePartner extends AbstractInitPipe
 			// different kind then the uploaded media.
 			if (
 				$state->live_partner !== null && !(
-					$this->file_extension_service->isSupportedImageMimeType($state->exif_info->type) && $state->live_partner->isVideo() ||
-					$this->file_extension_service->isSupportedVideoMimeType($state->exif_info->type) && $state->live_partner->isPhoto()
+					$this->file_extension_service->isSupportedImageMimeType($state->exif_info->mime_type) && $state->live_partner->isVideo() ||
+					$this->file_extension_service->isSupportedVideoMimeType($state->exif_info->mime_type) && $state->live_partner->isPhoto()
 				)
 			) {
 				$state->live_partner = null;

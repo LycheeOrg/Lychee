@@ -92,7 +92,7 @@ final class BucketScheme
 				? new self(self::PREFIX, self::prefixLength($config, 'photo_title_bucket_prefix_length'), 'photos.title_base', $formats)
 				: new self(self::DATE, min(self::photoDateLength($granularity), self::TITLE_DATE_LENGTH), 'photos.title_date_key', $formats),
 			ColumnSortingType::IS_HIGHLIGHTED => new self(self::FLAG, null, 'photos.is_highlighted', $formats),
-			ColumnSortingType::TYPE => new self(self::VALUE, null, 'photos.type', $formats),
+			ColumnSortingType::MIME_TYPE => new self(self::VALUE, null, 'photos.mime_type', $formats),
 			ColumnSortingType::RATING_AVG => new self(self::RATING, null, 'photos.rating_avg', $formats),
 			default => new self(self::NONE, null, '', $formats),
 		};

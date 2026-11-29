@@ -103,7 +103,7 @@ class QuerySearchPhotosTest extends BaseApiWithDataTest
 		self::assertCount($expected, $result->album_ids);
 		self::assertCount($expected, $result->titles);
 		self::assertCount($expected, $result->ratios);
-		self::assertCount($expected, $result->types);
+		self::assertCount($expected, $result->mime_types);
 		self::assertCount($expected, $result->created_ats);
 	}
 

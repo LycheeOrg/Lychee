@@ -154,7 +154,7 @@ abstract class BaseArchive
 				$archive_file_info->getFilename(),
 				mb_check_encoding($archive_file_info->getFilename(), 'ASCII') ? '' : 'Photo' . $archive_file_info->file->getExtension()
 			);
-			$response->headers->set('Content-Type', $photo->type);
+			$response->headers->set('Content-Type', $photo->mime_type);
 			$response->headers->set('Content-Disposition', $disposition);
 			$response->headers->set('Content-Length', strval($archive_file_info->file->getFilesize()));
 			// Note: Using insecure hashing algorithm is fine here.

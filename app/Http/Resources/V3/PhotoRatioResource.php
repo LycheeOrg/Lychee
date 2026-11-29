@@ -30,7 +30,7 @@ class PhotoRatioResource extends Data
 	/**
 	 * @param string[]                 $ids
 	 * @param string[]                 $titles            guest-blanked identically to {@see \App\Http\Resources\Models\PhotoResource::$title}'s `file_name_hidden` rule
-	 * @param string[]                 $types             raw photo `type` enum value
+	 * @param string[]                 $mime_types        raw photo MIME type
 	 * @param string[]                 $bucket_ids        `"unknown"` for a `null` bucket key
 	 * @param float[]                  $ratios            aspect ratio, `width/height`
 	 * @param int[]                    $owner_ids
@@ -51,7 +51,7 @@ class PhotoRatioResource extends Data
 	public function __construct(
 		public array $ids,
 		public array $titles,
-		public array $types,
+		public array $mime_types,
 		public array $bucket_ids,
 		public array $ratios,
 		public array $owner_ids,

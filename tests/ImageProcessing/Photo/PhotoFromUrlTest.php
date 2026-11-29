@@ -61,7 +61,7 @@ class PhotoFromUrlTest extends BaseApiWithDataTest
 		$response->assertJson([
 			'photos' => [[
 				'title' => 'mongolia',
-				'type' => TestConstants::MIME_TYPE_IMG_JPEG,
+				'mime_type' => TestConstants::MIME_TYPE_IMG_JPEG,
 				'size_variants' => [
 					'original' => [
 						'width' => 1280,
@@ -87,7 +87,7 @@ class PhotoFromUrlTest extends BaseApiWithDataTest
 		$response->assertJson([
 			'photos' => [[
 				'title' => 'mongolia',
-				'type' => TestConstants::MIME_TYPE_IMG_JPEG,
+				'mime_type' => TestConstants::MIME_TYPE_IMG_JPEG,
 				'size_variants' => [
 					'original' => [
 						'width' => 1280,

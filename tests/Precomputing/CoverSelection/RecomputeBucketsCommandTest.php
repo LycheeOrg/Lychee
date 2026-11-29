@@ -166,7 +166,7 @@ class RecomputeBucketsCommandTest extends BasePrecomputingTest
 		$user = User::factory()->create();
 		$album_a = Album::factory()->as_root()->owned_by($user)->create();
 		$album_b = Album::factory()->as_root()->owned_by($user)->create();
-		$album_b->photo_sorting = new \App\DTO\PhotoSortingCriterion(\App\Enum\ColumnSortingType::TYPE, \App\Enum\OrderSortingType::ASC);
+		$album_b->photo_sorting = new \App\DTO\PhotoSortingCriterion(\App\Enum\ColumnSortingType::MIME_TYPE, \App\Enum\OrderSortingType::ASC);
 		$album_b->save();
 
 		$photo = Photo::factory()->owned_by($user)->create();

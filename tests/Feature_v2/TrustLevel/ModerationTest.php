@@ -127,7 +127,7 @@ class ModerationTest extends BaseApiWithDataTest
 	{
 		$response = $this->actingAs($this->admin)->getJson('Moderation::photo?photo_id=' . $this->photo1->id);
 		$this->assertOk($response);
-		$response->assertJsonStructure(['id', 'title', 'type', 'size_variants']);
+		$response->assertJsonStructure(['id', 'title', 'mime_type', 'size_variants']);
 		$response->assertJsonPath('id', $this->photo1->id);
 	}
 

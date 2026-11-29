@@ -24,15 +24,15 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 class Thumb
 {
 	public string $id;
-	public string $type;
+	public string $mime_type;
 	public ?string $thumbUrl;
 	public ?string $thumb2xUrl;
 	public ?string $placeholderUrl;
 
-	protected function __construct(string $id, string $type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
+	protected function __construct(string $id, string $mime_type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
 	{
 		$this->id = $id;
-		$this->type = $type;
+		$this->mime_type = $mime_type;
 		$this->thumbUrl = $thumb_url;
 		$this->thumb2xUrl = $thumb2x_url;
 		$this->placeholderUrl = $placeholder_url;
@@ -81,7 +81,7 @@ class Thumb
 				->applyOrdering();
 
 			/** @var Photo|null $cover */
-			$cover = $photo_queryable->select(['photos.id', 'photos.type'])->first();
+			$cover = $photo_queryable->select(['photos.id', 'photos.mime_type'])->first();
 
 			return self::createFromPhoto($cover);
 			// @codeCoverageIgnoreStart
@@ -118,7 +118,7 @@ class Thumb
 			$cover = $photo_queryable
 				->withOnly(['size_variants' => (fn ($r) => self::sizeVariantsFilter($r))])
 				->inRandomOrder()
-				->select(['photos.id', 'photos.type'])
+				->select(['photos.id', 'photos.mime_type'])
 				->first();
 
 			return self::createFromPhoto($cover);
@@ -162,7 +162,7 @@ class Thumb
 
 		return new self(
 			$photo->id,
-			$photo->type,
+			$photo->mime_type,
 			$thumb->url,
 			$thumb2x?->url,
 			$placeholder?->url,

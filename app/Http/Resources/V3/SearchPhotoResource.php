@@ -49,7 +49,7 @@ class SearchPhotoResource extends Data
 	 * @param string[]                 $ids
 	 * @param string[]                 $album_ids         one accessible containing album per photo; never null
 	 * @param string[]                 $titles            guest-blanked identically to {@see \App\Http\Resources\Models\PhotoResource::$title}'s `file_name_hidden` rule
-	 * @param string[]                 $types             raw photo `type` enum value
+	 * @param string[]                 $mime_types        raw photo MIME type
 	 * @param float[]                  $ratios            aspect ratio, `width/height`
 	 * @param int[]                    $owner_ids
 	 * @param bool[]                   $is_highlighteds
@@ -70,7 +70,7 @@ class SearchPhotoResource extends Data
 		public array $ids,
 		public array $album_ids,
 		public array $titles,
-		public array $types,
+		public array $mime_types,
 		public array $ratios,
 		public array $owner_ids,
 		public array $is_highlighteds,

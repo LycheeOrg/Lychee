@@ -166,8 +166,8 @@
 					</template>
 
 					<!-- See later what to do with this, do we want to keep it? -->
-					<!-- <span class="py-0.5 px-3 text-sm" v-if="photoStore.photo.type">{{ $t("gallery.photo.details.format") }}</span>
-					<span class="py-0.5 pl-0 text-sm" v-if="photoStore.photo.type">{{ photoStore.photo.type }}</span> -->
+					<!-- <span class="py-0.5 px-3 text-sm" v-if="photoStore.photo.mime_type">{{ $t("gallery.photo.details.format") }}</span>
+					<span class="py-0.5 pl-0 text-sm" v-if="photoStore.photo.mime_type">{{ photoStore.photo.mime_type }}</span> -->
 
 					<h2 v-if="photoStore.photo.precomputed.has_location" class="col-span-2 text-muted-color-emphasis text-base font-bold mt-4 mb-1">
 						{{ $t("gallery.photo.details.location") }}

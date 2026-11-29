@@ -143,7 +143,7 @@ class ComputeInsights
 	{
 		return DB::table('photos')
 			->select([
-				'photos.id', 'photos.taken_at', 'photos.taken_at_orig_tz', 'photos.type',
+				'photos.id', 'photos.taken_at', 'photos.taken_at_orig_tz', 'photos.mime_type',
 				'photos.make', 'photos.model', 'photos.lens', 'photos.iso', 'photos.aperture',
 				'photos.shutter', 'photos.focal', 'photos.duration', 'originals.filesize', 'originals.width', 'originals.height',
 				'photos.face_count', 'photos.latitude', 'photos.longitude', 'photos.is_highlighted',

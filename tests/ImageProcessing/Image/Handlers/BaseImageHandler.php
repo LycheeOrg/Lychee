@@ -90,7 +90,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertEquals($taken_at->format('Y-m-d\TH:i:sP'), $photo['taken_at']);
 		self::assertEquals($taken_at->getTimezone()->getName(), $photo['taken_at_orig_tz']);
 		self::assertEquals('tests/Samples/night.jpg', $photo['title']);
-		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['width']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['height']);
 		self::assertEquals(400, $photo['size_variants']['thumb2x']['width']);
@@ -621,7 +621,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		// Size variants are generated, because they are extracted from the
 		// still part of the GMP, not the video part.
 		self::assertEquals(TestConstants::SAMPLE_FILE_GMP_BROKEN_IMAGE, $photo['title']);
-		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(2016, $photo['size_variants']['original']['width']);
 		self::assertEquals(1512, $photo['size_variants']['original']['height']);
 		self::assertEquals(1440, $photo['size_variants']['medium']['width']);
@@ -714,7 +714,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		$photo = $response->json('photos.0');
 
 		self::assertNull($photo['live_photo_url']);
-		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(1280, $photo['size_variants']['original']['width']);
 		self::assertEquals(850, $photo['size_variants']['original']['height']);
 	}
@@ -771,7 +771,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		$photo = $response->json('photos.0');
 
 		self::assertEquals(TestConstants::SAMPLE_FILE_GAMING_VIDEO, $photo['title']);
-		self::assertEquals(TestConstants::MIME_TYPE_VID_MP4, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_VID_MP4, $photo['mime_type']);
 		self::assertEquals(1920, $photo['size_variants']['original']['width']);
 		self::assertEquals(1080, $photo['size_variants']['original']['height']);
 		self::assertEquals('63.69 MB', $photo['size_variants']['original']['filesize']);
@@ -807,7 +807,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		$photo = $response->json('photos.0');
 
 		self::assertEquals(TestConstants::SAMPLE_FILE_GAMING_VIDEO, $photo['title']);
-		self::assertEquals(TestConstants::MIME_TYPE_VID_MP4, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_VID_MP4, $photo['mime_type']);
 		self::assertEquals(0, $photo['size_variants']['original']['width']);
 		self::assertEquals(0, $photo['size_variants']['original']['height']);
 		self::assertEquals('63.69 MB', $photo['size_variants']['original']['filesize']);
@@ -855,7 +855,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertEquals('Canon', $photo['preformatted']['make']);
 		self::assertEquals('Canon EOS 100D', $photo['preformatted']['model']);
 		self::assertEquals('1/250 sec', $photo['preformatted']['shutter']);
-		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(3059, $photo['size_variants']['original']['width']);
 		self::assertEquals(2083, $photo['size_variants']['original']['height']);
 		self::assertEquals('1.65 MB', $photo['size_variants']['original']['filesize']);
@@ -889,7 +889,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertEquals('Canon', $photo['preformatted']['make']);
 		self::assertEquals('Canon EOS R5', $photo['preformatted']['model']);
 		self::assertEquals('1/320 sec', $photo['preformatted']['shutter']);
-		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(914, $photo['size_variants']['original']['width']);
 		self::assertEquals(1625, $photo['size_variants']['original']['height']);
 		self::assertEquals('264.01 KB', $photo['size_variants']['original']['filesize']);

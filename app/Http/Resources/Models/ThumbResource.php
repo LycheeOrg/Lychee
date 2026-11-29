@@ -16,15 +16,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class ThumbResource extends Data
 {
 	public string $id;
-	public string $type;
+	public string $mime_type;
 	public ?string $thumb;
 	public ?string $thumb2x;
 	public ?string $placeholder;
 
-	public function __construct(string $id, string $type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
+	public function __construct(string $id, string $mime_type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
 	{
 		$this->id = $id;
-		$this->type = $type;
+		$this->mime_type = $mime_type;
 		$this->thumb = $thumb_url;
 		$this->thumb2x = $thumb2x_url;
 		$this->placeholder = $placeholder_url;
@@ -43,6 +43,6 @@ class ThumbResource extends Data
 			return null;
 		}
 
-		return new self($thumb->id, $thumb->type, $thumb->thumbUrl, $thumb->thumb2xUrl, $thumb->placeholderUrl);
+		return new self($thumb->id, $thumb->mime_type, $thumb->thumbUrl, $thumb->thumb2xUrl, $thumb->placeholderUrl);
 	}
 }

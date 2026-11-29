@@ -55,7 +55,7 @@ class Detect360Test extends BaseApiWithDataTest
 		$partial = $this->upload360(TestConstants::SAMPLE_FILE_PHOTOSPHERE_PARTIAL);
 		$plain = $this->upload360(TestConstants::SAMPLE_FILE_HOCHUFERWEG);
 		$manual = $this->upload360(TestConstants::SAMPLE_FILE_AARHUS);
-		$video = Photo::factory()->owned_by($this->admin)->in($this->album)->create(['type' => 'video/mp4', 'is_360' => null]);
+		$video = Photo::factory()->owned_by($this->admin)->in($this->album)->create(['mime_type' => 'video/mp4', 'is_360' => null]);
 
 		$this->uncheck($full, $partial, $plain);
 		$manual->forceFill(['is_360' => true])->save();

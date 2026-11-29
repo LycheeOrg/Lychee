@@ -31,7 +31,7 @@ class MissingPalettes extends Controller
 		}
 
 		return Photo::query()
-			->where('type', 'like', 'image/%')
+			->where('mime_type', 'like', 'image/%')
 			->whereDoesntHave('palette')
 			->count();
 	}
@@ -50,7 +50,7 @@ class MissingPalettes extends Controller
 		$limit = $request->configs()->getValueAsInt('maintenance_processing_limit');
 		$photos = Photo::with(['size_variants'])
 			->whereDoesntHave('palette')
-			->where('type', 'like', 'image/%')
+			->where('mime_type', 'like', 'image/%')
 			->orderBy('id')
 			->limit($limit)
 			->lazyById(100);

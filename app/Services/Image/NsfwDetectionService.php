@@ -130,7 +130,7 @@ class NsfwDetectionService
 	{
 		$query = Photo::query()
 			->select('id')
-			->where('type', 'like', 'image/%');
+			->where('mime_type', 'like', 'image/%');
 
 		if ($album_id !== null) {
 			$query->whereHas('albums', fn ($q) => $q->where('albums.id', $album_id));

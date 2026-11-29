@@ -96,7 +96,7 @@ class AlbumConfigDateScrubberTest extends BaseApiWithDataTest
 			'title, date prefix mode' => ['title', 'date_prefix', 'title'],
 			'title, alphabetical mode' => ['title', 'alphabetical', null],
 			'rating' => ['rating_avg', 'date_prefix', null],
-			'type' => ['type', 'date_prefix', null],
+			'mime_type' => ['mime_type', 'date_prefix', null],
 			'highlighted' => ['is_highlighted', 'date_prefix', null],
 		];
 	}

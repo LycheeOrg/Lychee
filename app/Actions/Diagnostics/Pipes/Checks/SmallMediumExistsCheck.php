@@ -75,7 +75,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		->selectSub(
 			SizeVariant::query()
 			->join('photos', 'size_variants.photo_id', '=', 'photos.id')
-			->whereLike('photos.type', 'image/%')
+			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
 				->when($sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
@@ -87,7 +87,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		->selectSub(
 			SizeVariant::query()
 			->join('photos', 'size_variants.photo_id', '=', 'photos.id')
-			->whereLike('photos.type', 'image/%')
+			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
 				->when($sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
@@ -99,7 +99,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		->selectSub(
 			SizeVariant::query()
 			->join('photos', 'size_variants.photo_id', '=', 'photos.id')
-			->whereLike('photos.type', 'image/%')
+			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
 				->when($sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
@@ -111,7 +111,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		->selectSub(
 			SizeVariant::query()
 			->join('photos', 'size_variants.photo_id', '=', 'photos.id')
-			->whereLike('photos.type', 'image/%')
+			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
 				->when($sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))

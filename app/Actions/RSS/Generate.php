@@ -34,7 +34,7 @@ use function Safe\parse_url;
 use Spatie\Feed\FeedItem;
 
 /**
- * @template T of object{id:string,owner_id:int,title:string,description:?string,type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
+ * @template T of object{id:string,owner_id:int,title:string,description:?string,mime_type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
  * @template V of object{short_path:string,filesize:int,storage_disk:string,type:int}
  */
 class Generate
@@ -80,7 +80,7 @@ class Generate
 			// A photo's medium variants keep the original's file extension (see
 			// BaseSizeVariantNamingStrategy::generateExtension()), so the mime
 			// type is unchanged when the enclosure is downgraded.
-			'enclosureType' => $data->type,
+			'enclosureType' => $data->mime_type,
 			'enclosureLength' => $variant->filesize,
 			'authorName' => ($data->display_name !== null && $data->display_name !== '')
 				? $data->display_name
@@ -113,7 +113,7 @@ class Generate
 			'type' => SizeVariantType::ORIGINAL->value,
 		];
 
-		if (!$should_downgrade || $this->file_extension_service->isSupportedVideoMimeType($data->type)) {
+		if (!$should_downgrade || $this->file_extension_service->isSupportedVideoMimeType($data->mime_type)) {
 			return $original;
 		}
 
@@ -163,7 +163,7 @@ class Generate
 				'photos.owner_id',
 				'photos.title',
 				'photos.description',
-				'photos.type',
+				'photos.mime_type',
 				'photos.created_at',
 				'photos.updated_at',
 				'size_variants.short_path',
