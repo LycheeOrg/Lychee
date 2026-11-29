@@ -138,6 +138,7 @@ Route::post('/Photo::fromUrl', [Gallery\PhotoController::class, 'fromUrl']);
 Route::post('/Photo', [Gallery\PhotoController::class, 'upload'])
 	->withoutMiddleware(['content_type:json'])
 	->middleware(['content_type:multipart']);
+Route::get('/Photo::uploadStatus', [Gallery\PhotoController::class, 'uploadStatus']);
 Route::patch('/Photo', [Gallery\PhotoController::class, 'update']);
 Route::patch('/Photo::rename', [Gallery\PhotoController::class, 'rename']);
 Route::patch('/Photo::tags', [Gallery\PhotoController::class, 'tags']);
@@ -305,6 +306,7 @@ Route::delete('/LandingFeaturedItem/{landingFeaturedItem}', [Admin\LandingFeatur
 Route::get('/Moderation', [Admin\ModerationController::class, 'list']);
 Route::get('/Moderation::photo', [Admin\ModerationController::class, 'photo']);
 Route::post('/Moderation::approve', [Admin\ModerationController::class, 'approve']);
+Route::delete('/Moderation', [Admin\ModerationController::class, 'delete']);
 Route::get('/Moderation::history', [Admin\ModerationController::class, 'history']);
 Route::get('/Moderation::photoHistory', [Admin\ModerationController::class, 'photoHistory']);
 
@@ -341,6 +343,8 @@ Route::get('/Maintenance::statisticsIntegrity', [Admin\Maintenance\StatisticsChe
 Route::post('/Maintenance::statisticsIntegrity', [Admin\Maintenance\StatisticsCheck::class, 'do']);
 Route::get('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes::class, 'check']);
 Route::post('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes::class, 'do']);
+Route::get('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'check']);
+Route::post('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'do']);
 Route::get('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'check']);
 Route::post('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'do']);
 Route::get('/Maintenance::fulfillOrders', [Admin\Maintenance\FulfillOrders::class, 'check']);

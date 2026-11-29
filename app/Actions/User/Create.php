@@ -38,6 +38,9 @@ class Create
 		?int $quota_kb = null,
 		?string $note = null,
 		?UserUploadTrustLevel $upload_trust_level = null,
+		?string $server_path = null,
+		bool $may_share = false,
+		bool $may_edit = false,
 	): User {
 		$username = $this->resolveUsername($username, $email);
 
@@ -55,6 +58,9 @@ class Create
 		}
 		$user = new User();
 		$user->may_upload = $may_upload;
+		// Upload implies share and edit (FR-118-22).
+		$user->may_share = $may_share || $may_upload;
+		$user->may_edit = $may_edit || $may_upload;
 		$user->may_edit_own_settings = $may_edit_own_settings;
 		$user->may_administrate = $may_administrate;
 		$user->username = $username;
@@ -62,6 +68,7 @@ class Create
 		$user->password = Hash::make($password);
 		$user->quota_kb = $quota_kb;
 		$user->note = $note;
+		$user->server_path = $server_path;
 		$user->upload_trust_level = $upload_trust_level
 			?? $this->config_manager->getValueAsEnum('default_user_trust_level', UserUploadTrustLevel::class)
 			?? UserUploadTrustLevel::TRUSTED;

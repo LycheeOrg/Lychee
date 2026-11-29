@@ -96,6 +96,7 @@ declare namespace App {
 		export type FrameTimeFormat = "24h" | "12h";
 		export type ImageOrientation = "portrait" | "landscape" | "square" | "unknown";
 		export type ImageOverlayType = "none" | "desc" | "date" | "exif";
+		export type ImportPathStatus = "inside" | "outside" | "missing";
 		export type InsightsPeriodType = "library" | "year" | "range";
 		export type JobStatus = 0 | 1 | 2 | 3 | 4;
 		export type LandingAnimationPreset = "none" | "classic_fade" | "zoom_in" | "parallax_scroll" | "slide_reveal";
@@ -227,6 +228,7 @@ declare namespace App {
 			| "my_best_pictures"
 			| "timeline";
 		export type StorageDiskType = "images" | "s3";
+		export type SyncUserEligibility = "eligible" | "no path" | "full access" | "may not import";
 		export type ThumbAlbumSubtitleType =
 			| "disabled"
 			| "description"
@@ -260,6 +262,7 @@ declare namespace App {
 			| "last_capture";
 		export type TimelinePhotoGranularity = "default" | "disabled" | "year" | "month" | "day" | "hour";
 		export type TitleBucketMode = "date_prefix" | "alphabetical";
+		export type UploadStatus = "processing" | "completed" | "duplicate" | "skipped" | "failed" | "unknown";
 		export type UserGroupRole = "member" | "admin";
 		export type UserSharedAlbumsVisibility = "default" | "show" | "separate" | "separate_shared_only" | "hide";
 		export type UserUploadTrustLevel = "check" | "monitor" | "trust_but_verify" | "trusted";
@@ -317,6 +320,7 @@ declare namespace App {
 					delete_missing_photos: boolean;
 					delete_missing_albums: boolean;
 					directory: string;
+					is_root_folder_album: boolean;
 				};
 				export type ImportFromServerResource = {
 					status: boolean;
@@ -802,6 +806,7 @@ declare namespace App {
 					is_public_visible_flag_enabled: boolean;
 					is_password_flag_enabled: boolean;
 					is_sensitive_flag_enabled: boolean;
+					description_max_length: number;
 				};
 				export type LandingFeaturedContentResource = {
 					item_type: App.Enum.LandingFeaturedItemType;
@@ -1519,6 +1524,12 @@ declare namespace App {
 					name: string;
 					url: string;
 				};
+				export type UploadStatusResource = {
+					expected_id: string;
+					status: App.Enum.UploadStatus;
+					photo_id: string | null;
+					message: string | null;
+				};
 				export type UserGroupResource = {
 					id: number;
 					name: string;
@@ -1531,9 +1542,12 @@ declare namespace App {
 					username: string;
 					may_administrate: boolean;
 					may_upload: boolean;
+					may_share: boolean;
+					may_edit: boolean;
 					may_edit_own_settings: boolean;
 					is_owner: boolean;
 					upload_trust_level: App.Enum.UserUploadTrustLevel;
+					server_path: string | null;
 					quota_kb: number | null;
 					description: string | null;
 					note: string | null;
@@ -1735,6 +1749,7 @@ declare namespace App {
 				export type RootAlbumRightsResource = {
 					can_edit: boolean;
 					can_upload: boolean;
+					can_share_with_users: boolean;
 					can_see_live_metrics: boolean;
 					can_import_from_server: boolean;
 					can_highlight: boolean;
@@ -1756,6 +1771,7 @@ declare namespace App {
 					can_list: boolean;
 					can_edit: boolean;
 					can_delete: boolean;
+					can_edit_server_path: boolean;
 				};
 				export type UserRightsResource = {
 					can_edit: boolean;

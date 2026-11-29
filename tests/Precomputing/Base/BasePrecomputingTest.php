@@ -46,33 +46,7 @@ abstract class BasePrecomputingTest extends BaseApiTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyUsers();
-		$this->setUpRequiresEmptyAlbums();
-		$this->setUpRequiresEmptyPhotos();
-		$this->setUpRequiresEmptyColourPalettes();
-		$this->setUpRequiresEmptyLiveMetrics();
-		$this->setUpRequiresEmptyGroups();
-		$this->setUpRequiresEmptyTags();
-		$this->setUpRequiresEmptyRenamerRules();
-		$this->setUpRequiresEmptyOrders();
-		$this->setUpRequiresEmptyPurchasables();
 		// This admin user is super important, As without it we cannot compute max access right.
 		$this->admin = User::factory()->may_administrate()->create();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyOrders();
-		$this->tearDownRequiresEmptyPurchasables();
-		$this->tearDownRequiresEmptyRenamerRules();
-		$this->tearDownRequiresEmptyTags();
-		$this->tearDownRequiresEmptyLiveMetrics();
-		$this->tearDownRequiresEmptyColourPalettes();
-		$this->tearDownRequiresEmptyPhotos();
-		$this->tearDownRequiresEmptyAlbums();
-		$this->tearDownRequiresEmptyUsers();
-		$this->tearDownRequiresEmptyGroups();
-
-		parent::tearDown();
 	}
 }

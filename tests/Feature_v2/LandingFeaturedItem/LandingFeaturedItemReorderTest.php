@@ -24,18 +24,6 @@ class LandingFeaturedItemReorderTest extends BaseApiWithDataTest
 {
 	use RequiresEmptyLandingFeaturedItems;
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyLandingFeaturedItems();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyLandingFeaturedItems();
-		parent::tearDown();
-	}
-
 	public function testReorderForbiddenForNonAdmin(): void
 	{
 		$item = LandingFeaturedItem::factory()->create();

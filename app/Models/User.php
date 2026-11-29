@@ -46,6 +46,8 @@ use function Safe\mb_convert_encoding;
  * @property string|null                                           $email
  * @property bool                                                  $may_administrate
  * @property bool                                                  $may_upload
+ * @property bool                                                  $may_share
+ * @property bool                                                  $may_edit
  * @property bool                                                  $may_edit_own_settings
  * @property int                                                   $quota_kb
  * @property string|null                                           $description
@@ -54,6 +56,7 @@ use function Safe\mb_convert_encoding;
  * @property string|null                                           $remember_token
  * @property UserSharedAlbumsVisibility                            $shared_albums_visibility
  * @property UserUploadTrustLevel                                  $upload_trust_level
+ * @property string|null                                           $server_path
  * @property Collection<int,BaseAlbumImpl>                         $albums
  * @property Collection<int,OauthCredential>                       $oauthCredentials
  * @property DatabaseNotificationCollection|DatabaseNotification[] $notifications
@@ -119,6 +122,8 @@ class User extends Authenticatable
 		'is_ldap' => 'boolean',
 		'may_administrate' => 'boolean',
 		'may_upload' => 'boolean',
+		'may_share' => 'boolean',
+		'may_edit' => 'boolean',
 		'may_edit_own_settings' => 'boolean',
 		'quota_kb' => 'integer',
 		'shared_albums_visibility' => UserSharedAlbumsVisibility::class,
@@ -126,6 +131,16 @@ class User extends Authenticatable
 	];
 
 	protected $hidden = [];
+
+	/**
+	 * Default values of attributes not set on a new instance.
+	 * `server_path` is `null` (import from server disabled, Feature 115).
+	 *
+	 * @var array<string,mixed>
+	 */
+	protected $attributes = [
+		'server_path' => null,
+	];
 
 	/**
 	 * We always want to load the user groups when loading a user.

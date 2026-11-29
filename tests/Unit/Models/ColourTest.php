@@ -26,18 +26,6 @@ class ColourTest extends AbstractTestCase
 {
 	use RequiresEmptyColourPalettes;
 
-	protected function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyColourPalettes();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyColourPalettes();
-		parent::tearDown();
-	}
-
 	public function testWrongColour(): void
 	{
 		$this->expectException(\InvalidArgumentException::class);

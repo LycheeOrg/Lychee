@@ -32,18 +32,22 @@ use App\Events\PersonAlbumSaved;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoSaved;
-use App\Events\PhotoWillBeDeleted;
 use App\Events\TagAlbumSaved;
 use App\Listeners\ManagedCacheAlbumListingInvalidator;
 use App\Models\Album;
+use App\Models\Face;
+use App\Models\Person;
 use App\Models\PersonAlbum;
+use App\Models\Photo;
 use App\Models\TagAlbum;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\Cache\CacheKeyProvider;
 use App\Services\Cache\ManagedCacheService;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\AbstractTestCase;
 
 class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
@@ -87,6 +91,34 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 	private function assertNotEvicted(string $key): void
 	{
 		self::assertNotNull(Cache::get($key), "expected key [$key] to still be cached");
+	}
+
+	// ── PhotoSaved, many photos ─────────────────────────────────
+
+	/**
+	 * S-112-17: 1200 photo ids, the person is found in the last chunk, and no
+	 * query binds more than 1000 parameters (FR-112-09).
+	 */
+	public function testPhotoSavedWith1200PhotoIdsEvictsPersonTagWithinBindLimit(): void
+	{
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		$person = Person::factory()->create();
+		Face::factory()->for_photo($photo)->for_person($person)->create();
+
+		$this->seedCache('k:person', [$this->cache_key_provider->albumPersonTag($person->id)]);
+		$photo_ids = array_map(fn (int $i) => sprintf('missing-photo-%011d', $i), range(1, 1199));
+		$photo_ids[] = $photo->id;
+
+		$max_bindings = 0;
+		DB::listen(function (QueryExecuted $query) use (&$max_bindings): void {
+			$max_bindings = max($max_bindings, count($query->bindings));
+		});
+
+		$this->listener->handlePhotoSaved(new PhotoSaved($photo_ids));
+
+		self::assertLessThanOrEqual(1000, $max_bindings);
+		$this->assertEvicted('k:person');
 	}
 
 	// ── AlbumSaved ──────────────────────────────────────────────
@@ -404,6 +436,72 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 		$this->assertNotEvicted('k:global');
 	}
 
+	// ── Sitemap (Feature 117, NFR-117-02, ADR-117-01) ───────────
+
+	/**
+	 * Every change to a regular album's existence, place, permissions or
+	 * computed data can change the guest-browsable set, so it evicts the sitemap entry.
+	 */
+	public function testSitemapEntryIsEvictedByEveryBrowsabilityRelevantEvent(): void
+	{
+		$user = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($user)->create();
+		$key = $this->cache_key_provider->sitemapKey(false, true);
+		$tags = [$this->cache_key_provider->sitemapTag(), $this->cache_key_provider->albumListingGlobalTag()];
+
+		$events = [
+			'AlbumSaved' => fn () => $this->listener->handleAlbumSaved(new AlbumSaved([$album->id], [$album->parent_id])),
+			'AlbumDeleted' => fn () => $this->listener->handleAlbumDeleted(new AlbumDeleted(null)),
+			'AlbumChildrenChanged' => fn () => $this->listener->handleAlbumChildrenChanged(new AlbumChildrenChanged([null])),
+			'AccessPermissionChanged' => fn () => $this->listener->handleAccessPermissionChanged(new AccessPermissionChanged($album->id)),
+			'AlbumComputedDataUpdated' => fn () => $this->listener->handleAlbumComputedDataUpdated(new AlbumComputedDataUpdated($album->id)),
+			'BaseAlbumRemoved' => fn () => $this->listener->handleBaseAlbumRemoved(new BaseAlbumRemoved([$album->id])),
+			'AlbumListingCacheFlushRequested' => fn () => $this->listener->handleAlbumListingCacheFlushRequested(new AlbumListingCacheFlushRequested()),
+		];
+
+		foreach ($events as $name => $dispatch) {
+			$this->seedCache($key, $tags);
+			$dispatch();
+			self::assertNull(Cache::get($key), "expected [$name] to evict the sitemap entry");
+		}
+	}
+
+	/**
+	 * Tag albums, person albums and tags are not in the sitemap (FR-117-11).
+	 */
+	public function testSitemapEntryIsNotEvictedByUnrelatedEvents(): void
+	{
+		$user = User::factory()->create();
+		$tag_album = TagAlbum::factory()->owned_by($user)->create();
+		$person_album = new PersonAlbum();
+		$person_album->title = 'Test';
+		$person_album->owner_id = $user->id;
+		$person_album->is_and = true;
+		$person_album->save();
+		$key = $this->cache_key_provider->sitemapKey(true, false);
+		$this->seedCache($key, [$this->cache_key_provider->sitemapTag(), $this->cache_key_provider->albumListingGlobalTag()]);
+
+		$this->listener->handleTagAlbumSaved(new TagAlbumSaved([$tag_album->id]));
+		$this->listener->handlePersonAlbumSaved(new PersonAlbumSaved($person_album));
+		$this->listener->handleAccessPermissionChanged(new AccessPermissionChanged($tag_album->id));
+		$this->listener->handleAccessPermissionChanged(new AccessPermissionChanged($person_album->id));
+		$this->listener->handleAlbumTagsChanged(new AlbumTagsChanged([1]));
+
+		$this->assertNotEvicted($key);
+	}
+
+	public function testSitemapKeysDifferPerSettingPair(): void
+	{
+		$keys = [
+			$this->cache_key_provider->sitemapKey(false, false),
+			$this->cache_key_provider->sitemapKey(false, true),
+			$this->cache_key_provider->sitemapKey(true, false),
+			$this->cache_key_provider->sitemapKey(true, true),
+		];
+
+		self::assertCount(4, array_unique($keys));
+	}
+
 	// ── AlbumTagsChanged ────────────────────────────────────────
 
 	public function testAlbumTagsChangedEvictsEachTagId(): void
@@ -549,7 +647,6 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 			'PhotoPersonsChanged' => fn () => $this->listener->handlePhotoPersonsChanged(new PhotoPersonsChanged(['some-photo-id'], [])),
 			'PhotoMoved' => fn () => $this->listener->handlePhotoMoved(new PhotoMoved(['some-photo-id'], 'from-album-id', 'to-album-id')),
 			'PhotoSaved' => fn () => $this->listener->handlePhotoSaved(new PhotoSaved(['some-photo-id'])),
-			'PhotoWillBeDeleted' => fn () => $this->listener->handlePhotoWillBeDeleted(new PhotoWillBeDeleted('some-photo-id', $album->id, 'title', [])),
 		];
 
 		foreach ($cases as $event_name => $trigger) {

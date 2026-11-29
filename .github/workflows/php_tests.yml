@@ -18,7 +18,18 @@ jobs:
     name: ${{ matrix.php-version }} - ${{ matrix.sql-versions }} -- ${{ matrix.test-suite }}
     runs-on: ubuntu-latest
     strategy:
+      # GitHub creates the matrix jobs in key order, and the first ones created get runners first:
+      # the longest suites come first so they do not wait in the queue (Feature 120, FR-120-06).
       matrix:
+        test-suite:
+          - Feature_v2
+          - Feature_v3
+          - AssistedVision
+          - ImageProcessing
+          - Webshop
+          - Unit
+          - Precomputing
+          - Install
         php-version:
           - 8.4
           - 8.5
@@ -26,15 +37,6 @@ jobs:
           - mariadb
           - postgresql
           - sqlite
-        test-suite:
-          - Unit
-          - Feature_v2
-          - Feature_v3
-          - Install
-          - Webshop
-          - ImageProcessing
-          - Precomputing
-          - AssistedVision
         exclude:
         # Some skips to reduce the number of runs
           - php-version: 8.4
@@ -74,7 +76,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -98,7 +100,9 @@ jobs:
         with:
           php-version: ${{ matrix.php-version }}
           extensions: ${{ env.extensions }}
-          coverage: xdebug
+          # Coverage on the SQLite jobs only, with PCOV; no coverage driver elsewhere (ADR-120-01).
+          coverage: ${{ matrix.sql-versions == 'sqlite' && 'pcov' || 'none' }}
+          ini-values: ${{ matrix.sql-versions == 'sqlite' && 'pcov.directory=app' || '' }}
           tools: pecl, composer
 
       - name: Install Composer dependencies
@@ -114,13 +118,23 @@ jobs:
           php artisan optimize
           php artisan migrate
 
+      # One PHPUnit process per job: the shared Feature_v2 fixtures live in the job's single database (ADR-120-02).
       - name: Apply tests ${{ matrix.test-suite }}
-        run: XDEBUG_MODE=coverage vendor/bin/phpunit --configuration phpunit.ci.xml --testsuite ${{ matrix.test-suite }}
+        env:
+          COVERAGE_FLAG: ${{ matrix.sql-versions != 'sqlite' && '--no-coverage' || '' }}
+        run: vendor/bin/phpunit --configuration phpunit.ci.xml --testsuite ${{ matrix.test-suite }} $COVERAGE_FLAG
+
+      # A coverage job without a report means the coverage driver is missing: fail instead of uploading nothing.
+      - name: Check coverage report
+        if: matrix.sql-versions == 'sqlite'
+        run: test -s clover.xml
 
       - name: Make sure we can go backward
         run: php artisan migrate:rollback
 
+      # codecov.yml waits for one upload per SQLite job (`after_n_builds`).
       - name: Codecov
+        if: matrix.sql-versions == 'sqlite'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

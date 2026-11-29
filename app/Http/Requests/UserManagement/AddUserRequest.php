@@ -25,6 +25,7 @@ use App\Repositories\ConfigManager;
 use App\Rules\BooleanRequireSupportRule;
 use App\Rules\IntegerRequireSupportRule;
 use App\Rules\PasswordRule;
+use App\Rules\ServerPathRule;
 use App\Rules\StringRequireSupportRule;
 use App\Rules\UsernameRule;
 use Illuminate\Support\Facades\Gate;
@@ -38,9 +39,12 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 	use HasNoteTrait;
 
 	protected bool $may_upload = false;
+	protected bool $may_share = false;
+	protected bool $may_edit = false;
 	protected bool $may_edit_own_settings = false;
 	protected bool $may_administrate = false;
 	protected UserUploadTrustLevel $upload_trust_level = UserUploadTrustLevel::TRUSTED;
+	protected ?string $server_path = null;
 
 	/**
 	 * {@inheritDoc}
@@ -59,12 +63,15 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 			RequestAttribute::USERNAME_ATTRIBUTE => ['required', new UsernameRule()],
 			RequestAttribute::PASSWORD_ATTRIBUTE => ['required', new PasswordRule(false)],
 			RequestAttribute::MAY_UPLOAD_ATTRIBUTE => 'present|boolean',
+			RequestAttribute::MAY_SHARE_ATTRIBUTE => 'present|boolean',
+			RequestAttribute::MAY_EDIT_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_EDIT_OWN_SETTINGS_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_ADMINISTRATE => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify())],
 			RequestAttribute::UPLOAD_TRUST_LEVEL_ATTRIBUTE => ['sometimes', new Enum(UserUploadTrustLevel::class)],
 			RequestAttribute::HAS_QUOTA_ATTRIBUTE => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify())],
 			RequestAttribute::QUOTA_ATTRIBUTE => ['sometimes', 'int', new IntegerRequireSupportRule(0, $this->verify())],
 			RequestAttribute::NOTE_ATTRIBUTE => ['sometimes', 'string', new StringRequireSupportRule('', $this->verify())],
+			RequestAttribute::SERVER_PATH_ATTRIBUTE => ['sometimes', 'nullable', 'string', new ServerPathRule()],
 		];
 	}
 
@@ -76,6 +83,8 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 		$this->username = $values[RequestAttribute::USERNAME_ATTRIBUTE];
 		$this->password = $values[RequestAttribute::PASSWORD_ATTRIBUTE];
 		$this->may_upload = static::toBoolean($values[RequestAttribute::MAY_UPLOAD_ATTRIBUTE]);
+		$this->may_share = static::toBoolean($values[RequestAttribute::MAY_SHARE_ATTRIBUTE]);
+		$this->may_edit = static::toBoolean($values[RequestAttribute::MAY_EDIT_ATTRIBUTE]);
 		$this->may_edit_own_settings = static::toBoolean($values[RequestAttribute::MAY_EDIT_OWN_SETTINGS_ATTRIBUTE]);
 		$this->may_administrate = static::toBoolean($values[RequestAttribute::MAY_ADMINISTRATE] ?? false);
 		if (array_key_exists(RequestAttribute::UPLOAD_TRUST_LEVEL_ATTRIBUTE, $values)) {
@@ -87,11 +96,25 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 		$has_quota = static::toBoolean($values[RequestAttribute::HAS_QUOTA_ATTRIBUTE] ?? false);
 		$this->quota_kb = $has_quota ? intval($values[RequestAttribute::QUOTA_ATTRIBUTE]) : null;
 		$this->note = $values[RequestAttribute::NOTE_ATTRIBUTE] ?? '';
+		// Only the server owner sets `server_path` (Feature 115, FR-115-19): ignored for anyone else.
+		if (Gate::check(UserPolicy::CAN_EDIT_SERVER_PATH, [User::class])) {
+			$this->server_path = ServerPathRule::normalise($values[RequestAttribute::SERVER_PATH_ATTRIBUTE] ?? null);
+		}
 	}
 
 	public function mayUpload(): bool
 	{
 		return $this->may_upload;
+	}
+
+	public function mayShare(): bool
+	{
+		return $this->may_share;
+	}
+
+	public function mayEdit(): bool
+	{
+		return $this->may_edit;
 	}
 
 	public function mayEditOwnSettings(): bool
@@ -107,5 +130,10 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 	public function uploadTrustLevel(): UserUploadTrustLevel
 	{
 		return $this->upload_trust_level;
+	}
+
+	public function serverPath(): ?string
+	{
+		return $this->server_path;
 	}
 }

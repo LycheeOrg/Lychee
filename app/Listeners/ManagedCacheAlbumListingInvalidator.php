@@ -8,6 +8,7 @@
 
 namespace App\Listeners;
 
+use App\Constants\QueryLimits;
 use App\Events\AccessPermissionChanged;
 use App\Events\AlbumChildrenChanged;
 use App\Events\AlbumComputedDataUpdated;
@@ -20,7 +21,6 @@ use App\Events\PersonAlbumSaved;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoSaved;
-use App\Events\PhotoWillBeDeleted;
 use App\Events\TagAlbumSaved;
 use App\Services\Cache\CacheKeyProvider;
 use App\Services\Cache\ManagedCacheService;
@@ -50,6 +50,7 @@ class ManagedCacheAlbumListingInvalidator
 		// edit and bulk-edit paths (BulkEditAlbumsAction::do() dispatches it
 		// too), so this one handler covers both description-save call sites.
 		$this->cache->forgetTags($this->cache_key_provider->flowDescriptionTags($event->album_ids));
+		$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 	}
 
 	public function handleAlbumDeleted(AlbumDeleted $event): void
@@ -58,12 +59,14 @@ class ManagedCacheAlbumListingInvalidator
 		$this->cache->forgetTag($this->cache_key_provider->albumChildrenTag(null));
 		$this->cache->forgetTag($this->cache_key_provider->pinnedAlbumsListingTag());
 		$this->cache->forgetTag($this->cache_key_provider->albumListingV3Tag());
+		$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 	}
 
 	public function handleAlbumChildrenChanged(AlbumChildrenChanged $event): void
 	{
 		$this->cache->forgetTags($this->cache_key_provider->albumChildrenTags($event->parent_ids));
 		$this->cache->forgetTag($this->cache_key_provider->albumListingV3Tag());
+		$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 	}
 
 	public function handleTagAlbumSaved(TagAlbumSaved $event): void
@@ -87,6 +90,7 @@ class ManagedCacheAlbumListingInvalidator
 		$this->cache->forgetTag($this->cache_key_provider->tagAlbumsListingTag());
 		$this->cache->forgetTag($this->cache_key_provider->personAlbumsListingTag());
 		$this->cache->forgetTag($this->cache_key_provider->albumListingV3Tag());
+		$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 	}
 
 	public function handleAccessPermissionChanged(AccessPermissionChanged $event): void
@@ -113,6 +117,7 @@ class ManagedCacheAlbumListingInvalidator
 			$this->cache->forgetTag($this->cache_key_provider->albumChildrenTag($album->parent_id));
 			$this->cache->forgetTag($this->cache_key_provider->albumChildrenTag(null));
 			$this->cache->forgetTag($this->cache_key_provider->pinnedAlbumsListingTag());
+			$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 
 			return;
 		}
@@ -132,6 +137,8 @@ class ManagedCacheAlbumListingInvalidator
 	{
 		$this->cache->forgetTag($this->cache_key_provider->albumTag($event->album_id));
 		$this->cache->forgetTag($this->cache_key_provider->albumListingV3Tag());
+		// Feature 117: the sitemap's <lastmod> reads max_taken_at.
+		$this->cache->forgetTag($this->cache_key_provider->sitemapTag());
 	}
 
 	public function handleAlbumListingCacheFlushRequested(AlbumListingCacheFlushRequested $event): void
@@ -187,17 +194,6 @@ class ManagedCacheAlbumListingInvalidator
 	}
 
 	/**
-	 * A photo is about to be removed from an album (detach) or hard-deleted;
-	 * dispatched before the `faces` rows are gone, so they can still be
-	 * resolved here.
-	 */
-	public function handlePhotoWillBeDeleted(PhotoWillBeDeleted $event): void
-	{
-		$this->evictPersonTagsForPhotos([$event->photo_id]);
-		$this->cache->forgetTag($this->cache_key_provider->albumListingV3Tag());
-	}
-
-	/**
 	 * Evicts the PersonAlbum "matching albums" cache for every person
 	 * currently associated (via a non-dismissed face) with any of the given photos.
 	 *
@@ -209,13 +205,18 @@ class ManagedCacheAlbumListingInvalidator
 			return;
 		}
 
-		$person_ids = DB::table('faces')
-			->whereIn('photo_id', $photo_ids)
-			->whereNotNull('person_id')
-			->where('is_dismissed', '=', false)
-			->distinct()
-			->pluck('person_id')
-			->all();
+		// At most one chunk of photo ids per query (FR-112-09).
+		$person_ids = [];
+		foreach (array_chunk(array_values(array_unique($photo_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+			$person_ids = array_merge($person_ids, DB::table('faces')
+				->whereIn('photo_id', $chunk)
+				->whereNotNull('person_id')
+				->where('is_dismissed', '=', false)
+				->distinct()
+				->pluck('person_id')
+				->all());
+		}
+		$person_ids = array_values(array_unique($person_ids));
 
 		if ($person_ids !== []) {
 			$this->cache->forgetTags($this->cache_key_provider->albumPersonTags($person_ids));

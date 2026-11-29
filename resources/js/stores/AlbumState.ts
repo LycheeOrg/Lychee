@@ -862,18 +862,20 @@ export const useAlbumStore = defineStore("album-store", {
 
 			return AlbumService.getHead(requestedAlbumId)
 				.then(async (data) => {
+					// Exit early if the albumId changed while we were loading
+					// (e.g. user clicked on another album, or went back/forward in history)
+					// In that case, we don't want to override the state with the old album,
+					// so this check runs before any state is reset.
+					if (this._loadingAlbumId !== requestedAlbumId) {
+						return;
+					}
+
 					this.isPasswordProtected = false;
 					this.config = undefined;
 					this.modelAlbum = undefined;
 					this.tagAlbum = undefined;
+					this.personAlbum = undefined;
 					this.smartAlbum = undefined;
-
-					// Exit early if the albumId changed while we were loading
-					// (e.g. user clicked on another album, or went back/forward in history)
-					// In that case, we don't want to override the state with the old album.
-					if (this._loadingAlbumId !== requestedAlbumId) {
-						return;
-					}
 
 					// Clear existing data to avoid showing stale content from previous album
 					albumsStore.reset();
@@ -994,6 +996,37 @@ export const useAlbumStore = defineStore("album-store", {
 		},
 		rights(state): App.Http.Resources.Rights.AlbumRightsResource | undefined {
 			return (state.modelAlbum || state.tagAlbum || state.personAlbum || state.smartAlbum)?.rights ?? undefined;
+		},
+		/**
+		 * The album settings drawer opens when at least one of its sections is
+		 * available (Feature 118, FR-118-06): an owner who may share but not edit
+		 * still reaches visibility, sharing and transfer.
+		 */
+		hasAlbumSettings(): boolean {
+			const rights = this.rights;
+			return (
+				rights?.can_edit === true ||
+				rights?.can_transfer === true ||
+				rights?.can_share_with_users === true ||
+				rights?.can_move === true ||
+				rights?.can_delete === true ||
+				rights?.can_make_purchasable === true
+			);
+		},
+		/**
+		 * Whether photos can be deleted from the album shown (Feature 119,
+		 * FR-119-09): a regular album or Unsorted, with the delete right.
+		 * Other smart albums, tag albums and person albums hold no linked
+		 * photo, so the server refuses such a delete.
+		 */
+		canDeletePhotos(state): boolean {
+			if (state.tagAlbum !== undefined || state.personAlbum !== undefined) {
+				return false;
+			}
+			if (state.smartAlbum !== undefined) {
+				return state.smartAlbum.id === "unsorted" && state.smartAlbum.rights.can_delete;
+			}
+			return state.modelAlbum?.rights.can_delete ?? false;
 		},
 		isLoaded(): boolean {
 			return this.config !== undefined && this.album !== undefined;

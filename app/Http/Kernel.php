@@ -100,7 +100,14 @@ class Kernel extends HttpKernel
 			\App\Http\Middleware\ResolveConfigs::class,
 			\App\Http\Middleware\ResolveVerify::class,
 			\App\Http\Middleware\SetLocale::class,
+			\App\Http\Middleware\ApiSecureHeaders::class,
 			\Illuminate\Http\Middleware\HandleCors::class,
+		],
+
+		// Feature 117 (ADR-117-01): session-less, any Accept header.
+		'sitemap' => [
+			\App\Http\Middleware\ResolveConfigs::class,
+			'installation:complete',
 		],
 
 		'web-install' => [
@@ -113,6 +120,7 @@ class Kernel extends HttpKernel
 			\App\Http\Middleware\ResolveConfigs::class,
 			\App\Http\Middleware\ResolveVerify::class,
 			\App\Http\Middleware\SetLocale::class,
+			\App\Http\Middleware\ApiSecureHeaders::class,
 			'accept_content_type:json',
 			'content_type:json',
 			\Illuminate\Cookie\Middleware\EncryptCookies::class,

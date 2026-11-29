@@ -35,15 +35,8 @@ use Tests\Support\WebAuthn\SoftAuthenticator;
  */
 class WebAuthnCredentialsCheckTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyWebAuthnCredentials();
-	}
-
 	public function tearDown(): void
 	{
-		$this->tearDownRequiresEmptyWebAuthnCredentials();
 		config(['features.disable-webauthn' => false]);
 		parent::tearDown();
 	}

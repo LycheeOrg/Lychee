@@ -29,13 +29,6 @@ class MoveAlbumsRequestTest extends BaseRequestTest
 	use RequiresEmptyAlbums;
 	use DatabaseTransactions;
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyUsers();
-		$this->setUpRequiresEmptyAlbums();
-	}
-
 	public function testAuthorization()
 	{
 		$album = $this->createUserAndAlbum();

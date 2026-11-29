@@ -33,14 +33,7 @@ class WebhookIndexTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebhooks();
 		Config::set('features.webhook', true);
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyWebhooks();
-		parent::tearDown();
 	}
 
 	public function testIndexRequiresAuthentication(): void

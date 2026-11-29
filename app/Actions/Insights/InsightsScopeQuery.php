@@ -9,6 +9,7 @@
 namespace App\Actions\Insights;
 
 use App\DTO\Insights\InsightsScope;
+use App\Models\Scopes\NotTrashedScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,8 @@ final class InsightsScopeQuery
 	 */
 	public static function photos(Builder $query, InsightsScope $scope): Builder
 	{
+		// Photos waiting in the trash are not counted (Feature 119, FR-119-03).
+		NotTrashedScope::exclude($query, 'photos.id');
 		if ($scope->isAlbum()) {
 			return $query->whereExists(fn (Builder $exists) => $exists
 				->select(DB::raw(1))
@@ -60,7 +63,8 @@ final class InsightsScopeQuery
 		$album_left = DB::raw('(' . $album_left->toSql() . ')');
 		$last = '';
 		do {
-			$page = DB::table('photo_album')
+			// A trashed photo linked again stays hidden until the purge (FR-119-03).
+			$page = NotTrashedScope::exclude(DB::table('photo_album'), 'photo_album.photo_id')
 				->where('photo_album.photo_id', '>', $last)
 				->whereBetween($album_left, [$scope->album_left, $scope->album_right])
 				->orderBy('photo_album.photo_id')

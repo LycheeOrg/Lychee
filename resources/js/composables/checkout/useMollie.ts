@@ -1,6 +1,5 @@
 import { ToastLike } from "@/composables/toast-contract";
 import { Ref, ref } from "vue";
-import { $dt } from "@primeuix/themes";
 import { trans } from "laravel-vue-i18n";
 import WebshopService from "@/services/webshop-service";
 import { AxiosError, AxiosResponse } from "axios";
@@ -10,10 +9,18 @@ const mollie = ref<any | undefined>(undefined);
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any
 const mollieComponent = ref<any | undefined>(undefined);
 
-// Check in the DOM if body has dark mode class
-function isDarkMode(): boolean {
-	return document.body.classList.contains("dark");
-}
+/**
+ * Literal colours for the Mollie card fields. They render inside Mollie's own
+ * cross-origin iframe, which cannot see this app's stylesheets or CSS custom
+ * properties, so each frontend resolves its theme to concrete values itself
+ * (v7 from its PrimeVue tokens, v8 from the rendered Nuxt UI colours).
+ */
+export type MollieColors = {
+	backgroundColor: string;
+	color: string;
+};
+
+export type MollieColorResolver = (container: HTMLElement) => MollieColors;
 
 async function waitForElement(id: string, timeoutMs: number = 5000): Promise<HTMLElement> {
 	return new Promise((resolve, reject) => {
@@ -32,7 +39,7 @@ async function waitForElement(id: string, timeoutMs: number = 5000): Promise<HTM
 }
 
 export function useMollie(toast: ToastLike) {
-	async function mountMollie(options: Ref<undefined | App.Http.Resources.Shop.CheckoutOptionResource>) {
+	async function mountMollie(options: Ref<undefined | App.Http.Resources.Shop.CheckoutOptionResource>, resolveColors: MollieColorResolver) {
 		if (options.value?.mollie_profile_id === undefined || options.value?.mollie_profile_id === null || options.value?.mollie_profile_id === "") {
 			toast.add({
 				severity: "error",
@@ -43,18 +50,14 @@ export function useMollie(toast: ToastLike) {
 			return;
 		}
 
-		await waitForElement("checkout");
+		const container = await waitForElement("checkout");
 
 		// @ts-expect-error - Mollie is loaded from CDN
 		mollie.value = Mollie(options.value.mollie_profile_id, { testmode: options.value.is_test_mode });
-		const style = isDarkMode() ? "dark" : "light";
 		const optionsStyle = {
 			styles: {
 				base: {
-					// @ts-expect-error - dynamic access
-					backgroundColor: $dt("content.background").value[style].value,
-					// @ts-expect-error - dynamic access
-					color: $dt("text.color").value[style].value,
+					...resolveColors(container),
 					fontSize: "16px",
 					"::placeholder": {
 						color: "transparent",

@@ -20,13 +20,10 @@ namespace Tests\Traits;
 
 use App\Constants\PhotoAlbum as PA;
 use Illuminate\Support\Facades\DB;
-use function Safe\fileowner;
-use function Safe\scandir;
-use function Safe\unlink;
 
 trait RequiresEmptyPhotos
 {
-	use InteractsWithFilesystemPermissions;
+	use CleansPublicUploads;
 
 	abstract protected function assertDatabaseCount($table, int $count, $connection = null);
 
@@ -55,55 +52,5 @@ trait RequiresEmptyPhotos
 		DB::table('photos')->delete();
 		DB::table('jobs_history')->delete();
 		DB::table('statistics')->whereNotNull('photo_id')->delete();
-		self::cleanPublicFolders();
-	}
-
-	/**
-	 * Cleans the "public" folders 'uploads' and 'sym'.
-	 *
-	 * Removes all files from the directories except for sub-directories and
-	 * 'index.html'.
-	 *
-	 * @return void
-	 */
-	protected static function cleanPublicFolders(): void
-	{
-		self::cleanupHelper(base_path('public/uploads/'));
-	}
-
-	/**
-	 * Cleans the designated directory recursively.
-	 *
-	 * Removes all files from the directories except for sub-directories and
-	 * 'index.html'.
-	 *
-	 * @param string $dirPath the path of the directory
-	 *
-	 * @return void
-	 */
-	private static function cleanupHelper(string $dirPath): void
-	{
-		if (!is_dir($dirPath)) {
-			return;
-		}
-		if (fileowner($dirPath) === self::$effUserId) {
-			\Safe\chmod($dirPath, 02775);
-		}
-		$dirEntries = scandir($dirPath);
-		foreach ($dirEntries as $dirEntry) {
-			if (in_array($dirEntry, ['.', '..', 'index.html', '.gitignore'], true)) {
-				continue;
-			}
-
-			$dirEntryPath = $dirPath . DIRECTORY_SEPARATOR . $dirEntry;
-			if (is_dir($dirEntryPath) && !is_link($dirEntryPath)) {
-				self::cleanupHelper($dirEntryPath);
-			}
-			if (is_file($dirEntryPath) || is_link($dirEntryPath)) {
-				if (fileowner($dirEntryPath) === self::$effUserId) {
-					unlink($dirEntryPath);
-				}
-			}
-		}
 	}
 }

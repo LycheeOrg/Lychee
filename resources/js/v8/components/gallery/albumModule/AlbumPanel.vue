@@ -19,7 +19,7 @@
 					<UContextMenu :items="menuSections" :disabled="noData" class="contents">
 						<div id="galleryView" class="relative flex flex-wrap content-start w-full justify-start select-none">
 							<SelectDrag :with-scroll="true" />
-							<AlbumEdit v-if="albumStore.rights?.can_edit" />
+							<AlbumEdit v-if="albumStore.hasAlbumSettings" />
 							<div
 								v-if="noData"
 								class="flex w-full flex-col h-[calc(100svh-12rem)] items-center justify-center text-xl text-muted gap-8"
@@ -612,9 +612,9 @@ const albumCallbacks = {
 			);
 	},
 	scrollToPaginatorTop: () => {
-		if (photoPanel.value) {
-			photoPanel.value.$el.scrollIntoView({ behavior: "smooth" });
-		}
+		// v8 always runs the SoA path, so the virtualized panel is the one mounted unless a tag filter is active.
+		const panel = photoPanelVirtualRef.value ?? photoPanel.value;
+		panel?.$el.scrollIntoView({ behavior: "smooth" });
 	},
 };
 

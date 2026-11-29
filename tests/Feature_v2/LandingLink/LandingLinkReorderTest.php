@@ -24,18 +24,6 @@ class LandingLinkReorderTest extends BaseApiWithDataTest
 {
 	use RequiresEmptyLandingLinks;
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyLandingLinks();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyLandingLinks();
-		parent::tearDown();
-	}
-
 	public function testReorderForbiddenForNonAdmin(): void
 	{
 		$link = LandingLink::factory()->create();

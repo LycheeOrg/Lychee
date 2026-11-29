@@ -29,7 +29,6 @@ class LandingLinkCrudTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyLandingLinks();
 
 		$this->validPayload = [
 			'label' => 'My Link',
@@ -39,12 +38,6 @@ class LandingLinkCrudTest extends BaseApiWithDataTest
 			'sort_order' => 0,
 			'enabled' => true,
 		];
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyLandingLinks();
-		parent::tearDown();
 	}
 
 	public function testStoreRequiresAuthentication(): void
