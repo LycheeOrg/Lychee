@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Last updated | 2026-11-28 |
+| Last updated | 2026-11-29 (Q-120-01..04 resolved) |
 | Owners | ildyria |
-| Linked plan | [plan.md](plan.md) (after Q-120-01..04) |
-| Linked tasks | [tasks.md](tasks.md) (after Q-120-01..04) |
+| Linked plan | [plan.md](plan.md) |
+| Linked tasks | [tasks.md](tasks.md) |
 | Roadmap entry | #120 |
 
 > Guardrail: This specification is the single normative source of truth for the feature. Track high- and medium-impact questions in the feature's [open-questions.md](open-questions.md), encode resolved answers directly in the Requirements/NFR/Behaviour/UI/Telemetry sections below (no per-feature `## Clarifications` sections), and use ADRs under `docs/specs/6-decisions/` for architecturally significant clarifications (referencing their IDs from the relevant spec sections).
@@ -15,13 +15,24 @@
 
 The `Integrate` workflow takes 96 minutes on a master push (run 45723620995, 2026-11-25). Two things set that time. The Feature_v2 job runs its tests for 73 minutes. The SQLite Feature_v2 job also waits 19 minutes in the queue, because the workflow creates 27 PHP test jobs and they cannot all run at once (owner request 2026-11-28: "Tests feature v2 are taking more than 1.5 h to run. We need to consider a new strategy.").
 
-Measurements (Appendix A) show that the database is not the bottleneck. Queries take 2–3% of the time under CI conditions. The time goes on PHP execution under Xdebug coverage, which multiplies fixture creation by 11. Each Feature_v2 test rebuilds its fixtures with 829 queries, and test lifecycle work is duplicated. This feature changes CI configuration and test infrastructure only (`.github/workflows/php_tests.yml`, `Makefile`, `tests/` base classes and traits). No application code, REST API or frontend changes.
+Measurements (Appendix A) show that the database is not the bottleneck. Queries take 2–3% of the time under CI conditions. The time goes on PHP execution under Xdebug coverage, which multiplies fixture creation by 11. Each Feature_v2 test also rebuilds its fixtures with 829 queries, and some test lifecycle work is done twice.
+
+The owner decided on 2026-11-29 (ADR-120-01, ADR-120-02):
+- coverage moves to PCOV and is collected on the SQLite jobs only;
+- the Feature_v2 fixtures are built once per PHPUnit process and shared by every test, each test still rolled back;
+- parallel test processes are deferred.
+
+This feature changes CI configuration and test infrastructure only: `.github/workflows/`, `Makefile`, and the base classes, traits and PHPUnit extension under `tests/`. It does not change application code, the REST API or the frontend.
 
 ## Goals
 
 - G1: The Feature_v2 test step takes at most 30 minutes on every database job (baseline 73.3 minutes).
 - G2: The `Integrate` workflow finishes a master push in at most 45 minutes (baseline 96 minutes).
-- G3: Local scoped runs (`php artisan test --filter=…`, `make test_*`) lose the per-test overhead that does not depend on the test itself (duplicate lifecycle hooks, the walk over leftover upload directories, Xdebug `develop` mode).
+- G3: Local scoped runs (`php artisan test --filter=…`, `make test_*`) drop the per-test overhead that does not depend on the test itself:
+  - fixtures rebuilt for every test;
+  - duplicate lifecycle hooks;
+  - the walk over leftover upload directories;
+  - Xdebug `develop` mode.
 - G4: Coverage and correctness stay as they are. The same tests run on SQLite, MariaDB and PostgreSQL against a real database, with nothing removed, skipped or mocked.
 
 ## Non-Goals
@@ -32,55 +43,73 @@ Measurements (Appendix A) show that the database is not the bottleneck. Queries 
 - N4: Re-splitting Unit and integration tests. They are already separate suites (`Unit` vs `Feature_v2`, `Feature_v3`, …), so another split would only regroup the same work.
 - N5: Fixture changes in Feature_v3, Webshop, ImageProcessing, Precomputing and AssistedVision. They benefit from the CI-level changes only; fixture work beyond Feature_v2 goes to a follow-up.
 - N6: Changing eager loading or queries in application models or jobs, even where the fixture reload queries (Appendix A.4) come from them.
+- N7: Parallel test processes (paratest, `--parallel`), deferred to the backlog (Q-120-04 A). Owner, 2026-11-29: "not yet: we are using the same database, this would possibly create inter dependencies."
 
 ## Functional Requirements
 
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
-| FR-120-01 | Coverage driver for the CI jobs that collect coverage: pending Q-120-01. | Pending Q-120-01. | Pending Q-120-01. | Pending Q-120-01. | PHPUnit coverage summary in the job log. | Owner request 2026-11-28; Appendix A.2. |
-| FR-120-02 | Which CI jobs collect coverage and upload it to Codecov: pending Q-120-02. | Pending Q-120-02. | Pending Q-120-02. | Pending Q-120-02. | Codecov upload step per job. | Owner request 2026-11-28. |
-| FR-120-03 | Each `setUp<Trait>()` and `tearDown<Trait>()` hook of the `RequiresEmpty*` traits runs exactly once per test. Laravel already calls these hooks for every trait a test uses (`InteractsWithTestCaseLifecycle::setUpTraits()`), so the explicit calls in the 23 files listed in Appendix B are removed. | The setup checks run once inside `parent::setUp()`, before the fixtures are created. The teardown hooks run once, after the transaction rollback, and delete only rows that a test committed. | A test that needs setup or teardown work beyond what the trait hooks do keeps that work in its own `setUp()`/`tearDown()` and does not call the trait hook. | A setup check that finds a non-empty table fails the test, as today. | None. | Appendix A.2 (cleanup runs twice per test). |
+| FR-120-01 | Jobs that collect coverage use PCOV: `coverage: pcov` with `ini-values: pcov.directory=app`, no `XDEBUG_MODE=coverage` on the test step, and Xdebug not loaded. This covers the PHP test jobs and the `lang` job. | PHPUnit uses PCOV and writes `clover.xml` and the text summary as today. | None (configuration). | On a job that collects coverage, a missing or empty `clover.xml` after the test step fails the job, so a missing driver cannot pass unnoticed. | PHPUnit coverage summary in the job log. | Q-120-01 A, ADR-120-01. |
+| FR-120-02 | Only the SQLite jobs collect coverage and upload it to Codecov. MariaDB and PostgreSQL jobs use `coverage: none`, run PHPUnit with `--no-coverage`, and skip the Codecov step. | Every suite uploads coverage once, from its SQLite job (Install twice: PHP 8.4 and 8.5). MariaDB and PostgreSQL jobs still run every test. | None. | See FR-120-01. | Codecov step present on SQLite jobs only. | Q-120-02 A, ADR-120-01. |
+| FR-120-03 | Each `setUp<Trait>()` and `tearDown<Trait>()` hook of the `RequiresEmpty*` traits runs exactly once per test. Laravel already calls these hooks for every trait a test uses (`InteractsWithTestCaseLifecycle::setUpTraits()`), so the explicit calls in the 23 files listed in Appendix B are removed. | The setup checks run once inside `parent::setUp()`. The teardown hooks run once, after the transaction rollback, and delete only rows that a test committed. | A test that needs setup or teardown work beyond what the trait hooks do keeps that work in its own `setUp()`/`tearDown()` and does not call the trait hook. | A setup check that finds a non-empty table fails the test, as today. | None. | Appendix A.2 (cleanup runs twice per test). |
 | FR-120-04 | The upload cleanup (`RequiresEmptyPhotos::cleanPublicFolders()`) leaves `public/uploads/` as it found it before the test. It deletes the files tests created, except `index.html` and `.gitignore`. It removes empty directories two or more levels below `public/uploads/` (the hash buckets), and never removes `public/uploads/` or its direct children. It calls `chmod(02775)` only on directories owned by the runner whose mode differs. | After any test, the upload tree contains only the top-level directories, their `index.html` and `.gitignore`, and whatever directories still hold files. | Directories and files not owned by the runner are left untouched, as today. | A directory that cannot be removed (not empty, not owned, race) stays in place and the test does not fail. | None. | Appendix A.2 (54,698 leftover directories locally, 0.48 s per walk). |
 | FR-120-05 | The `Makefile` test targets run PHP with Xdebug off unless the caller sets `XDEBUG_MODE`. | `make test_v2` runs with `XDEBUG_MODE=off`. | `XDEBUG_MODE=debug make test_v2` keeps step debugging. | None. | None. | Appendix A.2 (`develop` mode costs 1.5×). |
-| FR-120-06 | The PHP test matrix starts the longest suites first: `test-suite` becomes the first matrix key, ordered Feature_v2, Feature_v3, AssistedVision, ImageProcessing, Webshop, Unit, Precomputing, Install. GitHub creates matrix jobs in key order, so the long jobs are the first to get runners. | The three Feature_v2 jobs start without waiting in the queue. | The job names and the required check `1️⃣ PHP tests result` do not change. | None. | Job `created_at`/`started_at` in the run. | Appendix A.1 (SQLite Feature_v2 queued 19 minutes). |
-| FR-120-07 | Feature_v2 fixture lifecycle (the "seeded database" question): pending Q-120-03. | Pending Q-120-03. | Pending Q-120-03. | Pending Q-120-03. | None. | Owner question 2026-11-28 ("should we consider running the tests on a seeded database?"). |
-| FR-120-08 | Parallel test processes within one CI job: pending Q-120-04. | Pending Q-120-04. | Pending Q-120-04. | Pending Q-120-04. | None. | Appendix A.5. |
+| FR-120-06 | The PHP test matrix starts the longest suites first. `test-suite` becomes the first matrix key, ordered Feature_v2, Feature_v3, AssistedVision, ImageProcessing, Webshop, Unit, Precomputing, Install. GitHub creates matrix jobs in key order, so the long jobs are the first to get runners. | The three Feature_v2 jobs start without waiting in the queue. | The job names and the required check `1️⃣ PHP tests result` do not change. | None. | Job `created_at`/`started_at` in the run. | Appendix A.1 (SQLite Feature_v2 queued 19 minutes). |
+| FR-120-07 | Shared fixtures. `BaseApiWithDataTest` builds the fixture set FX-120-01 at most once per PHPUnit process, and commits it. The build happens when the first test of a sharing class starts, before that test's transaction. The build first empties the guarded tables (Appendix D). It runs on the real clock: any `Carbon::setTestNow()` value is cleared during the build and restored afterwards. Every test still runs inside its own transaction, rolled back afterwards. The per-test checks and cleanup of tables outside the fixture set (`jobs_history`, orders, purchasables, renamer rules, live metrics, WebAuthn credentials) and the upload cleanup (FR-120-04) still run for every test. | Later sharing tests start without a single fixture query. | None. | If the build throws, that test fails with the build's exception and the guarded tables are emptied. The next sharing test tries again. | Build count in the summary line (FR-120-13). | Q-120-03 C, ADR-120-02. |
+| FR-120-08 | Each CI job runs its suite in one PHPUnit process (`vendor/bin/phpunit`, never `--parallel`). The shared fixtures (FR-120-07) live in the job's single database. | None. | None. | None. | None. | Q-120-04 A, N7. |
+| FR-120-09 | Fresh instances. Each test's fixture properties (`$this->admin`, `$this->album1`, …) are new instances restored from a snapshot taken right after the build (`serialize()`/`unserialize()`), with the relations loaded at build time. No instance is shared between tests, and restoring them runs no query. | In-memory changes in one test are invisible in the next. | None. | None. | None. | Q-120-03 C; spike 2026-11-29 (0.4 ms, 0 queries, independent copies, relations kept). |
+| FR-120-10 | Integrity check. Before each sharing test, outside its transaction, a signature of the guarded tables is compared with the signature taken after the build. The signature is the row count per table, plus the highest `updated_at` where the table has that column. | Equal: the test runs on the shared fixtures. | None. | Different (a previous test's writes were committed, for example by an implicit commit on MariaDB): the fixtures are rebuilt (FR-120-07), and one STDERR line names the previous test and the changed tables. The test then runs normally. | STDERR notice; rebuild count in the summary line. | Q-120-03 C (mitigates "one test that leaks committed state breaks every later class"), ADR-120-02. |
+| FR-120-11 | Release. Before each test of a class that does not share the fixtures (any suite, including opted-out classes), outside its transaction, shared fixtures that are present are removed. The guarded tables are emptied and committed, and `owner_id` goes back to its value from before the build. | `RequiresEmpty*` checks and exact row counts behave as today. The next sharing test rebuilds. | None. | None. | Build count in the summary line. | Q-120-03 C, ADR-120-02. |
+| FR-120-12 | Opt-out. A class extending `BaseApiWithDataTest` can declare that it does not share. The first such class is `WebAuthnCredentialMigrationTest`: its migrations change the schema, which commits the open transaction on MariaDB. An opted-out class builds FX-120-01 for each test inside the transaction and checks and cleans the guarded tables, as today. | Same results as before this feature. | None. | None. | None. | Q-120-03 C. |
+| FR-120-13 | Process boundaries. When the suite loads (`LoadedSubscriber`), the guarded tables are emptied, so fixtures committed by an interrupted run (Ctrl-C, fatal error) never reach the next run. When the PHPUnit run finishes, shared fixtures that are present are removed, and one line reports the number of builds and rebuilds. | The test database holds no fixture rows after a run. | None. | If removal fails at the end, the next run's suite load removes them. | Summary line `Shared fixtures: <n> builds, <m> after changes`. | ADR-120-02. |
 
 ## Non-Functional Requirements
 
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
-| NFR-120-01 | The "Apply tests Feature_v2" step takes at most 30 minutes on SQLite, MariaDB and PostgreSQL. | G1. | Step duration on the feature's pull-request run and on the next master run, recorded in the plan against the baseline of 73.3 minutes. | FR-120-01, FR-120-02, FR-120-07. | Owner request 2026-11-28; target proposed in this spec. |
-| NFR-120-02 | The `Integrate` workflow takes at most 45 minutes from creation to completion on a master push. | G2. | Run `created_at` to `updated_at`, against the baseline of 96 minutes. | FR-120-01, FR-120-02, FR-120-06. | Owner request 2026-11-28; target proposed in this spec. |
-| NFR-120-03 | No test is lost. Every suite runs on SQLite, MariaDB and PostgreSQL, and each suite's test count on the feature's pull request equals master's at the merge base. | G4, N2. | `OK (N tests, …)` line of each job. | None. | AGENTS.md "Tests are compulsory". |
-| NFR-120-04 | Line coverage reported for Feature_v2 stays within 1 percentage point of the baseline of 49.09% (13,928 of 28,367 lines, SQLite job, run 45723620995). | G4. | PHPUnit coverage summary in the job log. | FR-120-01, FR-120-02. | Proposed in this spec. |
-| NFR-120-05 | No new Composer or npm dependency. `brianium/paratest` is already in `composer.json`. A CI coverage-driver change is a CI dependency change and needs owner approval through Q-120-01. | AGENTS.md "Dependencies". | `composer.json` / `package.json` diff empty. | None. | AGENTS.md. |
-| NFR-120-06 | Tests stay independent of each other: a scoped run of any single class gives the same result as when that class runs inside its whole suite. | G4. | CI green on all three databases, plus scoped local runs of the changed base classes and of a sample class per Feature_v2 directory. | FR-120-03, FR-120-07. | AGENTS.md "Testing". |
+| NFR-120-01 | The "Apply tests Feature_v2" step takes at most 30 minutes on SQLite, MariaDB and PostgreSQL. | G1. | Step duration on the feature's pull-request run and on the next master run, recorded in the plan against the 73.3-minute baseline. | FR-120-01, FR-120-02, FR-120-07. | Owner request 2026-11-28; target proposed in this spec. |
+| NFR-120-02 | The `Integrate` workflow takes at most 45 minutes from creation to completion on a master push. | G2. | Run `created_at` to `updated_at`, against the 96-minute baseline. | FR-120-01, FR-120-02, FR-120-06. | Owner request 2026-11-28; target proposed in this spec. |
+| NFR-120-03 | No test is lost. Every suite runs on SQLite, MariaDB and PostgreSQL, and each suite's test count on the feature's pull request equals master's at the merge base. | G4, N2. | The `OK (N tests, …)` line of each job. | None. | AGENTS.md "Tests are compulsory". |
+| NFR-120-04 | Line coverage reported for Feature_v2 stays within 1 percentage point of the baseline: 49.09%, 13,928 of 28,367 lines, SQLite job of run 45723620995. | G4. | PHPUnit coverage summary in the job log. | FR-120-01, FR-120-02. | Proposed in this spec. |
+| NFR-120-05 | No new Composer or npm dependency. PCOV is a CI-installed PHP extension, approved by the owner through Q-120-01 A. | AGENTS.md "Dependencies". | `composer.json` and `package.json` diffs are empty. | None. | Q-120-01 A. |
+| NFR-120-06 | Tests stay independent of each other. A scoped run of any single class gives the same result as when that class runs inside its whole suite, and a run mixing sharing and non-sharing classes gives the same result as each class run alone. | G4. | CI green on all three databases, plus the scoped and mixed local runs listed in the plan. | FR-120-03, FR-120-07, FR-120-10, FR-120-11. | AGENTS.md "Testing". |
+| NFR-120-07 | A Feature_v2 run builds the shared fixtures at most 10 times. Expected: 1, plus 1 after each run of non-sharing classes (5 such classes today), plus any rebuild after a change. | ADR-120-02. | Summary line (FR-120-13) of each Feature_v2 job. | FR-120-07, FR-120-10, FR-120-11. | Proposed in this spec. |
+| NFR-120-08 | The per-test cost of the shared fixtures (integrity check plus restoring the snapshot) is at most 10 ms with Xdebug off. | G3. | Local timing recorded in the plan. | FR-120-09, FR-120-10. | Proposed in this spec. |
 
 ## Branch & Scenario Matrix
 
 | Scenario ID | Description / Expected outcome |
 |-------------|--------------------------------|
-| S-120-01 | A test extending `BaseApiWithDataTest` runs each `RequiresEmpty*` setup hook once and each teardown hook once (FR-120-03). |
-| S-120-02 | A test that commits rows to a table guarded by a `RequiresEmpty*` trait leaves that table empty for the next test, because the teardown hook runs after the rollback (FR-120-03). |
+| S-120-01 | No file under `tests/` calls a `setUp<Trait>()` or `tearDown<Trait>()` hook of a `RequiresEmpty*` trait explicitly, so each hook runs once per test (FR-120-03). |
+| S-120-02 | A test that commits a row to a table guarded by a `RequiresEmpty*` trait leaves that table empty for the next test, because the teardown hook runs after the rollback (FR-120-03). |
 | S-120-03 | A test that writes files under `public/uploads/<variant>/ab/cd/` leaves no file and no empty `ab/cd/` or `ab/` directory behind. `public/uploads/<variant>/index.html` stays (FR-120-04). |
 | S-120-04 | Leftover empty hash directories from earlier runs are removed by the first cleanup (FR-120-04). |
 | S-120-05 | A directory a test made read-only is restored to `02775` by the cleanup. A directory already at `02775` is not touched (FR-120-04). |
 | S-120-06 | A file or directory not owned by the runner is left in place and the test passes (FR-120-04). |
 | S-120-07 | `make test_v2` runs with Xdebug off. `XDEBUG_MODE=debug make test_v2` keeps Xdebug in debug mode (FR-120-05). |
 | S-120-08 | The three Feature_v2 jobs are the first PHP test jobs created in a run (FR-120-06). |
-| S-120-09 | Coverage collection and upload behave as decided in Q-120-01 and Q-120-02 (FR-120-01, FR-120-02). |
-| S-120-10 | Fixture lifecycle behaves as decided in Q-120-03 (FR-120-07). |
-| S-120-11 | Parallel processes behave as decided in Q-120-04 (FR-120-08). |
+| S-120-09 | SQLite jobs collect coverage with PCOV, find a non-empty `clover.xml` and upload it to Codecov. Xdebug is not loaded (FR-120-01, FR-120-02). |
+| S-120-10 | MariaDB and PostgreSQL jobs run without a coverage driver, with `--no-coverage` and no Codecov upload, and keep the same test count (FR-120-02, NFR-120-03). |
+| S-120-11 | The first sharing test of a process builds the shared fixtures. Later sharing tests run without building them (FR-120-07). |
+| S-120-12 | A test that changes or deletes fixture rows inside its transaction leaves them intact for the next test (FR-120-07). |
+| S-120-13 | An in-memory change to `$this->album1` in one test is not visible in the next test (FR-120-09). |
+| S-120-14 | A test whose writes to a guarded table get committed changes the signature. The next sharing test rebuilds the fixtures and writes a notice naming the previous test and the changed tables (FR-120-10). |
+| S-120-15 | A non-sharing class running after sharing classes (`UpTest`, or a Unit test using `RequiresEmptyUsers`) finds the guarded tables empty and `owner_id` restored (FR-120-11). |
+| S-120-16 | An opted-out class (`WebAuthnCredentialMigrationTest`) builds the fixtures for each test, as today (FR-120-12). |
+| S-120-17 | Shared fixtures committed by an interrupted run are removed when the next run's suite loads (FR-120-13). |
+| S-120-18 | At the end of a run, the shared fixtures are removed and the summary line reports builds and rebuilds (FR-120-13). |
+| S-120-19 | The fixtures are built on the real clock even when a fake clock is set when the build starts (FR-120-07). |
+| S-120-20 | Each CI job runs a single PHPUnit process (FR-120-08). |
 
 ## Test Strategy
 
-- **Test infrastructure (Unit):** new test classes go under `tests/Unit` (owner directive 2026-11-28: no new Feature_v2 test class).
-  - A hook-count test uses a `RequiresEmpty*` trait and counts the calls of each hook per test (S-120-01). It must fail against the current explicit calls before FR-120-03 is applied.
-  - A cleanup test builds a tree under `public/uploads/<variant>/` with files, empty hash directories and a read-only directory, runs `cleanPublicFolders()`, and checks what remains (S-120-03..06).
-- **REST API (v2/v3), Artisan commands, Frontend:** no change. The existing suites are the regression net for FR-120-03 and FR-120-07, run in full on CI on all three databases (NFR-120-03, NFR-120-06).
-- **CI configuration:** verified on the feature's pull-request run. Record job creation and start times, step durations, test counts and the coverage summary in the plan (S-120-08, S-120-09, NFR-120-01..04).
-- **Local:** scoped runs of the changed base classes and of one class per Feature_v2 directory, with `XDEBUG_MODE=off`. A full suite runs on CI only (AGENTS.md "Testing").
+- **Test infrastructure (Unit):** new test classes go under `tests/Unit/Testing/` (owner directive 2026-11-28: no new Feature_v2 test class).
+  - A convention test fails while any explicit hook call remains (S-120-01). A pair of dependent tests commits a row and then checks that it is gone (S-120-02).
+  - A cleanup test builds a tree under `public/uploads/<variant>/` with files, empty hash directories and a read-only directory, runs `cleanPublicFolders()`, and checks what remains (S-120-03..05). S-120-06 needs a second OS user and keeps the unchanged ownership check; it is not automated.
+  - A shared-fixtures test runs without `DatabaseTransactions` because it exercises committed state, and removes everything it builds. It covers build-once, independence of snapshot copies, signature mismatch with rebuild and notice, release with `owner_id` restore, suite-load removal, and building on the real clock (S-120-11, S-120-13..15, S-120-17..19).
+- **Existing suites:** the regression net for FR-120-03 and FR-120-07..12 (S-120-12, S-120-16). They run in full on CI on all three databases (NFR-120-03, NFR-120-06). Locally, scoped runs of one class per Feature_v2 directory, plus one mixed run (sharing, then non-sharing, then sharing).
+- **CI configuration:** verified on the feature's pull-request run. The plan records job creation and start times, step durations, test counts, the coverage summary and the shared-fixtures summary line (S-120-08..10, S-120-18, S-120-20, NFR-120-01..04, NFR-120-07).
+- **Local:** always `XDEBUG_MODE=off`. The whole suite runs only on CI (AGENTS.md "Testing").
 
 ## Interface & Contract Catalogue
 
@@ -98,46 +127,56 @@ None.
 ### CI Configuration
 | ID | File | Contract |
 |----|------|----------|
-| CI-120-01 | `.github/workflows/php_tests.yml` | Matrix key order and suite order (FR-120-06); coverage driver and coverage jobs (FR-120-01, FR-120-02). |
-| CI-120-02 | `phpunit.ci.xml` | Coverage reports (`clover.xml`, text summary) for the jobs that collect coverage (FR-120-02). |
+| CI-120-01 | `.github/workflows/php_tests.yml` | Matrix key and suite order (FR-120-06). PCOV on SQLite jobs and no coverage driver elsewhere (FR-120-01, FR-120-02). `clover.xml` check and Codecov step on SQLite jobs only. One PHPUnit process (FR-120-08). |
+| CI-120-02 | `.github/workflows/CICD.yml` (`lang` job) | PCOV instead of Xdebug (FR-120-01). |
+| CI-120-03 | `phpunit.ci.xml` | Coverage reports (`clover.xml`, text summary), unchanged. Disabled by `--no-coverage` on MariaDB and PostgreSQL. |
 
 ### Test Infrastructure
 | ID | Path | Contract |
 |----|------|----------|
 | TI-120-01 | `tests/Traits/RequiresEmpty*.php` | Hooks named `setUp<Trait>()`/`tearDown<Trait>()` are called by Laravel only, never explicitly (FR-120-03). |
 | TI-120-02 | `tests/Traits/RequiresEmptyPhotos.php` | `cleanPublicFolders()` behaviour (FR-120-04). |
-| TI-120-03 | `tests/Feature_v2/Base/BaseApiWithDataTest.php` | Fixture lifecycle (FR-120-07, pending Q-120-03). |
+| TI-120-03 | `tests/Feature_v2/Base/BaseApiWithDataTest.php` | Builds FX-120-01 through the shared-fixtures holder and restores the snapshot per test. Keeps the `RequiresEmpty*` traits of tables outside the fixture set and the upload cleanup. Opt-out switch for classes that commit (FR-120-07, FR-120-09, FR-120-12). |
+| TI-120-04 | `tests/Support/SharedFixtures.php` (new) | Process-wide holder: build, snapshot, signature, rebuild, release, `owner_id` restore, build counters (FR-120-07, FR-120-09..11, FR-120-13). |
+| TI-120-05 | `tests/AbstractTestCase.php` | Before the test's transaction begins (`setUpTraits()`), asks the holder to ensure the shared fixtures for sharing classes or release them for every other class (FR-120-10, FR-120-11). |
+| TI-120-06 | `tests/LoadedSubscriber.php`, `tests/BootExtension.php`, new PHPUnit subscriber for the end of the run | Empty the guarded tables on suite load; release and print the summary line when the run finishes (FR-120-13). |
 
 ### Telemetry Events
-None. CI timings and the PHPUnit coverage summary are the measurements.
+None. CI timings, the PHPUnit coverage summary, the shared-fixtures STDERR notice and the summary line are the measurements.
 
 ### Fixtures & Sample Data
 | ID | Path | Purpose |
 |----|------|---------|
-| FX-120-01 | `tests/Feature_v2/Base/BaseApiWithDataTest.php` | The shared fixture set: 7 users, 2 user groups, 9 albums (one tag album), 9 photos with size variants, a tag, a palette, 4 access permissions, album statistics and the `owner_id` config. Lifecycle pending Q-120-03. |
+| FX-120-01 | `tests/Feature_v2/Base/BaseApiWithDataTest.php` | The shared fixture set: 7 users, 2 user groups, 9 albums (one tag album), 9 photos with size variants, a tag, a palette, 4 access permissions, album and photo statistics, and the `owner_id` config. Built once per process (FR-120-07). |
 
 ### UI States
 None.
 
 ## Telemetry & Observability
 
-No application telemetry. The plan records, for the baseline and for each increment's pull-request run:
+No application telemetry. The plan records, for the baseline and for the feature's pull-request run:
 - job `created_at`, `started_at` and `completed_at`, and the "Apply tests" step duration;
 - the `OK (N tests, …)` line and the coverage summary of each job;
+- the shared-fixtures summary line of each Feature_v2 job (FR-120-13) and every rebuild notice (FR-120-10);
 - total runner-minutes of the PHP test jobs (baseline 675).
 
 ## Documentation Deliverables
 
-- Roadmap row #120.
-- Knowledge map: a test-infrastructure entry covering the base classes, the trait hooks Laravel calls automatically, and which CI jobs collect coverage.
+- Roadmap row #120, and a backlog row for parallel test processes (N7).
+- Knowledge map: a test-infrastructure entry covering:
+  - the base classes and the trait hooks Laravel calls automatically;
+  - the shared Feature_v2 fixtures and their lifecycle;
+  - which CI jobs collect coverage.
 - [coding-conventions.md](../../../3-reference/coding-conventions.md) "Testing Conventions":
   - never call `setUp<Trait>()`/`tearDown<Trait>()` explicitly;
+  - a Feature_v2 test must not commit;
+  - opt out of the shared fixtures when a test changes the schema;
   - run scoped tests with `XDEBUG_MODE=off` unless debugging.
-- ADR-120-01 for the coverage strategy once Q-120-01 and Q-120-02 are resolved. ADR-120-02 for the fixture lifecycle if Q-120-03 changes it.
+- ADR-120-01 (coverage strategy) and ADR-120-02 (shared Feature_v2 fixtures), both Accepted 2026-11-29.
 
 ## Fixtures & Sample Data
 
-No new sample files. FX-120-01 changes only if Q-120-03 decides so.
+No new sample files. FX-120-01 keeps its content and changes lifecycle (FR-120-07).
 
 ## Spec DSL
 
@@ -151,9 +190,16 @@ ci_configuration:
     path: .github/workflows/php_tests.yml
     matrix_key_order: [test-suite, php-version, sql-versions]
     suite_order: [Feature_v2, Feature_v3, AssistedVision, ImageProcessing, Webshop, Unit, Precomputing, Install]
-    coverage_driver: pending Q-120-01
-    coverage_jobs: pending Q-120-02
+    coverage:
+      sqlite: pcov (pcov.directory=app), clover.xml required, codecov upload
+      mariadb: none (--no-coverage), no upload
+      postgresql: none (--no-coverage), no upload
+    processes_per_job: 1
   - id: CI-120-02
+    path: .github/workflows/CICD.yml
+    job: lang
+    coverage: pcov
+  - id: CI-120-03
     path: phpunit.ci.xml
 test_infrastructure:
   - id: TI-120-01
@@ -164,15 +210,26 @@ test_infrastructure:
     rule: delete files, prune empty directories at depth >= 2, chmod only on mode mismatch
   - id: TI-120-03
     path: tests/Feature_v2/Base/BaseApiWithDataTest.php
-    fixture_lifecycle: pending Q-120-03
+    fixture_lifecycle: once per process, snapshot restored per test, opt-out per class
+  - id: TI-120-04
+    path: tests/Support/SharedFixtures.php
+  - id: TI-120-05
+    path: tests/AbstractTestCase.php
+    hook: setUpTraits() before the transaction
+  - id: TI-120-06
+    path: [tests/LoadedSubscriber.php, tests/BootExtension.php]
 fixtures:
   - id: FX-120-01
     path: tests/Feature_v2/Base/BaseApiWithDataTest.php
+    guarded_tables: [users, user_groups, users_user_groups, tags, base_albums, albums, tag_albums, tag_albums_tags, photos, photo_album, photos_tags, size_variants, palettes, statistics, access_permissions]
+    config: owner_id
 targets:
   feature_v2_step_minutes_max: 30
   workflow_minutes_max: 45
   feature_v2_line_coverage_baseline: 49.09
   feature_v2_line_coverage_tolerance_pp: 1
+  shared_fixture_builds_per_feature_v2_run_max: 10
+  shared_fixture_per_test_overhead_ms_max: 10
 ```
 
 ## Appendix A – Baseline measurements (2026-11-28)
@@ -223,7 +280,7 @@ All tests run inside a transaction that is rolled back, so nothing is committed 
 
 ### A.4 Fixture queries (829 per test)
 
-657 selects, 135 inserts, 37 updates. Most of the selects reload the same relations over and over, for example:
+657 selects, 135 inserts, 37 updates. The inserts go to 15 tables (Appendix D). Most of the selects reload the same relations over and over, for example:
 
 | Count | Query |
 |-------|-------|
@@ -237,13 +294,26 @@ All tests run inside a transaction that is rolled back, so nothing is committed 
 
 `brianium/paratest` ^7.25 is already in `composer.json`. Laravel's parallel testing gives each worker its own database, including for `DatabaseTransactions` (`TestDatabases::ensureSchemaIsUpToDate()`). All workers share `public/uploads/`, so one worker's cleanup would delete another worker's files. GitHub-hosted Linux runners for public repositories have 4 vCPUs.
 
+### A.6 Shared-fixture spike (2026-11-29, PHP 8.4.28)
+
+- `serialize()` of 10 fixture models (users, albums, a photo with its palette, a tag album, a permission, a group, a tag) takes 0.5 ms and gives 86 KB. `unserialize()` in the next test, on a new application instance, takes 0.4 ms and runs 0 queries.
+- The restored models exist, are not dirty, and keep their loaded relations. Two restored copies are independent of each other.
+- Only 4 Feature_v2 test classes do not extend `BaseApiWithDataTest`: `TrackTest`, `AlbumTrackRelationsTest`, `UpTest`, `User/AdminSetupTest`.
+- No Feature_v2 class re-uses a fixture-table `RequiresEmpty*` trait or sets a fake clock before `parent::setUp()`.
+- Schema changes happen in `WebAuthnCredentialMigrationTest` only. `FlushQueue` truncates `jobs`, which commits on MariaDB; `jobs` is not a guarded table.
+
 ## Appendix B – Explicit `RequiresEmpty*` hook calls (FR-120-03)
 
 `tests/Feature_v2/Base/BaseApiWithDataTest.php`, `tests/Feature_v2/Diagnostics/WebAuthnCredentialsCheckTest.php`, `tests/Feature_v2/LandingFeaturedItem/LandingFeaturedItemCrudTest.php`, `tests/Feature_v2/LandingFeaturedItem/LandingFeaturedItemReorderTest.php`, `tests/Feature_v2/LandingLink/LandingLinkBuiltInProtectionTest.php`, `tests/Feature_v2/LandingLink/LandingLinkCrudTest.php`, `tests/Feature_v2/LandingLink/LandingLinkReorderTest.php`, `tests/Feature_v2/LandingPageResource/LandingFeaturedItemsManualTest.php`, `tests/Feature_v2/LandingPageResource/LandingPageContentTest.php`, `tests/Feature_v2/WebAuthnCredentialMigrationTest.php`, `tests/Feature_v2/WebAuthTest.php`, `tests/Feature_v2/Webhook/WebhookDestroyTest.php`, `tests/Feature_v2/Webhook/WebhookIndexTest.php`, `tests/Feature_v2/Webhook/WebhookPatchTest.php`, `tests/Feature_v2/Webhook/WebhookShowTest.php`, `tests/Feature_v2/Webhook/WebhookStoreTest.php`, `tests/Feature_v2/Webhook/WebhookUpdateTest.php`, `tests/Precomputing/Base/BasePrecomputingTest.php`, `tests/Unit/Http/Requests/Album/MoveAlbumsRequestTest.php`, `tests/Unit/Listeners/WebhookListenerTest.php`, `tests/Unit/Models/ColourTest.php`, `tests/Unit/Policies/AlbumQueryPolicyTest.php`, `tests/Unit/Repositories/AlbumRepositoryTest.php`.
 
 ## Appendix C – Investigation log
 
-- 2026-11-28, owner: "how to speed up the tests? Tests feature v2 are taking more than 1.5 h to run." Follow-up questions in the same session: seeded database, splitting Unit and integration, mocking queries, repository refactoring. Answers in N1, N4, FR-120-07 (Q-120-03).
+- 2026-11-28, owner: "how to speed up the tests? Tests feature v2 are taking more than 1.5 h to run." Follow-up questions in the same session: seeded database, splitting Unit and integration, mocking queries, repository refactoring. Answers in N1, N4 and FR-120-07.
 - Read `phpunit.xml`, `phpunit.ci.xml`, `CICD.yml`, `php_tests.yml`, `AbstractTestCase`, `BaseApiTest`, `BaseApiWithDataTest`, the `RequiresEmpty*` traits, and `InteractsWithTestCaseLifecycle::setUpTraits()`.
-- Probe classes, kept outside the repository in the session scratchpad: per-phase timers, per-hook teardown timers, SQLite pragma variant, before-destroy callback timers, `DB::listen` SQL totals, and query grouping.
-- CI data from `gh run view` / `gh api` for run 45723620995 (job and step times, PHPUnit summary, coverage summary).
+- Probe classes, kept outside the repository in the session scratchpad: per-phase timers, per-hook teardown timers, SQLite pragma variant, before-destroy callback timers, `DB::listen` SQL totals, query grouping, and the serialisation spike.
+- CI data from `gh run view` / `gh api` for run 45723620995: job and step times, PHPUnit summary, coverage summary.
+- 2026-11-29, owner answers: Q-120-01 A, Q-120-02 A, Q-120-03 C, Q-120-04 A ("not yet: we are using the same database, this would possibly create inter dependencies").
+
+## Appendix D – Guarded tables (FR-120-07, FR-120-10, FR-120-11)
+
+The tables the fixture build writes to (Appendix A.4): `users`, `user_groups`, `users_user_groups`, `tags`, `base_albums`, `albums`, `tag_albums`, `tag_albums_tags`, `photos`, `photo_album`, `photos_tags`, `size_variants`, `palettes`, `statistics`, `access_permissions`. In `access_permissions`, the rows of the smart albums (`base_album_id` in `SmartAlbumType::values()`) are not part of the fixture set and are never deleted, as in `RequiresEmptyAlbums`. The build also sets the `owner_id` config, which release restores. They are emptied in an order the foreign keys allow, with `albums` by descending `_lft` as in `RequiresEmptyAlbums`.

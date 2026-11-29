@@ -6,14 +6,14 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
-| Q-120-01 | 120 | High | Coverage driver in CI: PCOV (A) or Xdebug (B) | Open | 2026-11-28 | 2026-11-28 |
-| Q-120-02 | 120 | High | Which CI jobs collect coverage: SQLite only (A), all (B), master pushes only (C) | Open | 2026-11-28 | 2026-11-28 |
-| Q-120-03 | 120 | High | Feature_v2 fixture lifecycle ("seeded database"): once per class (A), trim the queries (B), once per process (C) | Open | 2026-11-28 | 2026-11-28 |
-| Q-120-04 | 120 | Medium | Parallel test processes in CI: defer until measured (A), now (B), never (C) | Open | 2026-11-28 | 2026-11-28 |
+| ~~Q-120-01~~ | 120 | High | Coverage driver in CI: PCOV (A) or Xdebug (B) | Resolved (A, owner 2026-11-29, spec FR-120-01, NFR-120-05, ADR-120-01) | 2026-11-28 | 2026-11-29 |
+| ~~Q-120-02~~ | 120 | High | Which CI jobs collect coverage: SQLite only (A), all (B), master pushes only (C) | Resolved (A, owner 2026-11-29, spec FR-120-02, ADR-120-01) | 2026-11-28 | 2026-11-29 |
+| ~~Q-120-03~~ | 120 | High | Feature_v2 fixture lifecycle ("seeded database"): once per class (A), trim the queries (B), once per process (C) | Resolved (C, owner 2026-11-29, spec FR-120-07, FR-120-09..13, NFR-120-07, NFR-120-08, ADR-120-02) | 2026-11-28 | 2026-11-29 |
+| ~~Q-120-04~~ | 120 | Medium | Parallel test processes in CI: defer until measured (A), now (B), never (C) | Resolved (A, owner 2026-11-29: "not yet: we are using the same database", spec N7, FR-120-08, roadmap backlog) | 2026-11-28 | 2026-11-29 |
 
 ## Question Details
 
-### Q-120-01 — Coverage driver in CI
+### ~~Q-120-01~~ — Coverage driver in CI
 
 **Context.** Every PHP test job installs Xdebug (`coverage: xdebug`) and runs PHPUnit with `XDEBUG_MODE=coverage`. On the probe, Xdebug coverage multiplies fixture creation by 11 and the whole probe run by 5.5 (spec Appendix A.2). CI reports line coverage only (`clover.xml` plus the text summary). PCOV is a PHP extension that records line coverage only. `shivammathur/setup-php` installs it with `coverage: pcov`, which also leaves Xdebug unloaded. No Composer change is needed. It is still a change to CI dependencies, so it needs owner approval (NFR-120-05).
 
@@ -25,7 +25,9 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 - Pros: coverage numbers are produced exactly as today.
 - Cons: the jobs that collect coverage stay about 5× slower. NFR-120-01 can then only be reached through Q-120-03 and Q-120-04.
 
-### Q-120-02 — Which CI jobs collect coverage
+Owner selected A on 2026-11-29. Normative outcome: spec FR-120-01, NFR-120-05, ADR-120-01.
+
+### ~~Q-120-02~~ — Which CI jobs collect coverage
 
 **Context.** Coverage is collected and uploaded to Codecov by all 27 PHP test jobs: every suite on SQLite, MariaDB and PostgreSQL. Codecov merges the uploads. The three databases mostly run the same lines; only code that branches on the database driver differs.
 
@@ -41,7 +43,9 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 - Pros: fastest pull requests.
 - Cons: no patch coverage or Codecov status on pull requests. Master runs stay slow.
 
-### Q-120-03 — Feature_v2 fixture lifecycle ("seeded database")
+Owner selected A on 2026-11-29. Normative outcome: spec FR-120-02, ADR-120-01.
+
+### ~~Q-120-03~~ — Feature_v2 fixture lifecycle ("seeded database")
 
 **Context.** `BaseApiWithDataTest::setUp()` rebuilds the same fixture set (FX-120-01) for every test. That is 829 queries: 657 selects (mostly the same relations reloaded), 135 inserts and 37 updates. It costs 0.23 s with Xdebug off and 2.33 s under Xdebug coverage, against 0.03–0.07 s of SQL (spec Appendix A.3, A.4). About 215 classes extend it, 1,391 tests in all. Each test already runs inside a transaction that is rolled back. The `RequiresEmpty*` setup checks assert that the guarded tables are empty before the fixtures are built.
 
@@ -57,7 +61,9 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 - Pros: largest gain. Fixtures are built once per job.
 - Cons: one test that leaks committed state breaks every later class, and failures then depend on test order. It saves only about 50 seconds more than A (215 builds × 0.23 s).
 
-### Q-120-04 — Parallel test processes in CI
+Owner selected C on 2026-11-29. Normative outcome: spec FR-120-07, FR-120-09..13, NFR-120-07, NFR-120-08, ADR-120-02. The order-dependence risk is handled by the integrity check before each sharing test (FR-120-10), the release before every non-sharing test (FR-120-11), the per-class opt-out (FR-120-12), and the cleanup at suite load and at the end of the run (FR-120-13).
+
+### ~~Q-120-04~~ — Parallel test processes in CI
 
 **Context.** `brianium/paratest` ^7.25 is already a dev dependency. `php artisan test --parallel` gives each worker its own database, including for `DatabaseTransactions`. All workers share `public/uploads/`, and `cleanPublicFolders()` deletes every file under it after each test. `LoadedSubscriber` migrates and cleans only the base database. GitHub-hosted Linux runners for public repositories have 4 vCPUs (spec Appendix A.5).
 
@@ -72,3 +78,5 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 **Option C: not pursued.**
 - Pros: simplest.
 - Cons: leaves the largest remaining lever unused if the targets are missed.
+
+Owner selected A on 2026-11-29: "not yet: we are using the same database, this would possibly create inter dependencies." Normative outcome: spec N7, FR-120-08 (one PHPUnit process per job), backlog row in the roadmap. A later feature that takes this up must give each worker its own database and uploads directory, and must decide how the shared fixtures (FR-120-07) are built per worker.
