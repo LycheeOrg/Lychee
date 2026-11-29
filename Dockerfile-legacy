@@ -152,7 +152,7 @@ LABEL org.opencontainers.image.source="https://github.com/LycheeOrg/Lychee"
 LABEL org.opencontainers.image.url="https://lycheeorg.github.io"
 LABEL org.opencontainers.image.documentation="https://lycheeorg.dev/docs"
 LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.base.name="php:8.5-fpm-trixie"
+LABEL org.opencontainers.image.base.name="php:8.6-fpm-trixie"
 
 # Environment variables
 ENV PUID='1000'

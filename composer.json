@@ -41,7 +41,7 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "^8.5",
+        "php": "^8.5.13 || ^8.6",
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-exif": "*",

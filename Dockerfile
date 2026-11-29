@@ -74,6 +74,9 @@ COPY vite.config.ts vite.embed.config.ts tsconfig.json ./
 # When NODE_ENV=development, Vite sets import.meta.env.DEV=true
 RUN npm run build
 
+FROM alpine/git:v2.54.1@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7 AS source
+RUN git clone --revision=892c82d3ae3cbdc88d7949e0bab089f64313ed86 https://github.com/Imagick/imagick /src
+
 # ============================================================================
 # Stage 3: ImageMagick with JPEG XL support + imagick PHP extension
 # ============================================================================
@@ -125,9 +128,10 @@ RUN curl -fsSL -o /build/imagemagick.tar.gz "https://github.com/ImageMagick/Imag
     && cp /etc/ImageMagick-7/policy.xml /opt/imagemagick/etc/ImageMagick-7/policy.xml
 
 WORKDIR /build/imagick
-RUN git clone https://github.com/Imagick/imagick \
-    && cd imagick \
-    && phpize \
+COPY --from=source /src /build/imagick
+
+WORKDIR /build/imagick
+RUN phpize \
     && ./configure --with-imagick=/opt/imagemagick \
     && make -j"$(nproc)" \
     && mkdir -p /opt/imagemagick/php \
@@ -149,7 +153,7 @@ LABEL org.opencontainers.image.source="https://github.com/LycheeOrg/Lychee"
 LABEL org.opencontainers.image.url="https://lycheeorg.github.io"
 LABEL org.opencontainers.image.documentation="https://lycheeorg.dev/docs"
 LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.base.name="dunglas/frankenphp:php8.5-trixie"
+LABEL org.opencontainers.image.base.name="dunglas/frankenphp:php8.6-trixie"
 
 # ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
 COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
