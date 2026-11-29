@@ -27,9 +27,8 @@ class AsyncPaymentRegistry
 	 */
 	private array $gateways = [];
 
-	/**
-	 */
-	public function __construct() {
+	public function __construct()
+	{
 		$this->gateways = [];
 		$payzum = resolve(PayzumAsyncGateway::class);
 		$this->gateways[$payzum->provider()->value] = $payzum;
