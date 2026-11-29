@@ -31,6 +31,11 @@ use Omnipay\Mollie\Message\Response\FetchTransactionResponse;
  */
 class CheckoutService
 {
+	/**
+	 * Client-supplied keys which are forwarded to the payment gateway.
+	 */
+	private const ALLOWED_ADDITIONAL_KEYS = ['card', 'cardToken', 'paymentToken'];
+
 	private GatewayInterface $gateway;
 
 	/**
@@ -242,24 +247,13 @@ class CheckoutService
 			$params['name'] = $order->user->name;
 		}
 
-		// Remove any keys from $additional_data that are already in $params
-		// This ensures that $additional_data does not overwrite existing keys in $params
-		// Fixes that sneaky @5ud0er ;p
-		//
-		// Note that due to case-insensitivity, we convert both the parameter keys and the
-		// additional data keys to lowercase before comparison.
-		$param_keys = array_map(strtolower(...), array_keys($params));
-		$candidate_keys = array_keys($additional_data);
-		foreach ($candidate_keys as $key) {
-			if (in_array(strtolower($key), $param_keys, true)) {
-				unset($additional_data[$key]);
-			}
-		}
+		// Only accept an explicit allow-list of client-supplied keys.
+		// Omnipay maps keys to setters case-insensitively and with underscore/camelCase
+		// normalisation (and has aliasing setters such as amountInteger, notifyUrl, ...),
+		// so a deny-list of trusted keys cannot be made reliable.
+		$additional_data = array_intersect_key($additional_data, array_flip(self::ALLOWED_ADDITIONAL_KEYS));
 
-		// Merge any additional data
-		// We could flip the order of the merge, but we want to make sure that the
-		// additional data does not overwrite existing keys in $params
-		// Better be clear than trying to be smart.
-		return array_merge($params, $additional_data);
+		// Trusted parameters are applied last so they can never be overridden.
+		return array_merge($additional_data, $params);
 	}
 }

@@ -72,6 +72,10 @@ class PocAmountOverrideTest extends BaseCheckoutControllerTest
 					'cvv' => '123',
 				],
 				'amount' => '0.01',
+				'amount_integer' => 1,
+				'return_url' => 'https://evil.example/return',
+				'cancel_url' => 'https://evil.example/cancel',
+				'transaction_id' => 'evil',
 			],
 		]);
 
@@ -86,6 +90,9 @@ class PocAmountOverrideTest extends BaseCheckoutControllerTest
 		// attacker-controlled value, NOT the server-computed order total.
 		self::assertNotSame('0.01', $spy::$captured['amount'], 'Gateway was charged the attacker-controlled amount');
 		self::assertSame($real_total, $spy::$captured['amount'], 'Charged amount differs from the real order total');
+		foreach (['amount_integer', 'return_url', 'cancel_url', 'transaction_id'] as $key) {
+			self::assertArrayNotHasKey($key, $spy::$captured, $key . ' must not be forwarded to the gateway');
+		}
 
 		// fwrite(STDERR, "\n*** PAYMENT AMOUNT TAMPERING CONFIRMED: order worth {$real_total} charged as {$sent_amount} ***\n");
 	}
