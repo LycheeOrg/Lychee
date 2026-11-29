@@ -33,7 +33,10 @@ return [
         'cancel' => 'İptal',
         'create' => 'Oluştur',
         'edit' => 'Düzenle',
+        'header' => 'Yeni kullanıcı grubu ekle',
 
         'error_name_required' => 'Grup adı zorunludur.',
+        'error_create' => 'Kullanıcı grubu oluşturulurken bir hata oluştu.',
+        'error_update' => 'Kullanıcı grubu güncellenirken bir hata oluştu.',
     ],
 ];

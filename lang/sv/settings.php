@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Vissa inställningar har ändrats.',
         'save' => 'Spara',
         'back_to_settings' => 'Tillbaka till grupperade inställningar',
+        'reset_tooltip' => 'Klicka för att återställa!',
+        'version_warning' => 'Vi rekommenderar starkt att du inte ändrar detta värde.',
     ],
     'tool_option' => [
         'disabled' => 'inaktiverad',

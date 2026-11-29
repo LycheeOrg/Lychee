@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Přidat nové přístupové oprávnění',
     'permission_deleted' => 'Oprávnění smazáno!',
     'permission_created' => 'Oprávnění vytvořeno!',
+    'permission_edited' => 'Oprávnění aktualizováno',
     'propagate' => 'Rozšířit',
     'propagate_help' => 'Rozšířit aktuální přístupová oprávnění na všechny potomky<br>(podalba a jejich podalba atd.)',
     'propagate_default' => 'Ve výchozím nastavení jsou existující oprávnění (album–uživatel)<br>aktualizována a chybějící přidána.<br>Další oprávnění, která nejsou v tomto seznamu, zůstanou beze změny.',

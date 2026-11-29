@@ -328,7 +328,7 @@ function save(configKey: string, value: string) {
 			loadSettings();
 		})
 		.catch(() => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: "Failed to save setting.", life: 3000 });
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("admin-dashboard.nsfw_config.save_error"), life: 3000 });
 		});
 }
 
@@ -473,7 +473,7 @@ function fetchPresets() {
 			presetsData.value = response.data;
 		})
 		.catch((e) => {
-			presetsError.value = e.response?.data?.error ?? "Failed to load NSFW configuration.";
+			presetsError.value = e.response?.data?.error ?? trans("admin-dashboard.nsfw_config.load_error");
 			presetsData.value = null;
 		})
 		.finally(() => {

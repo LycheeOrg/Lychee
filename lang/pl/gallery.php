@@ -41,7 +41,7 @@ return [
     'download_album' => 'Wybierz rozdzielczość obrazów dla archiwum ZIP albumu. Jeśli zdjęcie nie ma wybranego wariantu, zostanie użyty oryginał.',
     'downloading_part' => 'Pobieranie części :current / :total',
     'download_error' => 'Pobieranie nie powiodło się',
-    'camera_data' => 'Dane kamery',
+    'camera_data' => 'Data aparatu',
     'album_reserved' => 'Wszelkie prawa zastrzeżone',
     'map' => [
         'error_gpx' => 'Błąd ładowania pliku GPX',
@@ -132,6 +132,8 @@ return [
         'exif' => 'Dane EXIF',
         'description' => 'Opis',
         'date' => 'Data wykonania',
+        'duration_fps' => ':duration przy :fps fps',
+        'shutter_aperture' => ':shutter przy ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Oś czasu',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Kopiuj nazwy wyróżnionych zdjęć do schowka',
         'toggle_touch_select' => 'Przełącz tryb zaznaczania',
         'photo_actions' => 'Akcje zdjęcia',
+        'type_photo' => 'Zdjęcie',
         'no_results' => 'Nie ma tu nic do oglądania',
         'upload' => 'Przesyłanie zdjęć',
         'edit_title' => 'Ustawienia albumu',
@@ -199,6 +202,7 @@ return [
             'download' => 'Pobierz album',
             'share' => 'Udostępnij album',
             'embed' => 'Osadź album',
+            'slideshow' => 'Rozpocznij pokaz slajdów',
             'stats_only_se' => 'Statystyki dostępne w Supporter Edition',
             'edit' => 'Edytuj',
             'save' => 'Zapisz',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Ustaw datę przesłania',
             'set_taken_at' => 'Ustaw datę wykonania',
             'set_taken_at_info' => 'Po ustawieniu wyświetlona zostanie gwiazdka %s wskazująca, że ta data nie jest oryginalną datą EXIF.<br>Zaznacz pole wyboru i zapisz, aby zresetować do oryginalnej daty.',
+            'modify_taken_at' => 'Zmień datę wykonania',
         ],
         'rating' => [
             'header' => 'Ocena',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Nie masz uprawnień do oceniania tego zdjęcia',
             'error_not_found' => 'Nie znaleziono zdjęcia',
         ],
+        'video_unsupported' => 'Twoja przeglądarka nie obsługuje znacznika video.',
+        'pdf_preview' => 'Podgląd PDF',
     ],
     'nsfw' => [
         'header' => 'Wrażliwa zawartość',

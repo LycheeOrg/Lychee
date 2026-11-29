@@ -87,6 +87,8 @@ return [
         'change_detected' => 'Sommige instellingen zijn gewijzigd.',
         'save' => 'Opslaan',
         'back_to_settings' => 'Terug naar gegroepeerde instellingen',
+        'reset_tooltip' => 'Klik om te resetten!',
+        'version_warning' => 'We raden je ten zeerste aan deze waarde niet te wijzigen.',
     ],
     'tool_option' => [
         'disabled' => 'uitgeschakeld',

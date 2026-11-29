@@ -25,6 +25,15 @@ return [
         'missing_fields' => '未入力の項目があります',
         'ldap_managed' => 'ユーザーのログイン情報はLDAPで管理されています。',
     ],
+    'password_input' => [
+        'strength' => 'パスワードの強度',
+        'show' => 'パスワードを表示',
+        'hide' => 'パスワードを隠す',
+        'empty' => 'パスワードを入力してください',
+        'weak' => '弱いパスワード',
+        'medium' => '普通のパスワード',
+        'strong' => '強いパスワード',
+    ],
     'register' => [
         'username_exists' => 'このユーザー名はすでに存在します。',
         'password_mismatch' => 'パスワードが一致しません。',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => '認証情報を更新しました！',
         'credential_registred' => '登録に成功しました！',
         '5_chars' => '5文字以上。',
+        'alias' => 'エイリアス',
     ],
     'preferences' => [
         'header' => '環境設定',

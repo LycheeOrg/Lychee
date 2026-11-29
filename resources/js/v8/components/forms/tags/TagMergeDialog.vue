@@ -33,6 +33,7 @@
 import { sprintf } from "@/utils/sprintf";
 import AlbumService from "@/services/album-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import TagsService from "@/services/tags-service";
 import { ref, watch } from "vue";
 
@@ -54,7 +55,7 @@ const into = ref<App.Http.Resources.Tags.TagResource>(props.into);
 function execute() {
 	TagsService.merge(selected.value.id, into.value.id).then(() => {
 		visible.value = false;
-		toast.add({ severity: "success", summary: "Success", detail: "Tags merged successfully", life: 3000 });
+		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("tags.merged"), life: 3000 });
 		AlbumService.clearCache();
 		emits("merged");
 	});

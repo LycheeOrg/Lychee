@@ -83,6 +83,8 @@ return [
         'legend_approve' => '照片被接受，检测结果会被记录。',
         'legend_mark_album' => '照片所在相册被标记为敏感。',
         'legend_nothing' => '不采取任何操作。',
+        'save_error' => '保存设置失败。',
+        'load_error' => '加载 NSFW 配置失败。',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW 检测结果',

@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Zavřít',
         'cancel' => 'Zrušit',
+        'confirm' => 'Potvrdit',
         'save' => 'Uložit',
         'delete' => 'Smazat',
         'move' => 'Přesunout',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox není nakonfigurován.',
+        'open_picker' => 'Otevřít výběr z Dropboxu',
     ],
     'import_from_link' => [
         'instructions' => 'Pro import zadejte přímý odkaz na fotografii:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Nahrávání',
         'finished' => 'Dokončeno',
         'failed_error' => 'Nahrávání se nezdařilo, server vrátil chybu!',
+        'error' => 'Chyba nahrávání',
+        'server_error' => 'Něco se pokazilo, zkontrolujte logy.',
+        'timeout' => 'Serveru trvalo příliš dlouho, než odpověděl.',
         'apply_watermark' => 'Aplikovat vodoznak',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Zadejte Štítky k této fotografii.',
         'question_multiple' => 'Zadejte Štítky pro všechny vybrané fotografie (celkem %d). Existující štítky budou přepsány.',
+        'press_enter' => 'Každý štítek potvrďte stisknutím klávesy Enter.',
         'no_tags' => 'Žádné Štítky',
         'existing_tags' => 'Stávající štítky:',
         'partial_tags_info' => 'Štítky v závorkách jsou pouze na některých vybraných fotografiích.',

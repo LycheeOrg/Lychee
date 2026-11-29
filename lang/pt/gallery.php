@@ -132,6 +132,8 @@ return [
         'exif' => 'Dados EXIF',
         'description' => 'Descrição',
         'date' => 'Data de captura',
+        'duration_fps' => ':duration a :fps fps',
+        'shutter_aperture' => ':shutter a ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Cronologia',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Copiar nomes das fotos destacadas para a área de transferência',
         'toggle_touch_select' => 'Alternar modo de seleção',
         'photo_actions' => 'Ações da foto',
+        'type_photo' => 'Foto',
         'no_results' => 'Nada para ver aqui',
         'upload' => 'Carregar fotos',
         'edit_title' => 'Definições do álbum',
@@ -199,6 +202,7 @@ return [
             'download' => 'Transferir álbum',
             'share' => 'Partilhar álbum',
             'embed' => 'Incorporar álbum',
+            'slideshow' => 'Iniciar apresentação',
             'stats_only_se' => 'Estatísticas disponíveis na Supporter Edition',
             'edit' => 'Editar',
             'save' => 'Guardar',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Definir data de carregamento',
             'set_taken_at' => 'Definir data de captura',
             'set_taken_at_info' => 'Quando definida, será apresentada uma estrela %s para indicar que esta data não é a data EXIF original.<br>Desmarque a caixa e guarde para repor a data original.',
+            'modify_taken_at' => 'Modificar data de captura',
         ],
         'rating' => [
             'header' => 'Classificação',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Não tem permissão para classificar esta foto',
             'error_not_found' => 'Foto não encontrada',
         ],
+        'video_unsupported' => 'O seu navegador não suporta a etiqueta de vídeo.',
+        'pdf_preview' => 'Pré-visualização do PDF',
     ],
     'nsfw' => [
         'header' => 'Conteúdo sensível',

@@ -23,7 +23,7 @@
 
 				<!-- Suggestions -->
 				<div v-if="face.suggestions.length > 0" class="flex flex-col gap-2">
-					<div class="text-sm font-semibold text-highlighted">Suggestions</div>
+					<div class="text-sm font-semibold text-highlighted">{{ $t("people.assignment.suggestions") }}</div>
 					<div class="flex gap-2 flex-wrap">
 						<UButton
 							v-for="suggestion in face.suggestions"

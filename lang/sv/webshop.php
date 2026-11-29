@@ -202,6 +202,7 @@ return [
         'variant' => 'Variant',
         'duplicateError' => 'Det finns dubblettpriser (samma licenstyp och storleksvariant).',
         'addPrice' => 'Lägg till pris',
+        'price' => 'Pris',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Ett testkortnummer finns i urklipp',

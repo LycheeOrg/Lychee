@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Sluiten',
         'cancel' => 'Annuleren',
+        'confirm' => 'Bevestigen',
         'save' => 'Opslaan',
         'delete' => 'Verwijderen',
         'move' => 'Verplaatsen',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox is niet geconfigureerd.',
+        'open_picker' => 'Dropbox-kiezer openen',
     ],
     'import_from_link' => [
         'instructions' => 'Voer de directe link naar een foto in om deze te importeren:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Uploaden',
         'finished' => 'Klaar',
         'failed_error' => 'Upload mislukt. De server gaf een foutmelding terug!',
+        'error' => 'Uploadfout',
+        'server_error' => 'Er is iets misgegaan, controleer de logs.',
+        'timeout' => 'De server deed er te lang over om te reageren.',
         'apply_watermark' => 'Watermerk toepassen',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Voer uw tags voor deze foto in.',
         'question_multiple' => 'Voer uw tags voor alle %d geselecteerde foto’s in. Bestaande tags worden overschreven.',
+        'press_enter' => 'Druk op Enter om elke tag te bevestigen.',
         'no_tags' => 'Geen Tags',
         'existing_tags' => 'Reeds aanwezige tags:',
         'partial_tags_info' => 'Tags tussen haakjes staan slechts op sommige van de geselecteerde foto’s.',

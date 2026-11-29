@@ -1,7 +1,7 @@
 <template>
 	<UInputNumber
 		v-model="modelValue"
-		placeholder="Price"
+		:placeholder="$t('webshop.pricesInput.price')"
 		:step="0.01"
 		:format-options="{ style: 'currency', currency: props.currency, currencyDisplay: 'symbol' }"
 		class="border-0 w-full border-b hover:border-b-primary focus:border-b-primary"

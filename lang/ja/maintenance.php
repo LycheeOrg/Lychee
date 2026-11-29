@@ -144,6 +144,11 @@ return [
         'select_all' => 'すべて選択',
         'deselect_all' => 'すべて選択解除',
         'selected_count' => ':count 件選択中',
+        'viewer_title' => '写真',
+        'viewer_taken' => '撮影日:',
+        'viewer_unknown' => '不明',
+        'viewer_dimensions' => 'サイズ:',
+        'viewer_load_error' => '写真を読み込めませんでした',
     ],
     'bulk-scan-faces' => [
         'description' => '顔認識のスキャンがまだ行われていない写真が %d 枚見つかりました。<br/>AI Vision サービスが稼働している必要があります。',

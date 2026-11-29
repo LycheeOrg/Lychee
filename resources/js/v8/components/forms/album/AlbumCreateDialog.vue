@@ -39,6 +39,7 @@ import { useAlbumListStore } from "@/stores/AlbumListState";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
 import { onKeyPressed } from "@vueuse/core";
@@ -95,7 +96,7 @@ function create() {
 			router.push(`/gallery/${response.data}`);
 		})
 		.catch((error) => {
-			toast.add({ severity: "error", summary: "Oups", detail: error.message });
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: error.message });
 		});
 }
 

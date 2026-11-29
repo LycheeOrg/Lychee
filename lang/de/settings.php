@@ -87,6 +87,8 @@ return [
         'change_detected' => 'Einige Einstellungen wurden geändert.',
         'save' => 'Speichern',
         'back_to_settings' => 'Zurück zu den gruppierten Einstellungen',
+        'reset_tooltip' => 'Zum Zurücksetzen klicken!',
+        'version_warning' => 'Wir empfehlen dringend, diesen Wert nicht zu ändern.',
     ],
     'tool_option' => [
         'disabled' => 'deaktiviert',

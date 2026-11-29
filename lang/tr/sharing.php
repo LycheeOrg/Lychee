@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Yeni erişim izni ekle',
     'permission_deleted' => 'İzin silindi!',
     'permission_created' => 'İzin oluşturuldu!',
+    'permission_edited' => 'İzin güncellendi',
     'propagate' => 'Yay',
     'propagate_help' => 'Mevcut erişim izinlerini tüm alt öğelere yay<br>(alt albümler ve onların alt albümleri vb.)',
     'propagate_default' => 'Varsayılan olarak mevcut izinler (albüm-kullanıcı)<br>güncellenir ve eksik olanlar eklenir.<br>Bu listede bulunmayan ek izinlere dokunulmaz.',

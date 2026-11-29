@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Fotografia je prijatá, nález je zaznamenaný.',
         'legend_mark_album' => 'Album fotografie je označený ako citlivý.',
         'legend_nothing' => 'Žiadna akcia.',
+        'save_error' => 'Nepodarilo sa uložiť nastavenie.',
+        'load_error' => 'Nepodarilo sa načítať konfiguráciu NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Nálezy NSFW',

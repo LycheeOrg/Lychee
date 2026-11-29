@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => '添加新的访问权限',
     'permission_deleted' => '权限已删除！',
     'permission_created' => '权限已创建！',
+    'permission_edited' => '权限已更新',
     'propagate' => '传播',
     'propagate_help' => '将当前访问权限传播到所有子项<br>（子相册及其各自的子相册等）',
     'propagate_default' => '默认情况下，现有权限（相册-用户）<br>将被更新，并添加缺失的权限。<br>此列表中不存在的其他权限将保持不变。',

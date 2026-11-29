@@ -85,7 +85,7 @@
 							<UIcon name="lucide:chart-scatter" />
 						</a>
 					</UTooltip>
-					<UTooltip v-if="albumStore.config?.is_mod_frame_enabled" text="Frame">
+					<UTooltip v-if="albumStore.config?.is_mod_frame_enabled" :text="$t('left-menu.frame')">
 						<RouterLink
 							:to="{ name: 'frame', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
@@ -100,7 +100,7 @@
 					>
 						<UIcon name="lucide:map" />
 					</RouterLink>
-					<UTooltip v-if="photosStore.photos.length > 0 && is_slideshow_enabled" text="Start slideshow">
+					<UTooltip v-if="photosStore.photos.length > 0 && is_slideshow_enabled" :text="$t('gallery.album.hero.slideshow')">
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 							@click="emits('toggleSlideShow')"

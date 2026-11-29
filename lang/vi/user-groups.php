@@ -33,7 +33,10 @@ return [
         'cancel' => 'Hủy',
         'create' => 'Tạo',
         'edit' => 'Sửa',
+        'header' => 'Thêm nhóm người dùng mới',
 
         'error_name_required' => 'Tên nhóm là bắt buộc.',
+        'error_create' => 'Đã xảy ra lỗi khi tạo nhóm người dùng.',
+        'error_update' => 'Đã xảy ra lỗi khi cập nhật nhóm người dùng.',
     ],
 ];

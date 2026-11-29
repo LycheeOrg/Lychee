@@ -1,7 +1,7 @@
 <template>
 	<UModal v-model:open="visible" :dismissible="true">
 		<template #header>
-			<span class="font-bold">Add New User Group</span>
+			<span class="font-bold">{{ $t("user-groups.create.header") }}</span>
 		</template>
 		<template #body>
 			<form @submit.prevent="submitForm">
@@ -86,7 +86,7 @@ function submitForm() {
 
 function createGroup() {
 	if (name.value === undefined || name.value.trim() === "") {
-		error.value = trans("user-groups.create.name_required");
+		error.value = trans("user-groups.create.error_name_required");
 		return;
 	}
 
@@ -106,7 +106,7 @@ function createGroup() {
 			});
 		})
 		.catch((err) => {
-			error.value = err.response?.data?.message || "An error occurred while creating the user group.";
+			error.value = err.response?.data?.message || trans("user-groups.create.error_create");
 		});
 }
 
@@ -116,7 +116,7 @@ function updateGroup() {
 	}
 
 	if (name.value === undefined || name.value.trim() === "") {
-		error.value = trans("user-groups.create.name_required");
+		error.value = trans("user-groups.create.error_name_required");
 		return;
 	}
 
@@ -130,7 +130,7 @@ function updateGroup() {
 			error.value = undefined;
 		})
 		.catch((err) => {
-			error.value = err.response?.data?.message || "An error occurred while updating the user group.";
+			error.value = err.response?.data?.message || trans("user-groups.create.error_update");
 		});
 }
 

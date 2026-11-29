@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF 数据',
         'description' => '描述',
         'date' => '拍摄日期',
+        'duration_fps' => ':duration，:fps fps',
+        'shutter_aperture' => ':shutter，ƒ / :aperture',
     ],
     'timeline' => [
         'title' => '时间线',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => '复制已标星照片名称到剪贴板',
         'toggle_touch_select' => '切换选择模式',
         'photo_actions' => '照片操作',
+        'type_photo' => '照片',
         'no_results' => '这里什么都没有',
         'upload' => '上传照片',
         'edit_title' => '相册设置',
@@ -199,6 +202,7 @@ return [
             'download' => '下载相册',
             'share' => '分享相册',
             'embed' => '嵌入相册',
+            'slideshow' => '开始幻灯片',
             'stats_only_se' => '统计功能仅在支持者版本中可用',
             'edit' => '编辑',
             'save' => '保存',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => '设置上传日期',
             'set_taken_at' => '设置拍摄日期',
             'set_taken_at_info' => '设置后，将显示星号 %s 表示此日期不是原始 EXIF 日期。<br>取消选中复选框并保存以重置为原始日期。',
+            'modify_taken_at' => '修改拍摄日期',
         ],
         'rating' => [
             'header' => '评分',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => '您没有权限为此照片评分',
             'error_not_found' => '未找到照片',
         ],
+        'video_unsupported' => '您的浏览器不支持 video 标签。',
+        'pdf_preview' => 'PDF 预览',
     ],
     'nsfw' => [
         'header' => '敏感内容',

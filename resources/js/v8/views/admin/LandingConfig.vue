@@ -830,11 +830,11 @@ const selectedLayout = computed<Option<App.Enum.LandingLayoutType> | undefined>(
 const isSingleScreenLayout = computed(() => draft.landing_layout === "classic" || draft.landing_layout === "meridian");
 
 const positionOptions: Option<App.Enum.LandingTextPosition>[] = [
-	{ label: "Top left", value: "top_left" },
-	{ label: "Top right", value: "top_right" },
-	{ label: "Bottom left", value: "bottom_left" },
-	{ label: "Bottom right", value: "bottom_right" },
-	{ label: "Center", value: "center" },
+	{ label: trans("landing_config.cta_position_options.top-left"), value: "top_left" },
+	{ label: trans("landing_config.cta_position_options.top-right"), value: "top_right" },
+	{ label: trans("landing_config.cta_position_options.bottom-left"), value: "bottom_left" },
+	{ label: trans("landing_config.cta_position_options.bottom-right"), value: "bottom_right" },
+	{ label: trans("landing_config.cta_position_options.center"), value: "center" },
 ];
 const selectedPosition = computed<Option<App.Enum.LandingTextPosition> | undefined>({
 	get: () => positionOptions.find((o) => o.value === draft.hero_text_position),

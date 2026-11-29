@@ -27,7 +27,7 @@
 							v-model="formData.cardMonth"
 							:items="months"
 							class="w-full"
-							placeholder="Month"
+							:placeholder="$t('webshop.cardForm.month')"
 							@focus="onFocus('cardMonth')"
 							@update:model-value="updated"
 						/>
@@ -35,7 +35,7 @@
 							v-model="formData.cardYear"
 							:items="years"
 							class="w-full"
-							placeholder="Year"
+							:placeholder="$t('webshop.cardForm.year')"
 							@focus="onFocus('cardYear')"
 							@update:model-value="updated"
 						/>

@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Niektoré nastavenia sa zmenili.',
         'save' => 'Uložiť',
         'back_to_settings' => 'Späť na zoskupené nastavenia',
+        'reset_tooltip' => 'Kliknite pre obnovenie!',
+        'version_warning' => 'Dôrazne odporúčame túto hodnotu nemeniť.',
     ],
     'tool_option' => [
         'disabled' => 'vypnuté',

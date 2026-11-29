@@ -202,6 +202,7 @@ return [
         'variant' => 'Biến thể',
         'duplicateError' => 'Có giá bị trùng lặp (cùng loại giấy phép và biến thể kích thước).',
         'addPrice' => 'Thêm giá',
+        'price' => 'Giá',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Số thẻ giả đã có trong bộ nhớ tạm',

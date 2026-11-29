@@ -144,6 +144,11 @@ return [
         'select_all' => 'Vybrať všetko',
         'deselect_all' => 'Zrušiť výber',
         'selected_count' => 'Vybrané: :count',
+        'viewer_title' => 'Fotografia',
+        'viewer_taken' => 'Nasnímané:',
+        'viewer_unknown' => 'Neznáme',
+        'viewer_dimensions' => 'Rozmery:',
+        'viewer_load_error' => 'Nepodarilo sa načítať fotografiu',
     ],
     'bulk-scan-faces' => [
         'description' => 'Nájdených %d fotografií, ktoré ešte neboli skenované na rozpoznávanie tvárí.<br/>Vyžaduje spustenú službu AI Vision.',

@@ -88,6 +88,8 @@ return [
         'change_detected' => '部分設定已變更。',
         'save' => '儲存',
         'back_to_settings' => '返回分組設定',
+        'reset_tooltip' => '點擊以重設！',
+        'version_warning' => '強烈建議不要修改此值。',
     ],
     'tool_option' => [
         'disabled' => '已停用',

@@ -33,7 +33,10 @@ return [
         'cancel' => 'Anuluj',
         'create' => 'Utwórz',
         'edit' => 'Edytuj',
+        'header' => 'Dodaj nową grupę użytkowników',
 
         'error_name_required' => 'Nazwa grupy jest wymagana.',
+        'error_create' => 'Wystąpił błąd podczas tworzenia grupy użytkowników.',
+        'error_update' => 'Wystąpił błąd podczas aktualizowania grupy użytkowników.',
     ],
 ];

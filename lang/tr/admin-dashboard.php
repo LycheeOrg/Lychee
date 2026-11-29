@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Fotoğraf kabul edilir, bulgu kaydedilir.',
         'legend_mark_album' => 'Fotoğrafın albümü hassas olarak işaretlenir.',
         'legend_nothing' => 'Hiçbir işlem yapılmaz.',
+        'save_error' => 'Ayar kaydedilemedi.',
+        'load_error' => 'NSFW yapılandırması yüklenemedi.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW bulguları',

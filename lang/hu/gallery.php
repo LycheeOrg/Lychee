@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF adatok',
         'description' => 'Leírás',
         'date' => 'Készítés dátuma',
+        'duration_fps' => ':duration, :fps fps',
+        'shutter_aperture' => ':shutter, ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Idővonal',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Kiemelt fényképek nevének másolása a vágólapra',
         'toggle_touch_select' => 'Kijelölési mód be/ki',
         'photo_actions' => 'Fényképműveletek',
+        'type_photo' => 'Fénykép',
         'no_results' => 'Itt nincs semmi látnivaló',
         'upload' => 'Fényképek feltöltése',
         'edit_title' => 'Album beállításai',
@@ -199,6 +202,7 @@ return [
             'download' => 'Album letöltése',
             'share' => 'Album megosztása',
             'embed' => 'Album beágyazása',
+            'slideshow' => 'Diavetítés indítása',
             'stats_only_se' => 'A statisztikák a Supporter Editionben érhetők el',
             'edit' => 'Szerkesztés',
             'save' => 'Mentés',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Feltöltési dátum beállítása',
             'set_taken_at' => 'Készítési dátum beállítása',
             'set_taken_at_info' => 'Beállítás esetén egy %s csillag jelzi, hogy ez a dátum nem az eredeti EXIF dátum.<br>Az eredeti dátum visszaállításához törölje a jelölőnégyzet bejelölését, majd mentsen.',
+            'modify_taken_at' => 'Készítési dátum módosítása',
         ],
         'rating' => [
             'header' => 'Értékelés',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Nincs jogosultsága a fénykép értékeléséhez',
             'error_not_found' => 'A fénykép nem található',
         ],
+        'video_unsupported' => 'A böngészője nem támogatja a video címkét.',
+        'pdf_preview' => 'PDF-előnézet',
     ],
     'nsfw' => [
         'header' => 'Érzékeny tartalom',

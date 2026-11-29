@@ -202,6 +202,7 @@ return [
         'variant' => 'Variante',
         'duplicateError' => 'Existem preços duplicados (mesmo tipo de licença e variante de tamanho).',
         'addPrice' => 'Adicionar preço',
+        'price' => 'Preço',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Número de cartão fictício disponível na área de transferência',

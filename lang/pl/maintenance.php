@@ -145,6 +145,11 @@ return [
         'select_all' => 'Zaznacz wszystko',
         'deselect_all' => 'Odznacz wszystko',
         'selected_count' => 'Zaznaczono: :count',
+        'viewer_title' => 'Zdjęcie',
+        'viewer_taken' => 'Wykonano:',
+        'viewer_unknown' => 'Nieznana',
+        'viewer_dimensions' => 'Wymiary:',
+        'viewer_load_error' => 'Nie udało się wczytać zdjęcia',
     ],
     'bulk-scan-faces' => [
         'description' => 'Znaleziono zdjęcia, które nie zostały jeszcze przeskanowane pod kątem rozpoznawania twarzy: %d.<br/>Wymaga uruchomionej usługi AI Vision.',

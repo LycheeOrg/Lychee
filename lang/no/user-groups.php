@@ -33,7 +33,10 @@ return [
         'cancel' => 'Avbryt',
         'create' => 'Opprett',
         'edit' => 'Rediger',
+        'header' => 'Legg til ny brukergruppe',
 
         'error_name_required' => 'Gruppenavn er påkrevd.',
+        'error_create' => 'Det oppstod en feil under oppretting av brukergruppen.',
+        'error_update' => 'Det oppstod en feil under oppdatering av brukergruppen.',
     ],
 ];

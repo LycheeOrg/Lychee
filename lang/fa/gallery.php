@@ -132,6 +132,8 @@ return [
         'exif' => 'داده‌های EXIF',
         'description' => 'توضیحات',
         'date' => 'تاریخ ثبت',
+        'duration_fps' => ':duration با :fps fps',
+        'shutter_aperture' => ':shutter در ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'خط زمانی',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'کپی نام عکس‌های ستاره‌دار در کلیپ‌بورد',
         'toggle_touch_select' => 'تغییر حالت انتخاب',
         'photo_actions' => 'عملیات عکس',
+        'type_photo' => 'عکس',
         'no_results' => 'اینجا چیزی برای نمایش نیست',
         'upload' => 'بارگذاری عکس‌ها',
         'edit_title' => 'تنظیمات آلبوم',
@@ -199,6 +202,7 @@ return [
             'download' => 'دانلود آلبوم',
             'share' => 'اشتراک‌گذاری آلبوم',
             'embed' => 'جاسازی آلبوم',
+            'slideshow' => 'شروع نمایش اسلاید',
             'stats_only_se' => 'آمار فقط در نسخه حامیان در دسترس است',
             'edit' => 'ویرایش',
             'save' => 'ذخیره',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'تنظیم تاریخ بارگذاری',
             'set_taken_at' => 'تنظیم تاریخ ثبت',
             'set_taken_at_info' => 'در صورت تنظیم، یک ستاره %s نمایش داده می‌شود تا نشان دهد این تاریخ، تاریخ اصلی EXIF نیست.<br>برای بازنشانی به تاریخ اصلی، تیک را بردارید و ذخیره کنید.',
+            'modify_taken_at' => 'تغییر تاریخ ثبت',
         ],
         'rating' => [
             'header' => 'امتیاز',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'شما اجازه امتیازدهی به این عکس را ندارید',
             'error_not_found' => 'عکس یافت نشد',
         ],
+        'video_unsupported' => 'مرورگر شما از تگ ویدیو پشتیبانی نمی‌کند.',
+        'pdf_preview' => 'پیش‌نمایش PDF',
     ],
     'nsfw' => [
         'header' => 'محتوای حساس',

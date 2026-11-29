@@ -9,6 +9,7 @@ return [
     */
         'close' => 'Stäng',
         'cancel' => 'Avbryt',
+        'confirm' => 'Bekräfta',
         'save' => 'Spara',
         'delete' => 'Radera',
         'move' => 'Flytta',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox är inte konfigurerat.',
+        'open_picker' => 'Öppna Dropbox-väljaren',
     ],
     'import_from_link' => [
         'instructions' => 'Ange direktlänken till ett foto för att importera det:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Laddar upp',
         'finished' => 'Slutfört',
         'failed_error' => 'Uppladdningen misslyckades. Servern returnerade ett fel!',
+        'error' => 'Uppladdningsfel',
+        'server_error' => 'Något gick fel, kontrollera loggarna.',
+        'timeout' => 'Servern tog för lång tid att svara.',
         'apply_watermark' => 'Lägg till vattenstämpel',
     ],
     'camera' => [
@@ -251,6 +256,7 @@ return [
     'photo_tags' => [
         'question' => 'Ange taggar för det här fotot.',
         'question_multiple' => 'Ange taggar för alla %d markerade foton. Befintliga taggar skrivs över.',
+        'press_enter' => 'Tryck på Enter för att bekräfta varje tagg.',
         'no_tags' => 'Inga taggar',
         'existing_tags' => 'Befintliga taggar:',
         'partial_tags_info' => 'Taggar inom parentes finns bara på vissa av de valda bilderna.',

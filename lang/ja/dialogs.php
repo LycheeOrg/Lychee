@@ -9,6 +9,7 @@ return [
     */
         'close' => '閉じる',
         'cancel' => 'キャンセル',
+        'confirm' => '確認',
         'save' => '保存',
         'delete' => '削除',
         'move' => '移動',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox が設定されていません。',
+        'open_picker' => 'Dropbox ピッカーを開く',
     ],
     'import_from_link' => [
         'instructions' => 'インポートする写真の直接リンクを入力してください：',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'アップロード中',
         'finished' => '完了',
         'failed_error' => 'アップロードに失敗しました。サーバーがエラーを返しました！',
+        'error' => 'アップロードエラー',
+        'server_error' => '問題が発生しました。ログを確認してください。',
+        'timeout' => 'サーバーの応答に時間がかかりすぎました。',
         'apply_watermark' => '透かしを適用',
     ],
     'camera' => [
@@ -251,6 +256,7 @@ return [
     'photo_tags' => [
         'question' => 'この写真のタグを入力してください。',
         'question_multiple' => '選択した %d 枚の写真すべてのタグを入力してください。既存のタグは上書きされます。',
+        'press_enter' => '各タグは Enter キーで確定してください。',
         'no_tags' => 'タグなし',
         'existing_tags' => '既存のタグ:',
         'partial_tags_info' => '括弧内のタグは、選択した写真の一部にのみ設定されています。',

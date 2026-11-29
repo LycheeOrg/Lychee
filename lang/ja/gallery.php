@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIFデータ',
         'description' => '説明',
         'date' => '撮影日',
+        'duration_fps' => ':duration（:fps fps）',
+        'shutter_aperture' => ':shutter、ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'タイムライン',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'スター付き写真の名前をクリップボードにコピー',
         'toggle_touch_select' => '選択モードの切り替え',
         'photo_actions' => '写真の操作',
+        'type_photo' => '写真',
         'no_results' => '表示するものはありません',
         'upload' => '写真をアップロード',
         'edit_title' => 'アルバム設定',
@@ -199,6 +202,7 @@ return [
             'download' => 'アルバムをダウンロード',
             'share' => 'アルバムを共有',
             'embed' => 'アルバムを埋め込む',
+            'slideshow' => 'スライドショーを開始',
             'stats_only_se' => '統計情報はサポーターエディションで利用できます',
             'edit' => '編集',
             'save' => '保存',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'アップロード日を設定',
             'set_taken_at' => '撮影日を設定',
             'set_taken_at_info' => '設定すると、この日付が元のEXIF日付ではないことを示す星 %s が表示されます。<br>チェックを外して保存すると、元の日付に戻ります。',
+            'modify_taken_at' => '撮影日を変更',
         ],
         'rating' => [
             'header' => '評価',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'この写真を評価する権限がありません',
             'error_not_found' => '写真が見つかりません',
         ],
+        'video_unsupported' => 'お使いのブラウザーは video タグに対応していません。',
+        'pdf_preview' => 'PDF プレビュー',
     ],
     'nsfw' => [
         'header' => 'センシティブなコンテンツ',

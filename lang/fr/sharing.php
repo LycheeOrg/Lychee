@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Ajouter une nouvelle autorisation d’accès',
     'permission_deleted' => 'Autorisation supprimée !',
     'permission_created' => 'Autorisation créée !',
+    'permission_edited' => 'Autorisation mise à jour',
     'propagate' => 'Propager',
     'propagate_help' => 'Propager les autorisations d’accès actuelles à tous les descendants<br>(sous-albums et leurs sous-albums, etc.)',
     'propagate_default' => 'Par défaut, les autorisations existantes (album-utilisateur)<br>sont mises à jour et les absentes ajoutées.<br>Les autorisations supplémentaires non présentes dans cette liste sont laissées telles quelles.',
