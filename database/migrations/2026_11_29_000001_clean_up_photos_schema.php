@@ -103,7 +103,7 @@ return new class() extends Migration {
 	 * Rename a photo sorting value in the global config (value and allowed range)
 	 * and in the per-album photo sorting.
 	 */
-	public function renameSortingValue(string $from, string $to): void
+	private function renameSortingValue(string $from, string $to): void
 	{
 		$config = DB::table('configs')->where('key', '=', self::SORTING_CONFIG)->first(['type_range']);
 		if ($config !== null) {
