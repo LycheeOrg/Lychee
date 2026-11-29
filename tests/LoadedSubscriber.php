@@ -15,6 +15,7 @@ use LycheeVerify\Contract\VerifyInterface;
 use LycheeVerify\Verify;
 use PHPUnit\Event\TestSuite\Loaded;
 use PHPUnit\Event\TestSuite\LoadedSubscriber as LoadedSubscriberInterface;
+use Tests\Support\SharedFixtures;
 
 final class LoadedSubscriber implements LoadedSubscriberInterface
 {
@@ -39,6 +40,10 @@ final class LoadedSubscriber implements LoadedSubscriberInterface
 			User::truncate();
 			\Illuminate\Support\Facades\DB::statement('PRAGMA foreign_keys = ON');
 		}
+
+		// The shared Feature_v2 fixtures are committed: a run interrupted before its end (Ctrl-C, fatal error)
+		// leaves them behind. Remove them before the first test (Feature 120, FR-120-13).
+		SharedFixtures::wipe();
 
 		HandleExceptions::flushState();
 	}

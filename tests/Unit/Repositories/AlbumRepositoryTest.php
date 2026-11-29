@@ -48,10 +48,12 @@ use Tests\Traits\RequiresEmptyUsers;
  */
 class AlbumRepositoryTest extends AbstractTestCase
 {
-	use RequiresEmptyUsers;
-	use RequiresEmptyAlbums;
+	// No DatabaseTransactions here: rows are committed, so the order matters. Laravel runs the
+	// tearDown<Trait>() hooks in `use` order, children before parents (Feature 120, FR-120-03).
 	use RequiresEmptyPhotos;
+	use RequiresEmptyAlbums;
 	use RequiresEmptyTags;
+	use RequiresEmptyUsers;
 
 	protected User $user;
 	protected Album $parentAlbum;
@@ -61,10 +63,6 @@ class AlbumRepositoryTest extends AbstractTestCase
 	{
 		parent::setUp();
 		config(['features.enable-caching' => true]);
-		$this->setUpRequiresEmptyUsers();
-		$this->setUpRequiresEmptyAlbums();
-		$this->setUpRequiresEmptyPhotos();
-		$this->setUpRequiresEmptyTags();
 
 		$this->user = User::factory()->may_upload()->create();
 		$this->parentAlbum = Album::factory()->as_root()->owned_by($this->user)->create();
@@ -88,11 +86,6 @@ class AlbumRepositoryTest extends AbstractTestCase
 		DB::table('faces')->delete();
 		DB::table('person_albums_persons')->delete();
 		DB::table('persons')->delete();
-
-		$this->tearDownRequiresEmptyPhotos();
-		$this->tearDownRequiresEmptyAlbums();
-		$this->tearDownRequiresEmptyTags();
-		$this->tearDownRequiresEmptyUsers();
 
 		parent::tearDown();
 	}

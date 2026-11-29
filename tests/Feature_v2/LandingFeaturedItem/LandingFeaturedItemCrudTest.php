@@ -26,18 +26,6 @@ class LandingFeaturedItemCrudTest extends BaseApiWithDataTest
 {
 	use RequiresEmptyLandingFeaturedItems;
 
-	public function setUp(): void
-	{
-		parent::setUp();
-		$this->setUpRequiresEmptyLandingFeaturedItems();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyLandingFeaturedItems();
-		parent::tearDown();
-	}
-
 	public function testStoreRequiresAuthentication(): void
 	{
 		$album = Album::factory()->as_root()->owned_by($this->admin)->create();

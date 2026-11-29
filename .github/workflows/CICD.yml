@@ -292,7 +292,9 @@ jobs:
         with:
           php-version: 8.4
           extensions: bcmath, curl, dom, gd, imagick, json, libxml, mbstring, pcntl, pdo, pdo_sqlite, sqlite3, zip
-          coverage: xdebug
+          # Same coverage driver as the PHP test jobs (ADR-120-01).
+          coverage: pcov
+          ini-values: pcov.directory=app
           tools: pecl, composer
 
       - name: Install Composer dependencies
@@ -309,7 +311,7 @@ jobs:
           php artisan migrate
 
       - name: Apply Language tests
-        run: XDEBUG_MODE=coverage vendor/bin/phpunit --configuration phpunit.ci.xml --testsuite Unit --filter Lang
+        run: vendor/bin/phpunit --configuration phpunit.ci.xml --testsuite Unit --filter Lang
 
   dist:
     name: 2️⃣ PHP dist

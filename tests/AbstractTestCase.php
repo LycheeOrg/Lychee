@@ -33,6 +33,7 @@ use function Safe\json_decode;
 use function Safe\set_time_limit;
 use function Safe\tempnam;
 use Tests\Constants\TestConstants;
+use Tests\Support\SharedFixtures;
 use Tests\Traits\CatchFailures;
 
 abstract class AbstractTestCase extends BaseTestCase
@@ -61,6 +62,43 @@ abstract class AbstractTestCase extends BaseTestCase
 		}
 
 		parent::setUp();
+	}
+
+	/**
+	 * Whether this class runs on the shared fixtures, built once per PHPUnit process
+	 * (Feature 120, ADR-120-02). Feature_v2's `BaseApiWithDataTest` says yes.
+	 */
+	protected static function sharesFixtures(): bool
+	{
+		return false;
+	}
+
+	/**
+	 * Creates the shared fixtures and returns them by name. Only called when {@see sharesFixtures()} is true.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected static function buildSharedFixtures(): array
+	{
+		throw new \LogicException(static::class . ' shares fixtures but does not build them.');
+	}
+
+	/**
+	 * Laravel begins the test's transaction in `setUpTraits()`. The shared fixtures are committed, so they are
+	 * built (or checked and rebuilt) before that for a sharing class, and released for every other class.
+	 *
+	 * @return array<class-string,class-string>
+	 */
+	protected function setUpTraits()
+	{
+		if (static::sharesFixtures()) {
+			$key = (new \ReflectionMethod(static::class, 'buildSharedFixtures'))->getDeclaringClass()->getName();
+			SharedFixtures::ensure($key, static::buildSharedFixtures(...), static::class . '::' . $this->name());
+		} else {
+			SharedFixtures::release();
+		}
+
+		return parent::setUpTraits();
 	}
 
 	/**

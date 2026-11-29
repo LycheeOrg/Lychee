@@ -17,8 +17,9 @@ final class BootExtension implements PhpunitExtension
 {
 	public function bootstrap(Configuration $configuration, EventFacade $facade, ParameterCollection $parameters): void
 	{
-		$facade->registerSubscriber(
-			new LoadedSubscriber()
+		$facade->registerSubscribers(
+			new LoadedSubscriber(),
+			new FinishedSubscriber(),
 		);
 	}
 }

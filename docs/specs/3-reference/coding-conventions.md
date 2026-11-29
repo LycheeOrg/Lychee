@@ -296,6 +296,12 @@ The frontend has two trees. **v8** is everything under `resources/js/v8/`. **v7*
 
 - **No mocking:** Do not mock the database in tests.
 - **SQLite test database:** Tests run against the SQLite file `database/database.sqlite` (configured in `phpunit.xml`), not the development database. Changes are rolled back via the `DatabaseTransactions` trait.
+- **Trait hooks:** Laravel calls `setUp<Trait>()` and `tearDown<Trait>()` for every trait a test uses. Never call them yourself: they would run twice (`Tests\Unit\Testing\RequiresEmptyHooksTest` fails on explicit calls). A class without `DatabaseTransactions` commits its rows, so list its `RequiresEmpty*` traits children first (photos before albums before users).
+- **Shared fixtures:** classes extending `Tests\Feature_v2\Base\BaseApiWithDataTest` share fixtures built once per PHPUnit process (ADR-120-02).
+  - Change them inside the test only: every test is rolled back, and gets its own copies of `$this->admin`, `$this->album1`, and the other fixture models.
+  - A test must not commit. A test that cannot avoid it, for example because it changes the schema (an implicit commit on MySQL/MariaDB), sets `protected static bool $share_fixtures = false;`.
+  - A rebuild notice on STDERR (`Shared fixtures rebuilt before …`) names a test that committed: fix that test.
+- **Xdebug:** run scoped tests with `XDEBUG_MODE=off` unless you are debugging (the `make test_*` targets do). Xdebug's default `develop` mode makes tests about 1.5× slower.
 
 ## Documentation Conventions
 

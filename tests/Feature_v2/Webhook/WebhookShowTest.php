@@ -35,16 +35,9 @@ class WebhookShowTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebhooks();
 		Config::set('features.webhook', true);
 
 		$this->webhook = Webhook::factory()->onPhotoAdd()->jsonFormat()->create();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyWebhooks();
-		parent::tearDown();
 	}
 
 	public function testShowRequiresAuthentication(): void

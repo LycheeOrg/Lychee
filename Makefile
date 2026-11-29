@@ -1,5 +1,10 @@
 .PHONY: dist-gen dist-clean dist clean test formatting phpstan
 
+# Xdebug slows PHP down even without coverage (`develop` mode about 1.5x). The test targets run
+# with it off unless the caller sets XDEBUG_MODE, for example `XDEBUG_MODE=debug make test_v2`.
+XDEBUG_MODE ?= off
+export XDEBUG_MODE
+
 composer:
 	rm -r vendor  2> /dev/null || true
 	composer install --prefer-dist --no-dev

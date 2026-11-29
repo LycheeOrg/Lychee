@@ -66,13 +66,11 @@ class WebAuthTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebAuthnCredentials();
 		config(['app.url' => 'https://localhost', 'webauthn.relying_party.id' => null, 'webauthn.challenge.timeout' => 60]);
 	}
 
 	public function tearDown(): void
 	{
-		$this->tearDownRequiresEmptyWebAuthnCredentials();
 		Session::flush();
 		parent::tearDown();
 	}

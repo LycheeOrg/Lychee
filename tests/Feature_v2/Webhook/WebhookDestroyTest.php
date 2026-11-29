@@ -35,16 +35,9 @@ class WebhookDestroyTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->setUpRequiresEmptyWebhooks();
 		Config::set('features.webhook', true);
 
 		$this->webhook = Webhook::factory()->onPhotoAdd()->create();
-	}
-
-	public function tearDown(): void
-	{
-		$this->tearDownRequiresEmptyWebhooks();
-		parent::tearDown();
 	}
 
 	public function testDestroyRequiresAuthentication(): void

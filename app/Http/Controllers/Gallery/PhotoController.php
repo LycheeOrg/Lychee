@@ -434,7 +434,6 @@ class PhotoController extends Controller
 			$existing_tags->each(function (Tag $tag) use ($photo_ids): void {
 				$tag->photos()->syncWithoutDetaching($photo_ids);
 			});
-			DB::commit();
 		});
 		PhotoTagsChanged::dispatch($photo_ids->all(), array_values(array_unique([...$old_tag_ids, ...$existing_tags->pluck('id')->all()])));
 
