@@ -11,6 +11,7 @@ Open questions for [Feature 120](spec.md). Log every high- and medium-impact que
 | ~~Q-120-03~~ | 120 | High | Feature_v2 fixture lifecycle ("seeded database"): once per class (A), trim the queries (B), once per process (C) | Resolved (C, owner 2026-11-29, spec FR-120-07, FR-120-09..13, NFR-120-07, NFR-120-08, ADR-120-02) | 2026-11-28 | 2026-11-29 |
 | ~~Q-120-04~~ | 120 | Medium | Parallel test processes in CI: defer until measured (A), now (B), never (C) | Resolved (A, owner 2026-11-29: "not yet: we are using the same database", spec N7, FR-120-08, roadmap backlog) | 2026-11-28 | 2026-11-29 |
 | ~~Q-120-05~~ | 120 | High | Which suites share the fixtures: every subclass of the Feature_v2 base (A), Feature_v2 and Feature_v3 (B), Feature_v2 only (C) | Resolved (A, owner 2026-11-29, spec N5, FR-120-07, NFR-120-07, ADR-120-02) | 2026-11-29 | 2026-11-29 |
+| ~~Q-120-06~~ | 120 | High | Stray `DB::commit()` in `PhotoController::tags()` commits the test transaction: fix the app (A), rely on the signature (B), opt out the classes (C) | Resolved (A, owner 2026-11-29, spec FR-120-14, N6, S-120-21, ADR-120-02) | 2026-11-29 | 2026-11-29 |
 
 ## Question Details
 
@@ -116,3 +117,37 @@ Spec N5 assumed the other suites had their own fixtures; they do not. Switching 
 - Cons: Feature_v3 (up to 55 min) likely becomes the longest job, and NFR-120-02 is probably out of reach. Two lifecycles under one base class.
 
 Owner selected A on 2026-11-29. Normative outcome: spec N5 (narrowed to fixture contents), FR-120-07 (every subclass of the Feature_v2 base shares, opted-out classes excepted), NFR-120-07 (builds per job), Test Strategy (sweep over six suites), ADR-120-02 §1.
+
+### ~~Q-120-06~~ — Stray `DB::commit()` in `PhotoController::tags()`
+
+**Context.** The first CI run on PR #5027 (run 46302962071) failed on MariaDB: Feature_v2 took 2 min 55 s (against 67 min) with 2 errors and 5 failures, all in `tests/Feature_v2/Tags/`. They reproduce locally against MariaDB 11.4 in a container. The other jobs were cancelled by fail-fast; those that finished took 2–4 minutes (Feature_v3 4.0 min against 37–55 min).
+
+Cause:
+- `PhotoController::tags()` (`app/Http/Controllers/Gallery/PhotoController.php:437`) calls `DB::commit()` inside a `DB::transaction()` closure.
+- In a test, the closure runs at transaction level 2. The stray `commit()` drops the level to 1, then `DB::transaction()` commits at level 1, which commits the test's own transaction. This happens on every database engine.
+- Before Feature 120, the post-rollback teardown hooks deleted the leaked rows, so nobody noticed. With committed shared fixtures the leak stays.
+- `DeleteTagsTest::testDeleteTagAdvanced` then left `photos_tags` with the same row count but another link. `photos_tags` has no `updated_at`, so the signature missed it and the next Tags tests failed.
+
+Already fixed in the test infrastructure, and in scope:
+- The signature now also compares the highest `id` (test `testReplacedRowWithSameCountTriggersRebuild`), so this kind of leak triggers a rebuild.
+- `StatisticsIntegrityTest` used `truncate()`, which commits on MySQL and MariaDB; it now uses `delete()`.
+
+With these two changes the Tags directory passes on MariaDB, with 5 rebuilds after changes. 24 calls to `Photo::tags` in 8 test files (Feature_v2, Feature_v3, ImageProcessing) go through the stray commit.
+
+**Option A (recommended): remove the stray `DB::commit()`.** A one-line application change. `DB::transaction()` commits on its own, and `PhotoTagsChanged` is still dispatched after the transaction.
+- Pros:
+  - The leak goes at the source on every engine, so no rebuilds come from `Photo::tags`, and NFR-120-07 (at most 10 builds per Feature_v2 job) stays reachable.
+  - It also fixes a latent production bug: called inside an outer transaction, the endpoint would commit the caller's work.
+- Cons: an application change in a feature scoped to CI and tests. The spec's overview and N6 need a narrow exception for this line.
+
+**Option B: keep the app code as is, rely on the signature.** Already in place.
+- Pros: no application change.
+- Cons:
+  - Each test calling `Photo::tags` triggers a rebuild and a notice: about 5–7 per Feature_v2 job, plus Feature_v3 and ImageProcessing. NFR-120-07 would need a higher cap.
+  - The notices stop being signals, and the latent bug stays.
+
+**Option C: opt out the 8 classes calling `Photo::tags`.**
+- Pros: no application change, no rebuilds.
+- Cons: those classes pay per-test fixtures again. Every new test using `Photo::tags` must remember to opt out. The bug stays hidden.
+
+Owner selected A on 2026-11-29. Normative outcome: spec FR-120-14 (the one application change), N6 (exception), S-120-21 (`Tests\Feature_v3\Photo\PhotoTagsTransactionTest`, red before the fix), ADR-120-02 consequences. After the fix, the Tags directory and the other 7 classes calling `Photo::tags` pass on MariaDB 11.4 and SQLite with 0 rebuilds after changes.

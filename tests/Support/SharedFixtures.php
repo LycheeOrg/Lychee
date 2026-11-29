@@ -54,7 +54,7 @@ final class SharedFixtures
 	private static ?string $snapshot = null;
 	private static ?string $key = null;
 
-	/** @var array<string,array{count:int,max_updated_at:string|null}> */
+	/** @var array<string,array{count:int,max_id:string|null,max_updated_at:string|null}> */
 	private static array $signature = [];
 
 	private static ?string $owner_id_before = null;
@@ -63,8 +63,8 @@ final class SharedFixtures
 	private static int $builds = 0;
 	private static int $rebuilds_after_change = 0;
 
-	/** @var array<string,bool> */
-	private static array $has_updated_at = [];
+	/** @var array<string,bool> keyed by `table.column` */
+	private static array $has_column = [];
 
 	/**
 	 * Builds the fixtures when they are absent or were built by another builder, or rebuilds them when a previous
@@ -155,19 +155,21 @@ final class SharedFixtures
 	}
 
 	/**
-	 * Row count per guarded table, plus the highest `updated_at` where the table has one.
+	 * Row count per guarded table, plus the highest `id` and the highest `updated_at` where the table has them.
+	 * The highest `id` catches a committed replacement that keeps the count in a table without `updated_at`:
+	 * a deleted row and a new one (CI run 46302962071, `photos_tags`).
 	 *
-	 * @return array<string,array{count:int,max_updated_at:string|null}>
+	 * @return array<string,array{count:int,max_id:string|null,max_updated_at:string|null}>
 	 */
 	public static function signature(): array
 	{
 		$signature = [];
 		foreach (self::GUARDED_TABLES as $table) {
 			$rows = self::guardedRows($table);
-			$max_updated_at = self::hasUpdatedAt($table) ? $rows->max('updated_at') : null;
 			$signature[$table] = [
 				'count' => $rows->count(),
-				'max_updated_at' => $max_updated_at === null ? null : (string) $max_updated_at,
+				'max_id' => self::maxOf($rows, $table, 'id'),
+				'max_updated_at' => self::maxOf($rows, $table, 'updated_at'),
 			];
 		}
 
@@ -177,8 +179,8 @@ final class SharedFixtures
 	/**
 	 * The guarded tables whose entry differs between two signatures.
 	 *
-	 * @param array<string,array{count:int,max_updated_at:string|null}> $expected
-	 * @param array<string,array{count:int,max_updated_at:string|null}> $actual
+	 * @param array<string,array{count:int,max_id:string|null,max_updated_at:string|null}> $expected
+	 * @param array<string,array{count:int,max_id:string|null,max_updated_at:string|null}> $actual
 	 *
 	 * @return list<string>
 	 */
@@ -279,9 +281,17 @@ final class SharedFixtures
 		return $table === 'access_permissions' ? $rows->whereNotIn('base_album_id', SmartAlbumType::values()) : $rows;
 	}
 
-	private static function hasUpdatedAt(string $table): bool
+	/**
+	 * The highest value of a column, as a string, or null when the table has no such column or no rows.
+	 */
+	private static function maxOf(Builder $rows, string $table, string $column): ?string
 	{
-		return self::$has_updated_at[$table] ??= Schema::hasColumn($table, 'updated_at');
+		if (!(self::$has_column[$table . '.' . $column] ??= Schema::hasColumn($table, $column))) {
+			return null;
+		}
+		$max = $rows->max($column);
+
+		return $max === null ? null : (string) $max;
 	}
 
 	private static function notify(string $message): void

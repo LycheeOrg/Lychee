@@ -228,6 +228,8 @@ Completed 2026-11-29 (agent self-review against [analysis-gate-checklist.md](../
 - 2026-11-29: owner asked whether tests are skipped on SQLite. Run 46282882490 shows none (spec Appendix A.7). The owner then reminded that `codecov.yml` must change: `after_n_builds` 27 → 9 added to FR-120-02, CI-120-04, ADR-120-01, T-120-06.
 - 2026-11-29: owner answered Q-120-01 A, Q-120-02 A, Q-120-03 C, Q-120-04 A. The spec was updated; ADR-120-01 and ADR-120-02 were written; a serialisation spike and an audit (non-sharing classes, fake clocks, schema changes, guarded tables) fed FR-120-07..13. Plan and tasks were written, and the analysis gate was run.
 
+**First CI run (run 46302962071, 2026-11-29):** 7 failures in Feature_v2 Tags on MariaDB. Feature_v2 took 2 min 55 s of tests. Fixed by T-120-17 (signature with the highest id, `truncate()` replaced) and T-120-18 (stray `DB::commit()` removed, Q-120-06 A); see spec Appendix A.8.
+
 ## Drift Gate Report
 
 _Pending (I8): needs the pull-request run._

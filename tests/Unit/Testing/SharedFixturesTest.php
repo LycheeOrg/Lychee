@@ -20,6 +20,7 @@ namespace Tests\Unit\Testing;
 
 use App\Models\Album;
 use App\Models\Configs;
+use App\Models\Tag;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,25 @@ class SharedFixturesTest extends AbstractTestCase
 		self::assertStringContainsString('second', SharedFixtures::lastNotice());
 		self::assertStringContainsString('first', SharedFixtures::lastNotice());
 		self::assertStringContainsString('users', SharedFixtures::lastNotice());
+	}
+
+	/**
+	 * S-120-14: a committed replacement keeps the row count of a table without `updated_at` (here `tags`),
+	 * so only the highest id tells it apart. Found on CI (run 46302962071): `photos_tags` lost one link and
+	 * gained another.
+	 */
+	public function testReplacedRowWithSameCountTriggersRebuild(): void
+	{
+		SharedFixtures::ensure(self::class, self::builder(...), 'first');
+		$rebuilds_before = SharedFixtures::rebuildsAfterChange();
+		DB::table('tags')->delete();
+		Tag::factory()->with_name('replacement')->create();
+
+		SharedFixtures::ensure(self::class, self::builder(...), 'second');
+
+		self::assertSame(1, SharedFixtures::rebuildsAfterChange() - $rebuilds_before);
+		self::assertStringContainsString('tags', SharedFixtures::lastNotice());
+		self::assertSame(['shared'], DB::table('tags')->pluck('name')->all());
 	}
 
 	/**
@@ -199,15 +219,16 @@ class SharedFixturesTest extends AbstractTestCase
 	/**
 	 * A small fixture set touching users, albums and the owner_id config.
 	 *
-	 * @return array<string,User|Album>
+	 * @return array<string,User|Album|Tag>
 	 */
 	private static function builder(): array
 	{
 		$user1 = User::factory()->may_administrate()->create();
 		$user2 = User::factory()->create();
 		$album = Album::factory()->as_root()->owned_by($user1)->create();
+		$tag = Tag::factory()->with_name('shared')->create();
 		Configs::set('owner_id', $user1->id);
 
-		return ['user1' => $user1, 'user2' => $user2, 'album' => $album];
+		return ['user1' => $user1, 'user2' => $user2, 'album' => $album, 'tag' => $tag];
 	}
 }

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | In Progress |
-| Last updated | 2026-11-29 (Q-120-01..05 resolved) |
+| Last updated | 2026-11-29 (Q-120-01..06 resolved) |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -22,7 +22,7 @@ The owner decided on 2026-11-29 (ADR-120-01, ADR-120-02):
 - the Feature_v2 fixtures are built once per PHPUnit process and shared by every test, each test still rolled back;
 - parallel test processes are deferred.
 
-This feature changes CI configuration and test infrastructure only: `.github/workflows/`, `Makefile`, and the base classes, traits and PHPUnit extension under `tests/`. It does not change application code, the REST API or the frontend.
+This feature changes CI configuration and test infrastructure: `.github/workflows/`, `Makefile`, and the base classes, traits and PHPUnit extension under `tests/`. The only application change is one line: a stray `DB::commit()` the shared fixtures exposed (FR-120-14, Q-120-06). No REST API, behaviour or frontend change.
 
 ## Goals
 
@@ -42,7 +42,7 @@ This feature changes CI configuration and test infrastructure only: `.github/wor
 - N3: Splitting Feature_v2 into more CI jobs (sharding). Each extra job adds about 1.5 minutes of setup and makes the queue longer (Appendix A.1).
 - N4: Re-splitting Unit and integration tests. They are already separate suites (`Unit` vs `Feature_v2`, `Feature_v3`, …), so another split would only regroup the same work.
 - N5: Changing the content of any fixture set. FX-120-01 keeps its rows. Precomputing keeps its own base and per-test fixtures. Feature_v3's base extends the Feature_v2 base, and so do ImageProcessing, Webshop, AssistedVision and 6 Unit classes, so they all get the shared lifecycle of FR-120-07 (Q-120-05 A).
-- N6: Changing eager loading or queries in application models or jobs, even where the fixture reload queries (Appendix A.4) come from them.
+- N6: Changing eager loading or queries in application models or jobs, even where the fixture reload queries (Appendix A.4) come from them. The one exception is FR-120-14.
 - N7: Parallel test processes (paratest, `--parallel`), deferred to the backlog (Q-120-04 A). Owner, 2026-11-29: "not yet: we are using the same database, this would possibly create inter dependencies."
 
 ## Functional Requirements
@@ -58,10 +58,11 @@ This feature changes CI configuration and test infrastructure only: `.github/wor
 | FR-120-07 | Shared fixtures. `Tests\Feature_v2\Base\BaseApiWithDataTest` builds the fixture set FX-120-01 at most once per PHPUnit process, and commits it. Every subclass shares it, whatever its suite (Feature_v2, Feature_v3, ImageProcessing, Webshop, AssistedVision, Unit), except opted-out classes (FR-120-12). The build happens when the first test of a sharing class starts, before that test's transaction. The build first empties the guarded tables (Appendix D). It runs on the real clock: any `Carbon::setTestNow()` value is cleared during the build and restored afterwards. Every test still runs inside its own transaction, rolled back afterwards. The per-test checks and cleanup of tables outside the fixture set (`jobs_history`, orders, purchasables, renamer rules, live metrics, WebAuthn credentials) and the upload cleanup (FR-120-04) still run for every test. | Later sharing tests start without a single fixture query. The holder keeps one fixture set at a time, keyed by the class that declares the builder: fixtures from another builder are never reused, and a different key triggers a build. | None. | If the build throws, that test fails with the build's exception and the guarded tables are emptied. The next sharing test tries again. | Build count in the summary line (FR-120-13). | Q-120-03 C, Q-120-05 A, ADR-120-02. |
 | FR-120-08 | Each CI job runs its suite in one PHPUnit process (`vendor/bin/phpunit`, never `--parallel`). The shared fixtures (FR-120-07) live in the job's single database. | None. | None. | None. | None. | Q-120-04 A, N7. |
 | FR-120-09 | Fresh instances. Each test's fixture properties (`$this->admin`, `$this->album1`, …) are new instances restored from a snapshot taken right after the build (`serialize()`/`unserialize()`), with the relations loaded at build time. No instance is shared between tests, and restoring them runs no query. | In-memory changes in one test are invisible in the next. | None. | None. | None. | Q-120-03 C; spike 2026-11-29 (0.4 ms, 0 queries, independent copies, relations kept). |
-| FR-120-10 | Integrity check. Before each sharing test, outside its transaction, a signature of the guarded tables is compared with the signature taken after the build. The signature is the row count per table, plus the highest `updated_at` where the table has that column. | Equal: the test runs on the shared fixtures. | None. | Different (a previous test's writes were committed, for example by an implicit commit on MariaDB): the fixtures are rebuilt (FR-120-07), and one STDERR line names the previous test and the changed tables. The test then runs normally. | STDERR notice; rebuild count in the summary line. | Q-120-03 C (mitigates "one test that leaks committed state breaks every later class"), ADR-120-02. |
+| FR-120-10 | Integrity check. Before each sharing test, outside its transaction, a signature of the guarded tables is compared with the signature taken after the build. The signature is the row count per table, plus the highest `id` and the highest `updated_at` where the table has those columns. The highest `id` catches a committed replacement that keeps the count in a table without `updated_at` (CI run 46302962071: `photos_tags`). | Equal: the test runs on the shared fixtures. | None. | Different (a previous test's writes were committed, for example by an implicit commit on MariaDB): the fixtures are rebuilt (FR-120-07), and one STDERR line names the previous test and the changed tables. The test then runs normally. | STDERR notice; rebuild count in the summary line. | Q-120-03 C (mitigates "one test that leaks committed state breaks every later class"), ADR-120-02. |
 | FR-120-11 | Release. Before each test of a class that does not share the fixtures (any suite, including opted-out classes), outside its transaction, shared fixtures that are present are removed. The guarded tables are emptied and committed, and `owner_id` goes back to its value from before the build. | `RequiresEmpty*` checks and exact row counts behave as today. The next sharing test rebuilds. | None. | None. | Build count in the summary line. | Q-120-03 C, ADR-120-02. |
 | FR-120-12 | Opt-out. A class extending `BaseApiWithDataTest` can declare that it does not share. The first such class is `WebAuthnCredentialMigrationTest`: its migrations change the schema, which commits the open transaction on MariaDB. An opted-out class builds FX-120-01 for each test inside the transaction and checks and cleans the guarded tables, as today. | Same results as before this feature. | None. | None. | None. | Q-120-03 C. |
 | FR-120-13 | Process boundaries. When the suite loads (`LoadedSubscriber`), the guarded tables are emptied, so fixtures committed by an interrupted run (Ctrl-C, fatal error) never reach the next run. An `owner_id` left pointing to a user that no longer exists goes back to the migration default `0`. When the PHPUnit run finishes, shared fixtures that are present are removed, and, in a run that built them, one line reports the number of builds and rebuilds. | The test database holds no fixture rows after a run. | None. | If removal fails at the end, the next run's suite load removes them. | Summary line `Shared fixtures: <n> builds, <m> after changes`. | ADR-120-02. |
+| FR-120-14 | `PhotoController::tags()` (`PATCH /api/v2/Photo::tags`) no longer calls `DB::commit()` inside its `DB::transaction()` closure. `DB::transaction()` commits by itself, and `PhotoTagsChanged` is dispatched after it as before. The stray call committed the caller's transaction: in a test, the test's own, leaking its rows into the shared fixtures. | The response and the stored tags are unchanged, and a caller's open transaction stays open. | None. | An exception inside the closure rolls the transaction back, as `DB::transaction()` does. | None. | Q-120-06 A; CI run 46302962071 (Appendix A.8). |
 
 ## Non-Functional Requirements
 
@@ -100,6 +101,7 @@ This feature changes CI configuration and test infrastructure only: `.github/wor
 | S-120-18 | At the end of a run, the shared fixtures are removed and the summary line reports builds and rebuilds (FR-120-13). |
 | S-120-19 | The fixtures are built on the real clock even when a fake clock is set when the build starts (FR-120-07). |
 | S-120-20 | Each CI job runs a single PHPUnit process (FR-120-08). |
+| S-120-21 | After `PATCH Photo::tags`, the test's transaction is still open (`DB::transactionLevel()` is 1), and no `Photo::tags` test leaks into the shared fixtures (FR-120-14). |
 
 ## Test Strategy
 
@@ -317,6 +319,15 @@ All tests run inside a transaction that is rolled back, so nothing is committed 
 - The SQLite jobs skip no test that another database runs, so collecting coverage there only (FR-120-02) loses no test.
 - The 20 ImageProcessing skips are the same on all three databases. They come from the environment: the test code skips only on missing tools or extensions (Imagick, FFmpeg, exiftool, JPEG XL, lossless WebP in GD) and on file ownership.
 - What FR-120-02 does lose is the lines in `app/` that branch on the database driver: 57 checks in 17 files (`DBSupportCheck`, `BucketScheme`, `Timeline`, `DefaultConfig`, `SystemInfo`, `QueryLiveMetrics`, …). Their non-SQLite branches still run on MariaDB and PostgreSQL but are no longer counted.
+
+### A.8 First CI run of the implementation (run 46302962071, PR #5027, 2026-11-29)
+
+- Feature_v2 on MariaDB: 2 min 55 s of tests (against 67 min). 2 errors and 5 failures, all in `tests/Feature_v2/Tags/`. 11 builds, 6 after changes.
+- The other jobs were cancelled by fail-fast. Those that finished: Feature_v3 4.0 min (against 37–55), AssistedVision 2.1–3.4 min (against 37–43), Unit 3.8 min, Webshop 1.8–2.3 min, Install 1.6–1.9 min.
+- Causes:
+  - `PhotoController::tags()` calls `DB::commit()` inside `DB::transaction()`, which commits the test's transaction on every engine (Q-120-06).
+  - `StatisticsIntegrityTest` used `truncate()`, which commits on MySQL and MariaDB. It now uses `delete()`.
+  - The signature lacked the highest `id`, so a same-count replacement in `photos_tags` went unnoticed. It now has it (FR-120-10).
 
 ## Appendix B – Explicit `RequiresEmpty*` hook calls (FR-120-03)
 

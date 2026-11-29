@@ -57,7 +57,8 @@ class StatisticsIntegrityTest extends BaseApiWithDataTest
 
 	public function testAdmin(): void
 	{
-		DB::table('statistics')->truncate();
+		// delete(), not truncate(): TRUNCATE commits the open transaction on MySQL and MariaDB (Feature 120).
+		DB::table('statistics')->delete();
 
 		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::statisticsIntegrity', []);
 		$this->assertOk($response);
@@ -74,7 +75,8 @@ class StatisticsIntegrityTest extends BaseApiWithDataTest
 	{
 		Configs::set('metrics_enabled', false);
 
-		DB::table('statistics')->truncate();
+		// delete(), not truncate(): TRUNCATE commits the open transaction on MySQL and MariaDB (Feature 120).
+		DB::table('statistics')->delete();
 		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::statisticsIntegrity', []);
 		$this->assertOk($response);
 		$response->assertJsonPath('missing_albums', 0);

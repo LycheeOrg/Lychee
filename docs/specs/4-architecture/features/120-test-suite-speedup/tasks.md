@@ -169,6 +169,23 @@ Local PHP note (2026-11-29): `/usr/bin/php` resolves to PHP 8.6.0 without `dom`,
 
   _Verification commands:_ none (documentation).
 
+### I7b – Fixes from the first CI run (run 46302962071)
+- [x] T-120-17 – Signature with the highest id, `StatisticsIntegrityTest` without `truncate()` (FR-120-10, S-120-14).  
+  _Intent:_
+  - `SharedFixtures::signature()` adds `max_id` where the table has an `id` column. `SharedFixturesTest::testReplacedRowWithSameCountTriggersRebuild` was red before the change.
+  - `StatisticsIntegrityTest` empties `statistics` with `delete()`: `truncate()` commits on MySQL and MariaDB.
+
+  _Verification commands:_  
+  - `XDEBUG_MODE=off php8.4 artisan test --filter='Tests\\Unit\\Testing\\'`  
+  - the Tags directory and `StatisticsIntegrityTest` against MariaDB 11.4 (container `lychee-f120-mariadb`, `DB_CONNECTION=mysql DB_PORT=33306`)
+
+- [x] T-120-18 – Remove the stray `DB::commit()` from `PhotoController::tags()` (FR-120-14, S-120-21, Q-120-06 A).  
+  _Intent:_ new `tests/Feature_v3/Photo/PhotoTagsTransactionTest.php` (red: transaction level 0 after the request), then the one-line fix.  
+  _Verification commands:_  
+  - `XDEBUG_MODE=off php8.4 artisan test --filter='Tests\\Feature_v3\\Photo\\PhotoTagsTransactionTest::'`  
+  - the 8 classes calling `Photo::tags`, the Tags directory and `StatisticsIntegrityTest`, on SQLite and MariaDB: green, 0 rebuilds after changes  
+  - `php8.4 vendor/bin/phpstan analyze --memory-limit 512M`
+
 ### I8 – CI evidence and drift gate
 - [ ] T-120-15 – Collect the pull-request run evidence (NFR-120-01, NFR-120-02, NFR-120-03, NFR-120-04, NFR-120-07, S-120-08, S-120-09, S-120-10, S-120-18, S-120-20).  
   _Intent:_ once the operator has pushed and the run is complete, collect for every PHP test job: created, started and completed times; step durations; the `OK` line; the coverage summary (SQLite); the shared-fixtures summary line (Feature_v2). Compare with spec Appendix A.1.  
