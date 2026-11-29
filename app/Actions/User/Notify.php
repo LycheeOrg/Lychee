@@ -10,16 +10,15 @@ namespace App\Actions\User;
 
 use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\PhotoAlbum as PA;
+use App\Constants\QueryLimits;
 use App\Exceptions\ConfigurationKeyMissingException;
-use App\Exceptions\Internal\QueryBuilderException;
-use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use App\Notifications\PhotoAdded;
 use App\Repositories\ConfigManager;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\MultipleRecordsFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 class Notify
@@ -32,41 +31,105 @@ class Notify
 	 * @return void
 	 *
 	 * @throws ConfigurationKeyMissingException
-	 * @throws QueryBuilderException
-	 * @throws ModelNotFoundException
-	 * @throws MultipleRecordsFoundException
 	 */
 	public function do(Photo $photo): void
 	{
-		$config_manager = resolve(ConfigManager::class);
-		if (!$config_manager->getValueAsBool('new_photos_notification')) {
+		$this->doMany(collect([$photo]));
+	}
+
+	/**
+	 * Notify users that new photos have been added to albums.
+	 *
+	 * Each photo notifies the admins, the owners of its albums and the users those albums are shared with,
+	 * except the current user and users without an email address.
+	 * The recipients are looked up once for all photos.
+	 *
+	 * @param Collection<int,Photo> $photos
+	 *
+	 * @return void
+	 *
+	 * @throws ConfigurationKeyMissingException
+	 */
+	public function doMany(Collection $photos): void
+	{
+		if ($photos->isEmpty() || !resolve(ConfigManager::class)->getValueAsBool('new_photos_notification')) {
 			return;
 		}
 
-		// Admin user is always notified
-		$users = User::query()->where('may_administrate', '=', true)->get();
+		$album_ids_by_photo = $this->albumIdsByPhoto($photos->pluck('id')->all());
+		$recipient_ids_by_album = $this->recipientIdsByAlbum(array_values(array_unique(array_merge(...array_values($album_ids_by_photo)))));
+		$admin_ids = User::query()->where('may_administrate', '=', true)->pluck('id')->all();
+		$users = $this->notifiableUsers(array_merge($admin_ids, ...array_values($recipient_ids_by_album)));
 
-		$albums = Album::query()
-			->without(['thumbs', 'statistics', 'cover', 'min_privilege_cover', 'max_privilege_cover'])
-			->join(PA::PHOTO_ALBUM, PA::ALBUM_ID, '=', 'albums.id')
-			->where(PA::PHOTO_ID, '=', $photo->id)
-			->get();
+		foreach ($photos as $photo) {
+			$recipient_ids = $admin_ids;
+			foreach ($album_ids_by_photo[$photo->id] ?? [] as $album_id) {
+				$recipient_ids = array_merge($recipient_ids, $recipient_ids_by_album[$album_id] ?? []);
+			}
+			$recipients = $users->only(array_unique($recipient_ids))->values();
+			if ($recipients->isNotEmpty()) {
+				Notification::send($recipients, new PhotoAdded($photo));
+			}
+		}
+	}
 
-		if ($albums->count() > 0) {
-			$shared_with = User::query()
-				->join(APC::ACCESS_PERMISSIONS, APC::USER_ID, '=', 'users.id')
-				->select(['users.*', APC::BASE_ALBUM_ID])
-				->whereIn(APC::BASE_ALBUM_ID, $albums->pluck('id'))
-				->get();
-			$users->push(...$shared_with->all());
-			$users->push(...$albums->map(fn (Album $a) => $a->owner)->all());
+	/**
+	 * @param string[] $photo_ids
+	 *
+	 * @return array<string,string[]> the album ids of each photo
+	 */
+	private function albumIdsByPhoto(array $photo_ids): array
+	{
+		$result = [];
+		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+			$links = DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $chunk)->get([PA::PHOTO_ID, PA::ALBUM_ID]);
+			foreach ($links as $link) {
+				$result[$link->photo_id][] = $link->album_id;
+			}
 		}
 
-		$users = $users
-			->unique('id', true)
-			->whereNotNull('email')
-			->where('id', '!=', Auth::id());
+		return $result;
+	}
 
-		Notification::send($users, new PhotoAdded($photo));
+	/**
+	 * @param string[] $album_ids
+	 *
+	 * @return array<string,int[]> the owner and the users each album is shared with
+	 */
+	private function recipientIdsByAlbum(array $album_ids): array
+	{
+		$result = [];
+		foreach (array_chunk($album_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+			foreach (DB::table('base_albums')->whereIn('id', $chunk)->get(['id', 'owner_id']) as $album) {
+				$result[$album->id][] = intval($album->owner_id);
+			}
+			$shares = DB::table(APC::ACCESS_PERMISSIONS)
+				->whereIn(APC::BASE_ALBUM_ID, $chunk)
+				->whereNotNull(APC::USER_ID)
+				->get([APC::BASE_ALBUM_ID, APC::USER_ID]);
+			foreach ($shares as $share) {
+				$result[$share->base_album_id][] = intval($share->user_id);
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * @param int[] $user_ids
+	 *
+	 * @return Collection<int,User> the users among `$user_ids` who can be notified, keyed by id
+	 */
+	private function notifiableUsers(array $user_ids): Collection
+	{
+		$current_user_id = Auth::id();
+		$users = collect();
+		foreach (array_chunk(array_values(array_unique($user_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+			$users = $users->merge(User::query()->whereIn('id', $chunk)->whereNotNull('email')->get());
+		}
+
+		return $users
+			->reject(fn (User $user) => $user->id === $current_user_id)
+			->keyBy('id');
 	}
 }
