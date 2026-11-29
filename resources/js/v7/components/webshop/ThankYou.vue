@@ -11,11 +11,9 @@
 			</p>
 		</div>
 		<div class="text-muted-color text-center">
-			<p class="text-muted-color">
+			<p class="text-muted-color [&_strong]:text-muted-color-emphasis">
 				<i class="pi pi-exclamation-triangle ltr:mr-2 rtl:mr-2 text-warning-600" />
-				{{ $t("webshop.checkout.noteWarning") }}
-				<strong class="text-muted-color-emphasis">{{ $t("webshop.checkout.noteTransactionId") }}</strong>
-				{{ $t("webshop.checkout.noteOrderNumber") }}
+				<span v-html="$t('webshop.checkout.note')" />
 			</p>
 		</div>
 		<QrCodeLink :url="url" />

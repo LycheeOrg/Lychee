@@ -59,7 +59,7 @@
 			</div>
 		</template>
 		<template v-else-if="steps === 3 && options?.is_offline !== true">
-			<div class="flex flex-col h-48">
+			<div class="flex flex-col">
 				<ThankYou v-if="['completed', 'closed'].includes(order?.status ?? '')" />
 				<CancelledFailed v-else />
 				<div class="flex pt-6 ltr:justify-end rtl:justify-start">

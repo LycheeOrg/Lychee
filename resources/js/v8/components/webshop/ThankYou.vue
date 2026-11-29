@@ -9,11 +9,9 @@
 			</p>
 		</div>
 		<div class="text-muted text-center">
-			<p class="text-muted">
+			<p class="text-muted [&_strong]:text-highlighted">
 				<UIcon name="lucide:triangle-alert" class="ltr:mr-2 rtl:mr-2 text-warning" />
-				{{ $t("webshop.checkout.noteWarning") }}
-				<strong class="text-highlighted">{{ $t("webshop.checkout.noteTransactionId") }}</strong>
-				{{ $t("webshop.checkout.noteOrderNumber") }}
+				<span v-html="$t('webshop.checkout.note')" />
 			</p>
 		</div>
 		<QrCodeLink :url="url" />
