@@ -206,6 +206,9 @@ class ImagickHandler extends BaseImageHandler
 			fclose($handle);
 		}
 
+		// ImageMagick sniffs the real format from the content, not from the ".pdf" name.
+		ImagickInputGuard::assertHead($head, true);
+
 		$max_matches = app(ConfigManager::class)->getValueAsInt('pdf_mediabox_max_matches');
 		$pattern = '/\/MediaBox\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/';
 		$filesize = filesize($pdf_path);
@@ -256,6 +259,12 @@ class ImagickHandler extends BaseImageHandler
 				$in_memory_buffer->write($original_stream);
 				$input_stream = $in_memory_buffer->read();
 			}
+
+			// ImageMagick sniffs the real format from the content, not from the extension:
+			// refuse text based / indirect coders (SVG, MSL, MVG, PS, URL, ...) up front.
+			$position = ftell($input_stream);
+			ImagickInputGuard::assertHead(fread($input_stream, ImagickInputGuard::HEAD_LENGTH));
+			fseek($input_stream, $position === false ? 0 : $position);
 
 			$this->im_image->readImageFile($input_stream);
 		} finally {

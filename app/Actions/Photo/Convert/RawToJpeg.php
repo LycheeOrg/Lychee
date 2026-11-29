@@ -9,8 +9,10 @@
 namespace App\Actions\Photo\Convert;
 
 use App\Exceptions\CannotConvertMediaFileException;
+use App\Exceptions\MediaFileUnsupportedException;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryJobFile;
+use App\Image\Handlers\ImagickInputGuard;
 use App\Repositories\ConfigManager;
 
 /**
@@ -51,6 +53,19 @@ class RawToJpeg
 		$new_path = $pathinfo['dirname'] . '/' . $file_name . '.jpg';
 
 		try {
+			// ImageMagick sniffs the real format from the content, not from the extension:
+			// refuse text based / indirect coders (SVG, MSL, MVG, PS, URL, ...) up front.
+			$handle = fopen($path, 'rb');
+			if ($handle === false) {
+				throw new CannotConvertMediaFileException('Failed to open RAW file.');
+			}
+			try {
+				$head = fread($handle, ImagickInputGuard::HEAD_LENGTH);
+			} finally {
+				fclose($handle);
+			}
+			ImagickInputGuard::assertHead($head === false ? '' : $head);
+
 			$imagick_converted = new \Imagick($path);
 
 			if ($imagick_converted->getNumberImages() > 1) {
@@ -63,6 +78,8 @@ class RawToJpeg
 
 			$imagick_converted->autoOrient();
 			$imagick_converted->writeImage($new_path);
+		} catch (MediaFileUnsupportedException $e) {
+			throw new CannotConvertMediaFileException('File content is not a supported RAW format.', $e);
 		} catch (\ImagickException $e) {
 			throw new CannotConvertMediaFileException('Failed to convert RAW file to JPEG.', $e);
 		}

@@ -25,7 +25,7 @@ class CreateUser extends Command
 	protected $signature =
 		'lychee:create_user ' .
 		'{username : username of the new user} ' .
-		'{password : password of the new user} ' .
+		'{password? : password of the new user (prefer the LYCHEE_CREATE_USER_PASSWORD environment variable to avoid exposing it in the process list)} ' .
 		'{--may-edit-own-settings : user can edit own settings}  ' .
 		'{--may-upload : user may upload} ' .
 		'{--may-share : user may share their albums} ' .
@@ -58,7 +58,15 @@ class CreateUser extends Command
 	public function handle(): int
 	{
 		$username = strval($this->argument('username'));
-		$password = strval($this->argument('password'));
+		$password = $this->argument('password');
+		if ($password === null || $password === '') {
+			$password = getenv('LYCHEE_CREATE_USER_PASSWORD');
+		}
+		if (!is_string($password) || $password === '') {
+			$this->error('A password must be provided as argument or via the LYCHEE_CREATE_USER_PASSWORD environment variable.');
+
+			return 1;
+		}
 
 		$count = User::query()->count();
 		$is_first_user = $count < 1;

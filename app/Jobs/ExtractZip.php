@@ -367,7 +367,15 @@ class ExtractZip implements ShouldQueue
 	 */
 	private function getExtractFolderName(): string
 	{
-		$orignal_name = substr($this->original_base_name, 0, -4);
+		// basename() ensures a client-supplied filename with path separators or
+		// '..' components cannot influence the extraction directory outside the
+		// extract-jobs disk root (path traversal / zip-slip variant).
+		$orignal_name = basename(substr($this->original_base_name, 0, -4));
+
+		// Reject empty names (e.g. the original filename was exactly ".zip").
+		if ($orignal_name === '') {
+			$orignal_name = 'archive';
+		}
 
 		// Iterate on that one.
 		$candidate_name = $orignal_name;
