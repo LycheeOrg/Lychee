@@ -862,19 +862,20 @@ export const useAlbumStore = defineStore("album-store", {
 
 			return AlbumService.getHead(requestedAlbumId)
 				.then(async (data) => {
+					// Exit early if the albumId changed while we were loading
+					// (e.g. user clicked on another album, or went back/forward in history)
+					// In that case, we don't want to override the state with the old album,
+					// so this check runs before any state is reset.
+					if (this._loadingAlbumId !== requestedAlbumId) {
+						return;
+					}
+
 					this.isPasswordProtected = false;
 					this.config = undefined;
 					this.modelAlbum = undefined;
 					this.tagAlbum = undefined;
 					this.personAlbum = undefined;
 					this.smartAlbum = undefined;
-
-					// Exit early if the albumId changed while we were loading
-					// (e.g. user clicked on another album, or went back/forward in history)
-					// In that case, we don't want to override the state with the old album.
-					if (this._loadingAlbumId !== requestedAlbumId) {
-						return;
-					}
 
 					// Clear existing data to avoid showing stale content from previous album
 					albumsStore.reset();
