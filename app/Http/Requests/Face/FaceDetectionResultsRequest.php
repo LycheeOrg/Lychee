@@ -46,7 +46,7 @@ class FaceDetectionResultsRequest extends BaseApiRequest
 		return [
 			'photo_id' => 'required|string',
 			'status' => 'required|string|in:success,error',
-			'faces' => 'sometimes|array',
+			'faces' => 'sometimes|array|max:100',
 			'faces.*.x' => 'required_with:faces|numeric',
 			'faces.*.y' => 'required_with:faces|numeric',
 			'faces.*.width' => 'required_with:faces|numeric',
@@ -54,7 +54,7 @@ class FaceDetectionResultsRequest extends BaseApiRequest
 			'faces.*.confidence' => 'required_with:faces|numeric',
 			'faces.*.laplacian_variance' => 'required_with:faces|numeric',
 			'faces.*.embedding_id' => 'required_with:faces|string',
-			'faces.*.crop' => 'sometimes|string',
+			'faces.*.crop' => 'sometimes|string|max:1500000',
 			'faces.*.suggestions' => 'sometimes|array',
 			'faces.*.suggestions.*.lychee_face_id' => 'required|string',
 			'faces.*.suggestions.*.confidence' => 'required|numeric',

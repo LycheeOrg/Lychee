@@ -61,6 +61,13 @@ class GdHandler extends BaseImageHandler
 	];
 
 	/**
+	 * Maximum number of pixels (width * height) GD is allowed to decode.
+	 * GD decodes into a true colour bitmap (about 4 bytes per pixel), so
+	 * this prevents decompression bombs (tiny files declaring a huge canvas).
+	 */
+	private const MAX_PIXELS = 150_000_000;
+
+	/**
 	 * @var \GdImage|null the opaque GD handler
 	 */
 	private ?\GdImage $gd_image = null;
@@ -188,6 +195,12 @@ class GdHandler extends BaseImageHandler
 			if (!in_array($this->gd_image_type, self::SUPPORTED_IMAGE_TYPES, true)) {
 				$this->reset();
 				throw new MediaFileUnsupportedException('Type of photo is not supported');
+			}
+
+			// Refuse to decode images declaring an excessive canvas (decompression bomb)
+			if ($gd_img_stat[0] <= 0 || $gd_img_stat[1] <= 0 || $gd_img_stat[0] * $gd_img_stat[1] > self::MAX_PIXELS) {
+				$this->reset();
+				throw new MediaFileUnsupportedException('Image dimensions exceed the supported maximum');
 			}
 
 			// Load image

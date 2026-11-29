@@ -37,6 +37,12 @@ use function Safe\tmpfile;
  */
 final class DownloadedFile extends TemporaryLocalFile
 {
+	/** Maximum number of bytes accepted for a remote download (1 GiB). */
+	private const MAX_DOWNLOAD_SIZE = 1024 * 1024 * 1024;
+
+	/** Overall time limit in seconds for a remote download. */
+	private const DOWNLOAD_TIMEOUT = 60;
+
 	protected ?string $originalMimeType = null;
 
 	/**
@@ -118,7 +124,14 @@ final class DownloadedFile extends TemporaryLocalFile
 			}
 
 			try {
-				$this->writeDownloadedStream($download_stream, $basename, $extension, $original_mime_type);
+				$temp = tmpfile();
+				try {
+					$this->copyBounded($download_stream, $temp);
+					rewind($temp);
+					$this->writeDownloadedStream($temp, $basename, $extension, $original_mime_type);
+				} finally {
+					fclose($temp);
+				}
 			} finally {
 				fclose($download_stream);
 			}
@@ -157,6 +170,9 @@ final class DownloadedFile extends TemporaryLocalFile
 					CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $url->resolved_ip],
 					CURLOPT_RETURNTRANSFER => false,
 					CURLOPT_TIMEOUT => 10,
+					CURLOPT_MAXFILESIZE => self::MAX_DOWNLOAD_SIZE,
+					CURLOPT_NOPROGRESS => false,
+					CURLOPT_PROGRESSFUNCTION => fn ($_curl_handle, $_dl_total, $dl_now): int => $dl_now > self::MAX_DOWNLOAD_SIZE ? 1 : 0,
 					CURLOPT_FOLLOWLOCATION => !$config_manager->getValueAsBool('import_via_url_block_redirect'),
 					CURLOPT_MAXREDIRS => 3,
 					CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
@@ -180,6 +196,34 @@ final class DownloadedFile extends TemporaryLocalFile
 			}
 		} catch (PcreException|CurlException|UrlException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
+		}
+	}
+
+	/**
+	 * Copies the stream, aborting if the size or time limit is exceeded.
+	 *
+	 * @param resource $source
+	 * @param resource $destination
+	 *
+	 * @throws MediaFileOperationException
+	 */
+	private function copyBounded($source, $destination): void
+	{
+		$deadline = time() + self::DOWNLOAD_TIMEOUT;
+		$total = 0;
+		while (!feof($source)) {
+			$chunk = fread($source, 8192);
+			if ($chunk === false) {
+				throw new MediaFileOperationException('Could not read the downloaded data.');
+			}
+			$total += strlen($chunk);
+			if ($total > self::MAX_DOWNLOAD_SIZE) {
+				throw new MediaFileOperationException('The remote file is too large.');
+			}
+			if (time() > $deadline) {
+				throw new MediaFileOperationException('The download took too long.');
+			}
+			fwrite($destination, $chunk);
 		}
 	}
 
