@@ -37,7 +37,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 	 */
 	public function handle(array &$data, \Closure $next): array
 	{
-		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants')) {
+		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants') || !Schema::hasColumn('photos', 'mime_type')) {
 			// @codeCoverageIgnoreStart
 			return $next($data);
 			// @codeCoverageIgnoreEnd
