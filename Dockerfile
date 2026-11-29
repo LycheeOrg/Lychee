@@ -83,8 +83,6 @@ FROM dunglas/frankenphp:1.14.0-php8.6-trixie@sha256:36b5ff13ee2be31da01b095c2bdc
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
-ARG IMAGICK_VERSION=3.8.1
-ARG IMAGICK_SHA256=3a3587c0a524c17d0dad9673a160b90cd776e836838474e173b549ed864352ee
 
 # Fail on the checksum pipes below, not only on their last command
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -127,9 +125,8 @@ RUN curl -fsSL -o /build/imagemagick.tar.gz "https://github.com/ImageMagick/Imag
     && cp /etc/ImageMagick-7/policy.xml /opt/imagemagick/etc/ImageMagick-7/policy.xml
 
 WORKDIR /build/imagick
-RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK_VERSION}.tgz" \
-    && echo "${IMAGICK_SHA256}  /build/imagick.tgz" | sha256sum -c - \
-    && tar -xzf /build/imagick.tgz --strip-components=1 \
+RUN git clone https://github.com/Imagick/imagick \
+    && cd imagick \
     && phpize \
     && ./configure --with-imagick=/opt/imagemagick \
     && make -j"$(nproc)" \
