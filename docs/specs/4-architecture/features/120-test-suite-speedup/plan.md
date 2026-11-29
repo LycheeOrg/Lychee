@@ -32,7 +32,7 @@ The PHP test pipeline should give feedback in well under an hour, with the same 
 - `shivammathur/setup-php` (already pinned) installs PCOV with `coverage: pcov` (ADR-120-01).
 - Laravel `InteractsWithTestCaseLifecycle::setUpTraits()`: it begins the transaction, then runs the trait hooks. The rollback callback is registered first. `AbstractTestCase` overrides `setUpTraits()` to act before the transaction (ADR-120-02 §8).
 - PHPUnit 13 extension API (`Tests\BootExtension`): the existing `LoadedSubscriber` (suite load), plus a new subscriber for `PHPUnit\Event\TestRunner\Finished`.
-- Codecov action (already pinned): its step runs on SQLite jobs only.
+- Codecov action (already pinned): its step runs on SQLite jobs only. `codecov.yml` `notify.after_n_builds` must equal the number of uploading jobs (9), or Codecov never reports.
 - No new Composer or npm dependency (NFR-120-05).
 
 ## Assumptions & Risks
@@ -54,7 +54,7 @@ The PHP test pipeline should give feedback in well under an hour, with the same 
 Run after T-120-16 with the pull-request run available:
 - Evidence: a table of every PHP test job, with created, started and completed times, test-step duration, `OK (N tests…)` line, coverage summary (SQLite jobs), and the shared-fixtures summary line (Feature_v2 jobs). Compare it to the baseline in spec Appendix A.1.
 - Traceability: every FR and scenario mapped to code, tests or CI evidence (Scenario Tracking below), with pass/fail.
-- Commands to rerun locally: the `--filter` list from T-120-12, `php8.4 vendor/bin/php-cs-fixer fix --dry-run`, `php8.4 vendor/bin/phpstan analyze`, `yamllint -d relaxed .github/workflows/php_tests.yml .github/workflows/CICD.yml`.
+- Commands to rerun locally: the `--filter` list from T-120-12, `php8.4 vendor/bin/php-cs-fixer fix --dry-run`, `php8.4 vendor/bin/phpstan analyze`, `yamllint -d relaxed .github/workflows/php_tests.yml .github/workflows/CICD.yml codecov.yml`.
 - Record the results under "Drift Gate Report" at the end of this plan.
 
 ## Increment Map
@@ -94,12 +94,14 @@ Run after T-120-16 with the pull-request run available:
      - drop `XDEBUG_MODE=coverage`;
      - add `--no-coverage` outside SQLite;
      - add a `test -s clover.xml` step on SQLite;
-     - run the Codecov step only on SQLite.
+     - run the Codecov step only on SQLite;
+     - in `codecov.yml`, set `codecov.notify.after_n_builds` from 27 to 9, the number of jobs that still upload.
 
      In `CICD.yml`, give the `lang` job `coverage: pcov` without `XDEBUG_MODE` (T-120-07).
    - _Commands:_
-     - `yamllint -d relaxed .github/workflows/php_tests.yml .github/workflows/CICD.yml`
-     - `python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/php_tests.yml .github/workflows/CICD.yml`
+     - `yamllint -d relaxed .github/workflows/php_tests.yml .github/workflows/CICD.yml codecov.yml`
+     - `python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/php_tests.yml .github/workflows/CICD.yml codecov.yml`
+     - a PyYAML count of the matrix jobs that run the Codecov step, which must equal `after_n_builds`
    - _Exit:_ valid YAML. CI evidence is collected in I8.
 
 5. **I5a – Shared-fixtures holder** (FR-120-07, FR-120-09, FR-120-10, FR-120-11; S-120-11, S-120-13..15, S-120-19)
@@ -170,7 +172,7 @@ Run after T-120-16 with the pull-request run available:
 | S-120-06 | I2 / T-120-04 | Not automated (needs a second OS user); ownership check unchanged |
 | S-120-07 | I3 / T-120-05 | `make -pn` checks |
 | S-120-08 | I4 / T-120-06, I8 / T-120-15 | Job creation order on the pull-request run |
-| S-120-09 | I4 / T-120-06, T-120-07, I8 / T-120-15 | `clover.xml` check step, Codecov upload, setup-php log shows PCOV |
+| S-120-09 | I4 / T-120-06, T-120-07, I8 / T-120-15 | `clover.xml` check step, Codecov upload, setup-php log shows PCOV, Codecov status posted after 9 uploads |
 | S-120-10 | I4 / T-120-06, I8 / T-120-15 | `--no-coverage`, no Codecov step, test counts |
 | S-120-11 | I5a / T-120-08, T-120-09 | `SharedFixturesTest` |
 | S-120-12 | I6a / T-120-12, I6b / T-120-13 | Existing Feature_v2 suites (deletes and updates of fixtures inside tests) |
@@ -220,6 +222,7 @@ Completed 2026-11-29 (agent self-review against [analysis-gate-checklist.md](../
 ## Intent Log
 
 - 2026-11-28: owner asked how to speed up Feature_v2 (more than 1.5 h). The investigation (spec Appendix A, C) ran throwaway probes from the session scratchpad and read CI data with `gh api`. Spec and open questions were written on request ("Write feature 120 for this").
+- 2026-11-29: owner asked whether tests are skipped on SQLite. Run 46282882490 shows none (spec Appendix A.7). The owner then reminded that `codecov.yml` must change: `after_n_builds` 27 → 9 added to FR-120-02, CI-120-04, ADR-120-01, T-120-06.
 - 2026-11-29: owner answered Q-120-01 A, Q-120-02 A, Q-120-03 C, Q-120-04 A. The spec was updated; ADR-120-01 and ADR-120-02 were written; a serialisation spike and an audit (non-sharing classes, fake clocks, schema changes, guarded tables) fed FR-120-07..13. Plan and tasks were written, and the analysis gate was run.
 
 ## Drift Gate Report

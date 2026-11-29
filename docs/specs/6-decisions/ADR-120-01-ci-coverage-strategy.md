@@ -16,7 +16,7 @@ CI reports line coverage only; branch and path coverage are not used. The three 
 ## Decision
 
 1. **PCOV.** Every job that collects coverage installs PCOV (`coverage: pcov`, `ini-values: pcov.directory=app`), and Xdebug is not loaded. The test step no longer sets `XDEBUG_MODE=coverage`. This covers the PHP test jobs and the `lang` job in `CICD.yml`. The owner approved PCOV as a CI dependency (Q-120-01 A). No Composer change.
-2. **SQLite jobs only.** The SQLite jobs collect coverage and upload `clover.xml` to Codecov. The MariaDB and PostgreSQL jobs use `coverage: none`, run PHPUnit with `--no-coverage`, and skip the Codecov step. They still run every test.
+2. **SQLite jobs only.** The SQLite jobs collect coverage and upload `clover.xml` to Codecov. The MariaDB and PostgreSQL jobs use `coverage: none`, run PHPUnit with `--no-coverage`, and skip the Codecov step. They still run every test. `codecov.yml` waits for the 9 uploads that remain (`codecov.notify.after_n_builds`, previously 27): 8 suites on PHP 8.5 plus Install on PHP 8.4. The SQLite jobs skip no test that another database runs (spec Appendix A.7).
 3. **Fail loudly.** On a job that collects coverage, a missing or empty `clover.xml` after the test step fails the job, so a broken driver setup cannot pass unnoticed.
 
 ## Consequences
@@ -27,7 +27,8 @@ CI reports line coverage only; branch and path coverage are not used. The three 
 - Shorter jobs also shorten the queue for the rest of the matrix.
 
 ### Negative
-- Lines reached only on MariaDB or PostgreSQL are no longer counted, so Codecov's project figure may drop slightly.
+- Lines reached only on MariaDB or PostgreSQL are no longer counted, so Codecov's project figure may drop slightly. These are the non-SQLite branches of 57 driver checks in 17 files of `app/`.
+- `codecov.notify.after_n_builds` must change whenever the set of uploading jobs changes. A value that is too high means Codecov never reports.
 - PCOV and Xdebug can count slightly different lines as executable. The Feature_v2 total may shift (NFR-120-04 allows 1 percentage point).
 - No branch or path coverage is available in CI. It was not used before.
 

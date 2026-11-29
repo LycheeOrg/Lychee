@@ -50,7 +50,7 @@ This feature changes CI configuration and test infrastructure only: `.github/wor
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
 | FR-120-01 | Jobs that collect coverage use PCOV: `coverage: pcov` with `ini-values: pcov.directory=app`, no `XDEBUG_MODE=coverage` on the test step, and Xdebug not loaded. This covers the PHP test jobs and the `lang` job. | PHPUnit uses PCOV and writes `clover.xml` and the text summary as today. | None (configuration). | On a job that collects coverage, a missing or empty `clover.xml` after the test step fails the job, so a missing driver cannot pass unnoticed. | PHPUnit coverage summary in the job log. | Q-120-01 A, ADR-120-01. |
-| FR-120-02 | Only the SQLite jobs collect coverage and upload it to Codecov. MariaDB and PostgreSQL jobs use `coverage: none`, run PHPUnit with `--no-coverage`, and skip the Codecov step. | Every suite uploads coverage once, from its SQLite job (Install twice: PHP 8.4 and 8.5). MariaDB and PostgreSQL jobs still run every test. | None. | See FR-120-01. | Codecov step present on SQLite jobs only. | Q-120-02 A, ADR-120-01. |
+| FR-120-02 | Only the SQLite jobs collect coverage and upload it to Codecov. MariaDB and PostgreSQL jobs use `coverage: none`, run PHPUnit with `--no-coverage`, and skip the Codecov step. `codecov.yml` waits for 9 uploads instead of 27 (`codecov.notify.after_n_builds`): one per SQLite job, 8 suites on PHP 8.5 plus Install on PHP 8.4. | Every suite uploads coverage once, from its SQLite job (Install twice: PHP 8.4 and 8.5). Codecov reports once the 9th upload arrives. MariaDB and PostgreSQL jobs still run every test. | `after_n_builds` equals the number of matrix jobs that run the Codecov step. A higher value means Codecov never reports; a lower one means it reports on partial coverage. | See FR-120-01. | Codecov step present on SQLite jobs only. | Q-120-02 A, ADR-120-01; owner reminder 2026-11-29 (`codecov.yml`). |
 | FR-120-03 | Each `setUp<Trait>()` and `tearDown<Trait>()` hook of the `RequiresEmpty*` traits runs exactly once per test. Laravel already calls these hooks for every trait a test uses (`InteractsWithTestCaseLifecycle::setUpTraits()`), so the explicit calls in the 23 files listed in Appendix B are removed. | The setup checks run once inside `parent::setUp()`. The teardown hooks run once, after the transaction rollback, and delete only rows that a test committed. | A test that needs setup or teardown work beyond what the trait hooks do keeps that work in its own `setUp()`/`tearDown()` and does not call the trait hook. | A setup check that finds a non-empty table fails the test, as today. | None. | Appendix A.2 (cleanup runs twice per test). |
 | FR-120-04 | The upload cleanup (`RequiresEmptyPhotos::cleanPublicFolders()`) leaves `public/uploads/` as it found it before the test. It deletes the files tests created, except `index.html` and `.gitignore`. It removes empty directories two or more levels below `public/uploads/` (the hash buckets), and never removes `public/uploads/` or its direct children. It calls `chmod(02775)` only on directories owned by the runner whose mode differs. | After any test, the upload tree contains only the top-level directories, their `index.html` and `.gitignore`, and whatever directories still hold files. | Directories and files not owned by the runner are left untouched, as today. | A directory that cannot be removed (not empty, not owned, race) stays in place and the test does not fail. | None. | Appendix A.2 (54,698 leftover directories locally, 0.48 s per walk). |
 | FR-120-05 | The `Makefile` test targets run PHP with Xdebug off unless the caller sets `XDEBUG_MODE`. | `make test_v2` runs with `XDEBUG_MODE=off`. | `XDEBUG_MODE=debug make test_v2` keeps step debugging. | None. | None. | Appendix A.2 (`develop` mode costs 1.5×). |
@@ -88,7 +88,7 @@ This feature changes CI configuration and test infrastructure only: `.github/wor
 | S-120-06 | A file or directory not owned by the runner is left in place and the test passes (FR-120-04). |
 | S-120-07 | `make test_v2` runs with Xdebug off. `XDEBUG_MODE=debug make test_v2` keeps Xdebug in debug mode (FR-120-05). |
 | S-120-08 | The three Feature_v2 jobs are the first PHP test jobs created in a run (FR-120-06). |
-| S-120-09 | SQLite jobs collect coverage with PCOV, find a non-empty `clover.xml` and upload it to Codecov. Xdebug is not loaded (FR-120-01, FR-120-02). |
+| S-120-09 | SQLite jobs collect coverage with PCOV, find a non-empty `clover.xml` and upload it to Codecov. Xdebug is not loaded. Codecov reports after the 9th upload (FR-120-01, FR-120-02). |
 | S-120-10 | MariaDB and PostgreSQL jobs run without a coverage driver, with `--no-coverage` and no Codecov upload, and keep the same test count (FR-120-02, NFR-120-03). |
 | S-120-11 | The first sharing test of a process builds the shared fixtures. Later sharing tests run without building them (FR-120-07). |
 | S-120-12 | A test that changes or deletes fixture rows inside its transaction leaves them intact for the next test (FR-120-07). |
@@ -130,6 +130,7 @@ None.
 | CI-120-01 | `.github/workflows/php_tests.yml` | Matrix key and suite order (FR-120-06). PCOV on SQLite jobs and no coverage driver elsewhere (FR-120-01, FR-120-02). `clover.xml` check and Codecov step on SQLite jobs only. One PHPUnit process (FR-120-08). |
 | CI-120-02 | `.github/workflows/CICD.yml` (`lang` job) | PCOV instead of Xdebug (FR-120-01). |
 | CI-120-03 | `phpunit.ci.xml` | Coverage reports (`clover.xml`, text summary), unchanged. Disabled by `--no-coverage` on MariaDB and PostgreSQL. |
+| CI-120-04 | `codecov.yml` | `codecov.notify.after_n_builds: 9`, the number of jobs that upload (FR-120-02). |
 
 ### Test Infrastructure
 | ID | Path | Contract |
@@ -201,6 +202,9 @@ ci_configuration:
     coverage: pcov
   - id: CI-120-03
     path: phpunit.ci.xml
+  - id: CI-120-04
+    path: codecov.yml
+    after_n_builds: 9
 test_infrastructure:
   - id: TI-120-01
     path: tests/Traits/RequiresEmpty*.php
@@ -301,6 +305,18 @@ All tests run inside a transaction that is rolled back, so nothing is committed 
 - Only 4 Feature_v2 test classes do not extend `BaseApiWithDataTest`: `TrackTest`, `AlbumTrackRelationsTest`, `UpTest`, `User/AdminSetupTest`.
 - No Feature_v2 class re-uses a fixture-table `RequiresEmpty*` trait or sets a fake clock before `parent::setUp()`.
 - Schema changes happen in `WebAuthnCredentialMigrationTest` only. `FlushQueue` truncates `jobs`, which commits on MariaDB; `jobs` is not a guarded table.
+
+### A.7 Skipped tests per database (run 46282882490, master, 2026-11-29)
+
+| Suite | SQLite | MariaDB | PostgreSQL |
+|-------|--------|---------|------------|
+| Feature_v2 (1,418 tests) | 0 | 0 | 1 (`PhotoRatingConcurrencyTest::testUniqueConstraintPreventsDuplicateRatings`, skipped on `pgsql` on purpose) |
+| ImageProcessing (393 tests) | 20 | 20 | 20 |
+| Unit, Feature_v3, Webshop, Precomputing, AssistedVision, Install | 0 | 0 | 0 |
+
+- The SQLite jobs skip no test that another database runs, so collecting coverage there only (FR-120-02) loses no test.
+- The 20 ImageProcessing skips are the same on all three databases. They come from the environment: the test code skips only on missing tools or extensions (Imagick, FFmpeg, exiftool, JPEG XL, lossless WebP in GD) and on file ownership.
+- What FR-120-02 does lose is the lines in `app/` that branch on the database driver: 57 checks in 17 files (`DBSupportCheck`, `BucketScheme`, `Timeline`, `DefaultConfig`, `SystemInfo`, `QueryLiveMetrics`, …). Their non-SQLite branches still run on MariaDB and PostgreSQL but are no longer counted.
 
 ## Appendix B – Explicit `RequiresEmpty*` hook calls (FR-120-03)
 

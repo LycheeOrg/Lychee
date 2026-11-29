@@ -71,10 +71,12 @@ Local PHP note (2026-11-29): `/usr/bin/php` resolves to PHP 8.6.0 without `dom`,
   - New step `Check coverage report` (`if:` SQLite) running `test -s clover.xml`.
   - Codecov step only when `matrix.sql-versions == 'sqlite'`.
   - No `--parallel`.
+  - `codecov.yml`: `codecov.notify.after_n_builds` from 27 to 9, the number of jobs that run the Codecov step (8 suites on PHP 8.5 plus Install on PHP 8.4).
 
   _Verification commands:_  
-  - `yamllint -d relaxed .github/workflows/php_tests.yml`  
-  - `python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/php_tests.yml`
+  - `yamllint -d relaxed .github/workflows/php_tests.yml codecov.yml`  
+  - `python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/php_tests.yml codecov.yml`  
+  - Count the matrix jobs that run the Codecov step with the same PyYAML script, expanding the matrix minus `exclude` and keeping `sql-versions == sqlite`; the count must equal `after_n_builds`.
 
 - [ ] T-120-07 – `lang` job on PCOV (FR-120-01, S-120-09).  
   _Intent:_ in `.github/workflows/CICD.yml`, the `lang` job uses `coverage: pcov` and drops `XDEBUG_MODE=coverage` from its test step.  
