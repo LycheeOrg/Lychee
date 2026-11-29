@@ -35,8 +35,10 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Services\Image\FileExtensionService;
 use App\Services\Telemetry\TraceService;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Facades\Cache;
 use LycheeVerify\Contract\VerifyInterface;
 
 class Create
@@ -94,60 +96,79 @@ class Create
 		return $this->trace->traceMethod('photo.create.add', function () use ($source_file,
 			$album,
 			$file_last_modified_time) {
-			$this->checkQuota($source_file);
-
-			/** @var InitDTO $init_dto */
-			$init_dto = new InitDTO(
-				parameters: $this->strategy_parameters,
-				source_file: $source_file,
-				album: $album,
-				file_last_modified_time: $file_last_modified_time
-			);
-
-			$pre_pipes = [
-				Init\DetectAndStoreRaw::class,
-				Init\AssertSupportedMedia::class,
-				Init\FetchLastModifiedTime::class,
-				Init\MayLoadFileMetadata::class,
-				Init\FindDuplicate::class,
-			];
-
-			$init_dto = app(Pipeline::class)
-				->send($init_dto)
-				->through($pre_pipes)
-				->thenReturn();
-
-			if ($init_dto->duplicate !== null) {
-				return $this->handleDuplicate($init_dto);
+			// The quota lock (if any) is held until the photo is fully created,
+			// so that concurrent uploads of the same user cannot all pass the check.
+			$lock = $this->checkQuota($source_file);
+			try {
+				return $this->addWithoutQuotaCheck($source_file, $album, $file_last_modified_time);
+			} finally {
+				$lock?->release();
 			}
-
-			$post_pipes = [
-				Init\InitParentAlbum::class,
-				Init\LoadFileMetadata::class,
-				Init\FindLivePartner::class,
-			];
-
-			$init_dto = app(Pipeline::class)
-				->send($init_dto)
-				->through($post_pipes)
-				->thenReturn();
-
-			if ($init_dto->live_partner === null) {
-				return $this->handleStandalone($init_dto);
-			}
-
-			// livePartner !== null
-			$file_extension_service = app(FileExtensionService::class);
-			if ($file_extension_service->isSupportedVideo($source_file->getMimeType(), $source_file->getOriginalExtension())) {
-				return $this->handleVideoLivePartner($init_dto);
-			}
-
-			if ($file_extension_service->isSupportedImage($source_file->getPath(), $source_file->getMimeType(), $source_file->getOriginalExtension())) {
-				return $this->handlePhotoLivePartner($init_dto);
-			}
-
-			throw new LycheeLogicException('Pipe system for importing video failed');
 		});
+	}
+
+	/**
+	 * @param NativeLocalFile    $source_file
+	 * @param AbstractAlbum|null $album
+	 * @param int|null           $file_last_modified_time
+	 *
+	 * @return Photo
+	 *
+	 * @throws LycheeException
+	 */
+	private function addWithoutQuotaCheck(NativeLocalFile $source_file, ?AbstractAlbum $album, ?int $file_last_modified_time): Photo
+	{
+		/** @var InitDTO $init_dto */
+		$init_dto = new InitDTO(
+			parameters: $this->strategy_parameters,
+			source_file: $source_file,
+			album: $album,
+			file_last_modified_time: $file_last_modified_time
+		);
+
+		$pre_pipes = [
+			Init\DetectAndStoreRaw::class,
+			Init\AssertSupportedMedia::class,
+			Init\FetchLastModifiedTime::class,
+			Init\MayLoadFileMetadata::class,
+			Init\FindDuplicate::class,
+		];
+
+		$init_dto = app(Pipeline::class)
+			->send($init_dto)
+			->through($pre_pipes)
+			->thenReturn();
+
+		if ($init_dto->duplicate !== null) {
+			return $this->handleDuplicate($init_dto);
+		}
+
+		$post_pipes = [
+			Init\InitParentAlbum::class,
+			Init\LoadFileMetadata::class,
+			Init\FindLivePartner::class,
+		];
+
+		$init_dto = app(Pipeline::class)
+			->send($init_dto)
+			->through($post_pipes)
+			->thenReturn();
+
+		if ($init_dto->live_partner === null) {
+			return $this->handleStandalone($init_dto);
+		}
+
+		// livePartner !== null
+		$file_extension_service = app(FileExtensionService::class);
+		if ($file_extension_service->isSupportedVideo($source_file->getMimeType(), $source_file->getOriginalExtension())) {
+			return $this->handleVideoLivePartner($init_dto);
+		}
+
+		if ($file_extension_service->isSupportedImage($source_file->getPath(), $source_file->getMimeType(), $source_file->getOriginalExtension())) {
+			return $this->handlePhotoLivePartner($init_dto);
+		}
+
+		throw new LycheeLogicException('Pipe system for importing video failed');
 	}
 
 	/**
@@ -373,40 +394,54 @@ class Create
 	/**
 	 * Check whether the user has enough quota to upload the file.
 	 *
+	 * When a quota applies, a per-user lock is acquired before the check and
+	 * returned to the caller, which must release it once the photo is created.
+	 * This serializes concurrent uploads of the same user.
+	 *
 	 * @param NativeLocalFile $source_file
 	 *
-	 * @return void
+	 * @return Lock|null the held lock, or null if no quota applies
 	 *
 	 * @throws QuotaExceededException
 	 *
 	 * @codeCoverageIgnore
 	 */
-	private function checkQuota(NativeLocalFile $source_file): void
+	private function checkQuota(NativeLocalFile $source_file): ?Lock
 	{
 		// if the installation is not validated or
 		// if the user is not a supporter, we skip.
 		$verify = app(VerifyInterface::class);
 		if (!$verify->is_supporter()) {
-			return;
+			return null;
 		}
 
 		$user = User::find($this->strategy_parameters->intended_owner_id) ?? throw new ModelNotFoundException();
 
 		// User does not have quota
 		if ($user->quota_kb === null) {
-			return;
+			return null;
 		}
 
 		// Admins can upload without quota
 		if ($user->may_administrate === true) {
-			return;
+			return null;
 		}
 
-		$spaces = new Spaces()->getFullSpacePerUser($user->id);
-		$used = $spaces[0]->size;
+		$lock = Cache::lock('upload-quota-' . $user->id, 600);
+		$lock->block(60);
 
-		if (($user->quota_kb * 1024) <= $used + $source_file->getFilesize()) {
-			throw new QuotaExceededException();
+		try {
+			$spaces = new Spaces()->getFullSpacePerUser($user->id);
+			$used = $spaces[0]->size;
+
+			if (($user->quota_kb * 1024) <= $used + $source_file->getFilesize()) {
+				throw new QuotaExceededException();
+			}
+		} catch (\Throwable $e) {
+			$lock->release();
+			throw $e;
 		}
+
+		return $lock;
 	}
 }

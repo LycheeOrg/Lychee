@@ -17,6 +17,7 @@ use App\Exceptions\Internal\LycheeLogicException;
 use App\Factories\OmnipayFactory;
 use App\Models\Order;
 use App\Services\MoneyService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Omnipay\Common\Exception\InvalidCreditCardException;
@@ -188,25 +189,36 @@ class CheckoutService
 
 		$gateway = $this->omnipay_factory->create_gateway($provider);
 
-		try {
-			if ($order->status !== PaymentStatusType::PROCESSING) {
-				throw new LycheeLogicException('Order with invalid status.');
-			}
-			$response = $gateway->completePurchase($metadata)->send();
-			if ($response->isSuccessful()) {
-				return $this->completePayment($order, $response);
-			}
-			Log::warning('Payment was not successful for order ' . $order->transaction_id);
-		} catch (\Exception $e) {
-			Log::error('Error handling payment return: ' . $e->getMessage(), [
-				'provider' => $provider,
-				'exception' => $e,
-			]);
-		}
-		$order->status = PaymentStatusType::FAILED;
-		$order->save();
+		return DB::transaction(function () use ($order, $gateway, $metadata, $provider): Order {
+			// Lock the order row so that concurrent return requests are processed one after the other.
+			Order::query()->lockForUpdate()->findOrFail($order->id);
+			// Re-read the status under the lock: the status loaded with this request may be stale.
+			$order->refresh();
 
-		return $order;
+			// Another return request has already handled this order: keep its final state untouched.
+			if ($order->status !== PaymentStatusType::PROCESSING) {
+				Log::error('Error handling payment return: Order with invalid status.', ['order_id' => $order->id]);
+
+				return $order;
+			}
+
+			try {
+				$response = $gateway->completePurchase($metadata)->send();
+				if ($response->isSuccessful()) {
+					return $this->completePayment($order, $response);
+				}
+				Log::warning('Payment was not successful for order ' . $order->transaction_id);
+			} catch (\Exception $e) {
+				Log::error('Error handling payment return: ' . $e->getMessage(), [
+					'provider' => $provider,
+					'exception' => $e,
+				]);
+			}
+			$order->status = PaymentStatusType::FAILED;
+			$order->save();
+
+			return $order;
+		});
 	}
 
 	/**
