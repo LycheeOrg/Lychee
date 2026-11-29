@@ -96,8 +96,10 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	{
 		Exceptions::fake();
 		$ids = $this->trashedBulkPhotos(PurgeTrash::BATCH_SIZE + 1);
-		sort($ids);
-		$second_batch = array_slice($ids, PurgeTrash::BATCH_SIZE);
+		// The purge goes oldest `trashed_at` first: the photo trashed last is
+		// the second batch, whatever order the collation gives to `photo_id`.
+		$second_batch = [$ids[0]];
+		DB::table('trashed_photos')->where('photo_id', '=', $ids[0])->update(['trashed_at' => now()->addMinute()]);
 		DB::listen(function (QueryExecuted $query) use ($second_batch): void {
 			if (preg_match('/^delete from ["`]photos["`]/i', $query->sql) === 1 && array_intersect($query->bindings, $second_batch) !== []) {
 				throw new \RuntimeException('second batch fails');
