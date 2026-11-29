@@ -203,4 +203,31 @@ class DeleteTest extends AbstractTestCase
 		Event::assertDispatched(BaseAlbumRemoved::class, fn (BaseAlbumRemoved $e) => in_array($tag_album->id, $e->base_album_ids, true));
 		Event::assertDispatched(AlbumDeleted::class);
 	}
+
+	/**
+	 * FR-119-01, FR-112-07: a cached thumb pointing to a trashed photo is
+	 * dropped with the album delete (as the foreign key cascade did before
+	 * the trash), so the album recomputes its thumb on the next read instead
+	 * of showing none until the purge.
+	 */
+	public function testDeleteAlbumDropsCachedThumbsOfTrashedPhotos(): void
+	{
+		$user = User::factory()->create();
+		$deleted = Album::factory()->as_root()->owned_by($user)->create();
+		$surviving = Album::factory()->as_root()->owned_by($user)->create();
+		$trashed_photo = Photo::factory()->owned_by($user)->in($deleted)->create();
+		$kept_photo = Photo::factory()->owned_by($user)->in($deleted)->create();
+		$kept_photo->albums()->attach($surviving->id);
+		$tag_album = TagAlbum::factory()->owned_by($user)->create();
+		$smart_album_id = 'recent';
+		DB::table('album_user_thumbs')->insert([
+			['album_id' => $tag_album->id, 'user_id' => $user->id, 'photo_id' => $trashed_photo->id],
+			['album_id' => $smart_album_id, 'user_id' => $user->id, 'photo_id' => $kept_photo->id],
+		]);
+
+		(new Delete())->do([$deleted->id]);
+
+		$this->assertDatabaseMissing('album_user_thumbs', ['photo_id' => $trashed_photo->id]);
+		$this->assertDatabaseHas('album_user_thumbs', ['album_id' => $smart_album_id, 'photo_id' => $kept_photo->id]);
+	}
 }

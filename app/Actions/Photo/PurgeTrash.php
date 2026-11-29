@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\Log;
  * being deleted (owner rule: a photo goes only with its last link). The
  * others go through {@see PhotosToBeDeletedDTO} (FR-112-14). The file,
  * person-stats and face-embedding jobs of a batch are dispatched after its
- * commit: inline on `sync`, inside the time budget, queued otherwise.
+ * commit: inline on `sync`, inside the time budget, queued otherwise. A job
+ * that fails is reported and the others of the batch still run.
  *
  * A failing batch rolls back alone: its photos stay in the trash for the
  * next run, the error is reported and the run stops.
@@ -64,8 +65,13 @@ final class PurgeTrash
 			}
 			$purged += $batch_purged;
 			$restored += $batch_restored;
+			// The rows are gone: a failing job (inline on `sync`) is reported
+			// and the others still run (as FR-112-04). The closure returns
+			// nothing so that the PendingDispatch fires inside rescue().
 			foreach ($jobs as $job) {
-				dispatch($job);
+				rescue(function () use ($job): void {
+					dispatch($job);
+				});
 			}
 
 			if ($time_budget !== null && microtime(true) - $start >= $time_budget) {

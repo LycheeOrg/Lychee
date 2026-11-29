@@ -99,7 +99,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		sort($ids);
 		$second_batch = array_slice($ids, PurgeTrash::BATCH_SIZE);
 		DB::listen(function (QueryExecuted $query) use ($second_batch): void {
-			if (str_starts_with(strtolower($query->sql), 'delete from "photos"') && array_intersect($query->bindings, $second_batch) !== []) {
+			if (preg_match('/^delete from ["`]photos["`]/i', $query->sql) === 1 && array_intersect($query->bindings, $second_batch) !== []) {
 				throw new \RuntimeException('second batch fails');
 			}
 		});

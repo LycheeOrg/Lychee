@@ -33,10 +33,11 @@ function load() {
 	MaintenanceService.purgeTrashCheck()
 		.then((response) => {
 			data.value = response.data;
-			loading.value = false;
 		})
 		.catch((e) => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response.data.message, life: 3000 });
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message ?? e.message, life: 3000 });
+		})
+		.finally(() => {
 			loading.value = false;
 		});
 }
@@ -49,7 +50,7 @@ function exec() {
 			loading.value = false;
 		})
 		.catch((e) => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response.data.message, life: 3000 });
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message ?? e.message, life: 3000 });
 			loading.value = false;
 		})
 		.finally(load);

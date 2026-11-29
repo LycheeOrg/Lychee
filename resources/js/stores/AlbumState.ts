@@ -866,6 +866,7 @@ export const useAlbumStore = defineStore("album-store", {
 					this.config = undefined;
 					this.modelAlbum = undefined;
 					this.tagAlbum = undefined;
+					this.personAlbum = undefined;
 					this.smartAlbum = undefined;
 
 					// Exit early if the albumId changed while we were loading

@@ -68,8 +68,8 @@ class TrashDeleteTest extends BaseApiWithDataTest
 		$this->assertNoContent($response);
 		$this->assertDatabaseMissing('albums', ['id' => $album->id]);
 		self::assertSame(count($photo_ids), $this->countTrashed($photo_ids));
-		self::assertSame([], array_values(array_filter($statements, fn (string $sql) => str_contains($sql, '"size_variants"'))), 'A statement touches size_variants.');
-		self::assertSame([], array_values(array_filter($statements, fn (string $sql) => preg_match('/^(update|delete from|insert into) "photos"/', $sql) === 1)), 'A statement writes photos.');
+		self::assertSame([], array_values(array_filter($statements, fn (string $sql) => preg_match('/["`]size_variants["`]/', $sql) === 1)), 'A statement touches size_variants.');
+		self::assertSame([], array_values(array_filter($statements, fn (string $sql) => preg_match('/^(update|delete from|insert into) ["`]photos["`]/', $sql) === 1)), 'A statement writes photos.');
 		$this->assertBindingsWithinLimit();
 		Bus::assertDispatchedAfterResponse(PurgeTrashJob::class);
 	}

@@ -121,12 +121,15 @@ readonly class Delete
 
 		// photo id => one of its albums, for the webhook payload (as before: the first one).
 		$album_of = [];
+		// Every album that loses a link: purchasables and PhotoDeleted (as before).
+		$album_ids = [];
 		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			foreach (DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $chunk)->orderBy(PA::ALBUM_ID)->get([PA::PHOTO_ID, PA::ALBUM_ID]) as $link) {
 				$album_of[$link->photo_id] ??= $link->album_id;
+				$album_ids[$link->album_id] = $link->album_id;
 			}
 		}
-		$album_ids = array_values(array_unique($album_of));
+		$album_ids = array_values($album_ids);
 
 		$this->purchasable_service->deleteMulitplePhotoPurchasables($photo_ids, $album_ids);
 		$trashed = $this->trash->everywhere($photo_ids);

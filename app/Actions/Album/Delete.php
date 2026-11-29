@@ -109,10 +109,15 @@ class Delete
 		// The photos lose their links to the deleted albums, those left without
 		// any link go to the trash, and the albums are deleted, in one
 		// transaction (Feature 119, FR-119-01). A purge deletes the trashed
-		// photos later.
+		// photos later. Cached thumbs of the trashed photos are dropped, as
+		// the foreign key cascade did when the photos were deleted here, and
+		// recomputed on the next read (FR-112-07).
 		$had_photos = $this->hasLinkedPhotos($albums_to_delete->album_ids);
 		$trashed = DB::transaction(function () use ($albums_to_delete): array {
 			$trashed = resolve(Trash::class)->fromAlbums($albums_to_delete->album_ids);
+			foreach (array_chunk($trashed, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+				DB::table('album_user_thumbs')->whereIn('photo_id', $chunk)->delete();
+			}
 			$albums_to_delete->executeDelete();
 
 			return $trashed;

@@ -63,7 +63,8 @@ final class InsightsScopeQuery
 		$album_left = DB::raw('(' . $album_left->toSql() . ')');
 		$last = '';
 		do {
-			$page = DB::table('photo_album')
+			// A trashed photo linked again stays hidden until the purge (FR-119-03).
+			$page = NotTrashedScope::exclude(DB::table('photo_album'), 'photo_album.photo_id')
 				->where('photo_album.photo_id', '>', $last)
 				->whereBetween($album_left, [$scope->album_left, $scope->album_right])
 				->orderBy('photo_album.photo_id')

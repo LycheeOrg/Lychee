@@ -20,6 +20,7 @@ namespace Tests\Unit\Actions\Photo;
 
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\PurgeTrash;
+use App\Events\PhotoDeleted;
 use App\Jobs\FileDeleterJob;
 use App\Models\Album;
 use App\Models\Order;
@@ -29,6 +30,7 @@ use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Tests\AbstractTestCase;
 
 class DeleteTest extends AbstractTestCase
@@ -52,6 +54,26 @@ class DeleteTest extends AbstractTestCase
 	 *
 	 * @return void
 	 */
+	/**
+	 * FR-119-02, FR-119-06: deleting a photo everywhere (NSFW block action,
+	 * Moderation) reports every album that lost a link, not only the first.
+	 */
+	public function testDeleteEverywhereDispatchesPhotoDeletedForEveryAlbum(): void
+	{
+		Event::fake([PhotoDeleted::class]);
+		Bus::fake();
+		$user = User::factory()->create();
+		$album_x = Album::factory()->as_root()->owned_by($user)->create();
+		$album_y = Album::factory()->as_root()->owned_by($user)->create();
+		$photo = Photo::factory()->owned_by($user)->in($album_x)->create();
+		$photo->albums()->attach($album_y->id);
+
+		(new Delete())->deleteEverywhere([$photo->id]);
+
+		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_x->id);
+		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_y->id);
+	}
+
 	public function testDeletePhotosWithSharedPhotos(): void
 	{
 		// Create a user for ownership
