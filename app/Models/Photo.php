@@ -62,7 +62,7 @@ use function Safe\preg_match;
  * @property string|null           $description
  * @property Collection<int,Tag>   $tags
  * @property int                   $owner_id
- * @property string|null           $type
+ * @property string|null           $mime_type
  * @property string|null           $iso
  * @property string|null           $aperture
  * @property string|null           $make
@@ -99,7 +99,6 @@ use function Safe\preg_match;
  * @property Collection<int,Album> $albums
  * @property User                  $owner
  * @property SizeVariants          $size_variants
- * @property int                   $filesize
  * @property Palette|null          $palette
  *
  * @method static PhotoBuilder|Photo addSelect($column)
@@ -522,15 +521,15 @@ class Photo extends Model implements HasUTCBasedTimes
 	 */
 	public function isPhoto(): bool
 	{
-		if ($this->type === null || $this->type === '') {
+		if ($this->mime_type === null || $this->mime_type === '') {
 			// @codeCoverageIgnoreStart
-			throw new IllegalOrderOfOperationException('Photo::isPhoto() must not be called before Photo::$type has been set');
+			throw new IllegalOrderOfOperationException('Photo::isPhoto() must not be called before Photo::$mime_type has been set');
 			// @codeCoverageIgnoreEnd
 		}
 
 		$file_extension_service = resolve(FileExtensionService::class);
 
-		return $file_extension_service->isSupportedImageMimeType($this->type);
+		return $file_extension_service->isSupportedImageMimeType($this->mime_type);
 	}
 
 	/**
@@ -540,15 +539,15 @@ class Photo extends Model implements HasUTCBasedTimes
 	 */
 	public function isVideo(): bool
 	{
-		if ($this->type === null || $this->type === '') {
+		if ($this->mime_type === null || $this->mime_type === '') {
 			// @codeCoverageIgnoreStart
-			throw new IllegalOrderOfOperationException('Photo::isVideo() must not be called before Photo::$type has been set');
+			throw new IllegalOrderOfOperationException('Photo::isVideo() must not be called before Photo::$mime_type has been set');
 			// @codeCoverageIgnoreEnd
 		}
 
 		$file_extension_service = resolve(FileExtensionService::class);
 
-		return $file_extension_service->isSupportedVideoMimeType($this->type);
+		return $file_extension_service->isSupportedVideoMimeType($this->mime_type);
 	}
 
 	/**

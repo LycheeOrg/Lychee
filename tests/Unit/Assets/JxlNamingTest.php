@@ -100,7 +100,7 @@ class JxlNamingTest extends AbstractTestCase
 	private function strategy(string $mime_type, string $extension): object
 	{
 		$photo = new Photo();
-		$photo->type = $mime_type;
+		$photo->mime_type = $mime_type;
 
 		$strategy = new class() extends SizeVariantGroupedWithRandomSuffixNamingStrategy {
 			public function extensionFor(SizeVariantType $size_variant): string

@@ -78,7 +78,7 @@ class QueryPhotoRatios
 			'photos.id',
 			'photos.title',
 			'photos.title_base',
-			'photos.type',
+			'photos.mime_type',
 			'photos.owner_id',
 			'photos.is_highlighted',
 			'photos.is_validated',
@@ -183,7 +183,7 @@ class QueryPhotoRatios
 	): PhotoRatioResource {
 		$ids = [];
 		$titles = [];
-		$types = [];
+		$mime_types = [];
 		$bucket_ids = [];
 		$ratios = [];
 		$owner_ids = [];
@@ -202,13 +202,13 @@ class QueryPhotoRatios
 		$tags = [];
 
 		foreach ($rows as $row) {
-			$type = $row->type ?? '';
-			$is_video = $type !== '' && $this->file_extension_service->isSupportedVideoMimeType($type);
-			$is_photo = $type !== '' && $this->file_extension_service->isSupportedImageMimeType($type);
+			$mime_type = $row->mime_type ?? '';
+			$is_video = $mime_type !== '' && $this->file_extension_service->isSupportedVideoMimeType($mime_type);
+			$is_photo = $mime_type !== '' && $this->file_extension_service->isSupportedImageMimeType($mime_type);
 
 			$ids[] = $row->id;
 			$titles[] = $blank_titles ? '' : $row->title;
-			$types[] = $type;
+			$mime_types[] = $mime_type;
 			$bucket_ids[] = $scheme->normalizeId($row->bucket_id ?? null);
 			$ratios[] = (float) $row->ratio;
 			$owner_ids[] = (int) $row->owner_id;
@@ -243,7 +243,7 @@ class QueryPhotoRatios
 		return new PhotoRatioResource(
 			ids: $ids,
 			titles: $titles,
-			types: $types,
+			mime_types: $mime_types,
 			bucket_ids: $bucket_ids,
 			ratios: $ratios,
 			owner_ids: $owner_ids,

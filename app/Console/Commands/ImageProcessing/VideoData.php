@@ -67,7 +67,7 @@ class VideoData extends Command
 
 			$photos = Photo::query()
 				->with(['size_variants'])
-				->whereIn('type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
+				->whereIn('mime_type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
 				->whereDoesntHave('size_variants', function (Builder $query): void {
 					$query->where('type', '=', SizeVariantType::THUMB);
 				})

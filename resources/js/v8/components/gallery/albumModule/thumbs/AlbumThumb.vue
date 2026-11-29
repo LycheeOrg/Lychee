@@ -43,7 +43,7 @@
 			:cover-id="props.album.cover_id"
 		/>
 		<AlbumThumbOverlay v-if="display_thumb_album_overlay !== 'never'" :album="props.album" />
-		<span v-if="props.album.thumb?.type.includes('video')" class="w-full h-full absolute hover:opacity-70 transition-opacity duration-300">
+		<span v-if="props.album.thumb?.mime_type.includes('video')" class="w-full h-full absolute hover:opacity-70 transition-opacity duration-300">
 			<img class="h-full w-full" alt="play" :src="getPlayIcon()" />
 		</span>
 		<div v-if="userStore.isLoggedIn" class="badges absolute -mt-px ml-1 top-0 left-0 flex">

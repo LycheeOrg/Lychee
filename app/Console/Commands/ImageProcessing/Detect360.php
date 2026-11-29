@@ -57,7 +57,7 @@ class Detect360 extends Command
 		$photos = Photo::query()
 			->with(['size_variants' => fn ($r) => $r->where('type', '=', SizeVariantType::ORIGINAL)])
 			->whereNull('is_360')
-			->whereNotIn('type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
+			->whereNotIn('mime_type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
 			// Cursor, not offset: checked photos leave this set, and photos whose
 			// original cannot be read stay in it, so an offset would skip or repeat.
 			->when(is_string($after) && $after !== '', fn ($q) => $q->where('id', '>', $after))

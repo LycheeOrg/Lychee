@@ -63,10 +63,10 @@ function load(thumb: App.Http.Resources.Models.ThumbResource | undefined | null,
 	}
 	if (thumb?.thumb === "uploads/thumb/") {
 		src.value = getPlaceholderIcon();
-		if (thumb.type.includes("video")) {
+		if (thumb.mime_type.includes("video")) {
 			src.value = getPlayIcon();
 		}
-		if (thumb.type.includes("raw")) {
+		if (thumb.mime_type.includes("raw")) {
 			src.value = getNoImageIcon();
 		}
 	} else {

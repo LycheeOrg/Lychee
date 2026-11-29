@@ -67,7 +67,7 @@ class FaceDetectionService
 
 		$query = Photo::query()
 			->select('id')
-			->whereIn('type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES);
+			->whereIn('mime_type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES);
 
 		// Both predicates are combined (not alternatives) so that an album never
 		// widens an explicit selection of photo IDs (see GHSA-x6f7-qp5q-w37f).
@@ -98,7 +98,7 @@ class FaceDetectionService
 	{
 		$query = Photo::query()
 			->select('id')
-			->whereIn('type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES)
+			->whereIn('mime_type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES)
 			->where(fn ($q) => $q->whereNull('face_scan_status')
 				->orWhere('face_scan_status', '=', FaceScanStatus::FAILED->value));
 

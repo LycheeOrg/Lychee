@@ -33,7 +33,7 @@ class Extractor
 	public const ABSOLUTE_ALTITUDE_BOUNDS = 999999.9999;
 	public const MAX_LOCATION_STRING_LENGTH = 255;
 
-	public ?string $type = null;
+	public ?string $mime_type = null;
 	public int $width = 0;
 	public int $height = 0;
 	public ?string $title = null;
@@ -154,7 +154,7 @@ class Extractor
 			// @codeCoverageIgnoreEnd
 		}
 
-		$metadata->type = ($exif->getMimeType() !== false) ? $exif->getMimeType() : $file->getMimeType();
+		$metadata->mime_type = ($exif->getMimeType() !== false) ? $exif->getMimeType() : $file->getMimeType();
 		$metadata->width = ($exif->getWidth() !== false) ? (int) $exif->getWidth() : 0;
 		$metadata->height = ($exif->getHeight() !== false) ? (int) $exif->getHeight() : 0;
 		$metadata->title = ($exif->getTitle() !== false) ? $exif->getTitle() : null;

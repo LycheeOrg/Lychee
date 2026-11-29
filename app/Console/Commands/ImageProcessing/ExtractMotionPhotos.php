@@ -89,7 +89,7 @@ class ExtractMotionPhotos extends Command
 
 		$photos = Photo::query()
 			->with(['size_variants' => fn ($r) => $r->where('type', '=', SizeVariantType::ORIGINAL)])
-			->where('type', '=', self::MIME_TYPE_JPEG)
+			->where('mime_type', '=', self::MIME_TYPE_JPEG)
 			// Re-encoding only concerns Google motion photos: an Apple pair has a content id.
 			->when(
 				$reencode,
@@ -193,7 +193,7 @@ class ExtractMotionPhotos extends Command
 
 		// @codeCoverageIgnoreStart
 		$local_file = new TemporaryLocalFile($original->getOriginalExtension(), $photo->title);
-		$local_file->write($original->read(), false, $photo->type);
+		$local_file->write($original->read(), false, $photo->mime_type);
 
 		return $local_file;
 		// @codeCoverageIgnoreEnd

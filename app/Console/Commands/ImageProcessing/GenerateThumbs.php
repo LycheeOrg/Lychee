@@ -95,7 +95,7 @@ class GenerateThumbs extends Command
 			);
 
 			$photos = Photo::query()
-				->where('type', 'like', 'image/%')
+				->where('mime_type', 'like', 'image/%')
 				->with('size_variants')
 				->whereDoesntHave('size_variants', function (Builder $query) use ($size_variant_type): void {
 					$query->where('type', '=', $size_variant_type);

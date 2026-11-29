@@ -44,7 +44,7 @@ class PhotoResource extends Data
 	public ?string $taken_at;
 	public ?string $taken_at_orig_tz;
 	public string $title;
-	public string $type;
+	public string $mime_type;
 	public string $updated_at;
 	public ?string $next_photo_id;
 	public ?string $previous_photo_id;
@@ -81,7 +81,7 @@ class PhotoResource extends Data
 		$this->taken_at = $photo->taken_at?->toIso8601String();
 		$this->taken_at_orig_tz = $photo->taken_at_orig_tz;
 		$this->title = (request()->configs()->getValueAsBool('file_name_hidden') && Auth::guest()) ? '' : $photo->title;
-		$this->type = $photo->type;
+		$this->mime_type = $photo->mime_type;
 		$this->updated_at = $photo->updated_at->toIso8601String();
 		$this->next_photo_id = null;
 		$this->previous_photo_id = null;

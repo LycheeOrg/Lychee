@@ -116,11 +116,11 @@ class BucketSchemeTest extends AbstractTestCase
 	public function testValueIdsAreTheWholeKey(): void
 	{
 		self::assertSame('k', $this->photos(ColumnSortingType::IS_HIGHLIGHTED)->storedIdSql('k'));
-		self::assertSame('k', $this->photos(ColumnSortingType::TYPE)->storedIdSql('k'));
+		self::assertSame('k', $this->photos(ColumnSortingType::MIME_TYPE)->storedIdSql('k'));
 		self::assertSame('k', $this->photos(ColumnSortingType::RATING_AVG)->storedIdSql('k'));
 
 		self::assertSame('photos.is_highlighted', $this->photos(ColumnSortingType::IS_HIGHLIGHTED)->sourceIdSql());
-		self::assertSame('photos.type', $this->photos(ColumnSortingType::TYPE)->sourceIdSql());
+		self::assertSame('photos.mime_type', $this->photos(ColumnSortingType::MIME_TYPE)->sourceIdSql());
 		self::assertSame('ROUND(photos.rating_avg)', $this->photos(ColumnSortingType::RATING_AVG)->sourceIdSql());
 	}
 
@@ -224,7 +224,7 @@ class BucketSchemeTest extends AbstractTestCase
 	{
 		self::assertSame(['ab', 'unknown'], $this->photos(ColumnSortingType::TITLE, overrides: ['photo_title_bucket_mode' => TitleBucketMode::ALPHABETICAL])->labels(['ab', 'unknown']));
 		self::assertSame(['1', '0'], $this->photos(ColumnSortingType::IS_HIGHLIGHTED)->labels(['1', '0']));
-		self::assertSame(['image/jpeg'], $this->photos(ColumnSortingType::TYPE)->labels(['image/jpeg']));
+		self::assertSame(['image/jpeg'], $this->photos(ColumnSortingType::MIME_TYPE)->labels(['image/jpeg']));
 		self::assertSame(['4'], $this->photos(ColumnSortingType::RATING_AVG)->labels(['4']));
 	}
 
@@ -252,7 +252,7 @@ class BucketSchemeTest extends AbstractTestCase
 		self::assertSame(['4', '4', '5', '3'], array_map(fn ($v) => $rating->normalizeId($v), ['4.0', 4.4999, '4.5000', 3]));
 
 		self::assertSame('unknown', $rating->normalizeId(null));
-		self::assertSame('image/jpeg', $this->photos(ColumnSortingType::TYPE)->normalizeId('image/jpeg'));
+		self::assertSame('image/jpeg', $this->photos(ColumnSortingType::MIME_TYPE)->normalizeId('image/jpeg'));
 		self::assertSame('2026-07', $this->photos(ColumnSortingType::TAKEN_AT)->normalizeId('2026-07'));
 	}
 

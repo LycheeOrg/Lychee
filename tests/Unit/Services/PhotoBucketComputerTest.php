@@ -62,7 +62,7 @@ class PhotoBucketComputerTest extends AbstractTestCase
 			'title_date_key' => '2024-03-01',
 			'title_base' => 'Trip',
 			'is_highlighted' => 0,
-			'type' => 'image/jpeg',
+			'mime_type' => 'image/jpeg',
 			'rating_avg' => null,
 		], $overrides);
 	}
@@ -111,7 +111,7 @@ class PhotoBucketComputerTest extends AbstractTestCase
 
 	public function testTypeIsTheValue(): void
 	{
-		$this->assertSame('video/mp4', $this->computer()->keyForRow(ColumnSortingType::TYPE, $this->row(['type' => 'video/mp4'])));
+		$this->assertSame('video/mp4', $this->computer()->keyForRow(ColumnSortingType::MIME_TYPE, $this->row(['mime_type' => 'video/mp4'])));
 	}
 
 	public function testRatingIsTheRoundedAverage(): void

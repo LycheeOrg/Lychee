@@ -92,7 +92,7 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 				// we must download it first; we exploit the temporary file
 				// for that
 				$source_file = new TemporaryLocalFile($original_file->getOriginalExtension(), $this->photo->title);
-				$source_file->write($original_file->read(), false, $this->photo->type);
+				$source_file->write($original_file->read(), false, $this->photo->mime_type);
 			}
 
 			$video_handler = new VideoHandler();

@@ -27,7 +27,7 @@ class FramePhotoDataTest extends AbstractTestCase
 	private function photo(): Photo
 	{
 		$photo = new Photo();
-		$photo->type = 'image/jpeg';
+		$photo->mime_type = 'image/jpeg';
 		$photo->title = 'Sunset over the bay';
 		$photo->focal = '35 mm';
 		$photo->aperture = 'f/2.8';

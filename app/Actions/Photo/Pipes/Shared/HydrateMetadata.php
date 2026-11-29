@@ -44,8 +44,8 @@ class HydrateMetadata implements SharedPipe
 		if (count($state->photo->tags) === 0) {
 			$state->tags = Tag::from($state->exif_info->tags);
 		}
-		if ($state->photo->type === null) {
-			$state->photo->type = $state->exif_info->type;
+		if ($state->photo->mime_type === null) {
+			$state->photo->mime_type = $state->exif_info->mime_type;
 		}
 		if ($state->photo->iso === null) {
 			$state->photo->iso = $state->exif_info->iso;

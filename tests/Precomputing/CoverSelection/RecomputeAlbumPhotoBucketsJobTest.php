@@ -56,7 +56,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 			$this->assertNull($row->bucket_key);
 		}
 
-		$album->photo_sorting = new PhotoSortingCriterion(ColumnSortingType::TYPE, OrderSortingType::ASC);
+		$album->photo_sorting = new PhotoSortingCriterion(ColumnSortingType::MIME_TYPE, OrderSortingType::ASC);
 		$album->save();
 
 		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();

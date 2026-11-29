@@ -168,10 +168,10 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 
 	public function testGroupsByType(): void
 	{
-		$this->setInstanceDefaults('type', 'year');
+		$this->setInstanceDefaults('mime_type', 'year');
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
-		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['type' => 'image/jpeg']);
-		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['type' => 'video/mp4']);
+		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['mime_type' => 'image/jpeg']);
+		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['mime_type' => 'video/mp4']);
 		$this->recompute($album);
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets");
@@ -446,8 +446,8 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 			'highlighted' => ['is_highlighted', [], [
 				['is_highlighted' => false], ['is_highlighted' => false], ['is_highlighted' => true],
 			], ['0', '1'], [2, 1]],
-			'type' => ['type', [], [
-				['type' => 'image/jpeg'], ['type' => 'image/jpeg'], ['type' => 'video/mp4'],
+			'mime_type' => ['mime_type', [], [
+				['mime_type' => 'image/jpeg'], ['mime_type' => 'image/jpeg'], ['mime_type' => 'video/mp4'],
 			], ['image/jpeg', 'video/mp4'], [2, 1]],
 			'rating' => ['rating_avg', [], [
 				['rating_avg' => '4.5000'], ['rating_avg' => '5.0000'], ['rating_avg' => null],

@@ -37,7 +37,7 @@ class GenSizeVariants extends Controller
 	public function do(CreateThumbsRequest $request, SizeVariantFactory $size_variant_factory, PlaceholderEncoder $placeholder_encoder): void
 	{
 		$photos_query = Photo::query()
-			->where('type', 'like', 'image/%')
+			->where('mime_type', 'like', 'image/%')
 			->with('size_variants')
 			->whereDoesntHave('size_variants', function (Builder $query) use ($request): void {
 				$query->where('type', '=', $request->kind());

@@ -61,7 +61,7 @@ class ExifLens extends Command
 				$r->where('type', '=', SizeVariantType::ORIGINAL);
 			}])
 				->where('lens', '=', '')
-				->whereNotIn('type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
+				->whereNotIn('mime_type', FileExtensionService::SUPPORTED_VIDEO_MIME_TYPES)
 				->offset($offset)
 				->limit($limit)
 				->get();
