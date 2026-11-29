@@ -28,14 +28,11 @@ class AsyncPaymentRegistry
 	private array $gateways = [];
 
 	/**
-	 * @param PayzumAsyncGateway $payzum
 	 */
-	public function __construct(
-		PayzumAsyncGateway $payzum,
-	) {
-		foreach ([$payzum] as $gateway) {
-			$this->gateways[$gateway->provider()->value] = $gateway;
-		}
+	public function __construct() {
+		$this->gateways = [];
+		$payzum = resolve(PayzumAsyncGateway::class);
+		$this->gateways[$payzum->provider()->value] = $payzum;
 	}
 
 	/**
