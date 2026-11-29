@@ -49,7 +49,8 @@ import { useToast } from "primevue/usetoast";
 import { onMounted, watch } from "vue";
 import CardForm from "@/v7/components/forms/card/CardForm.vue";
 import Select from "primevue/select";
-import { useMollie } from "@/composables/checkout/useMollie";
+import { type MollieColors, useMollie } from "@/composables/checkout/useMollie";
+import { $dt } from "@primeuix/themes";
 import { trans } from "laravel-vue-i18n";
 import { sprintf } from "@/utils/sprintf";
 import { usePaypal } from "@/composables/checkout/usePaypal";
@@ -64,11 +65,21 @@ const { mollieComponent, mountMollie } = useMollie(toast);
 const { mountPaypal } = usePaypal(toast);
 const { canProcessPayment, createSession, selectedProvider, updateCardDetails, getFakeNumber } = useStepTwo(email, orderStore, toast);
 
+function mollieColors(): MollieColors {
+	const style = document.body.classList.contains("dark") ? "dark" : "light";
+	return {
+		// @ts-expect-error - dynamic access
+		backgroundColor: $dt("content.background").value[style].value,
+		// @ts-expect-error - dynamic access
+		color: $dt("text.color").value[style].value,
+	};
+}
+
 watch(
 	() => selectedProvider.value,
 	async (new_val) => {
 		if (new_val === "Mollie") {
-			mountMollie(options);
+			mountMollie(options, mollieColors);
 		}
 		if (new_val === "PayPal") {
 			console.log("Mounting PayPal");

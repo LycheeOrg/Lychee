@@ -52,6 +52,7 @@ import { useMollie } from "@/composables/checkout/useMollie";
 import { trans } from "laravel-vue-i18n";
 import { sprintf } from "@/utils/sprintf";
 import { usePaypal } from "@/composables/checkout/usePaypal";
+import { resolveRenderedColors } from "@/v8/utils/renderedColors";
 
 const userStore = useUserStore();
 const orderStore = useOrderManagementStore();
@@ -67,7 +68,7 @@ watch(
 	() => selectedProvider.value,
 	async (new_val) => {
 		if (new_val === "Mollie") {
-			mountMollie(options);
+			mountMollie(options, resolveRenderedColors);
 		}
 		if (new_val === "PayPal") {
 			console.log("Mounting PayPal");
