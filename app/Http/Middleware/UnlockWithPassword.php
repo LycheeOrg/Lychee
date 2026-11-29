@@ -13,6 +13,7 @@ use App\Enum\SmartAlbumType;
 use App\Factories\AlbumFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Class LoginRequired.
@@ -56,11 +57,20 @@ class UnlockWithPassword
 			return $next($request);
 		}
 
+		// Throttle password guessing per client IP and album.
+		$throttle_key = 'unlock_with_password:' . $request->ip() . '|' . $album_id;
+		if (RateLimiter::tooManyAttempts($throttle_key, 10)) {
+			Log::warning('Too many album unlock attempts via URL parameter.', ['ip' => $request->ip(), 'album_id' => $album_id]);
+
+			return $next($request);
+		}
+
 		try {
 			$album = $this->album_factory->findBaseAlbumOrFail($album_id);
 			$this->unlock->do($album, $request['password']);
 		} catch (\Exception) {
-			// fail silently
+			// fail silently, but count the failed attempt
+			RateLimiter::hit($throttle_key, 60);
 		}
 
 		return $next($request);
