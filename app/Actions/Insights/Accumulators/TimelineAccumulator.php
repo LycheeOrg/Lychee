@@ -8,7 +8,10 @@
 
 namespace App\Actions\Insights\Accumulators;
 
+use App\Actions\Insights\Helpers\DatedItem;
+use App\Actions\Insights\Helpers\DeviceSpan;
 use App\Actions\Insights\Helpers\LocalMoment;
+use App\Actions\Insights\Helpers\TimelineRecord;
 use App\Actions\Insights\PhotoRow;
 use App\Enum\TimelineEventKind;
 use App\Http\Resources\Insights\TimelineEventData;
@@ -22,13 +25,13 @@ use App\Http\Resources\Insights\TimelineEventData;
  */
 final class TimelineAccumulator
 {
-	/** @var array<string,array{0:PhotoRow,1:LocalMoment}> kind → earliest matching item */
+	/** @var array<string,DatedItem> kind → earliest matching item */
 	private array $firsts = [];
 
-	/** @var array<string,array{first:array{0:PhotoRow,1:LocalMoment},last:array{0:PhotoRow,1:LocalMoment}}> device → items */
+	/** @var array<string,DeviceSpan> device → first and last item */
 	private array $devices = [];
 
-	/** @var array<string,array{0:PhotoRow,1:LocalMoment,2:float}> kind → record item and value */
+	/** @var array<string,TimelineRecord> kind → record item and value */
 	private array $records = [];
 
 	public function add(PhotoRow $row, ?LocalMoment $moment, ?string $device): void
@@ -36,26 +39,27 @@ final class TimelineAccumulator
 		if ($moment === null || $row->taken_at === null) {
 			return;
 		}
+		$item = new DatedItem($row, $moment);
 
-		$this->first(TimelineEventKind::FIRST_VIDEO, $row->is_video, $row, $moment);
-		$this->first(TimelineEventKind::FIRST_LOCATED, $row->is_located, $row, $moment);
-		$this->first(TimelineEventKind::FIRST_WITH_PEOPLE, $row->face_count > 0, $row, $moment);
-		$this->first(TimelineEventKind::FIRST_HIGHLIGHTED, $row->is_highlighted, $row, $moment);
-		$this->device($device, $row, $moment);
+		$this->first(TimelineEventKind::FIRST_VIDEO, $row->is_video, $item);
+		$this->first(TimelineEventKind::FIRST_LOCATED, $row->is_located, $item);
+		$this->first(TimelineEventKind::FIRST_WITH_PEOPLE, $row->face_count > 0, $item);
+		$this->first(TimelineEventKind::FIRST_HIGHLIGHTED, $row->is_highlighted, $item);
+		$this->device($device, $item);
 
-		$this->record(TimelineEventKind::LARGEST_FILE, $row->filesize > 0 ? floatval($row->filesize) : null, $row, $moment);
+		$this->record(TimelineEventKind::LARGEST_FILE, $row->filesize > 0 ? floatval($row->filesize) : null, $item);
 		if ($row->is_video) {
-			$this->record(TimelineEventKind::LONGEST_VIDEO, $row->duration, $row, $moment);
+			$this->record(TimelineEventKind::LONGEST_VIDEO, $row->duration, $item);
 
 			return;
 		}
 
-		$this->record(TimelineEventKind::HIGHEST_ISO, $row->iso, $row, $moment);
-		$this->record(TimelineEventKind::LONGEST_EXPOSURE, $row->shutter, $row, $moment);
-		$this->record(TimelineEventKind::LONGEST_FOCAL, $row->focal, $row, $moment);
+		$this->record(TimelineEventKind::HIGHEST_ISO, $row->iso, $item);
+		$this->record(TimelineEventKind::LONGEST_EXPOSURE, $row->shutter, $item);
+		$this->record(TimelineEventKind::LONGEST_FOCAL, $row->focal, $item);
 		$aperture = $row->aperture;
 		// Widest aperture is the smallest f-number: compare negated values.
-		$this->record(TimelineEventKind::WIDEST_APERTURE, $aperture === null ? null : -$aperture, $row, $moment);
+		$this->record(TimelineEventKind::WIDEST_APERTURE, $aperture === null ? null : -$aperture, $item);
 	}
 
 	/**
@@ -64,56 +68,50 @@ final class TimelineAccumulator
 	public function events(): array
 	{
 		$events = [];
-		foreach ($this->firsts as $kind => [$row, $moment]) {
-			$events[] = TimelineEventData::of(TimelineEventKind::from($kind), $moment->date, photo_id: $row->id);
+		foreach ($this->firsts as $kind => $item) {
+			$events[] = TimelineEventData::of(TimelineEventKind::from($kind), $item->moment->date, photo_id: $item->row->id);
 		}
-		foreach ($this->devices as $name => $seen) {
-			$events[] = TimelineEventData::of(TimelineEventKind::DEVICE_FIRST, $seen['first'][1]->date, strval($name), photo_id: $seen['first'][0]->id);
-			$events[] = TimelineEventData::of(TimelineEventKind::DEVICE_LAST, $seen['last'][1]->date, strval($name), photo_id: $seen['last'][0]->id);
+		foreach ($this->devices as $name => $span) {
+			$events[] = TimelineEventData::of(TimelineEventKind::DEVICE_FIRST, $span->first->moment->date, strval($name), photo_id: $span->first->row->id);
+			$events[] = TimelineEventData::of(TimelineEventKind::DEVICE_LAST, $span->last->moment->date, strval($name), photo_id: $span->last->row->id);
 		}
-		foreach ($this->records as $kind => [$row, $moment, $value]) {
+		foreach ($this->records as $kind => $record) {
 			$kind = TimelineEventKind::from($kind);
-			$events[] = TimelineEventData::of($kind, $moment->date, value: $kind === TimelineEventKind::WIDEST_APERTURE ? -$value : $value, photo_id: $row->id);
+			$value = $kind === TimelineEventKind::WIDEST_APERTURE ? -$record->value : $record->value;
+			$events[] = TimelineEventData::of($kind, $record->item->moment->date, value: $value, photo_id: $record->item->row->id);
 		}
 
 		return $events;
 	}
 
-	private function first(TimelineEventKind $kind, bool $matches, PhotoRow $row, LocalMoment $moment): void
+	private function first(TimelineEventKind $kind, bool $matches, DatedItem $item): void
 	{
-		if ($matches && (!isset($this->firsts[$kind->value]) || $row->taken_at < $this->firsts[$kind->value][0]->taken_at)) {
-			$this->firsts[$kind->value] = [$row, $moment];
+		if ($matches && (!isset($this->firsts[$kind->value]) || $item->isEarlierThan($this->firsts[$kind->value]))) {
+			$this->firsts[$kind->value] = $item;
 		}
 	}
 
-	private function device(?string $device, PhotoRow $row, LocalMoment $moment): void
+	private function device(?string $device, DatedItem $item): void
 	{
 		if ($device === null) {
 			return;
 		}
 
-		$seen = $this->devices[$device] ?? ['first' => [$row, $moment], 'last' => [$row, $moment]];
-		if ($row->taken_at < $seen['first'][0]->taken_at) {
-			$seen['first'] = [$row, $moment];
-		}
-		if ($row->taken_at >= $seen['last'][0]->taken_at) {
-			$seen['last'] = [$row, $moment];
-		}
-		$this->devices[$device] = $seen;
+		$this->devices[$device] = isset($this->devices[$device]) ? $this->devices[$device]->with($item) : DeviceSpan::of($item);
 	}
 
 	/**
 	 * Keeps the item with the highest value; the earlier capture on a tie.
 	 */
-	private function record(TimelineEventKind $kind, ?float $value, PhotoRow $row, LocalMoment $moment): void
+	private function record(TimelineEventKind $kind, ?float $value, DatedItem $item): void
 	{
 		if ($value === null) {
 			return;
 		}
 
 		$current = $this->records[$kind->value] ?? null;
-		if ($current === null || $value > $current[2] || ($value === $current[2] && $row->taken_at < $current[0]->taken_at)) {
-			$this->records[$kind->value] = [$row, $moment, $value];
+		if ($current === null || $value > $current->value || ($value === $current->value && $item->isEarlierThan($current->item))) {
+			$this->records[$kind->value] = new TimelineRecord($item, $value);
 		}
 	}
 }
