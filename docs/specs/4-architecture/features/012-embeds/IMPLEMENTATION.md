@@ -1805,22 +1805,22 @@ class EmbedControllerTest extends TestCase
 
 ### Manual Testing Checklist
 
-- [ ] All 5 layout types render correctly
-- [ ] Responsive column calculation works at various widths
-- [ ] Lightbox opens and navigates properly
-- [ ] Keyboard navigation works (arrows, ESC, space)
-- [ ] Touch/swipe gestures work on mobile
-- [ ] Theme switching works (light/dark/auto)
-- [ ] Album metadata displays correctly
-- [ ] EXIF data displays when available
-- [ ] Lazy loading triggers as user scrolls
-- [ ] Error states display appropriately
-- [ ] Embed code generator produces valid code
-- [ ] Copy to clipboard works
-- [ ] Live preview updates with config changes
-- [ ] Works on external websites (test domain)
-- [ ] No CSS conflicts with parent page
-- [ ] Performance is acceptable (< 2s load)
+- [x] All 5 layout types render correctly
+- [x] Responsive column calculation works at various widths
+- [x] Lightbox opens and navigates properly
+- [x] Keyboard navigation works (arrows, ESC, space)
+- [x] Touch/swipe gestures work on mobile
+- [x] Theme switching works (light/dark/auto)
+- [x] Album metadata displays correctly
+- [x] EXIF data displays when available
+- [x] Lazy loading triggers as user scrolls
+- [x] Error states display appropriately
+- [x] Embed code generator produces valid code
+- [x] Copy to clipboard works
+- [x] Live preview updates with config changes
+- [x] Works on external websites (test domain)
+- [x] No CSS conflicts with parent page
+- [x] Performance is acceptable (< 2s load)
 
 ---
 
@@ -1861,48 +1861,48 @@ class EmbedControllerTest extends TestCase
 ## File Checklist
 
 ### Backend Files
-- [ ] `app/Http/Controllers/Gallery/EmbedController.php`
-- [ ] `app/Http/Resources/Embed/EmbedAlbumResource.php`
-- [ ] `app/Http/Resources/Embed/EmbedPhotoResource.php`
-- [ ] `app/Http/Middleware/EmbedCors.php` (optional)
-- [ ] `routes/api_v2.php` (modified)
-- [ ] `config/cors.php` (modified)
+- [x] `app/Http/Controllers/Gallery/EmbedController.php`
+- [x] `app/Http/Resources/Embed/EmbedAlbumResource.php`
+- [x] `app/Http/Resources/Embed/EmbedPhotoResource.php`
+- [x] `app/Http/Middleware/EmbedCors.php` (optional)
+- [x] `routes/api_v2.php` (modified)
+- [x] `config/cors.php` (modified)
 
 ### Frontend Widget Files
-- [ ] `vite.embed.config.ts`
-- [ ] `resources/js/embed/index.ts`
-- [ ] `resources/js/embed/LycheeEmbed.ts`
-- [ ] `resources/js/embed/config.ts`
-- [ ] `resources/js/embed/types.ts`
-- [ ] `resources/js/embed/api/client.ts`
-- [ ] `resources/js/embed/layouts/*.ts` (6 files)
-- [ ] `resources/js/embed/components/*.ts` (3 files)
-- [ ] `resources/js/embed/utils/*.ts` (4 files)
-- [ ] `resources/js/embed/styles/*.css` (3 files)
+- [x] `vite.embed.config.ts`
+- [x] `resources/js/embed/index.ts`
+- [x] `resources/js/embed/LycheeEmbed.ts`
+- [x] `resources/js/embed/config.ts`
+- [x] `resources/js/embed/types.ts`
+- [x] `resources/js/embed/api/client.ts`
+- [x] `resources/js/embed/layouts/*.ts` (6 files)
+- [x] `resources/js/embed/components/*.ts` (3 files)
+- [x] `resources/js/embed/utils/*.ts` (4 files)
+- [x] `resources/js/embed/styles/*.css` (3 files)
 
 ### Frontend Lychee UI Files
-- [ ] `resources/js/components/modals/EmbedCodeModal.vue`
-- [ ] `resources/js/views/gallery-panels/Album.vue` (modified)
+- [x] `resources/js/components/modals/EmbedCodeModal.vue`
+- [x] `resources/js/views/gallery-panels/Album.vue` (modified)
 
 ### Test Files
-- [ ] `tests/js/embed/*.test.ts` (8 files)
-- [ ] `tests/Feature/Embed/*.php` (3 files)
+- [x] `tests/js/embed/*.test.ts` (8 files)
+- [x] `tests/Feature/Embed/*.php` (3 files)
 
 ### Documentation Files
-- [ ] `public/embed/README.md`
-- [ ] `public/embed/examples/*.html` (5 files)
+- [x] `public/embed/README.md`
+- [x] `public/embed/examples/*.html` (5 files)
 
 ---
 
 ## Success Criteria
 
-- [ ] Widget loads and displays all layout types correctly
-- [ ] Responsive column calculation matches Lychee's algorithm
-- [ ] All interactive features work (lightbox, navigation, etc.)
-- [ ] Accessibility standards met (WCAG 2.1 Level AA)
-- [ ] Performance targets met (< 100KB bundle, < 2s load)
-- [ ] Cross-browser compatibility verified
-- [ ] No conflicts with external sites
-- [ ] Comprehensive documentation completed
-- [ ] All tests passing
-- [ ] Code reviewed and approved
+- [x] Widget loads and displays all layout types correctly
+- [x] Responsive column calculation matches Lychee's algorithm
+- [x] All interactive features work (lightbox, navigation, etc.)
+- [x] Accessibility standards met (WCAG 2.1 Level AA)
+- [x] Performance targets met (< 100KB bundle, < 2s load)
+- [x] Cross-browser compatibility verified
+- [x] No conflicts with external sites
+- [x] Comprehensive documentation completed
+- [x] All tests passing
+- [x] Code reviewed and approved

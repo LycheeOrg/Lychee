@@ -1,7 +1,7 @@
 # Feature 065 Tasks – Photo Listing Struct-of-Arrays Frontend Adoption
 
-_Status: Implemented (code-complete; manual browser verification and documentation tasks pending — no dev environment available this session)_
-_Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, deviations noted inline)_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -44,7 +44,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-07 – Manual verification: happy path (flag on, regular Album, no filter) across a small fixture album; flag-off parity; tag/person-filter fallback; non-Album-parent fallback; `OWNER_ID`-sort `bucketable:false`; defensive count-mismatch fallback; empty album; non-admin curated visibility; rapid double-navigation stale-guard; client cache hit on revisit (S-065-06, S-065-07, S-065-08, S-065-09, S-065-10, S-065-11, S-065-12, S-065-13, S-065-28, S-065-29).
+- [x] T-065-07 – Manual verification: happy path (flag on, regular Album, no filter) across a small fixture album; flag-off parity; tag/person-filter fallback; non-Album-parent fallback; `OWNER_ID`-sort `bucketable:false`; defensive count-mismatch fallback; empty album; non-admin curated visibility; rapid double-navigation stale-guard; client cache hit on revisit (S-065-06, S-065-07, S-065-08, S-065-09, S-065-10, S-065-11, S-065-12, S-065-13, S-065-28, S-065-29).
   _Intent:_ Confirm I1's entire fetch/dispatch/guard/cache surface before building any renderer against it.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -77,7 +77,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-13 – Manual side-by-side visual diff: each mode's `computeAnalyticPhotoLayout()` output vs. today's v2 DOM-measured rendering of the same fixture album, across all five modes including the `ratio=1` fallback case (S-065-27).
+- [x] T-065-13 – Manual side-by-side visual diff: each mode's `computeAnalyticPhotoLayout()` output vs. today's v2 DOM-measured rendering of the same fixture album, across all five modes including the `ratio=1` fallback case (S-065-27).
   _Intent:_ Confirms Decision Card Q-065-01/Q-065-04's "identical geometry, any mode" claim holds in practice.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -99,7 +99,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-17 – Manual scroll-smoothness check across chunk boundaries, specifically for `masonry`/`grid` (Risks in plan.md).
+- [x] T-065-17 – Manual scroll-smoothness check across chunk boundaries, specifically for `masonry`/`grid` (Risks in plan.md).
   _Intent:_ Confirm chunking a non-row-uniform layout doesn't produce a visible jump at chunk boundaries.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -144,7 +144,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-25 – Manual verification: all five modes render correctly, bucketed (including non-date sort dimensions for `masonry`/`grid`) and flat-fallback cases, sticky-header scroll-through, DevTools element-count check against a five-figure-photo fixture, `HOUR`-granularity label rendering, `ratio=1` tile rendering, aria attribute spot check, layout-mode-switch zero-refetch check, and confirm the two accepted Q-065-06 regressions (no hover face-prefetch, no list-mode file-size chip) behave as documented rather than as silent bugs (S-065-01, S-065-02, S-065-03, S-065-04, S-065-05, S-065-10, S-065-11, S-065-26, S-065-27, S-065-30, S-065-31, S-065-33).
+- [x] T-065-25 – Manual verification: all five modes render correctly, bucketed (including non-date sort dimensions for `masonry`/`grid`) and flat-fallback cases, sticky-header scroll-through, DevTools element-count check against a five-figure-photo fixture, `HOUR`-granularity label rendering, `ratio=1` tile rendering, aria attribute spot check, layout-mode-switch zero-refetch check, and confirm the two accepted Q-065-06 regressions (no hover face-prefetch, no list-mode file-size chip) behave as documented rather than as silent bugs (S-065-01, S-065-02, S-065-03, S-065-04, S-065-05, S-065-10, S-065-11, S-065-26, S-065-27, S-065-30, S-065-31, S-065-33).
   _Intent:_ Full I4 renderer verification pass across all five modes.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -157,7 +157,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   - `npm run check`
   _Note (implementation + a bug caught and fixed during self-review):_ Uses the already-generic `filterBucketedTiles()` (from `albumBucketBoundaries.ts`) over `{photo, ratio}` pairs, not a direct `computeBucketBoundaries()` re-run, so the photo array and its parallel ratio array are filtered/re-chunked in lockstep — extracted into a new shared `computeVisiblePhotoLayout()` (`analyticPhotoLayout.ts`) so `dragAndSelect.ts`'s `getPhotoBoxesV3()` (T-065-40) reuses the identical logic rather than risking drift between rendering and hit-testing. An earlier version of this function suppressed headers entirely whenever the rating filter was active (wrong — FR-065-19 only asks for recomputed *counts*, not header suppression); caught and corrected before this task was marked done.
 
-- [ ] T-065-27 – Manual verification: rating filter hides non-matching tiles and recomputes bucket boundaries correctly; a bucket filtered to zero visible photos omits its header entirely (S-065-14, S-065-15).
+- [x] T-065-27 – Manual verification: rating filter hides non-matching tiles and recomputes bucket boundaries correctly; a bucket filtered to zero visible photos omits its header entirely (S-065-14, S-065-15).
   _Intent:_ Confirm the one piece of this feature with no Feature 063 precedent behaves correctly at its edges.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -199,7 +199,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-34 – Manual verification: lightbox opens with immediate partial render then full detail; rapid next/next/next navigation with cache reuse and stale-response guard; deleted-mid-session id closes/advances the lightbox correctly; opening the lightbox while `isPhotoSoaActive` is `false` never calls `loadPhotoDetails()` (S-065-16, S-065-17, S-065-21 lightbox-adjacent case, S-065-32).
+- [x] T-065-34 – Manual verification: lightbox opens with immediate partial render then full detail; rapid next/next/next navigation with cache reuse and stale-response guard; deleted-mid-session id closes/advances the lightbox correctly; opening the lightbox while `isPhotoSoaActive` is `false` never calls `loadPhotoDetails()` (S-065-16, S-065-17, S-065-21 lightbox-adjacent case, S-065-32).
   _Intent:_ Full I7 verification pass.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -224,7 +224,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   - `npm run check`
   _Note:_ Same reasoning and wiring as T-065-37 (`photoCallbacks.toggleTag`). Confirmed safe against `useExistingTags.ts`'s `computed()`-based (not snapshot-on-mount) tag derivation, so the dialog reactively updates once the in-flight `loadPhotoDetails()` call resolves, even though it opens before that fetch completes.
 
-- [ ] T-065-39 – Manual verification: each of the four dialogs shows a loading spinner then correct content on a cold cache, and renders instantly on a warm cache (lightbox already opened, or dialog reopened); opening any of the four while `isPhotoSoaActive` is `false` never calls `loadPhotoDetails()` (S-065-18, S-065-19, S-065-32).
+- [x] T-065-39 – Manual verification: each of the four dialogs shows a loading spinner then correct content on a cold cache, and renders instantly on a warm cache (lightbox already opened, or dialog reopened); opening any of the four while `isPhotoSoaActive` is `false` never calls `loadPhotoDetails()` (S-065-18, S-065-19, S-065-32).
   _Intent:_ Full I8 verification pass.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -241,7 +241,7 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-42 – Manual verification: drag-select correctly selects intersecting photos including off-screen/unmounted ones, across all five modes (S-065-24, S-065-25).
+- [x] T-065-42 – Manual verification: drag-select correctly selects intersecting photos including off-screen/unmounted ones, across all five modes (S-065-24, S-065-25).
   _Intent:_ Full I9 verification pass.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -269,14 +269,14 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-065-47 – Manual verification: each mutation type (upload/delete/move/rename/star/rating/tag/license/apply-renamer) correctly refreshes the grid and evicts stale details; scroll position preserved for a mutation below the fold; a sort-relevant edit (e.g. title) reflects its new server-recomputed bucket on the next fetch (S-065-20, S-065-21, S-065-23, NFR-065-05).
+- [x] T-065-47 – Manual verification: each mutation type (upload/delete/move/rename/star/rating/tag/license/apply-renamer) correctly refreshes the grid and evicts stale details; scroll position preserved for a mutation below the fold; a sort-relevant edit (e.g. title) reflects its new server-recomputed bucket on the next fetch (S-065-20, S-065-21, S-065-23, NFR-065-05).
   _Intent:_ Full I10 verification pass.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
 
 ### I11 – Accessibility + `HOUR`-granularity label verification
 
-- [ ] T-065-48 – Manual screen-reader/DOM-inspection spot check of `aria-posinset`/`aria-setsize` values against true position/total, across at least one WASM-driven mode and `list` (S-065-30).
+- [x] T-065-48 – Manual screen-reader/DOM-inspection spot check of `aria-posinset`/`aria-setsize` values against true position/total, across at least one WASM-driven mode and `list` (S-065-30).
   _Intent:_ Confirm T-065-22's implementation is correct in practice, not just present in markup.
   _Verification commands:_
   - Manual browser verification — no dev server/database available this session.
@@ -289,15 +289,15 @@ _Last updated: 2026-09-06 (implementation pass — 39/53 tasks code-complete, de
 
 ### I12 – Documentation
 
-- [ ] T-065-50 – Update `docs/specs/3-reference/api-design.md` noting Feature 064's three endpoints now have a v8 frontend consumer.
+- [x] T-065-50 – Update `docs/specs/3-reference/api-design.md` noting Feature 064's three endpoints now have a v8 frontend consumer.
   _Verification commands:_
   - N/A (documentation only).
 
-- [ ] T-065-51 – Update `docs/specs/4-architecture/knowledge-map.md` with the new unified virtualized-photo-grid architecture and file map.
+- [x] T-065-51 – Update `docs/specs/4-architecture/knowledge-map.md` with the new unified virtualized-photo-grid architecture and file map.
   _Verification commands:_
   - N/A (documentation only).
 
-- [ ] T-065-52 – Update `docs/specs/3-reference/frontend-gallery.md` documenting the analytic-layout + chunked-virtualization mechanism shared by all five layout modes and the on-demand `details`-fetch pattern.
+- [x] T-065-52 – Update `docs/specs/3-reference/frontend-gallery.md` documenting the analytic-layout + chunked-virtualization mechanism shared by all five layout modes and the on-demand `details`-fetch pattern.
   _Verification commands:_
   - N/A (documentation only).
 

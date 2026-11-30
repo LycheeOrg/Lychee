@@ -25,6 +25,7 @@ function mountInHost(type: string) {
 	wrapper = mount(VideoView, {
 		props: { src: "/uploads/original/v.mp4", width: 1920, height: 1080, autoplay: false, loop: false },
 		attachTo: host,
+		global: { mocks: { $t: (key: string) => key } },
 	});
 	return listener;
 }

@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF-Daten',
         'description' => 'Beschreibung',
         'date' => 'Aufnahmedatum',
+        'duration_fps' => ':duration bei :fps fps',
+        'shutter_aperture' => ':shutter bei ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Zeitstrahl',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Namen der Favoriten in die Zwischenablage kopieren',
         'toggle_touch_select' => 'Auswahlmodus umschalten',
         'photo_actions' => 'Aktionen für Fotos',
+        'type_photo' => 'Foto',
         'no_results' => 'Hier gibt es nichts zu sehen',
         'upload' => 'Fotos hochladen',
         'edit_title' => 'Albumeinstellungen',
@@ -199,6 +202,7 @@ return [
             'download' => 'Album herunterladen',
             'share' => 'Album teilen',
             'embed' => 'Album einbetten',
+            'slideshow' => 'Diashow starten',
             'stats_only_se' => 'In der Supporter-Edition verfügbare Statistiken',
             'edit' => 'Bearbeiten',
             'save' => 'Speichern',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Upload-Datum festlegen',
             'set_taken_at' => 'Aufnahmedatum festlegen',
             'set_taken_at_info' => 'Wenn diese Option aktiviert ist, wird ein Sternchen %s angezeigt, um darauf hinzuweisen, dass es sich bei diesem Datum nicht um das ursprüngliche EXIF-Datum handelt.<br>Deaktivieren des Kontrollkästchens und speichern stellt das ursprüngliche Datum wieder her.',
+            'modify_taken_at' => 'Aufnahmedatum ändern',
         ],
         'rating' => [
             'header' => 'Bewertung',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Sie haben keine Berechtigung, dieses Foto zu bewerten',
             'error_not_found' => 'Foto nicht gefunden',
         ],
+        'video_unsupported' => 'Ihr Browser unterstützt das Video-Tag nicht.',
+        'pdf_preview' => 'PDF-Vorschau',
     ],
     'nsfw' => [
         'header' => 'Sensibler Inhalt',

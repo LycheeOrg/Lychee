@@ -83,6 +83,8 @@ return [
         'legend_approve' => '照片會被接受，並記錄偵測結果。',
         'legend_mark_album' => '照片所屬相簿會被標記為敏感。',
         'legend_nothing' => '不採取任何動作。',
+        'save_error' => '儲存設定失敗。',
+        'load_error' => '載入 NSFW 設定失敗。',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW 偵測結果',

@@ -33,7 +33,10 @@ return [
         'cancel' => 'Annuleren',
         'create' => 'Aanmaken',
         'edit' => 'Bewerken',
+        'header' => 'Nieuwe gebruikersgroep toevoegen',
 
         'error_name_required' => 'Groepsnaam is verplicht.',
+        'error_create' => 'Er is een fout opgetreden bij het aanmaken van de gebruikersgroep.',
+        'error_update' => 'Er is een fout opgetreden bij het bijwerken van de gebruikersgroep.',
     ],
 ];

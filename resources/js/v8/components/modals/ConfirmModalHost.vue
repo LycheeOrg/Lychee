@@ -4,8 +4,18 @@
 			<p>{{ state.options.message }}</p>
 		</template>
 		<template #footer>
-			<UButton :label="state.options.rejectLabel ?? 'Cancel'" color="neutral" variant="outline" @click="settleConfirmDialog(false)" />
-			<UButton variant="solid" :label="state.options.acceptLabel ?? 'Confirm'" :color="acceptColor" @click="settleConfirmDialog(true)" />
+			<UButton
+				:label="state.options.rejectLabel ?? $t('dialogs.button.cancel')"
+				color="neutral"
+				variant="outline"
+				@click="settleConfirmDialog(false)"
+			/>
+			<UButton
+				variant="solid"
+				:label="state.options.acceptLabel ?? $t('dialogs.button.confirm')"
+				:color="acceptColor"
+				@click="settleConfirmDialog(true)"
+			/>
 		</template>
 	</UModal>
 </template>

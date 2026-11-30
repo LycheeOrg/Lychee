@@ -2,8 +2,8 @@
 
 | Field        | Value                                                                      |
 |--------------|----------------------------------------------------------------------------|
-| Status       | Draft                                                                      |
-| Last updated | 2026-03-12 (Q-027-01/02/03/04/05 resolved) |
+| Status       | Complete                                                                   |
+| Last updated | 2026-11-30 |
 | Owners       | LycheeOrg                                                                  |
 | Linked plan  | `docs/specs/4-architecture/features/027-search-refactoring/plan.md`        |
 | Linked tasks | `docs/specs/4-architecture/features/027-search-refactoring/tasks.md`       |
@@ -55,7 +55,7 @@ Affected modules: `app/Actions/Search`, `app/Http/Requests/Search`, `app/Http/Co
 | FR-027-03 | **Tag prefix search.** `tag:sun*` matches photos where at least one tag `name` starts with `sun` (case-insensitive). | Trailing `*` triggers `LIKE 'sun%'` on `tags.name`. | Wildcard detected; prefix must be ≥1 character. | `400` if prefix is empty (i.e. `tag:*` alone). |
 | FR-027-04 | **Date exact.** `date:2024-05-01` matches photos where `DATE(taken_at) = '2024-05-01'`. | SQL: `WHERE DATE(photos.taken_at) = ?`. | Value must parse to a valid date (`Y-m-d`). | `400` if value is not a valid `Y-m-d` date. |
 | FR-027-05 | **Date range.** Operators `<`, `<=`, `>`, `>=` are supported: `date:>2024-01-01`, `date:<=2024-12-31`. Multiple `date:` tokens combine as AND. | SQL range clauses on `taken_at`. | Operator + date validated. | `400` on invalid operator or date value. |
-| FR-027-06 | **Type filter.** `type:jpeg` or `type:image/jpeg` restricts results to photos where `photos.type LIKE '%jpeg%'`. | SQL: `WHERE photos.type LIKE '%jpeg%'`. | Value normalised to lowercase; empty value rejected. | `400` if value is blank. |
+| FR-027-06 | **Type filter.** `type:jpeg` or `type:image/jpeg` restricts results to photos where `photos.mime_type LIKE '%jpeg%'`. | SQL: `WHERE photos.type LIKE '%jpeg%'`. | Value normalised to lowercase; empty value rejected. | `400` if value is blank. |
 | FR-027-07 | **Ratio named buckets.** `ratio:landscape` returns photos with `ratio > 1.05`; `ratio:portrait` → `ratio < 0.95`; `ratio:square` → `0.95 ≤ ratio ≤ 1.05`. Ratio is sourced from `size_variants` where `type = ORIGINAL` (type 0). | JOIN on `size_variants`; WHERE clause on `ratio`. | Bucket name must be one of `landscape`, `portrait`, `square`. | `400` for unrecognised bucket name. |
 | FR-027-08 | **Ratio numeric comparison.** `ratio:>1.5`, `ratio:<=0.75` etc. using the same comparison operators as date. | SQL: `WHERE size_variants.ratio > 1.5`. | Numeric value must be a positive float; operator must be `<`, `<=`, `>`, `>=`, or `=`. | `400` on non-numeric value or invalid operator. |
 | FR-027-09 | **Colour similarity.** `color:#rrggbb` (or `colour:#rrggbb`) returns photos whose `palette` rows contain at least one colour whose `colours` table entry satisfies Manhattan distance `ABS(c.R-R) + ABS(c.G-G) + ABS(c.B-B) \<= threshold`. Named CSS colour words (e.g. `color:red`) are resolved via a hardcoded `ColourNameMap` (PHP `const` array of the 16 CSS Level 1 names → hex strings) inside `ColourStrategy`; the resolved hex is then passed to `Colour::fromHex()`. | SQL: `EXISTS (SELECT 1 FROM palette p JOIN colours c ON (c.id = p.colour_1 OR c.id = p.colour_2 OR c.id = p.colour_3 OR c.id = p.colour_4 OR c.id = p.colour_5) WHERE p.photo_id = photos.id AND ABS(c.R-:R)+ABS(c.G-:G)+ABS(c.B-:B) <= :dist)`. Threshold sourced from config key `search_colour_distance` (default 30). | Value must be a valid 6-digit hex `#rrggbb` or a name present in `ColourNameMap`. | `400` on invalid hex or unrecognised colour name. Photos without a `palette` row are excluded (EXISTS fails). |

@@ -8,6 +8,7 @@ return [
     */
         'close' => '关闭',
         'cancel' => '取消',
+        'confirm' => '确认',
         'save' => '保存',
         'delete' => '删除',
         'move' => '移动',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox 未配置。',
+        'open_picker' => '打开 Dropbox 选择器',
     ],
     'import_from_link' => [
         'instructions' => '请输入照片的直接链接以导入：',
@@ -140,6 +142,9 @@ return [
         'uploading' => '上传中',
         'finished' => '已完成',
         'failed_error' => '上传失败。服务器返回错误！',
+        'error' => '上传错误',
+        'server_error' => '出错了，请检查日志。',
+        'timeout' => '服务器响应超时。',
         'apply_watermark' => '添加水印',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => '为此照片输入标签。',
         'question_multiple' => '为所有 %d 张选定的照片输入标签。现有标签将被覆盖。',
+        'press_enter' => '按 Enter 确认每个标签。',
         'no_tags' => '无标签',
         'existing_tags' => '已有标签：',
         'partial_tags_info' => '括号中的标签仅存在于部分选中的照片上。',

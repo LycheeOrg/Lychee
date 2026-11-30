@@ -202,6 +202,7 @@ return [
         'variant' => 'Változat',
         'duplicateError' => 'Ismétlődő árak vannak (azonos licenctípus és méretváltozat).',
         'addPrice' => 'Ár hozzáadása',
+        'price' => 'Ár',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Teszt kártyaszám a vágólapon',

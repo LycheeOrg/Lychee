@@ -9,6 +9,7 @@ return [
     'button' => [
         'close' => 'Kapat',
         'cancel' => 'İptal',
+        'confirm' => 'Onayla',
         'save' => 'Kaydet',
         'delete' => 'Sil',
         'move' => 'Taşı',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox yapılandırılmamış.',
+        'open_picker' => 'Dropbox seçicisini aç',
     ],
     'import_from_link' => [
         'instructions' => 'İçe aktarmak için lütfen fotoğrafın doğrudan bağlantısını girin:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Yükleniyor',
         'finished' => 'Bitti',
         'failed_error' => 'Yükleme başarısız. Sunucu bir hata döndürdü!',
+        'error' => 'Yükleme hatası',
+        'server_error' => 'Bir şeyler ters gitti, günlükleri kontrol edin.',
+        'timeout' => 'Sunucunun yanıt vermesi çok uzun sürdü.',
         'apply_watermark' => 'Filigran uygula',
     ],
     'camera' => [
@@ -253,6 +258,7 @@ return [
     'photo_tags' => [
         'question' => 'Bu fotoğraf için etiketlerinizi girin.',
         'question_multiple' => 'Seçili %d fotoğrafın tamamı için etiketlerinizi girin. Mevcut etiketlerin üzerine yazılacak.',
+        'press_enter' => 'Her etiketi onaylamak için Enter tuşuna basın.',
         'no_tags' => 'Etiket Yok',
         'existing_tags' => 'Mevcut etiketler:',
         'partial_tags_info' => 'Parantez içindeki etiketler yalnızca seçilen fotoğrafların bazılarında bulunur.',

@@ -1,8 +1,8 @@
 # Feature Plan 033 – Upload Trust Level
 
 _Linked specification:_ `docs/specs/4-architecture/features/033-upload-trust-level/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-04-11
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -293,20 +293,20 @@ _Not yet completed._ To be filled after plan review and before implementation be
 
 ## Exit Criteria
 
-- [ ] `UserUploadTrustLevel` enum exists and is cast on `User` model.
-- [ ] `is_validated` column on `photos` table, indexed, default `true`.
-- [ ] Two config entries created and accessible via `ConfigManager`.
-- [ ] Photo creation pipeline sets `is_validated` based on user trust level or guest config.
-- [ ] `PhotoQueryPolicy` hides unvalidated photos from non-owner, non-admin users.
-- [ ] Guest uploads via `ProcessImageJob` (queued) correctly apply `guest_upload_trust_level` based on FR-033-14 `is_guest_upload` flag.
-- [ ] User management API (create/update/list) handles `upload_trust_level`.
-- [ ] Moderation API (list/approve) works and is admin-gated.
-- [ ] Frontend user management shows trust level.
-- [ ] Frontend moderation panel functional with bulk-approve.
-- [ ] All existing tests pass (no regressions).
-- [ ] PHPStan and CS fixer clean.
-- [ ] TypeScript compilation clean.
-- [ ] Knowledge map updated.
+- [x] `UserUploadTrustLevel` enum exists and is cast on `User` model.
+- [x] `is_validated` column on `photos` table, indexed, default `true`.
+- [x] Two config entries created and accessible via `ConfigManager`.
+- [x] Photo creation pipeline sets `is_validated` based on user trust level or guest config.
+- [x] `PhotoQueryPolicy` hides unvalidated photos from non-owner, non-admin users.
+- [x] Guest uploads via `ProcessImageJob` (queued) correctly apply `guest_upload_trust_level` based on FR-033-14 `is_guest_upload` flag.
+- [x] User management API (create/update/list) handles `upload_trust_level`.
+- [x] Moderation API (list/approve) works and is admin-gated.
+- [x] Frontend user management shows trust level.
+- [x] Frontend moderation panel functional with bulk-approve.
+- [x] All existing tests pass (no regressions).
+- [x] PHPStan and CS fixer clean.
+- [x] TypeScript compilation clean.
+- [x] Knowledge map updated.
 
 ## Follow-ups / Backlog
 

@@ -144,6 +144,11 @@ return [
         'select_all' => 'تحديد الكل',
         'deselect_all' => 'إلغاء تحديد الكل',
         'selected_count' => ':count محدد',
+        'viewer_title' => 'صورة',
+        'viewer_taken' => 'تاريخ الالتقاط:',
+        'viewer_unknown' => 'غير معروف',
+        'viewer_dimensions' => 'الأبعاد:',
+        'viewer_load_error' => 'فشل تحميل الصورة',
     ],
     'bulk-scan-faces' => [
         'description' => 'تم العثور على %d صورة لم يتم فحصها بعد للتعرف على الوجوه.<br/>يتطلب تشغيل خدمة الرؤية بالذكاء الاصطناعي (AI Vision).',

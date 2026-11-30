@@ -13,7 +13,7 @@ export const photoSortingColumnsOptions: SelectOption<App.Enum.ColumnSortingPhot
 	{ value: "taken_at", label: "gallery.sort.photo_select_2" },
 	{ value: "title", label: "gallery.sort.photo_select_3" },
 	{ value: "is_highlighted", label: "gallery.sort.photo_select_6" },
-	{ value: "type", label: "gallery.sort.photo_select_7" },
+	{ value: "mime_type", label: "gallery.sort.photo_select_7" },
 ];
 
 export const sortingOrdersOptions: SelectOption<App.Enum.OrderSortingType>[] = [

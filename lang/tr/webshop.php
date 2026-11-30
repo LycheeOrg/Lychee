@@ -202,6 +202,7 @@ return [
         'variant' => 'Varyant',
         'duplicateError' => 'Yinelenen fiyatlar var (aynı lisans türü ve boyut varyantı).',
         'addPrice' => 'Fiyat Ekle',
+        'price' => 'Fiyat',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Sahte kart numarası panoda mevcut',

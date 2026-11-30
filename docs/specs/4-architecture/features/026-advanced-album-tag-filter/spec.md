@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready for Implementation |
-| Last updated | 2026-03-09 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

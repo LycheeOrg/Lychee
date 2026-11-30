@@ -1,8 +1,8 @@
 # Feature Plan 008 – Shared Albums Visibility Control
 
 _Linked specification:_ `docs/specs/4-architecture/features/008-shared-albums-visibility/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-01-15
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -196,15 +196,15 @@ _To be completed after I6 (backend tests)_
 
 ## Exit Criteria
 
-- [ ] All PHP tests pass (`php artisan test`)
-- [ ] PHPStan passes (`make phpstan`)
-- [ ] PHP code formatted (`vendor/bin/php-cs-fixer fix`)
-- [ ] Frontend checks pass (`npm run check`)
-- [ ] Frontend formatted (`npm run format`)
-- [ ] TypeScript types generated correctly
-- [ ] Manual testing of all 4 visibility modes
-- [ ] Tab bar hidden when no shared albums
-- [ ] Smart Albums visible above tabs in separate modes
+- [x] All PHP tests pass (`php artisan test`)
+- [x] PHPStan passes (`make phpstan`)
+- [x] PHP code formatted (`vendor/bin/php-cs-fixer fix`)
+- [x] Frontend checks pass (`npm run check`)
+- [x] Frontend formatted (`npm run format`)
+- [x] TypeScript types generated correctly
+- [x] Manual testing of all 4 visibility modes
+- [x] Tab bar hidden when no shared albums
+- [x] Smart Albums visible above tabs in separate modes
 
 ## Follow-ups / Backlog
 

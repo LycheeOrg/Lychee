@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Schließen',
         'cancel' => 'Abbrechen',
+        'confirm' => 'Bestätigen',
         'save' => 'Speichern',
         'delete' => 'Löschen',
         'move' => 'Verschieben',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox ist nicht konfiguriert.',
+        'open_picker' => 'Dropbox-Auswahl öffnen',
     ],
     'import_from_link' => [
         'instructions' => 'Bitte geben Sie den direkten Link zu einem Foto ein, um es zu importieren:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Hochladen',
         'finished' => 'Fertig',
         'failed_error' => 'Hochladen fehlgeschlagen. Der Server hat einen Fehler zurückgegeben!',
+        'error' => 'Fehler beim Hochladen',
+        'server_error' => 'Etwas ist schiefgelaufen, prüfen Sie die Logs.',
+        'timeout' => 'Der Server hat zu lange für eine Antwort gebraucht.',
         'apply_watermark' => 'Wasserzeichen hinzufügen',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Tags für dieses Foto eingeben.',
         'question_multiple' => 'Tags für alle %d ausgewählten Fotos eingeben. Vorhandene Tags werden überschrieben.',
+        'press_enter' => 'Drücken Sie Enter, um jeden Tag zu bestätigen.',
         'no_tags' => 'Keine Tags',
         'existing_tags' => 'Bereits vorhandene Tags:',
         'partial_tags_info' => 'Tags in Klammern sind nur bei einigen der ausgewählten Fotos vorhanden.',

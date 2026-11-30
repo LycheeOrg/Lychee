@@ -1,7 +1,7 @@
 <template>
 	<div class="w-full flex flex-wrap md:flex-nowrap gap-2 justify-center items-center h-12">
 		<span class="w-1/4 text-sm text-muted">{{ formattedCreatedAt }}</span>
-		<UInput v-model="alias" class="w-1/2!" aria-label="Alias" :color="isInvalid ? 'error' : undefined" />
+		<UInput v-model="alias" class="w-1/2!" :aria-label="$t('profile.u2f.alias')" :color="isInvalid ? 'error' : undefined" />
 		<span v-if="isInvalid" class="w-1/4 text-xs text-muted text-center">{{ $t("profile.u2f.5_chars") }}</span>
 		<UButton v-if="isModified && !isInvalid" color="primary" variant="ghost" class="w-1/4" @click="saveU2F">
 			<UIcon name="lucide:save" /><span class="hidden md:inline">{{ $t("dialogs.button.save") }}</span>

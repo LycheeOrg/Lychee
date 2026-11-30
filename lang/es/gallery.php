@@ -132,6 +132,8 @@ return [
         'exif' => 'Datos EXIF',
         'description' => 'Descripción',
         'date' => 'Fecha de toma',
+        'duration_fps' => ':duration a :fps fps',
+        'shutter_aperture' => ':shutter a ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Tiempo límite',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Copiar los nombres de las fotos resaltadas al portapapeles',
         'toggle_touch_select' => 'Activar/desactivar el modo de selección',
         'photo_actions' => 'Acciones fotográficas',
+        'type_photo' => 'Foto',
         'no_results' => 'No hay nada que ver aquí',
         'upload' => 'Subir fotos',
         'edit_title' => 'Ajustes del álbum',
@@ -199,6 +202,7 @@ return [
             'download' => 'Descargar Álbum',
             'share' => 'Compartir álbum',
             'embed' => 'Incrustar álbum',
+            'slideshow' => 'Iniciar presentación de diapositivas',
             'stats_only_se' => 'Estadísticas disponibles en la Supporter Edition',
             'edit' => 'Editar',
             'save' => 'Guardar',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Establecer fecha de carga',
             'set_taken_at' => 'Establecer fecha de toma',
             'set_taken_at_info' => 'Cuando se configura, se mostrará un asterisco %s para indicar que esta fecha no es la fecha EXIF original.<br>Desmarque la casilla de verificación y guarde para restablecer la fecha original.',
+            'modify_taken_at' => 'Modificar fecha de toma',
         ],
         'rating' => [
             'header' => 'Valoración',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'No tienes permiso para valorar esta foto',
             'error_not_found' => 'No se ha encontrado la foto',
         ],
+        'video_unsupported' => 'Tu navegador no admite la etiqueta de vídeo.',
+        'pdf_preview' => 'Vista previa del PDF',
     ],
     'nsfw' => [
         'header' => 'Contenido sensible',

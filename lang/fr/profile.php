@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Champs manquants',
         'ldap_managed' => 'Les informations de connexion de l’utilisateur sont gérées par LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Robustesse du mot de passe',
+        'show' => 'Afficher le mot de passe',
+        'hide' => 'Masquer le mot de passe',
+        'empty' => 'Saisissez un mot de passe',
+        'weak' => 'Mot de passe faible',
+        'medium' => 'Mot de passe moyen',
+        'strong' => 'Mot de passe fort',
+    ],
     'register' => [
         'username_exists' => 'Le nom d’utilisateur existe déjà.',
         'password_mismatch' => 'Les mots de passe ne correspondent pas.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Identifiant mis à jour !',
         'credential_registred' => 'Enregistrement réussi !',
         '5_chars' => 'Au moins 5 caractères.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Préférences',

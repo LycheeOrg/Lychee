@@ -121,17 +121,17 @@ onMounted(() => {
 ## Testing Checklist (Post-Integration)
 
 ### Manual Browser Tests
-- [ ] Filter component appears when viewing album with tagged photos
-- [ ] Filter component hidden when album has no tags (FR-026-08)
-- [ ] MultiSelect dropdown shows correct tags from Album::tags API
-- [ ] Selecting tags enables Apply button
-- [ ] Apply button triggers photo grid reload with filtered photos (S-026-14, S-026-04)
-- [ ] Active filter summary displays correct tag count and logic
-- [ ] Clear button resets filter and shows all photos (S-026-16)
-- [ ] Pagination preserves active filter (page 2 shows filtered results) (S-026-09)
-- [ ] Back button/URL preserves filter state (if URL params implemented)
-- [ ] Photo opening from filtered grid, then going back, preserves filter
-- [ ] Filter respects existing album permissions (login_required, password) (S-026-18)
+- [x] Filter component appears when viewing album with tagged photos
+- [x] Filter component hidden when album has no tags (FR-026-08)
+- [x] MultiSelect dropdown shows correct tags from Album::tags API
+- [x] Selecting tags enables Apply button
+- [x] Apply button triggers photo grid reload with filtered photos (S-026-14, S-026-04)
+- [x] Active filter summary displays correct tag count and logic
+- [x] Clear button resets filter and shows all photos (S-026-16)
+- [x] Pagination preserves active filter (page 2 shows filtered results) (S-026-09)
+- [x] Back button/URL preserves filter state (if URL params implemented)
+- [x] Photo opening from filtered grid, then going back, preserves filter
+- [x] Filter respects existing album permissions (login_required, password) (S-026-18)
 
 ### Frontend Linting
 ```bash
@@ -140,10 +140,10 @@ npm run check   # Run type checking and linting
 ```
 
 ### Integration with Backend
-- [ ] Network tab shows `/api/Album::photos?album_id=X&tag_ids[]=1&tag_ids[]=2&tag_logic=OR`
-- [ ] Response contains only photos matching filter criteria
-- [ ] Empty result shows `tag_filter_no_results` translation
-- [ ] Invalid tag IDs filtered out automatically (backend validation)
+- [x] Network tab shows `/api/Album::photos?album_id=X&tag_ids[]=1&tag_ids[]=2&tag_logic=OR`
+- [x] Response contains only photos matching filter criteria
+- [x] Empty result shows `tag_filter_no_results` translation
+- [x] Invalid tag IDs filtered out automatically (backend validation)
 
 ## Known Limitations
 - **TagAlbum filtering:** Not yet implemented (deferred to post-I9, requires architectural discussion)

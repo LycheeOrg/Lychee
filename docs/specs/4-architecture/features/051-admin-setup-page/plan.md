@@ -1,8 +1,8 @@
 # Feature Plan 051 – v8 Admin Setup Page
 
 _Linked specification:_ `docs/specs/4-architecture/features/051-admin-setup-page/spec.md`
-_Status:_ Implemented — T-051-14 (manual browser verification) deferred to operator
-_Last updated:_ 2026-07-26
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. All four clarifications (Q-051-01..04) are resolved and captured in spec.md's normative sections; see [open-questions.md](open-questions.md) for rationale.
 

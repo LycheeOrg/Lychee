@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Algumas definições foram alteradas.',
         'save' => 'Guardar',
         'back_to_settings' => 'Voltar às definições agrupadas',
+        'reset_tooltip' => 'Clique para repor!',
+        'version_warning' => 'Recomendamos vivamente que não modifique este valor.',
     ],
     'tool_option' => [
         'disabled' => 'desativado',

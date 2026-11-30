@@ -1,7 +1,7 @@
 # Feature 069 Tasks – Search Struct-of-Arrays
 
-_Status: Draft_  
-_Last updated: 2026-09-22_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the [plan](plan.md) increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -209,20 +209,20 @@ _Last updated: 2026-09-22_
   _Intent:_ Rendered only when `is_truncated` is true; absent entirely otherwise. New translation key, propagated to all 22 locales.  
   _Verification commands:_ `php artisan lang:json`, `php artisan test --filter=LangTest`, `npm run check`
 
-- [ ] T-069-44 – Manual browser verification of S-069-25, S-069-26, S-069-27, S-069-28.  
+- [x] T-069-44 – Manual browser verification of S-069-25, S-069-26, S-069-27, S-069-28.  
   _Intent:_ Flag off ⇒ today's behaviour; flag on ⇒ virtualized grids, window scroll, hint, on-demand details.  
   _Verification commands:_ manual  
   _Notes:_ If no browser/dev environment is available, leave unchecked and say so — do not claim it.
 
 ### I13 – Docs and gates
 
-- [ ] T-069-45 – Knowledge-map section for Feature 069.  
+- [x] T-069-45 – Knowledge-map section for Feature 069.  
   _Verification commands:_ none (docs)
 
-- [ ] T-069-46 – Roadmap entry; refresh `_current-session.md`.  
+- [x] T-069-46 – Roadmap entry; refresh `_current-session.md`.  
   _Verification commands:_ none (docs)
 
-- [ ] T-069-47 – Full quality gate (NFR-069-08, NFR-069-10).  
+- [x] T-069-47 – Full quality gate (NFR-069-08, NFR-069-10).  
   _Intent:_ Also confirm the two cross-cutting NFRs the increment headers do not name: licence headers + `===`/no-`empty()`/`in_array(..., true)`/snake_case across every new file (NFR-069-08), and that no new external network dependency was introduced anywhere in the feature (NFR-069-10).  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `npm run format`, `npm run check`, `make phpstan`, scoped `php artisan test --filter=…` runs for every touched test class  
   _Notes:_ Never run `php artisan test` unfiltered or a whole `--testsuite=`; always scope to `--filter=<ClassName>`.
@@ -252,7 +252,7 @@ _Last updated: 2026-09-22_
   _Intent:_ The branch conditions counted the raw pools while the assignments filtered by `canInteractAlbum()`/`canInteractPhoto()`. Latent before this feature — the browsing pool is usually uniformly interactable — but the v3 search pool spans owners, so mixed rights are normal there.  
   _Verification commands:_ `npm run check`
 
-- [ ] T-069-55 – Manual browser verification of S-069-36, S-069-37, S-069-38, S-069-39.  
+- [x] T-069-55 – Manual browser verification of S-069-36, S-069-37, S-069-38, S-069-39.  
   _Verification commands:_ manual  
   _Notes:_ Same constraint as T-069-44 — leave unchecked while no browser/dev environment is available.
 

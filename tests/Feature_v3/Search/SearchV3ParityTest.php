@@ -118,7 +118,7 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 			$expected = $v2_by_id[$id];
 
 			self::assertSame($expected['title'], $v3['titles'][$i], "title mismatch for {$id}");
-			self::assertSame($expected['type'], $v3['types'][$i], "type mismatch for {$id}");
+			self::assertSame($expected['mime_type'], $v3['mime_types'][$i], "mime_type mismatch for {$id}");
 			self::assertSame($expected['taken_at_orig_tz'], $v3['taken_at_orig_tzs'][$i], "taken_at_orig_tz mismatch for {$id}");
 			self::assertSame($expected['precomputed']['is_video'], $v3['is_videos'][$i], "is_video mismatch for {$id}");
 			self::assertSame($expected['is_highlighted'], $v3['is_highlighteds'][$i], "is_highlighted mismatch for {$id}");

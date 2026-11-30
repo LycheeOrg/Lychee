@@ -43,14 +43,14 @@
 				<!-- Type badge -->
 				<span v-if="photo.precomputed.is_video" class="flex items-center gap-1 text-blue-500">
 					<UIcon name="lucide:video" class="text-2xs" />
-					<span class="hidden sm:inline">Video</span>
+					<span class="hidden sm:inline">{{ $t("gallery.search.advanced.type_video") }}</span>
 				</span>
 				<span v-else-if="photo.precomputed.is_livephoto" class="flex items-center gap-1 text-purple-500">
 					<UIcon name="lucide:smartphone" class="text-2xs" />
-					<span class="hidden sm:inline">Live</span>
+					<span class="hidden sm:inline">{{ $t("gallery.search.advanced.type_live") }}</span>
 				</span>
 				<span v-else-if="photo.precomputed.is_raw" class="flex items-center gap-1 text-orange-500">
-					<span class="text-2xs font-bold">RAW</span>
+					<span class="text-2xs font-bold">{{ $t("gallery.raw") }}</span>
 				</span>
 				<span v-else-if="photo.precomputed.is_360" class="flex items-center gap-1 text-sky-500">
 					<UIcon name="lucide:rotate-3d" class="text-2xs" />
@@ -58,7 +58,7 @@
 				</span>
 				<span v-else class="flex items-center gap-1">
 					<UIcon name="lucide:image" class="text-2xs" />
-					<span class="hidden sm:inline">Photo</span>
+					<span class="hidden sm:inline">{{ $t("gallery.album.type_photo") }}</span>
 				</span>
 
 				<!-- Date -->

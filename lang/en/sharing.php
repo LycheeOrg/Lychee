@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Add a new access permission',
     'permission_deleted' => 'Permission deleted!',
     'permission_created' => 'Permission created!',
+    'permission_edited' => 'Permission updated',
     'propagate' => 'Propagate',
     'propagate_help' => 'Propagate the current access permissions to all descendants<br>(sub-albums and their respective sub-albums etc)',
     'propagate_default' => 'By default, existing permissions (album-user)<br>are updated and the missing ones added.<br>Additional permissions not present in this list are left untouched.',

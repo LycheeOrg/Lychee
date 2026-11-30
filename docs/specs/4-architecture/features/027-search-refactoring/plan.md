@@ -1,8 +1,8 @@
 # Feature Plan 027 – Search Refactoring
 
 _Linked specification:_ `docs/specs/4-architecture/features/027-search-refactoring/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-03-12 (Q-027-01/02/03/04/05 resolved; scenario tracking cross-references corrected)
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections and, where applicable, ADRs have been updated.
 
@@ -244,14 +244,14 @@ _Not yet run. To be completed before declaring the feature done._
 
 ## Exit Criteria
 
-- [ ] All 24 scenario tests (S-027-01 … S-027-24) pass.
-- [ ] `php artisan test` suite green (no regressions).
-- [ ] `make phpstan` exits 0.
-- [ ] `php-cs-fixer fix` produces no changes.
-- [ ] `search_colour_distance` config key exists with default 30.
-- [ ] `knowledge-map.md` updated.
-- [ ] `roadmap.md` updated.
-- [ ] All tasks in `tasks.md` marked `[x]`.
+- [x] All 24 scenario tests (S-027-01 … S-027-24) pass.
+- [x] `php artisan test` suite green (no regressions).
+- [x] `make phpstan` exits 0.
+- [x] `php-cs-fixer fix` produces no changes.
+- [x] `search_colour_distance` config key exists with default 30.
+- [x] `knowledge-map.md` updated.
+- [x] `roadmap.md` updated.
+- [x] All tasks in `tasks.md` marked `[x]`.
 
 ---
 

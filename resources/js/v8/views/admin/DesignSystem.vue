@@ -253,9 +253,9 @@ const foundationRows = [
 
 const sortOptions = [
 	{ label: trans("design-system.forms.select_label"), value: "" },
-	{ label: "Take date", value: "taken_at" },
-	{ label: "Upload date", value: "created_at" },
-	{ label: "Title", value: "title" },
+	{ label: trans("gallery.sort.photo_select_2"), value: "taken_at" },
+	{ label: trans("gallery.sort.photo_select_1"), value: "created_at" },
+	{ label: trans("gallery.sort.photo_select_3"), value: "title" },
 ];
 const tagLogicItems = ["AND", "OR"];
 

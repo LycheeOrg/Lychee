@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (owner check on an SE instance pending) |
-| Last updated | 2026-10-05 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

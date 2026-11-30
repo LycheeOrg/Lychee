@@ -54,7 +54,7 @@ declare namespace App {
 		export type AspectRatioType = "5/4" | "3/2" | "1/1" | "2/3" | "4/5" | "16/9";
 		export type CacheTag = "gallery" | "auth" | "user" | "settings" | "statistics" | "users";
 		export type ColumnSortingAlbumType = "created_at" | "title" | "min_taken_at" | "max_taken_at";
-		export type ColumnSortingPhotoType = "owner_id" | "created_at" | "title" | "taken_at" | "is_highlighted" | "type" | "rating_avg";
+		export type ColumnSortingPhotoType = "owner_id" | "created_at" | "title" | "taken_at" | "is_highlighted" | "mime_type" | "rating_avg";
 		export type ColumnSortingType =
 			| "owner_id"
 			| "created_at"
@@ -63,7 +63,7 @@ declare namespace App {
 			| "max_taken_at"
 			| "taken_at"
 			| "is_highlighted"
-			| "type"
+			| "mime_type"
 			| "rating_avg";
 		export type ConfigType =
 			| "int"
@@ -1415,7 +1415,7 @@ declare namespace App {
 					taken_at: string | null;
 					taken_at_orig_tz: string | null;
 					title: string;
-					type: string;
+					mime_type: string;
 					updated_at: string;
 					next_photo_id: string | null;
 					previous_photo_id: string | null;
@@ -1514,7 +1514,7 @@ declare namespace App {
 				};
 				export type ThumbResource = {
 					id: string;
-					type: string;
+					mime_type: string;
 					thumb: string | null;
 					thumb2x: string | null;
 					placeholder: string | null;
@@ -2238,7 +2238,7 @@ declare namespace App {
 				export type PhotoRatioResource = {
 					ids: string[];
 					titles: string[];
-					types: string[];
+					mime_types: string[];
 					bucket_ids: string[];
 					ratios: number[];
 					owner_ids: number[];
@@ -2265,7 +2265,7 @@ declare namespace App {
 					ids: string[];
 					album_ids: string[];
 					titles: string[];
-					types: string[];
+					mime_types: string[];
 					ratios: number[];
 					owner_ids: number[];
 					is_highlighteds: boolean[];

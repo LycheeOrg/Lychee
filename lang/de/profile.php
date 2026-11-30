@@ -24,6 +24,15 @@ return [
         'missing_fields' => 'Fehlende Felder',
         'ldap_managed' => 'Benutzer-Anmeldeinformationen werden über LDAP verwaltet.',
     ],
+    'password_input' => [
+        'strength' => 'Passwortstärke',
+        'show' => 'Passwort anzeigen',
+        'hide' => 'Passwort verbergen',
+        'empty' => 'Passwort eingeben',
+        'weak' => 'Schwaches Passwort',
+        'medium' => 'Mittelstarkes Passwort',
+        'strong' => 'Starkes Passwort',
+    ],
     'register' => [
         'username_exists' => 'Benutzername existiert bereits.',
         'password_mismatch' => 'Die Passwörter stimmen nicht überein.',
@@ -67,6 +76,7 @@ return [
         'credential_updated' => 'Anmeldedaten aktualisiert!',
         'credential_registred' => 'Anmeldung erfolgreich!',
         '5_chars' => 'Mindestens 5 Zeichen.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Einstellungen',

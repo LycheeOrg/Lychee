@@ -133,6 +133,8 @@ return [
         'exif' => 'EXIF data',
         'description' => 'Description',
         'date' => 'Date taken',
+        'duration_fps' => ':duration at :fps fps',
+        'shutter_aperture' => ':shutter at ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Timelime',
@@ -161,6 +163,7 @@ return [
         'copy_highlighted_names' => 'Copy highlighted photo names to clipboard',
         'toggle_touch_select' => 'Toggle selection mode',
         'photo_actions' => 'Photo actions',
+        'type_photo' => 'Photo',
         'no_results' => 'Nothing to see here',
         'upload' => 'Upload photos',
         'edit_title' => 'Album Settings',
@@ -200,6 +203,7 @@ return [
             'download' => 'Download Album',
             'share' => 'Share Album',
             'embed' => 'Embed Album',
+            'slideshow' => 'Start slideshow',
             'stats_only_se' => 'Statistics available in the Supporter Edition',
             'edit' => 'Edit',
             'save' => 'Save',
@@ -329,6 +333,7 @@ return [
             'set_created_at' => 'Set Upload Date',
             'set_taken_at' => 'Set Taken Date',
             'set_taken_at_info' => 'When set, a star %s will be displayed to indicate that this date is not the original EXIF date.<br>Untick the checkbox and save to reset to the original date.',
+            'modify_taken_at' => 'Modify taken date',
         ],
         'rating' => [
             'header' => 'Rating',
@@ -343,6 +348,8 @@ return [
             'error_forbidden' => 'You do not have permission to rate this photo',
             'error_not_found' => 'Photo not found',
         ],
+        'video_unsupported' => 'Your browser does not support the video tag.',
+        'pdf_preview' => 'PDF preview',
     ],
     'nsfw' => [
         'header' => 'Sensitive content',

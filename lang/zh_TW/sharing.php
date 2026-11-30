@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => '新增存取權限',
     'permission_deleted' => '權限已刪除！',
     'permission_created' => '權限已建立！',
+    'permission_edited' => '權限已更新',
     'propagate' => '套用至子項',
     'propagate_help' => '將目前的存取權限套用至所有子孫相簿<br>（子相簿及其各自的子相簿等）',
     'propagate_default' => '預設會更新現有的權限（相簿－使用者）<br>並新增缺少的權限。<br>不在此清單中的其他權限將保持不變。',

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-02-26 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | — |
 | Linked plan | `docs/specs/4-architecture/features/017-apply-renamer-rules/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/017-apply-renamer-rules/tasks.md` |

@@ -42,7 +42,7 @@
 			<!-- No cover_id (the no-cover fallback): a password icon when
 			     the subalbum itself is password-protected, a generic no-image
 			     icon otherwise — the one AlbumThumbImage.vue fallback branch that
-			     doesn't depend on thumb.type/thumb.placeholder (tier 2 has neither). -->
+			     doesn't depend on thumb.mime_type/thumb.placeholder (tier 2 has neither). -->
 			<!-- <span class="thumbimg absolute w-full h-full m-0 p-0 top-0 left-0 flex items-center justify-center" > -->
 			<img
 				class="thumbimg absolute w-full h-full m-0 p-0 object-cover top-0 left-0 ease-out transition-transform"
@@ -92,7 +92,7 @@
  *
  * Two accepted regressions vs. the flag-off AlbumThumbImage.vue (Non-Goals):
  * no video play-icon overlay, no blur-up placeholder fade-in — both need
- * thumb.type/thumb.placeholder, which tier 2 deliberately excludes.
+ * thumb.mime_type/thumb.placeholder, which tier 2 deliberately excludes.
  *
  * Sizing note: unlike AlbumThumb.vue (which sets its own responsive
  * sm:/md:/.../w-[...] classes), this component fills whatever box its

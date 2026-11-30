@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Néhány beállítás megváltozott.',
         'save' => 'Mentés',
         'back_to_settings' => 'Vissza a csoportosított beállításokhoz',
+        'reset_tooltip' => 'Kattintson a visszaállításhoz!',
+        'version_warning' => 'Nyomatékosan javasoljuk, hogy ne módosítsa ezt az értéket.',
     ],
     'tool_option' => [
         'disabled' => 'letiltva',

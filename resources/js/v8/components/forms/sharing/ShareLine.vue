@@ -30,6 +30,7 @@
 import { useHeldGrants } from "@/composables/useHeldGrants";
 import { ref, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import SharingService from "@/services/sharing-service";
 
 const { lockUpload, lockEdit } = useHeldGrants();
@@ -79,7 +80,7 @@ function edit() {
 		.then((response) => {
 			saved = response.data;
 			load(saved);
-			toast.add({ severity: "success", summary: "Success", detail: "Permission updated", life: 1000 });
+			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("sharing.permission_edited"), life: 1000 });
 		})
 		.catch(() => load(saved));
 }

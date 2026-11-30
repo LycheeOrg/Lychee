@@ -202,6 +202,7 @@ return [
         'variant' => 'Variante',
         'duplicateError' => 'Ci sono prezzi duplicati (stesso tipo di licenza e stessa variante di dimensione).',
         'addPrice' => 'Aggiungi prezzo',
+        'price' => 'Prezzo',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Numero di carta fittizio disponibile negli appunti',

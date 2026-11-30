@@ -1,8 +1,8 @@
 # Feature Plan 042 – Photo Display Enrichment
 
 _Linked specification:_ `docs/specs/4-architecture/features/042-webshop-order-item-display/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-05-31
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -182,27 +182,27 @@ Record results in the Scenario Tracking table below.
 
 _To be completed before coding begins._
 
-- [ ] All twelve FRs are unambiguous and traceable to tasks.
-- [ ] All fourteen scenarios map to at least one increment/task.
-- [ ] No open questions logged in `open-questions.md` for Feature 042.
-- [ ] Estimated total effort ≤ 280 min (fits within session).
-- [ ] TypeScript transformer command verified (`php artisan typescript:transform` or manual fallback noted in I4 and I7).
+- [x] All twelve FRs are unambiguous and traceable to tasks.
+- [x] All fourteen scenarios map to at least one increment/task.
+- [x] No open questions logged in `open-questions.md` for Feature 042.
+- [x] Estimated total effort ≤ 280 min (fits within session).
+- [x] TypeScript transformer command verified (`php artisan typescript:transform` or manual fallback noted in I4 and I7).
 
 ## Exit Criteria
 
-- [ ] `OrderItemResource` constructor and `fromModel()` include `album_title` and `thumb_url`.
-- [ ] `OrderResource::fromModel()` eager-loads `items.album` and `items.photo.size_variants` (THUMB-only) unconditionally.
-- [ ] All seven backend scenarios (S-042-01 through S-042-07) covered by passing tests.
-- [ ] `webshop.orderDownload.unknownAlbum` i18n key added.
-- [ ] TypeScript interface for `OrderItemResource` includes `album_title: string | null` and `thumb_url: string | null`.
-- [ ] `OrderDownload.vue` renders thumbnail and album title per item row.
-- [ ] `vendor/bin/php-cs-fixer fix` exits 0.
-- [ ] `php artisan test` exits 0.
-- [ ] `make phpstan` exits 0.
-- [ ] `npm run format` exits 0.
-- [ ] `npm run check` exits 0.
-- [ ] `npm run lint` exits 0.
-- [ ] `roadmap.md` and `shop-architecture.md` updated.
+- [x] `OrderItemResource` constructor and `fromModel()` include `album_title` and `thumb_url`.
+- [x] `OrderResource::fromModel()` eager-loads `items.album` and `items.photo.size_variants` (THUMB-only) unconditionally.
+- [x] All seven backend scenarios (S-042-01 through S-042-07) covered by passing tests.
+- [x] `webshop.orderDownload.unknownAlbum` i18n key added.
+- [x] TypeScript interface for `OrderItemResource` includes `album_title: string | null` and `thumb_url: string | null`.
+- [x] `OrderDownload.vue` renders thumbnail and album title per item row.
+- [x] `vendor/bin/php-cs-fixer fix` exits 0.
+- [x] `php artisan test` exits 0.
+- [x] `make phpstan` exits 0.
+- [x] `npm run format` exits 0.
+- [x] `npm run check` exits 0.
+- [x] `npm run lint` exits 0.
+- [x] `roadmap.md` and `shop-architecture.md` updated.
 
 ## Follow-ups / Backlog
 

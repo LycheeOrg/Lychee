@@ -144,6 +144,11 @@ return [
         'select_all' => 'Chọn tất cả',
         'deselect_all' => 'Bỏ chọn tất cả',
         'selected_count' => 'Đã chọn :count',
+        'viewer_title' => 'Ảnh',
+        'viewer_taken' => 'Ngày chụp:',
+        'viewer_unknown' => 'Không rõ',
+        'viewer_dimensions' => 'Kích thước:',
+        'viewer_load_error' => 'Không thể tải ảnh',
     ],
     'bulk-scan-faces' => [
         'description' => 'Tìm thấy %d ảnh chưa được quét nhận diện khuôn mặt.<br/>Yêu cầu dịch vụ AI Vision đang chạy.',

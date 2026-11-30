@@ -142,6 +142,11 @@ return [
         'select_all' => 'Alles auswählen',
         'deselect_all' => 'Alle abwählen',
         'selected_count' => ':Anzahl der ausgewählten Elemente',
+        'viewer_title' => 'Foto',
+        'viewer_taken' => 'Aufgenommen:',
+        'viewer_unknown' => 'Unbekannt',
+        'viewer_dimensions' => 'Abmessungen:',
+        'viewer_load_error' => 'Foto konnte nicht geladen werden',
     ],
     'bulk-scan-faces' => [
         'description' => 'Es wurden %d Fotos gefunden, die noch nicht zur Gesichtserkennung gescannt wurden.<br/>Hierfür muss der AI Vision-Dienst ausgeführt werden.',

@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF-data',
         'description' => 'Beskrivning',
         'date' => 'Fotodatum',
+        'duration_fps' => ':duration vid :fps fps',
+        'shutter_aperture' => ':shutter vid ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Tidslinje',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Kopiera namn på markerade foton till urklipp',
         'toggle_touch_select' => 'Växla markeringsläge',
         'photo_actions' => 'Fotoåtgärder',
+        'type_photo' => 'Foto',
         'no_results' => 'Inget att se här',
         'upload' => 'Ladda upp foton',
         'edit_title' => 'Albuminställningar',
@@ -199,6 +202,7 @@ return [
             'download' => 'Ladda ner album',
             'share' => 'Dela album',
             'embed' => 'Bädda in album',
+            'slideshow' => 'Starta bildspel',
             'stats_only_se' => 'Statistik finns i Supporter Edition',
             'edit' => 'Redigera',
             'save' => 'Spara',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Ange uppladdningsdatum',
             'set_taken_at' => 'Ange fotodatum',
             'set_taken_at_info' => 'När detta är angivet visas en stjärna %s för att markera att datumet inte är det ursprungliga EXIF-datumet.<br>Avmarkera kryssrutan och spara för att återställa till det ursprungliga datumet.',
+            'modify_taken_at' => 'Ändra fotodatum',
         ],
         'rating' => [
             'header' => 'Betyg',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Du har inte behörighet att betygsätta detta foto',
             'error_not_found' => 'Fotot hittades inte',
         ],
+        'video_unsupported' => 'Din webbläsare stöder inte videotaggen.',
+        'pdf_preview' => 'PDF-förhandsvisning',
     ],
     'nsfw' => [
         'header' => 'Känsligt innehåll',

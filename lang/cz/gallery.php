@@ -132,6 +132,8 @@ return [
         'exif' => 'Data EXIF',
         'description' => 'Popis',
         'date' => 'Datum pořízení',
+        'duration_fps' => ':duration při :fps fps',
+        'shutter_aperture' => ':shutter při ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Časová osa',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Kopírovat názvy zvýrazněných fotografií do schránky',
         'toggle_touch_select' => 'Přepnout režim výběru',
         'photo_actions' => 'Akce fotografie',
+        'type_photo' => 'Fotografie',
         'no_results' => 'Zde není nic k vidění',
         'upload' => 'Nahrát fotografie',
         'edit_title' => 'Nastavení alba',
@@ -199,6 +202,7 @@ return [
             'download' => 'Stáhnout album',
             'share' => 'Sdílet album',
             'embed' => 'Vložit album',
+            'slideshow' => 'Spustit prezentaci',
             'stats_only_se' => 'Statistiky dostupné v edici Supporter',
             'edit' => 'Upravit',
             'save' => 'Uložit',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Nastavit datum nahrání',
             'set_taken_at' => 'Nastavit datum pořízení',
             'set_taken_at_info' => 'Pokud je tato možnost nastavena, zobrazí se hvězdička %s, která označuje, že toto datum není původním datem EXIF. <br>Zrušte zaškrtnutí políčka a uložte, aby se obnovilo původní datum.',
+            'modify_taken_at' => 'Upravit datum pořízení',
         ],
         'rating' => [
             'header' => 'Hodnocení',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Nemáte oprávnění tuto fotografii hodnotit',
             'error_not_found' => 'Fotografie nebyla nalezena',
         ],
+        'video_unsupported' => 'Váš prohlížeč nepodporuje značku video.',
+        'pdf_preview' => 'Náhled PDF',
     ],
     'nsfw' => [
         'header' => 'Citlivý obsah',

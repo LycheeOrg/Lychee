@@ -24,7 +24,7 @@ enum ColumnSortingPhotoType: string
 	case TITLE = 'title';
 	case TAKEN_AT = 'taken_at';
 	case IS_HIGHLIGHTED = 'is_highlighted';
-	case TYPE = 'type';
+	case MIME_TYPE = 'mime_type';
 	case RATING_AVG = 'rating_avg';
 
 	/**

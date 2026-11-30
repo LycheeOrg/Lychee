@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Manglende felt',
         'ldap_managed' => 'Brukerens påloggingsinformasjon administreres av LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Passordstyrke',
+        'show' => 'Vis passord',
+        'hide' => 'Skjul passord',
+        'empty' => 'Skriv inn et passord',
+        'weak' => 'Svakt passord',
+        'medium' => 'Middels passord',
+        'strong' => 'Sterkt passord',
+    ],
     'register' => [
         'username_exists' => 'Brukernavnet finnes allerede.',
         'password_mismatch' => 'Passordene stemmer ikke overens.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Legitimasjon oppdatert!',
         'credential_registred' => 'Registrering vellykket!',
         '5_chars' => 'Minst 5 tegn.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Innstillinger',

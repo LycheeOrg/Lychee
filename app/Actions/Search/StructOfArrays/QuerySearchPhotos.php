@@ -83,7 +83,7 @@ class QuerySearchPhotos
 		$select = [
 			'photos.id',
 			'photos.title',
-			'photos.type',
+			'photos.mime_type',
 			'photos.owner_id',
 			'photos.is_highlighted',
 			'photos.is_validated',
@@ -197,7 +197,7 @@ class QuerySearchPhotos
 		$ids = [];
 		$album_ids = [];
 		$titles = [];
-		$types = [];
+		$mime_types = [];
 		$ratios = [];
 		$owner_ids = [];
 		$is_highlighteds = [];
@@ -215,9 +215,9 @@ class QuerySearchPhotos
 		$tags = [];
 
 		foreach ($rows as $row) {
-			$type = $row->type ?? '';
-			$is_video = $type !== '' && $this->file_extension_service->isSupportedVideoMimeType($type);
-			$is_photo = $type !== '' && $this->file_extension_service->isSupportedImageMimeType($type);
+			$mime_type = $row->mime_type ?? '';
+			$is_video = $mime_type !== '' && $this->file_extension_service->isSupportedVideoMimeType($mime_type);
+			$is_photo = $mime_type !== '' && $this->file_extension_service->isSupportedImageMimeType($mime_type);
 
 			$ids[] = $row->id;
 			// A photo the viewer owns but which sits in no album at all is
@@ -227,7 +227,7 @@ class QuerySearchPhotos
 			// which the v3 Asset endpoint already accepts (Q-069-11).
 			$album_ids[] = $album_ids_by_photo_id[$row->id] ?? SmartAlbumType::UNSORTED->value;
 			$titles[] = $blank_titles ? '' : $row->title;
-			$types[] = $type;
+			$mime_types[] = $mime_type;
 			$ratios[] = (float) $row->ratio;
 			$owner_ids[] = (int) $row->owner_id;
 			$is_highlighteds[] = DbBool::parse($row->is_highlighted);
@@ -262,7 +262,7 @@ class QuerySearchPhotos
 			ids: $ids,
 			album_ids: $album_ids,
 			titles: $titles,
-			types: $types,
+			mime_types: $mime_types,
 			ratios: $ratios,
 			owner_ids: $owner_ids,
 			is_highlighteds: $is_highlighteds,

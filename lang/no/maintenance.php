@@ -144,6 +144,11 @@ return [
         'select_all' => 'Velg alle',
         'deselect_all' => 'Fjern alle valg',
         'selected_count' => ':count valgt',
+        'viewer_title' => 'Bilde',
+        'viewer_taken' => 'Tatt:',
+        'viewer_unknown' => 'Ukjent',
+        'viewer_dimensions' => 'Dimensjoner:',
+        'viewer_load_error' => 'Kunne ikke laste inn bildet',
     ],
     'bulk-scan-faces' => [
         'description' => 'Fant %d bilder som ennå ikke er skannet for ansiktsgjenkjenning.<br/>Krever at AI Vision-tjenesten kjører.',

@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Eksik alanlar',
         'ldap_managed' => 'Kullanıcı oturum bilgileri LDAP tarafından yönetiliyor.',
     ],
+    'password_input' => [
+        'strength' => 'Parola gücü',
+        'show' => 'Parolayı göster',
+        'hide' => 'Parolayı gizle',
+        'empty' => 'Bir parola girin',
+        'weak' => 'Zayıf parola',
+        'medium' => 'Orta düzey parola',
+        'strong' => 'Güçlü parola',
+    ],
     'register' => [
         'username_exists' => 'Kullanıcı adı zaten mevcut.',
         'password_mismatch' => 'Parolalar eşleşmiyor.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Kimlik bilgisi güncellendi!',
         'credential_registred' => 'Kayıt başarılı!',
         '5_chars' => 'En az 5 karakter.',
+        'alias' => 'Takma ad',
     ],
     'preferences' => [
         'header' => 'Tercihler',

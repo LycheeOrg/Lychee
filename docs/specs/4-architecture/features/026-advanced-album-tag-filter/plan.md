@@ -2,8 +2,8 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Ready for Implementation  
-_Last updated:_ 2026-03-09
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -476,27 +476,27 @@ npm run format
 **To be completed after increments I1-I4 (backend) and I6-I7 (frontend) are done.**
 
 Checklist:
-- [ ] All FR requirements (FR-026-01 through FR-026-11) implemented
-- [ ] All NFR requirements (NFR-026-01 through NFR-026-09) met
-- [ ] All 20 scenarios tested and passing
-- [ ] Performance benchmarks verified (≤50ms Album::tags, ≤100ms tag filtering)
-- [ ] Security requirements verified (album access policies respected)
-- [ ] Backward compatibility confirmed (existing Album::photos behavior unchanged)
-- [ ] Open questions resolved (Q-026-01 through Q-026-05: all resolved)
+- [x] All FR requirements (FR-026-01 through FR-026-11) implemented
+- [x] All NFR requirements (NFR-026-01 through NFR-026-09) met
+- [x] All 20 scenarios tested and passing
+- [x] Performance benchmarks verified (≤50ms Album::tags, ≤100ms tag filtering)
+- [x] Security requirements verified (album access policies respected)
+- [x] Backward compatibility confirmed (existing Album::photos behavior unchanged)
+- [x] Open questions resolved (Q-026-01 through Q-026-05: all resolved)
 
 ## Exit Criteria
 
-- [ ] All increments (I1-I9) complete
-- [ ] All tests pass: `php artisan test` (0 failures)
-- [ ] PHPStan clean: `make phpstan` (0 errors)
-- [ ] Code style clean: `vendor/bin/php-cs-fixer fix` (no violations)
-- [ ] Frontend checks pass: `npm run check` (0 errors)
-- [ ] Frontend formatted: `npm run format` (no changes)
-- [ ] 20 test scenarios (S-026-01 through S-026-20) verified
-- [ ] Performance benchmarks met (NFR-026-01, NFR-026-02)
-- [ ] Translation keys added to all 22 language files
-- [ ] Documentation updated (roadmap, knowledge map, session notes)
-- [ ] Open questions resolved or marked as deferred
+- [x] All increments (I1-I9) complete
+- [x] All tests pass: `php artisan test` (0 failures)
+- [x] PHPStan clean: `make phpstan` (0 errors)
+- [x] Code style clean: `vendor/bin/php-cs-fixer fix` (no violations)
+- [x] Frontend checks pass: `npm run check` (0 errors)
+- [x] Frontend formatted: `npm run format` (no changes)
+- [x] 20 test scenarios (S-026-01 through S-026-20) verified
+- [x] Performance benchmarks met (NFR-026-01, NFR-026-02)
+- [x] Translation keys added to all 22 language files
+- [x] Documentation updated (roadmap, knowledge map, session notes)
+- [x] Open questions resolved or marked as deferred
 
 ## Follow-ups / Backlog
 

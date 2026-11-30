@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'A fénykép elfogadásra kerül, a találat naplózódik.',
         'legend_mark_album' => 'A fénykép albuma érzékenyként lesz megjelölve.',
         'legend_nothing' => 'Nincs művelet.',
+        'save_error' => 'A beállítás mentése sikertelen.',
+        'load_error' => 'Az NSFW-konfiguráció betöltése sikertelen.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW-találatok',

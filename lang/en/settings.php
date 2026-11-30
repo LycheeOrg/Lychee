@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Some settings changed.',
         'save' => 'Save',
         'back_to_settings' => 'Back to grouped settings',
+        'reset_tooltip' => 'Click me to reset!',
+        'version_warning' => 'We strongly recommend you do not modify this value.',
     ],
     'tool_option' => [
         'disabled' => 'disabled',

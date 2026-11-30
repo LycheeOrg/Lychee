@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Alcune impostazioni sono state modificate.',
         'save' => 'Salva',
         'back_to_settings' => 'Torna alle impostazioni raggruppate',
+        'reset_tooltip' => 'Clicca per ripristinare!',
+        'version_warning' => 'Ti consigliamo vivamente di non modificare questo valore.',
     ],
     'tool_option' => [
         'disabled' => 'disabilitato',

@@ -92,6 +92,7 @@ import ImportService, { ImportFromServerRequest } from "@/services/import-servic
 import AlbumService from "@/services/album-service";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import { useImportState } from "@/stores/ImportState";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 
@@ -171,7 +172,7 @@ function submit() {
 	ImportService.importFromServer(payload).then(() => {
 		directory.value = "";
 		open.value = false;
-		toast.add({ severity: "success", summary: "Success", detail: "Import started successfully", life: 3000 });
+		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("import_from_server.import_started"), life: 3000 });
 		// Clear cache for the parent album to ensure the new photos are displayed
 		AlbumService.clearCache();
 		albumListStore.invalidate();

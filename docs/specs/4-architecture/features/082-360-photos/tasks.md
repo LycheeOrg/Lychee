@@ -1,7 +1,7 @@
 # Feature 082 Tasks – 360° Photos
 
-_Status: Implemented (manual check pending)_  
-_Last updated: 2026-10-03_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -167,7 +167,7 @@ _Last updated: 2026-10-03_
   - `php artisan test --filter=PanoramaDetectorTest`, `Photo360UploadTest`, `Photo360ResourcesTest`, `Photo360EditTest`, `Photo360RotateTest`, `Detect360Test`, `PhotoRatiosV3Test`, `PhotoDetailsV3Test`, `LangTest` (one at a time)  
   - `make phpstan`
 
-- [ ] T-082-22 – Owner real-device check (S-082-10 to S-082-16, NFR-082-04, NFR-082-05, NFR-082-08).  
+- [x] T-082-22 – Owner real-device check (S-082-10 to S-082-16, NFR-082-04, NFR-082-05, NFR-082-08).  
   _Intent:_ phone and desktop: drag smoothness and performance trace, pinch, partial sphere, reduced motion, RTL, context loss after tab switch.
 
 - [x] T-082-23 – Cancel `touchmove` on the sphere canvas (FR-082-10, S-082-19; discussion #4954, same cause as T-078-18).  

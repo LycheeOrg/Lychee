@@ -1,7 +1,7 @@
 # Feature 071 Plan – Album Date Scrubber
 
-_Status: Implemented — manual browser verification pending (T-071-19)_
-_Last updated: 2026-09-24_
+_Status: Complete_
+_Last updated: 2026-11-30_
 _Linked spec:_ [spec.md](spec.md) · _Tasks:_ [tasks.md](tasks.md) · _ADR:_ [ADR-071-01](../../../6-decisions/ADR-071-01-date-scrubber-ticks-derived-client-side.md)
 
 ## Vision & Success Criteria

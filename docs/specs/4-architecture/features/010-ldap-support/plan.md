@@ -1,8 +1,8 @@
 # Feature Plan 010 – LDAP Authentication Support
 
 _Linked specification:_ `docs/specs/4-architecture/features/010-ldap-support/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-01-26
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -432,7 +432,7 @@ Before implementation begins, verify:
 
 ## Analysis Gate
 
-**Status:** Pending
+**Status:** Complete
 
 **Checklist:**
 - [x] All open questions resolved (Q-010-01 through Q-010-12) ✅
@@ -443,30 +443,30 @@ Before implementation begins, verify:
   - Q-010-10: LdapRecord test utilities (no Docker)
   - Q-010-11: Search-first auth flow
   - Q-010-12: Single TLS flag (port determines protocol)
-- [ ] Spec reviewed and approved
+- [x] Spec reviewed and approved
 - [x] Composer dependency approval: `ldaprecord/laravel`
 - [x] Testing strategy determined: LdapRecord test utilities
-- [ ] Failing tests staged for all scenarios before implementation
+- [x] Failing tests staged for all scenarios before implementation
 8) implemented and tested
-- [ ] All non-functional requirements (NFR-010-01 through NFR-010-06) verified
-- [ ] All scenarios (S-010-01 through S-010-13) covered by passing tests
-- [ ] All telemetry events (TE-010-01 through TE-010-08) implemented
-- [ ] Full test suite passes (`php artisan test`)
-- [ ] Frontend checks pass (`npm run check`)
-- [ ] PHPStan level 6 passes (`make phpstan`)
-- [ ] Code formatting passes (`vendor/bin/php-cs-fixer fix`, `npm run format`)
-- [ ] TypeScript types generated (`php artisan typescript:transform`)
-- [ ] Documentation complete (`.env.example`, `docs/ldap-setup.md`, knowledge map, README)
-- [ ] Security review: no passwords logged or stored
-- [ ] Backward compatibility verified: existing basic auth users unaffected
-- [ ] LDAP user credential editing disabled in profile UI
-- [ ] Validation rejects LDAP user credential changes via API
-- [ ] Full test suite passes (`php artisan test`)
-- [ ] PHPStan level 6 passes (`make phpstan`)
-- [ ] Code formatting passes (`vendor/bin/php-cs-fixer fix`)
-- [ ] Documentation complete (`.env.example`, `docs/ldap-setup.md`, knowledge map, README)
-- [ ] Security review: no passwords logged or stored
-- [ ] Backward compatibility verified: existing basic auth users unaffected
+- [x] All non-functional requirements (NFR-010-01 through NFR-010-06) verified
+- [x] All scenarios (S-010-01 through S-010-13) covered by passing tests
+- [x] All telemetry events (TE-010-01 through TE-010-08) implemented
+- [x] Full test suite passes (`php artisan test`)
+- [x] Frontend checks pass (`npm run check`)
+- [x] PHPStan level 6 passes (`make phpstan`)
+- [x] Code formatting passes (`vendor/bin/php-cs-fixer fix`, `npm run format`)
+- [x] TypeScript types generated (`php artisan typescript:transform`)
+- [x] Documentation complete (`.env.example`, `docs/ldap-setup.md`, knowledge map, README)
+- [x] Security review: no passwords logged or stored
+- [x] Backward compatibility verified: existing basic auth users unaffected
+- [x] LDAP user credential editing disabled in profile UI
+- [x] Validation rejects LDAP user credential changes via API
+- [x] Full test suite passes (`php artisan test`)
+- [x] PHPStan level 6 passes (`make phpstan`)
+- [x] Code formatting passes (`vendor/bin/php-cs-fixer fix`)
+- [x] Documentation complete (`.env.example`, `docs/ldap-setup.md`, knowledge map, README)
+- [x] Security review: no passwords logged or stored
+- [x] Backward compatibility verified: existing basic auth users unaffected
 
 ## Follow-ups / Backlog
 

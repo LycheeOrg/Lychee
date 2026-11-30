@@ -445,9 +445,14 @@ function removeFromPerson(photo: App.Http.Resources.Models.PhotoResource) {
 }
 
 function load() {
+	const person_id = props.personId;
 	loading.value = true;
-	PeopleService.getPerson(props.personId)
+	PeopleService.getPerson(person_id)
 		.then((response) => {
+			// The route may have switched to another person while this request was in flight.
+			if (person_id !== props.personId) {
+				return;
+			}
 			person.value = response.data;
 			editName.value = response.data.name;
 			canEdit.value = user.value?.id !== undefined && user.value?.id !== null;
@@ -457,28 +462,40 @@ function load() {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message, life: 3000 });
 		})
 		.finally(() => {
-			loading.value = false;
+			if (person_id === props.personId) {
+				loading.value = false;
+			}
 		});
 }
 
 function loadPhotos() {
+	const person_id = props.personId;
 	photosLoading.value = true;
-	PeopleService.getPhotos(props.personId, 1)
+	PeopleService.getPhotos(person_id, 1)
 		.then((response) => {
+			if (person_id !== props.personId) {
+				return;
+			}
 			photos.value = response.data.photos;
 			photosPage.value = 1;
 			hasMorePhotos.value = response.data.current_page < response.data.last_page;
 		})
 		.finally(() => {
-			photosLoading.value = false;
+			if (person_id === props.personId) {
+				photosLoading.value = false;
+			}
 		});
 }
 
 function loadMorePhotos() {
+	const person_id = props.personId;
 	photosLoadingMore.value = true;
 	const nextPage = photosPage.value + 1;
-	PeopleService.getPhotos(props.personId, nextPage)
+	PeopleService.getPhotos(person_id, nextPage)
 		.then((response) => {
+			if (person_id !== props.personId) {
+				return;
+			}
 			photos.value = [...photos.value, ...response.data.photos];
 			photosPage.value = nextPage;
 			hasMorePhotos.value = response.data.current_page < response.data.last_page;
@@ -486,7 +503,9 @@ function loadMorePhotos() {
 			photosStore.photos = photos.value;
 		})
 		.finally(() => {
-			photosLoadingMore.value = false;
+			if (person_id === props.personId) {
+				photosLoadingMore.value = false;
+			}
 		});
 }
 
@@ -619,6 +638,21 @@ onUnmounted(() => {
 function onMerged(targetPersonId: string) {
 	router.push({ name: "person", params: { personId: targetPersonId } });
 }
+
+// The router reuses this view when only the person changes (e.g. after a merge):
+// drop the previous person's state and load the new one.
+watch(
+	() => props.personId,
+	() => {
+		isEditing.value = false;
+		cancelBatchMode();
+		person.value = undefined;
+		photos.value = [];
+		hasMorePhotos.value = false;
+		photosLoadingMore.value = false;
+		load();
+	},
+);
 
 // Keybindings
 // Photo operations (arrow keys are flipped for RTL languages)

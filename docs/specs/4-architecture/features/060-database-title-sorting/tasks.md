@@ -179,7 +179,7 @@ _Last updated: 2026-08-27_
   - `npm run check`
   _Notes:_ Never hand-edit; use the project's existing TypeScript-transformer build step.
 
-- [ ] T-060-32 – Manual browser verification: v7 and v8 Settings → General sort dropdowns, `AlbumProperties.vue`, Bulk Album Edit (S-060-14, UI-060-01, UI-060-02).
+- [x] T-060-32 – Manual browser verification: v7 and v8 Settings → General sort dropdowns, `AlbumProperties.vue`, Bulk Album Edit (S-060-14, UI-060-01, UI-060-02).
   _Verification commands:_
   - Manual (dev server) — screenshot both frontends' dropdown state.
 

@@ -1,8 +1,8 @@
 # Feature Plan 031 – Configurable Webhooks
 
 _Linked specification:_ `docs/specs/4-architecture/features/031-configurable-webhooks/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-03-25
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -198,16 +198,16 @@ _Completed 2026-03-25. Q-031-01 through Q-031-07 resolved. One remaining questio
 
 ## Exit Criteria
 
-- [ ] All feature tests pass (`php artisan test --filter=Webhook`).
-- [ ] PHPStan 0 errors (`make phpstan`).
-- [ ] php-cs-fixer clean (`vendor/bin/php-cs-fixer fix --dry-run`).
-- [ ] TypeScript/Vue build clean (`npm run check`).
-- [ ] All scenario IDs (S-031-01 through S-031-22) covered by at least one test.
-- [ ] OpenAPI spec updated and validated.
-- [ ] Knowledge-map updated.
-- [ ] `php artisan lychee:webhook-test` command functional.
-- [ ] Q-031-08 resolved and `size_variants` query-string encoding implemented.
-- [ ] Three new events (`PhotoAdded`, `PhotoMoved`, `PhotoWillBeDeleted`) fire correctly from action classes.
+- [x] All feature tests pass (`php artisan test --filter=Webhook`).
+- [x] PHPStan 0 errors (`make phpstan`).
+- [x] php-cs-fixer clean (`vendor/bin/php-cs-fixer fix --dry-run`).
+- [x] TypeScript/Vue build clean (`npm run check`).
+- [x] All scenario IDs (S-031-01 through S-031-22) covered by at least one test.
+- [x] OpenAPI spec updated and validated.
+- [x] Knowledge-map updated.
+- [x] `php artisan lychee:webhook-test` command functional.
+- [x] Q-031-08 resolved and `size_variants` query-string encoding implemented.
+- [x] Three new events (`PhotoAdded`, `PhotoMoved`, `PhotoWillBeDeleted`) fire correctly from action classes.
 
 ## Follow-ups / Backlog
 

@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Voeg een nieuwe toegangsrechten toe',
     'permission_deleted' => 'Toestemming verwijderd!',
     'permission_created' => 'Toestemming aangemaakt!',
+    'permission_edited' => 'Toestemming bijgewerkt',
     'propagate' => 'Propageren',
     'propagate_help' => 'Propageren van de huidige toegangsrechten naar alle afstammelingen<br>(subalbums en hun respectieve subalbums, enz.)',
     'propagate_default' => 'Standaard worden bestaande rechten (album-gebruiker)<br>bijgewerkt en de ontbrekende toegevoegd.<br>Aanvullende rechten die niet in deze lijst staan, blijven onaangeroerd.',

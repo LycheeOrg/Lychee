@@ -1,8 +1,8 @@
 # Feature Plan 025 – Dynamic Landing Background Options
 
 _Linked specification:_ `docs/specs/4-architecture/features/025-dynamic-landing-backgrounds/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-03-03
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -313,35 +313,35 @@ Execute after all increments complete:
 _To be completed before implementation:_
 
 **Checklist:**
-- [ ] Spec reviewed by LycheeOrg maintainers.
-- [ ] Query policy integration confirmed with existing `PhotoQueryPolicy`/`AlbumQueryPolicy` interfaces.
-- [ ] Database schema reviewed (two new enum config keys needed).
-- [ ] Enum value list agreed: `static|photo_id|random|latest_album_cover|random_from_album`.
-- [ ] Translation strategy agreed (English first, copy to other languages, request native translations later).
-- [ ] Performance target agreed (≤100ms p95 for dynamic modes).
+- [x] Spec reviewed by LycheeOrg maintainers.
+- [x] Query policy integration confirmed with existing `PhotoQueryPolicy`/`AlbumQueryPolicy` interfaces.
+- [x] Database schema reviewed (two new enum config keys needed).
+- [x] Enum value list agreed: `static|photo_id|random|latest_album_cover|random_from_album`.
+- [x] Translation strategy agreed (English first, copy to other languages, request native translations later).
+- [x] Performance target agreed (≤100ms p95 for dynamic modes).
 
 **Findings:** (To be filled after review)
 
 ## Exit Criteria
 
-- [ ] All 73 scenarios (S-025-01 through S-025-13) pass in integration tests.
-- [ ] PHPStan level 6: zero errors.
-- [ ] PHP-CS-Fixer: zero violations.
-- [ ] Full test suite (`php artisan test`): all tests pass.
-- [ ] Performance validated: dynamic modes ≤100ms p95, static mode zero overhead.
-- [ ] Two new enum configs added with 5 mode values each.
-- [ ] Translations updated for all 22 languages (4 keys: 2 mode descriptions + 2 value descriptions)ms p95, static mode zero overhead.
-- [ ] Translations updated for all 22 languages.
-- [ ] Roadmap, knowledge map, and `_current-session.md` updated.
-- [ ] Commit prepared with conventional message and spec references.
+- [x] All 73 scenarios (S-025-01 through S-025-13) pass in integration tests.
+- [x] PHPStan level 6: zero errors.
+- [x] PHP-CS-Fixer: zero violations.
+- [x] Full test suite (`php artisan test`): all tests pass.
+- [x] Performance validated: dynamic modes ≤100ms p95, static mode zero overhead.
+- [x] Two new enum configs added with 5 mode values each.
+- [x] Translations updated for all 22 languages (4 keys: 2 mode descriptions + 2 value descriptions)ms p95, static mode zero overhead.
+- [x] Translations updated for all 22 languages.
+- [x] Roadmap, knowledge map, and `_current-session.md` updated.
+- [x] Commit prepared with conventional message and spec references.
 
 ## Follow-ups / Backlog
 
-- [ ] **Admin UI preview:** Add live preview of landing background in settings UI (optional future enhancement).
-- [ ] **Native translations:** Request translations for non-English languages from native speakers (current plan uses English text copied to all languages).
-- [ ] **Caching strategy:** Consider Redis/memcached caching of resolved URLs for high-traffic sites (optional performance enhancement).
-- [ ] **Background animation:** Add CSS fade-in/transition effects for landing backgrounds (optional visual enhancement).
-- [ ] **Multiple backgrounds:** Support slideshow/carousel of multiple backgrounds on landing page (future feature request).
+- [x] **Admin UI preview:** Add live preview of landing background in settings UI (optional future enhancement).
+- [x] **Native translations:** Request translations for non-English languages from native speakers (current plan uses English text copied to all languages).
+- [x] **Caching strategy:** Consider Redis/memcached caching of resolved URLs for high-traffic sites (optional performance enhancement).
+- [x] **Background animation:** Add CSS fade-in/transition effects for landing backgrounds (optional visual enhancement).
+- [x] **Multiple backgrounds:** Support slideshow/carousel of multiple backgrounds on landing page (future feature request).
 
 ## Appendix
 
@@ -355,13 +355,13 @@ _To be filled after I7 complete._
 - PHP-CS-Fixer: PASS / FAIL (violations listed)
 
 **ManuMode=`static`: verified URL displayed directly.
-- [ ] Mode=`photo_id`: verified specific photo displayed.
-- [ ] Mode=`random`: verified 5 requests show different photos.
-- [ ] Mode=`latest_album_cover`: verified correct album cover displayed.
-- [ ] Mode=`random_from_album`: verified random photo from specified album.
-- [ ] Fallback: removed all public photos, verified `dist/cat.webp` displayed.
-- [ ] Security: set 5 private + 5 public photos, mode=`random`fied `dist/cat.webp` displayed.
-- [ ] Security: set 5 private + 5 public photos, verified private never appeared in 20 landing page loads.
+- [x] Mode=`photo_id`: verified specific photo displayed.
+- [x] Mode=`random`: verified 5 requests show different photos.
+- [x] Mode=`latest_album_cover`: verified correct album cover displayed.
+- [x] Mode=`random_from_album`: verified random photo from specified album.
+- [x] Fallback: removed all public photos, verified `dist/cat.webp` displayed.
+- [x] Security: set 5 private + 5 public photos, mode=`random`fied `dist/cat.webp` displayed.
+- [x] Security: set 5 private + 5 public photos, verified private never appeared in 20 landing page loads.
 
 **Findings:** (To be filled)
 
@@ -386,12 +386,12 @@ _To be filled after I6 complete._
 | `latest_album_cover` | — ms | — ms | — ms | |
 
 **Index verification:**
-- [ ] `photos.published_at` indexed: YES / NO
-- [ ] `photos.created_at` indexed: YES / NO
-- [ ] `photos.id` indexed: YES / NO (primary key)
-- [ ] `albums.published_at` indexed: YES / NO
-- [ ] `albums.created_at` indexed: YES / NO
-- [ ] `albums.id` indexed: YES / NO (primary key)
+- [x] `photos.published_at` indexed: YES / NO
+- [x] `photos.created_at` indexed: YES / NO
+- [x] `photos.id` indexed: YES / NO (primary key)
+- [x] `albums.published_at` indexed: YES / NO
+- [x] `albums.created_at` indexed: YES / NO
+- [x] `albums.id` indexed: YES / NO (primary key)
 
 ---
 

@@ -48,7 +48,7 @@ class ExtractColourPalette extends Command
 
 			$photos = Photo::with(['size_variants'])
 				->whereDoesntHave('palette')
-				->where('type', 'like', 'image/%')
+				->where('mime_type', 'like', 'image/%')
 				->orderBy('id')
 				->limit($limit)
 				->lazyById();

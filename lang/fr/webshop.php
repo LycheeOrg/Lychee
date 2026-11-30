@@ -202,6 +202,7 @@ return [
         'variant' => 'Variante',
         'duplicateError' => 'Il existe des prix en double (même type de licence et même variante de taille).',
         'addPrice' => 'Ajouter un prix',
+        'price' => 'Prix',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Numéro de carte factice disponible dans le presse-papiers',

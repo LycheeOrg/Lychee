@@ -132,6 +132,8 @@ return [
         'exif' => 'بيانات EXIF',
         'description' => 'الوصف',
         'date' => 'تاريخ الالتقاط',
+        'duration_fps' => ':duration بمعدل :fps fps',
+        'shutter_aperture' => ':shutter عند ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'الجدول الزمني',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'نسخ أسماء الصور المميزة إلى الحافظة',
         'toggle_touch_select' => 'تبديل وضع التحديد',
         'photo_actions' => 'إجراءات الصورة',
+        'type_photo' => 'صورة',
         'no_results' => 'لا يوجد شيء هنا',
         'upload' => 'رفع الصور',
         'edit_title' => 'إعدادات الألبوم',
@@ -199,6 +202,7 @@ return [
             'download' => 'تنزيل الألبوم',
             'share' => 'مشاركة الألبوم',
             'embed' => 'تضمين الألبوم',
+            'slideshow' => 'بدء عرض الشرائح',
             'stats_only_se' => 'الإحصائيات متاحة في إصدار الدعم فقط',
             'edit' => 'تعديل',
             'save' => 'حفظ',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'تعيين تاريخ الرفع',
             'set_taken_at' => 'تعيين تاريخ الالتقاط',
             'set_taken_at_info' => 'عند التعيين، سيتم عرض نجمة %s للإشارة إلى أن هذا التاريخ ليس تاريخ EXIF الأصلي.<br>قم بإلغاء تحديد خانة الاختيار هذه واحفظ لإعادة التعيين إلى التاريخ الأصلي.',
+            'modify_taken_at' => 'تعديل تاريخ الالتقاط',
         ],
         'rating' => [
             'header' => 'التقييم',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'ليس لديك إذن لتقييم هذه الصورة',
             'error_not_found' => 'الصورة غير موجودة',
         ],
+        'video_unsupported' => 'متصفحك لا يدعم وسم الفيديو.',
+        'pdf_preview' => 'معاينة PDF',
     ],
     'nsfw' => [
         'header' => 'محتوى حساس',

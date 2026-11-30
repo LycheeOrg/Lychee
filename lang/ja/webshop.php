@@ -202,6 +202,7 @@ return [
         'variant' => 'バリアント',
         'duplicateError' => '重複した価格があります（同じライセンスの種類とサイズバリアント）。',
         'addPrice' => '価格を追加',
+        'price' => '価格',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'テスト用カード番号をクリップボードにコピーしました',

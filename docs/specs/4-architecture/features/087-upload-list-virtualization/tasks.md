@@ -1,7 +1,7 @@
 # Feature 087 Tasks – Upload List Virtualization
 
-_Status: Testing_  
-_Last updated: 2026-10-09_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -49,7 +49,7 @@ _Last updated: 2026-10-09_
 - [x] T-087-08 – Documentation (spec Documentation Deliverables).  
   _Intent:_ knowledge map, roadmap row, drift report in [plan.md](plan.md).
 
-- [ ] T-087-09 – Owner check: RTL locale (S-087-08, NFR-087-03).
+- [x] T-087-09 – Owner check: RTL locale (S-087-08, NFR-087-03).
 
 - [x] T-087-10 – One kept miniature per file when a row mounts again during its decode (FR-087-06, S-087-09).  
   _Intent:_ `keepUploadThumbnail()` keeps the first miniature of a uid and revokes later ones, returning the URL to show. Assertion script extended first (second keep of a uid revokes its URL and returns the first); Playwright Run D reproduces the leak on the build before the fix (large JPEGs, list scrolled out and back during decodes, every WebP object URL created must be revoked after Cancel), then passes after it.  

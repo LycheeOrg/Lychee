@@ -140,9 +140,9 @@ All open questions (Q-039-01, Q-039-02, Q-039-03) resolved. Implementation may p
 - [x] `php artisan test` green (no regressions).
 - [x] `make phpstan` zero new errors.
 - [x] `npm run check` passes (TypeScript types correct).
-- [ ] All 10 scenarios (S-039-01 – S-039-10) covered by automated tests.
+- [x] All 10 scenarios (S-039-01 – S-039-10) covered by automated tests.
 - [x] `.env.example` updated with `WHITE_LABEL_ENABLED` entry and SE disclaimer.
-- [ ] Roadmap and knowledge-map updated.
+- [x] Roadmap and knowledge-map updated.
 
 ## Follow-ups / Backlog
 

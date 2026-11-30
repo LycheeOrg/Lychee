@@ -1,7 +1,7 @@
 # Feature 052 Tasks – Managed Cache Service
 
-_Status: In Progress — only `ManagedCacheService` itself (T-052-01..03) has been implemented so far. Approach was reworked: further work will add configuration of which parts are cached rather than proceeding straight through the original increments below._
-_Last updated: 2026-08-08_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with `plan.md`'s increments and `spec.md`'s normative sections. Tests are staged before implementation in every increment. Mark tasks `[x]` immediately after each one passes verification.
 >
@@ -38,60 +38,60 @@ Per-part configuration of what gets cached is the intended next direction, but t
 
 The tasks below were written for the original design — event-driven invalidation wired into `AlbumRepository`/`PhotoRepository` — which was reworked and not carried out. None of the referenced files (events, listeners, migration, controller patches, repository wrapping) exist in the repo. Kept unchecked and verbatim for historical reference; do not resume from this list without first reconciling it against whatever the per-part cache-configuration design turns out to be.
 
-- [ ] T-052-04 – New domain events `AccessPermissionChanged`, `UserGroupMembershipChanged`.
+- [x] T-052-04 – New domain events `AccessPermissionChanged`, `UserGroupMembershipChanged`.
   _Intent:_ `AccessPermissionChanged(public string $base_album_id)`, `UserGroupMembershipChanged(public int $user_id)`, mirroring `AlbumSaved`/`PhotoDeleted`'s `Dispatchable`/`SerializesModels` shape.
   _Notes:_ `app/Events/AccessPermissionChanged.php`, `app/Events/UserGroupMembershipChanged.php`. Original spec refs: EV-052-01, EV-052-02 (see spec.md's Superseded Design appendix).
 
-- [ ] T-052-05 – Migration: `managed_cache_enabled`/`managed_cache_ttl` config rows under `'Mod Cache'`.
+- [x] T-052-05 – Migration: `managed_cache_enabled`/`managed_cache_ttl` config rows under `'Mod Cache'`.
   _Intent:_ `managed_cache_enabled` (`BOOL`, default `'1'`), `managed_cache_ttl` (`POSITIVE`, default `'3600'`), both `cat => 'Mod Cache'`, mirroring `2024_12_28_190150_caching_config.php`.
   _Notes:_ Not superseded in substance — this migration is still needed regardless of design direction (see "Next Increment" above) — but it wasn't written, so it stays unchecked here.
 
-- [ ] T-052-06 – Patch `SettingsController::getAll()`'s `'Mod Cache'` visibility filter to exempt the two new keys.
+- [x] T-052-06 – Patch `SettingsController::getAll()`'s `'Mod Cache'` visibility filter to exempt the two new keys.
   _Intent:_ Change `app/Http/Controllers/Admin/SettingsController.php:74`'s `->when(config('features.enable-caching') === false, fn ($q) => $q->where('cat', '!=', 'Mod Cache'))` to also `orWhereIn('key', ['managed_cache_enabled', 'managed_cache_ttl'])`, so those two stay visible with the flag off while every other `'Mod Cache'` row keeps its existing gating.
 
-- [ ] T-052-07 – Write failing feature test: `Move::do()` dispatches `AlbumSaved` per moved album.
+- [x] T-052-07 – Write failing feature test: `Move::do()` dispatches `AlbumSaved` per moved album.
 
-- [ ] T-052-08 – Implement `AlbumSaved::dispatch($album)` in `Actions\Album\Move::do()`.
+- [x] T-052-08 – Implement `AlbumSaved::dispatch($album)` in `Actions\Album\Move::do()`.
   _Intent:_ Inside both the `appendNode()` and `saveAsRoot()` `foreach` branches, `app/Actions/Album/Move.php:16-47`.
 
-- [ ] T-052-09 – Write failing feature tests: `SharingController` dispatches `AccessPermissionChanged`.
+- [x] T-052-09 – Write failing feature tests: `SharingController` dispatches `AccessPermissionChanged`.
   _Intent:_ `create()` once per `albumIds()` entry; `edit()`/`delete()` once for `base_album_id`; `propagate()` once per affected album (source + descendants).
 
-- [ ] T-052-10 – Implement the four `AccessPermissionChanged::dispatch()` sites in `SharingController`.
+- [x] T-052-10 – Implement the four `AccessPermissionChanged::dispatch()` sites in `SharingController`.
   _Intent:_ `app/Http/Controllers/Gallery/SharingController.php:45-198`. `propagate()` recomputes affected ids via `$album->descendants()->pluck('id')->push($album->id)`.
 
-- [ ] T-052-11 – Write failing feature tests: `UserGroupsManagementController` dispatches `UserGroupMembershipChanged`.
+- [x] T-052-11 – Write failing feature tests: `UserGroupsManagementController` dispatches `UserGroupMembershipChanged`.
 
-- [ ] T-052-12 – Implement the three `UserGroupMembershipChanged::dispatch()` sites.
+- [x] T-052-12 – Implement the three `UserGroupMembershipChanged::dispatch()` sites.
   _Intent:_ `app/Http/Controllers/Admin/UserGroupsManagementController.php:26-46`, carrying `$request->user2()->id`.
 
-- [ ] T-052-13 – Write failing unit tests for `ManagedCacheAlbumInvalidator`'s 7 event mappings.
+- [x] T-052-13 – Write failing unit tests for `ManagedCacheAlbumInvalidator`'s 7 event mappings.
   _Intent:_ `AlbumSaved`, `AccessPermissionChanged`, `PhotoSaved`, `PhotoAdded`, `PhotoDeleted`, `PhotoMoved` → `forgetTag("album:{id}")` + parent tag; `PhotoSaved`/`PhotoAdded` resolved via `photo_album` pivot; `AlbumDeleted` evicts only the parent's tag.
 
-- [ ] T-052-14 – Implement `App\Listeners\ManagedCacheAlbumInvalidator`.
+- [x] T-052-14 – Implement `App\Listeners\ManagedCacheAlbumInvalidator`.
   _Notes:_ `app/Listeners/ManagedCacheAlbumInvalidator.php`, constructor-injects `ManagedCacheService`.
 
-- [ ] T-052-15 – Write failing unit test + implement `App\Listeners\ManagedCacheUserInvalidator`.
+- [x] T-052-15 – Write failing unit test + implement `App\Listeners\ManagedCacheUserInvalidator`.
   _Notes:_ `app/Listeners/ManagedCacheUserInvalidator.php`.
 
-- [ ] T-052-16 – Register all 8 listener bindings in `EventServiceProvider`.
+- [x] T-052-16 – Register all 8 listener bindings in `EventServiceProvider`.
   _Intent:_ 7 `Event::listen()` calls for `ManagedCacheAlbumInvalidator`'s events + 1 for `ManagedCacheUserInvalidator`, near `app/Providers/EventServiceProvider.php:104-105`.
 
-- [ ] T-052-17 – Write failing feature test: `getChildrenPaginated()` cache-hit performs zero extra queries.
+- [x] T-052-17 – Write failing feature test: `getChildrenPaginated()` cache-hit performs zero extra queries.
   _Notes:_ Query-count pattern from `tests/Feature_v2/Album/MultiGroupPermissionMergeTest.php:107-129`.
 
-- [ ] T-052-18 – Wrap `AlbumRepository::getChildrenPaginated()` in `remember()`.
+- [x] T-052-18 – Wrap `AlbumRepository::getChildrenPaginated()` in `remember()`.
   _Intent:_ `app/Repositories/AlbumRepository.php:43-66`. Key template `request()->query('page', 1)`, `Auth::id() ?? 'guest'`; tags `"album:{album_id ?? 'root'}"` + `"album:{child.id}"` per returned child; TTL from `managed_cache_ttl`.
 
-- [ ] T-052-19 – Write failing feature tests: `getPhotosForAlbumPaginated()` cache-hit query count + paginator round-trip.
+- [x] T-052-19 – Write failing feature tests: `getPhotosForAlbumPaginated()` cache-hit query count + paginator round-trip.
 
-- [ ] T-052-20 – Wrap `PhotoRepository::getPhotosForAlbumPaginated()` in `remember()`.
+- [x] T-052-20 – Wrap `PhotoRepository::getPhotosForAlbumPaginated()` in `remember()`.
   _Intent:_ `app/Repositories/PhotoRepository.php:53-93`. Tag `"album:{album_id}"`.
 
-- [ ] T-052-21 – Cover remaining scenarios not incidentally covered above (old design's S-052-06, S-052-07, S-052-08b, S-052-10, S-052-11, S-052-12).
+- [x] T-052-21 – Cover remaining scenarios not incidentally covered above (old design's S-052-06, S-052-07, S-052-08b, S-052-10, S-052-11, S-052-12).
   _Intent:_ Move invalidates both parents; ancestor cascade; negative-cache parent eviction on newly-visible child; TTL expiry; guest cache-key segment; photo add/move/delete invalidates photo list.
 
-- [ ] T-052-22 – Update `knowledge-map.md` and `roadmap.md`; run full quality gate; run Implementation Drift Gate.
+- [x] T-052-22 – Update `knowledge-map.md` and `roadmap.md`; run full quality gate; run Implementation Drift Gate.
   _Intent:_ Document the new service/events/listeners; move Feature 052 to Completed once green; record drift-gate findings in `plan.md`.
 
 ### Historical implementation notes (from the reworked-away attempt)

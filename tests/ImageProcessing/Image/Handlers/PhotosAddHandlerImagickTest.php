@@ -58,7 +58,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_PDF);
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNotNull($photo['size_variants']['thumb']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['width']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['height']);
@@ -92,7 +92,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNull($photo['size_variants']['thumb']);
 		self::assertNotEmpty(file_get_contents(storage_path('logs/daily-' . date('Y-m-d') . '.log')));
 		self::assertLessThan(10, $elapsed);
@@ -121,7 +121,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNull($photo['size_variants']['thumb']);
 		self::assertNotEmpty(file_get_contents(storage_path('logs/daily-' . date('Y-m-d') . '.log')));
 		self::assertLessThan(10, $elapsed);
@@ -152,7 +152,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNull($photo['size_variants']['thumb']);
 		self::assertNotEmpty(file_get_contents(storage_path('logs/daily-' . date('Y-m-d') . '.log')));
 		self::assertLessThan(10, $elapsed);
@@ -179,7 +179,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNull($photo['size_variants']['thumb']);
 		self::assertNotEmpty(file_get_contents(storage_path('logs/daily-' . date('Y-m-d') . '.log')));
 	}
@@ -199,7 +199,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_PDF_MANY_LEGIT_MEDIABOX);
 		$photo = $response->json('photos.0');
 
-		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['type']);
+		self::assertEquals(TestConstants::MIME_TYPE_APP_PDF, $photo['mime_type']);
 		self::assertNotNull($photo['size_variants']['thumb']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['width']);
 		self::assertEquals(200, $photo['size_variants']['thumb']['height']);
@@ -222,7 +222,7 @@ class PhotosAddHandlerImagickTest extends BaseImageHandler
 			$photo = $response->json('photos.0');
 
 			self::assertStringEndsWith('.tif', $photo['size_variants']['original']['url']);
-			self::assertEquals(TestConstants::MIME_TYPE_IMG_TIFF, $photo['type']);
+			self::assertEquals(TestConstants::MIME_TYPE_IMG_TIFF, $photo['mime_type']);
 			self::assertNotNull($photo['size_variants']['thumb']);
 		} finally {
 			static::setAcceptedRawFormats($acceptedRawFormats);

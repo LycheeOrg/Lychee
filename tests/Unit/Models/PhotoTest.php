@@ -44,10 +44,10 @@ class PhotoTest extends AbstractTestCase
 	public function testAspectRatio(): void
 	{
 		$p = new Photo();
-		$p->type = 'video/mp4';
+		$p->mime_type = 'video/mp4';
 		self::assertEquals('1', $p->aspect_ratio);
 
-		$p->type = 'image/jpeg';
+		$p->mime_type = 'image/jpeg';
 		self::assertEquals('1', $p->aspect_ratio);
 	}
 }

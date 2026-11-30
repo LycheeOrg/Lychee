@@ -5,7 +5,7 @@
 				{{ question }}
 				<br />
 				<span class="text-highlighted flex items-center justify-center gap-1">
-					<UIcon name="lucide:triangle-alert" class="text-warning-600" />Press Enter to confirm each tag.
+					<UIcon name="lucide:triangle-alert" class="text-warning-600" />{{ $t("dialogs.photo_tags.press_enter") }}
 				</span>
 			</p>
 			<div v-if="hasExistingTags" class="my-3 text-center flex flex-wrap gap-x-1 gap-y-1.5 items-center">

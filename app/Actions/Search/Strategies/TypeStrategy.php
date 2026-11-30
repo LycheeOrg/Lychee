@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Handles `type:` search tokens.
  *
  * Matches the MIME type column with a LIKE '%value%' clause.
- * Example:  type:jpeg  → WHERE photos.type LIKE '%jpeg%'
+ * Example:  type:jpeg  → WHERE photos.mime_type LIKE '%jpeg%'
  */
 class TypeStrategy implements PhotoSearchTokenStrategy
 {
@@ -26,6 +26,6 @@ class TypeStrategy implements PhotoSearchTokenStrategy
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$escaped = $this->escapeLike($token->value);
-		$query->whereRaw("type LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
+		$query->whereRaw("mime_type LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
 	}
 }

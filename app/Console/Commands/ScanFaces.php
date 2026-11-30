@@ -47,7 +47,7 @@ class ScanFaces extends Command
 		$album_id = $this->option('album');
 
 		$query = Photo::query()->select('id')
-			->whereIn('type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES)
+			->whereIn('mime_type', FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES)
 			->whereNull('face_scan_status');
 
 		if ($album_id !== null) {

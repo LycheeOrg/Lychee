@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In Progress |
-| Last updated | 2026-08-08 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/052-managed-cache-service/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/052-managed-cache-service/tasks.md` |

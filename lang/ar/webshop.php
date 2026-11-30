@@ -202,6 +202,7 @@ return [
         'variant' => 'المتغير',
         'duplicateError' => 'توجد أسعار مكررة (نفس نوع الترخيص ومتغير الحجم).',
         'addPrice' => 'إضافة سعر',
+        'price' => 'السعر',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'رقم بطاقة وهمي متاح في الحافظة',

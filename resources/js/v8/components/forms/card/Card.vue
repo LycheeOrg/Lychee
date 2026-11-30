@@ -76,7 +76,7 @@
 			<div class="card-item__cover" />
 			<div class="w-full h-12 mt-8 relative z-2 bg-gray-950/80"></div>
 			<div class="text-right relative z-2 pb-3.5 px-3.5 pt-5">
-				<div class="pr-2.5 text-xs font-semibold text-white mb-3">CVV</div>
+				<div class="pr-2.5 text-xs font-semibold text-white mb-3">{{ $t("webshop.cardForm.CVV") }}</div>
 				<div class="bg-white mb-6 flex items-center pr-3.5 text-sm rounded-sm h-10 text-right justify-end text-blue-950">
 					<span v-for="(n, $index) in labels.cardCvv" :key="$index">*</span>
 				</div>

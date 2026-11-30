@@ -49,7 +49,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 		// The shared fixture photos have no file on disk: take them out of
 		// the candidate set (JPEGs without a video) so only the photos of
 		// this test are scanned.
-		DB::table('photos')->update(['type' => TestConstants::MIME_TYPE_IMG_PNG]);
+		DB::table('photos')->update(['mime_type' => TestConstants::MIME_TYPE_IMG_PNG]);
 		$this->album = Album::factory()->as_root()->owned_by($this->admin)->create();
 	}
 

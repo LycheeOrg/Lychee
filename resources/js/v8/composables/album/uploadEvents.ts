@@ -2,6 +2,7 @@ import { handleFolderDrop, hasDirectoryEntry } from "@/composables/album/folderD
 import { useRandomId } from "@/composables/useRandomId";
 import { shouldIgnoreKeystroke } from "@/utils/keybindings-utils";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import { ref, type Ref } from "vue";
 import type { Uploadable } from "@/composables/album/uploadEvents";
 
@@ -17,7 +18,7 @@ export function useMouseEvents(
 	const generateId = useRandomId();
 
 	function onError(message: string) {
-		toast.add({ severity: "error", summary: "Upload error", detail: message, life: 5000 });
+		toast.add({ severity: "error", summary: trans("dialogs.upload.error"), detail: message, life: 5000 });
 	}
 
 	function dragEnd(e: DragEvent) {

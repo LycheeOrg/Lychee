@@ -51,7 +51,7 @@ const title = ref(props.title);
 function copyToClipboard() {
 	navigator.clipboard
 		.writeText(url.value)
-		.then(() => toast.add({ severity: "info", summary: "Info", detail: trans("dialogs.share_album.url_copied"), life: 3000 }));
+		.then(() => toast.add({ severity: "info", summary: trans("toasts.info"), detail: trans("dialogs.share_album.url_copied"), life: 3000 }));
 }
 
 function openQrCode() {

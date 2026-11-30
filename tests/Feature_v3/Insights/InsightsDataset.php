@@ -68,9 +68,9 @@ trait InsightsDataset
 
 		$this->p1 = $this->insightsPhoto([...$nikon, 'taken_at' => $this->local('2025-01-01 08:30:00', '+09:00'), 'filesize' => 1000, 'size' => [6000, 4000], 'latitude' => '51.8', 'longitude' => '5.8', 'is_highlighted' => true, 'iso' => '100', 'aperture' => 'f/2.8', 'shutter' => '1/250 s', 'focal' => '24 mm'], $this->album_a);
 		$this->p2 = $this->insightsPhoto(['make' => 'Nikon', 'model' => 'D850', 'lens' => 'AF-S 24-70mm', 'taken_at' => $this->local('2025-01-02 10:00:00', 'UTC'), 'filesize' => 3000, 'size' => [4000, 6000], 'iso' => '400', 'aperture' => 'f/4', 'shutter' => '1/60 s', 'focal' => '70 mm'], $this->album_a);
-		$this->p3 = $this->insightsPhoto([...$iphone, 'type' => 'video/mp4', 'lens' => null, 'taken_at' => $this->local('2025-01-02 18:00:00', 'UTC'), 'filesize' => 10000, 'size' => [1920, 1080], 'duration' => '20.4'], null);
+		$this->p3 = $this->insightsPhoto([...$iphone, 'mime_type' => 'video/mp4', 'lens' => null, 'taken_at' => $this->local('2025-01-02 18:00:00', 'UTC'), 'filesize' => 10000, 'size' => [1920, 1080], 'duration' => '20.4'], null);
 		$this->p4 = $this->insightsPhoto([...$iphone, 'lens' => 'iPhone 13 Pro back camera', 'taken_at' => $this->local('2025-03-10 12:00:00', 'Europe/Paris'), 'filesize' => 0, 'size' => [4032, 3024], 'latitude' => '48.8', 'longitude' => '2.3', 'iso' => '100', 'aperture' => 'f/1.5', 'shutter' => '1/120 s', 'focal' => '5.7 mm'], $this->album_b);
-		$this->p5 = $this->insightsPhoto(['type' => 'image/x-canon-cr2', 'make' => null, 'model' => null, 'lens' => null, 'taken_at' => $this->local('2024-06-15 09:00:00', 'UTC'), 'filesize' => 500, 'size' => [0, 0]], null);
+		$this->p5 = $this->insightsPhoto(['mime_type' => 'image/x-canon-cr2', 'make' => null, 'model' => null, 'lens' => null, 'taken_at' => $this->local('2024-06-15 09:00:00', 'UTC'), 'filesize' => 500, 'size' => [0, 0]], null);
 		$this->p6 = $this->insightsPhoto([...$nikon, 'taken_at' => null, 'initial_taken_at' => null, 'filesize' => 2000, 'size' => [3000, 3000], 'iso' => '3200', 'aperture' => '', 'shutter' => 'bulb', 'focal' => null], $this->album_b);
 
 		$person_x = Person::factory()->create();
@@ -87,7 +87,7 @@ trait InsightsDataset
 	private function insightsPhoto(array $attributes, ?Album $album): Photo
 	{
 		$defaults = [
-			'type' => 'image/jpeg',
+			'mime_type' => 'image/jpeg',
 			'is_highlighted' => false,
 			'latitude' => null,
 			'longitude' => null,

@@ -59,7 +59,7 @@ function execute() {
 	visible.value = false;
 	TagsService.delete(tags.value.map((tag) => tag.id))
 		.then(() => {
-			toast.add({ severity: "success", summary: "Success", detail: "Tag deleted successfully", life: 3000 });
+			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("tags.deleted"), life: 3000 });
 			AlbumService.clearCache();
 			emits("deleted");
 		})
@@ -67,8 +67,8 @@ function execute() {
 			console.error("Error deleting tags:", err);
 			toast.add({
 				severity: "error",
-				summary: "Error",
-				detail: "Failed to delete tags: " + ((err as Error).message || "Unknown error"),
+				summary: trans("toasts.error"),
+				detail: trans("tags.delete_error", { error: (err as Error).message || trans("tags.unknown_error") }),
 				life: 3000,
 			});
 		});

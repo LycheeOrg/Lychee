@@ -81,6 +81,8 @@ return [
         'legend_approve' => 'Photo is accepted, finding is logged.',
         'legend_mark_album' => 'Photo\'s album is flagged as sensitive.',
         'legend_nothing' => 'No action taken.',
+        'save_error' => 'Failed to save setting.',
+        'load_error' => 'Failed to load NSFW configuration.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW findings',

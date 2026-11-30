@@ -205,7 +205,7 @@ class AlbumChildrenDataV3Test extends BaseApiWithDataTest
 		self::assertSame($photo_auto->id, $json['cover_ids'][$idx_auto]);
 		self::assertNull($json['cover_ids'][$idx_empty]);
 
-		self::assertArrayNotHasKey('type', $json);
+		self::assertArrayNotHasKey('mime_type', $json);
 		self::assertArrayNotHasKey('placeholder', $json);
 	}
 

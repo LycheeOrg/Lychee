@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Legg til en ny tilgangstillatelse',
     'permission_deleted' => 'Tillatelse slettet!',
     'permission_created' => 'Tillatelse opprettet!',
+    'permission_edited' => 'Tillatelse oppdatert',
     'propagate' => 'Spre',
     'propagate_help' => 'Spre gjeldende tilgangstillatelser til alle etterkommere<br>(underalbum og deres respektive underalbum osv.)',
     'propagate_default' => 'Som standard oppdateres eksisterende tillatelser (album-bruker)<br>og manglende legges til.<br>Andre tillatelser som ikke finnes i denne listen, blir ikke berørt.',

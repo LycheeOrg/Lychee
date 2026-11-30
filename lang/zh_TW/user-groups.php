@@ -33,7 +33,10 @@ return [
         'cancel' => '取消',
         'create' => '建立',
         'edit' => '編輯',
+        'header' => '新增使用者群組',
 
         'error_name_required' => '請填寫群組名稱。',
+        'error_create' => '建立使用者群組時發生錯誤。',
+        'error_update' => '更新使用者群組時發生錯誤。',
     ],
 ];

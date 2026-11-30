@@ -20,13 +20,18 @@
 			dir="ltr"
 			class="mt-1 text-base sm:text-xl text-neutral-400 rtl:text-right ltr:text-left"
 		>
-			{{ photoStore.photo.preformatted.duration }} at {{ photoStore.photo.preformatted.fps }} fps
+			{{ $t("gallery.overlay.duration_fps", { duration: photoStore.photo.preformatted.duration, fps: photoStore.photo.preformatted.fps }) }}
 		</p>
 		<p
 			v-if="image_overlay_type === 'exif' && !photoStore.photo.precomputed.is_video && photoStore.photo.preformatted.shutter !== ''"
 			class="mt-1 text-base sm:text-xl text-neutral-400 rtl:text-right ltr:text-left"
 		>
-			{{ photoStore.photo.preformatted.shutter }} at &fnof; / {{ photoStore.photo.preformatted.aperture }},
+			{{
+				$t("gallery.overlay.shutter_aperture", {
+					shutter: photoStore.photo.preformatted.shutter,
+					aperture: photoStore.photo.preformatted.aperture,
+				})
+			}},
 			{{ photoStore.photo.preformatted.iso }}
 			<br />
 			{{ photoStore.photo.preformatted.focal }} {{ photoStore.photo.preformatted.lens ? "(" + photoStore.photo.preformatted.lens + ")" : "" }}

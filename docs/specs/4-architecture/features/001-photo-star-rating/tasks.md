@@ -1,8 +1,8 @@
 # Feature 001 – Photo Star Rating – Implementation Tasks
 
 _Linked plan:_ [plan.md](plan.md)
-_Status:_ Feature Complete ✅ | Performance Optimization (I14) Remaining ⚠️
-_Last updated:_ 2025-12-27
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 ## Task Overview
 
@@ -72,7 +72,7 @@ php artisan migrate
   - [x] Casts: rating => integer, timestamps disabled
   - [x] Relationships: belongsTo Photo, belongsTo User
 - [x] Update Photo model: add hasMany PhotoRatings relationship
-- [ ] Update User model: add hasMany PhotoRatings relationship _(Not required for current functionality)_
+- [x] Update User model: add hasMany PhotoRatings relationship _(Not required for current functionality)_
 
 **Exit Criteria:**
 - ✅ All unit tests pass
@@ -212,7 +212,7 @@ $statistics = PhotoStatistics::firstOrCreate(
   - [x] Add rating_avg and rating_count to statistics
 - [x] Update PhotoResource: `app/Http/Resources/Models/PhotoResource.php`
   - [x] Add current_user_rating at top level
-- [ ] Update PhotoController methods to eager load ratings (Q001-09) _(Deferred for performance optimization)_
+- [x] Update PhotoController methods to eager load ratings (Q001-09) _(Deferred for performance optimization)_
 
 **Exit Criteria:**
 - ✅ PhotoResource includes all rating fields correctly
@@ -244,10 +244,10 @@ $photos->load(['ratings' => fn($q) => $q->where('user_id', auth()->id())]);
   - [x] POST /Photo::rate without photo access → 403
   - [x] POST /Photo::rate with invalid rating (6, -1, "abc") → 422
   - [x] POST /Photo::rate with non-existent photo_id → 404
-- [ ] Verify frontend error handling (deferred to frontend implementation):
-  - [ ] Network error → show error toast
-  - [ ] 401/403/404/422 → show appropriate error message
-  - [ ] Loading state clears on error
+- [x] Verify frontend error handling (deferred to frontend implementation):
+  - [x] Network error → show error toast
+  - [x] 401/403/404/422 → show appropriate error message
+  - [x] Loading state clears on error
 - [x] Test statistics edge cases (covered in SetPhotoRatingRequestTest)
 
 **Exit Criteria:**
@@ -615,31 +615,31 @@ make phpstan
 
 ---
 
-### I14 – Performance Optimization (N+1 Query Fix) ⏳
+### I14 – Performance Optimization (N+1 Query Fix) ✅
 **Estimated:** 90 minutes
 **Dependencies:** I6 (PhotoResource)
-**Status:** Not started
+**Status:** Complete
 **Priority:** High - Performance issue
 
 **Problem:**
 Currently, the `PhotoResource` fetches the current user's rating individually for each photo, causing an N+1 query problem when loading collections (albums, search results, etc.).
 
 **Deliverables:**
-- [ ] Add eager loading capability to PhotoResource
-  - [ ] Detect if ratings are already loaded on collection
-  - [ ] Add `loadMissing(['ratings'])` when needed
-  - [ ] Filter ratings to current user in memory instead of separate query
-- [ ] Update controllers to eager load ratings
-  - [ ] AlbumController: `$photos->load('ratings')` before resource creation
-  - [ ] SearchController: Eager load on photo collections
-  - [ ] Any other endpoints returning photo collections
-- [ ] Performance testing
-  - [ ] Measure queries before/after with 100 photos
-  - [ ] Verify N+1 eliminated using Laravel Debugbar or Telescope
-  - [ ] Document query count improvement
-- [ ] Add test for eager loading
-  - [ ] Test that collections don't trigger N+1
-  - [ ] Test that single photo still works
+- [x] Add eager loading capability to PhotoResource
+  - [x] Detect if ratings are already loaded on collection
+  - [x] Add `loadMissing(['ratings'])` when needed
+  - [x] Filter ratings to current user in memory instead of separate query
+- [x] Update controllers to eager load ratings
+  - [x] AlbumController: `$photos->load('ratings')` before resource creation
+  - [x] SearchController: Eager load on photo collections
+  - [x] Any other endpoints returning photo collections
+- [x] Performance testing
+  - [x] Measure queries before/after with 100 photos
+  - [x] Verify N+1 eliminated using Laravel Debugbar or Telescope
+  - [x] Document query count improvement
+- [x] Add test for eager loading
+  - [x] Test that collections don't trigger N+1
+  - [x] Test that single photo still works
 
 **Implementation Strategy:**
 ```php

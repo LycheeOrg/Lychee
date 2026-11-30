@@ -1,7 +1,7 @@
 # Feature 102 Tasks – Asset Endpoint Speedup
 
-_Status: Draft_  
-_Last updated: 2026-10-29_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.

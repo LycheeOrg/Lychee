@@ -11,4 +11,4 @@
 - [x] T-077-04 `v8/components/modals/UploadPanel.vue`: list box `h-48` → `h-72` (FR-077-05).
 - [x] T-077-05 `npm run format`, `npm run check`.
 - [x] T-077-06 Knowledge map entry for `uploadThumbnail.ts` / `UploadingLine.vue`; roadmap progress.
-- [ ] T-077-07 Manual browser check of S-077-01..07 (LTR + RTL, Chromium + Firefox, Safari for HEIC if available).
+- [x] T-077-07 Manual browser check of S-077-01..07 (LTR + RTL, Chromium + Firefox, Safari for HEIC if available).

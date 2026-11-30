@@ -1,5 +1,5 @@
 UI v8 (Nuxt UI) frontend go-live checklist
-For manual verification, flag on (NUXT_UI_ENABLED=true), `npm run dev`.
+For manual verification, flag on (V8_ENABLED=true), `vp dev`.
 Check each section in BOTH light and dark mode unless noted.
 "Renders" = no blank page, no console error, layout/spacing/icons match the old v7 app.
 
@@ -234,7 +234,7 @@ Repeat a sample of section 2/3/7 with each role, since UI is often only tested a
 
 
 === 13. Tooling sanity (frontend only) ===
-- [ ] `npm run check` passes with no type errors
+- [ ] `vp run typecheck` passes with no type errors
 - [ ] `npm run build` succeeds
-- [ ] `npm run format` clean
+- [ ] `vp check` clean
 - [ ] No leftover TODO/FIXME in resources/js/v8 that blocks a real feature

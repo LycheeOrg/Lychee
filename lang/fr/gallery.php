@@ -41,7 +41,7 @@ return [
     'download_album' => 'Sélectionnez la résolution d\'image pour l\'archive ZIP de l\'album. Si une photo ne possède pas la variante sélectionnée, l\'originale sera utilisée.',
     'downloading_part' => 'Téléchargement de la partie :current / :total',
     'download_error' => 'Échec du téléchargement',
-    'camera_data' => 'Données de l’appareil',
+    'camera_data' => 'Date de l’appareil',
     'album_reserved' => 'Tous droits réservés',
     'map' => [
         'error_gpx' => 'Erreur lors du chargement du fichier GPX',
@@ -132,6 +132,8 @@ return [
         'exif' => 'Données EXIF',
         'description' => 'Description',
         'date' => 'Date de prise',
+        'duration_fps' => ':duration à :fps fps',
+        'shutter_aperture' => ':shutter à ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Chronologie',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Copier les noms des photos favorites dans le presse-papier',
         'toggle_touch_select' => 'Basculer le mode sélection',
         'photo_actions' => 'Actions sur la photo',
+        'type_photo' => 'Photo',
         'no_results' => 'Rien à voir ici',
         'upload' => 'Téléverser des photos',
         'edit_title' => 'Paramètres de l’album',
@@ -199,6 +202,7 @@ return [
             'download' => 'Télécharger l\'album',
             'share' => 'Partager l\'album',
             'embed' => 'Intégrer l\'album',
+            'slideshow' => 'Lancer le diaporama',
             'edit' => 'Modifier',
             'save' => 'Enregistrer',
             'open_gallery' => 'Ouvrir la galerie',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Définir la date de téléversement',
             'set_taken_at' => 'Définir la date de prise de vue',
             'set_taken_at_info' => 'Une étoile %s sera affichée si cette date n’est pas la date EXIF d’origine.<br>Décochez la case et enregistrez pour revenir à la date d’origine.',
+            'modify_taken_at' => 'Modifier la date de prise de vue',
         ],
         'rating' => [
             'header' => 'Évaluation',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Vous n\'avez pas la permission d\'évaluer cette photo',
             'error_not_found' => 'Photo non trouvée',
         ],
+        'video_unsupported' => 'Votre navigateur ne prend pas en charge la balise vidéo.',
+        'pdf_preview' => 'Aperçu PDF',
     ],
     'nsfw' => [
         'header' => 'Contenu sensible',

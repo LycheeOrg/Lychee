@@ -48,7 +48,7 @@ class PhotoFactory extends Factory
 			'title' => 'CR_' . fake()->numerify('####'),
 			'description' => null,
 			'owner_id' => 1,
-			'type' => 'image/jpeg',
+			'mime_type' => 'image/jpeg',
 			'iso' => '100',
 			'aperture' => 'f/2',
 			'make' => 'Canon',

@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Ontbrekende velden',
         'ldap_managed' => 'Gebruikerslogingegevens worden beheerd door LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Wachtwoordsterkte',
+        'show' => 'Wachtwoord tonen',
+        'hide' => 'Wachtwoord verbergen',
+        'empty' => 'Voer een wachtwoord in',
+        'weak' => 'Zwak wachtwoord',
+        'medium' => 'Gemiddeld wachtwoord',
+        'strong' => 'Sterk wachtwoord',
+    ],
     'register' => [
         'username_exists' => 'Gebruikersnaam bestaat al.',
         'password_mismatch' => 'De wachtwoorden komen niet overeen.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Referentie bijgewerkt!',
         'credential_registred' => 'Registratie succesvol!',
         '5_chars' => 'Minimaal 5 tekens.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Voorkeuren',

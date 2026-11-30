@@ -30,7 +30,7 @@ use App\Repositories\ConfigManager;
 final class PhotoBucketComputer
 {
 	/** Columns of `photos` a raw row needs for {@see self::keyForRow()}. */
-	public const ROW_COLUMNS = ['taken_key', 'created_at', 'title_date_key', 'title_base', 'is_highlighted', 'type', 'rating_avg'];
+	public const ROW_COLUMNS = ['taken_key', 'created_at', 'title_date_key', 'title_base', 'is_highlighted', 'mime_type', 'rating_avg'];
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,
@@ -64,13 +64,13 @@ final class PhotoBucketComputer
 	/**
 	 * Key of a raw `photos` row selected with {@see self::ROW_COLUMNS}.
 	 *
-	 * @param object{taken_key:?string,created_at:string,title_date_key:?string,title_base:?string,is_highlighted:mixed,type:?string,rating_avg:mixed} $row
+	 * @param object{taken_key:?string,created_at:string,title_date_key:?string,title_base:?string,is_highlighted:mixed,mime_type:?string,rating_avg:mixed} $row
 	 */
 	public function keyForRow(ColumnSortingType $column, object $row): ?string
 	{
 		return match ($column) {
 			ColumnSortingType::CREATED_AT => BucketKeys::createdKey((string) $row->created_at),
-			default => $this->key($column, $row->taken_key, '', $row->title_date_key, $row->title_base, DbBool::parse($row->is_highlighted), $row->type, $row->rating_avg),
+			default => $this->key($column, $row->taken_key, '', $row->title_date_key, $row->title_base, DbBool::parse($row->is_highlighted), $row->mime_type, $row->rating_avg),
 		};
 	}
 
@@ -82,7 +82,7 @@ final class PhotoBucketComputer
 	{
 		return match ($column) {
 			ColumnSortingType::CREATED_AT => BucketKeys::storedHourKey($photo->created_at),
-			default => $this->key($column, $photo->taken_key, '', $photo->title_date_key, $photo->title_base, $photo->is_highlighted, $photo->type, $photo->rating_avg),
+			default => $this->key($column, $photo->taken_key, '', $photo->title_date_key, $photo->title_base, $photo->is_highlighted, $photo->mime_type, $photo->rating_avg),
 		};
 	}
 
@@ -98,7 +98,7 @@ final class PhotoBucketComputer
 		?string $title_date_key,
 		?string $title_base,
 		bool $is_highlighted,
-		?string $type,
+		?string $mime_type,
 		int|float|string|null $rating_avg,
 	): ?string {
 		return match ($column) {
@@ -106,7 +106,7 @@ final class PhotoBucketComputer
 			ColumnSortingType::CREATED_AT => $created_key,
 			ColumnSortingType::TITLE => $this->isAlphabetical() ? mb_substr($title_base ?? '', 0, BucketScheme::MAX_PREFIX_LENGTH) : $title_date_key,
 			ColumnSortingType::IS_HIGHLIGHTED => $is_highlighted ? '1' : '0',
-			ColumnSortingType::TYPE => $type ?? '',
+			ColumnSortingType::MIME_TYPE => $mime_type ?? '',
 			// Every rating is 1-5, so only a never-rated photo reaches `unknown`.
 			ColumnSortingType::RATING_AVG => $rating_avg === null ? null : (string) (int) round((float) $rating_avg),
 			default => null,

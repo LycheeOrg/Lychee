@@ -90,7 +90,7 @@ class RawUploadImagickTest extends BaseImageHandler
 			// TIFF is not in CONVERTIBLE_RAW_EXTENSIONS, so no RAW variant
 			self::assertNotNull($photo['size_variants']['original']);
 			self::assertStringEndsWith('.tif', $photo['size_variants']['original']['url']);
-			self::assertEquals(TestConstants::MIME_TYPE_IMG_TIFF, $photo['type']);
+			self::assertEquals(TestConstants::MIME_TYPE_IMG_TIFF, $photo['mime_type']);
 			self::assertNotNull($photo['size_variants']['thumb']);
 		} finally {
 			static::setAcceptedRawFormats($accepted_raw_formats);

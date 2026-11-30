@@ -25,6 +25,15 @@ return [
         'missing_fields' => '缺少必填项',
         'ldap_managed' => '用户登录信息由 LDAP 管理。',
     ],
+    'password_input' => [
+        'strength' => '密码强度',
+        'show' => '显示密码',
+        'hide' => '隐藏密码',
+        'empty' => '请输入密码',
+        'weak' => '弱密码',
+        'medium' => '中等密码',
+        'strong' => '强密码',
+    ],
     'register' => [
         'username_exists' => '用户名已存在。',
         'password_mismatch' => '密码不匹配。',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => '凭据已更新！',
         'credential_registred' => '注册成功！',
         '5_chars' => '至少需要 5 个字符。',
+        'alias' => '别名',
     ],
     'preferences' => [
         'header' => '偏好设置',

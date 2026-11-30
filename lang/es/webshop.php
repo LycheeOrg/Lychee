@@ -202,6 +202,7 @@ return [
         'variant' => 'Variante',
         'duplicateError' => 'Hay precios duplicados (mismo tipo de licencia y variante de tamaño).',
         'addPrice' => 'Añadir precio',
+        'price' => 'Precio',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Número de tarjeta de prueba disponible en el portapapeles',

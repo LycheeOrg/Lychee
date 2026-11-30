@@ -290,7 +290,7 @@ function inviteUser() {
 
 function deleteUser(id: number) {
 	UserManagementService.delete({ id: id }).then(() => {
-		toast.add({ severity: "success", summary: "Success", detail: trans("users.user_deleted") });
+		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("users.user_deleted") });
 
 		// Clear user count as it is cachable.
 		UsersService.clearCount();

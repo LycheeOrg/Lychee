@@ -93,7 +93,7 @@ class Photo360EditTest extends BaseApiWithDataTest
 
 	public function testVideoCannotBeFlagged(): void
 	{
-		$video = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create(['type' => 'video/mp4', 'is_360' => false]);
+		$video = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create(['mime_type' => 'video/mp4', 'is_360' => false]);
 
 		$this->assertUnprocessable($this->edit($video, ['is_360' => true]));
 		self::assertFalse($video->fresh()->is_360);

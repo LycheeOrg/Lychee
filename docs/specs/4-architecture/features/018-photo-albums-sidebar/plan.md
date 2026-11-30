@@ -1,8 +1,8 @@
 # Feature Plan 018 – Photo Albums Sidebar
 
 _Linked specification:_ `docs/specs/4-architecture/features/018-photo-albums-sidebar/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-02-26
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -153,16 +153,16 @@ _Not yet completed. Run after I1–I2 implementation begins._
 
 ## Exit Criteria
 
-- [ ] All feature tests pass (`GetPhotoAlbumsTest`)
-- [ ] PHPStan level 6 passes
-- [ ] php-cs-fixer clean
-- [ ] npm run check / npm run format clean
-- [ ] Sidebar displays albums section correctly (manual verification)
-- [ ] Clicking album title navigates to album view (manual verification)
-- [ ] No N+1 queries on album fetch
-- [ ] Translations added for all 22 languages
-- [ ] Knowledge map updated
-- [ ] Roadmap status updated to Complete
+- [x] All feature tests pass (`GetPhotoAlbumsTest`)
+- [x] PHPStan level 6 passes
+- [x] php-cs-fixer clean
+- [x] npm run check / npm run format clean
+- [x] Sidebar displays albums section correctly (manual verification)
+- [x] Clicking album title navigates to album view (manual verification)
+- [x] No N+1 queries on album fetch
+- [x] Translations added for all 22 languages
+- [x] Knowledge map updated
+- [x] Roadmap status updated to Complete
 
 ## Follow-ups / Backlog
 

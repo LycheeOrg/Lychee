@@ -9,6 +9,7 @@ return [
     */
         'close' => 'Bezárás',
         'cancel' => 'Mégse',
+        'confirm' => 'Megerősítés',
         'save' => 'Mentés',
         'delete' => 'Törlés',
         'move' => 'Áthelyezés',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'A Dropbox nincs beállítva.',
+        'open_picker' => 'Dropbox-választó megnyitása',
     ],
     'import_from_link' => [
         'instructions' => 'Adja meg a fénykép közvetlen hivatkozását az importáláshoz:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Feltöltés folyamatban',
         'finished' => 'Befejezve',
         'failed_error' => 'A feltöltés sikertelen. A szerver hibát adott vissza!',
+        'error' => 'Feltöltési hiba',
+        'server_error' => 'Hiba történt, ellenőrizze a naplókat.',
+        'timeout' => 'A szerver túl sokáig nem válaszolt.',
         'apply_watermark' => 'Vízjel alkalmazása',
     ],
     'camera' => [
@@ -251,6 +256,7 @@ return [
     'photo_tags' => [
         'question' => 'Adja meg a fénykép címkéit.',
         'question_multiple' => 'Adja meg a címkéket mind a(z) %d kijelölt fényképhez. A meglévő címkék felülíródnak.',
+        'press_enter' => 'Nyomja meg az Entert minden címke megerősítéséhez.',
         'no_tags' => 'Nincsenek címkék',
         'existing_tags' => 'Meglévő címkék:',
         'partial_tags_info' => 'A zárójelben lévő címkék csak néhány kiválasztott fényképen szerepelnek.',

@@ -8,6 +8,7 @@ return [
     */
     'error' => '错误',
     'success' => '成功',
+    'info' => '信息',
     'album_updated' => '相册已更新',
     'update_failed' => '更新相册失败',
 ];

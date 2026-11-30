@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF-data',
         'description' => 'Beskrivelse',
         'date' => 'Dato tatt',
+        'duration_fps' => ':duration ved :fps fps',
+        'shutter_aperture' => ':shutter ved ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Tidslinje',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Kopier navn på uthevede bilder til utklippstavlen',
         'toggle_touch_select' => 'Slå av/på valgmodus',
         'photo_actions' => 'Bildehandlinger',
+        'type_photo' => 'Bilde',
         'no_results' => 'Ingenting å se her',
         'upload' => 'Last opp bilder',
         'edit_title' => 'Albuminnstillinger',
@@ -199,6 +202,7 @@ return [
             'download' => 'Last ned Album',
             'share' => 'Del Album',
             'embed' => 'Bygg inn album',
+            'slideshow' => 'Start lysbildefremvisning',
             'stats_only_se' => 'Statistikk tilgjengelig i Supporter Edition',
             'edit' => 'Rediger',
             'save' => 'Lagre',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Angi opplastingsdato',
             'set_taken_at' => 'Angi opptaksdato',
             'set_taken_at_info' => 'Når dette er angitt, vises en stjerne %s for å indikere at denne datoen ikke er den opprinnelige EXIF-datoen.<br>Fjern haken og lagre for å tilbakestille til opprinnelig dato.',
+            'modify_taken_at' => 'Endre opptaksdato',
         ],
         'rating' => [
             'header' => 'Vurdering',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Du har ikke tillatelse til å vurdere dette bildet',
             'error_not_found' => 'Bildet ble ikke funnet',
         ],
+        'video_unsupported' => 'Nettleseren din støtter ikke video-taggen.',
+        'pdf_preview' => 'PDF-forhåndsvisning',
     ],
     'nsfw' => [
         'header' => 'Følsomt innhold',

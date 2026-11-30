@@ -33,7 +33,7 @@ function ratios(): AdaptablePhotoTierTwo {
 	return {
 		ids: ["a", "b", "c"],
 		titles: ["A", "B", "C"],
-		types: ["image/jpeg", "image/jpeg", "video/mp4"],
+		mime_types: ["image/jpeg", "image/jpeg", "video/mp4"],
 		ratios: [1.5, 0.66, 1.77],
 		owner_ids: [1, 1, 1],
 		is_highlighteds: [false, false, false],

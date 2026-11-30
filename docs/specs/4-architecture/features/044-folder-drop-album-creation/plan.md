@@ -1,8 +1,8 @@
 # Feature Plan 044 – Folder Drag-and-Drop Album Creation
 
 _Linked specification:_ `docs/specs/4-architecture/features/044-folder-drop-album-creation/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-06-13 (rev 3 — symbolic links, feature toggle, max depth config)
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -274,18 +274,18 @@ _Exit:_ All scenarios pass. Quality gate clean.
 
 ## Exit Criteria
 
-- [ ] `folder_upload_enabled` and `folder_upload_max_depth` config entries in DB with correct defaults
-- [ ] `UploadConfig` response includes both fields; TypeScript types regenerated
-- [ ] Admin UI shows both settings in Upload section
-- [ ] `Uploadable` type includes optional `album_id` field
-- [ ] `UploadPanel.vue` passes `uploadable.album_id ?? albumId` to `UploadingLine`
-- [ ] `folderDrop.ts` composable exists: `getEntry`, `readDirectoryEntries`, `resolveOrCreateAlbum`, `processDirectory` (with depth enforcement), `handleFolderDrop`
-- [ ] `dropUpload` in `uploadEvents.ts` respects `folder_upload_enabled` flag and routes folder drops correctly
-- [ ] Flat-file drop behavior unchanged (no regressions)
-- [ ] `Albums.vue` and `Album.vue` pass correct `parent_id`, `existingAlbums`, and `setup` to `useMouseEvents`
-- [ ] All scenarios from S-044-01 to S-044-24 verified manually
-- [ ] `npm run check` passes with zero errors
-- [ ] `npm run format` produces no changes
+- [x] `folder_upload_enabled` and `folder_upload_max_depth` config entries in DB with correct defaults
+- [x] `UploadConfig` response includes both fields; TypeScript types regenerated
+- [x] Admin UI shows both settings in Upload section
+- [x] `Uploadable` type includes optional `album_id` field
+- [x] `UploadPanel.vue` passes `uploadable.album_id ?? albumId` to `UploadingLine`
+- [x] `folderDrop.ts` composable exists: `getEntry`, `readDirectoryEntries`, `resolveOrCreateAlbum`, `processDirectory` (with depth enforcement), `handleFolderDrop`
+- [x] `dropUpload` in `uploadEvents.ts` respects `folder_upload_enabled` flag and routes folder drops correctly
+- [x] Flat-file drop behavior unchanged (no regressions)
+- [x] `Albums.vue` and `Album.vue` pass correct `parent_id`, `existingAlbums`, and `setup` to `useMouseEvents`
+- [x] All scenarios from S-044-01 to S-044-24 verified manually
+- [x] `npm run check` passes with zero errors
+- [x] `npm run format` produces no changes
 
 ## Follow-ups / Backlog
 

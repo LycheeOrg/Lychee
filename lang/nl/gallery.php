@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF-gegevens',
         'description' => 'Beschrijving',
         'date' => 'Datum genomen',
+        'duration_fps' => ':duration bij :fps fps',
+        'shutter_aperture' => ':shutter bij ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Tijdlijn',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Namen van gemarkeerde foto’s naar klembord kopiëren',
         'toggle_touch_select' => 'Selectiemodus in-/uitschakelen',
         'photo_actions' => 'Foto-acties',
+        'type_photo' => 'Foto',
         'no_results' => 'Niets te zien hier',
         'upload' => 'Foto’s uploaden',
         'edit_title' => 'Albuminstellingen',
@@ -199,6 +202,7 @@ return [
             'download' => 'Album downloaden',
             'share' => 'Deel Album',
             'embed' => 'Album insluiten',
+            'slideshow' => 'Diavoorstelling starten',
             'stats_only_se' => 'Statistieken beschikbaar in de Supporter Edition',
             'edit' => 'Bewerken',
             'save' => 'Opslaan',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Uploaddatum instellen',
             'set_taken_at' => 'Opnamedatum instellen',
             'set_taken_at_info' => 'Wanneer ingesteld, wordt een ster %s weergegeven om aan te geven dat deze datum niet de originele EXIF-datum is.<br>Vink het selectievakje uit en sla op om terug te keren naar de originele datum.',
+            'modify_taken_at' => 'Opnamedatum wijzigen',
         ],
         'rating' => [
             'header' => 'Beoordeling',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'U heeft geen toestemming om deze foto te beoordelen',
             'error_not_found' => 'Foto niet gevonden',
         ],
+        'video_unsupported' => 'Je browser ondersteunt de videotag niet.',
+        'pdf_preview' => 'PDF-voorbeeld',
     ],
     'nsfw' => [
         'header' => 'Gevoelige inhoud',

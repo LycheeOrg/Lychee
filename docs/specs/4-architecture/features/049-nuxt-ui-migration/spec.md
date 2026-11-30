@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-07-02 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | User |
 | Linked plan | `docs/specs/4-architecture/features/049-nuxt-ui-migration/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/049-nuxt-ui-migration/tasks.md` |

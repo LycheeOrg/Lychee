@@ -1,8 +1,8 @@
 # Feature Plan 034 – Bulk Album Edit
 
 _Linked specification:_ `docs/specs/4-architecture/features/034-bulk-album-edit/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-04-14
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -241,20 +241,20 @@ _Not yet executed._
 
 ## Exit Criteria
 
-- [ ] All five REST endpoints return correct responses for all scenarios (S-034-01 through S-034-20).
-- [ ] `php artisan test` passes with no failures.
-- [ ] PHPStan level 6: 0 errors.
-- [ ] `php-cs-fixer`: no violations.
-- [ ] `npm run check` (vue-tsc): 0 errors.
-- [ ] `npm run format -- --check`: passes.
-- [ ] Warning banner is non-dismissible and visible on page load.
-- [ ] No `<DataTable>` component used in `BulkAlbumEdit.vue`.
-- [ ] Tree integrity verified after bulk ownership transfer.
-- [ ] Inline cell editing works for metadata and visibility fields.
-- [ ] Delete confirmation dialog shown before any DELETE request is sent.
-- [ ] Visibility toggles (is_public, is_link_required, grants_*) work inline and via modal; grants_upload hidden when not SE.
-- [ ] Depth indicator computed client-side (O(n) stack algorithm) with correct tree prefixes.
-- [ ] Roadmap and knowledge-map docs updated.
+- [x] All five REST endpoints return correct responses for all scenarios (S-034-01 through S-034-20).
+- [x] `php artisan test` passes with no failures.
+- [x] PHPStan level 6: 0 errors.
+- [x] `php-cs-fixer`: no violations.
+- [x] `npm run check` (vue-tsc): 0 errors.
+- [x] `npm run format -- --check`: passes.
+- [x] Warning banner is non-dismissible and visible on page load.
+- [x] No `<DataTable>` component used in `BulkAlbumEdit.vue`.
+- [x] Tree integrity verified after bulk ownership transfer.
+- [x] Inline cell editing works for metadata and visibility fields.
+- [x] Delete confirmation dialog shown before any DELETE request is sent.
+- [x] Visibility toggles (is_public, is_link_required, grants_*) work inline and via modal; grants_upload hidden when not SE.
+- [x] Depth indicator computed client-side (O(n) stack algorithm) with correct tree prefixes.
+- [x] Roadmap and knowledge-map docs updated.
 
 ## Follow-ups / Backlog
 

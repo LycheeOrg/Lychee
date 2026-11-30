@@ -62,7 +62,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 
 		$this->assertSame([$photo->id], $json['ids']);
 		$this->assertSame([$photo->title], $json['titles']);
-		$this->assertSame(['image/jpeg'], $json['types']);
+		$this->assertSame(['image/jpeg'], $json['mime_types']);
 		$this->assertSame([$photo->owner_id], $json['owner_ids']);
 		$this->assertSame([true], $json['is_highlighteds']);
 		$this->assertSame([true], $json['is_validateds']);
@@ -101,7 +101,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 	public function testVideoWithOnlyOriginalUsesRealRatioNotForcedOne(): void
 	{
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
-		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['type' => 'video/mp4']);
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['mime_type' => 'video/mp4']);
 		SizeVariant::query()->where('photo_id', '=', $photo->id)->delete();
 		SizeVariant::factory()->create(['photo_id' => $photo->id, 'type' => SizeVariantType::ORIGINAL, 'ratio' => 1.777]);
 
