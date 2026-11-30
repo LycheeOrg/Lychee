@@ -41,7 +41,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->linkPhotos($source, 2);
 
 		// Fail on the last pivot write: removing the links from the source albums.
-		$this->failOnFirstQuery(fn (QueryExecuted $q) => str_starts_with($q->sql, 'delete from "photo_album"') && str_contains($q->sql, '"album_id" in'));
+		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'delete from photo_album') && str_contains($sql, 'album_id in'));
 
 		$this->actingAs($this->userMayUpload1);
 		$this->assertFails(fn () => (new Merge())->do($this->fresh($target), collect([$this->fresh($source)])));
@@ -89,7 +89,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$second = $this->rootAlbum();
 
 		// Fail while saving the second album, after the first one moved.
-		$this->failOnFirstQuery(fn (QueryExecuted $q) => str_starts_with($q->sql, 'update') && in_array($second->id, $q->bindings, true));
+		$this->failOnFirstQuery(fn (string $sql, array $bindings) => str_starts_with($sql, 'update') && in_array($second->id, $bindings, true));
 
 		$this->actingAs($this->userMayUpload1);
 		$this->assertFails(fn () => (new Move())->do($this->fresh($target), collect([$this->fresh($first), $this->fresh($second)])));
@@ -104,7 +104,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		Album::factory()->children_of($album)->owned_by($this->userMayUpload1)->create();
 
 		// Fail on the last step: handing the sub-albums to the new owner.
-		$this->failOnFirstQuery(fn (QueryExecuted $q) => str_starts_with($q->sql, 'update "base_albums"') && str_contains($q->sql, 'exists'));
+		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update base_albums') && str_contains($sql, 'exists'));
 
 		$this->actingAs($this->admin);
 		$this->assertFails(fn () => (new Transfer())->do($this->fresh($album), $this->userMayUpload2->id));
@@ -141,13 +141,17 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 	/**
 	 * Throws from inside the first query that matches, as a failing database would.
 	 *
-	 * @param callable(QueryExecuted):bool $matches
+	 * The matcher gets the SQL without identifier quotes (`"` on SQLite and PostgreSQL,
+	 * backticks on MySQL/MariaDB), so one pattern fits every database the suite runs on.
+	 *
+	 * @param callable(string,array<int,mixed>):bool $matches
 	 */
 	private function failOnFirstQuery(callable $matches): void
 	{
 		$failed = false;
 		DB::listen(function (QueryExecuted $query) use ($matches, &$failed): void {
-			if (!$failed && $matches($query)) {
+			$sql = str_replace(['"', '`'], '', $query->sql);
+			if (!$failed && $matches($sql, $query->bindings)) {
 				$failed = true;
 				throw new \RuntimeException('Injected failure');
 			}
