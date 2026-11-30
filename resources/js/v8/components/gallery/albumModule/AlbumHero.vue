@@ -11,7 +11,7 @@
 		:tracks="albumStore.modelAlbum?.tracks ?? []"
 	/>
 	<UCard
-		class="w-full"
+		class="w-full rounded-b-none"
 		v-if="albumStore.album"
 		:class="{ '-mt-22 z-10 relative': album_header_size !== 'half_screen' && albumStore.album && albumStore.album.preFormattedData.url }"
 	>
