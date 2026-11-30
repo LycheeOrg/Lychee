@@ -8,6 +8,11 @@
 
 namespace App\Http\Controllers\AiVision;
 
+use App\Exceptions\AiVision\DifferentPersonAlreadyClaimedException;
+use App\Exceptions\AiVision\NoMatchingPersonException;
+use App\Exceptions\AiVision\PersonAlreadyClaimedException;
+use App\Exceptions\ExternalComponentFailedException;
+use App\Exceptions\UnauthorizedException;
 use App\Http\Requests\Person\SelfieClaimRequest;
 use App\Http\Resources\Models\PersonResource;
 use App\Models\Face;
@@ -16,7 +21,6 @@ use App\Repositories\ConfigManager;
 use App\Services\Image\FacialRecognitionService;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use function Safe\unlink;
 
 /**
@@ -32,6 +36,12 @@ class SelfieClaimController extends Controller
 	 * POST /Person/claim-by-selfie
 	 *
 	 * @return PersonResource
+	 *
+	 * @throws ExternalComponentFailedException
+	 * @throws NoMatchingPersonException
+	 * @throws PersonAlreadyClaimedException
+	 * @throws DifferentPersonAlreadyClaimedException
+	 * @throws UnauthorizedException
 	 */
 	public function claimBySelfie(SelfieClaimRequest $request, ConfigManager $config_manager, FacialRecognitionService $facial_recognition_service): PersonResource
 	{
@@ -39,7 +49,7 @@ class SelfieClaimController extends Controller
 		$user = Auth::user();
 
 		if (!$facial_recognition_service->isConfigured()) {
-			abort(503, 'AI Vision service is not configured.');
+			throw new ExternalComponentFailedException('AI Vision service is not configured.');
 		}
 
 		$selfie = $request->selfie();
@@ -47,53 +57,52 @@ class SelfieClaimController extends Controller
 		try {
 			$data = $facial_recognition_service->matchSelfie($selfie->getRealPath(), $selfie->getClientOriginalName());
 		} catch (\Exception $e) {
-			Log::warning('AI Vision selfie match request failed: ' . $e->getMessage());
-			abort(503, 'AI Vision service is unavailable.');
+			throw new ExternalComponentFailedException('AI Vision service is unavailable.', $e);
 		} finally {
 			// Discard selfie immediately
 			unlink($selfie->getRealPath());
 		}
 
 		if ($data === null) {
-			abort(503, 'AI Vision service returned an error.');
+			throw new ExternalComponentFailedException('AI Vision service returned an error.');
 		}
 
 		/** @var array{matches: array<array{lychee_face_id: string, confidence: float}>} $data */
 		$matches = $data['matches'] ?? [];
 
 		if ($matches === []) {
-			abort(404, 'No matching person found for the selfie.');
+			throw new NoMatchingPersonException();
 		}
 
 		$threshold = (float) $config_manager->getValueAsString('ai_vision_face_selfie_confidence_threshold');
 		$best_match = $matches[0];
 
 		if ($best_match['confidence'] < $threshold) {
-			abort(404, 'No matching person found with sufficient confidence.');
+			throw new NoMatchingPersonException('No matching person found with sufficient confidence.');
 		}
 
 		$face = Face::findOrFail($best_match['lychee_face_id']);
 
 		if ($face->person_id === null) {
-			abort(404, 'No person associated with the matched face.');
+			throw new NoMatchingPersonException('No person associated with the matched face.');
 		}
 
 		$person = Person::findOrFail($face->person_id);
 
 		// Check if already claimed by another user
 		if ($person->user_id !== null && $person->user_id !== $user->id) {
-			abort(409, 'This person is already claimed by another user.');
+			throw new PersonAlreadyClaimedException();
 		}
 
 		// Ensure user doesn't already have a different person linked
 		$existing = Person::where('user_id', '=', $user->id)->where('id', '!=', $person->id)->first();
 		if ($existing !== null) {
-			abort(409, 'You have already claimed a different person.');
+			throw new DifferentPersonAlreadyClaimedException();
 		}
 
 		// Check if user claims are allowed
 		if (!$user->may_administrate && !$config_manager->getValueAsBool('ai_vision_face_allow_user_claim')) {
-			abort(403, 'User claims are not permitted by the administrator.');
+			throw new UnauthorizedException('User claims are not permitted by the administrator.');
 		}
 
 		$person->user_id = $user->id;

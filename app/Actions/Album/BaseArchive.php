@@ -16,6 +16,7 @@ use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Handler;
 use App\Exceptions\Internal\FrameworkException;
 use App\Exceptions\Internal\LycheeLogicException;
+use App\Exceptions\InvalidOptionsException;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\Photo;
@@ -145,6 +146,7 @@ abstract class BaseArchive
 	 * @return StreamedResponse
 	 *
 	 * @throws FrameworkException
+	 * @throws InvalidOptionsException
 	 */
 	private function doSliced(Collection $albums, ChunkSlice $slice): StreamedResponse
 	{
@@ -162,7 +164,7 @@ abstract class BaseArchive
 		}
 
 		if (count($zippable_photos) === 0) {
-			abort(422, 'Wrong chunk number: no photos in the requested slice.');
+			throw new InvalidOptionsException('Wrong chunk number: no photos in the requested slice.');
 		}
 
 		$response_generator = function () use ($zippable_photos): void {

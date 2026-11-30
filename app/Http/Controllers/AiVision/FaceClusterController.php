@@ -8,6 +8,7 @@
 
 namespace App\Http\Controllers\AiVision;
 
+use App\Exceptions\AiVision\ClusterNotFoundException;
 use App\Factories\PersonFactory;
 use App\Http\Requests\Face\ClusterAssignRequest;
 use App\Http\Requests\Face\ClusterDismissRequest;
@@ -163,7 +164,7 @@ class FaceClusterController extends Controller
 			->exists();
 
 		if (!$exists) {
-			abort(404, 'Cluster not found or has no qualifying faces.');
+			throw new ClusterNotFoundException();
 		}
 
 		$paginated = $this->applyAccessibilityFilter(Face::query())

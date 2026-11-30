@@ -8,6 +8,7 @@
 
 namespace App\Http\Controllers\AiVision;
 
+use App\Exceptions\UnauthorizedException;
 use App\Http\Requests\Person\ListPersonsRequest;
 use App\Http\Resources\Collections\PaginatedPhotosResource;
 use App\Models\Person;
@@ -31,6 +32,8 @@ class PersonPhotosController extends Controller
 	 * - Guest: photos in public albums only.
 	 *
 	 * @return PaginatedPhotosResource
+	 *
+	 * @throws UnauthorizedException
 	 */
 	public function index(ListPersonsRequest $_request, string $id): PaginatedPhotosResource
 	{
@@ -39,7 +42,7 @@ class PersonPhotosController extends Controller
 
 		// Non-admin cannot see non-searchable persons unless linked to them
 		if (!($user?->may_administrate === true) && !$person->is_searchable && $person->user_id !== $user?->id) {
-			abort(403);
+			throw new UnauthorizedException();
 		}
 
 		$query = Photo::query()
