@@ -10,6 +10,7 @@ namespace App\Actions\Diagnostics\Pipes\Infos;
 
 use App\Actions\Diagnostics\Diagnostics;
 use App\Contracts\DiagnosticStringPipe;
+use App\DTO\DatabaseVersion;
 use App\Facades\Helpers;
 use App\Http\Resources\GalleryConfigs\UploadConfig;
 use Carbon\CarbonTimeZone;
@@ -40,7 +41,7 @@ class SystemInfo implements DiagnosticStringPipe
 		$data[] = Diagnostics::line('Max post size:', ini_get('post_max_size'));
 		$data[] = Diagnostics::line('Chunk size:', Helpers::getSymbolByQuantity(UploadConfig::getUploadLimit()));
 		$data[] = Diagnostics::line('Max execution time: ', ini_get('max_execution_time'));
-		$data[] = Diagnostics::line($db_version['type'] . ' Version:', $db_version['version']);
+		$data[] = Diagnostics::line($db_version->type . ' Version:', $db_version->version);
 		$data[] = '';
 
 		return $next($data);
@@ -60,9 +61,9 @@ class SystemInfo implements DiagnosticStringPipe
 	}
 
 	/**
-	 * @return array{type:string,version:string} An array containing the SQL type and version
+	 * The SQL type and version.
 	 */
-	private function getSqlVersion(): array
+	private function getSqlVersion(): DatabaseVersion
 	{
 		// About SQL version
 		// @codeCoverageIgnoreStart
@@ -89,6 +90,6 @@ class SystemInfo implements DiagnosticStringPipe
 		}
 		// @codeCoverageIgnoreEnd
 
-		return ['type' => $dbtype, 'version' => $dbver];
+		return new DatabaseVersion($dbtype, $dbver);
 	}
 }
