@@ -92,7 +92,7 @@ class AlbumController extends Controller
 		$owner_id = Auth::id() ?? throw new UnauthenticatedException();
 		$create = new Create($owner_id);
 
-		return $create->create($request->title(), $request->parent_album)->id;
+		return $create->create($request->title, $request->parent_album)->id;
 	}
 
 	/**
@@ -103,7 +103,7 @@ class AlbumController extends Controller
 		// Root
 		AlbumRouteCacheUpdated::dispatch('');
 
-		return $create->create($request->title(), $request->tags(), $request->is_and())->id;
+		return $create->create($request->title, $request->tags(), $request->is_and())->id;
 	}
 
 	/**
@@ -113,7 +113,7 @@ class AlbumController extends Controller
 	{
 		AlbumRouteCacheUpdated::dispatch('');
 
-		return $create->create($request->title(), $request->personIds(), $request->is_and())->id;
+		return $create->create($request->title, $request->personIds(), $request->is_and())->id;
 	}
 
 	/**
@@ -127,24 +127,24 @@ class AlbumController extends Controller
 			throw new LycheeLogicException('album is null');
 			// @codeCoverageIgnoreEnd
 		}
-		$album->title = $request->title();
-		$album->description = $request->description();
-		$album->license = $request->license();
+		$album->title = $request->title;
+		$album->description = $request->description;
+		$album->license = $request->license;
 		$album->album_thumb_aspect_ratio = $request->aspect_ratio;
-		$album->copyright = $request->copyright();
+		$album->copyright = $request->copyright;
 		$album->photo_sorting = $request->photo_sorting_criterion;
 		$album->album_sorting = $request->album_sorting_criterion;
 		$album->photo_layout = $request->photo_layout;
-		$album->is_pinned = $request->is_pinned();
+		$album->is_pinned = $request->is_pinned;
 		$album->cover_id = $request->coverPhoto()?->id;
-		if ($request->publishedAtProvided()) {
-			$album->published_at = $request->publishedAt();
+		if ($request->published_at_provided) {
+			$album->published_at = $request->published_at;
 		}
 
 		$album->album_timeline = $request->album_timeline;
 		$album->photo_timeline = $request->photo_timeline;
-		if ($request->isDateScrubberEnabledProvided()) {
-			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
+		if ($request->is_date_scrubber_enabled_provided) {
+			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
 
 		if ($request->tagsProvided()) {
@@ -156,7 +156,7 @@ class AlbumController extends Controller
 
 		$album = $set_header->do(
 			album: $album,
-			is_compact: $request->is_compact(),
+			is_compact: $request->is_compact,
 			photo: $request->photo,
 			shall_override: true,
 			is_map: $request->is_map_header(),
@@ -197,19 +197,19 @@ class AlbumController extends Controller
 			throw new LycheeLogicException('album is null');
 			// @codeCoverageIgnoreEnd
 		}
-		$album->title = $request->title();
+		$album->title = $request->title;
 		$title_split = TitleSplitter::split($album->title);
 		$album->title_base = $title_split->base;
 		$album->title_index = $title_split->index;
-		$album->description = $request->description();
-		$album->copyright = $request->copyright();
+		$album->description = $request->description;
+		$album->copyright = $request->copyright;
 		$album->photo_sorting = $request->photo_sorting_criterion;
 		$album->photo_layout = $request->photo_layout;
 		$album->photo_timeline = $request->photo_timeline;
-		if ($request->isDateScrubberEnabledProvided()) {
-			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
+		if ($request->is_date_scrubber_enabled_provided) {
+			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
-		$album->is_pinned = $request->is_pinned();
+		$album->is_pinned = $request->is_pinned;
 		$album->is_and = $request->is_and();
 		$album->save();
 
@@ -234,19 +234,19 @@ class AlbumController extends Controller
 			throw new LycheeLogicException('album is null');
 			// @codeCoverageIgnoreEnd
 		}
-		$album->title = $request->title();
+		$album->title = $request->title;
 		$title_split = TitleSplitter::split($album->title);
 		$album->title_base = $title_split->base;
 		$album->title_index = $title_split->index;
-		$album->description = $request->description();
-		$album->copyright = $request->copyright();
+		$album->description = $request->description;
+		$album->copyright = $request->copyright;
 		$album->photo_sorting = $request->photo_sorting_criterion;
 		$album->photo_layout = $request->photo_layout;
 		$album->photo_timeline = $request->photo_timeline;
-		if ($request->isDateScrubberEnabledProvided()) {
-			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
+		if ($request->is_date_scrubber_enabled_provided) {
+			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
-		$album->is_pinned = $request->is_pinned();
+		$album->is_pinned = $request->is_pinned;
 		$album->is_and = $request->is_and();
 		$album->save();
 
@@ -373,7 +373,7 @@ class AlbumController extends Controller
 	 */
 	public function header(SetAsHeaderRequest $request, SetHeader $set_header): void
 	{
-		$album = $set_header->do($request->album, $request->is_compact(), $request->photo);
+		$album = $set_header->do($request->album, $request->is_compact, $request->photo);
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);
 	}
@@ -384,9 +384,9 @@ class AlbumController extends Controller
 	public function updateAlbumHeader(UpdateAlbumHeaderRequest $request): EditableBaseAlbumResource
 	{
 		$album = $request->album;
-		$album->title_color = $request->titleColor() ?? AlbumTitleColor::WHITE;
-		$album->title_position = $request->titlePosition() ?? AlbumTitlePosition::TOP_LEFT;
-		$album->header_photo_focus = $request->headerPhotoFocus();
+		$album->title_color = $request->title_color ?? AlbumTitleColor::WHITE;
+		$album->title_position = $request->title_position ?? AlbumTitlePosition::TOP_LEFT;
+		$album->header_photo_focus = $request->header_photo_focus;
 		$album->save();
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);
@@ -400,7 +400,7 @@ class AlbumController extends Controller
 	public function rename(RenameAlbumRequest $request): void
 	{
 		$album = $request->album;
-		$album->title = $request->title();
+		$album->title = $request->title;
 		$title_split = TitleSplitter::split($album->title);
 		$album->title_base = $title_split->base;
 		$album->title_index = $title_split->index;
@@ -415,7 +415,7 @@ class AlbumController extends Controller
 	public function setPinned(SetPinnedRequest $request): void
 	{
 		$album = $request->album;
-		$album->is_pinned = $request->is_pinned();
+		$album->is_pinned = $request->is_pinned;
 		$album->save();
 
 		$this->dispatchSaved($album);

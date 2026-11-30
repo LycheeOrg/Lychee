@@ -87,7 +87,7 @@ class RenamerController extends Controller
 		$rule = RenamerRule::create([
 			'owner_id' => $user_id,
 			'rule' => $request->rule,
-			'description' => $request->description(),
+			'description' => $request->description,
 			'needle' => $request->needle,
 			'replacement' => $request->replacement,
 			'mode' => $request->mode,
@@ -151,7 +151,7 @@ class RenamerController extends Controller
 		$rule->refresh();
 		$rule->update([
 			'rule' => $request->rule,
-			'description' => $request->description(),
+			'description' => $request->description,
 			'needle' => $request->needle,
 			'replacement' => $request->replacement,
 			'mode' => $request->mode,

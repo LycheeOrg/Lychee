@@ -16,16 +16,16 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\TitleRule;
 use Illuminate\Support\Facades\Gate;
 
 class AddTagAlbumRequest extends BaseApiRequest implements HasTitle, HasTags, HasIsAnd
 {
-	use HasTitleTrait;
 	use HasTagsTrait;
 	use HasIsAndTrait;
+
+	public protected(set) ?string $title = null;
 
 	/**
 	 * {@inheritDoc}

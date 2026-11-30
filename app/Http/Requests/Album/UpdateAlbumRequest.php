@@ -38,15 +38,7 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasCompactBooleanTrait;
-use App\Http\Requests\Traits\HasCopyrightTrait;
-use App\Http\Requests\Traits\HasDateScrubberTrait;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasLicenseTrait;
-use App\Http\Requests\Traits\HasPublishedAtTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -65,15 +57,22 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, HasDescription, HasLicense, HasPhotoSortingCriterion, HasAlbumSortingCriterion, HasCopyright, HasPhoto, HasCompactBoolean, HasPhotoLayout, HasTimelineAlbum, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasTags, HasPublishedAt
 {
-	use HasLicenseTrait;
-	use HasTitleTrait;
-	use HasCompactBooleanTrait;
-	use HasDescriptionTrait;
-	use HasCopyrightTrait;
-	use HasDateScrubberTrait;
-	use HasIsPinnedTrait;
 	use HasTagsTrait;
-	use HasPublishedAtTrait;
+
+	public protected(set) LicenseType $license = LicenseType::NONE;
+	public protected(set) ?string $title = null;
+	public protected(set) bool $is_compact;
+	public protected(set) ?string $description = null;
+	public protected(set) ?string $copyright = null;
+
+	/**
+	 * @var bool|null the per-album date scrubber override; null follows the global setting
+	 */
+	public protected(set) ?bool $is_date_scrubber_enabled = null;
+	public protected(set) bool $is_date_scrubber_enabled_provided = false;
+	public protected(set) bool $is_pinned;
+	public protected(set) ?Carbon $published_at = null;
+	public protected(set) bool $published_at_provided = false;
 
 	public protected(set) ?AspectRatioType $aspect_ratio = null;
 	public protected(set) ?Photo $photo = null;

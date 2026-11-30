@@ -38,7 +38,7 @@ class UserGroupsController extends Controller
 
 		$user_group = UserGroup::create([
 			'name' => $request->name(),
-			'description' => $request->description(),
+			'description' => $request->description,
 		]);
 
 		return new UserGroupResource($user_group);
@@ -50,7 +50,7 @@ class UserGroupsController extends Controller
 
 		$request->user_group()->update([
 			'name' => $request->name(),
-			'description' => $request->description(),
+			'description' => $request->description,
 		]);
 
 		return new UserGroupResource($request->user_group());

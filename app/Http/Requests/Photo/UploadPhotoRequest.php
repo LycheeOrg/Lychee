@@ -39,8 +39,8 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 	protected UploadMetaResource $meta;
 	protected int $file_size;
 	protected ?bool $apply_watermark = null;
-	protected ?string $title = null;
-	protected ?string $description = null;
+	public protected(set) ?string $title = null;
+	public protected(set) ?string $description = null;
 	private ?ChunkSequenceRule $chunk_sequence_rule = null;
 
 	/**
@@ -148,15 +148,5 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 	public function apply_watermark(): ?bool
 	{
 		return $this->apply_watermark;
-	}
-
-	public function title(): ?string
-	{
-		return $this->title;
-	}
-
-	public function description(): ?string
-	{
-		return $this->description;
 	}
 }

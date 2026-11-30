@@ -115,8 +115,8 @@ class PhotoController extends Controller
 
 			// Last chunk — generate expected_id for non-zip uploads and store title/description.
 			$meta->stage = FileStatus::PROCESSING;
-			$meta->title = $request->title();
-			$meta->description = $request->description();
+			$meta->title = $request->title;
+			$meta->description = $request->description;
 
 			$is_zip = strtolower(pathinfo($meta->file_name, PATHINFO_EXTENSION)) === 'zip';
 			if (!$is_zip) {
@@ -231,12 +231,12 @@ class PhotoController extends Controller
 			'taken_key' => $photo->getRawOriginal('taken_key'),
 		];
 
-		$photo->title = $request->title();
+		$photo->title = $request->title;
 		$title_split = TitleSplitter::split($photo->title);
 		$photo->title_base = $title_split->base;
 		$photo->title_index = $title_split->index;
 		$photo->title_date_key = BucketKeys::titleDateKey($photo->title);
-		$photo->description = $request->description();
+		$photo->description = $request->description;
 		$photo->created_at = $request->upload_date;
 
 		$existing_tags = Tag::from($request->tags());
@@ -244,7 +244,7 @@ class PhotoController extends Controller
 		$photo->tags()->sync($existing_tags->pluck('id'));
 		$photo->load('tags');
 		PhotoTagsChanged::dispatch([$photo->id], array_values(array_unique([...$old_tag_ids, ...$existing_tags->pluck('id')->all()])));
-		$photo->license = $request->license()->value;
+		$photo->license = $request->license->value;
 
 		// if the request takenAt is null, then we set the initial value back.
 		$photo->taken_at = $request->taken_at ?? $photo->initial_taken_at;
@@ -392,7 +392,7 @@ class PhotoController extends Controller
 	public function rename(RenamePhotoRequest $request): void
 	{
 		$photo = $request->photo;
-		$photo->title = $request->title();
+		$photo->title = $request->title;
 		$title_split = TitleSplitter::split($photo->title);
 		$photo->title_base = $title_split->base;
 		$photo->title_index = $title_split->index;
@@ -447,7 +447,7 @@ class PhotoController extends Controller
 	 */
 	public function license(SetPhotosLicenseRequest $request): void
 	{
-		$license = $request->license();
+		$license = $request->license;
 		$photo_ids = collect($request->photo_ids);
 		DB::transaction(function () use ($photo_ids, $license): void {
 			// Process photos in chunks of 100 to avoid memory issues

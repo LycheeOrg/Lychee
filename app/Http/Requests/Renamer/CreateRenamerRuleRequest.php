@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasDescription;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\RenamerModeType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Rules\DescriptionRule;
 use App\Rules\StringRule;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +22,7 @@ use Illuminate\Validation\Rules\Enum;
  */
 class CreateRenamerRuleRequest extends BaseApiRequest implements HasDescription
 {
-	use HasDescriptionTrait;
+	public protected(set) ?string $description = null;
 
 	public string $rule;
 	public string $needle;
