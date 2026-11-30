@@ -8,28 +8,28 @@
 
 namespace App\Actions\Sitemap;
 
+use App\DTO\SitemapRow;
 use Illuminate\Support\Carbon;
 
 /**
  * `<lastmod>` of an album in the sitemap (Feature 117, FR-117-12).
  *
- * The later of the album's own last edit and the newest capture date of the
- * photos in it and below it. A capture date in the future (wrong camera clock)
- * is ignored. Both columns are stored in UTC.
+ * The later of the album's own last edit (`updated_at`) and the newest capture
+ * date of the photos in it and below it (`max_taken_at`). A capture date in the
+ * future (wrong camera clock) is ignored. Both columns are stored in UTC.
  */
 final class SitemapLastmod
 {
 	/**
-	 * @param string|null $updated_at   `base_albums.updated_at` as stored
-	 * @param string|null $max_taken_at `albums.max_taken_at` as stored
-	 * @param int         $now          generation time (unix timestamp)
+	 * @param SitemapRow $row the album, with its dates as stored
+	 * @param int        $now generation time (unix timestamp)
 	 *
 	 * @return string|null W3C datetime in UTC, or null when no date applies
 	 */
-	public function compute(?string $updated_at, ?string $max_taken_at, int $now): ?string
+	public function compute(SitemapRow $row, int $now): ?string
 	{
-		$updated = $this->parse($updated_at);
-		$taken = $this->parse($max_taken_at);
+		$updated = $this->parse($row->updated_at);
+		$taken = $this->parse($row->max_taken_at);
 		if ($taken !== null && $taken->getTimestamp() > $now) {
 			$taken = null;
 		}

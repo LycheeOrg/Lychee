@@ -19,6 +19,7 @@
 namespace Tests\Unit\Actions\Sitemap;
 
 use App\Actions\Sitemap\SitemapLastmod;
+use App\DTO\SitemapRow;
 use Tests\AbstractTestCase;
 
 /**
@@ -39,38 +40,38 @@ class SitemapLastmodTest extends AbstractTestCase
 
 	public function testNoDatesGiveNoLastmod(): void
 	{
-		self::assertNull($this->lastmod->compute(null, null, self::NOW));
+		self::assertNull($this->lastmodOf(null, null));
 	}
 
 	public function testUpdatedAtAlone(): void
 	{
-		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmod->compute('2026-01-02 03:04:05', null, self::NOW));
+		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmodOf('2026-01-02 03:04:05', null));
 	}
 
 	public function testMaxTakenAtAlone(): void
 	{
-		self::assertSame('2025-05-06T07:08:09+00:00', $this->lastmod->compute(null, '2025-05-06 07:08:09', self::NOW));
+		self::assertSame('2025-05-06T07:08:09+00:00', $this->lastmodOf(null, '2025-05-06 07:08:09'));
 	}
 
 	public function testLaterUpdatedAtWins(): void
 	{
-		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmod->compute('2026-01-02 03:04:05', '2025-05-06 07:08:09', self::NOW));
+		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmodOf('2026-01-02 03:04:05', '2025-05-06 07:08:09'));
 	}
 
 	public function testLaterMaxTakenAtWins(): void
 	{
-		self::assertSame('2026-03-04T05:06:07+00:00', $this->lastmod->compute('2026-01-02 03:04:05', '2026-03-04 05:06:07', self::NOW));
+		self::assertSame('2026-03-04T05:06:07+00:00', $this->lastmodOf('2026-01-02 03:04:05', '2026-03-04 05:06:07'));
 	}
 
 	public function testFutureMaxTakenAtIsSkipped(): void
 	{
-		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmod->compute('2026-01-02 03:04:05', '2031-01-01 00:00:00', self::NOW));
-		self::assertNull($this->lastmod->compute(null, '2031-01-01 00:00:00', self::NOW));
+		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmodOf('2026-01-02 03:04:05', '2031-01-01 00:00:00'));
+		self::assertNull($this->lastmodOf(null, '2031-01-01 00:00:00'));
 	}
 
 	public function testFractionalSecondsAreDropped(): void
 	{
-		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmod->compute('2026-01-02 03:04:05.123456', null, self::NOW));
+		self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmodOf('2026-01-02 03:04:05.123456', null));
 	}
 
 	public function testStoredValuesAreReadAsUtcWhateverTheDefaultZone(): void
@@ -78,9 +79,14 @@ class SitemapLastmodTest extends AbstractTestCase
 		$zone = date_default_timezone_get();
 		try {
 			date_default_timezone_set('Pacific/Auckland');
-			self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmod->compute('2026-01-02 03:04:05', null, self::NOW));
+			self::assertSame('2026-01-02T03:04:05+00:00', $this->lastmodOf('2026-01-02 03:04:05', null));
 		} finally {
 			date_default_timezone_set($zone);
 		}
+	}
+
+	private function lastmodOf(?string $updated_at, ?string $max_taken_at): ?string
+	{
+		return $this->lastmod->compute(new SitemapRow('aaaaaaaaaaaaaaaaaaaaaaaa', null, $updated_at, $max_taken_at), self::NOW);
 	}
 }

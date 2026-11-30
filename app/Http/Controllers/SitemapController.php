@@ -9,7 +9,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Sitemap\ListSitemapAlbums;
-use App\Actions\Sitemap\SitemapRenderer;
+use App\Actions\Sitemap\SitemapEntries;
 use App\Repositories\ConfigManager;
 use App\Services\GalleryLockState;
 use Illuminate\Http\Response;
@@ -20,8 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * `GET /sitemap.xml` (Feature 117, API-117-01, ADR-117-01).
  *
  * 404 while the sitemap is off, login is required or a gallery password is
- * set. Otherwise the guest-browsable albums, rendered against the current
- * root URL from cached rows.
+ * set. Otherwise the guest-browsable albums, rendered by the `sitemap` view
+ * against the current root URL from cached rows.
  */
 class SitemapController extends Controller
 {
@@ -35,7 +35,7 @@ class SitemapController extends Controller
 		GalleryLockState $gallery_lock,
 		ConfigManager $config_manager,
 		ListSitemapAlbums $list_sitemap_albums,
-		SitemapRenderer $renderer,
+		SitemapEntries $sitemap_entries,
 	): Response {
 		if (!$gallery_lock->isSitemapEnabled()) {
 			throw new NotFoundHttpException();
@@ -45,14 +45,14 @@ class SitemapController extends Controller
 			$config_manager->getValueAsBool('sitemap_root_only'),
 			$config_manager->getValueAsBool('hide_nsfw_in_sitemap'),
 		);
-		$xml = $renderer->render(
+		$entries = $sitemap_entries->build(
 			route('gallery'),
 			fn (string $album): string => route('gallery', ['albumId' => $album]),
 			$rows,
 			time(),
 		);
 
-		return new Response($xml, 200, [
+		return response()->view('sitemap', ['entries' => $entries], 200, [
 			'Content-Type' => 'application/xml; charset=UTF-8',
 			'Cache-Control' => 'public, max-age=' . self::MAX_AGE,
 		]);

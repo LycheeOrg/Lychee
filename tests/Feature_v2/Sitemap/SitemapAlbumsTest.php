@@ -20,6 +20,7 @@ namespace Tests\Feature_v2\Sitemap;
 
 use App\Actions\Album\SyncRecursiveNsfw;
 use App\Actions\Sitemap\ListSitemapAlbums;
+use App\DTO\SitemapRow;
 use App\Events\AlbumSaved;
 use App\Models\AccessPermission;
 use App\Models\Album;
@@ -42,7 +43,7 @@ class SitemapAlbumsTest extends BaseApiWithDataTest
 		$rows = $this->list();
 
 		self::assertSame([$this->album4->id, $this->subAlbum4->id], array_column($rows, 'id'));
-		self::assertSame(['id', 'slug', 'updated_at', 'max_taken_at'], array_keys($rows[0]));
+		self::assertContainsOnlyInstancesOf(SitemapRow::class, $rows);
 	}
 
 	/**
@@ -144,8 +145,8 @@ class SitemapAlbumsTest extends BaseApiWithDataTest
 
 		$rows = $this->list();
 
-		self::assertSame('public-album', $rows[0]['slug']);
-		self::assertNull($rows[1]['slug']);
+		self::assertSame('public-album', $rows[0]->slug);
+		self::assertNull($rows[1]->slug);
 	}
 
 	/**
@@ -189,7 +190,7 @@ class SitemapAlbumsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * @return list<array{id:string,slug:string|null,updated_at:string|null,max_taken_at:string|null}>
+	 * @return list<SitemapRow>
 	 */
 	private function list(bool $root_only = false, bool $hide_nsfw = true): array
 	{

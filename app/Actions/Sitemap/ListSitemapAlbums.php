@@ -8,6 +8,7 @@
 
 namespace App\Actions\Sitemap;
 
+use App\DTO\SitemapRow;
 use App\Models\Album;
 use App\Models\Builders\AlbumBuilder;
 use App\Policies\AlbumQueryPolicy;
@@ -26,8 +27,6 @@ use Illuminate\Support\Facades\Log;
  *
  * The rows are cached per pair of settings under the sitemap tag, which the
  * album-listing invalidator flushes (NFR-117-02, ADR-117-01).
- *
- * @phpstan-import-type SitemapRow from SitemapRenderer
  */
 final class ListSitemapAlbums
 {
@@ -76,12 +75,12 @@ final class ListSitemapAlbums
 			->limit($this->max_albums + 1)
 			->toBase()
 			->get()
-			->map(fn (object $row): array => [
-				'id' => $row->id,
-				'slug' => $row->slug,
-				'updated_at' => $row->updated_at,
-				'max_taken_at' => $row->max_taken_at,
-			])
+			->map(fn (object $row): SitemapRow => new SitemapRow(
+				$row->id,
+				$row->slug,
+				$row->updated_at,
+				$row->max_taken_at,
+			))
 			->all();
 
 		return $this->capped($rows);
