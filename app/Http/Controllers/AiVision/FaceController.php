@@ -37,7 +37,7 @@ class FaceController extends Controller
 	 */
 	public function assign(AssignFaceRequest $request, string $id, PersonFactory $person_factory, RecountFaceCounters $recount): FaceResource
 	{
-		$face = $request->face();
+		$face = $request->face;
 		$old_person_id = $face->person_id;
 
 		if ($request->person_id === null && trim($request->new_person_name ?? '') === '') {
@@ -65,7 +65,7 @@ class FaceController extends Controller
 	 */
 	public function toggleDismissed(ToggleDismissedRequest $request, string $id, RecountFaceCounters $recount): FaceResource
 	{
-		$face = $request->face();
+		$face = $request->face;
 		$old_person_id = $face->person_id;
 		$face->is_dismissed = self::nextDismissedState($face->is_dismissed, $request->targetDismissed());
 		if ($face->is_dismissed) {

@@ -13,7 +13,6 @@ use App\Contracts\Http\Requests\HasName;
 use App\Contracts\Http\Requests\HasUserGroup;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasNameTrait;
 use App\Models\UserGroup;
 use App\Policies\UserGroupPolicy;
 use App\Rules\DescriptionRule;
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Gate;
 
 class UpdateUserGroupRequest extends BaseApiRequest implements HasUserGroup, HasDescription, HasName
 {
-	use HasNameTrait;
+	public protected(set) string $name;
 
 	public protected(set) UserGroup $user_group;
 

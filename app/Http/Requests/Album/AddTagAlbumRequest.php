@@ -14,16 +14,17 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasIsAndTrait;
-use App\Http\Requests\Traits\HasTagsTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\TitleRule;
 use Illuminate\Support\Facades\Gate;
 
 class AddTagAlbumRequest extends BaseApiRequest implements HasTitle, HasTags, HasIsAnd
 {
-	use HasTagsTrait;
-	use HasIsAndTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
+	public protected(set) bool $is_and;
 
 	public protected(set) ?string $title = null;
 

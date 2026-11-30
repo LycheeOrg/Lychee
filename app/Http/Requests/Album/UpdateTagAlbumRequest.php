@@ -27,8 +27,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasIsAndTrait;
-use App\Http\Requests\Traits\HasTagsTrait;
 use App\Models\TagAlbum;
 use App\Rules\CopyrightRule;
 use App\Rules\DescriptionRule;
@@ -42,9 +40,14 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateTagAlbumRequest extends BaseApiRequest implements HasTagAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasTags, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasIsAndTrait;
-	use HasTagsTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) bool $is_and;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
 
 	public protected(set) ?string $title = null;
 	public protected(set) ?string $description = null;

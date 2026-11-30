@@ -10,14 +10,13 @@ namespace App\Http\Requests\Person;
 
 use App\Contracts\Http\Requests\HasPerson;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPersonTrait;
 use App\Models\Person;
 use App\Policies\AiVisionPolicy;
 use Illuminate\Support\Facades\Gate;
 
 class DestroyPersonRequest extends BaseApiRequest implements HasPerson
 {
-	use HasPersonTrait;
+	public protected(set) Person $person;
 
 	public function authorize(): bool
 	{

@@ -38,7 +38,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasTagsTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -57,7 +56,10 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, HasDescription, HasLicense, HasPhotoSortingCriterion, HasAlbumSortingCriterion, HasCopyright, HasPhoto, HasCompactBoolean, HasPhotoLayout, HasTimelineAlbum, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasTags, HasPublishedAt
 {
-	use HasTagsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
 
 	public protected(set) LicenseType $license = LicenseType::NONE;
 	public protected(set) ?string $title = null;

@@ -40,7 +40,7 @@ class SearchController extends Controller
 	 */
 	public function search(GetSearchRequest $request, AlbumSearch $album_search, PhotoSearch $photo_search): ResultsResource
 	{
-		$tokens = $request->tokens();
+		$tokens = $request->tokens;
 		$album = $request->album;
 
 		// Feature 070: full-resolution access is decided per photo inside

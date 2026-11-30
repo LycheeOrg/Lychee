@@ -10,7 +10,6 @@ namespace App\Http\Requests\Person;
 
 use App\Contracts\Http\Requests\HasPerson;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPersonTrait;
 use App\Models\Person;
 use App\Policies\AiVisionPolicy;
 use App\Rules\RandomIDRule;
@@ -19,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 
 class UnclaimPersonRequest extends BaseApiRequest implements HasPerson
 {
-	use HasPersonTrait;
+	public protected(set) Person $person;
 
 	/**
 	 * {@inheritDoc}

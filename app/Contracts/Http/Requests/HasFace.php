@@ -12,5 +12,5 @@ use App\Models\Face;
 
 interface HasFace
 {
-	public function face(): Face;
+	public Face $face { get; }
 }

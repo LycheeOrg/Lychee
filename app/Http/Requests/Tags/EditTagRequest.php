@@ -12,16 +12,14 @@ use App\Contracts\Http\Requests\HasName;
 use App\Contracts\Http\Requests\HasTag;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasNameTrait;
-use App\Http\Requests\Traits\HasTagTrait;
 use App\Models\Tag;
 use App\Policies\TagPolicy;
 use Illuminate\Support\Facades\Gate;
 
 class EditTagRequest extends BaseApiRequest implements HasTag, HasName
 {
-	use HasTagTrait;
-	use HasNameTrait;
+	public protected(set) Tag $tag;
+	public protected(set) string $name;
 
 	public function rules(): array
 	{

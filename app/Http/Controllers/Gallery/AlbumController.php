@@ -103,7 +103,7 @@ class AlbumController extends Controller
 		// Root
 		AlbumRouteCacheUpdated::dispatch('');
 
-		return $create->create($request->title, $request->tags(), $request->is_and())->id;
+		return $create->create($request->title, $request->tags, $request->is_and)->id;
 	}
 
 	/**
@@ -113,7 +113,7 @@ class AlbumController extends Controller
 	{
 		AlbumRouteCacheUpdated::dispatch('');
 
-		return $create->create($request->title, $request->personIds(), $request->is_and())->id;
+		return $create->create($request->title, $request->personIds(), $request->is_and)->id;
 	}
 
 	/**
@@ -148,7 +148,7 @@ class AlbumController extends Controller
 		}
 
 		if ($request->tagsProvided()) {
-			$tag_models = Tag::from($request->tags());
+			$tag_models = Tag::from($request->tags);
 			$changes = $album->tags()->sync($tag_models->pluck('id')->all());
 			$changed_tag_ids = array_values(array_unique([...$changes['attached'], ...$changes['detached']]));
 			AlbumTagsChanged::dispatchIf($changed_tag_ids !== [], $changed_tag_ids);
@@ -210,10 +210,10 @@ class AlbumController extends Controller
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
 		$album->is_pinned = $request->is_pinned;
-		$album->is_and = $request->is_and();
+		$album->is_and = $request->is_and;
 		$album->save();
 
-		$tag_models = Tag::from($request->tags());
+		$tag_models = Tag::from($request->tags);
 		$album->tags()->sync($tag_models->pluck('id')->all());
 		RecomputeAlbumUserThumbsJob::dispatch(RecomputeAlbumUserThumbsJob::KIND_TAG, $album->id);
 
@@ -247,7 +247,7 @@ class AlbumController extends Controller
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
 		$album->is_pinned = $request->is_pinned;
-		$album->is_and = $request->is_and();
+		$album->is_and = $request->is_and;
 		$album->save();
 
 		$album->persons()->sync($request->personIds());

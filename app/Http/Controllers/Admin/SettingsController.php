@@ -277,7 +277,7 @@ class SettingsController extends Controller
 	 */
 	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info): Collection
 	{
-		$configs = $request->editable_configs();
+		$configs = $request->editable_configs;
 		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
 
 		// First we take care of all the non-write-only configurations.

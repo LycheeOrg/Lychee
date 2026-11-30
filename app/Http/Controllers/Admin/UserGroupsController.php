@@ -34,10 +34,10 @@ class UserGroupsController extends Controller
 
 	public function create(CreateUserGroupRequest $request): UserGroupResource
 	{
-		$this->validateUniqueGroupName($request->name());
+		$this->validateUniqueGroupName($request->name);
 
 		$user_group = UserGroup::create([
-			'name' => $request->name(),
+			'name' => $request->name,
 			'description' => $request->description,
 		]);
 
@@ -46,10 +46,10 @@ class UserGroupsController extends Controller
 
 	public function update(UpdateUserGroupRequest $request): UserGroupResource
 	{
-		$this->validateUniqueGroupName($request->name(), $request->user_group->id);
+		$this->validateUniqueGroupName($request->name, $request->user_group->id);
 
 		$request->user_group->update([
-			'name' => $request->name(),
+			'name' => $request->name,
 			'description' => $request->description,
 		]);
 

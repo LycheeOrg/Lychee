@@ -239,7 +239,7 @@ class PhotoController extends Controller
 		$photo->description = $request->description;
 		$photo->created_at = $request->upload_date;
 
-		$existing_tags = Tag::from($request->tags());
+		$existing_tags = Tag::from($request->tags);
 		$old_tag_ids = $photo->tags()->pluck('tags.id')->all();
 		$photo->tags()->sync($existing_tags->pluck('id'));
 		$photo->load('tags');
@@ -409,7 +409,7 @@ class PhotoController extends Controller
 	 */
 	public function tags(SetPhotosTagsRequest $request): void
 	{
-		$tags = $request->tags();
+		$tags = $request->tags;
 		$photos = $request->photos;
 		$photo_ids = $photos->pluck('id');
 

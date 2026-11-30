@@ -58,7 +58,7 @@ class SearchListingController extends Controller
 		);
 
 		return $this->remember($request, $key, fn (): SearchPhotoResource => $this->query_search_photos->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
 			$request->photo_sorting_criterion,
@@ -78,7 +78,7 @@ class SearchListingController extends Controller
 		);
 
 		return $this->remember($request, $key, fn (): PhotoDetailResource => $this->query_search_photo_details->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
 			$request->photo_ids,
@@ -97,7 +97,7 @@ class SearchListingController extends Controller
 		);
 
 		return $this->remember($request, $key, fn (): AlbumDataResource => $this->query_search_albums->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
 			$request->album_sorting_criterion,
@@ -116,7 +116,7 @@ class SearchListingController extends Controller
 		);
 
 		return $this->remember($request, $key, fn (): AlbumRightsResource => $this->query_search_album_rights->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
 		));
@@ -158,7 +158,7 @@ class SearchListingController extends Controller
 		$sorting_order = $include_sorting ? $request->validated(RequestAttribute::SORTING_ORDER_ATTRIBUTE) : null;
 
 		return $this->cache_key_provider->searchScopeDigest(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin()?->id,
 			is_string($sorting_column) ? $sorting_column : null,
 			is_string($sorting_order) ? $sorting_order : null,

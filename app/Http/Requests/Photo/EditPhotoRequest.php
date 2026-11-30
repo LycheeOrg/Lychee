@@ -20,7 +20,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\LicenseType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasTagsTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\AlbumIDRule;
@@ -34,7 +33,10 @@ use Illuminate\Validation\ValidationException;
 
 class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasUploadDate, HasDescription, HasLicense, HasTitle, HasTakenAt, HasFromAlbum
 {
-	use HasTagsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
 
 	public protected(set) ?string $title = null;
 	public protected(set) ?string $description = null;

@@ -13,14 +13,13 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\TitleRule;
 use Illuminate\Support\Facades\Gate;
 
 class AddPersonAlbumRequest extends BaseApiRequest implements HasTitle, HasIsAnd
 {
-	use HasIsAndTrait;
+	public protected(set) bool $is_and;
 
 	public protected(set) ?string $title = null;
 

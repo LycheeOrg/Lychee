@@ -26,7 +26,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Models\PersonAlbum;
 use App\Rules\CopyrightRule;
 use App\Rules\DescriptionRule;
@@ -40,8 +39,9 @@ use Illuminate\Validation\ValidationException;
 
 class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasIsAndTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) bool $is_and;
 
 	public protected(set) ?string $title = null;
 	public protected(set) ?string $description = null;
