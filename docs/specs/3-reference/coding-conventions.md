@@ -135,7 +135,7 @@ namespace App\Example;
   ```
   - Test doubles: Mockery cannot mock an interface or an abstract class whose contract declares properties (fatal error). Mock a concrete class, use PHPUnit's `createStub()` with `PropertyHook::get('name')`, or set a request property with `ReflectionProperty::setValue()`.
 
-- **`AbstractAlbum` properties (Feature 123, ADR-123-01):** read `$album->id`, `$album->title` and `$album->thumb` on every album kind; `get_photos()` and `photos()` stay methods. The Eloquent albums implement them as virtual hooks in `HasAbstractAlbumProperties`: an album that is not saved yet reads `''` for `id` and `title`, a saved album without them throws, and the trait's `__sleep()` keeps serialisation from running the hooks. If a Laravel upgrade changes `Model::__sleep()`, mirror it there (`AbstractAlbumPropertiesTest` fails otherwise).
+- **`AbstractAlbum` properties (Feature 123, ADR-123-01):** read `$album->id`, `$album->title` and `$album->thumb` on every album kind; `get_photos()` and `photos()` stay methods. The Eloquent albums implement them as virtual hooks declared in their abstract parent `BaseAlbum` (not a trait: PHP 8.4 cannot compose a trait's hooked property with the interface's): an album that is not saved yet reads `''` for `id` and `title`, a saved album without them throws, and `BaseAlbum::__sleep()` keeps serialisation from running the hooks. If a Laravel upgrade changes `Model::__sleep()`, mirror it there (`AbstractAlbumPropertiesTest` fails otherwise).
 
 - **Resource classes:** Must extend from `Spatie\LaravelData\Data` instead of `JsonResource`.
   ```php

@@ -1,6 +1,6 @@
 # Feature 123 Tasks – Property Contracts
 
-_Status: Complete_  
+_Status: In progress_  
 _Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -80,11 +80,25 @@ _Last updated: 2026-11-30_
   - album, smart album, tag album, person album, maintenance test classes (list in Notes)  
   _Notes:_ `MetaTest` needs rewriting first: Mockery 1.6.15 cannot mock an interface that declares properties (fatal error), so the 4 `Mockery::mock(AbstractAlbum::class)` become `$this->createStub(AbstractAlbum::class)` with `PropertyHook::get('title')`, and the `get_photos` stubs go. Its `Album` mocks stub `get_title()`; with the hook, `title` reads `getAttribute()`, so stub that or use a real `Album` (plan, Assumptions & Risks).  
   2026-11-30. The interface declares `id`, `title` and `thumb` and keeps `get_photos()` (Q-123-06). `HasAbstractAlbumProperties` holds the hooks, with the unsaved-album check on `id` and `title` and a hook-free `__sleep()` (Q-123-06 D). `BaseSmartAlbum` declares `public protected(set)` `id` and `title`, and a `thumb` hook caching `computeThumb()` (the former `getThumbAttribute()`). 66 `get_id()`, `get_title()` and `get_thumb()` calls rewritten in 29 files. PHPStan found the reads that relied on a nullable value: `?->id ?? 'root'` in `MapListingController` (3), `?->title ??` in `ProcessImageJob`, `->title ??` in `OrderItemFactory`. The first run found three Laravel paths that read the hooks on albums that are not saved (Q-123-06): `BelongsTo` constraints while a fresh album resolves `base_class`, `Model::__sleep()` through `get_object_vars()` (including the `thumb` relation, which broke the shared test fixtures), and `Mockery::mock(BaseAlbum::class)` in `UnlockWithPasswordTest` (now mocks `Album`). `MetaTest`: 4 interface mocks became `createStub()` with `PropertyHook::get('title')`, `get_title` stubs became `getAttribute('title')`, and the header case stubs `getAttribute('id')`. `AbstractAlbumPropertiesTest` gained `testSerializeDoesNotRunTheHooks`, and its fresh-album test now pins the `''` and the `FailedModelAssumptionException` (S-123-10). `app/SmartAlbums/README.md` and two doc references updated. php-cs-fixer clean, `make phpstan` clean. Tests: `AbstractAlbumPropertiesTest`, `MetaTest`, `RatingSmartAlbumsTest`, `UnlockWithPasswordTest`, `RequestContractsTest` (75 passed after restoring `get_photos()`); `Tests\Unit\` (1737 passed, 3 local-only `SafeZipExtractorTest`); Feature_v2 `Album|Photo|Search|Timeline|Gallery|SmartAlbums|Tags|Map|Frame|Embed|Maintenance|BulkAlbumEdit|MoveGrant|Statistics|Metrics|Admin|Sitemap|RssTest|PagesTest|LandingTest|TrustLevel|Renamer` (1005 passed); Feature_v3 `Album|Photo|Search|Timeline|Gallery|Map|Frame|Maintenance|Tags|Flow|ClientCache|Insights|GalleryPassword|Moderation|Metrics` (832 passed); `Webshop|AssistedVision|Precomputing` (1253 passed); `ImageProcessing` (383 passed, the 3 known local-only failures).
+  2026-12-01, PHP 8.4 fix (Q-123-07): on `php8.4` (CI, composer platform 8.4.24) loading `Album`, `TagAlbum` or `PersonAlbum` was a fatal error, because 8.4 cannot compose a trait's hooked property with the same interface property. Every earlier run used the local PHP 8.6. The hooks, `get_photos()`, `__sleep()` and `unsavedAlbumValue()` moved into `BaseAlbum`, and `HasAbstractAlbumProperties.php` was deleted (approved). All 451 classes under `app/Http/Requests`, `app/Models`, `app/SmartAlbums`, `app/Contracts` and `app/ModelFunctions` load on `php8.4`. `make phpstan` clean. Broad sweep with `php8.4 artisan test`: `Tests\Unit\` 1740 passed; Feature_v2 (union of all family filters) 1214 passed; Feature_v3 859 passed; `Webshop|AssistedVision|Precomputing` 1253 passed; `ImageProcessing` 385 passed, 1 failure (`ImportFromServerBrowseTest`, local `tests/Frontend`); `Install\AdminSetupTest` 4 passed.
 
 - [x] T-123-12 – Docs and drift gate.  
   _Intent:_ coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate in plan.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix --dry-run`, `make phpstan`.
   _Notes:_ 2026-11-30. Coding conventions (request values are properties, `AbstractAlbum` properties, test doubles), knowledge map (request contracts, `AbstractAlbum` properties), `app/SmartAlbums/README.md` (done in T-123-11), roadmap. Drift gate recorded in plan.md: all FR and NFR PASS, NFR-123-04 with a note (receiver-scoped textual rewrite). `vendor/bin/php-cs-fixer fix --dry-run` 0 files, `make phpstan` clean, `RequestContractsTest` and `AbstractAlbumPropertiesTest` green (11 passed).
+
+- [x] T-123-13 – Guard: no trivial getter in a request, failing (FR-123-12, S-123-12).  
+  _Intent:_ `RequestContractsTest::testRequestsDeclareNoTrivialGetter`: every concrete or abstract class under `app/Http/Requests` (reflection, methods declared in the class) has no method whose source body is a single `return $this-><property>;`.  
+  _Verification commands:_  
+  - `php8.4 artisan test --filter=RequestContractsTest` (the new test red with the 90 getters, the 3 others green)  
+  _Notes:_ 2026-12-01. Red with exactly the 90 getters of spec A.7 (including `CleaningRequest::path()` and `GetInsightsRequest::period()`); the 3 other checks green. Kept out of the commits until T-123-14 makes it green, as T-123-02 was.
+
+- [ ] T-123-14 – Convert the 90 request getters no contract declares (FR-123-12, FR-123-03, FR-123-09, S-123-12).  
+  _Intent:_ codemod in per-class name mode (spec A.7), skipping `path`; `Admin\Maintenance\Cleaning` edited by hand; `SetAlbumTrackRequest::$file` to `protected(set)`; `shouldReceive()` stubs on request mocks replaced by `ReflectionProperty::setValue()`; drift gate re-run.  
+  _Verification commands:_  
+  - `vendor/bin/php-cs-fixer fix` (scoped), `make phpstan`  
+  - `php8.4 artisan test --filter=RequestContractsTest` (green)  
+  - `php8.4 artisan test` over the namespaces of every touched controller (list in Notes)
 
 ## Notes / TODOs
 

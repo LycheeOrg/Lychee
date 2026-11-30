@@ -59,8 +59,9 @@ Completed 2026-11-30 by the agent (T-123-12); owner to acknowledge. Commits `1d4
 - NFR-123-03: PASS. `composer.json`, `composer.lock` and `phpstan.neon` are unchanged.
 - NFR-123-04: PASS WITH NOTE. The rewrite was textual, not type-driven: the codemod (I3) rewrote only `$request-><getter>()` and, inside `app/Http/Requests`, `$this-><getter>()`. That never matches a model receiver, which is the concern NFR-123-04 states. PHPStan, the leftover grep and the test runs confirmed it. The `AbstractAlbum` rewrite matched `->get_id()`, `->get_title()` and `->get_thumb()`, names unique to `AbstractAlbum`. Rector was not needed.
 - NFR-123-05: PASS. One increment per family (I4–I8), each green and committed separately.
-- NFR-123-06: PASS. The feature diff has no PHP 8.5+ construct.
+- NFR-123-06: FAILED at first, now fixed. The feature diff has no PHP 8.5+ syntax, but T-123-11 put the album hooks in a trait, and PHP 8.4 cannot compose a trait's hooked property with the same interface property (fatal error when loading `Album`, `TagAlbum`, `PersonAlbum`). All local runs used PHP 8.6, so the gate missed it. It was found on 2026-11-30 while sizing Q-123-04 and fixed under Q-123-07: the hooks moved into `BaseAlbum` and the trait was deleted. Since then, every class under `app/Http/Requests`, `app/Models`, `app/SmartAlbums`, `app/Contracts` and `app/ModelFunctions` loads on `php8.4`, and the broad sweep runs with `php8.4 artisan test`.
 - Known local-only failures, outside this feature: `ImportFromServerBrowseTest` (empty untracked `tests/Frontend`), and `PhotoZipUploadTest` and `SafeZipExtractorTest` (local PHP 8.6 runtime; pass with `php8.4`).
+- Lesson: the local `php` is 8.6 and CI is 8.4. Run language-feature changes with `php8.4`.
 
 ## Increment Map
 
@@ -82,7 +83,8 @@ Completed 2026-11-30 by the agent (T-123-12); owner to acknowledge. Commits `1d4
    - _Steps for I4–I8:_ run the codemod for the family; fix the PHPStan `method.notFound` leftovers by hand; `php-cs-fixer`; run the test classes of the controllers whose call sites changed.
    - _Commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php artisan test --filter=RequestContractsTest` and the per-family classes listed in tasks.md.
 9. **I9 – Behaviour traits and dead contract** (T-123-10): `HasBasket` → `$basket` (trait plus `FinalizeRequest` and `CancelRequest` with non-null `Order`, and `GetBasketRequest` with `?Order`); `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()` (Q-123-05), so `RequestContractsTest` exempts `HasVisitorId` by name and `AlbumController` drops its unused `use`; `HasMapViewportTrait` → `public protected(set) MapViewport $viewport`; delete `HasTerms`. After this, `RequestContractsTest` is green.
-10. **I10 – `AbstractAlbum` properties** (T-123-11): review the fresh-model reads; hooks in `HasAbstractAlbumProperties` with the unsaved-album check on `id` and `title` and a hook-free `__sleep()` (Q-123-06 D), dropping the `@property` lines for `id`, `title` and `thumb`; `get_photos()` stays (Q-123-06); `BaseSmartAlbum` with `protected(set)` `id` and `title`, the `thumb` hook and `computeThumb()`, `forUser()` reset; interface; rewrite the 64 `get_id()`, `get_title()` and `get_thumb()` calls (`get_*` names are unique to `AbstractAlbum`, so a textual rewrite is safe; PHPStan confirms it). After this, `AbstractAlbumPropertiesTest` is green.
+10. **I10 – `AbstractAlbum` properties** (T-123-11): review the fresh-model reads; hooks in `BaseAlbum` (first in the `HasAbstractAlbumProperties` trait, moved and the trait deleted for PHP 8.4, Q-123-07) with the unsaved-album check on `id` and `title` and a hook-free `__sleep()` (Q-123-06 D), dropping the `@property` lines for `id`, `title` and `thumb`; `get_photos()` stays (Q-123-06); `BaseSmartAlbum` with `protected(set)` `id` and `title`, the `thumb` hook and `computeThumb()`, `forUser()` reset; interface; rewrite the 64 `get_id()`, `get_title()` and `get_thumb()` calls (`get_*` names are unique to `AbstractAlbum`, so a textual rewrite is safe; PHPStan confirms it). After this, `AbstractAlbumPropertiesTest` is green.
+12. **I12 – Request getters no contract declares** (T-123-13, T-123-14, Q-123-04 A): extend `RequestContractsTest` with a check (d) that no request class declares a trivial getter (red); run the codemod in a per-class name mode over the 90 getters of spec A.7, skipping `path` (hand edit in `Cleaning`); fix the `shouldReceive()` stubs on request mocks by hand; re-run the drift gate. Commands as I4–I8, with `php8.4 artisan test`.
 11. **I11 – Docs and drift gate** (T-123-12): coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate.
 
 ## Files to delete (Q-123-03, approved)
@@ -188,7 +190,7 @@ Completed 2026-11-30 by the agent; owner to acknowledge.
 
 ## Exit Criteria
 
-- All tasks ticked; `RequestContractsTest` and `AbstractAlbumPropertiesTest` green.
+- All tasks ticked; `RequestContractsTest` (including check (d), FR-123-12) and `AbstractAlbumPropertiesTest` green.
 - `vendor/bin/php-cs-fixer fix`, `make phpstan` clean; every per-family test class green.
 - Coding conventions, knowledge map, SmartAlbums README and roadmap updated; drift gate recorded.
 

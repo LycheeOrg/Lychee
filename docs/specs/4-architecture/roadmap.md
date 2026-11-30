@@ -6,7 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 123 | [Property Contracts](features/123-property-contracts/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks T-123-01..12 done and green; drift gate PASS (plan). Q-123-01/02/03/05/06 resolved (ADR-123-01 amended), Q-123-04 open (non-contract request getters, follow-up). Branch refactor/user-property-hooks, local commits not pushed; awaiting owner review, push and PR. |
+| 123 | [Property Contracts](features/123-property-contracts/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-12-01 | T-123-01..13 done; T-123-11 fixed for PHP 8.4 (Q-123-07: album hooks moved into BaseAlbum, trait deleted; sweep green on php8.4). Q-123-04 answered A: T-123-14 converts the 90 request getters no contract declares (guard test red). Branch refactor/user-property-hooks, local commits not pushed. |
 | 122 | [Album EXIF Statistics](features/122-album-exif-statistics/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, v8 drawer, docs); awaiting commit and PR. |
 
 ## Paused Features

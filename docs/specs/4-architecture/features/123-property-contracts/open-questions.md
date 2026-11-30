@@ -9,9 +9,10 @@ Open questions for [Feature 123](spec.md). Log every high- and medium-impact que
 | ~~Q-123-01~~ | 123 | High | Where request values live once contracts declare properties: inline `public protected(set)` property per request, 53 traits deleted (A); one-property traits kept (B); contracts and traits both deleted (C) | Resolved (A, owner 2026-11-30, spec G2, FR-123-02, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-02~~ | 123 | High | `AbstractAlbum` `get_id()`/`get_title()`/`get_thumb()`: interface properties with hooks on Eloquent albums (A); `@property-read` on the interface, PHPStan only (B); keep the methods, drop only `get_photos()` (C) | Resolved (A, owner 2026-11-30, spec G3, FR-123-07, FR-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-03~~ | 123 | Medium | Approve deleting the 53 pure-getter traits and `HasTerms.php` at the exact paths listed in plan.md "Files to delete": approve all (A); approve, but delete only at the end in one increment (B); keep the files for now (C) | Resolved (A, owner 2026-11-30, plan "Files to delete") | 2026-11-30 | 2026-11-30 |
-| Q-123-04 | 123 | Medium | Request getters that no contract declares (90 trivial getters, 74 names, 54 requests, 117 call sites): convert them in Feature 123 as an extra increment (A); separate feature after 123 (B); keep them as methods (C) | Open | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-04~~ | 123 | Medium | Request getters that no contract declares (90 trivial getters, 74 names, 54 requests, 117 call sites): convert them in Feature 123 as an extra increment (A); separate feature after 123 (B); keep them as methods (C) | Resolved (A, owner 2026-11-30, spec G6, FR-123-12, S-123-12, A.7) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-05~~ | 123 | Medium | `HasVisitorIdTrait` is also used by 3 controllers (plus an unused `use` in `AlbumController`), so the spec's hook on the request's own `ip()` cannot serve them: one hook on the current request (`request()`) for requests and controllers (A); hook on `$this` in requests, controllers compute the id through a shared static helper (B); hook on `$this` in requests, controllers keep a `visitorId()` method (C) | Resolved (owner 2026-11-30: none of the options; `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()`, spec FR-123-01, FR-123-06, S-123-07, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-06~~ | 123 | High | The `id`/`title` hooks on Eloquent albums throw where Laravel reads an unset album: `BelongsTo` building `base_class()` on a fresh album, and `Model::__sleep()` (its `get_object_vars()` runs the hooks) on the blank album a `BelongsToMany` pivot keeps. A check in the getter (`''` while unsaved, throw when saved) plus a hook-free `__sleep()` (D, recommended); a constraint-free `base_class()` for fresh albums plus the hook-free `__sleep()` (A); `@property-read` on the interface, which PHPStan ignores (B, not viable); keep `get_id()`/`get_title()`/`get_thumb()` (C). `get_photos()` stays in every option | Resolved (D, owner 2026-11-30, spec G4, FR-123-07, FR-123-11, S-123-10, S-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-07~~ | 123 | Medium | `HasAbstractAlbumProperties` breaks on PHP 8.4 (CI): a trait's hooked property cannot compose with the same interface property. Its members moved into `BaseAlbum`. Approve deleting `app/ModelFunctions/HasAbstractAlbumProperties.php`, now unused, which PHPStan reports (A); keep the trait for the methods only, with `BaseAlbum` using it (B) | Resolved (A, owner 2026-11-30, spec FR-123-07, DO-123-03, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 
 ## Question Details
 
@@ -69,7 +70,7 @@ Owner selected A on 2026-11-30. Normative outcome: spec G3, FR-123-07, FR-123-11
 
 Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4–I8) deletes its own traits, and I9 deletes `HasTerms.php`. Recorded in [plan.md](plan.md#files-to-delete-q-123-03-approved).
 
-### Q-123-04 — Request getters that no contract declares
+### ~~Q-123-04~~ — Request getters that no contract declares
 
 **Context.** Found on 2026-11-30 while sizing follow-ups. Besides the contract getters (FR-123-02, including the 26 hand-written ones of spec A.1), requests hold 90 trivial getters (`public function x(): T { return $this->y; }`) under 74 names that no contract declares, in 54 request classes. Examples: `mayUpload()`, `mayShare()`, `mayEdit()`, `uploadTrustLevel()` and `serverPath()` on `AddUserRequest` and `SetUserSettingsRequest`, `senderName()`/`senderEmail()`/`senderMessage()` on `StoreContactMessageRequest`, `photoId()`, `userId()`, `page()`, `force()`. They have 117 `$request->x()` call sites in `app/` and `tests/`, and about 20 `shouldReceive()` stubs in 4 test files (`AuthControllerTest`, `SecurePathControllerTest`, `DeleteFaceEmbeddingsJobTest`, `PaypalGatewayTest`), some of them on non-request mocks. None of the 74 property names collides with a property of `FormRequest` or `BaseApiRequest` (checked by reflection). When Feature 123 is done as specified, contract values are properties and these values are still getters.
 
@@ -84,6 +85,8 @@ Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4
 **Option C: keep them as methods.**
 - Pros: no further change.
 - Cons: the mixed convention stays: `$request->album` next to `$request->mayUpload()`.
+
+Owner selected A on 2026-11-30. Normative outcome: spec G6, FR-123-12, S-123-12, Appendix A.7; plan I12; tasks T-123-13 and T-123-14.
 
 ### ~~Q-123-05~~ — `visitor_id` for the controllers that use `HasVisitorIdTrait`
 
@@ -138,3 +141,17 @@ Further findings (2026-11-30, while the owner asked about nullable types and a c
 - Cons: the inconsistency the owner raised remains. Reverses Q-123-02 A and discards the T-123-11 work.
 
 Owner selected D on 2026-11-30, after asking about bypassing Eloquent creation, raw DB inserts and nullable types (answers above). Normative outcome: spec G4, FR-123-07, FR-123-11, S-123-10, S-123-11, Appendix A.6, ADR-123-01 decision 3 and consequences.
+
+### ~~Q-123-07~~ — Delete `HasAbstractAlbumProperties` after the PHP 8.4 fix
+
+**Context.** Found on 2026-11-30, after T-123-11 was committed. The local `php` is 8.6; CI (`CICD.yml`) and the composer platform (8.4.24) use PHP 8.4. On `php8.4`, loading `Album`, `TagAlbum` or `PersonAlbum` is a fatal error: "AbstractAlbum and HasAbstractAlbumProperties define the same hooked property ($id) in the composition of App\Models\Album. Conflict resolution between hooked properties is currently not supported." PHP 8.4 cannot compose a trait's hooked property with an interface's; 8.6 can. Every test had run on 8.6. A hooked property declared in a class works on 8.4. The hooks, `get_photos()`, `__sleep()` and the unsaved check therefore moved into the abstract `BaseAlbum`, which the three albums extend and which implements `AbstractAlbum`. All 451 classes under `app/Http/Requests`, `app/Models`, `app/SmartAlbums`, `app/Contracts` and `app/ModelFunctions` now load on `php8.4`, and the targeted tests pass there (77). The trait is now unused, and `make phpstan` reports it (`trait.unused`).
+
+**Option A (recommended): approve deleting `app/ModelFunctions/HasAbstractAlbumProperties.php`.**
+- Pros: the members live in one class, next to the `BaseAlbum` relations they rely on. PHPStan clean.
+- Cons: one more deletion.
+
+**Option B: keep the trait for the three methods (`get_photos()`, `__sleep()`, `unsavedAlbumValue()`), used by `BaseAlbum`; the hooked properties stay in `BaseAlbum`.**
+- Pros: no deletion.
+- Cons: the trait's name no longer matches its content, and the hooks call a private method defined in another file.
+
+Owner selected A on 2026-11-30: `app/ModelFunctions/HasAbstractAlbumProperties.php` deleted. Normative outcome: spec FR-123-07, S-123-11, DO-123-03, ADR-123-01 decision 3 and consequences.
