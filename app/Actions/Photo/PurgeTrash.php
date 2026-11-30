@@ -58,17 +58,17 @@ final class PurgeTrash
 			}
 
 			try {
-				[$batch_purged, $batch_restored, $jobs] = $this->purgeBatch($batch);
+				$result = $this->purgeBatch($batch);
 			} catch (\Throwable $e) {
 				report($e);
 				break;
 			}
-			$purged += $batch_purged;
-			$restored += $batch_restored;
+			$purged += $result->purged;
+			$restored += $result->restored;
 			// The rows are gone: a failing job (inline on `sync`) is reported
 			// and the others still run (as FR-112-04). The closure returns
 			// nothing so that the PendingDispatch fires inside rescue().
-			foreach ($jobs as $job) {
+			foreach ($result->jobs as $job) {
 				rescue(function () use ($job): void {
 					dispatch($job);
 				});
@@ -88,12 +88,10 @@ final class PurgeTrash
 
 	/**
 	 * @param string[] $batch trashed photo ids
-	 *
-	 * @return array{0:int,1:int,2:array<int,object>} purged count, restored count, jobs to dispatch
 	 */
-	private function purgeBatch(array $batch): array
+	private function purgeBatch(array $batch): PurgeBatchResult
 	{
-		return DB::transaction(function () use ($batch): array {
+		return DB::transaction(function () use ($batch): PurgeBatchResult {
 			$linked = DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $batch)->distinct()->pluck(PA::PHOTO_ID)->all();
 			if ($linked !== []) {
 				DB::table(NotTrashedScope::TABLE)->whereIn('photo_id', $linked)->delete();
@@ -103,7 +101,7 @@ final class PurgeTrash
 			$jobs = (new PhotosToBeDeletedDTO(force_delete_photo_ids: $to_delete))->executeDelete();
 			DB::table(NotTrashedScope::TABLE)->whereIn('photo_id', $to_delete)->delete();
 
-			return [count($to_delete), count($linked), $jobs];
+			return new PurgeBatchResult(purged: count($to_delete), restored: count($linked), jobs: $jobs);
 		});
 	}
 }
