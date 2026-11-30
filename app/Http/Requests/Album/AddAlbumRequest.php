@@ -13,7 +13,6 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasParentAlbumTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
@@ -24,7 +23,8 @@ use Illuminate\Support\Facades\Gate;
 class AddAlbumRequest extends BaseApiRequest implements HasTitle, HasParentAlbum
 {
 	use HasTitleTrait;
-	use HasParentAlbumTrait;
+
+	public protected(set) ?Album $parent_album = null;
 
 	/**
 	 * {@inheritDoc}

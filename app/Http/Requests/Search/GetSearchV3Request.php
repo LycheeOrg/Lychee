@@ -18,7 +18,6 @@ use App\DTO\PhotoSortingCriterion;
 use App\Enum\OrderSortingType;
 use App\Enum\SearchSortingType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Http\Requests\Traits\HasSearchTokensTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
@@ -44,20 +43,16 @@ use function Safe\base64_decode;
  */
 class GetSearchV3Request extends BaseApiRequest implements HasAbstractAlbum, HasSearchTokens
 {
-	use HasAbstractAlbumTrait;
 	use HasSearchTokensTrait;
 
+	public protected(set) ?AbstractAlbum $album = null;
+
 	protected ?PhotoSortingCriterion $photo_sorting_criterion = null;
-	protected ?AlbumSortingCriterion $album_sorting_criterion = null;
+	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;
 
 	public function photoSortingCriterion(): ?PhotoSortingCriterion
 	{
 		return $this->photo_sorting_criterion;
-	}
-
-	public function albumSortingCriterion(): ?AlbumSortingCriterion
-	{
-		return $this->album_sorting_criterion;
 	}
 
 	/**

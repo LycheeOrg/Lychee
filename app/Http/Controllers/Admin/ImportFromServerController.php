@@ -122,7 +122,7 @@ class ImportFromServerController extends Controller
 		// Execute import for each directory and collect jobs
 		foreach ($request->directories as $directory) {
 			try {
-				$jobs = $exec->do($directory, $request->album());
+				$jobs = $exec->do($directory, $request->album);
 				$all_jobs = array_merge($all_jobs, $jobs);
 				$directory_results[] = new ImportDirectoryResource(
 					directory: $directory,

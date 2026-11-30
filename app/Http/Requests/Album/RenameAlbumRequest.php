@@ -13,8 +13,8 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use App\Rules\TitleRule;
@@ -23,7 +23,8 @@ use Illuminate\Support\Facades\Gate;
 class RenameAlbumRequest extends BaseApiRequest implements HasTitle, HasBaseAlbum
 {
 	use HasTitleTrait;
-	use HasBaseAlbumTrait;
+
+	public protected(set) ?BaseAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

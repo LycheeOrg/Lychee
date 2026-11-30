@@ -33,13 +33,13 @@ class ZipController
 		// in one go. If we are downloading a chunk, we don't want to measure it, because it would skew the metrics
 		// and we would end up with a lot of downloads with only a few photos.
 		$should_measure = MetricsController::shouldMeasure() && $request->chunkSlice() === null;
-		if ($request->albums()->count() > 0) {
+		if ($request->albums->count() > 0) {
 			// We dispatch one event per album.
-			foreach ($request->albums() as $album) {
+			foreach ($request->albums as $album) {
 				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->get_id());
 			}
 
-			return AlbumBaseArchive::resolve()->do($request->albums(), $request->sizeVariant(), $request->chunkSlice());
+			return AlbumBaseArchive::resolve()->do($request->albums, $request->sizeVariant(), $request->chunkSlice());
 		}
 
 		// We dispatch one event per photo.
@@ -60,13 +60,13 @@ class ZipController
 		$should_measure = MetricsController::shouldMeasure() && $chunked_enabled;
 
 		$total = 0;
-		if ($request->albums()->count() > 0) {
+		if ($request->albums->count() > 0) {
 			$zip_chunk_count = new ZipChunkCount(
 				should_measure: $should_measure,
 				visitor_id: $this->visitorId(),
 			);
 
-			return $zip_chunk_count->getZipChunkData($request->albums());
+			return $zip_chunk_count->getZipChunkData($request->albums);
 		}
 
 		$total = 0;

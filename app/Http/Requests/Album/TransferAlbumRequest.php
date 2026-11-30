@@ -13,8 +13,8 @@ use App\Contracts\Http\Requests\HasUser;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
 use App\Http\Requests\Traits\HasUserTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
@@ -23,15 +23,16 @@ use Illuminate\Support\Facades\Gate;
 
 class TransferAlbumRequest extends BaseApiRequest implements HasBaseAlbum, HasUser
 {
-	use HasBaseAlbumTrait;
 	use HasUserTrait;
+
+	public protected(set) ?BaseAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(AlbumPolicy::CAN_TRANSFER, [AbstractAlbum::class, $this->album()]);
+		return Gate::check(AlbumPolicy::CAN_TRANSFER, [AbstractAlbum::class, $this->album]);
 	}
 
 	/**

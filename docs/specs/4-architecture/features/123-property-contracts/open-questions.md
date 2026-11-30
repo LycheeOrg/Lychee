@@ -1,0 +1,67 @@
+# Open Questions – Feature 123
+
+Open questions for [Feature 123](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-123-01~~ | 123 | High | Where request values live once contracts declare properties: inline `public protected(set)` property per request, 53 traits deleted (A); one-property traits kept (B); contracts and traits both deleted (C) | Resolved (A, owner 2026-11-30, spec G2, FR-123-02, ADR-123-01) | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-02~~ | 123 | High | `AbstractAlbum` `get_id()`/`get_title()`/`get_thumb()`: interface properties with hooks on Eloquent albums (A); `@property-read` on the interface, PHPStan only (B); keep the methods, drop only `get_photos()` (C) | Resolved (A, owner 2026-11-30, spec G3, FR-123-07, FR-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-03~~ | 123 | Medium | Approve deleting the 53 pure-getter traits and `HasTerms.php` at the exact paths listed in plan.md "Files to delete": approve all (A); approve, but delete only at the end in one increment (B); keep the files for now (C) | Resolved (A, owner 2026-11-30, plan "Files to delete") | 2026-11-30 | 2026-11-30 |
+
+## Question Details
+
+### ~~Q-123-01~~ — Where request values live once contracts declare properties
+
+**Context.** 53 of the 59 traits in `app/Http/Requests/Traits/` contain only a `protected` property and its getter. With PHP 8.4 the contract can declare the property itself (`public ?Album $album { get; }`), so the getter is no longer needed. What remains is the property declaration. The 55 contracts are never used as a type anywhere in `app/` or `tests/` (controllers type-hint the concrete request), so today they only state which values a request exposes. Four requests already declare inline `public` properties (`DeleteTagRequest::$tags`, `GetOrderRequest::$order`, `MarkAsPaidOrderRequest::$order`, `MarkAsDeliveredOrderRequest::$order`). 228 `use Has*Trait;` lines in 115 request classes are affected.
+
+**Option A (recommended): contracts become interface properties; the 53 pure-getter traits are deleted; each request declares `public protected(set) <type> $<name>` inline.**
+- Pros: no indirection; the property is visible in the request that sets it. A request can narrow the type where validation guarantees it (`Album $album` instead of `?Album`, `Order $basket` in `FinalizeRequest`), and PHP checks the narrowing against the contract. Deletes 53 files. Follows the existing inline pattern.
+- Cons: the type, and for collections the `@var Collection<int,Album>` docblock, is repeated in each request (about 228 declarations instead of 53). This is partly offset because generic traits already need `@use HasAlbumsTrait<Album>` in each request.
+
+**Option B: keep the 53 traits, each reduced to one property declaration (`public protected(set) ?Album $album = null;`).**
+- Pros: smallest diff in the request classes (the `use` lines stay); type and docblock written once.
+- Cons: 53 single-line traits remain as indirection; no per-request narrowing (a class cannot redeclare a property a trait already declared with another type).
+
+**Option C: delete both the contracts and the traits; each request declares its own public property.**
+- Pros: removes the most code (54 contracts and 53 traits). Nothing uses the contracts as types today.
+- Cons: nothing enforces a consistent name and type across requests (for example `album` always `?AbstractAlbum` or narrower). Generic code typed on a contract (a middleware or a test helper) would no longer be possible. Goes against the intent stated on 2026-11-30 ("define the contracts with property getters").
+
+Owner selected A on 2026-11-30. Normative outcome: spec G2, FR-123-02, ADR-123-01.
+
+### ~~Q-123-02~~ — `AbstractAlbum`: `get_id()`, `get_title()`, `get_thumb()`
+
+**Context.** `AbstractAlbum` is implemented by the Eloquent albums (`Album`, `TagAlbum`, `PersonAlbum`, through `HasAbstractAlbumProperties`) and by `BaseSmartAlbum`. The getters exist because the interface cannot rely on Eloquent's magic `__get()`. PHP 8.4 lets the interface declare `public string $id { get; }`. Eloquent models can then satisfy it only with a declared property, which means a hook that calls `getAttribute()`, because a plain property would shadow the attribute. Calls: `get_id()` 52, `get_title()` 10, `get_thumb()` 2 in `app/`. `get_photos()` has no caller in `app/` (1 in `RatingSmartAlbumsTest`).
+
+**Option A (recommended): interface properties `id`, `title`, `thumb`.** `HasAbstractAlbumProperties` declares `public string $id { get => $this->getAttribute('id'); set(string $v) { $this->setAttribute('id', $v); } }`, the same for `title`, and a get-only `?Thumb $thumb` that calls `getAttribute('thumb')` (a relation on `Album`, an accessor on `TagAlbum`). `BaseSmartAlbum` uses `public protected(set)` for `id` and `title` and a get hook that caches its lazy `thumb`. `get_photos()` leaves the interface; `BaseSmartAlbum` keeps the method for its test.
+- Pros: the engine enforces the contract; `$album->id` reads the same for every album kind; 64 calls simplified. The probe (spec Appendix A.6) shows `fill()`, `toArray()`, dirty tracking, `replicate()`, `newFromBuilder()`, `serialize()` and `ArrayAccess` unchanged.
+- Cons: the first property hooks on Eloquent models in the codebase, a new pattern to document (ADR-123-01). The hook's native type is enforced, so reading `id` or `title` on an album where they were never set (including `isset()` and `??`) throws `TypeError` instead of returning `null`. Such reads must be found before the hooks land (S-123-10).
+
+**Option B: `@property-read string $id`, `$title`, `?Thumb $thumb` on the interface; `BaseSmartAlbum` exposes them as `public protected(set)`; Eloquent models unchanged.**
+- Pros: no runtime change on Eloquent models; `$album->id` works for every album kind.
+- Cons: enforced by PHPStan only, not by PHP. Whether PHPStan honours `@property-read` declared on an interface still has to be verified. Does not use the PHP 8.4 feature this work is meant to adopt.
+
+**Option C: keep `get_id()`, `get_title()`, `get_thumb()`; remove only the unused `get_photos()`.**
+- Pros: no risk.
+- Cons: the inconsistency the owner pointed out remains (`get_id()` on albums, properties on requests).
+
+Owner selected A on 2026-11-30. Normative outcome: spec G3, FR-123-07, FR-123-11, ADR-123-01.
+
+### ~~Q-123-03~~ — Approve the file deletions
+
+**Context.** AGENTS.md forbids deleting files unless the owner approves the exact paths in the session. Q-123-01 A deletes the 53 pure-getter traits, and FR-123-10 deletes `app/Contracts/Http/Requests/HasTerms.php`. The exact paths are listed in [plan.md](plan.md#files-to-delete-q-123-03-pending-owner-approval). PHPStan does not report traits that no class uses (checked 2026-11-30), so leftover traits would not break the build; `RequestContractsTest` (c) is what fails while they remain.
+
+**Option A (recommended): approve all 54 paths; each family increment deletes its own traits.**
+- Pros: each increment leaves no dead file behind, and each commit removes what it replaces.
+- Cons: none beyond the deletion itself (the files are tracked in git).
+
+**Option B: approve, but delete everything in one final increment.**
+- Pros: one deletion commit to review.
+- Cons: about 50 dead trait files sit in the tree between increments; `RequestContractsTest` stays red one increment longer.
+
+**Option C: keep the files for now.**
+- Pros: nothing deleted.
+- Cons: blocks G2; `RequestContractsTest` (c) cannot pass.
+
+Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4–I8) deletes its own traits, and I9 deletes `HasTerms.php`. Recorded in [plan.md](plan.md#files-to-delete-q-123-03-approved).

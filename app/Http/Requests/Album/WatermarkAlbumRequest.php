@@ -12,14 +12,14 @@ use App\Contracts\Http\Requests\HasBaseAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Gate;
 
 class WatermarkAlbumRequest extends BaseApiRequest implements HasBaseAlbum
 {
-	use HasBaseAlbumTrait;
+	public protected(set) ?BaseAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

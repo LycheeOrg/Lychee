@@ -66,7 +66,7 @@ class AlbumChildrenController extends Controller
 
 	public function buckets(GetAlbumBucketsRequest $request): AlbumBucketResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -118,7 +118,7 @@ class AlbumChildrenController extends Controller
 
 	public function index(GetAlbumChildrenDataRequest $request): AlbumDataResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -167,7 +167,7 @@ class AlbumChildrenController extends Controller
 
 	public function rights(GetAlbumChildrenRightsRequest $request): AlbumRightsResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 

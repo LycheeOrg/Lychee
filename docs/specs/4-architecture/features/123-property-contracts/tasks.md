@@ -1,0 +1,84 @@
+# Feature 123 Tasks – Property Contracts
+
+_Status: In progress_  
+_Last updated: 2026-11-30_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+## Checklist
+
+- [x] T-123-01 – Spec approved, ADR-123-01, plan, tasks, analysis gate, FR-123-09 audit (F-123-09, S-123-08).  
+  _Intent:_ fold Q-123-01 A and Q-123-02 A into the spec, accept ADR-123-01, record the gate.  
+  _Verification commands:_ none (docs).  
+  _Notes:_ spec Appendix A.5 holds the audit.
+
+- [x] T-123-02 – `RequestContractsTest`, failing (F-123-01, F-123-02, S-123-01, S-123-02).  
+  _Intent:_ `tests/Unit/Http/Requests/RequestContractsTest.php` (extends `AbstractTestCase`): contracts declare properties and no methods; implementing requests expose them public and `protected(set)` or hooked; `Traits/` holds only the behaviour traits.  
+  _Verification commands:_  
+  - `php artisan test --filter=RequestContractsTest` (red until T-123-10)  
+  _Notes:_ 2026-11-30, 3 of 3 red for the intended reasons: 58 contract methods and 55 contracts without a property; no contract property to check yet (the method asserts at least one was checked, so it cannot pass vacuously); 53 extra traits. The violation lists shrink with each family increment.
+
+- [x] T-123-03 – `AbstractAlbumPropertiesTest`, failing (F-123-07, F-123-11, S-123-09, S-123-10, S-123-11).  
+  _Intent:_ `tests/Unit/Models/AbstractAlbumPropertiesTest.php`: `id`, `title` and `thumb` on `Album`, `TagAlbum`, `PersonAlbum` and a smart album; `TypeError` on a fresh `Album`; `fill`, dirty tracking, `newFromBuilder`, `ArrayAccess`, save and `serialize` unchanged.  
+  _Verification commands:_  
+  - `php artisan test --filter=AbstractAlbumPropertiesTest` (2 red until T-123-11, 5 green that must stay green)  
+  _Notes:_ 2026-11-30. Red: contract shape, `TypeError` on a fresh `Album`. Green and pinned: the 4 value tests (smart albums already answer through `MimicModel::__get()`) and the Eloquent behaviour test. `replicate()` and `attributesToArray()` are left out: both already throw on `Album` before this feature (spec S-123-11). The `Album` case sets an explicit `cover_id`, because the eager `thumb` relation reads the job-computed `auto_cover_id_*` columns.
+
+- [x] T-123-04 – Codemod script (F-123-03, F-123-08).  
+  _Intent:_ scratchpad script described in plan I3; dry run on the album family.  
+  _Verification commands:_ dry-run diff review.  
+  _Notes:_ 2026-11-30, `codemod123.py` (Python, scratchpad). Dry runs on all five families exit 0. They found 26 hand-written getters in 21 requests (spec A.1), which the script converts too, and `HasPublishedAtTrait`'s `private` properties. A getter `@return` that says more than the native type (`[]`, `<>`, `{}` or a description) is carried over as `@var` when the property has none (4 cases, settings and photo families). `PurchasableAlbumRequest` has no `@use` template argument, so it gets the bound `\App\Contracts\Models\AbstractAlbum`.
+
+- [x] T-123-05 – Album family (F-123-01..05, F-123-08, S-123-01, S-123-03, S-123-06).  
+  _Intent:_ `HasAbstractAlbum`, `HasBaseAlbum`, `HasAlbum`, `HasTagAlbum`, `HasPersonAlbum`, `HasAlbums`, `HasAlbumIds`, `HasParentAlbum`, `HasFromAlbum`, `HasTimelineAlbum`, `HasAlbumSortingCriterion`; 11 traits deleted (approved, Q-123-03 A).  
+  _Verification commands:_  
+  - `vendor/bin/php-cs-fixer fix`  
+  - `make phpstan`  
+  - `php artisan test --filter=<class>` for each test class of a controller whose call sites changed (list recorded in Notes)  
+  _Notes:_ 2026-11-30. `codemod123.py <repo> album --write`: 106 files, 11 traits deleted, 95 call sites, 6 hand-written getters converted (`GetAlbumBucketsRequest`, `BulkScanRequest`, `ScanPhotosRequest`, `SetAsCoverRequest`, `FullTreeUpdateRequest`, `GetSearchV3Request`). No call site left for PHPStan or by hand. php-cs-fixer fixed 15 files (import order), `make phpstan` clean. Tests, one namespace filter at a time: `Tests\Unit\Http\` (112 passed, 2 = `RequestContractsTest`, expected); Feature_v2 `Album|Photo|Search|Map|Embed|Frame|Statistics|RenamerRules|SmartAlbums|Maintenance|Admin|Tags|Gallery|BulkAlbumEdit|MoveGrant|Timeline` (872 passed); Feature_v3 `Album|Photo|Search|Map|Frame|Gallery|GalleryPassword|Timeline|Tags|Moderation|Maintenance|Insights` (801 passed); `Webshop|AssistedVision` (1027 passed); `ImageProcessing` (383 passed, 3 local-only: `ImportFromServerBrowseTest` from the empty untracked `tests/Frontend`, and 2 `PhotoZipUploadTest` cases that fail only on the local PHP 8.6 runtime and pass with `php8.4 artisan test --filter=PhotoZipUploadTest`).
+
+- [ ] T-123-06 – Photo family (F-123-01..05, F-123-08).  
+  _Intent:_ `HasPhoto`, `HasPhotos`, `HasPhotoIds`, `HasPhotoSortingCriterion`, `HasPhotoLayout`, `HasTimelinePhoto`, `HasSizeVariant`, `HasTakenAt`, `HasUploadDate`, `HasFromId`, `HasAspectRatioTrait`; 11 traits deleted.  
+  _Verification commands:_ as T-123-05.
+
+- [ ] T-123-07 – Album settings family (F-123-01..03, F-123-08).  
+  _Intent:_ `HasTitle`, `HasDescription`, `HasCopyright`, `HasLicense`, `HasHeaderFocus`, `HasTitleCustomization`, `HasDateScrubber`, `HasPublishedAt`, `HasIsPinned`, `HasCompactBoolean`; 10 traits deleted.  
+  _Verification commands:_ as T-123-05.
+
+- [ ] T-123-08 – Users and access family (F-123-01..03, F-123-08).  
+  _Intent:_ `HasUser`, `HasUsername`, `HasPassword`, `HasEmail`, `HasRole`, `HasQuotaKB`, `HasUserIds`, `HasUserGroup`, `HasUserGroupIds`, `HasOwnerId`, `HasAccessPermission`, `HasAccessPermissionResource`, `HasNote`; 13 traits deleted.  
+  _Verification commands:_ as T-123-05, plus `php artisan test --filter=AuthControllerTest`.  
+  _Notes:_ `AuthControllerTest` stubs `username()` and `password()` on 11 `Mockery::mock(LoginRequest::class)`; the codemod does not rewrite `shouldReceive()`. Set the two properties with `ReflectionProperty::setValue()` instead (plan, Assumptions & Risks).
+
+- [ ] T-123-09 – Tags, search, faces, configs family (F-123-01..03, F-123-08).  
+  _Intent:_ `HasName`, `HasTag`, `HasTags`, `HasSearchTokens`, `HasIsAnd`, `HasEditableConfigs`, `HasFace`, `HasPerson`; 8 traits deleted.  
+  _Verification commands:_ as T-123-05.
+
+- [ ] T-123-10 – Behaviour traits and `HasTerms` (F-123-06, F-123-10, S-123-04, S-123-07).  
+  _Intent:_ `$basket` (trait and 3 hand-written requests, non-null `Order` where guaranteed), `visitor_id` hook, `$viewport`; delete `HasTerms`.  
+  _Verification commands:_  
+  - `vendor/bin/php-cs-fixer fix`  
+  - `make phpstan`  
+  - `php artisan test --filter=RequestContractsTest` (green)  
+  - Shop, Map and statistics test classes (list in Notes)
+
+- [ ] T-123-11 – `AbstractAlbum` properties (F-123-07, F-123-11, S-123-09, S-123-10, S-123-11).  
+  _Intent:_ fresh-model review; hooks in `HasAbstractAlbumProperties`; `BaseSmartAlbum` `protected(set)` and `thumb` hook over `computeThumb()`; interface; 64 call sites; `get_photos()` out of the interface and the trait.  
+  _Verification commands:_  
+  - `vendor/bin/php-cs-fixer fix`  
+  - `make phpstan`  
+  - `php artisan test --filter=AbstractAlbumPropertiesTest` (green)  
+  - `php artisan test --filter=MetaTest`  
+  - album, smart album, tag album, person album, maintenance test classes (list in Notes)  
+  _Notes:_ `MetaTest` needs rewriting first: Mockery 1.6.15 cannot mock an interface that declares properties (fatal error), so the 4 `Mockery::mock(AbstractAlbum::class)` become `$this->createStub(AbstractAlbum::class)` with `PropertyHook::get('title')`, and the `get_photos` stubs go. Its `Album` mocks stub `get_title()`; with the hook, `title` reads `getAttribute()`, so stub that or use a real `Album` (plan, Assumptions & Risks).
+
+- [ ] T-123-12 – Docs and drift gate.  
+  _Intent:_ coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate in plan.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix --dry-run`, `make phpstan`.
+
+## Notes / TODOs
+
+- PHPStan does not analyse `tests/`: grep test call sites and run the tests.

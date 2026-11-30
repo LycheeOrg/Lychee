@@ -91,7 +91,7 @@ class SearchListingController extends Controller
 	{
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchAlbumsKey(
-			$this->scopeDigest($request, $request->albumSortingCriterion() !== null),
+			$this->scopeDigest($request, $request->album_sorting_criterion !== null),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
@@ -100,7 +100,7 @@ class SearchListingController extends Controller
 			$request->tokens(),
 			$request->origin(),
 			$user,
-			$request->albumSortingCriterion(),
+			$request->album_sorting_criterion,
 		));
 	}
 

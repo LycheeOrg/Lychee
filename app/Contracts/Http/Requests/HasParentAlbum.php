@@ -13,7 +13,7 @@ use App\Models\Album;
 interface HasParentAlbum
 {
 	/**
-	 * @return Album|null
+	 * @var Album|null
 	 */
-	public function parent_album(): ?Album;
+	public ?Album $parent_album { get; }
 }

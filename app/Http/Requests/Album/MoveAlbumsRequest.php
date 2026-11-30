@@ -13,21 +13,24 @@ use App\Contracts\Http\Requests\HasAlbums;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanMoveAlbumsTrait;
-use App\Http\Requests\Traits\HasAlbumsTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Collection;
 
 /**
  * @implements HasAlbums<Album>
  */
 class MoveAlbumsRequest extends BaseApiRequest implements HasAlbum, HasAlbums
 {
-	use HasAlbumTrait;
-	/** @phpstan-use HasAlbumsTrait<Album> */
-	use HasAlbumsTrait;
 	use AuthorizeCanMoveAlbumsTrait;
+
+	public protected(set) ?Album $album = null;
+
+	/**
+	 * @var Collection<int,Album>
+	 */
+	public protected(set) Collection $albums;
 
 	/**
 	 * {@inheritDoc}

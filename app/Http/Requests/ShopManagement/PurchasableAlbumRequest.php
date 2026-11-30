@@ -17,19 +17,23 @@ use App\DTO\PurchasableOptionCreate;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumsTrait;
 use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Models\Album;
 use App\Rules\DescriptionRule;
 use App\Rules\RandomIDRule;
 use App\Services\MoneyService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Enum;
 
 class PurchasableAlbumRequest extends BaseApiRequest implements HasAlbums, HasDescription
 {
-	use HasAlbumsTrait;
 	use HasDescriptionTrait;
+
+	/**
+	 * @var Collection<int,\App\Contracts\Models\AbstractAlbum>
+	 */
+	public protected(set) Collection $albums;
 
 	public ?string $notes;
 	/** @var PurchasableOptionCreate[] */
