@@ -60,7 +60,7 @@ _Last updated: 2026-11-30_
   _Verification commands:_ as T-123-05.
 
 - [ ] T-123-10 – Behaviour traits and `HasTerms` (F-123-06, F-123-10, S-123-04, S-123-07).  
-  _Intent:_ `$basket` (trait and 3 hand-written requests, non-null `Order` where guaranteed), `visitor_id` hook, `$viewport`; delete `HasTerms`.  
+  _Intent:_ `$basket` (trait and 3 hand-written requests, non-null `Order` in `FinalizeRequest` and `CancelRequest`), `$viewport`; `visitorId()` stays (Q-123-05), `RequestContractsTest` exempts `HasVisitorId`; delete `HasTerms`.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`  

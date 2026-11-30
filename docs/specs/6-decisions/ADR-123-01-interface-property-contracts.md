@@ -14,7 +14,7 @@ PHP 8.4 lets an interface declare a get-only property (`public ?Album $album { g
 ## Decision
 
 1. **Request contracts declare interface properties.** Each `Has*` contract declares `public <type> $<snake_name> { get; }`. Property names are the former backing-field names (FR-123-03).
-2. **Requests declare the properties inline** as `public protected(set) <type> $<snake_name>` in the class that sets them. The 53 pure-getter traits are deleted. Traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …) keep declaring the property they set; `visitor_id` becomes a virtual get hook.
+2. **Requests declare the properties inline** as `public protected(set) <type> $<snake_name>` in the class that sets them. The 53 pure-getter traits are deleted. Traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …) keep declaring the property they set. `HasVisitorIdTrait` keeps its `visitorId()` method, because three controllers use it too (Q-123-05, decided 2026-11-30 during T-123-10).
 3. **`AbstractAlbum` declares `id`, `title` and `thumb` as interface properties**; `get_photos()` leaves the interface.
    - Eloquent albums get them from `HasAbstractAlbumProperties` as virtual hooks over Eloquent's attribute API: `get => $this->getAttribute('id')` and `set(string $value) { $this->setAttribute('id', $value); }`, the same for `title`, and a get-only `thumb` that reads `getAttribute('thumb')`. Every other attribute keeps using `__get()`.
    - `BaseSmartAlbum` declares `id` and `title` as `public protected(set)`, and `thumb` as a backed `public protected(set) ?Thumb` whose get hook caches `computeThumb()`.

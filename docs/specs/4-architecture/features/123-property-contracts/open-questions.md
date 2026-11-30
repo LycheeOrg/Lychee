@@ -10,6 +10,7 @@ Open questions for [Feature 123](spec.md). Log every high- and medium-impact que
 | ~~Q-123-02~~ | 123 | High | `AbstractAlbum` `get_id()`/`get_title()`/`get_thumb()`: interface properties with hooks on Eloquent albums (A); `@property-read` on the interface, PHPStan only (B); keep the methods, drop only `get_photos()` (C) | Resolved (A, owner 2026-11-30, spec G3, FR-123-07, FR-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-03~~ | 123 | Medium | Approve deleting the 53 pure-getter traits and `HasTerms.php` at the exact paths listed in plan.md "Files to delete": approve all (A); approve, but delete only at the end in one increment (B); keep the files for now (C) | Resolved (A, owner 2026-11-30, plan "Files to delete") | 2026-11-30 | 2026-11-30 |
 | Q-123-04 | 123 | Medium | Request getters that no contract declares (90 trivial getters, 74 names, 54 requests, 117 call sites): convert them in Feature 123 as an extra increment (A); separate feature after 123 (B); keep them as methods (C) | Open | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-05~~ | 123 | Medium | `HasVisitorIdTrait` is also used by 3 controllers (plus an unused `use` in `AlbumController`), so the spec's hook on the request's own `ip()` cannot serve them: one hook on the current request (`request()`) for requests and controllers (A); hook on `$this` in requests, controllers compute the id through a shared static helper (B); hook on `$this` in requests, controllers keep a `visitorId()` method (C) | Resolved (owner 2026-11-30: none of the options; `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()`, spec FR-123-01, FR-123-06, S-123-07, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 
 ## Question Details
 
@@ -82,3 +83,21 @@ Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4
 **Option C: keep them as methods.**
 - Pros: no further change.
 - Cons: the mixed convention stays: `$request->album` next to `$request->mayUpload()`.
+
+### ~~Q-123-05~~ — `visitor_id` for the controllers that use `HasVisitorIdTrait`
+
+**Context.** Found on 2026-11-30 while preparing T-123-10. FR-123-06 turns `HasVisitorIdTrait::visitorId()` into `public string $visitor_id { get => … }`, "a get hook that hashes the request's own `ip()` and `userAgent()`". The trait is used by one request (`PhotoMetricsRequest`, `HasVisitorId`) and also by three controllers: `ZipController` (4 calls), `VueController` (2) and `AlbumHeadController` (1). `AlbumController` uses it with no call. That is why the trait reads `request()` and not `$this`: a controller has no `ip()`. The id is `hash('xxh64', ip . user agent)`, cached in a `?string` property; the metrics events (`AlbumDownload`, `PhotoDownload`, `PhotoShared`, `AlbumShared`, `AlbumVisit`, `PhotoVisit`, `PhotoFavourite`) store it.
+
+**Option A (recommended): one get hook on the current request, shared by requests and controllers.** The trait declares `public string $visitor_id { get => hash('xxh64', request()->ip() . request()->userAgent()); }` (virtual, no cache). The request reads `$request->visitor_id`, the controllers `$this->visitor_id`. `AlbumController` drops its unused `use`. FR-123-06 says "the current request" instead of "the request's own".
+- Pros: one definition of the id. Same values as today: a form request is built from the current request, so `request()` and `$this` give the same IP and user agent. Smallest change.
+- Cons: the three controllers gain a public virtual property. A trait in `Http/Requests/Traits` stays in use by controllers, as it is today.
+
+**Option B: the hook reads `$this` in requests. Controllers compute the id through a static helper that the hook also calls (for example `VisitorId::of(Request $request): string`).**
+- Pros: matches FR-123-06 as written. Controllers no longer use a request trait.
+- Cons: one more class. 7 controller call sites change to `VisitorId::of(request())` or `VisitorId::of($request)`.
+
+**Option C: the hook reads `$this` in requests. Controllers keep a `visitorId()` method from a controller-side trait.**
+- Pros: no public property on controllers.
+- Cons: two names and two copies of the hash expression for one value. They can drift apart, and metrics would then count one visitor twice.
+
+Owner answered on 2026-11-30: "This one stays as a trait and not a property hook." None of the options: `HasVisitorIdTrait` keeps `visitorId()` and the `HasVisitorId` contract keeps the method, the one contract `RequestContractsTest` exempts by name. Normative outcome: spec FR-123-01, FR-123-06, S-123-07, ADR-123-01 decision 2.

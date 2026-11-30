@@ -63,7 +63,7 @@ Run after T-123-12: check FR-123-01..11 against the code and tests (traceability
 8. **I8 – Tags, search, faces, configs family** (T-123-09): `HasName`, `HasTag`, `HasTags`, `HasSearchTokens`, `HasIsAnd`, `HasEditableConfigs`, `HasFace`, `HasPerson`.
    - _Steps for I4–I8:_ run the codemod for the family; fix the PHPStan `method.notFound` leftovers by hand; `php-cs-fixer`; run the test classes of the controllers whose call sites changed.
    - _Commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php artisan test --filter=RequestContractsTest` and the per-family classes listed in tasks.md.
-9. **I9 – Behaviour traits and dead contract** (T-123-10): `HasBasket` → `$basket` (trait plus `FinalizeRequest`, `CancelRequest`, `GetBasketRequest` with non-null `Order`); `HasVisitorId` → virtual `visitor_id` hook on `$this->ip()`/`$this->userAgent()`; `HasMapViewportTrait` → `public protected(set) MapViewport $viewport`; delete `HasTerms`. After this, `RequestContractsTest` is green.
+9. **I9 – Behaviour traits and dead contract** (T-123-10): `HasBasket` → `$basket` (trait plus `FinalizeRequest` and `CancelRequest` with non-null `Order`, and `GetBasketRequest` with `?Order`); `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()` (Q-123-05), so `RequestContractsTest` exempts `HasVisitorId` by name and `AlbumController` drops its unused `use`; `HasMapViewportTrait` → `public protected(set) MapViewport $viewport`; delete `HasTerms`. After this, `RequestContractsTest` is green.
 10. **I10 – `AbstractAlbum` properties** (T-123-11): review the fresh-model reads; hooks in `HasAbstractAlbumProperties` (and drop `get_photos()` and the `@property` lines for `id`, `title` and `thumb`); `BaseSmartAlbum` with `protected(set)` `id` and `title`, the `thumb` hook and `computeThumb()`, `forUser()` reset; interface; rewrite the 64 `get_id()`, `get_title()` and `get_thumb()` calls (`get_*` names are unique to `AbstractAlbum`, so a textual rewrite is safe; PHPStan confirms it). After this, `AbstractAlbumPropertiesTest` is green.
 11. **I11 – Docs and drift gate** (T-123-12): coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate.
 
@@ -134,10 +134,10 @@ Plus `app/Contracts/Http/Requests/HasTerms.php` in I9.
 | S-123-01 | I2, I4 / T-123-02, T-123-05 | `RequestContractsTest` (b); album tests |
 | S-123-02 | I2 / T-123-02 | `RequestContractsTest` (b) checks `protected(set)`; PHPStan `assign.propertyProtectedSet` |
 | S-123-03 | I4 / T-123-05 | PHP loads the `HasAbstractAlbum` → `HasAlbum` hierarchy; `make phpstan` |
-| S-123-04 | I9 / T-123-10 | `FinalizeRequest`, `CancelRequest`, `GetBasketRequest` declare non-null `Order $basket` against `?Order` |
+| S-123-04 | I9 / T-123-10 | `FinalizeRequest` and `CancelRequest` declare non-null `Order $basket` against `?Order` |
 | S-123-05 | I4–I8 | Properties keep their former defaults; no default added |
 | S-123-06 | I4 / T-123-05 | `@implements HasAlbums<Album>`; `make phpstan` |
-| S-123-07 | I9 / T-123-10 | Statistics / visitor tests |
+| S-123-07 | I9 / T-123-10 | Unchanged code (Q-123-05); metrics and zip tests |
 | S-123-08 | I1 / spec A.5 | Audit: no change needed |
 | S-123-09 | I2, I10 / T-123-03, T-123-11 | `AbstractAlbumPropertiesTest` |
 | S-123-10 | I2, I10 / T-123-03, T-123-11 | `AbstractAlbumPropertiesTest` |
