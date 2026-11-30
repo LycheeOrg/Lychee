@@ -10,6 +10,8 @@ namespace App\Actions\Album;
 
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
+use App\DTO\AlbumMergeResult;
+use App\DTO\ChildrenMoveResult;
 use App\Events\AlbumChildrenChanged;
 use App\Events\AlbumListingCacheFlushRequested;
 use App\Events\PhotoSaved;
@@ -42,17 +44,15 @@ class Merge
 	{
 		$origin_ids = $albums->pluck('id')->all();
 
-		/** @var array{0:string[],1:bool,2:bool} $outcome */
-		$outcome = DB::transaction(function () use ($target_album, $albums, $origin_ids): array {
-			$photos_ids = $this->photoIdsOf($origin_ids);
-			$this->moveLinks($photos_ids, $origin_ids, $target_album->id);
-			[$target_gains_children, $moved_descendants] = $this->moveChildren($target_album, $albums);
+		$outcome = DB::transaction(function () use ($target_album, $albums, $origin_ids): AlbumMergeResult {
+			$photo_ids = $this->photoIdsOf($origin_ids);
+			$this->moveLinks($photo_ids, $origin_ids, $target_album->id);
+			$children = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
 			(new SyncRecursiveNsfw())->do();
 
-			return [$photos_ids, $target_gains_children, $moved_descendants];
+			return new AlbumMergeResult($photo_ids, $children);
 		});
-		[$photos_ids, $target_gains_children, $moved_descendants] = $outcome;
 
 		// Re-linking photos via raw pivot writes above bypasses every photo-level
 		// model event, which the PersonAlbum "matching albums" cache (see
@@ -60,9 +60,9 @@ class Merge
 		// know a photo's containing albums changed. Dispatch a single batched
 		// PhotoSaved (precise, cheap eviction) rather than a coarse flush —
 		// merges are common enough that a global flush would defeat this cache.
-		PhotoSaved::dispatchIf($photos_ids !== [], $photos_ids);
-		AlbumListingCacheFlushRequested::dispatchIf($moved_descendants);
-		AlbumChildrenChanged::dispatchIf($target_gains_children, [$target_album->id]);
+		PhotoSaved::dispatchIf($outcome->photo_ids !== [], $outcome->photo_ids);
+		AlbumListingCacheFlushRequested::dispatchIf($outcome->children->moved_descendants);
+		AlbumChildrenChanged::dispatchIf($outcome->children->target_gains_children, [$target_album->id]);
 
 		// Now we delete the source albums
 		// We must use the special `Delete` action in order to not break the
@@ -119,9 +119,9 @@ class Merge
 	 *
 	 * @param Collection<int,Album> $albums
 	 *
-	 * @return array{0:bool,1:bool} whether the target gained children, and whether one of them has descendants
+	 * @return ChildrenMoveResult whether the target gained children, and whether one of them has descendants
 	 */
-	private function moveChildren(Album $target_album, Collection $albums): array
+	private function moveChildren(Album $target_album, Collection $albums): ChildrenMoveResult
 	{
 		$target_gains_children = false;
 		$moved_descendants = false;
@@ -138,6 +138,6 @@ class Merge
 			}
 		}
 
-		return [$target_gains_children, $moved_descendants];
+		return new ChildrenMoveResult($target_gains_children, $moved_descendants);
 	}
 }
