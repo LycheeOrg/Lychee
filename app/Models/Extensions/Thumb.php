@@ -75,7 +75,7 @@ class Thumb
 		try {
 			$photo_queryable = $photo_queryable->withOnly(['size_variants' => (fn ($r) => self::sizeVariantsFilter($r))]);
 
-			(new SortingDecorator($photo_queryable))
+			new SortingDecorator($photo_queryable)
 				->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
 				->orderPhotosBy($sorting->column, $sorting->order)
 				->applyOrdering();

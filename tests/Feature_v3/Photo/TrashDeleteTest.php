@@ -114,7 +114,7 @@ class TrashDeleteTest extends BaseApiWithDataTest
 		Bus::assertNotDispatched(RecomputePersonStatsJob::class);
 		Bus::assertNotDispatched(DeleteFaceEmbeddingsJob::class);
 
-		(new PurgeTrash())->run();
+		new PurgeTrash()->run();
 
 		Bus::assertDispatched(FileDeleterJob::class);
 		$this->assertDatabaseMissing('photos', ['id' => $this->photo1b->id]);

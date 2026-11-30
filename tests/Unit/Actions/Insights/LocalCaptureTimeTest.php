@@ -29,7 +29,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 {
 	public function testOffsetMovesTheDateAcrossTheYearBoundary(): void
 	{
-		$moment = (new LocalCaptureTime())->convert('2024-12-31 23:30:00', '+09:00');
+		$moment = new LocalCaptureTime()->convert('2024-12-31 23:30:00', '+09:00');
 
 		self::assertSame('2025-01-01', $moment->date);
 		self::assertSame(2025, $moment->year);
@@ -49,7 +49,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 
 	public function testMicrosecondsAreAccepted(): void
 	{
-		$moment = (new LocalCaptureTime())->convert('2025-03-10 10:15:00.123456', 'UTC');
+		$moment = new LocalCaptureTime()->convert('2025-03-10 10:15:00.123456', 'UTC');
 
 		self::assertSame('2025-03-10', $moment->date);
 		self::assertSame(10, $moment->hour);
@@ -57,7 +57,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 
 	public function testMissingTimezoneKeepsTheStoredTime(): void
 	{
-		$moment = (new LocalCaptureTime())->convert('2025-03-10 23:15:00', null);
+		$moment = new LocalCaptureTime()->convert('2025-03-10 23:15:00', null);
 
 		self::assertSame('2025-03-10', $moment->date);
 		self::assertSame(23, $moment->hour);
@@ -65,7 +65,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 
 	public function testUnknownTimezoneKeepsTheStoredTime(): void
 	{
-		$moment = (new LocalCaptureTime())->convert('2025-03-10 23:15:00', 'Mars/Olympus_Mons');
+		$moment = new LocalCaptureTime()->convert('2025-03-10 23:15:00', 'Mars/Olympus_Mons');
 
 		self::assertSame('2025-03-10', $moment->date);
 		self::assertSame(23, $moment->hour);
@@ -74,7 +74,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testWeekStartsOnMondayAcrossTheYearBoundary(): void
 	{
 		// Sunday 2027-01-03 belongs to ISO week 2026-W53, which starts on Monday 2026-12-28.
-		$moment = (new LocalCaptureTime())->convert('2027-01-03 12:00:00', 'UTC');
+		$moment = new LocalCaptureTime()->convert('2027-01-03 12:00:00', 'UTC');
 
 		self::assertSame('2026-12-28', $moment->week_start);
 		self::assertSame(6, $moment->weekday);
@@ -83,7 +83,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testWeekBefore1970(): void
 	{
 		// Wednesday 1969-12-31: negative timestamps must round towards the earlier day.
-		$moment = (new LocalCaptureTime())->convert('1969-12-31 12:00:00', 'UTC');
+		$moment = new LocalCaptureTime()->convert('1969-12-31 12:00:00', 'UTC');
 
 		self::assertSame('1969-12-31', $moment->date);
 		self::assertSame(2, $moment->weekday);
@@ -93,7 +93,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testPositiveOffsetStartsTheNextWeek(): void
 	{
 		// Sunday 2025-03-09 20:00 UTC is Monday 10:00 at +14:00.
-		$moment = (new LocalCaptureTime())->convert('2025-03-09 20:00:00', '+14:00');
+		$moment = new LocalCaptureTime()->convert('2025-03-09 20:00:00', '+14:00');
 
 		self::assertSame('2025-03-10', $moment->date);
 		self::assertSame(0, $moment->weekday);
@@ -104,7 +104,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testNegativeOffsetStaysInThePreviousWeek(): void
 	{
 		// Monday 2025-03-10 05:00 UTC is Sunday 17:00 at -12:00.
-		$moment = (new LocalCaptureTime())->convert('2025-03-10 05:00:00', '-12:00');
+		$moment = new LocalCaptureTime()->convert('2025-03-10 05:00:00', '-12:00');
 
 		self::assertSame('2025-03-09', $moment->date);
 		self::assertSame(6, $moment->weekday);
@@ -115,7 +115,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testHalfHourZoneMovesMinutesAndDate(): void
 	{
 		// India is +05:30: 18:45 UTC is 00:15 the next day.
-		$moment = (new LocalCaptureTime())->convert('2025-03-10 18:45:00', 'Asia/Kolkata');
+		$moment = new LocalCaptureTime()->convert('2025-03-10 18:45:00', 'Asia/Kolkata');
 
 		self::assertSame('2025-03-11', $moment->date);
 		self::assertSame(2025, $moment->year);
@@ -127,7 +127,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testOffsetBeyondFourteenHoursKeepsTheStoredTime(): void
 	{
 		// +15:00 would give 2026-01-01 00:30, outside the window of either year (Feature 108, FR-108-04).
-		$moment = (new LocalCaptureTime())->convert('2025-12-31 09:30:00', '+15:00');
+		$moment = new LocalCaptureTime()->convert('2025-12-31 09:30:00', '+15:00');
 
 		self::assertSame('2025-12-31', $moment->date);
 		self::assertSame(2025, $moment->year);
@@ -137,7 +137,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 	public function testLocalMeanTimeBeyondFourteenHoursKeepsTheStoredTime(): void
 	{
 		// Manila kept American dates (-15:56) until 1845.
-		$moment = (new LocalCaptureTime())->convert('1800-06-01 12:00:00', 'Asia/Manila');
+		$moment = new LocalCaptureTime()->convert('1800-06-01 12:00:00', 'Asia/Manila');
 
 		self::assertSame('1800-06-01', $moment->date);
 		self::assertSame(12, $moment->hour);
@@ -145,7 +145,7 @@ class LocalCaptureTimeTest extends AbstractTestCase
 
 	public function testFourteenHoursIsAValidOffset(): void
 	{
-		$moment = (new LocalCaptureTime())->convert('2025-06-01 12:00:00', 'Pacific/Kiritimati');
+		$moment = new LocalCaptureTime()->convert('2025-06-01 12:00:00', 'Pacific/Kiritimati');
 
 		self::assertSame('2025-06-02', $moment->date);
 		self::assertSame(2, $moment->hour);

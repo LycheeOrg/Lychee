@@ -47,7 +47,7 @@ class WriterTest extends AbstractTestCase
 			rating: 4,
 		);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
 		Process::assertRan(function (PendingProcess $process) {
 			$command = $process->command;
@@ -84,7 +84,7 @@ class WriterTest extends AbstractTestCase
 		$file = new NativeLocalFile(__FILE__);
 		$payload = new MetadataWritePayload(title: null, description: null, tags: [], rating: null);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
 		Process::assertRan(function (PendingProcess $process) {
 			$command = $process->command;
@@ -104,7 +104,7 @@ class WriterTest extends AbstractTestCase
 		$file = new NativeLocalFile(__FILE__);
 		$payload = new MetadataWritePayload(title: null, description: null, tags: [], rating: null);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
 		Process::assertRan(function (PendingProcess $process) {
 			$command = $process->command;
@@ -126,7 +126,7 @@ class WriterTest extends AbstractTestCase
 		$file = new NativeLocalFile(__FILE__);
 		$payload = new MetadataWritePayload(title: null, description: null, tags: [], rating: null);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
 		Process::assertRan(function (PendingProcess $process) {
 			$command = $process->command;
@@ -155,7 +155,7 @@ class WriterTest extends AbstractTestCase
 		$file = new NativeLocalFile(__FILE__);
 		$payload = new MetadataWritePayload(title: $dangerous, description: null, tags: [$dangerous], rating: null);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
 		Process::assertRan(function (PendingProcess $process) use ($dangerous) {
 			$command = $process->command;
@@ -184,7 +184,7 @@ class WriterTest extends AbstractTestCase
 		$file = new NativeLocalFile(__FILE__);
 		$payload = new MetadataWritePayload(title: 'x', description: null, tags: [], rating: null);
 
-		(new Writer())->embed($file, $payload, '');
+		new Writer()->embed($file, $payload, '');
 
 		Process::assertRan(function (PendingProcess $process) {
 			self::assertSame('exiftool', $process->command[0]);
@@ -204,6 +204,6 @@ class WriterTest extends AbstractTestCase
 
 		$this->expectException(ExternalComponentFailedException::class);
 
-		(new Writer())->embed($file, $payload, self::EXIFTOOL_PATH);
+		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 	}
 }

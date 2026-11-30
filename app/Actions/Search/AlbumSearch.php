@@ -59,7 +59,7 @@ class AlbumSearch
 
 		$sorting = AlbumSortingCriterion::createDefault();
 
-		return (new SortingDecorator($album_query))
+		return new SortingDecorator($album_query)
 			->orderBy($sorting->column, $sorting->order)
 			->get();
 	}
@@ -88,7 +88,7 @@ class AlbumSearch
 
 		$sorting ??= AlbumSortingCriterion::createDefault();
 
-		return (new SortingDecorator($album_query))
+		return new SortingDecorator($album_query)
 			->orderBy($sorting->column, $sorting->order)
 			->get();
 	}
@@ -165,7 +165,7 @@ class AlbumSearch
 			if ($token->modifier !== null && !array_key_exists($token->modifier->value, $strategies)) {
 				continue;
 			}
-			$strategy = $strategies[$token->modifier?->value ?? ''];
+			$strategy = $strategies[$token->modifier->value ?? ''];
 			$strategy->apply($query, $token);
 			$applied = true;
 		}

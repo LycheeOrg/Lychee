@@ -69,7 +69,7 @@ class AlbumTagController extends Controller
 	private function queryTags(?User $user, AlbumSortingCriterion $sorting): AlbumCategoryResource
 	{
 		$query = $this->album_query_policy->applyVisibilityFilter(TagAlbum::query(), $user);
-		(new SortingDecorator($query))->orderBy($sorting->column->fallbackForCategoryAlbumListing(), $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($sorting->column->fallbackForCategoryAlbumListing(), $sorting->order)->applyOrdering();
 
 		$rows = $query
 			->select(['tag_albums.id', 'base_albums.title', 'tag_albums.cover_id', 'base_albums.owner_id', 'computed_access_permissions.password'])

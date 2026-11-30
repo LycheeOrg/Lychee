@@ -39,7 +39,7 @@ class UploadTrackToS3JobTest extends AbstractTestCase
 		$track = Track::factory()->for_album($album)->create(['file_name' => 'tracks/foo.gpx']);
 		Storage::disk(StorageDiskType::LOCAL->value)->put($track->file_name, 'gpx-data');
 
-		(new UploadTrackToS3Job($track, $user->id))->handle();
+		new UploadTrackToS3Job($track, $user->id)->handle();
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($track->file_name);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($track->file_name);

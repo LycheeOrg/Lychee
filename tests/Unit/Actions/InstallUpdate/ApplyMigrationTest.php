@@ -35,7 +35,7 @@ class ApplyMigrationTest extends AbstractTestCase
 	{
 		$this->mockPipeline(['Migrating: 2026_10_03_000002_remove_online_update_configs']);
 
-		$result = (new ApplyMigration())->run();
+		$result = new ApplyMigration()->run();
 
 		$this->assertEquals(['Migrating: 2026_10_03_000002_remove_online_update_configs'], $result);
 	}
@@ -48,7 +48,7 @@ class ApplyMigrationTest extends AbstractTestCase
 			"\033[1;33;44mBold yellow on blue\033[0m",
 		]);
 
-		$result = (new ApplyMigration())->run();
+		$result = new ApplyMigration()->run();
 
 		$this->assertEquals(['Migrating', 'Red text on black background', 'Bold yellow on blue'], $result);
 	}
@@ -57,7 +57,7 @@ class ApplyMigrationTest extends AbstractTestCase
 	{
 		$this->mockPipeline([]);
 
-		$this->assertEmpty((new ApplyMigration())->run());
+		$this->assertEmpty(new ApplyMigration()->run());
 	}
 
 	/**

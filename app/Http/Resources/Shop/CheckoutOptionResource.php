@@ -37,7 +37,7 @@ class CheckoutOptionResource extends Data
 		$this->terms_url = request()->configs()->getValueAsString('webshop_terms_url');
 		$this->privacy_url = request()->configs()->getValueAsString('webshop_privacy_url');
 		$this->is_lycheeorg_disclaimer_enabled = request()->configs()->getValueAsBool('webshop_lycheeorg_disclaimer_enabled');
-		$this->payment_providers = (new OmnipayFactory())->get_supported_providers();
+		$this->payment_providers = new OmnipayFactory()->get_supported_providers();
 
 		$this->mollie_profile_id = config('omnipay.Mollie.profileId', '');
 		// Disable Stripe. It is not working yet, maybe later.

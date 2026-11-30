@@ -75,7 +75,7 @@ class Cleaning extends Controller
 			// @codeCoverageIgnoreEnd
 		}
 
-		if (!(new \FilesystemIterator($request->path()))->valid()) {
+		if (!new \FilesystemIterator($request->path())->valid()) {
 			// @codeCoverageIgnoreStart
 			// This should not happen. path is very constrained by Lychee config.
 			$cleaning_state->is_not_empty = false;

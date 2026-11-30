@@ -92,7 +92,7 @@ trait ResolvesSizeVariantAssetTrait
 			}
 		}
 
-		throw (new ModelNotFoundException())->setModel(SizeVariant::class);
+		throw new ModelNotFoundException()->setModel(SizeVariant::class);
 	}
 
 	/**
@@ -144,6 +144,6 @@ trait ResolvesSizeVariantAssetTrait
 			return false;
 		}
 
-		return (new TemporaryLinkSigner())->verify($this->mac);
+		return new TemporaryLinkSigner()->verify($this->mac);
 	}
 }

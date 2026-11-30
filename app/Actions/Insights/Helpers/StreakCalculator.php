@@ -88,7 +88,7 @@ final class StreakCalculator
 
 	private static function dayIndex(string $date): int
 	{
-		return intdiv((new DateTimeImmutable($date . ' 00:00:00', new \DateTimeZone('UTC')))->getTimestamp(), self::SECONDS_PER_DAY);
+		return intdiv(new DateTimeImmutable($date . ' 00:00:00', new \DateTimeZone('UTC'))->getTimestamp(), self::SECONDS_PER_DAY);
 	}
 
 	private static function date(int $day): string

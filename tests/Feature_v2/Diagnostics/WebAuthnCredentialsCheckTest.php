@@ -48,15 +48,15 @@ class WebAuthnCredentialsCheckTest extends BaseApiWithDataTest
 
 	public function testReadableCredentialsAddNothing(): void
 	{
-		$this->insertRow('readable', Crypt::encryptString(Base64UrlSafe::encodeUnpadded((new SoftAuthenticator())->cosePublicKey())));
+		$this->insertRow('readable', Crypt::encryptString(Base64UrlSafe::encodeUnpadded(new SoftAuthenticator()->cosePublicKey())));
 
 		self::assertEmpty($this->runCheck());
 	}
 
 	public function testUnreadableCredentialsAreCounted(): void
 	{
-		$this->insertRow('readable', Crypt::encryptString(Base64UrlSafe::encodeUnpadded((new SoftAuthenticator())->cosePublicKey())));
-		$this->insertRow('other-app-key', (new Encrypter(random_bytes(32), 'aes-256-cbc'))->encryptString('anything'));
+		$this->insertRow('readable', Crypt::encryptString(Base64UrlSafe::encodeUnpadded(new SoftAuthenticator()->cosePublicKey())));
+		$this->insertRow('other-app-key', new Encrypter(random_bytes(32), 'aes-256-cbc')->encryptString('anything'));
 		$this->insertRow('still-pem', Crypt::encryptString(WebAuthnCredentialMigrationTest::FIXTURE_PEM));
 
 		$result = $this->runCheck();
@@ -84,7 +84,7 @@ class WebAuthnCredentialsCheckTest extends BaseApiWithDataTest
 	{
 		$data = [];
 
-		return (new WebAuthnCredentialsCheck())->handle($data, fn (array $data) => $data);
+		return new WebAuthnCredentialsCheck()->handle($data, fn (array $data) => $data);
 	}
 
 	private function insertRow(string $id, string $public_key): void

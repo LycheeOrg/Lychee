@@ -100,7 +100,7 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 			);
 
 		$sorting = $albums[0]->getEffectivePhotoSorting();
-		(new SortingDecorator($this->getRelationQuery()))
+		new SortingDecorator($this->getRelationQuery())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();
 	}

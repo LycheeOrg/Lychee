@@ -41,7 +41,7 @@ class RecomputeAllAlbumBucketsJobTest extends BasePrecomputingTest
 		DB::table('albums')->update(['bucket_key' => 'stale']);
 
 		Event::fake([AlbumListingCacheFlushRequested::class]);
-		(new RecomputeAllAlbumBucketsJob())->handle();
+		new RecomputeAllAlbumBucketsJob()->handle();
 
 		$this->assertSame('2021-01-01', $root->fresh()->bucket_key);
 		$this->assertSame('2022-07-01', $child->fresh()->bucket_key);

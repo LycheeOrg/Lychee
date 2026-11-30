@@ -164,7 +164,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	 */
 	protected function resolveUserId(): int
 	{
-		return $this->resolveUser()?->id ?? 0;
+		return $this->resolveUser()->id ?? 0;
 	}
 
 	/**
@@ -181,7 +181,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			$sorting = PhotoSortingCriterion::createDefault();
 
 			/** @var \Illuminate\Pagination\LengthAwarePaginator<int,\App\Models\Photo> $photos */
-			$photos = (new SortingDecorator($this->photos()))
+			$photos = new SortingDecorator($this->photos())
 				->orderPhotosBy($sorting->column, $sorting->order)
 				->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));
 			$this->photos = $photos;

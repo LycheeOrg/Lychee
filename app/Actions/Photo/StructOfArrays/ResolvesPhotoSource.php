@@ -203,6 +203,6 @@ trait ResolvesPhotoSource
 		if ($scheme->isBucketable()) {
 			$scheme->orderRows($query, $this->bucketIdSql($album, $scheme), $sorting->order);
 		}
-		(new SortingDecorator($query))->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
 	}
 }

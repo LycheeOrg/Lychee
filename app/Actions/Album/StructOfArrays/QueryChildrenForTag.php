@@ -45,7 +45,7 @@ class QueryChildrenForTag
 		// order by the same instance-wide default v2's paginated listing already
 		// uses for this type.
 		$default_sorting = AlbumSortingCriterion::createDefault();
-		(new SortingDecorator($query))->orderBy($default_sorting->column, $default_sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($default_sorting->column, $default_sorting->order)->applyOrdering();
 
 		return $this->build_album_data_resource->do($query, $user);
 	}

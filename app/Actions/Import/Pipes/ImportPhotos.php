@@ -85,8 +85,8 @@ class ImportPhotos implements ImportPipe
 
 		// Dispatch recompute jobs for the album after importing photos
 		if ($node->album !== null) {
-			$this->state->job_bus[] = new RecomputeAlbumSizeJob($node->album?->id);
-			$this->state->job_bus[] = new RecomputeAlbumStatsJob($node->album?->id);
+			$this->state->job_bus[] = new RecomputeAlbumSizeJob($node->album->id);
+			$this->state->job_bus[] = new RecomputeAlbumStatsJob($node->album->id);
 		}
 	}
 

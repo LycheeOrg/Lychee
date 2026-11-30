@@ -52,7 +52,7 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 
 	private function recompute(Album $album): void
 	{
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 	}
 
 	// ── Flag gate ─────────────────────────────────────────────────

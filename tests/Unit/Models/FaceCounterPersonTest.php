@@ -212,6 +212,6 @@ class FaceCounterPersonTest extends AbstractTestCase
 	private function recount(Person ...$others): void
 	{
 		$person_ids = array_map(fn (Person $p) => $p->id, [$this->person, ...$others]);
-		(new RecountFaceCounters())->forPersons($person_ids);
+		new RecountFaceCounters()->forPersons($person_ids);
 	}
 }

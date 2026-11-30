@@ -106,7 +106,7 @@ class DeleteTest extends AbstractTestCase
 		$delete_action = new Delete();
 		$delete_action->do([$album_x->id]);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
-		(new PurgeTrash())->run();
+		new PurgeTrash()->run();
 
 		// Verify X album is deleted
 		$this->assertDatabaseMissing('albums', ['id' => $album_x->id]);
@@ -161,7 +161,7 @@ class DeleteTest extends AbstractTestCase
 		$tag_album_1 = TagAlbum::factory()->owned_by($user)->create();
 		$tag_album_2 = TagAlbum::factory()->owned_by($user)->create();
 
-		(new Delete())->do([$tag_album_1->id, $tag_album_2->id]);
+		new Delete()->do([$tag_album_1->id, $tag_album_2->id]);
 
 		$this->assertDatabaseMissing('tag_albums', ['id' => $tag_album_1->id]);
 		$this->assertDatabaseMissing('tag_albums', ['id' => $tag_album_2->id]);
@@ -181,7 +181,7 @@ class DeleteTest extends AbstractTestCase
 		$person_album->is_and = true;
 		$person_album->save();
 
-		(new Delete())->do([$person_album->id]);
+		new Delete()->do([$person_album->id]);
 
 		$this->assertDatabaseMissing('person_albums', ['id' => $person_album->id]);
 		Event::assertDispatched(BaseAlbumRemoved::class, fn (BaseAlbumRemoved $e) => in_array($person_album->id, $e->base_album_ids, true));
@@ -196,7 +196,7 @@ class DeleteTest extends AbstractTestCase
 		$regular_album = Album::factory()->children_of($parent_album)->owned_by($user)->create();
 		$tag_album = TagAlbum::factory()->owned_by($user)->create();
 
-		(new Delete())->do([$regular_album->id, $tag_album->id]);
+		new Delete()->do([$regular_album->id, $tag_album->id]);
 
 		$this->assertDatabaseMissing('albums', ['id' => $regular_album->id]);
 		$this->assertDatabaseMissing('tag_albums', ['id' => $tag_album->id]);
@@ -225,7 +225,7 @@ class DeleteTest extends AbstractTestCase
 			['album_id' => $smart_album_id, 'user_id' => $user->id, 'photo_id' => $kept_photo->id],
 		]);
 
-		(new Delete())->do([$deleted->id]);
+		new Delete()->do([$deleted->id]);
 
 		$this->assertDatabaseMissing('album_user_thumbs', ['photo_id' => $trashed_photo->id]);
 		$this->assertDatabaseHas('album_user_thumbs', ['album_id' => $smart_album_id, 'photo_id' => $kept_photo->id]);

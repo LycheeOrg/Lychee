@@ -30,16 +30,6 @@ return new class() extends Migration {
 	}
 
 	/**
-	 * Outputs a warning.
-	 *
-	 * @param string $msg the message
-	 */
-	private function printWarning(string $msg): void
-	{
-		$this->msgSection->writeln('<comment>Warning:</comment> ' . $msg);
-	}
-
-	/**
 	 * Outputs an informational message.
 	 *
 	 * @param string $msg the message

@@ -254,7 +254,7 @@ class LandingPageResource extends Data
 		} catch (\Throwable $e) {
 			// Graceful fallback - log error but don't break landing page
 			Log::notice('Landing background resolution failed', [
-				'mode' => $mode?->value,
+				'mode' => $mode->value,
 				'value' => $value,
 				'error' => $e->getMessage(),
 			]);
@@ -290,7 +290,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()?->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
 	}
 
 	/**
@@ -312,7 +312,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()?->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
 	}
 
 	/**
@@ -352,7 +352,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()?->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
 	}
 
 	/**
@@ -390,6 +390,6 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()?->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
 	}
 }

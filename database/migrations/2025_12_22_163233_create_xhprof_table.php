@@ -46,11 +46,9 @@ class CreateXHProfTable extends Migration
 			$table->index(['server name', 'timestamp']);
 		});
 
-		if (DB::connection()->getDriverName() === 'mysql') {
-			DB::statement('ALTER TABLE details MODIFY COLUMN `perfdata` LONGBLOB');
-			DB::statement('ALTER TABLE details MODIFY COLUMN `cookie` LONGBLOB');
-			DB::statement('ALTER TABLE details MODIFY COLUMN `post` LONGBLOB');
-		}
+		DB::statement('ALTER TABLE details MODIFY COLUMN `perfdata` LONGBLOB');
+		DB::statement('ALTER TABLE details MODIFY COLUMN `cookie` LONGBLOB');
+		DB::statement('ALTER TABLE details MODIFY COLUMN `post` LONGBLOB');
 	}
 
 	/**

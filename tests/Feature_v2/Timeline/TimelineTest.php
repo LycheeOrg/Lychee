@@ -57,6 +57,10 @@ class TimelineTest extends BaseApiWithDataTest
 		$response = $this->getJsonWithData('Timeline::dates', ['photoId' => $this->photo1->id]);
 		$this->assertOk($response);
 
+		// Opening the timeline at a date pages through countYoungerFromDate().
+		$response = $this->getJsonWithData('Timeline', ['date' => '2021-01-01']);
+		$this->assertOk($response);
+
 		$response = $this->getJson('Timeline::init');
 		$this->assertOk($response);
 		$response->assertJson([

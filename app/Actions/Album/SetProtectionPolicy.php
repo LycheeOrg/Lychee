@@ -40,7 +40,7 @@ class SetProtectionPolicy
 		$album->is_nsfw = $protection_policy->is_nsfw;
 		$album->save();
 		if ($album instanceof Album && $is_nsfw_changed) {
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 		}
 
 		$active_permissions = $album->public_permissions();

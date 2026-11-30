@@ -9,7 +9,6 @@
 namespace App\Assets;
 
 use App\Enum\SizeVariantType;
-use App\Exceptions\InsufficientEntropyException;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Models\Photo;
 use App\Models\SizeVariant;
@@ -61,7 +60,7 @@ class WatermarkGroupedWithRandomSuffixNamingStrategy extends SizeVariantGroupedW
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @throws InsufficientEntropyException
+	 * @throws LycheeLogicException
 	 */
 	final public function setPhoto(?Photo $photo): void
 	{

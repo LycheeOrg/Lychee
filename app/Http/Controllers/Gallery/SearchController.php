@@ -54,7 +54,7 @@ class SearchController extends Controller
 		$photo_sorting = $request->photoSortingCriterion() ?? new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::ASC);
 
 		/** @disregard P1013 Undefined method withQueryString() (stupid intelephense) */
-		$photo_results = (new SortingDecorator($photo_search->sqlQuery($tokens, $album)))
+		$photo_results = new SortingDecorator($photo_search->sqlQuery($tokens, $album))
 			->orderBy($photo_sorting->column, $photo_sorting->order)
 			->paginate($request->configs()->getValueAsInt('search_result_limit'));
 

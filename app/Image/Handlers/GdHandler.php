@@ -326,7 +326,6 @@ class GdHandler extends BaseImageHandler
 				0, 1, 3, 6, 8 => 0,
 				2, 7, 5 => IMG_FLIP_HORIZONTAL,
 				4 => IMG_FLIP_VERTICAL,
-				default => throw new ImageProcessingException('Image orientation out of range'),
 			};
 
 			if ($angle !== 0) {

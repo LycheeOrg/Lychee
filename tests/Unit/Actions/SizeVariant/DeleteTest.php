@@ -302,7 +302,7 @@ class DeleteTest extends AbstractTestCase
 			'title' => $photo->title,
 		]);
 
-		(new Delete())->do($size_variants->pluck('id')->all());
+		new Delete()->do($size_variants->pluck('id')->all());
 
 		$this->assertDatabaseHas('size_variants', ['id' => $sold->id, 'photo_id' => null]);
 		$queued = Bus::dispatched(FileDeleterJob::class)

@@ -437,6 +437,7 @@ class Handler extends ExceptionHandler
 
 		try {
 			Log::log($severity->value, $msg);
+			// @phpstan-ignore catch.neverThrown (Monolog's StreamHandler throws it when the log file cannot be opened or written, the Log facade does not declare it)
 		} catch (\UnexpectedValueException $e2) {
 			throw new NoWriteAccessOnLogsExceptions($e2);
 			// abort(507, 'Could not write in the logs. Check that storage/logs/ and containing files have proper permissions.');
@@ -575,7 +576,7 @@ class Handler extends ExceptionHandler
 
 		for ($idx = $offset + 1; $idx < count($backtrace); $idx++) {
 			$class = $backtrace[$idx]['class'] ?? '';
-			$function = $backtrace[$idx]['function'] ?? '';
+			$function = $backtrace[$idx]['function'];
 			// If this frame is part of our own code, we are done.
 			if (str_contains($file, $this->appPath)) {
 				break;

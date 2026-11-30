@@ -62,7 +62,7 @@ class ApplyNsfwAlbumSensitivityJob implements ShouldQueue
 			Log::info("ApplyNsfwAlbumSensitivityJob: marked album {$album_id} as NSFW.");
 		}
 
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 
 		AlbumSaved::dispatchIf($saved_album_ids !== [], $saved_album_ids, $saved_parent_ids);
 	}

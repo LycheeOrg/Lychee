@@ -35,11 +35,11 @@ trait HasReporterTrait
 			return;
 		}
 
-		$msg_section = (new ConsoleOutput())->section();
+		$msg_section = new ConsoleOutput()->section();
 		$msg_section->writeln($report->toCLIString());
 		$report->log();
 
-		if ($report instanceof ImportEventReport && $report->getException() !== null) {
+		if ($report->getException() !== null) {
 			Handler::reportSafely($report->getException());
 		}
 	}

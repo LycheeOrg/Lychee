@@ -481,7 +481,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		try {
 			$handler->save($target);
 			$this->assertIsJxl(file_get_contents($target->getRealPath()));
-			$difference = (new \Imagick($target->getRealPath()))
+			$difference = new \Imagick($target->getRealPath())
 				->compareImages(new \Imagick(base_path(TestConstants::SAMPLE_FILE_PNG)), \Imagick::METRIC_ABSOLUTEERRORMETRIC);
 			self::assertEquals(0.0, $difference[1]);
 		} finally {

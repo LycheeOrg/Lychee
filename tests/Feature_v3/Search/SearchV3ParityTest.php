@@ -179,8 +179,8 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 		}
 
 		self::assertSame(
-			(new \DateTimeImmutable($expected))->getTimestamp(),
-			(new \DateTimeImmutable($actual))->getTimestamp(),
+			new \DateTimeImmutable($expected)->getTimestamp(),
+			new \DateTimeImmutable($actual)->getTimestamp(),
 			$message
 		);
 	}

@@ -93,8 +93,6 @@ class PhotoFactory extends Factory
 			$photo->fresh();
 			$photo->load('palette');
 		});
-
-		return $this;
 	}
 
 	/**

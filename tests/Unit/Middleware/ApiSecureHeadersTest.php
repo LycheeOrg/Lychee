@@ -101,9 +101,9 @@ class ApiSecureHeadersTest extends AbstractTestCase
 	 */
 	private function handle(Response|JsonResponse $response): array
 	{
-		$returned = (new ApiSecureHeaders())->handle(Request::create('/api/v2/Albums'), fn () => $response);
+		$returned = new ApiSecureHeaders()->handle(Request::create('/api/v2/Albums'), fn () => $response);
 		self::assertSame($response, $returned);
 
-		return (new SecureHeaders(config('secure-headers')))->headers();
+		return new SecureHeaders(config('secure-headers'))->headers();
 	}
 }

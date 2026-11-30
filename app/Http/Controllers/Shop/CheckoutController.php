@@ -114,7 +114,7 @@ class CheckoutController extends Controller
 			$order,
 			$return_url,
 			$cancel_url,
-			$request->additional_data ?? []
+			$request->additional_data
 		);
 
 		if ($result->is_success && !$result->is_redirect) {
@@ -134,7 +134,7 @@ class CheckoutController extends Controller
 			is_success: $result->is_success,
 			is_redirect: $result->is_redirect,
 			redirect_url: $result->redirect_url,
-			message: $result->message ?? '',
+			message: $result->message,
 			order: OrderResource::fromModel($order),
 		);
 	}

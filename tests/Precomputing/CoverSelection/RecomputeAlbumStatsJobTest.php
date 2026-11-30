@@ -281,8 +281,8 @@ class RecomputeAlbumStatsJobTest extends BasePrecomputingTest
 		$photo2->albums()->attach($child2->id);
 
 		// Compute children first
-		(new RecomputeAlbumStatsJob($child1->id))->handle();
-		(new RecomputeAlbumStatsJob($child2->id))->handle();
+		new RecomputeAlbumStatsJob($child1->id)->handle();
+		new RecomputeAlbumStatsJob($child2->id)->handle();
 
 		// Then compute parent
 		$job = new RecomputeAlbumStatsJob($parent->id);

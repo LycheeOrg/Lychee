@@ -73,7 +73,7 @@ class ImportImageJob implements ShouldQueue
 		// Set up our new history record.
 		$this->history = new JobHistory();
 		$this->history->owner_id = $this->intended_owner_id;
-		$this->history->job = Str::limit(sprintf('Process Image: %s added to %s.', basename($this->file_path), $album?->title ?? 'root'), 200);
+		$this->history->job = Str::limit(sprintf('Process Image: %s added to %s.', basename($this->file_path), $album->title ?? 'root'), 200);
 		$this->history->status = JobStatus::READY;
 		$this->history->save();
 	}

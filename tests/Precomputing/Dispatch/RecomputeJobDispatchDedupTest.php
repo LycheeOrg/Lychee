@@ -221,8 +221,8 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 
 		Queue::fake();
 
-		(new $class($child1->id))->handle();
-		(new $class($child2->id))->handle();
+		new $class($child1->id)->handle();
+		new $class($child2->id)->handle();
 
 		Queue::assertPushed($class, 1);
 		Queue::assertPushed($class, fn ($job) => $job->album_id === $parent->id);

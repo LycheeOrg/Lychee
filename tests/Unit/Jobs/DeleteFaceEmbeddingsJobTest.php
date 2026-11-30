@@ -31,7 +31,7 @@ class DeleteFaceEmbeddingsJobTest extends AbstractTestCase
 		$service = \Mockery::mock(FacialRecognitionService::class);
 		$service->shouldNotReceive('isConfigured');
 
-		(new DeleteFaceEmbeddingsJob([]))->handle($service);
+		new DeleteFaceEmbeddingsJob([])->handle($service);
 		self::assertTrue(true);
 	}
 
@@ -42,7 +42,7 @@ class DeleteFaceEmbeddingsJobTest extends AbstractTestCase
 
 		Log::shouldReceive('warning')->once()->with('DeleteFaceEmbeddingsJob: AI Vision service not configured.');
 
-		(new DeleteFaceEmbeddingsJob(['face-1']))->handle($service);
+		new DeleteFaceEmbeddingsJob(['face-1'])->handle($service);
 		self::assertTrue(true);
 	}
 
@@ -58,7 +58,7 @@ class DeleteFaceEmbeddingsJobTest extends AbstractTestCase
 
 		Log::shouldReceive('warning')->once()->with('DeleteFaceEmbeddingsJob: /embeddings DELETE returned HTTP 500.', ['face_ids' => ['face-1']]);
 
-		(new DeleteFaceEmbeddingsJob(['face-1']))->handle($service);
+		new DeleteFaceEmbeddingsJob(['face-1'])->handle($service);
 		self::assertTrue(true);
 	}
 
@@ -73,7 +73,7 @@ class DeleteFaceEmbeddingsJobTest extends AbstractTestCase
 
 		Log::shouldReceive('warning')->never();
 
-		(new DeleteFaceEmbeddingsJob(['face-1']))->handle($service);
+		new DeleteFaceEmbeddingsJob(['face-1'])->handle($service);
 		self::assertTrue(true);
 	}
 
@@ -85,7 +85,7 @@ class DeleteFaceEmbeddingsJobTest extends AbstractTestCase
 
 		Log::shouldReceive('warning')->once()->with('DeleteFaceEmbeddingsJob: request failed: connection refused', ['face_ids' => ['face-1']]);
 
-		(new DeleteFaceEmbeddingsJob(['face-1']))->handle($service);
+		new DeleteFaceEmbeddingsJob(['face-1'])->handle($service);
 		self::assertTrue(true);
 	}
 }

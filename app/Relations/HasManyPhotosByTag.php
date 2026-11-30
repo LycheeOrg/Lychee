@@ -134,7 +134,7 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 
 		$this->getRelationQuery()->whereIn('photos.id', $ids_query);
 		$sorting = $album->getEffectivePhotoSorting();
-		(new SortingDecorator($this->getRelationQuery()))
+		new SortingDecorator($this->getRelationQuery())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();
 	}

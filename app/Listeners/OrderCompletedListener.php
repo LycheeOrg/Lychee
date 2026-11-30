@@ -181,7 +181,7 @@ class OrderCompletedListener
 			$all_items_delivered = $all_items_delivered && $variant !== null;
 
 			// Link the order item to the size variant for download access
-			$item->size_variant_id = $variant?->id ?? null;
+			$item->size_variant_id = $variant->id ?? null;
 			$item->save();
 		}
 

@@ -71,7 +71,7 @@ class LandingFeaturedContentResource extends Data
 	private function applyThumb(?SizeVariants $size_variants): void
 	{
 		$variant = $size_variants?->getSmall() ?? $size_variants?->getThumb();
-		$this->thumb_url = $variant?->url ?? self::FALLBACK_IMAGE;
+		$this->thumb_url = $variant->url ?? self::FALLBACK_IMAGE;
 		$this->thumb_url_2x = $size_variants?->getSmall2x()?->url;
 		$this->width = $variant?->width;
 		$this->height = $variant?->height;

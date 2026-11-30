@@ -49,7 +49,7 @@ class AlbumDeleteTrackTest extends BaseApiWithDataTest
 			'file_name' => 'tracks/s3-2.gpx',
 		]);
 
-		(new Delete())->do([$this->album1->id]);
+		new Delete()->do([$this->album1->id]);
 
 		Bus::assertDispatched(
 			FileDeleterJob::class,
@@ -79,7 +79,7 @@ class AlbumDeleteTrackTest extends BaseApiWithDataTest
 		// from the unrelated FileDeleterJob dispatched for photo files.
 		$emptyAlbum = Album::factory()->children_of($this->album1)->owned_by($this->userMayUpload1)->create();
 
-		(new Delete())->do([$emptyAlbum->id]);
+		new Delete()->do([$emptyAlbum->id]);
 
 		Bus::assertNotDispatched(FileDeleterJob::class);
 	}

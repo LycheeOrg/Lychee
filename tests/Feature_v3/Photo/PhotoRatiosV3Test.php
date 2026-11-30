@@ -214,7 +214,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => true]);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => false]);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => false]);
-		(new \App\Jobs\RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new \App\Jobs\RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$buckets = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets")->assertOk()->json();
 		$ratios = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos")->assertOk()->json();
@@ -372,7 +372,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$photo_2024 = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => new Carbon('2024-05-01')]);
 		$photo_2022 = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => new Carbon('2022-05-01')]);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos", ['bucket_ids' => ['2024']]);
 		$this->assertOk($response);
@@ -396,7 +396,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 			DB::table('photos')->where('id', '=', $photo->id)->update(['taken_key' => $key]);
 			$ids[$key] = $photo->id;
 		}
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos", ['bucket_ids' => ['2026-07-01']]);
 		$this->assertOk($response);
@@ -420,7 +420,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$zebra = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['title_base' => 'zebra']);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['title_base' => 'zoo']);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos", ['bucket_ids' => ['ze']]);
 		$this->assertOk($response);
@@ -446,7 +446,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$target = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => new Carbon('2024-05-01')]);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => new Carbon('2022-05-01')]);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos", ['photo_ids' => [$target->id]]);
 		$this->assertOk($response);

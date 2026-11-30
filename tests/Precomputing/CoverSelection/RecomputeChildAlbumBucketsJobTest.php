@@ -35,7 +35,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		$ids = [];
 		foreach (range(1, 3) as $_) {
 			$child = Album::factory()->children_of($parent)->owned_by($user)->create();
-			(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+			new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 			$ids[] = $child->id;
 		}
 
@@ -58,7 +58,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		$parent->album_sorting = new AlbumSortingCriterion(ColumnSortingType::TITLE, OrderSortingType::ASC);
 		$parent->save();
 
-		(new RecomputeChildAlbumBucketsJob($parent->id))->handle();
+		new RecomputeChildAlbumBucketsJob($parent->id)->handle();
 
 		foreach ($child_ids as $id) {
 			$this->assertSame('2022-07-01', Album::find($id)->bucket_key);
@@ -77,7 +77,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		$child_ids = $this->makeThreeChildren($user, $parent);
 		DB::table('albums')->where('id', '=', $parent->id)->update(['album_sorting_col' => 'owner_id', 'album_sorting_order' => null]);
 
-		(new RecomputeChildAlbumBucketsJob($parent->id))->handle();
+		new RecomputeChildAlbumBucketsJob($parent->id)->handle();
 
 		foreach ($child_ids as $id) {
 			$this->assertSame(Album::find($id)->created_at->copy()->utc()->format('Y-m-d'), Album::find($id)->bucket_key);
@@ -94,7 +94,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		$parent->album_sorting = new AlbumSortingCriterion(ColumnSortingType::OWNER_ID, OrderSortingType::ASC);
 		$parent->save();
 
-		(new RecomputeChildAlbumBucketsJob($parent->id))->handle();
+		new RecomputeChildAlbumBucketsJob($parent->id)->handle();
 
 		foreach ($child_ids as $id) {
 			$this->assertNull(Album::find($id)->bucket_key);
@@ -108,7 +108,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 
 		// Must not throw.
-		(new RecomputeChildAlbumBucketsJob($parent->id))->handle();
+		new RecomputeChildAlbumBucketsJob($parent->id)->handle();
 		$this->assertTrue(true);
 	}
 
@@ -121,7 +121,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new RecomputeChildAlbumBucketsJob($parent->id))->handle();
+		new RecomputeChildAlbumBucketsJob($parent->id)->handle();
 		$log = DB::getQueryLog();
 		DB::flushQueryLog();
 		DB::disableQueryLog();

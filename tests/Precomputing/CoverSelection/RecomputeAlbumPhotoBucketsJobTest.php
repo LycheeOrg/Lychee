@@ -59,7 +59,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		$album->photo_sorting = new PhotoSortingCriterion(ColumnSortingType::MIME_TYPE, OrderSortingType::ASC);
 		$album->save();
 
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		foreach ($photo_ids as $id) {
 			$row = DB::table('photo_album')->where('photo_id', '=', $id)->where('album_id', '=', $album->id)->first();
@@ -93,7 +93,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 		$log = DB::getQueryLog();
 		DB::flushQueryLog();
 		DB::disableQueryLog();
@@ -114,7 +114,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		$album->photo_sorting = new PhotoSortingCriterion(ColumnSortingType::OWNER_ID, OrderSortingType::ASC);
 		$album->save();
 
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		foreach ($photo_ids as $id) {
 			$row = DB::table('photo_album')->where('photo_id', '=', $id)->where('album_id', '=', $album->id)->first();
@@ -131,7 +131,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		Event::fake([AlbumPhotoSortingChanged::class]);
 
 		// Must not throw.
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 		$this->assertTrue(true);
 
 		// No rows were touched, so there is nothing to invalidate.
@@ -143,7 +143,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		Event::fake([AlbumPhotoSortingChanged::class]);
 
 		// Must not throw.
-		(new RecomputeAlbumPhotoBucketsJob('nonexistent-album-id-000000'))->handle();
+		new RecomputeAlbumPhotoBucketsJob('nonexistent-album-id-000000')->handle();
 		$this->assertTrue(true);
 
 		Event::assertNotDispatched(AlbumPhotoSortingChanged::class);
@@ -165,7 +165,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 
 		Event::fake([AlbumPhotoSortingChanged::class]);
 
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		Event::assertDispatched(AlbumPhotoSortingChanged::class, fn (AlbumPhotoSortingChanged $event) => $event->album_ids === [$album->id]);
 	}
@@ -179,7 +179,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 		$log = DB::getQueryLog();
 		DB::flushQueryLog();
 		DB::disableQueryLog();

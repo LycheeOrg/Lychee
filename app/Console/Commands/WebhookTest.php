@@ -62,7 +62,7 @@ class WebhookTest extends Command
 
 		// Dispatch synchronously so the operator sees the outcome immediately.
 		try {
-			(new WebhookDispatchJob($webhook, $payload))->handle();
+			new WebhookDispatchJob($webhook, $payload)->handle();
 			$this->info('Webhook test dispatched. Check storage/logs/laravel.log for the result.');
 		} catch (\Throwable $e) {
 			$this->error('Webhook dispatch failed: ' . $e->getMessage());

@@ -217,7 +217,7 @@ class SizeVariant extends Model
 	 */
 	protected function performDeleteOnModel(): void
 	{
-		(new Delete())->do([$this->id]);
+		new Delete()->do([$this->id]);
 		$this->exists = false;
 	}
 

@@ -160,7 +160,7 @@ class ModerationController extends Controller
 	 */
 	public function delete(DeleteModerationRequest $request): Response
 	{
-		(new Delete())->deleteEverywhere($request->photoIds());
+		new Delete()->deleteEverywhere($request->photoIds());
 
 		return response()->noContent();
 	}

@@ -58,7 +58,7 @@ class FixTree extends Command
 		}
 
 		// Derived from the tree, so recomputed once the tree is sound.
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 		$this->line('Recursive NSFW flags recomputed.');
 
 		return 0;

@@ -64,7 +64,7 @@ class ListAlbums
 			$this->album_query_policy->appendEditableCondition($unfiltered, $user);
 		}
 		$sorting = AlbumSortingCriterion::createDefault();
-		$query = (new SortingDecorator($unfiltered))
+		$query = new SortingDecorator($unfiltered)
 			->orderBy($sorting->column, $sorting->order);
 
 		/** @var NestedSetCollection<Album> $albums */
@@ -112,7 +112,7 @@ class ListAlbums
 				'title' => $title,
 				'original' => $node->title,
 				'short_title' => $short_title,
-				'thumb' => $node->thumb?->thumbUrl ?? URL::asset('img/no_images.svg'),
+				'thumb' => $node->thumb->thumbUrl ?? URL::asset('img/no_images.svg'),
 			];
 			if ($node->children !== null) {
 				$flat_array = array_merge($flat_array, $this->flatten($node->children, $title));

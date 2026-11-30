@@ -34,8 +34,6 @@ use Illuminate\Support\Facades\Auth;
  */
 class RenamerController extends Controller
 {
-	private const CHUNK_SIZE = 100;
-
 	/**
 	 * Get all renamer rules owned by the authenticated user.
 	 *

@@ -58,7 +58,7 @@ class Transfer
 			$album->makeRoot();
 			$album->save();
 			$album->fixOwnershipOfChildren();
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 		});
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);

@@ -72,7 +72,7 @@ final class Flow
 			$query = $this->album_query_policy->applyReachabilityFilter($base_query, $user, $unlocked_album_ids);
 		}
 
-		$flow_strategy = $this->config_manager->getValueAsEnum('flow_strategy', FlowStrategy::class);
+		$flow_strategy = $this->config_manager->getValueAsEnum('flow_strategy', FlowStrategy::class) ?? FlowStrategy::AUTO;
 		$order_by = match ($flow_strategy) {
 			FlowStrategy::AUTO => 'pc_base_album.created_at',
 			FlowStrategy::OPT_IN => 'pc_base_album.published_at',

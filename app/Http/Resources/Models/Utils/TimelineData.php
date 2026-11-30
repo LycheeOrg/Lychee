@@ -11,7 +11,6 @@ namespace App\Http\Resources\Models\Utils;
 use App\Enum\ColumnSortingType;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
-use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\Internal\TimelineGranularityException;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\ThumbAlbumResource;
@@ -52,7 +51,6 @@ class TimelineData extends Data
 			TimelinePhotoGranularity::MONTH => $photo->timeline_date_carbon()->format('Y-m'),
 			TimelinePhotoGranularity::DAY => $photo->timeline_date_carbon()->format('Y-m-d'),
 			TimelinePhotoGranularity::HOUR => $photo->timeline_date_carbon()->format('Y-m-d H'),
-			TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED => throw new LycheeLogicException('DEFAULT is not a valid granularity for photos'),
 		};
 
 		return new TimelineData(time_date: $time_date, format: $format);
@@ -121,7 +119,6 @@ class TimelineData extends Data
 			TimelineAlbumGranularity::YEAR => $date->format('Y'),
 			TimelineAlbumGranularity::MONTH => $date->format('Y-m'),
 			TimelineAlbumGranularity::DAY => $date->format('Y-m-d'),
-			TimelineAlbumGranularity::DEFAULT, TimelineAlbumGranularity::DISABLED => throw new LycheeLogicException('DEFAULT/DISABLED is not a valid granularity for albums'),
 		};
 
 		return new TimelineData(time_date: $time_date, format: $format);

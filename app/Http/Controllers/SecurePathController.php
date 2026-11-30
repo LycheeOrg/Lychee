@@ -101,7 +101,7 @@ class SecurePathController extends Controller
 		$ignore_query = ['signature'];
 
 		$query_string = '';
-		$query_string = (new Collection(explode('&', (string) $request->server->get('QUERY_STRING'))))
+		$query_string = new Collection(explode('&', (string) $request->server->get('QUERY_STRING')))
 			->reject(fn ($parameter) => in_array(Str::before($parameter, '='), $ignore_query, true))
 			->join('&');
 

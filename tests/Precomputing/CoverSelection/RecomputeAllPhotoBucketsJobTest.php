@@ -48,7 +48,7 @@ class RecomputeAllPhotoBucketsJobTest extends BasePrecomputingTest
 		Event::fake([PhotoListingCacheFlushRequested::class]);
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new RecomputeAllPhotoBucketsJob())->handle();
+		new RecomputeAllPhotoBucketsJob()->handle();
 		$log = DB::getQueryLog();
 		DB::flushQueryLog();
 		DB::disableQueryLog();

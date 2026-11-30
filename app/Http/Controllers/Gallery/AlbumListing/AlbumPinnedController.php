@@ -76,7 +76,7 @@ class AlbumPinnedController extends Controller
 			$user
 		);
 		$this->applyScopePredicate($query, $scope, $user);
-		(new SortingDecorator($query))->orderBy($pinned_col ?? ColumnSortingType::CREATED_AT, $pinned_order ?? OrderSortingType::ASC)->applyOrdering();
+		new SortingDecorator($query)->orderBy($pinned_col ?? ColumnSortingType::CREATED_AT, $pinned_order ?? OrderSortingType::ASC)->applyOrdering();
 
 		$rows = $query
 			->select([

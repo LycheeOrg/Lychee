@@ -127,17 +127,7 @@ class BasicPermissionCheck implements DiagnosticPipe
 			$this->groupIDs
 		));
 
-		$disks = [
-			Storage::disk(StorageDiskType::LOCAL->value),
-			Storage::disk(FileSystem::IMAGE_JOBS),
-			Storage::disk(FileSystem::IMAGE_UPLOAD),
-		];
-
-		foreach ($disks as $disk) {
-			if ($disk->getAdapter() instanceof LocalFilesystemAdapter) {
-				$this->checkDirectoryPermissionsRecursively($disk->path(''), $data);
-			}
-		}
+		$this->checkLocalDisks($data);
 
 		if ($this->numOwnerIssues > self::MAX_ISSUE_REPORTS_PER_TYPE) {
 			// @codeCoverageIgnoreStart
@@ -153,6 +143,26 @@ class BasicPermissionCheck implements DiagnosticPipe
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn(sprintf('%d more inaccessible directories', $this->numAccessIssues - self::MAX_ISSUE_REPORTS_PER_TYPE), self::class);
 			// @codeCoverageIgnoreEnd
+		}
+	}
+
+	/**
+	 * Check the directory permissions of every local disk, counting the issues found.
+	 *
+	 * @param DiagnosticData[] $data the list of errors to append to
+	 */
+	private function checkLocalDisks(array &$data): void
+	{
+		$disks = [
+			Storage::disk(StorageDiskType::LOCAL->value),
+			Storage::disk(FileSystem::IMAGE_JOBS),
+			Storage::disk(FileSystem::IMAGE_UPLOAD),
+		];
+
+		foreach ($disks as $disk) {
+			if ($disk->getAdapter() instanceof LocalFilesystemAdapter) {
+				$this->checkDirectoryPermissionsRecursively($disk->path(''), $data);
+			}
 		}
 	}
 

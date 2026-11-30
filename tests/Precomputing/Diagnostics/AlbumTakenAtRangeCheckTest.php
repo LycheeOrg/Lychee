@@ -45,7 +45,7 @@ class AlbumTakenAtRangeCheckTest extends BasePrecomputingTest
 	{
 		$data = [];
 
-		return (new AlbumTakenAtRangeCheck())->handle($data, fn (array $data) => $data);
+		return new AlbumTakenAtRangeCheck()->handle($data, fn (array $data) => $data);
 	}
 
 	private function addPhoto(Album $album, ?string $taken_at): void
@@ -73,7 +73,7 @@ class AlbumTakenAtRangeCheckTest extends BasePrecomputingTest
 	{
 		$album = Album::factory()->as_root()->owned_by($this->user)->create();
 		$this->addPhoto($album, '2023-01-15 10:00:00');
-		(new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false)->handle();
 
 		self::assertEmpty($this->runCheck());
 	}

@@ -103,8 +103,8 @@ final readonly class InsightsPeriod
 		$margin = self::MAX_OFFSET_HOURS . ' hours';
 
 		return [
-			(new DateTimeImmutable($this->from . ' 00:00:00', $utc))->modify($start_shift . $margin)->format('Y-m-d H:i:s'),
-			(new DateTimeImmutable($this->to . ' 23:59:59', $utc))->modify($end_shift . $margin)->format('Y-m-d H:i:s'),
+			new DateTimeImmutable($this->from . ' 00:00:00', $utc)->modify($start_shift . $margin)->format('Y-m-d H:i:s'),
+			new DateTimeImmutable($this->to . ' 23:59:59', $utc)->modify($end_shift . $margin)->format('Y-m-d H:i:s'),
 		];
 	}
 

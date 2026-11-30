@@ -36,8 +36,8 @@ class MoveGrantRightsV3Test extends BaseApiWithDataTest
 		$parent = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$movable = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create();
 		$editable = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create();
-		(new RecomputeAlbumStatsJob($movable->id, propagate_to_parent: false))->handle();
-		(new RecomputeAlbumStatsJob($editable->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($movable->id, propagate_to_parent: false)->handle();
+		new RecomputeAlbumStatsJob($editable->id, propagate_to_parent: false)->handle();
 		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($movable)->visible()->grants_move()->create();
 		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($editable)->visible()->grants_edit()->create();
 

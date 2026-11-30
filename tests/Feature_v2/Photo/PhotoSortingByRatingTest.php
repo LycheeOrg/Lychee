@@ -100,7 +100,7 @@ class PhotoSortingByRatingTest extends BaseApiWithDataTest
 			$this->subPhoto1->id,
 		]);
 
-		$results = (new SortingDecorator($query))
+		$results = new SortingDecorator($query)
 			->orderPhotosBy(ColumnSortingType::RATING_AVG, OrderSortingType::DESC)
 			->get();
 
@@ -133,7 +133,7 @@ class PhotoSortingByRatingTest extends BaseApiWithDataTest
 			$this->subPhoto1->id,
 		]);
 
-		$results = (new SortingDecorator($query))
+		$results = new SortingDecorator($query)
 			->orderPhotosBy(ColumnSortingType::RATING_AVG, OrderSortingType::ASC)
 			->get();
 
@@ -167,7 +167,7 @@ class PhotoSortingByRatingTest extends BaseApiWithDataTest
 			$this->subPhoto1->id,
 		]);
 
-		$results = (new SortingDecorator($query))
+		$results = new SortingDecorator($query)
 			->orderPhotosBy(ColumnSortingType::RATING_AVG, OrderSortingType::DESC)
 			->get();
 

@@ -43,7 +43,7 @@ class RequiresEmptyHooksTest extends AbstractTestCase
 	public function testNoExplicitHookCalls(): void
 	{
 		$offenders = [];
-		$finder = (new Finder())->files()->in(base_path('tests'))->exclude('Traits')->name('*.php');
+		$finder = new Finder()->files()->in(base_path('tests'))->exclude('Traits')->name('*.php');
 		foreach ($finder as $file) {
 			if (preg_match('/->(setUp|tearDown)RequiresEmpty\w+\(/', $file->getContents()) === 1) {
 				$offenders[] = $file->getRelativePathname();

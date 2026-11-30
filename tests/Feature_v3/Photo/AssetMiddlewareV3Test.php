@@ -137,7 +137,7 @@ class AssetMiddlewareV3Test extends BaseApiWithDataTest
 		$route = Route::getRoutes()->match(Request::create($uri));
 		$middleware = Route::gatherRouteMiddleware($route);
 
-		return (new SortedMiddleware(app(Kernel::class)->getMiddlewarePriority(), $middleware))->all();
+		return new SortedMiddleware(app(Kernel::class)->getMiddlewarePriority(), $middleware)->all();
 	}
 
 	/**

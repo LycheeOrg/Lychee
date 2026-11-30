@@ -39,7 +39,7 @@ class LangTest extends AbstractTestCase
 		static::assertEquals('en', app()->getLocale());
 		static::assertEquals('Gallery', __('gallery.title'));
 
-		$this->msgSection = (new ConsoleOutput())->section();
+		$this->msgSection = new ConsoleOutput()->section();
 
 		/** @var array<int,string> $englishDictionaries */
 		$englishDictionaries = collect(array_diff(scandir(base_path('lang/en')), ['..', '.']))->filter(fn ($v) => str_ends_with($v, '.php'))->all();

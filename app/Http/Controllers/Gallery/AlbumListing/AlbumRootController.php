@@ -132,7 +132,7 @@ class AlbumRootController extends Controller
 			// bucket_key column.
 			$query->orderBy('base_albums.owner_id', 'asc');
 		}
-		(new SortingDecorator($query))->orderBy($sorting->column, $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($sorting->column, $sorting->order)->applyOrdering();
 
 		$query->joinSub(
 			query: DB::table('access_permissions')

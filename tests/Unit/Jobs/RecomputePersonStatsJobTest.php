@@ -45,7 +45,7 @@ class RecomputePersonStatsJobTest extends AbstractTestCase
 		Face::factory()->for_person($person)->for_photo(Photo::factory()->owned_by($user)->create())->create();
 		Face::factory()->for_person($person)->for_photo(Photo::factory()->owned_by($user)->create())->create();
 
-		(new RecomputePersonStatsJob([$person->id]))->handle();
+		new RecomputePersonStatsJob([$person->id])->handle();
 
 		$person->refresh();
 		self::assertEquals(2, $person->face_count);
@@ -56,7 +56,7 @@ class RecomputePersonStatsJobTest extends AbstractTestCase
 	{
 		$person = Person::factory()->create();
 
-		(new RecomputePersonStatsJob([$person->id]))->handle();
+		new RecomputePersonStatsJob([$person->id])->handle();
 
 		self::assertNull(Person::find($person->id));
 	}
@@ -69,7 +69,7 @@ class RecomputePersonStatsJobTest extends AbstractTestCase
 		$person = Person::factory()->create();
 		$dismissed = Face::factory()->for_person($person)->for_photo(Photo::factory()->owned_by($user)->create())->dismissed()->create();
 
-		(new RecomputePersonStatsJob([$person->id]))->handle();
+		new RecomputePersonStatsJob([$person->id])->handle();
 
 		self::assertNull(Person::find($person->id));
 		self::assertNull(Face::find($dismissed->id));

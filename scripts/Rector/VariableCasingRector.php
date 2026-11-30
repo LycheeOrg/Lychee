@@ -37,6 +37,9 @@ final class VariableCasingRector extends AbstractRector
 		return [Variable::class];
 	}
 
+	/**
+	 * @return Node|null
+	 */
 	public function refactor(Node $node)
 	{
 		if (!$node instanceof Variable || !is_string($node->name)) {

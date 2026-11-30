@@ -58,7 +58,7 @@ class OneStarAlbum extends BaseSmartAlbum
 			order: OrderSortingType::DESC
 		);
 
-		$photos = (new \App\Models\Extensions\SortingDecorator($this->photos()))
+		$photos = new \App\Models\Extensions\SortingDecorator($this->photos())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));
 		$this->photos = $photos;

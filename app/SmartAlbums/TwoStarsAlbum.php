@@ -59,7 +59,7 @@ class TwoStarsAlbum extends BaseSmartAlbum
 			order: OrderSortingType::DESC
 		);
 
-		$photos = (new SortingDecorator($this->photos()))
+		$photos = new SortingDecorator($this->photos())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));
 		$this->photos = $photos;

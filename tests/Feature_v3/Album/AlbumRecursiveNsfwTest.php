@@ -153,7 +153,7 @@ class AlbumRecursiveNsfwTest extends BaseApiWithDataTest
 
 	public function testNsfwAlbumJobFlagsTheSubtree(): void
 	{
-		(new ApplyNsfwAlbumSensitivityJob([$this->album1->id]))->handle();
+		new ApplyNsfwAlbumSensitivityJob([$this->album1->id])->handle();
 
 		self::assertTrue($this->flagOf($this->subAlbum1->id));
 		$this->assertFlagsMatchTree();

@@ -124,7 +124,7 @@ class BulkAlbumController extends Controller
 		$data = $request->bulkAlbumPatchData();
 
 		DB::transaction(function () use ($data): void {
-			(new BulkEditAlbumsAction())->do($data);
+			new BulkEditAlbumsAction()->do($data);
 		});
 	}
 
@@ -156,7 +156,7 @@ class BulkAlbumController extends Controller
 	public function destroy(DeleteBulkAlbumRequest $request): void
 	{
 		$album_ids = $request->validated('album_ids');
-		(new Delete())->do($album_ids);
+		new Delete()->do($album_ids);
 	}
 
 	// ── Private helpers ───────────────────────────────────────────────────────

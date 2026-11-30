@@ -229,7 +229,7 @@ class AlbumsTest extends BaseApiWithDataTest
 		$lockedAlbum = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($lockedAlbum)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($lockedAlbum)->create();
-		(new RecomputeAlbumStatsJob($lockedAlbum->id))->handle();
+		new RecomputeAlbumStatsJob($lockedAlbum->id)->handle();
 
 		$response = $this->getJson('Albums');
 		$this->assertOk($response);
@@ -256,7 +256,7 @@ class AlbumsTest extends BaseApiWithDataTest
 		$lockedAlbum = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($lockedAlbum)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($lockedAlbum)->create();
-		(new RecomputeAlbumStatsJob($lockedAlbum->id))->handle();
+		new RecomputeAlbumStatsJob($lockedAlbum->id)->handle();
 
 		$found = $this->findAlbumInListing($lockedAlbum->id);
 
@@ -277,7 +277,7 @@ class AlbumsTest extends BaseApiWithDataTest
 		$lockedAlbum->cover_id = $selectedCover->id;
 		$lockedAlbum->save();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($lockedAlbum)->create();
-		(new RecomputeAlbumStatsJob($lockedAlbum->id))->handle();
+		new RecomputeAlbumStatsJob($lockedAlbum->id)->handle();
 
 		$found = $this->findAlbumInListing($lockedAlbum->id);
 
@@ -294,7 +294,7 @@ class AlbumsTest extends BaseApiWithDataTest
 		$lockedAlbum = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->owned_by($this->userMayUpload1)->in($lockedAlbum)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($lockedAlbum)->create();
-		(new RecomputeAlbumStatsJob($lockedAlbum->id))->handle();
+		new RecomputeAlbumStatsJob($lockedAlbum->id)->handle();
 
 		$found = $this->findAlbumInListing($lockedAlbum->id);
 

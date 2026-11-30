@@ -115,7 +115,7 @@ class MoveOrDuplicate
 			}
 		}
 
-		(new Notify())->doMany($photos);
+		new Notify()->doMany($photos);
 	}
 
 	/**

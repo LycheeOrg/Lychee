@@ -274,7 +274,7 @@ class LdapService
 			->limit(1)
 			->get();
 
-		if ($results === null || count($results) === 0) {
+		if (count($results) === 0) {
 			return null;
 		}
 

@@ -485,7 +485,7 @@ class Photo extends Model implements HasUTCBasedTimes
 	protected function getLivePhotoUrlAttribute(): ?string
 	{
 		$path = $this->live_photo_short_path;
-		$disk_name = $this->size_variants->getOriginal()?->storage_disk?->value ?? StorageDiskType::LOCAL->value;
+		$disk_name = $this->size_variants->getOriginal()?->storage_disk->value ?? StorageDiskType::LOCAL->value;
 
 		/** @disregard P1013 */
 		return ($path === null || $path === '') ? null : Storage::disk($disk_name)->url($path);
@@ -509,9 +509,9 @@ class Photo extends Model implements HasUTCBasedTimes
 			return 1;
 		}
 
-		return $this->size_variants->getOriginal()?->ratio ??
-			$this->size_variants->getMedium()?->ratio ??
-			$this->size_variants->getSmall()?->ratio ?? 1;
+		return $this->size_variants->getOriginal()->ratio ??
+			$this->size_variants->getMedium()->ratio ??
+			$this->size_variants->getSmall()->ratio ?? 1;
 	}
 
 	/**
@@ -574,7 +574,7 @@ class Photo extends Model implements HasUTCBasedTimes
 		// Delete all the links to the photo.
 		DB::table(PA::PHOTO_ALBUM)->where('photo_id', $this->id)->delete();
 		// Clean up the files.
-		(new Delete())->do([$this->id], SmartAlbumType::UNSORTED->value);
+		new Delete()->do([$this->id], SmartAlbumType::UNSORTED->value);
 		$this->exists = false;
 	}
 }

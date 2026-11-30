@@ -37,7 +37,7 @@ class PurgeTrashMaintenanceTest extends BaseApiWithDataTest
 	{
 		parent::setUp();
 		Bus::fake();
-		(new Trash())->everywhere([$this->photo1->id, $this->photo1b->id]);
+		new Trash()->everywhere([$this->photo1->id, $this->photo1b->id]);
 	}
 
 	public function testGuestIsUnauthorized(): void

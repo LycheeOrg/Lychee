@@ -230,8 +230,8 @@ class AppServiceProvider extends ServiceProvider
 							'error' => $error['message'],
 							'file' => $error['file'],
 							'line' => $error['line'],
-							'url' => request()?->fullUrl() ?? 'N/A',
-							'method' => request()?->method() ?? 'N/A',
+							'url' => request()->fullUrl() ?? 'N/A',
+							'method' => request()->method() ?? 'N/A',
 						]);
 					}
 				}
@@ -309,7 +309,7 @@ class AppServiceProvider extends ServiceProvider
 
 		$context = [
 			'connection' => $connection->getDriverName(),
-			'url' => request()?->fullUrl() ?? 'N/A',
+			'url' => request()->fullUrl() ?? 'N/A',
 		];
 
 		if ($caller !== null) {

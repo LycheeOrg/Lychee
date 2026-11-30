@@ -179,7 +179,7 @@ class SearchPhotoSourceTest extends BaseApiWithDataTest
 	{
 		$this->album1->is_nsfw = true;
 		$this->album1->save();
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 		Configs::set('hide_nsfw_in_search', '1');
 		Auth::login($this->userMayUpload1);
 
@@ -195,7 +195,7 @@ class SearchPhotoSourceTest extends BaseApiWithDataTest
 	{
 		$this->album1->is_nsfw = true;
 		$this->album1->save();
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 		Configs::set('hide_nsfw_in_search', '0');
 		Auth::login($this->userMayUpload1);
 

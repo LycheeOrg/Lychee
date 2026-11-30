@@ -85,7 +85,7 @@ class WebAuthnKeyConversionTest extends AbstractTestCase
 		self::assertSame(6, intval($map[-1]), 'crv Ed25519');
 
 		$signature = sodium_crypto_sign_detached(self::MESSAGE, sodium_crypto_sign_secretkey($key_pair));
-		self::assertTrue((new EdDSA())->verify(self::MESSAGE, Key::createFromData($map), $signature));
+		self::assertTrue(new EdDSA()->verify(self::MESSAGE, Key::createFromData($map), $signature));
 	}
 
 	public function testCoseConvertsBackToTheSamePem(): void

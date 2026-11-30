@@ -24,8 +24,8 @@ return new class() extends Migration {
 
 		DB::table('users')->updateOrInsert(['id' => 0],
 			[
-				'username' => $username?->value ?? '',
-				'password' => $password?->value ?? '',
+				'username' => $username->value ?? '',
+				'password' => $password->value ?? '',
 			]);
 	}
 

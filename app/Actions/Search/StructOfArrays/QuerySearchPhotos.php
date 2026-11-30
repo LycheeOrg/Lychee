@@ -117,7 +117,7 @@ class QuerySearchPhotos
 		// required, not cosmetic: `title_base`/`title_index`/`created_at` exist
 		// on `base_albums` too, and the policy's joins bring that table into
 		// scope, so an unqualified ORDER BY is ambiguous (plan R2).
-		(new SortingDecorator($query))->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
 
 		// One row over the cap: its presence is the truncation signal, and it
 		// is discarded rather than returned.

@@ -409,7 +409,7 @@ class Album extends BaseAlbum implements Node
 	 */
 	public function performDeleteOnModel(): void
 	{
-		(new Delete())->do([$this->id]);
+		new Delete()->do([$this->id]);
 		$this->exists = false;
 	}
 
@@ -522,8 +522,6 @@ class Album extends BaseAlbum implements Node
 	public function getComputedTitleColor(): string
 	{
 		return match ($this->title_color) {
-			// Default to white if not set
-			null => '#ffffff',
 			AlbumTitleColor::WHITE => '#ffffff',
 			AlbumTitleColor::BLACK => '#000000',
 			default => $this->getPaletteColor(),

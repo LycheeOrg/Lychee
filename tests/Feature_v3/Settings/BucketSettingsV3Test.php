@@ -62,7 +62,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 			$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create();
 			DB::table('photos')->where('id', '=', $photo->id)->update(['taken_key' => $key]);
 		}
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets");
 		$this->assertOk($before);
@@ -91,7 +91,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => '2023-05-01 10:00:00']);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => '2024-05-01 10:00:00']);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets");
 		$this->assertOk($before);
@@ -120,7 +120,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 		Configs::set('timeline_photo_date_format_year', 'Y');
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['created_at' => '2024-05-01 10:00:00']);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets");
 		$this->assertOk($before);
@@ -150,7 +150,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 		$parent->album_sorting = new AlbumSortingCriterion(ColumnSortingType::CREATED_AT, OrderSortingType::ASC);
 		$parent->save();
 		$child = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create(['created_at' => new Carbon('2024-05-01')]);
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$parent->id}/buckets");
 		$this->assertOk($before);
@@ -180,7 +180,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 		$parent->save();
 		foreach (['2024-05-01', '2024-07-01'] as $date) {
 			$child = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create(['created_at' => new Carbon($date)]);
-			(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+			new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 		}
 
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$parent->id}/buckets");
@@ -207,7 +207,7 @@ class BucketSettingsV3Test extends BaseApiWithDataTest
 		Configs::set('sorting_photos_col', 'created_at');
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => true]);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 		$this->assertOk($this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/buckets"));
 
 		config(['queue.default' => 'sync']);

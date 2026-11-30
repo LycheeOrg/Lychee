@@ -60,7 +60,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 			$queries++;
 		});
 
-		self::assertSame([], (new AlbumUserThumbTargets())->resolve([]));
+		self::assertSame([], new AlbumUserThumbTargets()->resolve([]));
 		self::assertSame(0, $queries);
 	}
 
@@ -68,7 +68,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 	{
 		$photo = Photo::factory()->owned_by($this->user)->create();
 
-		$targets = (new AlbumUserThumbTargets())->resolve([$photo->id]);
+		$targets = new AlbumUserThumbTargets()->resolve([$photo->id]);
 
 		foreach (SmartAlbumType::cases() as $smart_album_type) {
 			self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_SMART, $smart_album_type->value), $targets);
@@ -83,7 +83,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$matching = TagAlbum::factory()->owned_by($this->user)->of_tags([$tag])->create();
 		$unrelated = TagAlbum::factory()->owned_by($this->user)->of_tags([$other_tag])->create();
 
-		$targets = (new AlbumUserThumbTargets())->resolve([$photo->id]);
+		$targets = new AlbumUserThumbTargets()->resolve([$photo->id]);
 
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $matching->id), $targets);
 		self::assertNotContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $unrelated->id), $targets);
@@ -99,7 +99,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$matching = $this->createPersonAlbum([$person->id]);
 		$dismissed = $this->createPersonAlbum([$dismissed_person->id]);
 
-		$targets = (new AlbumUserThumbTargets())->resolve([$photo->id]);
+		$targets = new AlbumUserThumbTargets()->resolve([$photo->id]);
 
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_PERSON, $matching), $targets);
 		self::assertNotContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_PERSON, $dismissed), $targets);
@@ -114,7 +114,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$this->cacheThumb($person_album, $photo);
 		$this->cacheThumb(SmartAlbumType::RECENT->value, $photo);
 
-		$targets = (new AlbumUserThumbTargets())->resolve([$photo->id]);
+		$targets = new AlbumUserThumbTargets()->resolve([$photo->id]);
 
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id), $targets);
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_PERSON, $person_album), $targets);
@@ -129,7 +129,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$tag_album = TagAlbum::factory()->owned_by($this->user)->of_tags([$tag])->create();
 		$this->cacheThumb($tag_album->id, $photo_a);
 
-		$targets = (new AlbumUserThumbTargets())->resolve([$photo_a->id, $photo_b->id, $photo_a->id]);
+		$targets = new AlbumUserThumbTargets()->resolve([$photo_a->id, $photo_b->id, $photo_a->id]);
 
 		$tag_targets = array_filter($targets, fn (AlbumUserThumbTarget $t) => $t->kind === RecomputeAlbumUserThumbsJob::KIND_TAG && $t->album_id === $tag_album->id);
 		self::assertCount(1, $tag_targets);
@@ -175,7 +175,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 			$max_bindings = max($max_bindings, count($query->bindings));
 		});
 
-		$targets = (new AlbumUserThumbTargets())->resolve($photo_ids);
+		$targets = new AlbumUserThumbTargets()->resolve($photo_ids);
 
 		self::assertLessThanOrEqual(1000, $max_bindings);
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id), $targets);
@@ -190,7 +190,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 	{
 		$this->actingAs($this->user);
 
-		return (new CreatePersonAlbum())->create('people', $person_ids, false)->id;
+		return new CreatePersonAlbum()->create('people', $person_ids, false)->id;
 	}
 
 	private function cacheThumb(string $album_id, Photo $photo): void

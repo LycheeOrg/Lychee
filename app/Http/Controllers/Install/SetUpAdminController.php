@@ -59,7 +59,7 @@ class SetUpAdminController extends Controller
 			DB::table('configs')->where('key', '=', 'owner_id')->update(['value' => $user->id]);
 		} catch (\Throwable $e) {
 			$error = $e->getMessage();
-			$error .= '<br>' . $e->getPrevious()?->getMessage() ?? '';
+			$error .= '<br>' . $e->getPrevious()?->getMessage();
 		}
 
 		if ($error === '') {

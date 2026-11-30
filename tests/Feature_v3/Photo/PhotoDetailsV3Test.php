@@ -91,7 +91,7 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 			$highlighted[] = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => true])->id;
 		}
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_highlighted' => false]);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['bucket_id' => '1']);
 		$this->assertOk($response);
@@ -108,7 +108,7 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$undated = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['taken_at' => null]);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['taken_at' => new \Illuminate\Support\Carbon('2022-01-01')]);
 		DB::table('configs')->where('key', '=', 'sorting_photos_col')->update(['value' => 'taken_at']);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['bucket_id' => 'unknown']);
 		$this->assertOk($response);
@@ -287,7 +287,7 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		Statistics::query()->where('photo_id', '=', $own_photo->id)->update(['visit_count' => 5]);
 		$other_photo = Photo::factory()->owned_by($this->userMayUpload2)->in($album)->create(['is_highlighted' => true]);
 		Statistics::query()->where('photo_id', '=', $other_photo->id)->update(['visit_count' => 9]);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['bucket_id' => '1']);
 		$this->assertOk($response);
@@ -364,7 +364,7 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$undated = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['taken_at' => null]);
 		DB::table('photos')->where('id', '=', $july->id)->update(['taken_key' => '2026-07-31-23']);
 		DB::table('photos')->where('id', '=', $august->id)->update(['taken_key' => '2026-08-01-00']);
-		(new RecomputeAlbumPhotoBucketsJob($album->id))->handle();
+		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['bucket_id' => '2026-07']);
 		$this->assertOk($response);

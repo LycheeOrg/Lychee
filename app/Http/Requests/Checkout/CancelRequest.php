@@ -34,7 +34,7 @@ class CancelRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order?->status === PaymentStatusType::PROCESSING;
+		return $this->order->status === PaymentStatusType::PROCESSING;
 	}
 
 	/**

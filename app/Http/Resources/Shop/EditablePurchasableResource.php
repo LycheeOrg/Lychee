@@ -44,7 +44,7 @@ class EditablePurchasableResource extends Data
 		$photo_title = null;
 		$photo_url = null;
 		if ($item->relationLoaded('photo') && $item->photo !== null) {
-			$photo_title = $item->photo?->title;
+			$photo_title = $item->photo->title;
 			$photo_url = $item->photo->size_variants?->getThumb()?->url;
 		}
 

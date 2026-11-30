@@ -231,10 +231,10 @@ class Meta extends Component
 			return $value;
 		}
 
-		return $photo->size_variants->getMedium2x()?->url
-			?? $photo->size_variants->getMedium()?->url
-			?? $photo->size_variants->getSmall2x()?->url
-			?? $photo->size_variants->getSmall()?->url
+		return $photo->size_variants->getMedium2x()->url
+			?? $photo->size_variants->getMedium()->url
+			?? $photo->size_variants->getSmall2x()->url
+			?? $photo->size_variants->getSmall()->url
 			?? $value;
 	}
 }

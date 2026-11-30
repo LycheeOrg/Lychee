@@ -164,7 +164,7 @@ class Top
 		$tag_album_query = $this->album_query_policy
 			->applyVisibilityFilter(TagAlbum::query()->with(['access_permissions', 'owner', 'userThumbRow.photo.size_variants']), $user);
 
-		return (new SortingDecorator($tag_album_query))
+		return new SortingDecorator($tag_album_query)
 			->orderBy($this->sorting->column->fallbackForCategoryAlbumListing(), $this->sorting->order)
 			->get();
 	}
@@ -174,7 +174,7 @@ class Top
 		$person_album_query = $this->album_query_policy
 			->applyVisibilityFilter(PersonAlbum::query()->with(['access_permissions', 'owner', 'userThumbRow.photo.size_variants']), $user);
 
-		return (new SortingDecorator($person_album_query))
+		return new SortingDecorator($person_album_query)
 			->orderBy($this->sorting->column->fallbackForCategoryAlbumListing(), $this->sorting->order)
 			->get();
 	}
@@ -185,7 +185,7 @@ class Top
 			->applyVisibilityFilter(Album::query()->with(['access_permissions', 'owner'])
 			->joinSub(DB::table('base_albums')->select(['id', 'is_pinned'])->where('is_pinned', '=', true), 'pinned', 'pinned.id', '=', 'albums.id'), $user);
 
-		return (new SortingDecorator($pinned_album_query))
+		return new SortingDecorator($pinned_album_query)
 			->orderBy($pinned_col, $pinned_order)
 			->get();
 	}
@@ -203,7 +203,7 @@ class Top
 
 		if ($user_id !== null) {
 			// For authenticated users we group albums by ownership.
-			return (new SortingDecorator($query))
+			return new SortingDecorator($query)
 				->orderBy(ColumnSortingType::OWNER_ID, OrderSortingType::ASC)
 				->orderBy($this->sorting->column, $this->sorting->order)
 				->get();
@@ -211,7 +211,7 @@ class Top
 
 		// For anonymous users we don't want to implicitly expose
 		// ownership via sorting.
-		return (new SortingDecorator($query))
+		return new SortingDecorator($query)
 			->orderBy($this->sorting->column, $this->sorting->order)
 			->get();
 	}

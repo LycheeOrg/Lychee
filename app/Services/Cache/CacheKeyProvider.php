@@ -269,8 +269,8 @@ class CacheKeyProvider
 	{
 		$pinned_albums_listing_tag = $this->pinnedAlbumsListingTag();
 		$user_tag = $this->userTag($user_id);
-		$column_value = $column?->value ?? 'null';
-		$order_value = $order?->value ?? 'null';
+		$column_value = $column->value ?? 'null';
+		$order_value = $order->value ?? 'null';
 		$scope_suffix = $scope !== null ? ":scope:{$scope->value}" : '';
 
 		return "{$pinned_albums_listing_tag}:{$user_tag}:sort:{$column_value}:{$order_value}{$scope_suffix}:unlocked:{$unlocked_digest}";
@@ -631,7 +631,7 @@ class CacheKeyProvider
 		$parts = [];
 		foreach ($tokens as $token) {
 			$parts[] = implode("\x1f", [
-				$token->modifier?->value ?? '',
+				$token->modifier->value ?? '',
 				$token->sub_modifier ?? '',
 				$token->operator ?? '',
 				$token->value,

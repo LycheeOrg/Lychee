@@ -41,7 +41,7 @@ class DBIntegrityCheck implements DiagnosticPipe
 			->get();
 
 		foreach ($photos as $photo) {
-			$data[] = DiagnosticData::error('Photo without Original found -- ' . $photo->title . ' in ' . ($photo->albums?->first()?->title ?? __('gallery.smart_album.unsorted')), self::class);
+			$data[] = DiagnosticData::error('Photo without Original found -- ' . $photo->title . ' in ' . ($photo->albums?->first()->title ?? __('gallery.smart_album.unsorted')), self::class);
 		}
 
 		return $next($data);

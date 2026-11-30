@@ -38,7 +38,7 @@ class QueryChildrenForPerson
 		$query = $this->album_repository->queryMatchingAlbumsForPerson($album, $unlocked_album_ids);
 		$this->album_query_policy->joinSubComputedAccessPermissions($query, 'albums.id', 'left', '', false, $user);
 		$default_sorting = AlbumSortingCriterion::createDefault();
-		(new SortingDecorator($query))->orderBy($default_sorting->column, $default_sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($default_sorting->column, $default_sorting->order)->applyOrdering();
 
 		return $this->build_album_data_resource->do($query, $user);
 	}

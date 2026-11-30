@@ -119,7 +119,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 
 		$webhook = $this->makeWebhook(['payload_format' => WebhookPayloadFormat::JSON]);
 		$payload = new WebhookPayload('pid', 'aid', 'Title', null);
-		(new WebhookDispatchJob($webhook, $payload))->handle();
+		new WebhookDispatchJob($webhook, $payload)->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			$body = json_decode($request->body(), true);
@@ -140,7 +140,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			'payload_format' => WebhookPayloadFormat::QUERY_STRING,
 		]);
 		$payload = new WebhookPayload('pid', 'aid', null, null);
-		(new WebhookDispatchJob($webhook, $payload))->handle();
+		new WebhookDispatchJob($webhook, $payload)->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			$url = $request->url();
@@ -159,7 +159,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			'payload_format' => WebhookPayloadFormat::QUERY_STRING,
 		]);
 		$payload = new WebhookPayload('pid', null, null, null);
-		(new WebhookDispatchJob($webhook, $payload))->handle();
+		new WebhookDispatchJob($webhook, $payload)->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			$url = $request->url();
@@ -179,7 +179,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 		]);
 		// All nulls → empty query array
 		$payload = new WebhookPayload(null, null, null, null);
-		(new WebhookDispatchJob($webhook, $payload))->handle();
+		new WebhookDispatchJob($webhook, $payload)->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			return $request->url() === 'https://hooks.example.com/notify';
@@ -196,7 +196,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			'secret' => 'my-secret',
 			'secret_header' => null,
 		]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			return $request->hasHeader('X-Webhook-Secret', 'my-secret');
@@ -211,7 +211,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			'secret' => 'super-secret',
 			'secret_header' => 'X-My-Signature',
 		]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			return $request->hasHeader('X-My-Signature', 'super-secret');
@@ -223,7 +223,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 		Http::fake(['*' => Http::response('', 200)]);
 
 		$webhook = $this->makeWebhook(['secret' => null]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			return !$request->hasHeader('X-Webhook-Secret') &&
@@ -238,7 +238,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 		Http::fake(['*' => Http::response('', 200)]);
 
 		$webhook = $this->makeWebhook(['event' => PhotoWebhookEvent::ADD]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 
 		Http::assertSent(function (Request $request): bool {
 			return $request->hasHeader('User-Agent', 'Lychee/Webhooks') &&
@@ -256,7 +256,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			->with('webhook.dispatch.success', \Mockery::type('array'));
 
 		$webhook = $this->makeWebhook([]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 	}
 
 	public function testFailedResponseLogsError(): void
@@ -267,7 +267,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			->with('webhook.dispatch.failure', \Mockery::type('array'));
 
 		$webhook = $this->makeWebhook([]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 	}
 
 	public function testExceptionDuringRequestLogsError(): void
@@ -278,7 +278,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 			->with('webhook.dispatch.failure', \Mockery::type('array'));
 
 		$webhook = $this->makeWebhook([]);
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 	}
 
 	// ── timeout config ────────────────────────────────────────────────────────
@@ -290,7 +290,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 
 		$webhook = $this->makeWebhook([]);
 		// We just verify the job runs without error; timeout is tested by Http::fake() not throwing.
-		(new WebhookDispatchJob($webhook, $this->makePayload()))->handle();
+		new WebhookDispatchJob($webhook, $this->makePayload())->handle();
 
 		Http::assertSentCount(1);
 	}

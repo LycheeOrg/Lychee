@@ -62,7 +62,7 @@ class FileExtensionServiceJxlTest extends AbstractTestCase
 		// S-101-06
 		$path = $this->writeTempFile(self::CODESTREAM);
 
-		$this->assertTrue((new FileExtensionService())->isSupportedImage($path, 'image/jxl', '.jxl'));
+		$this->assertTrue(new FileExtensionService()->isSupportedImage($path, 'image/jxl', '.jxl'));
 	}
 
 	public function testContainerIsSupported(): void
@@ -70,7 +70,7 @@ class FileExtensionServiceJxlTest extends AbstractTestCase
 		// S-101-06
 		$path = $this->writeTempFile(self::CONTAINER);
 
-		$this->assertTrue((new FileExtensionService())->isSupportedImage($path, 'image/jxl', '.jxl'));
+		$this->assertTrue(new FileExtensionService()->isSupportedImage($path, 'image/jxl', '.jxl'));
 	}
 
 	public function testJxlExtensionWithJpegContentIsRejected(): void
@@ -78,14 +78,14 @@ class FileExtensionServiceJxlTest extends AbstractTestCase
 		// S-101-05
 		$path = base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 
-		$this->assertFalse((new FileExtensionService())->isSupportedImage($path, 'image/jxl', '.jxl'));
+		$this->assertFalse(new FileExtensionService()->isSupportedImage($path, 'image/jxl', '.jxl'));
 	}
 
 	public function testJxlContentWithJpegExtensionIsRejected(): void
 	{
 		$path = $this->writeTempFile(self::CODESTREAM);
 
-		$this->assertFalse((new FileExtensionService())->isSupportedImage($path, 'image/jpeg', '.jpg'));
+		$this->assertFalse(new FileExtensionService()->isSupportedImage($path, 'image/jpeg', '.jpg'));
 	}
 
 	private function writeTempFile(string $content): string

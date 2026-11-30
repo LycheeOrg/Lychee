@@ -85,7 +85,7 @@ class BestPicturesAlbum extends BaseSmartAlbum
 		);
 
 		/** @var LengthAwarePaginator<int,Photo> $photos */
-		$photos = (new SortingDecorator($query))
+		$photos = new SortingDecorator($query)
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));
 

@@ -57,7 +57,7 @@ class TrashActionTest extends AbstractTestCase
 		$shared = $this->photoIn($deleted, $surviving);
 		$alone = $this->photoIn($deleted);
 
-		$trashed = (new Trash())->fromAlbums([$deleted->id]);
+		$trashed = new Trash()->fromAlbums([$deleted->id]);
 
 		self::assertSame([$alone->id], $trashed);
 		self::assertSame([$surviving->id], $this->linksOf($shared));
@@ -77,7 +77,7 @@ class TrashActionTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($this->owner)->create();
 		$photo->albums()->attach([$album_ids[0], $album_ids[count($album_ids) - 1]]);
 
-		$trashed = (new Trash())->fromAlbums($album_ids);
+		$trashed = new Trash()->fromAlbums($album_ids);
 
 		self::assertSame([$photo->id], $trashed);
 		self::assertSame(1, DB::table('trashed_photos')->where('photo_id', '=', $photo->id)->count());
@@ -94,7 +94,7 @@ class TrashActionTest extends AbstractTestCase
 		$in_both = $this->photoIn($x, $y);
 		$only_in_x = $this->photoIn($x);
 
-		$trashed = (new Trash())->fromAlbum([$in_both->id, $only_in_x->id], $x->id);
+		$trashed = new Trash()->fromAlbum([$in_both->id, $only_in_x->id], $x->id);
 
 		self::assertSame([$only_in_x->id], $trashed);
 		self::assertSame([$y->id], $this->linksOf($in_both));
@@ -106,7 +106,7 @@ class TrashActionTest extends AbstractTestCase
 	{
 		$unsorted = Photo::factory()->owned_by($this->owner)->create();
 
-		$trashed = (new Trash())->fromAlbum([$unsorted->id], SmartAlbumType::UNSORTED->value);
+		$trashed = new Trash()->fromAlbum([$unsorted->id], SmartAlbumType::UNSORTED->value);
 
 		self::assertSame([$unsorted->id], $trashed);
 		self::assertTrue($this->isTrashed($unsorted));
@@ -119,7 +119,7 @@ class TrashActionTest extends AbstractTestCase
 	{
 		$photo = $this->photoIn($this->album(), $this->album());
 
-		$trashed = (new Trash())->everywhere([$photo->id]);
+		$trashed = new Trash()->everywhere([$photo->id]);
 
 		self::assertSame([$photo->id], $trashed);
 		self::assertSame([], $this->linksOf($photo));
@@ -129,9 +129,9 @@ class TrashActionTest extends AbstractTestCase
 	public function testAPhotoAlreadyTrashedIsNotTrashedTwice(): void
 	{
 		$photo = $this->photoIn($this->album());
-		(new Trash())->everywhere([$photo->id]);
+		new Trash()->everywhere([$photo->id]);
 
-		$trashed = (new Trash())->everywhere([$photo->id]);
+		$trashed = new Trash()->everywhere([$photo->id]);
 
 		self::assertSame([], $trashed);
 		self::assertSame(1, DB::table('trashed_photos')->where('photo_id', '=', $photo->id)->count());
@@ -148,7 +148,7 @@ class TrashActionTest extends AbstractTestCase
 		$other = $this->album();
 		DB::table('albums')->where('id', '=', $other->id)->update(['cover_id' => $photo->id, 'header_id' => $photo->id]);
 
-		(new Trash())->fromAlbum([$photo->id], $album->id);
+		new Trash()->fromAlbum([$photo->id], $album->id);
 
 		$row = DB::table('albums')->where('id', '=', $other->id)->first();
 		self::assertNull($row->cover_id);

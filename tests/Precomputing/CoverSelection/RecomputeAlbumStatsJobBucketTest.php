@@ -42,7 +42,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$user = User::factory()->create();
 		$album = Album::factory()->as_root()->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false)->handle();
 
 		$album->refresh();
 		$this->assertSame($album->created_at->copy()->utc()->format('Y-m-d'), $album->bucket_key);
@@ -59,7 +59,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 
 		$child = Album::factory()->children_of($parent)->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame($child->created_at->copy()->utc()->format('Y-m-d'), $child->bucket_key);
@@ -73,7 +73,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		// No explicit album_sorting/album_timeline overrides on the parent.
 		$child = Album::factory()->children_of($parent)->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame($child->created_at->copy()->utc()->format('Y-m-d'), $child->bucket_key);
@@ -89,7 +89,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 
 		$child = Album::factory()->children_of($parent)->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertNull($child->bucket_key);
@@ -107,7 +107,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$photo = Photo::factory()->owned_by($user)->create(['taken_at' => new Carbon('2024-03-15 10:00:00')]);
 		$photo->albums()->attach($child->id);
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame('2024-03-15', $child->bucket_key);
@@ -123,7 +123,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$photo = Photo::factory()->owned_by($user)->create(['taken_at' => new Carbon('2024-03-15 10:00:00')]);
 		$photo->albums()->attach($child->id);
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame('2024-03-15', $child->bucket_key);
@@ -136,7 +136,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 		$child = Album::factory()->children_of($parent)->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertNull($child->bucket_key);
@@ -150,7 +150,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 		$child = Album::factory()->children_of($parent)->owned_by($user)->with_title('2022-07 Vacation')->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame('2022-07-01', $child->bucket_key);
@@ -164,7 +164,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 		$child = Album::factory()->children_of($parent)->owned_by($user)->with_title('Vacation Photos')->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertNull($child->bucket_key);
@@ -181,7 +181,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$child->title_base = TitleSplitter::split($child->title)->base;
 		$child->save();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame('vacation photos', $child->bucket_key);
@@ -198,7 +198,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$child->title_base = TitleSplitter::split($child->title)->base;
 		$child->save();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertSame('vacation photos', $child->bucket_key);
@@ -211,7 +211,7 @@ class RecomputeAlbumStatsJobBucketTest extends BasePrecomputingTest
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 		$child = Album::factory()->children_of($parent)->owned_by($user)->create();
 
-		(new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false))->handle();
+		new RecomputeAlbumStatsJob($child->id, propagate_to_parent: false)->handle();
 
 		$child->refresh();
 		$this->assertNotNull($child->bucket_key);

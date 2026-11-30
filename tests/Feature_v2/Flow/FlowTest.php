@@ -19,6 +19,8 @@
 namespace Tests\Feature_v2\Flow;
 
 use App\Models\Configs;
+use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class FlowTest extends BaseApiWithDataTest
@@ -86,6 +88,27 @@ class FlowTest extends BaseApiWithDataTest
 
 		Configs::set('flow_public', false);
 		Configs::set('flow_base', '');
+	}
+
+	public function testInvalidFlowStrategyFallsBackToAuto(): void
+	{
+		Configs::set('flow_public', true);
+		// Configs::set() refuses values outside the type range, so write the stored row directly.
+		DB::table('configs')->where('key', '=', 'flow_strategy')->update(['value' => 'not-a-strategy']);
+		resolve(ConfigManager::class)->invalidateCache();
+
+		$response = $this->getJson('Flow');
+		$this->assertOk($response);
+		$response->assertJson([
+			'albums' => [
+				[
+					'id' => $this->album4->id,
+				],
+			],
+			'total' => 1,
+		]);
+
+		Configs::set('flow_public', false);
 	}
 
 	public function testGetAnonymousWithSubAlbums(): void

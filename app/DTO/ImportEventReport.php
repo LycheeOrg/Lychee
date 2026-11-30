@@ -72,7 +72,6 @@ class ImportEventReport
 			SeverityType::INFO => Log::info($this->str()),
 			SeverityType::NOTICE => Log::notice($this->str()),
 			SeverityType::DEBUG => Log::debug($this->str()),
-			default => Log::info($this->str()), // Default to info for other severities
 		};
 	}
 
@@ -84,7 +83,6 @@ class ImportEventReport
 			SeverityType::INFO => '<info>%s</info>',
 			SeverityType::NOTICE => '<fg=blue>%s</>',
 			SeverityType::DEBUG => '<fg=gray>%s</>',
-			default => '<info>%s</info>', // Default to info for other severities
 		};
 
 		return sprintf($wrapper, $this->str());
