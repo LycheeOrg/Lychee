@@ -24,7 +24,7 @@ class FaceSuggestionResource extends Data
 	{
 		$this->suggested_face_id = $suggestion->suggested_face_id;
 		$this->crop_url = $suggestion->suggestedFace->crop_url ?? null;
-		$this->person_name = $suggestion->suggestedFace->person?->name ?? null;
+		$this->person_name = $suggestion->suggestedFace->person->name ?? null;
 		$this->confidence = $suggestion->confidence;
 	}
 }

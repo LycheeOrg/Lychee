@@ -84,7 +84,7 @@ final class Counts
 			->when($owner_id !== null, function ($query, $owner_id) {
 				return $query->where('owner_id', $owner_id);
 			})
-			->first()?->min_created_at ?? '';
+			->first()->min_created_at ?? '';
 	}
 
 	/**
@@ -102,6 +102,6 @@ final class Counts
 			->when($owner_id !== null, function ($query, $owner_id) {
 				return $query->where('owner_id', $owner_id);
 			})
-			->first()?->min_taken_at ?? '';
+			->first()->min_taken_at ?? '';
 	}
 }

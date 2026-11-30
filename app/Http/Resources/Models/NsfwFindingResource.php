@@ -47,7 +47,7 @@ class NsfwFindingResource extends Data
 		$this->photo_id = $photo->id;
 		$this->title = $photo->title;
 		$this->thumb_url = $photo->size_variants->getThumb()?->url;
-		$this->owner_username = $photo->owner?->username ?? '';
+		$this->owner_username = $photo->owner->username ?? '';
 		$this->nsfw_status = $photo->nsfw_status?->value;
 		$this->is_validated = $photo->is_validated;
 		$this->detections = $detections->map(fn (NsfwDetection $detection) => new NsfwDetectionResource($detection))->values();

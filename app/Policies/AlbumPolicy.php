@@ -269,7 +269,7 @@ class AlbumPolicy extends BasePolicy
 	{
 		// The upload right on the root album is directly determined by the user's capabilities.
 		if ($abstract_album === null || !$abstract_album instanceof BaseAlbum) {
-			return $user?->may_upload ?? false;
+			return $user->may_upload ?? false;
 		}
 
 		return ($this->isOwner($user, $abstract_album) && $user?->may_upload === true) ||

@@ -164,7 +164,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	 */
 	protected function resolveUserId(): int
 	{
-		return $this->resolveUser()?->id ?? 0;
+		return $this->resolveUser()->id ?? 0;
 	}
 
 	/**

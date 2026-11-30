@@ -112,7 +112,7 @@ class ListAlbums
 				'title' => $title,
 				'original' => $node->title,
 				'short_title' => $short_title,
-				'thumb' => $node->thumb?->thumbUrl ?? URL::asset('img/no_images.svg'),
+				'thumb' => $node->thumb->thumbUrl ?? URL::asset('img/no_images.svg'),
 			];
 			if ($node->children !== null) {
 				$flat_array = array_merge($flat_array, $this->flatten($node->children, $title));

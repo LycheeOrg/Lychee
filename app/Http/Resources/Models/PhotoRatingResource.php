@@ -51,7 +51,7 @@ class PhotoRatingResource extends Data
 		}
 
 		return new self(
-			$rating?->rating ?? 0,
+			$rating->rating ?? 0,
 			$stats->rating_count,
 			$stats->rating_avg,
 		);

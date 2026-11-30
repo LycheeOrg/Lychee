@@ -89,7 +89,7 @@ class WebAuthnLoginController extends Controller
 			return $identifier;
 		}
 
-		return User::query()->where('email', '=', $identifier)->first()?->username ?? $identifier;
+		return User::query()->where('email', '=', $identifier)->first()->username ?? $identifier;
 	}
 
 	/**

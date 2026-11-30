@@ -165,7 +165,7 @@ class AlbumSearch
 			if ($token->modifier !== null && !array_key_exists($token->modifier->value, $strategies)) {
 				continue;
 			}
-			$strategy = $strategies[$token->modifier?->value ?? ''];
+			$strategy = $strategies[$token->modifier->value ?? ''];
 			$strategy->apply($query, $token);
 			$applied = true;
 		}

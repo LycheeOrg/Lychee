@@ -32,6 +32,6 @@ class InsightsRevision
 	{
 		$row = $query->selectRaw('COUNT(*) AS total, MAX(' . $table . '.updated_at) AS latest')->first();
 
-		return ($row?->total ?? 0) . '@' . ($row?->latest ?? '');
+		return ($row->total ?? 0) . '@' . ($row->latest ?? '');
 	}
 }

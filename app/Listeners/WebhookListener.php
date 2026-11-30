@@ -128,7 +128,7 @@ class WebhookListener
 		}
 
 		// Get the primary album id (first album if multiple).
-		$album_id = $photo->albums->first()?->id ?? '';
+		$album_id = $photo->albums->first()->id ?? '';
 
 		// Build snapshot of size variants.
 		$size_variants_snapshot = $this->buildSizeVariantsSnapshot($photo);

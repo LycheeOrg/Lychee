@@ -43,7 +43,7 @@ trait HasBasketTrait
 		$user_id = Auth::id();
 		if (
 			$this->order?->user_id !== null &&
-			$this->order?->user_id !== $user_id
+			$this->order->user_id !== $user_id
 		) {
 			$this->order = null;
 			Cookie::queue(Cookie::forget(RequestAttribute::BASKET_ID_ATTRIBUTE));

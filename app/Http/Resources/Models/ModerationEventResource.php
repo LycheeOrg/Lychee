@@ -39,7 +39,7 @@ class ModerationEventResource extends Data
 		$this->photo_id = $event->photo_id;
 		$this->photo_title = $event->photo->title;
 		$this->thumb_url = $event->photo->size_variants->getThumb()?->url;
-		$this->owner_username = $event->photo->owner?->username ?? '';
+		$this->owner_username = $event->photo->owner->username ?? '';
 		$this->event = $event->event;
 		$this->source = $event->source;
 		$this->username = $event->user?->username;

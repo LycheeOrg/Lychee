@@ -524,7 +524,7 @@ return new class() extends Migration {
 			->where(self::CONFIG_KEY_COL_NAME, '=', $key)
 			->first();
 
-		return $config?->{self::CONFIG_VALUE_COL_NAME} ?? '';
+		return $config->{self::CONFIG_VALUE_COL_NAME} ?? '';
 	}
 
 	/**

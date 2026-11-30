@@ -34,7 +34,7 @@ class ModerationResource extends Data
 		$this->photo_id = $photo->id;
 		$this->title = $photo->title;
 		$this->thumb_url = $photo->size_variants->getThumb()?->url;
-		$this->owner_username = $photo->owner?->username ?? '';
+		$this->owner_username = $photo->owner->username ?? '';
 		// Use the title of the first album the photo belongs to, if any
 		$album = $photo->albums->first();
 		$this->album_id = $album?->id;

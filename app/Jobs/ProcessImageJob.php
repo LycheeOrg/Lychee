@@ -112,7 +112,7 @@ class ProcessImageJob implements ShouldQueue
 			throw new OwnerRequiredException();
 		}
 		/** @var Album|TagAlbum $album */
-		$this->user_id = $user_id ?? $album?->owner_id ?? throw new OwnerRequiredException();
+		$this->user_id = $user_id ?? $album->owner_id ?? throw new OwnerRequiredException();
 
 		$this->file_last_modified_time = $file_last_modified_time;
 

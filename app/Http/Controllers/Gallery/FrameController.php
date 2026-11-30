@@ -52,7 +52,7 @@ class FrameController extends Controller
 			return new FrameData($timeout, '', '', $clock, $info, null);
 		}
 
-		$src = $photo->size_variants->getMedium()?->url ?? $photo->size_variants->getOriginal()?->url;
+		$src = $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()?->url;
 
 		if ($photo->size_variants->getMedium() !== null && $photo->size_variants->getMedium2x() !== null) {
 			$srcset = $photo->size_variants->getMedium()->url . ' ' . $photo->size_variants->getMedium()->width . 'w,';

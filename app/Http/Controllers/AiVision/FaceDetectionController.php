@@ -164,8 +164,8 @@ class FaceDetectionController extends Controller
 					$persons = Person::query()->whereIn('id', $distinct_person_ids)->get();
 					foreach ($persons as $person) {
 						$stats = $stats_by_person->get($person->id);
-						$person->face_count = $stats?->face_count ?? 0;
-						$person->photo_count = $stats?->photo_count ?? 0;
+						$person->face_count = $stats->face_count ?? 0;
+						$person->photo_count = $stats->photo_count ?? 0;
 						$person->save();
 					}
 				}

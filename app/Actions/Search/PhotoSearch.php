@@ -89,7 +89,7 @@ class PhotoSearch
 		$strategies = $this->buildStrategyRegistry();
 
 		foreach ($tokens as $token) {
-			$strategy = $strategies[$token->modifier?->value ?? ''] ?? $strategies[''];
+			$strategy = $strategies[$token->modifier->value ?? ''] ?? $strategies[''];
 			$strategy->apply($query, $token);
 		}
 

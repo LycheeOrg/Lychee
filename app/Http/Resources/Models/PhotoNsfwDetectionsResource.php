@@ -26,8 +26,8 @@ class PhotoNsfwDetectionsResource extends Data
 	public function __construct(Photo $photo)
 	{
 		$original = $photo->size_variants->getOriginal();
-		$this->image_width = $original?->width ?? 1;
-		$this->image_height = $original?->height ?? 1;
+		$this->image_width = $original->width ?? 1;
+		$this->image_height = $original->height ?? 1;
 
 		foreach ($photo->nsfwDetections as $detection) {
 			/** @var NsfwDetection $detection */
