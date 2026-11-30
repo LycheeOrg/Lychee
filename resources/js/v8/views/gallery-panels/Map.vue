@@ -30,7 +30,6 @@ import { computed, onUnmounted, ref, Ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import L from "leaflet";
 import "leaflet-rotatedmarker/leaflet.rotatedMarker.js";
-import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet/dist/leaflet.css";
 import "leaflet-gpx/gpx.js";
 import { useAppToast } from "@/v8/composables/useAppToast";

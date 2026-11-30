@@ -193,7 +193,7 @@ const toolchain = {
 };
 
 function leafletGlobalPlugin(): Plugin {
-	const LEAFLET_PLUGINS = ["leaflet-gpx", "leaflet-rotatedmarker", "leaflet.markercluster"];
+	const LEAFLET_PLUGINS = ["leaflet-gpx", "leaflet-rotatedmarker"];
 	return {
 		name: "vite-plugin-leaflet-global",
 		transform(code, id) {

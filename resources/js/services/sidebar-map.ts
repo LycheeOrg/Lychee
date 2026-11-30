@@ -1,6 +1,5 @@
 import L from "leaflet";
 import "leaflet-rotatedmarker/leaflet.rotatedMarker.js";
-import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet/dist/leaflet.css";
 import { ref } from "vue";
 import AlbumService from "./album-service";
