@@ -192,6 +192,21 @@ class PhotoStatisticsV3Test extends BaseApiWithDataTest
 		self::assertCount(count(self::FIELDS), $grouped);
 	}
 
+	/** NFR-122-01: the album's covers and their size variants are not loaded. */
+	public function testAlbumIsLoadedWithoutItsCovers(): void
+	{
+		$this->album->cover_id = $this->photo([])->id;
+		$this->album->save();
+
+		DB::enableQueryLog();
+		$response = $this->statistics();
+		$size_variant_queries = array_filter(DB::getQueryLog(), fn (array $query): bool => stripos($query['query'], 'size_variants') !== false);
+		DB::disableQueryLog();
+
+		$this->assertOk($response);
+		self::assertCount(0, $size_variant_queries);
+	}
+
 	// ── Access ─────────────────────────────────────────────────────
 
 	/** S-122-09 */

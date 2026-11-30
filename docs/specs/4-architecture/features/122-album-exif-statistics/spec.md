@@ -44,7 +44,7 @@ The v8 album statistics drawer (`resources/js/v8/components/drawers/AlbumStatist
 
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
-| NFR-122-01 | One grouped query per field (five in total), on the query builder without hydrating `Photo` models. | Albums of tens of thousands of photos. | Feature test counts the `group by` queries the request runs. | `ResolvesPhotoSource` | G2 |
+| NFR-122-01 | One grouped query per field (five in total), on the query builder without hydrating `Photo` models. The album is loaded for the access check only, without its covers, thumb, owner or statistics. | Albums of tens of thousands of photos. | Feature test counts the `group by` queries the request runs and checks that no `size_variants` query runs. | `ResolvesPhotoSource` | G2 |
 | NFR-122-02 | Runs unchanged on MySQL, PostgreSQL and SQLite. | Supported databases. | CI runs the feature tests on all three. | – | Project policy |
 
 ## UI / Interaction Mock-ups

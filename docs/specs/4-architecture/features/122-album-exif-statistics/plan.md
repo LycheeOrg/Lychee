@@ -37,7 +37,7 @@ The v8 album statistics drawer shows the lens, shutter, aperture, ISO and model 
 | FR-122-06 | route `support:se`, `GetPhotoStatisticsRequest::authorize()` | `testWithoutSupporterEditionPaymentIsRequired`, `testGuestIsUnauthenticated`, `testUserWithoutAccessIsForbidden`, `testFlagOffIsForbidden` |
 | FR-122-07 | `AlbumStatistics.vue` watcher and `load()`, `PhotoChildrenV3Service.getStatistics()` | Vitest: nothing while closed, counts once opened, again on each opening, nothing outside regular albums, hides the previous results on reopening, ignores the responses of an earlier opening |
 | FR-122-08 | `AlbumStatistics.vue` template, `toTable(…, "ƒ / ")` | Vitest: five tables once each, aperture prefix |
-| NFR-122-01 | one `groupBy()` query per field | `testOneGroupedQueryPerField` |
+| NFR-122-01 | one `groupBy()` query per field, album loaded without default eager loads in `GetPhotoStatisticsRequest` | `testOneGroupedQueryPerField`, `testAlbumIsLoadedWithoutItsCovers` |
 | NFR-122-02 | standard `GROUP BY`, no driver-specific SQL | Ran on SQLite locally; MySQL/PostgreSQL left to CI |
 
 Low-impact drift fixed in place: tie-break specified as natural key order (`strnatcmp`) instead of plain ascending, since PHP turns numeric keys into integers; FR-122-07 failure path now names the global axios error handling actually used; T-122-04 command corrected to `php artisan typescript:transform`. No high- or medium-impact gaps.
@@ -89,3 +89,4 @@ Not verified: the drawer in a running app (browser), and MySQL/PostgreSQL (CI).
 ## Intent log
 - 2026-11-30: Bug report "statistics per album no longer works" in the v8 drawer. A first client-only fix (fetch `details` for every tile on open) was replaced at the owner's request by a server endpoint. Owner answers: Q-122-01 A, Q-122-02 A, Q-122-03 B.
 - 2026-11-30: PR #5032 review (CodeRabbit). Fixed: the drawer hides the previous results while a new opening loads and drops responses of earlier openings with a load generation counter (T-122-08, T-122-09). Declined by the owner: exact-value grouping of lens and model on MySQL/MariaDB collations; recorded under FR-122-04.
+- 2026-11-30: Owner review: `Album::query()->findOrFail()` eager-loaded the covers, thumb, owner and statistics the endpoint never reads. The request now restricts the eager loads to `base_class` with its access permissions (T-122-10).

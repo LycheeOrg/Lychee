@@ -57,5 +57,12 @@ _Last updated: 2026-11-30_
   - `vp check --fix resources/js/v8/components/drawers/AlbumStatistics.vue resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
   - `vp run typecheck`
 
+- [x] T-122-10 – Load the album without its default eager loads (NFR-122-01).  
+  _Intent:_ `GetPhotoStatisticsRequest` keeps only `base_class` with its access permissions, like `AlbumFactory::findAbstractAlbumForAccessCheckOrFail()`; covers, thumb, owner and statistics are not loaded. Test: `testAlbumIsLoadedWithoutItsCovers` (no `size_variants` query).  
+  _Verification commands:_  
+  - `php artisan test --filter=PhotoStatisticsV3Test`  
+  - `vendor/bin/php-cs-fixer fix`  
+  - `make phpstan`
+
 ## Notes / TODOs
 - `vp check --fix` must be scoped to the changed files: the repo-wide run rewrites `EmbedCodeDialog.vue`.

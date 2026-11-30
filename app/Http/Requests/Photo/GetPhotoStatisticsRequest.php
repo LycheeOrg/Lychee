@@ -16,6 +16,7 @@ use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -68,6 +69,12 @@ class GetPhotoStatisticsRequest extends BaseApiRequest implements HasAlbum
 	{
 		/** @var string $album_id */
 		$album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
-		$this->album = Album::query()->findOrFail($album_id);
+		// Only the access check and the album id are needed: the default
+		// eager loads (covers, thumb, owner, statistics) are dropped, the
+		// base record keeps its access permissions, as in
+		// AlbumFactory::findAbstractAlbumForAccessCheckOrFail().
+		$this->album = Album::query()
+			->setEagerLoads(['base_class' => fn (BelongsTo $query) => $query->without(['owner', 'statistics'])])
+			->findOrFail($album_id);
 	}
 }
