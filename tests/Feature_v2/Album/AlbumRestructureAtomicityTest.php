@@ -23,6 +23,7 @@ use App\Actions\Album\Move;
 use App\Actions\Album\Transfer;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
+use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Photo;
 use Illuminate\Database\Events\QueryExecuted;
@@ -100,8 +101,11 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 
 	public function testTransferRollsBackWhenAStepFails(): void
 	{
-		$album = $this->rootAlbum();
-		Album::factory()->children_of($album)->owned_by($this->userMayUpload1)->create();
+		// A nested album shared with the recipient: the transfer makes it a root and drops that permission.
+		$parent = $this->rootAlbum();
+		$album = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create();
+		$sub_album = Album::factory()->children_of($album)->owned_by($this->userMayUpload1)->create();
+		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($album)->visible()->create();
 
 		// Fail on the last step: handing the sub-albums to the new owner.
 		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update base_albums') && str_contains($sql, 'exists'));
@@ -109,7 +113,60 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->actingAs($this->admin);
 		$this->assertFails(fn () => (new Transfer())->do($this->fresh($album), $this->userMayUpload2->id));
 
-		static::assertSame($this->userMayUpload1->id, $this->fresh($album)->owner_id, 'The album must keep its owner when the transfer fails.');
+		$this->assertTransferRolledBack($album, $parent);
+		static::assertSame($this->userMayUpload1->id, $this->fresh($sub_album)->owner_id);
+		static::assertTrue(
+			AccessPermission::query()->where('base_album_id', '=', $album->id)->where('user_id', '=', $this->userMayUpload2->id)->exists(),
+			'The recipient must keep their permission when the transfer fails.'
+		);
+	}
+
+	public function testMergeRollsBackWhenTheNsfwSyncFails(): void
+	{
+		$target = $this->rootAlbum();
+		$source = $this->rootAlbum();
+		$this->linkPhotos($source, 2);
+
+		$this->failOnNsfwSync();
+
+		$this->actingAs($this->userMayUpload1);
+		$this->assertFails(fn () => (new Merge())->do($this->fresh($target), collect([$this->fresh($source)])));
+
+		static::assertSame(0, $this->linkCount($target), 'The merge must not be kept when the NSFW flags cannot follow it.');
+		static::assertSame(2, $this->linkCount($source));
+	}
+
+	public function testMoveRollsBackWhenTheNsfwSyncFails(): void
+	{
+		$target = $this->rootAlbum();
+		$album = $this->rootAlbum();
+
+		$this->failOnNsfwSync();
+
+		$this->actingAs($this->userMayUpload1);
+		$this->assertFails(fn () => (new Move())->do($this->fresh($target), collect([$this->fresh($album)])));
+
+		static::assertNull($this->fresh($album)->parent_id, 'The move must not be kept when the NSFW flags cannot follow it.');
+	}
+
+	public function testTransferRollsBackWhenTheNsfwSyncFails(): void
+	{
+		$parent = $this->rootAlbum();
+		$album = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create();
+
+		$this->failOnNsfwSync();
+
+		$this->actingAs($this->admin);
+		$this->assertFails(fn () => (new Transfer())->do($this->fresh($album), $this->userMayUpload2->id));
+
+		$this->assertTransferRolledBack($album, $parent);
+	}
+
+	private function assertTransferRolledBack(Album $album, Album $parent): void
+	{
+		$album = $this->fresh($album);
+		static::assertSame($this->userMayUpload1->id, $album->owner_id, 'The album must keep its owner when the transfer fails.');
+		static::assertSame($parent->id, $album->parent_id, 'The album must stay where it was when the transfer fails.');
 	}
 
 	private function rootAlbum(): Album
@@ -156,6 +213,14 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 				throw new \RuntimeException('Injected failure');
 			}
 		});
+	}
+
+	/**
+	 * Fails the update of `albums.is_recursive_nsfw` that follows every change to the album tree.
+	 */
+	private function failOnNsfwSync(): void
+	{
+		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update albums set is_recursive_nsfw'));
 	}
 
 	/**

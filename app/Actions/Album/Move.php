@@ -22,7 +22,8 @@ class Move
 	/**
 	 * Moves the given albums into the target.
 	 *
-	 * The albums move in one transaction: a failure leaves every album where it was.
+	 * The albums move in one transaction, together with the NSFW flags that follow
+	 * them: a failure leaves every album where it was.
 	 * Listeners run once that transaction is committed.
 	 *
 	 * @param Collection<int,Album> $albums
@@ -51,9 +52,8 @@ class Move
 				}
 			}
 			$target_album?->fixOwnershipOfChildren();
+			(new SyncRecursiveNsfw())->do();
 		});
-
-		(new SyncRecursiveNsfw())->do();
 
 		AlbumListingCacheFlushRequested::dispatchIf($moved_descendants);
 		AlbumSaved::dispatchIf($moved_album_ids !== [], $moved_album_ids, [$target_album?->id]);

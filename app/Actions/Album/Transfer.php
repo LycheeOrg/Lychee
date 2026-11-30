@@ -25,9 +25,10 @@ class Transfer
 	/**
 	 * Transfers the ownership of the album to the user.
 	 *
-	 * The ownership changes in one transaction: a failure leaves the album, its
-	 * sub-albums and its permissions as they were. Listeners run once that
-	 * transaction is committed.
+	 * The ownership changes in one transaction, together with the NSFW flags of
+	 * the album that becomes a root: a failure leaves the album, its sub-albums
+	 * and its permissions as they were. Listeners run once that transaction is
+	 * committed.
 	 */
 	public function do(BaseAlbum $base_album, int $user_id): void
 	{
@@ -57,9 +58,8 @@ class Transfer
 			$album->makeRoot();
 			$album->save();
 			$album->fixOwnershipOfChildren();
+			(new SyncRecursiveNsfw())->do();
 		});
-
-		(new SyncRecursiveNsfw())->do();
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);
 		AlbumChildrenChanged::dispatchIf($old_parent_id !== null, [$old_parent_id]);

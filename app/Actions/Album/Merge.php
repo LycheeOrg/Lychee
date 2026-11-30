@@ -26,10 +26,11 @@ class Merge
 	 * Merges the content of the given source albums (photos and sub-albums)
 	 * into the target.
 	 *
-	 * Moving the photos and sub-albums runs in one transaction: a failure leaves
-	 * the source albums and the target as they were. Listeners and the deletion
-	 * of the emptied source albums (its own transaction, its jobs after its commit)
-	 * only start once that transaction is committed.
+	 * Moving the photos and sub-albums runs in one transaction, together with the
+	 * NSFW flags that follow the sub-albums: a failure leaves the source albums and
+	 * the target as they were. Listeners and the deletion of the emptied source
+	 * albums (its own transaction, its jobs after its commit) only start once that
+	 * transaction is committed.
 	 *
 	 * @param Collection<int,Album> $albums
 	 *
@@ -47,6 +48,7 @@ class Merge
 			$this->moveLinks($photos_ids, $origin_ids, $target_album->id);
 			[$target_gains_children, $moved_descendants] = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
+			(new SyncRecursiveNsfw())->do();
 
 			return [$photos_ids, $target_gains_children, $moved_descendants];
 		});
@@ -60,9 +62,6 @@ class Merge
 		// merges are common enough that a global flush would defeat this cache.
 		PhotoSaved::dispatchIf($photos_ids !== [], $photos_ids);
 		AlbumListingCacheFlushRequested::dispatchIf($moved_descendants);
-
-		(new SyncRecursiveNsfw())->do();
-
 		AlbumChildrenChanged::dispatchIf($target_gains_children, [$target_album->id]);
 
 		// Now we delete the source albums
