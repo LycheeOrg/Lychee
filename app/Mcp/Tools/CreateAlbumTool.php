@@ -44,7 +44,7 @@ class CreateAlbumTool extends BaseTool
 			'parent_id' => $request->get('parent_id'),
 		]);
 		$owner_id = Auth::id() ?? throw new UnauthenticatedException();
-		$album = new Create($owner_id)->create($add_request->title(), $add_request->parent_album());
+		$album = new Create($owner_id)->create($add_request->title(), $add_request->parent_album);
 
 		return Response::structured(['album_id' => $album->id, 'title' => $album->title, 'parent_id' => $album->parent_id]);
 	}

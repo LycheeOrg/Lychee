@@ -44,13 +44,13 @@ class MovePhotosTool extends BaseTool
 		]);
 		resolve(MoveOrDuplicate::class)->do(
 			photos: $move_request->photos(),
-			from_album: $move_request->from_album(),
-			to_album: $move_request->album(),
+			from_album: $move_request->from_album,
+			to_album: $move_request->album,
 		);
 
 		return Response::structured([
 			'photo_ids' => $move_request->photos()->map(fn (Photo $photo): string => $photo->id)->values()->all(),
-			'album_id' => $move_request->album()?->id,
+			'album_id' => $move_request->album?->id,
 		]);
 	}
 }

@@ -19,6 +19,7 @@
 namespace Tests\Mcp\Tools;
 
 use App\Models\Album;
+use App\Models\BaseAlbumImpl;
 use Illuminate\Support\Facades\DB;
 use Tests\Mcp\Base\BaseMcpTest;
 
@@ -57,7 +58,7 @@ class McpAlbumWriteToolsTest extends BaseMcpTest
 		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'create_album', ['title' => 'Intruder', 'parent_id' => $this->album3->id]);
 
 		self::assertStringContainsString('Insufficient privileges', $error);
-		self::assertSame(0, Album::query()->where('title', '=', 'Intruder')->count());
+		self::assertSame(0, BaseAlbumImpl::query()->where('title', '=', 'Intruder')->count());
 	}
 
 	public function testUserWithoutUploadRightCannotCreateTopLevelAlbums(): void

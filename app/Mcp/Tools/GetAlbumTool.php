@@ -59,7 +59,7 @@ class GetAlbumTool extends BaseTool
 
 		// Validates the id, loads the album (smart albums included) and checks access.
 		$buckets_request = RequestBridge::resolve(GetPhotoBucketsRequest::class, $album_input);
-		$album = $buckets_request->album();
+		$album = $buckets_request->album;
 		$configs = $buckets_request->configs();
 		$per_page = $configs->getValueAsInt('photos_per_page');
 

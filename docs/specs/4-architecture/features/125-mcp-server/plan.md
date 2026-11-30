@@ -58,7 +58,7 @@ Commands (all green): `php artisan test --filter='Tests\\Mcp\\|McpUserResourceTe
 
 Drift found and fixed in the spec: list summaries carry no `thumb_url` any more (v3 list tiers have no URL; `get_photo` keeps the size variant URLs), album summaries carry `is_own` and the raw `min_taken_at`/`max_taken_at` instead of the owner name and formatted dates, category albums (smart, tag, person, pinned) are `{ id, title }`.
 
-Lessons: Lychee's `PrefixAbstractClassRule` crashes PHPStan ("Call to a member function getMessage() on string") on an abstract class not prefixed `Base`/`Abstract`; the MCP base tool is therefore `BaseTool`. Large sample images (`night.jpg`) exceed the 5 MB image cap, use `photosphere-partial.jpg` in image tests.
+Lessons: Lychee's `PrefixAbstractClassRule` crashes PHPStan ("Call to a member function getMessage() on string") on an abstract class not prefixed `Base`/`Abstract`; the MCP base tool is therefore `BaseTool`. Large sample images (`night.jpg`) exceed the 5 MB image cap, use `photosphere-partial.jpg` in image tests. SQLite reads an unknown double-quoted column as a string literal, so `Album::query()->where('title', …)` (the title lives in `base_albums`) passed locally and failed on PostgreSQL in CI: query album titles through `BaseAlbumImpl`.
 
 ## Increment Map
 

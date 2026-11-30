@@ -42,11 +42,11 @@ class CopyPhotosTool extends BaseTool
 			'photo_ids' => $request->get('photo_ids'),
 			'album_id' => $request->get('album_id'),
 		]);
-		resolve(MoveOrDuplicate::class)->do($copy_request->photos(), $copy_request->album(), $copy_request->album());
+		resolve(MoveOrDuplicate::class)->do($copy_request->photos(), $copy_request->album, $copy_request->album);
 
 		return Response::structured([
 			'photo_ids' => $copy_request->photos()->map(fn (Photo $photo): string => $photo->id)->values()->all(),
-			'album_id' => $copy_request->album()?->id,
+			'album_id' => $copy_request->album?->id,
 		]);
 	}
 }
