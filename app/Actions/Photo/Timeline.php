@@ -80,9 +80,7 @@ class Timeline
 
 		$order = $this->config_manager->getValueAsEnum('timeline_photos_order', ColumnSortingPhotoType::class);
 
-		$granularity = $this->config_manager->getValueAsEnum('timeline_photos_granularity', TimelinePhotoGranularity::class);
-
-		$date_offset = match ($granularity) {
+		$date_offset = match ($this->photo_granularity) {
 			TimelinePhotoGranularity::YEAR => $date->addYear(),
 			TimelinePhotoGranularity::MONTH => $date->addMonth(),
 			TimelinePhotoGranularity::DAY => $date->addDay(),

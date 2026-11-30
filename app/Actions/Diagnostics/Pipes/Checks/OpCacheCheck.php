@@ -31,19 +31,24 @@ class OpCacheCheck implements DiagnosticPipe
 			// @codeCoverageIgnoreEnd
 		}
 
-		$opcache_conf = opcache_get_configuration();
-
-		if (
-			!is_array($opcache_conf) ||
-			!isset($opcache_conf['directives']['opcache.enable']) ||
-			$opcache_conf['directives']['opcache.enable'] === '0'
-		) {
+		if (!self::isEnabled(opcache_get_configuration())) {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('OPcache is not enabled.', self::class, ['Enabling it will improve performance.']);
 			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);
+	}
+
+	/**
+	 * Whether a configuration returned by `opcache_get_configuration()` has OPcache enabled.
+	 * The directive is reported as a bool.
+	 *
+	 * @param array<string,mixed>|false $opcache_conf
+	 */
+	public static function isEnabled(array|false $opcache_conf): bool
+	{
+		return is_array($opcache_conf) && ($opcache_conf['directives']['opcache.enable'] ?? false) === true;
 	}
 
 	/**
