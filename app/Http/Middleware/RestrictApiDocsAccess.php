@@ -12,6 +12,7 @@ use App\Assets\Features;
 use Dedoc\Scramble\Generator;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Class RestrictApiDocsAccess.
@@ -26,11 +27,13 @@ class RestrictApiDocsAccess
 	 *
 	 * @param Request  $request the incoming request to serve
 	 * @param \Closure $next    the next operation to be applied to the request
+	 *
+	 * @throws NotFoundHttpException a plain 404, indistinguishable from an unknown route
 	 */
 	public function handle(Request $request, \Closure $next): mixed
 	{
 		if (Features::active('white_label_enabled')) {
-			abort(404);
+			throw new NotFoundHttpException();
 		}
 
 		$this->ensureDocumentationIsCached();

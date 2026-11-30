@@ -8,6 +8,8 @@
 
 namespace App\Http\Controllers\AiVision;
 
+use App\Exceptions\AiVision\DifferentPersonAlreadyClaimedException;
+use App\Exceptions\AiVision\PersonAlreadyClaimedException;
 use App\Http\Requests\Person\ClaimPersonRequest;
 use App\Http\Requests\Person\MergePersonRequest;
 use App\Http\Requests\Person\UnclaimPersonRequest;
@@ -28,6 +30,9 @@ class PersonClaimController extends Controller
 	 * Non-admin cannot claim if ai_vision_face_allow_user_claim is false.
 	 *
 	 * @return PersonResource
+	 *
+	 * @throws PersonAlreadyClaimedException
+	 * @throws DifferentPersonAlreadyClaimedException
 	 */
 	public function claim(ClaimPersonRequest $request, string $id): PersonResource
 	{
@@ -38,13 +43,13 @@ class PersonClaimController extends Controller
 		if (!$user->may_administrate) {
 			// Non-admin: conflict if already claimed by another user
 			if ($person->user_id !== null && $person->user_id !== $user->id) {
-				abort(409, 'This person is already claimed by another user.');
+				throw new PersonAlreadyClaimedException();
 			}
 
 			// Non-admin: ensure user doesn't already have a different person
 			$existing = Person::where('user_id', '=', $user->id)->where('id', '!=', $person->id)->first();
 			if ($existing !== null) {
-				abort(409, 'You have already claimed a different person.');
+				throw new DifferentPersonAlreadyClaimedException();
 			}
 		} else {
 			// Admin force-claim: clear any existing link for this user
