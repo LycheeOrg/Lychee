@@ -233,7 +233,7 @@ class GpxValidation
 			return;
 		}
 
-		\libxml_set_external_entity_loader(null);
+		libxml_set_external_entity_loader(null);
 	}
 
 	private function checkStructure(\DOMDocument $document): ?string
