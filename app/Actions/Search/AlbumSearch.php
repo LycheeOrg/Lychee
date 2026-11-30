@@ -16,6 +16,7 @@ use App\Contracts\Search\AlbumSearchTokenStrategy;
 use App\DTO\AlbumSortingCriterion;
 use App\DTO\Search\SearchToken;
 use App\Eloquent\FixedQueryBuilder;
+use App\Enum\SearchModifier;
 use App\Models\Album;
 use App\Models\Builders\AlbumBuilder;
 use App\Models\Builders\TagAlbumBuilder;
@@ -161,10 +162,10 @@ class AlbumSearch
 		foreach ($tokens as $token) {
 			// Tokens with a modifier unknown to albums (e.g. rating, tag, type)
 			// are photo-only filters; skip them entirely.
-			if ($token->modifier !== null && !array_key_exists($token->modifier, $strategies)) {
+			if ($token->modifier !== null && !array_key_exists($token->modifier->value, $strategies)) {
 				continue;
 			}
-			$strategy = $strategies[$token->modifier ?? ''];
+			$strategy = $strategies[$token->modifier?->value ?? ''];
 			$strategy->apply($query, $token);
 			$applied = true;
 		}
@@ -176,7 +177,7 @@ class AlbumSearch
 	}
 
 	/**
-	 * Build the map from modifier string (or empty string for plain text) to an album strategy instance.
+	 * Build the map from modifier value (or empty string for plain text) to an album strategy instance.
 	 *
 	 * @param bool $include_tags whether to register the `tag:` modifier and extend the
 	 *                           plain-text fallback to match album tags. Must be `false`
@@ -190,13 +191,13 @@ class AlbumSearch
 
 		$strategies = [
 			'' => $plain_text,
-			'title' => new AlbumFieldLikeStrategy('title'),
-			'description' => new AlbumFieldLikeStrategy('description'),
-			'date' => new AlbumDateStrategy(),
+			SearchModifier::TITLE->value => new AlbumFieldLikeStrategy('title'),
+			SearchModifier::DESCRIPTION->value => new AlbumFieldLikeStrategy('description'),
+			SearchModifier::DATE->value => new AlbumDateStrategy(),
 		];
 
 		if ($include_tags) {
-			$strategies['tag'] = new AlbumTagStrategy();
+			$strategies[SearchModifier::TAG->value] = new AlbumTagStrategy();
 		}
 
 		return $strategies;

@@ -15,6 +15,7 @@ namespace Tests\Unit\Actions\Search;
 
 use App\Actions\Search\SearchTokenParser;
 use App\DTO\Search\SearchToken;
+use App\Enum\SearchModifier;
 use Illuminate\Validation\ValidationException;
 use Tests\AbstractTestCase;
 
@@ -79,7 +80,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('tag:sunset');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('tag', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::TAG, $tokens[0]->modifier);
 		$this->assertSame('sunset', $tokens[0]->value);
 	}
 
@@ -97,7 +98,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('date:2024-05-01');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('date', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::DATE, $tokens[0]->modifier);
 		$this->assertSame('2024-05-01', $tokens[0]->value);
 		$this->assertNull($tokens[0]->operator);
 	}
@@ -106,7 +107,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('date:>=2024-01-01');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('date', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::DATE, $tokens[0]->modifier);
 		$this->assertSame('>=', $tokens[0]->operator);
 		$this->assertSame('2024-01-01', $tokens[0]->value);
 	}
@@ -138,7 +139,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('colour:#ff0000');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('colour', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::COLOUR, $tokens[0]->modifier);
 		$this->assertSame('#ff0000', $tokens[0]->value);
 	}
 
@@ -146,7 +147,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('color:#00ff00');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('color', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::COLOR, $tokens[0]->modifier);
 	}
 
 	public function testInvalidColourThrowsValidationException(): void
@@ -163,7 +164,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('ratio:landscape');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('ratio', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::RATIO, $tokens[0]->modifier);
 		$this->assertSame('landscape', $tokens[0]->value);
 	}
 
@@ -204,7 +205,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('ratio:>1.5');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('ratio', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::RATIO, $tokens[0]->modifier);
 		$this->assertSame('>', $tokens[0]->operator);
 		$this->assertSame('1.5', $tokens[0]->value);
 	}
@@ -217,7 +218,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('rating:avg:>=3');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('rating', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::RATING, $tokens[0]->modifier);
 		$this->assertSame('avg', $tokens[0]->sub_modifier);
 		$this->assertSame('>=', $tokens[0]->operator);
 		$this->assertSame('3', $tokens[0]->value);
@@ -273,7 +274,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('make:Canon');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('make', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::MAKE, $tokens[0]->modifier);
 		$this->assertSame('Canon', $tokens[0]->value);
 	}
 
@@ -288,7 +289,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('iso:160*');
 		$this->assertCount(1, $tokens);
-		$this->assertSame('iso', $tokens[0]->modifier);
+		$this->assertSame(SearchModifier::ISO, $tokens[0]->modifier);
 		$this->assertSame('160', $tokens[0]->value);
 		$this->assertTrue($tokens[0]->is_prefix);
 	}
@@ -303,8 +304,8 @@ class SearchTokenParserTest extends AbstractTestCase
 		$this->assertCount(3, $tokens);
 		$modifiers = array_map(fn (SearchToken $t) => $t->modifier, $tokens);
 		$this->assertContains(null, $modifiers);
-		$this->assertContains('tag', $modifiers);
-		$this->assertContains('date', $modifiers);
+		$this->assertContains(SearchModifier::TAG, $modifiers);
+		$this->assertContains(SearchModifier::DATE, $modifiers);
 	}
 
 	public function testEmptyStringReturnsEmptyArray(): void
