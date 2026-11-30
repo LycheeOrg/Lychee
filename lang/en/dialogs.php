@@ -9,6 +9,7 @@ return [
     'button' => [
         'close' => 'Close',
         'cancel' => 'Cancel',
+        'confirm' => 'Confirm',
         'save' => 'Save',
         'delete' => 'Delete',
         'move' => 'Move',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox is not configured.',
+        'open_picker' => 'Open Dropbox picker',
     ],
     'import_from_link' => [
         'instructions' => 'Please enter the direct link to a photo to import it:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Uploading',
         'finished' => 'Finished',
         'failed_error' => 'Upload failed. The server returned an error!',
+        'error' => 'Upload error',
+        'server_error' => 'Something went wrong, check the logs.',
+        'timeout' => 'The server took too long to respond.',
         'apply_watermark' => 'Apply watermark',
     ],
     'camera' => [
@@ -253,6 +258,7 @@ return [
     'photo_tags' => [
         'question' => 'Enter your tags for this photo.',
         'question_multiple' => 'Enter your tags for all %d selected photos. Existing tags will be overwritten.',
+        'press_enter' => 'Press Enter to confirm each tag.',
         'no_tags' => 'No Tags',
         'existing_tags' => 'Tags already set:',
         'partial_tags_info' => 'Tags between parentheses are only present on some of the selected photos.',

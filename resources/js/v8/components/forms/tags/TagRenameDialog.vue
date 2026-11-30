@@ -31,6 +31,7 @@
 import { ref, watch } from "vue";
 import AlbumService from "@/services/album-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import TagsService from "@/services/tags-service";
 
 const props = defineProps<{
@@ -53,7 +54,7 @@ function execute() {
 
 	TagsService.rename(tag.value.id, name.value).then(() => {
 		visible.value = false;
-		toast.add({ severity: "success", summary: "Success", detail: "Tag renamed successfully", life: 3000 });
+		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("tags.renamed"), life: 3000 });
 		AlbumService.clearCache();
 		emits("updated");
 	});

@@ -1,7 +1,7 @@
 # Feature 070 Tasks – Fix Full-Photo-Access Over-Grant
 
-_Status: Draft_  
-_Last updated: 2026-09-24_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Stage tests before implementation. Mark `[x]` immediately after each passes.
 
@@ -47,12 +47,12 @@ _Last updated: 2026-09-24_
   _Verification:_ `php artisan test --filter=RssTest`, `--filter=FullPhotoAccessOverGrantTest`, `make phpstan`, `php-cs-fixer`
 
 ### I6 – Coverage and gates
-- [ ] T-070-11 – Query-count assertions per surface (S-070-07, NFR-070-01).  
+- [x] T-070-11 – Query-count assertions per surface (S-070-07, NFR-070-01).  
   _Verification:_ per-surface test filters
 - [x] T-070-12 – R3 canary: run the suites that use `original.url` as a real path.  
   _Verification:_ `php artisan test --filter=WatermarkerTest`, `--filter=PhotoAddTest`, `--filter=FixPermissionsTest`, `--filter=TakeDateTest`
-- [ ] T-070-13 – Docs: roadmap, knowledge-map, resolve Q-069-13, refresh `_current-session.md`.
-- [ ] T-070-14 – Full quality gate.  
+- [x] T-070-13 – Docs: roadmap, knowledge-map, resolve Q-069-13, refresh `_current-session.md`.
+- [x] T-070-14 – Full quality gate.  
   _Verification:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, scoped `--filter=` runs
 
 ## Notes / TODOs

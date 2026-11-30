@@ -8,6 +8,7 @@ return [
     */
     'error' => 'エラー',
     'success' => '成功',
+    'info' => '情報',
     'album_updated' => 'アルバムを更新しました',
     'update_failed' => 'アルバムを更新できませんでした',
 ];

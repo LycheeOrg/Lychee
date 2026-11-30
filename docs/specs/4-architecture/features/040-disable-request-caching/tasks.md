@@ -1,7 +1,7 @@
 # Feature 040 Tasks – Disable Request Caching
 
-_Status: Draft_  
-_Last updated: 2026-05-18_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -89,12 +89,12 @@ _Last updated: 2026-05-18_
   - `make phpstan`  
   _Notes:_ All three must exit 0 before proceeding.
 
-- [ ] T-040-08 – Update `roadmap.md`: move Feature 040 from Active to Completed.  
+- [x] T-040-08 – Update `roadmap.md`: move Feature 040 from Active to Completed.  
   _Intent:_ Add Feature 040 row to the Completed table with today's date and a one-line summary. Remove it from Active Features. Update the "Last updated" footer.  
   _Verification commands:_ Manual review.  
   _Notes:_ Follow the pattern of completed rows (e.g., Feature 037).
 
-- [ ] T-040-09 – Update `_current-session.md` with Feature 040 summary.  
+- [x] T-040-09 – Update `_current-session.md` with Feature 040 summary.  
   _Intent:_ Replace the Feature 037 session context with a Feature 040 summary covering what was implemented and confirming all tasks complete.  
   _Verification commands:_ Manual review.  
   _Notes:_ Keep the session doc as the single live snapshot per the session conventions.

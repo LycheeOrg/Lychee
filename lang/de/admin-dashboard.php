@@ -81,6 +81,8 @@ return [
         'legend_approve' => 'Das Foto wurde akzeptiert, der Fund wurde erfasst.',
         'legend_mark_album' => 'Das Fotoalbum ist als vertraulich gekennzeichnet.',
         'legend_nothing' => 'Es wurden keine Maßnahmen ergriffen.',
+        'save_error' => 'Einstellung konnte nicht gespeichert werden.',
+        'load_error' => 'NSFW-Konfiguration konnte nicht geladen werden.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW-Befunde',

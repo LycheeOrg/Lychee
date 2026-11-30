@@ -241,7 +241,7 @@
 		<!-- Photo Viewer Dialog -->
 		<UModal v-model:open="showPhotoViewer" :dismissible="true">
 			<template #header>
-				<span class="font-bold">{{ viewingPhoto?.title || "Photo" }}</span>
+				<span class="font-bold">{{ viewingPhoto?.title || $t("maintenance.face_quality.viewer_title") }}</span>
 			</template>
 			<template #body>
 				<div v-if="loadingPhoto" class="flex justify-center py-12">
@@ -255,12 +255,12 @@
 						class="w-full h-auto rounded-lg"
 					/>
 					<div class="grid grid-cols-2 gap-2 text-sm">
-						<div class="text-muted">Taken:</div>
-						<div>{{ viewingPhoto.preformatted.taken_at || "Unknown" }}</div>
-						<div class="text-muted">Dimensions:</div>
+						<div class="text-muted">{{ $t("maintenance.face_quality.viewer_taken") }}</div>
+						<div>{{ viewingPhoto.preformatted.taken_at || $t("maintenance.face_quality.viewer_unknown") }}</div>
+						<div class="text-muted">{{ $t("maintenance.face_quality.viewer_dimensions") }}</div>
 						<div>{{ viewingPhoto.size_variants.original?.width || "?" }} x {{ viewingPhoto.size_variants.original?.height || "?" }}</div>
 						<div v-if="viewingPhoto.description" class="col-span-2 pt-2 border-t border-default">
-							<div class="text-muted mb-1">Description:</div>
+							<div class="text-muted mb-1">{{ $t("gallery.photo.details.description") }}:</div>
 							<div>{{ viewingPhoto.description }}</div>
 						</div>
 					</div>
@@ -572,7 +572,7 @@ function openPhotoViewer(face: App.Http.Resources.Models.FaceResource): void {
 			viewingPhoto.value = response.data;
 		})
 		.catch(() => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: "Failed to load photo", life: 3000 });
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("maintenance.face_quality.viewer_load_error"), life: 3000 });
 			showPhotoViewer.value = false;
 		})
 		.finally(() => {

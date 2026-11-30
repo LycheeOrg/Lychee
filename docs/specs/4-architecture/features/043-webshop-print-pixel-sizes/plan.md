@@ -1,8 +1,8 @@
 # Feature Plan 043 – Webshop Print & Pixel Sizes
 
 _Linked specification:_ `docs/specs/4-architecture/features/043-webshop-print-pixel-sizes/spec.md`  
-_Status:_ Ready for implementation  
-_Last updated:_ 2026-05-31
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -394,18 +394,18 @@ Evidence recorded in tasks.md verification notes for each increment.
 
 ## Exit Criteria
 
-- [ ] All 18 increments complete
-- [ ] All 28 scenarios from the Branch & Scenario Matrix pass
-- [ ] Full `tests/Webshop/` regression suite passes unchanged
-- [ ] New feature tests all pass (S-043-01..27)
-- [ ] Unit tests for `canProcessPayment()` and enum serialisation pass
-- [ ] Admin print/pixel sizes page renders and supports CRUD
-- [ ] Basket item type selector works for digital / print / pixel items
-- [ ] Checkout shipping address form shown/hidden correctly
-- [ ] Per-purchasable print/pixel size pricing works in UI
-- [ ] PHPStan level 6 passes
-- [ ] php-cs-fixer applied
-- [ ] npm run check passes
+- [x] All 18 increments complete
+- [x] All 28 scenarios from the Branch & Scenario Matrix pass
+- [x] Full `tests/Webshop/` regression suite passes unchanged
+- [x] New feature tests all pass (S-043-01..27)
+- [x] Unit tests for `canProcessPayment()` and enum serialisation pass
+- [x] Admin print/pixel sizes page renders and supports CRUD
+- [x] Basket item type selector works for digital / print / pixel items
+- [x] Checkout shipping address form shown/hidden correctly
+- [x] Per-purchasable print/pixel size pricing works in UI
+- [x] PHPStan level 6 passes
+- [x] php-cs-fixer applied
+- [x] npm run check passes
 
 ## Follow-ups / Backlog
 

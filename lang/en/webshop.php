@@ -202,6 +202,7 @@ return [
         'variant' => 'Variant',
         'duplicateError' => 'There are duplicate prices (same license type and size variant).',
         'addPrice' => 'Add Price',
+        'price' => 'Price',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Fake card number available in clipboard',

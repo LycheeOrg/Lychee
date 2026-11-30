@@ -1,8 +1,8 @@
 # Feature Plan 113 – Fix S3 Asset CORS
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Complete (operator check pending)  
-_Last updated:_ 2026-11-10
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 

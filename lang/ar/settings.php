@@ -87,6 +87,8 @@ return [
         'change_detected' => 'تم تغيير بعض الإعدادات.',
         'save' => 'حفظ',
         'back_to_settings' => 'العودة إلى الإعدادات المجمعة',
+        'reset_tooltip' => 'انقر لإعادة التعيين!',
+        'version_warning' => 'نوصي بشدة بعدم تعديل هذه القيمة.',
     ],
     'tool_option' => [
         'disabled' => 'معطل',

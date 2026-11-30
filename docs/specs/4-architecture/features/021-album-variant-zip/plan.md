@@ -1,8 +1,8 @@
 # Feature Plan 021 – Album Variant ZIP Download
 
 _Linked specification:_ `docs/specs/4-architecture/features/021-album-variant-zip/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-02-28
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 ## Vision & Success Criteria
 
@@ -122,12 +122,12 @@ _Exit:_ All quality gates pass.
 
 ## Exit Criteria
 
-- [ ] Album ZIP downloads honour optional `variant` parameter.
-- [ ] Omitting `variant` produces identical results to pre-feature behaviour.
-- [ ] Frontend modal shows only enabled variants.
-- [ ] All existing tests pass; new/updated tests cover variant threading.
-- [ ] PHPStan 0 errors, php-cs-fixer clean, npm check/format clean.
-- [ ] Roadmap and knowledge map updated.
+- [x] Album ZIP downloads honour optional `variant` parameter.
+- [x] Omitting `variant` produces identical results to pre-feature behaviour.
+- [x] Frontend modal shows only enabled variants.
+- [x] All existing tests pass; new/updated tests cover variant threading.
+- [x] PHPStan 0 errors, php-cs-fixer clean, npm check/format clean.
+- [x] Roadmap and knowledge map updated.
 
 ## Follow-ups / Backlog
 

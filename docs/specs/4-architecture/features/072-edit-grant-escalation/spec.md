@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (backend + v8 UI); manual browser check pending |
-| Last updated | 2026-09-25 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

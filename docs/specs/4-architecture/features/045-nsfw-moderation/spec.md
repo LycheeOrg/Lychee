@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-06-22 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/045-nsfw-moderation/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/045-nsfw-moderation/tasks.md` |

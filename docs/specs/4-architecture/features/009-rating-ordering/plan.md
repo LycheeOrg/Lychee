@@ -1,8 +1,8 @@
 # Feature Plan 009 – Rating Ordering and Smart Albums
 
 _Linked specification:_ `docs/specs/4-architecture/features/009-rating-ordering/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-01-16
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -388,24 +388,24 @@ _Exit:_ All quality gates pass, feature ready for review.
 
 _To be completed before implementation begins._
 
-- [ ] Spec reviewed and requirements clear
-- [ ] Dependencies identified and available
-- [ ] Test strategy defined
-- [ ] No open questions blocking implementation
+- [x] Spec reviewed and requirements clear
+- [x] Dependencies identified and available
+- [x] Test strategy defined
+- [x] No open questions blocking implementation
 
 ## Exit Criteria
 
-- [ ] All migrations run successfully
-- [ ] `rating_avg` syncs correctly on all rating operations
-- [ ] Sorting by rating works correctly
-- [ ] All 7 smart albums functional with correct filtering
-- [ ] Enable/disable configs work for all albums
-- [ ] Public/private access control works
-- [ ] Best Pictures tie-inclusion verified
-- [ ] All tests pass (`php artisan test`)
-- [ ] PHPStan level 6 passes
-- [ ] php-cs-fixer clean
-- [ ] Roadmap updated to "Complete"
+- [x] All migrations run successfully
+- [x] `rating_avg` syncs correctly on all rating operations
+- [x] Sorting by rating works correctly
+- [x] All 7 smart albums functional with correct filtering
+- [x] Enable/disable configs work for all albums
+- [x] Public/private access control works
+- [x] Best Pictures tie-inclusion verified
+- [x] All tests pass (`php artisan test`)
+- [x] PHPStan level 6 passes
+- [x] php-cs-fixer clean
+- [x] Roadmap updated to "Complete"
 
 ## Follow-ups / Backlog
 

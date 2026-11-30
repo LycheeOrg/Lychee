@@ -9,6 +9,7 @@ return [
     */
         'close' => 'إغلاق',
         'cancel' => 'إلغاء',
+        'confirm' => 'تأكيد',
         'save' => 'حفظ',
         'delete' => 'حذف',
         'move' => 'نقل',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'لم يتم تكوين Dropbox.',
+        'open_picker' => 'فتح منتقي Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'يرجى إدخال الرابط المباشر لصورة لاستيرادها:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'جارٍ التحميل',
         'finished' => 'منتهي',
         'failed_error' => 'فشل التحميل. الخادم أعاد خطأ!',
+        'error' => 'خطأ في التحميل',
+        'server_error' => 'حدث خطأ ما، تحقق من السجلات.',
+        'timeout' => 'استغرق الخادم وقتًا طويلاً للرد.',
         'apply_watermark' => 'تطبيق العلامة المائية',
     ],
     'camera' => [
@@ -253,6 +258,7 @@ return [
     'photo_tags' => [
         'question' => 'أدخل العلامات لهذه الصورة.',
         'question_multiple' => 'أدخل العلامات لجميع الصور المحددة وعددها %d. سيتم استبدال العلامات الحالية.',
+        'press_enter' => 'اضغط Enter لتأكيد كل علامة.',
         'no_tags' => 'لا توجد علامات',
         'existing_tags' => 'الوسوم الموجودة:',
         'partial_tags_info' => 'الوسوم الموجودة بين قوسين موجودة فقط في بعض الصور المحددة.',

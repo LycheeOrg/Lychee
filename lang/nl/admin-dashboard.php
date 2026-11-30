@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Foto wordt geaccepteerd, bevinding wordt vastgelegd.',
         'legend_mark_album' => 'Het album van de foto wordt als gevoelig gemarkeerd.',
         'legend_nothing' => 'Geen actie ondernomen.',
+        'save_error' => 'Instelling opslaan mislukt.',
+        'load_error' => 'NSFW-configuratie laden mislukt.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW-bevindingen',

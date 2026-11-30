@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Hiányzó mezők',
         'ldap_managed' => 'A felhasználói bejelentkezési adatokat az LDAP kezeli.',
     ],
+    'password_input' => [
+        'strength' => 'Jelszó erőssége',
+        'show' => 'Jelszó megjelenítése',
+        'hide' => 'Jelszó elrejtése',
+        'empty' => 'Adjon meg egy jelszót',
+        'weak' => 'Gyenge jelszó',
+        'medium' => 'Közepes jelszó',
+        'strong' => 'Erős jelszó',
+    ],
     'token' => [
         'unavailable' => 'Ezt a tokent már megtekintette.',
         'no_data' => 'Még nem lett API token létrehozva.',
@@ -53,6 +62,7 @@ return [
         'credential_updated' => 'Hitelesítési adat frissítve!',
         'credential_registred' => 'Sikeres regisztráció!',
         '5_chars' => 'Legalább 5 karakter.',
+        'alias' => 'Álnév',
     ],
     'register' => [
         'username_exists' => 'A felhasználónév már létezik.',

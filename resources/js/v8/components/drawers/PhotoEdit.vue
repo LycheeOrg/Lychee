@@ -30,7 +30,7 @@
 
 					<div class="flex">
 						<div class="flex items-center pr-2 border-t-0 rounded-t-none">
-							<UTooltip text="Modify taken date">
+							<UTooltip :text="$t('gallery.photo.edit.modify_taken_at')">
 								<UCheckbox v-model="is_taken_at_modified" />
 							</UTooltip>
 						</div>
@@ -208,7 +208,7 @@ function save() {
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
 	}).then((response) => {
-		toast.add({ severity: "success", summary: "Success", life: 3000 });
+		toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
 		// Clear cache of tags just in case we added any.
 		TagsService.clearCache();
 		// Update the parent album cache.

@@ -5,7 +5,7 @@
 		<video-player class="contents" @keydown="onKeydown" @click.stop>
 			<video-skin class="block" :style="skinStyle">
 				<video :src="props.src" playsinline preload="auto" :autoplay="props.autoplay" :loop="props.loop" @loadedmetadata="onLoadedMetadata">
-					Your browser does not support the video tag.
+					{{ $t("gallery.photo.video_unsupported") }}
 				</video>
 			</video-skin>
 		</video-player>

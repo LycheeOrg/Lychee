@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Một số cài đặt đã thay đổi.',
         'save' => 'Lưu',
         'back_to_settings' => 'Quay lại cài đặt theo nhóm',
+        'reset_tooltip' => 'Nhấn để đặt lại!',
+        'version_warning' => 'Chúng tôi đặc biệt khuyên bạn không nên sửa giá trị này.',
     ],
     'tool_option' => [
         'disabled' => 'đã tắt',

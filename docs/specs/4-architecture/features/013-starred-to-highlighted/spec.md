@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Active |
-| Last updated | 2026-02-22 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/013-starred-to-highlighted/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/013-starred-to-highlighted/tasks.md` |

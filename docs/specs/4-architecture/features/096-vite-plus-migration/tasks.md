@@ -1,7 +1,7 @@
 # Feature 096 Tasks – Vite+ Migration
 
-_Status: Complete (CI run pending, T-096-14 verified by the next Dependency Review run)_  
-_Last updated: 2026-10-16_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.

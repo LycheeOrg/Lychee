@@ -87,6 +87,8 @@ return [
         'change_detected' => '部分设置已更改。',
         'save' => '保存',
         'back_to_settings' => '返回分组设置',
+        'reset_tooltip' => '点击重置！',
+        'version_warning' => '强烈建议不要修改此值。',
     ],
     'tool_option' => [
         'disabled' => '已禁用',

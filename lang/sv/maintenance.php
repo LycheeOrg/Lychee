@@ -144,6 +144,11 @@ return [
         'select_all' => 'Markera alla',
         'deselect_all' => 'Avmarkera alla',
         'selected_count' => ':count markerade',
+        'viewer_title' => 'Foto',
+        'viewer_taken' => 'Tagen:',
+        'viewer_unknown' => 'Okänt',
+        'viewer_dimensions' => 'Mått:',
+        'viewer_load_error' => 'Det gick inte att läsa in fotot',
     ],
     'bulk-scan-faces' => [
         'description' => 'Hittade %d foton som ännu inte har skannats för ansiktsigenkänning.<br/>Kräver att AI Vision-tjänsten körs.',

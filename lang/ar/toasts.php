@@ -8,6 +8,7 @@ return [
     */
     'error' => 'خطأ',
     'success' => 'نجاح',
+    'info' => 'معلومات',
     'album_updated' => 'تم تحديث الألبوم',
     'update_failed' => 'فشل تحديث الألبوم',
 ];

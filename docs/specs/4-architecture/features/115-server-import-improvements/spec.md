@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (PR #4989, merged 2026-11-22). Q-115-01 … 13 resolved, manual checks S-115-41/42 pending |
-| Last updated | 2026-11-22 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

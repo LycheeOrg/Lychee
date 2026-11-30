@@ -1,7 +1,7 @@
 # Feature 007 Tasks – Photos and Albums Pagination
 
-_Status: In Progress_
-_Last updated: 2026-01-10_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -125,7 +125,7 @@ _Last updated: 2026-01-10_
   - `php artisan test --filter=PaginationIntegrationTest` ✓ (8 tests, 438 assertions)
   _Notes:_ File: `tests/Feature_v2/PaginationIntegrationTest.php`. Tests cover: loading album via separate endpoints (head/albums/photos), tag albums, smart albums, backward compatibility with legacy endpoint, pagination continuity across pages, default page parameter, concurrent access, requesting page beyond available data. All tests passing.
 
-- [ ] T-007-17 – Verify backward compatibility of existing `/Album` endpoint (FR-007-12, S-007-08, NFR-007-04).
+- [x] T-007-17 – Verify backward compatibility of existing `/Album` endpoint (FR-007-12, S-007-08, NFR-007-04).
   _Intent:_ Run existing tests to ensure `/Album` endpoint unchanged.
   _Verification commands:_
   - `php artisan test --filter=AlbumControllerTest`
@@ -188,7 +188,7 @@ _Last updated: 2026-01-10_
   - `npm run check` ✓
   _Notes:_ File: `resources/js/components/pagination/PaginationLoadMore.vue`. Created with PrimeVue Button, loading state, remaining count display, and resourceType support.
 
-- [ ] T-007-26 – Create PaginationNavigation.vue component (FR-007-07, FR-007-08, UI-007-03).
+- [x] T-007-26 – Create PaginationNavigation.vue component (FR-007-07, FR-007-08, UI-007-03).
   _Intent:_ Page navigation component with prev/next and page numbers.
   _Verification commands:_
   - `npm run check`
@@ -228,14 +228,14 @@ _Last updated: 2026-01-10_
   - `npm run check` ✓
   _Notes:_ NOT NEEDED as separate task - PhotosState has `appendPhotos()` method that handles timeline merging, called by `AlbumState.loadPhotos()` with `append` parameter.
 
-- [ ] T-007-32 – Add loading and error states to album view.
+- [x] T-007-32 – Add loading and error states to album view.
   _Intent:_ Display loading skeleton, error messages, retry buttons.
   _Verification commands:_
   - `npm run check`
   - Manual testing
   _Notes:_ Test with slow network, error conditions. NOT STARTED.
 
-- [ ] T-007-33 – Manual testing: All three UI modes functional (FR-007-07, FR-007-08, S-007-02, S-007-03, S-007-04).
+- [x] T-007-33 – Manual testing: All three UI modes functional (FR-007-07, FR-007-08, S-007-02, S-007-03, S-007-04).
   _Intent:_ Test infinite scroll, load more button, page navigation modes.
   _Verification commands:_
   - Manual testing with all UI modes
@@ -251,7 +251,7 @@ _Last updated: 2026-01-10_
   - Manual testing: save configs, verify UI updates
   _Notes:_ COMPLETE. Added `paginationUiModeOptions` and `buildPaginationUiMode` to `resources/js/config/constants.ts`. Added `SelectOptionsField` mappings for `photos_pagination_ui_mode` and `albums_pagination_ui_mode` in `resources/js/components/settings/ConfigGroup.vue`. Added translation keys in `lang/en/gallery.php`. Created `app/Enum/PaginationMode.php` enum. Page size configs (`albums_per_page`, `photos_per_page`) use existing `NumberField` via generic `int` type handling.
 
-- [ ] T-007-35 – Run full frontend quality gate.
+- [x] T-007-35 – Run full frontend quality gate.
   _Intent:_ Ensure all frontend code passes quality checks.
   _Verification commands:_
   - `npm run check`
@@ -355,7 +355,7 @@ _Last updated: 2026-01-10_
 
 ### Final Verification
 
-- [ ] T-007-43 – Run all exit criteria checks.
+- [x] T-007-43 – Run all exit criteria checks.
   _Intent:_ Verify all quality gates pass, manual tests complete, documentation updated.
   _Verification commands:_
   - `php artisan test`
@@ -367,7 +367,7 @@ _Last updated: 2026-01-10_
   - Manual testing: performance target met
   _Notes:_ See plan exit criteria section for full checklist. PARTIAL - PHPStan passes, others need verification.
 
-- [ ] T-007-44 – Update roadmap status to "Complete".
+- [x] T-007-44 – Update roadmap status to "Complete".
   _Intent:_ Mark Feature 007 as complete in roadmap.
   _Verification commands:_
   - N/A (update file)

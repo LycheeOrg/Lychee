@@ -202,6 +202,7 @@ return [
         'variant' => 'Varianta',
         'duplicateError' => 'Existují duplicitní ceny (stejný typ licence a velikost).',
         'addPrice' => 'Přidat cenu',
+        'price' => 'Cena',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Testovací číslo karty je ve schránce',

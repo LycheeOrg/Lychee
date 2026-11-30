@@ -8,6 +8,7 @@ return [
     */
         'close' => '關閉',
         'cancel' => '取消',
+        'confirm' => '確認',
         'save' => '儲存',
         'delete' => '刪除',
         'move' => '移動',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox尚未設置。',
+        'open_picker' => '開啟 Dropbox 選擇器',
     ],
     'import_from_link' => [
         'instructions' => '請輸入要匯入的相片直接連結：',
@@ -140,6 +142,9 @@ return [
         'uploading' => '上傳中',
         'finished' => '已完成',
         'failed_error' => '上傳失敗。伺服器回傳錯誤！',
+        'error' => '上傳錯誤',
+        'server_error' => '發生錯誤，請檢查日誌。',
+        'timeout' => '伺服器回應逾時。',
         'apply_watermark' => '套用浮水印',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => '輸入此相片的標籤。',
         'question_multiple' => '請為所有%d選取的相片輸入標籤，已存在的標籤將被覆寫。',
+        'press_enter' => '按 Enter 確認每個標籤。',
         'no_tags' => '沒有標籤',
         'existing_tags' => '已有標籤：',
         'partial_tags_info' => '括號中的標籤僅存在於部分選取的照片上。',

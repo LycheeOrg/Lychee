@@ -59,7 +59,7 @@
 		</UContextMenu>
 
 		<div v-if="hasMorePages" class="flex justify-center pb-8 mt-4">
-			<UButton :label="$t('gallery.load_more') || 'Load more'" color="neutral" variant="outline" @click="loadMore" :loading="loadingMore" />
+			<UButton :label="$t('gallery.pagination.load_more')" color="neutral" variant="outline" @click="loadMore" :loading="loadingMore" />
 		</div>
 
 		<PersonDeleteDialog v-if="contextMenuPerson" v-model:open="deletePersonVisible" :person="contextMenuPerson" @deleted="onPersonDeleted" />

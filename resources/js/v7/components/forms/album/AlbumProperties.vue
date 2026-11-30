@@ -520,6 +520,7 @@ function load(editable: App.Http.Resources.Editable.EditableBaseAlbumResource, p
 	title.value = editable.title;
 	slug.value = editable.slug;
 	description.value = editable.description;
+	copyright.value = editable.copyright ?? undefined;
 	photoSortingColumn.value = SelectBuilders.buildPhotoSorting(editable.photo_sorting?.column);
 	photoSortingOrder.value = SelectBuilders.buildSortingOrder(editable.photo_sorting?.order);
 	albumSortingColumn.value = SelectBuilders.buildAlbumSorting(editable.album_sorting?.column);

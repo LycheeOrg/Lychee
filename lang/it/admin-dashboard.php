@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'La foto viene accettata, il risultato viene registrato.',
         'legend_mark_album' => 'L\'album della foto viene contrassegnato come sensibile.',
         'legend_nothing' => 'Nessuna azione.',
+        'save_error' => 'Impossibile salvare l’impostazione.',
+        'load_error' => 'Impossibile caricare la configurazione NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Risultati NSFW',

@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'La photo est acceptée, la constatation est enregistrée.',
         'legend_mark_album' => 'L’album de la photo est signalé comme sensible.',
         'legend_nothing' => 'Aucune action n’est effectuée.',
+        'save_error' => 'Échec de l’enregistrement du paramètre.',
+        'load_error' => 'Échec du chargement de la configuration NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Détections NSFW',

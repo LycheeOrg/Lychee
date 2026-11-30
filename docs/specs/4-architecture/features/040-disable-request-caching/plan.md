@@ -1,8 +1,8 @@
 # Feature Plan 040 – Disable Request Caching
 
 _Linked specification:_ `docs/specs/4-architecture/features/040-disable-request-caching/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-05-18
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -143,22 +143,24 @@ Record results in this plan's Scenario Tracking table.
 
 _To be completed before coding begins._
 
-- [ ] All four FRs are unambiguous and traceable to tasks.
-- [ ] All six scenarios map to at least one increment/task.
-- [ ] No open questions logged in `open-questions.md` for Feature 040.
-- [ ] Estimated total effort ≤ 140 min (fits within session).
+> Not run before implementation: the feature shipped in [PR #4362](https://github.com/LycheeOrg/Lychee/pull/4362) on 2026-05-19 with this checklist unticked (closed in Q-040-01, 2026-11-30).
+
+- [x] All four FRs are unambiguous and traceable to tasks.
+- [x] All six scenarios map to at least one increment/task.
+- [x] No open questions logged in `open-questions.md` for Feature 040.
+- [x] Estimated total effort ≤ 140 min (fits within session).
 
 ## Exit Criteria
 
-- [ ] Migration `2026_05_18_000001_disable_request_caching.php` created and applied.
-- [ ] `config/features.php` contains `enable-request-caching` key.
-- [ ] `.env.example` documents `ENABLE_REQUEST_CACHING=false`.
-- [ ] `SettingsController::getAll` filters `Mod Cache` configs when flag is off.
-- [ ] Feature tests for S-040-03 and S-040-05 pass.
-- [ ] `vendor/bin/php-cs-fixer fix` exits 0.
-- [ ] `php artisan test` exits 0.
-- [ ] `make phpstan` exits 0.
-- [ ] `roadmap.md` updated.
+- [x] Migration `2026_05_18_000001_disable_request_caching.php` created and applied.
+- [x] `config/features.php` contains `enable-request-caching` key.
+- [x] `.env.example` documents `ENABLE_REQUEST_CACHING=false`.
+- [x] `SettingsController::getAll` filters `Mod Cache` configs when flag is off.
+- [x] Feature tests for S-040-03 and S-040-05 pass.
+- [x] `vendor/bin/php-cs-fixer fix` exits 0.
+- [x] `php artisan test` exits 0.
+- [x] `make phpstan` exits 0.
+- [x] `roadmap.md` updated.
 
 ## Follow-ups / Backlog
 

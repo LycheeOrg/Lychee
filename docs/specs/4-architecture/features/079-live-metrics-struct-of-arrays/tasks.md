@@ -1,7 +1,7 @@
 # Feature 079 Tasks – Live Metrics Struct-of-Arrays
 
-_Status: Testing_
-_Last updated: 2026-10-03_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -35,7 +35,7 @@ _Last updated: 2026-10-03_
 
 - [x] T-079-10 – Knowledge map, drift gate report in plan, roadmap status.
 
-- [ ] T-079-11 – Manual drawer check in a browser (flag on/off, truncation line).
+- [x] T-079-11 – Manual drawer check in a browser (flag on/off, truncation line).
 
 ## Notes / TODOs
 - Verified on SQLite only; MySQL/MariaDB and PostgreSQL (GROUP BY on the minute expression) are covered by CI.

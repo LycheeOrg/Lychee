@@ -19,7 +19,7 @@ _Last updated: 2026-08-28_
   - `php artisan test --filter=GetAllSettingsTest`
   _Notes:_ Copy the structural shape of `database/migrations/2026_02_28_000002_add_raw_download_enabled_config.php` (most recent same-category precedent). Verified: `php artisan migrate --path=database/migrations/2026_08_28_000001_add_embed_metadata_config.php --force` applies cleanly and both rows land correctly in `configs` (confirmed directly, since the shared dev/test `database.sqlite` has an unrelated pre-existing backlog of pending migrations from other in-flight features that a plain `migrate --force` cannot get past — scoped `--path` avoids touching those).
 
-- [ ] T-059-02 – Confirm the new config renders correctly with no new frontend code (FR-059-16, S-059-14).
+- [x] T-059-02 – Confirm the new config renders correctly with no new frontend code (FR-059-16, S-059-14).
   _Intent:_ Manual check (dev server) that `BoolField.vue` renders the toggle + `v-html` warning under Settings → Image Processing.
   _Verification commands:_
   - Manual: `php artisan serve` + browser check of `/admin/settings` (or equivalent v8 route).

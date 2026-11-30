@@ -144,6 +144,11 @@ return [
         'select_all' => 'Επιλογή όλων',
         'deselect_all' => 'Αποεπιλογή όλων',
         'selected_count' => ':count επιλεγμένα',
+        'viewer_title' => 'Φωτογραφία',
+        'viewer_taken' => 'Λήψη:',
+        'viewer_unknown' => 'Άγνωστο',
+        'viewer_dimensions' => 'Διαστάσεις:',
+        'viewer_load_error' => 'Αποτυχία φόρτωσης φωτογραφίας',
     ],
     'bulk-scan-faces' => [
         'description' => 'Βρέθηκαν %d φωτογραφίες που δεν έχουν σαρωθεί ακόμη για αναγνώριση προσώπων.<br/>Απαιτείται η υπηρεσία AI Vision να βρίσκεται σε λειτουργία.',

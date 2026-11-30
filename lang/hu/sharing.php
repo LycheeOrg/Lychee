@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Új hozzáférési jogosultság hozzáadása',
     'permission_deleted' => 'Jogosultság törölve!',
     'permission_created' => 'Jogosultság létrehozva!',
+    'permission_edited' => 'Jogosultság frissítve',
     'propagate' => 'Továbbörökítés',
     'propagate_help' => 'A jelenlegi hozzáférési jogosultságok továbbörökítése az összes leszármazottra<br>(alalbumok és azok alalbumai stb.)',
     'propagate_default' => 'Alapértelmezés szerint a meglévő jogosultságok (album-felhasználó)<br>frissülnek, a hiányzók pedig hozzáadódnak.<br>Az ebben a listában nem szereplő további jogosultságok változatlanok maradnak.',

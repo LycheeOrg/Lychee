@@ -1,8 +1,8 @@
 # Feature Plan 050 – Album Tags
 
 _Linked specification:_ `docs/specs/4-architecture/features/050-album-tags/spec.md`
-_Status:_ Implementation complete (T-050-17 manual browser verification pending)
-_Last updated:_ 2026-07-12
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant.
 

@@ -87,6 +87,8 @@ return [
         'change_detected' => 'Některá nastavení se změnila.',
         'save' => 'Uložit',
         'back_to_settings' => 'Zpět ke seskupeným nastavením',
+        'reset_tooltip' => 'Klikněte pro obnovení!',
+        'version_warning' => 'Důrazně doporučujeme tuto hodnotu neměnit.',
     ],
     'tool_option' => [
         'disabled' => 'zakázáno',

@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Thêm quyền truy cập mới',
     'permission_deleted' => 'Đã xóa quyền!',
     'permission_created' => 'Đã tạo quyền!',
+    'permission_edited' => 'Đã cập nhật quyền',
     'propagate' => 'Lan truyền',
     'propagate_help' => 'Lan truyền quyền truy cập hiện tại xuống tất cả album con<br>(album con và các album con của chúng, v.v.)',
     'propagate_default' => 'Theo mặc định, các quyền hiện có (album-người dùng)<br>sẽ được cập nhật và các quyền còn thiếu sẽ được thêm.<br>Các quyền khác không có trong danh sách này được giữ nguyên.',

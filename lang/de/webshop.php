@@ -201,6 +201,7 @@ return [
         'variant' => 'Variante',
         'duplicateError' => 'Es gibt doppelte Preise (gleicher Lizenztyp und gleiche Größenvariante).',
         'addPrice' => 'Preis hinzufügen',
+        'price' => 'Preis',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Test-Kartennummer in der Zwischenablage verfügbar',

@@ -144,6 +144,11 @@ return [
         'select_all' => 'انتخاب همه',
         'deselect_all' => 'لغو انتخاب همه',
         'selected_count' => ':count مورد انتخاب شد',
+        'viewer_title' => 'عکس',
+        'viewer_taken' => 'تاریخ ثبت:',
+        'viewer_unknown' => 'نامشخص',
+        'viewer_dimensions' => 'ابعاد:',
+        'viewer_load_error' => 'بارگیری عکس ناموفق بود',
     ],
     'bulk-scan-faces' => [
         'description' => '%d عکس یافت شد که هنوز برای تشخیص چهره اسکن نشده‌اند.<br/>نیازمند فعال بودن سرویس AI Vision است.',

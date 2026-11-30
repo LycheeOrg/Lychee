@@ -12,7 +12,7 @@
 	>
 		<template #trailing>
 			<template v-if="props.hasCheck && result && result.score < 4 && (result.feedback.warning || result.feedback.suggestions.length > 0)">
-				<UTooltip arrow text="Password strength">
+				<UTooltip arrow :text="$t('profile.password_input.strength')">
 					<template #content>
 						<p v-if="result.feedback.warning" class="text-sm font-medium text-error">{{ result.feedback.warning }}</p>
 						<ul v-else>
@@ -38,7 +38,7 @@
 				size="sm"
 				tabindex="-1"
 				:icon="show ? 'lucide:eye-off' : 'lucide:eye'"
-				:aria-label="show ? 'Hide password' : 'Show password'"
+				:aria-label="show ? $t('profile.password_input.hide') : $t('profile.password_input.show')"
 				@click="
 					() => {
 						show = !show;

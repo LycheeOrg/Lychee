@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Zdjęcie zostaje zaakceptowane, wynik jest zapisywany w dzienniku.',
         'legend_mark_album' => 'Album zdjęcia zostaje oznaczony jako wrażliwy.',
         'legend_nothing' => 'Brak działania.',
+        'save_error' => 'Nie udało się zapisać ustawienia.',
+        'load_error' => 'Nie udało się wczytać konfiguracji NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Wyniki NSFW',

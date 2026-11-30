@@ -17,6 +17,7 @@ return [
     'add_new_access_permission' => 'Eine neue Zugangsberechtigung hinzufügen',
     'permission_deleted' => 'Berechtigung gelöscht!',
     'permission_created' => 'Berechtigung erstellt!',
+    'permission_edited' => 'Berechtigung aktualisiert',
     'propagate' => 'Vererbung',
     'propagate_help' => 'Vererbt die aktuellen Zugriffsberechtigungen an alle untergeordneten Objekte<br>(Unteralben und deren jeweilige Unteralben usw.)',
     'propagate_default' => 'Standardmäßig werden die vorhandenen Berechtigungen (Album-Benutzer)<br>aktualisiert und die fehlenden hinzugefügt.<br>Zusätzliche Berechtigungen, die nicht in dieser Liste enthalten sind, bleiben unberührt.',

@@ -202,6 +202,7 @@ return [
         'variant' => 'Variant',
         'duplicateError' => 'Er zijn dubbele prijzen (zelfde licentietype en maatvariant).',
         'addPrice' => 'Prijs toevoegen',
+        'price' => 'Prijs',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Nepkaartnummer beschikbaar in klembord',

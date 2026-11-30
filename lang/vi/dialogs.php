@@ -9,6 +9,7 @@ return [
     */
         'close' => 'Đóng',
         'cancel' => 'Hủy',
+        'confirm' => 'Xác nhận',
         'save' => 'Lưu',
         'delete' => 'Xóa',
         'move' => 'Di chuyển',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox chưa được cấu hình.',
+        'open_picker' => 'Mở trình chọn Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'Vui lòng nhập liên kết trực tiếp đến ảnh để nhập:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Đang tải lên',
         'finished' => 'Đã xong',
         'failed_error' => 'Tải lên thất bại. Máy chủ trả về lỗi!',
+        'error' => 'Lỗi tải lên',
+        'server_error' => 'Đã xảy ra sự cố, hãy kiểm tra nhật ký.',
+        'timeout' => 'Máy chủ phản hồi quá lâu.',
         'apply_watermark' => 'Áp dụng hình mờ',
     ],
     'camera' => [
@@ -251,6 +256,7 @@ return [
     'photo_tags' => [
         'question' => 'Nhập thẻ cho ảnh này.',
         'question_multiple' => 'Nhập thẻ cho tất cả %d ảnh đã chọn. Các thẻ hiện có sẽ bị ghi đè.',
+        'press_enter' => 'Nhấn Enter để xác nhận từng thẻ.',
         'no_tags' => 'Không có thẻ',
         'existing_tags' => 'Thẻ hiện có:',
         'partial_tags_info' => 'Các thẻ trong ngoặc chỉ có trên một số ảnh đã chọn.',

@@ -144,6 +144,11 @@ return [
         'select_all' => 'Выбрать все',
         'deselect_all' => 'Снять выделение',
         'selected_count' => 'Выбрано: :count',
+        'viewer_title' => 'Фото',
+        'viewer_taken' => 'Снято:',
+        'viewer_unknown' => 'Неизвестно',
+        'viewer_dimensions' => 'Размеры:',
+        'viewer_load_error' => 'Не удалось загрузить фото',
     ],
     'bulk-scan-faces' => [
         'description' => 'Найдено фотографий, ещё не просканированных для распознавания лиц: %d.<br/>Требуется запущенный сервис AI Vision.',

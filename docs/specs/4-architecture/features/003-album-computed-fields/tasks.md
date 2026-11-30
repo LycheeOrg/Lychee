@@ -1,7 +1,7 @@
 # Feature 003 Tasks – Album Computed Fields Pre-computation
 
-_Status: In Progress_
-_Last updated: 2026-01-03_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -376,14 +376,14 @@ _Last updated: 2026-01-03_
   - `vendor/bin/php-cs-fixer fix`
   _Notes:_ All tests must pass. Investigate and fix any failures before proceeding.
 
-- [ ] T-003-47 – Manually test album list API endpoints (Test Strategy).
+- [x] T-003-47 – Manually test album list API endpoints (Test Strategy).
   _Intent:_ Compare JSON output before/after migration for admin user, verify identical structure/values.
   _Verification commands:_
   - `curl` or Postman requests to album list endpoints
   - Compare response JSON (may use diff tool)
   _Notes:_ Focus on computed fields (max_taken_at, min_taken_at, num_children, num_photos) and cover selection.
 
-- [ ] T-003-48 – Test edge cases (Test Strategy).
+- [x] T-003-48 – Test edge cases (Test Strategy).
   _Intent:_ Verify empty albums, albums with NULL taken_at photos, deeply nested trees work correctly.
   _Verification commands:_
   - `php artisan test --filter=AlbumEdgeCasesTest` (if specific test exists)
@@ -392,26 +392,26 @@ _Last updated: 2026-01-03_
 
 ### Increment 14: Documentation Updates
 
-- [ ] T-003-49 – Update knowledge-map.md (Documentation Deliverables).
+- [x] T-003-49 – Update knowledge-map.md (Documentation Deliverables).
   _Intent:_ Remove AlbumBuilder virtual column details, add computed fields documentation, document event-driven architecture.
   _Verification commands:_
   - Review `docs/specs/4-architecture/knowledge-map.md` for accuracy
   - `make phpstan` (ensure no broken references)
   _Notes:_ Sections to update: Album model (add computed fields), AlbumBuilder (remove virtual columns), Event architecture (add job propagation flow).
 
-- [ ] T-003-50 – Verify ADR-0003 is current (Documentation Deliverables).
+- [x] T-003-50 – Verify ADR-0003 is current (Documentation Deliverables).
   _Intent:_ Review ADR-0003 to ensure it reflects final implementation, update if needed.
   _Verification commands:_
   - Review `docs/specs/6-decisions/ADR-0003-album-computed-fields-precomputation.md`
   _Notes:_ ADR should cover: pre-computation decision, propagation strategy, dual-cover strategy (Q-003-09 resolution), rollback strategy (Q-003-08 resolution).
 
-- [ ] T-003-51 – Update roadmap.md (Documentation Deliverables).
+- [x] T-003-51 – Update roadmap.md (Documentation Deliverables).
   _Intent:_ Mark Feature 003 status as "Complete" in roadmap.
   _Verification commands:_
   - Review `docs/specs/4-architecture/roadmap.md`
   _Notes:_ Update status, completion date, link to spec/plan/tasks.
 
-- [ ] T-003-52 – Update plan.md status to Complete (Documentation Deliverables).
+- [x] T-003-52 – Update plan.md status to Complete (Documentation Deliverables).
   _Intent:_ Mark plan as complete, update last updated date.
   _Verification commands:_
   - Review `docs/specs/4-architecture/features/003-album-computed-fields/plan.md`

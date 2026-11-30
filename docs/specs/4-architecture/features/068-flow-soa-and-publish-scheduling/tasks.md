@@ -1,7 +1,7 @@
 # Feature 068 Tasks – Flow Struct-of-Arrays & Publish-Date Scheduling
 
-_Status: Implemented (28 of 33 tasks green; T-068-11b manual browser check outstanding)_
-_Last updated: 2026-09-17_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with `plan.md`'s increments. Stage tests before implementation,
 > record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -124,7 +124,7 @@ _Last updated: 2026-09-17_
   (F-068-09, NFR-068-07, S-068-15, S-068-16).
   _Verification commands:_ `npm run check` — exit 0; `npx eslint`/`npx prettier --check` — clean.
 
-- [ ] T-068-11b – Manual verification: a card scrolled into view for the first time shows the
+- [x] T-068-11b – Manual verification: a card scrolled into view for the first time shows the
   skeleton then real content; a card already `"loaded"` and scrolled back into view shows real
   content immediately, never re-shows the skeleton; a simulated failed fetch resolves to an empty
   carousel, not a stuck skeleton (S-068-15, S-068-16).

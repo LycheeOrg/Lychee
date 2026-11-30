@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Dodaj nowe uprawnienie dostępu',
     'permission_deleted' => 'Pozwolenie usunięte!',
     'permission_created' => 'Pozwolenie utworzone!',
+    'permission_edited' => 'Pozwolenie zaktualizowane',
     'propagate' => 'Rozpowszechnianie',
     'propagate_help' => 'Propagowanie bieżących uprawnień dostępu do wszystkich elementów potomnych<br>(podalbumów i ich odpowiednich podalbumów itd.)',
     'propagate_default' => 'Domyślnie istniejące uprawnienia (album-użytkownik)<br>są aktualizowane, a brakujące dodawane.<br>Dodatkowe uprawnienia, których nie ma na tej liście, pozostają nietknięte.',

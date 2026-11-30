@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In Progress (~95%) |
-| Last updated | 2026-01-21 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | Agent |
 | Linked plan | `docs/specs/4-architecture/features/009-rating-ordering/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/009-rating-ordering/tasks.md` |

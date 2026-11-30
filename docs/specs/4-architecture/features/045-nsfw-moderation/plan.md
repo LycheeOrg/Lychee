@@ -1,8 +1,8 @@
 # Feature Plan 045 – NSFW Detection & Moderation
 
 _Linked specification:_ `docs/specs/4-architecture/features/045-nsfw-moderation/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-06-22
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md).
 
@@ -244,26 +244,26 @@ _Not yet completed. Run after I1–I5 are implemented._
 
 ## Exit Criteria
 
-- [ ] All enums compile and are used in config/request validation (`NsfwStatus`, `NsfwDetectionLabel`, `NsfwPreset`, action enums).
-- [ ] `UserUploadTrustLevel` has 4 cases including `TRUST_BUT_VERIFY`.
-- [ ] `SetUploadValidated` handles `trust_but_verify` as validated.
-- [ ] Migration creates `nsfw_detections` table (with `NsfwDetectionLabel`-typed `label`), adds `nsfw_status` and `upload_trust_level` to `photos`.
-- [ ] 12 config keys inserted by migration (9 original + 3 hide-on-scan).
-- [ ] Trust-tier × finding-tier matrix fully implemented in `NsfwActionService`.
-- [ ] Block action hard-deletes photos via `Delete::forceDeletePhoto()` (Q-045-14 → A), removing from all albums (no `blocked` status row).
-- [ ] Album marking iterates all associated albums via `photo_album` pivot (Q-045-13 → A), respects recursive NSFW check per album.
-- [ ] Album marking for `check` users deferred to approval time.
-- [ ] `nsfw_detections` FK uses `cascadeOnDelete`; `PhotosToBeDeletedDTO::forceDelete()` explicitly cleans up `nsfw_detections` (Q-045-19).
-- [ ] `POST /api/v2/NsfwDetection/results` endpoint handles all scenarios; CSRF-exempted in `VerifyCsrfToken` (Q-045-15).
-- [ ] `POST /api/v2/NsfwDetection/bulk-scan` endpoint gated to admin.
-- [ ] Upload pipe dispatches scan with correct trust level gating (4 tiers).
-- [ ] Hide-on-scan configs (`nsfw_monitor_hide_on_scan`, `nsfw_trust_but_verify_hide_on_scan`, `nsfw_trust_hide_on_scan`) hide photos at dispatch and restore `is_validated = true` on clean callback.
-- [ ] PHPStan 0 errors, php-cs-fixer 0 changes, all tests green.
-- [ ] Knowledge map and roadmap updated.
-- [ ] Admin Settings UI renders NSFW section with trust-tier matrix summary.
-- [ ] Admin Maintenance UI renders bulk scan card.
-- [ ] `GET /api/v2/NsfwDetection/config` proxies upstream config and returns presets JSON.
-- [ ] NSFW Presets overview page renders service config and preset cards at `/admin/nsfw-config`.
+- [x] All enums compile and are used in config/request validation (`NsfwStatus`, `NsfwDetectionLabel`, `NsfwPreset`, action enums).
+- [x] `UserUploadTrustLevel` has 4 cases including `TRUST_BUT_VERIFY`.
+- [x] `SetUploadValidated` handles `trust_but_verify` as validated.
+- [x] Migration creates `nsfw_detections` table (with `NsfwDetectionLabel`-typed `label`), adds `nsfw_status` and `upload_trust_level` to `photos`.
+- [x] 12 config keys inserted by migration (9 original + 3 hide-on-scan).
+- [x] Trust-tier × finding-tier matrix fully implemented in `NsfwActionService`.
+- [x] Block action hard-deletes photos via `Delete::forceDeletePhoto()` (Q-045-14 → A), removing from all albums (no `blocked` status row).
+- [x] Album marking iterates all associated albums via `photo_album` pivot (Q-045-13 → A), respects recursive NSFW check per album.
+- [x] Album marking for `check` users deferred to approval time.
+- [x] `nsfw_detections` FK uses `cascadeOnDelete`; `PhotosToBeDeletedDTO::forceDelete()` explicitly cleans up `nsfw_detections` (Q-045-19).
+- [x] `POST /api/v2/NsfwDetection/results` endpoint handles all scenarios; CSRF-exempted in `VerifyCsrfToken` (Q-045-15).
+- [x] `POST /api/v2/NsfwDetection/bulk-scan` endpoint gated to admin.
+- [x] Upload pipe dispatches scan with correct trust level gating (4 tiers).
+- [x] Hide-on-scan configs (`nsfw_monitor_hide_on_scan`, `nsfw_trust_but_verify_hide_on_scan`, `nsfw_trust_hide_on_scan`) hide photos at dispatch and restore `is_validated = true` on clean callback.
+- [x] PHPStan 0 errors, php-cs-fixer 0 changes, all tests green.
+- [x] Knowledge map and roadmap updated.
+- [x] Admin Settings UI renders NSFW section with trust-tier matrix summary.
+- [x] Admin Maintenance UI renders bulk scan card.
+- [x] `GET /api/v2/NsfwDetection/config` proxies upstream config and returns presets JSON.
+- [x] NSFW Presets overview page renders service config and preset cards at `/admin/nsfw-config`.
 
 ## Follow-ups / Backlog
 

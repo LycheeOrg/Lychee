@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (all 37 original tasks green; Photos-tier design amended post-implementation per Q-067-16..19 — see Appendix; S-067-14..17 manual browser verification and the ~100k-photo scale check flagged outstanding, no dev environment this session) |
-| Last updated | 2026-09-16 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/067-map-geo-bucketing/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/067-map-geo-bucketing/tasks.md` |

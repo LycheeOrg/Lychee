@@ -1,8 +1,8 @@
 # Feature Plan 030 – Facial Recognition
 
 _Linked specification:_ `docs/specs/4-architecture/features/030-ai-vision-service/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-04-11
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections and, where applicable, ADRs have been updated.
 
@@ -692,16 +692,16 @@ _To be completed after spec, plan, and tasks align and before implementation beg
 
 ## Exit Criteria
 
-- [ ] All 39 increments (I1–I39) complete with passing tests.
-- [ ] PHPStan 0 errors.
-- [ ] php-cs-fixer clean.
-- [ ] npm run check / npm run format clean.
-- [ ] Knowledge map updated.
-- [ ] Database schema docs updated.
-- [ ] How-to guide for facial recognition configuration published.
-- [ ] All spec scenarios covered by at least one test.
-- [ ] Non-searchable privacy verified by dedicated tests.
-- [ ] Lychee fully functional when Python service is unavailable.
+- [x] All 39 increments (I1–I39) complete with passing tests.
+- [x] PHPStan 0 errors.
+- [x] php-cs-fixer clean.
+- [x] npm run check / npm run format clean.
+- [x] Knowledge map updated.
+- [x] Database schema docs updated.
+- [x] How-to guide for facial recognition configuration published.
+- [x] All spec scenarios covered by at least one test.
+- [x] Non-searchable privacy verified by dedicated tests.
+- [x] Lychee fully functional when Python service is unavailable.
 
 ## Follow-ups / Backlog
 

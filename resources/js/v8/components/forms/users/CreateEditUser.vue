@@ -3,10 +3,10 @@
 		<template #body>
 			<div class="w-full flex flex-col gap-2 justify-center">
 				<UFormField :label="$t('users.username')">
-					<UInput id="username" v-model="username" class="w-full" aria-label="Username" :autofocus="true" />
+					<UInput id="username" v-model="username" class="w-full" :aria-label="$t('users.username')" :autofocus="true" />
 				</UFormField>
 				<UFormField :label="$t('users.password')">
-					<InputPassword id="password" v-model="password" aria-label="Password" has-check />
+					<InputPassword id="password" v-model="password" :aria-label="$t('users.password')" has-check />
 				</UFormField>
 				<UCheckbox v-model="may_upload" class="w-full" :label="$t('users.create_edit.upload_rights')" :ui="{ label: 'text-muted' }" />
 				<UCheckbox
@@ -48,7 +48,7 @@
 					<template #label>{{ $t("users.create_edit.quota") }} <SETag /></template>
 				</UCheckbox>
 				<div v-if="has_quota === true" class="w-full flex items-center gap-2 text-muted">
-					<UInput id="quotaKb" v-model="quota_kb" class="w-1/2" aria-label="quotaKb" />
+					<UInput id="quotaKb" v-model="quota_kb" class="w-1/2" :aria-label="$t('users.create_edit.quota_kb')" />
 					<label class="pl-4 w-1/2" for="quotaKb">{{ $t("users.create_edit.quota_kb") }}</label>
 				</div>
 				<UFormField
@@ -63,7 +63,7 @@
 						v-model="server_path"
 						class="w-full font-mono"
 						placeholder="/srv/import/username"
-						aria-label="Server import path"
+						:aria-label="$t('users.create_edit.server_path')"
 					/>
 				</UFormField>
 				<UFormField v-if="is_se_enabled" :label="$t('users.create_edit.note')" class="pt-2">

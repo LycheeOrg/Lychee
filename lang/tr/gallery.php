@@ -132,6 +132,8 @@ return [
         'exif' => 'EXIF verileri',
         'description' => 'Açıklama',
         'date' => 'Çekim tarihi',
+        'duration_fps' => ':duration, :fps fps',
+        'shutter_aperture' => ':shutter, ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Zaman Çizelgesi',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Vurgulanan fotoğraf adlarını panoya kopyala',
         'toggle_touch_select' => 'Seçim modunu aç/kapat',
         'photo_actions' => 'Fotoğraf işlemleri',
+        'type_photo' => 'Fotoğraf',
         'no_results' => 'Burada görülecek bir şey yok',
         'upload' => 'Fotoğraf yükle',
         'edit_title' => 'Albüm Ayarları',
@@ -199,6 +202,7 @@ return [
             'download' => 'Albümü İndir',
             'share' => 'Albümü Paylaş',
             'embed' => 'Albümü Yerleştir',
+            'slideshow' => 'Slayt gösterisini başlat',
             'stats_only_se' => 'İstatistikler Supporter Edition\'da kullanılabilir',
             'edit' => 'Düzenle',
             'save' => 'Kaydet',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Yükleme Tarihini Ayarla',
             'set_taken_at' => 'Çekim Tarihini Ayarla',
             'set_taken_at_info' => 'Ayarlandığında, bu tarihin orijinal EXIF tarihi olmadığını belirtmek için bir yıldız %s gösterilir.<br>Orijinal tarihe sıfırlamak için onay kutusunun işaretini kaldırıp kaydedin.',
+            'modify_taken_at' => 'Çekim tarihini değiştir',
         ],
         'rating' => [
             'header' => 'Puan',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Bu fotoğrafı puanlama izniniz yok',
             'error_not_found' => 'Fotoğraf bulunamadı',
         ],
+        'video_unsupported' => 'Tarayıcınız video etiketini desteklemiyor.',
+        'pdf_preview' => 'PDF önizlemesi',
     ],
     'nsfw' => [
         'header' => 'Hassas içerik',

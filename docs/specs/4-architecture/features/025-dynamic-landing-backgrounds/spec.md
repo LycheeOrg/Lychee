@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2025-01-17 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/025-dynamic-landing-backgrounds/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/025-dynamic-landing-backgrounds/tasks.md` |

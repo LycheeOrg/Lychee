@@ -87,6 +87,8 @@ return [
         'change_detected' => 'Des paramètres ont été modifiés.',
         'save' => 'Enregistrer',
         'back_to_settings' => 'Retour aux paramètres groupés',
+        'reset_tooltip' => 'Cliquez pour réinitialiser !',
+        'version_warning' => 'Nous vous recommandons vivement de ne pas modifier cette valeur.',
     ],
     'tool_option' => [
         'disabled' => 'désactivé',

@@ -202,6 +202,7 @@ return [
         'variant' => 'Wariant',
         'duplicateError' => 'Istnieją zduplikowane ceny (ten sam typ licencji i wariant rozmiaru).',
         'addPrice' => 'Dodaj cenę',
+        'price' => 'Cena',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Testowy numer karty jest dostępny w schowku',

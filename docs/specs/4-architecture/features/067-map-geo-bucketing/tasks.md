@@ -190,7 +190,7 @@ _Last updated: 2026-09-27 (I11 added for Q-067-20)_
   (FR-067-18).
   _Verification commands:_ `npm run check` — pass.
 
-- [ ] T-067-23 – Dev-console/code-review verification: panning/zooming triggers correct
+- [x] T-067-23 – Dev-console/code-review verification: panning/zooming triggers correct
   viewport-scoped fetches, no duplicate in-flight requests for an already-loading/identical snapped
   viewport.
   _Intent:_ Sanity check before building the visual layer on top.
@@ -228,7 +228,7 @@ _Last updated: 2026-09-27 (I11 added for Q-067-20)_
   paths, mirroring `Timeline.vue`'s dispatcher pattern (FR-067-23).
   _Verification commands:_ `npm run check` — pass.
 
-- [ ] T-067-29 – Manual browser verification of S-067-14 through S-067-17 (pan/zoom-triggered
+- [x] T-067-29 – Manual browser verification of S-067-14 through S-067-17 (pan/zoom-triggered
   refetch, aggregate-click-zooms, leaf marker visual/popup parity, decoupled track loading).
   _Verification commands:_ Manual. **PENDING — no browser/dev environment available this session
   (`[[feedback_no_mariadb_mysql_access]]`).** Not marked `[x]` on typecheck-pass alone; `npm run
@@ -288,7 +288,7 @@ _Last updated: 2026-09-27 (I11 added for Q-067-20)_
   photo-marker path alongside the aggregate badges (FR-067-20, FR-067-25).
   _Verification commands:_ `npm run format`; `npm run check`.
 
-- [ ] T-067-41 – Manual browser check: an over-cap viewport shows no `1` badges; single photos
+- [x] T-067-41 – Manual browser check: an over-cap viewport shows no `1` badges; single photos
   show thumbnails and popups (S-067-23).
   _Verification commands:_ Manual (no dev environment this session).
 

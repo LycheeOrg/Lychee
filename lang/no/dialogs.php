@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Steng',
         'cancel' => 'Avbryt',
+        'confirm' => 'Bekreft',
         'save' => 'Lagre',
         'delete' => 'Slett',
         'move' => 'Flytt',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox er ikke konfigurert.',
+        'open_picker' => 'Åpne Dropbox-velger',
     ],
     'import_from_link' => [
         'instructions' => 'Vennligst skriv inn den direkte lenken til et bilde for å importere det:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Laster opp',
         'finished' => 'Fullført',
         'failed_error' => 'Opplastingen mislyktes. Serveren returnerte en feil!',
+        'error' => 'Opplastingsfeil',
+        'server_error' => 'Noe gikk galt, sjekk loggene.',
+        'timeout' => 'Serveren brukte for lang tid på å svare.',
         'apply_watermark' => 'Bruk vannmerke',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Skriv inn taggene dine for dette bildet.',
         'question_multiple' => 'Skriv inn taggene dine for alle %d alle valgte bilder. Eksisterende tagger vil bli overskrevet.',
+        'press_enter' => 'Trykk Enter for å bekrefte hver tagg.',
         'no_tags' => 'Ingen tagger',
         'existing_tags' => 'Eksisterende tagger:',
         'partial_tags_info' => 'Tagger i parentes finnes bare på noen av de valgte bildene.',

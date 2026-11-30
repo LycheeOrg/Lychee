@@ -1,7 +1,7 @@
 # Feature 042 Tasks – Photo Display Enrichment
 
-_Status: Draft_  
-_Last updated: 2026-05-31_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -60,7 +60,7 @@ _Last updated: 2026-05-31_
   - `php artisan test --filter=<TestClassName>`  
   _Notes:_ Create the photo without calling the size-variant generation pipeline, or delete the THUMB variant manually in the test.
 
-- [ ] T-042-07 – Run full backend test suite (NFR-042-03, NFR-042-05).  
+- [x] T-042-07 – Run full backend test suite (NFR-042-03, NFR-042-05).  
   _Intent:_ Confirm no regressions after I1 + I2 changes.  
   _Verification commands:_  
   - `php artisan test`  
@@ -108,7 +108,7 @@ _Last updated: 2026-05-31_
 
 ### I6 – Quality gates & documentation
 
-- [ ] T-042-12 – Run full quality gate (NFR-042-03 through NFR-042-07).  
+- [x] T-042-12 – Run full quality gate (NFR-042-03 through NFR-042-07).  
   _Intent:_ Execute the complete gate sequence:
   1. `vendor/bin/php-cs-fixer fix`
   2. `npm run format`

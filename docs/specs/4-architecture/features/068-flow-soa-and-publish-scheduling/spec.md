@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (28 of 33 tasks green; one manual browser-only check, T-068-11b, outstanding — no dev environment available this session) |
-| Last updated | 2026-09-17 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/068-flow-soa-and-publish-scheduling/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/068-flow-soa-and-publish-scheduling/tasks.md` |

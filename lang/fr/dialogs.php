@@ -9,6 +9,7 @@ return [
     */
         'close' => 'Fermer',
         'cancel' => 'Annuler',
+        'confirm' => 'Confirmer',
         'save' => 'Enregistrer',
         'delete' => 'Supprimer',
         'move' => 'Déplacer',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox n’est pas configuré.',
+        'open_picker' => 'Ouvrir le sélecteur Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'Veuillez entrer le lien direct d’une photo à importer :',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Téléversement',
         'finished' => 'Terminé',
         'failed_error' => 'Échec du téléversement. Le serveur a retourné une erreur !',
+        'error' => 'Erreur de téléversement',
+        'server_error' => 'Une erreur s’est produite, consultez les logs.',
+        'timeout' => 'Le serveur a mis trop de temps à répondre.',
         'apply_watermark' => 'Appliquer un filigrane',
     ],
     'camera' => [
@@ -253,6 +258,7 @@ return [
     'photo_tags' => [
         'question' => 'Entrez les étiquettes pour cette photo.',
         'question_multiple' => 'Entrez les étiquettes pour les %d photos sélectionnées. Les étiquettes existantes seront écrasées.',
+        'press_enter' => 'Appuyez sur Entrée pour valider chaque tag.',
         'no_tags' => 'Aucune étiquette',
         'existing_tags' => 'Étiquettes déjà présentes :',
         'partial_tags_info' => 'Les étiquettes entre parenthèses ne sont présentes que sur certaines des photos sélectionnées.',

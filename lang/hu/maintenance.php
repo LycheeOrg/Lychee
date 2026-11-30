@@ -144,6 +144,11 @@ return [
         'select_all' => 'Összes kijelölése',
         'deselect_all' => 'Kijelölés megszüntetése',
         'selected_count' => ':count kijelölve',
+        'viewer_title' => 'Fénykép',
+        'viewer_taken' => 'Készült:',
+        'viewer_unknown' => 'Ismeretlen',
+        'viewer_dimensions' => 'Méretek:',
+        'viewer_load_error' => 'A fénykép betöltése sikertelen',
     ],
     'bulk-scan-faces' => [
         'description' => '%d fénykép található, amelyet még nem vizsgáltak meg arcfelismeréssel.<br/>Ehhez futnia kell az AI Vision szolgáltatásnak.',

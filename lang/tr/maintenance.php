@@ -144,6 +144,11 @@ return [
         'select_all' => 'Tümünü seç',
         'deselect_all' => 'Tüm seçimi kaldır',
         'selected_count' => ':count seçildi',
+        'viewer_title' => 'Fotoğraf',
+        'viewer_taken' => 'Çekim:',
+        'viewer_unknown' => 'Bilinmiyor',
+        'viewer_dimensions' => 'Boyutlar:',
+        'viewer_load_error' => 'Fotoğraf yüklenemedi',
     ],
     'bulk-scan-faces' => [
         'description' => 'Henüz yüz tanıma için taranmamış %d fotoğraf bulundu.<br/>AI Vision hizmetinin çalışıyor olması gerekir.',

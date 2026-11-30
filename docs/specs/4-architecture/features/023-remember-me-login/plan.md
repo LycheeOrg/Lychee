@@ -1,8 +1,8 @@
 # Feature Plan 023 – Remember Me Login
 
 _Linked specification:_ `docs/specs/4-architecture/features/023-remember-me-login/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-02-28
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections have been updated.
 
@@ -155,18 +155,18 @@ Not yet completed. Will be run after spec, plan, and tasks agree.
 
 ## Exit Criteria
 
-- [ ] `LoginRequest` validates optional `remember_me` boolean (defaults to `false`)
-- [ ] `AuthController::login()` passes `remember` to `Auth::attempt()` and `Auth::login()`
-- [ ] LDAP login respects `remember` flag
-- [ ] Login log messages include remember flag
-- [ ] Frontend checkbox renders conditionally (basic auth only)
-- [ ] `AuthService.login()` sends `remember_me` parameter
-- [ ] Remember cookie set on `remember_me = true`, absent on `false`
-- [ ] Logout invalidates remember cookie
-- [ ] All existing login tests pass unchanged (backward compatibility)
-- [ ] Translation strings present in all 22 languages
-- [ ] PHPStan, php-cs-fixer, npm check/format all clean
-- [ ] Knowledge map and roadmap updated
+- [x] `LoginRequest` validates optional `remember_me` boolean (defaults to `false`)
+- [x] `AuthController::login()` passes `remember` to `Auth::attempt()` and `Auth::login()`
+- [x] LDAP login respects `remember` flag
+- [x] Login log messages include remember flag
+- [x] Frontend checkbox renders conditionally (basic auth only)
+- [x] `AuthService.login()` sends `remember_me` parameter
+- [x] Remember cookie set on `remember_me = true`, absent on `false`
+- [x] Logout invalidates remember cookie
+- [x] All existing login tests pass unchanged (backward compatibility)
+- [x] Translation strings present in all 22 languages
+- [x] PHPStan, php-cs-fixer, npm check/format all clean
+- [x] Knowledge map and roadmap updated
 
 ## Follow-ups / Backlog
 

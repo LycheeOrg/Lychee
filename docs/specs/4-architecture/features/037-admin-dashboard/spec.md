@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready for Planning |
-| Last updated | 2026-10-03 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/037-admin-dashboard/plan.md` (TBD) |
 | Linked tasks | `docs/specs/4-architecture/features/037-admin-dashboard/tasks.md` (TBD) |
