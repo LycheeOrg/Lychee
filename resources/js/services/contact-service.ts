@@ -9,17 +9,12 @@ export type ContactMessageSubmitRequest = {
 	consent_agreed?: boolean;
 };
 
-export type ContactMessageSubmitResponse = {
-	success: boolean;
-	message: string;
-};
-
 const ContactService = {
 	init(): Promise<AxiosResponse<App.Http.Resources.GalleryConfigs.ContactConfig>> {
 		return axios.get(`${Constants.getApiUrl()}Contact::Init`, { data: {} });
 	},
 
-	submit(data: ContactMessageSubmitRequest): Promise<AxiosResponse<ContactMessageSubmitResponse>> {
+	submit(data: ContactMessageSubmitRequest): Promise<AxiosResponse<App.Http.Resources.Models.ContactMessageSubmitResource>> {
 		return axios.post(`${Constants.getApiUrl()}Contact`, data);
 	},
 

@@ -20,6 +20,7 @@ use App\Contracts\Exceptions\InternalLycheeException;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\PhotoSortingCriterion;
 use App\DTO\Search\SearchToken;
+use App\Enum\SearchModifier;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
@@ -88,7 +89,7 @@ class PhotoSearch
 		$strategies = $this->buildStrategyRegistry();
 
 		foreach ($tokens as $token) {
-			$strategy = $strategies[$token->modifier ?? ''] ?? $strategies[''];
+			$strategy = $strategies[$token->modifier?->value ?? ''] ?? $strategies[''];
 			$strategy->apply($query, $token);
 		}
 
@@ -96,7 +97,7 @@ class PhotoSearch
 	}
 
 	/**
-	 * Build the map from modifier string (or empty string for plain text) to a strategy instance.
+	 * Build the map from modifier value (or empty string for plain text) to a strategy instance.
 	 *
 	 * @return array<string, PhotoSearchTokenStrategy>
 	 */
@@ -104,23 +105,23 @@ class PhotoSearch
 	{
 		return [
 			'' => new PlainTextStrategy(),
-			'tag' => new TagStrategy(),
-			'date' => new DateStrategy(),
-			'type' => new TypeStrategy(),
-			'ratio' => new RatioStrategy(),
-			'color' => new ColourStrategy($this->config_manager),
-			'colour' => new ColourStrategy($this->config_manager),
-			'make' => new FieldLikeStrategy('make'),
-			'lens' => new FieldLikeStrategy('lens'),
-			'aperture' => new FieldLikeStrategy('aperture'),
-			'iso' => new FieldLikeStrategy('iso'),
-			'shutter' => new FieldLikeStrategy('shutter'),
-			'focal' => new FieldLikeStrategy('focal'),
-			'title' => new FieldLikeStrategy('title'),
-			'description' => new FieldLikeStrategy('description'),
-			'location' => new FieldLikeStrategy('location'),
-			'model' => new FieldLikeStrategy('model'),
-			'rating' => new RatingStrategy(),
+			SearchModifier::TAG->value => new TagStrategy(),
+			SearchModifier::DATE->value => new DateStrategy(),
+			SearchModifier::TYPE->value => new TypeStrategy(),
+			SearchModifier::RATIO->value => new RatioStrategy(),
+			SearchModifier::COLOR->value => new ColourStrategy($this->config_manager),
+			SearchModifier::COLOUR->value => new ColourStrategy($this->config_manager),
+			SearchModifier::MAKE->value => new FieldLikeStrategy('make'),
+			SearchModifier::LENS->value => new FieldLikeStrategy('lens'),
+			SearchModifier::APERTURE->value => new FieldLikeStrategy('aperture'),
+			SearchModifier::ISO->value => new FieldLikeStrategy('iso'),
+			SearchModifier::SHUTTER->value => new FieldLikeStrategy('shutter'),
+			SearchModifier::FOCAL->value => new FieldLikeStrategy('focal'),
+			SearchModifier::TITLE->value => new FieldLikeStrategy('title'),
+			SearchModifier::DESCRIPTION->value => new FieldLikeStrategy('description'),
+			SearchModifier::LOCATION->value => new FieldLikeStrategy('location'),
+			SearchModifier::MODEL->value => new FieldLikeStrategy('model'),
+			SearchModifier::RATING->value => new RatingStrategy(),
 		];
 	}
 }

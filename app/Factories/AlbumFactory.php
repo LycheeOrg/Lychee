@@ -218,7 +218,8 @@ class AlbumFactory
 	 * @param string[] $album_ids      a list of IDs
 	 * @param bool     $with_relations indicates if the relations of an album
 	 *                                 (i.e. photos and sub-albums, if applicable)
-	 *                                 shall be loaded, too.
+	 *                                 shall be loaded, too. Without them, the
+	 *                                 covers and thumb of an album are not loaded either.
 	 * @param bool     $albums_only    if true, only albums are returned, not tag albums
 	 *
 	 * @return ($albums_only is true ? Collection<int,Album> : Collection<int,Album|TagAlbum|PersonAlbum>) a possibly empty list of {@link BaseAlbum}
@@ -240,6 +241,8 @@ class AlbumFactory
 			$tag_album_query->with(array_merge(['tags', 'userThumbRow.photo.size_variants'], self::PHOTOS_RELATIONS));
 			$person_album_query->with(array_merge(['persons', 'userThumbRow.photo.size_variants'], self::PHOTOS_RELATIONS));
 			$album_query->with(array_merge(['children'], self::PHOTOS_RELATIONS));
+		} else {
+			$album_query->without(Album::DEFAULT_PHOTO_RELATIONS);
 		}
 
 		/** @var ($albums_only is true ? array<int,Album> : array<int,TagAlbum>)&array */

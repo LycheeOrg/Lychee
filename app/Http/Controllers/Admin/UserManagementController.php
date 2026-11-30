@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Statistics\Spaces;
 use App\Actions\User\Create;
 use App\Actions\User\Save;
+use App\DTO\UserSpaceUsage;
 use App\Enum\CacheTag;
 use App\Events\TaggedRouteCacheUpdated;
 use App\Exceptions\UnauthorizedException;
@@ -108,7 +109,7 @@ class UserManagementController extends Controller
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
 
-		return new UserManagementResource($user, ['id' => $user->id, 'size' => 0], $request->verify()->is_supporter());
+		return new UserManagementResource($user, new UserSpaceUsage(id: $user->id, username: $user->username, size: 0), $request->verify()->is_supporter());
 	}
 
 	/**

@@ -9,6 +9,10 @@
 namespace App\Actions\Statistics;
 
 use App\Constants\PhotoAlbum as PA;
+use App\DTO\AlbumPhotoCount;
+use App\DTO\AlbumSpace;
+use App\DTO\SizeVariantSpace;
+use App\DTO\UserSpaceUsage;
 use App\Enum\SizeVariantType;
 use App\Models\Scopes\NotTrashedScope;
 use Illuminate\Database\Query\JoinClause;
@@ -30,7 +34,7 @@ final class Spaces
 	 *
 	 * @param int|null $owner_id
 	 *
-	 * @return Collection<int,array{id:int,username:string,size:int}>
+	 * @return Collection<int,UserSpaceUsage>
 	 */
 	public function getFullSpacePerUser(?int $owner_id = null): Collection
 	{
@@ -59,11 +63,11 @@ final class Spaces
 			->groupBy('users.id', 'username')
 			->orderBy('users.id', 'asc')
 			->get()
-			->map(fn ($item) => [
-				'id' => intval($item->id),
-				'username' => strval($item->username),
-				'size' => intval($item->size),
-			]);
+			->map(fn ($item) => new UserSpaceUsage(
+				id: intval($item->id),
+				username: strval($item->username),
+				size: intval($item->size),
+			));
 	}
 
 	/**
@@ -74,7 +78,7 @@ final class Spaces
 	 *
 	 * @param int|null $owner_id
 	 *
-	 * @return Collection<int,array{type:SizeVariantType,size:int}>
+	 * @return Collection<int,SizeVariantSpace>
 	 */
 	public function getSpacePerSizeVariantTypePerUser(?int $owner_id = null): Collection
 	{
@@ -175,10 +179,7 @@ final class Spaces
 		// Convert to collection and filter out zero sizes
 		return collect($combined)
 			->filter(fn ($size) => $size > 0)
-			->map(fn ($size, $type) => [
-				'type' => SizeVariantType::from($type),
-				'size' => $size,
-			])
+			->map(fn ($size, $type) => new SizeVariantSpace(SizeVariantType::from($type), $size))
 			->values();
 	}
 
@@ -189,7 +190,7 @@ final class Spaces
 	 *
 	 * @param string $album_id
 	 *
-	 * @return Collection<int,array{type:SizeVariantType,size:int}>
+	 * @return Collection<int,SizeVariantSpace>
 	 */
 	public function getSpacePerSizeVariantTypePerAlbum(string $album_id): Collection
 	{
@@ -220,28 +221,28 @@ final class Spaces
 		// Map aggregated sizes to SizeVariantType enum
 		$variants = [];
 		if (intval($result->size_raw) > 0) {
-			$variants[] = ['type' => SizeVariantType::RAW, 'size' => intval($result->size_raw)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::RAW, intval($result->size_raw));
 		}
 		if (intval($result->size_original) > 0) {
-			$variants[] = ['type' => SizeVariantType::ORIGINAL, 'size' => intval($result->size_original)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::ORIGINAL, intval($result->size_original));
 		}
 		if (intval($result->size_medium2x) > 0) {
-			$variants[] = ['type' => SizeVariantType::MEDIUM2X, 'size' => intval($result->size_medium2x)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::MEDIUM2X, intval($result->size_medium2x));
 		}
 		if (intval($result->size_medium) > 0) {
-			$variants[] = ['type' => SizeVariantType::MEDIUM, 'size' => intval($result->size_medium)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::MEDIUM, intval($result->size_medium));
 		}
 		if (intval($result->size_small2x) > 0) {
-			$variants[] = ['type' => SizeVariantType::SMALL2X, 'size' => intval($result->size_small2x)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::SMALL2X, intval($result->size_small2x));
 		}
 		if (intval($result->size_small) > 0) {
-			$variants[] = ['type' => SizeVariantType::SMALL, 'size' => intval($result->size_small)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::SMALL, intval($result->size_small));
 		}
 		if (intval($result->size_thumb2x) > 0) {
-			$variants[] = ['type' => SizeVariantType::THUMB2X, 'size' => intval($result->size_thumb2x)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::THUMB2X, intval($result->size_thumb2x));
 		}
 		if (intval($result->size_thumb) > 0) {
-			$variants[] = ['type' => SizeVariantType::THUMB, 'size' => intval($result->size_thumb)];
+			$variants[] = new SizeVariantSpace(SizeVariantType::THUMB, intval($result->size_thumb));
 		}
 
 		return collect($variants);
@@ -256,7 +257,7 @@ final class Spaces
 	 * @param string|null $album_id
 	 * @param int|null    $owner_id
 	 *
-	 * @return Collection<int,array{id:string,left:int,right:int,size:int}>
+	 * @return Collection<int,AlbumSpace>
 	 */
 	public function getSpacePerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
@@ -299,12 +300,12 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => [
-				'id' => strval($item->id),
-				'left' => intval($item->_lft),
-				'right' => intval($item->_rgt),
-				'size' => intval($item->size),
-			]);
+			->map(fn ($item) => new AlbumSpace(
+				id: strval($item->id),
+				left: intval($item->_lft),
+				right: intval($item->_rgt),
+				size: intval($item->size),
+			));
 	}
 
 	/**
@@ -316,7 +317,7 @@ final class Spaces
 	 * @param string|null $album_id
 	 * @param int|null    $owner_id
 	 *
-	 * @return Collection<int,array{id:string,left:int,right:int,size:int}>
+	 * @return Collection<int,AlbumSpace>
 	 */
 	public function getTotalSpacePerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
@@ -356,12 +357,12 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => [
-				'id' => strval($item->id),
-				'left' => intval($item->_lft),
-				'right' => intval($item->_rgt),
-				'size' => intval($item->size),
-			]);
+			->map(fn ($item) => new AlbumSpace(
+				id: strval($item->id),
+				left: intval($item->_lft),
+				right: intval($item->_rgt),
+				size: intval($item->size),
+			));
 	}
 
 	/**
@@ -372,7 +373,7 @@ final class Spaces
 	 * @param string|null $album_id
 	 * @param int|null    $owner_id
 	 *
-	 * @return Collection<int,array{id:string,username:string,title:string,is_nsfw:bool,left:int,right:int,num_photos:int,num_descendants:int}>
+	 * @return Collection<int,AlbumPhotoCount>
 	 */
 	public function getPhotoCountPerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
@@ -417,16 +418,16 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => [
-				'id' => strval($item->id),
-				'username' => strval($item->username),
-				'title' => strval($item->title),
-				'is_nsfw' => boolval($item->is_nsfw),
-				'left' => intval($item->_lft),
-				'right' => intval($item->_rgt),
-				'num_photos' => intval($item->num_photos),
-				'num_descendants' => intval(($item->_rgt - $item->_lft - 1) / 2),
-			]);
+			->map(fn ($item) => new AlbumPhotoCount(
+				id: strval($item->id),
+				username: strval($item->username),
+				title: strval($item->title),
+				is_nsfw: boolval($item->is_nsfw),
+				left: intval($item->_lft),
+				right: intval($item->_rgt),
+				num_photos: intval($item->num_photos),
+				num_descendants: intval(($item->_rgt - $item->_lft - 1) / 2),
+			));
 	}
 
 	/**
@@ -438,7 +439,7 @@ final class Spaces
 	 * @param string|null $album_id
 	 * @param int|null    $owner_id
 	 *
-	 * @return Collection<int,array{id:string,username:string,title:string,is_nsfw:bool,left:int,right:int,num_photos:int,num_descendants:int}>
+	 * @return Collection<int,AlbumPhotoCount>
 	 */
 	public function getTotalPhotoCountPerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
@@ -487,15 +488,15 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => [
-				'id' => strval($item->id),
-				'username' => strval($item->username),
-				'title' => strval($item->title),
-				'is_nsfw' => boolval($item->is_nsfw),
-				'left' => intval($item->_lft),
-				'right' => intval($item->_rgt),
-				'num_photos' => intval($item->num_photos),
-				'num_descendants' => intval(($item->_rgt - $item->_lft - 1) / 2),
-			]);
+			->map(fn ($item) => new AlbumPhotoCount(
+				id: strval($item->id),
+				username: strval($item->username),
+				title: strval($item->title),
+				is_nsfw: boolval($item->is_nsfw),
+				left: intval($item->_lft),
+				right: intval($item->_rgt),
+				num_photos: intval($item->num_photos),
+				num_descendants: intval(($item->_rgt - $item->_lft - 1) / 2),
+			));
 	}
 }

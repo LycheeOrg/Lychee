@@ -12,7 +12,9 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Events\Metrics\AlbumDownload;
 use App\Http\Resources\GalleryConfigs\ZipChunkData;
 use App\Models\Album;
+use App\Models\Photo;
 use App\Policies\AlbumPolicy;
+use App\Policies\PhotoPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
@@ -63,14 +65,33 @@ class ZipChunkCount
 		}
 
 		AlbumDownload::dispatchIf($this->should_measure, $this->visitor_id, $album->get_id());
-		$total = $album->photos()->count();
+		$total = BaseArchive::needsPhotoCheck($album)
+			? $this->downloadablePhotoCount($album)
+			: $album->photos()->count();
 
 		if ($album instanceof Album) {
-			foreach ($album->children()->get() as $child) { /** @phpstan-ignore foreach.nonIterable (false positive) */
+			// Only the children's permissions are read: they come with their base_class.
+			$children = $album->children();
+			$children->getQuery()->without(Album::DEFAULT_PHOTO_RELATIONS);
+			foreach ($children->get() as $child) { /** @phpstan-ignore foreach.nonIterable (false positive) */
 				$total += $this->getPhotoCountForAlbum($child);
 			}
 		}
 
 		return $total;
+	}
+
+	/**
+	 * The photos of a smart, tag or person album the archive will hold: like
+	 * {@link BaseArchive}, each one is checked against its own albums, so the
+	 * count matches the archive and every advertised chunk has photos.
+	 */
+	private function downloadablePhotoCount(AbstractAlbum $album): int
+	{
+		return $album->photos()
+			->with(BaseArchive::photoCheckRelations())
+			->get()
+			->filter(fn (Photo $photo) => Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo))
+			->count();
 	}
 }

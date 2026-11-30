@@ -631,7 +631,7 @@ class CacheKeyProvider
 		$parts = [];
 		foreach ($tokens as $token) {
 			$parts[] = implode("\x1f", [
-				$token->modifier ?? '',
+				$token->modifier?->value ?? '',
 				$token->sub_modifier ?? '',
 				$token->operator ?? '',
 				$token->value,

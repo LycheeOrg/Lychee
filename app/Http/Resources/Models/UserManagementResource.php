@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Models;
 
+use App\DTO\UserSpaceUsage;
 use App\Enum\UserUploadTrustLevel;
 use App\Models\User;
 use Spatie\LaravelData\Data;
@@ -34,13 +35,13 @@ class UserManagementResource extends Data
 	public ?int $space = null;
 
 	/**
-	 * @param User                   $user
-	 * @param array{id:int,size:int} $space_usage
-	 * @param bool                   $is_se
+	 * @param User           $user
+	 * @param UserSpaceUsage $space_usage
+	 * @param bool           $is_se
 	 *
 	 * @return void
 	 */
-	public function __construct(User $user, array $space_usage, bool $is_se)
+	public function __construct(User $user, UserSpaceUsage $space_usage, bool $is_se)
 	{
 		$this->id = $user->id;
 		$this->username = $user->username;
@@ -56,9 +57,9 @@ class UserManagementResource extends Data
 			$this->quota_kb = $user->quota_kb;
 			$this->description = $user->description;
 			$this->note = $user->note;
-			$this->space = $space_usage['size'];
+			$this->space = $space_usage->size;
 		}
-		if ($user->id !== $space_usage['id']) {
+		if ($user->id !== $space_usage->id) {
 			throw new \RuntimeException('User and space id do not match');
 		}
 	}

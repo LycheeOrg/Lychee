@@ -8,7 +8,9 @@
 
 namespace App\Actions\Search;
 
+use App\DTO\Search\OperatorSplit;
 use App\DTO\Search\SearchToken;
+use App\Enum\SearchModifier;
 use Illuminate\Validation\ValidationException;
 use function Safe\preg_match;
 use function Safe\preg_match_all;
@@ -27,33 +29,11 @@ use function Safe\preg_match_all;
  *               | op value
  *               | value
  *   op          = ">" | ">=" | "<" | "<=" | "="
- *   modifier    = "tag"|"date"|"type"|"ratio"|"color"|"colour"
- *               | "make"|"lens"|"aperture"|"iso"|"shutter"|"focal"
- *               | "title"|"description"|"location"|"model"|"rating"
+ *   modifier    = one of {@link SearchModifier}
  *   sub_modifier = "avg" | "own"
  */
 class SearchTokenParser
 {
-	private const KNOWN_MODIFIERS = [
-		'title',
-		'description',
-		'location',
-		'tag',
-		'date',
-		'type',
-		'ratio',
-		'color',
-		'colour',
-		'make',
-		'lens',
-		'aperture',
-		'iso',
-		'shutter',
-		'focal',
-		'model',
-		'rating',
-	];
-
 	/**
 	 * Parse a raw decoded query string into search tokens.
 	 *
@@ -94,24 +74,25 @@ class SearchTokenParser
 			return new SearchToken(null, null, null, $value, $is_prefix);
 		}
 
-		$modifier = strtolower(substr($part, 0, $colon_pos));
+		$modifier = SearchModifier::tryFrom(strtolower(substr($part, 0, $colon_pos)));
 		$rest = substr($part, $colon_pos + 1);
 
 		// Unknown modifier → treat the whole string as a plain-text term.
-		if (!in_array($modifier, self::KNOWN_MODIFIERS, true)) {
+		if ($modifier === null) {
 			return new SearchToken(null, null, null, $part, false);
 		}
 
 		if ($rest === '') {
-			throw ValidationException::withMessages(['term' => "Modifier '{$modifier}:' requires a value."]);
+			throw ValidationException::withMessages(['term' => "Modifier '{$modifier->value}:' requires a value."]);
 		}
 
-		if ($modifier === 'rating') {
+		if ($modifier === SearchModifier::RATING) {
 			return self::parseRatingToken($rest);
 		}
 
 		// Extract leading operator.
-		[$operator, $value_rest] = self::extractOperator($rest);
+		$split = self::extractOperator($rest);
+		$value_rest = $split->value;
 
 		// Detect trailing *
 		$is_prefix = false;
@@ -119,18 +100,18 @@ class SearchTokenParser
 			$is_prefix = true;
 			$value_rest = substr($value_rest, 0, -1);
 			if ($value_rest === '') {
-				throw ValidationException::withMessages(['term' => "Modifier '{$modifier}:*' requires a non-empty prefix before '*'."]);
+				throw ValidationException::withMessages(['term' => "Modifier '{$modifier->value}:*' requires a non-empty prefix before '*'."]);
 			}
 		}
 
 		// Validate blank value after stripping operator/wildcard.
 		if ($value_rest === '') {
-			throw ValidationException::withMessages(['term' => "Modifier '{$modifier}:' requires a non-empty value."]);
+			throw ValidationException::withMessages(['term' => "Modifier '{$modifier->value}:' requires a non-empty value."]);
 		}
 
-		self::validateModifierValue($modifier, $operator, $value_rest);
+		self::validateModifierValue($modifier, $split->operator, $value_rest);
 
-		return new SearchToken($modifier, null, $operator, $value_rest, $is_prefix);
+		return new SearchToken($modifier, null, $split->operator, $value_rest, $is_prefix);
 	}
 
 	/**
@@ -151,44 +132,32 @@ class SearchTokenParser
 			throw ValidationException::withMessages(['term' => "Invalid rating sub-modifier '{$sub_modifier}'. Use 'avg' or 'own'."]);
 		}
 
-		$op_val = substr($rest, $colon_pos + 1);
-		[$operator, $value] = self::extractOperator($op_val);
+		$split = self::extractOperator(substr($rest, $colon_pos + 1));
 
-		if ($operator === null) {
+		if ($split->operator === null) {
 			throw ValidationException::withMessages(['term' => 'Invalid rating token. An operator (<, <=, >, >=, =) is required before the value.']);
 		}
 
-		if ($value === '' || !ctype_digit($value)) {
-			throw ValidationException::withMessages(['term' => "Invalid rating value '{$value}'. Expected a non-negative integer."]);
+		if ($split->value === '' || !ctype_digit($split->value)) {
+			throw ValidationException::withMessages(['term' => "Invalid rating value '{$split->value}'. Expected a non-negative integer."]);
 		}
 
-		return new SearchToken('rating', $sub_modifier, $operator, $value, false);
+		return new SearchToken(SearchModifier::RATING, $sub_modifier, $split->operator, $split->value, false);
 	}
 
 	/**
 	 * Try to strip a leading comparison operator from the string.
-	 *
-	 * @return array{0: string|null, 1: string} [operator|null, remainder]
+	 * Two-character operators are tried first so that `<=` is not read as `<`.
 	 */
-	private static function extractOperator(string $str): array
+	private static function extractOperator(string $str): OperatorSplit
 	{
-		if (str_starts_with($str, '<=')) {
-			return ['<=', substr($str, 2)];
-		}
-		if (str_starts_with($str, '>=')) {
-			return ['>=', substr($str, 2)];
-		}
-		if (str_starts_with($str, '<')) {
-			return ['<', substr($str, 1)];
-		}
-		if (str_starts_with($str, '>')) {
-			return ['>', substr($str, 1)];
-		}
-		if (str_starts_with($str, '=')) {
-			return ['=', substr($str, 1)];
+		foreach (['<=', '>=', '<', '>', '='] as $operator) {
+			if (str_starts_with($str, $operator)) {
+				return new OperatorSplit($operator, substr($str, strlen($operator)));
+			}
 		}
 
-		return [null, $str];
+		return new OperatorSplit(null, $str);
 	}
 
 	/**
@@ -196,12 +165,12 @@ class SearchTokenParser
 	 *
 	 * @throws ValidationException
 	 */
-	private static function validateModifierValue(string $modifier, ?string $operator, string $value): void
+	private static function validateModifierValue(SearchModifier $modifier, ?string $operator, string $value): void
 	{
 		match ($modifier) {
-			'date' => self::validateDate($value),
-			'ratio' => self::validateRatio($operator, $value),
-			'color', 'colour' => self::validateColour($value),
+			SearchModifier::DATE => self::validateDate($value),
+			SearchModifier::RATIO => self::validateRatio($operator, $value),
+			SearchModifier::COLOR, SearchModifier::COLOUR => self::validateColour($value),
 			default => null,
 		};
 	}

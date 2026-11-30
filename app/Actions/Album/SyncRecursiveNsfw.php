@@ -8,6 +8,7 @@
 
 namespace App\Actions\Album;
 
+use App\DTO\NestedSetRange;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +32,7 @@ class SyncRecursiveNsfw
 			->join('base_albums', 'base_albums.id', '=', 'albums.id')
 			->where('base_albums.is_nsfw', '=', true)
 			->get(['albums._lft', 'albums._rgt'])
-			->map(fn (object $row) => [(int) $row->_lft, (int) $row->_rgt])
+			->map(fn (object $row) => new NestedSetRange((int) $row->_lft, (int) $row->_rgt))
 			->all());
 
 		DB::transaction(function () use ($ranges): void {
@@ -67,20 +68,20 @@ class SyncRecursiveNsfw
 	 * Nested-set ranges never overlap partially, so a range starting before
 	 * the right bound of the last kept one lies inside it.
 	 *
-	 * @param array<int,array{0:int,1:int}> $ranges `[_lft, _rgt]` pairs
+	 * @param NestedSetRange[] $ranges
 	 *
-	 * @return array<int,array{0:int,1:int}>
+	 * @return NestedSetRange[]
 	 */
 	public static function outermostRanges(array $ranges): array
 	{
-		usort($ranges, fn (array $a, array $b) => $a[0] <=> $b[0]);
+		usort($ranges, fn (NestedSetRange $a, NestedSetRange $b) => $a->lft <=> $b->lft);
 
 		$outermost = [];
 		$right = 0;
 		foreach ($ranges as $range) {
-			if ($range[0] > $right) {
+			if ($range->lft > $right) {
 				$outermost[] = $range;
-				$right = $range[1];
+				$right = $range->rgt;
 			}
 		}
 
@@ -91,13 +92,13 @@ class SyncRecursiveNsfw
 	 * Albums inside one of `$ranges`. The leading `1 = 0` makes an empty list
 	 * match no album (and its negation every album).
 	 *
-	 * @param array<int,array{0:int,1:int}> $ranges
+	 * @param NestedSetRange[] $ranges
 	 */
 	private static function whereInRanges(Builder $query, array $ranges): void
 	{
 		$query->whereRaw('1 = 0');
-		foreach ($ranges as [$left, $right]) {
-			$query->orWhere(fn (Builder $q) => $q->where('_lft', '>=', $left)->where('_rgt', '<=', $right));
+		foreach ($ranges as $range) {
+			$query->orWhere(fn (Builder $q) => $q->where('_lft', '>=', $range->lft)->where('_rgt', '<=', $range->rgt));
 		}
 	}
 }

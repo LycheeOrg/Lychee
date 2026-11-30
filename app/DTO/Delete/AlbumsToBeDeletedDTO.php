@@ -10,6 +10,7 @@ namespace App\DTO\Delete;
 
 use App\Actions\Shop\PurchasableService;
 use App\Constants\QueryLimits;
+use App\DTO\NestedSetRange;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Models\Album;
 use Illuminate\Support\Collection;
@@ -23,7 +24,7 @@ final class AlbumsToBeDeletedDTO
 	 *
 	 * @param string[]                                             $parent_ids the parents ID to recompute the cover photo etc
 	 * @param string[]                                             $album_ids  the IDs of all albums to be deleted (including descendants)
-	 * @param array{lft:int,rgt:int}[]                             $gaps       the gaps to be closed in the nested set tree
+	 * @param NestedSetRange[]                                     $gaps       the gaps to be closed in the nested set tree
 	 * @param Collection<int,object{disk:string,file_name:string}> $tracks     the Tracks (across every disk) associated to the albums to be deleted
 	 *
 	 * @return void
@@ -126,10 +127,10 @@ final class AlbumsToBeDeletedDTO
 		// Note, the gaps must be removed beginning with the highest
 		// values first otherwise the later indices won't be correct.
 		// To save some DB queries, we could implement a "makeMultiGap".
-		usort($this->gaps, fn ($a, $b) => $b['lft'] <=> $a['lft']);
+		usort($this->gaps, fn (NestedSetRange $a, NestedSetRange $b) => $b->lft <=> $a->lft);
 		foreach ($this->gaps as $pending_gap) {
-			$height = $pending_gap['rgt'] - $pending_gap['lft'] + 1;
-			(new Album())->newNestedSetQuery()->makeGap($pending_gap['rgt'] + 1, -$height);
+			$height = $pending_gap->rgt - $pending_gap->lft + 1;
+			(new Album())->newNestedSetQuery()->makeGap($pending_gap->rgt + 1, -$height);
 			Album::$actionsPerformed++;
 		}
 	}
