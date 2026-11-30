@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
@@ -23,7 +22,8 @@ use Illuminate\Support\Facades\Gate;
 class RenamePhotoRequest extends BaseApiRequest implements HasTitle, HasPhoto
 {
 	use HasTitleTrait;
-	use HasPhotoTrait;
+
+	public protected(set) ?Photo $photo = null;
 
 	/**
 	 * {@inheritDoc}

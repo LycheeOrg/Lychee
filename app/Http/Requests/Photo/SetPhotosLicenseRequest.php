@@ -15,15 +15,18 @@ use App\Enum\LicenseType;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotosByIdTrait;
 use App\Http\Requests\Traits\HasLicenseTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Rules\RandomIDRule;
 use Illuminate\Validation\Rules\Enum;
 
 class SetPhotosLicenseRequest extends BaseApiRequest implements HasPhotoIds, HasLicense
 {
-	use HasPhotoIdsTrait;
 	use HasLicenseTrait;
 	use AuthorizeCanEditPhotosByIdTrait;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
 
 	/**
 	 * {@inheritDoc}

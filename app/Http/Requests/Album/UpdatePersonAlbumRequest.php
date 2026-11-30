@@ -31,9 +31,6 @@ use App\Http\Requests\Traits\HasDateScrubberTrait;
 use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasPhotoLayoutTrait;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasTimelinePhotoTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\PersonAlbum;
 use App\Rules\CopyrightRule;
@@ -51,13 +48,14 @@ class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum,
 	use HasTitleTrait;
 	use HasDescriptionTrait;
 	use HasIsAndTrait;
-	use HasPhotoSortingCriterionTrait;
 	use HasCopyrightTrait;
-	use HasPhotoLayoutTrait;
-	use HasTimelinePhotoTrait;
 	use HasDateScrubberTrait;
 	use HasIsPinnedTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoLayoutType $photo_layout = null;
+	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
 
 	public protected(set) ?PersonAlbum $album = null;
 

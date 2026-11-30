@@ -11,7 +11,6 @@ namespace App\Http\Requests\Nsfw;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\RandomIDRule;
@@ -19,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 
 class GetPhotoNsfwDetectionsRequest extends BaseApiRequest implements HasPhoto
 {
-	use HasPhotoTrait;
+	public protected(set) ?Photo $photo = null;
 
 	public function authorize(): bool
 	{

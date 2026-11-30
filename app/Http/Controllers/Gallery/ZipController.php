@@ -39,15 +39,15 @@ class ZipController
 				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->get_id());
 			}
 
-			return AlbumBaseArchive::resolve()->do($request->albums, $request->sizeVariant(), $request->chunkSlice());
+			return AlbumBaseArchive::resolve()->do($request->albums, $request->size_variant, $request->chunkSlice());
 		}
 
 		// We dispatch one event per photo.
-		foreach ($request->photos() as $photo) {
-			PhotoDownload::dispatchIf($should_measure && $request->from_id() !== null, $this->visitorId(), $photo->id, $request->from_id());
+		foreach ($request->photos as $photo) {
+			PhotoDownload::dispatchIf($should_measure && $request->from_id !== null, $this->visitorId(), $photo->id, $request->from_id);
 		}
 
-		return PhotoBaseArchive::resolve()->do($request->photos(), $request->sizeVariant(), $request->chunkSlice());
+		return PhotoBaseArchive::resolve()->do($request->photos, $request->size_variant, $request->chunkSlice());
 	}
 
 	/**
@@ -70,8 +70,8 @@ class ZipController
 		}
 
 		$total = 0;
-		foreach ($request->photos() as $photo) {
-			PhotoDownload::dispatchIf($should_measure && $request->from_id() !== null, $this->visitorId(), $photo->id, $request->from_id());
+		foreach ($request->photos as $photo) {
+			PhotoDownload::dispatchIf($should_measure && $request->from_id !== null, $this->visitorId(), $photo->id, $request->from_id);
 			$total++;
 		}
 

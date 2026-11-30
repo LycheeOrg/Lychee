@@ -48,7 +48,7 @@ class FaceDetectionController extends Controller
 	 */
 	public function scan(ScanPhotosRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
 	{
-		$photo_ids = $request->photoIds();
+		$photo_ids = $request->photo_ids;
 		$album_id = $request->album?->id;
 		$force = $request->force();
 

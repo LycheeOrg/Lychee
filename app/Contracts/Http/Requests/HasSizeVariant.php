@@ -13,7 +13,7 @@ use App\Enum\DownloadVariantType;
 interface HasSizeVariant
 {
 	/**
-	 * @return ?DownloadVariantType
+	 * @var ?DownloadVariantType
 	 */
-	public function sizeVariant(): ?DownloadVariantType;
+	public ?DownloadVariantType $size_variant { get; }
 }

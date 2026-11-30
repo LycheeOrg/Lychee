@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 interface HasUploadDate
 {
 	/**
-	 * @return Carbon|null
+	 * @var Carbon|null
 	 */
-	public function uploadDate(): ?Carbon;
+	public ?Carbon $upload_date { get; }
 }

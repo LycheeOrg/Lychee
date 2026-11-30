@@ -14,15 +14,15 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotoTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
 use Illuminate\Validation\Rule;
 
 class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbum
 {
-	use HasPhotoTrait;
 	use AuthorizeCanEditPhotoTrait;
+
+	public protected(set) ?Photo $photo = null;
 
 	public protected(set) ?AbstractAlbum $from_album = null;
 

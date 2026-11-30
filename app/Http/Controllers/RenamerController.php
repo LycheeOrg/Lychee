@@ -197,7 +197,7 @@ class RenamerController extends Controller
 			'photos' => $preview_photos->execute(
 				$user_id,
 				$rule_ids,
-				$request->photoIds(),
+				$request->photo_ids,
 				$request->album_id,
 				$scope
 			),
@@ -247,9 +247,9 @@ class RenamerController extends Controller
 		$user_id = Auth::id();
 		$rule_ids = count($request->rule_ids) > 0 ? $request->rule_ids : null;
 
-		if (count($request->photoIds()) > 0) {
+		if (count($request->photo_ids) > 0) {
 			$action = new RenamePhotos();
-			$action->execute($user_id, $request->photoIds(), $rule_ids);
+			$action->execute($user_id, $request->photo_ids, $rule_ids);
 		}
 
 		if (count($request->album_ids) > 0) {

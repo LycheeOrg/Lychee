@@ -130,11 +130,11 @@ class AlbumController extends Controller
 		$album->title = $request->title();
 		$album->description = $request->description();
 		$album->license = $request->license();
-		$album->album_thumb_aspect_ratio = $request->aspectRatio();
+		$album->album_thumb_aspect_ratio = $request->aspect_ratio;
 		$album->copyright = $request->copyright();
-		$album->photo_sorting = $request->photoSortingCriterion();
+		$album->photo_sorting = $request->photo_sorting_criterion;
 		$album->album_sorting = $request->album_sorting_criterion;
-		$album->photo_layout = $request->photoLayout();
+		$album->photo_layout = $request->photo_layout;
 		$album->is_pinned = $request->is_pinned();
 		$album->cover_id = $request->coverPhoto()?->id;
 		if ($request->publishedAtProvided()) {
@@ -142,7 +142,7 @@ class AlbumController extends Controller
 		}
 
 		$album->album_timeline = $request->album_timeline;
-		$album->photo_timeline = $request->photo_timeline();
+		$album->photo_timeline = $request->photo_timeline;
 		if ($request->isDateScrubberEnabledProvided()) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
 		}
@@ -157,7 +157,7 @@ class AlbumController extends Controller
 		$album = $set_header->do(
 			album: $album,
 			is_compact: $request->is_compact(),
-			photo: $request->photo(),
+			photo: $request->photo,
 			shall_override: true,
 			is_map: $request->is_map_header(),
 		);
@@ -203,9 +203,9 @@ class AlbumController extends Controller
 		$album->title_index = $title_split->index;
 		$album->description = $request->description();
 		$album->copyright = $request->copyright();
-		$album->photo_sorting = $request->photoSortingCriterion();
-		$album->photo_layout = $request->photoLayout();
-		$album->photo_timeline = $request->photo_timeline();
+		$album->photo_sorting = $request->photo_sorting_criterion;
+		$album->photo_layout = $request->photo_layout;
+		$album->photo_timeline = $request->photo_timeline;
 		if ($request->isDateScrubberEnabledProvided()) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
 		}
@@ -240,9 +240,9 @@ class AlbumController extends Controller
 		$album->title_index = $title_split->index;
 		$album->description = $request->description();
 		$album->copyright = $request->copyright();
-		$album->photo_sorting = $request->photoSortingCriterion();
-		$album->photo_layout = $request->photoLayout();
-		$album->photo_timeline = $request->photo_timeline();
+		$album->photo_sorting = $request->photo_sorting_criterion;
+		$album->photo_layout = $request->photo_layout;
+		$album->photo_timeline = $request->photo_timeline;
 		if ($request->isDateScrubberEnabledProvided()) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled();
 		}
@@ -362,7 +362,7 @@ class AlbumController extends Controller
 	public function cover(SetAsCoverRequest $request): void
 	{
 		$album = $request->album;
-		$album->cover_id = ($album->cover_id === $request->photo()->id) ? null : $request->photo()->id;
+		$album->cover_id = ($album->cover_id === $request->photo->id) ? null : $request->photo->id;
 		$album->save();
 
 		$this->dispatchSaved($album);
@@ -373,7 +373,7 @@ class AlbumController extends Controller
 	 */
 	public function header(SetAsHeaderRequest $request, SetHeader $set_header): void
 	{
-		$album = $set_header->do($request->album, $request->is_compact(), $request->photo());
+		$album = $set_header->do($request->album, $request->is_compact(), $request->photo);
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);
 	}

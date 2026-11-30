@@ -67,7 +67,7 @@ class ShopManagementController extends Controller
 	public function setPhotoPurchasable(PurchasablePhotoRequest $request): array
 	{
 		$purchasables = [];
-		foreach ($request->photos() as $photo) {
+		foreach ($request->photos as $photo) {
 			$purchasable = $this->purchasable_service->createPurchasableForPhoto(
 				photo: $photo,
 				album_id: $request->album->id,

@@ -47,13 +47,8 @@ class GetSearchV3Request extends BaseApiRequest implements HasAbstractAlbum, Has
 
 	public protected(set) ?AbstractAlbum $album = null;
 
-	protected ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
 	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;
-
-	public function photoSortingCriterion(): ?PhotoSortingCriterion
-	{
-		return $this->photo_sorting_criterion;
-	}
 
 	/**
 	 * The search origin, narrowed to a real {@see Album}.

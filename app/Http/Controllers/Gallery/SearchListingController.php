@@ -52,7 +52,7 @@ class SearchListingController extends Controller
 	{
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchPhotosKey(
-			$this->scopeDigest($request, $request->photoSortingCriterion() !== null),
+			$this->scopeDigest($request, $request->photo_sorting_criterion !== null),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
@@ -61,7 +61,7 @@ class SearchListingController extends Controller
 			$request->tokens(),
 			$request->origin(),
 			$user,
-			$request->photoSortingCriterion(),
+			$request->photo_sorting_criterion,
 		));
 	}
 
@@ -72,7 +72,7 @@ class SearchListingController extends Controller
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchPhotoDetailsKey(
 			$this->scopeDigest($request, false),
-			$this->cache_key_provider->searchPhotoIdsDigest($request->photoIds()),
+			$this->cache_key_provider->searchPhotoIdsDigest($request->photo_ids),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
@@ -81,7 +81,7 @@ class SearchListingController extends Controller
 			$request->tokens(),
 			$request->origin(),
 			$user,
-			$request->photoIds(),
+			$request->photo_ids,
 		));
 	}
 

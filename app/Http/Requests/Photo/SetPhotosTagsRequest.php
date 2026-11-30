@@ -13,16 +13,20 @@ use App\Contracts\Http\Requests\HasTags;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotosTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Collection;
 
 class SetPhotosTagsRequest extends BaseApiRequest implements HasPhotos, HasTags
 {
-	use HasPhotosTrait;
 	use HasTagsTrait;
 	use AuthorizeCanEditPhotosTrait;
+
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
 
 	public bool $shall_override;
 

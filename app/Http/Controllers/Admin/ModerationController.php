@@ -140,7 +140,7 @@ class ModerationController extends Controller
 	 */
 	public function approve(ApproveModerationRequest $request, ConfigManager $config_manager, ModerationHistory $moderation_history): Response
 	{
-		$ids = $request->photoIds();
+		$ids = $request->photo_ids;
 		/** @var int $admin_id */
 		$admin_id = $request->user()->id;
 
@@ -160,7 +160,7 @@ class ModerationController extends Controller
 	 */
 	public function delete(DeleteModerationRequest $request): Response
 	{
-		new Delete()->deleteEverywhere($request->photoIds());
+		new Delete()->deleteEverywhere($request->photo_ids);
 
 		return response()->noContent();
 	}

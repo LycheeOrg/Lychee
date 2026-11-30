@@ -201,7 +201,7 @@ class PhotoController extends Controller
 		/** @var int|null $user_id */
 		$user_id = Auth::id();
 
-		return $resolve->do($request->photoIds(), $user_id);
+		return $resolve->do($request->photo_ids, $user_id);
 	}
 
 	/**
@@ -220,7 +220,7 @@ class PhotoController extends Controller
 	 */
 	public function update(EditPhotoRequest $request): PhotoResource
 	{
-		$photo = $request->photo();
+		$photo = $request->photo;
 
 		// Captured before any mutation below: by the time PhotoSaved is
 		// dispatched (after save()), the DB row already holds the new
@@ -237,7 +237,7 @@ class PhotoController extends Controller
 		$photo->title_index = $title_split->index;
 		$photo->title_date_key = BucketKeys::titleDateKey($photo->title);
 		$photo->description = $request->description();
-		$photo->created_at = $request->uploadDate();
+		$photo->created_at = $request->upload_date;
 
 		$existing_tags = Tag::from($request->tags());
 		$old_tag_ids = $photo->tags()->pluck('tags.id')->all();
@@ -247,7 +247,7 @@ class PhotoController extends Controller
 		$photo->license = $request->license()->value;
 
 		// if the request takenAt is null, then we set the initial value back.
-		$photo->taken_at = $request->takenAt() ?? $photo->initial_taken_at;
+		$photo->taken_at = $request->taken_at ?? $photo->initial_taken_at;
 		$photo->taken_key = BucketKeys::takenKey($photo->taken_at);
 		// FR-106-03: follows the taken date, else the upload date set above.
 		$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at);
@@ -287,7 +287,7 @@ class PhotoController extends Controller
 	 */
 	public function highlight(SetPhotosHighlightedRequest $request): void
 	{
-		foreach ($request->photos() as $photo) {
+		foreach ($request->photos as $photo) {
 			$photo->is_highlighted = $request->isHighlighted();
 			$photo->save();
 
@@ -295,7 +295,7 @@ class PhotoController extends Controller
 			// album this photo is linked into whenever it actually changed.
 			RecomputePhotoBucketsJob::dispatchIf($photo->wasChanged('is_highlighted'), $photo->id);
 		}
-		$photo_ids = $request->photos()->map(fn (Photo $photo) => $photo->id)->all();
+		$photo_ids = $request->photos->map(fn (Photo $photo) => $photo->id)->all();
 
 		PhotoHighlightToggled::dispatch($photo_ids);
 	}
@@ -316,7 +316,7 @@ class PhotoController extends Controller
 		$user = Auth::user();
 
 		$photo = $rating->do(
-			$request->photo(),
+			$request->photo,
 			$user,
 			$request->rating()
 		);
@@ -340,7 +340,7 @@ class PhotoController extends Controller
 	public function move(MovePhotosRequest $request, MoveOrDuplicate $move): void
 	{
 		$move->do(
-			photos: $request->photos(),
+			photos: $request->photos,
 			from_album: $request->from_album,
 			to_album: $request->album
 		);
@@ -351,7 +351,7 @@ class PhotoController extends Controller
 	 */
 	public function delete(DeletePhotosRequest $request, Delete $delete): void
 	{
-		$delete->do($request->photoIds(), $request->from_id());
+		$delete->do($request->photo_ids, $request->from_id);
 	}
 
 	/**
@@ -363,11 +363,11 @@ class PhotoController extends Controller
 			throw new ConfigurationException('support for rotation disabled by configuration');
 		}
 
-		if ($request->photo()->is_360 === true) {
+		if ($request->photo->is_360 === true) {
 			throw new MediaFileUnsupportedException('360° photos cannot be rotated');
 		}
 
-		$rotate_strategy = new Rotate($request->photo(), $request->direction());
+		$rotate_strategy = new Rotate($request->photo, $request->direction());
 		$photo = $rotate_strategy->do();
 
 		return new PhotoResource(
@@ -383,7 +383,7 @@ class PhotoController extends Controller
 	 */
 	public function copy(CopyPhotosRequest $request, MoveOrDuplicate $duplicate): void
 	{
-		$duplicate->do($request->photos(), $request->album, $request->album);
+		$duplicate->do($request->photos, $request->album, $request->album);
 	}
 
 	/**
@@ -391,7 +391,7 @@ class PhotoController extends Controller
 	 */
 	public function rename(RenamePhotoRequest $request): void
 	{
-		$photo = $request->photo();
+		$photo = $request->photo;
 		$photo->title = $request->title();
 		$title_split = TitleSplitter::split($photo->title);
 		$photo->title_base = $title_split->base;
@@ -410,7 +410,7 @@ class PhotoController extends Controller
 	public function tags(SetPhotosTagsRequest $request): void
 	{
 		$tags = $request->tags();
-		$photos = $request->photos();
+		$photos = $request->photos;
 		$photo_ids = $photos->pluck('id');
 
 		// Fetch existing tags
@@ -448,7 +448,7 @@ class PhotoController extends Controller
 	public function license(SetPhotosLicenseRequest $request): void
 	{
 		$license = $request->license();
-		$photo_ids = collect($request->photoIds());
+		$photo_ids = collect($request->photo_ids);
 		DB::transaction(function () use ($photo_ids, $license): void {
 			// Process photos in chunks of 100 to avoid memory issues
 			$photo_ids->chunk(100)->each(function ($photo_id) use ($license): void {
@@ -466,7 +466,7 @@ class PhotoController extends Controller
 	 */
 	public function albums(GetPhotoAlbumsRequest $request): Collection
 	{
-		$photo = $request->photo();
+		$photo = $request->photo;
 		/** @var ?User $user */
 		$user = Auth::user();
 		$album_policy = resolve(AlbumPolicy::class);
@@ -511,7 +511,7 @@ class PhotoController extends Controller
 		// Get all photos from the request and process their size variants
 		// Filter variants that need watermarking and dispatch jobs
 		SizeVariant::query()
-			->whereIn('photo_id', $request->photoIds())
+			->whereIn('photo_id', $request->photo_ids)
 			->whereNot('type', SizeVariantType::PLACEHOLDER)
 			->get()
 			->filter(fn (SizeVariant $v) => $this->shouldWatermark($v))

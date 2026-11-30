@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\TagAlbum;
@@ -24,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 
 class SetAsCoverRequest extends BaseApiRequest implements HasPhoto
 {
-	use HasPhotoTrait;
+	public protected(set) ?Photo $photo = null;
 
 	public protected(set) Album|TagAlbum|null $album = null;
 

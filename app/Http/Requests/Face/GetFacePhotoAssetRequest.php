@@ -40,12 +40,7 @@ class GetFacePhotoAssetRequest extends BaseApiRequest
 	public const VARIANT_ATTRIBUTE = 'variant';
 
 	private string $photo_id;
-	private SizeVariant $size_variant;
-
-	public function sizeVariant(): SizeVariant
-	{
-		return $this->size_variant;
-	}
+	public protected(set) SizeVariant $size_variant;
 
 	/**
 	 * {@inheritDoc}

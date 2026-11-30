@@ -38,19 +38,14 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAspectRatioTrait;
 use App\Http\Requests\Traits\HasCompactBooleanTrait;
 use App\Http\Requests\Traits\HasCopyrightTrait;
 use App\Http\Requests\Traits\HasDateScrubberTrait;
 use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Http\Requests\Traits\HasIsPinnedTrait;
 use App\Http\Requests\Traits\HasLicenseTrait;
-use App\Http\Requests\Traits\HasPhotoLayoutTrait;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Http\Requests\Traits\HasPublishedAtTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTimelinePhotoTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Album;
 use App\Models\Photo;
@@ -71,19 +66,20 @@ use Illuminate\Validation\ValidationException;
 class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, HasDescription, HasLicense, HasPhotoSortingCriterion, HasAlbumSortingCriterion, HasCopyright, HasPhoto, HasCompactBoolean, HasPhotoLayout, HasTimelineAlbum, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasTags, HasPublishedAt
 {
 	use HasLicenseTrait;
-	use HasAspectRatioTrait;
 	use HasTitleTrait;
-	use HasPhotoTrait;
 	use HasCompactBooleanTrait;
 	use HasDescriptionTrait;
-	use HasPhotoSortingCriterionTrait;
 	use HasCopyrightTrait;
-	use HasPhotoLayoutTrait;
-	use HasTimelinePhotoTrait;
 	use HasDateScrubberTrait;
 	use HasIsPinnedTrait;
 	use HasTagsTrait;
 	use HasPublishedAtTrait;
+
+	public protected(set) ?AspectRatioType $aspect_ratio = null;
+	public protected(set) ?Photo $photo = null;
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoLayoutType $photo_layout = null;
+	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
 
 	public protected(set) ?Album $album = null;
 	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;

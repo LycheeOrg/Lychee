@@ -13,7 +13,7 @@ use App\Models\Photo;
 interface HasPhoto
 {
 	/**
-	 * @return Photo|null
+	 * @var Photo|null
 	 */
-	public function photo(): ?Photo;
+	public ?Photo $photo { get; }
 }

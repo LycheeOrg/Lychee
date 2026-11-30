@@ -83,7 +83,7 @@ class PhotoChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 		$bucket_ids = $request->bucketIds();
-		$photo_ids = $request->photoIds();
+		$photo_ids = $request->photo_ids;
 		$limit = $request->limit();
 
 		$scope_digest = $this->cache_key_provider->photoRatiosScopeDigest($bucket_ids, $photo_ids, $limit);
@@ -138,7 +138,7 @@ class PhotoChildrenController extends Controller
 		$user = Auth::user();
 		$bucket_id = $request->bucketId();
 
-		$scope_digest = $this->cache_key_provider->photoDetailsScopeDigest($bucket_id, $request->photoIds());
+		$scope_digest = $this->cache_key_provider->photoDetailsScopeDigest($bucket_id, $request->photo_ids);
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 		$key = $this->cache_key_provider->photoDetailsKey($album->get_id(), $scope_digest, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
@@ -160,7 +160,7 @@ class PhotoChildrenController extends Controller
 			$enabled,
 			$key,
 			$tags,
-			fn (): PhotoDetailResource => $this->query_photo_details->do($album, $user, $bucket_id, $request->photoIds()),
+			fn (): PhotoDetailResource => $this->query_photo_details->do($album, $user, $bucket_id, $request->photo_ids),
 			ttl: $ttl,
 		);
 	}
@@ -190,6 +190,6 @@ class PhotoChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		return $this->query_photo_urls->do($request->album, $user, $request->photoIds(), $request->density());
+		return $this->query_photo_urls->do($request->album, $user, $request->photo_ids, $request->density());
 	}
 }

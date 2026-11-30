@@ -9,6 +9,7 @@ Open questions for [Feature 123](spec.md). Log every high- and medium-impact que
 | ~~Q-123-01~~ | 123 | High | Where request values live once contracts declare properties: inline `public protected(set)` property per request, 53 traits deleted (A); one-property traits kept (B); contracts and traits both deleted (C) | Resolved (A, owner 2026-11-30, spec G2, FR-123-02, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-02~~ | 123 | High | `AbstractAlbum` `get_id()`/`get_title()`/`get_thumb()`: interface properties with hooks on Eloquent albums (A); `@property-read` on the interface, PHPStan only (B); keep the methods, drop only `get_photos()` (C) | Resolved (A, owner 2026-11-30, spec G3, FR-123-07, FR-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-03~~ | 123 | Medium | Approve deleting the 53 pure-getter traits and `HasTerms.php` at the exact paths listed in plan.md "Files to delete": approve all (A); approve, but delete only at the end in one increment (B); keep the files for now (C) | Resolved (A, owner 2026-11-30, plan "Files to delete") | 2026-11-30 | 2026-11-30 |
+| Q-123-04 | 123 | Medium | Request getters that no contract declares (90 trivial getters, 74 names, 54 requests, 117 call sites): convert them in Feature 123 as an extra increment (A); separate feature after 123 (B); keep them as methods (C) | Open | 2026-11-30 | 2026-11-30 |
 
 ## Question Details
 
@@ -65,3 +66,19 @@ Owner selected A on 2026-11-30. Normative outcome: spec G3, FR-123-07, FR-123-11
 - Cons: blocks G2; `RequestContractsTest` (c) cannot pass.
 
 Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4–I8) deletes its own traits, and I9 deletes `HasTerms.php`. Recorded in [plan.md](plan.md#files-to-delete-q-123-03-approved).
+
+### Q-123-04 — Request getters that no contract declares
+
+**Context.** Found on 2026-11-30 while sizing follow-ups. Besides the contract getters (FR-123-02, including the 26 hand-written ones of spec A.1), requests hold 90 trivial getters (`public function x(): T { return $this->y; }`) under 74 names that no contract declares, in 54 request classes. Examples: `mayUpload()`, `mayShare()`, `mayEdit()`, `uploadTrustLevel()` and `serverPath()` on `AddUserRequest` and `SetUserSettingsRequest`, `senderName()`/`senderEmail()`/`senderMessage()` on `StoreContactMessageRequest`, `photoId()`, `userId()`, `page()`, `force()`. They have 117 `$request->x()` call sites in `app/` and `tests/`, and about 20 `shouldReceive()` stubs in 4 test files (`AuthControllerTest`, `SecurePathControllerTest`, `DeleteFaceEmbeddingsJobTest`, `PaypalGatewayTest`), some of them on non-request mocks. None of the 74 property names collides with a property of `FormRequest` or `BaseApiRequest` (checked by reflection). When Feature 123 is done as specified, contract values are properties and these values are still getters.
+
+**Option A (recommended): convert them in Feature 123, as an extra increment after I8 (before I9).**
+- Pros: one convention for every value a request exposes. The codemod already converts hand-written getters; it only needs the name map built per class instead of per contract. `RequestContractsTest` can then also check that no request keeps a trivial getter.
+- Cons: about one more increment (60–90 minutes) and 54 more files in the feature's pull request; the stubs need a look by hand.
+
+**Option B: a separate feature after Feature 123 is merged.**
+- Pros: Feature 123's pull request stays limited to the contracts.
+- Cons: the two conventions coexist until then, and the same request files are edited twice.
+
+**Option C: keep them as methods.**
+- Pros: no further change.
+- Cons: the mixed convention stays: `$request->album` next to `$request->mayUpload()`.
