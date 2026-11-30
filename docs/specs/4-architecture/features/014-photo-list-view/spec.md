@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-02-24 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | TBD |
 | Linked plan | `docs/specs/4-architecture/features/014-photo-list-view/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/014-photo-list-view/tasks.md` |

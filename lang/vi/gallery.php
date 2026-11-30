@@ -132,6 +132,8 @@ return [
         'exif' => 'Dữ liệu EXIF',
         'description' => 'Mô tả',
         'date' => 'Ngày chụp',
+        'duration_fps' => ':duration ở :fps fps',
+        'shutter_aperture' => ':shutter ở ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Dòng thời gian',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Sao chép tên các ảnh nổi bật vào bộ nhớ tạm',
         'toggle_touch_select' => 'Bật/tắt chế độ chọn',
         'photo_actions' => 'Thao tác với ảnh',
+        'type_photo' => 'Ảnh',
         'no_results' => 'Không có gì ở đây',
         'upload' => 'Tải ảnh lên',
         'edit_title' => 'Cài đặt album',
@@ -199,6 +202,7 @@ return [
             'download' => 'Tải xuống album',
             'share' => 'Chia sẻ album',
             'embed' => 'Nhúng album',
+            'slideshow' => 'Bắt đầu trình chiếu',
             'stats_only_se' => 'Thống kê có sẵn trong phiên bản Supporter Edition',
             'edit' => 'Chỉnh sửa',
             'save' => 'Lưu',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Đặt ngày tải lên',
             'set_taken_at' => 'Đặt ngày chụp',
             'set_taken_at_info' => 'Khi được đặt, một dấu sao %s sẽ hiển thị để cho biết ngày này không phải là ngày EXIF gốc.<br>Bỏ chọn ô đánh dấu và lưu để khôi phục ngày gốc.',
+            'modify_taken_at' => 'Sửa ngày chụp',
         ],
         'rating' => [
             'header' => 'Đánh giá',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Bạn không có quyền đánh giá ảnh này',
             'error_not_found' => 'Không tìm thấy ảnh',
         ],
+        'video_unsupported' => 'Trình duyệt của bạn không hỗ trợ thẻ video.',
+        'pdf_preview' => 'Xem trước PDF',
     ],
     'nsfw' => [
         'header' => 'Nội dung nhạy cảm',

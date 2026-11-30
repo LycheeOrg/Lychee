@@ -33,7 +33,10 @@ return [
         'cancel' => 'Zrušiť',
         'create' => 'Vytvoriť',
         'edit' => 'Upraviť',
+        'header' => 'Pridať novú skupinu používateľov',
 
         'error_name_required' => 'Názov skupiny je povinný.',
+        'error_create' => 'Pri vytváraní skupiny používateľov sa vyskytla chyba.',
+        'error_update' => 'Pri aktualizácii skupiny používateľov sa vyskytla chyba.',
     ],
 ];

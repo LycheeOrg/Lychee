@@ -1,5 +1,6 @@
 import init, { zxcvbn, ZxcvbnResult } from "@lychee-org/zxcvbn-wasm";
 import { computed, ref, Ref } from "vue";
+import { trans } from "laravel-vue-i18n";
 
 let readyPromise: Promise<unknown> | undefined;
 const ready = ref(false);
@@ -15,11 +16,11 @@ export function usePasswordStrength(modelValue: Ref<string | null | undefined>) 
 	initZxcvbn();
 
 	const text = computed(() => {
-		if (!result.value) return "Enter a password";
-		if (result.value.score === 0) return "Enter a password";
-		if (result.value.score <= 2) return "Weak password";
-		if (result.value.score === 3) return "Medium password";
-		return "Strong password";
+		if (!result.value) return trans("profile.password_input.empty");
+		if (result.value.score === 0) return trans("profile.password_input.empty");
+		if (result.value.score <= 2) return trans("profile.password_input.weak");
+		if (result.value.score === 3) return trans("profile.password_input.medium");
+		return trans("profile.password_input.strong");
 	});
 
 	const result = computed<ZxcvbnResult | undefined>(() => (ready.value && modelValue.value ? zxcvbn(modelValue.value) : undefined));

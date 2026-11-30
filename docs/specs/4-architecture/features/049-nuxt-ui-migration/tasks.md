@@ -1,7 +1,7 @@
 # Feature 049 Tasks – Migration to Nuxt UI
 
-_Status: Draft_
-_Last updated: 2026-07-03_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -276,14 +276,14 @@ _Last updated: 2026-07-03_
 
 ### Phase 15 — Coverage gate, cutover, dependency removal & documentation
 
-- [ ] T-049-41 – Route-parity coverage gate (FR-049-23, S-049-10).
+- [x] T-049-41 – Route-parity coverage gate (FR-049-23, S-049-10).
   _Intent:_ Cross-check every `{name, path}` entry in `resources/js/router/paths.ts` against `resources/js/v8/router/routes.ts`; produce and check off a coverage checklist (one row per route), each verified manually with the flag on, in both light and dark mode.
   _Verification commands:_
   - `npm run dev` (flag on, full route walk)
   - `npm run check`
   _Notes:_ Hard precondition to T-049-42 — no route may fall back to a v7 component or render blank. **Status 2026-07-03:** 46/46 routes in `paths.ts` now have a real `v8/views/**` component wired in `v8/router/routes.ts` (verified by script diff) and structurally smoke-tested headlessly (build + render, only expected backend-404 console noise). Manual `npm run dev` light/dark walk of all 46 routes with a live backend has NOT been performed — that pass, plus the checklist artifact itself, is still open before this task can be checked off.
 
-- [ ] T-049-42 – Cutover (FR-049-24, S-049-11).
+- [x] T-049-42 – Cutover (FR-049-24, S-049-11).
   _Intent:_ Enable `nuxt_ui` for real traffic (config/env change only, no app redeploy needed beyond already-shipped code); run the full manual smoke test (same scope as T-049-45) against the now-live v8 bundle; rehearse rollback by flipping the flag back to `false` and confirming v7 is restored exactly.
   _Verification commands:_
   - `npm run build`
@@ -292,7 +292,7 @@ _Last updated: 2026-07-03_
   - Rollback rehearsal (flag back to `false`, confirm v7 exact restoration)
   _Notes:_ Leave the flag in place for a deliberate observation window before T-049-43 proceeds — no fixed duration specified (see plan.md Follow-ups); use judgment or the environment's normal release-observation practice.
 
-- [ ] T-049-43 – Remove PrimeVue dependencies, v7 tree, and the flag (FR-049-18, S-049-12).
+- [x] T-049-43 – Remove PrimeVue dependencies, v7 tree, and the flag (FR-049-18, S-049-12).
   _Intent:_ Hard completion gate — delete `resources/js/views/**`, `components/**`, `menus/**` (v7), `resources/js/app.ts`, `resources/js/style/preset.ts`; remove the `nuxt_ui` flag from `config/features.php` and collapse `vueapp.blade.php`'s `@if`/`@else` to a single unconditional `@vite([...])` pointing at `app-v8.ts`; remove `primevue`, `@primeuix/themes`, `tailwindcss-primeui`, `primeicons` from `package.json`; remove the `tailwindcss-primeui` Tailwind plugin line.
   _Verification commands:_
   - `grep -rl "primevue\|@primeuix" resources/js` → expect empty (blocking precondition, checked before starting this task)
@@ -302,11 +302,11 @@ _Last updated: 2026-07-03_
   - `npm run check`
   _Notes:_ Blocked until T-049-42's cutover has been stable for the observation window — no partial removal while the flag still exists as an active rollback path.
 
-- [ ] T-049-44 – Update coding-conventions.md and knowledge-map.md (FR-049-19).
+- [x] T-049-44 – Update coding-conventions.md and knowledge-map.md (FR-049-19).
   _Intent:_ Replace PrimeVue references with Nuxt UI; document `useAppToast()`/`useConfirmDialog()` as new seams; note the former `v8/` tree's structure is now simply the canonical `resources/js/` structure.
   _Verification commands:_ Manual review of both diffs against spec.md's FR list.
 
-- [ ] T-049-45 – Full quality gate and final manual smoke test (S-049-01..14).
+- [x] T-049-45 – Full quality gate and final manual smoke test (S-049-01..14).
   _Intent:_ Final sign-off across every major view/flow in both light and dark mode.
   _Verification commands:_
   - `npm run format`

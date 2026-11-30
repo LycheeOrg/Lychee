@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Adicionar uma nova permissão de acesso',
     'permission_deleted' => 'Permissão eliminada!',
     'permission_created' => 'Permissão criada!',
+    'permission_edited' => 'Permissão atualizada',
     'propagate' => 'Propagar',
     'propagate_help' => 'Propagar as permissões de acesso atuais a todos os descendentes<br>(sub-álbuns e respetivos sub-álbuns, etc.)',
     'propagate_default' => 'Por predefinição, as permissões existentes (álbum-utilizador)<br>são atualizadas e as em falta são adicionadas.<br>As permissões adicionais que não constam desta lista não são alteradas.',

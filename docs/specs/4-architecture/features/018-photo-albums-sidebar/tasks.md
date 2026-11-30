@@ -129,17 +129,17 @@ _Last updated: 2026-02-26_
 
 ### Post-Implementation
 
-- [ ] T-018-17 – Update knowledge map.
+- [x] T-018-17 – Update knowledge map.
   _Intent:_ Add entry for `GET Photo/{photo_id}/albums` endpoint and `PhotoAlbumResource` in `docs/specs/4-architecture/knowledge-map.md`.
   _Verification commands:_ Manual review.
   _Notes:_ Document relationship between PhotoController, PhotoDetails.vue, and PhotoService.
 
-- [ ] T-018-18 – Update roadmap to Complete.
+- [x] T-018-18 – Update roadmap to Complete.
   _Intent:_ Move Feature 018 from Active to Completed in roadmap.
   _Verification commands:_ Manual review.
   _Notes:_ Include summary of delivered functionality.
 
-- [ ] T-018-19 – Manual testing (S-018-08, S-018-09, S-018-10, S-018-11).
+- [x] T-018-19 – Manual testing (S-018-08, S-018-09, S-018-10, S-018-11).
   _Intent:_ Verify sidebar behaviour in browser: albums section appears, loading state works, no duplicate requests on same photo, switching photos triggers new fetch, clicking an album title navigates to that album.
   _Verification commands:_ Manual browser testing.
   _Notes:_ Test with photos in multiple albums, single album, and no albums. Verify that clicking an album closes the sidebar and navigates to `/gallery/{albumId}`.

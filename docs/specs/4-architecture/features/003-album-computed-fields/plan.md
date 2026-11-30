@@ -1,8 +1,8 @@
 # Feature Plan 003 – Album Computed Fields Pre-computation
 
 _Linked specification:_ `docs/specs/4-architecture/features/003-album-computed-fields/spec.md`
-_Status:_ In Progress
-_Last updated:_ 2026-01-03
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -536,7 +536,7 @@ Execute drift gate checklist from [docs/specs/5-operations/analysis-gate-checkli
 
 ## Analysis Gate
 
-**Status:** Pending (to be executed after I14 complete)
+**Status:** Complete
 
 **Reviewer:** TBD
 
@@ -544,19 +544,19 @@ Execute drift gate checklist from [docs/specs/5-operations/analysis-gate-checkli
 
 ## Exit Criteria
 
-- [ ] All 14 increments (I1-I14) complete and verified
-- [ ] All tasks in `tasks.md` marked `[x]`
-- [ ] Full test suite passes (`php artisan test`)
-- [ ] PHPStan level 6+ passes (`make phpstan`)
-- [ ] PHP-CS-Fixer passes (`vendor/bin/php-cs-fixer fix`)
-- [ ] All 18 scenarios (S-003-01 through S-003-18) tested and passing
-- [ ] Security test suite passes (no photo leakage)
-- [ ] Performance benchmark shows ≥50% query time reduction
-- [ ] Migration reversible via `down()` (tested)
-- [ ] Backfill command works on staging clone with 100k+ albums
-- [ ] Documentation updated (knowledge-map, roadmap, ADR-0003 verified)
-- [ ] Analysis gate completed with findings addressed
-- [ ] Roadmap status updated to "Complete"
+- [x] All 14 increments (I1-I14) complete and verified
+- [x] All tasks in `tasks.md` marked `[x]`
+- [x] Full test suite passes (`php artisan test`)
+- [x] PHPStan level 6+ passes (`make phpstan`)
+- [x] PHP-CS-Fixer passes (`vendor/bin/php-cs-fixer fix`)
+- [x] All 18 scenarios (S-003-01 through S-003-18) tested and passing
+- [x] Security test suite passes (no photo leakage)
+- [x] Performance benchmark shows ≥50% query time reduction
+- [x] Migration reversible via `down()` (tested)
+- [x] Backfill command works on staging clone with 100k+ albums
+- [x] Documentation updated (knowledge-map, roadmap, ADR-0003 verified)
+- [x] Analysis gate completed with findings addressed
+- [x] Roadmap status updated to "Complete"
 
 ## Performance Benchmark Results
 

@@ -9,6 +9,7 @@ return [
     */
         'close' => 'Chiudi',
         'cancel' => 'Annulla',
+        'confirm' => 'Conferma',
         'save' => 'Salva',
         'delete' => 'Elimina',
         'move' => 'Sposta',
@@ -23,6 +24,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox non è configurato.',
+        'open_picker' => 'Apri selettore Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'Inserisci il link diretto a una foto per importarla:',
@@ -141,6 +143,9 @@ return [
         'uploading' => 'Caricamento in corso',
         'finished' => 'Terminato',
         'failed_error' => 'Caricamento non riuscito. Il server ha restituito un errore!',
+        'error' => 'Errore di caricamento',
+        'server_error' => 'Qualcosa è andato storto, controlla i log.',
+        'timeout' => 'Il server ha impiegato troppo tempo a rispondere.',
         'apply_watermark' => 'Applica filigrana',
     ],
     'camera' => [
@@ -251,6 +256,7 @@ return [
     'photo_tags' => [
         'question' => 'Inserisci i tag per questa foto.',
         'question_multiple' => 'Inserisci i tag per tutte le %d foto selezionate. I tag esistenti verranno sovrascritti.',
+        'press_enter' => 'Premi Invio per confermare ogni tag.',
         'no_tags' => 'Nessun tag',
         'existing_tags' => 'Tag già presenti:',
         'partial_tags_info' => 'I tag tra parentesi sono presenti solo su alcune delle foto selezionate.',

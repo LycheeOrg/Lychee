@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'A foto é aceite e a ocorrência é registada.',
         'legend_mark_album' => 'O álbum da foto é marcado como sensível.',
         'legend_nothing' => 'Nenhuma ação tomada.',
+        'save_error' => 'Falha ao guardar a definição.',
+        'load_error' => 'Falha ao carregar a configuração NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Ocorrências NSFW',

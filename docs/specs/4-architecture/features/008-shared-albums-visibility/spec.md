@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In Progress (~85%) |
-| Last updated | 2026-01-21 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | Agent |
 | Linked plan | `docs/specs/4-architecture/features/008-shared-albums-visibility/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/008-shared-albums-visibility/tasks.md` |

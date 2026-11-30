@@ -33,7 +33,10 @@ return [
         'cancel' => 'Zrušit',
         'create' => 'Vytvořit',
         'edit' => 'Upravit',
+        'header' => 'Přidat novou uživatelskou skupinu',
 
         'error_name_required' => 'Jméno skupiny je povinné.',
+        'error_create' => 'Při vytváření uživatelské skupiny došlo k chybě.',
+        'error_update' => 'Při aktualizaci uživatelské skupiny došlo k chybě.',
     ]
 ];

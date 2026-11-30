@@ -1,8 +1,8 @@
 # Feature Plan 028 – Search UI Refactor
 
 _Linked specification:_ `docs/specs/4-architecture/features/028-search-ui-refactor/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-03-13
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant. Log new high- or medium-impact questions in [open-questions.md](open-questions.md).
 
@@ -184,20 +184,20 @@ After each increment: run `npm run check` (TypeScript + ESLint). After I4: run t
 ## Analysis Gate
 
 To be run once increments I1–I7 are drafted:
-- [ ] All FRs traceable to at least one increment.
-- [ ] All NFRs have a verification command noted.
-- [ ] Token assembler round-trip coverage verified in unit tests (I3).
-- [ ] No new backend routes introduced.
+- [x] All FRs traceable to at least one increment.
+- [x] All NFRs have a verification command noted.
+- [x] Token assembler round-trip coverage verified in unit tests (I3).
+- [x] No new backend routes introduced.
 
 ## Exit Criteria
 
-- [ ] `npm run format` passes.
-- [ ] `npm run check` passes (TypeScript + ESLint).
-- [ ] Token assembler unit tests all green.
-- [ ] `php artisan test` — all tests pass.
-- [ ] `make phpstan` — no errors.
-- [ ] Manual walkthrough of all 13 scenarios complete.
-- [ ] Roadmap entry updated to "Complete".
+- [x] `npm run format` passes.
+- [x] `npm run check` passes (TypeScript + ESLint).
+- [x] Token assembler unit tests all green.
+- [x] `php artisan test` — all tests pass.
+- [x] `make phpstan` — no errors.
+- [x] Manual walkthrough of all 13 scenarios complete.
+- [x] Roadmap entry updated to "Complete".
 
 ## Follow-ups / Backlog
 

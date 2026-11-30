@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Ảnh được chấp nhận, kết quả được ghi nhật ký.',
         'legend_mark_album' => 'Album của ảnh bị đánh dấu là nhạy cảm.',
         'legend_nothing' => 'Không thực hiện hành động nào.',
+        'save_error' => 'Không thể lưu cài đặt.',
+        'load_error' => 'Không thể tải cấu hình NSFW.',
     ],
     'nsfw_findings' => [
         'title' => 'Kết quả NSFW',

@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Thiếu trường',
         'ldap_managed' => 'Thông tin đăng nhập của người dùng được quản lý bởi LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Độ mạnh mật khẩu',
+        'show' => 'Hiện mật khẩu',
+        'hide' => 'Ẩn mật khẩu',
+        'empty' => 'Nhập mật khẩu',
+        'weak' => 'Mật khẩu yếu',
+        'medium' => 'Mật khẩu trung bình',
+        'strong' => 'Mật khẩu mạnh',
+    ],
     'register' => [
         'username_exists' => 'Tên người dùng đã tồn tại.',
         'password_mismatch' => 'Mật khẩu không khớp.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Đã cập nhật thông tin xác thực!',
         'credential_registred' => 'Đăng ký thành công!',
         '5_chars' => 'Ít nhất 5 ký tự.',
+        'alias' => 'Bí danh',
     ],
     'preferences' => [
         'header' => 'Tùy chọn',

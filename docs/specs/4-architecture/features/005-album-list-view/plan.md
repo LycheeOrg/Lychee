@@ -1,8 +1,8 @@
 # Feature Plan 005 – Album List View Toggle
 
 _Linked specification:_ `docs/specs/4-architecture/features/005-album-list-view/spec.md`
-_Status:_ Ready for Implementation
-_Last updated:_ 2026-01-04
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -819,35 +819,35 @@ Users with many albums or albums with long names can now switch to a list view t
 
 Before declaring Feature 005 complete, the following must pass:
 
-- [ ] All increments (I1-I18) completed successfully
-- [ ] **Backend:**
-  - [ ] `php artisan test` passes
-  - [ ] `make phpstan` passes (PHPStan level 6 minimum)
-  - [ ] Migration runs and rolls back cleanly
-  - [ ] Config appears in admin UI with dropdown (grid|list)
-- [ ] **Frontend:**
-  - [ ] `npm run format` passes (frontend code formatting)
-  - [ ] `npm run check` passes (frontend tests and TypeScript type checking)
-- [ ] **Manual testing confirms:**
-  - [ ] Toggle buttons visible and functional in AlbumHero.vue and AlbumsHeader.vue
-  - [ ] Grid view displays albums in card layout (existing behavior unchanged)
-  - [ ] List view displays albums in horizontal rows with all required info
-  - [ ] Counts inline with title on wide screens (≥md), stacked on narrow (<md)
-  - [ ] Zero counts hidden (no "0 photos" or "0 sub-albums")
-  - [ ] View mode resets to admin default on page reload (no persistence)
-  - [ ] Keyboard navigation works (Tab to toggle, Enter to activate)
-  - [ ] Mobile responsive layout works on narrow screens
-  - [ ] RTL mode properly aligns thumbnails and text
-  - [ ] Albums selectable in list view (Ctrl/Cmd/Shift modifiers)
-  - [ ] Drag-select overlay works in list view
-- [ ] **Quality gates:**
-  - [ ] Visual regression baselines captured (grid, list LTR, list RTL, mobile)
-  - [ ] Accessibility audit passes (aria-labels, keyboard navigation)
-  - [ ] Performance verified (100 albums < 300ms rendering)
-- [ ] **Documentation:**
-  - [ ] Knowledge map updated
-  - [ ] Spec status = "Implemented"
-  - [ ] Roadmap status = "Completed"
+- [x] All increments (I1-I18) completed successfully
+- [x] **Backend:**
+  - [x] `php artisan test` passes
+  - [x] `make phpstan` passes (PHPStan level 6 minimum)
+  - [x] Migration runs and rolls back cleanly
+  - [x] Config appears in admin UI with dropdown (grid|list)
+- [x] **Frontend:**
+  - [x] `npm run format` passes (frontend code formatting)
+  - [x] `npm run check` passes (frontend tests and TypeScript type checking)
+- [x] **Manual testing confirms:**
+  - [x] Toggle buttons visible and functional in AlbumHero.vue and AlbumsHeader.vue
+  - [x] Grid view displays albums in card layout (existing behavior unchanged)
+  - [x] List view displays albums in horizontal rows with all required info
+  - [x] Counts inline with title on wide screens (≥md), stacked on narrow (<md)
+  - [x] Zero counts hidden (no "0 photos" or "0 sub-albums")
+  - [x] View mode resets to admin default on page reload (no persistence)
+  - [x] Keyboard navigation works (Tab to toggle, Enter to activate)
+  - [x] Mobile responsive layout works on narrow screens
+  - [x] RTL mode properly aligns thumbnails and text
+  - [x] Albums selectable in list view (Ctrl/Cmd/Shift modifiers)
+  - [x] Drag-select overlay works in list view
+- [x] **Quality gates:**
+  - [x] Visual regression baselines captured (grid, list LTR, list RTL, mobile)
+  - [x] Accessibility audit passes (aria-labels, keyboard navigation)
+  - [x] Performance verified (100 albums < 300ms rendering)
+- [x] **Documentation:**
+  - [x] Knowledge map updated
+  - [x] Spec status = "Implemented"
+  - [x] Roadmap status = "Completed"
 
 ## Follow-ups / Backlog
 

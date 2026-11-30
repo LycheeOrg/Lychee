@@ -74,7 +74,8 @@
 				</h1>
 				<div class="last:mb-2">
 					<span v-if="props.photo.preformatted.taken_at" class="block mt-0 ltr:mr-0 ltr:ml-3 rtl:mr-3 text-2xs text-neutral-300">
-						<span title="Camera Date"><MiniIcon icon="camera-slr" class="w-2 h-2 m-0 ltr:mr-1 rtl:ml-1 fill-neutral-300" /></span
+						<span :title="$t('gallery.camera_data')"
+							><MiniIcon icon="camera-slr" class="w-2 h-2 m-0 ltr:mr-1 rtl:ml-1 fill-neutral-300" /></span
 						>{{ props.photo.preformatted.taken_at }}
 					</span>
 					<span v-else class="block mt-0 mr-0 ltr:ml-3 rtl:mr-3 text-2xs text-neutral-300">{{ props.photo.preformatted.created_at }}</span>

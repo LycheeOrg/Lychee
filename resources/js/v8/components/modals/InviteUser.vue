@@ -51,6 +51,8 @@ function copy() {
 		return;
 	}
 
-	navigator.clipboard.writeText(link.value).then(() => toast.add({ severity: "success", summary: trans("link copied to clipboard"), life: 3000 }));
+	navigator.clipboard
+		.writeText(link.value)
+		.then(() => toast.add({ severity: "success", summary: trans("gallery.photo.details.links.copy_success"), life: 3000 }));
 }
 </script>

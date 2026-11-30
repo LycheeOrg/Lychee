@@ -1,8 +1,8 @@
 # Feature Plan 017 – Apply Renamer Rules & Watermark Confirmation
 
 _Linked specification:_ `docs/specs/4-architecture/features/017-apply-renamer-rules/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-02-26
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 ## Vision & Success Criteria
 
@@ -218,14 +218,14 @@ Surface the existing Renamer engine in the gallery UI so users can apply their r
 
 ## Exit Criteria
 
-- [ ] Preview endpoint returns correct diffs (feature tests green).
-- [ ] ApplyRenamerDialog renders both steps, handles all states.
-- [ ] Hero button visible under correct conditions, opens dialog.
-- [ ] Context menu items appear for photos and albums, open dialog with locked target.
-- [ ] WatermarkConfirmDialog gates watermark execution.
-- [ ] All translations present (English full in `lang/en/*.php`, others placeholder in `lang/<locale>/*.php`).
-- [ ] PHPStan, php-cs-fixer, npm format, npm check, php artisan test — all green.
-- [ ] Manual testing of full flow passes.
+- [x] Preview endpoint returns correct diffs (feature tests green).
+- [x] ApplyRenamerDialog renders both steps, handles all states.
+- [x] Hero button visible under correct conditions, opens dialog.
+- [x] Context menu items appear for photos and albums, open dialog with locked target.
+- [x] WatermarkConfirmDialog gates watermark execution.
+- [x] All translations present (English full in `lang/en/*.php`, others placeholder in `lang/<locale>/*.php`).
+- [x] PHPStan, php-cs-fixer, npm format, npm check, php artisan test — all green.
+- [x] Manual testing of full flow passes.
 
 ## Follow-ups / Backlog
 

@@ -1,7 +1,7 @@
 # Feature 108 Tasks – Insights Speedup
 
-_Status: In progress_  
-_Last updated: 2026-11-06_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -126,11 +126,11 @@ _Last updated: 2026-11-06_
   - `php artisan test --filter=SizeVariantsOriginalsIndexMigrationTest`  
   - `php artisan test --filter=InsightsFormatsTest`, `--filter=InsightsAggregateOverviewTest`, `--filter=InsightsTimelineTest`, `--filter=InsightsScalingTest`, `--filter=PhotoSearchTest`, `--filter=AlbumMapHeaderTest`
 
-- [ ] T-108-22 – Server-dump validation (NFR-108-06).  
+- [x] T-108-22 – Server-dump validation (NFR-108-06).  
   _Intent:_ on the dev database (server dump, hand-made wide index in place: `up()` drops and re-adds it) `php artisan migrate`, then `bench.php` (six cases, hashes equal to before), `explain.php`, `ratioq.php`; measurements in spec appendix and plan.  
   _Verification commands:_ scratchpad `bench.php`, `explain.php`, `ratioq.php` (`php -d xdebug.mode=off`).
 
-- [ ] T-108-23 – Docs and quality gate (NFR-108-06).  
+- [x] T-108-23 – Docs and quality gate (NFR-108-06).  
   _Intent:_ knowledge map, roadmap, ADR-085-03 amendment, drift gate addendum; `vendor/bin/php-cs-fixer fix`, `make phpstan`; commit command for the owner.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix`  

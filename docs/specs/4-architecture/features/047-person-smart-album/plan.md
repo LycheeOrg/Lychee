@@ -1,8 +1,8 @@
 # Feature Plan 047 – Person Smart Album
 
 _Linked specification:_ `docs/specs/4-architecture/features/047-person-smart-album/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-06-28
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -284,14 +284,14 @@ _Not yet completed. To be signed off after spec/plan/tasks alignment review._
 
 ## Exit Criteria
 
-- [ ] All feature tests passing (`php artisan test --filter=PersonAlbum`)
-- [ ] PHPStan 0 errors (`make phpstan`)
-- [ ] php-cs-fixer clean
-- [ ] npm run check clean
-- [ ] npm run format clean
-- [ ] Roadmap updated
-- [ ] Knowledge map updated
-- [ ] All tasks marked `[x]` in tasks.md
+- [x] All feature tests passing (`php artisan test --filter=PersonAlbum`)
+- [x] PHPStan 0 errors (`make phpstan`)
+- [x] php-cs-fixer clean
+- [x] npm run check clean
+- [x] npm run format clean
+- [x] Roadmap updated
+- [x] Knowledge map updated
+- [x] All tasks marked `[x]` in tasks.md
 
 ## Follow-ups / Backlog
 

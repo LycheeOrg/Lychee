@@ -1,8 +1,8 @@
 # Feature Plan 015 – Upload Watermark Toggle
 
 _Linked specification:_ `docs/specs/4-architecture/features/015-upload-watermark-toggle/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-02-24
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -313,29 +313,29 @@ _Exit:_ All tests pass, feature complete.
 ## Analysis Gate
 
 To be completed after I1-I3 pass tests:
-- [ ] TypeScript types correctly generated
-- [ ] API response includes new field
-- [ ] Request validation works as expected
-- [ ] Job receives and stores flag correctly
+- [x] TypeScript types correctly generated
+- [x] API response includes new field
+- [x] Request validation works as expected
+- [x] Job receives and stores flag correctly
 
 ## Exit Criteria
 
-- [ ] Config entry `watermark_optout_disabled` exists with default false
-- [ ] UploadConfig includes `is_watermarker_enabled` and `can_watermark_optout` booleans
-- [ ] Upload endpoint accepts `apply_watermark` optional parameter
-- [ ] Server-side enforcement: `apply_watermark=false` ignored when `watermark_optout_disabled=true`
-- [ ] ProcessImageJob passes flag to processing pipeline
-- [ ] ApplyWatermark pipe respects flag (false = skip, true/null = apply if enabled)
-- [ ] Toggle visible in upload modal when `can_watermark_optout` is true
-- [ ] Toggle hidden when admin sets `watermark_optout_disabled` to true
-- [ ] Toggle default matches global setting (ON)
-- [ ] Toggle disabled during active uploads
-- [ ] Admin UI includes `watermark_optout_disabled` toggle
-- [ ] Translations added for all 21 languages
-- [ ] All feature tests pass
-- [ ] PHPStan level 6 passes
-- [ ] Frontend build passes
-- [ ] Documentation updated
+- [x] Config entry `watermark_optout_disabled` exists with default false
+- [x] UploadConfig includes `is_watermarker_enabled` and `can_watermark_optout` booleans
+- [x] Upload endpoint accepts `apply_watermark` optional parameter
+- [x] Server-side enforcement: `apply_watermark=false` ignored when `watermark_optout_disabled=true`
+- [x] ProcessImageJob passes flag to processing pipeline
+- [x] ApplyWatermark pipe respects flag (false = skip, true/null = apply if enabled)
+- [x] Toggle visible in upload modal when `can_watermark_optout` is true
+- [x] Toggle hidden when admin sets `watermark_optout_disabled` to true
+- [x] Toggle default matches global setting (ON)
+- [x] Toggle disabled during active uploads
+- [x] Admin UI includes `watermark_optout_disabled` toggle
+- [x] Translations added for all 21 languages
+- [x] All feature tests pass
+- [x] PHPStan level 6 passes
+- [x] Frontend build passes
+- [x] Documentation updated
 
 ## Follow-ups / Backlog
 

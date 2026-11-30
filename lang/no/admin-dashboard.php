@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Bildet godtas, funnet logges.',
         'legend_mark_album' => 'Bildets album flagges som følsomt.',
         'legend_nothing' => 'Ingen handling utføres.',
+        'save_error' => 'Kunne ikke lagre innstillingen.',
+        'load_error' => 'Kunne ikke laste inn NSFW-konfigurasjonen.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW-funn',

@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => '新しいアクセス権限を追加',
     'permission_deleted' => '権限を削除しました！',
     'permission_created' => '権限を作成しました！',
+    'permission_edited' => '権限を更新しました',
     'propagate' => '伝播',
     'propagate_help' => '現在のアクセス権限をすべての子孫に伝播します<br>（サブアルバムとそのサブアルバムなど）',
     'propagate_default' => 'デフォルトでは、既存の権限（アルバム-ユーザー）は<br>更新され、不足しているものが追加されます。<br>このリストにない追加の権限はそのまま残ります。',

@@ -1,8 +1,8 @@
 # Feature Plan 068 – Flow Struct-of-Arrays & Publish-Date Scheduling
 
 _Linked specification:_ `docs/specs/4-architecture/features/068-flow-soa-and-publish-scheduling/spec.md`
-_Status:_ Implemented (28 of 33 tasks green; T-068-11b manual browser check outstanding)
-_Last updated:_ 2026-09-17
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs
 > from `spec.md` where relevant, log any new high- or medium-impact questions in

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In Progress |
-| Last updated | 2026-09-02 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/063-album-timeline-buckets-adoption/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/063-album-timeline-buckets-adoption/tasks.md` |

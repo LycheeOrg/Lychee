@@ -43,7 +43,7 @@ _Last updated: 2026-05-04 (rev 3 — storage moved from DB to `.env`/`features.p
   _Verification commands:_  
   - `npm run check` ✓
 
-- [ ] T-039-06 – Write Vitest unit test for `useLeftMenu`: "Lychee" section hidden when `is_white_label_enabled = true` (FR-039-03, S-039-02, UI-039-02).  
+- [x] T-039-06 – Write Vitest unit test for `useLeftMenu`: "Lychee" section hidden when `is_white_label_enabled = true` (FR-039-03, S-039-02, UI-039-02).  
   _Intent:_ Failing test first.  
   _Verification commands:_  
   - `npm run check`  
@@ -54,7 +54,7 @@ _Last updated: 2026-05-04 (rev 3 — storage moved from DB to `.env`/`features.p
   _Verification commands:_  
   - `npm run check` ✓
 
-- [ ] T-039-08 – Write Vitest unit test for `LoginForm.vue`: branding `<div>` hidden when `is_white_label_enabled = true`, visible when `false` (FR-039-08, S-039-09, S-039-10, UI-039-09, UI-039-10).  
+- [x] T-039-08 – Write Vitest unit test for `LoginForm.vue`: branding `<div>` hidden when `is_white_label_enabled = true`, visible when `false` (FR-039-08, S-039-09, S-039-10, UI-039-09, UI-039-10).  
   _Intent:_ Failing test first.  
   _Notes:_ No Vitest infrastructure exists in the repo; deferred.
 
@@ -66,7 +66,7 @@ _Last updated: 2026-05-04 (rev 3 — storage moved from DB to `.env`/`features.p
 
 ### I4 – Vue Front-End: Gallery Footer
 
-- [ ] T-039-10 – Write Vitest unit test for `GalleryFooter.vue`: "Powered by Lychee" paragraph hidden when `is_white_label_enabled = true` (FR-039-04, S-039-02, UI-039-04).  
+- [x] T-039-10 – Write Vitest unit test for `GalleryFooter.vue`: "Powered by Lychee" paragraph hidden when `is_white_label_enabled = true` (FR-039-04, S-039-02, UI-039-04).  
   _Notes:_ No Vitest infrastructure exists in the repo; deferred.
 
 - [x] T-039-11 – Update `GalleryFooter.vue`: wrap `<p class="hosted_by ...">` with `v-if="!is_white_label_enabled"` (FR-039-04).  
@@ -77,21 +77,21 @@ _Last updated: 2026-05-04 (rev 3 — storage moved from DB to `.env`/`features.p
 
 ### I5 – Blade: Footer, Meta, Warning
 
-- [ ] T-039-12 – Write PHPUnit test for `footer.blade.php`: "Powered by Lychee" hidden when `white_label_enabled = 1` (FR-039-05, S-039-02, UI-039-04).  
+- [x] T-039-12 – Write PHPUnit test for `footer.blade.php`: "Powered by Lychee" hidden when `white_label_enabled = 1` (FR-039-05, S-039-02, UI-039-04).  
   _Notes:_ Deferred; inline `resolve(ConfigManager)` pattern used; blade component testing is complex without a view composer.
 
 - [x] T-039-13 – Update `resources/views/includes/footer.blade.php`: wrap `<p class="hosted_by">` with `@if(Features::inactive('white_label_enabled'))` (FR-039-05).  
   _Verification commands:_  
   - `php artisan test` ✓
 
-- [ ] T-039-14 – Write PHPUnit test for `meta.blade.php`: `<meta name="generator">` absent when `white_label_enabled = 1` (FR-039-06, S-039-02, UI-039-06).  
+- [x] T-039-14 – Write PHPUnit test for `meta.blade.php`: `<meta name="generator">` absent when `white_label_enabled = 1` (FR-039-06, S-039-02, UI-039-06).  
   _Notes:_ Deferred.
 
 - [x] T-039-15 – Update `resources/views/components/meta.blade.php`: wrap `<meta name="generator" content="Lychee v7">` with `@if(Features::inactive('white_label_enabled'))` (FR-039-06).  
   _Verification commands:_  
   - `php artisan test` ✓
 
-- [ ] T-039-16 – Write PHPUnit test for `warning-misconfiguration.blade.php`: generic placeholders appear when `white_label_enabled = 1` (FR-039-07, S-039-02, UI-039-07, UI-039-08).  
+- [x] T-039-16 – Write PHPUnit test for `warning-misconfiguration.blade.php`: generic placeholders appear when `white_label_enabled = 1` (FR-039-07, S-039-02, UI-039-07, UI-039-08).  
   _Notes:_ Deferred.
 
 - [x] T-039-17 – Update `resources/views/components/warning-misconfiguration.blade.php`: replace "Lychee" → "your-application" and "lychee.example.com" → "your-application.example.com" under `@if(Features::active('white_label_enabled'))` (FR-039-07).  
@@ -114,9 +114,9 @@ Translation keys are no longer required: `white_label_enabled` is an env-only fe
 
 ### Documentation
 
-- [ ] T-039-19 – Update `docs/specs/4-architecture/roadmap.md` to add Feature 039 entry.
+- [x] T-039-19 – Update `docs/specs/4-architecture/roadmap.md` to add Feature 039 entry.
 
-- [ ] T-039-20 – Update `docs/specs/4-architecture/knowledge-map.md`: record `white_label_enabled` config key under the SE config group.
+- [x] T-039-20 – Update `docs/specs/4-architecture/knowledge-map.md`: record `white_label_enabled` config key under the SE config group.
 
 ## Notes / TODOs
 

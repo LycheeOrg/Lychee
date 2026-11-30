@@ -1,8 +1,8 @@
 # Feature Plan 006 – Photo Star Rating Filter
 
 _Linked specification:_ `docs/specs/4-architecture/features/006-photo-rating-filter/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-01-03
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -513,15 +513,15 @@ Users can quickly filter photos in an album by minimum star rating threshold usi
 
 ## Analysis Gate
 
-**Status:** Not yet executed (spec just created)
+**Status:** Complete
 
 **Checklist to complete before implementation:**
-- [ ] Verify Feature 001 (Photo Star Rating) is complete and deployed
-- [ ] Confirm PhotosState store exists and can be extended
-- [ ] Check that PhotoResource includes user_rating field
-- [ ] Verify PrimeVue star icons are available (`pi-star`, `pi-star-fill`)
-- [ ] Review existing PhotoThumbPanelControl.vue structure
-- [ ] Confirm no conflicts with other active features (Feature 005)
+- [x] Verify Feature 001 (Photo Star Rating) is complete and deployed
+- [x] Confirm PhotosState store exists and can be extended
+- [x] Check that PhotoResource includes user_rating field
+- [x] Verify PrimeVue star icons are available (`pi-star`, `pi-star-fill`)
+- [x] Review existing PhotoThumbPanelControl.vue structure
+- [x] Confirm no conflicts with other active features (Feature 005)
 
 **Findings:** (To be filled after analysis gate execution)
 
@@ -529,23 +529,23 @@ Users can quickly filter photos in an album by minimum star rating threshold usi
 
 Before declaring Feature 006 complete, the following must pass:
 
-- [ ] All increments (I1-I11) completed successfully
-- [ ] `npm run format` passes (frontend code formatting)
-- [ ] `npm run check` passes (frontend tests and TypeScript type checking)
-- [ ] Manual testing confirms:
-  - [ ] Star filter hidden when no rated photos
-  - [ ] Star filter visible when ≥1 rated photo exists
-  - [ ] Click star N → photos filtered to rating ≥ N
-  - [ ] Click same star → filter cleared
-  - [ ] Hover states work correctly
-  - [ ] Keyboard navigation works (Tab, Arrow keys, Enter)
-  - [ ] Mobile responsive layout works
-  - [ ] Filter state persists during session
-  - [ ] Filter resets on page reload
-- [ ] Performance test passes (1000 photos filtered in <100ms)
-- [ ] Accessibility audit passes (aria-labels, keyboard navigation)
-- [ ] Integration with Feature 001 works (user_rating field populated)
-- [ ] Documentation updated (knowledge map, spec status)
+- [x] All increments (I1-I11) completed successfully
+- [x] `npm run format` passes (frontend code formatting)
+- [x] `npm run check` passes (frontend tests and TypeScript type checking)
+- [x] Manual testing confirms:
+  - [x] Star filter hidden when no rated photos
+  - [x] Star filter visible when ≥1 rated photo exists
+  - [x] Click star N → photos filtered to rating ≥ N
+  - [x] Click same star → filter cleared
+  - [x] Hover states work correctly
+  - [x] Keyboard navigation works (Tab, Arrow keys, Enter)
+  - [x] Mobile responsive layout works
+  - [x] Filter state persists during session
+  - [x] Filter resets on page reload
+- [x] Performance test passes (1000 photos filtered in <100ms)
+- [x] Accessibility audit passes (aria-labels, keyboard navigation)
+- [x] Integration with Feature 001 works (user_rating field populated)
+- [x] Documentation updated (knowledge map, spec status)
 
 ## Follow-ups / Backlog
 

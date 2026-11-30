@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Zamknij',
         'cancel' => 'Anuluj',
+        'confirm' => 'Potwierdź',
         'save' => 'Zapisz',
         'delete' => 'Usuń',
         'move' => 'Przenieś',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox nie jest skonfigurowany.',
+        'open_picker' => 'Otwórz selektor Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'Wprowadź bezpośredni link do zdjęcia, aby je zaimportować:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Przesyłanie',
         'finished' => 'Zakończono',
         'failed_error' => 'Przesyłanie nie powiodło się. Serwer zwrócił błąd!',
+        'error' => 'Błąd przesyłania',
+        'server_error' => 'Coś poszło nie tak, sprawdź logi.',
+        'timeout' => 'Serwer zbyt długo nie odpowiadał.',
         'apply_watermark' => 'Zastosuj znak wodny',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Wprowadź tagi dla tego zdjęcia.',
         'question_multiple' => 'Wprowadź tagi dla wszystkich %d wybranych zdjęć. Istniejące tagi zostaną nadpisane.',
+        'press_enter' => 'Naciśnij Enter, aby zatwierdzić każdy tag.',
         'no_tags' => 'Brak tagów',
         'existing_tags' => 'Istniejące tagi:',
         'partial_tags_info' => 'Tagi w nawiasach występują tylko na niektórych z wybranych zdjęć.',

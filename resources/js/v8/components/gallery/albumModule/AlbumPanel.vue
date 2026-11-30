@@ -597,7 +597,7 @@ const albumCallbacks = {
 			.then(() =>
 				toast.add({
 					severity: "info",
-					summary: "Info",
+					summary: trans("toasts.info"),
 					detail: trans("dialogs.selected_images.names_copied") + ". " + selectedNames,
 					life: 3000,
 				}),
@@ -605,8 +605,8 @@ const albumCallbacks = {
 			.catch(() =>
 				toast.add({
 					severity: "error",
-					summary: "Error",
-					detail: "Failed to copy to clipboard",
+					summary: trans("toasts.error"),
+					detail: trans("dialogs.embed_code.copy_error_message"),
 					life: 3000,
 				}),
 			);

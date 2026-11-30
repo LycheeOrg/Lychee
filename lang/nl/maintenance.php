@@ -144,6 +144,11 @@ return [
         'select_all' => 'Alles selecteren',
         'deselect_all' => 'Alles deselecteren',
         'selected_count' => ':count geselecteerd',
+        'viewer_title' => 'Foto',
+        'viewer_taken' => 'Genomen:',
+        'viewer_unknown' => 'Onbekend',
+        'viewer_dimensions' => 'Afmetingen:',
+        'viewer_load_error' => 'Foto laden mislukt',
     ],
     'bulk-scan-faces' => [
         'description' => '%d foto’s gevonden die nog niet zijn gescand voor gezichtsherkenning.<br/>Vereist dat de AI Vision-service actief is.',

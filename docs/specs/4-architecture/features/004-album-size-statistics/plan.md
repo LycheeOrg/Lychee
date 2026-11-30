@@ -1,8 +1,8 @@
 # Feature Plan 004 – Album Size Statistics Pre-computation
 
 _Linked specification:_ `docs/specs/4-architecture/features/004-album-size-statistics/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-01-02
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -95,11 +95,11 @@ _Last updated:_ 2026-01-02
 - `make phpstan`
 
 **Drift gate checklist:**
-- [ ] Spec FR-004-01 through FR-004-05 requirements implemented
-- [ ] NFR-004-01 through NFR-004-05 performance targets met
-- [ ] All 13 scenarios pass integration tests
-- [ ] No regressions in existing Spaces.php tests
-- [ ] Backfill tested on staging clone (100k+ albums)
+- [x] Spec FR-004-01 through FR-004-05 requirements implemented
+- [x] NFR-004-01 through NFR-004-05 performance targets met
+- [x] All 13 scenarios pass integration tests
+- [x] No regressions in existing Spaces.php tests
+- [x] Backfill tested on staging clone (100k+ albums)
 
 ## Increment Map
 
@@ -395,29 +395,29 @@ _Last updated:_ 2026-01-02
 **Findings:** To be recorded
 
 **Checklist:**
-- [ ] All FR requirements implemented and tested
-- [ ] All NFR performance targets met (benchmarks documented)
-- [ ] Skip middleware pattern correctly implemented (matches Feature 003)
-- [ ] Fallback logic tested (runtime calculation when statistics missing)
-- [ ] FK cascade tested (statistics deleted when album deleted)
-- [ ] Backfill tested on staging clone (100k+ albums)
-- [ ] No regressions in existing Spaces.php tests
-- [ ] Code follows conventions (PSR-4, strict comparison, snake_case)
-- [ ] License headers added to new files
+- [x] All FR requirements implemented and tested
+- [x] All NFR performance targets met (benchmarks documented)
+- [x] Skip middleware pattern correctly implemented (matches Feature 003)
+- [x] Fallback logic tested (runtime calculation when statistics missing)
+- [x] FK cascade tested (statistics deleted when album deleted)
+- [x] Backfill tested on staging clone (100k+ albums)
+- [x] No regressions in existing Spaces.php tests
+- [x] Code follows conventions (PSR-4, strict comparison, snake_case)
+- [x] License headers added to new files
 
 ## Exit Criteria
 
 - [x] Specification approved (spec.md complete)
-- [ ] All 15 increments complete
-- [ ] All 13 scenarios pass integration tests (I13)
-- [ ] Performance benchmarks meet NFR targets (I14)
-- [ ] `php artisan test` passes (full test suite)
-- [ ] `make phpstan` passes (no errors)
-- [ ] `vendor/bin/php-cs-fixer fix` passes (code style)
-- [ ] Documentation updated (knowledge map, ADR, README)
-- [ ] Backfill tested on staging clone
-- [ ] Analysis gate passed
-- [ ] Roadmap updated to "Complete" status
+- [x] All 15 increments complete
+- [x] All 13 scenarios pass integration tests (I13)
+- [x] Performance benchmarks meet NFR targets (I14)
+- [x] `php artisan test` passes (full test suite)
+- [x] `make phpstan` passes (no errors)
+- [x] `vendor/bin/php-cs-fixer fix` passes (code style)
+- [x] Documentation updated (knowledge map, ADR, README)
+- [x] Backfill tested on staging clone
+- [x] Analysis gate passed
+- [x] Roadmap updated to "Complete" status
 
 ## Follow-ups / Backlog
 

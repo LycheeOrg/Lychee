@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Chýbajúce polia',
         'ldap_managed' => 'Prihlasovacie údaje používateľa sú spravované pomocou LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Sila hesla',
+        'show' => 'Zobraziť heslo',
+        'hide' => 'Skryť heslo',
+        'empty' => 'Zadajte heslo',
+        'weak' => 'Slabé heslo',
+        'medium' => 'Stredne silné heslo',
+        'strong' => 'Silné heslo',
+    ],
     'register' => [
         'username_exists' => 'Používateľské meno už existuje.',
         'password_mismatch' => 'Heslá sa nezhodujú.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Prihlasovací údaj bol aktualizovaný!',
         'credential_registred' => 'Registrácia bola úspešná!',
         '5_chars' => 'Aspoň 5 znakov.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Predvoľby',

@@ -17,7 +17,7 @@
 				>
 					<UIcon name="lucide:camera" class="text-4xl text-muted" />
 					<div class="text-sm text-muted text-center">{{ $t("people.claim_by_selfie_description") }}</div>
-					<UButton color="primary" variant="outline" size="sm" :label="$t('gallery.upload') || 'Upload'" />
+					<UButton color="primary" variant="outline" size="sm" :label="$t('dialogs.camera.upload')" />
 					<input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileSelected" />
 				</div>
 

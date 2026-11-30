@@ -1,7 +1,7 @@
 # Feature 074 Tasks – Global Gallery Password
 
-_Status: Draft_  
-_Last updated: 2026-09-27_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -74,7 +74,7 @@ _Last updated: 2026-09-27_
 
 ### I10 – Docs and drift gate
 - [x] T-074-22 – Knowledge map entry for the gate and its opt-out list. Update the roadmap row.
-- [ ] T-074-23 – Manual browser check of S-074-18 and S-074-19 in both trees (`features.v8` off for v7, on for v8). Record the drift gate report in plan.md.  
+- [x] T-074-23 – Manual browser check of S-074-18 and S-074-19 in both trees (`features.v8` off for v7, on for v8). Record the drift gate report in plan.md.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, the scoped tests above (run one at a time), `make phpstan`, `npm run check`.
 
 ## Notes / TODOs

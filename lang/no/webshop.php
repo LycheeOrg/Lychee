@@ -202,6 +202,7 @@ return [
         'variant' => 'Variant',
         'duplicateError' => 'Det finnes dupliserte priser (samme lisenstype og størrelsesvariant).',
         'addPrice' => 'Legg til pris',
+        'price' => 'Pris',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => 'Falskt kortnummer tilgjengelig i utklippstavlen',

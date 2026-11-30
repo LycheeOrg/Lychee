@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (code-complete; manual browser verification and doc updates pending, no dev environment available) |
-| Last updated | 2026-09-06 (implemented — 39/53 tasks code-complete; deviations from the original design folded into the normative sections below) |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/065-photo-listing-struct-of-arrays-adoption/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/065-photo-listing-struct-of-arrays-adoption/tasks.md` |

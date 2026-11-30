@@ -6,17 +6,12 @@
 		</div>
 		<UInput :id="props.config.key" v-model="val" type="text" class="w-1/2" @update:model-value="update">
 			<template v-if="changed" #trailing>
-				<UTooltip text="Click me to reset!">
+				<UTooltip :text="$t('settings.all.reset_tooltip')">
 					<UIcon :name="iconName" :class="[iconColorClass, 'cursor-pointer']" @click="reset" />
 				</UTooltip>
 			</template>
 		</UInput>
-		<UAlert
-			v-if="changed && isVersion"
-			class="w-full h-8 mt-0.5"
-			color="error"
-			description="We strongly recommend you do not modify this value."
-		/>
+		<UAlert v-if="changed && isVersion" class="w-full h-8 mt-0.5" color="error" :description="$t('settings.all.version_warning')" />
 		<div v-if="!changed || !isVersion" class="w-full text-muted">
 			{{ tDoc(props.config) }}
 			<br v-if="props.config.details" />

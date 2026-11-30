@@ -1,7 +1,7 @@
 # Feature 033 Tasks – Upload Trust Level
 
-_Status: Draft_  
-_Last updated: 2026-04-11_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -315,7 +315,7 @@ _Last updated: 2026-04-11_
 
 These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it runs in a queue worker, so `Auth::user()` is no longer available. The job currently resolves `intended_owner_id` to the album owner as an ownership fallback for guest uploads. Without an explicit flag, `SetUploadValidated` cannot distinguish a guest upload from a direct owner upload and silently skips the `guest_upload_trust_level` config branch.
 
-- [ ] T-033-38 – Add `is_guest_upload` flag to `ProcessImageJob` (FR-033-14, S-033-24, DO-033-05).  
+- [x] T-033-38 – Add `is_guest_upload` flag to `ProcessImageJob` (FR-033-14, S-033-24, DO-033-05).  
   _Intent:_ Add `public bool $is_guest_upload;` to `ProcessImageJob`. In the constructor, **before** the `$this->user_id = $user_id ?? $album?->owner_id` assignment, capture `$this->is_guest_upload = ($user_id === null);`. This preserves the original uploader context as a serialisable primitive.  
   _Files:_ `app/Jobs/ProcessImageJob.php`  
   _Verification commands:_  
@@ -323,14 +323,14 @@ These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it 
   - `vendor/bin/php-cs-fixer fix --dry-run`  
   _Notes:_ `is_guest_upload` must be declared as a `public` property so Laravel's `SerializesModels` can serialise it to the queue payload. It is intentionally separate from `user_id` (which still holds the album owner for photo ownership purposes).
 
-- [ ] T-033-39 – Thread `is_guest_upload` from `ProcessImageJob::handle()` to `Create::add()` (FR-033-14).  
+- [x] T-033-39 – Thread `is_guest_upload` from `ProcessImageJob::handle()` to `Create::add()` (FR-033-14).  
   _Intent:_ Add an `is_guest_upload: bool = false` parameter to `Create::add()`. In `ProcessImageJob::handle()`, pass `is_guest_upload: $this->is_guest_upload`. Thread the flag through into the pipeline state DTO (whichever DTO is used by `SetUploadValidated`) as a `bool $is_guest_upload` field (default `false`).  
   _Files:_ `app/Actions/Photo/Create.php`, `app/DTO/PhotoCreate/StandaloneDTO.php`, `app/DTO/PhotoCreate/DuplicateDTO.php`, `app/Jobs/ProcessImageJob.php`  
   _Verification commands:_  
   - `make phpstan`  
   _Notes:_ All other callers of `Create::add()` that do not pass the flag default to `false` (authenticated user upload or import). No existing callers need changes beyond the default. Verify no other caller breaks by running `php artisan test`.
 
-- [ ] T-033-40 – Update `SetUploadValidated` to consume `is_guest_upload` flag (FR-033-14, S-033-24).  
+- [x] T-033-40 – Update `SetUploadValidated` to consume `is_guest_upload` flag (FR-033-14, S-033-24).  
   _Intent:_ In `SetUploadValidated::resolveIsValidated()`, check `$state->is_guest_upload` (or receive as parameter) **before** the `intended_owner_id === 0` check. When `is_guest_upload === true`, execute the same guest-upload branch: read `guest_upload_trust_level` from `ConfigManager`. Admin short-circuit does not apply when `is_guest_upload` is `true` (the intended owner is the album owner, not the uploader, so their admin status is irrelevant to the trust decision).  
   _Files:_ `app/Actions/Photo/Pipes/Shared/SetUploadValidated.php`  
   _Verification commands:_  
@@ -338,7 +338,7 @@ These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it 
   - `php artisan test --filter=SetUploadValidated`  
   _Notes:_ The guard order becomes: (1) `is_guest_upload === true` → guest branch; (2) `intended_owner_id === 0` → guest branch (direct dispatch edge case); (3) admin short-circuit; (4) owner trust level.
 
-- [ ] T-033-41 – Write feature test for queued guest upload trust enforcement (S-033-24, FR-033-14).  
+- [x] T-033-41 – Write feature test for queued guest upload trust enforcement (S-033-24, FR-033-14).  
   _Intent:_ Extend `tests/Feature_v2/TrustLevel/UploadModerationFlowTest.php` (or create a dedicated `QueuedGuestUploadTrustTest.php`). Test steps:  
   1. Set `guest_upload_trust_level` config to `check`.  
   2. Create an album with `grants_upload = true` owned by a `trusted`-level user.  
@@ -353,7 +353,7 @@ These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it 
 
 ### I8 – Integration Tests & Final Verification
 
-- [ ] T-033-35 – Write end-to-end integration test: upload → moderation → public (S-033-05, S-033-08, S-033-12).  
+- [x] T-033-35 – Write end-to-end integration test: upload → moderation → public (S-033-05, S-033-08, S-033-12).  
   _Intent:_ Create `tests/Feature_v2/TrustLevel/UploadModerationFlowTest.php`. Full flow:  
   1. Create user with `check` trust level.  
   2. Upload photo as that user → verify `is_validated = false`.  
@@ -366,7 +366,7 @@ These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it 
   _Verification commands:_  
   - `php artisan test --filter=UploadModerationFlowTest`  
 
-- [ ] T-033-36 – Run full test suite and verify no regressions.  
+- [x] T-033-36 – Run full test suite and verify no regressions.  
   _Intent:_ Run complete test suite to ensure no existing tests are broken by the changes.  
   _Verification commands:_  
   - `php artisan test`  
@@ -374,7 +374,7 @@ These tasks address FR-033-14. `ProcessImageJob` loses the HTTP session when it 
   - `vendor/bin/php-cs-fixer fix --dry-run`  
   - `npm run check`  
 
-- [ ] T-033-37 – Update knowledge map with trust level module (Documentation).  
+- [x] T-033-37 – Update knowledge map with trust level module (Documentation).  
   _Intent:_ Add entries for Upload Trust Level enum, moderation controller, and config entries to `docs/specs/4-architecture/knowledge-map.md`.  
   _Files:_ `docs/specs/4-architecture/knowledge-map.md`  
   _Verification commands:_  

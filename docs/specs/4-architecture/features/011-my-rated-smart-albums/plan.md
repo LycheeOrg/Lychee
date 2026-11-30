@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Feature ID | 011 |
-| Status | In Progress |
-| Last updated | 2026-01-28 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Linked spec | [spec.md](./spec.md) |
 | Linked tasks | [tasks.md](./tasks.md) |
 
@@ -335,15 +335,15 @@ class MyRatedPicturesAlbum extends BaseSmartAlbum
 
 ## Success Criteria
 
-- [ ] Both smart albums appear in UI when enabled
-- [ ] My Rated Pictures shows all user-rated photos, sorted correctly
-- [ ] My Best Pictures shows top N with ties handled
-- [ ] Guest users see empty results
-- [ ] Config flags work correctly
-- [ ] SE license requirement enforced for My Best Pictures
-- [ ] All tests pass
-- [ ] PHPStan level 6 passes
-- [ ] Code follows project conventions
+- [x] Both smart albums appear in UI when enabled
+- [x] My Rated Pictures shows all user-rated photos, sorted correctly
+- [x] My Best Pictures shows top N with ties handled
+- [x] Guest users see empty results
+- [x] Config flags work correctly
+- [x] SE license requirement enforced for My Best Pictures
+- [x] All tests pass
+- [x] PHPStan level 6 passes
+- [x] Code follows project conventions
 
 ## Follow-ups / Backlog
 

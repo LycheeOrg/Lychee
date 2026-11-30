@@ -33,7 +33,10 @@ return [
         'cancel' => '取消',
         'create' => '创建',
         'edit' => '编辑',
+        'header' => '添加新用户组',
 
         'error_name_required' => '用户组名称为必填项。',
+        'error_create' => '创建用户组时出错。',
+        'error_update' => '更新用户组时出错。',
     ],
 ];

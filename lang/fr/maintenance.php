@@ -144,6 +144,11 @@ return [
         'select_all' => 'Tout sélectionner',
         'deselect_all' => 'Tout désélectionner',
         'selected_count' => ':count sélectionné(s)',
+        'viewer_title' => 'Photo',
+        'viewer_taken' => 'Prise :',
+        'viewer_unknown' => 'Inconnue',
+        'viewer_dimensions' => 'Dimensions :',
+        'viewer_load_error' => 'Échec du chargement de la photo',
     ],
     'bulk-scan-faces' => [
         'description' => '%d photos n’ayant pas encore été analysées pour la reconnaissance faciale ont été trouvées.<br/>Nécessite que le service AI Vision soit en cours d’exécution.',

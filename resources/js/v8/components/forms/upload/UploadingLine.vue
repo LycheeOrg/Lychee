@@ -220,7 +220,7 @@ function handleError(error: AxiosError<{ message: string }>) {
 			emits("upload:completed", props.index, "error", errorMessage.value);
 			return;
 		case 500:
-			errorMessage.value = "Something went wrong, check the logs.";
+			errorMessage.value = trans("dialogs.upload.server_error");
 			if (error.response.data.message.includes("Failed to open stream: Permission denied")) {
 				errorMessage.value = "Failed to open stream: Permission denied";
 			}
@@ -229,7 +229,7 @@ function handleError(error: AxiosError<{ message: string }>) {
 			emits("upload:completed", props.index, "error", errorMessage.value);
 			return;
 		case 504:
-			errorMessage.value = "The server took too long to respond.";
+			errorMessage.value = trans("dialogs.upload.timeout");
 			progress.value = 100;
 			status.value = "warning";
 			emits("upload:completed", props.index, "warning", errorMessage.value);

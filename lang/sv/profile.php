@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Fält saknas',
         'ldap_managed' => 'Användarens inloggningsinformation hanteras av LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Lösenordsstyrka',
+        'show' => 'Visa lösenord',
+        'hide' => 'Dölj lösenord',
+        'empty' => 'Ange ett lösenord',
+        'weak' => 'Svagt lösenord',
+        'medium' => 'Medelstarkt lösenord',
+        'strong' => 'Starkt lösenord',
+    ],
     'register' => [
         'username_exists' => 'Användarnamnet finns redan.',
         'password_mismatch' => 'Lösenorden matchar inte.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Inloggningsuppgiften har uppdaterats!',
         'credential_registred' => 'Registreringen lyckades!',
         '5_chars' => 'Minst 5 tecken.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Inställningar',

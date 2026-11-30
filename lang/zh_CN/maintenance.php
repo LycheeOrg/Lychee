@@ -144,6 +144,11 @@ return [
         'select_all' => '全选',
         'deselect_all' => '取消全选',
         'selected_count' => '已选择 :count 项',
+        'viewer_title' => '照片',
+        'viewer_taken' => '拍摄于：',
+        'viewer_unknown' => '未知',
+        'viewer_dimensions' => '尺寸：',
+        'viewer_load_error' => '加载照片失败',
     ],
     'bulk-scan-faces' => [
         'description' => '发现 %d 张照片尚未进行人脸识别扫描。<br/>需要 AI Vision 服务正在运行。',

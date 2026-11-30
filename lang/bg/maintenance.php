@@ -144,6 +144,11 @@ return [
         'select_all' => 'Избери всички',
         'deselect_all' => 'Премахни избора',
         'selected_count' => ':count избрани',
+        'viewer_title' => 'Снимка',
+        'viewer_taken' => 'Заснета:',
+        'viewer_unknown' => 'Неизвестно',
+        'viewer_dimensions' => 'Размери:',
+        'viewer_load_error' => 'Неуспешно зареждане на снимката',
     ],
     'bulk-scan-faces' => [
         'description' => 'Открити са %d снимки, които все още не са сканирани за лицево разпознаване.<br/>Изисква се услугата AI Vision да работи.',

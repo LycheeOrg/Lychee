@@ -132,6 +132,8 @@ return [
         'exif' => 'Dati EXIF',
         'description' => 'Descrizione',
         'date' => 'Data di scatto',
+        'duration_fps' => ':duration a :fps fps',
+        'shutter_aperture' => ':shutter a ƒ / :aperture',
     ],
     'timeline' => [
         'title' => 'Cronologia',
@@ -160,6 +162,7 @@ return [
         'copy_highlighted_names' => 'Copia negli appunti i nomi delle foto in evidenza',
         'toggle_touch_select' => 'Attiva/disattiva modalità selezione',
         'photo_actions' => 'Azioni foto',
+        'type_photo' => 'Foto',
         'no_results' => 'Niente da vedere qui',
         'upload' => 'Carica foto',
         'edit_title' => 'Impostazioni album',
@@ -199,6 +202,7 @@ return [
             'download' => 'Scarica album',
             'share' => 'Condividi album',
             'embed' => 'Incorpora album',
+            'slideshow' => 'Avvia presentazione',
             'stats_only_se' => 'Statistiche disponibili nella Supporter Edition',
             'edit' => 'Modifica',
             'save' => 'Salva',
@@ -328,6 +332,7 @@ return [
             'set_created_at' => 'Imposta data di caricamento',
             'set_taken_at' => 'Imposta data di scatto',
             'set_taken_at_info' => 'Se impostata, verrà mostrata una stella %s per indicare che questa data non è la data EXIF originale.<br>Deseleziona la casella e salva per ripristinare la data originale.',
+            'modify_taken_at' => 'Modifica data di scatto',
         ],
         'rating' => [
             'header' => 'Valutazione',
@@ -342,6 +347,8 @@ return [
             'error_forbidden' => 'Non hai l\'autorizzazione per valutare questa foto',
             'error_not_found' => 'Foto non trovata',
         ],
+        'video_unsupported' => 'Il tuo browser non supporta il tag video.',
+        'pdf_preview' => 'Anteprima PDF',
     ],
     'nsfw' => [
         'header' => 'Contenuto sensibile',

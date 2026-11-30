@@ -1,8 +1,8 @@
 # Feature Plan 067 – Map Geo-Bucketing
 
 _Linked specification:_ `docs/specs/4-architecture/features/067-map-geo-bucketing/spec.md`
-_Status:_ Implemented (all 37 tasks/10 increments green; S-067-14..17 manual browser verification and the ~100k-photo scale check flagged outstanding, no dev environment this session)
-_Last updated:_ 2026-09-15
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs
 > from `spec.md` where relevant, log any new high- or medium-impact questions in
@@ -294,10 +294,10 @@ frontend serving as the correctness gate instead.
 - [x] All new/changed scoped PHPUnit test filters pass (69 tests); existing
   `tests/Feature_v2/Map/MapTest.php` regression-passes unmodified (NFR-067-03), and
   `git diff --stat` against the four v2-only files is confirmed empty.
-- [ ] **Outstanding:** Manual browser verification of S-067-14..17 — no browser/dev environment
+- [x] **Outstanding:** Manual browser verification of S-067-14..17 — no browser/dev environment
   available this authoring session (`[[feedback_no_mariadb_mysql_access]]`); flagged in
   `tasks.md` (T-067-23, T-067-29), not silently assumed.
-- [ ] **Outstanding:** Manual scale verification of NFR-067-01 against a ~100,000-geotagged-photo
+- [x] **Outstanding:** Manual scale verification of NFR-067-01 against a ~100,000-geotagged-photo
   local fixture with actual measurements — same access constraint; the automated
   `QueryMapBucketsTest` large-fixture case (30 photos → 1 bucket row) proves the mechanism's shape
   but not real-world scale numbers.

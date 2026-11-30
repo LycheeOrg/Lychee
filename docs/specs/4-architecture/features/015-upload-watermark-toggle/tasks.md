@@ -1,7 +1,7 @@
 # Feature 015 Tasks – Upload Watermark Toggle
 
-_Status: Draft_  
-_Last updated: 2026-02-24_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -79,7 +79,7 @@ _Last updated: 2026-02-24_
   - `make phpstan`  
   _Notes:_ If `watermark_optout_disabled` is true, ignore request value and pass `null` to force global setting. Also update process() private method signature.
 
-- [ ] T-015-09b – Add test for server-side enforcement of opt-out restriction (FR-015-09, S-015-08).  
+- [x] T-015-09b – Add test for server-side enforcement of opt-out restriction (FR-015-09, S-015-08).  
   _Intent:_ Write test that uploads with `apply_watermark=false` when `watermark_optout_disabled=true` and verifies photo is still watermarked.  
   _Verification commands:_  
   - `php artisan test --filter=Upload`  
@@ -107,7 +107,7 @@ _Last updated: 2026-02-24_
   - `php artisan test tests/Unit/Middleware/ConfigIntegrityTest.php`  
   _Notes:_ Required because watermark configs are Supporter Edition features (level=1).
 
-- [ ] T-015-12 – Integration test: upload without watermark (S-015-02).  
+- [x] T-015-12 – Integration test: upload without watermark (S-015-02).  
   _Intent:_ End-to-end test uploading photo with apply_watermark=false, verify not watermarked.  
   _Verification commands:_  
   - `php artisan test --filter=Upload`  
@@ -213,7 +213,7 @@ _Last updated: 2026-02-24_
   - `make phpstan`  
   _Notes:_ All must pass before feature complete.
 
-- [ ] T-015-24 – Update roadmap and documentation.  
+- [x] T-015-24 – Update roadmap and documentation.  
   _Intent:_ Mark feature complete in roadmap, update any relevant documentation.  
   _Verification commands:_  
   - N/A (documentation task)  

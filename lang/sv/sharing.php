@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Lägg till en ny åtkomstbehörighet',
     'permission_deleted' => 'Behörighet raderad!',
     'permission_created' => 'Behörighet skapad!',
+    'permission_edited' => 'Behörighet uppdaterad',
     'propagate' => 'Sprid',
     'propagate_help' => 'Sprid de aktuella åtkomstbehörigheterna till alla underliggande album<br>(underalbum och deras respektive underalbum osv.)',
     'propagate_default' => 'Som standard uppdateras befintliga behörigheter (album-användare)<br>och de saknade läggs till.<br>Ytterligare behörigheter som inte finns i denna lista lämnas orörda.',

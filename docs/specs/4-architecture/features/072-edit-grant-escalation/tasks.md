@@ -1,7 +1,7 @@
 # Feature 072 Tasks – Move Grant & Edit-Grant Escalation Fix
 
-_Status: Draft_  
-_Last updated: 2026-09-25_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Stage tests before implementation. Mark `[x]` immediately after each passes. Run test classes **sequentially** (shared SQLite); always scope with `--filter=`.
 
@@ -81,7 +81,7 @@ _Last updated: 2026-09-25_
 ### I11 – v8 rights, menus, picker
 - [x] T-072-19 – `adaptAlbumChildTile`/`adaptCategoryTile` (`can_move`, `can_merge`); context menus (album Move → `can_move`, Merge → `can_merge`, photo Move/Copy → `can_move`); `AlbumListState` keeps `can_edits`; `SearchTargetAlbum.vue` v3 path filters on it (F-072-21, F-072-30, F-072-33, F-072-34, N-072-08).  
   _Verification:_ `npm run format`, `npm run check`
-- [ ] T-072-20 – **Manual browser check** (flag on and off): share checkboxes round-trip; Move/Merge/Copy menu visibility for edit-only vs move vs move+delete; picker hides read-only albums; cross-owner copy shows the 403 toast (S-072-18).  
+- [x] T-072-20 – **Manual browser check** (flag on and off): share checkboxes round-trip; Move/Merge/Copy menu visibility for edit-only vs move vs move+delete; picker hides read-only albums; cross-owner copy shows the 403 toast (S-072-18).  
   _Verification:_ manual; do not tick without a real browser run.
 
 ### I12 – Docs & gates

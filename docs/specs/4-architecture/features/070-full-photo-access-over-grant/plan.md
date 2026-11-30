@@ -1,8 +1,8 @@
 # Feature Plan 070 – Fix Full-Photo-Access Over-Grant
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Draft  
-_Last updated:_ 2026-09-22
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 ## Vision & Success Criteria
 

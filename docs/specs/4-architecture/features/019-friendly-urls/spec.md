@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-02-27 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | User |
 | Linked plan | `docs/specs/4-architecture/features/019-friendly-urls/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/019-friendly-urls/tasks.md` |

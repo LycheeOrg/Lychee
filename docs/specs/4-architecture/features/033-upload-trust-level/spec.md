@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft (questions Q-033-01 – Q-033-03 resolved; queued-job gap FR-033-14 added 2026-04-11) |
-| Last updated | 2026-04-11 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/033-upload-trust-level/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/033-upload-trust-level/tasks.md` |

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-01-26 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | Agent |
 | Linked plan | `docs/specs/4-architecture/features/010-ldap-support/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/010-ldap-support/tasks.md` |

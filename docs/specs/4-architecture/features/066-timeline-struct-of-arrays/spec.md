@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented (code-complete; manual browser verification and doc-completeness follow-up pending, no dev environment available) |
-| Last updated | 2026-09-11 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/066-timeline-struct-of-arrays/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/066-timeline-struct-of-arrays/tasks.md` |

@@ -88,6 +88,8 @@ return [
         'change_detected' => 'Bazı ayarlar değişti.',
         'save' => 'Kaydet',
         'back_to_settings' => 'Gruplanmış ayarlara dön',
+        'reset_tooltip' => 'Sıfırlamak için tıklayın!',
+        'version_warning' => 'Bu değeri değiştirmemenizi önemle tavsiye ederiz.',
     ],
     'tool_option' => [
         'disabled' => 'devre dışı',

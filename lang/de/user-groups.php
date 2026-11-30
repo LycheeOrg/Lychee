@@ -33,7 +33,10 @@ return [
         'cancel' => 'Abbrechen',
         'create' => 'Erstellen',
         'edit' => 'Bearbeiten',
+        'header' => 'Neue Benutzergruppe hinzufügen',
 
         'error_name_required' => 'Ein Gruppenname ist erforderlich.',
+        'error_create' => 'Beim Erstellen der Benutzergruppe ist ein Fehler aufgetreten.',
+        'error_update' => 'Beim Aktualisieren der Benutzergruppe ist ein Fehler aufgetreten.',
     ],
 ];

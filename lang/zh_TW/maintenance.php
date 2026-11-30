@@ -144,6 +144,11 @@ return [
         'select_all' => '全選',
         'deselect_all' => '取消全選',
         'selected_count' => '已選取 :count 個',
+        'viewer_title' => '相片',
+        'viewer_taken' => '拍攝於：',
+        'viewer_unknown' => '未知',
+        'viewer_dimensions' => '尺寸：',
+        'viewer_load_error' => '載入相片失敗',
     ],
     'bulk-scan-faces' => [
         'description' => '找到 %d 張尚未進行臉部辨識掃描的照片。<br/>需要 AI Vision 服務正在執行。',

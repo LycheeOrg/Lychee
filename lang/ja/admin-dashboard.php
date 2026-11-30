@@ -83,6 +83,8 @@ return [
         'legend_approve' => '写真は承認され、検出結果は記録されます。',
         'legend_mark_album' => '写真のアルバムがセンシティブとしてマークされます。',
         'legend_nothing' => '何も処理されません。',
+        'save_error' => '設定を保存できませんでした。',
+        'load_error' => 'NSFW 設定を読み込めませんでした。',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW 検出結果',

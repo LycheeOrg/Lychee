@@ -25,6 +25,15 @@ return [
         'missing_fields' => '缺少欄位',
         'ldap_managed' => '使用者登入資訊由 LDAP 管理。',
     ],
+    'password_input' => [
+        'strength' => '密碼強度',
+        'show' => '顯示密碼',
+        'hide' => '隱藏密碼',
+        'empty' => '請輸入密碼',
+        'weak' => '弱密碼',
+        'medium' => '中等密碼',
+        'strong' => '強密碼',
+    ],
     'register' => [
         'username_exists' => '使用者名稱已存在。',
         'password_mismatch' => '密碼不一致。',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => '憑證已更新！',
         'credential_registred' => '註冊成功！',
         '5_chars' => '至少 5 個字元。',
+        'alias' => '別名',
     ],
     'preferences' => [
         'header' => '偏好設定',

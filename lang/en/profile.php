@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Missing fields',
         'ldap_managed' => 'User login information are LDAP managed.',
     ],
+    'password_input' => [
+        'strength' => 'Password strength',
+        'show' => 'Show password',
+        'hide' => 'Hide password',
+        'empty' => 'Enter a password',
+        'weak' => 'Weak password',
+        'medium' => 'Medium password',
+        'strong' => 'Strong password',
+    ],
     'register' => [
         'username_exists' => 'Username already exists.',
         'password_mismatch' => 'The passwords do not match.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Credential updated!',
         'credential_registred' => 'Registration successful!',
         '5_chars' => 'At least 5 chars.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Preferences',

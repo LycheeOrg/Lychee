@@ -33,7 +33,10 @@ return [
         'cancel' => 'Mégse',
         'create' => 'Létrehozás',
         'edit' => 'Szerkesztés',
+        'header' => 'Új felhasználói csoport hozzáadása',
 
         'error_name_required' => 'A csoport neve kötelező.',
+        'error_create' => 'Hiba történt a felhasználói csoport létrehozása közben.',
+        'error_update' => 'Hiba történt a felhasználói csoport frissítése közben.',
     ],
 ];

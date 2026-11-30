@@ -1,8 +1,8 @@
 # Feature Plan 046 – Tag Album Custom Cover
 
 _Linked specification:_ [spec.md](spec.md)
-_Status:_ Draft
-_Last updated:_ 2026-06-28
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant.
 
@@ -144,15 +144,15 @@ All open questions resolved (Q-046-01 B, Q-046-02 B, Q-046-03 N/A). Ready for im
 
 ## Exit Criteria
 
-- [ ] All tasks checked off
-- [ ] `php artisan test` — all tests green
-- [ ] `make phpstan` — 0 errors
-- [ ] `vendor/bin/php-cs-fixer fix` — no changes
-- [ ] `npm run format` — no changes
-- [ ] `npm run check` — clean
-- [ ] Existing `AlbumSetCoverTest` passes
-- [ ] New `TagAlbumSetCoverTest` passes
-- [ ] Manual verification: context menu shows "Set as cover" (not "Set as header") in tag album
+- [x] All tasks checked off
+- [x] `php artisan test` — all tests green
+- [x] `make phpstan` — 0 errors
+- [x] `vendor/bin/php-cs-fixer fix` — no changes
+- [x] `npm run format` — no changes
+- [x] `npm run check` — clean
+- [x] Existing `AlbumSetCoverTest` passes
+- [x] New `TagAlbumSetCoverTest` passes
+- [x] Manual verification: context menu shows "Set as cover" (not "Set as header") in tag album
 
 ## Follow-ups / Backlog
 

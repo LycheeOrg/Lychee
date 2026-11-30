@@ -8,6 +8,7 @@ return [
     */
         'close' => 'Cerrar',
         'cancel' => 'Cancelar',
+        'confirm' => 'Confirmar',
         'save' => 'Guardar',
         'delete' => 'Eliminar',
         'move' => 'Mover',
@@ -22,6 +23,7 @@ return [
     ],
     'dropbox' => [
         'not_configured' => 'Dropbox no está configurado.',
+        'open_picker' => 'Abrir selector de Dropbox',
     ],
     'import_from_link' => [
         'instructions' => 'Introduzca el enlace directo a una foto para importarla:',
@@ -140,6 +142,9 @@ return [
         'uploading' => 'Subiendo',
         'finished' => 'Finalizado',
         'failed_error' => 'Error al subir. El servidor devolvió un error!',
+        'error' => 'Error de subida',
+        'server_error' => 'Algo salió mal, revisa los registros.',
+        'timeout' => 'El servidor tardó demasiado en responder.',
         'apply_watermark' => 'Aplicar marca de agua',
     ],
     'camera' => [
@@ -252,6 +257,7 @@ return [
     'photo_tags' => [
         'question' => 'Introduzca sus etiquetas para esta foto.',
         'question_multiple' => 'Introduce las etiquetas de las %d fotos seleccionadas. Las etiquetas existentes se sobrescribirán.',
+        'press_enter' => 'Pulsa Intro para confirmar cada etiqueta.',
         'no_tags' => 'Sin etiquetas',
         'existing_tags' => 'Etiquetas ya existentes:',
         'partial_tags_info' => 'Las etiquetas entre paréntesis solo están presentes en algunas de las fotos seleccionadas.',

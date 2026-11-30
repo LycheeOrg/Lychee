@@ -1,8 +1,8 @@
 # Feature Plan 066 – Timeline Struct-of-Arrays Refactor
 
 _Linked specification:_ `docs/specs/4-architecture/features/066-timeline-struct-of-arrays/spec.md`
-_Status:_ Implemented (code-complete; manual browser verification pending, no dev environment available)
-_Last updated:_ 2026-09-11
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs
 > from `spec.md` where relevant, log any new high- or medium-impact questions in

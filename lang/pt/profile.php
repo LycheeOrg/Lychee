@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Campos em falta',
         'ldap_managed' => 'As informações de login do usuário são gerenciadas pelo LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Força da palavra-passe',
+        'show' => 'Mostrar palavra-passe',
+        'hide' => 'Ocultar palavra-passe',
+        'empty' => 'Introduza uma palavra-passe',
+        'weak' => 'Palavra-passe fraca',
+        'medium' => 'Palavra-passe média',
+        'strong' => 'Palavra-passe forte',
+    ],
     'register' => [
         'username_exists' => 'O nome de utilizador já existe.',
         'password_mismatch' => 'As palavras-passe não coincidem.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Credencial atualizada!',
         'credential_registred' => 'Registo efetuado com sucesso!',
         '5_chars' => 'Pelo menos 5 caracteres.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Preferências',

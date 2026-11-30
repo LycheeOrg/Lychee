@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft (questions Q-031-01 – Q-031-07 resolved) |
-| Last updated | 2026-03-25 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/031-configurable-webhooks/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/031-configurable-webhooks/tasks.md` |

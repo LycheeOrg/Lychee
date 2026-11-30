@@ -18,6 +18,7 @@ return [
     'add_new_access_permission' => 'Pridať nové prístupové oprávnenie',
     'permission_deleted' => 'Oprávnenie odstránené!',
     'permission_created' => 'Oprávnenie vytvorené!',
+    'permission_edited' => 'Oprávnenie aktualizované',
     'propagate' => 'Rozšíriť',
     'propagate_help' => 'Rozšíriť aktuálne prístupové oprávnenia na všetkých potomkov<br>(podalbumy a ich podalbumy atď.)',
     'propagate_default' => 'Predvolene sa existujúce oprávnenia (album-používateľ)<br>aktualizujú a chýbajúce sa pridajú.<br>Ďalšie oprávnenia, ktoré nie sú v tomto zozname, zostanú nezmenené.',

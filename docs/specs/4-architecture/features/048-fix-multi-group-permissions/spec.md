@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-07-01 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/048-fix-multi-group-permissions/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/048-fix-multi-group-permissions/tasks.md` |

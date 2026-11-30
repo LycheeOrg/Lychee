@@ -87,6 +87,8 @@ return [
         'change_detected' => 'Noen innstillinger er endret.',
         'save' => 'Lagre',
         'back_to_settings' => 'Tilbake til grupperte innstillinger',
+        'reset_tooltip' => 'Klikk for å tilbakestille!',
+        'version_warning' => 'Vi anbefaler sterkt at du ikke endrer denne verdien.',
     ],
     'tool_option' => [
         'disabled' => 'deaktivert',

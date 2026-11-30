@@ -25,6 +25,7 @@
 import { computed, onMounted, ref } from "vue";
 import TagsService from "@/services/tags-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 
 const toast = useAppToast();
 const emits = defineEmits(["updated"]);
@@ -78,8 +79,8 @@ function fetchTags(): void {
 		.catch(() => {
 			toast.add({
 				severity: "error",
-				summary: "Error",
-				detail: "Failed to fetch tags.",
+				summary: trans("toasts.error"),
+				detail: trans("tags.fetch_error"),
 				life: 3000,
 			});
 		});

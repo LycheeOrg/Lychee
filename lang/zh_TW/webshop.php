@@ -202,6 +202,7 @@ return [
         'variant' => '尺寸版本',
         'duplicateError' => '有重複的價格（相同的授權類型與尺寸版本）。',
         'addPrice' => '新增價格',
+        'price' => '價格',
     ],
     'useStepTwo' => [
         'fakeCardClipboard' => '測試用卡號已複製到剪貼簿',

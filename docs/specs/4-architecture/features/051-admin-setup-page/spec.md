@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Spec approved — plan/tasks in progress |
-| Last updated | 2026-07-26 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | User |
 | Linked plan | `docs/specs/4-architecture/features/051-admin-setup-page/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/051-admin-setup-page/tasks.md` |

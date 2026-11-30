@@ -12,6 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { trans } from "laravel-vue-i18n";
 import { usePeopleList } from "@/composables/usePeopleList";
 
 const toast = useAppToast();
@@ -35,8 +36,8 @@ onMounted(() => {
 	load().catch(() => {
 		toast.add({
 			severity: "error",
-			summary: "Error",
-			detail: "Failed to fetch persons.",
+			summary: trans("toasts.error"),
+			detail: trans("people.fetch_error"),
 			life: 3000,
 		});
 	});

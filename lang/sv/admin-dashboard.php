@@ -83,6 +83,8 @@ return [
         'legend_approve' => 'Fotot godkänns, fyndet loggas.',
         'legend_mark_album' => 'Fotots album flaggas som känsligt.',
         'legend_nothing' => 'Ingen åtgärd vidtas.',
+        'save_error' => 'Det gick inte att spara inställningen.',
+        'load_error' => 'Det gick inte att läsa in NSFW-konfigurationen.',
     ],
     'nsfw_findings' => [
         'title' => 'NSFW-fynd',

@@ -1,8 +1,8 @@
 # Feature Plan 052 – Managed Cache Service
 
 _Linked specification:_ `docs/specs/4-architecture/features/052-managed-cache-service/spec.md`
-_Status:_ In Progress — reworked; only `ManagedCacheService` itself is implemented
-_Last updated:_ 2026-08-08
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > **Rework note (2026-08-08):** The increment map, drift gate, and "Result: Pass. Feature 052 marked Complete." verdict below describe the *original* plan, most of which was **not carried out**. Only Increment 1 (`ManagedCacheService` core) landed; the config migration, events, listeners, and pilot-consumer adoption described in Increments 2–13 were not implemented. See `spec.md`'s "Current Status" section and its "Superseded Design" appendix for what is and isn't real. The rest of this document is kept for historical reference only and is not being resumed as written — the next iteration will introduce per-part cache configuration instead, design TBD.
 

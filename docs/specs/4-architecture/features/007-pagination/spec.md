@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-01-07 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | Agent |
 | Linked plan | `docs/specs/4-architecture/features/007-pagination/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/007-pagination/tasks.md` |

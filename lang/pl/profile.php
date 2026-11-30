@@ -25,6 +25,15 @@ return [
         'missing_fields' => 'Brakujące pola',
         'ldap_managed' => 'Informacje logowania użytkownika są zarządzane przez LDAP.',
     ],
+    'password_input' => [
+        'strength' => 'Siła hasła',
+        'show' => 'Pokaż hasło',
+        'hide' => 'Ukryj hasło',
+        'empty' => 'Wprowadź hasło',
+        'weak' => 'Słabe hasło',
+        'medium' => 'Średnie hasło',
+        'strong' => 'Silne hasło',
+    ],
     'register' => [
         'username_exists' => 'Nazwa użytkownika już istnieje.',
         'password_mismatch' => 'Hasła nie pasują do siebie.',
@@ -68,6 +77,7 @@ return [
         'credential_updated' => 'Poświadczenie zaktualizowane!',
         'credential_registred' => 'Rejestracja zakończona sukcesem!',
         '5_chars' => 'Co najmniej 5 znaków.',
+        'alias' => 'Alias',
     ],
     'preferences' => [
         'header' => 'Preferencje',
