@@ -24,9 +24,15 @@ use App\Enum\SmartAlbumType;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
+use App\Models\Face;
+use App\Models\Person;
 use App\Models\Photo;
+use App\Models\Tag;
+use App\Models\TagAlbum;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -113,6 +119,51 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		static::assertSame($full_names, $chunk_names);
 	}
 
+	public function testAlbumDownloadFetchesThePhotosOfEachAlbumOnce(): void
+	{
+		$photo_queries = $this->photoRowQueriesOf(function (): void {
+			$this->assertOk($this->actingAs($this->admin)->download(album_ids: [$this->album5->id]));
+		});
+
+		// album5 and its sub-album: the request itself fetches no photo.
+		static::assertCount(2, $photo_queries, implode("\n", $photo_queries));
+	}
+
+	public function testChunkCountFetchesNoPhoto(): void
+	{
+		$photo_queries = $this->photoRowQueriesOf(function (): void {
+			$response = $this->actingAs($this->admin)->getJsonWithData('Zip/chunks', ['album_ids' => $this->album5->id]);
+			$this->assertOk($response);
+			$response->assertJson(['total_photos' => 3]);
+		});
+
+		// Counting only needs `count(*)` queries.
+		static::assertCount(0, $photo_queries, implode("\n", $photo_queries));
+	}
+
+	public function testChunkStopsReadingAlbumsOnceItsSliceIsFull(): void
+	{
+		Configs::set('download_archive_chunked', true);
+		Configs::set('download_archive_chunk_size', 2);
+
+		// The two photos of album5 fill chunk 1: the walk must not go on to its sub-album.
+		$sub_album_id = $this->sub_album->id;
+		$read_sub_album = false;
+		DB::listen(function (QueryExecuted $query) use ($sub_album_id, &$read_sub_album): void {
+			$read_sub_album = $read_sub_album || in_array($sub_album_id, $query->bindings, true);
+		});
+		$zip = AssertableZipArchive::createFromResponse($this->actingAs($this->admin)->download(
+			album_ids: [$this->album5->id],
+			extra_params: ['chunk' => 1],
+		));
+
+		Configs::set('download_archive_chunked', false);
+		Configs::set('download_archive_chunk_size', 300);
+
+		static::assertCount(2, $zip->fileNames());
+		static::assertFalse($read_sub_album, 'A full chunk must not read the albums after its last photo.');
+	}
+
 	public function testSmartAlbumDownloadChecksEachPhotoWithoutLazyLoading(): void
 	{
 		// Photos of userMayUpload1 in album1, which perm1 lets userMayUpload2 download.
@@ -154,6 +205,66 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		static::assertTrue(Model::preventsLazyLoading());
 	}
 
+	public function testTagAlbumDownloadHoldsItsTaggedPhotos(): void
+	{
+		$tag = Tag::factory()->with_name('zip-test')->create();
+		$tag_album = TagAlbum::factory()->owned_by($this->userMayUpload1)->of_tags([$tag])->create();
+		$this->uploadedPhotosInAlbum1()->each(fn (Photo $photo) => $photo->tags()->attach($tag));
+
+		$zip = AssertableZipArchive::createFromResponse(
+			$this->actingAs($this->userMayUpload1)->download(album_ids: [$tag_album->id])
+		);
+
+		static::assertCount(2, $zip->fileNames());
+		$this->assertHasEntryEndingWith($zip, '/train.jpg');
+		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
+	}
+
+	public function testPersonAlbumDownloadHoldsThePhotosOfItsPersons(): void
+	{
+		Configs::set('ai_vision_enabled', '1');
+		Configs::set('ai_vision_face_enabled', '1');
+		$person = Person::factory()->create(['name' => 'Zip', 'is_searchable' => true]);
+		$this->uploadedPhotosInAlbum1()->each(fn (Photo $photo) => Face::factory()->for_photo($photo)->for_person($person)->create());
+		$created = $this->actingAs($this->userMayUpload1)->postJson('PersonAlbum', [
+			'title' => 'zip_person_album',
+			'persons' => [$person->id],
+			'is_and' => false,
+		]);
+		$this->assertOk($created);
+
+		$zip = AssertableZipArchive::createFromResponse(
+			$this->actingAs($this->userMayUpload1)->download(album_ids: [$created->getOriginalContent()])
+		);
+
+		static::assertCount(2, $zip->fileNames());
+		$this->assertHasEntryEndingWith($zip, '/train.jpg');
+		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
+	}
+
+	/**
+	 * Uploads two photos of userMayUpload1 into album1 and returns them.
+	 *
+	 * @return Collection<int,Photo>
+	 */
+	private function uploadedPhotosInAlbum1(): Collection
+	{
+		return new Collection([
+			$this->uploadPhoto(TestConstants::SAMPLE_FILE_TRAIN_IMAGE, $this->album1->id, $this->userMayUpload1),
+			$this->uploadPhoto(TestConstants::SAMPLE_FILE_HOCHUFERWEG, $this->album1->id, $this->userMayUpload1),
+		]);
+	}
+
+	/**
+	 * Uploads a sample file and returns its photo (titled after the file name).
+	 */
+	private function uploadPhoto(string $filename, string $album_id, User $owner): Photo
+	{
+		$this->uploadTo($filename, $album_id, $owner);
+
+		return Photo::query()->where('owner_id', '=', $owner->id)->where('title', '=', basename($filename))->sole();
+	}
+
 	private function assertHasEntryEndingWith(AssertableZipArchive $zip, string $suffix): void
 	{
 		$matches = array_filter($zip->fileNames(), fn (string $name) => str_ends_with($name, $suffix));
@@ -165,6 +276,22 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		$this->catchFailureSilence = [];
 		$response = $this->actingAs($user ?? $this->admin)->upload('Photo', filename: $filename, album_id: $album_id, file_name: basename($filename));
 		$this->assertCreated($response);
+	}
+
+	/**
+	 * The queries that fetch photo rows (not counts) while `$action` runs, without identifier quotes.
+	 *
+	 * @return list<string>
+	 */
+	private function photoRowQueriesOf(callable $action): array
+	{
+		DB::flushQueryLog();
+		DB::enableQueryLog();
+		$action();
+		$queries = array_map(fn (array $query) => str_replace(['"', '`'], '', $query['query']), DB::getQueryLog());
+		DB::disableQueryLog();
+
+		return array_values(array_filter($queries, fn (string $sql) => str_starts_with($sql, 'select photos.*')));
 	}
 
 	/**

@@ -121,7 +121,9 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 			return;
 		}
 
-		$this->albums = $this->album_factory->findAbstractAlbumsOrFail($album_ids);
+		// The archive and the chunk count query the photos and children themselves:
+		// loading them here would fetch every photo of the albums for nothing.
+		$this->albums = $this->album_factory->findAbstractAlbumsOrFail($album_ids, with_relations: false);
 	}
 
 	/**

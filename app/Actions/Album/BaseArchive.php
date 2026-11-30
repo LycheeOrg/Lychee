@@ -149,13 +149,14 @@ abstract class BaseArchive
 		$zippable_photos = [];
 		$index = 0;
 		foreach ($this->zippablePhotos($albums) as $zippable_photo) {
-			if ($index >= $slice->offset + $slice->limit) {
-				break;
-			}
 			if ($index >= $slice->offset) {
 				$zippable_photos[] = $zippable_photo;
 			}
 			$index++;
+			// Stop on the last photo of the slice: resuming the walk would read the albums after it.
+			if ($index >= $slice->offset + $slice->limit) {
+				break;
+			}
 		}
 
 		if (count($zippable_photos) === 0) {
@@ -237,9 +238,9 @@ abstract class BaseArchive
 			return;
 		}
 
-		// The download check of each child reads its permissions: one query for all of them.
+		// The download check of each child reads its permissions: they come with
+		// its base_class, which every album query eager loads together with them.
 		$sub_albums = $album->children()->getResults();
-		$sub_albums->load('access_permissions');
 
 		$sub_dirs = [];
 		foreach ($sub_albums as $sub_album) {
@@ -262,8 +263,9 @@ abstract class BaseArchive
 	{
 		$query = $album->photos()->with(['size_variants']);
 		if ($this->needsPhotoCheck($album)) {
-			// PhotoPolicy::CAN_DOWNLOAD reads the albums of the photo and their permissions.
-			$query->with(['albums', 'albums.access_permissions']);
+			// PhotoPolicy::CAN_DOWNLOAD reads the albums of the photo and their permissions,
+			// which come with the base_class of each album.
+			$query->with(['albums']);
 		}
 
 		// The id breaks ties between equal titles, so every chunk request sees the same order.
