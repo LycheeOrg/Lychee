@@ -111,6 +111,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 			$mock->shouldReceive('route')->once()->with('albumId')->andReturn('abc123456789012345678901');
 			$mock->shouldReceive('filled')->once()->with('password')->andReturn(true);
 			$mock->shouldReceive('configs')->once()->andReturn($config_manager);
+			$mock->shouldReceive('ip')->andReturn('127.0.0.1');
 			$mock->shouldReceive('offsetGet')->once()->with('password')->andReturn('my-password');
 		});
 
@@ -133,6 +134,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 			$mock->shouldReceive('route')->once()->with('albumId')->andReturn('abc123456789012345678901');
 			$mock->shouldReceive('filled')->once()->with('password')->andReturn(true);
 			$mock->shouldReceive('configs')->once()->andReturn($config_manager);
+			$mock->shouldReceive('ip')->andReturn('127.0.0.1');
 		});
 
 		$factory = \Mockery::mock(AlbumFactory::class);
