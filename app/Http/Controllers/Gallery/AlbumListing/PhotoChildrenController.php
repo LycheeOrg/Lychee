@@ -10,12 +10,15 @@ namespace App\Http\Controllers\Gallery\AlbumListing;
 
 use App\Actions\Photo\StructOfArrays\QueryPhotoBuckets;
 use App\Actions\Photo\StructOfArrays\QueryPhotoDetails;
+use App\Actions\Photo\StructOfArrays\QueryPhotoExifCounts;
 use App\Actions\Photo\StructOfArrays\QueryPhotoRatios;
 use App\Actions\Photo\StructOfArrays\QueryPhotoUrls;
 use App\Http\Requests\Photo\GetPhotoBucketsRequest;
 use App\Http\Requests\Photo\GetPhotoDetailsRequest;
 use App\Http\Requests\Photo\GetPhotoRatiosRequest;
+use App\Http\Requests\Photo\GetPhotoStatisticsRequest;
 use App\Http\Requests\Photo\GetPhotoUrlsRequest;
+use App\Http\Resources\V3\AlbumExifStatisticsResource;
 use App\Http\Resources\V3\PhotoBucketResource;
 use App\Http\Resources\V3\PhotoDetailResource;
 use App\Http\Resources\V3\PhotoRatioResource;
@@ -29,7 +32,7 @@ use Illuminate\Support\Facades\Auth;
 /**
  * Serves the photo tier: `GET /api/v3/Albums/{album_id}/Photos`,
  * `/Albums/{album_id}/Photos/buckets`, `/Albums/{album_id}/Photos/details`,
- * `/Albums/{album_id}/Photos/urls`.
+ * `/Albums/{album_id}/Photos/urls`, `/Albums/{album_id}/Photos/statistics`.
  * Direct structural precedent:
  * {@see \App\Http\Controllers\Gallery\AlbumListing\AlbumChildrenController}.
  */
@@ -160,6 +163,20 @@ class PhotoChildrenController extends Controller
 			fn (): PhotoDetailResource => $this->query_photo_details->do($album, $user, $bucket_id, $request->photoIds()),
 			ttl: $ttl,
 		);
+	}
+
+	// ── GET /Albums/{album_id}/Photos/statistics ────────────────────
+
+	/**
+	 * EXIF counts of the album's direct photos (Feature 122, ADR-122-01).
+	 * Not cached (N-122-03): opened rarely, must reflect edits at once.
+	 */
+	public function statistics(GetPhotoStatisticsRequest $request, QueryPhotoExifCounts $query_photo_exif_counts): AlbumExifStatisticsResource
+	{
+		/** @var User|null $user */
+		$user = Auth::user();
+
+		return $query_photo_exif_counts->do($request->album(), $user);
 	}
 
 	// ── GET /Albums/{album_id}/Photos/urls ──────────────────────────

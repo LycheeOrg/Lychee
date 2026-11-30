@@ -89,6 +89,8 @@ Route::get('/Albums/{album_id}/Photos/buckets', [Gallery\AlbumListing\PhotoChild
 Route::get('/Albums/{album_id}/Photos/details', [Gallery\AlbumListing\PhotoChildrenController::class, 'details']);
 // Direct tile URLs for the photos about to be rendered (Feature 102, ADR-102-01).
 Route::get('/Albums/{album_id}/Photos/urls', [Gallery\AlbumListing\PhotoChildrenController::class, 'urls']);
+// EXIF counts of the album's direct photos for the statistics drawer (Feature 122, ADR-122-01).
+Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoChildrenController::class, 'statistics'])->middleware(['support:se']);
 
 // Search's Struct-of-Arrays API (Feature 069), coexisting with the v2
 // `/Search` route (routes/api_v2.php), gated by `features.v8` — v7 and

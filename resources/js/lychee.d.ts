@@ -2078,6 +2078,13 @@ declare namespace App {
 					min_taken_ats: (string | null)[];
 					max_taken_ats: (string | null)[];
 				};
+				export type AlbumExifStatisticsResource = {
+					lens: App.Http.Resources.V3.ExifCountsResource;
+					shutter: App.Http.Resources.V3.ExifCountsResource;
+					aperture: App.Http.Resources.V3.ExifCountsResource;
+					iso: App.Http.Resources.V3.ExifCountsResource;
+					model: App.Http.Resources.V3.ExifCountsResource;
+				};
 				export type AlbumListBulkEditFieldsResource = {
 					owner_ids: number[];
 					owner_names: string[];
@@ -2127,6 +2134,10 @@ declare namespace App {
 				};
 				export type AssetUrlResource = {
 					url: string;
+				};
+				export type ExifCountsResource = {
+					keys: string[];
+					counts: number[];
 				};
 				export type FaceQueueResource = {
 					ids: string[];
