@@ -15,6 +15,7 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\PersonAlbumPersons;
 use App\Constants\QueryLimits;
 use App\DTO\Delete\AlbumsToBeDeletedDTO;
+use App\DTO\Delete\TreeGap;
 use App\Enum\StorageDiskType;
 use App\Events\AlbumDeleted;
 use App\Events\AlbumListingCacheFlushRequested;
@@ -314,7 +315,7 @@ class Delete
 	 *
 	 * @param string[] $album_ids
 	 *
-	 * @return array{lft:int,rgt:int}[] an array of gaps to be collapsed
+	 * @return TreeGap[] an array of gaps to be collapsed
 	 */
 	public function getGaps(array $album_ids): array
 	{
@@ -323,10 +324,7 @@ class Delete
 			/** @var Collection<int,object{_lft:int,_rgt:int}> $albums */
 			$albums = DB::table('albums')->whereIn('id', $chunk)->select(['_lft', '_rgt'])->get();
 			foreach ($albums as $album) {
-				$gaps[] = [
-					'lft' => $album->_lft,
-					'rgt' => $album->_rgt,
-				];
+				$gaps[] = new TreeGap($album->_lft, $album->_rgt);
 			}
 		}
 
