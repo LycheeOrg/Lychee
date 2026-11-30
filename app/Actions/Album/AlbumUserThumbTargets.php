@@ -10,6 +10,7 @@ namespace App\Actions\Album;
 
 use App\Constants\PersonAlbumPersons as PAP;
 use App\Constants\QueryLimits;
+use App\DTO\AlbumUserThumbTarget;
 use App\Enum\SmartAlbumType;
 use App\Jobs\RecomputeAlbumUserThumbsJob;
 use Illuminate\Database\Query\Builder;
@@ -36,7 +37,7 @@ class AlbumUserThumbTargets
 	/**
 	 * @param array<int,string> $photo_ids
 	 *
-	 * @return list<array{0:string,1:string}> (kind, album_id) pairs, each at most once
+	 * @return list<AlbumUserThumbTarget> each target at most once
 	 */
 	public function resolve(array $photo_ids): array
 	{
@@ -66,33 +67,34 @@ class AlbumUserThumbTargets
 	}
 
 	/**
-	 * @param array<int,array{0:string,1:string}> $targets
+	 * @param array<int,AlbumUserThumbTarget> $targets
 	 *
 	 * @return list<RecomputeAlbumUserThumbsJob>
 	 */
 	public function jobs(array $targets): array
 	{
-		return array_values(array_map(fn (array $target) => new RecomputeAlbumUserThumbsJob($target[0], $target[1]), $targets));
+		return array_values(array_map(fn (AlbumUserThumbTarget $target) => new RecomputeAlbumUserThumbsJob($target->kind, $target->album_id), $targets));
 	}
 
 	/**
-	 * @param array<int,array{0:string,1:string}> $targets
+	 * @param array<int,AlbumUserThumbTarget> $targets
 	 */
 	public function dispatch(array $targets): void
 	{
-		foreach ($targets as [$kind, $album_id]) {
-			RecomputeAlbumUserThumbsJob::dispatch($kind, $album_id);
+		foreach ($targets as $target) {
+			RecomputeAlbumUserThumbsJob::dispatch($target->kind, $target->album_id);
 		}
 	}
 
 	/**
-	 * @param array<string,array{0:string,1:string}> $targets   keyed by "kind|album_id"
-	 * @param iterable<string>                       $album_ids
+	 * @param array<string,AlbumUserThumbTarget> $targets   keyed by {@link AlbumUserThumbTarget::key()}
+	 * @param iterable<string>                   $album_ids
 	 */
 	private function add(array &$targets, string $kind, iterable $album_ids): void
 	{
 		foreach ($album_ids as $album_id) {
-			$targets[$kind . '|' . $album_id] = [$kind, $album_id];
+			$target = new AlbumUserThumbTarget($kind, $album_id);
+			$targets[$target->key()] = $target;
 		}
 	}
 
