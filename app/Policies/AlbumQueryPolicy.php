@@ -46,7 +46,7 @@ class AlbumQueryPolicy
 	 *
 	 * Note this makes use of the fact that when an album is NOT shared nor public, the value of is_link_required is NULL.
 	 *
-	 * @template TQuery of AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>
+	 * @template TQuery of AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<PersonAlbum>
 	 *
 	 * @param TQuery    $query
 	 * @param User|null $user  the current user, or null if not authenticated
@@ -489,8 +489,8 @@ class AlbumQueryPolicy
 	/**
 	 * Throws an exception if the given query does not query for an album.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album> $query
-	 * @param User|null                                                         $user  the current user, or null if not authenticated
+	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<PersonAlbum>|FixedQueryBuilder<BaseAlbumImpl> $query
+	 * @param User|null                                                                                                                         $user  the current user, or null if not authenticated
 	 *
 	 * @throws QueryBuilderException
 	 * @throws InvalidQueryModelException
