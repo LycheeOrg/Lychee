@@ -19,7 +19,7 @@ use App\Http\Requests\BaseApiRequest;
 class LoginOptionsRequest extends BaseApiRequest
 {
 	private ?int $user_id = null;
-	private ?string $username = null;
+	public protected(set) ?string $username = null;
 
 	/**
 	 * {@inheritDoc}
@@ -52,10 +52,5 @@ class LoginOptionsRequest extends BaseApiRequest
 	public function userId(): ?int
 	{
 		return $this->user_id;
-	}
-
-	public function username(): ?string
-	{
-		return $this->username;
 	}
 }

@@ -46,14 +46,14 @@ class UserGroupsController extends Controller
 
 	public function update(UpdateUserGroupRequest $request): UserGroupResource
 	{
-		$this->validateUniqueGroupName($request->name(), $request->user_group()->id);
+		$this->validateUniqueGroupName($request->name(), $request->user_group->id);
 
-		$request->user_group()->update([
+		$request->user_group->update([
 			'name' => $request->name(),
 			'description' => $request->description,
 		]);
 
-		return new UserGroupResource($request->user_group());
+		return new UserGroupResource($request->user_group);
 	}
 
 	public function delete(DeleteUserGroupRequest $request, PurgeAlbumUserThumbs $purge_thumbs): void
@@ -61,9 +61,9 @@ class UserGroupsController extends Controller
 		// Read the members before the group (and with it every access it
 		// granted) is gone: their cached covers may have been produced by this
 		// group's permissions and would otherwise outlive it.
-		$member_ids = $request->user_group()->users()->pluck('users.id');
+		$member_ids = $request->user_group->users()->pluck('users.id');
 
-		$request->user_group()->delete();
+		$request->user_group->delete();
 
 		$purge_thumbs->forUsers($member_ids);
 	}

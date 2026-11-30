@@ -70,8 +70,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
@@ -96,8 +95,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
@@ -125,8 +123,7 @@ class AuthControllerTest extends AbstractTestCase
 		Configs::set('email_login_enabled', '1');
 
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('local@example.com');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'local@example.com', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
 		$request->shouldReceive('rememberMe')->andReturn(false);
@@ -151,8 +148,7 @@ class AuthControllerTest extends AbstractTestCase
 		Configs::set('email_login_enabled', '0');
 
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('local@example.com');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'local@example.com', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
 		$request->shouldReceive('rememberMe')->andReturn(false);
@@ -174,8 +170,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request with invalid credentials
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('invaliduser');
-		$request->shouldReceive('password')->andReturn('wrongpassword');
+		$this->setCredentials($request, 'invaliduser', 'wrongpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
 		$request->shouldReceive('rememberMe')->andReturn(false);
@@ -295,8 +290,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('ldapuser');
-		$request->shouldReceive('password')->andReturn('ldappassword');
+		$this->setCredentials($request, 'ldapuser', 'ldappassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
@@ -353,8 +347,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
 		$request->shouldReceive('rememberMe')->andReturn(false);
@@ -407,8 +400,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
@@ -463,8 +455,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request with invalid credentials
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('invaliduser');
-		$request->shouldReceive('password')->andReturn('wrongpassword');
+		$this->setCredentials($request, 'invaliduser', 'wrongpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
@@ -530,8 +521,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
@@ -559,8 +549,7 @@ class AuthControllerTest extends AbstractTestCase
 
 		// Mock request (not a supporter, so LDAP won't be tried)
 		$request = \Mockery::mock(LoginRequest::class);
-		$request->shouldReceive('username')->andReturn('localuser');
-		$request->shouldReceive('password')->andReturn('localpassword');
+		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
 		$request->shouldReceive('rememberMe')->andReturn(false);
@@ -577,6 +566,17 @@ class AuthControllerTest extends AbstractTestCase
 	/**
 	 * Set up minimal LDAP configuration for tests.
 	 */
+	/**
+	 * LoginRequest exposes username and password as public protected(set)
+	 * properties, which a Mockery expectation cannot answer: write them
+	 * through reflection, which is not bound by the set visibility.
+	 */
+	private function setCredentials(LoginRequest $request, string $username, string $password): void
+	{
+		(new \ReflectionProperty(LoginRequest::class, 'username'))->setValue($request, $username);
+		(new \ReflectionProperty(LoginRequest::class, 'password'))->setValue($request, $password);
+	}
+
 	private function setUpLdapConfig(): void
 	{
 		Config::set('ldap.connections.default', [

@@ -12,14 +12,13 @@ use App\Contracts\Http\Requests\HasBaseAlbum;
 use App\Contracts\Http\Requests\HasPassword;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPasswordTrait;
 use App\Models\Extensions\BaseAlbum;
 use App\Rules\PasswordRule;
 use App\Rules\RandomIDRule;
 
 class UnlockAlbumRequest extends BaseApiRequest implements HasBaseAlbum, HasPassword
 {
-	use HasPasswordTrait;
+	public protected(set) ?string $password = null;
 
 	public protected(set) ?BaseAlbum $album = null;
 

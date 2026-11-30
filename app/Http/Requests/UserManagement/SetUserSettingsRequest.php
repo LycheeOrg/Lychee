@@ -16,11 +16,6 @@ use App\Contracts\Http\Requests\HasUsername;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\UserUploadTrustLevel;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasNoteTrait;
-use App\Http\Requests\Traits\HasPasswordTrait;
-use App\Http\Requests\Traits\HasQuotaKBTrait;
-use App\Http\Requests\Traits\HasUsernameTrait;
-use App\Http\Requests\Traits\HasUserTrait;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Rules\BooleanRequireSupportRule;
@@ -36,11 +31,19 @@ use Illuminate\Validation\Rules\Enum;
 
 class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasPassword, HasUser, HasQuotaKB, HasNote
 {
-	use HasUsernameTrait;
-	use HasPasswordTrait;
-	use HasUserTrait;
-	use HasQuotaKBTrait;
-	use HasNoteTrait;
+	public protected(set) string $username;
+	public protected(set) ?string $password = null;
+
+	/**
+	 * @var User
+	 */
+	public protected(set) User $user2;
+
+	/**
+	 * @var ?int
+	 */
+	public protected(set) ?int $quota_kb;
+	public protected(set) ?string $note = null;
 
 	protected bool $may_upload = false;
 	protected bool $may_share = false;

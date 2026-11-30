@@ -45,8 +45,8 @@ class SetUpAdminController extends Controller
 		$error = '';
 		try {
 			$user = $create_user->do(
-				$request->username(),
-				$request->password(),
+				$request->username,
+				$request->password,
 				null,
 				true,
 				true,

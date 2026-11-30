@@ -12,5 +12,5 @@ use App\Enum\UserGroupRole;
 
 interface HasRole
 {
-	public function role(): UserGroupRole;
+	public UserGroupRole $role { get; }
 }

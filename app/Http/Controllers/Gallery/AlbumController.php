@@ -277,7 +277,7 @@ class AlbumController extends Controller
 			$album,
 			$request->albumProtectionPolicy(),
 			$request->isPasswordProvided(),
-			$request->password(),
+			$request->password,
 			$set_protection_policy
 		);
 	}
@@ -353,7 +353,7 @@ class AlbumController extends Controller
 	 */
 	public function transfer(TransferAlbumRequest $request, Transfer $transfer): void
 	{
-		$transfer->do($request->album, $request->user2()->id);
+		$transfer->do($request->album, $request->user2->id);
 	}
 
 	/**
@@ -444,7 +444,7 @@ class AlbumController extends Controller
 	 */
 	public function unlock(UnlockAlbumRequest $request, Unlock $unlock): void
 	{
-		$unlock->do($request->album, $request->password());
+		$unlock->do($request->album, $request->password);
 	}
 
 	/**

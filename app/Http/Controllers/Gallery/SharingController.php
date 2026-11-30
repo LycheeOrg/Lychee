@@ -49,8 +49,8 @@ class SharingController extends Controller
 	{
 		// delete any already created.
 		AccessPermission::whereIn(APC::BASE_ALBUM_ID, $request->album_ids)
-			->where(fn ($q) => $q->whereIn(APC::USER_ID, $request->userIds())
-				->orWhereIn(APC::USER_GROUP_ID, $request->userGroupIds()))
+			->where(fn ($q) => $q->whereIn(APC::USER_ID, $request->user_ids)
+				->orWhereIn(APC::USER_GROUP_ID, $request->user_group_ids))
 			->delete();
 
 		$access_permissions = [];
@@ -58,22 +58,22 @@ class SharingController extends Controller
 		// Not optimal, but this is barely used, so who cares.
 		// A better approach would be to do a massive insert in a single SQL query from the cross product.
 		foreach ($request->album_ids as $album_id) {
-			foreach ($request->userIds() as $user_id) {
+			foreach ($request->user_ids as $user_id) {
 				// Create a new sharing permission for each user and album combination.
 				// This is not optimal, but it is simple and works.
 				// A better approach would be to do a massive insert in a single SQL query from the cross product.
 				$access_permissions[] = $share->do(
-					access_permission_resource: $request->permResource(),
+					access_permission_resource: $request->perm_resource,
 					user_id: $user_id,
 					base_album_id: $album_id
 				);
 			}
-			foreach ($request->userGroupIds() as $user_group_id) {
+			foreach ($request->user_group_ids as $user_group_id) {
 				// Create a new sharing permission for each user group and album combination.
 				// This is not optimal, but it is simple and works.
 				// A better approach would be to do a massive insert in a single SQL query from the cross product.
 				$access_permissions[] = $share->do(
-					access_permission_resource: $request->permResource(),
+					access_permission_resource: $request->perm_resource,
 					user_group_id: $user_group_id,
 					base_album_id: $album_id
 				);
@@ -96,14 +96,14 @@ class SharingController extends Controller
 	 */
 	public function edit(EditSharingRequest $request): AccessPermissionResource
 	{
-		$perm = $request->perm();
+		$perm = $request->perm;
 		$perm->update([
-			'grants_full_photo_access' => $request->permResource()->grants_full_photo_access,
-			'grants_download' => $request->permResource()->grants_download,
-			'grants_upload' => $request->permResource()->grants_upload,
-			'grants_edit' => $request->permResource()->grants_edit,
-			'grants_delete' => $request->permResource()->grants_delete,
-			'grants_move' => $request->permResource()->grants_move,
+			'grants_full_photo_access' => $request->perm_resource->grants_full_photo_access,
+			'grants_download' => $request->perm_resource->grants_download,
+			'grants_upload' => $request->perm_resource->grants_upload,
+			'grants_edit' => $request->perm_resource->grants_edit,
+			'grants_delete' => $request->perm_resource->grants_delete,
+			'grants_move' => $request->perm_resource->grants_move,
 		]);
 
 		AccessPermissionChanged::dispatch($perm->base_album_id);
@@ -183,7 +183,7 @@ class SharingController extends Controller
 	 */
 	public function delete(DeleteSharingRequest $request, PurgeAlbumUserThumbs $purge_thumbs): void
 	{
-		$perm = $request->perm();
+		$perm = $request->perm;
 		$base_album_id = $perm->base_album_id;
 		AccessPermission::query()->where('id', '=', $perm->id)->delete();
 

@@ -15,7 +15,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
-use App\Http\Requests\Traits\HasPasswordTrait;
 use App\Http\Resources\Models\Utils\AlbumProtectionPolicy;
 use App\Models\AccessPermission;
 use App\Models\User;
@@ -30,8 +29,9 @@ use Illuminate\Support\Facades\Gate;
 
 class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstractAlbum, HasPassword
 {
-	use HasPasswordTrait;
 	use HasHeldGrantsTrait;
+
+	public protected(set) ?string $password = null;
 
 	public protected(set) ?AbstractAlbum $album = null;
 

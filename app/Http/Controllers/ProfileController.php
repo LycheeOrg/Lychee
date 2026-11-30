@@ -40,9 +40,9 @@ class ProfileController extends Controller
 	public function register(RegistrationRequest $request, Create $create): JsonResponse
 	{
 		$user = $create->do(
-			username: $request->username(),
-			password: $request->password(),
-			email: $request->email(),
+			username: $request->username,
+			password: $request->password,
+			email: $request->email,
 			may_upload: $request->configs()->getValueAsBool('grant_new_user_upload_rights'),
 			may_edit_own_settings: $request->configs()->getValueAsBool('grant_new_user_modification_rights'),
 			quota_kb: 0,
@@ -62,8 +62,8 @@ class ProfileController extends Controller
 	public function store(SetUpAdminRequest $request, Create $create_user): JsonResponse
 	{
 		$user = $create_user->do(
-			$request->username(),
-			$request->password(),
+			$request->username,
+			$request->password,
 			null,
 			true,
 			true,
@@ -89,20 +89,20 @@ class ProfileController extends Controller
 		/** @var User $current_user */
 		$current_user = Auth::user();
 
-		if ($request->username() !== null &&
-			$request->username() !== '' &&
+		if ($request->username !== null &&
+			$request->username !== '' &&
 			$request->configs()->getValueAsBool('allow_username_change')) {
-			$update_login->updateUsername($current_user, $request->username(), $request->ip());
+			$update_login->updateUsername($current_user, $request->username, $request->ip());
 		}
 
 		$current_user = $update_login->updatePassword(
 			$current_user,
-			$request->password()
+			$request->password
 		);
 
 		$current_user = $update_login->updateEmail(
 			$current_user,
-			$request->email()
+			$request->email
 		);
 
 		$current_user->save();

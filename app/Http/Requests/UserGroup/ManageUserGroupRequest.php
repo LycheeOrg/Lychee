@@ -14,9 +14,6 @@ use App\Contracts\Http\Requests\HasUserGroup;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\UserGroupRole;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasRoleTrait;
-use App\Http\Requests\Traits\HasUserGroupTrait;
-use App\Http\Requests\Traits\HasUserTrait;
 use App\Models\User;
 use App\Models\UserGroup;
 use App\Policies\UserGroupPolicy;
@@ -25,9 +22,13 @@ use Illuminate\Validation\Rules\Enum;
 
 class ManageUserGroupRequest extends BaseApiRequest implements HasUserGroup, HasUser, HasRole
 {
-	use HasUserGroupTrait;
-	use HasUserTrait;
-	use HasRoleTrait;
+	public protected(set) UserGroup $user_group;
+
+	/**
+	 * @var User
+	 */
+	public protected(set) User $user2;
+	public protected(set) UserGroupRole $role;
 
 	public function authorize(): bool
 	{

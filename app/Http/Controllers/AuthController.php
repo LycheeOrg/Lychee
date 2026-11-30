@@ -42,8 +42,8 @@ class AuthController extends Controller
 	 */
 	public function login(LoginRequest $request): void
 	{
-		$username = $request->username();
-		$password = $request->password();
+		$username = $request->username;
+		$password = $request->password;
 		$ip = $request->ip();
 		$remember = $request->rememberMe();
 

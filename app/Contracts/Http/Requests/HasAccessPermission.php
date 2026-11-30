@@ -13,7 +13,7 @@ use App\Models\AccessPermission;
 interface HasAccessPermission
 {
 	/**
-	 * @return AccessPermission
+	 * @var AccessPermission
 	 */
-	public function perm(): AccessPermission;
+	public AccessPermission $perm { get; }
 }

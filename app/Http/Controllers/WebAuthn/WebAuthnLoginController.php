@@ -61,7 +61,7 @@ class WebAuthnLoginController extends Controller
 			return User::query()->find($request->userId());
 		}
 
-		$username = $request->username();
+		$username = $request->username;
 
 		return $username === null ? null : User::query()->where('username', '=', $this->resolveIdentifier($username))->first();
 	}

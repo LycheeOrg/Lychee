@@ -14,8 +14,6 @@ use App\Contracts\Http\Requests\HasUserIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAccessPermissionTrait;
-use App\Http\Requests\Traits\HasUserIdsTrait;
 use App\Models\AccessPermission;
 use App\Policies\AlbumPolicy;
 use App\Rules\IntegerIDRule;
@@ -28,8 +26,11 @@ use Illuminate\Support\Facades\Gate;
  */
 class DeleteSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserIds, HasAccessPermission
 {
-	use HasUserIdsTrait;
-	use HasAccessPermissionTrait;
+	/**
+	 * @var array<int>
+	 */
+	public protected(set) array $user_ids = [];
+	public protected(set) AccessPermission $perm;
 
 	/**
 	 * @var string[]
