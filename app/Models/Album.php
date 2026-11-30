@@ -221,14 +221,20 @@ class Album extends BaseAlbum implements Node
 	];
 
 	/**
-	 * The relationships that should always be eagerly loaded by default.
+	 * The default eager loads, which all fetch photos: the covers and the thumb.
+	 * A query that only needs the album itself drops them with `without()`.
 	 */
-	protected $with = [
+	public const DEFAULT_PHOTO_RELATIONS = [
 		'cover', 'cover.size_variants',
 		'min_privilege_cover', 'min_privilege_cover.size_variants',
 		'max_privilege_cover', 'max_privilege_cover.size_variants',
 		'thumb',
 	];
+
+	/**
+	 * The relationships that should always be eagerly loaded by default.
+	 */
+	protected $with = self::DEFAULT_PHOTO_RELATIONS;
 
 	/**
 	 * Return the relationship between this album and photos which are

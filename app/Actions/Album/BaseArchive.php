@@ -241,7 +241,10 @@ abstract class BaseArchive
 
 		// The download check of each child reads its permissions: they come with
 		// its base_class, which every album query eager loads together with them.
-		$sub_albums = $album->children()->getResults();
+		// The covers and thumb of the children are never read here.
+		$children = $album->children();
+		$children->getQuery()->without(Album::DEFAULT_PHOTO_RELATIONS);
+		$sub_albums = $children->getResults();
 
 		$sub_dirs = [];
 		foreach ($sub_albums as $sub_album) {
@@ -263,7 +266,7 @@ abstract class BaseArchive
 	private function photosOf(AbstractAlbum $album): Collection
 	{
 		$query = $album->photos()->with(['size_variants']);
-		if ($this->needsPhotoCheck($album)) {
+		if (self::needsPhotoCheck($album)) {
 			// PhotoPolicy::CAN_DOWNLOAD reads the albums of the photo and their permissions,
 			// which come with the base_class of each album.
 			$query->with(['albums']);
@@ -281,7 +284,7 @@ abstract class BaseArchive
 	 * Photos in smart, tag and person albums are gathered from albums the user can see,
 	 * which does not mean they may download from them: each one is checked against its own albums.
 	 */
-	private function needsPhotoCheck(AbstractAlbum $album): bool
+	public static function needsPhotoCheck(AbstractAlbum $album): bool
 	{
 		return $album instanceof BaseSmartAlbum || $album instanceof TagAlbum || $album instanceof PersonAlbum;
 	}
@@ -296,7 +299,7 @@ abstract class BaseArchive
 	 */
 	private function toZippablePhoto(Photo $photo, AbstractAlbum $album, string $full_name_of_directory, array &$used_file_names): ?ZippablePhoto
 	{
-		if ($this->needsPhotoCheck($album) && !Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)) {
+		if (self::needsPhotoCheck($album) && !Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)) {
 			return null;
 		}
 

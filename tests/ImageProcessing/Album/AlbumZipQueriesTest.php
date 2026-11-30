@@ -244,11 +244,56 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 
 	public function testPersonAlbumDownloadSkipsPhotosTheUserMayOnlyView(): void
 	{
+		$person_album_id = $this->personAlbumWithAViewOnlyPhoto();
+
+		$zip = AssertableZipArchive::createFromResponse(
+			$this->actingAs($this->userMayUpload2)->download(album_ids: [$person_album_id])
+		);
+
+		static::assertCount(1, $zip->fileNames(), 'Only the photo the user may download belongs in the archive: ' . implode(', ', $zip->fileNames()));
+		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
+	}
+
+	public function testPersonAlbumChunkCountSkipsPhotosTheUserMayOnlyView(): void
+	{
+		$person_album_id = $this->personAlbumWithAViewOnlyPhoto();
+		Configs::set('download_archive_chunk_size', 1);
+
+		$response = $this->actingAs($this->userMayUpload2)->getJsonWithData('Zip/chunks', ['album_ids' => $person_album_id]);
+
+		Configs::set('download_archive_chunk_size', 300);
+		$this->assertOk($response);
+		// One chunk per photo the archive holds: none for the photo it skips.
+		$response->assertExactJson(['total_chunks' => 1, 'total_photos' => 1]);
+		static::assertTrue(Model::preventsLazyLoading());
+	}
+
+	/**
+	 * Uploads two photos of userMayUpload1 into album1 and returns them.
+	 *
+	 * @return Collection<int,Photo>
+	 */
+	private function uploadedPhotosInAlbum1(): Collection
+	{
+		return new Collection([
+			$this->uploadPhoto(TestConstants::SAMPLE_FILE_TRAIN_IMAGE, $this->album1->id, $this->userMayUpload1),
+			$this->uploadPhoto(TestConstants::SAMPLE_FILE_HOCHUFERWEG, $this->album1->id, $this->userMayUpload1),
+		]);
+	}
+
+	/**
+	 * A person album of userMayUpload2 holding two photos of its person: one in
+	 * an album of userMayUpload1 that userMayUpload2 may view but not download
+	 * from, and one of their own.
+	 *
+	 * @return string the person album id
+	 */
+	private function personAlbumWithAViewOnlyPhoto(): string
+	{
 		Configs::set('ai_vision_enabled', '1');
 		Configs::set('ai_vision_face_enabled', '1');
 		$person = Person::factory()->create(['name' => 'Zip', 'is_searchable' => true]);
 
-		// userMayUpload2 may view this album of userMayUpload1, but not download from it.
 		$view_only = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($view_only)->visible()->create();
 		$viewed = $this->uploadPhoto(TestConstants::SAMPLE_FILE_TRAIN_IMAGE, $view_only->id, $this->userMayUpload1);
@@ -264,25 +309,7 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($created);
 
-		$zip = AssertableZipArchive::createFromResponse(
-			$this->actingAs($this->userMayUpload2)->download(album_ids: [$created->getOriginalContent()])
-		);
-
-		static::assertCount(1, $zip->fileNames(), 'Only the photo the user may download belongs in the archive: ' . implode(', ', $zip->fileNames()));
-		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
-	}
-
-	/**
-	 * Uploads two photos of userMayUpload1 into album1 and returns them.
-	 *
-	 * @return Collection<int,Photo>
-	 */
-	private function uploadedPhotosInAlbum1(): Collection
-	{
-		return new Collection([
-			$this->uploadPhoto(TestConstants::SAMPLE_FILE_TRAIN_IMAGE, $this->album1->id, $this->userMayUpload1),
-			$this->uploadPhoto(TestConstants::SAMPLE_FILE_HOCHUFERWEG, $this->album1->id, $this->userMayUpload1),
-		]);
+		return $created->getOriginalContent();
 	}
 
 	/**
@@ -309,7 +336,8 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * The queries that fetch photo rows (not counts) while `$action` runs, without identifier quotes.
+	 * The queries that fetch photo rows (not counts) while `$action` runs, without identifier quotes:
+	 * relation queries select `photos.*`, plain model queries select `*` from `photos`.
 	 *
 	 * @return list<string>
 	 */
@@ -321,7 +349,7 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		$queries = array_map(fn (array $query) => str_replace(['"', '`'], '', $query['query']), DB::getQueryLog());
 		DB::disableQueryLog();
 
-		return array_values(array_filter($queries, fn (string $sql) => str_starts_with($sql, 'select photos.*')));
+		return array_values(array_filter($queries, fn (string $sql) => str_starts_with($sql, 'select photos.*') || str_starts_with($sql, 'select * from photos ')));
 	}
 
 	/**
