@@ -201,6 +201,24 @@ declare namespace App {
 		export type PurchasableLicenseType = "personal" | "commercial" | "extended" | "print";
 		export type PurchasableSizeVariantType = "medium" | "medium2x" | "original" | "full";
 		export type RenamerModeType = "first" | "all" | "regex" | "trim" | "strtolower" | "strtoupper" | "ucwords" | "ucfirst";
+		export type SearchModifier =
+			| "title"
+			| "description"
+			| "location"
+			| "tag"
+			| "date"
+			| "type"
+			| "ratio"
+			| "color"
+			| "colour"
+			| "make"
+			| "lens"
+			| "aperture"
+			| "iso"
+			| "shutter"
+			| "focal"
+			| "model"
+			| "rating";
 		export type SearchSortingType = "title" | "created_at" | "taken_at";
 		export type SeverityType = "emergency" | "alert" | "critical" | "error" | "warning" | "notice" | "info" | "debug";
 		export type SharedAlbumsVisibility = "show" | "separate" | "separate_shared_only" | "hide";
@@ -1185,6 +1203,10 @@ declare namespace App {
 					message: string;
 					is_read: boolean;
 					created_at: string;
+				};
+				export type ContactMessageSubmitResource = {
+					success: boolean;
+					message: string;
 				};
 				export type FaceResource = {
 					id: string;

@@ -8,6 +8,8 @@
 
 namespace App\Http\Controllers\Contact;
 
+use App\Exceptions\ConsentRequiredException;
+use App\Exceptions\IncorrectSecurityAnswerException;
 use App\Http\Requests\Contact\ContactMessagesListRequest;
 use App\Http\Requests\Contact\DeleteContactMessageRequest;
 use App\Http\Requests\Contact\StoreContactMessageRequest;
@@ -15,6 +17,7 @@ use App\Http\Requests\Contact\UpdateContactMessageRequest;
 use App\Http\Resources\Collections\ContactMessageCollectionResource;
 use App\Http\Resources\GalleryConfigs\ContactConfig;
 use App\Http\Resources\Models\ContactMessageResource;
+use App\Http\Resources\Models\ContactMessageSubmitResource;
 use App\Models\ContactMessage;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
@@ -36,23 +39,26 @@ class ContactController extends Controller
 	 *
 	 * @param StoreContactMessageRequest $request
 	 *
-	 * @return array{success:bool,message:string}
+	 * @return ContactMessageSubmitResource
+	 *
+	 * @throws IncorrectSecurityAnswerException
+	 * @throws ConsentRequiredException
 	 */
-	public function store(StoreContactMessageRequest $request): array
+	public function store(StoreContactMessageRequest $request): ContactMessageSubmitResource
 	{
 		// Validate security answer if configured
 		$security_question = $request->configs()->getValueAsString('contact_form_security_question');
 		$security_answer = $request->configs()->getValueAsString('contact_form_security_answer');
 		if ($security_question !== '' && $security_answer !== '') {
 			if (strcasecmp(trim($request->securityAnswer()), trim($security_answer)) !== 0) {
-				abort(422, 'Incorrect answer to the security question.');
+				throw new IncorrectSecurityAnswerException();
 			}
 		}
 
 		// Validate consent if configured
 		$is_consent_required = $request->configs()->getValueAsBool('contact_form_custom_consent_required');
 		if ($is_consent_required && !$request->consentAgreed()) {
-			abort(422, 'You must agree to the privacy policy.');
+			throw new ConsentRequiredException();
 		}
 
 		ContactMessage::create([
@@ -63,7 +69,7 @@ class ContactController extends Controller
 			'user_agent' => $request->userAgent(),
 		]);
 
-		return ['success' => true, 'message' => 'Thank you for your message. We will get back to you soon.'];
+		return new ContactMessageSubmitResource(success: true, message: 'Thank you for your message. We will get back to you soon.');
 	}
 
 	/**
