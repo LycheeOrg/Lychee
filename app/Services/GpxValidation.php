@@ -233,7 +233,6 @@ class GpxValidation
 			return;
 		}
 
-		// @phpstan-ignore theCodingMachineSafe.function
 		\libxml_set_external_entity_loader(null);
 	}
 
