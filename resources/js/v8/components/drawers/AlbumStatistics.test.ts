@@ -55,7 +55,7 @@ function mountDrawer(open: boolean) {
 			mocks: { $t: (key: string) => key },
 			stubs: {
 				UCard: { template: "<div><slot /></div>" },
-				TotalCard: true,
+				TotalCard: { props: ["total"], template: "<div data-total-card>{{ total.num_photos }}</div>" },
 				SizeVariantMeter: true,
 				StatTable: { props: ["value", "header"], template: '<div data-stat-table :data-header="header">{{ JSON.stringify(value) }}</div>' },
 			},
@@ -65,6 +65,38 @@ function mountDrawer(open: boolean) {
 
 function table(wrapper: ReturnType<typeof mountDrawer>, header: string): string | undefined {
 	return wrapper.find(`[data-header="gallery.album.stats.${header}"]`).element?.textContent ?? undefined;
+}
+
+type StatisticsResponse = Awaited<ReturnType<typeof PhotoChildrenV3Service.getStatistics>>;
+type TotalResponse = Awaited<ReturnType<typeof StatisticsService.getTotalAlbumSpace>>;
+
+/** The next requests of both services stay pending until their `resolve` is called. */
+function holdNextRequests() {
+	let resolveStatistics!: (lens: string) => void;
+	let resolveTotal!: (num_photos: number) => void;
+	vi.mocked(PhotoChildrenV3Service.getStatistics).mockImplementationOnce(
+		() =>
+			new Promise<StatisticsResponse>((resolve) => {
+				resolveStatistics = (lens) => resolve({ data: { ...STATISTICS, lens: { keys: [lens], counts: [1] } } } as StatisticsResponse);
+			}),
+	);
+	vi.mocked(StatisticsService.getTotalAlbumSpace).mockImplementationOnce(
+		() =>
+			new Promise<TotalResponse>((resolve) => {
+				resolveTotal = (num_photos) => resolve({ data: [{ num_photos, num_descendants: 0, size: 10 }] } as TotalResponse);
+			}),
+	);
+	return {
+		resolve: (lens: string, num_photos: number) => {
+			resolveStatistics(lens);
+			resolveTotal(num_photos);
+		},
+	};
+}
+
+async function reopen(wrapper: ReturnType<typeof mountDrawer>) {
+	await wrapper.setProps({ open: false });
+	await wrapper.setProps({ open: true });
 }
 
 describe("AlbumStatistics.vue", () => {
@@ -129,6 +161,43 @@ describe("AlbumStatistics.vue", () => {
 		await flushPromises();
 
 		expect(PhotoChildrenV3Service.getStatistics).toHaveBeenCalledTimes(2);
+	});
+
+	it("hides the previous counts while a new opening loads", async () => {
+		setup();
+		const wrapper = mountDrawer(true);
+		await flushPromises();
+		expect(wrapper.findAll("[data-stat-table]")).toHaveLength(5);
+		expect(wrapper.find("[data-total-card]").exists()).toBe(true);
+
+		const held = holdNextRequests();
+		await reopen(wrapper);
+		await flushPromises();
+
+		expect(wrapper.findAll("[data-stat-table]")).toHaveLength(0);
+		expect(wrapper.find("[data-total-card]").exists()).toBe(false);
+
+		held.resolve("New lens", 7);
+		await flushPromises();
+
+		expect(table(wrapper, "lens")).toBe(JSON.stringify([{ key: "New lens", value: 1 }]));
+		expect(wrapper.find("[data-total-card]").text()).toBe("7");
+	});
+
+	it("ignores the responses of an earlier opening", async () => {
+		setup();
+		const first = holdNextRequests();
+		const wrapper = mountDrawer(true);
+		const second = holdNextRequests();
+		await reopen(wrapper);
+
+		second.resolve("New lens", 7);
+		await flushPromises();
+		first.resolve("Old lens", 3);
+		await flushPromises();
+
+		expect(table(wrapper, "lens")).toBe(JSON.stringify([{ key: "New lens", value: 1 }]));
+		expect(wrapper.find("[data-total-card]").text()).toBe("7");
 	});
 
 	it("requests nothing outside regular albums", async () => {

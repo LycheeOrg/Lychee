@@ -46,5 +46,16 @@ _Last updated: 2026-11-30_
 
 - [x] T-122-07 – Docs: knowledge map, roadmap, drift gate in the plan.
 
+- [x] T-122-08 – Drawer tests for stale and out-of-order results, failing (S-122-16, S-122-17).  
+  _Intent:_ PR #5032 review: reopening hides the previous results; responses of an earlier opening are ignored.  
+  _Verification commands:_  
+  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts` (expected red)
+
+- [x] T-122-09 – Drawer clears results on each load and drops responses of earlier loads (FR-122-07, S-122-16, S-122-17).  
+  _Verification commands:_  
+  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
+  - `vp check --fix resources/js/v8/components/drawers/AlbumStatistics.vue resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
+  - `vp run typecheck`
+
 ## Notes / TODOs
 - `vp check --fix` must be scoped to the changed files: the repo-wide run rewrites `EmbedCodeDialog.vue`.

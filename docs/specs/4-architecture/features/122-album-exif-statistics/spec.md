@@ -34,10 +34,10 @@ The v8 album statistics drawer (`resources/js/v8/components/drawers/AlbumStatist
 | FR-122-01 | `GET /api/v3/Albums/{album_id}/Photos/statistics` returns `lens`, `shutter`, `aperture`, `iso` and `model`, each a `{ keys: string[], counts: int[] }` pair with index-aligned arrays, ordered by count descending, then key in natural order (`strnatcmp`). | 200 with the five pairs. | `album_id` must be a random ID (422 otherwise) of a regular album (404 for a tag or person album). | – | None. | Q-122-02, ADR-122-01 |
 | FR-122-02 | The counts cover the photos directly in the album (`photo_album` rows), filtered like the v3 photo listing (`ResolvesPhotoSource::resolvePhotoQuery()`): a non-admin does not count other users' photos that are not validated. Photos of sub-albums are not counted. | Only direct, visible photos are counted. | – | – | None. | Q-122-01, ADR-122-01 |
 | FR-122-03 | Only images are counted: `photos.mime_type` in `FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES`. Videos and raw files are skipped. A photo whose value for a field is `null` or empty is not counted in that field. | Videos, raw files and empty values are absent from the keys. | – | – | None. | Previous client behaviour (`getStatistics()`) |
-| FR-122-04 | Keys are formatted as `PreformattedPhotoData` formats them: shutter with `s` replaced by `sec`, aperture without `f/`, ISO through `gallery.photo.details.iso` (`ISO 100`), lens and model as stored. Raw values that format to the same key are merged into one entry. | `f/2` and `2` give one `2` entry counting both. | – | – | None. | G3 |
+| FR-122-04 | Keys are formatted as `PreformattedPhotoData` formats them: shutter with `s` replaced by `sec`, aperture without `f/`, ISO through `gallery.photo.details.iso` (`ISO 100`), lens and model as stored. Raw values that format to the same key are merged into one entry. On MySQL and MariaDB the grouping follows the column collation, so lens or model values differing only in case or trailing spaces count as one entry (accepted by the owner on PR #5032). | `f/2` and `2` give one `2` entry counting both. | – | – | None. | G3 |
 | FR-122-05 | When `display_exif_data` is off, all five pairs are empty. | 200 with empty arrays. | – | – | None. | Same gate as the v3 `details` tier |
 | FR-122-06 | Access requires the Supporter Edition (`support:se`), `features.v8`, a logged-in user, and `AlbumPolicy::CAN_ACCESS` on the album. | 200. | – | 402 without SE, 401 for a guest, 403 when `features.v8` is off or the user cannot access the album. | None. | Same rights as `Statistics::totalAlbumSpace` |
-| FR-122-07 | The v8 drawer requests the statistics and the album total each time it is opened, and nothing while it is closed. It no longer reads EXIF from `photosStore.photos` and never calls `loadPhotoDetails()`. | Tables filled from the response. | – | A failed request is reported by the global axios error handling (`axios-config.ts`), like the total request; the tables stay hidden. | None. | Bug report, ADR-122-01 |
+| FR-122-07 | The v8 drawer requests the statistics and the album total each time it is opened, and nothing while it is closed. Each opening hides the previous results until its own responses arrive, and responses of an earlier opening are ignored. It no longer reads EXIF from `photosStore.photos` and never calls `loadPhotoDetails()`. | Tables filled from the latest response. | – | A failed request is reported by the global axios error handling (`axios-config.ts`), like the total request; the tables stay hidden. | None. | Bug report, ADR-122-01 |
 | FR-122-08 | The v8 drawer shows five tables, in order: lens, shutter, aperture (keys prefixed `ƒ / `), ISO, model. The duplicated Aperture table is removed. | Five tables. | – | – | None. | G3, N-122-05 |
 
 ## Non-Functional Requirements
@@ -82,11 +82,13 @@ Drawer open on a regular album (v8, logged-in SE user). The first card (total, s
 | S-122-13 | Tag album ID: 404. Smart album ID: 422. |
 | S-122-14 | The request runs five `group by` queries. |
 | S-122-15 | v8 drawer: no request while closed; on open, statistics and total are requested and the tables show the response. |
+| S-122-16 | v8 drawer reopened: the previous tables and total are hidden until the new responses arrive. |
+| S-122-17 | v8 drawer reopened before the previous load finished: the earlier responses, arriving last, are ignored. |
 
 ## Test Strategy
 - **Models / Actions:** covered through the feature tests below.
 - **REST API (v3):** `tests/Feature_v3/Photo/PhotoStatisticsV3Test.php` (`BaseApiWithDataTest`) covers S-122-01 to S-122-14 on albums and photos it creates, so the shared fixtures stay untouched (ADR-120-02).
-- **Frontend (v8):** `resources/js/v8/components/drawers/AlbumStatistics.test.ts` (Vitest) covers S-122-15 with the service mocked.
+- **Frontend (v8):** `resources/js/v8/components/drawers/AlbumStatistics.test.ts` (Vitest) covers S-122-15 to S-122-17 with the services mocked.
 - **Docs/Contracts:** `AlbumExifStatisticsResource` and `ExifCountsResource` carry `#[TypeScript()]`; `resources/js/lychee.d.ts` is regenerated.
 
 ## Interface & Contract Catalogue

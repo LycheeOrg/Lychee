@@ -41,19 +41,30 @@ const albumStore = useAlbumStore();
 
 const exifTables = ref<ExifTables | undefined>(undefined);
 const total = ref<TotalAlbum | undefined>(undefined);
+/** Bumped by every load, so only the responses of the latest one are shown. */
+let loadGeneration = 0;
 
 function toTable(counts: App.Http.Resources.V3.ExifCountsResource, prefix: string = ""): DataForTable[] {
 	return counts.keys.map((key, i) => ({ key: prefix + key, value: counts.counts[i] }));
 }
 
+function isCurrent(generation: number, albumId: string): boolean {
+	return generation === loadGeneration && albumStore.album?.id === albumId;
+}
+
 /**
  * The EXIF counts come from the server (Feature 122, ADR-122-01): the photo
- * tiles carry no EXIF until their details are fetched one by one. Responses
- * for an album that is no longer shown are dropped.
+ * tiles carry no EXIF until their details are fetched one by one. The
+ * previous results are hidden until the new ones arrive, and responses of an
+ * earlier load or of an album no longer shown are dropped.
  */
 function load(albumId: string) {
+	const generation = ++loadGeneration;
+	exifTables.value = undefined;
+	total.value = undefined;
+
 	StatisticsService.getTotalAlbumSpace(albumId).then((response) => {
-		if (albumStore.album?.id !== albumId) {
+		if (!isCurrent(generation, albumId)) {
 			return;
 		}
 		const stats = response.data[0];
@@ -64,7 +75,7 @@ function load(albumId: string) {
 		};
 	});
 	PhotoChildrenV3Service.getStatistics(albumId).then((response) => {
-		if (albumStore.album?.id !== albumId) {
+		if (!isCurrent(generation, albumId)) {
 			return;
 		}
 		const counts = response.data;
@@ -83,6 +94,7 @@ watch(
 	[areStatisticsOpen, () => albumStore.config?.is_model_album ?? false, () => albumStore.album?.id],
 	([isOpen, isModelAlbum, albumId]) => {
 		if (!isModelAlbum || albumId === undefined) {
+			loadGeneration++;
 			exifTables.value = undefined;
 			total.value = undefined;
 			return;
