@@ -3,8 +3,9 @@ codecov:
   require_ci_to_pass: true
   notify:
     wait_for_ci: true
-    # One upload per SQLite job of the PHP test matrix: 8 suites on PHP 8.5 plus Install on PHP 8.4 (ADR-120-01).
-    after_n_builds: 9
+    # One upload per SQLite job of the PHP test matrix (ADR-120-01): 9 jobs on PHP 8.5
+    # (8 suites, ImageProcessing split in two jobs) plus Install on PHP 8.4.
+    after_n_builds: 10
 comment:
   behavior: default
   require_base: false

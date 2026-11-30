@@ -20,14 +20,18 @@ jobs:
     strategy:
       # GitHub creates the matrix jobs in key order, and the first ones created get runners first:
       # the longest suites come first so they do not wait in the queue (Feature 120, FR-120-06).
+      # Order by test-step duration measured on master, 2026-11-30.
       matrix:
         test-suite:
           - Feature_v2
+          # ImageProcessing runs as two jobs: whole, it was the longest job of the run (6 to 8 minutes).
+          # ImageProcessing-1 runs the Album and Commands tests, ImageProcessing-2 all the others (see "Apply tests").
+          - ImageProcessing-2
+          - ImageProcessing-1
           - Feature_v3
-          - AssistedVision
-          - ImageProcessing
-          - Webshop
           - Unit
+          - AssistedVision
+          - Webshop
           - Precomputing
           - Install
         php-version:
@@ -48,7 +52,9 @@ jobs:
           - php-version: 8.4
             test-suite: Webshop
           - php-version: 8.4
-            test-suite: ImageProcessing
+            test-suite: ImageProcessing-1
+          - php-version: 8.4
+            test-suite: ImageProcessing-2
           - php-version: 8.4
             test-suite: Precomputing
           - php-version: 8.4
@@ -57,8 +63,8 @@ jobs:
     services:
       # Label used to access the service container
       postgres:
-        # Docker Hub image
-        image: postgres
+        # Docker Hub image, on the PostgreSQL jobs only: the runner does not start a service whose image is empty.
+        image: ${{ matrix.sql-versions == 'postgresql' && 'postgres' || '' }}
         # Provide the password for postgres
         env:
           POSTGRES_PASSWORD: postgres
@@ -83,16 +89,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Webshop, Precomputing and Install upload no media file, so they need none of these tools.
+      # Every other suite does: an upload goes through exiftool whenever it is installed (`has_exiftool`).
       - name: Set Up Imagick, FFmpeg & Exiftools
+        if: ${{ !contains(fromJSON('["Webshop", "Precomputing", "Install"]'), matrix.test-suite) }}
         run: |
           sudo apt-get update
           sudo apt-get --fix-broken install
-          sudo apt-get -y install ffmpeg libimage-exiftool-perl ghostscript
+          sudo apt-get -y install --no-install-recommends ffmpeg libimage-exiftool-perl ghostscript
 
-      - name: setup Databases
+      - name: setup SQLite database file
+        run: touch database/database.sqlite
+
+      # The MariaDB jobs run on the MySQL server preinstalled on the runner.
+      - name: setup MySQL database
+        if: matrix.sql-versions == 'mariadb'
         run: |
           sudo service mysql start
-          touch database/database.sqlite
           mysql -uroot -proot -e 'create database homestead_test;'
 
       - name: Setup PHP Action
@@ -119,10 +132,20 @@ jobs:
           php artisan migrate
 
       # One PHPUnit process per job: the shared Feature_v2 fixtures live in the job's single database (ADR-120-02).
+      # The two ImageProcessing jobs pass the same pattern to --filter and to --exclude-filter,
+      # so every ImageProcessing test runs in exactly one of them, including tests added later.
       - name: Apply tests ${{ matrix.test-suite }}
         env:
           COVERAGE_FLAG: ${{ matrix.sql-versions != 'sqlite' && '--no-coverage' || '' }}
-        run: vendor/bin/phpunit --configuration phpunit.ci.xml --testsuite ${{ matrix.test-suite }} $COVERAGE_FLAG
+          TEST_SUITE: ${{ matrix.test-suite }}
+          IMAGE_PROCESSING_1: '^Tests\\ImageProcessing\\(Album|Commands)\\'
+        run: |
+          case "$TEST_SUITE" in
+            ImageProcessing-1) set -- --testsuite ImageProcessing --filter "$IMAGE_PROCESSING_1" ;;
+            ImageProcessing-2) set -- --testsuite ImageProcessing --exclude-filter "$IMAGE_PROCESSING_1" ;;
+            *) set -- --testsuite "$TEST_SUITE" ;;
+          esac
+          vendor/bin/phpunit --configuration phpunit.ci.xml "$@" $COVERAGE_FLAG
 
       # A coverage job without a report means the coverage driver is missing: fail instead of uploading nothing.
       - name: Check coverage report
