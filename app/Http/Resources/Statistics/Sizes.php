@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Statistics;
 
+use App\DTO\SizeVariantSpace;
 use App\Enum\SizeVariantType;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,24 +20,14 @@ class Sizes extends Data
 	public string $label;
 	public int $size;
 
-	/**
-	 * @param array{type:SizeVariantType,size:int} $sizes
-	 *
-	 * @return void
-	 */
-	public function __construct(array $sizes)
+	public function __construct(SizeVariantSpace $sizes)
 	{
-		$this->type = $sizes['type'];
-		$this->label = $sizes['type']->localization();
-		$this->size = $sizes['size'];
+		$this->type = $sizes->type;
+		$this->label = $sizes->type->localization();
+		$this->size = $sizes->size;
 	}
 
-	/**
-	 * @param array{type:SizeVariantType,size:int} $sizes
-	 *
-	 * @return Sizes
-	 */
-	public static function fromArray(array $sizes): self
+	public static function fromSizeVariantSpace(SizeVariantSpace $sizes): self
 	{
 		return new self($sizes);
 	}

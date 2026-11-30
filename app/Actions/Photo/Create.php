@@ -403,7 +403,7 @@ class Create
 		}
 
 		$spaces = (new Spaces())->getFullSpacePerUser($user->id);
-		$used = $spaces[0]['size'];
+		$used = $spaces[0]->size;
 
 		if (($user->quota_kb * 1024) <= $used + $source_file->getFilesize()) {
 			throw new QuotaExceededException();

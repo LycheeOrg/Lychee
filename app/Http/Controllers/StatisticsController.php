@@ -10,6 +10,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\Statistics\Counts;
 use App\Actions\Statistics\Spaces;
+use App\DTO\AlbumPhotoCount;
+use App\DTO\AlbumSpace;
 use App\Enum\CountType;
 use App\Http\Requests\Statistics\CountsRequest;
 use App\Http\Requests\Statistics\SpacePerAlbumRequest;
@@ -56,10 +58,7 @@ class StatisticsController extends Controller
 			album_id: $album_id,
 			owner_id: $owner_id);
 
-		/** Collection<int,array{0:array{id:string,left:int,right:int,size:int},1:array{id:string,username:string,title:string,is_nsfw:bool,left:int,right:int,num_photos:int,num_descendants:int}}> $zipped */
-		$zipped = $space_data->zip($count_data);
-
-		return $zipped->map(fn ($z) => new Album($z[0], $z[1]));
+		return self::albums($space_data, $count_data);
 	}
 
 	/**
@@ -79,10 +78,24 @@ class StatisticsController extends Controller
 		$count_data = $spaces->getTotalPhotoCountPerAlbum(
 			album_id: $album_id,
 			owner_id: $owner_id);
-		/** Collection<int,array{0:array{id:string,left:int,right:int,size:int},1:array{id:string,username:string,title:string,is_nsfw:bool,left:int,right:int,num_photos:int,num_descendants:int}}> $zipped */
-		$zipped = $space_data->zip($count_data);
 
-		return $zipped->map(fn ($z) => new Album($z[0], $z[1]));
+		return self::albums($space_data, $count_data);
+	}
+
+	/**
+	 * One entry per album of the counts, with the size of the same album id.
+	 * An album missing from the sizes reports 0 bytes.
+	 *
+	 * @param Collection<int,AlbumSpace>      $space_data
+	 * @param Collection<int,AlbumPhotoCount> $count_data
+	 *
+	 * @return Collection<int,Album>
+	 */
+	private static function albums(Collection $space_data, Collection $count_data): Collection
+	{
+		$sizes = $space_data->keyBy(fn (AlbumSpace $space) => $space->id);
+
+		return $count_data->map(fn (AlbumPhotoCount $count) => new Album($count, $sizes->get($count->id)?->size ?? 0));
 	}
 
 	/**

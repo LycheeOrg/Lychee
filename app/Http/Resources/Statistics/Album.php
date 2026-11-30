@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Statistics;
 
+use App\DTO\AlbumPhotoCount;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -25,21 +26,19 @@ class Album extends Data
 	public int $size;
 
 	/**
-	 * @param array{id:string,left:int,right:int,size:int}                                                                     $space_data
-	 * @param array{id:string,username:string,title:string,is_nsfw:bool,left:int,right:int,num_photos:int,num_descendants:int} $count_data
-	 *
-	 * @return void
+	 * @param AlbumPhotoCount $count_data the album and its number of photos
+	 * @param int             $size       bytes used by the album, matched to it by id
 	 */
-	public function __construct(array $space_data, array $count_data)
+	public function __construct(AlbumPhotoCount $count_data, int $size)
 	{
-		$this->id = $count_data['id'];
-		$this->username = $count_data['username'];
-		$this->title = $count_data['title'];
-		$this->is_nsfw = $count_data['is_nsfw'];
-		$this->left = $count_data['left'];
-		$this->right = $count_data['right'];
-		$this->num_photos = $count_data['num_photos'];
-		$this->num_descendants = $count_data['num_descendants'];
-		$this->size = $space_data['size'];
+		$this->id = $count_data->id;
+		$this->username = $count_data->username;
+		$this->title = $count_data->title;
+		$this->is_nsfw = $count_data->is_nsfw;
+		$this->left = $count_data->left;
+		$this->right = $count_data->right;
+		$this->num_photos = $count_data->num_photos;
+		$this->num_descendants = $count_data->num_descendants;
+		$this->size = $size;
 	}
 }

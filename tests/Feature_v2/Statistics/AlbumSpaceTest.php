@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Statistics;
 
 use App\Models\Configs;
+use Illuminate\Support\Facades\DB;
 use LycheeVerify\Http\Middleware\VerifySupporterStatus;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -57,5 +58,40 @@ class AlbumSpaceTest extends BaseApiWithDataTest
 		$response = $this->withoutMiddleware(VerifySupporterStatus::class)->actingAs($this->admin)->getJson('Statistics::albumSpace');
 		$this->assertOk($response);
 		self::assertCount(8, $response->json());
+	}
+
+	public function testEachAlbumGetsTheSizeOfItsOwnId(): void
+	{
+		$this->setAlbumSize($this->album1->id, 1000);
+		$this->setAlbumSize($this->subAlbum1->id, 2000);
+
+		$response = $this->withoutMiddleware(VerifySupporterStatus::class)->actingAs($this->userMayUpload1)->getJson('Statistics::albumSpace');
+		$this->assertOk($response);
+		$sizes = array_column($response->json(), 'size', 'id');
+		self::assertSame(1000, $sizes[$this->album1->id]);
+		self::assertSame(2000, $sizes[$this->subAlbum1->id]);
+
+		$response = $this->withoutMiddleware(VerifySupporterStatus::class)->actingAs($this->userMayUpload1)->getJson('Statistics::totalAlbumSpace');
+		$this->assertOk($response);
+		$sizes = array_column($response->json(), 'size', 'id');
+		self::assertSame(3000, $sizes[$this->album1->id]);
+		self::assertSame(2000, $sizes[$this->subAlbum1->id]);
+	}
+
+	private function setAlbumSize(string $album_id, int $size): void
+	{
+		DB::table('album_size_statistics')->updateOrInsert(
+			['album_id' => $album_id],
+			[
+				'size_raw' => 0,
+				'size_thumb' => 0,
+				'size_thumb2x' => 0,
+				'size_small' => 0,
+				'size_small2x' => 0,
+				'size_medium' => 0,
+				'size_medium2x' => 0,
+				'size_original' => $size,
+			],
+		);
 	}
 }
