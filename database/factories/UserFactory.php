@@ -44,6 +44,7 @@ class UserFactory extends Factory
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'email' => $this->faker->unique()->email(),
 			'token' => null,
 			'is_ldap' => false,

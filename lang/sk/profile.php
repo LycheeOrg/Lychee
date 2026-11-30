@@ -57,6 +57,15 @@ return [
         'warning' => 'Tento token sa už znova nezobrazí. Skopírujte si ho a uschovajte na bezpečnom mieste.',
         'reset' => 'Obnoviť token',
         'create' => 'Vytvoriť nový token',
+        'mcp' => [
+            'title' => 'MCP server',
+            'description' => 'Pripojte AI asistentov (Claude Code, Cursor, VS Code…) pomocou tejto URL a svojho API tokenu.',
+            'url' => 'URL MCP servera',
+            'config' => 'Konfigurácia klienta',
+            'no_token' => 'Najprv vytvorte token: konfigurácia ho potrebuje.',
+            'copy' => 'Kopírovať',
+            'copied' => 'Skopírované do schránky.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

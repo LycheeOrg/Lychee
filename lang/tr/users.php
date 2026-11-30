@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Seçildiğinde kullanıcı profilini (kullanıcı adı, parola) değiştirebilir.',
     'share_rights' => 'Seçildiğinde kullanıcı albümlerini diğer kullanıcılarla paylaşabilir ve herkese açık yapabilir.',
     'content_rights' => 'Seçildiğinde kullanıcı kendi içeriğini düzenleyebilir, taşıyabilir ve silebilir.',
+    'mcp_rights' => 'Seçildiğinde kullanıcı, MCP sunucusu üzerinden yapay zekâ asistanlarını bağlayabilir.',
     'upload_trust_level' => 'Yükleme güven düzeyi — yüklemelerin hemen herkese açık olup olmayacağını belirler.',
 
     'quota' => 'Ayarlandığında kullanıcının resimler için bir alan kotası olur (kB cinsinden).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Kullanıcı profilini (kullanıcı adı, parola) değiştirebilir.',
         'share_rights' => 'Kullanıcı albümlerini paylaşabilir.',
         'content_rights' => 'Kullanıcı kendi içeriğini düzenleyebilir, taşıyabilir ve silebilir.',
+        'mcp_rights' => 'Kullanıcı MCP sunucusunu (yapay zekâ asistanları) kullanabilir.',
         'admin_rights' => 'Kullanıcının yönetici hakları var.',
         'upload_trust_level' => 'Yükleme güven düzeyi',
         'upload_trust_level_check' => 'Denetle – yüklemeler herkese açık olmadan önce yönetici onayı gerektirir.',

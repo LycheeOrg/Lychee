@@ -57,6 +57,15 @@ return [
         'warning' => '此令牌不会再次显示。请复制并将其保存在安全的地方。',
         'reset' => '重置令牌',
         'create' => '创建新令牌',
+        'mcp' => [
+            'title' => 'MCP 服务器',
+            'description' => '使用此 URL 和您的 API 令牌连接 AI 助手（Claude Code、Cursor、VS Code 等）。',
+            'url' => 'MCP 服务器 URL',
+            'config' => '客户端配置',
+            'no_token' => '请先创建令牌：配置需要它。',
+            'copy' => '复制',
+            'copied' => '已复制到剪贴板。',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

@@ -10,11 +10,13 @@ namespace App\Actions\Photo;
 
 use App\Events\PhotoRatingChanged;
 use App\Exceptions\ConflictingPropertyException;
+use App\Jobs\EmbedMetadataJob;
 use App\Jobs\RecomputePhotoBucketsJob;
 use App\Models\Photo;
 use App\Models\PhotoRating;
 use App\Models\Statistics;
 use App\Models\User;
+use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 
 class Rating
@@ -121,6 +123,12 @@ class Rating
 			RecomputePhotoBucketsJob::dispatchIf($rating_avg_changed, $photo->id);
 
 			PhotoRatingChanged::dispatch($photo->id);
+
+			// Only the photo owner's own rating gets embedded into the file —
+			// EXIF/XMP has room for exactly one "Rating" value, and only the
+			// owner's opinion is authoritative for what gets embedded.
+			$should_embed = $user->id === $photo->owner_id && resolve(ConfigManager::class)->getValueAsBool('embed_metadata_in_files_enabled');
+			EmbedMetadataJob::dispatchIf($should_embed, $photo);
 
 			return $photo;
 		} catch (\Throwable $e) {

@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Ak je zaškrtnuté, používateľ môže upravovať svoj profil (používateľské meno, heslo).',
     'share_rights' => 'Ak je vybraté, používateľ môže zdieľať svoje albumy s ostatnými používateľmi a zverejňovať ich.',
     'content_rights' => 'Ak je vybraté, používateľ môže upravovať, presúvať a mazať vlastný obsah.',
+    'mcp_rights' => 'Ak je označené, používateľ môže pripojiť AI asistentov cez MCP server.',
     'upload_trust_level' => 'Úroveň dôvery pri nahrávaní — určuje, či sú nahrané súbory hneď verejné.',
 
     'quota' => 'Ak je nastavené, používateľ má kvótu úložiska pre obrázky (v kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Používateľ môže upravovať svoj profil (používateľské meno, heslo).',
         'share_rights' => 'Používateľ môže zdieľať svoje albumy.',
         'content_rights' => 'Používateľ môže upravovať, presúvať a mazať vlastný obsah.',
+        'mcp_rights' => 'Používateľ môže používať MCP server (AI asistenti).',
         'admin_rights' => 'Používateľ má administrátorské práva.',
         'upload_trust_level' => 'Úroveň dôvery pri nahrávaní',
         'upload_trust_level_check' => 'Kontrola – nahrané súbory pred zverejnením vyžadujú schválenie administrátorom.',

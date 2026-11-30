@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+namespace App\Mcp\Tools;
+
+use App\Actions\Photo\SetHighlighted;
+use App\Http\Requests\Photo\SetPhotosHighlightedRequest;
+use App\Mcp\Support\RequestBridge;
+use App\Models\Photo;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+
+/**
+ * `set_photo_highlighted`, as `POST /api/v2/Photo::highlight`.
+ */
+#[IsIdempotent]
+class SetPhotoHighlightedTool extends BaseTool
+{
+	protected string $name = 'set_photo_highlighted';
+
+	protected string $description = 'Highlight photos (they appear in the "highlighted" smart album) or remove the highlight.';
+
+	public function schema(JsonSchema $schema): array
+	{
+		return [
+			'photo_ids' => $schema->array()->items($schema->string())->min(1)->required()->description('Photo ids.'),
+			'is_highlighted' => $schema->boolean()->required()->description('true to highlight, false to remove the highlight.'),
+		];
+	}
+
+	protected function run(Request $request): ResponseFactory
+	{
+		$highlight_request = RequestBridge::resolve(SetPhotosHighlightedRequest::class, $request->all());
+		resolve(SetHighlighted::class)->do($highlight_request->photos(), $highlight_request->isHighlighted());
+
+		return Response::structured([
+			'photo_ids' => $highlight_request->photos()->map(fn (Photo $photo): string => $photo->id)->values()->all(),
+			'is_highlighted' => $highlight_request->isHighlighted(),
+		]);
+	}
+}

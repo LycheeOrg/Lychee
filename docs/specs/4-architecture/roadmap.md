@@ -7,6 +7,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
 | 122 | [Album EXIF Statistics](features/122-album-exif-statistics/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, v8 drawer, docs); awaiting commit and PR. |
+| 125 | [MCP Server](features/125-mcp-server/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, 15 tools, `may_use_mcp` right, v8 token dialog, ADR-125-01/02); I12 follow-up done: standalone `Mcp` test suite, read tools on the v3 listing API (MCP needs v8, Q-125-09 … 11); awaiting commit and PR. |
 
 ## Paused Features
 

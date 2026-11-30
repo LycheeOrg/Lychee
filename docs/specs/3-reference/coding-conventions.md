@@ -291,6 +291,7 @@ The frontend has two trees. **v8** is everything under `resources/js/v8/`. **v7*
   ```
 
 - **v3 feature tests:** Tests in `tests/Feature_v3/` directory must extend from `Tests\Feature_v3\Base\BaseApiWithDataTest`.
+- **MCP server tests:** the `Mcp` suite (`tests/Mcp/`, Feature 125) is separate from the REST suites. Tests calling `POST /mcp` extend `Tests\Mcp\Base\BaseMcpTest` (shared Feature_v2 fixtures, `features.mcp` on, JSON-RPC helpers); unit tests of the MCP classes live in `tests/Mcp/Unit/` and extend `AbstractTestCase`. REST tests of MCP-related fields (user rights, `Auth::user`) stay in the REST suites.
 
 ### Database Testing
 

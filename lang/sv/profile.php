@@ -57,6 +57,15 @@ return [
         'warning' => 'Denna token kommer inte att visas igen. Kopiera den och förvara den på ett säkert ställe.',
         'reset' => 'Återställ token',
         'create' => 'Skapa en ny token',
+        'mcp' => [
+            'title' => 'MCP-server',
+            'description' => 'Anslut AI-assistenter (Claude Code, Cursor, VS Code…) med den här URL:en och din API-token.',
+            'url' => 'MCP-serverns URL',
+            'config' => 'Klientkonfiguration',
+            'no_token' => 'Skapa en token först: konfigurationen behöver den.',
+            'copy' => 'Kopiera',
+            'copied' => 'Kopierat till urklipp.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

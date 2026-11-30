@@ -57,6 +57,15 @@ return [
         'warning' => 'Token này sẽ không được hiển thị lại. Hãy sao chép và lưu ở nơi an toàn.',
         'reset' => 'Đặt lại token',
         'create' => 'Tạo token mới',
+        'mcp' => [
+            'title' => 'Máy chủ MCP',
+            'description' => 'Kết nối trợ lý AI (Claude Code, Cursor, VS Code…) bằng URL này và token API của bạn.',
+            'url' => 'URL máy chủ MCP',
+            'config' => 'Cấu hình máy khách',
+            'no_token' => 'Hãy tạo token trước: cấu hình cần đến nó.',
+            'copy' => 'Sao chép',
+            'copied' => 'Đã sao chép vào bảng nhớ tạm.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

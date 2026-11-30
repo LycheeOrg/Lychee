@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Pokud vybráno, uživatel může měnit svůj profil (přihlašovací jméno, heslo).',
     'share_rights' => 'Je-li vybráno, uživatel může sdílet svá alba s ostatními uživateli a zveřejňovat je.',
     'content_rights' => 'Je-li vybráno, uživatel může upravovat, přesouvat a mazat vlastní obsah.',
+    'mcp_rights' => 'Pokud je zaškrtnuto, uživatel může připojit AI asistenty přes MCP server.',
     'upload_trust_level' => 'Úroveň důvěryhodnosti při nahrávání — určuje, jestli je nahraný obsah okamžitě zveřejněný.',
 
     'quota' => 'Pokud nastaveno, určuje limit objemu nahraných fotografií (v kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Uživatel může měnit svůj profil (přihlašovací jméno, heslo).',
         'share_rights' => 'Uživatel může sdílet svá alba.',
         'content_rights' => 'Uživatel může upravovat, přesouvat a mazat vlastní obsah.',
+        'mcp_rights' => 'Uživatel může používat MCP server (AI asistenti).',
         'admin_rights' => 'Uživatel má práva administrátora.',
         'upload_trust_level' => 'Úroveň důvěry při nahrávání',
         'upload_trust_level_check' => 'Kontrola – nahraný obsah vyžaduje schválení administrátora.',

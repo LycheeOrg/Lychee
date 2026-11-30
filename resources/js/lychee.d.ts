@@ -1566,6 +1566,7 @@ declare namespace App {
 					may_upload: boolean;
 					may_share: boolean;
 					may_edit: boolean;
+					may_use_mcp: boolean;
 					may_edit_own_settings: boolean;
 					is_owner: boolean;
 					upload_trust_level: App.Enum.UserUploadTrustLevel;
@@ -1588,6 +1589,7 @@ declare namespace App {
 					is_ldap: boolean;
 					may_administrate: boolean;
 					shared_albums_visibility: App.Enum.UserSharedAlbumsVisibility;
+					mcp_url: string | null;
 				};
 				export type WebAuthnResource = {
 					id: string;

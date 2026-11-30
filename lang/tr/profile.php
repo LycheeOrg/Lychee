@@ -57,6 +57,15 @@ return [
         'warning' => 'Bu token bir daha gösterilmeyecek. Kopyalayın ve güvenli bir yerde saklayın.',
         'reset' => 'Token\'ı sıfırla',
         'create' => 'Yeni bir token oluştur',
+        'mcp' => [
+            'title' => 'MCP sunucusu',
+            'description' => 'Yapay zekâ asistanlarını (Claude Code, Cursor, VS Code…) bu URL ve API belirtecinizle bağlayın.',
+            'url' => 'MCP sunucusu URL\'si',
+            'config' => 'İstemci yapılandırması',
+            'no_token' => 'Önce bir belirteç oluşturun: yapılandırma için gereklidir.',
+            'copy' => 'Kopyala',
+            'copied' => 'Panoya kopyalandı.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',
