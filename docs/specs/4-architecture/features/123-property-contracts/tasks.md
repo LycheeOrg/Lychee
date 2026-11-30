@@ -1,6 +1,6 @@
 # Feature 123 Tasks – Property Contracts
 
-_Status: In progress_  
+_Status: Complete_  
 _Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -81,9 +81,10 @@ _Last updated: 2026-11-30_
   _Notes:_ `MetaTest` needs rewriting first: Mockery 1.6.15 cannot mock an interface that declares properties (fatal error), so the 4 `Mockery::mock(AbstractAlbum::class)` become `$this->createStub(AbstractAlbum::class)` with `PropertyHook::get('title')`, and the `get_photos` stubs go. Its `Album` mocks stub `get_title()`; with the hook, `title` reads `getAttribute()`, so stub that or use a real `Album` (plan, Assumptions & Risks).  
   2026-11-30. The interface declares `id`, `title` and `thumb` and keeps `get_photos()` (Q-123-06). `HasAbstractAlbumProperties` holds the hooks, with the unsaved-album check on `id` and `title` and a hook-free `__sleep()` (Q-123-06 D). `BaseSmartAlbum` declares `public protected(set)` `id` and `title`, and a `thumb` hook caching `computeThumb()` (the former `getThumbAttribute()`). 66 `get_id()`, `get_title()` and `get_thumb()` calls rewritten in 29 files. PHPStan found the reads that relied on a nullable value: `?->id ?? 'root'` in `MapListingController` (3), `?->title ??` in `ProcessImageJob`, `->title ??` in `OrderItemFactory`. The first run found three Laravel paths that read the hooks on albums that are not saved (Q-123-06): `BelongsTo` constraints while a fresh album resolves `base_class`, `Model::__sleep()` through `get_object_vars()` (including the `thumb` relation, which broke the shared test fixtures), and `Mockery::mock(BaseAlbum::class)` in `UnlockWithPasswordTest` (now mocks `Album`). `MetaTest`: 4 interface mocks became `createStub()` with `PropertyHook::get('title')`, `get_title` stubs became `getAttribute('title')`, and the header case stubs `getAttribute('id')`. `AbstractAlbumPropertiesTest` gained `testSerializeDoesNotRunTheHooks`, and its fresh-album test now pins the `''` and the `FailedModelAssumptionException` (S-123-10). `app/SmartAlbums/README.md` and two doc references updated. php-cs-fixer clean, `make phpstan` clean. Tests: `AbstractAlbumPropertiesTest`, `MetaTest`, `RatingSmartAlbumsTest`, `UnlockWithPasswordTest`, `RequestContractsTest` (75 passed after restoring `get_photos()`); `Tests\Unit\` (1737 passed, 3 local-only `SafeZipExtractorTest`); Feature_v2 `Album|Photo|Search|Timeline|Gallery|SmartAlbums|Tags|Map|Frame|Embed|Maintenance|BulkAlbumEdit|MoveGrant|Statistics|Metrics|Admin|Sitemap|RssTest|PagesTest|LandingTest|TrustLevel|Renamer` (1005 passed); Feature_v3 `Album|Photo|Search|Timeline|Gallery|Map|Frame|Maintenance|Tags|Flow|ClientCache|Insights|GalleryPassword|Moderation|Metrics` (832 passed); `Webshop|AssistedVision|Precomputing` (1253 passed); `ImageProcessing` (383 passed, the 3 known local-only failures).
 
-- [ ] T-123-12 – Docs and drift gate.  
+- [x] T-123-12 – Docs and drift gate.  
   _Intent:_ coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate in plan.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix --dry-run`, `make phpstan`.
+  _Notes:_ 2026-11-30. Coding conventions (request values are properties, `AbstractAlbum` properties, test doubles), knowledge map (request contracts, `AbstractAlbum` properties), `app/SmartAlbums/README.md` (done in T-123-11), roadmap. Drift gate recorded in plan.md: all FR and NFR PASS, NFR-123-04 with a note (receiver-scoped textual rewrite). `vendor/bin/php-cs-fixer fix --dry-run` 0 files, `make phpstan` clean, `RequestContractsTest` and `AbstractAlbumPropertiesTest` green (11 passed).
 
 ## Notes / TODOs
 

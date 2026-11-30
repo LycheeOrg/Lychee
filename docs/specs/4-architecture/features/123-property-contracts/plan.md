@@ -44,6 +44,24 @@ The request contracts and `AbstractAlbum` use PHP 8.4 interface properties (ADR-
 
 Run after T-123-12: check FR-123-01..11 against the code and tests (traceability table below), re-run `make phpstan`, `vendor/bin/php-cs-fixer fix --dry-run` and the test classes listed in tasks.md, and record the result in this section.
 
+Completed 2026-11-30 by the agent (T-123-12); owner to acknowledge. Commits `1d49825e0` to `3517828a2` plus the T-123-12 docs commit.
+
+- FR-123-01, FR-123-02: PASS. `RequestContractsTest` is green: every `Has*` contract declares public get-only properties and no method, except `HasVisitorId` (Q-123-05, exempted by name, and a stale entry would fail); every concrete request exposes its contract properties as `public` and `protected(set)`; `Traits/` holds exactly the 6 behaviour traits.
+- FR-123-03: PASS. Names are the backing-field names; the one rename, `$order` → `$basket`, covers the 11 basket and checkout requests and `HasBasketTrait`.
+- FR-123-04, FR-123-05: PASS. PHP loads the `HasAbstractAlbum` → `HasAlbum` hierarchy. `FinalizeRequest` and `CancelRequest` narrow `$basket` to `Order`, and `GetBasketRequest` keeps `?Order` (spec A.1 corrected). `@implements HasAlbums<Album>` holds under `make phpstan`.
+- FR-123-06: PASS, as amended by Q-123-05. `$basket` and `$viewport` are properties, and `visitorId()` is unchanged.
+- FR-123-07, FR-123-11: PASS, as amended by Q-123-06 D. `AbstractAlbumPropertiesTest` (8 tests) is green: values for the 3 Eloquent kinds and a smart album, `''` for an unsaved album and `FailedModelAssumptionException` for a saved one without a value, Eloquent behaviour unchanged, and the serialization round-trip. `get_photos()` stays.
+- FR-123-08: PASS. A grep for the 59 removed getter names called on `$request`, and for `->get_id()`, `->get_title()`, `->get_thumb()`, in `app/` and `tests/` finds nothing. No alias was kept.
+- FR-123-09: PASS. Audit in spec A.5, unchanged; the Feature tests of the touched controllers pass without assertion edits.
+- FR-123-10: PASS. `HasTerms.php` deleted; the 54 approved paths are all gone and nothing else was deleted.
+- NFR-123-01: PASS. The Feature_v2 and Feature_v3 classes run in each increment pass without assertion edits. Test changes were limited to test doubles (`AuthControllerTest`, `MetaTest`, `UnlockWithPasswordTest`).
+- NFR-123-02: PASS. `make phpstan` clean at level 4; `vendor/bin/php-cs-fixer fix --dry-run` finds 0 of 3135 files; the feature diff adds no `@phpstan-ignore` and no baseline entry.
+- NFR-123-03: PASS. `composer.json`, `composer.lock` and `phpstan.neon` are unchanged.
+- NFR-123-04: PASS WITH NOTE. The rewrite was textual, not type-driven: the codemod (I3) rewrote only `$request-><getter>()` and, inside `app/Http/Requests`, `$this-><getter>()`. That never matches a model receiver, which is the concern NFR-123-04 states. PHPStan, the leftover grep and the test runs confirmed it. The `AbstractAlbum` rewrite matched `->get_id()`, `->get_title()` and `->get_thumb()`, names unique to `AbstractAlbum`. Rector was not needed.
+- NFR-123-05: PASS. One increment per family (I4–I8), each green and committed separately.
+- NFR-123-06: PASS. The feature diff has no PHP 8.5+ construct.
+- Known local-only failures, outside this feature: `ImportFromServerBrowseTest` (empty untracked `tests/Frontend`), and `PhotoZipUploadTest` and `SafeZipExtractorTest` (local PHP 8.6 runtime; pass with `php8.4`).
+
 ## Increment Map
 
 1. **I1 – Docs and analysis gate** (T-123-01)
