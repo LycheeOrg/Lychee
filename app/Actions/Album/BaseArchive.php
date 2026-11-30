@@ -17,6 +17,7 @@ use App\Exceptions\Handler;
 use App\Exceptions\Internal\FrameworkException;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Models\Album;
+use App\Models\PersonAlbum;
 use App\Models\Photo;
 use App\Models\TagAlbum;
 use App\Policies\AlbumPolicy;
@@ -277,12 +278,12 @@ abstract class BaseArchive
 	}
 
 	/**
-	 * Photos in smart and tag albums may come from albums the user cannot download from:
-	 * each one is checked against its own albums.
+	 * Photos in smart, tag and person albums are gathered from albums the user can see,
+	 * which does not mean they may download from them: each one is checked against its own albums.
 	 */
 	private function needsPhotoCheck(AbstractAlbum $album): bool
 	{
-		return $album instanceof BaseSmartAlbum || $album instanceof TagAlbum;
+		return $album instanceof BaseSmartAlbum || $album instanceof TagAlbum || $album instanceof PersonAlbum;
 	}
 
 	/**

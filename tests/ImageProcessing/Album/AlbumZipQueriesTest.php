@@ -242,6 +242,36 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
 	}
 
+	public function testPersonAlbumDownloadSkipsPhotosTheUserMayOnlyView(): void
+	{
+		Configs::set('ai_vision_enabled', '1');
+		Configs::set('ai_vision_face_enabled', '1');
+		$person = Person::factory()->create(['name' => 'Zip', 'is_searchable' => true]);
+
+		// userMayUpload2 may view this album of userMayUpload1, but not download from it.
+		$view_only = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($view_only)->visible()->create();
+		$viewed = $this->uploadPhoto(TestConstants::SAMPLE_FILE_TRAIN_IMAGE, $view_only->id, $this->userMayUpload1);
+		$own = $this->uploadPhoto(TestConstants::SAMPLE_FILE_HOCHUFERWEG, $this->album2->id, $this->userMayUpload2);
+		foreach ([$viewed, $own] as $photo) {
+			Face::factory()->for_photo($photo)->for_person($person)->create();
+		}
+
+		$created = $this->actingAs($this->userMayUpload2)->postJson('PersonAlbum', [
+			'title' => 'zip_person_album',
+			'persons' => [$person->id],
+			'is_and' => false,
+		]);
+		$this->assertOk($created);
+
+		$zip = AssertableZipArchive::createFromResponse(
+			$this->actingAs($this->userMayUpload2)->download(album_ids: [$created->getOriginalContent()])
+		);
+
+		static::assertCount(1, $zip->fileNames(), 'Only the photo the user may download belongs in the archive: ' . implode(', ', $zip->fileNames()));
+		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
+	}
+
 	/**
 	 * Uploads two photos of userMayUpload1 into album1 and returns them.
 	 *
