@@ -42,8 +42,8 @@ class FaceDetectionController extends Controller
 	/** @var int Maximum accepted size (in bytes) of a decoded face crop. */
 	private const MAX_CROP_BYTES = 1048576;
 
-	/** @var int[] Image types accepted for a face crop. */
-	private const ALLOWED_CROP_TYPES = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
+	/** @var string[] MIME types accepted for a face crop. */
+	private const ALLOWED_CROP_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 
 	/**
 	 * Trigger face detection for specific photos or all photos in an album.
@@ -258,9 +258,9 @@ class FaceDetectionController extends Controller
 			if (isset($face_data['crop']) && $face_data['crop'] !== '') {
 				try {
 					$decoded = base64_decode($face_data['crop'], true);
-					$crop_info = strlen($decoded) <= self::MAX_CROP_BYTES ? @getimagesizefromstring($decoded) : false;
-					if ($crop_info === false || !in_array($crop_info[2], self::ALLOWED_CROP_TYPES, true)
-						|| Storage::disk('images')->put($crop_path, $decoded) !== true) {
+					$is_valid_crop = strlen($decoded) <= self::MAX_CROP_BYTES &&
+						in_array((new \finfo(FILEINFO_MIME_TYPE))->buffer($decoded), self::ALLOWED_CROP_MIMES, true);
+					if (!$is_valid_crop || Storage::disk('images')->put($crop_path, $decoded) !== true) {
 						$tok = null;
 					}
 				} catch (MiscException) {

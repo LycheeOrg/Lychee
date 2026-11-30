@@ -22,6 +22,8 @@ use Safe\Exceptions\PcreException;
 use Safe\Exceptions\UrlException;
 use function Safe\fclose;
 use function Safe\fopen;
+use function Safe\fread;
+use function Safe\fwrite;
 use function Safe\mime_content_type;
 use function Safe\parse_url;
 use function Safe\preg_match;
@@ -213,9 +215,6 @@ final class DownloadedFile extends TemporaryLocalFile
 		$total = 0;
 		while (!feof($source)) {
 			$chunk = fread($source, 8192);
-			if ($chunk === false) {
-				throw new MediaFileOperationException('Could not read the downloaded data.');
-			}
 			$total += strlen($chunk);
 			if ($total > self::MAX_DOWNLOAD_SIZE) {
 				throw new MediaFileOperationException('The remote file is too large.');
