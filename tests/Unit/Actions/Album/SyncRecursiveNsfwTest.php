@@ -14,6 +14,7 @@
 namespace Tests\Unit\Actions\Album;
 
 use App\Actions\Album\SyncRecursiveNsfw;
+use App\DTO\NestedSetRange;
 use Tests\AbstractTestCase;
 
 /**
@@ -23,26 +24,36 @@ class SyncRecursiveNsfwTest extends AbstractTestCase
 {
 	public function testNoRanges(): void
 	{
-		self::assertSame([], SyncRecursiveNsfw::outermostRanges([]));
+		self::assertEquals([], SyncRecursiveNsfw::outermostRanges([]));
 	}
 
 	public function testDisjointRangesAreKept(): void
 	{
-		self::assertSame([[1, 4], [5, 8]], SyncRecursiveNsfw::outermostRanges([[1, 4], [5, 8]]));
+		self::assertEquals(self::ranges([1, 4], [5, 8]), SyncRecursiveNsfw::outermostRanges(self::ranges([1, 4], [5, 8])));
 	}
 
 	public function testNestedRangesCollapseIntoTheOutermost(): void
 	{
-		self::assertSame([[1, 10]], SyncRecursiveNsfw::outermostRanges([[1, 10], [2, 3], [4, 9], [5, 6]]));
+		self::assertEquals(self::ranges([1, 10]), SyncRecursiveNsfw::outermostRanges(self::ranges([1, 10], [2, 3], [4, 9], [5, 6])));
 	}
 
 	public function testRangeAfterANestedOneIsKept(): void
 	{
-		self::assertSame([[1, 4], [5, 6]], SyncRecursiveNsfw::outermostRanges([[1, 4], [2, 3], [5, 6]]));
+		self::assertEquals(self::ranges([1, 4], [5, 6]), SyncRecursiveNsfw::outermostRanges(self::ranges([1, 4], [2, 3], [5, 6])));
 	}
 
 	public function testUnsortedInput(): void
 	{
-		self::assertSame([[1, 10], [11, 12]], SyncRecursiveNsfw::outermostRanges([[5, 6], [11, 12], [1, 10]]));
+		self::assertEquals(self::ranges([1, 10], [11, 12]), SyncRecursiveNsfw::outermostRanges(self::ranges([5, 6], [11, 12], [1, 10])));
+	}
+
+	/**
+	 * @param array{0:int,1:int} ...$pairs `[_lft, _rgt]` pairs
+	 *
+	 * @return NestedSetRange[]
+	 */
+	private static function ranges(array ...$pairs): array
+	{
+		return array_map(fn (array $pair) => new NestedSetRange($pair[0], $pair[1]), $pairs);
 	}
 }

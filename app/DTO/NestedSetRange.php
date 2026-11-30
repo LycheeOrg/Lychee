@@ -6,13 +6,13 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-namespace App\DTO\Delete;
+namespace App\DTO;
 
 /**
- * The nested set bounds of a deleted album: the gap to be closed in the tree
- * once the album rows are gone.
+ * The `_lft` and `_rgt` bounds of an album in the nested set: the range that
+ * holds the album and all its descendants.
  */
-final class TreeGap
+final class NestedSetRange
 {
 	public function __construct(
 		public readonly int $lft,
