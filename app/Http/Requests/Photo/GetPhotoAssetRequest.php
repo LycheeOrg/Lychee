@@ -155,7 +155,7 @@ class GetPhotoAssetRequest extends BaseApiRequest
 			return true;
 		}
 
-		if ($album instanceof BaseSmartAlbum && $this->isComputedAlbumThumb($album->get_id())) {
+		if ($album instanceof BaseSmartAlbum && $this->isComputedAlbumThumb($album->id)) {
 			return true;
 		}
 

@@ -11,6 +11,7 @@ Open questions for [Feature 123](spec.md). Log every high- and medium-impact que
 | ~~Q-123-03~~ | 123 | Medium | Approve deleting the 53 pure-getter traits and `HasTerms.php` at the exact paths listed in plan.md "Files to delete": approve all (A); approve, but delete only at the end in one increment (B); keep the files for now (C) | Resolved (A, owner 2026-11-30, plan "Files to delete") | 2026-11-30 | 2026-11-30 |
 | Q-123-04 | 123 | Medium | Request getters that no contract declares (90 trivial getters, 74 names, 54 requests, 117 call sites): convert them in Feature 123 as an extra increment (A); separate feature after 123 (B); keep them as methods (C) | Open | 2026-11-30 | 2026-11-30 |
 | ~~Q-123-05~~ | 123 | Medium | `HasVisitorIdTrait` is also used by 3 controllers (plus an unused `use` in `AlbumController`), so the spec's hook on the request's own `ip()` cannot serve them: one hook on the current request (`request()`) for requests and controllers (A); hook on `$this` in requests, controllers compute the id through a shared static helper (B); hook on `$this` in requests, controllers keep a `visitorId()` method (C) | Resolved (owner 2026-11-30: none of the options; `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()`, spec FR-123-01, FR-123-06, S-123-07, ADR-123-01) | 2026-11-30 | 2026-11-30 |
+| ~~Q-123-06~~ | 123 | High | The `id`/`title` hooks on Eloquent albums throw where Laravel reads an unset album: `BelongsTo` building `base_class()` on a fresh album, and `Model::__sleep()` (its `get_object_vars()` runs the hooks) on the blank album a `BelongsToMany` pivot keeps. A check in the getter (`''` while unsaved, throw when saved) plus a hook-free `__sleep()` (D, recommended); a constraint-free `base_class()` for fresh albums plus the hook-free `__sleep()` (A); `@property-read` on the interface, which PHPStan ignores (B, not viable); keep `get_id()`/`get_title()`/`get_thumb()` (C). `get_photos()` stays in every option | Resolved (D, owner 2026-11-30, spec G4, FR-123-07, FR-123-11, S-123-10, S-123-11, ADR-123-01) | 2026-11-30 | 2026-11-30 |
 
 ## Question Details
 
@@ -101,3 +102,39 @@ Owner selected A on 2026-11-30: all 54 paths approved; each family increment (I4
 - Cons: two names and two copies of the hash expression for one value. They can drift apart, and metrics would then count one visitor twice.
 
 Owner answered on 2026-11-30: "This one stays as a trait and not a property hook." None of the options: `HasVisitorIdTrait` keeps `visitorId()` and the `HasVisitorId` contract keeps the method, the one contract `RequestContractsTest` exempts by name. Normative outcome: spec FR-123-01, FR-123-06, S-123-07, ADR-123-01 decision 2.
+
+### ~~Q-123-06~~ — Eloquent internals that read an unset `id` through the hook
+
+**Context.** Found on 2026-11-30 while implementing T-123-11. ADR-123-01 rests on probe A.6, which used a plain model. Two Laravel paths read `id` on an album where it is not set, and the hook's `string` type then throws a `TypeError` where the magic getter returned `null`:
+
+1. Creating an album. `fill()` and `setAttribute()` in `ForwardsToParentImplementation` build the `base_class` relation of a fresh album to get its related class. Constructing `belongsTo(BaseAlbumImpl::class, 'id', 'id')` adds constraints, and `BelongsTo::getForeignKeyFrom()` reads `$album->id`. Every `new Album()` followed by an attribute write fails, including `Create::create()` and every album factory.
+2. Serialising a photo with its albums loaded. A `BelongsToMany` pivot keeps a blank `new Album()` as `pivotRelated`. `Model::__sleep()` calls `get_object_vars()`, which runs every get hook, before Laravel drops the hooked properties from the list. The shared test fixtures `serialize()` such photos, so almost every Feature test fails. `serialize(new Album())` fails the same way. Production code does not `serialize()` models today: queued jobs go through `SerializesModels`, and the caches hold DTOs.
+
+No other read was found: PHPStan is clean, and the broad test run is pending.
+
+Owner remark (2026-11-30): `get_photos()` stays on the interface, in `HasAbstractAlbumProperties` and in `BaseSmartAlbum`, whichever option is chosen. It is behaviour (smart albums paginate), not a plain getter. Removing `get_id()`, `get_title()` and `get_thumb()` needs either an interface property (A, hooks on Eloquent albums, because PHP does not accept `__get()` as an implementation) or the methods (C).
+
+Further findings (2026-11-30, while the owner asked about nullable types and a check in the getter):
+- `Model::__sleep()` also runs the `thumb` hook through `get_object_vars()`. On an `Album`, that lazy-loads the thumb relation with a query on every serialisation, and the query fails on a blank album. So a hook-free `__sleep()` is needed whatever `id` and `title` do.
+- Nullable `?string $id` and `$title` on the interface and the hooks: PHPStan level 4 stays clean, level 8 reports 42 more errors in 30 files (`argument.type`, `assign.propertyType`, `return.type`: `$album->id` and `->title` passed where `string` is expected).
+
+**Option D (owner suggestion, recommended): a check in the getter, plus the hook-free `__sleep()`.** The `id` and `title` hooks return `''` for an album that is not saved yet (`!$this->exists`), and throw `FailedModelAssumptionException` for a saved album without a value. `ForwardsToParentImplementation` is unchanged. `UnlockWithPasswordTest` mocks `Album` instead of the abstract `BaseAlbum`, because Mockery cannot mock an abstract class whose interface declares properties.
+- Pros: the type stays `string` everywhere. It covers any framework read of `id` on an unsaved album, not only the `base_class` one. Prototype green on the targeted classes (77 tests), PHPStan clean.
+- Cons: an unsaved album reads `''` instead of throwing (S-123-10 changes), so a read before `save()` goes unnoticed, as it did with the magic getter's `null`. The `__sleep()` override still mirrors Laravel internals.
+
+**Option A: keep the hooks and fix the two paths.**
+- `ForwardsToParentImplementation` builds the fresh album's `base_class()` inside `Relation::noConstraints()`, since only `getRelated()` is needed there.
+- `HasAbstractAlbumProperties::__sleep()` returns the same list as `Model::__sleep()`, built from an `(array)` cast. The cast never calls a hook and has no entry for a virtual property. It repeats Laravel's four cache resets (`mergeAttributesFromCachedCasts()`, `classCastCache`, `attributeCastCache`, the two `relationAutoload*` fields).
+- New test `testSerializeDoesNotRunTheHooks`: a fresh album, and a photo with its albums loaded, round-trip through `serialize()`.
+- Pros: G3 stays engine-enforced, as decided in Q-123-02. Both fixes are small and covered by tests. Laravel 13 already intends to drop hooked properties in `__sleep()`, and only the order of its calls is the problem.
+- Cons: the `__sleep()` override mirrors framework internals, so a Laravel upgrade that changes `Model::__sleep()` must be mirrored (the new test fails if it is not). Other framework code that reads `$model->id` on a blank album would surface the same way.
+
+**Option B: `@property-read string $id`, `$title`, `?Thumb $thumb` on the `AbstractAlbum` interface (Q-123-02 B). Eloquent albums keep their magic attributes. Smart albums keep `public protected(set)` and the `thumb` hook. The `get_*()` methods go.**
+- Pros: no hooks on Eloquent models, so no framework interaction. Call sites read `$album->id` all the same.
+- Cons: not viable. Checked 2026-11-30 with the project's PHPStan configuration: PHPStan does not read `@property-read` from an interface. Every `$album->id` on an `AbstractAlbum` reports `property.notFound`, about 60 call sites. Reverses Q-123-02 A, ADR-123-01 and FR-123-07.
+
+**Option C: keep `get_id()`, `get_title()`, `get_thumb()`. Remove only `get_photos()` (Q-123-02 C).**
+- Pros: no risk.
+- Cons: the inconsistency the owner raised remains. Reverses Q-123-02 A and discards the T-123-11 work.
+
+Owner selected D on 2026-11-30, after asking about bypassing Eloquent creation, raw DB inserts and nullable types (answers above). Normative outcome: spec G4, FR-123-07, FR-123-11, S-123-10, S-123-11, Appendix A.6, ADR-123-01 decision 3 and consequences.

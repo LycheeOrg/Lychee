@@ -30,8 +30,8 @@ class HeadSmartAlbumResource extends Data
 
 	public function __construct(BaseSmartAlbum $smart_album)
 	{
-		$this->id = $smart_album->get_id();
-		$this->title = $smart_album->get_title();
+		$this->id = $smart_album->id;
+		$this->title = $smart_album->title;
 
 		/** @disregard P1006 */
 		$this->policy = AlbumProtectionPolicy::ofSmartAlbum($smart_album);

@@ -43,7 +43,7 @@ class MovePhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum, H
 	{
 		// Photos leave from_album: its content must be movable (smart albums: upload privilege).
 		$can_move_from = $this->from_album instanceof BaseAlbum ?
-			Gate::check(AlbumPolicy::CAN_MOVE_CONTENT_ID, [AbstractAlbum::class, [$this->from_album->get_id()]]) :
+			Gate::check(AlbumPolicy::CAN_MOVE_CONTENT_ID, [AbstractAlbum::class, [$this->from_album->id]]) :
 			Gate::check(AlbumPolicy::CAN_MOVE, [AbstractAlbum::class, $this->from_album]);
 		if (!$can_move_from) {
 			return false;

@@ -51,7 +51,7 @@ class AlbumPhotosController extends Controller
 		if ($album instanceof BaseSmartAlbum) {
 			return new PaginatedPhotosResource(
 				paginated_photos: $album->getPhotos(),
-				album_id: $album->get_id(),
+				album_id: $album->id,
 				photo_timeline: $this->config_manager->getValueAsEnum('timeline_photos_granularity', TimelinePhotoGranularity::class),
 				is_smart_album: true,
 			);

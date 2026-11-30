@@ -168,7 +168,7 @@ class PhotoController extends Controller
 			$is_se = $verify->is_supporter();
 
 			if ($is_se && $config_manager->getValueAsBool('extract_zip_on_upload') && $is_zip) {
-				ExtractZip::dispatch($processable_file, $album?->get_id(), $file_last_modified_time);
+				ExtractZip::dispatch($processable_file, $album?->id, $file_last_modified_time);
 				// We return DONE no matter what:
 				// - if we are in sync mode, this will be executed after the job
 				// - if we are in async mode, the job will be executed later, but we need to notify the front-end we are clear.
@@ -277,7 +277,7 @@ class PhotoController extends Controller
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->from_album?->get_id(),
+			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
 	}
@@ -372,7 +372,7 @@ class PhotoController extends Controller
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->from_album?->get_id(),
+			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
 	}

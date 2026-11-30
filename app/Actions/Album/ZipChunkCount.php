@@ -64,7 +64,7 @@ class ZipChunkCount
 			return 0;
 		}
 
-		AlbumDownload::dispatchIf($this->should_measure, $this->visitor_id, $album->get_id());
+		AlbumDownload::dispatchIf($this->should_measure, $this->visitor_id, $album->id);
 		$total = BaseArchive::needsPhotoCheck($album)
 			? $this->downloadablePhotoCount($album)
 			: $album->photos()->count();

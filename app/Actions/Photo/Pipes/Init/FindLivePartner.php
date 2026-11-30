@@ -36,8 +36,8 @@ class FindLivePartner extends AbstractInitPipe
 				$state->live_partner = Photo::query()
 					->leftJoin(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'id')
 					->where('live_photo_content_id', '=', $state->exif_info->live_photo_content_id)
-					->when($state->album?->get_id() !== null, fn ($q) => $q->where(PA::ALBUM_ID, '=', $state->album->get_id()))
-					->when($state->album?->get_id() === null, fn ($q) => $q->whereNull(PA::ALBUM_ID))
+					->when($state->album?->id !== null, fn ($q) => $q->where(PA::ALBUM_ID, '=', $state->album->id))
+					->when($state->album?->id === null, fn ($q) => $q->whereNull(PA::ALBUM_ID))
 					->whereNull('live_photo_short_path')->first();
 			}
 

@@ -59,7 +59,7 @@ class SetProtectionPolicy
 		$active_permissions->grants_full_photo_access = $protection_policy->grants_full_photo_access;
 		$active_permissions->grants_download = $protection_policy->grants_download;
 		$active_permissions->grants_upload = $protection_policy->grants_upload;
-		$active_permissions->base_album_id = $album->get_id();
+		$active_permissions->base_album_id = $album->id;
 
 		// Set password if provided
 		if ($shall_set_password) {
@@ -72,7 +72,7 @@ class SetProtectionPolicy
 				$active_permissions->password = null;
 			}
 		}
-		$active_permissions->base_album_id = $album->get_id();
+		$active_permissions->base_album_id = $album->id;
 		$active_permissions->save();
 
 		$this->dispatchSaved($album);

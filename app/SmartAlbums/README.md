@@ -39,8 +39,15 @@ public function photos(): Builder
 // Cached photo retrieval with default sorting
 protected function getPhotosAttribute(): LengthAwarePaginator
 
+// AbstractAlbum properties (Feature 123): id and title are set once in the constructor
+public protected(set) string $id;
+public protected(set) string $title;
+
+// Thumbnail: a get hook caches the result of computeThumb() until forUser() resets it
+public protected(set) ?Thumb $thumb = null { get => $this->thumb ??= $this->computeThumb(); }
+
 // Thumbnail generation with random or sorted selection
-protected function getThumbAttribute(): ?Thumb
+protected function computeThumb(): ?Thumb
 ```
 
 #### Security and Visibility

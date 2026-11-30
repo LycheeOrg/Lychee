@@ -36,7 +36,7 @@ class ZipController
 		if ($request->albums->count() > 0) {
 			// We dispatch one event per album.
 			foreach ($request->albums as $album) {
-				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->get_id());
+				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->id);
 			}
 
 			return AlbumBaseArchive::resolve()->do($request->albums, $request->size_variant, $request->chunkSlice());
