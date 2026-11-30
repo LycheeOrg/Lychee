@@ -68,7 +68,7 @@ class PeopleController extends Controller
 
 		$person = new Person();
 		$person->name = $request->name;
-		$person->user_id = $request->userId();
+		$person->user_id = $request->user_id;
 		$person->is_searchable = $is_searchable_default;
 		$person->save();
 
@@ -84,8 +84,8 @@ class PeopleController extends Controller
 	{
 		$person = $request->person;
 
-		if ($request->isSearchable() !== null) {
-			$person->is_searchable = $request->isSearchable();
+		if ($request->is_searchable !== null) {
+			$person->is_searchable = $request->is_searchable;
 		}
 
 		if ($request->name !== null) {
@@ -93,7 +93,7 @@ class PeopleController extends Controller
 		}
 
 		if ($request->hasUserId()) {
-			$person->user_id = $request->userId();
+			$person->user_id = $request->user_id;
 		}
 
 		$person->save();

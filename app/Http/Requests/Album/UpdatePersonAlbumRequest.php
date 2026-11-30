@@ -61,7 +61,7 @@ class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum,
 	public protected(set) ?PersonAlbum $album = null;
 
 	/** @var string[] */
-	protected array $person_ids = [];
+	public protected(set) array $person_ids = [];
 
 	/**
 	 * {@inheritDoc}
@@ -125,13 +125,5 @@ class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum,
 		$this->is_pinned = static::toBoolean($values[RequestAttribute::IS_PINNED_ATTRIBUTE]);
 		$this->person_ids = $values['persons'];
 		$this->is_and = static::toBoolean($values[RequestAttribute::IS_AND_ATTRIBUTE]);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function personIds(): array
-	{
-		return $this->person_ids;
 	}
 }

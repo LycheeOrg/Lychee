@@ -67,7 +67,7 @@ class FaceController extends Controller
 	{
 		$face = $request->face;
 		$old_person_id = $face->person_id;
-		$face->is_dismissed = self::nextDismissedState($face->is_dismissed, $request->targetDismissed());
+		$face->is_dismissed = self::nextDismissedState($face->is_dismissed, $request->target_dismissed);
 		if ($face->is_dismissed) {
 			$face->person_id = null;
 		}

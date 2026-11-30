@@ -35,10 +35,10 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 
 	protected ?int $file_last_modified_time;
 	// protected UploadedFile $file;
-	protected UploadedFile $file_chunk;
-	protected UploadMetaResource $meta;
+	public protected(set) UploadedFile $file_chunk;
+	public protected(set) UploadMetaResource $meta;
 	protected int $file_size;
-	protected ?bool $apply_watermark = null;
+	public protected(set) ?bool $apply_watermark = null;
 	public protected(set) ?string $title = null;
 	public protected(set) ?string $description = null;
 	private ?ChunkSequenceRule $chunk_sequence_rule = null;
@@ -130,23 +130,8 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 		$this->description = $values[RequestAttribute::DESCRIPTION_ATTRIBUTE] ?? null;
 	}
 
-	public function uploaded_file_chunk(): UploadedFile
-	{
-		return $this->file_chunk;
-	}
-
 	public function file_last_modified_time(): ?int
 	{
 		return $this->file_last_modified_time !== null ? intval($this->file_last_modified_time / 1000) : null;
-	}
-
-	public function meta(): UploadMetaResource
-	{
-		return $this->meta;
-	}
-
-	public function apply_watermark(): ?bool
-	{
-		return $this->apply_watermark;
 	}
 }

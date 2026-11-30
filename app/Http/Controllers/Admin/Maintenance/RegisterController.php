@@ -29,7 +29,7 @@ class RegisterController extends Controller
 	 */
 	public function __invoke(RegisterRequest $request): RegisterData
 	{
-		Configs::set('license_key', $request->key()->getValue());
+		Configs::set('license_key', $request->key->getValue());
 
 		/** @var Verify|VerifyInterface $verify */
 		$verify = $request->verify();

@@ -48,7 +48,10 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 
 	public protected(set) ?AbstractAlbum $from_album = null;
 
-	protected ?bool $is_360 = null;
+	/**
+	 * Feature 082: the manual 360° flag, null when the request does not set it.
+	 */
+	public protected(set) ?bool $is_360 = null;
 
 	/**
 	 * {@inheritDoc}
@@ -110,13 +113,5 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 		if ($this->is_360 === true && $this->photo->isVideo()) {
 			throw ValidationException::withMessages([RequestAttribute::IS_360_ATTRIBUTE => '360° videos are not supported.']);
 		}
-	}
-
-	/**
-	 * Feature 082: the manual 360° flag, null when the request does not set it.
-	 */
-	public function is360(): ?bool
-	{
-		return $this->is_360;
 	}
 }

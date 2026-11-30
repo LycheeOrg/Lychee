@@ -132,6 +132,32 @@ class RequestContractsTest extends AbstractTestCase
 	}
 
 	/**
+	 * FR-123-12 (Q-123-04 A, S-123-12): a request exposes a plain value as a
+	 * property, never through a method that only returns it, whether or not a
+	 * contract declares the value.
+	 */
+	public function testRequestsDeclareNoTrivialGetter(): void
+	{
+		$violations = [];
+		foreach ($this->requestClasses() as $request_class) {
+			$reflection = new \ReflectionClass($request_class);
+			foreach ($reflection->getMethods() as $method) {
+				if ($method->getDeclaringClass()->getName() !== $request_class || $method->isStatic() || $method->getNumberOfParameters() > 0) {
+					continue;
+				}
+
+				$lines = \Safe\file((string) $method->getFileName());
+				$source = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+				if (preg_match('/\{\s*return \$this->(\w+);\s*\}\s*$/', $source, $match) === 1) {
+					$violations[] = $reflection->getShortName() . '::' . $method->getName() . '() returns $' . $match[1];
+				}
+			}
+		}
+
+		self::assertSame([], $violations);
+	}
+
+	/**
 	 * FR-123-02 (Q-123-01 A): the pure-getter traits are gone; only the
 	 * behaviour traits remain next to the `Authorize/` folder.
 	 */

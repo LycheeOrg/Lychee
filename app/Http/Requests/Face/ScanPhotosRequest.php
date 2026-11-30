@@ -33,7 +33,7 @@ class ScanPhotosRequest extends BaseApiRequest
 	 */
 	public protected(set) ?array $photo_ids = null;
 	public protected(set) ?Album $album = null;
-	private bool $force = false;
+	public protected(set) bool $force = false;
 
 	/**
 	 * {@inheritDoc}
@@ -105,10 +105,5 @@ class ScanPhotosRequest extends BaseApiRequest
 		$album_id = $values['album_id'] ?? null;
 		$this->album = $album_id !== null ? Album::findOrFail($album_id) : null;
 		$this->force = isset($values['force']) && static::toBoolean($values['force']);
-	}
-
-	public function force(): bool
-	{
-		return $this->force;
 	}
 }

@@ -24,7 +24,7 @@ class SetAlbumTrackRequest extends BaseApiRequest implements HasAlbum
 	public protected(set) ?Album $album = null;
 
 	public const FILE_ATTRIBUTE = 'file';
-	public UploadedFile $file;
+	public protected(set) UploadedFile $file;
 
 	/**
 	 * {@inheritDoc}
@@ -46,10 +46,5 @@ class SetAlbumTrackRequest extends BaseApiRequest implements HasAlbum
 		$album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
 		$this->album = Album::query()->findOrFail($album_id);
 		$this->file = $files[self::FILE_ATTRIBUTE];
-	}
-
-	public function uploadedFile(): UploadedFile
-	{
-		return $this->file;
 	}
 }

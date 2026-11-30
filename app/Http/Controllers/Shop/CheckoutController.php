@@ -149,7 +149,7 @@ class CheckoutController extends Controller
 	public function finalize(FinalizeRequest $request, string $provider, string $transaction_id): RedirectResponse|CheckoutResource
 	{
 		/** @disregard P1013 */
-		$order = $this->checkout_service->handlePaymentReturn($request->basket, $request->provider_type());
+		$order = $this->checkout_service->handlePaymentReturn($request->basket, $request->provider_type);
 
 		$success = $order->status === PaymentStatusType::COMPLETED;
 		$complete_url = null;

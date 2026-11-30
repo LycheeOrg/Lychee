@@ -99,6 +99,7 @@ _Last updated: 2026-11-30_
   - `vendor/bin/php-cs-fixer fix` (scoped), `make phpstan`  
   - `php8.4 artisan test --filter=RequestContractsTest` (green)  
   - `php8.4 artisan test` over the namespaces of every touched controller (list in Notes)
+  _Notes:_ 2026-12-01. `codemod123.py <repo> others --write` (per-name mode over every request): 73 names, 87 files, `path` skipped. `CleaningRequest::path()` removed by hand (6 callers in `Admin\Maintenance\Cleaning`; the request gets Laravel's `path()` back). `InsightsController` keeps the computed `GetInsightsRequest::scope()`. `SetAlbumTrackRequest::$file` tightened to `protected(set)`. 10 prose docblocks moved to their properties and 11 were already covered by the property's own. The 11 `rememberMe` stubs in `AuthControllerTest` were dropped (the property defaults to `false`); the `getId`/`status` stubs in `PaypalGatewayTest` and `DeleteFaceEmbeddingsJobTest` mock non-request classes and stay. No bare `$request->x` read of these names targets a converted request (spec A.7). php-cs-fixer fixed 41 files (blank lines), `make phpstan` clean. Tests on `php8.4`: `RequestContractsTest` (4 passed), `AuthControllerTest`, `GetAlbumPhotosRequestTest` (30 passed with it). Pending: the broad sweep over the touched controllers' namespaces (it was interrupted by the session restart); tick after it.
 
 ## Notes / TODOs
 

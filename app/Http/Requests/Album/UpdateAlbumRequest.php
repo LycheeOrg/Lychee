@@ -86,37 +86,22 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;
 	public protected(set) ?TimelineAlbumGranularity $album_timeline = null;
 
-	private bool $tags_provided = false;
-	private bool $is_map_header = false;
-	private ?Photo $cover_photo = null;
-
-	/**
-	 * The photo to use as the album's manually-selected cover, or null to
-	 * fall back to auto-selection.
-	 */
-	public function coverPhoto(): ?Photo
-	{
-		return $this->cover_photo;
-	}
-
 	/**
 	 * Whether the `tags` key was present in the request payload at all.
 	 *
 	 * The legacy v7 frontend never sends this key; `PATCH /Album` must leave
 	 * existing album tags untouched in that case rather than clearing them.
 	 */
-	public function tagsProvided(): bool
-	{
-		return $this->tags_provided;
-	}
-
+	public protected(set) bool $tags_provided = false;
 	/**
 	 * Whether the album header shall be the map of its photos (Feature 086).
 	 */
-	public function is_map_header(): bool
-	{
-		return $this->is_map_header;
-	}
+	public protected(set) bool $is_map_header = false;
+	/**
+	 * The photo to use as the album's manually-selected cover, or null to
+	 * fall back to auto-selection.
+	 */
+	public protected(set) ?Photo $cover_photo = null;
 
 	public function authorize(): bool
 	{
@@ -167,7 +152,7 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 			RequestAttribute::COPYRIGHT_ATTRIBUTE => ['present', 'nullable', new CopyrightRule()],
 			// Optional (not `present`): the legacy v7 frontend does not know about
 			// album tags and never sends this key. Omitting it must leave existing
-			// album tags untouched (see UpdateAlbumRequest::tagsProvided()).
+			// album tags untouched (see UpdateAlbumRequest::$tags_provided).
 			RequestAttribute::TAGS_ATTRIBUTE => 'sometimes|array',
 			RequestAttribute::TAGS_ATTRIBUTE . '.*' => 'required|string|min:1',
 			RequestAttribute::IS_COMPACT_ATTRIBUTE => ['required', 'boolean'],

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 class SetCSSSettingRequest extends BaseApiRequest
 {
 	public const ATTRIBUTE = 'css';
-	protected string $css;
+	public protected(set) string $css;
 
 	/**
 	 * {@inheritDoc}
@@ -24,11 +24,6 @@ class SetCSSSettingRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		return Gate::check(SettingsPolicy::CAN_EDIT, Configs::class);
-	}
-
-	public function getCss(): string
-	{
-		return $this->css;
 	}
 
 	/**

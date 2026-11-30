@@ -32,14 +32,9 @@ class GetPhotoDetailsRequest extends BaseApiRequest implements HasAbstractAlbum
 {
 	public protected(set) ?AbstractAlbum $album = null;
 
-	private ?string $bucket_id = null;
+	public protected(set) ?string $bucket_id = null;
 	/** @var string[]|null */
 	public protected(set) ?array $photo_ids = null;
-
-	public function bucketId(): ?string
-	{
-		return $this->bucket_id;
-	}
 
 	/**
 	 * {@inheritDoc}

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 class SetJSSettingRequest extends BaseApiRequest
 {
 	public const ATTRIBUTE = 'js';
-	protected string $js;
+	public protected(set) string $js;
 
 	/**
 	 * {@inheritDoc}
@@ -24,11 +24,6 @@ class SetJSSettingRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		return Gate::check(SettingsPolicy::CAN_EDIT, Configs::class);
-	}
-
-	public function getJs(): string
-	{
-		return $this->js;
 	}
 
 	/**

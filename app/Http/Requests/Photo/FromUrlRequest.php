@@ -28,7 +28,7 @@ class FromUrlRequest extends BaseApiRequest implements HasAlbum
 	public protected(set) ?Album $album = null;
 
 	/** @var UrlValidatedDTO[] */
-	protected array $urls;
+	public protected(set) array $urls;
 
 	/**
 	 * {@inheritDoc}
@@ -89,13 +89,5 @@ class FromUrlRequest extends BaseApiRequest implements HasAlbum
 			$this->album = Album::query()->findOrFail($id);
 		}
 		$this->urls = $values[RequestAttribute::URLS_ATTRIBUTE];
-	}
-
-	/**
-	 * @return UrlValidatedDTO[]
-	 */
-	public function urls(): array
-	{
-		return $this->urls;
 	}
 }

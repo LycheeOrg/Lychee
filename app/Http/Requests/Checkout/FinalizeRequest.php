@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class FinalizeRequest extends BaseApiRequest implements HasBasket
 {
-	protected OmnipayProviderType $provider_type;
+	public protected(set) OmnipayProviderType $provider_type;
 	public protected(set) Order $basket;
 
 	/**
@@ -69,10 +69,5 @@ class FinalizeRequest extends BaseApiRequest implements HasBasket
 		}
 		$this->basket = $order;
 		$this->provider_type = OmnipayProviderType::from($values[RequestAttribute::PROVIDER_ATTRIBUTE]);
-	}
-
-	public function provider_type(): ?OmnipayProviderType
-	{
-		return $this->provider_type;
 	}
 }

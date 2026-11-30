@@ -110,7 +110,7 @@ class AlbumController extends Controller
 	{
 		AlbumRouteCacheUpdated::dispatch('');
 
-		return $create->create($request->title, $request->personIds(), $request->is_and)->id;
+		return $create->create($request->title, $request->person_ids, $request->is_and)->id;
 	}
 
 	/**
@@ -133,7 +133,7 @@ class AlbumController extends Controller
 		$album->album_sorting = $request->album_sorting_criterion;
 		$album->photo_layout = $request->photo_layout;
 		$album->is_pinned = $request->is_pinned;
-		$album->cover_id = $request->coverPhoto()?->id;
+		$album->cover_id = $request->cover_photo?->id;
 		if ($request->published_at_provided) {
 			$album->published_at = $request->published_at;
 		}
@@ -144,7 +144,7 @@ class AlbumController extends Controller
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
 
-		if ($request->tagsProvided()) {
+		if ($request->tags_provided) {
 			$tag_models = Tag::from($request->tags);
 			$changes = $album->tags()->sync($tag_models->pluck('id')->all());
 			$changed_tag_ids = array_values(array_unique([...$changes['attached'], ...$changes['detached']]));
@@ -156,7 +156,7 @@ class AlbumController extends Controller
 			is_compact: $request->is_compact,
 			photo: $request->photo,
 			shall_override: true,
-			is_map: $request->is_map_header(),
+			is_map: $request->is_map_header,
 		);
 
 		// The album's effective album sort column governs its direct
@@ -247,7 +247,7 @@ class AlbumController extends Controller
 		$album->is_and = $request->is_and;
 		$album->save();
 
-		$album->persons()->sync($request->personIds());
+		$album->persons()->sync($request->person_ids);
 		RecomputeAlbumUserThumbsJob::dispatch(RecomputeAlbumUserThumbsJob::KIND_PERSON, $album->id);
 
 		PersonAlbumSaved::dispatch($album);
@@ -264,7 +264,7 @@ class AlbumController extends Controller
 		SetSmartProtectionPolicy $set_smart_protection_policy,
 	): AlbumProtectionPolicy {
 		if ($request->album instanceof BaseSmartAlbum) {
-			return $this->updateProtectionPolicySmart($request->album, $request->albumProtectionPolicy()->is_public, $set_smart_protection_policy);
+			return $this->updateProtectionPolicySmart($request->album, $request->album_protection_policy->is_public, $set_smart_protection_policy);
 		}
 
 		/** @var BaseAlbum $album */
@@ -272,8 +272,8 @@ class AlbumController extends Controller
 
 		return $this->updateProtectionPolicyBase(
 			$album,
-			$request->albumProtectionPolicy(),
-			$request->isPasswordProvided(),
+			$request->album_protection_policy,
+			$request->is_password_provided,
 			$request->password,
 			$set_protection_policy
 		);

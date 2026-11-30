@@ -30,7 +30,7 @@ class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 
 	public const IS_HIGHLIGHTED_ATTRIBUTE = 'is_highlighted';
 
-	protected bool $is_highlighted = false;
+	public protected(set) bool $is_highlighted = false;
 
 	/**
 	 * {@inheritDoc}
@@ -55,10 +55,5 @@ class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 			->with(['size_variants', 'albums', 'albums.access_permissions'])
 			->findOrFail($photos_ids);
 		$this->is_highlighted = static::toBoolean($values[RequestAttribute::IS_HIGHLIGHTED_ATTRIBUTE]);
-	}
-
-	public function isHighlighted(): bool
-	{
-		return $this->is_highlighted;
 	}
 }

@@ -119,7 +119,8 @@ namespace App\Example;
 - **Request values are properties (Feature 123, ADR-123-01):**
   - A request contract in `app/Contracts/Http/Requests/` declares get-only interface properties, never getter methods: `public ?Album $album { get; }`. The name is snake_case and matches the backing field.
   - The request that sets a value declares it inline as `public protected(set)`, and may narrow the contract's type where validation guarantees it. Callers read `$request->album`; only the request hierarchy can write it.
-  - `app/Http/Requests/Traits/` holds only traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …); a trait that only holds a value and its getter does not belong there. `RequestContractsTest` enforces all three rules. One exception: `HasVisitorId` keeps `visitorId()`, because controllers use the trait too.
+  - This holds for every plain value a request exposes, whether or not a contract declares it (`$request->may_upload`, `$request->page`). A request method that only does `return $this->x;` is not allowed. A method that computes something stays a method (`FrameRequest::subAlbumRoot()`, `GetInsightsRequest::scope()`).
+  - `app/Http/Requests/Traits/` holds only traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …); a trait that only holds a value and its getter does not belong there. `RequestContractsTest` enforces all four rules. One exception: `HasVisitorId` keeps `visitorId()`, because controllers use the trait too.
   ```php
   // ✅ Correct
   class MergeAlbumsRequest extends BaseApiRequest implements HasAlbum, HasAlbums

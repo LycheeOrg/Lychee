@@ -25,12 +25,7 @@ class ToggleDismissedRequest extends BaseApiRequest implements HasFace
 	 * Target value when the caller sends one (Feature 093, API-093-02);
 	 * null keeps the historical toggle behaviour.
 	 */
-	private ?bool $target_dismissed = null;
-
-	public function targetDismissed(): ?bool
-	{
-		return $this->target_dismissed;
-	}
+	public protected(set) ?bool $target_dismissed = null;
 
 	public function authorize(): bool
 	{

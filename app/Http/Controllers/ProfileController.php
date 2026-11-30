@@ -154,7 +154,7 @@ class ProfileController extends Controller
 		/** @var User $current_user */
 		$current_user = Auth::user();
 
-		$current_user->shared_albums_visibility = $request->sharedAlbumsVisibility();
+		$current_user->shared_albums_visibility = $request->sharedAlbumsVisibility;
 		$current_user->save();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);

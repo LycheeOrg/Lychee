@@ -49,7 +49,7 @@ class WebAuthnLoginController extends Controller
 	{
 		$this->checkEnabled();
 
-		Auth::login($verify->do($request->publicKeyCredential()));
+		Auth::login($verify->do($request->public_key_credential));
 	}
 
 	/**
@@ -57,8 +57,8 @@ class WebAuthnLoginController extends Controller
 	 */
 	private function findUser(LoginOptionsRequest $request): ?User
 	{
-		if ($request->userId() !== null) {
-			return User::query()->find($request->userId());
+		if ($request->user_id !== null) {
+			return User::query()->find($request->user_id);
 		}
 
 		$username = $request->username;

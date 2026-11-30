@@ -20,8 +20,12 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 	public protected(set) Person $person;
 
 	public protected(set) ?string $name;
-	private ?bool $is_searchable;
-	private ?int $user_id;
+	public protected(set) ?bool $is_searchable;
+	/**
+	 * The new user_id value, or -1 if user_id was not included in the request.
+	 * -1 signals "not provided" since null is a valid value (unlink person from user).
+	 */
+	public protected(set) ?int $user_id;
 
 	public function authorize(): bool
 	{
@@ -64,20 +68,6 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 		$this->name = $values['name'] ?? null;
 		$this->is_searchable = isset($values['is_searchable']) ? static::toBoolean($values['is_searchable']) : null;
 		$this->user_id = array_key_exists('user_id', $values) ? ($values['user_id'] === null ? null : (int) $values['user_id']) : -1;
-	}
-
-	public function isSearchable(): ?bool
-	{
-		return $this->is_searchable;
-	}
-
-	/**
-	 * Returns the new user_id value, or -1 if user_id was not included in the request.
-	 * -1 signals "not provided" since null is a valid value (unlink person from user).
-	 */
-	public function userId(): int|null
-	{
-		return $this->user_id;
 	}
 
 	/**

@@ -57,6 +57,6 @@ class TagController extends Controller
 
 	public function merge(MergeTagRequest $request, MergeTag $merge_tag): void
 	{
-		$merge_tag->do($request->tag, $request->destinationTag());
+		$merge_tag->do($request->tag, $request->destination_tag);
 	}
 }

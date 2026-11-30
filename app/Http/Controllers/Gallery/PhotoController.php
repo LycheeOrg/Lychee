@@ -95,8 +95,8 @@ class PhotoController extends Controller
 		return $this->trace->traceMethod('photo.upload', function () use ($request) {
 			$this->trace->addEventWithMemToCurrentSpan('Upload photo');
 
-			$meta = $request->meta();
-			$file = new UploadedFile($request->uploaded_file_chunk());
+			$meta = $request->meta;
+			$file = new UploadedFile($request->file_chunk);
 
 			// Set up meta data if not already present
 			$meta->extension ??= '.' . pathinfo($meta->file_name, PATHINFO_EXTENSION);
@@ -132,7 +132,7 @@ class PhotoController extends Controller
 				$final,
 				$request->album,
 				$request->file_last_modified_time(),
-				$request->apply_watermark(),
+				$request->apply_watermark,
 				$meta);
 		});
 	}
@@ -210,7 +210,7 @@ class PhotoController extends Controller
 	public function fromUrl(FromUrlRequest $request, FromUrl $from_url): string
 	{
 		$user_id = Auth::id();
-		$from_url->do($request->urls(), $request->album, $user_id);
+		$from_url->do($request->urls, $request->album, $user_id);
 
 		return 'success';
 	}
@@ -253,7 +253,7 @@ class PhotoController extends Controller
 		$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at);
 
 		// Feature 082: the manual 360° flag, left untouched when not sent (v7).
-		$photo->is_360 = $request->is360() ?? $photo->is_360;
+		$photo->is_360 = $request->is_360 ?? $photo->is_360;
 
 		$photo->save();
 
@@ -288,7 +288,7 @@ class PhotoController extends Controller
 	public function highlight(SetPhotosHighlightedRequest $request): void
 	{
 		foreach ($request->photos as $photo) {
-			$photo->is_highlighted = $request->isHighlighted();
+			$photo->is_highlighted = $request->is_highlighted;
 			$photo->save();
 
 			// is_highlighted is a bucket-relevant column - recompute every
@@ -318,7 +318,7 @@ class PhotoController extends Controller
 		$photo = $rating->do(
 			$request->photo,
 			$user,
-			$request->rating()
+			$request->rating
 		);
 
 		// Only the photo owner's own rating gets embedded into the file —
@@ -367,7 +367,7 @@ class PhotoController extends Controller
 			throw new MediaFileUnsupportedException('360° photos cannot be rotated');
 		}
 
-		$rotate_strategy = new Rotate($request->photo, $request->direction());
+		$rotate_strategy = new Rotate($request->photo, $request->direction);
 		$photo = $rotate_strategy->do();
 
 		return new PhotoResource(

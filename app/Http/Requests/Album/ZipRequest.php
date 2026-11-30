@@ -44,7 +44,10 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 	 */
 	public protected(set) Collection $albums;
 
-	protected ?ChunkSlice $chunk_slice;
+	/**
+	 * The chunk slice for chunked ZIP downloads.
+	 */
+	public protected(set) ?ChunkSlice $chunk_slice;
 
 	/**
 	 * {@inheritDoc}
@@ -183,13 +186,5 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 		$offset = ($chunk - 1) * $chunk_size;
 
 		return new ChunkSlice(offset: $offset, limit: $chunk_size, chunk: $chunk);
-	}
-
-	/**
-	 * Get the chunk slice for chunked ZIP downloads.
-	 */
-	public function chunkSlice(): ?ChunkSlice
-	{
-		return $this->chunk_slice;
 	}
 }

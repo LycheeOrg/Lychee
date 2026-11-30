@@ -50,7 +50,7 @@ class FaceDetectionController extends Controller
 	{
 		$photo_ids = $request->photo_ids;
 		$album_id = $request->album?->id;
-		$force = $request->force();
+		$force = $request->force;
 
 		$service->dispatchPhotos($photo_ids, $album_id, $force);
 
@@ -67,17 +67,17 @@ class FaceDetectionController extends Controller
 	 */
 	public function results(FaceDetectionResultsRequest $request): array
 	{
-		$photo_id = $request->photoId();
+		$photo_id = $request->photo_id;
 
-		if ($request->status() === 'error') {
+		if ($request->status === 'error') {
 			Photo::where('id', '=', $photo_id)->update(['face_scan_status' => FaceScanStatus::FAILED->value]);
-			Log::info("FaceDetectionController::results — photo {$photo_id} face scan failed: " . ($request->message() ?? 'unknown error'));
+			Log::info("FaceDetectionController::results — photo {$photo_id} face scan failed: " . ($request->message ?? 'unknown error'));
 
 			return ['faces' => []];
 		}
 
 		// Process success payload
-		$mapping = $this->processFaceResults($photo_id, $request->faces());
+		$mapping = $this->processFaceResults($photo_id, $request->faces);
 
 		Photo::where('id', '=', $photo_id)->update(['face_scan_status' => FaceScanStatus::COMPLETED->value]);
 
@@ -117,7 +117,7 @@ class FaceDetectionController extends Controller
 			Face::whereNotNull('cluster_label')->update(['cluster_label' => null]);
 
 			// Apply new cluster labels in bulk.
-			foreach ($request->labels() as $item) {
+			foreach ($request->labels as $item) {
 				Face::where('id', '=', $item['face_id'])
 					->update(['cluster_label' => $item['cluster_label']]);
 			}
@@ -172,7 +172,7 @@ class FaceDetectionController extends Controller
 			}
 
 			// Upsert cross-cluster suggestions.
-			foreach ($request->suggestions() as $sug) {
+			foreach ($request->suggestions as $sug) {
 				FaceSuggestion::updateOrCreate(
 					['face_id' => $sug['face_id'], 'suggested_face_id' => $sug['suggested_face_id']],
 					['confidence' => $sug['confidence']],
@@ -180,7 +180,7 @@ class FaceDetectionController extends Controller
 			}
 		});
 
-		Log::info('FaceDetectionController::clusterResults — updated ' . count($request->labels()) . ' cluster labels.');
+		Log::info('FaceDetectionController::clusterResults — updated ' . count($request->labels) . ' cluster labels.');
 
 		return response()->noContent(202);
 	}

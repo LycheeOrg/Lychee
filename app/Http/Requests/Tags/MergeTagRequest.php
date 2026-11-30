@@ -19,7 +19,12 @@ class MergeTagRequest extends BaseApiRequest implements HasTag
 {
 	public protected(set) Tag $tag;
 
-	protected Tag $destination_tag;
+	/**
+	 * The destination tag to merge into.
+	 *
+	 * @var Tag
+	 */
+	public protected(set) Tag $destination_tag;
 
 	public function rules(): array
 	{
@@ -38,15 +43,5 @@ class MergeTagRequest extends BaseApiRequest implements HasTag
 	{
 		$this->tag = Tag::query()->findOrFail($values[RequestAttribute::TAG_ID]);
 		$this->destination_tag = Tag::query()->findOrFail($values['destination_id']);
-	}
-
-	/**
-	 * Get the destination tag to merge into.
-	 *
-	 * @return Tag
-	 */
-	public function destinationTag(): Tag
-	{
-		return $this->destination_tag;
 	}
 }

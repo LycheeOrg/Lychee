@@ -45,7 +45,7 @@ class AuthController extends Controller
 		$username = $request->username;
 		$password = $request->password;
 		$ip = $request->ip();
-		$remember = $request->rememberMe();
+		$remember = $request->remember_me;
 
 		try {
 			// Try LDAP authentication first if enabled

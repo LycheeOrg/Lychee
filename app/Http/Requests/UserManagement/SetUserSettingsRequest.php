@@ -45,13 +45,13 @@ class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasP
 	public protected(set) ?int $quota_kb;
 	public protected(set) ?string $note = null;
 
-	protected bool $may_upload = false;
-	protected bool $may_share = false;
-	protected bool $may_edit = false;
-	protected bool $may_edit_own_settings = false;
-	protected bool $may_administrate = false;
-	protected ?UserUploadTrustLevel $upload_trust_level = null;
-	protected ?string $server_path = null;
+	public protected(set) bool $may_upload = false;
+	public protected(set) bool $may_share = false;
+	public protected(set) bool $may_edit = false;
+	public protected(set) bool $may_edit_own_settings = false;
+	public protected(set) bool $may_administrate = false;
+	public protected(set) ?UserUploadTrustLevel $upload_trust_level = null;
+	public protected(set) ?string $server_path = null;
 
 	/**
 	 * {@inheritDoc}
@@ -115,40 +115,5 @@ class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasP
 		$this->server_path = Gate::check(UserPolicy::CAN_EDIT_SERVER_PATH, [User::class])
 			? ServerPathRule::normalise($values[RequestAttribute::SERVER_PATH_ATTRIBUTE] ?? null)
 			: $this->user2->server_path;
-	}
-
-	public function mayUpload(): bool
-	{
-		return $this->may_upload;
-	}
-
-	public function mayShare(): bool
-	{
-		return $this->may_share;
-	}
-
-	public function mayEdit(): bool
-	{
-		return $this->may_edit;
-	}
-
-	public function mayEditOwnSettings(): bool
-	{
-		return $this->may_edit_own_settings;
-	}
-
-	public function mayAdministrate(): bool
-	{
-		return $this->may_administrate;
-	}
-
-	public function uploadTrustLevel(): ?UserUploadTrustLevel
-	{
-		return $this->upload_trust_level;
-	}
-
-	public function serverPath(): ?string
-	{
-		return $this->server_path;
 	}
 }

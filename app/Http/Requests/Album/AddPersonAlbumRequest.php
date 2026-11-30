@@ -24,7 +24,7 @@ class AddPersonAlbumRequest extends BaseApiRequest implements HasTitle, HasIsAnd
 	public protected(set) ?string $title = null;
 
 	/** @var string[] */
-	protected array $person_ids = [];
+	public protected(set) array $person_ids = [];
 
 	/**
 	 * {@inheritDoc}
@@ -56,13 +56,5 @@ class AddPersonAlbumRequest extends BaseApiRequest implements HasTitle, HasIsAnd
 		$this->title = $values[RequestAttribute::TITLE_ATTRIBUTE];
 		$this->person_ids = $values['persons'];
 		$this->is_and = static::toBoolean($values[RequestAttribute::IS_AND_ATTRIBUTE]);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function personIds(): array
-	{
-		return $this->person_ids;
 	}
 }

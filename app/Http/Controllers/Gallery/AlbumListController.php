@@ -41,8 +41,8 @@ class AlbumListController extends Controller
 	): AlbumListResource {
 		/** @var User|null $user */
 		$user = Auth::user();
-		$with_parent_id = $request->withParentId();
-		$for_bulk_edit = $request->forBulkEdit();
+		$with_parent_id = $request->with_parent_id;
+		$for_bulk_edit = $request->for_bulk_edit;
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 
 		$key = $this->cache_key_provider->albumListingV3Key($user?->id, $with_parent_id, $for_bulk_edit, $unlocked_digest);

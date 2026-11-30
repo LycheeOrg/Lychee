@@ -74,7 +74,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should succeed with local auth
@@ -99,7 +98,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should succeed with local auth
@@ -126,7 +124,6 @@ class AuthControllerTest extends AbstractTestCase
 		$this->setCredentials($request, 'local@example.com', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		$this->controller->login($request);
@@ -151,7 +148,6 @@ class AuthControllerTest extends AbstractTestCase
 		$this->setCredentials($request, 'local@example.com', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		$this->expectException(UnauthenticatedException::class);
@@ -173,7 +169,6 @@ class AuthControllerTest extends AbstractTestCase
 		$this->setCredentials($request, 'invaliduser', 'wrongpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Expect authentication exception
@@ -294,7 +289,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should succeed via LDAP
@@ -350,7 +344,6 @@ class AuthControllerTest extends AbstractTestCase
 		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should fall back to local auth
@@ -404,7 +397,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should fall back to local auth
@@ -459,7 +451,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Expect authentication exception
@@ -525,7 +516,6 @@ class AuthControllerTest extends AbstractTestCase
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		// Not clean: totally a work around, verify should return a Verify interface.
 		$request->shouldReceive('verify')->andReturn(new SupporterVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should fall back to local auth
@@ -552,7 +542,6 @@ class AuthControllerTest extends AbstractTestCase
 		$this->setCredentials($request, 'localuser', 'localpassword');
 		$request->shouldReceive('ip')->andReturn('127.0.0.1');
 		$request->shouldReceive('verify')->andReturn(new FreeVerifyier());
-		$request->shouldReceive('rememberMe')->andReturn(false);
 		$request->shouldReceive('configs')->andReturn(resolve(ConfigManager::class));
 
 		// Login should go directly to local auth

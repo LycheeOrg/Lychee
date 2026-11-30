@@ -26,7 +26,7 @@ class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbu
 
 	public protected(set) ?AbstractAlbum $from_album = null;
 
-	protected int $direction;
+	public protected(set) int $direction;
 
 	/**
 	 * {@inheritDoc}
@@ -53,10 +53,5 @@ class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbu
 		$this->direction = intval($values[RequestAttribute::DIRECTION_ATTRIBUTE]);
 
 		$this->from_album = $this->album_factory->findNullalbleAbstractAlbumOrFail($values[RequestAttribute::FROM_ID_ATTRIBUTE]);
-	}
-
-	public function direction(): int
-	{
-		return $this->direction;
 	}
 }

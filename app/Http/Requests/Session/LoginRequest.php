@@ -22,7 +22,10 @@ class LoginRequest extends BaseApiRequest implements HasUsername, HasPassword
 	public protected(set) string $username;
 	public protected(set) ?string $password = null;
 
-	protected bool $remember_me = false;
+	/**
+	 * Whether the user wants to be remembered.
+	 */
+	public protected(set) bool $remember_me = false;
 
 	/**
 	 * {@inheritDoc}
@@ -52,13 +55,5 @@ class LoginRequest extends BaseApiRequest implements HasUsername, HasPassword
 		$this->username = $values[RequestAttribute::USERNAME_ATTRIBUTE];
 		$this->password = $values[RequestAttribute::PASSWORD_ATTRIBUTE];
 		$this->remember_me = $values[RequestAttribute::REMEMBER_ME_ATTRIBUTE] ?? false;
-	}
-
-	/**
-	 * Returns whether the user wants to be remembered.
-	 */
-	public function rememberMe(): bool
-	{
-		return $this->remember_me;
 	}
 }

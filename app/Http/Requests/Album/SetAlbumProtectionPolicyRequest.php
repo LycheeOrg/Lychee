@@ -35,8 +35,8 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 
 	public protected(set) ?AbstractAlbum $album = null;
 
-	protected bool $is_password_provided;
-	protected AlbumProtectionPolicy $album_protection_policy;
+	public protected(set) bool $is_password_provided;
+	public protected(set) AlbumProtectionPolicy $album_protection_policy;
 
 	/**
 	 * {@inheritDoc}
@@ -111,18 +111,5 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 		);
 		$this->is_password_provided = array_key_exists(RequestAttribute::PASSWORD_ATTRIBUTE, $values);
 		$this->password = $this->is_password_provided ? $values[RequestAttribute::PASSWORD_ATTRIBUTE] : null;
-	}
-
-	/**
-	 * @return AlbumProtectionPolicy
-	 */
-	public function albumProtectionPolicy(): AlbumProtectionPolicy
-	{
-		return $this->album_protection_policy;
-	}
-
-	public function isPasswordProvided(): bool
-	{
-		return $this->is_password_provided;
 	}
 }

@@ -24,7 +24,7 @@ class SetPhotoRatingRequest extends BaseApiRequest implements HasPhoto
 {
 	public protected(set) ?Photo $photo = null;
 
-	protected int $rating;
+	public protected(set) int $rating;
 
 	/**
 	 * {@inheritDoc}
@@ -64,10 +64,5 @@ class SetPhotoRatingRequest extends BaseApiRequest implements HasPhoto
 			->with(['albums.access_permissions', 'rating'])
 			->findOrFail($photo_id);
 		$this->rating = intval($values[RequestAttribute::RATING_ATTRIBUTE]);
-	}
-
-	public function rating(): int
-	{
-		return $this->rating;
 	}
 }

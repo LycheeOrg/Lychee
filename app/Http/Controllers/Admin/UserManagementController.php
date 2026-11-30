@@ -58,15 +58,15 @@ class UserManagementController extends Controller
 			user: $request->user2,
 			username: $request->username,
 			password: $request->password,
-			may_upload: $request->mayUpload(),
-			may_edit_own_settings: $request->mayEditOwnSettings(),
-			may_administrate: $request->mayAdministrate(),
+			may_upload: $request->may_upload,
+			may_edit_own_settings: $request->may_edit_own_settings,
+			may_administrate: $request->may_administrate,
 			quota_kb: $request->quota_kb,
 			note: $request->note,
-			upload_trust_level: $request->uploadTrustLevel(),
-			server_path: $request->serverPath(),
-			may_share: $request->mayShare(),
-			may_edit: $request->mayEdit(),
+			upload_trust_level: $request->upload_trust_level,
+			server_path: $request->server_path,
+			may_share: $request->may_share,
+			may_edit: $request->may_edit,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
@@ -96,15 +96,15 @@ class UserManagementController extends Controller
 		$user = $create->do(
 			username: $request->username,
 			password: $request->password,
-			may_upload: $request->mayUpload(),
-			may_edit_own_settings: $request->mayEditOwnSettings(),
-			may_administrate: $request->mayAdministrate(),
+			may_upload: $request->may_upload,
+			may_edit_own_settings: $request->may_edit_own_settings,
+			may_administrate: $request->may_administrate,
 			quota_kb: $request->quota_kb,
 			note: $request->note,
-			upload_trust_level: $request->uploadTrustLevel(),
-			server_path: $request->serverPath(),
-			may_share: $request->mayShare(),
-			may_edit: $request->mayEdit(),
+			upload_trust_level: $request->upload_trust_level,
+			server_path: $request->server_path,
+			may_share: $request->may_share,
+			may_edit: $request->may_edit,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
