@@ -73,7 +73,7 @@ class PreFormattedAlbumData extends Data
 				);
 			}
 
-			if ($album->header !== null && $album->header !== null && $album->header->palette !== null) {
+			if ($album->header !== null && $album->header->palette !== null) {
 				$this->palette = ColourPaletteResource::fromModel($album->header->palette);
 			}
 		}

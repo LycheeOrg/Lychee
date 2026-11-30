@@ -32,8 +32,6 @@ class SetAsHeaderRequest extends BaseApiRequest implements HasAlbum, HasPhoto, H
 	use HasPhotoTrait;
 	use HasCompactBooleanTrait;
 
-	private array $album_ids = [];
-
 	public function authorize(): bool
 	{
 		$is_photo_in_album = $this->photo !== null && DB::table(PA::PHOTO_ALBUM)

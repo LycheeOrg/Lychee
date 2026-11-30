@@ -151,10 +151,6 @@ final class DownloadedFile extends TemporaryLocalFile
 			$original_mime_type = null;
 
 			$ch = curl_init($url->url);
-			if ($ch === false) {
-				fclose($temp);
-				throw new MediaFileOperationException('Could not initialize cURL.');
-			}
 
 			try {
 				curl_setopt_array($ch, [

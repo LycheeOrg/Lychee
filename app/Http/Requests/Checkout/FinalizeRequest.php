@@ -38,7 +38,7 @@ class FinalizeRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order?->status === PaymentStatusType::PROCESSING && $this->order?->provider === $this->provider_type && $this->provider_type !== null;
+		return $this->order->status === PaymentStatusType::PROCESSING && $this->order->provider === $this->provider_type;
 	}
 
 	/**

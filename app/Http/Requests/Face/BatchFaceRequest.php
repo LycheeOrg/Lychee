@@ -113,13 +113,13 @@ class BatchFaceRequest extends BaseApiRequest
 				$validator->errors()->add('photo_ids', 'photo_ids can only be used with unassign action.');
 			}
 
-			if ($has_photo_ids && (!isset($values['person_id']) || $values['person_id'] === null)) {
+			if ($has_photo_ids && !isset($values['person_id'])) {
 				$validator->errors()->add('person_id', 'person_id is required when using photo_ids.');
 			}
 
 			if ($values['action'] === 'assign' && $has_face_ids) {
-				$has_person = isset($values['person_id']) && $values['person_id'] !== null;
-				$has_name = isset($values['new_person_name']) && $values['new_person_name'] !== null && $values['new_person_name'] !== '';
+				$has_person = isset($values['person_id']);
+				$has_name = isset($values['new_person_name']) && $values['new_person_name'] !== '';
 				if (!$has_person && !$has_name) {
 					$validator->errors()->add('person_id', 'Either person_id or new_person_name must be provided for assign action.');
 				}

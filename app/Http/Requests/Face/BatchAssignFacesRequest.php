@@ -49,7 +49,7 @@ class BatchAssignFacesRequest extends BaseApiRequest
 			}
 
 			$values = $validator->validated();
-			$has_person = isset($values['person_id']) && $values['person_id'] !== null;
+			$has_person = isset($values['person_id']);
 			$has_name = isset($values['new_person_name']) && trim($values['new_person_name'] ?? '') !== '';
 
 			if (!$has_person && !$has_name) {

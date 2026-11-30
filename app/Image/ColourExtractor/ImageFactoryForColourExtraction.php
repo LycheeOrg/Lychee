@@ -16,7 +16,6 @@ use Farzai\ColorPalette\Contracts\ImageInterface;
 use Farzai\ColorPalette\Images\GdImage;
 use Farzai\ColorPalette\Images\ImagickImage;
 use GdImage as GlobalGdImage;
-use Safe\Exceptions\ImageException;
 use function Safe\imagecreatefromstring;
 use function Safe\rewind;
 use function Safe\stream_get_contents;
@@ -64,11 +63,6 @@ class ImageFactoryForColourExtraction
 
 			error_clear_last();
 			$img = imagecreatefromstring($img_binary);
-			if ($img === false) {
-				// @codeCoverageIgnoreStart
-				throw ImageException::createFromPhpError();
-				// @codeCoverageIgnoreEnd
-			}
 
 			return $img;
 			// @codeCoverageIgnoreStart
@@ -120,7 +114,7 @@ class ImageFactoryForColourExtraction
 			throw new MediaFileOperationException('Failed to load image', $e);
 			// @codeCoverageIgnoreEnd
 		} finally {
-			$in_memory_buffer?->close();
+			$in_memory_buffer->close();
 			$file->close();
 		}
 	}
