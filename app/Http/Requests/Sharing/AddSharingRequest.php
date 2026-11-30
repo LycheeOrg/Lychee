@@ -16,7 +16,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasAccessPermissionResourceTrait;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
 use App\Http\Requests\Traits\HasUserGroupIdsTrait;
 use App\Http\Requests\Traits\HasUserIdsTrait;
@@ -35,18 +34,22 @@ use Illuminate\Validation\ValidationException;
  */
 class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserIds, HasAccessPermissionResource, HasUserGroupIds
 {
-	use HasAlbumIdsTrait;
 	use HasUserIdsTrait;
 	use HasUserGroupIdsTrait;
 	use HasAccessPermissionResourceTrait;
 	use HasHeldGrantsTrait;
 
 	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(AlbumPolicy::CAN_SHARE_ID, [AbstractAlbum::class, $this->albumIds()]);
+		return Gate::check(AlbumPolicy::CAN_SHARE_ID, [AbstractAlbum::class, $this->album_ids]);
 	}
 
 	/**

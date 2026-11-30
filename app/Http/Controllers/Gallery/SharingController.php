@@ -48,7 +48,7 @@ class SharingController extends Controller
 	public function create(AddSharingRequest $request, Share $share): array
 	{
 		// delete any already created.
-		AccessPermission::whereIn(APC::BASE_ALBUM_ID, $request->albumIds())
+		AccessPermission::whereIn(APC::BASE_ALBUM_ID, $request->album_ids)
 			->where(fn ($q) => $q->whereIn(APC::USER_ID, $request->userIds())
 				->orWhereIn(APC::USER_GROUP_ID, $request->userGroupIds()))
 			->delete();
@@ -57,7 +57,7 @@ class SharingController extends Controller
 
 		// Not optimal, but this is barely used, so who cares.
 		// A better approach would be to do a massive insert in a single SQL query from the cross product.
-		foreach ($request->albumIds() as $album_id) {
+		foreach ($request->album_ids as $album_id) {
 			foreach ($request->userIds() as $user_id) {
 				// Create a new sharing permission for each user and album combination.
 				// This is not optimal, but it is simple and works.
@@ -80,7 +80,7 @@ class SharingController extends Controller
 			}
 		}
 
-		foreach ($request->albumIds() as $album_id) {
+		foreach ($request->album_ids as $album_id) {
 			AccessPermissionChanged::dispatch($album_id);
 		}
 
@@ -121,7 +121,7 @@ class SharingController extends Controller
 	public function list(ListSharingRequest $request): Collection
 	{
 		$query = AccessPermission::with(['album', 'user', 'user_group']);
-		$query = $query->where(APC::BASE_ALBUM_ID, '=', $request->album()->id);
+		$query = $query->where(APC::BASE_ALBUM_ID, '=', $request->album->id);
 		$query = $query->where(fn ($q) => $q->whereNotNull(APC::USER_ID)
 			->orWhereNotNull(APC::USER_GROUP_ID));
 
@@ -201,7 +201,7 @@ class SharingController extends Controller
 	 */
 	public function propagate(PropagateSharingRequest $request, Propagate $propagate): void
 	{
-		$album = $request->album();
+		$album = $request->album;
 		if (!$album instanceof Album) {
 			throw new LycheeLogicException('Only albums can have any descandants.');
 		}

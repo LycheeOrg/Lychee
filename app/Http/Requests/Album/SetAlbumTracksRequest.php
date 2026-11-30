@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Rules\AlbumIDRule;
 use App\Rules\GpxFileRule;
@@ -24,8 +23,9 @@ use Illuminate\Http\UploadedFile;
  */
 class SetAlbumTracksRequest extends BaseApiRequest implements HasAlbum
 {
-	use HasAlbumTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?Album $album = null;
 
 	public const FILES_ATTRIBUTE = 'files';
 

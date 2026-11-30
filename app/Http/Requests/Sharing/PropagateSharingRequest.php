@@ -12,7 +12,7 @@ use App\Contracts\Http\Requests\HasBaseAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Gate;
@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class PropagateSharingRequest extends BaseApiRequest implements HasBaseAlbum
 {
-	use HasBaseAlbumTrait;
+	public protected(set) ?BaseAlbum $album = null;
 
 	public bool $shall_override;
 

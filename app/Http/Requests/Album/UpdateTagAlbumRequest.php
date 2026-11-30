@@ -34,7 +34,6 @@ use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Http\Requests\Traits\HasIsPinnedTrait;
 use App\Http\Requests\Traits\HasPhotoLayoutTrait;
 use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasTagAlbumTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
 use App\Http\Requests\Traits\HasTimelinePhotoTrait;
 use App\Http\Requests\Traits\HasTitleTrait;
@@ -51,7 +50,6 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateTagAlbumRequest extends BaseApiRequest implements HasTagAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasTags, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasTagAlbumTrait;
 	use HasTitleTrait;
 	use HasDescriptionTrait;
 	use HasIsAndTrait;
@@ -63,6 +61,8 @@ class UpdateTagAlbumRequest extends BaseApiRequest implements HasTagAlbum, HasTi
 	use HasDateScrubberTrait;
 	use HasIsPinnedTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?TagAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

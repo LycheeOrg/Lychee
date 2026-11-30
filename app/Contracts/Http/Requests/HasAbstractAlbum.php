@@ -13,7 +13,7 @@ use App\Contracts\Models\AbstractAlbum;
 interface HasAbstractAlbum
 {
 	/**
-	 * @return AbstractAlbum|null
+	 * @var AbstractAlbum|null
 	 */
-	public function album(): ?AbstractAlbum;
+	public ?AbstractAlbum $album { get; }
 }

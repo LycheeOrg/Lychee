@@ -32,7 +32,7 @@ class CatalogController extends Controller
 	 */
 	public function getAlbumCatalog(GetCatalogRequest $request): CatalogResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 
 		// Get album-level purchasables
 		$album_purchasable = $album->purchasable()->where('is_active', true)->first();

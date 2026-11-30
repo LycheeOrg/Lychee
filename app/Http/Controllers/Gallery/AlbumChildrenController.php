@@ -39,7 +39,7 @@ class AlbumChildrenController extends Controller
 	public function get(GetAlbumChildrenRequest $request): PaginatedAlbumsResource
 	{
 		/** @var Album|TagAlbum|PersonAlbum $album */
-		$album = $request->album();
+		$album = $request->album;
 		$per_page = $request->configs()->getValueAsInt('albums_per_page');
 
 		if ($album instanceof TagAlbum) {

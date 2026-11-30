@@ -20,7 +20,6 @@ use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Album;
@@ -35,8 +34,9 @@ use Illuminate\Validation\Rules\Enum;
 class PurchasablePhotoRequest extends BaseApiRequest implements HasPhotos, HasAlbum, HasDescription
 {
 	use HasPhotosTrait;
-	use HasAlbumTrait;
 	use HasDescriptionTrait;
+
+	public protected(set) ?Album $album = null;
 
 	public ?string $notes;
 	/** @var PurchasableOptionCreate[] */

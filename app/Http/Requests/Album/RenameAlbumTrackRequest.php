@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Models\Track;
 use App\Rules\AlbumIDRule;
@@ -22,8 +21,9 @@ use App\Rules\AlbumIDRule;
  */
 class RenameAlbumTrackRequest extends BaseApiRequest implements HasAlbum
 {
-	use HasAlbumTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?Album $album = null;
 
 	public Track $track;
 	public string $name;

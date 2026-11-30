@@ -61,7 +61,7 @@ class EmbedController extends Controller
 		}
 
 		/** @var Album $album */
-		$album = $request->album() ?? throw new LycheeLogicException('Album should be set in EmbededRequest');
+		$album = $request->album ?? throw new LycheeLogicException('Album should be set in EmbededRequest');
 
 		$this->loadAlbumPhotos($album, $request->limit, $request->offset, $request->sort, $request->authors);
 

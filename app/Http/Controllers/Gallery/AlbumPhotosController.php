@@ -44,7 +44,7 @@ class AlbumPhotosController extends Controller
 	public function get(GetAlbumPhotosRequest $request): PaginatedPhotosResource
 	{
 		/** @var Album|TagAlbum|PersonAlbum|BaseSmartAlbum $album */
-		$album = $request->album();
+		$album = $request->album;
 
 		$per_page = $request->configs()->getValueAsInt('photos_per_page');
 

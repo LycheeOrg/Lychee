@@ -14,7 +14,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SmartAlbumType;
 use App\Factories\AlbumFactory;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\Tag;
@@ -32,7 +31,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetAlbumPhotosRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
+	public protected(set) ?AbstractAlbum $album = null;
 
 	protected int $page = 1;
 	/** @var array<int> */

@@ -31,7 +31,6 @@ use App\Http\Requests\Traits\HasDateScrubberTrait;
 use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Http\Requests\Traits\HasIsAndTrait;
 use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasPersonAlbumTrait;
 use App\Http\Requests\Traits\HasPhotoLayoutTrait;
 use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
 use App\Http\Requests\Traits\HasTimelinePhotoTrait;
@@ -49,7 +48,6 @@ use Illuminate\Validation\ValidationException;
 
 class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasPersonAlbumTrait;
 	use HasTitleTrait;
 	use HasDescriptionTrait;
 	use HasIsAndTrait;
@@ -60,6 +58,8 @@ class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum,
 	use HasDateScrubberTrait;
 	use HasIsPinnedTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?PersonAlbum $album = null;
 
 	/** @var string[] */
 	protected array $person_ids = [];

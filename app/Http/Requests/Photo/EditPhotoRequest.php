@@ -17,10 +17,10 @@ use App\Contracts\Http\Requests\HasTakenAt;
 use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\HasUploadDate;
 use App\Contracts\Http\Requests\RequestAttribute;
+use App\Contracts\Models\AbstractAlbum;
 use App\Enum\LicenseType;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasFromAlbumTrait;
 use App\Http\Requests\Traits\HasLicenseTrait;
 use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Http\Requests\Traits\HasTagsTrait;
@@ -47,7 +47,8 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 	use HasUploadDateTrait;
 	use HasLicenseTrait;
 	use HasTakenAtDateTrait;
-	use HasFromAlbumTrait;
+
+	public protected(set) ?AbstractAlbum $from_album = null;
 
 	protected ?bool $is_360 = null;
 

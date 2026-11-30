@@ -29,7 +29,7 @@ class ScanPhotosRequest extends BaseApiRequest
 	use AuthorizePhotosBelongToAlbumTrait;
 
 	private ?array $photo_ids = null;
-	private ?Album $album = null;
+	public protected(set) ?Album $album = null;
 	private bool $force = false;
 
 	/**
@@ -110,11 +110,6 @@ class ScanPhotosRequest extends BaseApiRequest
 	public function photoIds(): ?array
 	{
 		return $this->photo_ids;
-	}
-
-	public function album(): ?Album
-	{
-		return $this->album;
 	}
 
 	public function force(): bool

@@ -16,7 +16,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\AlbumTitleColor;
 use App\Enum\AlbumTitlePosition;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Http\Requests\Traits\HasHeaderFocusTrait;
 use App\Http\Requests\Traits\HasTitleCustomizationTrait;
 use App\Models\Album;
@@ -28,9 +27,10 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateAlbumHeaderRequest extends BaseApiRequest implements HasAlbum, HasTitleCustomization, HasHeaderFocus
 {
-	use HasAlbumTrait;
 	use HasTitleCustomizationTrait;
 	use HasHeaderFocusTrait;
+
+	public protected(set) ?Album $album = null;
 
 	public function authorize(): bool
 	{

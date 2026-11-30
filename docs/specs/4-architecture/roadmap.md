@@ -6,6 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
+| 123 | [Property Contracts](features/123-property-contracts/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | Q-123-01/02 answered (A, ADR-123-01); plan approved (gate PASS). T-123-01..05 done: guard tests, codemod, album family (11 traits deleted). Q-123-03 approved (A). Next T-123-06 (photo family). |
 | 122 | [Album EXIF Statistics](features/122-album-exif-statistics/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, v8 drawer, docs); awaiting commit and PR. |
 
 ## Paused Features

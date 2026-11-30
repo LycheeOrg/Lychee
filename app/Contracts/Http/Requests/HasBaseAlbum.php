@@ -13,7 +13,7 @@ use App\Models\Extensions\BaseAlbum;
 interface HasBaseAlbum extends HasAbstractAlbum
 {
 	/**
-	 * @return BaseAlbum|null
+	 * @var BaseAlbum|null
 	 */
-	public function album(): ?BaseAlbum;
+	public ?BaseAlbum $album { get; }
 }

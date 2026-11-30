@@ -12,10 +12,10 @@ use App\Contracts\Http\Requests\HasAlbums;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumsTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -23,8 +23,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class TargetListAlbumRequest extends BaseApiRequest implements HasAlbums
 {
-	/** @use HasAlbumsTrait<Album> */
-	use HasAlbumsTrait;
+	/**
+	 * @var Collection<int,Album>
+	 */
+	public protected(set) Collection $albums;
 
 	/**
 	 * {@inheritDoc}

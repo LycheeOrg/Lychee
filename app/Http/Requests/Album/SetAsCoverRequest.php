@@ -26,12 +26,7 @@ class SetAsCoverRequest extends BaseApiRequest implements HasPhoto
 {
 	use HasPhotoTrait;
 
-	protected Album|TagAlbum|null $album = null;
-
-	public function album(): Album|TagAlbum|null
-	{
-		return $this->album;
-	}
+	public protected(set) Album|TagAlbum|null $album = null;
 
 	public function authorize(): bool
 	{

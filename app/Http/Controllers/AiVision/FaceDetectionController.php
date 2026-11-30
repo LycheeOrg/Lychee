@@ -49,7 +49,7 @@ class FaceDetectionController extends Controller
 	public function scan(ScanPhotosRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
 	{
 		$photo_ids = $request->photoIds();
-		$album_id = $request->album()?->id;
+		$album_id = $request->album?->id;
 		$force = $request->force();
 
 		$service->dispatchPhotos($photo_ids, $album_id, $force);
@@ -93,7 +93,7 @@ class FaceDetectionController extends Controller
 	 */
 	public function bulkScan(BulkScanRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
 	{
-		$album_id = $request->album()?->id;
+		$album_id = $request->album?->id;
 
 		$service->dispatchUnscanedPhotos($album_id);
 
