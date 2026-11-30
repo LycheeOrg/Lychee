@@ -52,7 +52,7 @@ class PhotoChildrenController extends Controller
 
 	public function buckets(GetPhotoBucketsRequest $request): PhotoBucketResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -79,7 +79,7 @@ class PhotoChildrenController extends Controller
 
 	public function index(GetPhotoRatiosRequest $request): PhotoRatioResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$bucket_ids = $request->bucketIds();
@@ -133,7 +133,7 @@ class PhotoChildrenController extends Controller
 
 	public function details(GetPhotoDetailsRequest $request): PhotoDetailResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$bucket_id = $request->bucketId();
@@ -176,7 +176,7 @@ class PhotoChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		return $query_photo_exif_counts->do($request->album(), $user);
+		return $query_photo_exif_counts->do($request->album, $user);
 	}
 
 	// ── GET /Albums/{album_id}/Photos/urls ──────────────────────────
@@ -190,6 +190,6 @@ class PhotoChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		return $this->query_photo_urls->do($request->album(), $user, $request->photoIds(), $request->density());
+		return $this->query_photo_urls->do($request->album, $user, $request->photoIds(), $request->density());
 	}
 }

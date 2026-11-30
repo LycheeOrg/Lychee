@@ -13,8 +13,6 @@ use App\Contracts\Http\Requests\HasAlbums;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanMergeAlbumsTrait;
-use App\Http\Requests\Traits\HasAlbumsTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
@@ -25,10 +23,14 @@ use Illuminate\Support\Collection;
  */
 class MergeAlbumsRequest extends BaseApiRequest implements HasAlbum, HasAlbums
 {
-	use HasAlbumTrait;
-	/** @phpstan-use HasAlbumsTrait<Album> */
-	use HasAlbumsTrait;
 	use AuthorizeCanMergeAlbumsTrait;
+
+	public protected(set) ?Album $album = null;
+
+	/**
+	 * @var Collection<int,Album>
+	 */
+	public protected(set) Collection $albums;
 
 	/**
 	 * {@inheritDoc}

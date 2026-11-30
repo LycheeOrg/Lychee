@@ -13,7 +13,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Exceptions\InvalidOptionsException;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Http\Requests\Traits\HasImportRootTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
@@ -22,8 +21,10 @@ use Illuminate\Support\Facades\Gate;
 
 class ImportFromServerRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
 	use HasImportRootTrait;
+
+	public protected(set) ?AbstractAlbum $album = null;
+
 	/**
 	 * The directories to import from.
 	 *

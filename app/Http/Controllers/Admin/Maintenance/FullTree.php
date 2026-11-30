@@ -35,7 +35,7 @@ class FullTree extends Controller
 		DB::transaction(function () use ($request): void {
 			$key_name = 'id';
 			$album_instance = new Album();
-			batch()->update($album_instance, $request->albums(), $key_name);
+			batch()->update($album_instance, $request->albums, $key_name);
 			new SyncRecursiveNsfw()->do();
 		});
 

@@ -17,7 +17,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasAccessPermissionResourceTrait;
 use App\Http\Requests\Traits\HasAccessPermissionTrait;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
 use App\Http\Resources\Models\AccessPermissionResource;
 use App\Models\AccessPermission;
@@ -35,10 +34,14 @@ use Illuminate\Support\Facades\Gate;
  */
 class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAccessPermission, HasAccessPermissionResource
 {
-	use HasAlbumIdsTrait;
 	use HasAccessPermissionTrait;
 	use HasAccessPermissionResourceTrait;
 	use HasHeldGrantsTrait;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	/**
 	 * The permission being edited, read once in {@see self::rules()} and

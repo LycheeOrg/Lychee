@@ -204,7 +204,7 @@ class RenamerController extends Controller
 			default => $preview_albums->execute(
 				$user_id,
 				$rule_ids,
-				$request->albumIds(),
+				$request->album_ids,
 				$request->album_id,
 				$scope
 			),
@@ -252,9 +252,9 @@ class RenamerController extends Controller
 			$action->execute($user_id, $request->photoIds(), $rule_ids);
 		}
 
-		if (count($request->albumIds()) > 0) {
+		if (count($request->album_ids) > 0) {
 			$action = new RenameAlbums();
-			$action->execute($user_id, $request->albumIds(), $rule_ids);
+			$action->execute($user_id, $request->album_ids, $rule_ids);
 		}
 	}
 }

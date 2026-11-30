@@ -11,9 +11,9 @@ namespace App\Http\Requests\Photo;
 use App\Contracts\Http\Requests\HasFromAlbum;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
+use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotoTrait;
-use App\Http\Requests\Traits\HasFromAlbumTrait;
 use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
@@ -23,7 +23,8 @@ class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbu
 {
 	use HasPhotoTrait;
 	use AuthorizeCanEditPhotoTrait;
-	use HasFromAlbumTrait;
+
+	public protected(set) ?AbstractAlbum $from_album = null;
 
 	protected int $direction;
 

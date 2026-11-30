@@ -41,7 +41,7 @@ class SearchController extends Controller
 	public function search(GetSearchRequest $request, AlbumSearch $album_search, PhotoSearch $photo_search): ResultsResource
 	{
 		$tokens = $request->tokens();
-		$album = $request->album();
+		$album = $request->album;
 
 		// Feature 070: full-resolution access is decided per photo inside
 		// `ResultsResource::fromData()`. It used to be one request-wide boolean
@@ -58,7 +58,7 @@ class SearchController extends Controller
 			->orderBy($photo_sorting->column, $photo_sorting->order)
 			->paginate($request->configs()->getValueAsInt('search_result_limit'));
 
-		$album_results = $album_search->queryAlbums($tokens, $album, $request->albumSortingCriterion());
+		$album_results = $album_search->queryAlbums($tokens, $album, $request->album_sorting_criterion);
 
 		return ResultsResource::fromData(
 			albums: $album_results,

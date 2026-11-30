@@ -49,8 +49,8 @@ class ShopManagementController extends Controller
 	public function list(ListPurchasablesRequest $request): array
 	{
 		$purchasables = Purchasable::with(['album', 'photo', 'prices', 'printSizes', 'pixelSizes', 'photo.size_variants'])
-			->when(count($request->albumIds()) > 0, function ($query) use ($request): void {
-				$query->whereIn('album_id', $request->albumIds());
+			->when(count($request->album_ids) > 0, function ($query) use ($request): void {
+				$query->whereIn('album_id', $request->album_ids);
 			})
 			->get();
 
@@ -70,7 +70,7 @@ class ShopManagementController extends Controller
 		foreach ($request->photos() as $photo) {
 			$purchasable = $this->purchasable_service->createPurchasableForPhoto(
 				photo: $photo,
-				album_id: $request->album()->id,
+				album_id: $request->album->id,
 				description: $request->description(),
 				prices: $request->prices,
 				owner_notes: $request->notes
@@ -93,7 +93,7 @@ class ShopManagementController extends Controller
 	public function setAlbumPurchasable(PurchasableAlbumRequest $request): array
 	{
 		$purchasables = [];
-		foreach ($request->albums() as $album) {
+		foreach ($request->albums as $album) {
 			$purchasable = $this->purchasable_service->createPurchasableForAlbum(
 				album: $album,
 				description: $request->description(),

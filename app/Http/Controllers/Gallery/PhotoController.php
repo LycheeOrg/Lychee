@@ -132,7 +132,7 @@ class PhotoController extends Controller
 				$request->verify(),
 				$request->configs(),
 				$final,
-				$request->album(),
+				$request->album,
 				$request->file_last_modified_time(),
 				$request->apply_watermark(),
 				$meta);
@@ -212,7 +212,7 @@ class PhotoController extends Controller
 	public function fromUrl(FromUrlRequest $request, FromUrl $from_url): string
 	{
 		$user_id = Auth::id();
-		$from_url->do($request->urls(), $request->album(), $user_id);
+		$from_url->do($request->urls(), $request->album, $user_id);
 
 		return 'success';
 	}
@@ -279,7 +279,7 @@ class PhotoController extends Controller
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->from_album()?->get_id(),
+			album_id: $request->from_album?->get_id(),
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
 	}
@@ -327,8 +327,8 @@ class PhotoController extends Controller
 	{
 		$move->do(
 			photos: $request->photos(),
-			from_album: $request->from_album(),
-			to_album: $request->album()
+			from_album: $request->from_album,
+			to_album: $request->album
 		);
 	}
 
@@ -358,7 +358,7 @@ class PhotoController extends Controller
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->from_album()?->get_id(),
+			album_id: $request->from_album?->get_id(),
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
 	}
@@ -369,7 +369,7 @@ class PhotoController extends Controller
 	 */
 	public function copy(CopyPhotosRequest $request, MoveOrDuplicate $duplicate): void
 	{
-		$duplicate->do($request->photos(), $request->album(), $request->album());
+		$duplicate->do($request->photos(), $request->album, $request->album);
 	}
 
 	/**

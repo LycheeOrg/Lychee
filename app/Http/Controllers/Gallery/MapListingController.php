@@ -49,7 +49,7 @@ class MapListingController extends Controller
 
 	public function buckets(GetMapBucketsRequest $request): MapBucketResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		// Server-derived, never a client-supplied parameter (Q-067-08).
@@ -79,7 +79,7 @@ class MapListingController extends Controller
 
 	public function photos(GetMapPhotosRequest $request): MapPhotoResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
@@ -108,7 +108,7 @@ class MapListingController extends Controller
 
 	public function tracks(GetMapTracksRequest $request): array
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$album_id = $album?->get_id() ?? 'root';
@@ -136,7 +136,7 @@ class MapListingController extends Controller
 	public function album(GetMapAlbumRequest $request): MapPointResource
 	{
 		/** @var AbstractAlbum $album */
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');

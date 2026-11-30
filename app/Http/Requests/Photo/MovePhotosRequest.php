@@ -15,8 +15,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanMovePhotosTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
-use App\Http\Requests\Traits\HasFromAlbumTrait;
 use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Album;
 use App\Models\Extensions\BaseAlbum;
@@ -29,9 +27,10 @@ use Illuminate\Support\Facades\Gate;
 class MovePhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum, HasFromAlbum
 {
 	use HasPhotosTrait;
-	use HasAlbumTrait;
-	use HasFromAlbumTrait;
 	use AuthorizeCanMovePhotosTrait;
+
+	public protected(set) ?Album $album = null;
+	public protected(set) ?AbstractAlbum $from_album = null;
 
 	/**
 	 * {@inheritDoc}

@@ -33,7 +33,7 @@ class AlbumPeopleController extends Controller
 	public function index(GetAlbumPersonsRequest $request): PaginatedPersonsResource
 	{
 		/** @var Album $album */
-		$album = $request->album();
+		$album = $request->album;
 		$user = Auth::user();
 
 		$query = Person::query()
