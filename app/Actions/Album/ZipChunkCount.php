@@ -89,7 +89,7 @@ class ZipChunkCount
 	private function downloadablePhotoCount(AbstractAlbum $album): int
 	{
 		return $album->photos()
-			->with(['albums'])
+			->with(BaseArchive::photoCheckRelations())
 			->get()
 			->filter(fn (Photo $photo) => Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo))
 			->count();

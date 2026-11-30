@@ -246,12 +246,16 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 	{
 		$person_album_id = $this->personAlbumWithAViewOnlyPhoto();
 
-		$zip = AssertableZipArchive::createFromResponse(
-			$this->actingAs($this->userMayUpload2)->download(album_ids: [$person_album_id])
-		);
+		$response = null;
+		$photo_queries = $this->photoRowQueriesOf(function () use (&$response, $person_album_id): void {
+			$response = $this->actingAs($this->userMayUpload2)->download(album_ids: [$person_album_id]);
+		});
+		$zip = AssertableZipArchive::createFromResponse($response);
 
 		static::assertCount(1, $zip->fileNames(), 'Only the photo the user may download belongs in the archive: ' . implode(', ', $zip->fileNames()));
 		$this->assertHasEntryEndingWith($zip, '/hochuferweg.jpg');
+		// The photos of the person album, once: the covers and thumbs of their albums are not read.
+		static::assertCount(1, $photo_queries, implode("\n", $photo_queries));
 	}
 
 	public function testPersonAlbumChunkCountSkipsPhotosTheUserMayOnlyView(): void
@@ -259,13 +263,18 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		$person_album_id = $this->personAlbumWithAViewOnlyPhoto();
 		Configs::set('download_archive_chunk_size', 1);
 
-		$response = $this->actingAs($this->userMayUpload2)->getJsonWithData('Zip/chunks', ['album_ids' => $person_album_id]);
+		$response = null;
+		$photo_queries = $this->photoRowQueriesOf(function () use (&$response, $person_album_id): void {
+			$response = $this->actingAs($this->userMayUpload2)->getJsonWithData('Zip/chunks', ['album_ids' => $person_album_id]);
+		});
 
 		Configs::set('download_archive_chunk_size', 300);
 		$this->assertOk($response);
 		// One chunk per photo the archive holds: none for the photo it skips.
 		$response->assertExactJson(['total_chunks' => 1, 'total_photos' => 1]);
 		static::assertTrue(Model::preventsLazyLoading());
+		// The photos of the person album, once: the covers and thumbs of their albums are not read.
+		static::assertCount(1, $photo_queries, implode("\n", $photo_queries));
 	}
 
 	/**

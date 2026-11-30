@@ -26,6 +26,7 @@ use App\Repositories\ConfigManager;
 use App\SmartAlbums\BaseSmartAlbum;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Safe\Exceptions\InfoException;
@@ -267,9 +268,7 @@ abstract class BaseArchive
 	{
 		$query = $album->photos()->with(['size_variants']);
 		if (self::needsPhotoCheck($album)) {
-			// PhotoPolicy::CAN_DOWNLOAD reads the albums of the photo and their permissions,
-			// which come with the base_class of each album.
-			$query->with(['albums']);
+			$query->with(self::photoCheckRelations());
 		}
 
 		// The id breaks ties between equal titles, so every chunk request sees the same order.
@@ -287,6 +286,20 @@ abstract class BaseArchive
 	public static function needsPhotoCheck(AbstractAlbum $album): bool
 	{
 		return $album instanceof BaseSmartAlbum || $album instanceof TagAlbum || $album instanceof PersonAlbum;
+	}
+
+	/**
+	 * What PhotoPolicy::CAN_DOWNLOAD reads from a photo: its albums and their
+	 * permissions, which come with the base_class of each album. The covers
+	 * and thumb of those albums are not read, so they are not loaded.
+	 *
+	 * @return array<string,\Closure(BelongsToMany<Album,Photo>):void>
+	 */
+	public static function photoCheckRelations(): array
+	{
+		return ['albums' => function (BelongsToMany $albums): void {
+			$albums->getQuery()->without(Album::DEFAULT_PHOTO_RELATIONS);
+		}];
 	}
 
 	/**
