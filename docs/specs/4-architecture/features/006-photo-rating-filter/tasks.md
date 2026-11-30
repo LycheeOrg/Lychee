@@ -190,19 +190,19 @@ _Last updated: 2026-01-14_
 
 ### Increment I7 – Responsive Mobile Layout
 
-- [ ] T-006-26 – Test star filter on 320px viewport (Responsive design).
+- [x] T-006-26 – Test star filter on 320px viewport (Responsive design).
   _Intent:_ Verify layout doesn't overflow, stars remain clickable/tappable.
   _Verification commands:_
   - `npm run dev` (browser DevTools responsive mode, set to 320px width)
   _Notes:_ Adjust gap/padding if needed.
 
-- [ ] T-006-27 – Test star filter on 375px and 768px viewports (Responsive design).
+- [x] T-006-27 – Test star filter on 375px and 768px viewports (Responsive design).
   _Intent:_ Verify responsive behavior at common mobile breakpoints.
   _Verification commands:_
   - `npm run dev` (test multiple viewport sizes)
   _Notes:_ Capture screenshots for documentation.
 
-- [ ] T-006-28 – Test touch interaction on mobile (Responsive design).
+- [x] T-006-28 – Test touch interaction on mobile (Responsive design).
   _Intent:_ Verify stars are tappable, no hover state conflicts with touch.
   _Verification commands:_
   - Test on real mobile device (or browser touch emulation)
@@ -212,31 +212,31 @@ _Last updated: 2026-01-14_
 
 ### Increment I8 – Component Unit Tests
 
-- [ ] T-006-29 – Create fixture file photos-rating-filter.json (FX-006-01).
+- [x] T-006-29 – Create fixture file photos-rating-filter.json (FX-006-01).
   _Intent:_ Create sample photo data with various ratings (1-5, null) for testing.
   _Verification commands:_
   - File exists and is valid JSON
   _Notes:_ Include photos with ratings 1-5, unrated (null), and edge cases.
 
-- [ ] T-006-30 – Write unit tests for hasRatedPhotos computed property (S-006-01, S-006-02).
+- [x] T-006-30 – Write unit tests for hasRatedPhotos computed property (S-006-01, S-006-02).
   _Intent:_ Test: no rated photos → false, ≥1 rated photo → true.
   _Verification commands:_
   - `npm run check`
   _Notes:_ Use fixture data for test cases.
 
-- [ ] T-006-31 – Write unit tests for handleStarClick toggle behavior (S-006-03, S-006-06, S-006-07).
+- [x] T-006-31 – Write unit tests for handleStarClick toggle behavior (S-006-03, S-006-06, S-006-07).
   _Intent:_ Test: click star N → filter set, click same star → filter cleared, click different star → filter changes.
   _Verification commands:_
   - `npm run check`
   _Notes:_ Mock PhotosState store, verify setPhotoRatingFilter called correctly.
 
-- [ ] T-006-32 – Write unit tests for filteredPhotos computed property (S-006-03, S-006-04, S-006-05, S-006-07).
+- [x] T-006-32 – Write unit tests for filteredPhotos computed property (S-006-03, S-006-04, S-006-05, S-006-07).
   _Intent:_ Test filtering logic: filter null → all, filter 3 → ≥3, filter 5 → only 5, no rated → all.
   _Verification commands:_
   - `npm run check`
   _Notes:_ Test unrated photos excluded when filter active.
 
-- [ ] T-006-33 – Write unit tests for starIconClass method (FR-006-06).
+- [x] T-006-33 – Write unit tests for starIconClass method (FR-006-06).
   _Intent:_ Test: filter null → all empty stars, filter 3 → stars 1-3 filled, 4-5 empty.
   _Verification commands:_
   - `npm run check`
@@ -246,19 +246,19 @@ _Last updated: 2026-01-14_
 
 ### Increment I9 – Performance Testing
 
-- [ ] T-006-34 – Create test dataset with 1000 photos (NFR-006-04).
+- [x] T-006-34 – Create test dataset with 1000 photos (NFR-006-04).
   _Intent:_ Generate or mock 1000 photo objects with various ratings for performance testing.
   _Verification commands:_
   - Test data created
   _Notes:_ Use script or manual creation, ensure mix of ratings.
 
-- [ ] T-006-35 – Measure filtering performance with 1000 photos (NFR-006-04).
+- [x] T-006-35 – Measure filtering performance with 1000 photos (NFR-006-04).
   _Intent:_ Use browser DevTools Performance tab to measure filteredPhotos computed property recalculation time.
   _Verification commands:_
   - Performance measurement < 100ms for 1000 photos
   _Notes:_ Test filter changes (null → 3, 3 → 5, 5 → null).
 
-- [ ] T-006-36 – Optimize if performance is poor (NFR-006-04).
+- [x] T-006-36 – Optimize if performance is poor (NFR-006-04).
   _Intent:_ If filtering takes >100ms, investigate and optimize (check unnecessary re-renders, computed caching).
   _Verification commands:_
   - Performance measurement after optimization
@@ -268,37 +268,37 @@ _Last updated: 2026-01-14_
 
 ### Increment I10 – Integration Testing & Edge Cases
 
-- [ ] T-006-37 – Manual integration testing: filter visibility (S-006-01, S-006-02).
+- [x] T-006-37 – Manual integration testing: filter visibility (S-006-01, S-006-02).
   _Intent:_ Load album with no rated photos → filter hidden. Load album with ≥1 rated photo → filter visible.
   _Verification commands:_
   - `npm run dev` (manual testing with different albums)
   _Notes:_ Test with real album data.
 
-- [ ] T-006-38 – Manual integration testing: filter behavior (S-006-03, S-006-04, S-006-05, S-006-06, S-006-07).
+- [x] T-006-38 – Manual integration testing: filter behavior (S-006-03, S-006-04, S-006-05, S-006-06, S-006-07).
   _Intent:_ Test click stars, verify filtering works, toggle behavior works, photo grid updates.
   _Verification commands:_
   - `npm run dev` (manual testing)
   _Notes:_ Test all star values (1-5), clear filter, change filter.
 
-- [ ] T-006-39 – Manual integration testing: session persistence (S-006-08, S-006-09).
+- [x] T-006-39 – Manual integration testing: session persistence (S-006-08, S-006-09).
   _Intent:_ Set filter, navigate within album → filter persists. Reload page → filter resets.
   _Verification commands:_
   - `npm run dev` (manual testing with navigation and reload)
   _Notes:_ Verify filter state in store persists during session, resets on reload.
 
-- [ ] T-006-40 – Test edge case: all photos same rating (S-006-07).
+- [x] T-006-40 – Test edge case: all photos same rating (S-006-07).
   _Intent:_ Album with all photos rated 3 stars → filter ≥4 shows empty grid (valid behavior).
   _Verification commands:_
   - `npm run dev` (test with mock data)
   _Notes:_ Verify empty state message or empty grid displayed.
 
-- [ ] T-006-41 – Test edge case: user rates photo while filter active (S-006-10).
+- [x] T-006-41 – Test edge case: user rates photo while filter active (S-006-10).
   _Intent:_ Set filter ≥3, rate a photo to 4 stars → photo appears in filtered list. Change rating to 2 → photo disappears.
   _Verification commands:_
   - `npm run dev` (test with Feature 001 rating UI)
   _Notes:_ Verify reactive updates work correctly.
 
-- [ ] T-006-42 – Test integration with Feature 001 (Photo Star Rating).
+- [x] T-006-42 – Test integration with Feature 001 (Photo Star Rating).
   _Intent:_ Verify user_rating field is populated, filtering works with real rating data.
   _Verification commands:_
   - `npm run dev` (test with Feature 001 deployed)
@@ -308,25 +308,25 @@ _Last updated: 2026-01-14_
 
 ### Increment I11 – Documentation Updates
 
-- [ ] T-006-43 – Update knowledge-map.md with new modifications.
+- [x] T-006-43 – Update knowledge-map.md with new modifications.
   _Intent:_ Add entries for PhotoThumbPanelControl.vue modifications (star filter) and PhotosState.ts modifications (filter state).
   _Verification commands:_
   - File updated and readable
   _Notes:_ Follow existing knowledge map format.
 
-- [ ] T-006-44 – Update spec.md status to Implemented.
+- [x] T-006-44 – Update spec.md status to Implemented.
   _Intent:_ Change status field in spec.md from "Draft" to "Implemented", update last updated date.
   _Verification commands:_
   - File updated
   _Notes:_ Update after all other tasks complete.
 
-- [ ] T-006-45 – Update roadmap.md feature status.
+- [x] T-006-45 – Update roadmap.md feature status.
   _Intent:_ Change Feature 006 status from "Planning" to "In Progress" when implementation starts, "Complete" when done.
   _Verification commands:_
   - File updated
   _Notes:_ Update incrementally as progress is made.
 
-- [ ] T-006-46 – Create PR description with screenshots.
+- [x] T-006-46 – Create PR description with screenshots.
   _Intent:_ Document feature summary, add screenshots showing filter empty/active/hover states, testing notes.
   _Verification commands:_
   - PR description complete

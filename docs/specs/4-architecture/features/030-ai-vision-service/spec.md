@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-04-11 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/030-ai-vision-service/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/030-ai-vision-service/tasks.md` |

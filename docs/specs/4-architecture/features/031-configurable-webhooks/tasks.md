@@ -1,7 +1,7 @@
 # Feature 031 Tasks – Configurable Webhooks
 
-_Status: Draft_
-_Last updated: 2026-03-25_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions.
@@ -46,7 +46,7 @@ _Last updated: 2026-03-25_
 
 ### I2 – Admin CRUD REST API
 
-- [ ] T-031-06 – Write feature tests for webhook CRUD (before implementation) (S-031-01 through S-031-08, S-031-21, S-031-22, FR-031-12).
+- [x] T-031-06 – Write feature tests for webhook CRUD (before implementation) (S-031-01 through S-031-08, S-031-21, S-031-22, FR-031-12).
   _Intent:_ `tests/Feature/WebhookApiTest.php`. Tests: list returns 200 + `has_secret` (not raw secret); create valid returns 201 including `payload_format`; update returns 200; patch enabled returns 200; delete returns 204 (hard delete verified); non-admin returns 403; invalid body returns 422; HTTP URL accepted (S-031-21); `has_secret` = true when secret present (S-031-22). Use `WebhookFactory` to seed.
   _Verification commands:_
   - `php artisan test --filter=WebhookApiTest` (expected: RED before implementation)
@@ -71,7 +71,7 @@ _Last updated: 2026-03-25_
 
 ### I3 – Webhook Dispatch Job & Payload Builder
 
-- [ ] T-031-10 – Write feature tests for webhook dispatch (before implementation) (S-031-09 through S-031-20).
+- [x] T-031-10 – Write feature tests for webhook dispatch (before implementation) (S-031-09 through S-031-20).
   _Intent:_ `tests/Feature/WebhookDispatchTest.php`. Uses `Http::fake()`. Tests:
   - `PhotoAdded` → POST webhook with JSON body fires (S-031-09).
   - `PhotoMoved` → webhook fires with correct payload (S-031-10).
@@ -146,29 +146,29 @@ _Last updated: 2026-03-25_
 
 ### I5 – Admin UI (Vue 3 / PrimeVue)
 
-- [ ] T-031-18 – Create `webhook-service.ts` API client (API-031-01 through API-031-06).
+- [x] T-031-18 – Create `webhook-service.ts` API client (API-031-01 through API-031-06).
   _Intent:_ `resources/js/services/webhook-service.ts`. Typed functions: `list()`, `create(data)`, `get(id)`, `update(id, data)`, `patch(id, data)`, `remove(id)`. Uses axios consistent with existing service files. Uses `.then()` instead of async/await (per project convention). Response type includes `has_secret` boolean, not `secret`.
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-031-19 – Create `WebhooksView.vue` admin page with list table (UI-031-01, UI-031-02).
+- [x] T-031-19 – Create `WebhooksView.vue` admin page with list table (UI-031-01, UI-031-02).
   _Intent:_ `resources/js/views/admin/WebhooksView.vue`. PrimeVue `DataTable` or equivalent. Columns: name, event, method, URL, enabled (toggle), actions (edit, delete). Empty-state message when no webhooks. Add-webhook button opens modal.
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-031-20 – Create `WebhookModal.vue` add/edit form (UI-031-03 through UI-031-06, UI-031-08, FR-031-01).
+- [x] T-031-20 – Create `WebhookModal.vue` add/edit form (UI-031-03 through UI-031-06, UI-031-08, FR-031-01).
   _Intent:_ `resources/js/components/admin/WebhookModal.vue`. Fields: name, event (dropdown), method (dropdown), URL, `payload_format` (dropdown: "JSON body" | "Query string"), enabled (checkbox), secret, secret_header (disabled if secret empty), send_photo_id/send_album_id/send_title/send_size_variants checkboxes, size_variant_types checkboxes (disabled if send_size_variants unchecked). **HTTP URL warning**: when URL starts with `http://`, show inline warning "Plain HTTP transmits your secret key in cleartext." (UI-031-08). Client-side validation before submit. Emits `saved` event on success.
   _Verification commands:_
   - `npm run check`
 
-- [ ] T-031-21 – Create `WebhookDeleteConfirm.vue` dialog and wire admin nav (UI-031-07).
+- [x] T-031-21 – Create `WebhookDeleteConfirm.vue` dialog and wire admin nav (UI-031-07).
   _Intent:_ `resources/js/components/admin/WebhookDeleteConfirm.vue`. PrimeVue `ConfirmDialog` or equivalent. Wire `WebhooksView` into admin navigation consistent with existing admin nav items.
   _Verification commands:_
   - `npm run check`
 
 ### I6 – Documentation & Knowledge-Map
 
-- [ ] T-031-22 – Update `knowledge-map.md` and OpenAPI spec (FR-031-02, API-031-01 through API-031-06).
+- [x] T-031-22 – Update `knowledge-map.md` and OpenAPI spec (FR-031-02, API-031-01 through API-031-06).
   _Intent:_ Add `Webhook` module entry to `docs/specs/4-architecture/knowledge-map.md`. Update or generate OpenAPI YAML/JSON with new routes and request/response schemas (including `payload_format` field and `has_secret` in response). Verify OpenAPI passes validation.
   _Verification commands:_
   - `php artisan route:list --name=webhook`

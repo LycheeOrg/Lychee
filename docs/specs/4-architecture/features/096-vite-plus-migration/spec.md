@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented 2026-10-16 (drift gate in plan; CI run pending) |
-| Last updated | 2026-10-16 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

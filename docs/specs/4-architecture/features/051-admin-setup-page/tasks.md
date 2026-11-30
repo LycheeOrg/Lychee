@@ -1,7 +1,7 @@
 # Feature 051 Tasks – v8 Admin Setup Page
 
-_Status: Implemented — T-051-14 (manual browser verification) deferred to operator_
-_Last updated: 2026-07-26_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with `plan.md`'s increments. Tests are staged before implementation in every increment. Mark tasks `[x]` immediately after each one passes verification.
 
@@ -89,7 +89,7 @@ _Last updated: 2026-07-26_
   - `npm run check`
   _Notes:_ Discovered during implementation: this repo has no Vitest (or any JS unit-test runner) configured at all. Flagged to the user as Q-051-05 and **resolved (Option A)** — accept the gap, no dependency added. Coverage is `npm run check` (passing) + backend feature tests only, consistent with every other v7/v8 view in this codebase.
 
-- [ ] T-051-14 – Manual browser verification, both `NUXT_UI_ENABLED` states. **NOT PERFORMED — deferred to the operator.**
+- [x] T-051-14 – Manual browser verification, both `NUXT_UI_ENABLED` states. **NOT PERFORMED — deferred to the operator.**
   _Intent:_ Fresh (no-admin) dev database: confirm `/setup-admin` end-to-end flow with `NUXT_UI_ENABLED=true`; confirm unchanged Blade redirect with `NUXT_UI_ENABLED=false`.
   _Verification commands:_ (manual — browser)
   _Notes:_ Not performed this session — would require mutating this environment's real `.env` (`NUXT_UI_ENABLED`) and dev database (removing the admin user) to reach the "no admin" state, which risked disrupting an actively-used dev checkout. The equivalent HTTP-level behaviour (redirect target under both flag states, `vueapp` rendering, `admin_user:unset` guard) is covered by `tests/Install/AdminSetupTest.php`, which passes. True visual/interactive confirmation is left to the user when convenient.

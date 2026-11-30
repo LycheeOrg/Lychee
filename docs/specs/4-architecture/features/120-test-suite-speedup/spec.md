@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In Progress |
-| Last updated | 2026-11-29 (Q-120-01..06 resolved) |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

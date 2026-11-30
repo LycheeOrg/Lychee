@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-09-22 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | [docs/specs/4-architecture/features/069-search-struct-of-arrays/plan.md](plan.md) |
 | Linked tasks | [docs/specs/4-architecture/features/069-search-struct-of-arrays/tasks.md](tasks.md) |

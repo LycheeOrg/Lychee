@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Active |
-| Last updated | 2026-02-28 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | — |
 | Linked plan | `docs/specs/4-architecture/features/020-raw-upload-support/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/020-raw-upload-support/tasks.md` |

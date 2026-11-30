@@ -1,8 +1,8 @@
 # Feature Plan 016 – Bulk License Edit
 
 _Linked specification:_ `docs/specs/4-architecture/features/016-bulk-license-edit/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-02-26
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -434,31 +434,31 @@ Evidence recorded in tasks.md verification notes for each increment.
 
 ## Analysis Gate
 
-**Status:** Not yet executed.
+**Status:** Complete
 
 **Planned execution:** After spec review, before I1.
 
 **Checklist:**
-- [ ] All requirements in spec are testable
-- [ ] UI mock-ups reviewed and approved
-- [ ] Dependencies verified available
-- [ ] Risk mitigations documented
-- [ ] Test strategy covers all scenarios
+- [x] All requirements in spec are testable
+- [x] UI mock-ups reviewed and approved
+- [x] Dependencies verified available
+- [x] Risk mitigations documented
+- [x] Test strategy covers all scenarios
 
 ## Exit Criteria
 
-- [ ] All 13 increments complete
-- [ ] All backend tests passing (unauthorized, forbidden, validation, batch update)
-- [ ] Frontend dialog renders correctly with all license options
-- [ ] Bulk license update works for 1, 10, 100 photos
-- [ ] Performance acceptable (<5s for 100 photos)
-- [ ] Success/error toasts display correctly
-- [ ] Translation strings added
-- [ ] Documentation updated
-- [ ] PHPStan level 6 passes
-- [ ] php-cs-fixer applied
-- [ ] npm run check passes
-- [ ] Code follows all Lychee conventions
+- [x] All 13 increments complete
+- [x] All backend tests passing (unauthorized, forbidden, validation, batch update)
+- [x] Frontend dialog renders correctly with all license options
+- [x] Bulk license update works for 1, 10, 100 photos
+- [x] Performance acceptable (<5s for 100 photos)
+- [x] Success/error toasts display correctly
+- [x] Translation strings added
+- [x] Documentation updated
+- [x] PHPStan level 6 passes
+- [x] php-cs-fixer applied
+- [x] npm run check passes
+- [x] Code follows all Lychee conventions
 
 ## Follow-ups / Backlog
 

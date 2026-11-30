@@ -1,8 +1,8 @@
 # Feature Plan 020 – Raw Upload Support
 
 _Linked specification:_ `docs/specs/4-architecture/features/020-raw-upload-support/spec.md`
-_Status:_ Active
-_Last updated:_ 2026-02-28
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections have been updated.
 
@@ -284,24 +284,24 @@ Not yet completed. Will be run after spec, plan, and tasks agree.
 
 ## Exit Criteria
 
-- [ ] All 11 increments (I1, I1b, I2–I4, ~~I5 merged~~, I6–I11) complete with passing quality gates
-- [ ] `SizeVariantType` enum has RAW=0 and all others shifted by +1
-- [ ] Migration tested on SQLite (tests) and documented for MySQL/PostgreSQL
-- [ ] Existing DB photos with raw-format extensions migrated from ORIGINAL to RAW type (excluding PDF)
-- [ ] PDF files stored as ORIGINAL (not RAW)
-- [ ] `HeifToJpeg`, `ConvertUnsupportedMedia`, and `ConvertableImageType` removed; replaced by unified `RawToJpeg` + `DetectAndStoreRaw`
-- [ ] RAW upload pipeline works for NEF, CR2, ARW, DNG, PSD, HEIC, HEIF
-- [ ] HEIC/HEIF handled by unified RAW pipeline (original preserved, HEIC fallback to RAW-only if no Imagick)
-- [ ] Watermark skip enforced in `Watermarker::do()` for RAW type
-- [ ] RAW excluded from API `size_variants` response
-- [ ] `has_raw` flag on `PhotoResource` derived from DB (`getRaw() !== null`), not MIME-based `Photo::isRaw()`
-- [ ] `SizeVariantsResouce` unchanged (no `$raw` field)
-- [ ] Download gated by `raw_download_enabled` config
-- [ ] RAW not in `PurchasableSizeVariantType`
-- [ ] Frontend "Download RAW" button conditional
-- [ ] All existing tests pass with new enum values
-- [ ] PHPStan, php-cs-fixer, npm check/format all clean
-- [ ] Knowledge map and reference docs updated
+- [x] All 11 increments (I1, I1b, I2–I4, ~~I5 merged~~, I6–I11) complete with passing quality gates
+- [x] `SizeVariantType` enum has RAW=0 and all others shifted by +1
+- [x] Migration tested on SQLite (tests) and documented for MySQL/PostgreSQL
+- [x] Existing DB photos with raw-format extensions migrated from ORIGINAL to RAW type (excluding PDF)
+- [x] PDF files stored as ORIGINAL (not RAW)
+- [x] `HeifToJpeg`, `ConvertUnsupportedMedia`, and `ConvertableImageType` removed; replaced by unified `RawToJpeg` + `DetectAndStoreRaw`
+- [x] RAW upload pipeline works for NEF, CR2, ARW, DNG, PSD, HEIC, HEIF
+- [x] HEIC/HEIF handled by unified RAW pipeline (original preserved, HEIC fallback to RAW-only if no Imagick)
+- [x] Watermark skip enforced in `Watermarker::do()` for RAW type
+- [x] RAW excluded from API `size_variants` response
+- [x] `has_raw` flag on `PhotoResource` derived from DB (`getRaw() !== null`), not MIME-based `Photo::isRaw()`
+- [x] `SizeVariantsResouce` unchanged (no `$raw` field)
+- [x] Download gated by `raw_download_enabled` config
+- [x] RAW not in `PurchasableSizeVariantType`
+- [x] Frontend "Download RAW" button conditional
+- [x] All existing tests pass with new enum values
+- [x] PHPStan, php-cs-fixer, npm check/format all clean
+- [x] Knowledge map and reference docs updated
 
 ## Follow-ups / Backlog
 

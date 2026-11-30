@@ -1,7 +1,7 @@
 # Feature 005 Tasks – Album List View Toggle
 
-_Status: Draft_
-_Last updated: 2026-01-04_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -398,25 +398,25 @@ _Last updated: 2026-01-04_
 
 ### Increment I14 – Component Unit Tests
 
-- [ ] T-005-53 – Create fixture file albums-list-view.json (FX-005-01).
+- [x] T-005-53 – Create fixture file albums-list-view.json (FX-005-01).
   _Intent:_ Create `resources/js/components/gallery/albumModule/__tests__/fixtures/albums-list-view.json` with sample album data (long names, 0 counts, badges, high counts).
   _Verification commands:_
   - File exists and is valid JSON
   _Notes:_ Include edge cases: long titles, zero counts, no thumbnails, multiple badges.
 
-- [ ] T-005-54 – Write unit tests for AlbumListItem component (S-005-05, S-005-06, S-005-07, S-005-08, S-005-16, S-005-17).
+- [x] T-005-54 – Write unit tests for AlbumListItem component (S-005-05, S-005-06, S-005-07, S-005-08, S-005-16, S-005-17).
   _Intent:_ Test rendering with various album data scenarios, navigation behavior, badge display, zero-count hiding, selection styling.
   _Verification commands:_
   - `npm run check`
   _Notes:_ Use Vue Test Utils, verify zero counts don't render, verify selection class appears when isSelected=true.
 
-- [ ] T-005-55 – Write unit tests for AlbumListView component (S-005-06, S-005-13).
+- [x] T-005-55 – Write unit tests for AlbumListView component (S-005-06, S-005-13).
   _Intent:_ Test rendering multiple albums, empty state, props passing, event emission.
   _Verification commands:_
   - `npm run check`
   _Notes:_ Verify correct number of AlbumListItem components rendered, verify events bubble correctly.
 
-- [ ] T-005-56 – Write integration tests for view mode toggle (S-005-01, S-005-02, S-005-03, S-005-04, S-005-15).
+- [x] T-005-56 – Write integration tests for view mode toggle (S-005-01, S-005-02, S-005-03, S-005-04, S-005-15).
   _Intent:_ Test end-to-end toggle behavior, state initialization from InitConfig, default value, page reload resets to default.
   _Verification commands:_
   - `npm run check`
@@ -492,7 +492,7 @@ _Last updated: 2026-01-04_
 
 ### Increment I18 – Documentation Updates
 
-- [ ] T-005-66 – Update knowledge-map.md with new components.
+- [x] T-005-66 – Update knowledge-map.md with new components.
   _Intent:_ Add entries for AlbumListView.vue, AlbumListItem.vue, note modifications to AlbumHero.vue, AlbumsHeader.vue, LycheeState.ts, InitConfig.php.
   _Verification commands:_
   - File updated and readable

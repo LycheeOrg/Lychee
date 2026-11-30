@@ -1,8 +1,8 @@
 # Feature Plan 069 – Search Struct-of-Arrays
 
 _Linked specification:_ [docs/specs/4-architecture/features/069-search-struct-of-arrays/spec.md](spec.md)  
-_Status:_ Draft  
-_Last updated:_ 2026-09-22
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 

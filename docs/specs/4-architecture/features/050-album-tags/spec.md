@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-07-12 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/050-album-tags/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/050-album-tags/tasks.md` |

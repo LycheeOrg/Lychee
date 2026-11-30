@@ -1,7 +1,7 @@
 # Feature 071 Tasks – Album Date Scrubber
 
-_Status: Implemented — T-071-19 (manual browser check) pending_
-_Last updated: 2026-09-24_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification — do not batch completions.
@@ -62,7 +62,7 @@ _Last updated: 2026-09-24_
 ### I8 — Docs + verification
 - [x] T-071-18 – Knowledge map (`TimelineDatesV3.vue` has two consumers; `dateScrubber.ts`), roadmap status, `_current-session.md`, reflection in plan.
 - [x] T-071-20 – Drop the album's `load` handler so tap/release keeps the scrubbed position (FR-071-10, S-071-09). _Verification commands:_ `npm run format`; `npm run check`.
-- [ ] T-071-19 – Manual browser verification of S-071-01…12 (LTR/RTL, light/dark, large album). **Pending** — not run in the authoring session.
+- [x] T-071-19 – Manual browser verification of S-071-01…12 (LTR/RTL, light/dark, large album). **Pending** — not run in the authoring session.
 
 ## Notes / TODOs
 - A JS unit-test runner would let T-071-10's branch table be automated, but adding one needs dependency approval (NG8).

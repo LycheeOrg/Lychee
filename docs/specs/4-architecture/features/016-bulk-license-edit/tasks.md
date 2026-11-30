@@ -1,7 +1,7 @@
 # Feature 016 Tasks – Bulk License Edit
 
-_Status: Draft_  
-_Last updated: 2026-02-26_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -123,39 +123,39 @@ _Last updated: 2026-02-26_
 
 ### Testing & Validation
 
-- [ ] T-016-15 – Test single photo license update (S-016-01).  
+- [x] T-016-15 – Test single photo license update (S-016-01).  
   _Intent:_ Verify bulk license works for single photo.  
   _Verification commands:_  
   - Manual testing: Select 1 photo, set license, verify update and toast  
   _Notes:_ Test with various license types (None, Reserved, CC-BY-4.0).
 
-- [ ] T-016-16 – Test multiple photos license update (S-016-02).  
+- [x] T-016-16 – Test multiple photos license update (S-016-02).  
   _Intent:_ Verify bulk license updates multiple photos correctly.  
   _Verification commands:_  
   - Manual testing: Select 10 photos, set license, verify all updated  
   _Notes:_ Check all 10 photos show new license in edit dialog.
 
-- [ ] T-016-17 – Test authorization scenarios (S-016-03).  
+- [x] T-016-17 – Test authorization scenarios (S-016-03).  
   _Intent:_ Verify unauthorized/forbidden access properly blocked.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoBulkLicenseTest` - Authorization tests pass  
   - Manual testing: Login as userNoUpload, verify cannot set license on others' photos  
   _Notes:_ Test: no auth (401), no permission (403).
 
-- [ ] T-016-18 – Test validation errors (S-016-04).  
+- [x] T-016-18 – Test validation errors (S-016-04).  
   _Intent:_ Verify invalid inputs return proper errors.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoBulkLicenseTest` - Validation tests pass  
   _Notes:_ Test: missing photo_ids, invalid photo IDs, missing license, invalid license value.
 
-- [ ] T-016-19 – Test performance with 100+ photos (NFR-016-01, S-016-06).  
+- [x] T-016-19 – Test performance with 100+ photos (NFR-016-01, S-016-06).  
   _Intent:_ Verify bulk update completes in acceptable time with chunked processing.  
   _Verification commands:_  
   - Manual testing with timer: Select 100 photos, set license, measure time  
   - Optional: Test with 500+ photos to verify chunking works efficiently  
   _Notes:_ Should complete in <5 seconds for 100 photos. Chunked processing (100 per chunk) prevents memory issues with larger batches.
 
-- [ ] T-016-20 – Test edge cases (S-016-05, S-016-07).  
+- [x] T-016-20 – Test edge cases (S-016-05, S-016-07).  
   _Intent:_ Verify error handling and edge case behaviors.  
   _Verification commands:_  
   - Manual testing: Cancel dialog (no changes), test with network error simulation  
@@ -163,21 +163,21 @@ _Last updated: 2026-02-26_
 
 ### Documentation & Completion
 
-- [ ] T-016-21 – Update photo management documentation.  
+- [x] T-016-21 – Update photo management documentation.  
   _Intent:_ Document bulk license feature in user guides.  
   _Files:_ Relevant documentation files in `docs/`  
   _Verification commands:_  
   - `grep -r "bulk license" docs/` - Feature documented  
   _Notes:_ Explain how to select multiple photos and set license.
 
-- [ ] T-016-22 – Update API documentation.  
+- [x] T-016-22 – Update API documentation.  
   _Intent:_ Document Photo::license endpoint.  
   _Files:_ API reference documentation  
   _Verification commands:_  
   - Review API docs for Photo::license endpoint  
   _Notes:_ Include request/response examples, parameter descriptions.
 
-- [ ] T-016-23 – Run final full quality gate (NFR-016-02, NFR-016-03, NFR-016-04).  
+- [x] T-016-23 – Run final full quality gate (NFR-016-02, NFR-016-03, NFR-016-04).  
   _Intent:_ Verify entire feature meets all quality standards.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix` - PHP formatting applied  
@@ -187,7 +187,7 @@ _Last updated: 2026-02-26_
   - `npm run check` - All frontend checks pass  
   _Notes:_ All scenarios from spec must pass before marking complete.
 
-- [ ] T-016-24 – Update roadmap and mark feature complete.  
+- [x] T-016-24 – Update roadmap and mark feature complete.  
   _Intent:_ Record feature completion in roadmap.  
   _Files:_ `docs/specs/4-architecture/roadmap.md`  
   _Verification commands:_  

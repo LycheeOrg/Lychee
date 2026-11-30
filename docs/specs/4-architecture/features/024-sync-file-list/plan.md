@@ -1,8 +1,8 @@
 # Feature Plan 024 – CLI Sync File-List Support
 
 _Linked specification:_ `docs/specs/4-architecture/features/024-sync-file-list/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-03-03
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -143,13 +143,13 @@ _Not yet completed — run after spec, plan, and tasks are agreed._
 
 ## Exit Criteria
 
-- [ ] All eight S-024-XX scenarios covered by passing tests.
-- [ ] PHPStan: 0 new errors.
-- [ ] php-cs-fixer: 0 changes.
-- [ ] `php artisan test` full suite passes.
-- [ ] `--help` output reflects updated argument description.
-- [ ] Knowledge map updated.
-- [ ] Roadmap entry for 024 is set to Complete.
+- [x] All eight S-024-XX scenarios covered by passing tests.
+- [x] PHPStan: 0 new errors.
+- [x] php-cs-fixer: 0 changes.
+- [x] `php artisan test` full suite passes.
+- [x] `--help` output reflects updated argument description.
+- [x] Knowledge map updated.
+- [x] Roadmap entry for 024 is set to Complete.
 
 ## Follow-ups / Backlog
 

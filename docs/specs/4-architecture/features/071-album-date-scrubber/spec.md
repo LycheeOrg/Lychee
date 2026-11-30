@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented 2026-09-24 — manual browser verification pending (T-071-19) |
-| Last updated | 2026-09-24 |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | ildyria |
 | Linked plan | `docs/specs/4-architecture/features/071-album-date-scrubber/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/071-album-date-scrubber/tasks.md` |

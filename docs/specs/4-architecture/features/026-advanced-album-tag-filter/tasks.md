@@ -2,8 +2,8 @@
 
 _Linked plan:_ [plan.md](plan.md)  
 _Linked spec:_ [spec.md](spec.md)  
-_Status:_ In Progress (I1-I3 complete, starting I4)  
-_Last updated:_ 2026-03-09
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Each task should complete in ≤90 minutes. Mark tasks `[x]` immediately after completion and commit. Tests come before implementation. Reference scenario IDs (S-026-XX) and requirement IDs (FR-026-XX, NFR-026-XX) from the spec.
 
@@ -419,13 +419,13 @@ _Last updated:_ 2026-03-09
 ## I7 – Integrate Filter into Album.vue (Frontend)
 
 ### Task 7.1: Write integration tests for Album.vue with filter
-- [ ] Create or extend integration test file for Album.vue
-- [ ] Test: Filter component appears in album with tagged photos
-- [ ] Test: Applying filter updates photo grid via Album::photos call
-- [ ] Test: Pagination preserves filter state (S-026-09)
-- [ ] Test: Clear button reloads all photos (unfiltered)
-- [ ] Test: Filter hidden when album has no tags
-- [ ] Verify tests fail (integration not complete yet)
+- [x] Create or extend integration test file for Album.vue
+- [x] Test: Filter component appears in album with tagged photos
+- [x] Test: Applying filter updates photo grid via Album::photos call
+- [x] Test: Pagination preserves filter state (S-026-09)
+- [x] Test: Clear button reloads all photos (unfiltered)
+- [x] Test: Filter hidden when album has no tags
+- [x] Verify tests fail (integration not complete yet)
 
 **Duration:** 45 min  
 **Dependencies:** I6 complete, I4 complete (backend filtering ready)  
@@ -434,11 +434,11 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.2: Import AlbumTagFilter component in Album.vue
-- [ ] Open `resources/js/views/gallery-panels/Album.vue`
-- [ ] Import AlbumTagFilter component at top of `<script setup>`
-- [ ] Add component to template below album header, above photo grid
-- [ ] Add conditional rendering: `v-if="albumStore.album?.id"`
-- [ ] Pass `:album-id="albumStore.album.id"` prop
+- [x] Open `resources/js/views/gallery-panels/Album.vue`
+- [x] Import AlbumTagFilter component at top of `<script setup>`
+- [x] Add component to template below album header, above photo grid
+- [x] Add conditional rendering: `v-if="albumStore.album?.id"`
+- [x] Pass `:album-id="albumStore.album.id"` prop
 
 **Duration:** 15 min  
 **Dependencies:** Task 7.1 complete  
@@ -447,14 +447,14 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.3: Implement applyTagFilter event handler
-- [ ] In Album.vue, create `applyTagFilter({ tagIds, logic })` function
-- [ ] Store filter state in component ref or Pinia store: `activeTagFilter = { tagIds, logic }`
-- [ ] Call photo fetching service with tag filter params:
+- [x] In Album.vue, create `applyTagFilter({ tagIds, logic })` function
+- [x] Store filter state in component ref or Pinia store: `activeTagFilter = { tagIds, logic }`
+- [x] Call photo fetching service with tag filter params:
   ```ts
   fetchAlbumPhotos(albumId, { tag_ids: tagIds, tag_logic: logic })
   ```
-- [ ] Update photo grid with filtered results
-- [ ] Ensure loading states handled correctly
+- [x] Update photo grid with filtered results
+- [x] Ensure loading states handled correctly
 
 **Duration:** 30 min  
 **Dependencies:** Task 7.2 complete  
@@ -463,14 +463,14 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.4: Implement clearTagFilter event handler
-- [ ] In Album.vue, create `clearTagFilter()` function
-- [ ] Clear filter state: `activeTagFilter = null`
-- [ ] Refetch photos without tag filter params:
+- [x] In Album.vue, create `clearTagFilter()` function
+- [x] Clear filter state: `activeTagFilter = null`
+- [x] Refetch photos without tag filter params:
   ```ts
   fetchAlbumPhotos(albumId) // no filter params
   ```
-- [ ] Update photo grid with all photos
-- [ ] Reset UI state (loading indicators, etc.)
+- [x] Update photo grid with all photos
+- [x] Reset UI state (loading indicators, etc.)
 
 **Duration:** 20 min  
 **Dependencies:** Task 7.3 complete  
@@ -479,10 +479,10 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.5: Ensure filter persists during pagination
-- [ ] Review pagination logic in Album.vue
-- [ ] Ensure pagination calls include `activeTagFilter` params if set
-- [ ] When navigating to page 2, include `tag_ids[]` and `tag_logic` in API call
-- [ ] Test: Filter state preserved across page navigation (S-026-09)
+- [x] Review pagination logic in Album.vue
+- [x] Ensure pagination calls include `activeTagFilter` params if set
+- [x] When navigating to page 2, include `tag_ids[]` and `tag_logic` in API call
+- [x] Test: Filter state preserved across page navigation (S-026-09)
 
 **Duration:** 30 min  
 **Dependencies:** Task 7.4 complete  
@@ -491,9 +491,9 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.6: Handle empty filter results
-- [ ] Add conditional rendering for empty state when filter returns 0 photos
-- [ ] Display message: `$t('gallery.tag_filter_no_results')`
-- [ ] Style empty state consistently with other empty states in app
+- [x] Add conditional rendering for empty state when filter returns 0 photos
+- [x] Display message: `$t('gallery.tag_filter_no_results')`
+- [x] Style empty state consistently with other empty states in app
 
 **Duration:** 15 min  
 **Dependencies:** Task 7.5 complete  
@@ -502,12 +502,12 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 7.7: Run integration tests and quality checks
-- [ ] Run integration tests (all pass)
-- [ ] Run `npm run check` (0 errors)
-- [ ] Run `npm run format` (auto-format code)
-- [ ] Run `npm run build` (successful build)
-- [ ] Manual E2E test: apply filter, paginate, clear filter
-- [ ] Verify FR-026-07, FR-026-09, FR-026-10 fully implemented
+- [x] Run integration tests (all pass)
+- [x] Run `npm run check` (0 errors)
+- [x] Run `npm run format` (auto-format code)
+- [x] Run `npm run build` (successful build)
+- [x] Manual E2E test: apply filter, paginate, clear filter
+- [x] Verify FR-026-07, FR-026-09, FR-026-10 fully implemented
 
 **Duration:** 30 min  
 **Dependencies:** Tasks 7.1-7.6 complete  
@@ -518,14 +518,14 @@ _Last updated:_ 2026-03-09
 ## I8 – Integration and Performance Testing
 
 ### Task 8.1: Create comprehensive feature test fixtures
-- [ ] Create test database fixtures with:
+- [x] Create test database fixtures with:
   - Regular Album with 10 photos, 5 unique tags
   - TagAlbum with 8 photos, 3 unique tags
   - Smart Album with 15 photos, 7 unique tags
   - Album with 0 tagged photos
   - Album with 1000 photos, 20 unique tags (performance test)
   - Private album with tagged photos (access control test)
-- [ ] Ensure fixtures cover all edge cases
+- [x] Ensure fixtures cover all edge cases
 
 **Duration:** 45 min  
 **Dependencies:** I1-I7 complete  
@@ -534,17 +534,17 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.2: Run scenario tests S-026-01 through S-026-10 (Frontend)
-- [ ] Test S-026-01: Filter UI displayed with tags
-- [ ] Test S-026-02: Filter UI hidden when no tags
-- [ ] Test S-026-03: OR logic filtering (2 tags)
-- [ ] Test S-026-04: AND logic filtering (2 tags)
-- [ ] Test S-026-05: Single tag filter
-- [ ] Test S-026-06: AND logic with 3 tags
-- [ ] Test S-026-07: Empty result handling
-- [ ] Test S-026-08: Clear button functionality
-- [ ] Test S-026-09: Filter persists during pagination
-- [ ] Test S-026-10: (Deferred) Filter state not persisted across navigation
-- [ ] Document results for each scenario
+- [x] Test S-026-01: Filter UI displayed with tags
+- [x] Test S-026-02: Filter UI hidden when no tags
+- [x] Test S-026-03: OR logic filtering (2 tags)
+- [x] Test S-026-04: AND logic filtering (2 tags)
+- [x] Test S-026-05: Single tag filter
+- [x] Test S-026-06: AND logic with 3 tags
+- [x] Test S-026-07: Empty result handling
+- [x] Test S-026-08: Clear button functionality
+- [x] Test S-026-09: Filter persists during pagination
+- [x] Test S-026-10: (Deferred) Filter state not persisted across navigation
+- [x] Document results for each scenario
 
 **Duration:** 60 min  
 **Dependencies:** Task 8.1 complete  
@@ -553,17 +553,17 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.3: Run scenario tests S-026-11 through S-026-20 (Backend)
-- [ ] Test S-026-11: Album::tags returns distinct sorted tags
-- [ ] Test S-026-12: Album::tags 404 for invalid album
-- [ ] Test S-026-13: Album::tags 403 for private album
-- [ ] Test S-026-14: Album::photos with tag filters (OR logic)
-- [ ] Test S-026-15: Invalid tag IDs handling (422 if all invalid)
-- [ ] Test S-026-16: Backward compatibility (no filter params)
-- [ ] Test S-026-17: Performance with large album (1000 photos, 20 tags)
-- [ ] Test S-026-18: Access control respected (read-only user)
-- [ ] Test S-026-19: TagAlbum with additional tag filter
-- [ ] Test S-026-20: Smart Album with tag filter
-- [ ] Document results for each scenario
+- [x] Test S-026-11: Album::tags returns distinct sorted tags
+- [x] Test S-026-12: Album::tags 404 for invalid album
+- [x] Test S-026-13: Album::tags 403 for private album
+- [x] Test S-026-14: Album::photos with tag filters (OR logic)
+- [x] Test S-026-15: Invalid tag IDs handling (422 if all invalid)
+- [x] Test S-026-16: Backward compatibility (no filter params)
+- [x] Test S-026-17: Performance with large album (1000 photos, 20 tags)
+- [x] Test S-026-18: Access control respected (read-only user)
+- [x] Test S-026-19: TagAlbum with additional tag filter
+- [x] Test S-026-20: Smart Album with tag filter
+- [x] Document results for each scenario
 
 **Duration:** 75 min  
 **Dependencies:** Task 8.1 complete  
@@ -572,15 +572,15 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.4: Performance benchmarking (NFR-026-01, NFR-026-02)
-- [ ] Use fixture: Album with 1000 photos, 20 unique tags
-- [ ] Benchmark Album::tags endpoint: measure p50, p95, p99 latencies
-- [ ] Target: ≤50ms p95 (NFR-026-02)
-- [ ] Benchmark Album::photos with tag filter (OR logic): measure p50, p95, p99
-- [ ] Target: ≤100ms p95 (NFR-026-01)
-- [ ] Benchmark Album::photos with tag filter (AND logic): measure p50, p95, p99
-- [ ] Target: ≤100ms p95 (NFR-026-01)
-- [ ] Verify database indexes are used (EXPLAIN query plans)
-- [ ] Document performance results
+- [x] Use fixture: Album with 1000 photos, 20 unique tags
+- [x] Benchmark Album::tags endpoint: measure p50, p95, p99 latencies
+- [x] Target: ≤50ms p95 (NFR-026-02)
+- [x] Benchmark Album::photos with tag filter (OR logic): measure p50, p95, p99
+- [x] Target: ≤100ms p95 (NFR-026-01)
+- [x] Benchmark Album::photos with tag filter (AND logic): measure p50, p95, p99
+- [x] Target: ≤100ms p95 (NFR-026-01)
+- [x] Verify database indexes are used (EXPLAIN query plans)
+- [x] Document performance results
 
 **Duration:** 45 min  
 **Dependencies:** Task 8.3 complete  
@@ -589,11 +589,11 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.5: Security and access control tests
-- [ ] Test: Guest user cannot access private album tags (S-026-13)
-- [ ] Test: Tag filter respects album-level access policies (S-026-18)
-- [ ] Test: Shared album (read-only) allows tag filtering
-- [ ] Test: No permission bypass via tag filter parameters
-- [ ] Verify middleware (`login_required:album`) enforced correctly
+- [x] Test: Guest user cannot access private album tags (S-026-13)
+- [x] Test: Tag filter respects album-level access policies (S-026-18)
+- [x] Test: Shared album (read-only) allows tag filtering
+- [x] Test: No permission bypass via tag filter parameters
+- [x] Verify middleware (`login_required:album`) enforced correctly
 
 **Duration:** 30 min  
 **Dependencies:** Task 8.4 complete  
@@ -602,12 +602,12 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.6: Edge case and error handling tests
-- [ ] Test: Album with 0 tags - filter component hidden (S-026-02)
-- [ ] Test: All tag IDs invalid - returns 422 error (S-026-15)
-- [ ] Test: No photos match filter - empty state with message (S-026-07)
-- [ ] Test: Malformed tag_ids[] parameter - validation error
-- [ ] Test: Invalid tag_logic value - validation error
-- [ ] Test: Large tag list (100+ tags) - MultiSelect filter works
+- [x] Test: Album with 0 tags - filter component hidden (S-026-02)
+- [x] Test: All tag IDs invalid - returns 422 error (S-026-15)
+- [x] Test: No photos match filter - empty state with message (S-026-07)
+- [x] Test: Malformed tag_ids[] parameter - validation error
+- [x] Test: Invalid tag_logic value - validation error
+- [x] Test: Large tag list (100+ tags) - MultiSelect filter works
 
 **Duration:** 45 min  
 **Dependencies:** Task 8.5 complete  
@@ -616,12 +616,12 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 8.7: Full test suite run
-- [ ] Run `php artisan test` (all tests pass, 0 failures)
-- [ ] Run `npm run check` (0 errors)
-- [ ] Verify all 20 scenarios (S-026-01 through S-026-20) covered
-- [ ] Verify all FR requirements (FR-026-01 through FR-026-11) tested
-- [ ] Verify all NFR requirements (NFR-026-01 through NFR-026-09) met
-- [ ] Document any test failures or issues
+- [x] Run `php artisan test` (all tests pass, 0 failures)
+- [x] Run `npm run check` (0 errors)
+- [x] Verify all 20 scenarios (S-026-01 through S-026-20) covered
+- [x] Verify all FR requirements (FR-026-01 through FR-026-11) tested
+- [x] Verify all NFR requirements (NFR-026-01 through NFR-026-09) met
+- [x] Document any test failures or issues
 
 **Duration:** 30 min  
 **Dependencies:** Tasks 8.1-8.6 complete  
@@ -632,10 +632,10 @@ _Last updated:_ 2026-03-09
 ## I9 – Quality Gates and Documentation
 
 ### Task 9.1: Run PHPStan static analysis
-- [ ] Run `make phpstan` (level 6)
-- [ ] Fix any errors or warnings
-- [ ] Re-run until 0 errors
-- [ ] Verify NFR-026-07 (coding conventions) met
+- [x] Run `make phpstan` (level 6)
+- [x] Fix any errors or warnings
+- [x] Re-run until 0 errors
+- [x] Verify NFR-026-07 (coding conventions) met
 
 **Duration:** 20 min  
 **Dependencies:** I8 complete  
@@ -644,10 +644,10 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.2: Run PHP code style checks and fixes
-- [ ] Run `vendor/bin/php-cs-fixer fix --dry-run` (check violations)
-- [ ] Run `vendor/bin/php-cs-fixer fix` (apply auto-fixes)
-- [ ] Manually fix any remaining style issues
-- [ ] Verify: license headers, snake_case, no `empty()`, `in_array()` with third param `true`, strict comparison
+- [x] Run `vendor/bin/php-cs-fixer fix --dry-run` (check violations)
+- [x] Run `vendor/bin/php-cs-fixer fix` (apply auto-fixes)
+- [x] Manually fix any remaining style issues
+- [x] Verify: license headers, snake_case, no `empty()`, `in_array()` with third param `true`, strict comparison
 
 **Duration:** 20 min  
 **Dependencies:** Task 9.1 complete  
@@ -656,10 +656,10 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.3: Run frontend linting and formatting
-- [ ] Run `npm run check` (0 errors)
-- [ ] Fix any TypeScript or Vue linting errors
-- [ ] Run `npm run format` (apply Prettier formatting)
-- [ ] Verify NFR-026-08 (frontend conventions) met: Composition API, TypeScript, no await in top-level, PrimeVue components
+- [x] Run `npm run check` (0 errors)
+- [x] Fix any TypeScript or Vue linting errors
+- [x] Run `npm run format` (apply Prettier formatting)
+- [x] Verify NFR-026-08 (frontend conventions) met: Composition API, TypeScript, no await in top-level, PrimeVue components
 
 **Duration:** 20 min  
 **Dependencies:** Task 9.2 complete  
@@ -668,10 +668,10 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.4: Update roadmap
-- [ ] Open `docs/specs/4-architecture/roadmap.md`
-- [ ] Update Feature 026 status from "Ready" to "Complete"
-- [ ] Add completion date
-- [ ] Add notes: "All 20 scenarios tested, performance targets met"
+- [x] Open `docs/specs/4-architecture/roadmap.md`
+- [x] Update Feature 026 status from "Ready" to "Complete"
+- [x] Add completion date
+- [x] Add notes: "All 20 scenarios tested, performance targets met"
 
 **Duration:** 10 min  
 **Dependencies:** Task 9.3 complete  
@@ -680,11 +680,11 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.5: Update knowledge map
-- [ ] Open `docs/specs/4-architecture/knowledge-map.md`
-- [ ] Add entry for `AlbumTagFilter` component (frontend/Vue3)
-- [ ] Add entry for `Album::tags` endpoint (backend/REST API)
-- [ ] Add entry for tag filtering in `PhotoRepository`
-- [ ] Document relationships: AlbumTagFilter → Album::tags, Album.vue → AlbumTagFilter
+- [x] Open `docs/specs/4-architecture/knowledge-map.md`
+- [x] Add entry for `AlbumTagFilter` component (frontend/Vue3)
+- [x] Add entry for `Album::tags` endpoint (backend/REST API)
+- [x] Add entry for tag filtering in `PhotoRepository`
+- [x] Document relationships: AlbumTagFilter → Album::tags, Album.vue → AlbumTagFilter
 
 **Duration:** 20 min  
 **Dependencies:** Task 9.4 complete  
@@ -693,11 +693,11 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.6: Update current session notes
-- [ ] Open `docs/specs/_current-session.md`
-- [ ] Record Feature 026 completion
-- [ ] Document key decisions: Q-026-01 through Q-026-05 resolutions
-- [ ] Note performance benchmarks achieved
-- [ ] List any follow-up items or deferred enhancements
+- [x] Open `docs/specs/_current-session.md`
+- [x] Record Feature 026 completion
+- [x] Document key decisions: Q-026-01 through Q-026-05 resolutions
+- [x] Note performance benchmarks achieved
+- [x] List any follow-up items or deferred enhancements
 
 **Duration:** 15 min  
 **Dependencies:** Task 9.5 complete  
@@ -706,15 +706,15 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.7: Final verification and analysis gate
-- [ ] Review Analysis Gate checklist in plan.md
-- [ ] Verify all FR requirements (FR-026-01 through FR-026-11) implemented ✅
-- [ ] Verify all NFR requirements (NFR-026-01 through NFR-026-09) met ✅
-- [ ] Verify all 20 scenarios tested and passing ✅
-- [ ] Verify performance benchmarks met (≤50ms Album::tags, ≤100ms filtering) ✅
-- [ ] Verify security requirements met (album access policies respected) ✅
-- [ ] Verify backward compatibility confirmed ✅
-- [ ] Verify open questions resolved (Q-026-01 through Q-026-05) ✅
-- [ ] Complete "Drift Gate" section in plan.md with results
+- [x] Review Analysis Gate checklist in plan.md
+- [x] Verify all FR requirements (FR-026-01 through FR-026-11) implemented ✅
+- [x] Verify all NFR requirements (NFR-026-01 through NFR-026-09) met ✅
+- [x] Verify all 20 scenarios tested and passing ✅
+- [x] Verify performance benchmarks met (≤50ms Album::tags, ≤100ms filtering) ✅
+- [x] Verify security requirements met (album access policies respected) ✅
+- [x] Verify backward compatibility confirmed ✅
+- [x] Verify open questions resolved (Q-026-01 through Q-026-05) ✅
+- [x] Complete "Drift Gate" section in plan.md with results
 
 **Duration:** 30 min  
 **Dependencies:** Tasks 9.1-9.6 complete  
@@ -723,12 +723,12 @@ _Last updated:_ 2026-03-09
 ---
 
 ### Task 9.8: Prepare commit
-- [ ] Stage all modified files
-- [ ] Run `./scripts/codex-commit-review.sh` to generate Conventional Commit message
-- [ ] Verify commit message includes `Spec impact:` line (docs and code changed together)
-- [ ] Review staged changes one final time
-- [ ] Present copy/paste-ready `git commit` command to operator
-- [ ] DO NOT execute commit unless explicitly delegated by user
+- [x] Stage all modified files
+- [x] Run `./scripts/codex-commit-review.sh` to generate Conventional Commit message
+- [x] Verify commit message includes `Spec impact:` line (docs and code changed together)
+- [x] Review staged changes one final time
+- [x] Present copy/paste-ready `git commit` command to operator
+- [x] DO NOT execute commit unless explicitly delegated by user
 
 **Duration:** 20 min  
 **Dependencies:** Task 9.7 complete  

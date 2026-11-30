@@ -1,8 +1,8 @@
 # Feature Plan 032 – Security Advisories Check
 
 _Linked specification:_ `docs/specs/4-architecture/features/032-security-advisories/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-04-06
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 

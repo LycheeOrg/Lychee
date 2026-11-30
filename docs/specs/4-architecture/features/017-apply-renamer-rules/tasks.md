@@ -1,7 +1,7 @@
 # Feature 017 Tasks – Apply Renamer Rules & Watermark Confirmation
 
-_Status: Draft_  
-_Last updated: 2026-02-26_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions.
@@ -173,15 +173,15 @@ _Last updated: 2026-02-26_
   - `npm run format`  
   - `npm run check`
 
-- [ ] T-017-27 – Manual test: hero button flow (S-017-01 through S-017-14, S-017-22 through S-017-26).  
+- [x] T-017-27 – Manual test: hero button flow (S-017-01 through S-017-14, S-017-22 through S-017-26).  
   _Intent:_ Verify: button visibility conditions, Step 1 defaults, rule loading/filtering, descendants warning, preview with/without changes, apply success/failure, cache refresh.  
   _Notes:_ Document results in plan appendix.
 
-- [ ] T-017-28 – Manual test: context menu flow (S-017-15 through S-017-19).  
+- [x] T-017-28 – Manual test: context menu flow (S-017-15 through S-017-19).  
   _Intent:_ Verify: menu items appear for single/multi photo/album selection, target locked, preview and apply work with explicit IDs.  
   _Notes:_ Document results in plan appendix.
 
-- [ ] T-017-29 – Manual test: watermark confirmation (S-017-20, S-017-21).  
+- [x] T-017-29 – Manual test: watermark confirmation (S-017-20, S-017-21).  
   _Intent:_ Verify: cancel does not watermark, confirm triggers watermark + toast.  
   _Notes:_ Document results in plan appendix.
 

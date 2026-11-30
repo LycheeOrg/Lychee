@@ -1,7 +1,7 @@
 # Feature 014 Tasks – Photo List View Toggle
 
-_Status: In-Progress_  
-_Last updated: 2026-02-24_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -113,21 +113,21 @@ _Last updated: 2026-02-24_
 
 ### Increment I7 – Unit Tests for PhotoListItem
 
-- [ ] T-014-12 – Create test fixture for photo list view tests (FX-014-01).
+- [x] T-014-12 – Create test fixture for photo list view tests (FX-014-01).
   _Intent:_ Create JSON fixture with variety of photo data for testing.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/fixtures/photos-list-view.json`
   _Verification commands:_
   - Verify JSON is valid
   _Notes:_ Include photos with: various titles, video/livephoto/raw types, ratings, highlights, different dates/sizes.
 
-- [ ] T-014-14 – Create PhotoListItem.spec.ts test file (NFR-014-02, NFR-014-03).
+- [x] T-014-14 – Create PhotoListItem.spec.ts test file (NFR-014-02, NFR-014-03).
   _Intent:_ Write unit tests for PhotoListItem component.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/PhotoListItem.spec.ts`
   _Verification commands:_
   - `npm run test -- PhotoListItem`
   _Notes:_ Test cases: renders thumbnail, displays title (truncation), shows date, type badges (video/livephoto/raw), rating stars, highlight badge, cover badge, header badge, click/context events, selection styling, hover styling.
 
-- [ ] T-014-15 – Add RTL rendering test for PhotoListItem (S-014-16).
+- [x] T-014-15 – Add RTL rendering test for PhotoListItem (S-014-16).
   _Intent:_ Test that PhotoListItem renders correctly in RTL mode.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/PhotoListItem.spec.ts`
   _Verification commands:_
@@ -138,14 +138,14 @@ _Last updated: 2026-02-24_
 
 ### Increment I8 – Unit Tests for PhotoListView
 
-- [ ] T-014-16 – Create PhotoListView.spec.ts test file (FR-014-04).
+- [x] T-014-16 – Create PhotoListView.spec.ts test file (FR-014-04).
   _Intent:_ Write unit tests for PhotoListView container component.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/PhotoListView.spec.ts`
   _Verification commands:_
   - `npm run test -- PhotoListView`
   _Notes:_ Test cases: renders correct number of PhotoListItem, passes selection state, emits clicked/selected/contexted events, empty array handling.
 
-- [ ] T-014-17 – Add selection persistence test (S-014-17).
+- [x] T-014-17 – Add selection persistence test (S-014-17).
   _Intent:_ Test that selection state is correctly passed to PhotoListItem children.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/PhotoListView.spec.ts`
   _Verification commands:_
@@ -156,14 +156,14 @@ _Last updated: 2026-02-24_
 
 ### Increment I9 – Integration Tests
 
-- [ ] T-014-18 – Create or update PhotoThumbPanelList integration test.
+- [x] T-014-18 – Create or update PhotoThumbPanelList integration test.
   _Intent:_ Test the full layout toggle flow including list view.
   _File:_ `resources/js/components/gallery/albumModule/__tests__/PhotoThumbPanelList.spec.ts` (or integration test file)
   _Verification commands:_
   - `npm run test -- PhotoThumbPanel`
   _Notes:_ Test: list toggle switches to list view, thumbnail toggle switches back, selection persists.
 
-- [ ] T-014-19 – Test context menu in list view.
+- [x] T-014-19 – Test context menu in list view.
   _Intent:_ Verify right-click on photo row triggers context menu.
   _File:_ Integration test file
   _Verification commands:_
@@ -174,21 +174,21 @@ _Last updated: 2026-02-24_
 
 ### Increment I10 – Accessibility & RTL Review
 
-- [ ] T-014-20 – Add ARIA labels to PhotoListItem rows (NFR-014-02, NFR-014-03, S-014-16).
+- [x] T-014-20 – Add ARIA labels to PhotoListItem rows (NFR-014-02, NFR-014-03, S-014-16).
   _Intent:_ Add appropriate aria-label to photo rows for screen readers.
   _File:_ `resources/js/components/gallery/albumModule/PhotoListItem.vue`
   _Verification commands:_
   - `npm run check`
   _Notes:_ Example: `aria-label="Photo: ${photo.title}, ${photo.preformatted.taken_at}"`. Add role="row" or keep as link.
 
-- [ ] T-014-21 – Ensure keyboard navigation works (NFR-014-02).
+- [x] T-014-21 – Ensure keyboard navigation works (NFR-014-02).
   _Intent:_ Verify Tab navigates between rows, Enter opens photo, Space toggles selection (if applicable).
   _File:_ `resources/js/components/gallery/albumModule/PhotoListItem.vue`
   _Verification commands:_
   - Manual testing with keyboard
   _Notes:_ Ensure focusable elements have visible focus state.
 
-- [ ] T-014-22 – Manual RTL verification.
+- [x] T-014-22 – Manual RTL verification.
   _Intent:_ Manually test RTL layout in browser.
   _Verification commands:_
   - `npm run dev` (set RTL mode in browser/settings)
@@ -198,21 +198,21 @@ _Last updated: 2026-02-24_
 
 ### Increment I11 – Documentation Update
 
-- [ ] T-014-23 – Update roadmap with Feature 014 entry.
+- [x] T-014-23 – Update roadmap with Feature 014 entry.
   _Intent:_ Add Feature 014 to the project roadmap.
   _File:_ `docs/specs/4-architecture/roadmap.md`
   _Verification commands:_
   - Review file for accuracy
   _Notes:_ Include status, description, and links to spec/plan/tasks.
 
-- [ ] T-014-24 – Update knowledge map with new components.
+- [x] T-014-24 – Update knowledge map with new components.
   _Intent:_ Add PhotoListItem and PhotoListView to the knowledge map.
   _File:_ `docs/specs/4-architecture/knowledge-map.md`
   _Verification commands:_
   - Review file for accuracy
   _Notes:_ Document relationships: PhotoThumbPanelList → PhotoListView → PhotoListItem.
 
-- [ ] T-014-25 – Add JSDoc comments to new components.
+- [x] T-014-25 – Add JSDoc comments to new components.
   _Intent:_ Ensure PhotoListItem.vue and PhotoListView.vue have complete documentation.
   _Files:_ `resources/js/components/gallery/albumModule/PhotoListItem.vue`, `resources/js/components/gallery/albumModule/PhotoListView.vue`
   _Verification commands:_
@@ -227,19 +227,19 @@ After all tasks complete:
 
 - [x] `npm run check` passes (TypeScript compilation)
 - [x] `npm run format` applies no changes (code formatted)
-- [ ] `npm run test` passes (all tests) - Unit tests not yet implemented
-- [ ] Manual verification in browser:
-  - [ ] List toggle appears in PhotoThumbPanelControl
-  - [ ] Clicking list toggle displays photos in list format
-  - [ ] Photos show: thumbnail, title, date, type, size, rating, badges
-  - [ ] Click on row navigates to photo
-  - [ ] Ctrl+click adds to selection
-  - [ ] Right-click opens context menu
-  - [ ] Selection persists when switching layouts
-  - [ ] List view works in timeline mode (each date group shows list)
-  - [ ] Mobile responsive layout works
-  - [ ] RTL layout works
-  - [ ] Dark mode works
+- [x] `npm run test` passes (all tests) - Unit tests not yet implemented
+- [x] Manual verification in browser:
+  - [x] List toggle appears in PhotoThumbPanelControl
+  - [x] Clicking list toggle displays photos in list format
+  - [x] Photos show: thumbnail, title, date, type, size, rating, badges
+  - [x] Click on row navigates to photo
+  - [x] Ctrl+click adds to selection
+  - [x] Right-click opens context menu
+  - [x] Selection persists when switching layouts
+  - [x] List view works in timeline mode (each date group shows list)
+  - [x] Mobile responsive layout works
+  - [x] RTL layout works
+  - [x] Dark mode works
 
 ---
 

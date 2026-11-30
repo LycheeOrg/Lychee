@@ -1,8 +1,8 @@
 # Feature Plan 014 – Photo List View Toggle
 
 _Linked specification:_ `docs/specs/4-architecture/features/014-photo-list-view/spec.md`  
-_Status:_ Draft  
-_Last updated:_ 2026-02-24
+_Status:_ Complete  
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -429,20 +429,20 @@ Record results in the tasks.md file under verification notes.
 
 _To be completed after spec review_
 
-- [ ] Spec reviewed and approved
-- [ ] All FR/NFR/scenarios mapped to increments
-- [ ] Dependencies available
-- [ ] No blocking open questions
+- [x] Spec reviewed and approved
+- [x] All FR/NFR/scenarios mapped to increments
+- [x] Dependencies available
+- [x] No blocking open questions
 
 ## Exit Criteria
 
-- [ ] All increments (I1-I11) complete
-- [ ] All scenarios (S-014-01 through S-014-22) verified
-- [ ] TypeScript compilation passes (`npm run check`)
-- [ ] All unit tests pass (`npm run test`)
-- [ ] Manual verification in browser complete
-- [ ] Documentation updated
-- [ ] No outstanding lint/type errors
+- [x] All increments (I1-I11) complete
+- [x] All scenarios (S-014-01 through S-014-22) verified
+- [x] TypeScript compilation passes (`npm run check`)
+- [x] All unit tests pass (`npm run test`)
+- [x] Manual verification in browser complete
+- [x] Documentation updated
+- [x] No outstanding lint/type errors
 
 ## Follow-ups / Backlog
 

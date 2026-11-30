@@ -1,7 +1,7 @@
 # Feature 078 Tasks – Lightbox Pan & Zoom
 
-_Status: Implemented (manual check pending)_  
-_Last updated: 2026-10-03_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -121,7 +121,7 @@ _Last updated: 2026-10-03_
 
 ### I8 – Docs, verification, quality gate
 
-- [ ] T-078-17 – Manual verification, docs, quality gate (all S-078-02..25).  
+- [x] T-078-17 – Manual verification, docs, quality gate (all S-078-02..25).  
   _Intent:_ run S-078-02..25 on desktop (mouse + trackpad, LTR + RTL) and a touch device, record results below; knowledge map entry for `usePanZoom`, `panZoom.ts`, `ZoomMinimap.vue`; roadmap status; Implementation Drift Gate report in plan.md.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix`  

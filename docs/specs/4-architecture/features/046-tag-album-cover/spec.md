@@ -2,11 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
+| Status | Complete |
 | Feature ID | F-046 |
 | Author(s) | ildyria |
 | Created | 2026-06-28 |
-| Last updated | 2026-06-28 |
+| Last updated | 2026-11-30 |
 | Related features | F-003 (Album Decorations) |
 | ADRs | — |
 

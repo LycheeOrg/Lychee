@@ -6,16 +6,6 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 120 | Test Suite Speedup | In Progress | High | ildyria | 2026-11-28 | 2026-11-29 | [#5027](https://github.com/LycheeOrg/Lychee/pull/5027): 16/18 tasks. Left: T-120-15 PR-run evidence, T-120-16 drift gate. |
-| 108 | Insights Speedup | Testing | High | ildyria | 2026-11-04 | 2026-11-05 | [#4959](https://github.com/LycheeOrg/Lychee/pull/4959), [#4960](https://github.com/LycheeOrg/Lychee/pull/4960): 21/23 tasks. Left: T-108-22 server-dump validation, T-108-23 docs and quality gate. Q-108-06 open. |
-| 103 | Album Load Speedup | In Progress | High | ildyria | 2026-10-28 | 2026-10-28 | [#4930](https://github.com/LycheeOrg/Lychee/pull/4930): 26/27 tasks. Left: T-103-23 scratch check and docs (NFR-103-03). |
-| 090 | Recompute Dispatch Deduplication | In Progress | Medium | ildyria | 2026-10-12 | 2026-10-12 | [#4864](https://github.com/LycheeOrg/Lychee/pull/4864): 23/24 tasks. Left: T-090-17 regression, quality gate, ADR-090-01, knowledge map, drift gate. |
-| 087 | Upload List Virtualization | Testing | Medium | ildyria | 2026-10-09 | 2026-10-09 | [#4859](https://github.com/LycheeOrg/Lychee/pull/4859): 9/10 tasks. Left: T-087-09 owner check in an RTL locale. |
-| 082 | 360° Photos | Testing | Medium | ildyria | 2026-10-03 | 2026-11-03 | [#4833](https://github.com/LycheeOrg/Lychee/pull/4833): 22/23 tasks. Left: T-082-22 owner check on a real device. |
-| 079 | Live Metrics Struct-of-Arrays | Testing | Medium | ildyria | 2026-10-03 | 2026-10-03 | [#4831](https://github.com/LycheeOrg/Lychee/pull/4831): 10/11 tasks. Left: T-079-11 manual drawer check in a browser. |
-| 074 | Global Gallery Password | Testing | Medium | ildyria | 2026-09-27 | 2026-09-27 | [#4799](https://github.com/LycheeOrg/Lychee/pull/4799): 22/23 tasks. Left: T-074-23 manual browser check of S-074-18 and S-074-19 in v7 and v8. |
-| 077 | Upload Thumbnail Preview | Testing | Low | ildyria | 2026-10-02 | 2026-10-02 | [#4825](https://github.com/LycheeOrg/Lychee/pull/4825): 6/7 tasks. Left: T-077-07 manual browser check (LTR and RTL, Chromium and Firefox). |
-| 078 | Lightbox Pan & Zoom | Testing | Medium | ildyria | 2026-10-03 | 2026-11-03 | [#4828](https://github.com/LycheeOrg/Lychee/pull/4828): 17/18 tasks. Left: T-078-17 manual verification, docs and quality gate. |
 
 ## Paused Features
 
@@ -26,6 +16,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Completed | Notes |
 |------------|------|-----------|-------|
+| 120 | Test Suite Speedup | 2026-11-29 | [#5027](https://github.com/LycheeOrg/Lychee/pull/5027): The `Integrate` workflow drops from 96 to 12 minutes with a new CI coverage strategy and shared Feature_v2 fixtures (ADR-120-01, ADR-120-02). |
 | 119 | Background Photo Delete | 2026-11-29 | [#5018](https://github.com/LycheeOrg/Lychee/pull/5018): Photo deletes go through a trash table purged by a background job; Moderation deletes photos without an album (ADR-119-01). |
 | 118 | Share Rights Decoupling | 2026-11-25 | [#5013](https://github.com/LycheeOrg/Lychee/pull/5013): `may_share` and `may_edit` user rights separated from `may_upload`; upload implies share and edit (ADR-118-01). |
 | 117 | Google Sitemap | 2026-11-22 | [#4999](https://github.com/LycheeOrg/Lychee/pull/4999): `GET /sitemap.xml` lists guest-browsable albums, behind `sitemap_enable` (off by default, ADR-117-01). |
@@ -37,9 +28,11 @@ High-level planning document for Lychee features and architectural initiatives.
 | 111 | Login Rate Limit Feedback | 2026-11-08 | [#4964](https://github.com/LycheeOrg/Lychee/pull/4964): Inline feedback for throttled (429) password logins in v7 and v8. |
 | 110 | Gallery Size Configuration | 2026-11-07 | [#4962](https://github.com/LycheeOrg/Lychee/pull/4962): v8 album tile width and gap configurable, previewed on `/admin/gallery-sizes` (ADR-110-01). |
 | 109 | v8 Struct-of-Arrays Only | 2026-11-07 | [#4961](https://github.com/LycheeOrg/Lychee/pull/4961): `struct-of-array` and `nuxt_ui` flags removed; `V8_ENABLED` serves v8 on the v3 listing API (ADR-109-01). |
+| 108 | Insights Speedup | 2026-11-07 | [#4959](https://github.com/LycheeOrg/Lychee/pull/4959), [#4960](https://github.com/LycheeOrg/Lychee/pull/4960): Every `GET /api/v3/Insights` query scales linearly, so libraries of about 70,000 photos answer within the 30 s limit. Q-108-06 open. |
 | 107 | WebAuthn Library Replacement | 2026-11-04 | [#4957](https://github.com/LycheeOrg/Lychee/pull/4957): Archived `laragear/webauthn` replaced by `web-auth/webauthn-lib` ^5.3; stored keys converted in place (ADR-107-01, ADR-107-02). |
 | 106 | On This Day Index | 2026-11-02 | [#4941](https://github.com/LycheeOrg/Lychee/pull/4941): Indexed `photos.month_day_key` replaces the `MONTH()`/`DAY()` scans of the On This Day smart album. |
 | 105 | Album Edit Select Feedback | 2026-11-01 | [#4939](https://github.com/LycheeOrg/Lychee/pull/4939): v8 album edit drawer shows the applied value, "Default" entries and header/cover thumbnails. |
+| 103 | Album Load Speedup | 2026-10-28 | [#4930](https://github.com/LycheeOrg/Lychee/pull/4930): `/gallery/{album_id}` and `Album::head` no longer load every photo of the album; less v8 work per tile (ADR-103-01). |
 | 102 | Asset Endpoint Speedup | 2026-10-22 | [#4912](https://github.com/LycheeOrg/Lychee/pull/4912): Fewer queries per `GET /api/v3/Asset` request (ADR-102-01, ADR-102-02). Q-102-07 open. |
 | 101 | JPEG XL Support | 2026-10-20 | [#4899](https://github.com/LycheeOrg/Lychee/pull/4899): `.jxl` uploads and `jxl` size variants; the Docker image ships ImageMagick with libjxl (ADR-101-01). |
 | 100 | Google Motion Photos | 2026-10-19 | [#4900](https://github.com/LycheeOrg/Lychee/pull/4900), [#4933](https://github.com/LycheeOrg/Lychee/pull/4933): Motion Photo, Ultra HDR and legacy Android JPEGs import as live photos; `lychee:extract_motion_photos` backfills. |
@@ -52,13 +45,20 @@ High-level planning document for Lychee features and architectural initiatives.
 | 093 | Face Quick Naming | 2026-10-15 | [#4886](https://github.com/LycheeOrg/Lychee/pull/4886): Keyboard-first v8 face naming view at `/people/quick-naming`. |
 | 092 | Bucketing Refactor | 2026-10-16 | [#4883](https://github.com/LycheeOrg/Lychee/pull/4883): Granularity-free stored bucket keys; bucket IDs derived at read time. |
 | 091 | Email as Login Username | 2026-10-14 | [#4871](https://github.com/LycheeOrg/Lychee/pull/4871): `email_login_enabled` lets users sign in with their email; the username wins on a collision. |
+| 090 | Recompute Dispatch Deduplication | 2026-10-12 | [#4864](https://github.com/LycheeOrg/Lychee/pull/4864): A recompute job is queued only when no copy for the same target is waiting; recompute jobs run on a `low` queue (ADR-090-01). |
 | 089 | Moderation History and NSFW Review | 2026-10-14 | [#4881](https://github.com/LycheeOrg/Lychee/pull/4881): Append-only moderation event log and a v8 NSFW findings page (ADR-089-01). |
 | 088 | Frame Overlays | 2026-10-14 | [#4873](https://github.com/LycheeOrg/Lychee/pull/4873): Optional clock and info boxes over the v8 Frame, overridable per device by URL query (ADR-088-01). |
+| 087 | Upload List Virtualization | 2026-10-09 | [#4859](https://github.com/LycheeOrg/Lychee/pull/4859): v8 upload modal rows virtualized with `@tanstack/vue-virtual`; rows that are uploading stay mounted. |
 | 086 | Album Map Header | 2026-10-08 | [#4854](https://github.com/LycheeOrg/Lychee/pull/4854): v8 album header style `map`: the album's photos and GPX tracks on a Leaflet map. |
 | 085 | Library Insights | 2026-10-07 | [#4848](https://github.com/LycheeOrg/Lychee/pull/4848): v8 Insights page replaces Statistics, served by `GET /api/v3/Insights` (ADR-085-01 to ADR-085-03). |
+| 082 | 360° Photos | 2026-10-04 | [#4833](https://github.com/LycheeOrg/Lychee/pull/4833): Equirectangular photos flagged from XMP-GPano and shown as an interactive sphere in the v8 lightbox (ADR-082-01). |
 | 081 | Configurable PDF MediaBox Match Limit | 2026-10-04 | [#4834](https://github.com/LycheeOrg/Lychee/pull/4834): `pdf_mediabox_max_matches` (default 25) replaces the hard-coded limit that rejected large scanned PDFs. |
 | 080 | Versioning Code Simplification | 2026-10-03 | [#4830](https://github.com/LycheeOrg/Lychee/pull/4830): Version check reads `.git` locally; online updating removed. |
+| 079 | Live Metrics Struct-of-Arrays | 2026-10-03 | [#4831](https://github.com/LycheeOrg/Lychee/pull/4831): `GET /api/v3/Metrics` feeds the v8 live-metrics drawer as a Struct-of-Arrays from a single query. |
+| 078 | Lightbox Pan & Zoom | 2026-10-03 | [#4828](https://github.com/LycheeOrg/Lychee/pull/4828): Pan and zoom on still images in the v8 lightbox, with a minimap; `photo_click_action` picks rotate or zoom on click. |
+| 077 | Upload Thumbnail Preview | 2026-10-02 | [#4825](https://github.com/LycheeOrg/Lychee/pull/4825): v8 upload rows show a miniature built in the browser from the local file. |
 | 075 | Responsive Image Selection (srcset/sizes) | 2026-10-01 | [#4823](https://github.com/LycheeOrg/Lychee/pull/4823): `srcset`/`sizes` on album covers, photo view and embeds, so 1x screens stop loading 2x variants. |
+| 074 | Global Gallery Password | 2026-09-27 | [#4799](https://github.com/LycheeOrg/Lychee/pull/4799): One shared gallery password gates anonymous visitors; the unlock lives in an encrypted cookie (ADR-074-01 to ADR-074-03). |
 | 073 | Configurable Size-Variant Format and Quality | 2026-09-26 | [#4790](https://github.com/LycheeOrg/Lychee/pull/4790): `size_variant_format` (original, jpeg, webp) and `compression_quality` 0 to 100 with lossless WebP. |
 | 072 | Move Grant & Edit-Grant Escalation Fix | 2026-09-25 | [#4787](https://github.com/LycheeOrg/Lychee/pull/4787): New `grants_move` share grant; cross-owner guards on photo and album copy, move and merge. |
 | 071 | Album Date Scrubber | 2026-09-24 | [#4785](https://github.com/LycheeOrg/Lychee/pull/4785): Date scrubber in v8 album views; `album_date_scrubber_enabled` with a per-album override. |
@@ -83,7 +83,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | 052 | Managed Cache Service | 2026-07-28 | [#4594](https://github.com/LycheeOrg/Lychee/pull/4594), [#4597](https://github.com/LycheeOrg/Lychee/pull/4597): `ManagedCacheService` with tag bookkeeping on any cache driver, behind `managed_cache_enabled`. |
 | 051 | v8 Admin Setup Page | 2026-07-26 | [#4567](https://github.com/LycheeOrg/Lychee/pull/4567): v8 admin setup page at `/setup-admin`, sharing `CreateInitialAdmin` with the Blade installer. |
 | 050 | Album Tags | 2026-07-12 | [#4523](https://github.com/LycheeOrg/Lychee/pull/4523): Tags on albums (`albums_tags`), shown on tag pages and in search. |
-| 049 | Migration to Nuxt UI | 2026-07-03 | [#4487](https://github.com/LycheeOrg/Lychee/pull/4487): v8 Nuxt UI tree served beside v7. Left: T-049-41 to T-049-45 (route parity, cutover, v7 and PrimeVue removal). |
+| 049 | Migration to Nuxt UI | 2026-07-03 | [#4487](https://github.com/LycheeOrg/Lychee/pull/4487): v8 Nuxt UI tree served beside v7. T-049-41 to T-049-45 (route parity, cutover, v7 and PrimeVue removal) marked complete 2026-11-30. |
 | 048 | Fix Multi-Group Permissions | 2026-07-01 | [#4482](https://github.com/LycheeOrg/Lychee/pull/4482): Album permissions merge every matching user and group grant instead of taking the first. |
 | 047 | Person Smart Album | 2026-06-28 | [#4471](https://github.com/LycheeOrg/Lychee/pull/4471): Person smart albums (`PersonAlbum`) with AND/OR person matching, v8 with face recognition. |
 | 046 | Tag Album Custom Cover | 2026-06-28 | [#4470](https://github.com/LycheeOrg/Lychee/pull/4470): Custom cover for tag albums (`tag_albums.cover_id`). |
@@ -93,12 +93,19 @@ High-level planning document for Lychee features and architectural initiatives.
 | 042 | Photo Display Enrichment | 2026-06-12 | [#4411](https://github.com/LycheeOrg/Lychee/pull/4411): Part A: order items show their album title and thumbnail in the order download view. |
 | 041 | Upload Photo Metadata | 2026-05-31 | [#4385](https://github.com/LycheeOrg/Lychee/pull/4385): `title` and `description` accepted at upload time; `expected_id` returned. |
 | 040 | Disable Request Caching | 2026-05-18 | [#4362](https://github.com/LycheeOrg/Lychee/pull/4362): `cache_enabled` forced off by migration; its settings shown only with `ENABLE_REQUEST_CACHING=true`. |
+| 039 | Lychee White Label | 2026-05-05 | [#4335](https://github.com/LycheeOrg/Lychee/pull/4335): `WHITE_LABEL_ENABLED` hides Lychee branding: menu section, login line, footer link and generator meta tag. |
+| 038 | PDF Thumbnail Generation Fix | 2026-05-05 | [#4334](https://github.com/LycheeOrg/Lychee/pull/4334): Imagick reads PDFs from a temporary `.pdf` file instead of a stream, so complex PDFs get thumbnails. |
 | 037 | Admin Dashboard & `/admin/` URL Reorg | 2026-04-22 | [#4312](https://github.com/LycheeOrg/Lychee/pull/4312): Admin dashboard with stats tiles; admin views moved under `/admin/`. |
+| 036 | Photo Page URL | 2026-04-14 | [#4294](https://github.com/LycheeOrg/Lychee/pull/4294): Photo links carry `?page=N`, so direct links open photos past the first page of large albums. |
+| 035 | Chunked Archive Download | 2026-04-18 | [#4300](https://github.com/LycheeOrg/Lychee/pull/4300): `download_archive_chunked` splits album ZIPs into numbered parts of `download_archive_chunk_size` photos (`GET /Zip/chunks`). |
 | 034 | Bulk Album Edit | 2026-04-12 | [#4296](https://github.com/LycheeOrg/Lychee/pull/4296): Bulk album edit page. |
+| 033 | Upload Trust Level | 2026-04-12 | [#4282](https://github.com/LycheeOrg/Lychee/pull/4282): Per-user `upload_trust_level` (`check`, `monitor`, `trusted`) and `guest_upload_trust_level` hide uploads until an admin validates them. |
 | 032 | Security Advisories Check | 2026-04-06 | [#4263](https://github.com/LycheeOrg/Lychee/pull/4263): Diagnostics check against Lychee security advisories. |
+| 031 | Configurable Webhooks | 2026-03-31 | [#4234](https://github.com/LycheeOrg/Lychee/pull/4234): Admin-defined outgoing webhooks on photo add, move and delete, with an optional secret header. |
 | 030 | AI Vision Service | 2026-03-15 | [#4186](https://github.com/LycheeOrg/Lychee/pull/4186), [#4280](https://github.com/LycheeOrg/Lychee/pull/4280): AI Vision service; facial recognition part 1. |
 | 029 | Camera Capture | 2026-03-18 | [#4209](https://github.com/LycheeOrg/Lychee/pull/4209): "Take Photo" in the add menu captures from the camera into the upload queue. Frontend only. |
 | 028 | Search UI Refactor | 2026-05-30 | [#4179](https://github.com/LycheeOrg/Lychee/pull/4179): Search UI with a simple input and a collapsible advanced panel. |
+| 027 | Search Refactoring | 2026-03-14 | [#4179](https://github.com/LycheeOrg/Lychee/pull/4179): Token grammar on `GET /Search` (tag, date, type, ratio, colour, EXIF, rating); plain-text queries unchanged. |
 | 026 | Album Photo Tag Filter | 2026-03-09 | [#4163](https://github.com/LycheeOrg/Lychee/pull/4163): Filter album photos by tags. |
 | 025 | Dynamic Landing Background Options | 2026-03-03 | [#4144](https://github.com/LycheeOrg/Lychee/pull/4144): Dynamic landing background modes. |
 | 024 | CLI Sync File-List Support | 2026-03-03 | [#4143](https://github.com/LycheeOrg/Lychee/pull/4143): `lychee:sync` accepts file paths alongside directories. |
@@ -111,6 +118,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | 017 | Apply Renamer Rules & Watermark Confirm | 2026-02-26 | [#4121](https://github.com/LycheeOrg/Lychee/pull/4121): Apply renamer rules from the album view; watermark confirmation. |
 | 016 | Bulk License Edit | 2026-02-27 | [#4120](https://github.com/LycheeOrg/Lychee/pull/4120): Bulk license edit. |
 | 015 | Upload Watermark Toggle | 2026-02-24 | [#4114](https://github.com/LycheeOrg/Lychee/pull/4114): Per-upload watermark toggle; `watermark_optout_disabled` enforces watermarking. |
+| 014 | Photo List View Toggle | 2026-02-24 | [#4113](https://github.com/LycheeOrg/Lychee/pull/4113): List view beside the square, justified, masonry and grid photo layouts. Frontend only. |
 | 013 | Starred to Highlighted Rename | 2026-02-22 | [#4106](https://github.com/LycheeOrg/Lychee/pull/4106): Starred renamed highlighted (`is_highlighted`, `HighlightedAlbum`). |
 | 012 | Embeddable Photo Album Widget | 2026-02-20 | [#3778](https://github.com/LycheeOrg/Lychee/pull/3778), [#3821](https://github.com/LycheeOrg/Lychee/pull/3821): Embeddable album and photo-stream JavaScript widget with an embed code generator. |
 | 011 | My Rated Pictures Smart Albums | 2026-01-28 | [#4041](https://github.com/LycheeOrg/Lychee/pull/4041): My Rated Pictures and My Best Pictures smart albums. |
@@ -192,4 +200,4 @@ features/
 
 ---
 
-*Last updated: 2026-11-30 (roadmap tidy: merged features moved to Completed, rows shortened)*
+*Last updated: 2026-11-30 (all features to 120 complete; 014, 027, 031, 033, 035, 036, 038 and 039 added to Completed)*

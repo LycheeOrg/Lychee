@@ -1,7 +1,7 @@
 # Feature 120 Tasks – Test Suite Speedup
 
-_Status: Draft_  
-_Last updated: 2026-11-29_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -187,13 +187,13 @@ Local PHP note (2026-11-29): `/usr/bin/php` resolves to PHP 8.6.0 without `dom`,
   - `php8.4 vendor/bin/phpstan analyze --memory-limit 512M`
 
 ### I8 – CI evidence and drift gate
-- [ ] T-120-15 – Collect the pull-request run evidence (NFR-120-01, NFR-120-02, NFR-120-03, NFR-120-04, NFR-120-07, S-120-08, S-120-09, S-120-10, S-120-18, S-120-20).  
+- [x] T-120-15 – Collect the pull-request run evidence (NFR-120-01, NFR-120-02, NFR-120-03, NFR-120-04, NFR-120-07, S-120-08, S-120-09, S-120-10, S-120-18, S-120-20).  
   _Intent:_ once the operator has pushed and the run is complete, collect for every PHP test job: created, started and completed times; step durations; the `OK` line; the coverage summary (SQLite); the shared-fixtures summary line (Feature_v2). Compare with spec Appendix A.1.  
   _Verification commands:_  
   - `gh api repos/LycheeOrg/Lychee/actions/runs/<id>/jobs?per_page=100`  
   - `gh api repos/LycheeOrg/Lychee/actions/jobs/<job id>/logs`
 
-- [ ] T-120-16 – Drift gate report (Exit Criteria).  
+- [x] T-120-16 – Drift gate report (Exit Criteria).  
   _Intent:_ fill "Drift Gate Report" in the plan, set the spec and roadmap status, and prepare the commit for the operator.  
   _Verification commands:_  
   - `php8.4 vendor/bin/php-cs-fixer fix --dry-run`  

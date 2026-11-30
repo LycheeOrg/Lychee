@@ -1,7 +1,7 @@
 # Feature 045 Tasks – NSFW Detection & Moderation
 
-_Status: Draft_  
-_Last updated: 2026-06-22_  
+_Status: Complete_  
+_Last updated: 2026-11-30_  
 _Revision: Q-045-13 through Q-045-19 incorporated_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -11,35 +11,35 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
 
 ### I1 – Enums, Trust Level & Migration
 
-- [ ] T-045-01 – Add `TRUST_BUT_VERIFY` to `UserUploadTrustLevel` enum (FR-045-07, DO-045-09).  
+- [x] T-045-01 – Add `TRUST_BUT_VERIFY` to `UserUploadTrustLevel` enum (FR-045-07, DO-045-09).  
   _Intent:_ Add `case TRUST_BUT_VERIFY = 'trust_but_verify'` to `app/Enum/UserUploadTrustLevel.php`. Update the enum docblock to describe the new tier: uploads are immediately validated, NSFW scanning always applied, block findings moderated, review findings auto-approved.  
   _Verification commands:_  
   - `make phpstan`  
   _Notes:_ This is the first task because all subsequent NSFW logic depends on the 4-tier trust model.
 
-- [ ] T-045-02 – Update `SetUploadValidated` pipe for `trust_but_verify` (FR-045-07).  
+- [x] T-045-02 – Update `SetUploadValidated` pipe for `trust_but_verify` (FR-045-07).  
   _Intent:_ In `app/Actions/Photo/Pipes/Shared/SetUploadValidated.php`, ensure `trust_but_verify` maps to `is_validated = true`. Current logic: `$state->photo->is_validated = $state->upload_trust_level !== UserUploadTrustLevel::CHECK`. This already works since `TRUST_BUT_VERIFY !== CHECK`, but verify and add a test.  
   _Verification commands:_  
   - `php artisan test --filter=SetUploadValidated`  
   - `make phpstan`
 
-- [ ] T-045-03 – Update TypeScript type for `UserUploadTrustLevel`.  
+- [x] T-045-03 – Update TypeScript type for `UserUploadTrustLevel`.  
   _Intent:_ In `resources/js/lychee.d.ts`, update the type to include `"trust_but_verify"`: `type UserUploadTrustLevel = "check" | "monitor" | "trust_but_verify" | "trusted"`.  
   _Verification commands:_  
   - `npm run check`
 
-- [ ] T-045-04 – Create `NsfwPreset` enum (FR-045-03, FR-045-10, DO-045-02).  
+- [x] T-045-04 – Create `NsfwPreset` enum (FR-045-03, FR-045-10, DO-045-02).  
   _Intent:_ `app/Enum/NsfwPreset.php` with 6 cases: `DEFAULT`, `STRICT`, `MODERATION`, `NUDE_FEMALE`, `PERMISSIVE`, `SOCIAL_MEDIA`. Backed by string values matching lowercase names.  
   _Verification commands:_  
   - `make phpstan`  
   _Notes:_ Used in config validation and outbound request building.
 
-- [ ] T-045-05 – Create `NsfwStatus` enum (FR-045-13, DO-045-06).  
+- [x] T-045-05 – Create `NsfwStatus` enum (FR-045-13, DO-045-06).  
   _Intent:_ `app/Enum/NsfwStatus.php` with 4 cases: `PENDING`, `FAILED`, `REVIEW`, `VISIBLE`. Single enum replacing both scan status and visibility tracking. `null` = not yet scanned; `PENDING` = scan dispatched; `FAILED` = scan errored; `REVIEW` = held for moderation; `VISIBLE` = scan completed with no action or admin-approved. No `BLOCKED` value — block actions hard-delete the photo.  
   _Verification commands:_  
   - `make phpstan`
 
-- [ ] T-045-06 – Create action enums and detection label enum (FR-045-04, FR-045-06, FR-045-09, FR-045-15, DO-045-03, DO-045-04, DO-045-10, DO-045-11).  
+- [x] T-045-06 – Create action enums and detection label enum (FR-045-04, FR-045-06, FR-045-09, FR-045-15, DO-045-03, DO-045-04, DO-045-10, DO-045-11).  
   _Intent:_ Four enums in `app/Enum/`:
   - `NsfwBlockFindingAction`: `BLOCK`, `MODERATE`, `APPROVE` — controls what happens on block findings per trust tier. `APPROVE` only valid for `nsfw_trust_block_action` (trusted tier)
   - `NsfwSensitiveAlbumAction`: `MARK_ALBUM`, `NOTHING` — controls whether sensitive findings trigger album NSFW marking
@@ -49,7 +49,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `make phpstan`  
   _Notes:_ Review findings are not configurable (determined by trust-tier matrix). Sensitive findings have two separate configs: album action and no-album fallback.
 
-- [ ] T-045-07 – Create migration: add `nsfw_status` and `upload_trust_level` to `photos` table (FR-045-13, FR-045-14).  
+- [x] T-045-07 – Create migration: add `nsfw_status` and `upload_trust_level` to `photos` table (FR-045-13, FR-045-14).  
   _Intent:_ Migration adds:
   - `nsfw_status` (nullable string, after `face_scan_status`) — pending/failed/review/visible. Single column replacing both `nsfw_scan_status` and `nsfw_visibility`.
   - `upload_trust_level` (nullable string, default null) — snapshots the uploading user's trust level at upload time (Q-045-01 → Option B).
@@ -58,13 +58,13 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test` (migration runs on test DB)  
   - `make phpstan`
 
-- [ ] T-045-08 – Create migration: `nsfw_detections` table (FR-045-09, DO-045-01, Q-045-19).  
+- [x] T-045-08 – Create migration: `nsfw_detections` table (FR-045-09, DO-045-01, Q-045-19).  
   _Intent:_ Table with columns: `id` (bigIncrements), `photo_id` (string FK to photos.id), `label` (string), `confidence` (float), `bbox_x` (integer), `bbox_y` (integer), `bbox_width` (integer), `bbox_height` (integer), `area_pixels` (integer, nullable), `area_ratio` (float, nullable), `is_block` (boolean, default false), `is_review` (boolean, default false), `is_sensitive` (boolean, default false), `created_at` (timestamp). No `updated_at`. FK: `$table->foreign('photo_id')->references('id')->on('photos')->cascadeOnDelete()` — matching the `faces` table pattern (Q-045-19). A detection appearing in multiple arrays (e.g., both `block_detected` and `sensitive_detected`) gets one row with multiple booleans set to true.  
   _Verification commands:_  
   - `php artisan test`  
   - `make phpstan`
 
-- [ ] T-045-09 – Create config migration: 12 NSFW config keys (FR-045-03, FR-045-04, FR-045-06, FR-045-08, FR-045-15, FR-045-19, NFR-045-04).  
+- [x] T-045-09 – Create config migration: 12 NSFW config keys (FR-045-03, FR-045-04, FR-045-06, FR-045-08, FR-045-15, FR-045-19, NFR-045-04).  
   _Intent:_ Extends `BaseConfigMigration`. Keys:
   1. `ai_vision_nsfw_enabled` (bool, default `0`, cat `AI Vision`) — NSFW-specific toggle, mirrors `ai_vision_face_enabled`
   2. `nsfw_preset` (string, default `default`, cat `AI Vision`, type_range `default|strict|moderation|nude_female|permissive|social_media`)
@@ -85,13 +85,13 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
 
 ### I2 – Config & Service Layer
 
-- [ ] T-045-10 – Add NSFW service config to `config/features.php` and `.env.example` (NFR-045-02).  
+- [x] T-045-10 – Add NSFW service config to `config/features.php` and `.env.example` (NFR-045-02).  
   _Intent:_ Add `nsfw-url` and `nsfw-api-key` under `ai-vision-service` in `config/features.php`. Add `AI_VISION_NSFW_URL` and `AI_VISION_NSFW_API_KEY` to `.env.example`.  
   _Verification commands:_  
   - `make phpstan`  
   _Notes:_ Keys stored in `.env` only, never in `configs` table.
 
-- [ ] T-045-11 – Create `NsfwDetectionService` (FR-045-01, API-045-03, S-045-28, S-045-29).  
+- [x] T-045-11 – Create `NsfwDetectionService` (FR-045-01, API-045-03, S-045-28, S-045-29).  
   _Intent:_ `app/Services/Image/NsfwDetectionService.php`. Methods:
   - `dispatchPhoto(string $photo_id, ?string $album_id)` — reads photo path, builds payload, sends HTTP POST to NSFW service.
   - `dispatchUnscannedPhotos(?string $album_id)` — queries photos with `nsfw_status IS NULL` or `failed`, batches dispatch.
@@ -101,7 +101,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test --filter=NsfwDetectionService`  
   - `make phpstan`
 
-- [ ] T-045-12 – Create `NsfwActionService` (FR-045-04, FR-045-05, FR-045-06, FR-045-07, FR-045-08, FR-045-13, FR-045-17, FR-045-19, Q-045-13, Q-045-14).  
+- [x] T-045-12 – Create `NsfwActionService` (FR-045-04, FR-045-05, FR-045-06, FR-045-07, FR-045-08, FR-045-13, FR-045-17, FR-045-19, Q-045-13, Q-045-14).  
   _Intent:_ `app/Services/Image/NsfwActionService.php`. Core method:
   - `applyActions(Photo $photo, bool $should_block, bool $should_review, bool $is_sensitive)` — implements the trust-tier × finding-tier matrix:
     - Reads `$photo->upload_trust_level` (snapshotted at upload).
@@ -115,7 +115,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test --filter=NsfwActionService`  
   - `make phpstan`
 
-- [ ] T-045-10b – Create `NsfwConfigController` and register route (FR-045-18, API-045-04, API-045-05, S-045-36, S-045-37, S-045-38).  
+- [x] T-045-10b – Create `NsfwConfigController` and register route (FR-045-18, API-045-04, API-045-05, S-045-36, S-045-37, S-045-38).  
   _Intent:_ `app/Http/Controllers/AiVision/NsfwConfigController.php`. Single `show()` method:
   - Reads `nsfw-url` and `nsfw-api-key` from `config('features.ai-vision-service')`.
   - If URL not configured → return 503 with error message.
@@ -132,19 +132,19 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
 
 ### I3 – Model & Jobs
 
-- [ ] T-045-13 – Create `NsfwDetection` model (DO-045-01).  
+- [x] T-045-13 – Create `NsfwDetection` model (DO-045-01).  
   _Intent:_ `app/Models/NsfwDetection.php`. Fillable: `photo_id`, `label`, `confidence`, `bbox_x`, `bbox_y`, `bbox_width`, `bbox_height`, `area_pixels`, `area_ratio`, `is_block`, `is_review`, `is_sensitive`. BelongsTo `Photo`. No `updated_at` (set `UPDATED_AT = null` constant or use `$timestamps = false` with manual `created_at`).  
   _Verification commands:_  
   - `make phpstan`
 
-- [ ] T-045-14 – Create `DispatchNsfwScanJob` (FR-045-01, S-045-28, S-045-29).  
+- [x] T-045-14 – Create `DispatchNsfwScanJob` (FR-045-01, S-045-28, S-045-29).  
   _Intent:_ `app/Jobs/DispatchNsfwScanJob.php`. Accepts `photo_id`. Sets `nsfw_status = pending`, calls `NsfwDetectionService::dispatchPhoto()`. 3 retries with exponential backoff. On final failure sets `nsfw_status = failed`.  
   Write unit tests for job dispatch and failure handling.  
   _Verification commands:_  
   - `php artisan test --filter=DispatchNsfwScan`  
   - `make phpstan`
 
-- [ ] T-045-14b – Create `ApplyNsfwAlbumSensitivityJob` (FR-045-06, FR-045-17, S-045-14 to S-045-19, S-045-26, S-045-27, S-045-34, S-045-35, Q-045-13).  
+- [x] T-045-14b – Create `ApplyNsfwAlbumSensitivityJob` (FR-045-06, FR-045-17, S-045-14 to S-045-19, S-045-26, S-045-27, S-045-34, S-045-35, Q-045-13).  
   _Intent:_ `app/Jobs/ApplyNsfwAlbumSensitivityJob.php`. Accepts `photo_id`. Loads the photo and **all** associated albums via `$photo->albums` (many-to-many `photo_album` pivot — Q-045-13 → A). For each album, checks `is_recursive_nsfw` (via `AlbumBuilder::addVirtualIsRecursiveNSFW()`); if no ancestor is NSFW, sets `album.is_nsfw = true`. If photo has no albums (`$photo->albums->isEmpty()` — unsorted): reads `nsfw_sensitive_no_album_action` — `skip` logs warning, `moderate` sets `nsfw_status = review`, `is_validated = false`.  
   Dispatched from two places:
   - **Auto-approval path** (callback time): `NsfwActionService::applyActions()` dispatches for `monitor`/`trust_but_verify`/`trusted` users when `nsfw_sensitive_album_action = mark_album`.
@@ -154,20 +154,20 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test --filter=ApplyNsfwAlbum`  
   - `make phpstan`
 
-- [ ] T-045-14c – Add `forceDeletePhoto()` to `Actions\Photo\Delete` (FR-045-04, Q-045-14).  
+- [x] T-045-14c – Add `forceDeletePhoto()` to `Actions\Photo\Delete` (FR-045-04, Q-045-14).  
   _Intent:_ In `app/Actions/Photo/Delete.php`, add method `forceDeletePhoto(string $photo_id): void`. Removes the photo unconditionally from all albums: (1) calls `PurchasableService::deleteMulitplePhotoPurchasables()`, (2) dispatches `PhotoWillBeDeleted` events, (3) builds `PhotosToBeDeletedDTO` with `force_delete_photo_ids: [$photo_id]`, `soft_delete_photo_ids: []`, `album_ids: []`, (4) calls `executeDelete()`, (5) dispatches `PhotoDeleted` for each formerly-associated album. Bypasses the album-context requirement of `Delete::do()`.  
   _Verification commands:_  
   - `php artisan test --filter=Delete`  
   - `make phpstan`
 
-- [ ] T-045-14d – Update `PhotosToBeDeletedDTO::forceDelete()` for `nsfw_detections` cleanup (Q-045-19).  
+- [x] T-045-14d – Update `PhotosToBeDeletedDTO::forceDelete()` for `nsfw_detections` cleanup (Q-045-19).  
   _Intent:_ In `app/DTO/Delete/PhotosToBeDeletedDTO.php`, add `DB::table('nsfw_detections')->whereIn('photo_id', $chunk->all())->delete()` in the `forceDelete()` method's chunked loop, alongside the existing `size_variants`, `statistics`, `palettes`, and `photo_album` cleanup. This ensures `nsfw_detections` rows are explicitly removed during photo deletion, not relying solely on FK cascade.  
   _Verification commands:_  
   - `make phpstan`
 
 ### I4 – Upload Pipeline Pipe
 
-- [ ] T-045-15 – Create `AutoScanNsfwOnUpload` pipe (FR-045-01, FR-045-08, FR-045-14, FR-045-19, S-045-01 to S-045-03, S-045-22, S-045-23, S-045-31, S-045-39 to S-045-43, Q-045-18).  
+- [x] T-045-15 – Create `AutoScanNsfwOnUpload` pipe (FR-045-01, FR-045-08, FR-045-14, FR-045-19, S-045-01 to S-045-03, S-045-22, S-045-23, S-045-31, S-045-39 to S-045-43, Q-045-18).  
   _Intent:_ `app/Actions/Photo/Pipes/Standalone/AutoScanNsfwOnUpload.php`. Implements `StandalonePipe`. Execution ordering (Q-045-18 → B): set model attributes **before** `$next()`, dispatch scan job **after**.
   **Before `$next()`:**
   1. Snapshot the uploader's trust level on the in-memory model: `$state->photo->upload_trust_level = $state->upload_trust_level` (from the DTO — NOT `$state->photo->owner`).
@@ -185,24 +185,24 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
 
 ### I5 – Callback Controller, Approval Logic & Routes
 
-- [ ] T-045-16 – Create `NsfwDetectionResultsRequest` (FR-045-02, API-045-01, S-045-21).  
+- [x] T-045-16 – Create `NsfwDetectionResultsRequest` (FR-045-02, API-045-01, S-045-21).  
   _Intent:_ `app/Http/Requests/Nsfw/NsfwDetectionResultsRequest.php`. Authorizes via `X-API-Key` header against `config('services.nsfw_detection.api_key')`. Validates full callback payload: `photo_id`, `status`, `should_block`, `should_review`, `is_sensitive`, `all_detected.*`, `block_detected.*`, `review_detected.*`, `sensitive_detected.*` including nested `bbox` objects.  
   _Verification commands:_  
   - `make phpstan`
 
-- [ ] T-045-17 – Create `NsfwDetectionController` (FR-045-02, FR-045-11, API-045-01, API-045-02).  
+- [x] T-045-17 – Create `NsfwDetectionController` (FR-045-02, FR-045-11, API-045-01, API-045-02).  
   _Intent:_ `app/Http/Controllers/AiVision/NsfwDetectionController.php`. Methods:
   - `results(NsfwDetectionResultsRequest $request)` — on error: set `nsfw_status = failed`, log, return. On success: call `NsfwActionService::logDetections()` then `NsfwActionService::applyActions()`. The action service sets `nsfw_status` to `review` or `visible` per the trust-tier matrix. Note: if block action deletes the photo, the row is gone.
   - `bulkScan(BulkNsfwScanRequest $request, NsfwDetectionService $service)` — call `service->dispatchUnscannedPhotos()`, return 202.  
   _Verification commands:_  
   - `make phpstan`
 
-- [ ] T-045-18 – Create `BulkNsfwScanRequest` (FR-045-11, API-045-02, S-045-24, S-045-25).  
+- [x] T-045-18 – Create `BulkNsfwScanRequest` (FR-045-11, API-045-02, S-045-24, S-045-25).  
   _Intent:_ `app/Http/Requests/Nsfw/BulkNsfwScanRequest.php`. Admin-only authorization. Parameters: optional `album_id` (string) for scoped scan, optional `force` (boolean, default false) to re-scan completed photos.  
   _Verification commands:_  
   - `make phpstan`
 
-- [ ] T-045-19 – Update `ModerationController::approve()` for NSFW approval logic (FR-045-17, S-045-34, S-045-35, Q-045-16).  
+- [x] T-045-19 – Update `ModerationController::approve()` for NSFW approval logic (FR-045-17, S-045-34, S-045-35, Q-045-16).  
   _Intent:_ In `app/Http/Controllers/Admin/ModerationController.php`, use a **hybrid two-pass approach** (Q-045-16 → B):
   **Pass 1 (bulk):** Keep the existing `Photo::whereIn('id', $chunk)->update(['is_validated' => true])` pattern — efficient for the common case (non-NSFW photos).
   **Pass 2 (NSFW subset):** After the bulk update, separately query for photos among the approved IDs that had `nsfw_status = review`:
@@ -213,7 +213,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test --filter=Moderation`  
   - `make phpstan`
 
-- [ ] T-045-20 – Register routes and CSRF exemption (API-045-01, API-045-02, Q-045-15).  
+- [x] T-045-20 – Register routes and CSRF exemption (API-045-01, API-045-02, Q-045-15).  
   _Intent:_ Add routes in `routes/api_v2.php`:
   - `POST /NsfwDetection/results` → `NsfwDetectionController::results()` (public, API-key auth only)
   - `POST /NsfwDetection/bulk-scan` → `NsfwDetectionController::bulkScan()` (admin middleware)  
@@ -223,7 +223,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan route:list --path=NsfwDetection`  
   - `make phpstan`
 
-- [ ] T-045-21 – Write feature tests for callback endpoint (S-045-04 to S-045-30).  
+- [x] T-045-21 – Write feature tests for callback endpoint (S-045-04 to S-045-30).  
   _Intent:_ Feature test class `Tests\Feature_v2\Nsfw\NsfwDetectionResultsTest`. Test cases:
   1. `check` + `should_block` + `nsfw_check_block_action = block` → photo hard-deleted (S-045-04).
   2. `check` + `should_block` + `nsfw_check_block_action = moderate` → `nsfw_status = review` (S-045-05).
@@ -262,24 +262,24 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
 
 ### I6 – Frontend Settings, Maintenance & Moderation
 
-- [ ] T-045-22 – Add NSFW settings section to admin Settings view (UI-045-01, FR-045-19).  
+- [x] T-045-22 – Add NSFW settings section to admin Settings view (UI-045-01, FR-045-19).  
   _Intent:_ Add NSFW Detection section to the settings page under `AI Vision` category. Controls: enable toggle, preset dropdown, block finding action dropdown, sensitive album action dropdown, sensitive no-album fallback dropdown, scan trusted users toggle, **3 hide-on-scan toggles** (`nsfw_monitor_hide_on_scan`, `nsfw_trust_but_verify_hide_on_scan`, `nsfw_trust_hide_on_scan`). The hide-on-scan toggles should include a warning note explaining that if the NSFW classifier is unavailable, photos will remain hidden in the moderation queue until manually approved by an admin. Include a read-only trust-tier × finding matrix summary table. Uses existing settings infrastructure.  
   _Verification commands:_  
   - `npm run check`  
   - `npm run format`
 
-- [ ] T-045-23 – Add `MaintenanceBulkScanNsfw` component (UI-045-02, FR-045-11).  
+- [x] T-045-23 – Add `MaintenanceBulkScanNsfw` component (UI-045-02, FR-045-11).  
   _Intent:_ `resources/js/components/maintenance/MaintenanceBulkScanNsfw.vue`. Card with description and "Scan All Unscanned" button. Calls `POST /NsfwDetection/bulk-scan`. Show only when `ai_vision_nsfw_enabled = true`.  
   _Verification commands:_  
   - `npm run check`  
   - `npm run format`
 
-- [ ] T-045-24 – Create `nsfw-detection-service.ts` (API-045-02).  
+- [x] T-045-24 – Create `nsfw-detection-service.ts` (API-045-02).  
   _Intent:_ `resources/js/services/nsfw-detection-service.ts`. Method `bulkScan(albumId?: string)` calling `POST /NsfwDetection/bulk-scan`.  
   _Verification commands:_  
   - `npm run check`
 
-- [ ] T-045-24b – Create `nsfw-config-service.ts` (API-045-04, FR-045-18).  
+- [x] T-045-24b – Create `nsfw-config-service.ts` (API-045-04, FR-045-18).  
   _Intent:_ `resources/js/services/nsfw-config-service.ts`. TypeScript types and service:
   - Type `NsfwLabelSet`: `{ labels: string[], confidence: number | null, area_ratio: number | null, label_thresholds: Record<string, number> }`
   - Type `NsfwPresetConfig`: `{ name: string, description: string, block: NsfwLabelSet, review: NsfwLabelSet, sensitive: NsfwLabelSet }`
@@ -288,7 +288,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   _Verification commands:_  
   - `npm run check`
 
-- [ ] T-045-24c – Create `NsfwConfig.vue` admin page (FR-045-18, UI-045-04).  
+- [x] T-045-24c – Create `NsfwConfig.vue` admin page (FR-045-18, UI-045-04).  
   _Intent:_ `resources/js/views/admin/NsfwConfig.vue`. Dedicated admin page for viewing the NSFW classification service's presets overview:
   - Fetches config via `nsfw-config-service.ts` `getConfig()` on mount.
   - **Service Runtime Config** section: renders `config` object as a key-value table. Excludes JSON-encoded fields (`block`, `review`, `sensitive`) since they are the stringified defaults — the presets section provides the parsed version.
@@ -307,7 +307,7 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `npm run format`  
   - Manual: navigate to `/admin/nsfw-config`, verify page loads and displays presets when service is configured.
 
-- [ ] T-045-25 – Update Moderation page: NSFW status badge (FR-045-13, UI-045-03).  
+- [x] T-045-25 – Update Moderation page: NSFW status badge (FR-045-13, UI-045-03).  
   _Intent:_ 
   - Update `ModerationResource` to include `nsfw_status` field.
   - In `resources/js/views/admin/Moderation.vue`: display NSFW badge/tag on photos where `nsfw_status` is `review`. Badge text: "NSFW Review". No blocked filter needed — block actions hard-delete photos, so no blocked rows exist.  
@@ -317,24 +317,24 @@ _Revision: Q-045-13 through Q-045-19 incorporated_
   - `php artisan test --filter=Moderation`  
   - `make phpstan`
 
-- [ ] T-045-26 – Add translation keys for NSFW settings and presets page (22 languages).  
+- [x] T-045-26 – Add translation keys for NSFW settings and presets page (22 languages).  
   _Intent:_ Add English translation keys first; other languages as follow-up. Keys for: section title, enable label, preset label, each preset name, block finding action labels, sensitive album action labels, no-album fallback labels, trust level labels, NSFW badge labels for Moderation view, trust-tier matrix labels. Additionally for the presets overview page: page title, service config section header, presets section header, block/review/sensitive tier labels, refresh button label, loading text, error messages (service not configured, service unreachable).  
   _Verification commands:_  
   - `npm run check`
 
 ### I7 – Quality Gates & Documentation
 
-- [ ] T-045-27 – Run full quality gate.  
+- [x] T-045-27 – Run full quality gate.  
   _Intent:_ `vendor/bin/php-cs-fixer fix`, `npm run format`, `npm run check`, `php artisan test`, `make phpstan`. Fix any issues.  
   _Verification commands:_  
   - All quality gate commands pass.
 
-- [ ] T-045-28 – Update knowledge map and roadmap.  
+- [x] T-045-28 – Update knowledge map and roadmap.  
   _Intent:_ Add NSFW detection modules to `docs/specs/4-architecture/knowledge-map.md`. Add Feature 045 row to `docs/specs/4-architecture/roadmap.md` Active Features table.  
   _Verification commands:_  
   - Manual review.
 
-- [ ] T-045-29 – Update `.env.example` with new env vars.  
+- [x] T-045-29 – Update `.env.example` with new env vars.  
   _Intent:_ Add `AI_VISION_NSFW_URL=` and `AI_VISION_NSFW_API_KEY=` to `.env.example` in the AI Vision section.  
   _Verification commands:_  
   - Manual review.

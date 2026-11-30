@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
-| Last updated | 2026-06-13 (rev 3 — symbolic links, feature toggle, max depth config) |
+| Status | Complete |
+| Last updated | 2026-11-30 |
 | Owners | User |
 | Linked plan | `docs/specs/4-architecture/features/044-folder-drop-album-creation/plan.md` |
 | Linked tasks | `docs/specs/4-architecture/features/044-folder-drop-album-creation/tasks.md` |

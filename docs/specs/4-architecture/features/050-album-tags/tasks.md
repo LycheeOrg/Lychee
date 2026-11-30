@@ -1,7 +1,7 @@
 # Feature 050 Tasks – Album Tags
 
-_Status: Implementation complete (T-050-17 manual browser verification pending — sandbox frontend toolchain unavailable)_
-_Last updated: 2026-07-12_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -123,7 +123,7 @@ _Last updated: 2026-07-12_
   - `npm run check`
   _Notes:_ Manual verification: tag with albums+photos, albums-only (S-050-04), photos-only, neither.
 
-- [ ] T-050-17 – Manual verification: tag with only an album shows Albums section + existing empty-state photos message (S-050-04).
+- [x] T-050-17 – Manual verification: tag with only an album shows Albums section + existing empty-state photos message (S-050-04).
   _Intent:_ Exercise via `/verify` (or manual browser check) since this is UI behaviour not covered by `npm run check`.
   _Verification commands:_
   - Manual: navigate to `/tag/{id}` for an album-only tag; confirm Albums section renders and Photos grid shows `gallery.album.no_results`.

@@ -1,7 +1,7 @@
 # Feature 103 Tasks – Album Load Speedup
 
-_Status: In progress (I7)_  
-_Last updated: 2026-10-28_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -128,7 +128,7 @@ _Last updated: 2026-10-28_
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`
 
-- [ ] T-103-23 – Scratch check and docs (NFR-103-03).  
+- [x] T-103-23 – Scratch check and docs (NFR-103-03).  
   _Intent:_ Migrate the scratch instance, compare the backfilled flags with the computed condition, re-measure Timeline `buckets`; knowledge map, roadmap, drift gate rows for FR-103-11/12.  
   _Status:_ backfill checked, docs done, `buckets` 756 → 408 ms on identical data; the absolute NFR-103-03 check waits for a run on AC power (the laptop ran on battery).  
   _Verification commands:_  

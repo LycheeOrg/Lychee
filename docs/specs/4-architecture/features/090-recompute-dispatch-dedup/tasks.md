@@ -1,7 +1,7 @@
 # Feature 090 Tasks – Recompute Dispatch Deduplication
 
-_Status: In progress_  
-_Last updated: 2026-10-12_
+_Status: Complete_  
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -113,7 +113,7 @@ _Last updated: 2026-10-12_
   - `docker compose --env-file /dev/null config` with `CACHE_STORE`/`CACHE_DRIVER` combinations (only `CACHE_STORE` lines inspected)  
   - `vendor/bin/php-cs-fixer fix`, `make phpstan`
 
-- [ ] T-090-17 – Regression, quality gate, ADR-090-01, knowledge map, roadmap, drift gate.  
+- [x] T-090-17 – Regression, quality gate, ADR-090-01, knowledge map, roadmap, drift gate.  
   _Verification commands:_  
   - regression classes of T-090-09 (one command at a time)  
   - `vendor/bin/php-cs-fixer fix`, `make phpstan`

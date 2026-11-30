@@ -1,7 +1,7 @@
 # Feature 066 Tasks – Timeline Struct-of-Arrays Refactor
 
-_Status: Implemented (code-complete; manual browser verification pending, no dev environment available)_
-_Last updated: 2026-09-11_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with `plan.md`'s increments. Stage tests before implementation,
 > record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -142,7 +142,7 @@ _Last updated: 2026-09-11_
   `initialLoad`/`loadDates`) kept byte-identical in the same file, alongside the new v3
   fields/actions (mirrors `AlbumState.ts`'s own v2/v3 coexistence).
 
-- [ ] T-066-23 – Dev-console verification: scrolling triggers correct windowed fetches, no
+- [x] T-066-23 – Dev-console verification: scrolling triggers correct windowed fetches, no
   duplicate in-flight requests for an already-loading bucket.
   _Intent:_ Sanity check before building the visual layer on top.
   _Verification commands:_ Manual, browser devtools network tab (flag as pending if no dev

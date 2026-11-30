@@ -1,7 +1,7 @@
 # Feature 004 Tasks – Album Size Statistics Pre-computation
 
-_Status: Draft_
-_Last updated: 2026-01-02_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -167,7 +167,7 @@ _Last updated: 2026-01-02_
   - Use COALESCE to return 0 for missing statistics
   - Note: Implemented via COALESCE(..., 0) in queries
 
-- [ ] T-004-24 – Write feature test for getSpacePerAlbum() (FR-004-03).
+- [x] T-004-24 – Write feature test for getSpacePerAlbum() (FR-004-03).
   _Intent:_ Test refactored method, verify output format unchanged.
   _Verification commands:_
   - `php artisan test --filter SpacesGetSpacePerAlbumTest`
@@ -182,12 +182,12 @@ _Last updated: 2026-01-02_
   - Nested set query: `WHERE _lft >= album._lft AND _rgt <= album._rgt`
   - JOIN album_size_statistics, SUM columns
 
-- [ ] T-004-26 – Write feature test for getTotalSpacePerAlbum() (S-004-08).
+- [x] T-004-26 – Write feature test for getTotalSpacePerAlbum() (S-004-08).
   _Intent:_ Create nested tree with photos, verify total includes descendants.
   _Verification commands:_
   - `php artisan test --filter SpacesGetTotalSpacePerAlbumTest`
 
-- [ ] T-004-27 – Benchmark getTotalSpacePerAlbum() performance improvement.
+- [x] T-004-27 – Benchmark getTotalSpacePerAlbum() performance improvement.
   _Intent:_ Measure query time before/after, document reduction.
   _Verification commands:_
   - Use Telescope or custom timing
@@ -201,12 +201,12 @@ _Last updated: 2026-01-02_
   - Edit method
   - JOIN albums WHERE owner_id, JOIN album_size_statistics, SUM
 
-- [ ] T-004-29 – Write feature test for getFullSpacePerUser() (S-004-07).
+- [x] T-004-29 – Write feature test for getFullSpacePerUser() (S-004-07).
   _Intent:_ User with multiple albums, verify total storage.
   _Verification commands:_
   - `php artisan test --filter SpacesGetFullSpacePerUserTest`
 
-- [ ] T-004-30 – Benchmark getFullSpacePerUser() with 10k photos (NFR-004-02).
+- [x] T-004-30 – Benchmark getFullSpacePerUser() with 10k photos (NFR-004-02).
   _Intent:_ Verify <100ms performance target.
   _Verification commands:_
   - Test with user owning albums totaling 10k photos
@@ -214,23 +214,23 @@ _Last updated: 2026-01-02_
 
 ### I9 – Refactor Spaces.php: Remaining Methods
 
-- [ ] T-004-31 – Refactor getSpacePerSizeVariantTypePerUser() (FR-004-03).
+- [x] T-004-31 – Refactor getSpacePerSizeVariantTypePerUser() (FR-004-03).
   _Intent:_ Use album_size_statistics for variant breakdown.
   _Verification commands:_
   - Edit method, test output
 
-- [ ] T-004-32 – Refactor getSpacePerSizeVariantTypePerAlbum() (FR-004-03).
+- [x] T-004-32 – Refactor getSpacePerSizeVariantTypePerAlbum() (FR-004-03).
   _Intent:_ Use album_size_statistics for variant breakdown.
   _Verification commands:_
   - Edit method, test output
 
-- [ ] T-004-33 – Verify getPhotoCountPerAlbum() and getTotalPhotoCountPerAlbum() unaffected.
+- [x] T-004-33 – Verify getPhotoCountPerAlbum() and getTotalPhotoCountPerAlbum() unaffected.
   _Intent:_ These count photos, not sizes; may not need changes.
   _Verification commands:_
   - Review methods
   - Run existing tests
 
-- [ ] T-004-34 – Run full Spaces.php test suite after refactoring.
+- [x] T-004-34 – Run full Spaces.php test suite after refactoring.
   _Intent:_ Ensure no regressions.
   _Verification commands:_
   - `php artisan test --filter SpacesTest`
@@ -256,7 +256,7 @@ _Last updated: 2026-01-02_
   - Tested via --dry-run mode
   - Job uses updateOrCreate, idempotent by design
 
-- [ ] T-004-38 – Write feature test for backfill command (S-004-10).
+- [x] T-004-38 – Write feature test for backfill command (S-004-10).
   _Intent:_ Backfill albums, verify all have statistics matching runtime calculation.
   _Verification commands:_
   - `php artisan test --filter BackfillAlbumSizesCommandTest`
@@ -276,7 +276,7 @@ _Last updated: 2026-01-02_
   - Dispatch job with logging
   - Output confirmation message
 
-- [ ] T-004-41 – Write feature test for recompute command.
+- [x] T-004-41 – Write feature test for recompute command.
   _Intent:_ Run command, verify job dispatched.
   _Verification commands:_
   - `php artisan test --filter RecomputeAlbumSizesCommandTest`
@@ -309,7 +309,7 @@ _Last updated: 2026-01-02_
   - Reloads count after completion
   - Shows toast notifications for success/error
 
-- [ ] T-004-46 – Write feature test for maintenance UI endpoint.
+- [x] T-004-46 – Write feature test for maintenance UI endpoint.
   _Intent:_ POST endpoint triggers job, GET endpoint returns status.
   _Verification commands:_
   - `php artisan test --filter MaintenanceBackfillTest`
@@ -322,87 +322,87 @@ _Last updated: 2026-01-02_
 
 ### I13 – Integration Tests
 
-- [ ] T-004-48 – Write integration test for S-004-01: Upload photo to empty album.
+- [x] T-004-48 – Write integration test for S-004-01: Upload photo to empty album.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testUploadPhotoToEmptyAlbum`
 
-- [ ] T-004-49 – Write integration test for S-004-02: Delete last photo.
+- [x] T-004-49 – Write integration test for S-004-02: Delete last photo.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testDeleteLastPhoto`
 
-- [ ] T-004-50 – Write integration test for S-004-03: Photo with partial variants.
+- [x] T-004-50 – Write integration test for S-004-03: Photo with partial variants.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testPartialVariants`
 
-- [ ] T-004-51 – Write integration test for S-004-04: Regenerate variants.
+- [x] T-004-51 – Write integration test for S-004-04: Regenerate variants.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testRegenerateVariants`
 
-- [ ] T-004-52 – Write integration test for S-004-05: Move photo between albums.
+- [x] T-004-52 – Write integration test for S-004-05: Move photo between albums.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testMovePhoto`
 
-- [ ] T-004-53 – Write integration test for S-004-06: Create child album (sizes unchanged).
+- [x] T-004-53 – Write integration test for S-004-06: Create child album (sizes unchanged).
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testCreateChildAlbum`
 
-- [ ] T-004-54 – Write integration test for S-004-07: User storage query fast.
+- [x] T-004-54 – Write integration test for S-004-07: User storage query fast.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testUserStorageQuery`
 
-- [ ] T-004-55 – Write integration test for S-004-08: Total space includes descendants.
+- [x] T-004-55 – Write integration test for S-004-08: Total space includes descendants.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testTotalSpaceIncludesDescendants`
 
-- [ ] T-004-56 – Write integration test for S-004-09: Nested propagation (3 levels).
+- [x] T-004-56 – Write integration test for S-004-09: Nested propagation (3 levels).
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testNestedPropagation`
 
-- [ ] T-004-57 – Write integration test for S-004-10: Backfill matches runtime.
+- [x] T-004-57 – Write integration test for S-004-10: Backfill matches runtime.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testBackfillMatchesRuntime`
 
-- [ ] T-004-58 – Write integration test for S-004-11: Cover deletion unrelated to size.
+- [x] T-004-58 – Write integration test for S-004-11: Cover deletion unrelated to size.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testCoverDeletionUnrelated`
 
-- [ ] T-004-59 – Write integration test for S-004-12: Concurrent jobs skip older.
+- [x] T-004-59 – Write integration test for S-004-12: Concurrent jobs skip older.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testConcurrentJobsSkip`
 
-- [ ] T-004-60 – Write integration test for S-004-13: PLACEHOLDER excluded.
+- [x] T-004-60 – Write integration test for S-004-13: PLACEHOLDER excluded.
   _Verification commands:_
   - `php artisan test --filter AlbumSizeStatisticsIntegrationTest::testPlaceholderExcluded`
 
 ### I14 – Performance Benchmarking
 
-- [ ] T-004-61 – Create staging database with realistic data (100k albums, 1M photos).
+- [x] T-004-61 – Create staging database with realistic data (100k albums, 1M photos).
   _Intent:_ Performance testing environment.
   _Verification commands:_
   - Seed staging database
   - Verify album/photo/variant counts
 
-- [ ] T-004-62 – Benchmark queries before migration (baseline).
+- [x] T-004-62 – Benchmark queries before migration (baseline).
   _Intent:_ Record current performance of getFullSpacePerUser(), getTotalSpacePerAlbum().
   _Verification commands:_
   - Measure query time for user with 10k photos
   - Measure query time for album with 1000 photos
   - Document in `docs/specs/4-architecture/features/004-album-size-statistics/performance-benchmarks.md`
 
-- [ ] T-004-63 – Run migration + backfill on staging.
+- [x] T-004-63 – Run migration + backfill on staging.
   _Intent:_ Execute migration, backfill all albums.
   _Verification commands:_
   - `php artisan migrate`
   - `php artisan lychee:recompute-album-sizes`
 
-- [ ] T-004-64 – Benchmark queries after migration (verify improvement).
+- [x] T-004-64 – Benchmark queries after migration (verify improvement).
   _Intent:_ Measure same queries, calculate reduction percentage.
   _Verification commands:_
   - Re-measure query times
   - Assert 80%+ reduction
   - Document results
 
-- [ ] T-004-65 – Verify job performance: <2s for album with 1000 photos (NFR-004-01).
+- [x] T-004-65 – Verify job performance: <2s for album with 1000 photos (NFR-004-01).
   _Intent:_ Measure RecomputeAlbumSizeJob execution time.
   _Verification commands:_
   - Dispatch job for large album
@@ -410,21 +410,21 @@ _Last updated: 2026-01-02_
 
 ### I15 – Documentation
 
-- [ ] T-004-66 – Update knowledge-map.md with album_size_statistics table.
+- [x] T-004-66 – Update knowledge-map.md with album_size_statistics table.
   _Intent:_ Document new table, job architecture.
   _Verification commands:_
   - Edit `docs/specs/4-architecture/knowledge-map.md`
   - Add entry for album_size_statistics
   - Link to Spaces.php refactoring
 
-- [ ] T-004-67 – Create ADR-0004 for album size statistics precomputation.
+- [x] T-004-67 – Create ADR-0004 for album size statistics precomputation.
   _Intent:_ Document architectural decision, trade-offs, rationale.
   _Verification commands:_
   - Create `docs/specs/6-decisions/ADR-0004-album-size-statistics-precomputation.md`
   - Use template from `docs/specs/templates/adr-template.md`
   - Document decision, trade-offs, Skip middleware pattern
 
-- [ ] T-004-68 – Update README (if applicable): mention backfill command.
+- [x] T-004-68 – Update README (if applicable): mention backfill command.
   _Intent:_ Operator documentation for new installations.
   _Verification commands:_
   - Edit README.md or operator docs
@@ -432,27 +432,27 @@ _Last updated: 2026-01-02_
 
 ### Final Quality Gate
 
-- [ ] T-004-69 – Run full test suite: php artisan test.
+- [x] T-004-69 – Run full test suite: php artisan test.
   _Verification commands:_
   - `php artisan test`
   - All tests pass
 
-- [ ] T-004-70 – Run PHPStan: make phpstan.
+- [x] T-004-70 – Run PHPStan: make phpstan.
   _Verification commands:_
   - `make phpstan`
   - No errors
 
-- [ ] T-004-71 – Run code formatter: vendor/bin/php-cs-fixer fix.
+- [x] T-004-71 – Run code formatter: vendor/bin/php-cs-fixer fix.
   _Verification commands:_
   - `vendor/bin/php-cs-fixer fix`
   - No style violations
 
-- [ ] T-004-72 – Frontend checks: npm run check.
+- [x] T-004-72 – Frontend checks: npm run check.
   _Verification commands:_
   - `npm run check`
   - All checks pass
 
-- [ ] T-004-73 – Update roadmap status to "Complete".
+- [x] T-004-73 – Update roadmap status to "Complete".
   _Verification commands:_
   - Edit `docs/specs/4-architecture/roadmap.md`
   - Move Feature 004 from Active to Completed

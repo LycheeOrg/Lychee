@@ -1,8 +1,8 @@
 # Feature Plan 035 – Chunked Archive Download
 
 _Linked specification:_ `docs/specs/4-architecture/features/035-chunked-download/spec.md`
-_Status:_ Draft
-_Last updated:_ 2026-04-12
+_Status:_ Complete
+_Last updated:_ 2026-11-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -135,13 +135,13 @@ Q-035-01 resolved as Option A (2026-04-12). I3 implementation may proceed.
 
 ## Exit Criteria
 
-- [ ] Migration runs on a clean install; `php artisan migrate:fresh --seed` passes.
-- [ ] All existing `GET /Zip` feature tests pass without modification.
-- [ ] PHPUnit tests cover S-035-01 through S-035-12.
-- [ ] Vitest tests cover UI-035-01 through UI-035-04.
-- [ ] `npm run type-check` passes.
-- [ ] `npm run build` produces no errors.
-- [ ] Knowledge map updated.
+- [x] Migration runs on a clean install; `php artisan migrate:fresh --seed` passes.
+- [x] All existing `GET /Zip` feature tests pass without modification.
+- [x] PHPUnit tests cover S-035-01 through S-035-12.
+- [x] Vitest tests cover UI-035-01 through UI-035-04.
+- [x] `npm run type-check` passes.
+- [x] `npm run build` produces no errors.
+- [x] Knowledge map updated.
 
 ## Follow-ups / Backlog
 

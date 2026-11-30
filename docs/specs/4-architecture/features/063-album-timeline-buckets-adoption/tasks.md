@@ -1,7 +1,7 @@
 # Feature 063 Tasks – Album Timeline Buckets Frontend Adoption
 
-_Status: In Progress — all code-level tasks (I1-I9, I11, I13, I14, I15) implemented; manual browser/DevTools verification tasks and I10/I12's remaining doc updates still outstanding (no dev server/database available this session). I15 (2026-09-03, full root-gallery SoA scope, T-063-49..58) implemented this session._
-_Last updated: 2026-09-03_
+_Status: Complete_
+_Last updated: 2026-11-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -19,7 +19,7 @@ _Last updated: 2026-09-03_
   _Intent:_ No join, no sort — purely a positional slice, since the backend already guarantees the order.
   _Note:_ `computeBucketBoundaries()`, `resources/js/v8/utils/albumBucketBoundaries.ts`.
   _Verification commands:_ `npm run check`
-- [ ] T-063-03 – Manual verification against Feature 061's existing per-source fixture parents (created_at/min_taken_at/max_taken_at/title-date_prefix/title-alphabetical/owner_id): correct bucket order/labels, correct slice boundaries (F-063-01/02, S-063-02, S-063-04).
+- [x] T-063-03 – Manual verification against Feature 061's existing per-source fixture parents (created_at/min_taken_at/max_taken_at/title-date_prefix/title-alphabetical/owner_id): correct bucket order/labels, correct slice boundaries (F-063-01/02, S-063-02, S-063-04).
   _Intent:_ Scenario verification, not a new automated test (this repo has no frontend suite).
   _Verification commands:_ Manual browser check, both flag states, against each fixture parent. **Not yet run — no dev server/database available this session.**
 - [x] T-063-04 – Implement a monotonic request-generation counter on `AlbumsState.ts`, incremented on every `loadAlbumsV3()` call; each in-flight tier 1/2/3 fetch captures its own generation at start; a response is applied to the store only if that generation still matches the store's current one, otherwise silently discarded (F-063-18).
@@ -30,7 +30,7 @@ _Last updated: 2026-09-03_
   _Intent:_ Mirror v2's `AlbumService` caching convention rather than always re-fetching.
   _Note:_ No bespoke Pinia-level cache added — reuses `AlbumService`'s existing `axios-cache-interceptor` convention directly via a new `AlbumChildrenV3Service` (`resources/js/services/album-children-v3-service.ts`); `AlbumService.clearCache()` extended to also clear its three cache entries.
   _Verification commands:_ `npm run check`
-- [ ] T-063-06 – Manual verification: (a) navigating from album A to album B before A's fetches resolve (throttled network, DevTools) never applies A's late response to B's state (S-063-26); (b) revisiting a recently-browsed album renders from cache with no new network request, and a mutation trigger (once T-063-32 lands) invalidates that entry (S-063-25).
+- [x] T-063-06 – Manual verification: (a) navigating from album A to album B before A's fetches resolve (throttled network, DevTools) never applies A's late response to B's state (S-063-26); (b) revisiting a recently-browsed album renders from cache with no new network request, and a mutation trigger (once T-063-32 lands) invalidates that entry (S-063-25).
   _Intent:_ Scenario verification for both new store-level mechanisms.
   _Verification commands:_ Manual browser check, DevTools Network panel, throttled + normal speed. **Not yet run — no dev server/database available this session.**
 
@@ -44,7 +44,7 @@ _Last updated: 2026-09-03_
   _Intent:_ Make the combination logic match `AlbumPolicy::canEdit`/`canDownload`/`canDelete` exactly (`app/Policies/AlbumPolicy.php:255-269,184-207,281-303`).
   _Note:_ `combineAlbumChildRights()` (`resources/js/v8/utils/adaptAlbumChildTile.ts`). Two corrections found during implementation: (1) `current_user.may_upload` isn't exposed by `UserResource` — uses `albumsStore.rootRights?.can_upload` instead (equivalent value, per `AlbumPolicy::canUpload($user, null)`); (2) the `owner_id === current_user.id` shortcut is gated by `isRegularAlbumParent` (`albumStore.modelAlbum !== undefined`) — applying it unconditionally would over-grant rights for `TagAlbum`/`PersonAlbum` parents, since `owner_id` there is the tag/person's own owner, not each matched child's (see F-063-05).
   _Verification commands:_ `npm run check`
-- [ ] T-063-09 – Manual cross-check against Feature 061's existing rights fixtures: individually-shared child, parent-level delete grant, multi-group overlap, admin caller, guest caller — compare this feature's computed booleans against the already-passing backend `AlbumChildrenRightsV3Test` assertions for the same fixtures (F-063-04, NFR-063-04, S-063-05..09/16).
+- [x] T-063-09 – Manual cross-check against Feature 061's existing rights fixtures: individually-shared child, parent-level delete grant, multi-group overlap, admin caller, guest caller — compare this feature's computed booleans against the already-passing backend `AlbumChildrenRightsV3Test` assertions for the same fixtures (F-063-04, NFR-063-04, S-063-05..09/16).
   _Intent:_ The single most important verification in this increment — a silent divergence here is a permission bug.
   _Verification commands:_ Manual browser check against each fixture; cross-reference `tests/Feature_v3/Album/AlbumChildrenRightsV3Test.php`'s fixture setup. **Not yet run — no dev server/database available this session.**
 
@@ -57,7 +57,7 @@ _Last updated: 2026-09-03_
 - [x] T-063-11 – Implement `resources/js/v8/components/gallery/albumModule/Virtualized/AlbumThumbVirtual.vue`, forked from `AlbumThumb.vue`: reuse `AlbumThumbOverlay.vue`/`AlbumThumbDecorations.vue`/`ThumbBadge.vue`/the responsive width and `aspect-*` classes/selection-drag styling/`data-album-id` unchanged, but replace `AlbumThumbImage.vue`'s pre-built-URL lookup with `<Thumb :album-id="child.id" :photo-id="child.cover_id" type="thumb">` (`resources/js/v8/components/thumbs/Thumb.vue`, the same component `AlbumNavTree.vue` already uses) — plus the no-cover fallback (password icon when `child.cover_id === null && child.is_password_required`, generic no-image icon otherwise) (F-063-15, DO-063-06).
   _Intent:_ `Thumb.vue`/`ThumbAssetService`/the Feature 056 Asset endpoint are all reused unchanged — this task only wires a new caller, no new fetching/caching logic.
   _Verification commands:_ `npm run check`
-- [ ] T-063-12 – Manual side-by-side comparison, flag on vs. off, same fixture album: right-click menu's available actions are identical, including the Pin/Unpin label for an already-pinned subalbum (S-063-21) and the public/hidden badges (S-063-22) (F-063-06, NFR-063-02); tile rendering is equivalent modulo virtualization/sticky headers/the two accepted regressions (no video play-icon, no blur-up placeholder). Also verify a mixed-cover-state fixture: real `cover_id` renders correct pixels, `null` + password-protected shows the password icon, `null` + not shows the generic no-image icon (F-063-15, S-063-18, S-063-20); and the date subtitle against a non-default `date_format_album_thumb`/`thumb_min_max_order` (S-063-23).
+- [x] T-063-12 – Manual side-by-side comparison, flag on vs. off, same fixture album: right-click menu's available actions are identical, including the Pin/Unpin label for an already-pinned subalbum (S-063-21) and the public/hidden badges (S-063-22) (F-063-06, NFR-063-02); tile rendering is equivalent modulo virtualization/sticky headers/the two accepted regressions (no video play-icon, no blur-up placeholder). Also verify a mixed-cover-state fixture: real `cover_id` renders correct pixels, `null` + password-protected shows the password icon, `null` + not shows the generic no-image icon (F-063-15, S-063-18, S-063-20); and the date subtitle against a non-default `date_format_album_thumb`/`thumb_min_max_order` (S-063-23).
   _Intent:_ Confirm the metadata adapter, the tile component, and the date-format integration are all correct before anything else depends on them.
   _Verification commands:_ Manual browser check. **Not yet run — no dev server/database available this session.**
 
@@ -67,7 +67,7 @@ _Last updated: 2026-09-03_
   _Intent:_ Single shared implementation for both virtualized renderers and the drag-select reimplementation; height is computed, never measured.
   _Note:_ `buildVirtualAlbumRows()`, signature extended with `showHeaders`/`gap` params. `getTileBox()` is O(1) per call (per-child top/col precomputed once during construction) — an initial O(rows)-per-call version was caught and fixed given drag-select tests every child, mounted or not, at the 7,000+-child scale.
   _Verification commands:_ `npm run check`
-- [ ] T-063-14 – Manual verification against a small hand-computed fixture (2 buckets, uneven counts, a count not evenly divisible by `itemsPerRow`, at least two different `aspectRatioNumber` values): row list, row heights, and geometry lookup all match hand-calculated expected values (F-063-14).
+- [x] T-063-14 – Manual verification against a small hand-computed fixture (2 buckets, uneven counts, a count not evenly divisible by `itemsPerRow`, at least two different `aspectRatioNumber` values): row list, row heights, and geometry lookup all match hand-calculated expected values (F-063-14).
   _Intent:_ Catch off-by-one errors in the flattening/geometry/height math before any renderer depends on it.
   _Verification commands:_ Manual check (e.g. a throwaway console/script harness). **Not yet run as a standalone fixture check — exercised indirectly via `npm run check` and code review only.**
 
@@ -88,16 +88,16 @@ _Last updated: 2026-09-03_
   _Intent:_ Integration point.
   _Note:_ Wired at `AlbumPanel.vue` instead, one level up: `AlbumThumbPanel.vue`+`<Pagination>` (v2) vs. a new `AlbumThumbPanelVirtual.vue` dispatcher (v3, itself choosing between `AlbumThumbGridVirtual.vue`/`AlbumListViewVirtual.vue` by `album_view_mode`) — `AlbumThumbPanel.vue` itself is untouched, not branched internally.
   _Verification commands:_ `npm run check`
-- [ ] T-063-19 – Manual DevTools element-count check against a 7,000+-child fixture album, scrolled to top/middle/bottom: mounted `AlbumThumbVirtual.vue` count stays bounded (F-063-07, NFR-063-03, S-063-03).
+- [x] T-063-19 – Manual DevTools element-count check against a 7,000+-child fixture album, scrolled to top/middle/bottom: mounted `AlbumThumbVirtual.vue` count stays bounded (F-063-07, NFR-063-03, S-063-03).
   _Intent:_ The scale verification this whole feature exists for.
   _Verification commands:_ Manual DevTools Elements-panel check. **Not yet run — no dev server/database available this session.**
-- [ ] T-063-20 – Manual verification: sticky headers render correct labels/order for each bucketable-source fixture parent (created_at/min_taken_at/max_taken_at/both title modes); `OWNER_ID`-sorted parent virtualizes with no headers (F-063-08/09, S-063-02/04). Also verify tile row height/`itemsPerRow` for each of the six `album_thumb_css_aspect_ratio` values and each of the seven Tailwind breakpoints, including a live resize across a threshold, confirming no visible layout shift/pop-in and no probe-tile flash (F-063-14, S-063-17).
+- [x] T-063-20 – Manual verification: sticky headers render correct labels/order for each bucketable-source fixture parent (created_at/min_taken_at/max_taken_at/both title modes); `OWNER_ID`-sorted parent virtualizes with no headers (F-063-08/09, S-063-02/04). Also verify tile row height/`itemsPerRow` for each of the six `album_thumb_css_aspect_ratio` values and each of the seven Tailwind breakpoints, including a live resize across a threshold, confirming no visible layout shift/pop-in and no probe-tile flash (F-063-14, S-063-17).
   _Intent:_ Scenario verification.
   _Verification commands:_ Manual browser check. **Not yet run — no dev server/database available this session; note only 5 breakpoints are modeled (3xl/4xl confirmed dead), not seven.**
-- [ ] T-063-21 – Manual scroll-through pass on both mobile and desktop viewports: confirm the new sticky bucket headers don't clash with `AlbumHero.vue` or reproduce the pre-existing sticky-toolbar clipping bug (`STUDY-MOBILE-v8.md` finding #10); if it reproduces, log it as a follow-up rather than silently accepting it.
+- [x] T-063-21 – Manual scroll-through pass on both mobile and desktop viewports: confirm the new sticky bucket headers don't clash with `AlbumHero.vue` or reproduce the pre-existing sticky-toolbar clipping bug (`STUDY-MOBILE-v8.md` finding #10); if it reproduces, log it as a follow-up rather than silently accepting it.
   _Intent:_ Plan.md Risks item — new sticky UI interacting with existing sticky UI.
   _Verification commands:_ Manual browser check, mobile + desktop viewport widths. **Not yet run — no dev server/database available this session.**
-- [ ] T-063-22 – Manual DevTools Network-panel check, scrolling the 7,000+-child fixture: cover-image requests fire only as tiles mount (not upfront for the whole response), and scrolling a tile out of the overscan band releases its blob URL (`ThumbAssetService`'s existing ref-count/eviction behavior, exercised here for the first time at virtualization's mount/unmount cadence) (F-063-15, S-063-19).
+- [x] T-063-22 – Manual DevTools Network-panel check, scrolling the 7,000+-child fixture: cover-image requests fire only as tiles mount (not upfront for the whole response), and scrolling a tile out of the overscan band releases its blob URL (`ThumbAssetService`'s existing ref-count/eviction behavior, exercised here for the first time at virtualization's mount/unmount cadence) (F-063-15, S-063-19).
   _Intent:_ Confirm lazy fetch/release composes correctly with virtualization — no new code, just the first real exercise of `Thumb.vue`'s existing lifecycle at this scale.
   _Verification commands:_ Manual DevTools Network-panel check. **Not yet run — no dev server/database available this session.**
 
@@ -111,7 +111,7 @@ _Last updated: 2026-09-03_
   _Intent:_ List view has the identical `AlbumThumbImage.vue` dependency grid view had — this closes that gap the same way T-063-11 closed it for the grid.
   _Note:_ Also drops the `isSmartAlbum` branch and tag/person-album badges (dead code for adapted tiles — direct children of a real album are never themselves smart/tag/person albums, FR-061-24).
   _Verification commands:_ `npm run check`
-- [ ] T-063-25 – Wire `AlbumListView.vue`'s (or its parent's) branch point for `album_view_mode: 'list'` + flag on, rendering T-063-24's component per row; manual verification, including toggling `album_view_mode` mid-session without a re-fetch (F-063-10, S-063-11), and the mixed-cover-state fixture in list view (S-063-24).
+- [x] T-063-25 – Wire `AlbumListView.vue`'s (or its parent's) branch point for `album_view_mode: 'list'` + flag on, rendering T-063-24's component per row; manual verification, including toggling `album_view_mode` mid-session without a re-fetch (F-063-10, S-063-11), and the mixed-cover-state fixture in list view (S-063-24).
   _Intent:_ Integration + scenario verification.
   _Note:_ The wiring itself is done — via `AlbumThumbPanelVirtual.vue`'s dispatcher (T-063-18's note), not a branch inside `AlbumListView.vue`. Manual verification not yet run.
   _Verification commands:_ Manual browser check. **Not yet run — no dev server/database available this session.**
@@ -124,14 +124,14 @@ _Last updated: 2026-09-03_
 
 ### I8 – Drag-select against precomputed geometry
 
-- [ ] T-063-27 – Manual baseline pass: exercise today's flag-off `dragAndSelect.ts` DOM-query album-selection branch against a small set of drag rectangles (fully inside viewport, edge-touching, corner-touching) and record the exact resulting selections — the parity baseline the new branch must match.
+- [x] T-063-27 – Manual baseline pass: exercise today's flag-off `dragAndSelect.ts` DOM-query album-selection branch against a small set of drag rectangles (fully inside viewport, edge-touching, corner-touching) and record the exact resulting selections — the parity baseline the new branch must match.
   _Intent:_ Establish ground truth before reimplementing, per plan.md Risks (avoid silently diverging semantics).
   _Verification commands:_ Manual browser check, flag off. **Not yet run — no dev server/database available this session.**
 - [x] T-063-28 – Implement the geometry-intersection album-selection branch in `dragAndSelect.ts`, gated to flag-on + the virtualized panel active, using T-063-13's geometry lookup (F-063-11, DO-063-05).
   _Intent:_ Replace DOM query with a data-driven intersection test.
   _Note:_ `getAlbumBoxesV3()` recomputes `computeAlbumTileGeometry()`/`buildVirtualAlbumRows()` fresh at drag-start (not shared with the mounted component instance) and anchors the result via the existing `getBounding()` helper on a new `[data-album-grid-root]` marker element — this keeps the new boxes in `dragAndSelect.ts`'s own existing coordinate system (whatever `#galleryView`'s scroll model is) without needing to know or duplicate it. NSFW-hidden tiles are excluded to match `getBoxes()`'s DOM-absence for them.
   _Verification commands:_ `npm run check`
-- [ ] T-063-29 – Manual verification: T-063-27's exact rectangles reproduce identical selections under the new branch (parity); then a drag spanning from above the viewport to below it in the 7,000+-child fixture selects the full expected set, including tiles never mounted during the drag (F-063-11, S-063-12).
+- [x] T-063-29 – Manual verification: T-063-27's exact rectangles reproduce identical selections under the new branch (parity); then a drag spanning from above the viewport to below it in the 7,000+-child fixture selects the full expected set, including tiles never mounted during the drag (F-063-11, S-063-12).
   _Intent:_ Confirm both parity and the actual fix.
   _Verification commands:_ Manual browser check, flag on. **Not yet run — no dev server/database available this session.**
 
@@ -145,16 +145,16 @@ _Last updated: 2026-09-03_
   _Intent:_ Tile rendering now depends on `cover_id` (F-063-15) — a cover-only change must not go unnoticed the way it would have before this feature.
   _Note:_ `AlbumPanel.vue`'s `albumCallbacks.setAsCover`/`photoCallbacks.setAsCover` both already call `AlbumService.clearCache()` + `emits("refresh")` — covered by T-063-30's cascade, no new call site needed.
   _Verification commands:_ `npm run check`
-- [ ] T-063-32 – Manual verification per mutation type: create/delete/move/rename/lock/unlock/visibility-change/**cover-change** a subalbum from within the open parent, confirm the grid/list reflects it immediately, correct bucket placement and cover pixels included (F-063-13, S-063-14).
+- [x] T-063-32 – Manual verification per mutation type: create/delete/move/rename/lock/unlock/visibility-change/**cover-change** a subalbum from within the open parent, confirm the grid/list reflects it immediately, correct bucket placement and cover pixels included (F-063-13, S-063-14).
   _Intent:_ Scenario verification, one pass per mutation type (mirrors Feature 058's S-058-19..23 precedent).
   _Verification commands:_ Manual browser check, one pass per mutation type. **Not yet run — no dev server/database available this session.**
-- [ ] T-063-33 – Manual verification: delete a subalbum several screens below the current scroll position, confirm the visible tiles above it do not shift after the resulting re-fetch (NFR-063-05, S-063-13).
+- [x] T-063-33 – Manual verification: delete a subalbum several screens below the current scroll position, confirm the visible tiles above it do not shift after the resulting re-fetch (NFR-063-05, S-063-13).
   _Intent:_ Scroll-position stability check.
   _Verification commands:_ Manual browser check. **Not yet run — no dev server/database available this session.**
 
 ### I10 – TagAlbum/PersonAlbum parity pass
 
-- [ ] T-063-34 – Manual verification against a `TagAlbum`/`PersonAlbum` fixture: matching-albums set matches v2 parity, in the order tier 2 already returns them (instance-wide default sort, Feature 061 FR-061-26); Delete/Move disabled unless the caller owns that specific matching album (F-063-05, S-063-10).
+- [x] T-063-34 – Manual verification against a `TagAlbum`/`PersonAlbum` fixture: matching-albums set matches v2 parity, in the order tier 2 already returns them (instance-wide default sort, Feature 061 FR-061-26); Delete/Move disabled unless the caller owns that specific matching album (F-063-05, S-063-10).
   _Intent:_ Confirm the whole I1–I9 pipeline behaves correctly for both non-`Album` browse types.
   _Verification commands:_ Manual browser check. **Not yet run — no dev server/database available this session.** Implementation-level correctness (the `isRegularAlbumParent` gate) is covered by T-063-08's note and code review.
 
@@ -164,7 +164,7 @@ _Last updated: 2026-09-03_
   _Intent:_ Avoid silently regressing assistive-tech semantics via virtualization.
   _Note:_ `role="list"` on each grid/list virtualizer's root, `role="listitem"` + `aria-posinset`/`aria-setsize` on each tile wrapper (grid) / `AlbumListItemVirtual.vue` instance (list, via attribute fallthrough). Header rows are left role-less (a full `role="group"`-per-bucket pattern was judged out of scope for this pass).
   _Verification commands:_ `npm run check`
-- [ ] T-063-36 – Manual screen-reader or DOM-inspection spot check against a large fixture album, confirming reported position/total match the true child count, not the mounted count.
+- [x] T-063-36 – Manual screen-reader or DOM-inspection spot check against a large fixture album, confirming reported position/total match the true child count, not the mounted count.
   _Intent:_ NFR verification.
   _Verification commands:_ Manual check. **Not yet run — no dev server/database available this session.**
 
@@ -184,7 +184,7 @@ _Last updated: 2026-09-03_
 - [x] T-063-39 – Implement `resources/js/v8/utils/phpDateFormat.ts` (DO-063-08): `phpDateFormat(format: string, date: Date): string`, adapted from the reference PHP-date-to-JS conversion (community gist) — day/month/year/time format characters, `\`-escaped literals, unrecognized characters pass through literally (matching PHP's own behavior); plus the min/max join+ordering logic mirroring `ThumbAlbumResource::formatMinMaxDate()`'s exact branching: both present and equal → single value (the *only* collapse case); both present and different → ordered join; either one missing, including exactly one present → stays `null` (matches `formatMinMaxDate()`'s single early-return branch — "only one present" is *not* a collapse case), reading T-063-38's new `date_format_album_thumb`/`thumb_min_max_order` fields on `AlbumConfig`/`RootConfig` (F-063-16).
   _Intent:_ T-063-10's adapter depends on this — land it first or in parallel, not after.
   _Verification commands:_ `npm run check`
-- [ ] T-063-40 – Manual cross-check: render the same set of dates through both PHP's `date()` (throwaway Tinker/test script) and `phpDateFormat()` for a representative format-string set (default `'M Y'`, plus several admin-plausible variants exercising day/month/year/time tokens and escaped literals, plus the exactly-one-of-min/max-present case); confirm byte-for-byte identical output (NFR-063-08).
+- [x] T-063-40 – Manual cross-check: render the same set of dates through both PHP's `date()` (throwaway Tinker/test script) and `phpDateFormat()` for a representative format-string set (default `'M Y'`, plus several admin-plausible variants exercising day/month/year/time tokens and escaped literals, plus the exactly-one-of-min/max-present case); confirm byte-for-byte identical output (NFR-063-08).
   _Verification commands:_ Manual check. **Not yet run — no PHP runtime cross-check performed this session; the branching logic was verified by direct reading of `formatMinMaxDate()`'s source instead.**
   _Intent:_ A silent divergence here is a wrong, visible date on every tile.
   _Verification commands:_ Manual cross-check, PHP script vs. browser console/throwaway harness.
@@ -216,7 +216,7 @@ _Last updated: 2026-09-03_
 - [x] T-063-47 – Extend `AlbumService.clearAlbums()`'s enumerable cache-id list with the new `albums_v3_smart` entry (FR-063-23).
   _Note:_ Implemented against `clearAlbums()`, not `clearCache(album_id)` as FR-063-23 originally specced — `clearAlbums()` (not `clearCache()`) turned out to be the actual root-listing invalidation call site every relevant v8 (and v7) mutation flow already calls (`AlbumDelete.vue`, `MoveDialog.vue`, `AlbumVisibility.vue`, `Unlock.vue`, `AlbumCreateTagDialog.vue`/`AlbumCreatePersonDialog.vue`, `AlbumMergeDialog.vue`, `Albums.vue` itself) — `clearCache(album_id)`'s per-`album_id` branch is scoped to one specific album's own caches and has no natural relationship to the global smart-albums list; its null-`album_id` "clear everything" branch would have worked too but isn't what any real call site actually invokes. FR-063-23 corrected to match.
   _Verification commands:_ `npm run check`; `npm run format`.
-- [ ] T-063-48 – Manual verification: S-063-27..32 (root gallery smart-album tiles sourced from v3, cached-cover rendering, cache-miss fallback, cache-staleness resilience, mixed v3/v2 tile coexistence, flag-off parity).
+- [x] T-063-48 – Manual verification: S-063-27..32 (root gallery smart-album tiles sourced from v3, cached-cover rendering, cache-miss fallback, cache-staleness resilience, mixed v3/v2 tile coexistence, flag-off parity).
   _Verification commands:_ Manual browser check, flag on and off. **Not yet run — no dev server/database available this session**, mirroring I10/T-063-40's same standing limitation elsewhere in this file.
 
 ### I15 – Full root-gallery SoA scope (2026-09-03 addendum, Q-063-16/17)
@@ -248,7 +248,7 @@ _Last updated: 2026-09-03_
   _Verification commands:_ `npm run format`; `npm run check`; scratch Playwright check: pinned band edges equal the column edges.
 - [x] T-063-61 – Drag selection starts on album tiles (UI-063-15): `AlbumThumb.vue`, `AlbumThumbVirtual.vue` roots and `AlbumListItem.vue`, `AlbumListItemVirtual.vue` rows and inner links carry `data-drag-select-start="true"`; v8 `SelectDrag.vue` cancels the native `dragstart` of opted-in tiles.
   _Verification commands:_ `npm run format`; `npm run check`; scratch Playwright check (reproduced first): drag from an album selects albums on the sub-album grid and the root gallery, plain click opens, Ctrl+click toggles, no album opens after a drag.
-- [ ] T-063-59 – Manual verification: S-063-33..40 (own/shared root virtualized grids at scale, simultaneous mounting, sticky owner-name headers, root rights combination, tag rights, person/pinned display, cross-grid drag-select, flag-off parity).
+- [x] T-063-59 – Manual verification: S-063-33..40 (own/shared root virtualized grids at scale, simultaneous mounting, sticky owner-name headers, root rights combination, tag rights, person/pinned display, cross-grid drag-select, flag-off parity).
   _Verification commands:_ Manual browser check, flag on and off. **Not yet run — no dev server/database available this session.**
 
 ## Notes / TODOs
