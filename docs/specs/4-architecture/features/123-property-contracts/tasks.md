@@ -61,13 +61,14 @@ _Last updated: 2026-11-30_
   _Verification commands:_ as T-123-05.  
   _Notes:_ 2026-11-30. `codemod123.py <repo> tags --write`: 41 files, 8 traits deleted, `name()` hand-written in `StorePersonRequest` and `UpdatePersonRequest` converted. php-cs-fixer fixed 2 files, `make phpstan` clean. Tests: `Tests\Unit\` (1733 passed; `RequestContractsTest` (c) is now green, (a) and the two `AbstractAlbumPropertiesTest` reds remain as expected, plus the 3 local-only `SafeZipExtractorTest` failures); Feature_v2 `Settings|UserGroup|UserGroups|Album|Photo|Search|Tags|AlbumTagsControllerTest|Admin|SmartAlbums|Gallery|BulkAlbumEdit` (726 passed); Feature_v3 `Settings|Album|Photo|Search|Tags|Gallery` (616 passed); `AssistedVision|Webshop` (1027 passed).
 
-- [ ] T-123-10 – Behaviour traits and `HasTerms` (F-123-06, F-123-10, S-123-04, S-123-07).  
+- [x] T-123-10 – Behaviour traits and `HasTerms` (F-123-06, F-123-10, S-123-04, S-123-07).  
   _Intent:_ `$basket` (trait and 3 hand-written requests, non-null `Order` in `FinalizeRequest` and `CancelRequest`), `$viewport`; `visitorId()` stays (Q-123-05), `RequestContractsTest` exempts `HasVisitorId`; delete `HasTerms`.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`  
   - `php artisan test --filter=RequestContractsTest` (green)  
   - Shop, Map and statistics test classes (list in Notes)
+  _Notes:_ 2026-11-30. `HasBasket` declares `public ?Order $basket { get; }`. `HasBasketTrait` and `GetBasketRequest` declare `public protected(set) ?Order $basket = null`, `FinalizeRequest` and `CancelRequest` `public protected(set) Order $basket` (S-123-04), and the backing field `$order` is renamed in the 11 basket and checkout requests (not in `Order/*` or `Renamer/*`, whose `$order` is another value). 12 `$request->basket()` calls in `BasketController` and `CheckoutController`. `HasMapViewportTrait` declares `public protected(set) MapViewport $viewport`, with 2 calls in `MapListingController`. `HasVisitorIdTrait` is unchanged (Q-123-05); `AlbumController` dropped its unused `use`. `HasTerms.php` deleted. `RequestContractsTest` exempts `HasVisitorId` through `METHOD_CONTRACTS` and asserts that the exemption list matches what it skipped, so a stale entry fails. php-cs-fixer fixed 1 file, `make phpstan` clean. Tests: `RequestContractsTest` (3 passed); `Tests\Unit\` (1734 passed, the 2 expected `AbstractAlbumPropertiesTest` reds and the 3 local-only `SafeZipExtractorTest` failures); `Webshop` (288 passed); Feature_v2 `Map|Album|Statistics|Metrics` (327 passed); Feature_v3 `Map|Album|Metrics|Insights` (358 passed).
 
 - [ ] T-123-11 – `AbstractAlbum` properties (F-123-07, F-123-11, S-123-09, S-123-10, S-123-11).  
   _Intent:_ fresh-model review; hooks in `HasAbstractAlbumProperties`; `BaseSmartAlbum` `protected(set)` and `thumb` hook over `computeThumb()`; interface; 64 call sites; `get_photos()` out of the interface and the trait.  

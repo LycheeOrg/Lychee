@@ -53,7 +53,6 @@ use App\Http\Requests\Album\UpdateAlbumRequest;
 use App\Http\Requests\Album\UpdatePersonAlbumRequest;
 use App\Http\Requests\Album\UpdateTagAlbumRequest;
 use App\Http\Requests\Album\WatermarkAlbumRequest;
-use App\Http\Requests\Traits\HasVisitorIdTrait;
 use App\Http\Resources\Editable\EditableBaseAlbumResource;
 use App\Http\Resources\Models\TargetAlbumResource;
 use App\Http\Resources\Models\Utils\AlbumProtectionPolicy;
@@ -79,8 +78,6 @@ use Illuminate\Support\Facades\Auth;
  */
 class AlbumController extends Controller
 {
-	use HasVisitorIdTrait;
-
 	public const COMPACT_HEADER = 'compact';
 	public const MAP_HEADER = 'map';
 

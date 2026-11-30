@@ -26,7 +26,7 @@ class OfflineRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order !== null && $this->order->canCheckout() && $this->configs()->getValueAsBool('webshop_offline');
+		return $this->basket !== null && $this->basket->canCheckout() && $this->configs()->getValueAsBool('webshop_offline');
 	}
 
 	public function rules(): array

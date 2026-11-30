@@ -54,7 +54,7 @@ class MapListingController extends Controller
 		$user = Auth::user();
 		// Server-derived, never a client-supplied parameter (Q-067-08).
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
-		$viewport = $request->viewport();
+		$viewport = $request->viewport;
 		$scope = $album?->get_id() ?? 'root';
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
@@ -83,7 +83,7 @@ class MapListingController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
-		$viewport = $request->viewport();
+		$viewport = $request->viewport;
 		$scope = $album?->get_id() ?? 'root';
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();

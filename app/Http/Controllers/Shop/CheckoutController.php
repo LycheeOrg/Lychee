@@ -57,7 +57,7 @@ class CheckoutController extends Controller
 	 */
 	public function createSession(CreateSessionRequest $request): OrderResource
 	{
-		$order = $request->basket();
+		$order = $request->basket;
 
 		// Set payment provider from request
 		$order->provider = $request->provider;
@@ -103,7 +103,7 @@ class CheckoutController extends Controller
 	 */
 	public function process(ProcessRequest $request): CheckoutResource
 	{
-		$order = $request->basket();
+		$order = $request->basket;
 
 		// Generate return URLs for the payment provider
 		$return_url = URL::route('shop.checkout.return', ['provider' => $order->provider->value, 'transaction_id' => $order->transaction_id]);
@@ -149,7 +149,7 @@ class CheckoutController extends Controller
 	public function finalize(FinalizeRequest $request, string $provider, string $transaction_id): RedirectResponse|CheckoutResource
 	{
 		/** @disregard P1013 */
-		$order = $this->checkout_service->handlePaymentReturn($request->basket(), $request->provider_type());
+		$order = $this->checkout_service->handlePaymentReturn($request->basket, $request->provider_type());
 
 		$success = $order->status === PaymentStatusType::COMPLETED;
 		$complete_url = null;
@@ -187,7 +187,7 @@ class CheckoutController extends Controller
 	 */
 	public function cancel(CancelRequest $request): RedirectResponse|CheckoutResource
 	{
-		$order = $request->basket();
+		$order = $request->basket;
 
 		// Mark the order as cancelled
 		$order->status = PaymentStatusType::CANCELLED;
@@ -215,7 +215,7 @@ class CheckoutController extends Controller
 	 */
 	public function offline(OfflineRequest $request): CheckoutResource
 	{
-		$order = $request->basket();
+		$order = $request->basket;
 
 		// Add email if provided
 		if ($request->email !== null) {

@@ -125,7 +125,7 @@ Owner approved all 54 paths on 2026-11-30 (Q-123-03 A). The 53 pure-getter trait
   - `app/Http/Requests/Traits/HasUsernameTrait.php`
   - `app/Http/Requests/Traits/HasUserTrait.php`
 
-Plus `app/Contracts/Http/Requests/HasTerms.php` in I9.
+Plus `app/Contracts/Http/Requests/HasTerms.php` in I9. All 54 deleted by 2026-11-30 (I4–I9).
 
 ## Scenario Tracking
 
