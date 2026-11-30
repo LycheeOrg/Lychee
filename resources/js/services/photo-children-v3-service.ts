@@ -6,6 +6,7 @@ export type PhotoBucketResource = App.Http.Resources.V3.PhotoBucketResource;
 export type PhotoRatioResource = App.Http.Resources.V3.PhotoRatioResource;
 export type PhotoDetailResource = App.Http.Resources.V3.PhotoDetailResource;
 export type PhotoUrlResource = App.Http.Resources.V3.PhotoUrlResource;
+export type AlbumExifStatisticsResource = App.Http.Resources.V3.AlbumExifStatisticsResource;
 
 export type PhotoDetailsScope = { bucketId: string } | { photoIds: string[] };
 
@@ -22,7 +23,7 @@ export type PhotoRatiosScope = { bucketIds: string[] } | { photoIds: string[] } 
 
 /**
  * Consumes Feature 064's three `GET /api/v3/Albums/{album_id}/Photos*`
- * endpoints, plus Feature 102's `/Photos/urls`. Cached the same way `AlbumChildrenV3Service`'s calls are — via
+ * endpoints, plus Feature 102's `/Photos/urls` and Feature 122's `/Photos/statistics`. Cached the same way `AlbumChildrenV3Service`'s calls are — via
  * `axios-cache-interceptor`'s enumerable `id`s — rather than a bespoke
  * store-level cache.
  */
@@ -108,6 +109,19 @@ const PhotoChildrenV3Service = {
 		const param = photo_ids.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&") + `&density=${density}`;
 
 		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls?${param}`, {
+			data: {},
+			cache: false,
+		});
+	},
+
+	/**
+	 * EXIF counts of the album's direct photos for the statistics drawer
+	 * (Feature 122, ADR-122-01). Not cached: the drawer asks again each time
+	 * it opens, so edits show at once.
+	 */
+	getStatistics(album_id: string): Promise<AxiosResponse<AlbumExifStatisticsResource>> {
+		const requester = axios as unknown as AxiosCacheInstance;
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/statistics`, {
 			data: {},
 			cache: false,
 		});

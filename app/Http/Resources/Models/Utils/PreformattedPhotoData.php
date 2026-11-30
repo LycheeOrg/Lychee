@@ -60,9 +60,9 @@ class PreformattedPhotoData extends Data
 		$this->make = $photo->make;
 		$this->model = $photo->model;
 		$this->focal = $photo->focal;
-		$this->shutter = str_replace('s', 'sec', $photo->shutter ?? '');
-		$this->aperture = str_replace('f/', '', $photo->aperture ?? '');
-		$this->iso = sprintf(__('gallery.photo.details.iso'), $photo->iso);
+		$this->shutter = self::formatShutter($photo->shutter ?? '');
+		$this->aperture = self::formatAperture($photo->aperture ?? '');
+		$this->iso = self::formatIso($photo->iso);
 		$this->lens = $photo->lens ?? '';
 
 		$this->duration = Helpers::secondsToHMS(intval($photo->duration));
@@ -73,6 +73,31 @@ class PreformattedPhotoData extends Data
 
 		$this->set_gps_coordinates($photo);
 		$this->set_location($photo);
+	}
+
+	/**
+	 * Display label of a stored shutter speed: `1/320 s` → `1/320 sec`.
+	 * Shared with the album EXIF counts (Feature 122, FR-122-04).
+	 */
+	public static function formatShutter(string $shutter): string
+	{
+		return str_replace('s', 'sec', $shutter);
+	}
+
+	/**
+	 * Display label of a stored aperture, without its `f/` prefix: `f/2.8` → `2.8`.
+	 */
+	public static function formatAperture(string $aperture): string
+	{
+		return str_replace('f/', '', $aperture);
+	}
+
+	/**
+	 * Display label of a stored ISO: `100` → `ISO 100`.
+	 */
+	public static function formatIso(?string $iso): string
+	{
+		return sprintf(__('gallery.photo.details.iso'), $iso);
 	}
 
 	private function set_gps_coordinates(Photo $photo): void
