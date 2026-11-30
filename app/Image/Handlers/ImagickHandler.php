@@ -26,6 +26,7 @@ use function Safe\fclose;
 use function Safe\filesize;
 use function Safe\fopen;
 use function Safe\fread;
+use function Safe\ftell;
 use function Safe\preg_match;
 use function Safe\rename;
 use function Safe\stream_copy_to_stream;
@@ -264,7 +265,7 @@ class ImagickHandler extends BaseImageHandler
 			// refuse text based / indirect coders (SVG, MSL, MVG, PS, URL, ...) up front.
 			$position = ftell($input_stream);
 			ImagickInputGuard::assertHead(fread($input_stream, ImagickInputGuard::HEAD_LENGTH));
-			fseek($input_stream, $position === false ? 0 : $position);
+			fseek($input_stream, $position);
 
 			$this->im_image->readImageFile($input_stream);
 		} finally {
