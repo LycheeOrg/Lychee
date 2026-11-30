@@ -88,22 +88,4 @@ class AssertableZipArchive extends \ZipArchive
 			);
 		}
 	}
-
-	/**
-	 * Returns the names of the files in the archive, in archive order.
-	 *
-	 * @return list<string>
-	 */
-	public function fileNames(): array
-	{
-		$names = [];
-		for ($i = 0; $i < $this->count(); $i++) {
-			$name = $this->getNameIndex($i);
-			if ($name !== false) {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}
 }

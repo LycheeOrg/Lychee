@@ -25,6 +25,7 @@ use App\Repositories\ConfigManager;
 use App\SmartAlbums\BaseSmartAlbum;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Safe\Exceptions\InfoException;
@@ -32,6 +33,8 @@ use function Safe\ini_get;
 use function Safe\set_time_limit;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use ZipStream\Exception\FileNotFoundException;
+use ZipStream\Exception\FileNotReadableException;
 use ZipStream\ZipStream;
 
 abstract class BaseArchive
@@ -101,6 +104,15 @@ abstract class BaseArchive
 	 */
 	public function do(Collection $albums, ?DownloadVariantType $variant = null, ?ChunkSlice $slice = null): StreamedResponse
 	{
+		// Issue #1950: Setting Model::shouldBeStrict(); in /app/Providers/AppServiceProvider.php breaks recursive album download.
+		//
+		// From my understanding it is because when we query an album with it's relations (photos & children),
+		// the relations of the children are not populated.
+		// As a result, when we try to query the picture list of those, it breaks.
+		// In that specific case, it is better to simply disable Model::shouldBeStrict() and eat the recursive SQL queries:
+		// for this specific case we must allow lazy loading.
+		Model::shouldBeStrict(false);
+
 		$config_manager = app(ConfigManager::class);
 		$this->deflate_level = $config_manager->getValueAsInt('zip_deflate_level');
 		$this->should_drop_extension = $config_manager->getValueAsBool('download_archive_drop_extension_enabled');
@@ -122,93 +134,35 @@ abstract class BaseArchive
 	{
 		$response_generator = function () use ($albums): void {
 			$zip = $this->createZip();
-			foreach ($this->zippablePhotos($albums) as $zippable_photo) {
-				$this->addToZip($zip, $zippable_photo);
+
+			$used_dir_names = [];
+			foreach ($albums as $album) {
+				$this->compressAlbum($album, $used_dir_names, null, $zip);
 			}
+
+			// finish the zip stream
 			$zip->finish();
 		};
 
-		return $this->streamZipFile($response_generator, $this->createZipTitle($albums) . '.zip', 'Album.zip');
+		return $this->streamZipFile($response_generator, $albums);
 	}
 
 	/**
-	 * Produces a chunked (partial) ZIP archive containing only the photos in the given slice.
+	 * Compresses an album recursively.
 	 *
-	 * The walk stops as soon as the slice is complete:
-	 * a chunk only reads the albums up to its last photo.
+	 * @param AbstractAlbum $album               the album which shall be added to the archive
+	 * @param array<string> $used_dir_names      the list of already used directory names on the same level as `$album`
+	 *                                           ("siblings" of `$album`)
+	 * @param string|null   $full_name_of_parent the fully qualified path name of the parent directory
+	 * @param ZipStream     $zip                 the archive
 	 *
-	 * @param Collection<int,AbstractAlbum> $albums
-	 * @param ChunkSlice                    $slice
-	 *
-	 * @return StreamedResponse
-	 *
-	 * @throws FrameworkException
+	 * @throws FileNotFoundException
+	 * @throws FileNotReadableException
 	 */
-	private function doSliced(Collection $albums, ChunkSlice $slice): StreamedResponse
+	private function compressAlbum(AbstractAlbum $album, array &$used_dir_names, ?string $full_name_of_parent, ZipStream $zip): void
 	{
-		$zippable_photos = [];
-		$index = 0;
-		foreach ($this->zippablePhotos($albums) as $zippable_photo) {
-			if ($index >= $slice->offset + $slice->limit) {
-				break;
-			}
-			if ($index >= $slice->offset) {
-				$zippable_photos[] = $zippable_photo;
-			}
-			$index++;
-		}
+		$full_name_of_parent = $full_name_of_parent ?? '';
 
-		if (count($zippable_photos) === 0) {
-			abort(422, 'Wrong chunk number: no photos in the requested slice.');
-		}
-
-		$response_generator = function () use ($zippable_photos): void {
-			$zip = $this->createZip();
-			foreach ($zippable_photos as $zippable_photo) {
-				$this->addToZip($zip, $zippable_photo);
-			}
-			$zip->finish();
-		};
-
-		return $this->streamZipFile(
-			$response_generator,
-			$this->createZipTitle($albums) . '.part' . $slice->chunk . '.zip',
-			'Album.part' . $slice->chunk . '.zip'
-		);
-	}
-
-	/**
-	 * Yields the photos of the given albums and their descendants, in archive order, with their path inside the ZIP.
-	 *
-	 * The full download and every chunk use this same order and naming,
-	 * so the chunks of an album hold exactly the files of its full download.
-	 *
-	 * @param Collection<int,AbstractAlbum> $albums
-	 *
-	 * @return \Generator<int,ZippablePhoto>
-	 */
-	private function zippablePhotos(Collection $albums): \Generator
-	{
-		$used_dir_names = [];
-		foreach ($albums as $album) {
-			yield from $this->zippablePhotosOfAlbum($album, $used_dir_names, '');
-		}
-	}
-
-	/**
-	 * Recursive helper of {@link self::zippablePhotos()} for one album and its descendants.
-	 *
-	 * Every relation the walk reads is loaded with the query that fetches it:
-	 * two queries per album for its photos and their size variants, one for its children.
-	 *
-	 * @param AbstractAlbum $album
-	 * @param array<string> $used_dir_names      the directory names already used next to `$album` (by reference)
-	 * @param string        $full_name_of_parent the path of the parent directory inside the ZIP ('' at the top)
-	 *
-	 * @return \Generator<int,ZippablePhoto>
-	 */
-	private function zippablePhotosOfAlbum(AbstractAlbum $album, array &$used_dir_names, string $full_name_of_parent): \Generator
-	{
 		if (!Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $album])) {
 			return;
 		}
@@ -219,146 +173,174 @@ abstract class BaseArchive
 		}
 
 		$used_file_names = [];
-		foreach ($this->photosOf($album) as $photo) {
+		$photos = $album->photos()->get();
+		$this->compressPhotosFromCollection($photos, $album, $full_name_of_directory, $used_file_names, $zip);
+
+		// Recursively compress sub-albums
+		if ($album instanceof Album) {
+			$sub_dirs = [];
+			// TODO: For higher efficiency, ensure that the photos of each child album together with the original size variant are eagerly loaded.
+			$sub_albums = $album->children;
+			foreach ($sub_albums as $sub_album) {
+				try {
+					$this->compressAlbum($sub_album, $sub_dirs, $full_name_of_directory, $zip);
+					// @codeCoverageIgnoreStart
+				} catch (\Throwable $e) {
+					Handler::reportSafely($e);
+				}
+				// @codeCoverageIgnoreEnd
+			}
+		}
+	}
+
+	/**
+	 * Compresses photos from a collection.
+	 *
+	 * @param Collection<int,Photo>|iterable<Photo> $photos
+	 * @param AbstractAlbum                         $album
+	 * @param string                                $full_name_of_directory
+	 * @param array<string>                         $used_file_names
+	 * @param ZipStream                             $zip
+	 */
+	private function compressPhotosFromCollection(Collection|iterable $photos, AbstractAlbum $album, string $full_name_of_directory, array &$used_file_names, ZipStream $zip): void
+	{
+		/** @var Photo $photo */
+		foreach ($photos as $photo) {
 			try {
-				$zippable_photo = $this->toZippablePhoto($photo, $album, $full_name_of_directory, $used_file_names);
+				// For photos in smart or tag albums, skip the ones that are not
+				// downloadable based on their actual parent album.  The test for
+				// album_id === null shouldn't really be needed as all such photos
+				// in smart albums should be owned by the current user...
+				if (
+					($album instanceof BaseSmartAlbum || $album instanceof TagAlbum) &&
+					!Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)
+				) {
+					// @codeCoverageIgnoreStart
+					continue;
+					// @codeCoverageIgnoreEnd
+				}
+
+				// Use the requested size variant; fall back to ORIGINAL if unavailable
+				$size_variant_type = $this->variant->getSizeVariantType();
+				$size_variant = $size_variant_type !== null
+					? $photo->size_variants->getSizeVariant($size_variant_type)
+					: null;
+				if ($size_variant === null) {
+					$size_variant = $photo->size_variants->getOriginal();
+				}
+				if ($size_variant === null) {
+					continue;
+				}
+				$file = $size_variant->getFile();
+
+				// Generate name for file inside the ZIP archive
+				$file_base_name = $this->makeUnique($this->createValidTitle($photo->title), $used_file_names);
+				$file_name = $full_name_of_directory . '/' . $file_base_name . $file->getExtension();
+
+				// Reset the execution timeout for every iteration.
+				try {
+					set_time_limit(intval(ini_get('max_execution_time')));
+				} catch (InfoException) {
+					// Silently do nothing, if `set_time_limit` is denied.
+				}
+				$zippable_photo = new ZippablePhoto(
+					file_name: $file_name,
+					file: $file,
+					title: $photo->title,
+					last_modification_date_time: $photo->taken_at ?? $photo->created_at,
+				);
+				$this->addFileToZip($zip, $zippable_photo);
+				$file->close();
 				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				Handler::reportSafely($e);
-				continue;
-			}
-			// @codeCoverageIgnoreEnd
-			if ($zippable_photo !== null) {
-				yield $zippable_photo;
-			}
-		}
-
-		if (!$album instanceof Album) {
-			return;
-		}
-
-		// The download check of each child reads its permissions: one query for all of them.
-		$sub_albums = $album->children()->getResults();
-		$sub_albums->load('access_permissions');
-
-		$sub_dirs = [];
-		foreach ($sub_albums as $sub_album) {
-			try {
-				yield from $this->zippablePhotosOfAlbum($sub_album, $sub_dirs, $full_name_of_directory);
-				// @codeCoverageIgnoreStart
-			} catch (\Throwable $e) {
-				Handler::reportSafely($e);
 			}
 			// @codeCoverageIgnoreEnd
 		}
 	}
 
 	/**
-	 * The photos of one album, with what the archive reads from them, in a stable order.
-	 *
-	 * @return Collection<int,Photo>
+	 * Stream the response from the generator and albums list.
 	 */
-	private function photosOf(AbstractAlbum $album): Collection
-	{
-		$query = $album->photos()->with(['size_variants']);
-		if ($this->needsPhotoCheck($album)) {
-			// PhotoPolicy::CAN_DOWNLOAD reads the albums of the photo and their permissions.
-			$query->with(['albums', 'albums.access_permissions']);
-		}
-
-		// The id breaks ties between equal titles, so every chunk request sees the same order.
-		return $query
-			->orderBy('photos.title_base', 'asc')
-			->orderBy('photos.title_index', 'asc')
-			->orderBy('photos.id', 'asc')
-			->get();
-	}
-
-	/**
-	 * Photos in smart and tag albums may come from albums the user cannot download from:
-	 * each one is checked against its own albums.
-	 */
-	private function needsPhotoCheck(AbstractAlbum $album): bool
-	{
-		return $album instanceof BaseSmartAlbum || $album instanceof TagAlbum;
-	}
-
-	/**
-	 * Builds the archive entry of one photo, or null when it is skipped.
-	 *
-	 * @param Photo         $photo
-	 * @param AbstractAlbum $album
-	 * @param string        $full_name_of_directory
-	 * @param array<string> $used_file_names        the file names already used in the directory (by reference)
-	 */
-	private function toZippablePhoto(Photo $photo, AbstractAlbum $album, string $full_name_of_directory, array &$used_file_names): ?ZippablePhoto
-	{
-		if ($this->needsPhotoCheck($album) && !Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)) {
-			return null;
-		}
-
-		// Use the requested size variant; fall back to ORIGINAL if unavailable
-		$size_variant_type = $this->variant->getSizeVariantType();
-		$size_variant = $size_variant_type !== null
-			? $photo->size_variants->getSizeVariant($size_variant_type)
-			: null;
-		$size_variant ??= $photo->size_variants->getOriginal();
-		if ($size_variant === null) {
-			return null;
-		}
-		$file = $size_variant->getFile();
-
-		$file_base_name = $this->makeUnique($this->createValidTitle($photo->title), $used_file_names);
-
-		return new ZippablePhoto(
-			file_name: $full_name_of_directory . '/' . $file_base_name . $file->getExtension(),
-			file: $file,
-			title: $photo->title,
-			last_modification_date_time: $photo->taken_at ?? $photo->created_at,
-		);
-	}
-
-	/**
-	 * Adds one file to the archive; a file that fails is reported and left out.
-	 */
-	private function addToZip(ZipStream $zip, ZippablePhoto $zippable_photo): void
-	{
-		try {
-			// Reset the execution timeout for every file.
-			try {
-				set_time_limit(intval(ini_get('max_execution_time')));
-			} catch (InfoException) {
-				// Silently do nothing, if `set_time_limit` is denied.
-			}
-			$this->addFileToZip($zip, $zippable_photo);
-			$zippable_photo->file->close();
-			// @codeCoverageIgnoreStart
-		} catch (\Throwable $e) {
-			Handler::reportSafely($e);
-		}
-		// @codeCoverageIgnoreEnd
-	}
-
-	/**
-	 * Stream the archive produced by the generator as an attachment.
-	 *
-	 * @param callable():void $generator
-	 * @param string          $file_name          the name of the downloaded file
-	 * @param string          $fallback_file_name the ASCII name used when `$file_name` is not ASCII
-	 */
-	private function streamZipFile(callable $generator, string $file_name, string $fallback_file_name): StreamedResponse
+	private function streamZipFile($generator, $albums): StreamedResponse
 	{
 		try {
 			$response = new StreamedResponse($generator);
+			// Set file type and destination
+			$zip_title = $this->createZipTitle($albums);
 			$disposition = HeaderUtils::makeDisposition(
 				HeaderUtils::DISPOSITION_ATTACHMENT,
-				$file_name,
-				mb_check_encoding($file_name, 'ASCII') ? '' : $fallback_file_name
+				$zip_title . '.zip',
+				mb_check_encoding($zip_title, 'ASCII') ? '' : 'Album.zip'
 			);
 			$response->headers->set('Content-Type', 'application/x-zip');
 			$response->headers->set('Content-Disposition', $disposition);
 
 			// Disable caching
+			$response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
+			$response->headers->set('Pragma', 'no-cache');
+			$response->headers->set('Expires', '0');
+			// @codeCoverageIgnoreStart
+		} catch (\InvalidArgumentException $e) {
+			throw new FrameworkException('Symfony\'s response component', $e);
+		}
+		// @codeCoverageIgnoreEnd
+
+		return $response;
+	}
+
+	/*
+	 *                                                        *
+	 *                  SLICED LOGIC                          *
+	 *                                                        *
+	 */
+
+	/**
+	 * Produces a chunked (partial) ZIP archive containing only the photos in the given slice.
+	 *
+	 * @param Collection<int,AbstractAlbum> $albums
+	 * @param ChunkSlice                    $slice
+	 *
+	 * @return StreamedResponse
+	 *
+	 * @throws FrameworkException
+	 */
+	private function doSliced(Collection $albums, ChunkSlice $slice): StreamedResponse
+	{
+		// First pass: build the complete ordered list of [id => zip_path] for all photos.
+		$all_filenames = $this->gatherAllFilenames($albums);
+
+		$num_files = count($all_filenames);
+		if ($slice->offset >= $num_files) {
+			abort(422, 'Wrong chunk number: no photos in the requested slice.');
+		}
+
+		// Extract only the photos in the requested slice.
+		$zippable_photos = array_slice($all_filenames, $slice->offset, $slice->limit);
+
+		// Build a lookup map: photo_id => zip_path.
+		$response_generator = function () use ($zippable_photos): void {
+			$zip = $this->createZip();
+			foreach ($zippable_photos as $zippable_photo) {
+				$this->addFileToZip($zip, $zippable_photo);
+				$zippable_photo->file->close();
+			}
+			$zip->finish();
+		};
+
+		try {
+			$zip_title = $this->createZipTitle($albums);
+			$part_filename = $zip_title . '.part' . $slice->chunk . '.zip';
+			$fallback = 'Album.part' . $slice->chunk . '.zip';
+			$disposition = HeaderUtils::makeDisposition(
+				HeaderUtils::DISPOSITION_ATTACHMENT,
+				$part_filename,
+				mb_check_encoding($part_filename, 'ASCII') ? '' : $fallback
+			);
+
+			$response = new StreamedResponse($response_generator);
+			$response->headers->set('Content-Type', 'application/x-zip');
+			$response->headers->set('Content-Disposition', $disposition);
 			$response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
 			$response->headers->set('Pragma', 'no-cache');
 			$response->headers->set('Expires', '0');
@@ -435,5 +417,100 @@ abstract class BaseArchive
 		$used[] = $str;
 
 		return $str;
+	}
+
+	/**
+	 * Gathers an ordered list of all photos across the given albums with their computed ZIP paths.
+	 *
+	 * @param Collection<int,AbstractAlbum> $albums
+	 *
+	 * @return array<int,ZippablePhoto> an ordered list of all photos across the given albums with their computed ZIP paths
+	 */
+	private function gatherAllFilenames(Collection $albums): array
+	{
+		$result = [];
+		$used_dir_names = [];
+		foreach ($albums as $album) {
+			$this->gatherFilenames($album, $used_dir_names, null, $result);
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Recursive helper that collects photo id + zip_path pairs for an album and its descendants.
+	 *
+	 * @param AbstractAlbum            $album
+	 * @param array<string>            $used_dir_names
+	 * @param string|null              $full_name_of_parent
+	 * @param array<int,ZippablePhoto> $result              (by reference)
+	 */
+	private function gatherFilenames(AbstractAlbum $album, array &$used_dir_names, ?string $full_name_of_parent, array &$result): void
+	{
+		$full_name_of_parent = $full_name_of_parent ?? '';
+
+		if (!Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $album])) {
+			return;
+		}
+
+		$full_name_of_directory = $this->makeUnique($this->createValidTitle($album->get_title()), $used_dir_names);
+		if ($full_name_of_parent !== '') {
+			$full_name_of_directory = $full_name_of_parent . '/' . $full_name_of_directory;
+		}
+
+		$used_file_names = [];
+		$photo_collection = $album->photos()
+			->orderBy('photos.title_base', 'asc')
+			->orderBy('photos.title_index', 'asc')
+			->get();
+
+		/** @var Photo $photo */
+		foreach ($photo_collection as $photo) {
+			// We skip all the photos which are not downloadable IN smart/tag albums
+			if (
+				($album instanceof BaseSmartAlbum || $album instanceof TagAlbum) &&
+				!Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)
+			) {
+				// @codeCoverageIgnoreStart
+				continue;
+				// @codeCoverageIgnoreEnd
+			}
+
+			$size_variant_type = $this->variant->getSizeVariantType();
+			$size_variant = $size_variant_type !== null
+				? $photo->size_variants->getSizeVariant($size_variant_type)
+				: null;
+			if ($size_variant === null) {
+				$size_variant = $photo->size_variants->getOriginal();
+			}
+			if ($size_variant === null) {
+				continue;
+			}
+			$file = $size_variant->getFile();
+
+			$file_base_name = $this->makeUnique($this->createValidTitle($photo->title), $used_file_names);
+			$zip_path = $full_name_of_directory . '/' . $file_base_name . $file->getExtension();
+			$file->close();
+
+			$result[] = new ZippablePhoto(
+				file_name: $zip_path,
+				file: $file,
+				title: $photo->title,
+				last_modification_date_time: $photo->taken_at ?? $photo->created_at,
+			);
+		}
+
+		if ($album instanceof Album) {
+			$sub_dirs = [];
+			foreach ($album->children as $sub_album) {
+				try {
+					$this->gatherFilenames($sub_album, $sub_dirs, $full_name_of_directory, $result);
+					// @codeCoverageIgnoreStart
+				} catch (\Throwable $e) {
+					Handler::reportSafely($e);
+				}
+				// @codeCoverageIgnoreEnd
+			}
+		}
 	}
 }
