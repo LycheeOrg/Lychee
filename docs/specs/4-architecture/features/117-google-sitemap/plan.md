@@ -41,8 +41,8 @@ Run 2026-11-22 by the agent, after T-117-13.
 | FR-117-03 | policy filters with `user = null`, no unlocked IDs | `SitemapTest::testAdminGetsTheGuestDocument` |
 | FR-117-04 | `applyVisibilityFilter(…, null)`, `applyBrowsabilityFilter(…, null, [])` | `SitemapAlbumsTest` password, link, inside-private cases |
 | FR-117-05 | rows carry album columns only | `SitemapTest::testEnabled` (no photo ID in the body) |
-| FR-117-06 | `SitemapRenderer` (slug else ID, root first), `route('gallery', …)` in the controller | `SitemapRendererTest`, `SitemapTest::testSlugUrl` |
-| FR-117-07 | `htmlspecialchars(ENT_XML1 \| ENT_QUOTES)`, `Content-Type` header, no `accept_content_type` | `SitemapRendererTest::testLocIsEscaped`, `SitemapTest::testEnabled`, `testAcceptsXmlRequests` |
+| FR-117-06 | `SitemapEntries` (slug else ID, root first), `route('gallery', …)` in the controller | `SitemapEntriesTest`, `SitemapTest::testSlugUrl` |
+| FR-117-07 | `resources/views/sitemap.blade.php` (`{{ }}` escaping), `Content-Type` header, no `accept_content_type` | `SitemapViewTest::testLocIsEscaped`, `SitemapTest::testEnabled`, `testAcceptsXmlRequests` |
 | FR-117-08 | `ListSitemapAlbums::MAX_URLS`, 49,999 albums plus the root, `_lft` order, `Log::warning` | `SitemapAlbumsTest::testCap`, `testNoWarningBelowTheCap` |
 | FR-117-09 | `GalleryLockState::isSitemapEnabled()` / `isSitemapAllowed()` | `GalleryLockStateTest`, `SitemapTest` login and password cases |
 | FR-117-10 | `hide_nsfw_in_sitemap` (`Mod NSFW`, default `1`), `albums.is_recursive_nsfw = false` | `SitemapAlbumsTest::testSensitiveAlbums` |
@@ -92,7 +92,7 @@ Outcome: pass.
 | Scenario ID | Increment / Task reference | Notes |
 |-------------|---------------------------|-------|
 | S-117-01 | I4 / T-117-11 | `SitemapTest` |
-| S-117-02 | I3a / T-117-06 | `SitemapAlbumsTest` (`album4`, `subAlbum4`), root-first order in `SitemapRendererTest` |
+| S-117-02 | I3a / T-117-06 | `SitemapAlbumsTest` (`album4`, `subAlbum4`), root-first order in `SitemapEntriesTest` |
 | S-117-03 | I3a / T-117-06 | `album1` |
 | S-117-04 | I3a / T-117-06 | password permission on a public album and its public child |
 | S-117-05 | I3a / T-117-06 | `is_link_required` public album and its public child |
@@ -108,7 +108,7 @@ Outcome: pass.
 | S-117-15 | I3a / T-117-06 | `tagAlbum1` made public |
 | S-117-16 | I2 / T-117-04 | `SitemapLastmodTest` |
 | S-117-17 | I4 / T-117-11 | headers, `Accept: application/xml` |
-| S-117-18 | I2 / T-117-04 | `SitemapRendererTest` |
+| S-117-18 | I2 / T-117-04, T-117-15 | `SitemapViewTest` |
 | S-117-19 | I3b / T-117-08 | `ManagedCacheAlbumListingInvalidatorTest` |
 | S-117-20 | I3a / T-117-06 | cap of 2 |
 
@@ -131,7 +131,7 @@ Run 2026-11-22 by the agent, before implementation.
    - [x] Success (listed albums, 200), validation (settings `0|1`, `required_keys`) and failure (404 off or locked, cap) branches are enumerated.
 5. **Working-agreement compliance**
    - [x] Spec-first, test-first, no new dependency.
-   - [x] Branching is kept in small helpers: `isSitemapEnabled()` (boolean), `SitemapLastmod` (pure), `SitemapRenderer` (pure), query built with `when()`.
+   - [x] Branching is kept in small helpers: `isSitemapEnabled()` (boolean), `SitemapLastmod` (pure), `SitemapEntries` (pure), query built with `when()`.
    - [x] Related ADRs reviewed (see 2).
 6. **Tooling readiness**
    - [x] Commands listed per increment.
@@ -141,7 +141,7 @@ Outcome: pass. No findings to address.
 
 ## Exit Criteria
 - All tasks `[x]`, roadmap row updated.
-- Green: `GalleryLockStateTest`, `SitemapLastmodTest`, `SitemapRendererTest`, `SitemapAlbumsTest`, `ManagedCacheAlbumListingInvalidatorTest`, `SitemapTest`, `RssTest`, `GalleryPasswordWebTest`.
+- Green: `GalleryLockStateTest`, `SitemapLastmodTest`, `SitemapEntriesTest`, `SitemapViewTest`, `SitemapAlbumsTest`, `ManagedCacheAlbumListingInvalidatorTest`, `SitemapTest`, `RssTest`, `GalleryPasswordWebTest`.
 - `vendor/bin/php-cs-fixer fix` clean, `make phpstan` clean.
 - Knowledge map updated. Drift gate report below.
 
@@ -151,3 +151,4 @@ Outcome: pass. No findings to address.
 
 ## Intent Log
 - 2026-11-22: owner asked for a Google sitemap (off by default), a root-only option (off by default), admin settings, `toBase()` queries, no photos, guest-view browsable albums only. Agent surveyed `AlbumQueryPolicy`, `GalleryLockState`, the RSS action, `ManagedCacheService` and its invalidator, the `web` middleware group and config migrations, then logged Q-117-01 … 07. Owner answered A, A, B, B, B (amended: also `max_taken_at`), A, A, and ruled out a new settings category (`hide_nsfw_in_sitemap` in Sensitive). Planning found that `albumListingGlobalTag()` is not flushed by ordinary album changes (hence `sitemapTag()`) and that ADR-103-01's stored `is_recursive_nsfw` applies (origin-less check).
+- 2026-11-30: owner asked whether `SitemapController` could use views instead (T-117-15). The XML moved to `resources/views/sitemap.blade.php`, served with `response()->view()`. `SitemapRenderer` became `SitemapEntries::build()`, which returns `list<App\DTO\SitemapEntry>` and no markup. On the owner's follow-up, the cached rows also became a DTO (`App\DTO\SitemapRow`, replacing the `SitemapRow` array shape). The cache store has no `serializable_classes` restriction, and `SearchListingController` already caches objects. Feature 117 is in no release tag, so no deployed cache holds the old array rows, and no compatibility shim was added. `SitemapLastmod::compute()` now takes the `SitemapRow` instead of two date strings. `SitemapEntries` is its only caller. `SitemapRow::key()` holds the slug-else-ID rule (FR-117-06). Its test split into `SitemapEntriesTest` (mapping) and `SitemapViewTest` (prolog, namespace, escaping, well-formedness). Blade's `e()` uses `ENT_QUOTES` without `ENT_XML1`, so `'` in a `<loc>` is now `&#039;` instead of `&apos;`. Both are valid XML and route-generated URLs never contain a quote. Output layout is otherwise byte-identical. Commands: `SitemapEntriesTest` 4, `SitemapViewTest` 3, `SitemapTest` 10, `SitemapAlbumsTest` 11, `CopyrightTest` 1, `vendor/bin/php-cs-fixer fix` (0 fixed), `make phpstan` (no errors).

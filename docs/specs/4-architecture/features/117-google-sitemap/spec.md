@@ -104,7 +104,7 @@ Admin › Settings › Sensitive
 | S-117-20 | More albums than the cap: the list stops at the cap and a warning is logged. |
 
 ## Test Strategy
-- **Unit (pure helpers):** `SitemapLastmodTest` (S-117-16), `SitemapRendererTest` (S-117-07, S-117-18). `ManagedCacheAlbumListingInvalidatorTest` extended (S-117-19). The cap (S-117-20) is tested on the action with a small cap injected through its constructor default.
+- **Unit (pure helpers):** `SitemapLastmodTest` (S-117-16), `SitemapEntriesTest` (S-117-07). `SitemapViewTest` renders the `sitemap` Blade view (S-117-07, S-117-18). `ManagedCacheAlbumListingInvalidatorTest` extended (S-117-19). The cap (S-117-20) is tested on the action with a small cap injected through its constructor default.
 - **Feature_v2 (HTTP):** `SitemapTest` on `BaseApiWithDataTest` fixtures (`album4`/`subAlbum4` public, `album1` private) plus albums built in the test for password, link, sensitive, slug and tag album cases. Each test sets the settings it needs and restores them.
 - **Migrations:** the three config rows exist with their defaults, categories and `required_keys` (`SitemapTest` reads them through `ConfigManager`).
 - **Frontend:** none.

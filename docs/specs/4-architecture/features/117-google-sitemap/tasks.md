@@ -97,5 +97,15 @@ _Last updated: 2026-11-22_
 - [x] T-117-14 – Drift gate report in the plan, roadmap row, `_current-session.md`, commit prepared for the owner.  
   _Verification commands:_ `./scripts/codex-commit-review.sh`
 
+### I6 – Blade view (2026-11-30)
+- [x] T-117-15 – Render the sitemap with a Blade view (FR-117-06, FR-117-07, S-117-07, S-117-18).  
+  _Intent:_ `resources/views/sitemap.blade.php` writes the `<urlset>`. `SitemapRenderer` renamed to `SitemapEntries::build()` (entries only). Rows and entries are DTOs: `App\DTO\SitemapRow` (cached by `ListSitemapAlbums`), `App\DTO\SitemapEntry` (read by the view). `SitemapAlbumsTest` reads row properties. `SitemapController` returns `response()->view('sitemap', …)` with the same headers. Tests first: `SitemapEntriesTest`, `tests/Unit/View/SitemapViewTest.php` (red), then green.  
+  _Verification commands:_  
+  - `php artisan test --filter=SitemapEntriesTest`  
+  - `php artisan test --filter=SitemapViewTest`  
+  - `php artisan test --filter=SitemapTest`  
+  - `php artisan test --filter=SitemapAlbumsTest`  
+  - `vendor/bin/php-cs-fixer fix`, `make phpstan`
+
 ## Notes / TODOs
 - Never run two test commands at the same time (shared SQLite test database).
