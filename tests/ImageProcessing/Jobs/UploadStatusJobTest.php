@@ -205,7 +205,7 @@ class UploadStatusJobTest extends BaseApiWithDataTest
 
 		$job->failed(new QuotaExceededException());
 
-		$this->assertEntry(UploadStatus::FAILED, null, (new QuotaExceededException())->getMessage());
+		$this->assertEntry(UploadStatus::FAILED, null, new QuotaExceededException()->getMessage());
 	}
 
 	/**

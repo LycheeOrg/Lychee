@@ -35,7 +35,7 @@ trait HasReporterTrait
 			return;
 		}
 
-		$msg_section = (new ConsoleOutput())->section();
+		$msg_section = new ConsoleOutput()->section();
 		$msg_section->writeln($report->toCLIString());
 		$report->log();
 

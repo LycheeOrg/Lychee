@@ -100,7 +100,7 @@ class HasManyChildPhotos extends BelongsToMany
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
 		$album_sorting = $models[0]->getEffectivePhotoSorting();
-		(new SortingDecorator($this->query))
+		new SortingDecorator($this->query)
 			->orderPhotosBy($album_sorting->column, $album_sorting->order)
 			->applyOrdering();
 	}

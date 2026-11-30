@@ -35,14 +35,14 @@ class AlbumSizeStatisticsCheckTest extends BasePrecomputingTest
 	{
 		$data = [];
 
-		return (new AlbumSizeStatisticsCheck())->handle($data, fn (array $data) => $data);
+		return new AlbumSizeStatisticsCheck()->handle($data, fn (array $data) => $data);
 	}
 
 	public function testAlbumsWithSizeStatisticsAddNothing(): void
 	{
 		$user = User::factory()->create();
 		$album = Album::factory()->as_root()->owned_by($user)->create();
-		(new RecomputeAlbumSizeJob($album->id, false))->handle();
+		new RecomputeAlbumSizeJob($album->id, false)->handle();
 
 		self::assertEmpty($this->runCheck());
 	}
@@ -52,7 +52,7 @@ class AlbumSizeStatisticsCheckTest extends BasePrecomputingTest
 		$user = User::factory()->create();
 		$parent = Album::factory()->as_root()->owned_by($user)->create();
 		Album::factory()->children_of($parent)->owned_by($user)->create();
-		(new RecomputeAlbumSizeJob($parent->id, false))->handle();
+		new RecomputeAlbumSizeJob($parent->id, false)->handle();
 
 		$result = $this->runCheck();
 

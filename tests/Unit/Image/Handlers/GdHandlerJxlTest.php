@@ -60,7 +60,7 @@ class GdHandlerJxlTest extends AbstractTestCase
 		try {
 			$this->expectException(MediaFileOperationException::class);
 			$this->expectExceptionMessage(BaseImageHandler::JXL_UNSUPPORTED);
-			(new GdHandler())->load($source);
+			new GdHandler()->load($source);
 		} finally {
 			$source->delete();
 		}

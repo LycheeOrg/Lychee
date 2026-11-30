@@ -47,7 +47,7 @@ class QuerySearchAlbums
 		$query = $this->album_search->sqlQueryAlbums($tokens, $origin);
 
 		$sorting ??= AlbumSortingCriterion::createDefault();
-		(new SortingDecorator($query))->orderBy($sorting->column, $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($sorting->column, $sorting->order)->applyOrdering();
 
 		return $this->build_album_data_resource->do($query, $user);
 	}

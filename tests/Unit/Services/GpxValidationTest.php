@@ -56,12 +56,12 @@ class GpxValidationTest extends AbstractTestCase
 	public function testMinimalDocumentWithoutXmlDeclarationIsValid(): void
 	{
 		$content = self::GPX_OPEN . '<trk><trkseg><trkpt lat="1" lon="2"/></trkseg></trk>' . self::GPX_CLOSE;
-		self::assertNull((new GpxValidation())->validate(self::uploadedFile($content)));
+		self::assertNull(new GpxValidation()->validate(self::uploadedFile($content)));
 	}
 
 	public function testRejectsEmptyFile(): void
 	{
-		self::assertSame('is empty.', (new GpxValidation())->validate(self::uploadedFile('')));
+		self::assertSame('is empty.', new GpxValidation()->validate(self::uploadedFile('')));
 	}
 
 	public function testRejectsOversizedFile(): void
@@ -75,13 +75,13 @@ class GpxValidationTest extends AbstractTestCase
 
 	public function testRejectsWrongExtension(): void
 	{
-		self::assertSame('must have a .gpx extension.', (new GpxValidation())->validate(self::uploadedFile(self::gpx(''), 'track.xml')));
+		self::assertSame('must have a .gpx extension.', new GpxValidation()->validate(self::uploadedFile(self::gpx(''), 'track.xml')));
 	}
 
 	public function testRejectsWrongMimeType(): void
 	{
 		$png = file_get_contents(base_path(TestConstants::SAMPLE_FILE_PNG));
-		self::assertSame('has an invalid MIME type.', (new GpxValidation())->validate(self::uploadedFile($png)));
+		self::assertSame('has an invalid MIME type.', new GpxValidation()->validate(self::uploadedFile($png)));
 	}
 
 	/**
@@ -200,25 +200,25 @@ class GpxValidationTest extends AbstractTestCase
 	#[DataProvider('invalidContentProvider')]
 	public function testRejectsInvalidContent(string $content, string $expected_error): void
 	{
-		self::assertSame($expected_error, (new GpxValidation())->validateContent($content));
+		self::assertSame($expected_error, new GpxValidation()->validateContent($content));
 	}
 
 	public function testAllowsForeignElementsInsideExtensions(): void
 	{
 		$content = self::gpx('<wpt lat="1" lon="1"><extensions><x:foo xmlns:x="urn:example" bar="1">baz</x:foo></extensions></wpt>');
-		self::assertNull((new GpxValidation())->validateContent($content));
+		self::assertNull(new GpxValidation()->validateContent($content));
 	}
 
 	public function testAllowsPrivateElementsInGpx10(): void
 	{
 		$content = self::HEADER . '<gpx version="1.0" creator="test" xmlns="http://www.topografix.com/GPX/1/0" xmlns:x="urn:example"><x:foo/></gpx>';
-		self::assertNull((new GpxValidation())->validateContent($content));
+		self::assertNull(new GpxValidation()->validateContent($content));
 	}
 
 	public function testRestoresDefaultEntityLoader(): void
 	{
 		self::assertNull(libxml_get_external_entity_loader());
-		(new GpxValidation())->validateContent(self::gpx(''));
+		new GpxValidation()->validateContent(self::gpx(''));
 		self::assertNull(libxml_get_external_entity_loader());
 	}
 
@@ -228,7 +228,7 @@ class GpxValidationTest extends AbstractTestCase
 		libxml_set_external_entity_loader($loader);
 
 		try {
-			(new GpxValidation())->validateContent(self::gpx(''));
+			new GpxValidation()->validateContent(self::gpx(''));
 			self::assertSame($loader, libxml_get_external_entity_loader());
 		} finally {
 			libxml_set_external_entity_loader(null);
@@ -238,6 +238,6 @@ class GpxValidationTest extends AbstractTestCase
 	public function testAllowsRelativeAndHttpLinks(): void
 	{
 		$content = self::gpx('<metadata><link href="photos/1.jpg"/><link href="http://example.com"/></metadata>');
-		self::assertNull((new GpxValidation())->validateContent($content));
+		self::assertNull(new GpxValidation()->validateContent($content));
 	}
 }

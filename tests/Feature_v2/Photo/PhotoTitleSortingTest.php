@@ -54,7 +54,7 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		$p10 = $this->makePhoto('test_10');
 
 		$query = Photo::query()->whereIn('id', [$p0->id, $p1->id, $p2->id, $p10->id]);
-		$results = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$p0->id, $p1->id, $p2->id, $p10->id], $results->pluck('id')->all());
 	}
@@ -70,7 +70,7 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		$p10 = $this->makePhoto('test_10');
 
 		$query = Photo::query()->whereIn('id', [$p0->id, $p1->id, $p2->id, $p10->id]);
-		$results = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::DESC)->get();
+		$results = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::DESC)->get();
 
 		$this->assertSame([$p10->id, $p2->id, $p1->id, $p0->id], $results->pluck('id')->all());
 	}
@@ -84,7 +84,7 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		$p10 = $this->makePhoto('Photo (10)');
 
 		$query = Photo::query()->whereIn('id', [$p2->id, $p10->id]);
-		$results = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$p2->id, $p10->id], $results->pluck('id')->all());
 	}
@@ -100,7 +100,7 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		$vacation5 = $this->makePhoto('Vacation5');
 
 		$query = Photo::query()->whereIn('id', [$vacation->id, $vacation5->id]);
-		$results = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$vacation->id, $vacation5->id], $results->pluck('id')->all());
 	}
@@ -115,7 +115,7 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		$cherry = $this->makePhoto('Cherry');
 
 		$query = Photo::query()->whereIn('id', [$apple->id, $banana->id, $cherry->id]);
-		$results = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$apple->id, $banana->id, $cherry->id], $results->pluck('id')->all());
 	}
@@ -132,10 +132,10 @@ class PhotoTitleSortingTest extends BaseApiWithDataTest
 		}
 
 		$query = Photo::query()->whereIn('id', $ids);
-		$page1 = (new SortingDecorator($query))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->paginate(5, ['*'], 'page', 1);
+		$page1 = new SortingDecorator($query)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->paginate(5, ['*'], 'page', 1);
 
 		$query2 = Photo::query()->whereIn('id', $ids);
-		$page2 = (new SortingDecorator($query2))->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->paginate(5, ['*'], 'page', 2);
+		$page2 = new SortingDecorator($query2)->orderPhotosBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->paginate(5, ['*'], 'page', 2);
 
 		$expected = ['page_test_0', 'page_test_1', 'page_test_2', 'page_test_3', 'page_test_4', 'page_test_5', 'page_test_6', 'page_test_7', 'page_test_8', 'page_test_9'];
 		$combined = array_merge($page1->items(), $page2->items());

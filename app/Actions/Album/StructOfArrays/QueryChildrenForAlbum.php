@@ -39,7 +39,7 @@ class QueryChildrenForAlbum
 		// are unrelated, so same-bucket rows would not otherwise stay
 		// contiguous.
 		$scheme->orderRows($query, $scheme->storedIdSql('albums.bucket_key'), $sorting->order);
-		(new SortingDecorator($query))->orderBy($sorting->column, $sorting->order)->applyOrdering();
+		new SortingDecorator($query)->orderBy($sorting->column, $sorting->order)->applyOrdering();
 
 		return $this->build_album_data_resource->do($query, $user, $scheme);
 	}

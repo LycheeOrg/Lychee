@@ -54,7 +54,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$album = Album::factory()->as_root()->owned_by($user)->create();
 
-		(new SetProtectionPolicy())->do($album, $this->policy(true), false, null);
+		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
 		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e) => in_array($album->id, $e->album_ids));
 		Event::assertNotDispatched(TagAlbumSaved::class);
@@ -70,7 +70,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 
 		// Prior to the fix this call throws a TypeError, since AlbumSaved's
 		// constructor is typed `Album`.
-		(new SetProtectionPolicy())->do($album, $this->policy(true), false, null);
+		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
 		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => $e->tag_album_ids === [$album->id]);
 		Event::assertNotDispatched(AlbumSaved::class);
@@ -84,7 +84,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$album = TagAlbum::factory()->owned_by($user)->create();
 
-		(new SetProtectionPolicy())->do($album, $this->policy(false), false, null);
+		new SetProtectionPolicy()->do($album, $this->policy(false), false, null);
 
 		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => $e->tag_album_ids === [$album->id]);
 		Event::assertNotDispatched(AlbumSaved::class);
@@ -103,7 +103,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 		$album->is_and = true;
 		$album->save();
 
-		(new SetProtectionPolicy())->do($album, $this->policy(true), false, null);
+		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
 		Event::assertDispatched(PersonAlbumSaved::class, fn (PersonAlbumSaved $e) => $e->person_album->id === $album->id);
 		Event::assertNotDispatched(AlbumSaved::class);

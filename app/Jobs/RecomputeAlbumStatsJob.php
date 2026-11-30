@@ -263,7 +263,7 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				origin: $album,
 				include_nsfw: $is_nsfw_context);
 
-		(new SortingDecorator($query))
+		new SortingDecorator($query)
 			->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();

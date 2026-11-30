@@ -81,7 +81,7 @@ class BulkEditAlbumsAction
 			// same way BaseAlbumImpl::fromDateTime() (inherited from
 			// UTCBasedTimes) would do it for a normal per-model save.
 			$published_at = $data->published_at;
-			$base_data['published_at'] = $published_at !== null ? (new BaseAlbumImpl())->fromDateTime($published_at) : null;
+			$base_data['published_at'] = $published_at !== null ? new BaseAlbumImpl()->fromDateTime($published_at) : null;
 			$base_data['published_at_orig_tz'] = $published_at?->getTimezone()->getName();
 		}
 
@@ -91,7 +91,7 @@ class BulkEditAlbumsAction
 				->update($base_data);
 		}
 		if ($data->has('is_nsfw')) {
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 		}
 
 		// ── Group 2: albums columns ───────────────────────────────────────────

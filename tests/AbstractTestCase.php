@@ -92,7 +92,7 @@ abstract class AbstractTestCase extends BaseTestCase
 	protected function setUpTraits()
 	{
 		if (static::sharesFixtures()) {
-			$key = (new \ReflectionMethod(static::class, 'buildSharedFixtures'))->getDeclaringClass()->getName();
+			$key = new \ReflectionMethod(static::class, 'buildSharedFixtures')->getDeclaringClass()->getName();
 			SharedFixtures::ensure($key, static::buildSharedFixtures(...), static::class . '::' . $this->name());
 		} else {
 			SharedFixtures::release();

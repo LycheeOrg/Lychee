@@ -97,7 +97,7 @@ class Create
 	private function isBelowNsfw(?Album $parent_album): bool
 	{
 		return $parent_album !== null &&
-			(new SyncRecursiveNsfw())->isRecursiveNsfw($parent_album->_lft, $parent_album->_rgt);
+			new SyncRecursiveNsfw()->isRecursiveNsfw($parent_album->_lft, $parent_album->_rgt);
 	}
 
 	/**

@@ -122,7 +122,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Initial computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 		$initialStats = AlbumSizeStatistics::find($album->id);
 		$initialSize = $initialStats->size_medium;
 
@@ -135,7 +135,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$variant->save();
 
 		// Manually trigger recomputation (event listeners would do this automatically)
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 
 		// Verify statistics updated
 		$updatedStats = AlbumSizeStatistics::find($album->id);
@@ -158,7 +158,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Initial computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 		$initialStats = AlbumSizeStatistics::find($album->id);
 		$this->assertGreaterThan(0, $initialStats->size_small);
 
@@ -170,7 +170,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$variant->delete();
 
 		// Manually trigger recomputation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 
 		// Verify statistics updated (SMALL size should now be 0)
 		$updatedStats = AlbumSizeStatistics::find($album->id);
@@ -247,7 +247,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Initial computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 		$initialStats = AlbumSizeStatistics::find($album->id);
 		$initialSize = $initialStats->size_medium;
 
@@ -259,7 +259,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$variant->save();
 
 		// Re-run computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 
 		// Verify statistics updated
 		$updatedStats = AlbumSizeStatistics::find($album->id);
@@ -280,7 +280,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Initial computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 		$initialStats = AlbumSizeStatistics::find($album->id);
 		$this->assertGreaterThan(0, $initialStats->size_original);
 
@@ -289,7 +289,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$deleteAction->do([$photo->id], $album->id);
 
 		// Re-run computation
-		(new RecomputeAlbumSizeJob($album->id))->handle();
+		new RecomputeAlbumSizeJob($album->id)->handle();
 
 		// Verify statistics show zero (album now empty)
 		$updatedStats = AlbumSizeStatistics::find($album->id);

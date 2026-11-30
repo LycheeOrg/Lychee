@@ -35,7 +35,7 @@ class FileDeleterJobTest extends AbstractTestCase
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 
-		(new FileDeleterJob(StorageDiskType::LOCAL, []))->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, [])->handle();
 		self::assertTrue(true);
 	}
 
@@ -44,7 +44,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		Storage::fake(StorageDiskType::LOCAL->value);
 		Storage::disk(StorageDiskType::LOCAL->value)->put('foo/bar.jpg', 'data');
 
-		(new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg']))->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle();
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('foo/bar.jpg');
 	}
@@ -53,7 +53,7 @@ class FileDeleterJobTest extends AbstractTestCase
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 
-		(new FileDeleterJob(StorageDiskType::LOCAL, ['does/not/exist.jpg']))->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['does/not/exist.jpg'])->handle();
 		self::assertTrue(true);
 	}
 
@@ -69,7 +69,7 @@ class FileDeleterJobTest extends AbstractTestCase
 
 		try {
 			$this->assertThrows(
-				fn () => (new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg']))->handle(),
+				fn () => new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle(),
 				MediaFileOperationException::class
 			);
 		} finally {
@@ -90,7 +90,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$channel = \Mockery::spy(LoggerInterface::class);
 		Log::shouldReceive('channel')->with('jobs')->andReturn($channel);
 
-		(new FileDeleterJob(StorageDiskType::LOCAL, ['a.jpg', 'b.jpg', 'c.jpg']))->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['a.jpg', 'b.jpg', 'c.jpg'])->handle();
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing(['a.jpg', 'b.jpg', 'c.jpg']);
 		$channel->shouldHaveReceived('debug')->once();
@@ -124,7 +124,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$disk->shouldReceive('delete')->with('a.jpg')->once()->andReturn(true);
 		$disk->shouldReceive('delete')->with('b.jpg')->once()->andReturn(true);
 
-		(new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg']))->handle();
+		new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle();
 
 		$disk->shouldNotHaveReceived('exists');
 	}
@@ -139,7 +139,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$disk->shouldReceive('delete')->with('b.jpg')->once()->andReturn(true);
 
 		$this->assertThrows(
-			fn () => (new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg']))->handle(),
+			fn () => new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle(),
 			MediaFileOperationException::class
 		);
 

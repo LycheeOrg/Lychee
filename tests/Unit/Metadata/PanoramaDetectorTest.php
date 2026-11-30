@@ -38,7 +38,7 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	public function testFullSphereWithoutViewerFlag(): void
 	{
-		$exif = (new Exif())->setProjectionType('equirectangular');
+		$exif = new Exif()->setProjectionType('equirectangular');
 
 		$this->assertFullSphere(PanoramaDetector::detect($exif, 1024));
 	}
@@ -85,7 +85,7 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	public function testOtherProjectionIsFlat(): void
 	{
-		$exif = (new Exif())->setProjectionType('cylindrical')->setUsePanoramaViewer(true);
+		$exif = new Exif()->setProjectionType('cylindrical')->setUsePanoramaViewer(true);
 
 		$this->assertFlat(PanoramaDetector::detect($exif, 1024));
 	}
@@ -135,7 +135,7 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	private function equirectangular(): Exif
 	{
-		return (new Exif())->setProjectionType('equirectangular')->setUsePanoramaViewer(true);
+		return new Exif()->setProjectionType('equirectangular')->setUsePanoramaViewer(true);
 	}
 
 	private function withCrop(Exif $exif, int $full_width, int $full_height, int $left, int $top, int $width, int $height): Exif

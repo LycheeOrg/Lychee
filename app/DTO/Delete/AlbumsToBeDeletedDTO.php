@@ -130,7 +130,7 @@ final class AlbumsToBeDeletedDTO
 		usort($this->gaps, fn (NestedSetRange $a, NestedSetRange $b) => $b->lft <=> $a->lft);
 		foreach ($this->gaps as $pending_gap) {
 			$height = $pending_gap->rgt - $pending_gap->lft + 1;
-			(new Album())->newNestedSetQuery()->makeGap($pending_gap->rgt + 1, -$height);
+			new Album()->newNestedSetQuery()->makeGap($pending_gap->rgt + 1, -$height);
 			Album::$actionsPerformed++;
 		}
 	}

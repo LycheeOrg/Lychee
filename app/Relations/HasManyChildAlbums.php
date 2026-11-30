@@ -75,7 +75,7 @@ class HasManyChildAlbums extends HasManyBidirectionally
 		$user = Auth::user();
 		$this->album_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user);
 		$album_sorting = $models[0]->getEffectiveAlbumSorting();
-		(new SortingDecorator($this->getRelationQuery()))
+		new SortingDecorator($this->getRelationQuery())
 			->orderBy($album_sorting->column, $album_sorting->order)
 			->applyOrdering();
 	}

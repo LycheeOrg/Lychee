@@ -36,18 +36,18 @@ class DescriptionRuleTest extends AbstractTestCase
 	public function testAtLimitPasses(): void
 	{
 		Config::set('features.description-max-length', 10);
-		self::assertTrue((new DescriptionRule())->passes('description', str_repeat('a', 10)));
+		self::assertTrue(new DescriptionRule()->passes('description', str_repeat('a', 10)));
 	}
 
 	public function testOverLimitFails(): void
 	{
 		Config::set('features.description-max-length', 10);
-		self::assertFalse((new DescriptionRule())->passes('description', str_repeat('a', 11)));
+		self::assertFalse(new DescriptionRule()->passes('description', str_repeat('a', 11)));
 	}
 
 	public function testNullPasses(): void
 	{
-		self::assertTrue((new DescriptionRule())->passes('description', null));
+		self::assertTrue(new DescriptionRule()->passes('description', null));
 	}
 
 	public function testMessageNamesLimit(): void
@@ -55,7 +55,7 @@ class DescriptionRuleTest extends AbstractTestCase
 		Config::set('features.description-max-length', 10);
 		self::assertSame(
 			':attribute must be either null or a non-empty string with at most 10 characters',
-			(new DescriptionRule())->message()
+			new DescriptionRule()->message()
 		);
 	}
 }

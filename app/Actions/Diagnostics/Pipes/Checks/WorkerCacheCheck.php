@@ -44,6 +44,6 @@ class WorkerCacheCheck implements DiagnosticPipe
 
 	protected function isLycheeOrgImage(): bool
 	{
-		return (new DockerVersionInfo())->isLycheeOrgImage();
+		return new DockerVersionInfo()->isLycheeOrgImage();
 	}
 }

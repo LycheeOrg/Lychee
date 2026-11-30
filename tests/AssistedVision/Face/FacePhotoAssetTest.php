@@ -144,7 +144,7 @@ class FacePhotoAssetTest extends BaseApiWithDataTest
 
 		$this->actingAs($this->userMayUpload1)->getV3($this->url())->assertUnauthorized();
 
-		$response = $this->actingAs($this->userMayUpload1)->getV3($this->url(), ['X-Mac' => (new TemporaryLinkSigner())->sign()]);
+		$response = $this->actingAs($this->userMayUpload1)->getV3($this->url(), ['X-Mac' => new TemporaryLinkSigner()->sign()]);
 		$response->assertOk();
 		self::assertSame('medium-bytes', $response->streamedContent());
 	}

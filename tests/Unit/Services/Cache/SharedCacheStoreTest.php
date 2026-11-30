@@ -81,7 +81,7 @@ class SharedCacheStoreTest extends AbstractTestCase
 		Config::set('queue.default', 'database');
 		Config::set('cache.default', 'array');
 
-		self::assertInstanceOf(DatabaseStore::class, (new SharedCacheStore())->repository()->getStore());
+		self::assertInstanceOf(DatabaseStore::class, new SharedCacheStore()->repository()->getStore());
 	}
 
 	public function testRepositoryUsesDefaultStoreOnSyncQueue(): void
@@ -89,6 +89,6 @@ class SharedCacheStoreTest extends AbstractTestCase
 		Config::set('queue.default', 'sync');
 		Config::set('cache.default', 'array');
 
-		self::assertInstanceOf(ArrayStore::class, (new SharedCacheStore())->repository()->getStore());
+		self::assertInstanceOf(ArrayStore::class, new SharedCacheStore()->repository()->getStore());
 	}
 }

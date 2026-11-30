@@ -147,7 +147,7 @@ abstract class BaseHasManyPhotos extends Relation
 		$parent = $this->parent;
 		$sorting = $parent->getEffectivePhotoSorting();
 
-		return (new SortingDecorator($this->getRelationQuery()))
+		return new SortingDecorator($this->getRelationQuery())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->get();
 	}

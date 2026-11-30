@@ -62,7 +62,7 @@ class ApplyNsfwAlbumSensitivityJobTest extends BaseApiWithDataTest
 	public function testSkipsAlbumAlreadyMarkedNsfw(): void
 	{
 		BaseAlbumImpl::where('id', $this->album1->id)->update(['is_nsfw' => true]);
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 
 		$job = new ApplyNsfwAlbumSensitivityJob([$this->album1->id]);
 		$job->handle();

@@ -52,7 +52,7 @@ class AlbumTitleSortingTest extends BaseApiWithDataTest
 		$a10 = $this->makeAlbum('test_10');
 
 		$query = BaseAlbumImpl::query()->whereIn('id', [$a0->id, $a1->id, $a2->id, $a10->id]);
-		$results = (new SortingDecorator($query))->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$a0->id, $a1->id, $a2->id, $a10->id], $results->pluck('id')->all());
 	}
@@ -65,7 +65,7 @@ class AlbumTitleSortingTest extends BaseApiWithDataTest
 		$a10 = $this->makeAlbum('test_10');
 
 		$query = BaseAlbumImpl::query()->whereIn('id', [$a0->id, $a1->id, $a2->id, $a10->id]);
-		$results = (new SortingDecorator($query))->orderBy(ColumnSortingType::TITLE, OrderSortingType::DESC)->get();
+		$results = new SortingDecorator($query)->orderBy(ColumnSortingType::TITLE, OrderSortingType::DESC)->get();
 
 		$this->assertSame([$a10->id, $a2->id, $a1->id, $a0->id], $results->pluck('id')->all());
 	}
@@ -76,7 +76,7 @@ class AlbumTitleSortingTest extends BaseApiWithDataTest
 		$a10 = $this->makeAlbum('Album (10)');
 
 		$query = BaseAlbumImpl::query()->whereIn('id', [$a2->id, $a10->id]);
-		$results = (new SortingDecorator($query))->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$a2->id, $a10->id], $results->pluck('id')->all());
 	}
@@ -87,7 +87,7 @@ class AlbumTitleSortingTest extends BaseApiWithDataTest
 		$vacation5 = $this->makeAlbum('Vacation5');
 
 		$query = BaseAlbumImpl::query()->whereIn('id', [$vacation->id, $vacation5->id]);
-		$results = (new SortingDecorator($query))->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$vacation->id, $vacation5->id], $results->pluck('id')->all());
 	}
@@ -99,7 +99,7 @@ class AlbumTitleSortingTest extends BaseApiWithDataTest
 		$cherry = $this->makeAlbum('Cherry');
 
 		$query = BaseAlbumImpl::query()->whereIn('id', [$apple->id, $banana->id, $cherry->id]);
-		$results = (new SortingDecorator($query))->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
+		$results = new SortingDecorator($query)->orderBy(ColumnSortingType::TITLE, OrderSortingType::ASC)->get();
 
 		$this->assertSame([$apple->id, $banana->id, $cherry->id], $results->pluck('id')->all());
 	}

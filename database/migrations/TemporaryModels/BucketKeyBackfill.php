@@ -33,7 +33,7 @@ class BucketKeyBackfill
 		$utc = new \DateTimeZone('UTC');
 		$zone = ($orig_tz === null || $orig_tz === '') ? $utc : new \DateTimeZone($orig_tz);
 
-		return (new DateTimeImmutable($raw_taken_at, $utc))->setTimezone($zone)->format('Y-m-d-H');
+		return new DateTimeImmutable($raw_taken_at, $utc)->setTimezone($zone)->format('Y-m-d-H');
 	}
 
 	public static function titleDateKey(string $title): ?string

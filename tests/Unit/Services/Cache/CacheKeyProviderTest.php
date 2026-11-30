@@ -394,7 +394,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 
 	public function testMapBucketsKeyIsDistinctPerScope(): void
 	{
-		$viewport = (new MapViewport(north: 10.0, south: 0.0, east: 10.0, west: 0.0, zoom: 5))->snapToGrid();
+		$viewport = new MapViewport(north: 10.0, south: 0.0, east: 10.0, west: 0.0, zoom: 5)->snapToGrid();
 
 		$key_root = $this->provider->mapBucketsKey('root', $viewport, null, 'digest');
 		$key_album = $this->provider->mapBucketsKey('album-1', $viewport, null, 'digest');

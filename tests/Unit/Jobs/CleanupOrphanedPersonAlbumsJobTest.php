@@ -40,7 +40,7 @@ class CleanupOrphanedPersonAlbumsJobTest extends AbstractTestCase
 			$mock->shouldNotReceive('do');
 		});
 
-		(new CleanupOrphanedPersonAlbumsJob())->handle();
+		new CleanupOrphanedPersonAlbumsJob()->handle();
 		self::assertTrue(true);
 	}
 
@@ -57,7 +57,7 @@ class CleanupOrphanedPersonAlbumsJobTest extends AbstractTestCase
 			$mock->shouldReceive('do')->once()->with(['orphan-1', 'orphan-2']);
 		});
 
-		(new CleanupOrphanedPersonAlbumsJob())->handle();
+		new CleanupOrphanedPersonAlbumsJob()->handle();
 		self::assertTrue(true);
 	}
 }

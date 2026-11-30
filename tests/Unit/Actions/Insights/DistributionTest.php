@@ -28,7 +28,7 @@ class DistributionTest extends AbstractTestCase
 {
 	public function testEmpty(): void
 	{
-		$summary = (new Distribution())->summarise();
+		$summary = new Distribution()->summarise();
 
 		self::assertSame([], $summary->values);
 		self::assertSame([], $summary->counts);

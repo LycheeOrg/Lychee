@@ -213,8 +213,8 @@ class DeepNestingPropagationTest extends BasePrecomputingTest
 		$leafB->appendToNode($branchB)->save();
 
 		// Initialize BranchB stats (since we created its child)
-		(new RecomputeAlbumStatsJob($leafB->id))->handle();
-		(new RecomputeAlbumStatsJob($branchB->id))->handle();
+		new RecomputeAlbumStatsJob($leafB->id)->handle();
+		new RecomputeAlbumStatsJob($branchB->id)->handle();
 
 		// Add photo to LeafA only
 		$photoA = Photo::factory()->owned_by($user)->create();
@@ -225,9 +225,9 @@ class DeepNestingPropagationTest extends BasePrecomputingTest
 		$photoA->refresh();
 
 		// Run propagation from LeafA
-		(new RecomputeAlbumStatsJob($leafA->id))->handle();
-		(new RecomputeAlbumStatsJob($branchA->id))->handle();
-		(new RecomputeAlbumStatsJob($root->id))->handle();
+		new RecomputeAlbumStatsJob($leafA->id)->handle();
+		new RecomputeAlbumStatsJob($branchA->id)->handle();
+		new RecomputeAlbumStatsJob($root->id)->handle();
 
 		// Verify LeafA has photo
 		$leafA->refresh();

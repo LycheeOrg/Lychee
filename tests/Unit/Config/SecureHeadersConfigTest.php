@@ -164,7 +164,7 @@ class SecureHeadersConfigTest extends AbstractTestCase
 	 */
 	private function headers(): array
 	{
-		return (new SecureHeaders($this->config()))->headers();
+		return new SecureHeaders($this->config())->headers();
 	}
 
 	/**

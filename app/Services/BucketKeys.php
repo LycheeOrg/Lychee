@@ -48,7 +48,7 @@ final class BucketKeys
 		$utc = new \DateTimeZone('UTC');
 		$zone = ($orig_tz === null || $orig_tz === '') ? $utc : new \DateTimeZone($orig_tz);
 
-		return (new DateTimeImmutable($raw_taken_at, $utc))->setTimezone($zone)->format(self::HOUR_KEY_FORMAT);
+		return new DateTimeImmutable($raw_taken_at, $utc)->setTimezone($zone)->format(self::HOUR_KEY_FORMAT);
 	}
 
 	/**

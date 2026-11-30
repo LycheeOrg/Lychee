@@ -43,7 +43,7 @@ final class LocalCaptureTime
 	{
 		// Parsed once by Safe, shifted and read on the native object: Safe's
 		// own setTimezone() parses the value twice more (Feature 108, NFR-108-03).
-		$local = self::shift((new DateTimeImmutable($utc_datetime, $this->utc))->getInnerDateTime(), $this->zone($timezone));
+		$local = self::shift(new DateTimeImmutable($utc_datetime, $this->utc)->getInnerDateTime(), $this->zone($timezone));
 		[$date, $year, $month, $iso_weekday, $hour, $time] = explode('|', $local->format('Y-m-d|Y|n|N|G|H:i'));
 		$weekday = intval($iso_weekday) - 1;
 

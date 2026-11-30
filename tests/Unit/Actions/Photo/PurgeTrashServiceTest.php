@@ -61,7 +61,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	{
 		$photo = $this->trashedPhoto();
 
-		$result = (new PurgeTrash())->run();
+		$result = new PurgeTrash()->run();
 
 		self::assertSame(1, $result->purged);
 		self::assertSame(0, $result->left);
@@ -80,7 +80,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$photo = $this->trashedPhoto();
 		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $this->album->id]);
 
-		$result = (new PurgeTrash())->run();
+		$result = new PurgeTrash()->run();
 
 		self::assertSame(0, $result->purged);
 		self::assertSame(1, $result->restored);
@@ -106,7 +106,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 			}
 		});
 
-		$result = (new PurgeTrash())->run();
+		$result = new PurgeTrash()->run();
 
 		self::assertSame(PurgeTrash::BATCH_SIZE, $result->purged);
 		self::assertSame(1, $result->left);
@@ -124,12 +124,12 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	{
 		$this->trashedBulkPhotos(PurgeTrash::BATCH_SIZE + 1);
 
-		$result = (new PurgeTrash())->run(null, 0.0);
+		$result = new PurgeTrash()->run(null, 0.0);
 		self::assertSame(PurgeTrash::BATCH_SIZE, $result->purged);
 		self::assertSame(1, $result->left);
 		self::assertTrue($result->budget_exhausted);
 
-		$result = (new PurgeTrash())->run();
+		$result = new PurgeTrash()->run();
 		self::assertSame(1, $result->purged);
 		self::assertSame(0, $result->left);
 	}
@@ -138,7 +138,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	{
 		$this->trashedBulkPhotos(3);
 
-		$result = (new PurgeTrash())->run(2);
+		$result = new PurgeTrash()->run(2);
 
 		self::assertSame(2, $result->purged);
 		self::assertSame(1, $result->left);
@@ -150,7 +150,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$older = $this->trashedPhoto();
 		DB::table('trashed_photos')->where('photo_id', '=', $older->id)->update(['trashed_at' => now()->subDay()]);
 
-		(new PurgeTrash())->run(1);
+		new PurgeTrash()->run(1);
 
 		$this->assertDatabaseMissing('photos', ['id' => $older->id]);
 		$this->assertDatabaseHas('photos', ['id' => $newer->id]);
@@ -165,9 +165,9 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$sold = SizeVariant::query()->where('photo_id', '=', $photo->id)->firstOrFail();
 		$order = Order::factory()->create(['user_id' => $this->owner->id]);
 		OrderItem::factory()->create(['order_id' => $order->id, 'photo_id' => $photo->id, 'size_variant_id' => $sold->id, 'title' => 'sold']);
-		(new Trash())->everywhere([$photo->id]);
+		new Trash()->everywhere([$photo->id]);
 
-		(new PurgeTrash())->run();
+		new PurgeTrash()->run();
 
 		$this->assertDatabaseHas('size_variants', ['id' => $sold->id, 'photo_id' => null]);
 		$this->assertDatabaseMissing('photos', ['id' => $photo->id]);
@@ -200,7 +200,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedPhoto(): Photo
 	{
 		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
-		(new Trash())->everywhere([$photo->id]);
+		new Trash()->everywhere([$photo->id]);
 
 		return $photo;
 	}
@@ -211,7 +211,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedBulkPhotos(int $count): array
 	{
 		$ids = $this->bulkPhotos($this->owner, $count, [$this->album->id]);
-		(new Trash())->everywhere($ids);
+		new Trash()->everywhere($ids);
 
 		return $ids;
 	}

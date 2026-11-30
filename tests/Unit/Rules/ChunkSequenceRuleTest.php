@@ -90,7 +90,7 @@ class ChunkSequenceRuleTest extends AbstractTestCase
 	public function testValidatePassesAndHoldsLockWhenSequenceMatches(): void
 	{
 		// Simulate chunk 1 having already been appended.
-		(new ChunkSequenceRule())->completeAppend(self::UUID_NAME, 1, false);
+		new ChunkSequenceRule()->completeAppend(self::UUID_NAME, 1, false);
 
 		$rule = new ChunkSequenceRule();
 		$rule->setData(['chunk_number' => 2]);
@@ -116,7 +116,7 @@ class ChunkSequenceRuleTest extends AbstractTestCase
 	public function testValidateThrowsConflictWhenChunkAlreadyReceived(): void
 	{
 		// Chunk 2 was already recorded; resubmitting chunk_number=2 is a replay.
-		(new ChunkSequenceRule())->completeAppend(self::UUID_NAME, 2, false);
+		new ChunkSequenceRule()->completeAppend(self::UUID_NAME, 2, false);
 
 		$rule = new ChunkSequenceRule();
 		$rule->setData(['chunk_number' => 2]);
@@ -188,7 +188,7 @@ class ChunkSequenceRuleTest extends AbstractTestCase
 
 	public function testReleaseWithoutCommitReleasesLockAndDoesNotRecordProgress(): void
 	{
-		(new ChunkSequenceRule())->completeAppend(self::UUID_NAME, 1, false);
+		new ChunkSequenceRule()->completeAppend(self::UUID_NAME, 1, false);
 
 		$rule = new ChunkSequenceRule();
 		$rule->setData(['chunk_number' => 2]);

@@ -100,7 +100,7 @@ class UploadStatusEntryTest extends AbstractTestCase
 
 		self::assertSame(UploadStatus::FAILED, $entry->status);
 		self::assertNull($entry->photo_id);
-		self::assertSame((new QuotaExceededException())->getMessage(), $entry->message);
+		self::assertSame(new QuotaExceededException()->getMessage(), $entry->message);
 	}
 
 	public function testOtherThrowableFailsWithGenericMessage(): void

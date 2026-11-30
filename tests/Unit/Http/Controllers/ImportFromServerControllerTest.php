@@ -196,7 +196,7 @@ class ImportFromServerControllerTest extends AbstractTestCase
 		$this->expectExceptionMessage('directory does not exist or is a symbolic link: ' . $nonExistentDir);
 
 		// Act
-		(new ImportFromServerController())->__invoke($request);
+		new ImportFromServerController()->__invoke($request);
 	}
 
 	/**
@@ -318,7 +318,7 @@ class ImportFromServerControllerTest extends AbstractTestCase
 		$this->expectException(InvalidOptionsException::class);
 
 		// Act - This should fail because one directory doesn't exist
-		(new ImportFromServerController())->__invoke($request);
+		new ImportFromServerController()->__invoke($request);
 
 		// Cleanup
 		rmdir($validDir);

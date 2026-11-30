@@ -271,7 +271,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($this->userLocked)->create();
 		Photo::factory()->owned_by($this->userLocked)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		Auth::logout();
 		$response = $this->getJsonV3('Albums');
@@ -288,7 +288,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($this->userLocked)->create();
 		$photo = Photo::factory()->owned_by($this->userLocked)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		Auth::logout();
 		$response = $this->getJsonV3('Albums');
@@ -308,7 +308,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		$locked_album->cover_id = $selected_cover->id;
 		$locked_album->save();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		Auth::logout();
 		$response = $this->getJsonV3('Albums');
@@ -325,7 +325,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($this->userLocked)->create();
 		Photo::factory()->owned_by($this->userLocked)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		Auth::logout();
 		$response = $this->getJsonV3('Albums');
@@ -564,8 +564,8 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		$sub_album = Album::factory()->children_of($album)->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['taken_at' => Carbon::create(2023, 8, 28, 12)]);
 		Photo::factory()->owned_by($this->userMayUpload1)->in($sub_album)->create(['taken_at' => Carbon::create(2019, 6, 3, 10)]);
-		(new RecomputeAlbumStatsJob($sub_album->id))->handle();
-		(new RecomputeAlbumStatsJob($album->id))->handle();
+		new RecomputeAlbumStatsJob($sub_album->id)->handle();
+		new RecomputeAlbumStatsJob($album->id)->handle();
 
 		$response = $this->actingAs($this->admin)->getJsonV3('Albums', ['for_bulk_edit' => true]);
 		$response->assertOk();

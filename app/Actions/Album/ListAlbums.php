@@ -64,7 +64,7 @@ class ListAlbums
 			$this->album_query_policy->appendEditableCondition($unfiltered, $user);
 		}
 		$sorting = AlbumSortingCriterion::createDefault();
-		$query = (new SortingDecorator($unfiltered))
+		$query = new SortingDecorator($unfiltered)
 			->orderBy($sorting->column, $sorting->order);
 
 		/** @var NestedSetCollection<Album> $albums */

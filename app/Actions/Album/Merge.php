@@ -49,7 +49,7 @@ class Merge
 			$this->moveLinks($photo_ids, $origin_ids, $target_album->id);
 			$children = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 
 			return new AlbumMergeResult($photo_ids, $children);
 		});
@@ -67,7 +67,7 @@ class Merge
 		// Now we delete the source albums
 		// We must use the special `Delete` action in order to not break the
 		// tree.
-		(new Delete())->do($origin_ids);
+		new Delete()->do($origin_ids);
 	}
 
 	/**

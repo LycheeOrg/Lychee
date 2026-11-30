@@ -136,7 +136,7 @@ class DeleteAfterResponseTest extends BaseApiWithDataTest
 			Bus::assertNotDispatchedAfterResponse($job_class);
 		}
 
-		(new PurgeTrash())->run();
+		new PurgeTrash()->run();
 
 		foreach (self::DEFERRED_JOBS as $job_class) {
 			self::assertNotCount(0, Bus::dispatched($job_class), $job_class . ' not dispatched by the purge.');

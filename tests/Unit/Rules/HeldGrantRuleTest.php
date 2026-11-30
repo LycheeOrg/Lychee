@@ -29,7 +29,7 @@ class HeldGrantRuleTest extends AbstractTestCase
 	private function fails(bool $held, mixed $value, bool $already_granted = false): bool
 	{
 		$failed = false;
-		(new HeldGrantRule($held, $already_granted))->validate('grants_upload', $value, function () use (&$failed): void { $failed = true; });
+		new HeldGrantRule($held, $already_granted)->validate('grants_upload', $value, function () use (&$failed): void { $failed = true; });
 
 		return $failed;
 	}

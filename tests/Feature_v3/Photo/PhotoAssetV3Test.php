@@ -106,7 +106,7 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 	 */
 	private function signedHeaders(): array
 	{
-		return ['X-Mac' => (new TemporaryLinkSigner())->sign()];
+		return ['X-Mac' => new TemporaryLinkSigner()->sign()];
 	}
 
 	/**

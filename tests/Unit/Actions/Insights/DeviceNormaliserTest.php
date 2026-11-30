@@ -58,7 +58,7 @@ class DeviceNormaliserTest extends AbstractTestCase
 	#[DataProvider('deviceProvider')]
 	public function testNormalise(?string $make, ?string $model, ?string $manufacturer, ?string $name, DeviceCategory $category): void
 	{
-		$device = (new DeviceNormaliser())->normalise($make, $model);
+		$device = new DeviceNormaliser()->normalise($make, $model);
 
 		self::assertSame($manufacturer, $device->manufacturer);
 		self::assertSame($name, $device->name);

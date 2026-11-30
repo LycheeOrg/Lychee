@@ -86,7 +86,7 @@ class AlbumFactory extends Factory
 	{
 		return $this->afterCreating(function (Album $album) {
 			Statistics::factory()->with_album($album->id)->create();
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 			$album->fresh();
 			$album->load('statistics');
 		});

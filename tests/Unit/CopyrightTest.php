@@ -47,7 +47,7 @@ class CopyrightTest extends AbstractTestCase
 	 */
 	public function testCopyrightPresent(): void
 	{
-		$this->msgSection = (new ConsoleOutput())->section();
+		$this->msgSection = new ConsoleOutput()->section();
 		$this->length = mb_strlen(self::COPYRIGHT);
 
 		$dirs = ['app', 'database', 'tests', 'routes'];

@@ -36,7 +36,7 @@ class FullTree extends Controller
 			$key_name = 'id';
 			$album_instance = new Album();
 			batch()->update($album_instance, $request->albums(), $key_name);
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 		});
 
 		Cache::forget('tree_state');

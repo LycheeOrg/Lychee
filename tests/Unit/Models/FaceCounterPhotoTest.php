@@ -149,6 +149,6 @@ class FaceCounterPhotoTest extends AbstractTestCase
 
 	private function recount(): void
 	{
-		(new RecountFaceCounters())->forPhotos([$this->photo->id]);
+		new RecountFaceCounters()->forPhotos([$this->photo->id]);
 	}
 }

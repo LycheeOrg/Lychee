@@ -80,8 +80,8 @@ class InsightsScalingTest extends BaseApiWithDataTest
 	#[DataProvider('scopesAndPeriods')]
 	public function testPageSizeDoesNotChangeTheResult(string $scope, string $period): void
 	{
-		$by_one = (new ComputeInsights(chunk: 1))->do($this->scope($scope), $this->period($period));
-		$by_default = (new ComputeInsights())->do($this->scope($scope), $this->period($period));
+		$by_one = new ComputeInsights(chunk: 1)->do($this->scope($scope), $this->period($period));
+		$by_default = new ComputeInsights()->do($this->scope($scope), $this->period($period));
 
 		self::assertSame($by_default->toArray(), $by_one->toArray());
 		self::assertGreaterThan(0, $by_default->overview->total);
@@ -89,7 +89,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 
 	public function testPhotoInTwoAlbumsOfTheTreeCountsOnce(): void
 	{
-		$insights = (new ComputeInsights(chunk: 1))->do($this->scope('album'), InsightsPeriod::library());
+		$insights = new ComputeInsights(chunk: 1)->do($this->scope('album'), InsightsPeriod::library());
 
 		// p1, p2 (both in A and A1) and the photo of another owner in A1.
 		self::assertSame(3, $insights->overview->total);
@@ -131,12 +131,12 @@ class InsightsScalingTest extends BaseApiWithDataTest
 	public function testOffsetBeyondFourteenHoursCountsInItsUtcYear(): void
 	{
 		$scope = InsightsScope::owner($this->photographer->id);
-		$before = (new ComputeInsights())->do($scope, InsightsPeriod::year(2025));
+		$before = new ComputeInsights()->do($scope, InsightsPeriod::year(2025));
 
 		// Stored as 2025-12-31 09:30 UTC: inside the core window of 2025, outside the window of 2026.
 		$album = Album::factory()->as_root()->owned_by($this->photographer)->create();
 		Photo::factory()->owned_by($this->photographer)->in($album)->create(['taken_at' => new Carbon('2026-01-01 00:30:00', '+15:00')]);
-		$after = (new ComputeInsights())->do($scope, InsightsPeriod::year(2025));
+		$after = new ComputeInsights()->do($scope, InsightsPeriod::year(2025));
 
 		self::assertSame($before->overview->total + 1, $after->overview->total);
 		self::assertSame($before->overview->albums + 1, $after->overview->albums);
@@ -174,7 +174,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new ComputeInsights(chunk: 1))->do(InsightsScope::wholeInstance(), $period, [2025]);
+		new ComputeInsights(chunk: 1)->do(InsightsScope::wholeInstance(), $period, [2025]);
 		$edge_reads = array_filter(DB::getQueryLog(), fn (array $query) => str_contains(str_replace(['`', '"'], '', $query['query']), ' as value'));
 		DB::disableQueryLog();
 
@@ -200,7 +200,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 	{
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		$insights = (new ComputeInsights(chunk: 1))->do($scope, $period);
+		$insights = new ComputeInsights(chunk: 1)->do($scope, $period);
 		$queries = count(DB::getQueryLog());
 		DB::disableQueryLog();
 
@@ -214,7 +214,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 	{
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new ComputeInsights(chunk: 1))->do($scope, InsightsPeriod::year(2025));
+		new ComputeInsights(chunk: 1)->do($scope, InsightsPeriod::year(2025));
 		$bindings = array_map(fn (array $query) => count($query['bindings']), DB::getQueryLog());
 		DB::disableQueryLog();
 

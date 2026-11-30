@@ -102,7 +102,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertNothingRan();
 		// quickExit() returns before any JobHistory is created, so a
@@ -119,7 +119,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertNothingRan();
 		// quickExit() returns before any JobHistory is created; the missing
@@ -144,7 +144,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$original_checksum = $photo->checksum;
 		$original_filesize = $photo->size_variants->getOriginal()->filesize;
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertRan(function (PendingProcess $process) {
 			self::assertContains('-XMP-dc:Title=New Title', $process->command);
@@ -174,7 +174,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$photo = $this->makePhotoWithLocalOriginal($user);
 		$original_checksum = $photo->checksum;
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		$photo->refresh();
 		self::assertEquals($original_checksum, $photo->checksum);
@@ -188,7 +188,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertRan(function (PendingProcess $process) {
 			self::assertContains('-EXIF:Rating=', $process->command);
@@ -207,7 +207,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$raw = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::RAW)->create();
 		Storage::disk('images')->put($raw->short_path, 'raw-bytes');
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertRanTimes(fn (PendingProcess $process) => true, 2);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -228,7 +228,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 			return $target === $raw_real_path ? Process::result(exitCode: 1) : Process::result(exitCode: 0);
 		});
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		$photo->refresh();
 		self::assertNotNull($photo->checksum);
@@ -252,7 +252,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 			return $target === $original_real_path ? Process::result(exitCode: 1) : Process::result(exitCode: 0);
 		});
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		// Symmetric to the RAW-failure case: overall status requires both
 		// variants to succeed.
@@ -267,7 +267,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
@@ -282,7 +282,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$photo->size_variants->getOriginal()->update(['storage_disk' => 's3']);
 		$photo->refresh();
 
-		(new EmbedMetadataJob($photo))->handle();
+		new EmbedMetadataJob($photo)->handle();
 
 		Process::assertNothingRan();
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();

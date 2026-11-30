@@ -34,7 +34,7 @@ class CheckTreeStateTest extends AbstractTestCase
 			->with('tree_state', 24 * 3600, \Mockery::type(\Closure::class))
 			->andReturn(['oddness' => 3]);
 
-		$result = (new CheckTreeState())->handle();
+		$result = new CheckTreeState()->handle();
 
 		self::assertEquals(['oddness' => 3], $result);
 	}
@@ -45,7 +45,7 @@ class CheckTreeStateTest extends AbstractTestCase
 		// (DB-free of any fixture data) counting query without needing mocks.
 		Cache::forget('tree_state');
 
-		$result = (new CheckTreeState())->handle();
+		$result = new CheckTreeState()->handle();
 
 		self::assertIsArray($result);
 	}

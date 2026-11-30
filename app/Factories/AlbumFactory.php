@@ -118,7 +118,7 @@ class AlbumFactory
 			TagAlbum::query()->setEagerLoads($base_class)->find($album_id) ??
 			PersonAlbum::query()->setEagerLoads($base_class)->find($album_id);
 		if ($ret === null) {
-			throw (new ModelNotFoundException())->setModel(BaseAlbumImpl::class, [$album_id]);
+			throw new ModelNotFoundException()->setModel(BaseAlbumImpl::class, [$album_id]);
 		}
 
 		return $ret;
@@ -173,7 +173,7 @@ class AlbumFactory
 
 		$ret = $album_query->find($album_id) ?? $tag_album_query->find($album_id) ?? $person_album_query->find($album_id);
 		if ($ret === null) {
-			throw (new ModelNotFoundException())->setModel(BaseAlbumImpl::class, [$album_id]);
+			throw new ModelNotFoundException()->setModel(BaseAlbumImpl::class, [$album_id]);
 		}
 
 		return $ret;
@@ -256,7 +256,7 @@ class AlbumFactory
 		$result = new Collection(array_merge($tag_albums, $person_albums, $albums));
 
 		if ($result->count() !== count($album_ids)) {
-			throw (new ModelNotFoundException())->setModel(BaseAlbumImpl::class, $album_ids);
+			throw new ModelNotFoundException()->setModel(BaseAlbumImpl::class, $album_ids);
 		}
 
 		return $result;

@@ -49,7 +49,7 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 
 	private function recomputeRootBuckets(): void
 	{
-		(new RecomputeAllAlbumBucketsJob())->handle();
+		new RecomputeAllAlbumBucketsJob()->handle();
 	}
 
 	// ── Flag gate ─────────────────────────────────────────────────
@@ -299,7 +299,7 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
 		Photo::factory()->owned_by($owner)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		$json = $this->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
 		$idx = array_search($locked_album->id, $json['ids'], true);
@@ -316,7 +316,7 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
 		$photo = Photo::factory()->owned_by($owner)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		$json = $this->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
 		$idx = array_search($locked_album->id, $json['ids'], true);
@@ -335,7 +335,7 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 		$locked_album->cover_id = $selected_cover->id;
 		$locked_album->save();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		$json = $this->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
 		$idx = array_search($locked_album->id, $json['ids'], true);
@@ -351,7 +351,7 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
 		Photo::factory()->owned_by($owner)->in($locked_album)->create();
 		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
-		(new RecomputeAlbumStatsJob($locked_album->id))->handle();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
 
 		$json = $this->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
 		$idx = array_search($locked_album->id, $json['ids'], true);

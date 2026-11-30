@@ -59,7 +59,7 @@ class AlbumSearch
 
 		$sorting = AlbumSortingCriterion::createDefault();
 
-		return (new SortingDecorator($album_query))
+		return new SortingDecorator($album_query)
 			->orderBy($sorting->column, $sorting->order)
 			->get();
 	}
@@ -88,7 +88,7 @@ class AlbumSearch
 
 		$sorting ??= AlbumSortingCriterion::createDefault();
 
-		return (new SortingDecorator($album_query))
+		return new SortingDecorator($album_query)
 			->orderBy($sorting->column, $sorting->order)
 			->get();
 	}

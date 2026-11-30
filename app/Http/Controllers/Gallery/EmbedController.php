@@ -184,13 +184,13 @@ class EmbedController extends Controller
 			// Override with custom sort by EXIF taken_at (with fallback to created_at)
 			// Convert string to enum
 			$order_enum = $sort === 'asc' ? OrderSortingType::ASC : OrderSortingType::DESC;
-			$photos = (new SortingDecorator($photos_query))
+			$photos = new SortingDecorator($photos_query)
 				->orderPhotosBy(ColumnSortingType::TAKEN_AT, $order_enum)
 				->get();
 		} else {
 			// Use album's configured sorting
 			$sorting = $album->getEffectivePhotoSorting();
-			$photos = (new SortingDecorator($photos_query))
+			$photos = new SortingDecorator($photos_query)
 				->orderPhotosBy($sorting->column, $sorting->order)
 				->get();
 		}

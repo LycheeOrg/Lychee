@@ -50,8 +50,8 @@ class SetSmartProtectionPolicyTest extends AbstractTestCase
 		$smart_album = resolve(AlbumFactory::class)->getAllBuiltInSmartAlbums(false)->first();
 		self::assertNotNull($smart_album);
 
-		(new SetSmartProtectionPolicy())->do($smart_album, true);
-		(new SetSmartProtectionPolicy())->do($smart_album, false);
+		new SetSmartProtectionPolicy()->do($smart_album, true);
+		new SetSmartProtectionPolicy()->do($smart_album, false);
 
 		foreach ($events as $event) {
 			Event::assertNotDispatched($event);

@@ -42,7 +42,7 @@ class CreateTest extends AbstractTestCase
 		Sleep::fake(syncWithCarbon: true);
 
 		try {
-			(new Create($user->id))->create('blocked', $parent);
+			new Create($user->id)->create('blocked', $parent);
 			self::fail('Expected ConflictingPropertyException');
 		} catch (ConflictingPropertyException) {
 			self::assertSame($albums_before, Album::query()->count());

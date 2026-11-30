@@ -45,7 +45,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'delete from photo_album') && str_contains($sql, 'album_id in'));
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => (new Merge())->do($this->fresh($target), collect([$this->fresh($source)])));
+		$this->assertFails(fn () => new Merge()->do($this->fresh($target), collect([$this->fresh($source)])));
 
 		static::assertSame(0, $this->linkCount($target), 'The target must not keep half-merged photo links.');
 		static::assertSame(2, $this->linkCount($source));
@@ -63,7 +63,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		]);
 
 		$this->actingAs($this->userMayUpload1);
-		(new Merge())->do($this->fresh($target), collect([$this->fresh($source_a), $this->fresh($source_b)]));
+		new Merge()->do($this->fresh($target), collect([$this->fresh($source_a), $this->fresh($source_b)]));
 
 		static::assertSame(1, $this->linkCount($target));
 		static::assertNull(Album::query()->find($source_a->id));
@@ -77,7 +77,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->linkPhotos($source, QueryLimits::ID_CHUNK_SIZE + 1);
 
 		$this->actingAs($this->userMayUpload1);
-		(new Merge())->do($this->fresh($target), collect([$this->fresh($source)]));
+		new Merge()->do($this->fresh($target), collect([$this->fresh($source)]));
 
 		static::assertSame(QueryLimits::ID_CHUNK_SIZE + 1, $this->linkCount($target));
 		static::assertSame(0, $this->linkCount($source));
@@ -93,7 +93,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnFirstQuery(fn (string $sql, array $bindings) => str_starts_with($sql, 'update') && in_array($second->id, $bindings, true));
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => (new Move())->do($this->fresh($target), collect([$this->fresh($first), $this->fresh($second)])));
+		$this->assertFails(fn () => new Move()->do($this->fresh($target), collect([$this->fresh($first), $this->fresh($second)])));
 
 		static::assertNull($this->fresh($first)->parent_id, 'The first album must not stay moved when the move fails.');
 		static::assertNull($this->fresh($second)->parent_id);
@@ -111,7 +111,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update base_albums') && str_contains($sql, 'exists'));
 
 		$this->actingAs($this->admin);
-		$this->assertFails(fn () => (new Transfer())->do($this->fresh($album), $this->userMayUpload2->id));
+		$this->assertFails(fn () => new Transfer()->do($this->fresh($album), $this->userMayUpload2->id));
 
 		$this->assertTransferRolledBack($album, $parent);
 		static::assertSame($this->userMayUpload1->id, $this->fresh($sub_album)->owner_id);
@@ -130,7 +130,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnNsfwSync();
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => (new Merge())->do($this->fresh($target), collect([$this->fresh($source)])));
+		$this->assertFails(fn () => new Merge()->do($this->fresh($target), collect([$this->fresh($source)])));
 
 		static::assertSame(0, $this->linkCount($target), 'The merge must not be kept when the NSFW flags cannot follow it.');
 		static::assertSame(2, $this->linkCount($source));
@@ -144,7 +144,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnNsfwSync();
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => (new Move())->do($this->fresh($target), collect([$this->fresh($album)])));
+		$this->assertFails(fn () => new Move()->do($this->fresh($target), collect([$this->fresh($album)])));
 
 		static::assertNull($this->fresh($album)->parent_id, 'The move must not be kept when the NSFW flags cannot follow it.');
 	}
@@ -157,7 +157,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnNsfwSync();
 
 		$this->actingAs($this->admin);
-		$this->assertFails(fn () => (new Transfer())->do($this->fresh($album), $this->userMayUpload2->id));
+		$this->assertFails(fn () => new Transfer()->do($this->fresh($album), $this->userMayUpload2->id));
 
 		$this->assertTransferRolledBack($album, $parent);
 	}

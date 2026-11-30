@@ -98,7 +98,7 @@ final class PurgeTrash
 			}
 
 			$to_delete = array_values(array_diff($batch, $linked));
-			$jobs = (new PhotosToBeDeletedDTO(force_delete_photo_ids: $to_delete))->executeDelete();
+			$jobs = new PhotosToBeDeletedDTO(force_delete_photo_ids: $to_delete)->executeDelete();
 			DB::table(NotTrashedScope::TABLE)->whereIn('photo_id', $to_delete)->delete();
 
 			return new PurgeBatchResult(purged: count($to_delete), restored: count($linked), jobs: $jobs);

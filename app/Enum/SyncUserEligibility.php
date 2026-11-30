@@ -29,7 +29,7 @@ enum SyncUserEligibility: string
 		return match (true) {
 			$user->server_path === null => self::NO_PATH,
 			$user->server_path === '/' => self::FULL_ACCESS,
-			!(new AlbumPolicy())->canImportFromServer($user) => self::NOT_ALLOWED,
+			!new AlbumPolicy()->canImportFromServer($user) => self::NOT_ALLOWED,
 			default => self::ELIGIBLE,
 		};
 	}

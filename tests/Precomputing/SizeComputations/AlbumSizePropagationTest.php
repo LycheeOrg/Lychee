@@ -200,9 +200,9 @@ class AlbumSizePropagationTest extends BasePrecomputingTest
 		$photoA->albums()->attach($leafA->id);
 
 		// Run propagation from LeafA
-		(new RecomputeAlbumSizeJob($leafA->id))->handle();
-		(new RecomputeAlbumSizeJob($branchA->id))->handle();
-		(new RecomputeAlbumSizeJob($root->id))->handle();
+		new RecomputeAlbumSizeJob($leafA->id)->handle();
+		new RecomputeAlbumSizeJob($branchA->id)->handle();
+		new RecomputeAlbumSizeJob($root->id)->handle();
 
 		// Verify LeafA has size statistics
 		$leafAStats = AlbumSizeStatistics::find($leafA->id);
@@ -247,8 +247,8 @@ class AlbumSizePropagationTest extends BasePrecomputingTest
 		}
 
 		// Run recomputation jobs
-		(new RecomputeAlbumSizeJob($child->id))->handle();
-		(new RecomputeAlbumSizeJob($parent->id))->handle();
+		new RecomputeAlbumSizeJob($child->id)->handle();
+		new RecomputeAlbumSizeJob($parent->id)->handle();
 
 		// Verify child has statistics for all 3 photos
 		$childStats = AlbumSizeStatistics::find($child->id);

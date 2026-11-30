@@ -139,7 +139,7 @@ class DeleteBindLimitTest extends BaseApiWithDataTest
 		});
 
 		try {
-			(new SizeVariantDelete())->do($sv_ids);
+			new SizeVariantDelete()->do($sv_ids);
 			self::fail('The delete should have failed in its second chunk.');
 		} catch (\RuntimeException $e) {
 			self::assertSame('second chunk failed', $e->getMessage());

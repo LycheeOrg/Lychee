@@ -53,7 +53,7 @@ class PhotoSearch
 		$query = $this->sqlQuery($tokens);
 		$sorting = PhotoSortingCriterion::createDefault();
 
-		return (new SortingDecorator($query))
+		return new SortingDecorator($query)
 			->orderBy($sorting->column, $sorting->order)->get();
 	}
 

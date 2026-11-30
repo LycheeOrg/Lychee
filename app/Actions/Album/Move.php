@@ -52,7 +52,7 @@ class Move
 				}
 			}
 			$target_album?->fixOwnershipOfChildren();
-			(new SyncRecursiveNsfw())->do();
+			new SyncRecursiveNsfw()->do();
 		});
 
 		AlbumListingCacheFlushRequested::dispatchIf($moved_descendants);

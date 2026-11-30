@@ -37,7 +37,7 @@ class RotateLicenseKeyJobTest extends AbstractTestCase
 		$verify = \Mockery::mock(Verify::class);
 		$rotation = \Mockery::mock(Rotation::class);
 
-		(new RotateLicenseKeyJob())->handle($verify, $rotation);
+		new RotateLicenseKeyJob()->handle($verify, $rotation);
 		self::assertTrue(true);
 	}
 
@@ -49,7 +49,7 @@ class RotateLicenseKeyJobTest extends AbstractTestCase
 		$verify->shouldReceive('get_status')->once()->andReturn(Status::SUPPORTER_EDITION);
 		$rotation = \Mockery::mock(Rotation::class);
 
-		(new RotateLicenseKeyJob())->handle($verify, $rotation);
+		new RotateLicenseKeyJob()->handle($verify, $rotation);
 		self::assertTrue(true);
 	}
 
@@ -62,7 +62,7 @@ class RotateLicenseKeyJobTest extends AbstractTestCase
 		$verify->shouldReceive('get_status')->once()->andReturn(Status::FREE_EDITION);
 		$rotation = \Mockery::mock(Rotation::class);
 
-		(new RotateLicenseKeyJob())->handle($verify, $rotation);
+		new RotateLicenseKeyJob()->handle($verify, $rotation);
 		self::assertTrue(true);
 	}
 
@@ -80,7 +80,7 @@ class RotateLicenseKeyJobTest extends AbstractTestCase
 		$rotation = \Mockery::mock(Rotation::class);
 		$rotation->shouldReceive('rotate')->once()->andReturn(RotationResult::ok());
 
-		(new RotateLicenseKeyJob())->handle($verify, $rotation);
+		new RotateLicenseKeyJob()->handle($verify, $rotation);
 		self::assertTrue(true);
 	}
 
@@ -98,7 +98,7 @@ class RotateLicenseKeyJobTest extends AbstractTestCase
 		$rotation = \Mockery::mock(Rotation::class);
 		$rotation->shouldReceive('rotate')->once()->andReturn(RotationResult::fail('nope'));
 
-		(new RotateLicenseKeyJob())->handle($verify, $rotation);
+		new RotateLicenseKeyJob()->handle($verify, $rotation);
 		self::assertTrue(true);
 	}
 }

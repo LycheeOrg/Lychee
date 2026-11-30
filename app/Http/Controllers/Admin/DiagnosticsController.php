@@ -39,7 +39,7 @@ class DiagnosticsController extends Controller
 	 */
 	public function errors(Request $request, Errors $errors): JsonResponse
 	{
-		return (new DiagnosticsErrors(ErrorLine::collect($errors->get())))
+		return new DiagnosticsErrors(ErrorLine::collect($errors->get()))
 			->toResponse($request)
 			/** @phpstan-ignore method.notFound (it exists) */
 			->withHeaders([

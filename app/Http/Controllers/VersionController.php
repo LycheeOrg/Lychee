@@ -79,7 +79,7 @@ class VersionController extends Controller
 	 */
 	public function changeLogs(): array
 	{
-		$response = (new ChangeLogsRequest())->get_data();
+		$response = new ChangeLogsRequest()->get_data();
 		if ($response === null || $response === '') {
 			return [];
 		}

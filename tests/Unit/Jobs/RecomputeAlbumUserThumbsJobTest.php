@@ -47,7 +47,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => Photo::factory()->owned_by($user)->create()->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'gone-tag-album-id-000000'))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'gone-tag-album-id-000000')->handle();
 
 		self::assertDatabaseMissing('album_user_thumbs', ['album_id' => 'gone-tag-album-id-000000']);
 	}
@@ -67,7 +67,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => $photo->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id)->handle();
 
 		self::assertDatabaseHas('album_user_thumbs', [
 			'album_id' => $tag_album->id,
@@ -87,7 +87,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => Photo::factory()->owned_by($user)->create()->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_SMART, SmartAlbumType::UNSORTED->value))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_SMART, SmartAlbumType::UNSORTED->value)->handle();
 
 		self::assertDatabaseHas('album_user_thumbs', [
 			'album_id' => SmartAlbumType::UNSORTED->value,
@@ -104,7 +104,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => Photo::factory()->owned_by($user)->create()->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_SMART, 'not-a-real-smart-type'))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_SMART, 'not-a-real-smart-type')->handle();
 
 		self::assertDatabaseMissing('album_user_thumbs', ['album_id' => 'not-a-real-smart-type']);
 	}
@@ -118,7 +118,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => Photo::factory()->owned_by($user)->create()->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_PERSON, 'gone-person-album-id-000'))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_PERSON, 'gone-person-album-id-000')->handle();
 
 		self::assertDatabaseMissing('album_user_thumbs', ['album_id' => 'gone-person-album-id-000']);
 	}
@@ -132,14 +132,14 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 			'photo_id' => Photo::factory()->owned_by($user)->create()->id,
 		]);
 
-		(new RecomputeAlbumUserThumbsJob('bogus-kind', 'some-id'))->handle();
+		new RecomputeAlbumUserThumbsJob('bogus-kind', 'some-id')->handle();
 
 		self::assertDatabaseMissing('album_user_thumbs', ['album_id' => 'some-id']);
 	}
 
 	public function testDoesNothingWhenNoViewersAreCached(): void
 	{
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'no-cached-viewers-id'))->handle();
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'no-cached-viewers-id')->handle();
 		self::assertTrue(true);
 	}
 
@@ -148,7 +148,7 @@ class RecomputeAlbumUserThumbsJobTest extends AbstractTestCase
 		Log::shouldReceive('channel')->once()->with('jobs')->andReturnSelf();
 		Log::shouldReceive('error')->once();
 
-		(new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'some-album-id'))
+		new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, 'some-album-id')
 			->failed(new \Exception('boom'));
 		self::assertTrue(true);
 	}

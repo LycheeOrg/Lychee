@@ -42,7 +42,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 		$row = DB::table('photo_album')->where('photo_id', '=', $photo->id)->first();
 		$this->assertNull($row->bucket_key);
 
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 
 		// Granularity-free: the album's month granularity does not shape it.
 		$row = DB::table('photo_album')->where('photo_id', '=', $photo->id)->first();
@@ -54,7 +54,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 		Event::fake([PhotoBucketsRecomputed::class]);
 
 		// Must not throw.
-		(new RecomputePhotoBucketsJob('nonexistent-photo-id-0000000'))->handle();
+		new RecomputePhotoBucketsJob('nonexistent-photo-id-0000000')->handle();
 		$this->assertTrue(true);
 
 		// No rows were touched, so there is nothing to invalidate.
@@ -81,7 +81,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 
 		Event::fake([PhotoBucketsRecomputed::class]);
 
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 
 		Event::assertDispatched(
 			PhotoBucketsRecomputed::class,
@@ -103,7 +103,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 		$log = DB::getQueryLog();
 		DB::flushQueryLog();
 		DB::disableQueryLog();
@@ -129,7 +129,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album_a->id]);
 		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album_b->id]);
 
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 
 		$row_a = DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $album_a->id)->first();
 		$row_b = DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $album_b->id)->first();
@@ -150,7 +150,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 		$photo = Photo::factory()->owned_by($user)->in($album)->create();
 		DB::table('photos')->where('id', '=', $photo->id)->update(['taken_key' => '2026-07-01-16']);
 
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 
 		$this->assertSame('2026-07-01-16', DB::table('photo_album')->where('photo_id', '=', $photo->id)->value('bucket_key'));
 	}
@@ -166,7 +166,7 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 		$photo = Photo::factory()->owned_by($user)->create();
 		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album->id]);
 
-		(new RecomputePhotoBucketsJob($photo->id))->handle();
+		new RecomputePhotoBucketsJob($photo->id)->handle();
 
 		$row = DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $album->id)->first();
 		$this->assertNull($row->bucket_key);

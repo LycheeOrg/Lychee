@@ -295,7 +295,7 @@ class TimelineAlbumTest extends BaseApiWithDataTest
 
 		$this->album1->is_nsfw = true;
 		$this->album1->save();
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 
 		$sensitive_photo = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album1)->create();
 
@@ -311,6 +311,6 @@ class TimelineAlbumTest extends BaseApiWithDataTest
 		Configs::set('hide_nsfw_in_timeline', '1');
 		$this->album1->is_nsfw = false;
 		$this->album1->save();
-		(new SyncRecursiveNsfw())->do();
+		new SyncRecursiveNsfw()->do();
 	}
 }

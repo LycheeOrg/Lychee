@@ -182,8 +182,8 @@ class InsightsCacheTest extends BaseApiWithDataTest
 	public function testKnownYearsSkipTheYearsPass(): void
 	{
 		$scope = InsightsScope::owner($this->photographer->id);
-		[$computed, $queries] = $this->countQueries(fn () => (new ComputeInsights())->do($scope, InsightsPeriod::year(2025)));
-		[$known, $queries_known] = $this->countQueries(fn () => (new ComputeInsights())->do($scope, InsightsPeriod::year(2025), [1999]));
+		[$computed, $queries] = $this->countQueries(fn () => new ComputeInsights()->do($scope, InsightsPeriod::year(2025)));
+		[$known, $queries_known] = $this->countQueries(fn () => new ComputeInsights()->do($scope, InsightsPeriod::year(2025), [1999]));
 
 		self::assertSame([2024, 2025], $computed->years);
 		// Returned as given, and the one page of the years pass is not read.

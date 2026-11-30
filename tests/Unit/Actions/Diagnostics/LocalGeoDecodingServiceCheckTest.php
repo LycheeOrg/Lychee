@@ -70,7 +70,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake();
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertSame([], $result);
 		Http::assertNothingSent();
@@ -84,7 +84,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake();
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertSame([], $result);
 		Http::assertNothingSent();
@@ -98,7 +98,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake();
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertSame([], $result);
 		Http::assertNothingSent();
@@ -114,7 +114,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake(['http://local-geo:8080/health' => Http::response(null, 200)]);
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertSame([], $result);
 	}
@@ -127,7 +127,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake(['http://local-geo:8080/health' => Http::response(null, 204)]);
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertSame([], $result);
 	}
@@ -142,7 +142,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		Http::fake(['http://local-geo:8080/health' => Http::response(null, 503)]);
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertCount(1, $result);
 		$this->assertSame(MessageType::ERROR, $result[0]->type);
@@ -159,7 +159,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		});
 
 		$data = [];
-		$result = (new LocalGeoDecodingServiceCheck())->handle($data, $this->next);
+		$result = new LocalGeoDecodingServiceCheck()->handle($data, $this->next);
 
 		$this->assertCount(1, $result);
 		$this->assertSame(MessageType::ERROR, $result[0]->type);
