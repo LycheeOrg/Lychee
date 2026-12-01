@@ -16,13 +16,16 @@ use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
 use App\Repositories\ConfigManager;
 use App\Services\Image\FileExtensionService;
+use App\Services\UrlValidation;
 use function Safe\curl_exec;
+use function Safe\curl_getinfo;
 use function Safe\curl_init;
 use Safe\Exceptions\CurlException;
 use Safe\Exceptions\PcreException;
 use Safe\Exceptions\UrlException;
 use function Safe\fclose;
 use function Safe\fopen;
+use function Safe\ftruncate;
 use function Safe\mime_content_type;
 use function Safe\parse_url;
 use function Safe\preg_match;
@@ -38,6 +41,8 @@ use function Safe\tmpfile;
  */
 final class DownloadedFile extends TemporaryLocalFile
 {
+	private const MAX_REDIRECTS = 3;
+
 	protected ?string $originalMimeType = null;
 
 	/**
@@ -140,48 +145,35 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
+	 * Download with curl.
+	 *
+	 * Redirects are followed here instead of by curl, so that each target goes
+	 * through the same validation as the imported URL and the request is pinned
+	 * to the address that passed it.
+	 *
 	 * @throws MediaFileOperationException
 	 * @throws MediaFileUnsupportedException
 	 */
 	private function downloadWithCurl(UrlValidatedDTO $url): void
 	{
 		try {
-			/** @var string $host because the URL has already been validated */
-			$host = parse_url($url->url, PHP_URL_HOST);
-			/** @var string $scheme because the URL has already been validated */
-			$scheme = parse_url($url->url, PHP_URL_SCHEME);
-			$port = parse_url($url->url, PHP_URL_PORT) ?? ($scheme === 'https' ? 443 : 80);
-
 			/** @var string $path because the URL has already been validated */
 			$path = parse_url($url->url, PHP_URL_PATH);
 			$basename = pathinfo($path, PATHINFO_FILENAME);
 			$extension = '.' . pathinfo($path, PATHINFO_EXTENSION);
 
 			$config_manager = resolve(ConfigManager::class);
+			$follow_redirects = !$config_manager->getValueAsBool('import_via_url_block_redirect');
+			$url_validation = resolve(UrlValidation::class);
+
 			$temp = tmpfile();
 			$original_mime_type = null;
 
-			$ch = curl_init($url->url);
-
 			try {
-				curl_setopt_array($ch, [
-					CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $url->resolved_ip],
-					CURLOPT_RETURNTRANSFER => false,
-					CURLOPT_TIMEOUT => 10,
-					CURLOPT_FOLLOWLOCATION => !$config_manager->getValueAsBool('import_via_url_block_redirect'),
-					CURLOPT_MAXREDIRS => 3,
-					CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-					CURLOPT_FILE => $temp,
-					CURLOPT_HEADERFUNCTION => function ($_curl_handle, string $http_header) use (&$original_mime_type): int {
-						$original_mime_type = $this->extractMimeTypeFromHeader($http_header) ?? $original_mime_type;
-
-						return strlen($http_header);
-					},
-				]);
-
-				if (curl_exec($ch) === false) {
-					$error_message = curl_error($ch);
-					throw new MediaFileOperationException($error_message !== '' ? $error_message : 'Could not download file.');
+				$hop = $url;
+				for ($redirects = 0; $hop !== null; $redirects++) {
+					[$redirect_url, $original_mime_type] = $this->fetchWithCurl($hop, $temp);
+					$hop = $follow_redirects ? $this->validateRedirect($url_validation, $redirect_url, $redirects) : null;
 				}
 
 				rewind($temp);
@@ -192,6 +184,86 @@ final class DownloadedFile extends TemporaryLocalFile
 		} catch (PcreException|CurlException|UrlException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
+	}
+
+	/**
+	 * Fetch a single URL with curl, pinned to its validated address, without following redirects.
+	 *
+	 * @param UrlValidatedDTO $url
+	 * @param resource        $temp receives the response body, replacing any earlier content
+	 *
+	 * @return array{0:string|null,1:string|null} the redirect target, if the response is a redirect, and the server-side MIME type
+	 *
+	 * @throws MediaFileOperationException
+	 * @throws CurlException
+	 * @throws UrlException
+	 */
+	private function fetchWithCurl(UrlValidatedDTO $url, $temp): array
+	{
+		/** @var string $host because the URL has already been validated */
+		$host = parse_url($url->url, PHP_URL_HOST);
+		/** @var string $scheme because the URL has already been validated */
+		$scheme = parse_url($url->url, PHP_URL_SCHEME);
+		$port = parse_url($url->url, PHP_URL_PORT) ?? ($scheme === 'https' ? 443 : 80);
+		$original_mime_type = null;
+
+		ftruncate($temp, 0);
+		rewind($temp);
+
+		$ch = curl_init($url->url);
+		curl_setopt_array($ch, [
+			CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $url->resolved_ip],
+			CURLOPT_RETURNTRANSFER => false,
+			CURLOPT_TIMEOUT => 10,
+			CURLOPT_FOLLOWLOCATION => false,
+			CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+			CURLOPT_FILE => $temp,
+			CURLOPT_HEADERFUNCTION => function ($_curl_handle, string $http_header) use (&$original_mime_type): int {
+				$original_mime_type = $this->extractMimeTypeFromHeader($http_header) ?? $original_mime_type;
+
+				return strlen($http_header);
+			},
+		]);
+
+		if (curl_exec($ch) === false) {
+			$error_message = curl_error($ch);
+			throw new MediaFileOperationException($error_message !== '' ? $error_message : 'Could not download file.');
+		}
+
+		// The full info array is read because the CURLINFO_REDIRECT_URL option alone returns false when
+		// there is no redirect, which Safe turns into an exception. curl resolves a relative Location.
+		$info = curl_getinfo($ch);
+		$redirect_url = $info['redirect_url'];
+
+		return [$redirect_url !== '' ? $redirect_url : null, $original_mime_type];
+	}
+
+	/**
+	 * Validate the target of a redirect like the imported URL itself.
+	 *
+	 * @return UrlValidatedDTO|null the next URL to fetch, or null when the response is not a redirect
+	 *
+	 * @throws MediaFileOperationException when the redirect must not be followed
+	 */
+	private function validateRedirect(UrlValidation $url_validation, ?string $redirect_url, int $redirects_followed): ?UrlValidatedDTO
+	{
+		if ($redirect_url === null) {
+			return null;
+		}
+
+		if ($redirects_followed >= self::MAX_REDIRECTS) {
+			throw new MediaFileOperationException('Too many redirects.');
+		}
+
+		$target = $url_validation->validate($redirect_url);
+		if ($target->error !== null) {
+			throw new MediaFileOperationException('Redirect target ' . $redirect_url . ' ' . $target->error);
+		}
+		if ($target->resolved_ip === null) {
+			throw new MediaFileOperationException('Redirect target ' . $redirect_url . ' did not resolve to a valid IP address.');
+		}
+
+		return $target;
 	}
 
 	/**
