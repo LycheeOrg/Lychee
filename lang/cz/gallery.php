@@ -201,6 +201,7 @@ return [
             'images' => 'Fotografie',
             'download' => 'Stáhnout album',
             'share' => 'Sdílet album',
+            'share_card' => 'Sdílecí karta',
             'embed' => 'Vložit album',
             'slideshow' => 'Spustit prezentaci',
             'stats_only_se' => 'Statistiky dostupné v edici Supporter',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Označit hvězdičkou',
             'unhighlight' => 'Odstraň hvězdičku',
+            'share' => 'Sdílet fotku',
             'share_card' => 'Sdílecí karta',
             'show_sphere' => 'Zobrazit jako kouli',
             'show_flat' => 'Zobrazit plošně',

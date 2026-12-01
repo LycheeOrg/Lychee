@@ -201,6 +201,7 @@ return [
             'images' => '照片',
             'download' => '下载相册',
             'share' => '分享相册',
+            'share_card' => '分享卡片',
             'embed' => '嵌入相册',
             'slideshow' => '开始幻灯片',
             'stats_only_se' => '统计功能仅在支持者版本中可用',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => '标星',
             'unhighlight' => '取消标星',
+            'share' => '分享照片',
             'share_card' => '分享卡片',
             'show_sphere' => '以球面显示',
             'show_flat' => '平面显示',

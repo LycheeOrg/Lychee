@@ -201,6 +201,7 @@ return [
             'images' => 'Bilder',
             'download' => 'Last ned Album',
             'share' => 'Del Album',
+            'share_card' => 'Delekort',
             'embed' => 'Bygg inn album',
             'slideshow' => 'Start lysbildefremvisning',
             'stats_only_se' => 'Statistikk tilgjengelig i Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Stjerne',
             'unhighlight' => 'Fjern Stjerne',
+            'share' => 'Del Bilde',
             'share_card' => 'Delekort',
             'show_sphere' => 'Vis som sfære',
             'show_flat' => 'Vis flatt',

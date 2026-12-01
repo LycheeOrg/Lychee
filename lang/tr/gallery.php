@@ -201,6 +201,7 @@ return [
             'images' => 'Fotoğraflar',
             'download' => 'Albümü İndir',
             'share' => 'Albümü Paylaş',
+            'share_card' => 'Paylaşım Kartı',
             'embed' => 'Albümü Yerleştir',
             'slideshow' => 'Slayt gösterisini başlat',
             'stats_only_se' => 'İstatistikler Supporter Edition\'da kullanılabilir',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Vurgula',
             'unhighlight' => 'Vurguyu kaldır',
+            'share' => 'Fotoğrafı Paylaş',
             'share_card' => 'Paylaşım Kartı',
             'show_sphere' => 'Küre olarak göster',
             'show_flat' => 'Düz göster',

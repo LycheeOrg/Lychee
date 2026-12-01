@@ -201,6 +201,7 @@ return [
             'images' => 'Zdjęcia',
             'download' => 'Pobierz album',
             'share' => 'Udostępnij album',
+            'share_card' => 'Karta udostępniania',
             'embed' => 'Osadź album',
             'slideshow' => 'Rozpocznij pokaz slajdów',
             'stats_only_se' => 'Statystyki dostępne w Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Wyróżnienie',
             'unhighlight' => 'Cofnij wyróżnienie',
+            'share' => 'Udostępnij zdjęcie',
             'share_card' => 'Karta udostępniania',
             'show_sphere' => 'Pokaż jako sferę',
             'show_flat' => 'Pokaż płasko',

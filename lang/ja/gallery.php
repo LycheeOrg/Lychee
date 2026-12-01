@@ -201,6 +201,7 @@ return [
             'images' => '写真',
             'download' => 'アルバムをダウンロード',
             'share' => 'アルバムを共有',
+            'share_card' => '共有カード',
             'embed' => 'アルバムを埋め込む',
             'slideshow' => 'スライドショーを開始',
             'stats_only_se' => '統計情報はサポーターエディションで利用できます',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'スターを付ける',
             'unhighlight' => 'Unstar',
+            'share' => '写真を共有',
             'share_card' => '共有カード',
             'show_sphere' => '球面で表示',
             'show_flat' => '平面で表示',

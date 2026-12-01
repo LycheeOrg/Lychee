@@ -202,6 +202,7 @@ return [
 			'images' => 'Foto',
 			'download' => 'Unduh Album',
 			'share' => 'Bagikan Album',
+			'share_card' => 'Kartu Bagikan',
 			'embed' => 'Sematkan Album',
 			'slideshow' => 'Mulai slideshow',
 			'stats_only_se' => 'Statistik tersedia di Supporter Edition',
@@ -264,6 +265,7 @@ return [
 		'actions' => [
 			'highlight' => 'Sorot',
 			'unhighlight' => 'Batalkan sorot',
+			'share' => 'Bagikan Foto',
 			'share_card' => 'Kartu Bagikan',
 			'show_sphere' => 'Tampilkan sebagai bola',
 			'show_flat' => 'Tampilkan datar',
