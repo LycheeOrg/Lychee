@@ -26,6 +26,9 @@ final class TraceService implements TraceServiceInterface
 		$this->addAttributeToCurrentSpan('lychee.memory.peak', memory_get_peak_usage(true));
 	}
 
+	/**
+	 * @param array<string,mixed> $attributes
+	 */
 	public function addEventToCurrentSpan(string $name, array $attributes = []): void
 	{
 		Span::getCurrent()->addEvent($name, $attributes);

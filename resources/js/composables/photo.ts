@@ -1,140 +1,121 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any */
 import L from "leaflet";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 
-// `L.FeatureGroup.extend`/`L.MarkerClusterGroup.extend` must not run at module
-// load: this module is real ESM and gets evaluated (bundler-order) before the
-// `leaflet.markercluster` UMD side-effect import - which the bundler wraps as
-// a lazily-invoked CJS factory - has actually run and patched `L`. Building
-// these classes lazily, on first `photosLayerFunc()`/`clusterFunc()` call,
-// guarantees that patch has already happened by then.
-let PhotosLayer: any;
+const PhotosLayer: any = L.FeatureGroup.extend({
+	options: {
+		icon: {
+			iconSize: [40, 40],
+		},
+	},
 
-function getPhotosLayer() {
-	if (PhotosLayer === undefined) {
-		PhotosLayer = L.FeatureGroup.extend({
-			options: {
-				icon: {
-					iconSize: [40, 40],
-				},
-			},
+	initialize: function (photos: any, options: any) {
+		L.setOptions(this, options);
+		// @ts-expect-error initialize does exists
+		L.FeatureGroup.prototype.initialize.call(this, photos);
+	},
 
-			initialize: function (photos: any, options: any) {
-				L.setOptions(this, options);
-				// @ts-expect-error initialize does exists
-				L.FeatureGroup.prototype.initialize.call(this, photos);
-			},
+	addLayers: function (photos: any) {
+		if (photos) {
+			for (let i = 0, len = photos.length; i < len; i++) {
+				this.addLayer(photos[i]);
+			}
+		}
+		return this;
+	},
 
-			addLayers: function (photos: any) {
-				if (photos) {
-					for (let i = 0, len = photos.length; i < len; i++) {
-						this.addLayer(photos[i]);
-					}
-				}
-				return this;
-			},
+	addLayer: function (photo: any) {
+		L.FeatureGroup.prototype.addLayer.call(this, this.createMarker(photo));
+	},
 
-			addLayer: function (photo: any) {
-				L.FeatureGroup.prototype.addLayer.call(this, this.createMarker(photo));
-			},
-
-			createMarker: function (photo: any) {
-				const marker: L.Marker & { photo?: any } = L.marker(photo, {
-					icon: L.divIcon(
-						L.extend(
-							{
-								html: '<div style="background-image: url(' + photo.thumbnail + ');"></div>​',
-								className: "leaflet-marker-photo",
-							},
-							photo,
-							this.options.icon,
-						),
-					),
-					title: photo.caption || "",
-				});
-				marker.photo = photo;
-				return marker;
-			},
+	createMarker: function (photo: any) {
+		const marker: L.Marker & { photo?: any } = L.marker(photo, {
+			icon: L.divIcon(
+				L.extend(
+					{
+						html: '<div style="background-image: url(' + photo.thumbnail + ');"></div>​',
+						className: "leaflet-marker-photo",
+					},
+					photo,
+					this.options.icon,
+				),
+			),
+			title: photo.caption || "",
 		});
-	}
-	return PhotosLayer;
-}
+		marker.photo = photo;
+		return marker;
+	},
+});
 
 const photosLayerFunc = function (photos: any, options: any) {
-	return new (getPhotosLayer())(photos, options);
+	return new PhotosLayer(photos, options);
 };
 
-let Cluster: any;
-
-function getCluster() {
-	if (Cluster === undefined) {
-		Cluster = L.MarkerClusterGroup.extend({
-			options: {
-				featureGroup: photosLayerFunc,
-				maxClusterRadius: 100,
-				showCoverageOnHover: false,
-				// leaflet.markercluster@1.5.3 (last released 2021) predates
-				// leaflet@1.9.4's marker lifecycle changes: its animated
-				// add/remove path (used when clusters merge/split on zoom)
-				// can call a marker's `_animateZoom` after `_map` has already
-				// been cleared mid-transition - "Cannot read properties of
-				// null (reading '_latLngToNewLayerPoint')". Disabling
-				// animation skips that whole code path; a known, low-risk
-				// compatibility workaround, not a visual feature this app
-				// relies on.
-				animate: false,
-				iconCreateFunction: function (cluster: any) {
-					return new L.DivIcon(
-						L.extend(
-							{
-								className: "leaflet-marker-photo",
-								html:
-									'<div style="background-image: url(' +
-									cluster.getAllChildMarkers()[0].photo.thumbnail +
-									');"></div>​<b>' +
-									cluster.getChildCount() +
-									"</b>",
-							},
-							this.icon,
-						),
-					);
-				},
-				icon: {
-					iconSize: new L.Point(40, 40),
-				},
+// Called by leaflet.markercluster as `options.iconCreateFunction(cluster)`,
+// so `this` is the group's options object (hence `this.icon`).
+function photoClusterIcon(this: { icon: L.BaseIconOptions }, cluster: any): L.DivIcon {
+	return new L.DivIcon(
+		L.extend(
+			{
+				className: "leaflet-marker-photo",
+				html:
+					'<div style="background-image: url(' +
+					cluster.getAllChildMarkers()[0].photo.thumbnail +
+					');"></div>​<b>' +
+					cluster.getChildCount() +
+					"</b>",
 			},
-
-			initialize: function (options: any) {
-				options = L.Util.setOptions(this, options);
-				// @ts-expect-error initialize does exists
-				L.MarkerClusterGroup.prototype.initialize.call(this);
-				this._photos = options.featureGroup(null, options);
-			},
-
-			add: function (photos: any) {
-				this.addLayer(this._photos.addLayers(photos));
-				return this;
-			},
-
-			clear: function () {
-				this._photos.clearLayers();
-				this.clearLayers();
-			},
-
-			// Real `L.Marker` instances `createMarker()` built for the photos
-			// passed to `add()` - `add()`/`addLayers()` only return `this`, so a
-			// caller that needs to mutate a specific marker afterwards (e.g.
-			// swapping in a lazily-resolved thumbnail once it loads) has no
-			// other way to get a handle back to it.
-			getPhotoMarkers: function () {
-				return this._photos.getLayers();
-			},
-		});
-	}
-	return Cluster;
+			this.icon,
+		),
+	);
 }
 
-const clusterFunc = function (options: any) {
-	return new (getCluster())(options);
+class PhotoClusterGroup extends MarkerClusterGroup {
+	private photos: any;
+
+	constructor(options?: any) {
+		super({
+			maxClusterRadius: 100,
+			showCoverageOnHover: false,
+			// Clustering animations stay off, as they were on
+			// leaflet.markercluster@1.5.3, whose animated add/remove path
+			// crashed on leaflet@1.9.4 ("Cannot read properties of null
+			// (reading '_latLngToNewLayerPoint')"). 2.x supports Leaflet 1.9,
+			// so this can be turned on once the animations are checked on
+			// both map views.
+			animate: false,
+			iconCreateFunction: photoClusterIcon,
+			icon: {
+				iconSize: new L.Point(40, 40),
+			},
+			...options,
+		});
+		this.photos = photosLayerFunc(null, this.options);
+	}
+
+	add(photos: any): this {
+		this.addLayer(this.photos.addLayers(photos));
+		return this;
+	}
+
+	clear(): void {
+		this.photos.clearLayers();
+		this.clearLayers();
+	}
+
+	// Real `L.Marker` instances `createMarker()` built for the photos
+	// passed to `add()` - `add()`/`addLayers()` only return `this`, so a
+	// caller that needs to mutate a specific marker afterwards (e.g.
+	// swapping in a lazily-resolved thumbnail once it loads) has no
+	// other way to get a handle back to it.
+	getPhotoMarkers(): L.Marker[] {
+		return this.photos.getLayers();
+	}
+}
+
+// Callers type the returned layer loosely (`ref<unknown>`), so keep it `any`.
+const clusterFunc = function (options?: any): any {
+	return new PhotoClusterGroup(options);
 };
 
 export { photosLayerFunc, clusterFunc };

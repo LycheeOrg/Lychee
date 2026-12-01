@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 class ResolveConfigs
 {
-	public function handle(Request $request, \Closure $next)
+	public function handle(Request $request, \Closure $next): mixed
 	{
 		$config = resolve(ConfigManager::class);
 

@@ -19,7 +19,7 @@ class FullTreeUpdateRequest extends BaseApiRequest
 	/**
 	 * @var array<int,array{id:string,_lft:int,_rgt:int,parent_id:string|null}>
 	 */
-	private array $albums;
+	public protected(set) array $albums;
 
 	/**
 	 * {@inheritDoc}
@@ -46,13 +46,5 @@ class FullTreeUpdateRequest extends BaseApiRequest
 		array $files,
 	): void {
 		$this->albums = $values['albums'];
-	}
-
-	/**
-	 * @return array<int,array{id:string,_lft:int,_rgt:int,parent_id:string|null}>
-	 */
-	public function albums(): array
-	{
-		return $this->albums;
 	}
 }

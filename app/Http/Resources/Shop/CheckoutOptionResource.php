@@ -21,6 +21,7 @@ class CheckoutOptionResource extends Data
 	public bool $is_offline;
 	public string $terms_url;
 	public string $privacy_url;
+	/** @var \App\Enum\OmnipayProviderType[] */
 	#[LiteralTypeScriptType('App.Enum.OmnipayProviderType[]')]
 	public array $payment_providers = [];
 	public string $mollie_profile_id;

@@ -29,21 +29,11 @@ class GetFaceQueueRequest extends BaseApiRequest
 	public const CLUSTER_LABEL_ATTRIBUTE = 'cluster_label';
 	public const SEEN_ATTRIBUTE = 'seen';
 
-	private ?int $cluster_label = null;
-	private int $seen = 0;
-
-	public function clusterLabel(): ?int
-	{
-		return $this->cluster_label;
-	}
-
+	public protected(set) ?int $cluster_label = null;
 	/**
 	 * Faces of the session the server still lists, read again on refetch (Q-093-14).
 	 */
-	public function seen(): int
-	{
-		return $this->seen;
-	}
+	public protected(set) int $seen = 0;
 
 	/**
 	 * {@inheritDoc}

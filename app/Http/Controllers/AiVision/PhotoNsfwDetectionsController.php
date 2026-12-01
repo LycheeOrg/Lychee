@@ -21,6 +21,6 @@ class PhotoNsfwDetectionsController extends Controller
 	 */
 	public function show(GetPhotoNsfwDetectionsRequest $request, string $id): PhotoNsfwDetectionsResource
 	{
-		return new PhotoNsfwDetectionsResource($request->photo());
+		return new PhotoNsfwDetectionsResource($request->photo);
 	}
 }

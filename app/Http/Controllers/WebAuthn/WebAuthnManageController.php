@@ -48,7 +48,7 @@ class WebAuthnManageController extends Controller
 		/** @var \App\Models\User $user */
 		$user = Auth::user() ?? throw new UnauthenticatedException();
 
-		$user->webAuthnCredentials()->where('id', $request->getId())->delete();
+		$user->webAuthnCredentials()->where('id', $request->id)->delete();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);
 	}
@@ -62,8 +62,8 @@ class WebAuthnManageController extends Controller
 	 */
 	public function edit(EditCredentialRequest $request): void
 	{
-		$credential = $request->getCredential();
-		$credential->alias = $request->getAlias();
+		$credential = $request->credential;
+		$credential->alias = $request->alias;
 		$credential->save();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);

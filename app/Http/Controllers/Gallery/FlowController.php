@@ -22,7 +22,7 @@ class FlowController extends Controller
 	 *
 	 * @param FlowRequest $request
 	 */
-	public function __invoke(FlowRequest $request, Flow $flow)
+	public function __invoke(FlowRequest $request, Flow $flow): FlowResource
 	{
 		$pagination_limit = $request->configs()->getValueAsInt('flow_max_items');
 		$album_results = $flow->do()->paginate($pagination_limit);

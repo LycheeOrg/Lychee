@@ -15,23 +15,26 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanMovePhotosTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
-use App\Http\Requests\Traits\HasFromAlbumTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Album;
 use App\Models\Extensions\BaseAlbum;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class MovePhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum, HasFromAlbum
 {
-	use HasPhotosTrait;
-	use HasAlbumTrait;
-	use HasFromAlbumTrait;
 	use AuthorizeCanMovePhotosTrait;
+
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
+
+	public protected(set) ?Album $album = null;
+	public protected(set) ?AbstractAlbum $from_album = null;
 
 	/**
 	 * {@inheritDoc}
@@ -40,7 +43,7 @@ class MovePhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum, H
 	{
 		// Photos leave from_album: its content must be movable (smart albums: upload privilege).
 		$can_move_from = $this->from_album instanceof BaseAlbum ?
-			Gate::check(AlbumPolicy::CAN_MOVE_CONTENT_ID, [AbstractAlbum::class, [$this->from_album->get_id()]]) :
+			Gate::check(AlbumPolicy::CAN_MOVE_CONTENT_ID, [AbstractAlbum::class, [$this->from_album->id]]) :
 			Gate::check(AlbumPolicy::CAN_MOVE, [AbstractAlbum::class, $this->from_album]);
 		if (!$can_move_from) {
 			return false;

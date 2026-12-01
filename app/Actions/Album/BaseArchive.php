@@ -218,7 +218,7 @@ abstract class BaseArchive
 			return;
 		}
 
-		$full_name_of_directory = $this->makeUnique($this->createValidTitle($album->get_title()), $used_dir_names);
+		$full_name_of_directory = $this->makeUnique($this->createValidTitle($album->title), $used_dir_names);
 		if ($full_name_of_parent !== '') {
 			$full_name_of_directory = $full_name_of_parent . '/' . $full_name_of_directory;
 		}
@@ -402,7 +402,7 @@ abstract class BaseArchive
 	private function createZipTitle(Collection $albums): string
 	{
 		return $albums->hasSole() ?
-			$this->createValidTitle($albums->first()->get_title()) :
+			$this->createValidTitle($albums->first()->title) :
 			'Albums';
 	}
 

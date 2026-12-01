@@ -43,7 +43,7 @@ class AlbumPersonController extends Controller
 	{
 		/** @var User|null $user */
 		$user = Auth::user();
-		$scope = $request->scope();
+		$scope = $request->scope;
 		$sorting = AlbumSortingCriterion::createDefault();
 
 		if (!$this->config_manager->getValueAsBool('ai_vision_face_enabled')) {

@@ -96,7 +96,7 @@ class BuildAlbumDataResource
 	}
 
 	/**
-	 * @param Collection<int,TRow> $rows
+	 * @param Collection<int,covariant TRow> $rows
 	 */
 	private function toResource(Collection $rows, ?User $user, ?BucketScheme $scheme): AlbumDataResource
 	{

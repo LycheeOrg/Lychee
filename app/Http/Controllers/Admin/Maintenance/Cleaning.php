@@ -36,7 +36,7 @@ class Cleaning extends Controller
 		}
 
 		$results = [];
-		foreach (new \DirectoryIterator($request->path()) as $file_info) {
+		foreach (new \DirectoryIterator($request->path) as $file_info) {
 			if ($file_info->isDot()) {
 				continue;
 			}
@@ -63,19 +63,19 @@ class Cleaning extends Controller
 	 */
 	public function check(CleaningRequest $request): CleaningState
 	{
-		$cleaning_state = new CleaningState($request->path(), false);
+		$cleaning_state = new CleaningState($request->path, false);
 
-		if (!is_dir($request->path())) {
+		if (!is_dir($request->path)) {
 			// @codeCoverageIgnoreStart
 			// This should not happen. path is very constrained by Lychee config.
-			Log::warning('directory ' . $request->path() . ' not found!');
+			Log::warning('directory ' . $request->path . ' not found!');
 			$cleaning_state->is_not_empty = false;
 
 			return $cleaning_state;
 			// @codeCoverageIgnoreEnd
 		}
 
-		if (!new \FilesystemIterator($request->path())->valid()) {
+		if (!new \FilesystemIterator($request->path)->valid()) {
 			// @codeCoverageIgnoreStart
 			// This should not happen. path is very constrained by Lychee config.
 			$cleaning_state->is_not_empty = false;
@@ -85,7 +85,7 @@ class Cleaning extends Controller
 		}
 
 		$files_found = false;
-		foreach (new \DirectoryIterator($request->path()) as $file_info) {
+		foreach (new \DirectoryIterator($request->path) as $file_info) {
 			if ($file_info->isDot()) {
 				continue;
 			}

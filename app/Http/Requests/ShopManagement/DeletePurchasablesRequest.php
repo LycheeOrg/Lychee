@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 
 class DeletePurchasablesRequest extends BaseApiRequest
 {
-	/** @var Collection<Purchasable> */
+	/** @var Collection<int,Purchasable> */
 	public Collection $purchasables;
 
 	/**

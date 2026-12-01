@@ -33,6 +33,7 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUnique
 	protected SizeVariant $variant;
 
 	// Deduplicate jobs for the same size variant for 1 hour
+	/** @var int */
 	public $uniqueFor = 3600;
 
 	/**

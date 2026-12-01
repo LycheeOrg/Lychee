@@ -21,12 +21,12 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 class SortingDecorator
 {
 	/**
-	 * @var Builder<TModelClass>
+	 * @var Builder<TModelClass>|Relation<TModelClass,*,*>
 	 */
 	protected Builder|Relation $base_builder;
 
 	/**
-	 * @param Builder<TModelClass> $base_builder
+	 * @param Builder<TModelClass>|Relation<TModelClass,*,*> $base_builder
 	 *
 	 * @return void
 	 */

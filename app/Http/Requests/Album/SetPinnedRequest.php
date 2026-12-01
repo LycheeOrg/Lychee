@@ -13,16 +13,16 @@ use App\Contracts\Http\Requests\HasIsPinned;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
-use App\Http\Requests\Traits\HasIsPinnedTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Gate;
 
 class SetPinnedRequest extends BaseApiRequest implements HasIsPinned, HasBaseAlbum
 {
-	use HasIsPinnedTrait;
-	use HasBaseAlbumTrait;
+	public protected(set) bool $is_pinned;
+
+	public protected(set) ?BaseAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

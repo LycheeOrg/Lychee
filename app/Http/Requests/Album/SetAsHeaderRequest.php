@@ -15,9 +15,6 @@ use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumTrait;
-use App\Http\Requests\Traits\HasCompactBooleanTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -28,9 +25,11 @@ use Illuminate\Validation\ValidationException;
 
 class SetAsHeaderRequest extends BaseApiRequest implements HasAlbum, HasPhoto, HasCompactBoolean
 {
-	use HasAlbumTrait;
-	use HasPhotoTrait;
-	use HasCompactBooleanTrait;
+	public protected(set) bool $is_compact;
+
+	public protected(set) ?Photo $photo = null;
+
+	public protected(set) ?Album $album = null;
 
 	public function authorize(): bool
 	{

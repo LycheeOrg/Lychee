@@ -30,6 +30,9 @@ class AlbumTagStrategy implements AlbumSearchTokenStrategy
 {
 	use EscapesLikeWildcards;
 
+	/**
+	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$value = $token->value;

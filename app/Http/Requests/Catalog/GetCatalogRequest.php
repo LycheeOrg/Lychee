@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
@@ -21,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 
 class GetCatalogRequest extends BaseApiRequest implements HasAlbum
 {
-	use HasAlbumTrait;
+	public protected(set) ?Album $album = null;
 
 	/**
 	 * {@inheritDoc}

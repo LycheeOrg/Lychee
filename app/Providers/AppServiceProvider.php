@@ -274,6 +274,8 @@ class AppServiceProvider extends ServiceProvider
 	}
 
 	/**
+	 * @param array<int|string,mixed> $bindings
+	 *
 	 * @codeCoverageIgnore
 	 */
 	private function logSQLStart(string $sql, array $bindings, Connection $connection): void

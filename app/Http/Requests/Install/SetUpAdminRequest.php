@@ -13,8 +13,6 @@ use App\Contracts\Http\Requests\HasUsername;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Exceptions\AdminUserAlreadySetException;
 use App\Http\Middleware\Checks\HasAdminUser;
-use App\Http\Requests\Traits\HasPasswordTrait;
-use App\Http\Requests\Traits\HasUsernameTrait;
 use App\Models\User;
 use App\Rules\PasswordRule;
 use App\Rules\UsernameRule;
@@ -22,8 +20,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SetUpAdminRequest extends FormRequest implements HasUsername, HasPassword
 {
-	use HasUsernameTrait;
-	use HasPasswordTrait;
+	public protected(set) string $username;
+	public protected(set) ?string $password = null;
 
 	protected $errorBag = 'errors';
 

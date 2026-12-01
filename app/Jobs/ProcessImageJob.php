@@ -94,8 +94,8 @@ class ProcessImageJob implements ShouldQueue
 			$album = $abstract_album;
 		}
 
-		$this->album_id = $album?->get_id();
-		$album_name = $album?->get_title() ?? __('gallery.smart_album.unsorted');
+		$this->album_id = $album?->id;
+		$album_name = $album->title ?? __('gallery.smart_album.unsorted');
 		$user = Auth::user();
 		$user_id = $user?->id;
 		$this->uploader_id = $user_id;

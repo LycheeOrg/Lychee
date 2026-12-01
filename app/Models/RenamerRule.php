@@ -95,7 +95,7 @@ class RenamerRule extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return RenamerRuleBuilder
+	 * @return RenamerRuleBuilder<RenamerRule>
 	 */
 	public function newEloquentBuilder($query): RenamerRuleBuilder
 	{

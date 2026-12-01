@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasTags
 {
 	/**
-	 * @return string[]
+	 * @var string[]
 	 */
-	public function tags(): array;
+	public array $tags { get; }
 }

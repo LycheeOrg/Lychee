@@ -64,6 +64,9 @@ class FixTree extends Command
 		return 0;
 	}
 
+	/**
+	 * @param AlbumBuilder<Album> $query
+	 */
 	private function fix(AlbumBuilder $query, int $total_errors): void
 	{
 		$this->line('Found ' . $total_errors . ' errors.');

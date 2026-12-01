@@ -16,11 +16,6 @@ use App\Contracts\Http\Requests\HasUsername;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\UserUploadTrustLevel;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasNoteTrait;
-use App\Http\Requests\Traits\HasPasswordTrait;
-use App\Http\Requests\Traits\HasQuotaKBTrait;
-use App\Http\Requests\Traits\HasUsernameTrait;
-use App\Http\Requests\Traits\HasUserTrait;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Rules\BooleanRequireSupportRule;
@@ -36,19 +31,27 @@ use Illuminate\Validation\Rules\Enum;
 
 class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasPassword, HasUser, HasQuotaKB, HasNote
 {
-	use HasUsernameTrait;
-	use HasPasswordTrait;
-	use HasUserTrait;
-	use HasQuotaKBTrait;
-	use HasNoteTrait;
+	public protected(set) string $username;
+	public protected(set) ?string $password = null;
 
-	protected bool $may_upload = false;
-	protected bool $may_share = false;
-	protected bool $may_edit = false;
-	protected bool $may_edit_own_settings = false;
-	protected bool $may_administrate = false;
-	protected ?UserUploadTrustLevel $upload_trust_level = null;
-	protected ?string $server_path = null;
+	/**
+	 * @var User
+	 */
+	public protected(set) User $user2;
+
+	/**
+	 * @var ?int
+	 */
+	public protected(set) ?int $quota_kb;
+	public protected(set) ?string $note = null;
+
+	public protected(set) bool $may_upload = false;
+	public protected(set) bool $may_share = false;
+	public protected(set) bool $may_edit = false;
+	public protected(set) bool $may_edit_own_settings = false;
+	public protected(set) bool $may_administrate = false;
+	public protected(set) ?UserUploadTrustLevel $upload_trust_level = null;
+	public protected(set) ?string $server_path = null;
 
 	/**
 	 * {@inheritDoc}
@@ -112,40 +115,5 @@ class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasP
 		$this->server_path = Gate::check(UserPolicy::CAN_EDIT_SERVER_PATH, [User::class])
 			? ServerPathRule::normalise($values[RequestAttribute::SERVER_PATH_ATTRIBUTE] ?? null)
 			: $this->user2->server_path;
-	}
-
-	public function mayUpload(): bool
-	{
-		return $this->may_upload;
-	}
-
-	public function mayShare(): bool
-	{
-		return $this->may_share;
-	}
-
-	public function mayEdit(): bool
-	{
-		return $this->may_edit;
-	}
-
-	public function mayEditOwnSettings(): bool
-	{
-		return $this->may_edit_own_settings;
-	}
-
-	public function mayAdministrate(): bool
-	{
-		return $this->may_administrate;
-	}
-
-	public function uploadTrustLevel(): ?UserUploadTrustLevel
-	{
-		return $this->upload_trust_level;
-	}
-
-	public function serverPath(): ?string
-	{
-		return $this->server_path;
 	}
 }

@@ -54,6 +54,8 @@ class PurchasablePrice extends Model
 
 	/**
 	 * Get the purchasable item this price belongs to.
+	 *
+	 * @return BelongsTo<Purchasable,$this>
 	 */
 	public function purchasable(): BelongsTo
 	{

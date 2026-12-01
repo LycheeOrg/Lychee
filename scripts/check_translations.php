@@ -11,6 +11,11 @@
  * Translation Key Validation Script
  * Checks that all translation keys exist across all language files.
  */
+/**
+ * @param array<array-key,mixed> $array
+ *
+ * @return array<int,string> the dotted keys of every leaf
+ */
 function getKeys(array $array, string $prefix = ''): array
 {
 	$keys = [];
@@ -26,6 +31,11 @@ function getKeys(array $array, string $prefix = ''): array
 	return $keys;
 }
 
+/**
+ * @param string[] $languages
+ *
+ * @return string[] report lines
+ */
 function checkFile(string $filename, array $languages, string $lang_dir): array
 {
 	$en_file = $lang_dir . '/en/' . $filename;

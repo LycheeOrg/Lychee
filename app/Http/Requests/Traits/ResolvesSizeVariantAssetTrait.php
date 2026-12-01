@@ -34,6 +34,15 @@ trait ResolvesSizeVariantAssetTrait
 
 	protected ?string $mac = null;
 
+	/**
+	 * Set to true only when a required temporary-link signature is absent,
+	 * malformed, invalid, expired, or in the future (FR-056-04's failure
+	 * path) — i.e. when the caller failed to authenticate at all, as opposed
+	 * to authenticating but being denied by PhotoPolicy.
+	 * Drives the request's `failedAuthorization()` 401-vs-403 choice
+	 * (FR-056-05), since the inherited `Auth::check()`-based mechanism
+	 * cannot express this endpoint's required mapping.
+	 */
 	protected bool $signature_check_failed = false;
 
 	/**

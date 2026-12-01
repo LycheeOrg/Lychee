@@ -14,7 +14,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Http\Resources\Editable\UploadMetaResource;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
@@ -30,17 +29,18 @@ use Illuminate\Support\Facades\Gate;
 
 class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) ?AbstractAlbum $album = null;
 
 	protected ?int $file_last_modified_time;
 	// protected UploadedFile $file;
-	protected UploadedFile $file_chunk;
-	protected UploadMetaResource $meta;
+	public protected(set) UploadedFile $file_chunk;
+	public protected(set) UploadMetaResource $meta;
 	protected int $file_size;
-	protected ?bool $apply_watermark = null;
-	protected ?string $title = null;
-	protected ?string $description = null;
+	public protected(set) ?bool $apply_watermark = null;
+	public protected(set) ?string $title = null;
+	public protected(set) ?string $description = null;
 	private ?ChunkSequenceRule $chunk_sequence_rule = null;
 
 	/**
@@ -130,33 +130,8 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 		$this->description = $values[RequestAttribute::DESCRIPTION_ATTRIBUTE] ?? null;
 	}
 
-	public function uploaded_file_chunk(): UploadedFile
-	{
-		return $this->file_chunk;
-	}
-
 	public function file_last_modified_time(): ?int
 	{
 		return $this->file_last_modified_time !== null ? intval($this->file_last_modified_time / 1000) : null;
-	}
-
-	public function meta(): UploadMetaResource
-	{
-		return $this->meta;
-	}
-
-	public function apply_watermark(): ?bool
-	{
-		return $this->apply_watermark;
-	}
-
-	public function title(): ?string
-	{
-		return $this->title;
-	}
-
-	public function description(): ?string
-	{
-		return $this->description;
 	}
 }

@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 
 class CreateThumbsRequest extends BaseApiRequest
 {
-	private SizeVariantType $kind;
+	public protected(set) SizeVariantType $kind;
 
 	public function rules(): array
 	{
@@ -46,10 +46,5 @@ class CreateThumbsRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		return Gate::check(SettingsPolicy::CAN_EDIT, Configs::class);
-	}
-
-	public function kind(): SizeVariantType
-	{
-		return $this->kind;
 	}
 }

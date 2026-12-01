@@ -13,19 +13,18 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasIsAndTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\TitleRule;
 use Illuminate\Support\Facades\Gate;
 
 class AddPersonAlbumRequest extends BaseApiRequest implements HasTitle, HasIsAnd
 {
-	use HasTitleTrait;
-	use HasIsAndTrait;
+	public protected(set) bool $is_and;
+
+	public protected(set) ?string $title = null;
 
 	/** @var string[] */
-	protected array $person_ids = [];
+	public protected(set) array $person_ids = [];
 
 	/**
 	 * {@inheritDoc}
@@ -57,13 +56,5 @@ class AddPersonAlbumRequest extends BaseApiRequest implements HasTitle, HasIsAnd
 		$this->title = $values[RequestAttribute::TITLE_ATTRIBUTE];
 		$this->person_ids = $values['persons'];
 		$this->is_and = static::toBoolean($values[RequestAttribute::IS_AND_ATTRIBUTE]);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function personIds(): array
-	{
-		return $this->person_ids;
 	}
 }

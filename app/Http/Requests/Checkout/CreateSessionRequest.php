@@ -35,7 +35,7 @@ class CreateSessionRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order !== null && $this->order->canCheckout();
+		return $this->basket !== null && $this->basket->canCheckout();
 	}
 
 	public function rules(): array

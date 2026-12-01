@@ -13,8 +13,6 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -28,8 +26,15 @@ use Illuminate\Validation\Rule;
  */
 class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlbumIds
 {
-	use HasPhotoIdsTrait;
-	use HasAlbumIdsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	public string $album_id = '';
 	public string $target = 'photos';
@@ -44,12 +49,12 @@ class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlb
 	public function authorize(): bool
 	{
 		// If explicit photo/album IDs are provided (context menu path), authorize those
-		if (count($this->photoIds()) > 0) {
-			return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photoIds()]);
+		if (count($this->photo_ids) > 0) {
+			return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photo_ids]);
 		}
 
-		if (count($this->albumIds()) > 0) {
-			return Gate::check(AlbumPolicy::CAN_EDIT_ID, [AbstractAlbum::class, $this->albumIds()]);
+		if (count($this->album_ids) > 0) {
+			return Gate::check(AlbumPolicy::CAN_EDIT_ID, [AbstractAlbum::class, $this->album_ids]);
 		}
 
 		// Otherwise, authorize via album_id (hero button path)

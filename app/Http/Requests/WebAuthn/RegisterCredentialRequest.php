@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 class RegisterCredentialRequest extends BaseApiRequest
 {
 	/** @var array<string,mixed> */
-	private array $public_key_credential;
+	public protected(set) array $public_key_credential;
 
 	/**
 	 * {@inheritDoc}
@@ -51,13 +51,5 @@ class RegisterCredentialRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->public_key_credential = $values;
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	public function publicKeyCredential(): array
-	{
-		return $this->public_key_credential;
 	}
 }

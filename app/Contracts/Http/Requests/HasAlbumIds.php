@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasAlbumIds
 {
 	/**
-	 * @return string[]
+	 * @var string[]
 	 */
-	public function albumIds(): array;
+	public array $album_ids { get; }
 }

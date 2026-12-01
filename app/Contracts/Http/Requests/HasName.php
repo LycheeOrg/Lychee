@@ -10,5 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasName
 {
-	public function name(): string;
+	public string $name { get; }
 }

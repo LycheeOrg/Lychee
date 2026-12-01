@@ -103,7 +103,7 @@ class QueryLiveMetrics
 	}
 
 	/**
-	 * @param Collection<int,TRow> $rows
+	 * @param Collection<int,covariant TRow> $rows
 	 */
 	private function toResource(Collection $rows, bool $is_truncated): LiveMetricsListResource
 	{

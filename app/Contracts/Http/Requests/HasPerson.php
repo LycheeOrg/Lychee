@@ -12,5 +12,5 @@ use App\Models\Person;
 
 interface HasPerson
 {
-	public function person(): Person;
+	public Person $person { get; }
 }

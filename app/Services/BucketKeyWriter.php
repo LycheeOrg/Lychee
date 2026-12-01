@@ -66,8 +66,8 @@ final class BucketKeyWriter
 	/**
 	 * Rewrites the key of every album `$scope` selects (on `albums as a`).
 	 *
-	 * @param \Closure(Builder):mixed                    $scope    restricts `albums as a`
-	 * @param \Closure(Collection<int,object>):void|null $on_chunk called after each written chunk
+	 * @param \Closure(Builder):mixed                              $scope    restricts `albums as a`
+	 * @param \Closure(Collection<int,covariant object>):void|null $on_chunk called after each written chunk
 	 *
 	 * @return int rows processed
 	 */

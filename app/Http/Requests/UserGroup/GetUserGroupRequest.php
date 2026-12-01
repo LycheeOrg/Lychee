@@ -11,14 +11,13 @@ namespace App\Http\Requests\UserGroup;
 use App\Contracts\Http\Requests\HasUserGroup;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasUserGroupTrait;
 use App\Models\UserGroup;
 use App\Policies\UserGroupPolicy;
 use Illuminate\Support\Facades\Gate;
 
 class GetUserGroupRequest extends BaseApiRequest implements HasUserGroup
 {
-	use HasUserGroupTrait;
+	public protected(set) UserGroup $user_group;
 
 	public function authorize(): bool
 	{

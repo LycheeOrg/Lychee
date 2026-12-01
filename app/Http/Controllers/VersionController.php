@@ -92,6 +92,8 @@ class VersionController extends Controller
 	/**
 	 * Convert the changelogs from the response to an array of ChangeLogInfo.
 	 * We separate the logic in order to properly test the expected behavior.
+	 *
+	 * @return ChangeLogInfo[]
 	 */
 	protected function convert(string $response): array
 	{

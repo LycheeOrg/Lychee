@@ -29,6 +29,7 @@ class StandaloneDTO implements PhotoDTO
 	public FlysystemFile $target_file;
 	public StreamStats|null $stream_stat;
 	public FlysystemFile|null $backup_file = null;
+	/** @var Collection<int,\App\Models\Tag> */
 	public Collection $tags;
 
 	// If the uploaded file is a RAW format, this holds the original (untouched) source file

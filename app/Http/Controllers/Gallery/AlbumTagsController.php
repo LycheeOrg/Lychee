@@ -34,7 +34,7 @@ class AlbumTagsController extends Controller
 	 */
 	public function get(AlbumTagsRequest $request): array
 	{
-		$album = $request->album();
+		$album = $request->album;
 
 		$tags = $this->getTagsForAlbum($album);
 

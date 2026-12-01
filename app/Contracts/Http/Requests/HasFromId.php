@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasFromId
 {
 	/**
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function from_id(): ?string;
+	public ?string $from_id { get; }
 }

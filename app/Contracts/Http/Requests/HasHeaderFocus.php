@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasHeaderFocus
 {
 	/**
-	 * @return array{x:string,y:string}|null
+	 * @var array{x:string,y:string}|null
 	 */
-	public function headerPhotoFocus(): ?array;
+	public ?array $header_photo_focus { get; }
 }

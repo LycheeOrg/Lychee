@@ -28,7 +28,7 @@ class PaginatedPersonsResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<\App\Models\Person> $paginated_persons
+	 * @param ?LengthAwarePaginator<int,\App\Models\Person> $paginated_persons
 	 */
 	public function __construct(?LengthAwarePaginator $paginated_persons)
 	{
