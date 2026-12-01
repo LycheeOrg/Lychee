@@ -9,11 +9,13 @@
 namespace App\Services;
 
 use App\DTO\UrlValidatedDTO;
+use App\Exceptions\Internal\LycheeInvalidArgumentException;
 use App\Repositories\ConfigManager;
 use Safe\Exceptions\NetworkException;
 use Safe\Exceptions\UrlException;
 use function Safe\inet_ntop;
 use function Safe\inet_pton;
+use function Safe\long2ip;
 use function Safe\parse_url;
 use function Safe\preg_match;
 
@@ -97,17 +99,14 @@ class UrlValidation
 			);
 		}
 
-		// HTTP clients read a host whose last label is a number as an IPv4 address, without asking DNS,
-		// and each client accepts different notations (2130706433, 127.1, 0x7f.0.0.1, 0177.0.0.1).
-		// Only the standard dotted-decimal form leaves no doubt about the address that will be used.
-		if ($this->endsInANumber($host) && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+		try {
+			$resolved_ips = $this->resolveHostToIPs($host);
+		} catch (LycheeInvalidArgumentException $e) {
 			return UrlValidatedDTO::fromError(
 				url: $value,
-				error: 'must use a host name or a standard IP address.',
+				error: $e->getMessage(),
 			);
 		}
-
-		$resolved_ips = $this->resolveHostToIPs($host);
 
 		if (
 			$this->config_manager->getValueAsBool('import_via_url_forbidden_local_ip') &&
@@ -160,6 +159,16 @@ class UrlValidation
 		// Remove last dot if exists
 		$host = rtrim($host, '.');
 
+		$hex = $this->octalHexToIp($host);
+		if ($hex !== null) {
+			return [$hex];
+		}
+
+		$ip = $this->stringToIp($host);
+		if ($ip !== null) {
+			return [$ip];
+		}
+
 		$ips = [];
 
 		try {
@@ -186,25 +195,136 @@ class UrlValidation
 		return $ips;
 	}
 
-	/**
-	 * Whether the last label of the host is a number, which makes HTTP clients read the
-	 * whole host as an IPv4 address (WHATWG URL "ends in a number" rule).
-	 *
-	 * A single trailing dot is ignored, so "127.1." ends in a number too. IPv6 literals
-	 * keep their brackets and never match.
-	 *
-	 * @param string $host
-	 *
-	 * @return bool
-	 */
-	private function endsInANumber(string $host): bool
+	private function octalHexToIp(string $ip_number): ?string
 	{
-		$labels = explode('.', $host);
-		if (count($labels) > 1 && end($labels) === '') {
-			array_pop($labels);
+		if (!str_contains($ip_number, '.')) {
+			return null;
 		}
 
-		return preg_match('/^([0-9]+|0[xX][0-9a-fA-F]*)$/', (string) end($labels)) === 1;
+		// Validate that this is Maybe an ip: it contains only digits, x, and dots.
+		// Goal is to weed out things like 0day.de
+		if (preg_match('/^(0[xX][0-9a-fA-F]+|[0-9]+)(\.(0[xX][0-9a-fA-F]+|[0-9]+)){0,3}$/', $ip_number) !== 1) {
+			return null;
+		}
+
+		$ip_number = explode('.', $ip_number);
+		$ip = [];
+		foreach ($ip_number as $ip_part) {
+			if ($this->validateHex($ip_part)) {
+				$ip_part = hexdec($ip_part);
+			}
+			if ($this->validateOctal($ip_part)) {
+				$ip_part = octdec($ip_part);
+			}
+			$ip[] = $ip_part;
+		}
+
+		return implode('.', $ip);
+	}
+
+	/**
+	 * Validate that this is a correct hex number.
+	 *
+	 * @param string $ip_part
+	 *
+	 * @return bool
+	 *
+	 * @throws LycheeInvalidArgumentException
+	 */
+	private function validateHex(string $ip_part): bool
+	{
+		if (!str_starts_with($ip_part, '0x') && !str_starts_with($ip_part, '0X')) {
+			return false;
+		}
+		if (ctype_xdigit(substr($ip_part, 2))) {
+			return true;
+		}
+		throw new LycheeInvalidArgumentException("Invalid hexadecimal IP part: $ip_part");
+	}
+
+	/**
+	 * Validate that this is a correct octal number.
+	 *
+	 * @param string $ip_part
+	 *
+	 * @return bool
+	 *
+	 * @throws LycheeInvalidArgumentException
+	 */
+	private function validateOctal(string $ip_part): bool
+	{
+		if ($ip_part === '0') {
+			return true;
+		}
+		if (!str_starts_with($ip_part, '0')) {
+			return false;
+		}
+		if (ctype_digit(substr($ip_part, 1)) && !(str_contains($ip_part, '8') || str_contains($ip_part, '9'))) {
+			return true;
+		}
+		throw new LycheeInvalidArgumentException("Invalid octal IP part: $ip_part");
+	}
+
+	/**
+	 * Convert a string full of numbers into it's IP equivalent.
+	 *
+	 * @param string $ip_number
+	 *
+	 * @return string|null null when the host is not a single IP number
+	 *
+	 * @throws LycheeInvalidArgumentException when the number is not a valid IPv4 address
+	 */
+	private function stringToIp(string $ip_number): ?string
+	{
+		// Skip if the IP number contains dots, as it's not a single numeric IP.
+		if (str_contains($ip_number, '.')) {
+			return null;
+		}
+
+		// Handle hexadecimal IP numbers, e.g. "0x7f000001" for 127.0.0.1.
+		if ($this->validateHex($ip_number)) {
+			$ip_number = hexdec($ip_number);
+		}
+
+		// Handle octal IP numbers e.g. 0177.0.0.1
+		if ($this->validateOctal($ip_number)) {
+			$ip_number = octdec($ip_number);
+		}
+
+		// Only plain decimal digits are an IP number. is_numeric() would also accept exponent
+		// notation such as "1e270000001", which HTTP clients treat as a host name: it must go to DNS.
+		if (is_string($ip_number) && !ctype_digit($ip_number)) {
+			return null;
+		}
+
+		// An IPv4 address holds 32 bits. A larger number would wrap around in long2ip() on 64-bit PHP
+		// and fail the conversion on 32-bit PHP, so the two would disagree: reject it on both.
+		if ((float) $ip_number > 4294967295) {
+			throw new LycheeInvalidArgumentException("Invalid IP number: $ip_number");
+		}
+
+		// 32 bit integer architecture work around.
+		if (PHP_INT_SIZE === 4) {
+			// `decbin()` takes a native int, which cannot hold addresses above 127.255.255.255 here.
+			$bin_str = sprintf('%032s', base_convert((string) $ip_number, 10, 2));
+			if (strlen($bin_str) !== 32) {
+				// Not a valid 32-bit binary string.
+				return null;
+			}
+
+			$ip_arr = [];
+			for ($i = 0; $i < 4; $i++) {
+				$ip_arr[] = bindec(substr($bin_str, $i * 8, 8));
+			}
+
+			return implode('.', $ip_arr);
+		}
+
+		try {
+			return long2ip($ip_number);
+		} catch (\ErrorException) {
+			return null;
+		}
 	}
 
 	/**

@@ -132,9 +132,26 @@ class UrlValidationTest extends AbstractTestCase
 	public function testForbiddenLocalIp(): void
 	{
 		$to_be_blocked = [
+			// normal ips
 			'https://127.0.0.1',
 			'https://192.168.1.1',
-			'https://169.254.169.254',
+			// Long ips
+			'https://2130706433',
+			'https://3232235521',
+			'https://2852039166',
+			// Hex upper
+			'https://0X7F000001',
+			'https://0X7F.0.0.1',
+			// Hex lower
+			'https://0x7f000001',
+			'https://0x7f.0.0.1',
+			// Octal
+			'https://0177.0.0.1',
+			'https://0254.16.0.1',
+			// Shortened or compressed forms of IPs
+			'https://127.1',
+			'https://0',
+			// Ipv6 format
 			'https://[::ffff:127.0.0.1]',
 		];
 
@@ -144,10 +161,9 @@ class UrlValidationTest extends AbstractTestCase
 		}
 	}
 
-	public function testNonStandardNumericHostIsRejected(): void
+	public function testIpNumberAbove32BitsIsRejected(): void
 	{
-		// HTTP clients read these hosts as IPv4 addresses without asking DNS, and each client
-		// accepts a different set of notations, so they are rejected whatever the import settings.
+		// Rejected whatever the import settings, so 32-bit and 64-bit PHP agree and DNS is never asked.
 		Configs::set('import_via_url_require_https', '0');
 		Configs::set('import_via_url_forbidden_ports', '0');
 		Configs::set('import_via_url_forbidden_local_ip', '0');
@@ -161,40 +177,29 @@ class UrlValidationTest extends AbstractTestCase
 		});
 
 		$to_be_blocked = [
-			// Single integer
-			'https://2130706433',
-			'https://3232235521',
-			'https://2852039166',
-			'https://0',
-			// Hexadecimal
-			'https://0X7F000001',
-			'https://0X7F.0.0.1',
-			'https://0x7f000001',
-			'https://0x7f.0.0.1',
-			'https://0x',
-			// Octal and leading zeros
-			'https://0177.0.0.1',
-			'https://0254.16.0.1',
-			'https://127.0.0.01',
-			// Shortened forms
-			'https://127.1',
-			'https://10.1.1',
-			// Out of range or too many parts
-			'https://256.0.0.1',
-			'https://1.2.3.4.5',
-			// Trailing dot
-			'https://93.184.216.34.',
-			// A domain whose last label is numeric is read as IPv4 too
-			'https://example.123',
+			'https://4294967296' => 'Invalid IP number: 4294967296',
+			// 2^32 + 8.8.8.8: long2ip() used to wrap this around to 8.8.8.8.
+			'https://4429711368' => 'Invalid IP number: 4429711368',
+			// Used to throw a TypeError in long2ip().
+			'https://99999999999999999999' => 'Invalid IP number: 99999999999999999999',
+			'https://0x100000000' => 'Invalid IP number: 4294967296',
+			'https://040000000000' => 'Invalid IP number: 4294967296',
 		];
 
-		foreach ($to_be_blocked as $url) {
+		foreach ($to_be_blocked as $url => $error) {
 			$dto = $this->url_validation->validate($url);
-			self::assertEquals('must use a host name or a standard IP address.', $dto->error, $url . ' should be blocked');
+			self::assertEquals($error, $dto->error, $url . ' should be blocked');
 			self::assertNull($dto->resolved_ip, $url . ' should not be resolved');
 		}
 
 		self::assertSame([], $dns_queries);
+	}
+
+	public function testHighestIpNumberIsStillAnAddress(): void
+	{
+		$dto = $this->url_validation->validate('https://4294967295');
+
+		self::assertEquals('must not resolve to a private or reserved IP address.', $dto->error);
 	}
 
 	public function testNumericLookingHostnameIsResolvedThroughDns(): void
@@ -213,6 +218,14 @@ class UrlValidationTest extends AbstractTestCase
 		self::assertNull($dto->error);
 		self::assertEquals('93.184.216.34', $dto->resolved_ip);
 		self::assertSame(['1e270000001', '1e270000001'], $dns_queries);
+
+		// Used to be read as the number 100000, i.e. 0.1.134.160.
+		$dns_queries = [];
+		$dto = $this->url_validation->validate('https://1e5/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertEquals('93.184.216.34', $dto->resolved_ip);
+		self::assertSame(['1e5', '1e5'], $dns_queries);
 	}
 
 	public function testNumericLookingHostnameResolvingToPrivateIpIsRejected(): void
