@@ -24,8 +24,7 @@ if [ -n "${ADMIN_USER:-}" ]; then
     fi
 
     echo "🚀 Creating admin account for user: ${ADMIN_USER}"
-    # Pass the password via environment (not argv) so it is not visible in the process list
-    LYCHEE_CREATE_USER_PASSWORD="${value}" php artisan lychee:create_user "${ADMIN_USER}"
+    php artisan lychee:create_user "${ADMIN_USER}" "${value}"
 
     # Clear sensitive variables
     unset value
