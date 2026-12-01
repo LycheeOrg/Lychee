@@ -25,12 +25,15 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Enum;
 
+/**
+ * @implements HasAlbums<Album>
+ */
 class PurchasableAlbumRequest extends BaseApiRequest implements HasAlbums, HasDescription
 {
 	public protected(set) ?string $description = null;
 
 	/**
-	 * @var Collection<int,\App\Contracts\Models\AbstractAlbum>
+	 * @var Collection<int,Album>
 	 */
 	public protected(set) Collection $albums;
 

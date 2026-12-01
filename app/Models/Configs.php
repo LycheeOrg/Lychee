@@ -80,7 +80,7 @@ class Configs extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return ConfigsBuilder
+	 * @return ConfigsBuilder<Configs>
 	 */
 	public function newEloquentBuilder($query): ConfigsBuilder
 	{

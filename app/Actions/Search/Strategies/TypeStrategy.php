@@ -23,6 +23,9 @@ class TypeStrategy implements PhotoSearchTokenStrategy
 {
 	use EscapesLikeWildcards;
 
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$escaped = $this->escapeLike($token->value);

@@ -24,10 +24,12 @@ class BatchFaceRequest extends BaseApiRequest
 {
 	use AuthorizePhotosBelongToAlbumTrait;
 
+	/** @var string[] */
 	public array $face_ids = [];
 	public string $action;
 	public ?string $person_id = null;
 	public ?string $new_person_name = null;
+	/** @var string[] */
 	public array $photo_ids = [];
 	private ?Album $album = null;
 

@@ -67,6 +67,9 @@ class AssertIdentifierIsUnambiguous
 		}
 	}
 
+	/**
+	 * @return UserBuilder<User>
+	 */
 	private function otherUsers(?int $user_id): UserBuilder
 	{
 		$query = User::query();

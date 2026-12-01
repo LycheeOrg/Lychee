@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 return new class() extends Migration {
 	public const CAT = 'gestures';
 
+	/**
+	 * @return array<int,array{key:string,value:string,is_secret:bool,cat:string,type_range:string,description:string,details?:string,order?:int,not_on_docker?:bool,is_expert?:bool,level?:int}>
+	 */
 	private function getConfigs(): array
 	{
 		return [

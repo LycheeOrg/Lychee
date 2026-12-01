@@ -20,9 +20,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class UserFactory extends Factory
 {
-	protected $name_generated = [];
-	protected $email_generated = [];
-
 	/**
 	 * The name of the factory's corresponding model.
 	 *
@@ -56,10 +53,8 @@ class UserFactory extends Factory
 
 	/**
 	 * Indicate that user is Admin.
-	 *
-	 * @return Factory
 	 */
-	public function may_administrate(): Factory
+	public function may_administrate(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -70,10 +65,8 @@ class UserFactory extends Factory
 
 	/**
 	 * Indicate that the user has upload rights, hence share and edit rights (FR-118-22).
-	 *
-	 * @return Factory
 	 */
-	public function may_upload(): Factory
+	public function may_upload(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -86,10 +79,8 @@ class UserFactory extends Factory
 
 	/**
 	 * Indicate that the user may share their albums (Feature 118).
-	 *
-	 * @return Factory
 	 */
-	public function may_share(): Factory
+	public function may_share(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -100,10 +91,8 @@ class UserFactory extends Factory
 
 	/**
 	 * Indicate that the user may edit their own content (Feature 118).
-	 *
-	 * @return Factory
 	 */
-	public function may_edit(): Factory
+	public function may_edit(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -114,10 +103,8 @@ class UserFactory extends Factory
 
 	/**
 	 * Indicates the user is locked.
-	 *
-	 * @return Factory
 	 */
-	public function locked(): Factory
+	public function locked(): static
 	{
 		return $this->state(function (array $attributes) {
 			return ['may_edit_own_settings' => false];
@@ -129,10 +116,8 @@ class UserFactory extends Factory
 	 *
 	 * @param UserGroup     $group
 	 * @param UserGroupRole $role
-	 *
-	 * @return Factory
 	 */
-	public function with_group(UserGroup $group, UserGroupRole $role = UserGroupRole::MEMBER): Factory
+	public function with_group(UserGroup $group, UserGroupRole $role = UserGroupRole::MEMBER): static
 	{
 		return $this->afterCreating(function (User $user) use ($group, $role) {
 			$user->user_groups()->attach($group, ['role' => $role]);

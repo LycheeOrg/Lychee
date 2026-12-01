@@ -65,6 +65,9 @@ class AlbumListController extends Controller
 		return $this->buildAlbumListResource($rows, $user, $with_parent_id, $for_bulk_edit);
 	}
 
+	/**
+	 * @return Collection<int,\stdClass>
+	 */
 	private function queryAlbums(?User $user, bool $with_parent_id, bool $for_bulk_edit): Collection
 	{
 		$query = Album::query()->select([
@@ -126,6 +129,9 @@ class AlbumListController extends Controller
 		return $query->orderBy('albums._lft', 'asc')->toBase()->get();
 	}
 
+	/**
+	 * @param Collection<int,\stdClass> $rows
+	 */
 	private function buildAlbumListResource(
 		Collection $rows,
 		?User $user,
@@ -142,11 +148,11 @@ class AlbumListController extends Controller
 	/**
 	 * Create the light object.
 	 *
-	 * @param Collection<object{id:string,title:string,_lft:string,_rgt:string,cover_id:?string,auto_cover_id_max_privilege:?string,auto_cover_id_least_privilege:?string,password:?string,owner_id:string,edit_grant?:?string}> $rows
+	 * @param Collection<int,covariant object{id:string,title:string,_lft:string,_rgt:string,cover_id:?string,auto_cover_id_max_privilege:?string,auto_cover_id_least_privilege:?string,password:?string,owner_id:string,edit_grant?:?string}> $rows
 	 *
 	 * @return AlbumListResource
 	 */
-	private function toAlbumListResource(Collection &$rows, ?User $user): AlbumListResource
+	private function toAlbumListResource(Collection $rows, ?User $user): AlbumListResource
 	{
 		$ids = [];
 		$titles = [];
@@ -196,11 +202,11 @@ class AlbumListController extends Controller
 	/**
 	 * Create the light object.
 	 *
-	 * @param Collection<object{parent_id:?string}> $rows
+	 * @param Collection<int,covariant object{parent_id:?string}> $rows
 	 *
 	 * @return array<int,?string>
 	 */
-	private function toParentIds(Collection &$rows): array
+	private function toParentIds(Collection $rows): array
 	{
 		$parent_ids = [];
 		foreach ($rows as $row) {
@@ -213,11 +219,11 @@ class AlbumListController extends Controller
 	/**
 	 * Map to the Bulk edit resources.
 	 *
-	 * @param Collection<object{owner_id:string,owner_name:string,description:string,copyright:string,license:string,photo_layout:string,photo_sorting_col:string,photo_sorting_order:string,album_sorting_col:string,album_sorting_order:string,album_thumb_aspect_ratio:string,album_timeline:string,photo_timeline:string,is_nsfw:string,public_base_album_id:string,public_is_link_required:string,public_grants_full_photo_access:string,public_grants_download:string,public_grants_upload:string,created_at:string,min_taken_at:string|null,max_taken_at:string|null}> &$rows
+	 * @param Collection<int,covariant object{owner_id:string,owner_name:string,description:string,copyright:string,license:string,photo_layout:string,photo_sorting_col:string,photo_sorting_order:string,album_sorting_col:string,album_sorting_order:string,album_thumb_aspect_ratio:string,album_timeline:string,photo_timeline:string,is_nsfw:string,public_base_album_id:string,public_is_link_required:string,public_grants_full_photo_access:string,public_grants_download:string,public_grants_upload:string,created_at:string,min_taken_at:string|null,max_taken_at:string|null}> $rows
 	 *
 	 * @return AlbumListBulkEditFieldsResource
 	 */
-	private function toBulkEditResource(Collection &$rows): AlbumListBulkEditFieldsResource
+	private function toBulkEditResource(Collection $rows): AlbumListBulkEditFieldsResource
 	{
 		$owner_ids = [];
 		$owner_names = [];

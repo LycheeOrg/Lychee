@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class DateStrategy implements PhotoSearchTokenStrategy
 {
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		if ($token->operator === null) {

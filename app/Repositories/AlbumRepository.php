@@ -49,7 +49,7 @@ class AlbumRepository
 	 * @param AlbumSortingCriterion $sorting  the sorting criteria
 	 * @param int                   $per_page number of albums per page
 	 *
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 *
 	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
 	 * @throws \App\Contracts\Exceptions\InternalLycheeException
@@ -69,7 +69,7 @@ class AlbumRepository
 			$this->cache_key_provider->albumListingGlobalTag(),
 		];
 
-		/** @var LengthAwarePaginator<Album> $result */
+		/** @var LengthAwarePaginator<int,Album> $result */
 		$result = $this->managed_cache_service->rememberIf(
 			$this->config_manager->getValueAsBool('managed_cache_albums_enabled'),
 			$key,
@@ -84,7 +84,7 @@ class AlbumRepository
 	}
 
 	/**
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 */
 	private function queryChildrenPaginated(?string $album_id, AlbumSortingCriterion $sorting, int $per_page): LengthAwarePaginator
 	{
@@ -112,7 +112,7 @@ class AlbumRepository
 	 * metadata, Feature 050) every tag referenced by the given TagAlbum's
 	 * criteria (`is_and` ⇒ all of them, otherwise any of them).
 	 *
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 *
 	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
 	 * @throws \App\Contracts\Exceptions\InternalLycheeException
@@ -137,7 +137,7 @@ class AlbumRepository
 			$this->cache_key_provider->albumListingGlobalTag(),
 		];
 
-		/** @var LengthAwarePaginator<Album> $result */
+		/** @var LengthAwarePaginator<int,Album> $result */
 		$result = $this->managed_cache_service->rememberIf(
 			$this->config_manager->getValueAsBool('managed_cache_albums_enabled'),
 			$key,
@@ -193,7 +193,7 @@ class AlbumRepository
 	 * @param int[]    $tag_ids
 	 * @param string[] $unlocked_album_ids
 	 *
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 */
 	private function queryMatchingAlbumsForTagPaginated(array $tag_ids, bool $is_and, array $unlocked_album_ids, int $per_page): LengthAwarePaginator
 	{
@@ -212,7 +212,7 @@ class AlbumRepository
 	 * Get the real Albums containing at least one photo matching the given
 	 * PersonAlbum's face/person criteria.
 	 *
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 *
 	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
 	 * @throws \App\Contracts\Exceptions\InternalLycheeException
@@ -244,7 +244,7 @@ class AlbumRepository
 			$this->cache_key_provider->albumListingGlobalTag(),
 		];
 
-		/** @var LengthAwarePaginator<Album> $result */
+		/** @var LengthAwarePaginator<int,Album> $result */
 		$result = $this->managed_cache_service->rememberIf(
 			$this->config_manager->getValueAsBool('managed_cache_albums_enabled'),
 			$key,
@@ -293,7 +293,7 @@ class AlbumRepository
 	/**
 	 * @param string[] $unlocked_album_ids
 	 *
-	 * @return LengthAwarePaginator<Album>
+	 * @return LengthAwarePaginator<int,Album>
 	 */
 	private function queryMatchingAlbumsForPersonPaginated(PersonAlbum $person_album, array $unlocked_album_ids, int $per_page): LengthAwarePaginator
 	{

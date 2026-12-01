@@ -161,6 +161,93 @@ class UrlValidationTest extends AbstractTestCase
 		}
 	}
 
+	public function testIpNumberAbove32BitsIsRejected(): void
+	{
+		// Rejected whatever the import settings, so 32-bit and 64-bit PHP agree and DNS is never asked.
+		Configs::set('import_via_url_require_https', '0');
+		Configs::set('import_via_url_forbidden_ports', '0');
+		Configs::set('import_via_url_forbidden_local_ip', '0');
+		Configs::set('import_via_url_forbidden_localhost', '0');
+
+		$dns_queries = [];
+		$this->url_validation = $this->makeUrlValidation(function (string $hostname) use (&$dns_queries): array {
+			$dns_queries[] = $hostname;
+
+			return [];
+		});
+
+		$to_be_blocked = [
+			'https://4294967296' => 'Invalid IP number: 4294967296',
+			// 2^32 + 8.8.8.8: long2ip() used to wrap this around to 8.8.8.8.
+			'https://4429711368' => 'Invalid IP number: 4429711368',
+			// Used to throw a TypeError in long2ip().
+			'https://99999999999999999999' => 'Invalid IP number: 99999999999999999999',
+			'https://0x100000000' => 'Invalid IP number: 4294967296',
+			'https://040000000000' => 'Invalid IP number: 4294967296',
+		];
+
+		foreach ($to_be_blocked as $url => $error) {
+			$dto = $this->url_validation->validate($url);
+			self::assertEquals($error, $dto->error, $url . ' should be blocked');
+			self::assertNull($dto->resolved_ip, $url . ' should not be resolved');
+		}
+
+		self::assertSame([], $dns_queries);
+	}
+
+	public function testHighestIpNumberIsStillAnAddress(): void
+	{
+		$dto = $this->url_validation->validate('https://4294967295');
+
+		self::assertEquals('must not resolve to a private or reserved IP address.', $dto->error);
+	}
+
+	public function testNumericLookingHostnameIsResolvedThroughDns(): void
+	{
+		// No HTTP client reads "1e270000001" as an IPv4 address: it is a host name and must
+		// go through DNS like any other name, so the fetch can be pinned to the checked address.
+		$dns_queries = [];
+		$this->url_validation = $this->makeUrlValidation(function (string $hostname, int $type) use (&$dns_queries): array {
+			$dns_queries[] = $hostname;
+
+			return $type === DNS_A ? [['ip' => '93.184.216.34']] : [];
+		});
+
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertEquals('93.184.216.34', $dto->resolved_ip);
+		self::assertSame(['1e270000001', '1e270000001'], $dns_queries);
+
+		// Used to be read as the number 100000, i.e. 0.1.134.160.
+		$dns_queries = [];
+		$dto = $this->url_validation->validate('https://1e5/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertEquals('93.184.216.34', $dto->resolved_ip);
+		self::assertSame(['1e5', '1e5'], $dns_queries);
+	}
+
+	public function testNumericLookingHostnameResolvingToPrivateIpIsRejected(): void
+	{
+		$this->url_validation = $this->makeUrlValidation(fn (string $hostname, int $type) => match ($type) {
+			DNS_A => [['ip' => '10.0.0.1']],
+			default => [],
+		});
+
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertEquals('must not resolve to a private or reserved IP address.', $dto->error);
+	}
+
+	public function testNumericLookingHostnameWithoutDnsRecordIsNotResolved(): void
+	{
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertNull($dto->resolved_ip);
+	}
+
 	public function testForbiddenLocalhost(): void
 	{
 		Configs::set('import_via_url_forbidden_local_ip', '0');

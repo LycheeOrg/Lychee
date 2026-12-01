@@ -20,6 +20,7 @@ class ErrorLine extends Data
 	public MessageType $type;
 	public string $message;
 	public string $from;
+	/** @var string[] */
 	#[LiteralTypeScriptType('string[]')]
 	public array $details;
 

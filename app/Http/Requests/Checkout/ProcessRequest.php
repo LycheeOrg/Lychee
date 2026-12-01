@@ -16,6 +16,7 @@ class ProcessRequest extends BaseApiRequest implements HasBasket
 {
 	use HasBasketTrait;
 
+	/** @var array<string,mixed> */
 	public array $additional_data = [];
 
 	/**

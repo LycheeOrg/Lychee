@@ -75,6 +75,8 @@ class PatchBulkAlbumRequest extends BaseApiRequest
 
 	/**
 	 * Ensure at least one optional field (besides album_ids) is present.
+	 *
+	 * @return array<int,\Closure(\Illuminate\Validation\Validator):void>
 	 */
 	public function after(): array
 	{

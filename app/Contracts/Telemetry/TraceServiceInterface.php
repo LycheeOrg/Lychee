@@ -12,6 +12,9 @@ interface TraceServiceInterface
 {
 	public function addAttributeToCurrentSpan(string $name, mixed $value): void;
 
+	/**
+	 * @param array<string,mixed> $attributes
+	 */
 	public function addEventToCurrentSpan(string $name, array $attributes = []): void;
 
 	public function addEventWithMemToCurrentSpan(string $event_name): void;

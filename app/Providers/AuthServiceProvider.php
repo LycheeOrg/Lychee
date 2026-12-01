@@ -83,7 +83,7 @@ class AuthServiceProvider extends ServiceProvider
 	 * Return the available OAuth providers.
 	 * Those are the ones where the service.<provider_name>.client_id is set in .env.
 	 *
-	 * @return array
+	 * @return OauthProvidersType[]
 	 *
 	 * @throws BindingResolutionException
 	 */

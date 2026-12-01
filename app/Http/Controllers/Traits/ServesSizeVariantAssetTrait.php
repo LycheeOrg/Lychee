@@ -35,7 +35,7 @@ trait ServesSizeVariantAssetTrait
 	/**
 	 * Serve `$size_variant`, falling back to smaller sizes when its file is missing.
 	 *
-	 * @return JsonResponse|mixed|BinaryFileResponse
+	 * @return JsonResponse|BinaryFileResponse
 	 */
 	protected function serveSizeVariant(SizeVariant $size_variant, Watermarker $watermarker)
 	{
@@ -54,7 +54,7 @@ trait ServesSizeVariantAssetTrait
 	 * @param SizeVariantType $type
 	 * @param Watermarker     $watermarker
 	 *
-	 * @return JsonResponse|mixed|BinaryFileResponse
+	 * @return JsonResponse|BinaryFileResponse
 	 */
 	private function fallback(string $photo_id, SizeVariantType $type, Watermarker $watermarker)
 	{
@@ -87,7 +87,7 @@ trait ServesSizeVariantAssetTrait
 	 * @param SizeVariant $size_variant
 	 * @param Watermarker $watermarker
 	 *
-	 * @return JsonResponse|mixed|BinaryFileResponse|null
+	 * @return JsonResponse|BinaryFileResponse|null
 	 */
 	private function tryServe(SizeVariant $size_variant, Watermarker $watermarker)
 	{

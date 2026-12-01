@@ -51,7 +51,6 @@ class FullTree extends Controller
 	public function check(MaintenanceRequest $request): Collection
 	{
 		// phpstan does not accept the staticMethod.dynamicCall ignore hint that's why the whole line is ignored
-		// @phpstan-ignore-next-line
 		$albums = Album::query()->join('base_albums', 'base_albums.id', '=', 'albums.id')->select(['albums.id', 'title', 'parent_id', '_lft', '_rgt'])->orderBy('_lft', 'asc')->toBase()->get();
 
 		return AlbumTree::collect($albums);

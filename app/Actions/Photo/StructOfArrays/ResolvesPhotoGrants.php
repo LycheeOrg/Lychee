@@ -61,7 +61,7 @@ class ResolvesPhotoGrants
 	 * to `true` (downgrade). A rights fix must not fail open, so an id that
 	 * falls out of the join is treated as ungranted rather than granted.
 	 *
-	 * @param \Illuminate\Support\Collection<int,\App\Models\Photo>|\Illuminate\Database\Eloquent\Collection<int,\App\Models\Photo> $photos
+	 * @param \Illuminate\Support\Collection<int,covariant object{id:string,owner_id:int}> $photos photo models or query rows
 	 *
 	 * @return array<string,bool> keyed by photo id; `true` means downgrade
 	 */

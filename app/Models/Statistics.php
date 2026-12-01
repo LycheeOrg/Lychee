@@ -54,7 +54,7 @@ class Statistics extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return StatisticsBuilder
+	 * @return StatisticsBuilder<Statistics>
 	 */
 	public function newEloquentBuilder($query): StatisticsBuilder
 	{

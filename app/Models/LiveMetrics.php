@@ -51,7 +51,7 @@ class LiveMetrics extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return LiveMetricsBuilder
+	 * @return LiveMetricsBuilder<LiveMetrics>
 	 */
 	public function newEloquentBuilder($query): LiveMetricsBuilder
 	{

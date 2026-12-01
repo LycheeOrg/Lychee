@@ -91,7 +91,7 @@ class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserId
 
 		if ($this->user_ids === [] && $this->user_group_ids === []) {
 			// If no users or groups are specified, we do not create a permission.
-			throw new ValidationException('You must specify at least one user or group to share with.', 422);
+			throw ValidationException::withMessages([RequestAttribute::USER_IDS_ATTRIBUTE => 'You must specify at least one user or group to share with.']);
 		}
 
 		$this->perm_resource = new AccessPermissionResource(

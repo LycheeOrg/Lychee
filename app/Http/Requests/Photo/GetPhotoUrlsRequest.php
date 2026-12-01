@@ -29,7 +29,11 @@ class GetPhotoUrlsRequest extends BaseApiRequest implements HasAbstractAlbum
 	/** @var string[] */
 	public protected(set) array $photo_ids = [];
 
-	/** Screen density of the grid: 1 or 2 (FR-102-05). */
+	/**
+	 * Screen density of the grid: 1 or 2 (FR-102-05).
+	 *
+	 * @var 1|2
+	 */
 	public protected(set) int $density = 2;
 
 	/**
@@ -78,6 +82,6 @@ class GetPhotoUrlsRequest extends BaseApiRequest implements HasAbstractAlbum
 		/** @var string[] $photo_ids */
 		$photo_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE];
 		$this->photo_ids = $photo_ids;
-		$this->density = intval($values[RequestAttribute::DENSITY_ATTRIBUTE] ?? 2);
+		$this->density = intval($values[RequestAttribute::DENSITY_ATTRIBUTE] ?? 2) === 1 ? 1 : 2;
 	}
 }

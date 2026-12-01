@@ -86,10 +86,10 @@ use Kalnoy\Nestedset\NodeTrait;
  * @property bool                     $is_recursive_nsfw             The album or one of its ancestors is NSFW; kept by {@see \App\Actions\Album\SyncRecursiveNsfw}.
  * @property Collection<int,Tag>      $tags
  *
- * @method static AlbumBuilder|Album query()                       Begin querying the model.
- * @method static AlbumBuilder|Album with(array|string $relations) Begin querying the model with eager loading.
- * @method        AlbumBuilder|Album newModelQuery()               Get a new, "pure" query builder for the model's table without any scopes, eager loading, etc.
- * @method        AlbumBuilder|Album newQuery()                    Get a new query builder for the model's table.
+ * @method static AlbumBuilder|Album query()                                        Begin querying the model.
+ * @method static AlbumBuilder|Album with(array<array-key,mixed>|string $relations) Begin querying the model with eager loading.
+ * @method        AlbumBuilder|Album newModelQuery()                                Get a new, "pure" query builder for the model's table without any scopes, eager loading, etc.
+ * @method        AlbumBuilder|Album newQuery()                                     Get a new query builder for the model's table.
  *
  * @property Collection<int,AccessPermission> $access_permissions
  * @property int|null                         $access_permissions_count
@@ -100,14 +100,14 @@ use Kalnoy\Nestedset\NodeTrait;
  *
  * @method static AlbumBuilder|Album  addSelect($column)
  * @method static NSCollection<Album> all($columns = ['*'])
- * @method static AlbumBuilder|Album  ancestorsAndSelf($id, array $columns = [])
- * @method static AlbumBuilder|Album  ancestorsOf($id, array $columns = [])
+ * @method static AlbumBuilder|Album  ancestorsAndSelf($id, string[] $columns = [])
+ * @method static AlbumBuilder|Album  ancestorsOf($id, string[] $columns = [])
  * @method static AlbumBuilder|Album  applyNestedSetScope(?string $table = null)
  * @method static AlbumBuilder|Album  countErrors()
  * @method static AlbumBuilder|Album  d()
  * @method static AlbumBuilder|Album  defaultOrder(string $dir = 'asc')
- * @method static AlbumBuilder|Album  descendantsAndSelf($id, array $columns = [])
- * @method static AlbumBuilder|Album  descendantsOf($id, array $columns = [], $andSelf = false)
+ * @method static AlbumBuilder|Album  descendantsAndSelf($id, string[] $columns = [])
+ * @method static AlbumBuilder|Album  descendantsOf($id, string[] $columns = [], $andSelf = false)
  * @method static AlbumBuilder|Album  fixSubtree($root)
  * @method static AlbumBuilder|Album  fixTree($root = null)
  * @method static NSCollection<Album> get($columns = ['*'])
@@ -119,7 +119,7 @@ use Kalnoy\Nestedset\NodeTrait;
  * @method static AlbumBuilder|Album  isBroken()
  * @method static AlbumBuilder|Album  join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
  * @method static AlbumBuilder|Album  joinSub($query, $as, $first, $operator = null, $second = null, $type = 'inner', $where = false)
- * @method static AlbumBuilder|Album  leaves(array $columns = [])
+ * @method static AlbumBuilder|Album  leaves(string[] $columns = [])
  * @method static AlbumBuilder|Album  leftJoin(string $table, string $first, string $operator = null, string $second = null)
  * @method static AlbumBuilder|Album  makeGap(int $cut, int $height)
  * @method static AlbumBuilder|Album  moveNode($key, $position)
@@ -128,10 +128,10 @@ use Kalnoy\Nestedset\NodeTrait;
  * @method static AlbumBuilder|Album  orWhereNodeBetween($values)
  * @method static AlbumBuilder|Album  orWhereNotDescendantOf($id)
  * @method static AlbumBuilder|Album  orderBy($column, $direction = 'asc')
- * @method static AlbumBuilder|Album  rebuildSubtree($root, array $data, $delete = false)
- * @method static AlbumBuilder|Album  rebuildTree(array $data, $delete = false, $root = null)
+ * @method static AlbumBuilder|Album  rebuildSubtree($root, array<array-key,mixed> $data, $delete = false)
+ * @method static AlbumBuilder|Album  rebuildTree(array<array-key,mixed> $data, $delete = false, $root = null)
  * @method static AlbumBuilder|Album  reversed()
- * @method static AlbumBuilder|Album  root(array $columns = [])
+ * @method static AlbumBuilder|Album  root(string[] $columns = [])
  * @method static AlbumBuilder|Album  select($columns = [])
  * @method static AlbumBuilder|Album  whereAncestorOf($id, $andSelf = false, $boolean = 'and')
  * @method static AlbumBuilder|Album  whereAncestorOrSelf($id)
@@ -467,6 +467,8 @@ class Album extends BaseAlbum implements Node
 	 * Create a new Eloquent query builder for the model.
 	 *
 	 * @param BaseBuilder $query
+	 *
+	 * @return AlbumBuilder<Album>
 	 */
 	public function newEloquentBuilder($query): AlbumBuilder
 	{

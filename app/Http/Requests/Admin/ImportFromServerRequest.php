@@ -8,7 +8,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Contracts\Http\Requests\HasAbstractAlbum;
+use App\Contracts\Http\Requests\HasAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Exceptions\InvalidOptionsException;
@@ -19,11 +19,11 @@ use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Gate;
 
-class ImportFromServerRequest extends BaseApiRequest implements HasAbstractAlbum
+class ImportFromServerRequest extends BaseApiRequest implements HasAlbum
 {
 	use HasImportRootTrait;
 
-	public protected(set) ?AbstractAlbum $album = null;
+	public protected(set) ?Album $album = null;
 
 	/**
 	 * The directories to import from.

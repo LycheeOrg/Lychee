@@ -159,6 +159,9 @@ class Top
 			albums: $albums);
 	}
 
+	/**
+	 * @return BaseCollection<int,TagAlbum>
+	 */
 	private function queryTagAlbums(?User $user): BaseCollection
 	{
 		$tag_album_query = $this->album_query_policy
@@ -169,6 +172,9 @@ class Top
 			->get();
 	}
 
+	/**
+	 * @return BaseCollection<int,PersonAlbum>
+	 */
 	private function queryPersonAlbums(?User $user): BaseCollection
 	{
 		$person_album_query = $this->album_query_policy
@@ -179,6 +185,9 @@ class Top
 			->get();
 	}
 
+	/**
+	 * @return BaseCollection<int,Album>
+	 */
 	private function queryPinnedAlbums(?User $user, ?ColumnSortingType $pinned_col, ?OrderSortingType $pinned_order): BaseCollection
 	{
 		$pinned_album_query = $this->album_query_policy
@@ -190,9 +199,12 @@ class Top
 			->get();
 	}
 
+	/**
+	 * @return BaseCollection<int,Album>
+	 */
 	private function queryRootAlbums(?User $user, ?int $user_id): BaseCollection
 	{
-		/** @var AlbumBuilder $query */
+		/** @var AlbumBuilder<Album> $query */
 		$query = $this->album_query_policy
 			->applyVisibilityFilter(Album::query()->with(['access_permissions', 'owner'])->whereIsRoot()
 			->when(

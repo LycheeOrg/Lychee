@@ -49,7 +49,7 @@ class RecomputeBuckets extends Command
 	}
 
 	/**
-	 * @param \Closure(\Closure(Collection<int,object>):void):int $write
+	 * @param \Closure(\Closure(Collection<int,covariant object>):void):int $write
 	 */
 	private function recompute(string $label, int $total, \Closure $write): void
 	{

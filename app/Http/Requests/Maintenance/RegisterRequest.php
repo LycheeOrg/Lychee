@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Gate;
 
 class RegisterRequest extends BaseApiRequest
 {
+	/** @var \SensitiveParameterValue<string> */
 	public protected(set) \SensitiveParameterValue $key;
 
 	public function rules(): array

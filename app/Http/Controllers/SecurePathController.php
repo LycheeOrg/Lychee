@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Safe\Exceptions\FilesystemException;
 use function Safe\realpath;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Controller responsible for serving files securely.
@@ -39,7 +40,7 @@ class SecurePathController extends Controller
 	) {
 	}
 
-	public function __invoke(SecurePathRequest $request, ?string $path)
+	public function __invoke(SecurePathRequest $request, ?string $path): BinaryFileResponse
 	{
 		$url_generator = new UrlGenerator($request->configs());
 
@@ -49,7 +50,6 @@ class SecurePathController extends Controller
 		}
 
 		// Then we verify that the request has a valid signature.
-		// @phpstan-ignore staticMethod.dynamicCall (laravel magic strikes again)
 		if (!$url_generator->shouldNotUseSignedUrl() && !$request->hasValidSignature()) {
 			Log::error('Invalid signature for secure path request. Verify that the url generated for the image match.', [
 				'candidate url' => $this->getUrl($request),

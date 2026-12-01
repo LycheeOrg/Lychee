@@ -5,7 +5,7 @@ includes:
 	- phpstan-baseline.neon
 
 parameters:
-	level: 4
+	level: 6
 	treatPhpDocTypesAsCertain: false
 	checkOctaneCompatibility: true
 	sensitiveParameter:
@@ -27,20 +27,19 @@ parameters:
 			message: '#Cast to bool is forbidden.#'
 			paths:
 				- config
-		- '#Dynamic call to static method Illuminate\\.*#'
-		- '#Dynamic call to static method App\\Models\\Builders.*#'
-		- '#Dynamic call to static method App\\Eloquent\\FixedQueryBuilder.*#'
-		- '#Call to an undefined method Illuminate\\Database\\Schema\\ForeignKeyDefinition::after\(\).#'
-		- '#.*stdClass>#'
-		- '#.*contravariant.*#'
+		# Query builder rows are stdClass, the @var tags narrow them to their object shapes.
 		-
-			message: '#Dynamic call to static method App\\Http\\Requests\\.*::verify\(\)\.#'
+			identifier: varTag.type
+			message: '#is not subtype of type Illuminate\\Support\\Collection<[^>]+, stdClass>#'
+		# The sensitive-parameter keyword 'auth' matches these non-secret names.
 		-
-			message: '#Dynamic call to static method App\\Http\\Requests\\.*::configs\(\)\.#'
+			identifier: sensitiveParameter.missing
+			message: '#Parameter \$authors in App\\Http\\Controllers\\Gallery\\EmbedController::#'
+			path: app/Http/Controllers/Gallery/EmbedController.php
 		-
+			identifier: sensitiveParameter.missing
 			message: '#Parameter \$authed_user_id in App\\Actions\\Oauth\\Oauth::saveOauth#'
-		-
-			message: '#Parameter \$authors in App\\Http\\Controllers\\Gallery\\EmbedController#'
+			path: app/Actions/Oauth/Oauth.php
 		# The Safe wrapper rejects null, so restoring libxml's default loader needs the native function.
 		# Safe lists it as unsafe on PHP 8.1–8.5 only, hence reportUnmatched: false (local runs on 8.6).
 		-
@@ -48,3 +47,10 @@ parameters:
 			message: '#Function libxml_set_external_entity_loader is unsafe to use#'
 			path: app/Services/GpxValidation.php
 			reportUnmatched: false
+		# DatabaseStore types its connection and lock lottery looser than DatabaseLock's constructor;
+		# lock() makes the same handoff as Laravel's own DatabaseStore::lock().
+		-
+			identifier: argument.type
+			message: '#^Parameter \#(1 \$connection|6 \$lottery) of class App\\Services\\Cache\\TransactionSafeDatabaseLock constructor expects#'
+			path: app/Services/Cache/TransactionSafeDatabaseStore.php
+			count: 2

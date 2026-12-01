@@ -73,7 +73,7 @@ class ZipChunkCount
 			// Only the children's permissions are read: they come with their base_class.
 			$children = $album->children();
 			$children->getQuery()->without(Album::DEFAULT_PHOTO_RELATIONS);
-			foreach ($children->get() as $child) { /** @phpstan-ignore foreach.nonIterable (false positive) */
+			foreach ($children->get() as $child) {
 				$total += $this->getPhotoCountForAlbum($child);
 			}
 		}
