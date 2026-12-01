@@ -14,12 +14,12 @@ use App\Enum\AlbumTitlePosition;
 interface HasTitleCustomization
 {
 	/**
-	 * @return AlbumTitleColor|null
+	 * @var AlbumTitleColor|null
 	 */
-	public function titleColor(): ?AlbumTitleColor;
+	public ?AlbumTitleColor $title_color { get; }
 
 	/**
-	 * @return AlbumTitlePosition|null
+	 * @var AlbumTitlePosition|null
 	 */
-	public function titlePosition(): ?AlbumTitlePosition;
+	public ?AlbumTitlePosition $title_position { get; }
 }

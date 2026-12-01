@@ -42,6 +42,9 @@ class ColourStrategy implements PhotoSearchTokenStrategy
 	{
 	}
 
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$hex = $this->resolveHex($token->value);

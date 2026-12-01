@@ -95,7 +95,7 @@ class AlbumRootController extends Controller
 
 	public function index(GetScopedAlbumsRequest $request): AlbumDataResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
@@ -174,7 +174,7 @@ class AlbumRootController extends Controller
 	}
 
 	/**
-	 * @param Collection<int,object{id:string,title:string,description:?string,cover_id:?string,auto_cover_id_max_privilege:?string,auto_cover_id_least_privilege:?string,owner_id:int,bucket_id:?string,password:?string,is_nsfw:mixed,is_pinned:mixed,public_grant_id:?string,public_is_link_required:mixed,num_children:int|string,num_photos:int|string,created_at:string,min_taken_at:?string,max_taken_at:?string}> $rows
+	 * @param Collection<int,covariant object{id:string,title:string,description:?string,cover_id:?string,auto_cover_id_max_privilege:?string,auto_cover_id_least_privilege:?string,owner_id:int,bucket_id:?string,password:?string,is_nsfw:mixed,is_pinned:mixed,public_grant_id:?string,public_is_link_required:mixed,num_children:int|string,num_photos:int|string,created_at:string,min_taken_at:?string,max_taken_at:?string}> $rows
 	 */
 	private function toAlbumDataResource(Collection $rows, ?User $user, AlbumListingScope $scope, BucketScheme $scheme): AlbumDataResource
 	{
@@ -246,7 +246,7 @@ class AlbumRootController extends Controller
 
 	public function buckets(GetScopedAlbumsRequest $request): AlbumBucketResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -348,7 +348,7 @@ class AlbumRootController extends Controller
 
 	public function rights(GetScopedAlbumsRequest $request): AlbumRightsResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 

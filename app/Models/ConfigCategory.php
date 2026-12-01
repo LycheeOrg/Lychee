@@ -56,7 +56,7 @@ class ConfigCategory extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return ConfigCategoryBuilder
+	 * @return ConfigCategoryBuilder<ConfigCategory>
 	 */
 	public function newEloquentBuilder($query): ConfigCategoryBuilder
 	{

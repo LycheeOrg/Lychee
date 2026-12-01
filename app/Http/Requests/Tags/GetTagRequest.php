@@ -11,14 +11,13 @@ namespace App\Http\Requests\Tags;
 use App\Contracts\Http\Requests\HasTag;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasTagTrait;
 use App\Models\Tag;
 use App\Policies\TagPolicy;
 use Illuminate\Support\Facades\Gate;
 
 class GetTagRequest extends BaseApiRequest implements HasTag
 {
-	use HasTagTrait;
+	public protected(set) Tag $tag;
 
 	public function rules(): array
 	{

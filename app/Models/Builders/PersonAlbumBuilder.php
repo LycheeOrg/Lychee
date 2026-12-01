@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 class PersonAlbumBuilder extends FixedQueryBuilder
 {
 	/**
-	 * @param array<string>|string $columns
+	 * @param array<int,\Illuminate\Contracts\Database\Query\Expression|string>|\Illuminate\Contracts\Database\Query\Expression|string $columns
 	 *
 	 * @return list<PersonAlbum>
 	 *

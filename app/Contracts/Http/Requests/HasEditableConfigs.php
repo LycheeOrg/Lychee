@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 interface HasEditableConfigs
 {
 	/**
-	 * @return Collection<int,EditableConfigResource>
+	 * @var Collection<int,EditableConfigResource>
 	 */
-	public function editable_configs(): Collection;
+	public Collection $editable_configs { get; }
 }

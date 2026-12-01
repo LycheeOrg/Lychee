@@ -20,7 +20,7 @@ use PaypalServerSdkLib\Authentication\ClientCredentialsAuthCredentialsBuilder;
 use PaypalServerSdkLib\Environment;
 use PaypalServerSdkLib\Models\Builders\AmountBreakdownBuilder;
 use PaypalServerSdkLib\Models\Builders\AmountWithBreakdownBuilder;
-use PaypalServerSdkLib\Models\Builders\ItemBuilder;
+use PaypalServerSdkLib\Models\Builders\ItemRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\OrderRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
@@ -155,7 +155,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 * initializing the client. This allows the gateway to fail gracefully
 	 * during configuration validation.
 	 *
-	 * @param array<string,mixed> $parameters Configuration parameters including clientId and secret
+	 * @param array<mixed> $parameters Configuration parameters including clientId and secret
 	 *
 	 * @return $this Fluent interface for method chaining
 	 */
@@ -232,7 +232,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 				)
 					// lookup item details in `cart` from database
 					->items(
-						$order->items->map(fn (OrderItem $item) => ItemBuilder::init(
+						$order->items->map(fn (OrderItem $item) => ItemRequestBuilder::init(
 							$item->title,
 							MoneyBuilder::init($currency, $money_service->toDecimal($item->price_cents))->build(),
 							'1'

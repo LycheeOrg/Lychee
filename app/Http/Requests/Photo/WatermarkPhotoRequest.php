@@ -12,13 +12,16 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotosByIdTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Rules\RandomIDRule;
 
 class WatermarkPhotoRequest extends BaseApiRequest implements HasPhotoIds
 {
-	use HasPhotoIdsTrait;
 	use AuthorizeCanEditPhotosByIdTrait;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
 
 	/**
 	 * {@inheritDoc}

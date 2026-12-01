@@ -49,7 +49,7 @@ class RenameAlbums
 				// FR-092-12: the bulk write bypasses Eloquent, so every renamed
 				// album gets the same `AlbumSaved` as `PATCH /Album`: its own
 				// `bucket_key` is recomputed and its parent's listing flushed.
-				$renamed = $albums->filter(fn (Album $album, int $index) => $values[$index]['title'] !== $album->title)->values();
+				$renamed = $albums->toBase()->filter(fn (Album $album, int $index) => $values[$index]['title'] !== $album->title)->values();
 				AlbumSaved::dispatchIf(
 					$renamed->isNotEmpty(),
 					$renamed->map(fn (Album $album) => $album->id)->all(),

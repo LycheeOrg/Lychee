@@ -52,6 +52,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 
 	// Deduplicate jobs for the same photo for 60 seconds, so rapid
 	// consecutive edits (e.g. title then tags) collapse into one write.
+	/** @var int */
 	public $uniqueFor = 60;
 
 	protected Photo $photo;

@@ -40,8 +40,8 @@ class SearchController extends Controller
 	 */
 	public function search(GetSearchRequest $request, AlbumSearch $album_search, PhotoSearch $photo_search): ResultsResource
 	{
-		$tokens = $request->tokens();
-		$album = $request->album();
+		$tokens = $request->tokens;
+		$album = $request->album;
 
 		// Feature 070: full-resolution access is decided per photo inside
 		// `ResultsResource::fromData()`. It used to be one request-wide boolean
@@ -51,14 +51,14 @@ class SearchController extends Controller
 			$album = null;
 		}
 
-		$photo_sorting = $request->photoSortingCriterion() ?? new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::ASC);
+		$photo_sorting = $request->photo_sorting_criterion ?? new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::ASC);
 
 		/** @disregard P1013 Undefined method withQueryString() (stupid intelephense) */
 		$photo_results = new SortingDecorator($photo_search->sqlQuery($tokens, $album))
 			->orderBy($photo_sorting->column, $photo_sorting->order)
 			->paginate($request->configs()->getValueAsInt('search_result_limit'));
 
-		$album_results = $album_search->queryAlbums($tokens, $album, $request->albumSortingCriterion());
+		$album_results = $album_search->queryAlbums($tokens, $album, $request->album_sorting_criterion);
 
 		return ResultsResource::fromData(
 			albums: $album_results,

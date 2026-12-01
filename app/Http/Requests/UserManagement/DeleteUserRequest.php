@@ -11,7 +11,6 @@ namespace App\Http\Requests\UserManagement;
 use App\Contracts\Http\Requests\HasUser;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasUserTrait;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Rules\IntegerIDRule;
@@ -20,7 +19,10 @@ use Illuminate\Support\Facades\Gate;
 
 class DeleteUserRequest extends BaseApiRequest implements HasUser
 {
-	use HasUserTrait;
+	/**
+	 * @var User
+	 */
+	public protected(set) User $user2;
 
 	/**
 	 * {@inheritDoc}

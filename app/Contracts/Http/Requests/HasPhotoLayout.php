@@ -13,7 +13,7 @@ use App\Enum\PhotoLayoutType;
 interface HasPhotoLayout
 {
 	/**
-	 * @return PhotoLayoutType|null
+	 * @var PhotoLayoutType|null
 	 */
-	public function photoLayout(): ?PhotoLayoutType;
+	public ?PhotoLayoutType $photo_layout { get; }
 }

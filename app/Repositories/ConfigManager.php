@@ -21,7 +21,7 @@ use function Safe\exec;
 
 class ConfigManager
 {
-	/** @var array<string,string> */
+	/** @var array<string,string|null> */
 	protected array $cache = [];
 
 	/**
@@ -146,7 +146,7 @@ class ConfigManager
 	/**
 	 * load the configuration.
 	 *
-	 * @return array
+	 * @return array<string,string|null>
 	 */
 	public function load(): array
 	{

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Gate;
 
 class MergePersonRequest extends BaseApiRequest
 {
-	private Person $source_person;
+	public protected(set) Person $source_person;
 
 	public function authorize(): bool
 	{
@@ -34,10 +34,5 @@ class MergePersonRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->source_person = Person::findOrFail($values['source_person_id']);
-	}
-
-	public function sourcePerson(): Person
-	{
-		return $this->source_person;
 	}
 }

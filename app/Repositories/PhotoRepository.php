@@ -35,7 +35,7 @@ class PhotoRepository
 	 * @param PhotoSortingCriterion $sorting  the sorting criteria
 	 * @param int                   $per_page number of photos per page
 	 *
-	 * @return LengthAwarePaginator<Photo>
+	 * @return LengthAwarePaginator<int,Photo>
 	 *
 	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
 	 */

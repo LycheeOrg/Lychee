@@ -53,7 +53,7 @@ class AccessPermissionFactory extends Factory
 	 *
 	 * This has an impact on how thumbs are computed.
 	 */
-	public function public()
+	public function public(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -63,7 +63,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function locked()
+	public function locked(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -72,7 +72,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function for_user(User $user)
+	public function for_user(User $user): static
 	{
 		return $this->state(function (array $attributes) use ($user) {
 			return [
@@ -84,7 +84,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function for_user_group(UserGroup $userGroup)
+	public function for_user_group(UserGroup $userGroup): static
 	{
 		return $this->state(function (array $attributes) use ($userGroup) {
 			return [
@@ -96,7 +96,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_edit()
+	public function grants_edit(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -105,7 +105,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_delete()
+	public function grants_delete(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -114,7 +114,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_move()
+	public function grants_move(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -123,7 +123,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_upload()
+	public function grants_upload(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -132,7 +132,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_download()
+	public function grants_download(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -141,7 +141,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function grants_full_photo()
+	public function grants_full_photo(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -153,7 +153,7 @@ class AccessPermissionFactory extends Factory
 	/**
 	 * Make the AccessPermission not require a link: actually visible in listings.
 	 */
-	public function visible()
+	public function visible(): static
 	{
 		return $this->state(function (array $attributes) {
 			return [
@@ -162,7 +162,7 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function for_album(Album $album)
+	public function for_album(Album $album): static
 	{
 		return $this->state(function (array $attributes) use ($album) {
 			return [

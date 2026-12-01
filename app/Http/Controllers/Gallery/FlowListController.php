@@ -81,7 +81,7 @@ class FlowListController extends Controller
 	}
 
 	/**
-	 * @param Collection<int,object> $rows
+	 * @param Collection<int,covariant object> $rows
 	 */
 	private function buildFlowListResource(Collection $rows, ?User $user): FlowListResource
 	{

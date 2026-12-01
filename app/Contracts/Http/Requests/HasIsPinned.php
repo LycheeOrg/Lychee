@@ -10,5 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasIsPinned
 {
-	public function is_pinned(): bool;
+	public bool $is_pinned { get; }
 }

@@ -32,22 +32,22 @@ class ZipController
 		// We only measure the download if the chunk slice is null, i.e. if we are downloading the whole archive
 		// in one go. If we are downloading a chunk, we don't want to measure it, because it would skew the metrics
 		// and we would end up with a lot of downloads with only a few photos.
-		$should_measure = MetricsController::shouldMeasure() && $request->chunkSlice() === null;
-		if ($request->albums()->count() > 0) {
+		$should_measure = MetricsController::shouldMeasure() && $request->chunk_slice === null;
+		if ($request->albums->count() > 0) {
 			// We dispatch one event per album.
-			foreach ($request->albums() as $album) {
-				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->get_id());
+			foreach ($request->albums as $album) {
+				AlbumDownload::dispatchIf($should_measure, $this->visitorId(), $album->id);
 			}
 
-			return AlbumBaseArchive::resolve()->do($request->albums(), $request->sizeVariant(), $request->chunkSlice());
+			return AlbumBaseArchive::resolve()->do($request->albums, $request->size_variant, $request->chunk_slice);
 		}
 
 		// We dispatch one event per photo.
-		foreach ($request->photos() as $photo) {
-			PhotoDownload::dispatchIf($should_measure && $request->from_id() !== null, $this->visitorId(), $photo->id, $request->from_id());
+		foreach ($request->photos as $photo) {
+			PhotoDownload::dispatchIf($should_measure && $request->from_id !== null, $this->visitorId(), $photo->id, $request->from_id);
 		}
 
-		return PhotoBaseArchive::resolve()->do($request->photos(), $request->sizeVariant(), $request->chunkSlice());
+		return PhotoBaseArchive::resolve()->do($request->photos, $request->size_variant, $request->chunk_slice);
 	}
 
 	/**
@@ -60,18 +60,18 @@ class ZipController
 		$should_measure = MetricsController::shouldMeasure() && $chunked_enabled;
 
 		$total = 0;
-		if ($request->albums()->count() > 0) {
+		if ($request->albums->count() > 0) {
 			$zip_chunk_count = new ZipChunkCount(
 				should_measure: $should_measure,
 				visitor_id: $this->visitorId(),
 			);
 
-			return $zip_chunk_count->getZipChunkData($request->albums());
+			return $zip_chunk_count->getZipChunkData($request->albums);
 		}
 
 		$total = 0;
-		foreach ($request->photos() as $photo) {
-			PhotoDownload::dispatchIf($should_measure && $request->from_id() !== null, $this->visitorId(), $photo->id, $request->from_id());
+		foreach ($request->photos as $photo) {
+			PhotoDownload::dispatchIf($should_measure && $request->from_id !== null, $this->visitorId(), $photo->id, $request->from_id);
 			$total++;
 		}
 

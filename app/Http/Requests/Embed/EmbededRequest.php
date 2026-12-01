@@ -12,12 +12,12 @@ use App\Contracts\Http\Requests\HasBaseAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Factories\AlbumFactory;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
 use App\Http\Resources\Models\Utils\AlbumProtectionPolicy;
+use App\Models\Extensions\BaseAlbum;
 
 class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 {
-	use HasBaseAlbumTrait;
+	public protected(set) ?BaseAlbum $album = null;
 
 	public ?int $limit = null;
 	public int $offset = 0;

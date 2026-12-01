@@ -14,7 +14,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SmartAlbumType;
 use App\Factories\AlbumFactory;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\Tag;
@@ -32,13 +31,16 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetAlbumPhotosRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
+	public protected(set) ?AbstractAlbum $album = null;
 
-	protected int $page = 1;
+	public protected(set) int $page = 1;
 	/** @var array<int> */
-	protected array $tag_ids = [];
-	protected string $tag_logic = 'OR';
-	protected ?string $person_id = null;
+	public protected(set) array $tag_ids = [];
+	/**
+	 * Tag logic (OR or AND).
+	 */
+	public protected(set) string $tag_logic = 'OR';
+	public protected(set) ?string $person_id = null;
 
 	/**
 	 * {@inheritDoc}
@@ -125,33 +127,5 @@ class GetAlbumPhotosRequest extends BaseApiRequest implements HasAbstractAlbum
 
 		// If neither found, throw ModelNotFoundException
 		$this->album ??= throw new ModelNotFoundException();
-	}
-
-	public function page(): int
-	{
-		return $this->page;
-	}
-
-	/**
-	 * Get tag IDs filter.
-	 *
-	 * @return array<int>
-	 */
-	public function tagIds(): array
-	{
-		return $this->tag_ids;
-	}
-
-	/**
-	 * Get tag logic (OR or AND).
-	 */
-	public function tagLogic(): string
-	{
-		return $this->tag_logic;
-	}
-
-	public function personId(): ?string
-	{
-		return $this->person_id;
 	}
 }

@@ -149,12 +149,12 @@ class PhotoQueryPolicy
 	/**
 	 * Restricts the photo query to only non sensitive photos.
 	 *
-	 * @param FixedQueryBuilder $query
-	 * @param User|null         $user
-	 * @param Album|null        $origin
-	 * @param bool              $include_nsfw
+	 * @param FixedQueryBuilder<Photo> $query
+	 * @param User|null                $user
+	 * @param Album|null               $origin
+	 * @param bool                     $include_nsfw
 	 *
-	 * @return FixedQueryBuilder
+	 * @return FixedQueryBuilder<Photo>
 	 */
 	public function applySensitivityFilter(FixedQueryBuilder $query, ?User $user, ?Album $origin = null, bool $include_nsfw = true): FixedQueryBuilder
 	{

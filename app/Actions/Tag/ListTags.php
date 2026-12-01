@@ -59,14 +59,14 @@ class ListTags
 			// fully-orphaned tags (admin).
 			->where(function ($query) use ($user, $is_admin): void {
 				$query->whereExists(function (Builder $sub) use ($user, $is_admin): void {
-					$sub->selectRaw(1)
+					$sub->selectRaw('1')
 						->from('photos_tags')
 						->whereColumn('photos_tags.tag_id', 'tags.id')
 						->when(!$is_admin, fn ($q) => $q
 							->join('photos', 'photos.id', '=', 'photos_tags.photo_id')
 							->where('photos.owner_id', $user->id));
 				})->orWhereExists(function (Builder $sub) use ($user, $is_admin): void {
-					$sub->selectRaw(1)
+					$sub->selectRaw('1')
 						->from('albums_tags')
 						->whereColumn('albums_tags.tag_id', 'tags.id')
 						->when(!$is_admin, fn ($q) => $q

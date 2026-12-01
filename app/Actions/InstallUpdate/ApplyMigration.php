@@ -23,6 +23,7 @@ class ApplyMigration
 	 */
 	public function run(): array
 	{
+		/** @var array<int,string> $output */
 		$output = app(Pipeline::class)
 			->send([])
 			->through([ArtisanMigrate::class])

@@ -97,7 +97,7 @@ class DeleteMissingAlbums implements ImportPipe
 	 *
 	 * @param FolderNode $node Node containing parent album and subdirectories
 	 *
-	 * @return Collection Albums to delete
+	 * @return Collection<int,covariant object{id:string,title:string}> Albums to delete
 	 */
 	private function findMissingAlbums(FolderNode $node): Collection
 	{
@@ -124,8 +124,8 @@ class DeleteMissingAlbums implements ImportPipe
 	/**
 	 * Handle dry run mode - report what would be deleted without making changes.
 	 *
-	 * @param Collection $albums_to_delete Albums that would be deleted
-	 * @param FolderNode $node             Current folder node
+	 * @param Collection<int,covariant object{id:string,title:string}> $albums_to_delete Albums that would be deleted
+	 * @param FolderNode                                               $node             Current folder node
 	 *
 	 * @return void
 	 */
@@ -143,8 +143,8 @@ class DeleteMissingAlbums implements ImportPipe
 	/**
 	 * Actually delete the albums from the system.
 	 *
-	 * @param Collection $albums_to_delete Albums to delete
-	 * @param FolderNode $node             Current folder node
+	 * @param Collection<int,covariant object{id:string,title:string}> $albums_to_delete Albums to delete
+	 * @param FolderNode                                               $node             Current folder node
 	 *
 	 * @return void
 	 */

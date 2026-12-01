@@ -105,6 +105,9 @@ class FaceClusterController extends Controller
 		return new PaginatedClustersResource($paginator);
 	}
 
+	/**
+	 * @return array{assigned_count:int}
+	 */
 	public function assign(ClusterAssignRequest $request, int $label, PersonFactory $person_factory): array
 	{
 		$person = $person_factory->findOrCreate($request->person_id, $request->new_person_name);
@@ -121,6 +124,9 @@ class FaceClusterController extends Controller
 		return ['assigned_count' => $count];
 	}
 
+	/**
+	 * @return array{dismissed_count:int}
+	 */
 	public function dismiss(ClusterDismissRequest $request, int $label): array
 	{
 		$count = $this->applyAccessibilityFilter(Face::where('cluster_label', '=', $label))

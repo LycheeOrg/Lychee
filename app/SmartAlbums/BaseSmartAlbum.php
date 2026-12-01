@@ -53,9 +53,16 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	use ResolvesUserContext;
 
 	protected PhotoQueryPolicy $photo_query_policy;
-	protected string $id;
-	protected string $title;
-	protected ?Thumb $thumb = null;
+	public protected(set) string $id;
+	public protected(set) string $title;
+
+	/**
+	 * Computed on first read by {@see self::computeThumb()} and cached until
+	 * {@see self::forUser()} changes the user context.
+	 */
+	public protected(set) ?Thumb $thumb = null {
+		get => $this->thumb ??= $this->computeThumb();
+	}
 	/** @var ?LengthAwarePaginator<int,Photo> */
 	protected ?LengthAwarePaginator $photos = null;
 	protected \Closure $smart_photo_condition;
@@ -84,17 +91,6 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			throw new FrameworkException('Laravel\'s service container', $e);
 		}
 		// @codeCoverageIgnoreEnd
-	}
-
-	// From AbstractAlbum
-	public function get_id(): string
-	{
-		return $this->id;
-	}
-
-	public function get_title(): string
-	{
-		return $this->title;
 	}
 
 	/**
@@ -137,7 +133,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	/**
 	 * Sets an explicit user context for this album instance, overriding the
 	 * currently authenticated user for {@link BaseSmartAlbum::photos()} and
-	 * {@link BaseSmartAlbum::getThumbAttribute()}.
+	 * {@link BaseSmartAlbum::$thumb}.
 	 *
 	 * Used by {@link \App\Jobs\RecomputeAlbumUserThumbsJob} to compute this
 	 * album's thumb "as seen by" an arbitrary user outside of an HTTP request.
@@ -202,29 +198,18 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	}
 
 	/**
+	 * The thumb behind {@see self::$thumb}, which caches the result.
+	 *
 	 * @throws InvalidPropertyException
 	 * @throws InvalidQueryModelException
 	 */
-	public function get_thumb(): Thumb|null
+	protected function computeThumb(): ?Thumb
 	{
-		return $this->getThumbAttribute();
-	}
-
-	/**
-	 * @throws InvalidPropertyException
-	 * @throws InvalidQueryModelException
-	 */
-	protected function getThumbAttribute(): ?Thumb
-	{
-		if ($this->thumb !== null) {
-			return $this->thumb;
-		}
-
 		if ($this->config_manager->getValueAsBool('SA_random_thumbs')) {
 			// A random thumb must not be cached in album_user_thumbs, or it
 			// would stop being random after the first request.
 			// @codeCoverageIgnoreStart
-			return $this->thumb = Thumb::createFromRandomQueryable($this->photos());
+			return Thumb::createFromRandomQueryable($this->photos());
 			// @codeCoverageIgnoreEnd
 		}
 
@@ -233,7 +218,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			* only returns photos which are accessible by the current
 			* user.
 			*/
-		return $this->thumb = $this->getCachedOrLiveThumb(
+		return $this->getCachedOrLiveThumb(
 			$this->id,
 			fn () => Thumb::createFromQueryable($this->photos(), PhotoSortingCriterion::createDefault()),
 			fn (string $photo_id) => $this->isCachedThumbValid($photo_id),

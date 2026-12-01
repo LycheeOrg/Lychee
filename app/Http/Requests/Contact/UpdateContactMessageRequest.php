@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Gate;
 
 class UpdateContactMessageRequest extends BaseApiRequest
 {
-	protected ContactMessage $contact_message;
-	protected bool $is_read = false;
+	public protected(set) ContactMessage $contact_message;
+	public protected(set) bool $is_read = false;
 
 	/**
 	 * {@inheritDoc}
@@ -47,15 +47,5 @@ class UpdateContactMessageRequest extends BaseApiRequest
 		$id = $values['id'];
 		$this->contact_message = ContactMessage::query()->findOrFail($id);
 		$this->is_read = self::toBoolean($values['is_read']);
-	}
-
-	public function contactMessage(): ContactMessage
-	{
-		return $this->contact_message;
-	}
-
-	public function isRead(): bool
-	{
-		return $this->is_read;
 	}
 }

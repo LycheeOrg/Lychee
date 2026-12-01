@@ -23,6 +23,8 @@ trait FiltersUploadValidation
 	 *
 	 * @param \App\Eloquent\FixedQueryBuilder<\App\Models\Photo> $query   the query builder
 	 * @param int|null                                           $user_id the authenticated user's ID, or null for guests
+	 *
+	 * @return \App\Eloquent\FixedQueryBuilder<\App\Models\Photo>
 	 */
 	private function applyUploadValidationFilter(FixedQueryBuilder $query, ?int $user_id): FixedQueryBuilder
 	{

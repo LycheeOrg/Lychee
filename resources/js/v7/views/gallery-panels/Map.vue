@@ -28,7 +28,6 @@ import { Collapse } from "vue-collapsed";
 import { useRouter } from "vue-router";
 import L, { LatLngBoundsLiteral } from "leaflet";
 import "leaflet-rotatedmarker/leaflet.rotatedMarker.js";
-import "leaflet.markercluster/dist/leaflet.markercluster.js";
 import "leaflet/dist/leaflet.css";
 import "leaflet-gpx/gpx.js";
 import { useToast } from "primevue/usetoast";
@@ -131,7 +130,6 @@ function fetchData() {
 
 function open() {
 	// Define how the photos on the map should look
-	// @ts-expect-error Leaflet.Photo is not typed
 	photoLayer.value = clusterFunc().on("click", function (e: MapClickEvent) {
 		const photo: MapPhotoEntry = {
 			photoID: e.layer.photo.photoID,

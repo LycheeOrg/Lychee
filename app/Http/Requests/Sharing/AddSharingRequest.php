@@ -15,11 +15,7 @@ use App\Contracts\Http\Requests\HasUserIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAccessPermissionResourceTrait;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
-use App\Http\Requests\Traits\HasUserGroupIdsTrait;
-use App\Http\Requests\Traits\HasUserIdsTrait;
 use App\Http\Resources\Models\AccessPermissionResource;
 use App\Policies\AlbumPolicy;
 use App\Rules\HeldGrantRule;
@@ -35,18 +31,30 @@ use Illuminate\Validation\ValidationException;
  */
 class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserIds, HasAccessPermissionResource, HasUserGroupIds
 {
-	use HasAlbumIdsTrait;
-	use HasUserIdsTrait;
-	use HasUserGroupIdsTrait;
-	use HasAccessPermissionResourceTrait;
 	use HasHeldGrantsTrait;
+
+	/**
+	 * @var array<int>
+	 */
+	public protected(set) array $user_ids = [];
+
+	/**
+	 * @var array<int,int>
+	 */
+	public protected(set) array $user_group_ids = [];
+	public protected(set) AccessPermissionResource $perm_resource;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(AlbumPolicy::CAN_SHARE_ID, [AbstractAlbum::class, $this->albumIds()]);
+		return Gate::check(AlbumPolicy::CAN_SHARE_ID, [AbstractAlbum::class, $this->album_ids]);
 	}
 
 	/**
@@ -83,7 +91,7 @@ class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserId
 
 		if ($this->user_ids === [] && $this->user_group_ids === []) {
 			// If no users or groups are specified, we do not create a permission.
-			throw new ValidationException('You must specify at least one user or group to share with.', 422);
+			throw ValidationException::withMessages([RequestAttribute::USER_IDS_ATTRIBUTE => 'You must specify at least one user or group to share with.']);
 		}
 
 		$this->perm_resource = new AccessPermissionResource(

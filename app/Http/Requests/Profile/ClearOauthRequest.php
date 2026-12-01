@@ -18,7 +18,7 @@ use Illuminate\Validation\Rules\Enum;
 
 class ClearOauthRequest extends BaseApiRequest
 {
-	private OauthProvidersType $provider;
+	public protected(set) OauthProvidersType $provider;
 
 	/**
 	 * {@inheritDoc}
@@ -38,10 +38,5 @@ class ClearOauthRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->provider = OauthProvidersType::from($values[RequestAttribute::PROVIDER_ATTRIBUTE]);
-	}
-
-	public function provider(): OauthProvidersType
-	{
-		return $this->provider;
 	}
 }

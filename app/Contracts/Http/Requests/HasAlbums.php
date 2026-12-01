@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 interface HasAlbums
 {
 	/**
-	 * @return Collection<int,T>
+	 * @var Collection<int,T>
 	 */
-	public function albums(): Collection;
+	public Collection $albums { get; }
 }

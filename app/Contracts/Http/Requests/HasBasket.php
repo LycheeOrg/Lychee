@@ -13,7 +13,7 @@ use App\Models\Order;
 interface HasBasket
 {
 	/**
-	 * @return Order|null
+	 * @var Order|null
 	 */
-	public function basket(): ?Order;
+	public ?Order $basket { get; }
 }

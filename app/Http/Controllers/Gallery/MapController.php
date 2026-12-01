@@ -42,7 +42,7 @@ class MapController extends Controller
 	 */
 	public function getData(MapDataRequest $request): PositionDataResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 
 		if ($album === null) {
 			return $this->root_position_data->do();

@@ -116,6 +116,7 @@ return new class() extends Migration {
 				->where(fn ($q) => $q->where('photo_id', '>', $photo_id)->orWhere('album_id', '>', $album_id));
 		}
 
+		/** @var Collection<int,object{photo_id:string,album_id:string}> */
 		return $query->get();
 	}
 

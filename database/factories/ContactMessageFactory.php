@@ -40,7 +40,7 @@ class ContactMessageFactory extends Factory
 		];
 	}
 
-	public function read(): Factory
+	public function read(): static
 	{
 		return $this->state(fn (array $attributes) => ['is_read' => true]);
 	}

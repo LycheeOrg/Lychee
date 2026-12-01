@@ -22,6 +22,7 @@ class DuplicateDTO implements PhotoDTO
 {
 	public bool $has_been_resynced;
 
+	/** @var Collection<int,\App\Models\Tag> */
 	public Collection $tags;
 
 	public function __construct(

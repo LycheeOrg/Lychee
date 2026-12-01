@@ -13,8 +13,6 @@ use App\Contracts\Http\Requests\HasOwnerId;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
-use App\Http\Requests\Traits\HasOwnerIdTrait;
 use App\Models\Configs;
 use App\Policies\AlbumPolicy;
 use App\Policies\SettingsPolicy;
@@ -24,8 +22,9 @@ use Illuminate\Support\Facades\Gate;
 
 class SpaceSizeVariantRequest extends BaseApiRequest implements HasAbstractAlbum, HasOwnerId
 {
-	use HasAbstractAlbumTrait;
-	use HasOwnerIdTrait;
+	public protected(set) ?int $owner_id = null;
+
+	public protected(set) ?AbstractAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

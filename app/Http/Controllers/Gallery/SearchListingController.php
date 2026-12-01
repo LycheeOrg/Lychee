@@ -52,16 +52,16 @@ class SearchListingController extends Controller
 	{
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchPhotosKey(
-			$this->scopeDigest($request, $request->photoSortingCriterion() !== null),
+			$this->scopeDigest($request, $request->photo_sorting_criterion !== null),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
 
 		return $this->remember($request, $key, fn (): SearchPhotoResource => $this->query_search_photos->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
-			$request->photoSortingCriterion(),
+			$request->photo_sorting_criterion,
 		));
 	}
 
@@ -72,16 +72,16 @@ class SearchListingController extends Controller
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchPhotoDetailsKey(
 			$this->scopeDigest($request, false),
-			$this->cache_key_provider->searchPhotoIdsDigest($request->photoIds()),
+			$this->cache_key_provider->searchPhotoIdsDigest($request->photo_ids),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
 
 		return $this->remember($request, $key, fn (): PhotoDetailResource => $this->query_search_photo_details->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
-			$request->photoIds(),
+			$request->photo_ids,
 		));
 	}
 
@@ -91,16 +91,16 @@ class SearchListingController extends Controller
 	{
 		$user = $this->user();
 		$key = $this->cache_key_provider->searchAlbumsKey(
-			$this->scopeDigest($request, $request->albumSortingCriterion() !== null),
+			$this->scopeDigest($request, $request->album_sorting_criterion !== null),
 			$user?->id,
 			$this->cache_key_provider->unlockedAlbumsDigest(),
 		);
 
 		return $this->remember($request, $key, fn (): AlbumDataResource => $this->query_search_albums->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
-			$request->albumSortingCriterion(),
+			$request->album_sorting_criterion,
 		));
 	}
 
@@ -116,7 +116,7 @@ class SearchListingController extends Controller
 		);
 
 		return $this->remember($request, $key, fn (): AlbumRightsResource => $this->query_search_album_rights->do(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin(),
 			$user,
 		));
@@ -158,7 +158,7 @@ class SearchListingController extends Controller
 		$sorting_order = $include_sorting ? $request->validated(RequestAttribute::SORTING_ORDER_ATTRIBUTE) : null;
 
 		return $this->cache_key_provider->searchScopeDigest(
-			$request->tokens(),
+			$request->tokens,
 			$request->origin()?->id,
 			is_string($sorting_column) ? $sorting_column : null,
 			is_string($sorting_order) ? $sorting_order : null,

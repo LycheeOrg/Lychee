@@ -46,7 +46,7 @@ class FrameController extends Controller
 		$timeout = $request->configs()->getValueAsInt('mod_frame_refresh');
 		$clock = FrameClockData::fromConfigs($request->configs());
 		$info = FrameInfoData::fromConfigs($request->configs());
-		$photo = $this->loadPhoto($request->album(), $request->subAlbumRoot(), 5);
+		$photo = $this->loadPhoto($request->album, $request->subAlbumRoot(), 5);
 
 		if ($photo === null) {
 			return new FrameData($timeout, '', '', $clock, $info, null);
@@ -89,11 +89,11 @@ class FrameController extends Controller
 	 */
 	public function random(FrameRequest $request): PhotoResource
 	{
-		$photo = $this->loadPhoto($request->album(), null, 5);
+		$photo = $this->loadPhoto($request->album, null, 5);
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->album()?->get_id(),
+			album_id: $request->album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
 		);
 	}
@@ -142,7 +142,7 @@ class FrameController extends Controller
 			throw new PhotoCollectionEmptyException();
 		}
 		if ($photo === null && $album !== null) {
-			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->get_title() . ' is empty');
+			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->title . ' is empty');
 		}
 
 		// retry

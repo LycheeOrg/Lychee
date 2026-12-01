@@ -18,12 +18,12 @@ use App\Http\Requests\BaseApiRequest;
  */
 class FaceDetectionResultsRequest extends BaseApiRequest
 {
-	private string $photo_id;
-	private string $status;
+	public protected(set) string $photo_id;
+	public protected(set) string $status;
 	/** @var array<array{x:float,y:float,width:float,height:float,confidence:float,laplacian_variance:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> */
-	private array $faces = [];
-	private ?string $error_code = null;
-	private ?string $message = null;
+	public protected(set) array $faces = [];
+	public protected(set) ?string $error_code = null;
+	public protected(set) ?string $message = null;
 
 	/**
 	 * {@inheritDoc}
@@ -73,33 +73,5 @@ class FaceDetectionResultsRequest extends BaseApiRequest
 		$this->faces = $values['faces'] ?? [];
 		$this->error_code = $values['error_code'] ?? null;
 		$this->message = $values['message'] ?? null;
-	}
-
-	public function photoId(): string
-	{
-		return $this->photo_id;
-	}
-
-	public function status(): string
-	{
-		return $this->status;
-	}
-
-	/**
-	 * @return array<array{x:float,y:float,width:float,height:float,confidence:float,laplacian_variance:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}>
-	 */
-	public function faces(): array
-	{
-		return $this->faces;
-	}
-
-	public function errorCode(): ?string
-	{
-		return $this->error_code;
-	}
-
-	public function message(): ?string
-	{
-		return $this->message;
 	}
 }

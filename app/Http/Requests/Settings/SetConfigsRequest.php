@@ -10,16 +10,17 @@ namespace App\Http\Requests\Settings;
 
 use App\Contracts\Http\Requests\HasEditableConfigs;
 use App\Contracts\Http\Requests\RequestAttribute;
-use App\Http\Requests\Traits\HasEditableConfigsTrait;
 use App\Http\Resources\Editable\EditableConfigResource;
 use App\Rules\ConfigKeyRequireSupportRule;
 use App\Rules\ConfigKeyRule;
 use App\Rules\ConfigValueRule;
 use App\Rules\OwnerConfigRule;
+use Illuminate\Support\Collection;
 
 class SetConfigsRequest extends GetAllConfigsRequest implements HasEditableConfigs
 {
-	use HasEditableConfigsTrait;
+	/** @var Collection<int,EditableConfigResource> */
+	public protected(set) Collection $editable_configs;
 
 	/**
 	 * Indicates if the validator should stop on the first rule failure.

@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasPassword
 {
 	/**
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function password(): ?string;
+	public ?string $password { get; }
 }

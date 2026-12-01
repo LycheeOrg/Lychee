@@ -103,7 +103,7 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		// We do not require upload rights for all albums
-		$require_upload_rights = SmartAlbumType::from($smart_album->get_id())->require_upload_rights();
+		$require_upload_rights = SmartAlbumType::from($smart_album->id)->require_upload_rights();
 
 		return !$require_upload_rights || app(OwnedPhotoCheck::class)->ownsAnyPhoto($user);
 	}

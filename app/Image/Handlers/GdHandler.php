@@ -19,7 +19,9 @@ use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
 use App\Image\Files\InMemoryBuffer;
 use Safe\Exceptions\ImageException;
+use function Safe\getimagesizefromstring;
 use function Safe\imagealphablending;
+use function Safe\imagecolorallocatealpha;
 use function Safe\imagecopyresampled;
 use function Safe\imagecopyresized;
 use function Safe\imagecreatefromstring;
@@ -187,9 +189,6 @@ class GdHandler extends BaseImageHandler
 			// image using the same type
 			error_clear_last();
 			$gd_img_stat = getimagesizefromstring($img_binary);
-			if ($gd_img_stat === false) {
-				throw ImageException::createFromPhpError();
-			}
 			$this->gd_image_type = $gd_img_stat[2];
 
 			if (!in_array($this->gd_image_type, self::SUPPORTED_IMAGE_TYPES, true)) {

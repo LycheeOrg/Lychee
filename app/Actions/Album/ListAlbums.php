@@ -33,7 +33,8 @@ class ListAlbums
 	private const SHORTEN_BY = 80;
 
 	/**
-	 * @param bool $editable_only restrict to albums the user may edit, i.e. valid move/copy/merge targets
+	 * @param Collection<int,Album> $albums_filtering albums whose subtrees are left out
+	 * @param bool                  $editable_only    restrict to albums the user may edit, i.e. valid move/copy/merge targets
 	 *
 	 * @return TAlbumSaved[]
 	 */

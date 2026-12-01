@@ -11,7 +11,6 @@ namespace App\Http\Requests\Photo;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\RandomIDRule;
@@ -23,9 +22,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class SetPhotoRatingRequest extends BaseApiRequest implements HasPhoto
 {
-	use HasPhotoTrait;
+	public protected(set) ?Photo $photo = null;
 
-	protected int $rating;
+	public protected(set) int $rating;
 
 	/**
 	 * {@inheritDoc}
@@ -65,10 +64,5 @@ class SetPhotoRatingRequest extends BaseApiRequest implements HasPhoto
 			->with(['albums.access_permissions', 'rating'])
 			->findOrFail($photo_id);
 		$this->rating = intval($values[RequestAttribute::RATING_ATTRIBUTE]);
-	}
-
-	public function rating(): int
-	{
-		return $this->rating;
 	}
 }

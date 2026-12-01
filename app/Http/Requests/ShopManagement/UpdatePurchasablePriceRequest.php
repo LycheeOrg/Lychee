@@ -16,7 +16,6 @@ use App\DTO\PurchasableOptionCreate;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Models\Purchasable;
 use App\Rules\DescriptionRule;
 use App\Services\MoneyService;
@@ -25,7 +24,7 @@ use Illuminate\Validation\Rules\Enum;
 
 class UpdatePurchasablePriceRequest extends BaseApiRequest implements HasDescription
 {
-	use HasDescriptionTrait;
+	public protected(set) ?string $description = null;
 
 	public ?string $notes;
 	/** @var PurchasableOptionCreate[] */

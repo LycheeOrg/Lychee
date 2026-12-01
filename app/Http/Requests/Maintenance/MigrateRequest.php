@@ -12,8 +12,6 @@ use App\Contracts\Http\Requests\HasPassword;
 use App\Contracts\Http\Requests\HasUsername;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPasswordTrait;
-use App\Http\Requests\Traits\HasUsernameTrait;
 use App\Models\Configs;
 use App\Models\User;
 use App\Policies\SettingsPolicy;
@@ -30,8 +28,8 @@ use Illuminate\Support\Facades\Hash;
  */
 class MigrateRequest extends BaseApiRequest implements HasUsername, HasPassword
 {
-	use HasUsernameTrait;
-	use HasPasswordTrait;
+	public protected(set) string $username;
+	public protected(set) ?string $password = null;
 
 	/**
 	 * {@inheritDoc}
@@ -39,17 +37,17 @@ class MigrateRequest extends BaseApiRequest implements HasUsername, HasPassword
 	public function authorize(): bool
 	{
 		$is_logged_in = Auth::check();
-		if (!$is_logged_in && ($this->username() !== '' || $this->password() !== '')) {
+		if (!$is_logged_in && ($this->username !== '' || $this->password !== '')) {
 			try {
-				$is_logged_in = Auth::attempt(['username' => $this->username(), 'password' => $this->password()]);
+				$is_logged_in = Auth::attempt(['username' => $this->username, 'password' => $this->password]);
 			} catch (\Throwable) {
-				$user = User::without(['user_groups'])->where('username', $this->username())->first();
+				$user = User::without(['user_groups'])->where('username', $this->username)->first();
 				if ($user === null) {
 					// If the user does not exist, we do not authenticate
 					return false;
 				}
 
-				if (Hash::check($this->password(), $user->password)) {
+				if (Hash::check($this->password, $user->password)) {
 					// If the password matches, we log in the user
 					Auth::login($user);
 					$is_logged_in = true;

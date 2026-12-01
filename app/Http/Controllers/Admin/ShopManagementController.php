@@ -49,8 +49,8 @@ class ShopManagementController extends Controller
 	public function list(ListPurchasablesRequest $request): array
 	{
 		$purchasables = Purchasable::with(['album', 'photo', 'prices', 'printSizes', 'pixelSizes', 'photo.size_variants'])
-			->when(count($request->albumIds()) > 0, function ($query) use ($request): void {
-				$query->whereIn('album_id', $request->albumIds());
+			->when(count($request->album_ids) > 0, function ($query) use ($request): void {
+				$query->whereIn('album_id', $request->album_ids);
 			})
 			->get();
 
@@ -67,11 +67,11 @@ class ShopManagementController extends Controller
 	public function setPhotoPurchasable(PurchasablePhotoRequest $request): array
 	{
 		$purchasables = [];
-		foreach ($request->photos() as $photo) {
+		foreach ($request->photos as $photo) {
 			$purchasable = $this->purchasable_service->createPurchasableForPhoto(
 				photo: $photo,
-				album_id: $request->album()->id,
-				description: $request->description(),
+				album_id: $request->album->id,
+				description: $request->description,
 				prices: $request->prices,
 				owner_notes: $request->notes
 			);
@@ -93,10 +93,10 @@ class ShopManagementController extends Controller
 	public function setAlbumPurchasable(PurchasableAlbumRequest $request): array
 	{
 		$purchasables = [];
-		foreach ($request->albums() as $album) {
+		foreach ($request->albums as $album) {
 			$purchasable = $this->purchasable_service->createPurchasableForAlbum(
 				album: $album,
-				description: $request->description(),
+				description: $request->description,
 				applies_to_subalbums: $request->applies_to_subalbums,
 				prices: $request->prices,
 				owner_notes: $request->notes
@@ -128,8 +128,8 @@ class ShopManagementController extends Controller
 
 		// If there's a description or notes update, we need to update those too
 		$updated = false;
-		if ($request->description() !== null) {
-			$purchasable->description = $request->description();
+		if ($request->description !== null) {
+			$purchasable->description = $request->description;
 			$updated = true;
 		}
 		if ($request->notes !== null) {

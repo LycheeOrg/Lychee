@@ -131,7 +131,7 @@ class SizeVariant extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return SizeVariantBuilder
+	 * @return SizeVariantBuilder<SizeVariant>
 	 */
 	public function newEloquentBuilder($query): SizeVariantBuilder
 	{

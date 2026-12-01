@@ -210,13 +210,13 @@ trait ResolvesMapPhotoSource
 		if ($album instanceof Album) {
 			return $include_sub_albums ?
 				$this->resolveAlbumIdsForSubtree($photo_ids, $album) :
-				array_fill_keys($photo_ids, $album->get_id());
+				array_fill_keys($photo_ids, $album->id);
 		}
 
 		if ($album !== null) {
 			// TagAlbum/PersonAlbum/BaseSmartAlbum: no "natural" containing
 			// album distinct from the requested scope itself.
-			return array_fill_keys($photo_ids, $album->get_id());
+			return array_fill_keys($photo_ids, $album->id);
 		}
 
 		return $this->resolveAlbumIdsForRoot($photo_ids, $user);

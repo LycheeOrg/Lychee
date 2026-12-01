@@ -66,7 +66,7 @@ class ExtractZip implements ShouldQueue
 	) {
 		$this->file_path = $file->getPath();
 		$this->original_base_name = $file->getOriginalBasename();
-		$this->album_id = is_string($album_id) ? $album_id : $album_id?->get_id();
+		$this->album_id = is_string($album_id) ? $album_id : $album_id?->id;
 		$this->user_id = Auth::user()->id;
 		$this->file_last_modified_time = $file_last_modified_time;
 

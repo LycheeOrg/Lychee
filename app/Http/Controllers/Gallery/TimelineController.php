@@ -38,15 +38,15 @@ class TimelineController extends Controller
 		$pagination_limit = $request->configs()->getValueAsInt('timeline_photos_pagination_limit');
 		$limit = max(1, $pagination_limit);
 
-		if ($request->photo() !== null) {
-			$youngers = $timeline->countYoungerFromPhoto($request->photo());
+		if ($request->photo !== null) {
+			$youngers = $timeline->countYoungerFromPhoto($request->photo);
 			Paginator::currentPageResolver(fn () => intdiv($youngers, $limit) + 1);
 		} elseif ($request->date !== null) {
 			$youngers = $timeline->countYoungerFromDate($request->date);
 			Paginator::currentPageResolver(fn () => intdiv($youngers, $limit) + 1);
 		}
 
-		/** @var LengthAwarePaginator<Photo> $photo_results */
+		/** @var LengthAwarePaginator<int,Photo> $photo_results */
 		/** @disregard P1013 Undefined method withQueryString() (stupid intelephense) */
 		$photo_results = $timeline->do()->paginate($pagination_limit);
 

@@ -38,7 +38,7 @@ class PersonClaimController extends Controller
 	{
 		/** @var \App\Models\User $user */
 		$user = Auth::user();
-		$person = $request->person();
+		$person = $request->person;
 
 		if (!$user->may_administrate) {
 			// Non-admin: conflict if already claimed by another user
@@ -68,7 +68,7 @@ class PersonClaimController extends Controller
 	 */
 	public function unclaim(UnclaimPersonRequest $request, string $id): void
 	{
-		$person = $request->person();
+		$person = $request->person;
 
 		$person->user_id = null;
 		$person->save();
@@ -86,7 +86,7 @@ class PersonClaimController extends Controller
 	public function merge(MergePersonRequest $request, string $id): PersonResource
 	{
 		$target = Person::findOrFail($id);
-		$source = $request->sourcePerson();
+		$source = $request->source_person;
 
 		// Reassign all faces from source to target
 		Face::where('person_id', '=', $source->id)->update(['person_id' => $target->id]);

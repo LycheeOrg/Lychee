@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAbstractAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
@@ -25,26 +24,17 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetPhotoUrlsRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
+	public protected(set) ?AbstractAlbum $album = null;
 
 	/** @var string[] */
-	private array $photo_ids = [];
-
-	/** Screen density of the grid: 1 or 2 (FR-102-05). */
-	private int $density = 2;
+	public protected(set) array $photo_ids = [];
 
 	/**
-	 * @return string[]
+	 * Screen density of the grid: 1 or 2 (FR-102-05).
+	 *
+	 * @var 1|2
 	 */
-	public function photoIds(): array
-	{
-		return $this->photo_ids;
-	}
-
-	public function density(): int
-	{
-		return $this->density;
-	}
+	public protected(set) int $density = 2;
 
 	/**
 	 * {@inheritDoc}
@@ -92,6 +82,6 @@ class GetPhotoUrlsRequest extends BaseApiRequest implements HasAbstractAlbum
 		/** @var string[] $photo_ids */
 		$photo_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE];
 		$this->photo_ids = $photo_ids;
-		$this->density = intval($values[RequestAttribute::DENSITY_ATTRIBUTE] ?? 2);
+		$this->density = intval($values[RequestAttribute::DENSITY_ATTRIBUTE] ?? 2) === 1 ? 1 : 2;
 	}
 }
