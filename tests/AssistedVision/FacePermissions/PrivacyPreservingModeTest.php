@@ -101,6 +101,27 @@ class PrivacyPreservingModeTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 	}
 
+	public function testPersonPhotosHttpLinkedUserForbidden(): void
+	{
+		// The People-page gate applies before the person link is considered,
+		// so even the linked user cannot list the person's photos in this mode.
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id . '/photos');
+		$this->assertForbidden($response);
+	}
+
+	public function testPersonPhotosHttpAdminReturnsOk(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
+
+		$response = $this->actingAs($this->admin)->getJson('Person/' . $linked->id . '/photos');
+		$this->assertOk($response);
+		self::assertContains($this->photo1->id, collect($response->json('photos'))->pluck('id')->all());
+	}
+
 	// ── View face overlays ───────────────────────────────────────
 
 	public function testViewFaceOverlaysGateOwnerAllowed(): void
