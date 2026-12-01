@@ -252,11 +252,7 @@ class Handler extends ExceptionHandler
 	{
 		if (!$this->isHttpException($e)) {
 			if ($this->mustForceToHttpException($e) || config('app.debug') !== true) {
-				// Do not leak internal details (SQL, paths, ...) of non-HTTP
-				// exceptions to the client unless in debug mode.
-				// The original exception is still attached and reported.
-				$message = config('app.debug') === true ? $e->getMessage() : 'Server Error';
-				$e = new HttpException(500, $message, $e);
+				$e = new HttpException(500, $e->getMessage(), $e);
 			} else {
 				return $this->toIlluminateResponse($this->convertExceptionToResponse($e), $e);
 			}
