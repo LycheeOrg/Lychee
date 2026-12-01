@@ -43,8 +43,8 @@ final class Present
 	public static function albumHead(AbstractAlbum $album, int|string|null $user_id): array
 	{
 		return [
-			'id' => $album->get_id(),
-			'title' => $album->get_title(),
+			'id' => $album->id,
+			'title' => $album->title,
 			'kind' => match (true) {
 				$album instanceof TagAlbum => 'tag',
 				$album instanceof PersonAlbum => 'person',

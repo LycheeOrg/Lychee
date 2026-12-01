@@ -65,7 +65,7 @@ class GetPhotoImageTool extends BaseTool
 			'photo_id' => ['required', 'string'],
 			'size' => ['sometimes', Rule::in(self::sizeNames())],
 		]);
-		$photo = RequestBridge::resolve(GetPhotoAlbumsRequest::class, ['photo_id' => $values['photo_id']])->photo();
+		$photo = RequestBridge::resolve(GetPhotoAlbumsRequest::class, ['photo_id' => $values['photo_id']])->photo;
 		$photo->load('size_variants');
 
 		$variant = self::pick(fn (SizeVariantType $type): ?SizeVariant => $photo->size_variants->getSizeVariant($type), $values['size'] ?? SizeVariantType::THUMB2X->name());

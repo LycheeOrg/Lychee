@@ -54,7 +54,7 @@ class PeopleController extends Controller
 	 */
 	public function show(ShowPersonRequest $request): PersonResource
 	{
-		return PersonResource::fromModel($request->person());
+		return PersonResource::fromModel($request->person);
 	}
 
 	/**
@@ -67,8 +67,8 @@ class PeopleController extends Controller
 		$is_searchable_default = app(ConfigManager::class)->getValueAsBool('ai_vision_face_person_is_searchable_default');
 
 		$person = new Person();
-		$person->name = $request->name();
-		$person->user_id = $request->userId();
+		$person->name = $request->name;
+		$person->user_id = $request->user_id;
 		$person->is_searchable = $is_searchable_default;
 		$person->save();
 
@@ -82,18 +82,18 @@ class PeopleController extends Controller
 	 */
 	public function update(UpdatePersonRequest $request): PersonResource
 	{
-		$person = $request->person();
+		$person = $request->person;
 
-		if ($request->isSearchable() !== null) {
-			$person->is_searchable = $request->isSearchable();
+		if ($request->is_searchable !== null) {
+			$person->is_searchable = $request->is_searchable;
 		}
 
-		if ($request->name() !== null) {
-			$person->name = $request->name();
+		if ($request->name !== null) {
+			$person->name = $request->name;
 		}
 
 		if ($request->hasUserId()) {
-			$person->user_id = $request->userId();
+			$person->user_id = $request->user_id;
 		}
 
 		$person->save();
@@ -106,7 +106,7 @@ class PeopleController extends Controller
 	 */
 	public function destroy(DestroyPersonRequest $request): void
 	{
-		$person = $request->person();
+		$person = $request->person;
 		// Break the link between the person and its person albums
 		DB::table(PersonAlbumPersons::PERSON_ALBUM_PERSONS)->where('person_id', '=', $person->id)->delete();
 		// detach all faces from the person and mark them as dismissed

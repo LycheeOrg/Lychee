@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 class SelfieClaimRequest extends BaseApiRequest
 {
-	private UploadedFile $selfie;
+	public protected(set) UploadedFile $selfie;
 
 	public function authorize(): bool
 	{
@@ -35,10 +35,5 @@ class SelfieClaimRequest extends BaseApiRequest
 		/** @var UploadedFile $selfie */
 		$selfie = $files['selfie'];
 		$this->selfie = $selfie;
-	}
-
-	public function selfie(): UploadedFile
-	{
-		return $this->selfie;
 	}
 }

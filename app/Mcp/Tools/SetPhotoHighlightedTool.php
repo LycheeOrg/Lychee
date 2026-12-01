@@ -39,11 +39,11 @@ class SetPhotoHighlightedTool extends BaseTool
 	protected function run(Request $request): ResponseFactory
 	{
 		$highlight_request = RequestBridge::resolve(SetPhotosHighlightedRequest::class, $request->all());
-		resolve(SetHighlighted::class)->do($highlight_request->photos(), $highlight_request->isHighlighted());
+		resolve(SetHighlighted::class)->do($highlight_request->photos, $highlight_request->is_highlighted);
 
 		return Response::structured([
-			'photo_ids' => $highlight_request->photos()->map(fn (Photo $photo): string => $photo->id)->values()->all(),
-			'is_highlighted' => $highlight_request->isHighlighted(),
+			'photo_ids' => $highlight_request->photos->map(fn (Photo $photo): string => $photo->id)->values()->all(),
+			'is_highlighted' => $highlight_request->is_highlighted,
 		]);
 	}
 }

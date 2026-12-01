@@ -15,8 +15,6 @@ use App\Contracts\Http\Requests\HasAlbumIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAccessPermissionResourceTrait;
-use App\Http\Requests\Traits\HasAccessPermissionTrait;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
 use App\Http\Resources\Models\AccessPermissionResource;
 use App\Models\AccessPermission;
@@ -34,9 +32,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAccessPermission, HasAccessPermissionResource
 {
-	use HasAccessPermissionTrait;
-	use HasAccessPermissionResourceTrait;
 	use HasHeldGrantsTrait;
+
+	public protected(set) AccessPermission $perm;
+	public protected(set) AccessPermissionResource $perm_resource;
 
 	/**
 	 * @var string[]

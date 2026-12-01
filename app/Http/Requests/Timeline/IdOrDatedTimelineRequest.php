@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Carbon;
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\Auth;
 
 class IdOrDatedTimelineRequest extends BaseApiRequest implements HasPhoto
 {
-	use HasPhotoTrait;
+	public protected(set) ?Photo $photo = null;
 
 	public ?Carbon $date = null;
 

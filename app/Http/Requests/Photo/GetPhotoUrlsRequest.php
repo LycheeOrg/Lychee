@@ -27,23 +27,10 @@ class GetPhotoUrlsRequest extends BaseApiRequest implements HasAbstractAlbum
 	public protected(set) ?AbstractAlbum $album = null;
 
 	/** @var string[] */
-	private array $photo_ids = [];
+	public protected(set) array $photo_ids = [];
 
 	/** Screen density of the grid: 1 or 2 (FR-102-05). */
-	private int $density = 2;
-
-	/**
-	 * @return string[]
-	 */
-	public function photoIds(): array
-	{
-		return $this->photo_ids;
-	}
-
-	public function density(): int
-	{
-		return $this->density;
-	}
+	public protected(set) int $density = 2;
 
 	/**
 	 * {@inheritDoc}

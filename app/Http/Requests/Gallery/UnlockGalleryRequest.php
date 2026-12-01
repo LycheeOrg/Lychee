@@ -11,12 +11,11 @@ namespace App\Http\Requests\Gallery;
 use App\Contracts\Http\Requests\HasPassword;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPasswordTrait;
 use App\Rules\PasswordRule;
 
 class UnlockGalleryRequest extends BaseApiRequest implements HasPassword
 {
-	use HasPasswordTrait;
+	public protected(set) ?string $password = null;
 
 	/**
 	 * {@inheritDoc}

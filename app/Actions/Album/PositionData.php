@@ -42,8 +42,8 @@ class PositionData
 			->whereNotNull('longitude');
 
 		return new PositionDataResource(
-			album_id: $album->get_id(),
-			title: $album->get_title(),
+			album_id: $album->id,
+			title: $album->title,
 			photos: $photo_relation->get(),
 			track_url: $album instanceof Album ? $album->track_url : null,
 			tracks: $album instanceof Album ? $album->tracks : collect(),

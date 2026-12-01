@@ -54,8 +54,8 @@ class MapListingController extends Controller
 		$user = Auth::user();
 		// Server-derived, never a client-supplied parameter (Q-067-08).
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
-		$viewport = $request->viewport();
-		$scope = $album?->get_id() ?? 'root';
+		$viewport = $request->viewport;
+		$scope = $album->id ?? 'root';
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 		$key = $this->cache_key_provider->mapBucketsKey($scope, $viewport->snapToGrid(), $user?->id, $unlocked_digest);
@@ -83,8 +83,8 @@ class MapListingController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
-		$viewport = $request->viewport();
-		$scope = $album?->get_id() ?? 'root';
+		$viewport = $request->viewport;
+		$scope = $album->id ?? 'root';
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 		$key = $this->cache_key_provider->mapPhotosKey($scope, $viewport->snapToGrid(), $user?->id, $unlocked_digest);
@@ -111,7 +111,7 @@ class MapListingController extends Controller
 		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
-		$album_id = $album?->get_id() ?? 'root';
+		$album_id = $album->id ?? 'root';
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 		$key = $this->cache_key_provider->mapTracksKey($album_id, $user?->id, $unlocked_digest);
@@ -140,7 +140,7 @@ class MapListingController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 		$include_sub_albums = $request->configs()->getValueAsBool('map_include_subalbums');
-		$album_id = $album->get_id();
+		$album_id = $album->id;
 
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 		$key = $this->cache_key_provider->mapAlbumPointsKey($album_id, $include_sub_albums, $user?->id, $unlocked_digest);

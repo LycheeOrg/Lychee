@@ -49,8 +49,8 @@ class SetPhotoRatingTool extends BaseTool
 		$rating_request = RequestBridge::resolve(SetPhotoRatingRequest::class, $request->all());
 		/** @var User $user */
 		$user = Auth::user();
-		resolve(Rating::class)->do($rating_request->photo(), $user, $rating_request->rating());
+		resolve(Rating::class)->do($rating_request->photo, $user, $rating_request->rating);
 
-		return Response::structured(['photo_id' => $rating_request->photo()->id, 'rating' => $rating_request->rating()]);
+		return Response::structured(['photo_id' => $rating_request->photo->id, 'rating' => $rating_request->rating]);
 	}
 }

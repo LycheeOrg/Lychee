@@ -13,16 +13,18 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\HasVisitorId;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasFromIdTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Http\Requests\Traits\HasVisitorIdTrait;
 use App\Rules\RandomIDRule;
 
 class PhotoMetricsRequest extends BaseApiRequest implements HasPhotoIds, HasVisitorId, HasFromId
 {
-	use HasPhotoIdsTrait;
-	use HasFromIdTrait;
 	use HasVisitorIdTrait;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
+	public protected(set) ?string $from_id = null;
 
 	// No need to authorize this request as it is only used for metrics purposes
 	public function authorize(): bool

@@ -12,21 +12,25 @@ use App\Contracts\Http\Requests\HasPhotos;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanHighlightPhotosTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Collection;
 
 /**
  * Class SetPhotosHighlightedRequest.
  */
 class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 {
-	use HasPhotosTrait;
 	use AuthorizeCanHighlightPhotosTrait;
+
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
 
 	public const IS_HIGHLIGHTED_ATTRIBUTE = 'is_highlighted';
 
-	protected bool $is_highlighted = false;
+	public protected(set) bool $is_highlighted = false;
 
 	/**
 	 * {@inheritDoc}
@@ -51,10 +55,5 @@ class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 			->with(['size_variants', 'albums', 'albums.access_permissions'])
 			->findOrFail($photos_ids);
 		$this->is_highlighted = static::toBoolean($values[RequestAttribute::IS_HIGHLIGHTED_ATTRIBUTE]);
-	}
-
-	public function isHighlighted(): bool
-	{
-		return $this->is_highlighted;
 	}
 }

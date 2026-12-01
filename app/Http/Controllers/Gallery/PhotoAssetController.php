@@ -22,6 +22,6 @@ class PhotoAssetController extends Controller
 
 	public function show(GetPhotoAssetRequest $request, Watermarker $watermarker)
 	{
-		return $this->serveSizeVariant($request->sizeVariant(), $watermarker);
+		return $this->serveSizeVariant($request->size_variant, $watermarker);
 	}
 }

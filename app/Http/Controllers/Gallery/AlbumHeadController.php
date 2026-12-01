@@ -63,7 +63,7 @@ class AlbumHeadController extends Controller
 			// @codeCoverageIgnoreEnd
 		};
 
-		AlbumVisit::dispatchIf((MetricsController::shouldMeasure() && $request->album instanceof BaseAlbum), $this->visitorId(), $request->album->get_id());
+		AlbumVisit::dispatchIf((MetricsController::shouldMeasure() && $request->album instanceof BaseAlbum), $this->visitorId(), $request->album->id);
 
 		return new HeadAbstractAlbumResource($config, $album_resource);
 	}

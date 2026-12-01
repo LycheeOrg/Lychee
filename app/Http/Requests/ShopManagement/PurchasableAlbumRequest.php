@@ -17,7 +17,6 @@ use App\DTO\PurchasableOptionCreate;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
 use App\Models\Album;
 use App\Rules\DescriptionRule;
 use App\Rules\RandomIDRule;
@@ -28,7 +27,7 @@ use Illuminate\Validation\Rules\Enum;
 
 class PurchasableAlbumRequest extends BaseApiRequest implements HasAlbums, HasDescription
 {
-	use HasDescriptionTrait;
+	public protected(set) ?string $description = null;
 
 	/**
 	 * @var Collection<int,\App\Contracts\Models\AbstractAlbum>

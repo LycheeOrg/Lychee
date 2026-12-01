@@ -49,7 +49,7 @@ class GetPhotoTool extends BaseTool
 			->all();
 
 		/** @var Photo $photo */
-		$photo = $photo_request->photo();
+		$photo = $photo_request->photo;
 		$photo->load(['size_variants', 'tags', 'palette', 'statistics', 'rating']);
 		$resource = new PhotoResource(
 			photo: $photo,

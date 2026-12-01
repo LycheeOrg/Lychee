@@ -16,7 +16,7 @@ use App\DTO\Search\SearchToken;
 interface HasSearchTokens
 {
 	/**
-	 * @return SearchToken[]
+	 * @var SearchToken[]
 	 */
-	public function tokens(): array;
+	public array $tokens { get; }
 }

@@ -44,6 +44,25 @@ The request contracts and `AbstractAlbum` use PHP 8.4 interface properties (ADR-
 
 Run after T-123-12: check FR-123-01..11 against the code and tests (traceability table below), re-run `make phpstan`, `vendor/bin/php-cs-fixer fix --dry-run` and the test classes listed in tasks.md, and record the result in this section.
 
+Completed 2026-11-30 by the agent (T-123-12); owner to acknowledge. Commits `1d49825e0` to `3517828a2` plus the T-123-12 docs commit.
+
+- FR-123-01, FR-123-02: PASS. `RequestContractsTest` is green: every `Has*` contract declares public get-only properties and no method, except `HasVisitorId` (Q-123-05, exempted by name, and a stale entry would fail); every concrete request exposes its contract properties as `public` and `protected(set)`; `Traits/` holds exactly the 6 behaviour traits.
+- FR-123-03: PASS. Names are the backing-field names; the one rename, `$order` → `$basket`, covers the 11 basket and checkout requests and `HasBasketTrait`.
+- FR-123-04, FR-123-05: PASS. PHP loads the `HasAbstractAlbum` → `HasAlbum` hierarchy. `FinalizeRequest` and `CancelRequest` narrow `$basket` to `Order`, and `GetBasketRequest` keeps `?Order` (spec A.1 corrected). `@implements HasAlbums<Album>` holds under `make phpstan`.
+- FR-123-06: PASS, as amended by Q-123-05. `$basket` and `$viewport` are properties, and `visitorId()` is unchanged.
+- FR-123-07, FR-123-11: PASS, as amended by Q-123-06 D. `AbstractAlbumPropertiesTest` (8 tests) is green: values for the 3 Eloquent kinds and a smart album, `''` for an unsaved album and `FailedModelAssumptionException` for a saved one without a value, Eloquent behaviour unchanged, and the serialization round-trip. `get_photos()` stays.
+- FR-123-08: PASS. A grep for the 59 removed getter names called on `$request`, and for `->get_id()`, `->get_title()`, `->get_thumb()`, in `app/` and `tests/` finds nothing. No alias was kept.
+- FR-123-09: PASS. Audit in spec A.5, unchanged; the Feature tests of the touched controllers pass without assertion edits.
+- FR-123-10: PASS. `HasTerms.php` deleted; the 54 approved paths are all gone and nothing else was deleted.
+- NFR-123-01: PASS. The Feature_v2 and Feature_v3 classes run in each increment pass without assertion edits. Test changes were limited to test doubles (`AuthControllerTest`, `MetaTest`, `UnlockWithPasswordTest`).
+- NFR-123-02: PASS. `make phpstan` clean at level 4; `vendor/bin/php-cs-fixer fix --dry-run` finds 0 of 3135 files; the feature diff adds no `@phpstan-ignore` and no baseline entry.
+- NFR-123-03: PASS. `composer.json`, `composer.lock` and `phpstan.neon` are unchanged.
+- NFR-123-04: PASS WITH NOTE. The rewrite was textual, not type-driven: the codemod (I3) rewrote only `$request-><getter>()` and, inside `app/Http/Requests`, `$this-><getter>()`. That never matches a model receiver, which is the concern NFR-123-04 states. PHPStan, the leftover grep and the test runs confirmed it. The `AbstractAlbum` rewrite matched `->get_id()`, `->get_title()` and `->get_thumb()`, names unique to `AbstractAlbum`. Rector was not needed.
+- NFR-123-05: PASS. One increment per family (I4–I8), each green and committed separately.
+- NFR-123-06: FAILED at first, now fixed. The feature diff has no PHP 8.5+ syntax, but T-123-11 put the album hooks in a trait, and PHP 8.4 cannot compose a trait's hooked property with the same interface property (fatal error when loading `Album`, `TagAlbum`, `PersonAlbum`). All local runs used PHP 8.6, so the gate missed it. It was found on 2026-11-30 while sizing Q-123-04 and fixed under Q-123-07: the hooks moved into `BaseAlbum` and the trait was deleted. Since then, every class under `app/Http/Requests`, `app/Models`, `app/SmartAlbums`, `app/Contracts` and `app/ModelFunctions` loads on `php8.4`, and the broad sweep runs with `php8.4 artisan test`.
+- Known local-only failures, outside this feature: `ImportFromServerBrowseTest` (empty untracked `tests/Frontend`), and `PhotoZipUploadTest` and `SafeZipExtractorTest` (local PHP 8.6 runtime; pass with `php8.4`).
+- Lesson: the local `php` is 8.6 and CI is 8.4. Run language-feature changes with `php8.4`.
+
 ## Increment Map
 
 1. **I1 – Docs and analysis gate** (T-123-01)
@@ -63,8 +82,9 @@ Run after T-123-12: check FR-123-01..11 against the code and tests (traceability
 8. **I8 – Tags, search, faces, configs family** (T-123-09): `HasName`, `HasTag`, `HasTags`, `HasSearchTokens`, `HasIsAnd`, `HasEditableConfigs`, `HasFace`, `HasPerson`.
    - _Steps for I4–I8:_ run the codemod for the family; fix the PHPStan `method.notFound` leftovers by hand; `php-cs-fixer`; run the test classes of the controllers whose call sites changed.
    - _Commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php artisan test --filter=RequestContractsTest` and the per-family classes listed in tasks.md.
-9. **I9 – Behaviour traits and dead contract** (T-123-10): `HasBasket` → `$basket` (trait plus `FinalizeRequest`, `CancelRequest`, `GetBasketRequest` with non-null `Order`); `HasVisitorId` → virtual `visitor_id` hook on `$this->ip()`/`$this->userAgent()`; `HasMapViewportTrait` → `public protected(set) MapViewport $viewport`; delete `HasTerms`. After this, `RequestContractsTest` is green.
-10. **I10 – `AbstractAlbum` properties** (T-123-11): review the fresh-model reads; hooks in `HasAbstractAlbumProperties` (and drop `get_photos()` and the `@property` lines for `id`, `title` and `thumb`); `BaseSmartAlbum` with `protected(set)` `id` and `title`, the `thumb` hook and `computeThumb()`, `forUser()` reset; interface; rewrite the 64 `get_id()`, `get_title()` and `get_thumb()` calls (`get_*` names are unique to `AbstractAlbum`, so a textual rewrite is safe; PHPStan confirms it). After this, `AbstractAlbumPropertiesTest` is green.
+9. **I9 – Behaviour traits and dead contract** (T-123-10): `HasBasket` → `$basket` (trait plus `FinalizeRequest` and `CancelRequest` with non-null `Order`, and `GetBasketRequest` with `?Order`); `HasVisitorIdTrait` and `HasVisitorId` keep `visitorId()` (Q-123-05), so `RequestContractsTest` exempts `HasVisitorId` by name and `AlbumController` drops its unused `use`; `HasMapViewportTrait` → `public protected(set) MapViewport $viewport`; delete `HasTerms`. After this, `RequestContractsTest` is green.
+10. **I10 – `AbstractAlbum` properties** (T-123-11): review the fresh-model reads; hooks in `BaseAlbum` (first in the `HasAbstractAlbumProperties` trait, moved and the trait deleted for PHP 8.4, Q-123-07) with the unsaved-album check on `id` and `title` and a hook-free `__sleep()` (Q-123-06 D), dropping the `@property` lines for `id`, `title` and `thumb`; `get_photos()` stays (Q-123-06); `BaseSmartAlbum` with `protected(set)` `id` and `title`, the `thumb` hook and `computeThumb()`, `forUser()` reset; interface; rewrite the 64 `get_id()`, `get_title()` and `get_thumb()` calls (`get_*` names are unique to `AbstractAlbum`, so a textual rewrite is safe; PHPStan confirms it). After this, `AbstractAlbumPropertiesTest` is green.
+12. **I12 – Request getters no contract declares** (T-123-13, T-123-14, Q-123-04 A): extend `RequestContractsTest` with a check (d) that no request class declares a trivial getter (red); run the codemod in a per-class name mode over the 90 getters of spec A.7, skipping `path` (hand edit in `Cleaning`); fix the `shouldReceive()` stubs on request mocks by hand; re-run the drift gate. Commands as I4–I8, with `php8.4 artisan test`.
 11. **I11 – Docs and drift gate** (T-123-12): coding conventions, knowledge map, `app/SmartAlbums/README.md`, roadmap, drift gate.
 
 ## Files to delete (Q-123-03, approved)
@@ -125,7 +145,7 @@ Owner approved all 54 paths on 2026-11-30 (Q-123-03 A). The 53 pure-getter trait
   - `app/Http/Requests/Traits/HasUsernameTrait.php`
   - `app/Http/Requests/Traits/HasUserTrait.php`
 
-Plus `app/Contracts/Http/Requests/HasTerms.php` in I9.
+Plus `app/Contracts/Http/Requests/HasTerms.php` in I9. All 54 deleted by 2026-11-30 (I4–I9).
 
 ## Scenario Tracking
 
@@ -134,10 +154,10 @@ Plus `app/Contracts/Http/Requests/HasTerms.php` in I9.
 | S-123-01 | I2, I4 / T-123-02, T-123-05 | `RequestContractsTest` (b); album tests |
 | S-123-02 | I2 / T-123-02 | `RequestContractsTest` (b) checks `protected(set)`; PHPStan `assign.propertyProtectedSet` |
 | S-123-03 | I4 / T-123-05 | PHP loads the `HasAbstractAlbum` → `HasAlbum` hierarchy; `make phpstan` |
-| S-123-04 | I9 / T-123-10 | `FinalizeRequest`, `CancelRequest`, `GetBasketRequest` declare non-null `Order $basket` against `?Order` |
+| S-123-04 | I9 / T-123-10 | `FinalizeRequest` and `CancelRequest` declare non-null `Order $basket` against `?Order` |
 | S-123-05 | I4–I8 | Properties keep their former defaults; no default added |
 | S-123-06 | I4 / T-123-05 | `@implements HasAlbums<Album>`; `make phpstan` |
-| S-123-07 | I9 / T-123-10 | Statistics / visitor tests |
+| S-123-07 | I9 / T-123-10 | Unchanged code (Q-123-05); metrics and zip tests |
 | S-123-08 | I1 / spec A.5 | Audit: no change needed |
 | S-123-09 | I2, I10 / T-123-03, T-123-11 | `AbstractAlbumPropertiesTest` |
 | S-123-10 | I2, I10 / T-123-03, T-123-11 | `AbstractAlbumPropertiesTest` |
@@ -170,7 +190,7 @@ Completed 2026-11-30 by the agent; owner to acknowledge.
 
 ## Exit Criteria
 
-- All tasks ticked; `RequestContractsTest` and `AbstractAlbumPropertiesTest` green.
+- All tasks ticked; `RequestContractsTest` (including check (d), FR-123-12) and `AbstractAlbumPropertiesTest` green.
 - `vendor/bin/php-cs-fixer fix`, `make phpstan` clean; every per-family test class green.
 - Coding conventions, knowledge map, SmartAlbums README and roadmap updated; drift gate recorded.
 
@@ -178,9 +198,13 @@ Completed 2026-11-30 by the agent; owner to acknowledge.
 
 - Narrow request property types where validation guarantees them (FR-123-04 allows it; this feature keeps the former types except S-123-04).
 - Raising PHPStan above level 4 would make the nullable `?Album` reads visible; separate feature.
+- Request getters that no contract declares: Q-123-04 (open).
+- Other getter-only shapes outside requests (survey 2026-11-30): `App\Contracts\PhotoCreate\PhotoDTO` (`getPhoto()`, `getTags()` over 4 DTOs, 25 call sites), `SizeVariants` (9 getters `getOriginal()`…`getPlaceholder()` over private properties, about 70 call sites in `app/` and 14 in `tests/`, plus Mockery stubs in `MetaTest`), and small DTOs (`BacktraceRecord`, `ImportDTO`, `ImportEventReport`, the Shop gateway responses, `Metadata/Versions/*`, `AbstractSizeVariantNamingStrategy::getExtension()`/`setExtension()`). Not candidates: `uniqueId()` on jobs and `SlugRule::message()` (Laravel requires methods), `Contracts/Laminas` (mirrors a library), the `MediaFile` file classes (most of their methods compute).
 - `Album::replicate()` and `Album::attributesToArray()` throw on the `album_thumb_aspect_ratio` enum cast (found 2026-11-30 while writing T-123-03; predates this feature, no caller in `app/`).
 
 ## Intent log
 
 - 2026-11-30: owner asked to use PHP 8.4 property contracts for the request traits and for `AbstractAlbum::get_id()`/`get_title()`/`get_thumb()`. Inventory and probes (spec Appendix A) were run with throwaway scripts in the session scratchpad (`probe.php`, `eloquent.php`, `smart.php`) plus a temporary `app/ZzProbe.php` analysed by PHPStan and removed right after. Owner answered Q-123-01 A and Q-123-02 A.
 - 2026-11-30 (session resumed with "continue"): T-123-02 and T-123-03 written and run red (`php artisan test --filter=RequestContractsTest`, `--filter=AbstractAlbumPropertiesTest`, scoped `php-cs-fixer`). Throwaway probes in the session scratchpad (`mockery_probe*.php`, `refl_probe.php`, `refl2.php`, `phpunit_probe/`) established the test-double risk above and the reflection API the guard test relies on (`isProtectedSet()`, `isVirtual()`, `hasHook()`; interface `{ get; }` properties are abstract, virtual, get-hooked and not listed by `getMethods()`).
+- 2026-11-30 ("Implement the next increments"): owner chose one local commit per increment, no push. Each family runs as `codemod123.py <repo> <family>` (dry run, diff reviewed), then `--write`, then `php-cs-fixer` scoped to the changed files (`--config=.php-cs-fixer.php --path-mode=intersection`), `make phpstan`, a grep for leftover `->getter()` calls, and the test namespaces listed in each task's Notes, run one after the other by a scratchpad runner (`runtests.sh`).
+- 2026-11-30 (T-123-10, T-123-11): the owner kept `visitorId()` (Q-123-05). T-123-11's first test run found that Laravel reads the album hooks on albums that are not saved (Q-123-06). The owner then asked about bypassing Eloquent creation, raw inserts, nullable types (measured with PHPStan: level 4 clean, level 8 +42 errors) and a check in the getter. The check was prototyped and chosen (D), together with a hook-free `__sleep()`, which the `thumb` hook makes necessary anyway, and `get_photos()` stays. Probes in the scratchpad (`TraceProbeTest`, `GraphProbeTest`, `SerProbeTest`, `pstan/probe.php`) were copied into `tests/Unit` only to run and removed right after.

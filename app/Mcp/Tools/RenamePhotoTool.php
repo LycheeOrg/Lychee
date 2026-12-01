@@ -38,8 +38,8 @@ class RenamePhotoTool extends BaseTool
 	protected function run(Request $request): ResponseFactory
 	{
 		$rename_request = RequestBridge::resolve(RenamePhotoRequest::class, $request->all());
-		resolve(Rename::class)->do($rename_request->photo(), $rename_request->title());
+		resolve(Rename::class)->do($rename_request->photo, $rename_request->title);
 
-		return Response::structured(['photo_id' => $rename_request->photo()->id, 'title' => $rename_request->title()]);
+		return Response::structured(['photo_id' => $rename_request->photo->id, 'title' => $rename_request->title]);
 	}
 }

@@ -132,7 +132,7 @@ class AlbumChildrenController extends Controller
 		// skipped for a regular Album.
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 
-		$key = $this->cache_key_provider->albumChildrenDataKey($album->get_id(), $user?->id, $unlocked_digest);
+		$key = $this->cache_key_provider->albumChildrenDataKey($album->id, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
 		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
 
@@ -140,7 +140,7 @@ class AlbumChildrenController extends Controller
 			$enabled,
 			$key,
 			[
-				$this->cache_key_provider->albumChildrenTag($album->get_id()),
+				$this->cache_key_provider->albumChildrenTag($album->id),
 				$this->cache_key_provider->userTag($user?->id),
 				$this->cache_key_provider->albumListingGlobalTag(),
 			],
@@ -177,7 +177,7 @@ class AlbumChildrenController extends Controller
 			? $this->cache_key_provider->unlockedAlbumsDigest()
 			: '';
 
-		$key = $this->cache_key_provider->albumChildrenRightsKey($album->get_id(), $user?->id, $unlocked_digest);
+		$key = $this->cache_key_provider->albumChildrenRightsKey($album->id, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
 		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
 
@@ -185,7 +185,7 @@ class AlbumChildrenController extends Controller
 			$enabled,
 			$key,
 			[
-				$this->cache_key_provider->albumChildrenTag($album->get_id()),
+				$this->cache_key_provider->albumChildrenTag($album->id),
 				$this->cache_key_provider->userTag($user?->id),
 				$this->cache_key_provider->albumListingGlobalTag(),
 			],

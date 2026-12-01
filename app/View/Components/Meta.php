@@ -105,7 +105,7 @@ class Meta extends Component
 		}
 
 		if ($this->album !== null) {
-			$this->page_title = $this->album->get_title();
+			$this->page_title = $this->album->title;
 			if ($this->album instanceof BaseAlbum) {
 				$this->page_description = $this->album->description ?? request()->configs()->getValueAsString('site_title');
 			}

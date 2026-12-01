@@ -10,5 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasIsAnd
 {
-	public function is_and(): bool;
+	public bool $is_and { get; }
 }

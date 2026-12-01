@@ -43,31 +43,10 @@ class GetPhotoRatiosRequest extends BaseApiRequest implements HasAbstractAlbum
 	public protected(set) ?AbstractAlbum $album = null;
 
 	/** @var string[]|null */
-	private ?array $bucket_ids = null;
+	public protected(set) ?array $bucket_ids = null;
 	/** @var string[]|null */
-	private ?array $photo_ids = null;
-	private ?int $limit = null;
-
-	/**
-	 * @return string[]|null
-	 */
-	public function bucketIds(): ?array
-	{
-		return $this->bucket_ids;
-	}
-
-	/**
-	 * @return string[]|null
-	 */
-	public function photoIds(): ?array
-	{
-		return $this->photo_ids;
-	}
-
-	public function limit(): ?int
-	{
-		return $this->limit;
-	}
+	public protected(set) ?array $photo_ids = null;
+	public protected(set) ?int $limit = null;
 
 	/**
 	 * {@inheritDoc}

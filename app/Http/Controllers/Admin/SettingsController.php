@@ -277,7 +277,7 @@ class SettingsController extends Controller
 	 */
 	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info): Collection
 	{
-		$configs = $request->editable_configs();
+		$configs = $request->editable_configs;
 		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
 
 		// First we take care of all the non-write-only configurations.
@@ -332,7 +332,7 @@ class SettingsController extends Controller
 	 */
 	public function setJS(SetJSSettingRequest $request): void
 	{
-		$js = $request->getJs();
+		$js = $request->js;
 		if (Storage::disk(FileSystem::DIST)->put('custom.js', $js) === false) {
 			// @codeCoverageIgnoreStart
 			// We do not test this part as this would require to change the access rights of the file
@@ -356,7 +356,7 @@ class SettingsController extends Controller
 	 */
 	public function setCSS(SetCSSSettingRequest $request): void
 	{
-		$css = $request->getCss();
+		$css = $request->css;
 		if (Storage::disk(FileSystem::DIST)->put('user.css', $css) === false) {
 			// @codeCoverageIgnoreStart
 			// We do not test this part as this would require to change the access rights of the file

@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasOwnerId
 {
 	/**
-	 * @return int|null
+	 * @var int|null
 	 */
-	public function ownerId(): ?int;
+	public ?int $owner_id { get; }
 }

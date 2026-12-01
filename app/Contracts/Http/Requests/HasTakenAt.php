@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 interface HasTakenAt
 {
 	/**
-	 * @return Carbon|null
+	 * @var Carbon|null
 	 */
-	public function takenAt(): ?Carbon;
+	public ?Carbon $taken_at { get; }
 }

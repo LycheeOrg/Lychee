@@ -27,9 +27,9 @@ class FaceQueueController extends Controller
 
 		return $query_face_queue->do(
 			$user,
-			$request->clusterLabel(),
+			$request->cluster_label,
 			$request->configs()->getValueAsInt('ai_vision_face_queue_limit'),
-			$request->seen(),
+			$request->seen,
 		);
 	}
 }

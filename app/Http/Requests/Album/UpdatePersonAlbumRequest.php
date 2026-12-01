@@ -26,15 +26,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasCopyrightTrait;
-use App\Http\Requests\Traits\HasDateScrubberTrait;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasIsAndTrait;
-use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasPhotoLayoutTrait;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasTimelinePhotoTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\PersonAlbum;
 use App\Rules\CopyrightRule;
 use App\Rules\DescriptionRule;
@@ -48,21 +39,29 @@ use Illuminate\Validation\ValidationException;
 
 class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasTitleTrait;
-	use HasDescriptionTrait;
-	use HasIsAndTrait;
-	use HasPhotoSortingCriterionTrait;
-	use HasCopyrightTrait;
-	use HasPhotoLayoutTrait;
-	use HasTimelinePhotoTrait;
-	use HasDateScrubberTrait;
-	use HasIsPinnedTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) bool $is_and;
+
+	public protected(set) ?string $title = null;
+	public protected(set) ?string $description = null;
+	public protected(set) ?string $copyright = null;
+
+	/**
+	 * @var bool|null the per-album date scrubber override; null follows the global setting
+	 */
+	public protected(set) ?bool $is_date_scrubber_enabled = null;
+	public protected(set) bool $is_date_scrubber_enabled_provided = false;
+	public protected(set) bool $is_pinned;
+
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoLayoutType $photo_layout = null;
+	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
 
 	public protected(set) ?PersonAlbum $album = null;
 
 	/** @var string[] */
-	protected array $person_ids = [];
+	public protected(set) array $person_ids = [];
 
 	/**
 	 * {@inheritDoc}
@@ -126,13 +125,5 @@ class UpdatePersonAlbumRequest extends BaseApiRequest implements HasPersonAlbum,
 		$this->is_pinned = static::toBoolean($values[RequestAttribute::IS_PINNED_ATTRIBUTE]);
 		$this->person_ids = $values['persons'];
 		$this->is_and = static::toBoolean($values[RequestAttribute::IS_AND_ATTRIBUTE]);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function personIds(): array
-	{
-		return $this->person_ids;
 	}
 }

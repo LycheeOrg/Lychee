@@ -38,8 +38,8 @@ class SetPhotoDescriptionTool extends BaseTool
 	protected function run(Request $request): ResponseFactory
 	{
 		$description_request = RequestBridge::resolve(SetPhotoDescriptionRequest::class, $request->all());
-		resolve(SetDescription::class)->do($description_request->photo(), $description_request->description());
+		resolve(SetDescription::class)->do($description_request->photo, $description_request->description);
 
-		return Response::structured(['photo_id' => $description_request->photo()->id, 'description' => $description_request->description()]);
+		return Response::structured(['photo_id' => $description_request->photo->id, 'description' => $description_request->description]);
 	}
 }

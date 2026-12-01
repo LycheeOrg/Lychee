@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class EditCredentialRequest extends BaseApiRequest
 {
-	private WebAuthnCredential $credential;
-	private string $alias;
+	public protected(set) WebAuthnCredential $credential;
+	public protected(set) string $alias;
 
 	/**
 	 * {@inheritDoc}
@@ -68,15 +68,5 @@ class EditCredentialRequest extends BaseApiRequest
 		$id = $values[RequestAttribute::ID_ATTRIBUTE];
 		$this->credential = WebAuthnCredential::query()->findOrFail($id);
 		$this->alias = $values[RequestAttribute::ALIAS_ATTRIBUTE];
-	}
-
-	public function getCredential(): WebAuthnCredential
-	{
-		return $this->credential;
-	}
-
-	public function getAlias(): string
-	{
-		return $this->alias;
 	}
 }

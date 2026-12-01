@@ -62,7 +62,7 @@ class ThumbAlbumResource extends Data
 	{
 		$date_format = request()->configs()->getValueAsString('date_format_album_thumb');
 
-		$this->title = $data->get_title();
+		$this->title = $data->title;
 
 		if ($data instanceof BaseSmartAlbum) {
 			$policy = AlbumProtectionPolicy::ofSmartAlbum($data);
@@ -87,12 +87,12 @@ class ThumbAlbumResource extends Data
 			$this->num_subalbums = $data->num_children;
 		}
 
-		$this->id = $data->get_id();
+		$this->id = $data->id;
 		$is_locked = $policy->is_password_required === true && !resolve(AlbumPolicy::class)->isUnlocked($data);
 		if ($is_locked && !$this->shallShowLockedCover($data)) {
 			$this->thumb = null;
 		} else {
-			$this->thumb = ThumbResource::fromModel($data->get_thumb());
+			$this->thumb = ThumbResource::fromModel($data->thumb);
 		}
 
 		$this->is_nsfw = $policy->is_nsfw;

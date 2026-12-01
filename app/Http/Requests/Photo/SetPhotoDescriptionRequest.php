@@ -12,8 +12,6 @@ use App\Contracts\Http\Requests\HasDescription;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\DescriptionRule;
@@ -27,8 +25,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class SetPhotoDescriptionRequest extends BaseApiRequest implements HasDescription, HasPhoto
 {
-	use HasDescriptionTrait;
-	use HasPhotoTrait;
+	public protected(set) ?string $description = null;
+
+	public protected(set) ?Photo $photo = null;
 
 	/**
 	 * {@inheritDoc}

@@ -119,7 +119,7 @@ class OrderItemFactory extends Factory
 			$album_id = $album;
 		} else {
 			$album_id = $album->id;
-			$album_title = $album->title ?? $album_title;
+			$album_title = $album->title;
 		}
 
 		return $this->state(fn (array $attributes) => [

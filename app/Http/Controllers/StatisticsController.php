@@ -31,8 +31,8 @@ class StatisticsController extends Controller
 	 */
 	public function getSpacePerSizeVariantType(SpaceSizeVariantRequest $request, Spaces $spaces): Collection
 	{
-		$album_id = $request->album?->get_id();
-		$owner_id = $album_id === null ? $request->ownerId() : null;
+		$album_id = $request->album?->id;
+		$owner_id = $album_id === null ? $request->owner_id : null;
 
 		$space_data = $album_id === null
 			? $spaces->getSpacePerSizeVariantTypePerUser(owner_id: $owner_id)
@@ -48,8 +48,8 @@ class StatisticsController extends Controller
 	 */
 	public function getSpacePerAlbum(SpacePerAlbumRequest $request, Spaces $spaces): Collection
 	{
-		$album_id = $request->album?->get_id();
-		$owner_id = $album_id === null ? $request->ownerId() : null;
+		$album_id = $request->album?->id;
+		$owner_id = $album_id === null ? $request->owner_id : null;
 		$space_data = $spaces->getSpacePerAlbum(
 			album_id: $album_id,
 			owner_id: $owner_id
@@ -69,8 +69,8 @@ class StatisticsController extends Controller
 	 */
 	public function getTotalSpacePerAlbum(SpacePerAlbumRequest $request, Spaces $spaces): Collection
 	{
-		$album_id = $request->album?->get_id();
-		$owner_id = $album_id === null ? $request->ownerId() : null;
+		$album_id = $request->album?->id;
+		$owner_id = $album_id === null ? $request->owner_id : null;
 		$space_data = $spaces->getTotalSpacePerAlbum(
 			album_id: $album_id,
 			owner_id: $owner_id
@@ -107,20 +107,20 @@ class StatisticsController extends Controller
 	{
 		if ($request->type === CountType::TAKEN_AT) {
 			$data = $counts->getTakenAtCountOverTime(
-				$request->ownerId(),
+				$request->owner_id,
 				min_date: $request->min,
 				max_date: $request->max,
 			);
 		} else {
 			$data = $counts->getCreatedAtCountOverTime(
-				$request->ownerId(),
+				$request->owner_id,
 				min_date: $request->min,
 				max_date: $request->max,
 			);
 		}
 
-		$min_taken_at = $counts->getMinTakenAt($request->ownerId());
-		$min_created_at = $counts->getMinCreatedAt($request->ownerId());
+		$min_taken_at = $counts->getMinTakenAt($request->owner_id);
+		$min_created_at = $counts->getMinCreatedAt($request->owner_id);
 
 		return new CountsData($data, $min_taken_at, $min_created_at);
 	}

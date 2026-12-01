@@ -32,7 +32,7 @@ class GetAlbumChildrenRequest extends BaseApiRequest implements HasAbstractAlbum
 {
 	public protected(set) ?AbstractAlbum $album = null;
 
-	protected int $page = 1;
+	public protected(set) int $page = 1;
 
 	/**
 	 * {@inheritDoc}
@@ -81,10 +81,5 @@ class GetAlbumChildrenRequest extends BaseApiRequest implements HasAbstractAlbum
 
 		// If neither found, throw ModelNotFoundException
 		$this->album ??= throw new ModelNotFoundException();
-	}
-
-	public function page(): int
-	{
-		return $this->page;
 	}
 }

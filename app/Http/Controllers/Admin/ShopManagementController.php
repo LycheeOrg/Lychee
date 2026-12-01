@@ -67,11 +67,11 @@ class ShopManagementController extends Controller
 	public function setPhotoPurchasable(PurchasablePhotoRequest $request): array
 	{
 		$purchasables = [];
-		foreach ($request->photos() as $photo) {
+		foreach ($request->photos as $photo) {
 			$purchasable = $this->purchasable_service->createPurchasableForPhoto(
 				photo: $photo,
 				album_id: $request->album->id,
-				description: $request->description(),
+				description: $request->description,
 				prices: $request->prices,
 				owner_notes: $request->notes
 			);
@@ -96,7 +96,7 @@ class ShopManagementController extends Controller
 		foreach ($request->albums as $album) {
 			$purchasable = $this->purchasable_service->createPurchasableForAlbum(
 				album: $album,
-				description: $request->description(),
+				description: $request->description,
 				applies_to_subalbums: $request->applies_to_subalbums,
 				prices: $request->prices,
 				owner_notes: $request->notes
@@ -128,8 +128,8 @@ class ShopManagementController extends Controller
 
 		// If there's a description or notes update, we need to update those too
 		$updated = false;
-		if ($request->description() !== null) {
-			$purchasable->description = $request->description();
+		if ($request->description !== null) {
+			$purchasable->description = $request->description;
 			$updated = true;
 		}
 		if ($request->notes !== null) {

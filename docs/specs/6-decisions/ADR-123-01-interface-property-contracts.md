@@ -14,9 +14,9 @@ PHP 8.4 lets an interface declare a get-only property (`public ?Album $album { g
 ## Decision
 
 1. **Request contracts declare interface properties.** Each `Has*` contract declares `public <type> $<snake_name> { get; }`. Property names are the former backing-field names (FR-123-03).
-2. **Requests declare the properties inline** as `public protected(set) <type> $<snake_name>` in the class that sets them. The 53 pure-getter traits are deleted. Traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …) keep declaring the property they set; `visitor_id` becomes a virtual get hook.
-3. **`AbstractAlbum` declares `id`, `title` and `thumb` as interface properties**; `get_photos()` leaves the interface.
-   - Eloquent albums get them from `HasAbstractAlbumProperties` as virtual hooks over Eloquent's attribute API: `get => $this->getAttribute('id')` and `set(string $value) { $this->setAttribute('id', $value); }`, the same for `title`, and a get-only `thumb` that reads `getAttribute('thumb')`. Every other attribute keeps using `__get()`.
+2. **Requests declare the properties inline** as `public protected(set) <type> $<snake_name>` in the class that sets them. The 53 pure-getter traits are deleted. Traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …) keep declaring the property they set. `HasVisitorIdTrait` keeps its `visitorId()` method, because three controllers use it too (Q-123-05, decided 2026-11-30 during T-123-10).
+3. **`AbstractAlbum` declares `id`, `title` and `thumb` as interface properties**; `get_photos()` stays (Q-123-06).
+   - Eloquent albums get them from their abstract parent `BaseAlbum` as virtual hooks over Eloquent's attribute API (in the class, not a trait: PHP 8.4 cannot compose a trait's hooked property with the interface's, Q-123-07): `get => $this->getAttribute('id')` and `set(string $value) { $this->setAttribute('id', $value); }`, the same for `title`, and a get-only `thumb` that reads `getAttribute('thumb')`. Every other attribute keeps using `__get()`. Amended 2026-11-30 (Q-123-06 D): the `id` and `title` getters return `''` while the album is not saved and throw `FailedModelAssumptionException` for a saved album without a value, and the trait overrides `__sleep()` so serialisation never runs the hooks.
    - `BaseSmartAlbum` declares `id` and `title` as `public protected(set)`, and `thumb` as a backed `public protected(set) ?Thumb` whose get hook caches `computeThumb()`.
 4. **No getter is kept as an alias** (greenfield stance).
 
@@ -30,7 +30,8 @@ PHP 8.4 lets an interface declare a get-only property (`public ?Album $album { g
 
 ### Negative
 - Property hooks on Eloquent models are a new pattern. They bypass `__get()` and `__set()` for three names, so any future override of those magic methods does not apply to `id`, `title` and `thumb`.
-- The hook's native type is enforced: reading `id` or `title` on an album where it was never set throws `TypeError` (also through `isset()` and `??`), where `__get()` returned `null` (FR-123-11).
+- Laravel reads model properties generically: `BelongsTo` reads the foreign key, and `Model::__sleep()` reads every property through `get_object_vars()`. Hooks are therefore checked (an unsaved album reads `''`, FR-123-11), and `BaseAlbum` overrides `__sleep()` with a list built from the backing store. That override mirrors Laravel's own (its cache resets), so a Laravel upgrade that changes `Model::__sleep()` must be mirrored; `AbstractAlbumPropertiesTest::testSerializeDoesNotRunTheHooks` fails if it is not.
+- Mockery cannot mock an interface or abstract class whose contract declares properties: tests mock a concrete album or use PHPUnit's `createStub()` with `PropertyHook::get()`.
 - A public property hides Laravel's `__get()` input lookup for that name: `$request->title` returns the processed value, not the raw input (FR-123-09).
 - Types and collection docblocks are repeated in each request rather than written once in a trait.
 

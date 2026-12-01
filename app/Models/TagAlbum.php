@@ -10,7 +10,6 @@ namespace App\Models;
 
 use App\DTO\EffectiveAccessPermission;
 use App\Exceptions\InvalidPropertyException;
-use App\ModelFunctions\HasAbstractAlbumProperties;
 use App\Models\Builders\TagAlbumBuilder;
 use App\Models\Extensions\BaseAlbum;
 use App\Models\Extensions\CachesAlbumUserThumb;
@@ -67,7 +66,6 @@ class TagAlbum extends BaseAlbum
 	use ToArrayThrowsNotImplemented;
 	/** @phpstan-use HasFactory<\Database\Factories\TagAlbumFactory> */
 	use HasFactory;
-	use HasAbstractAlbumProperties;
 	use CachesAlbumUserThumb;
 
 	/**

@@ -75,7 +75,7 @@ class ModerationController extends Controller
 	public function photo(GetModerationPhotoRequest $request): PhotoResource
 	{
 		/** @var Photo $photo */
-		$photo = Photo::where('id', $request->photoId())
+		$photo = Photo::where('id', $request->photo_id)
 			->with(['size_variants', 'palette', 'tags', 'statistics', 'rating', 'albums.access_permissions', 'owner', 'faces', 'faces.person'])
 			->firstOrFail();
 
@@ -116,7 +116,7 @@ class ModerationController extends Controller
 	 */
 	public function photoHistory(GetModerationPhotoHistoryRequest $request): Collection
 	{
-		$photo = Photo::query()->with(['size_variants', 'owner'])->findOrFail($request->photoId());
+		$photo = Photo::query()->with(['size_variants', 'owner'])->findOrFail($request->photo_id);
 
 		return PhotoModerationEvent::query()
 			->where('photo_id', '=', $photo->id)
@@ -140,7 +140,7 @@ class ModerationController extends Controller
 	 */
 	public function approve(ApproveModerationRequest $request, ConfigManager $config_manager, ModerationHistory $moderation_history): Response
 	{
-		$ids = $request->photoIds();
+		$ids = $request->photo_ids;
 		/** @var int $admin_id */
 		$admin_id = $request->user()->id;
 
@@ -160,7 +160,7 @@ class ModerationController extends Controller
 	 */
 	public function delete(DeleteModerationRequest $request): Response
 	{
-		new Delete()->deleteEverywhere($request->photoIds());
+		new Delete()->deleteEverywhere($request->photo_ids);
 
 		return response()->noContent();
 	}

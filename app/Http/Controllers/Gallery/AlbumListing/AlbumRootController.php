@@ -95,7 +95,7 @@ class AlbumRootController extends Controller
 
 	public function index(GetScopedAlbumsRequest $request): AlbumDataResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
@@ -246,7 +246,7 @@ class AlbumRootController extends Controller
 
 	public function buckets(GetScopedAlbumsRequest $request): AlbumBucketResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -348,7 +348,7 @@ class AlbumRootController extends Controller
 
 	public function rights(GetScopedAlbumsRequest $request): AlbumRightsResource
 	{
-		$scope = $request->scope();
+		$scope = $request->scope;
 		/** @var User|null $user */
 		$user = Auth::user();
 

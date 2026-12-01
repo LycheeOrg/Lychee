@@ -33,7 +33,7 @@ class GalleryUnlockController extends Controller
 			return;
 		}
 
-		if (!Hash::check($request->password(), $stored_hash)) {
+		if (!Hash::check($request->password, $stored_hash)) {
 			throw new UnauthorizedException('Password is invalid');
 		}
 

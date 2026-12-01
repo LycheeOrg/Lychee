@@ -35,17 +35,17 @@ interface AbstractAlbum
 	/**
 	 * The ID of the album.
 	 */
-	public function get_id(): string;
-
-	/**
-	 * The thumb of the album.
-	 */
-	public function get_thumb(): Thumb|null;
+	public string $id { get; }
 
 	/**
 	 * The title of the album.
 	 */
-	public function get_title(): string;
+	public string $title { get; }
+
+	/**
+	 * The thumb of the album.
+	 */
+	public ?Thumb $thumb { get; }
 
 	/**
 	 * The full list of photos.

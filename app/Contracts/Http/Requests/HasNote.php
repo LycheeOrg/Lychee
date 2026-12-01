@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasNote
 {
 	/**
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function note(): ?string;
+	public ?string $note { get; }
 }

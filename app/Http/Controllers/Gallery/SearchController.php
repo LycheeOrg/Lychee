@@ -40,7 +40,7 @@ class SearchController extends Controller
 	 */
 	public function search(GetSearchRequest $request, AlbumSearch $album_search, PhotoSearch $photo_search): ResultsResource
 	{
-		$tokens = $request->tokens();
+		$tokens = $request->tokens;
 		$album = $request->album;
 
 		// Feature 070: full-resolution access is decided per photo inside
@@ -51,7 +51,7 @@ class SearchController extends Controller
 			$album = null;
 		}
 
-		$photo_sorting = $request->photoSortingCriterion() ?? new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::ASC);
+		$photo_sorting = $request->photo_sorting_criterion ?? new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::ASC);
 
 		/** @disregard P1013 Undefined method withQueryString() (stupid intelephense) */
 		$photo_results = new SortingDecorator($photo_search->sqlQuery($tokens, $album))

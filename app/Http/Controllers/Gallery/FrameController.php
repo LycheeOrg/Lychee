@@ -93,7 +93,7 @@ class FrameController extends Controller
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->album?->get_id(),
+			album_id: $request->album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
 		);
 	}
@@ -142,7 +142,7 @@ class FrameController extends Controller
 			throw new PhotoCollectionEmptyException();
 		}
 		if ($photo === null && $album !== null) {
-			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->get_title() . ' is empty');
+			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->title . ' is empty');
 		}
 
 		// retry

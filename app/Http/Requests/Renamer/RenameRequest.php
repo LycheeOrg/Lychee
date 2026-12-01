@@ -13,7 +13,6 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
@@ -25,7 +24,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class RenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlbumIds
 {
-	use HasPhotoIdsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
 
 	/**
 	 * @var string[]
@@ -40,7 +42,7 @@ class RenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlbumIds
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photoIds()]) &&
+		return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photo_ids]) &&
 			Gate::check(AlbumPolicy::CAN_EDIT_ID, [AbstractAlbum::class, $this->album_ids]);
 	}
 

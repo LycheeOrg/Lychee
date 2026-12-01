@@ -38,11 +38,11 @@ class SetPhotoTagsTool extends BaseTool
 	protected function run(Request $request): ResponseFactory
 	{
 		$tags_request = RequestBridge::resolve(SetPhotosTagsRequest::class, $request->all());
-		resolve(SetTags::class)->do($tags_request->photos(), $tags_request->tags(), $tags_request->shall_override);
+		resolve(SetTags::class)->do($tags_request->photos, $tags_request->tags, $tags_request->shall_override);
 
 		return Response::structured([
-			'photo_ids' => $tags_request->photos()->map(fn (Photo $photo): string => $photo->id)->values()->all(),
-			'tags' => $tags_request->tags(),
+			'photo_ids' => $tags_request->photos->map(fn (Photo $photo): string => $photo->id)->values()->all(),
+			'tags' => $tags_request->tags,
 			'shall_override' => $tags_request->shall_override,
 		]);
 	}

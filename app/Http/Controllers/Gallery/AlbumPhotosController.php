@@ -51,7 +51,7 @@ class AlbumPhotosController extends Controller
 		if ($album instanceof BaseSmartAlbum) {
 			return new PaginatedPhotosResource(
 				paginated_photos: $album->getPhotos(),
-				album_id: $album->get_id(),
+				album_id: $album->id,
 				photo_timeline: $this->config_manager->getValueAsEnum('timeline_photos_granularity', TimelinePhotoGranularity::class),
 				is_smart_album: true,
 			);
@@ -80,8 +80,8 @@ class AlbumPhotosController extends Controller
 		}
 
 		/** @var Album $album */
-		$tag_ids = $request->tagIds();
-		$tag_logic = $request->tagLogic();
+		$tag_ids = $request->tag_ids;
+		$tag_logic = $request->tag_logic;
 
 		$paginator = $this->photo_repository->getPhotosForAlbumPaginated(
 			$album->id,
@@ -89,7 +89,7 @@ class AlbumPhotosController extends Controller
 			$per_page,
 			count($tag_ids) > 0 ? $tag_ids : null,
 			$tag_logic,
-			$request->personId(),
+			$request->person_id,
 		);
 
 		return new PaginatedPhotosResource(

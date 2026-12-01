@@ -53,8 +53,8 @@ class RequestBridgeTest extends BaseMcpTest
 
 		$request = RequestBridge::resolve(RenamePhotoRequest::class, ['photo_id' => $this->photo1->id, 'title' => 'renamed']);
 
-		self::assertSame($this->photo1->id, $request->photo()->id);
-		self::assertSame('renamed', $request->title());
+		self::assertSame($this->photo1->id, $request->photo->id);
+		self::assertSame('renamed', $request->title);
 	}
 
 	public function testConfigsOfTheCurrentRequestAreShared(): void
@@ -66,6 +66,6 @@ class RequestBridgeTest extends BaseMcpTest
 		// SetPhotoRatingRequest::authorize() reads `rating_enabled` through `configs()`.
 		$request = RequestBridge::resolve(SetPhotoRatingRequest::class, ['photo_id' => $this->photo1->id, 'rating' => 4]);
 
-		self::assertSame(4, $request->rating());
+		self::assertSame(4, $request->rating);
 	}
 }
