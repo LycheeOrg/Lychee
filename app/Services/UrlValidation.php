@@ -54,7 +54,7 @@ class UrlValidation
 
 		try {
 			// Get the URL components.
-			/** @var array{scheme:string|null,host:string,port:string|int|null} $url */
+			/** @var array{scheme?:string,host?:string,port?:int<0,65535>} $url */
 			$url = parse_url($value);
 			// @codeCoverageIgnoreStart
 			// This is already filtered by the previous filter_var check, but we catch it here

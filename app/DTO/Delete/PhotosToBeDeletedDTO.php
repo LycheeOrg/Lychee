@@ -16,7 +16,6 @@ use App\Events\AlbumListingCacheFlushRequested;
 use App\Jobs\DeleteFaceEmbeddingsJob;
 use App\Jobs\FileDeleterJob;
 use App\Jobs\RecomputePersonStatsJob;
-use App\Models\Person;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -160,7 +159,7 @@ final class PhotosToBeDeletedDTO
 
 		return [
 			'person_ids' => $faces
-				->filter(fn (object $face) => $face->person_id !== null && !boolval($face->is_dismissed))
+				->filter(fn (object $face) => $face->person_id !== null && $face->is_dismissed !== '1')
 				->pluck('person_id')
 				->unique()
 				->values()

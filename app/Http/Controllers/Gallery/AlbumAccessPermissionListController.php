@@ -87,6 +87,7 @@ class AlbumAccessPermissionListController extends Controller
 			$query->where('base_albums.owner_id', '=', $user->id);
 		}
 
+		/** @var Collection<int,object{album_id:string,album_title:string,_lft:string,_rgt:string,owner_id:string,owner_name:string,permission_id:?string,user_id:?string,user_name:?string,group_id:?string,group_name:?string,grants_full_photo_access:?string,grants_download:?string,grants_upload:?string,grants_edit:?string,grants_delete:?string,grants_move:?string}> */
 		return $query->orderBy('albums._lft', 'asc')->orderBy('access_permissions.id', 'asc')->toBase()->get();
 	}
 

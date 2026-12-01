@@ -155,7 +155,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 * initializing the client. This allows the gateway to fail gracefully
 	 * during configuration validation.
 	 *
-	 * @param array<string,mixed> $parameters Configuration parameters including clientId and secret
+	 * @param array<mixed> $parameters Configuration parameters including clientId and secret
 	 *
 	 * @return $this Fluent interface for method chaining
 	 */

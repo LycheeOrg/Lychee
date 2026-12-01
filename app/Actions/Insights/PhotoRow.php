@@ -65,8 +65,8 @@ final readonly class PhotoRow
 			height: intval($row->height ?? 0),
 			face_count: intval($row->face_count),
 			is_located: $row->latitude !== null && $row->longitude !== null,
-			is_highlighted: boolval($row->is_highlighted),
-			in_album: boolval($row->in_album),
+			is_highlighted: $row->is_highlighted === '1',
+			in_album: $row->in_album === '1',
 		);
 	}
 }

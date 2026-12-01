@@ -159,8 +159,8 @@ abstract class BaseApiRequest extends FormRequest
 	/**
 	 * Post-processes the validated values.
 	 *
-	 * @param array<string,mixed> $values
-	 * @param UploadedFile[]      $files
+	 * @param array<string,mixed>        $values
+	 * @param array<string,UploadedFile> $files
 	 *
 	 * @return void
 	 *
