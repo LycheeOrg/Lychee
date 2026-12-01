@@ -1,0 +1,51 @@
+name: Install media tools
+description: >-
+  Installs FFmpeg, exiftool and Ghostscript from apt. The Ubuntu mirror is often slow (downloading these
+  packages took up to 18 minutes), so the downloaded .deb files are cached per runner image: a job that
+  finds them installs without contacting the mirror.
+
+runs:
+  using: composite
+  steps:
+    # The key changes with the runner image (about once a week) and with the package list.
+    # The test and dist workflows share this cache, so both install the same packages.
+    - name: Compute apt cache key
+      id: key
+      shell: bash
+      env:
+        PACKAGES: ffmpeg libimage-exiftool-perl ghostscript
+      run: |
+        packages_hash="$(printf '%s' "$PACKAGES" | sha256sum | cut -c1-16)"
+        echo "key=apt-${ImageOS:?}-${ImageVersion:?}-${RUNNER_ARCH}-${packages_hash}" >> "$GITHUB_OUTPUT"
+        echo "packages=${PACKAGES}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore apt packages
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/apt-archives/*.deb
+        key: ${{ steps.key.outputs.key }}
+
+    # On a cache miss, the packages are downloaded first. Then apt installs the local .deb files only:
+    # `--no-download` fails the step instead of falling back to the mirror.
+    - name: Install packages
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+        PACKAGES: ${{ steps.key.outputs.packages }}
+        ARCHIVES: ${{ runner.temp }}/apt-archives
+      run: |
+        if [ "$CACHE_HIT" != "true" ]; then
+          mkdir -p "$ARCHIVES/partial"
+          sudo apt-get update
+          sudo apt-get --fix-broken install
+          sudo apt-get -y install --no-install-recommends --download-only -o Dir::Cache::archives="$ARCHIVES" $PACKAGES
+        fi
+        sudo apt-get -y install --no-install-recommends --no-download -o Dir::Cache::archives="$ARCHIVES" "$ARCHIVES"/*.deb
+
+    - name: Save apt packages
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/apt-archives/*.deb
+        key: ${{ steps.key.outputs.key }}
