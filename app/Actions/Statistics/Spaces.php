@@ -423,7 +423,7 @@ final class Spaces
 				id: strval($item->id),
 				username: strval($item->username),
 				title: strval($item->title),
-				is_nsfw: $item->is_nsfw === '1',
+				is_nsfw: DbBool::parse($item->is_nsfw),
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
 				num_photos: intval($item->num_photos),
