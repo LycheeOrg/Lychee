@@ -87,6 +87,19 @@
 						}
 					"
 				/>
+				<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.photo.actions.share')">
+					<UButton
+						variant="ghost"
+						icon="lucide:share-2"
+						color="neutral"
+						:aria-label="$t('gallery.photo.actions.share')"
+						@click="
+							() => {
+								isShareOpen = !isShareOpen;
+							}
+						"
+					/>
+				</UTooltip>
 				<UTooltip v-if="is_photo_share_card_enabled" :text="$t('gallery.photo.actions.share_card')">
 					<UButton
 						variant="ghost"
@@ -126,12 +139,14 @@
 	</UHeader>
 	<!-- </UDashboardNavbar> -->
 	<DownloadPhoto v-model:open="isDownloadOpen" />
-	<PhotoShareCard v-model:open="isPhotoShareCardOpen" />
+	<ShareDialog v-model:open="isShareOpen" :title="photoStore.photo?.title ?? ''" />
+	<ShareCard v-model:open="isPhotoShareCardOpen" :title="photoStore.photo?.title ?? ''" :license="photoStore.photo?.preformatted.license" />
 </template>
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import DownloadPhoto from "@/v8/components/modals/DownloadPhoto.vue";
-import PhotoShareCard from "@/v8/components/modals/PhotoShareCard.vue";
+import ShareCard from "@/v8/components/modals/ShareCard.vue";
+import ShareDialog from "@/v8/components/modals/ShareDialog.vue";
 import { storeToRefs } from "pinia";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -163,6 +178,7 @@ const userStore = useUserStore();
 const togglableStore = useTogglablesStateStore();
 const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active } = storeToRefs(togglableStore);
 const isDownloadOpen = ref(false);
+const isShareOpen = ref(false);
 const isPhotoShareCardOpen = ref(false);
 const lycheeStore = useLycheeStateStore();
 const { rights } = useGlobalRights();

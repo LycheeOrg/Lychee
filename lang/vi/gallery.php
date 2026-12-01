@@ -201,6 +201,7 @@ return [
             'images' => 'Ảnh',
             'download' => 'Tải xuống album',
             'share' => 'Chia sẻ album',
+            'share_card' => 'Thẻ chia sẻ',
             'embed' => 'Nhúng album',
             'slideshow' => 'Bắt đầu trình chiếu',
             'stats_only_se' => 'Thống kê có sẵn trong phiên bản Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Đánh dấu nổi bật',
             'unhighlight' => 'Unstar',
+            'share' => 'Chia sẻ ảnh',
             'share_card' => 'Thẻ chia sẻ',
             'show_sphere' => 'Hiển thị dạng cầu',
             'show_flat' => 'Hiển thị phẳng',

@@ -201,6 +201,7 @@ return [
             'images' => 'Снимки',
             'download' => 'Изтегли албума',
             'share' => 'Сподели албума',
+            'share_card' => 'Карта за споделяне',
             'embed' => 'Вгради албума',
             'slideshow' => 'Стартирай слайдшоу',
             'stats_only_se' => 'Статистиката е налична в Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Отбележи',
             'unhighlight' => 'Премахни отметка',
+            'share' => 'Сподели снимката',
             'share_card' => 'Карта за споделяне',
             'show_sphere' => 'Покажи като сфера',
             'show_flat' => 'Покажи плоско',

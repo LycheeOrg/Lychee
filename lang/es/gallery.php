@@ -201,6 +201,7 @@ return [
             'images' => 'Fotos',
             'download' => 'Descargar Álbum',
             'share' => 'Compartir álbum',
+            'share_card' => 'Tarjeta para compartir',
             'embed' => 'Incrustar álbum',
             'slideshow' => 'Iniciar presentación de diapositivas',
             'stats_only_se' => 'Estadísticas disponibles en la Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Marcar',
             'unhighlight' => 'Desmarcar',
+            'share' => 'Compartir foto',
             'share_card' => 'Tarjeta para compartir',
             'show_sphere' => 'Mostrar como esfera',
             'show_flat' => 'Mostrar plana',

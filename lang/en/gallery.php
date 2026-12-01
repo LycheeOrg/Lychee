@@ -202,6 +202,7 @@ return [
             'images' => 'Photos',
             'download' => 'Download Album',
             'share' => 'Share Album',
+            'share_card' => 'Share Card',
             'embed' => 'Embed Album',
             'slideshow' => 'Start slideshow',
             'stats_only_se' => 'Statistics available in the Supporter Edition',
@@ -264,6 +265,7 @@ return [
         'actions' => [
             'highlight' => 'Highlight',
             'unhighlight' => 'Unhighlight',
+            'share' => 'Share Photo',
             'share_card' => 'Share Card',
             'show_sphere' => 'Show as sphere',
             'show_flat' => 'Show flat',
