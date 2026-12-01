@@ -38,23 +38,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumSortingCriterionTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
-use App\Http\Requests\Traits\HasAspectRatioTrait;
-use App\Http\Requests\Traits\HasCompactBooleanTrait;
-use App\Http\Requests\Traits\HasCopyrightTrait;
-use App\Http\Requests\Traits\HasDateScrubberTrait;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasLicenseTrait;
-use App\Http\Requests\Traits\HasPhotoLayoutTrait;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
-use App\Http\Requests\Traits\HasPublishedAtTrait;
-use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTimelineAlbumTrait;
-use App\Http\Requests\Traits\HasTimelinePhotoTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -73,36 +56,35 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, HasDescription, HasLicense, HasPhotoSortingCriterion, HasAlbumSortingCriterion, HasCopyright, HasPhoto, HasCompactBoolean, HasPhotoLayout, HasTimelineAlbum, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasTags, HasPublishedAt
 {
-	use HasAlbumTrait;
-	use HasLicenseTrait;
-	use HasAspectRatioTrait;
-	use HasTitleTrait;
-	use HasPhotoTrait;
-	use HasCompactBooleanTrait;
-	use HasDescriptionTrait;
-	use HasPhotoSortingCriterionTrait;
-	use HasAlbumSortingCriterionTrait;
-	use HasCopyrightTrait;
-	use HasPhotoLayoutTrait;
-	use HasTimelineAlbumTrait;
-	use HasTimelinePhotoTrait;
-	use HasDateScrubberTrait;
-	use HasIsPinnedTrait;
-	use HasTagsTrait;
-	use HasPublishedAtTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
 
-	private bool $tags_provided = false;
-	private bool $is_map_header = false;
-	private ?Photo $cover_photo = null;
+	public protected(set) LicenseType $license = LicenseType::NONE;
+	public protected(set) ?string $title = null;
+	public protected(set) bool $is_compact;
+	public protected(set) ?string $description = null;
+	public protected(set) ?string $copyright = null;
 
 	/**
-	 * The photo to use as the album's manually-selected cover, or null to
-	 * fall back to auto-selection.
+	 * @var bool|null the per-album date scrubber override; null follows the global setting
 	 */
-	public function coverPhoto(): ?Photo
-	{
-		return $this->cover_photo;
-	}
+	public protected(set) ?bool $is_date_scrubber_enabled = null;
+	public protected(set) bool $is_date_scrubber_enabled_provided = false;
+	public protected(set) bool $is_pinned;
+	public protected(set) ?Carbon $published_at = null;
+	public protected(set) bool $published_at_provided = false;
+
+	public protected(set) ?AspectRatioType $aspect_ratio = null;
+	public protected(set) ?Photo $photo = null;
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoLayoutType $photo_layout = null;
+	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
+
+	public protected(set) ?Album $album = null;
+	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;
+	public protected(set) ?TimelineAlbumGranularity $album_timeline = null;
 
 	/**
 	 * Whether the `tags` key was present in the request payload at all.
@@ -110,18 +92,16 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 	 * The legacy v7 frontend never sends this key; `PATCH /Album` must leave
 	 * existing album tags untouched in that case rather than clearing them.
 	 */
-	public function tagsProvided(): bool
-	{
-		return $this->tags_provided;
-	}
-
+	public protected(set) bool $tags_provided = false;
 	/**
 	 * Whether the album header shall be the map of its photos (Feature 086).
 	 */
-	public function is_map_header(): bool
-	{
-		return $this->is_map_header;
-	}
+	public protected(set) bool $is_map_header = false;
+	/**
+	 * The photo to use as the album's manually-selected cover, or null to
+	 * fall back to auto-selection.
+	 */
+	public protected(set) ?Photo $cover_photo = null;
 
 	public function authorize(): bool
 	{
@@ -172,7 +152,7 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 			RequestAttribute::COPYRIGHT_ATTRIBUTE => ['present', 'nullable', new CopyrightRule()],
 			// Optional (not `present`): the legacy v7 frontend does not know about
 			// album tags and never sends this key. Omitting it must leave existing
-			// album tags untouched (see UpdateAlbumRequest::tagsProvided()).
+			// album tags untouched (see UpdateAlbumRequest::$tags_provided).
 			RequestAttribute::TAGS_ATTRIBUTE => 'sometimes|array',
 			RequestAttribute::TAGS_ATTRIBUTE . '.*' => 'required|string|min:1',
 			RequestAttribute::IS_COMPACT_ATTRIBUTE => ['required', 'boolean'],

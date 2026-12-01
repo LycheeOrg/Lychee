@@ -121,7 +121,7 @@ class BulkAlbumController extends Controller
 	 */
 	public function patch(PatchBulkAlbumRequest $request): void
 	{
-		$data = $request->bulkAlbumPatchData();
+		$data = $request->bulk_album_patch_data;
 
 		DB::transaction(function () use ($data): void {
 			new BulkEditAlbumsAction()->do($data);

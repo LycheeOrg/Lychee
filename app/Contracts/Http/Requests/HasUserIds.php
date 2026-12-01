@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasUserIds
 {
 	/**
-	 * @return int[]
+	 * @var int[]
 	 */
-	public function userIds(): array;
+	public array $user_ids { get; }
 }

@@ -23,15 +23,7 @@ class GetUploadStatusRequest extends BaseApiRequest
 	public const MAX_IDS = 100;
 
 	/** @var string[] */
-	private array $photo_ids = [];
-
-	/**
-	 * @return string[]
-	 */
-	public function photoIds(): array
-	{
-		return $this->photo_ids;
-	}
+	public protected(set) array $photo_ids = [];
 
 	/**
 	 * {@inheritDoc}

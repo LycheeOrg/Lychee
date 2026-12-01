@@ -40,7 +40,7 @@ final class Flow
 	 *                             album-level-only query (`false`, used by the v3 SoA listing tier,
 	 *                             Feature 068/FR-068-01)
 	 *
-	 * @return AlbumBuilder
+	 * @return AlbumBuilder<Album>
 	 */
 	public function do(bool $with_relations = true): AlbumBuilder
 	{
@@ -104,7 +104,7 @@ final class Flow
 	 * @param Album|null $base
 	 * @param bool       $with_relations
 	 *
-	 * @return AlbumBuilder
+	 * @return AlbumBuilder<Album>
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 * @throws UnexpectedException

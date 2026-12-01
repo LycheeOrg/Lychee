@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Auth;
  */
 class MetricsController extends Controller
 {
+	/**
+	 * @return Collection<int,LiveMetricsResource>
+	 */
 	public function get(MetricsRequest $request, GetMetrics $get_metrics, CleanupMetrics $cleanup_metrics): Collection
 	{
 		if ($request->configs()->getValueAsBool('live_metrics_enabled') === false) {
@@ -44,7 +47,7 @@ class MetricsController extends Controller
 	 */
 	public function photo(PhotoMetricsRequest $request): void
 	{
-		PhotoVisit::dispatchIf(self::shouldMeasure() && $request->from_id() !== null, $request->visitorId(), $request->photoIds()[0], $request->from_id());
+		PhotoVisit::dispatchIf(self::shouldMeasure() && $request->from_id !== null, $request->visitorId(), $request->photo_ids[0], $request->from_id);
 	}
 
 	/**
@@ -56,7 +59,7 @@ class MetricsController extends Controller
 	 */
 	public function favourite(PhotoMetricsRequest $request): void
 	{
-		PhotoFavourite::dispatchIf(self::shouldMeasure() && $request->from_id() !== null, $request->visitorId(), $request->photoIds()[0], $request->from_id());
+		PhotoFavourite::dispatchIf(self::shouldMeasure() && $request->from_id !== null, $request->visitorId(), $request->photo_ids[0], $request->from_id);
 	}
 
 	/**

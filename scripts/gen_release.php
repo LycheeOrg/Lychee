@@ -134,6 +134,9 @@ function str_version(array $version): string
 	return sprintf('%02d%02d%02d', $version[0], $version[1], $version[2]);
 }
 
+/**
+ * @param array<int,int> $version
+ */
 function pretty_version(array $version): string
 {
 	return sprintf('%d.%d.%d', $version[0], $version[1], $version[2]);

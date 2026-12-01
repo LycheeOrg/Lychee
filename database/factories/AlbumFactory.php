@@ -41,7 +41,7 @@ class AlbumFactory extends Factory
 		];
 	}
 
-	public function with_title(string $title): Factory
+	public function with_title(string $title): static
 	{
 		return $this->state([
 			'title' => $title,
@@ -52,10 +52,8 @@ class AlbumFactory extends Factory
 	 * Defines the parent of the create album.
 	 *
 	 * @param Album $parent
-	 *
-	 * @return self
 	 */
-	public function children_of(Album $parent): Factory
+	public function children_of(Album $parent): static
 	{
 		return $this->afterMaking(
 			fn (Album $album) => $parent->appendNode($album)

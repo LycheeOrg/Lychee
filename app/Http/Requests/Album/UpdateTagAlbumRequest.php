@@ -27,17 +27,6 @@ use App\Enum\PhotoLayoutType;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasCopyrightTrait;
-use App\Http\Requests\Traits\HasDateScrubberTrait;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasIsAndTrait;
-use App\Http\Requests\Traits\HasIsPinnedTrait;
-use App\Http\Requests\Traits\HasPhotoLayoutTrait;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasTagAlbumTrait;
-use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTimelinePhotoTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\TagAlbum;
 use App\Rules\CopyrightRule;
 use App\Rules\DescriptionRule;
@@ -51,18 +40,31 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateTagAlbumRequest extends BaseApiRequest implements HasTagAlbum, HasTitle, HasDescription, HasPhotoSortingCriterion, HasCopyright, HasTags, HasPhotoLayout, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasIsAnd
 {
-	use HasTagAlbumTrait;
-	use HasTitleTrait;
-	use HasDescriptionTrait;
-	use HasIsAndTrait;
-	use HasPhotoSortingCriterionTrait;
-	use HasCopyrightTrait;
-	use HasTagsTrait;
-	use HasPhotoLayoutTrait;
-	use HasTimelinePhotoTrait;
-	use HasDateScrubberTrait;
-	use HasIsPinnedTrait;
 	use AuthorizeCanEditAlbumTrait;
+
+	public protected(set) bool $is_and;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
+
+	public protected(set) ?string $title = null;
+	public protected(set) ?string $description = null;
+	public protected(set) ?string $copyright = null;
+
+	/**
+	 * @var bool|null the per-album date scrubber override; null follows the global setting
+	 */
+	public protected(set) ?bool $is_date_scrubber_enabled = null;
+	public protected(set) bool $is_date_scrubber_enabled_provided = false;
+	public protected(set) bool $is_pinned;
+
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
+	public protected(set) ?PhotoLayoutType $photo_layout = null;
+	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
+
+	public protected(set) ?TagAlbum $album = null;
 
 	/**
 	 * {@inheritDoc}

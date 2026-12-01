@@ -22,7 +22,7 @@ class InsightsController extends Controller
 {
 	public function index(GetInsightsRequest $request, CachedInsights $insights_cache, ResolveInsightsThumbs $thumbs): InsightsResource
 	{
-		$insights = $insights_cache->get($request->scope(), $request->period());
+		$insights = $insights_cache->get($request->scope(), $request->period);
 
 		$configs = $request->configs();
 		$insights->calendar->low = $configs->getValueAsInt('low_number_of_shoots_per_day');

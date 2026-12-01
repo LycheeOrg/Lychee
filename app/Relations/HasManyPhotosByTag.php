@@ -140,9 +140,9 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 	}
 
 	/**
-	 * @param Builder &$query
-	 * @param int[]   $tags_ids
-	 * @param bool    $is_and
+	 * @param Builder<Photo> &$query
+	 * @param int[]          $tags_ids
+	 * @param bool           $is_and
 	 *
 	 * @return void
 	 */

@@ -12,11 +12,11 @@ use App\Http\Requests\BaseApiRequest;
 
 class StoreContactMessageRequest extends BaseApiRequest
 {
-	protected string $name = '';
-	protected string $email = '';
-	protected string $message_body = '';
-	protected string $security_answer = '';
-	protected bool $consent_agreed = false;
+	public protected(set) string $name = '';
+	public protected(set) string $email = '';
+	public protected(set) string $message_body = '';
+	public protected(set) string $security_answer = '';
+	public protected(set) bool $consent_agreed = false;
 
 	/**
 	 * {@inheritDoc}
@@ -50,30 +50,5 @@ class StoreContactMessageRequest extends BaseApiRequest
 		$this->message_body = $values['message'];
 		$this->security_answer = $values['security_answer'] ?? '';
 		$this->consent_agreed = self::toBoolean($values['consent_agreed'] ?? false);
-	}
-
-	public function senderName(): string
-	{
-		return $this->name;
-	}
-
-	public function senderEmail(): string
-	{
-		return $this->email;
-	}
-
-	public function senderMessage(): string
-	{
-		return $this->message_body;
-	}
-
-	public function securityAnswer(): string
-	{
-		return $this->security_answer;
-	}
-
-	public function consentAgreed(): bool
-	{
-		return $this->consent_agreed;
 	}
 }

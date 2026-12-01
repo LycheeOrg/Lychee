@@ -168,7 +168,7 @@ return new class() extends Migration {
 	 * During upgrade the array maps legacy, time-based IDs to new, random IDs.
 	 * During downgrade the array maps random IDs to legacy, time-based IDs.
 	 *
-	 * @var array
+	 * @var array<string,string>
 	 */
 	private array $albumIDCache = [];
 
@@ -178,7 +178,7 @@ return new class() extends Migration {
 	 * During upgrade the array maps legacy, time-based IDs to new, random IDs.
 	 * During downgrade the array maps random IDs to legacy, time-based IDs.
 	 *
-	 * @var array
+	 * @var array<string,string>
 	 */
 	private array $photoIDCache = [];
 

@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 interface HasPhotos
 {
 	/**
-	 * @return Collection<int,Photo>
+	 * @var Collection<int,Photo>
 	 */
-	public function photos(): Collection;
+	public Collection $photos { get; }
 }

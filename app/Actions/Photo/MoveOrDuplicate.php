@@ -52,7 +52,7 @@ class MoveOrDuplicate
 			// Delete the existing links.
 			DB::table(PA::PHOTO_ALBUM)
 				->whereIn(PA::PHOTO_ID, $photos_ids)
-				->where(PA::ALBUM_ID, '=', $from_album->get_id())
+				->where(PA::ALBUM_ID, '=', $from_album->id)
 				->delete();
 
 			// Dispatch event for origin album (photos moved out)
@@ -62,7 +62,7 @@ class MoveOrDuplicate
 		}
 
 		// Dispatch event for source album (photos removed)
-		PhotoDeleted::dispatchIf($from_album !== null, $from_album?->get_id());
+		PhotoDeleted::dispatchIf($from_album !== null, $from_album?->id);
 
 		if ($to_album !== null) {
 			// Delete the existing links at destination (avoid duplicates key contraint)
@@ -101,17 +101,17 @@ class MoveOrDuplicate
 		}
 
 		// In case of move, we need to remove the header_id of said photos.
-		if ($from_album !== null && $from_album->get_id() !== $to_album?->id) {
+		if ($from_album !== null && $from_album->id !== $to_album?->id) {
 			Album::query()
-				->where('id', '=', $from_album->get_id())
+				->where('id', '=', $from_album->id)
 				->whereIn('header_id', $photos->map(fn (Photo $p) => $p->id))
 				->update(['header_id' => null]);
 
-			$this->applyToPurchasables($photos_ids, $from_album->get_id(), $to_album?->get_id());
+			$this->applyToPurchasables($photos_ids, $from_album->id, $to_album?->id);
 
 			// Dispatch a single batched PhotoMoved for the moved photos (cross-album move only; not duplication).
 			if ($to_album !== null) {
-				PhotoMoved::dispatch($photos_ids, $from_album->get_id(), $to_album->id);
+				PhotoMoved::dispatch($photos_ids, $from_album->id, $to_album->id);
 			}
 		}
 

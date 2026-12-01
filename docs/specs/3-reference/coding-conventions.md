@@ -116,6 +116,28 @@ namespace App\Example;
   - `$this->user` is reserved for the user making the request.
   - `$this->user2` is used when a user is provided by the query parameter.
 
+- **Request values are properties (Feature 123, ADR-123-01):**
+  - A request contract in `app/Contracts/Http/Requests/` declares get-only interface properties, never getter methods: `public ?Album $album { get; }`. The name is snake_case and matches the backing field.
+  - The request that sets a value declares it inline as `public protected(set)`, and may narrow the contract's type where validation guarantees it. Callers read `$request->album`; only the request hierarchy can write it.
+  - This holds for every plain value a request exposes, whether or not a contract declares it (`$request->may_upload`, `$request->page`). A request method that only does `return $this->x;` is not allowed. A method that computes something stays a method (`FrameRequest::subAlbumRoot()`, `GetInsightsRequest::scope()`).
+  - `app/Http/Requests/Traits/` holds only traits that carry behaviour (`HasBasketTrait`, `HasMapViewportTrait`, `HasVisitorIdTrait`, …); a trait that only holds a value and its getter does not belong there. `RequestContractsTest` enforces all four rules. One exception: `HasVisitorId` keeps `visitorId()`, because controllers use the trait too.
+  ```php
+  // ✅ Correct
+  class MergeAlbumsRequest extends BaseApiRequest implements HasAlbum, HasAlbums
+  {
+  	public protected(set) ?Album $album = null;
+  	/** @var Collection<int,Album> */
+  	public protected(set) Collection $albums;
+  }
+  $merge->do($request->album, $request->albums);
+
+  // ❌ Incorrect
+  public function album(): ?Album { return $this->album; }
+  ```
+  - Test doubles: Mockery cannot mock an interface or an abstract class whose contract declares properties (fatal error). Mock a concrete class, use PHPUnit's `createStub()` with `PropertyHook::get('name')`, or set a request property with `ReflectionProperty::setValue()`.
+
+- **`AbstractAlbum` properties (Feature 123, ADR-123-01):** read `$album->id`, `$album->title` and `$album->thumb` on every album kind; `get_photos()` and `photos()` stay methods. The Eloquent albums implement them as virtual hooks declared in their abstract parent `BaseAlbum` (not a trait: PHP 8.4 cannot compose a trait's hooked property with the interface's): an album that is not saved yet reads `''` for `id` and `title`, a saved album without them throws, and `BaseAlbum::__sleep()` keeps serialisation from running the hooks. If a Laravel upgrade changes `Model::__sleep()`, mirror it there (`AbstractAlbumPropertiesTest` fails otherwise).
+
 - **Resource classes:** Must extend from `Spatie\LaravelData\Data` instead of `JsonResource`.
   ```php
   use Spatie\LaravelData\Data;

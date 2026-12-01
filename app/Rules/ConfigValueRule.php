@@ -24,7 +24,7 @@ final class ConfigValueRule implements DataAwareRule, ValidationRule
 	/**
 	 * All of the data under validation.
 	 *
-	 * @var array<string,mixed>
+	 * @var array<mixed>
 	 */
 	protected $data = [];
 
@@ -36,7 +36,7 @@ final class ConfigValueRule implements DataAwareRule, ValidationRule
 	/**
 	 * Set the data under validation.
 	 *
-	 * @param array<string,mixed> $data
+	 * @param array<mixed> $data
 	 */
 	public function setData(array $data): static
 	{

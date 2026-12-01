@@ -13,7 +13,7 @@ use App\Models\Tag;
 interface HasTag
 {
 	/**
-	 * @return Tag
+	 * @var Tag
 	 */
-	public function tag(): Tag;
+	public Tag $tag { get; }
 }

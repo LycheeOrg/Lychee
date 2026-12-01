@@ -260,8 +260,8 @@ public function create(SetUpAdminRequest $request): View
         $user->may_upload = true;
         $user->may_edit_own_settings = true;
         $user->may_administrate = true;
-        $user->username = $request->username();
-        $user->password = Hash::make($request->password());
+        $user->username = $request->username;
+        $user->password = Hash::make($request->password);
         $user->save();
 
         Configs::set('owner_id', $user->id);

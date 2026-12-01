@@ -28,6 +28,9 @@ use Illuminate\Validation\ValidationException;
  */
 class RatingStrategy implements PhotoSearchTokenStrategy
 {
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$operator = $token->operator;

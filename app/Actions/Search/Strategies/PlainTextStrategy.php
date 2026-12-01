@@ -25,6 +25,9 @@ class PlainTextStrategy implements PhotoSearchTokenStrategy
 {
 	use EscapesLikeWildcards;
 
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$value = $this->escapeLike($token->value);

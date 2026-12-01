@@ -69,7 +69,7 @@ class NsfwFindingsController extends Controller
 	 */
 	public function destroy(DeleteNsfwFindingsRequest $request): Response
 	{
-		NsfwDetection::query()->whereIn('id', $request->detectionIds())->delete();
+		NsfwDetection::query()->whereIn('id', $request->detection_ids)->delete();
 
 		return response()->noContent();
 	}
@@ -80,7 +80,7 @@ class NsfwFindingsController extends Controller
 	 */
 	public function destroyByPhotos(DeleteNsfwFindingsByPhotosRequest $request): Response
 	{
-		NsfwDetection::query()->whereIn('photo_id', $request->photoIds())->delete();
+		NsfwDetection::query()->whereIn('photo_id', $request->photo_ids)->delete();
 
 		return response()->noContent();
 	}

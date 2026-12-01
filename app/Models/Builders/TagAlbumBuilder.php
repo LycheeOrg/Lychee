@@ -34,7 +34,7 @@ class TagAlbumBuilder extends FixedQueryBuilder
 	/**
 	 * Get the hydrated models without eager loading.
 	 *
-	 * @param array<string>|string $columns
+	 * @param array<int,\Illuminate\Contracts\Database\Query\Expression|string>|\Illuminate\Contracts\Database\Query\Expression|string $columns
 	 *
 	 * @return list<TagAlbum>
 	 *

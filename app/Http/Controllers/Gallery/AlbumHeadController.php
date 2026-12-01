@@ -50,20 +50,20 @@ class AlbumHeadController extends Controller
 	 */
 	public function get(GetAlbumHeadRequest $request): HeadAbstractAlbumResource
 	{
-		$config = new AlbumConfig($request->album());
+		$config = new AlbumConfig($request->album);
 		$album_resource = null;
 
 		$album_resource = match (true) {
-			$request->album() instanceof BaseSmartAlbum => new HeadSmartAlbumResource($request->album()),
-			$request->album() instanceof PersonAlbum => new HeadPersonAlbumResource($request->album()),
-			$request->album() instanceof TagAlbum => new HeadTagAlbumResource($request->album()),
-			$request->album() instanceof Album => new HeadAlbumResource($request->album(), $config->is_breadcrumb_enabled ? $this->breadcrumb->do($request->album()) : []),
+			$request->album instanceof BaseSmartAlbum => new HeadSmartAlbumResource($request->album),
+			$request->album instanceof PersonAlbum => new HeadPersonAlbumResource($request->album),
+			$request->album instanceof TagAlbum => new HeadTagAlbumResource($request->album),
+			$request->album instanceof Album => new HeadAlbumResource($request->album, $config->is_breadcrumb_enabled ? $this->breadcrumb->do($request->album) : []),
 			// @codeCoverageIgnoreStart
 			default => throw new LycheeLogicException('This should not happen'),
 			// @codeCoverageIgnoreEnd
 		};
 
-		AlbumVisit::dispatchIf((MetricsController::shouldMeasure() && $request->album() instanceof BaseAlbum), $this->visitorId(), $request->album()->get_id());
+		AlbumVisit::dispatchIf((MetricsController::shouldMeasure() && $request->album instanceof BaseAlbum), $this->visitorId(), $request->album->id);
 
 		return new HeadAbstractAlbumResource($config, $album_resource);
 	}

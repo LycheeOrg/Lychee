@@ -73,6 +73,29 @@ class PhotoFromUrlTest extends BaseApiWithDataTest
 		]);
 	}
 
+	public function testImportFromUrlWithFopen(): void
+	{
+		// The fopen download connects to the address that passed validation and must still
+		// present the original host name for the Host header and TLS certificate check.
+		config(['features.use_fopen_for_url_imports' => true]);
+
+		$response = $this->actingAs($this->admin)->postJson('Photo::fromUrl', data: [
+			'album_id' => $this->album5->id,
+			'urls' => [TestConstants::SAMPLE_DOWNLOAD_JPG],
+		]);
+		$this->assertOk($response);
+
+		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album5->id]);
+		$this->assertOk($response);
+
+		$response->assertJson([
+			'photos' => [[
+				'title' => 'mongolia',
+				'mime_type' => TestConstants::MIME_TYPE_IMG_JPEG,
+			]],
+		]);
+	}
+
 	public function testImportFromUrlWithoutExtension(): void
 	{
 		$response = $this->actingAs($this->admin)->postJson('Photo::fromUrl', data: [

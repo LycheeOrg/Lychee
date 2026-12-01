@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class BulkScanRequest extends BaseApiRequest
 {
-	private ?Album $album = null;
+	public protected(set) ?Album $album = null;
 
 	/**
 	 * {@inheritDoc}
@@ -49,10 +49,5 @@ class BulkScanRequest extends BaseApiRequest
 	{
 		$album_id = $values['album_id'] ?? null;
 		$this->album = $album_id !== null ? Album::findOrFail($album_id) : null;
-	}
-
-	public function album(): ?Album
-	{
-		return $this->album;
 	}
 }

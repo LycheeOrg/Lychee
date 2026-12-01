@@ -33,7 +33,7 @@ use Illuminate\Validation\Rules\Enum;
  */
 class PatchBulkAlbumRequest extends BaseApiRequest
 {
-	protected BulkAlbumPatchData $bulk_album_patch_data;
+	public protected(set) BulkAlbumPatchData $bulk_album_patch_data;
 
 	public function authorize(): bool
 	{
@@ -75,6 +75,8 @@ class PatchBulkAlbumRequest extends BaseApiRequest
 
 	/**
 	 * Ensure at least one optional field (besides album_ids) is present.
+	 *
+	 * @return array<int,\Closure(\Illuminate\Validation\Validator):void>
 	 */
 	public function after(): array
 	{
@@ -125,10 +127,5 @@ class PatchBulkAlbumRequest extends BaseApiRequest
 		}
 
 		$this->bulk_album_patch_data = BulkAlbumPatchData::fromValidated($values, $present);
-	}
-
-	public function bulkAlbumPatchData(): BulkAlbumPatchData
-	{
-		return $this->bulk_album_patch_data;
 	}
 }

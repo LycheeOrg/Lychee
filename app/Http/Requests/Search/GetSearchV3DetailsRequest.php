@@ -22,15 +22,7 @@ use App\Rules\RandomIDRule;
 class GetSearchV3DetailsRequest extends GetSearchV3Request
 {
 	/** @var string[] */
-	private array $photo_ids = [];
-
-	/**
-	 * @return string[]
-	 */
-	public function photoIds(): array
-	{
-		return $this->photo_ids;
-	}
+	public protected(set) array $photo_ids = [];
 
 	/**
 	 * {@inheritDoc}

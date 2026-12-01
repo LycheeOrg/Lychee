@@ -57,7 +57,7 @@ class JobHistory extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return JobHistoryBuilder
+	 * @return JobHistoryBuilder<JobHistory>
 	 */
 	public function newEloquentBuilder($query): JobHistoryBuilder
 	{

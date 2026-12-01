@@ -51,7 +51,7 @@ class PreFormattedAlbumData extends Data
 		$create_date_format = request()->configs()->getValueAsString('date_format_hero_created_at');
 		$this->url = $url;
 
-		$this->title = $album->get_title();
+		$this->title = $album->title;
 		if ($album instanceof BaseAlbum) {
 			$this->min_taken_at = $album->min_taken_at?->translatedFormat($min_max_date_format);
 			$this->max_taken_at = $album->max_taken_at?->translatedFormat($min_max_date_format);

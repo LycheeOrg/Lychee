@@ -140,16 +140,16 @@ class GetAlbumPhotosRequestTest extends BaseRequestTest
 	{
 		$request = new GetAlbumPhotosRequest();
 
-		// tagIds() should return empty array before request is processed
-		$this->assertEquals([], $request->tagIds());
+		// $tag_ids should be an empty array before request is processed
+		$this->assertEquals([], $request->tag_ids);
 	}
 
 	public function testTagLogicAccessorDefaultsToOr(): void
 	{
 		$request = new GetAlbumPhotosRequest();
 
-		// tagLogic() should default to 'OR' before request is processed
-		$this->assertEquals('OR', $request->tagLogic());
+		// $tag_logic should default to 'OR' before request is processed
+		$this->assertEquals('OR', $request->tag_logic);
 	}
 
 	public function testAllInvalidTagIdsThrowsValidationException(): void

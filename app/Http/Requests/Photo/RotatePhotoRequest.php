@@ -11,21 +11,22 @@ namespace App\Http\Requests\Photo;
 use App\Contracts\Http\Requests\HasFromAlbum;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
+use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditPhotoTrait;
-use App\Http\Requests\Traits\HasFromAlbumTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
 use Illuminate\Validation\Rule;
 
 class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbum
 {
-	use HasPhotoTrait;
 	use AuthorizeCanEditPhotoTrait;
-	use HasFromAlbumTrait;
 
-	protected int $direction;
+	public protected(set) ?Photo $photo = null;
+
+	public protected(set) ?AbstractAlbum $from_album = null;
+
+	public protected(set) int $direction;
 
 	/**
 	 * {@inheritDoc}
@@ -52,10 +53,5 @@ class RotatePhotoRequest extends BaseApiRequest implements HasPhoto, HasFromAlbu
 		$this->direction = intval($values[RequestAttribute::DIRECTION_ATTRIBUTE]);
 
 		$this->from_album = $this->album_factory->findNullalbleAbstractAlbumOrFail($values[RequestAttribute::FROM_ID_ATTRIBUTE]);
-	}
-
-	public function direction(): int
-	{
-		return $this->direction;
 	}
 }

@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAbstractAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
@@ -31,24 +30,11 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetPhotoDetailsRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
+	public protected(set) ?AbstractAlbum $album = null;
 
-	private ?string $bucket_id = null;
+	public protected(set) ?string $bucket_id = null;
 	/** @var string[]|null */
-	private ?array $photo_ids = null;
-
-	public function bucketId(): ?string
-	{
-		return $this->bucket_id;
-	}
-
-	/**
-	 * @return string[]|null
-	 */
-	public function photoIds(): ?array
-	{
-		return $this->photo_ids;
-	}
+	public protected(set) ?array $photo_ids = null;
 
 	/**
 	 * {@inheritDoc}

@@ -16,6 +16,7 @@ class ProcessRequest extends BaseApiRequest implements HasBasket
 {
 	use HasBasketTrait;
 
+	/** @var array<string,mixed> */
 	public array $additional_data = [];
 
 	/**
@@ -25,7 +26,7 @@ class ProcessRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order?->canProcessPayment() ?? false;
+		return $this->basket?->canProcessPayment() ?? false;
 	}
 
 	public function rules(): array

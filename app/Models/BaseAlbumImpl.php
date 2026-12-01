@@ -116,7 +116,7 @@ use Illuminate\Support\Facades\Auth;
  * @property bool                             $is_nsfw
  * @property bool|null                        $is_date_scrubber_enabled
  * @property bool                             $is_pinned
- * @property Collection                       $shared_with
+ * @property Collection<int,User>             $shared_with
  * @property int|null                         $shared_with_count
  * @property PhotoSortingCriterion|null       $photo_sorting
  * @property string|null                      $sorting_col
@@ -228,6 +228,9 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 	 */
 	protected $with = ['owner', 'access_permissions', 'statistics'];
 
+	/**
+	 * @return BaseAlbumImplBuilder<BaseAlbumImpl>
+	 */
 	public function newEloquentBuilder($query): BaseAlbumImplBuilder
 	{
 		return new BaseAlbumImplBuilder($query);

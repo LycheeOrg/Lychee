@@ -46,6 +46,7 @@ use Illuminate\Support\Carbon;
  */
 class Face extends Model
 {
+	/** @phpstan-use HasFactory<\Database\Factories\FaceFactory> */
 	use HasFactory;
 	/** @phpstan-use HasRandomIDAndLegacyTimeBasedID<Face> */
 	use HasRandomIDAndLegacyTimeBasedID;

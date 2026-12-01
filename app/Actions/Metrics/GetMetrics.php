@@ -21,6 +21,9 @@ class GetMetrics
 	) {
 	}
 
+	/**
+	 * @return Collection<int,LiveMetrics>
+	 */
 	public function get(): Collection
 	{
 		/** @var User $user */

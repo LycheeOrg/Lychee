@@ -34,7 +34,7 @@ class AlbumTracksController extends Controller
 	 */
 	public function store(SetAlbumTracksRequest $request): array
 	{
-		$album = $request->album();
+		$album = $request->album;
 		$has_no_tracks = $album->tracks()->doesntExist();
 		$use_s3 = Features::active('use-s3');
 
@@ -78,7 +78,7 @@ class AlbumTracksController extends Controller
 			$track->delete();
 
 			if ($was_primary) {
-				$next = $request->album()->tracks()->first();
+				$next = $request->album->tracks()->first();
 				if ($next !== null) {
 					$next->is_primary = true;
 					$next->save();

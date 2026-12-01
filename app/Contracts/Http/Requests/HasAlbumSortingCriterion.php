@@ -13,7 +13,7 @@ use App\DTO\AlbumSortingCriterion;
 interface HasAlbumSortingCriterion
 {
 	/**
-	 * @return AlbumSortingCriterion|null
+	 * @var AlbumSortingCriterion|null
 	 */
-	public function albumSortingCriterion(): ?AlbumSortingCriterion;
+	public ?AlbumSortingCriterion $album_sorting_criterion { get; }
 }

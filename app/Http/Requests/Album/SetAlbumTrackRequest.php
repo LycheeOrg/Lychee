@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Rules\AlbumIDRule;
 use App\Rules\GpxFileRule;
@@ -20,11 +19,12 @@ use Illuminate\Http\UploadedFile;
 
 class SetAlbumTrackRequest extends BaseApiRequest implements HasAlbum
 {
-	use HasAlbumTrait;
 	use AuthorizeCanEditAlbumTrait;
 
+	public protected(set) ?Album $album = null;
+
 	public const FILE_ATTRIBUTE = 'file';
-	public UploadedFile $file;
+	public protected(set) UploadedFile $file;
 
 	/**
 	 * {@inheritDoc}
@@ -46,10 +46,5 @@ class SetAlbumTrackRequest extends BaseApiRequest implements HasAlbum
 		$album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
 		$this->album = Album::query()->findOrFail($album_id);
 		$this->file = $files[self::FILE_ATTRIBUTE];
-	}
-
-	public function uploadedFile(): UploadedFile
-	{
-		return $this->file;
 	}
 }

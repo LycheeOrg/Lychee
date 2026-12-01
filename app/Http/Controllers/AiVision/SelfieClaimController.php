@@ -52,7 +52,7 @@ class SelfieClaimController extends Controller
 			throw new ExternalComponentFailedException('AI Vision service is not configured.');
 		}
 
-		$selfie = $request->selfie();
+		$selfie = $request->selfie;
 
 		try {
 			$data = $facial_recognition_service->matchSelfie($selfie->getRealPath(), $selfie->getClientOriginalName());

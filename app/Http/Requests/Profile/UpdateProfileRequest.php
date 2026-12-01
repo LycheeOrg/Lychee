@@ -11,7 +11,6 @@ namespace App\Http\Requests\Profile;
 use App\Contracts\Http\Requests\HasPassword;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPasswordTrait;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Providers\AuthServiceProvider;
@@ -22,10 +21,14 @@ use Illuminate\Support\Facades\Gate;
 
 class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 {
-	use HasPasswordTrait;
+	public protected(set) ?string $password = null;
 
-	protected ?string $username = null;
-	protected ?string $email = null;
+	/**
+	 * The new username chosen.
+	 * If null, the user does not want to update it.
+	 */
+	public protected(set) ?string $username = null;
+	public protected(set) ?string $email = null;
 
 	/**
 	 * {@inheritDoc}
@@ -68,21 +71,5 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 			$this->username = trim($values[RequestAttribute::USERNAME_ATTRIBUTE] ?? '');
 			$this->username = $this->username === '' ? null : $this->username;
 		}
-	}
-
-	/**
-	 * Return the new username chosen.
-	 * if Username is null, this means that the user does not want to update it.
-	 *
-	 * @return ?string
-	 */
-	public function username(): ?string
-	{
-		return $this->username;
-	}
-
-	public function email(): ?string
-	{
-		return $this->email;
 	}
 }

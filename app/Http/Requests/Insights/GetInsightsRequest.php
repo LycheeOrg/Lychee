@@ -40,7 +40,7 @@ class GetInsightsRequest extends BaseApiRequest
 	private bool $whole_instance = false;
 	private ?string $requested_album_id = null;
 	private ?Album $album = null;
-	private InsightsPeriod $period;
+	public protected(set) InsightsPeriod $period;
 
 	/**
 	 * {@inheritDoc}
@@ -114,11 +114,6 @@ class GetInsightsRequest extends BaseApiRequest
 		}
 
 		return InsightsScope::owner($this->requested_owner_id ?? intval(Auth::id()));
-	}
-
-	public function period(): InsightsPeriod
-	{
-		return $this->period;
 	}
 
 	/**

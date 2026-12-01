@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Gate;
 
 class RegisterRequest extends BaseApiRequest
 {
-	private \SensitiveParameterValue $key;
+	/** @var \SensitiveParameterValue<string> */
+	public protected(set) \SensitiveParameterValue $key;
 
 	public function rules(): array
 	{
@@ -38,10 +39,5 @@ class RegisterRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		return Gate::check(SettingsPolicy::CAN_EDIT, Configs::class);
-	}
-
-	public function key(): \SensitiveParameterValue
-	{
-		return $this->key;
 	}
 }

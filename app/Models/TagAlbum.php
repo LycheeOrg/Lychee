@@ -10,7 +10,6 @@ namespace App\Models;
 
 use App\DTO\EffectiveAccessPermission;
 use App\Exceptions\InvalidPropertyException;
-use App\ModelFunctions\HasAbstractAlbumProperties;
 use App\Models\Builders\TagAlbumBuilder;
 use App\Models\Extensions\BaseAlbum;
 use App\Models\Extensions\CachesAlbumUserThumb;
@@ -33,8 +32,8 @@ use Illuminate\Support\Facades\Auth;
  * @property bool                $is_and
  * @property AlbumUserThumb|null $userThumbRow
  *
- * @method static TagAlbumBuilder|TagAlbum query()                       Begin querying the model.
- * @method static TagAlbumBuilder|TagAlbum with(array|string $relations) Begin querying the model with eager loading.
+ * @method static TagAlbumBuilder|TagAlbum query()                                        Begin querying the model.
+ * @method static TagAlbumBuilder|TagAlbum with(array<array-key,mixed>|string $relations) Begin querying the model with eager loading.
  *
  * @property string                            $id
  * @property BaseAlbumImpl                     $base_class
@@ -67,7 +66,6 @@ class TagAlbum extends BaseAlbum
 	use ToArrayThrowsNotImplemented;
 	/** @phpstan-use HasFactory<\Database\Factories\TagAlbumFactory> */
 	use HasFactory;
-	use HasAbstractAlbumProperties;
 	use CachesAlbumUserThumb;
 
 	/**
@@ -205,7 +203,7 @@ class TagAlbum extends BaseAlbum
 	 *
 	 * @param BaseBuilder $query
 	 *
-	 * @return TagAlbumBuilder
+	 * @return TagAlbumBuilder<TagAlbum>
 	 */
 	public function newEloquentBuilder($query): TagAlbumBuilder
 	{

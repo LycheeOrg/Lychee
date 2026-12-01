@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Gate;
 
 class StorePersonRequest extends BaseApiRequest
 {
-	private string $name;
-	private ?int $user_id;
+	public protected(set) string $name;
+	public protected(set) ?int $user_id;
 
 	public function authorize(): bool
 	{
@@ -35,15 +35,5 @@ class StorePersonRequest extends BaseApiRequest
 	{
 		$this->name = $values['name'];
 		$this->user_id = isset($values['user_id']) ? (int) $values['user_id'] : null;
-	}
-
-	public function name(): string
-	{
-		return $this->name;
-	}
-
-	public function userId(): ?int
-	{
-		return $this->user_id;
 	}
 }

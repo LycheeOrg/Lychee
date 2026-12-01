@@ -15,9 +15,9 @@ use App\Enum\SizeVariantType;
 use App\Exceptions\Internal\InvalidOrderDirectionException;
 use App\Exceptions\InvalidPropertyException;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -42,9 +42,9 @@ class Thumb
 	 * Restricts the given relation for size variants such that only the
 	 * necessary variants for a thumbnail are selected.
 	 *
-	 * @param HasMany $relation
+	 * @param HasMany<SizeVariant,Photo> $relation
 	 *
-	 * @return HasMany<Photo, Model>
+	 * @return HasMany<SizeVariant,Photo>
 	 */
 	public static function sizeVariantsFilter(HasMany $relation): HasMany
 	{

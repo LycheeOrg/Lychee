@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class GetModerationPhotoRequest extends BaseApiRequest
 {
-	protected string $photo_id = '';
+	public protected(set) string $photo_id = '';
 
 	public function authorize(): bool
 	{
@@ -41,10 +41,5 @@ class GetModerationPhotoRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->photo_id = $values[RequestAttribute::PHOTO_ID_ATTRIBUTE];
-	}
-
-	public function photoId(): string
-	{
-		return $this->photo_id;
 	}
 }

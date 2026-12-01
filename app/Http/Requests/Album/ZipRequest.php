@@ -17,16 +17,13 @@ use App\Contracts\Models\AbstractAlbum;
 use App\DTO\ChunkSlice;
 use App\Enum\DownloadVariantType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumsTrait;
-use App\Http\Requests\Traits\HasFromIdTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
-use App\Http\Requests\Traits\HasSizeVariantTrait;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
 use App\Rules\AlbumIDListRule;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDListRule;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
 
@@ -35,13 +32,22 @@ use Illuminate\Validation\Rules\Enum;
  */
 class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSizeVariant, HasFromId
 {
-	/** @use HasAlbumsTrait<AbstractAlbum> */
-	use HasAlbumsTrait;
-	use HasPhotosTrait;
-	use HasFromIdTrait;
-	use HasSizeVariantTrait;
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
+	public protected(set) ?string $from_id = null;
+	public protected(set) ?DownloadVariantType $size_variant;
 
-	protected ?ChunkSlice $chunk_slice;
+	/**
+	 * @var Collection<int,AbstractAlbum>
+	 */
+	public protected(set) Collection $albums;
+
+	/**
+	 * The chunk slice for chunked ZIP downloads.
+	 */
+	public protected(set) ?ChunkSlice $chunk_slice;
 
 	/**
 	 * {@inheritDoc}
@@ -180,13 +186,5 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 		$offset = ($chunk - 1) * $chunk_size;
 
 		return new ChunkSlice(offset: $offset, limit: $chunk_size, chunk: $chunk);
-	}
-
-	/**
-	 * Get the chunk slice for chunked ZIP downloads.
-	 */
-	public function chunkSlice(): ?ChunkSlice
-	{
-		return $this->chunk_slice;
 	}
 }

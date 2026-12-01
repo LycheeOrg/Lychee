@@ -223,7 +223,10 @@ class GpxValidation
 	/**
 	 * Restore the external entity loader active before parsing.
 	 * `null` (libxml's default loader) can only be restored via the native function:
-	 * the Safe wrapper only accepts a callable.
+	 * the Safe wrapper only accepts a callable. Keep the leading backslash, otherwise
+	 * the `use function Safe\...` import above resolves the call to the wrapper.
+	 * The Safe PHPStan error on that call is ignored in phpstan.neon (unmatched on
+	 * PHP 8.6, where Safe no longer lists the function).
 	 */
 	private function restoreEntityLoader(?callable $previous_entity_loader): void
 	{
@@ -233,7 +236,6 @@ class GpxValidation
 			return;
 		}
 
-		// @phpstan-ignore theCodingMachineSafe.function
 		\libxml_set_external_entity_loader(null);
 	}
 

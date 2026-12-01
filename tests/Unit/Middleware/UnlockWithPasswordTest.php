@@ -22,7 +22,7 @@ use App\Actions\Album\Unlock;
 use App\Exceptions\UnauthorizedException;
 use App\Factories\AlbumFactory;
 use App\Http\Middleware\UnlockWithPassword;
-use App\Models\Extensions\BaseAlbum;
+use App\Models\Album;
 use App\Repositories\ConfigManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -109,7 +109,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$config_manager = \Mockery::mock(ConfigManager::class);
 		$config_manager->shouldReceive('getValueAsBool')->once()->with('unlock_password_photos_with_url_param')->andReturn(true);
 
-		$album = \Mockery::mock(BaseAlbum::class);
+		$album = \Mockery::mock(Album::class);
 
 		$request = $this->mock(Request::class, function (MockInterface $mock) use ($config_manager): void {
 			$mock->shouldReceive('route')->once()->with('albumId')->andReturn('abc123456789012345678901');
