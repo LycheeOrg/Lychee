@@ -50,6 +50,7 @@ Affected modules: frontend (Vue3), backend (PHP controller + new preview endpoin
 | FR-017-08 | Context menu: when one or more albums are selected, an "Apply Renamer Rules" item appears (requires editable albums and `is_mod_renamer_enabled`). | Clicking opens Step 1 dialog with target type pre-set to "Albums" and locked. Scope radio is **shown**: "Current level" = rename only the selected album titles; "All descendants" = rename selected albums + all sub-albums recursively. Backend receives `album_ids[]` + `scope`. | Hidden when conditions not met. | — | — | Owner directive + Q-017-01 resolution |
 | FR-017-09 | When triggered from context menu: **Photos** — preview/apply receive `photo_ids[]` only, no scope parameter. **Albums** — preview/apply receive `album_ids[]` + `scope` (current\|descendants). The preview endpoint accepts both shapes and only previews/renames the targeted items. | Preview and apply use exactly the selected IDs (+ scope for albums). | — | — | — | Owner directive + Q-017-01 resolution |
 | FR-017-10 | Watermark confirmation: clicking the watermark icon in AlbumHero opens a small confirmation dialog ("Are you sure you want to watermark all photos in this album?") with "Cancel" and "Confirm" buttons. | Confirming triggers the existing `AlbumService.watermark()` call and success toast. Cancelling closes without action. | — | — | — | Owner directive |
+| FR-017-11 | The preview reads exactly one selector, and that selector is the one authorized. `target=photos` reads `photo_ids[]`, `target=albums` reads `album_ids[]`; when that list is empty, `album_id` is read instead. Identifiers of the other target are ignored, and `album_id` is ignored when explicit IDs are given. The selector needs edit rights on every listed photo or album, or on `album_id`. Album previews (both scopes) and the photo preview with the descendants scope only include albums the user may edit. | Preview never lists an item outside the authorized selector or inside an album the user may not edit. | Returns 403 when no selector matches the target (for example `target=photos` with only `album_ids[]`) or when the user lacks edit rights on the selector. | — | — | Security hardening |
 
 ## Non-Functional Requirements
 
@@ -178,6 +179,8 @@ If no changes: "No titles would change. Your renamer rules produce no modificati
 | S-017-24 | Step 1: Preview disabled when no rules are checked |
 | S-017-25 | Step 1: toggling target type re-filters rule list |
 | S-017-26 | Step 1: rule fetch fails — error toast, dialog stays open |
+| S-017-27 | Preview with a selector of the other target (`album_ids[]` for photos, `photo_ids[]` for albums) and no `album_id` — 403 |
+| S-017-28 | Preview descendants of an editable album — sub-albums the user may not edit, and their photos, are left out |
 
 ## Test Strategy
 

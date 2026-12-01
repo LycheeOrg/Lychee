@@ -11,16 +11,26 @@ namespace App\Actions\Renamer;
 use App\Http\Resources\Models\RenamerPreviewResource;
 use App\Metadata\Renamer\AlbumRenamer;
 use App\Models\Album;
+use App\Models\User;
+use App\Policies\AlbumQueryPolicy;
 use Illuminate\Support\Collection;
 
 class PreviewAlbums
 {
 	private const CHUNK_SIZE = 100;
 
+	public function __construct(
+		private readonly AlbumQueryPolicy $album_query_policy,
+	) {
+	}
+
 	/**
 	 * Preview renamer rule application on albums.
 	 *
-	 * @param int           $user_id   The user ID
+	 * The caller authorizes $album_ids or $parent_id. Only the albums $user may
+	 * edit are previewed, so sub-albums of other users stay out of the result.
+	 *
+	 * @param User          $user      The user
 	 * @param array<int>    $rule_ids  The rule IDs to apply
 	 * @param array<string> $album_ids Explicit album IDs (if provided)
 	 * @param string        $parent_id Parent album ID for scope-based preview
@@ -29,13 +39,18 @@ class PreviewAlbums
 	 * @return Collection<int,RenamerPreviewResource>
 	 */
 	public function execute(
-		int $user_id,
+		User $user,
 		array $rule_ids,
 		array $album_ids = [],
 		string $parent_id = '',
 		string $scope = 'current',
 	): Collection {
-		$renamer = new AlbumRenamer($user_id, $rule_ids);
+		// Without a selection there is nothing to preview: never fall back to all albums.
+		if (count($album_ids) === 0 && $parent_id === '') {
+			return collect();
+		}
+
+		$renamer = new AlbumRenamer($user->id, $rule_ids);
 		$changes = [];
 
 		// Resolve albums: explicit IDs or by parent_id + scope
@@ -51,6 +66,7 @@ class PreviewAlbums
 				$query->where('parent_id', $parent_id);
 			}
 		}
+		$this->album_query_policy->appendEditableCondition($query, $user);
 
 		$query->chunkById(self::CHUNK_SIZE, function (Collection $albums) use ($renamer, &$changes): void {
 			foreach ($albums as $album) {
