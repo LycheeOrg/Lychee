@@ -116,7 +116,7 @@ Route::get('/checkout/{step?}', VueController::class)->middleware(['migration:co
 
 Route::match(['get', 'post'], '/migrate', [Admin\MigrateController::class, 'migrate'])
 	->name('migrate')
-	->middleware(['throttle:10,1', 'migration:incomplete']);
+	->middleware(['throttle:10,1,migrate', 'migration:incomplete']);
 
 Route::get('/auth/{provider}/redirect', [OauthController::class, 'redirected'])->whereIn('provider', OauthProvidersType::values());
 Route::get('/auth/{provider}/authenticate', [OauthController::class, 'authenticate'])->name('oauth-authenticate')->whereIn('provider', OauthProvidersType::values());
