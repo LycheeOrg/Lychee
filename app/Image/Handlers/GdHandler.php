@@ -18,6 +18,7 @@ use App\Exceptions\Internal\LycheeDomainException;
 use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
 use App\Image\Files\InMemoryBuffer;
+use App\Repositories\ConfigManager;
 use Safe\Exceptions\ImageException;
 use function Safe\getimagesizefromstring;
 use function Safe\imagealphablending;
@@ -63,19 +64,23 @@ class GdHandler extends BaseImageHandler
 	];
 
 	/**
-	 * Maximum number of pixels (width * height) GD is allowed to decode.
-	 * GD decodes into a true colour bitmap (about 4 bytes per pixel), so
-	 * this prevents decompression bombs (tiny files declaring a huge canvas).
-	 */
-	private const MAX_PIXELS = 150_000_000;
-
-	/**
 	 * @var \GdImage|null the opaque GD handler
 	 */
 	private ?\GdImage $gd_image = null;
 
 	/** @var int the image type detected by GD upon loading */
 	private int $gd_image_type = 0;
+
+	/**
+	 * Maximum number of pixels (width * height) GD is allowed to decode.
+	 * GD decodes into a true colour bitmap (about 4 bytes per pixel), so
+	 * this prevents decompression bombs (tiny files declaring a huge canvas).
+	 * Colour extraction applies the same limit before its own GD decodes.
+	 */
+	public static function maxPixels(): int
+	{
+		return resolve(ConfigManager::class)->getValueAsInt('gd_max_megapixels') * 1_000_000;
+	}
 
 	/**
 	 * @throws ImageProcessingException
@@ -197,7 +202,7 @@ class GdHandler extends BaseImageHandler
 			}
 
 			// Refuse to decode images declaring an excessive canvas (decompression bomb)
-			if ($gd_img_stat[0] <= 0 || $gd_img_stat[1] <= 0 || $gd_img_stat[0] * $gd_img_stat[1] > self::MAX_PIXELS) {
+			if ($gd_img_stat[0] <= 0 || $gd_img_stat[1] <= 0 || $gd_img_stat[0] * $gd_img_stat[1] > self::maxPixels()) {
 				$this->reset();
 				throw new MediaFileUnsupportedException('Image dimensions exceed the supported maximum');
 			}
