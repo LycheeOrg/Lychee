@@ -307,6 +307,7 @@ These settings are only visible on Supporter Edition instances.
 | Operation | `public` | `private` | `privacy-preserving` | `restricted` |
 |---|---|---|---|---|
 | View People page | Guest | Logged in | Owner + admin | Admin only |
+| View own person (linked user) | Linked user | Linked user | Linked user | Admin only |
 | View face overlays | Album access | Logged in | Owner + admin | Owner + admin |
 | Create / edit Person | Logged in | Logged in | Owner + admin | Admin only |
 | Assign face | Logged in | Logged in | Owner + admin | Admin only |

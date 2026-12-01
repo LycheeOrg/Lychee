@@ -6,9 +6,38 @@ Open questions for [Feature 030](spec.md). Log every high- and medium-impact que
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-030-81~~ | 030 | Medium | May a linked user see their own Person and its photos when the mode hides the People page from them? (A: privacy-preserving only, B: every mode, C: never) | Resolved (Option A) | 2026-12-01 | 2026-12-01 |
 | ~~Q-030-80~~ | 030 | High | Who may rename, delete, or merge away a Person that is linked to a user? | Resolved (Option A) | 2026-11-02 | 2026-11-02 |
 
 ## Question Details
+
+### ~~Q-030-81: Linked User Access to Their Own Person When the People Page Is Hidden~~ ✅ RESOLVED
+
+**Feature:** 030 – AI Vision Service
+**Priority:** Medium
+**Status:** Resolved
+**Opened:** 2026-12-01
+**Affects:** FR-030-06, FR-030-50, NFR-030-07 permission matrix, API-030-02, API-030-08, `AiVisionPolicy::canShowPerson`
+
+**Question:** `AiVisionPolicy::canShowPerson` applies `canViewPeople` (the "View People page" gate) before it looks at the Person's link. `canViewPeople` returns `false` for every non-admin in `privacy-preserving` and `restricted` modes, because it has no entity context. So a user linked to a Person gets 403 on `GET /Person/{id}` and `GET /Person/{id}/photos` in those modes, even though they may claim that Person in every mode. The matrix lists "View People page" as "photo/album owner + admin" for `privacy-preserving`, and the how-to describes that mode as "users only see their own content". The photo listing is already restricted to photos the caller may search, so letting the linked user through discloses nothing they cannot already reach.
+
+**Options (A preferred):**
+
+- **Option A – Linked user passes in `privacy-preserving` only.** `canShowPerson` returns `true` for the linked User when the mode is `privacy-preserving`, before the People-page gate. `restricted` stays admin only.
+  - Pros: reads the matrix's "owner + admin" for a Person as its linked User. `restricted` keeps its admin-only meaning. Claiming a Person in `privacy-preserving` no longer leads to a 403.
+  - Cons: claiming in `restricted` still leads to a 403. Non-admins in that mode have no People page, so the frontend needs another entry point (for example from the user profile) before this is useful.
+- **Option B – Linked user passes in every mode.** `canShowPerson` returns `true` for the linked User whatever the mode.
+  - Pros: simplest rule. Seeing yourself is never a privacy breach, and the photo list is already filtered. Claim is never a dead end.
+  - Cons: widens `restricted`, which the matrix and how-to describe as admin only. Admins choosing `restricted` may expect no face UI for users at all.
+- **Option C – Keep the People-page gate first.** No code change. Document in FR-030-06 and the matrix that linked users of `privacy-preserving` and `restricted` modes cannot open their own Person.
+  - Pros: no behaviour change. Strictest.
+  - Cons: contradicts "owner + admin" in the matrix and "users only see their own content" in the how-to. Claim becomes a dead end in two modes.
+
+**Resolution:** **Option A** — the linked User may open their own Person and list the photos it appears in, in `public`, `private`, and `privacy-preserving` modes. `restricted` stays admin only. Photos stay limited to those the caller may search. Owner directive: a user should be able to see the pictures where they are tagged.
+
+**Spec Impact:** Added FR-030-50 and S-030-74 … S-030-76; "View own Person" row and "Viewing a Person" rule under the NFR-030-07 permission matrix; API-030-02/08 auth notes. A frontend entry point for users without the People page is a follow-up (plan backlog).
+
+**Resolved:** 2026-12-01
 
 ### ~~Q-030-01: Communication Protocol Between Python Face-Recognition Service and Lychee~~ ✅ RESOLVED
 

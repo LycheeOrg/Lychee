@@ -31,6 +31,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  *
  * Expected behaviour per operation:
  *   View People page   → admin only (global context returns false for non-admin)
+ *   View own Person    → linked user (Person + its searchable photos)
  *   View face overlays → photo owner or album editor (canEdit)
  *   Create/edit Person → admin only (global context returns false for non-admin)
  *   Assign face        → photo: canEdit(photo); album: isAlbumOwner
@@ -101,14 +102,57 @@ class PrivacyPreservingModeTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 	}
 
-	public function testPersonPhotosHttpLinkedUserForbidden(): void
+	// ── View own Person ──────────────────────────────────────────
+
+	public function testShowPersonGateLinkedUserAllowed(): void
 	{
-		// The People-page gate applies before the person link is considered,
-		// so even the linked user cannot list the person's photos in this mode.
+		$linked = Person::factory()->not_searchable()->linked_to($this->userMayUpload1)->create();
+		$this->actingAs($this->userMayUpload1);
+		$this->assertTrue(Gate::check(AiVisionPolicy::CAN_SHOW_PERSON, [Person::class, $linked]));
+	}
+
+	public function testShowPersonGateOtherUserDenied(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		$this->actingAs($this->userMayUpload2);
+		$this->assertFalse(Gate::check(AiVisionPolicy::CAN_SHOW_PERSON, [Person::class, $linked]));
+	}
+
+	public function testShowPersonHttpLinkedUserAllowed(): void
+	{
+		$linked = Person::factory()->not_searchable()->linked_to($this->userMayUpload1)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id);
+		$this->assertOk($response);
+		self::assertSame($linked->id, $response->json('id'));
+	}
+
+	public function testShowPersonHttpOtherUserForbidden(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+
+		$response = $this->actingAs($this->userMayUpload2)->getJson('Person/' . $linked->id);
+		$this->assertForbidden($response);
+	}
+
+	public function testPersonPhotosHttpLinkedUserListsOnlySearchablePhotos(): void
+	{
+		// photo3 belongs to userNoUpload in an album userMayUpload1 cannot reach.
+		$linked = Person::factory()->not_searchable()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
+		Face::factory()->for_photo($this->photo3)->for_person($linked)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id . '/photos');
+		$this->assertOk($response);
+		self::assertSame([$this->photo1->id], collect($response->json('photos'))->pluck('id')->all());
+	}
+
+	public function testPersonPhotosHttpOtherUserForbidden(): void
+	{
 		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
 		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
 
-		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id . '/photos');
+		$response = $this->actingAs($this->userMayUpload2)->getJson('Person/' . $linked->id . '/photos');
 		$this->assertForbidden($response);
 	}
 
