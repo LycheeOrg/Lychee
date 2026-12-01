@@ -9,6 +9,7 @@
 namespace App\Image\Files;
 
 use App\Assets\Features;
+use App\DTO\PinnedUrlDTO;
 use App\DTO\UrlValidatedDTO;
 use App\Exceptions\Internal\LycheeAssertionError;
 use App\Exceptions\MediaFileOperationException;
@@ -49,7 +50,7 @@ final class DownloadedFile extends TemporaryLocalFile
 	) {
 		Features::when(
 			'use_fopen_for_url_imports',
-			fn () => $this->downloadWithFopen($url->url),
+			fn () => $this->downloadWithFopen($url),
 			fn () => $this->downloadWithCurl($url));
 	}
 
@@ -78,20 +79,25 @@ final class DownloadedFile extends TemporaryLocalFile
 	/**
 	 * Download with fopen.
 	 *
-	 * @param string $url
+	 * The request goes to the IP address that passed validation, not to a fresh
+	 * lookup of the host by the system resolver.
+	 *
+	 * @param UrlValidatedDTO $url
 	 *
 	 * @return void
 	 *
 	 * @throws MediaFileOperationException
 	 * @throws MediaFileUnsupportedException
 	 */
-	private function downloadWithFopen(string $url): void
+	private function downloadWithFopen(UrlValidatedDTO $url): void
 	{
 		try {
 			/** @var string $path because we provide directly PHP_URL_PATH */
-			$path = parse_url($url, PHP_URL_PATH);
+			$path = parse_url($url->url, PHP_URL_PATH);
 			$basename = pathinfo($path, PATHINFO_FILENAME);
 			$extension = '.' . pathinfo($path, PATHINFO_EXTENSION);
+
+			$pinned = PinnedUrlDTO::fromValidatedUrl($url);
 
 			$config_manager = resolve(ConfigManager::class);
 			$opts = [
@@ -99,11 +105,16 @@ final class DownloadedFile extends TemporaryLocalFile
 					'follow_location' => !$config_manager->getValueAsBool('import_via_url_block_redirect'),
 					'max_redirects' => 3,
 					'timeout' => 10.0,
+					'header' => 'Host: ' . $pinned->host_header,
+				],
+				'ssl' => [
+					// Also used for SNI.
+					'peer_name' => $pinned->peer_name,
 				],
 			];
 
 			$context = stream_context_create($opts);
-			$download_stream = fopen($url, 'rb', context: $context);
+			$download_stream = fopen($pinned->url, 'rb', context: $context);
 			$download_stream_data = stream_get_meta_data($download_stream);
 
 			/** @var string|null $original_mime_type */

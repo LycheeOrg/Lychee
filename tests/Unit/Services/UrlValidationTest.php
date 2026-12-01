@@ -132,26 +132,9 @@ class UrlValidationTest extends AbstractTestCase
 	public function testForbiddenLocalIp(): void
 	{
 		$to_be_blocked = [
-			// normal ips
 			'https://127.0.0.1',
 			'https://192.168.1.1',
-			// Long ips
-			'https://2130706433',
-			'https://3232235521',
-			'https://2852039166',
-			// Hex upper
-			'https://0X7F000001',
-			'https://0X7F.0.0.1',
-			// Hex lower
-			'https://0x7f000001',
-			'https://0x7f.0.0.1',
-			// Octal
-			'https://0177.0.0.1',
-			'https://0254.16.0.1',
-			// Shortened or compressed forms of IPs
-			'https://127.1',
-			'https://0',
-			// Ipv6 format
+			'https://169.254.169.254',
 			'https://[::ffff:127.0.0.1]',
 		];
 
@@ -159,6 +142,97 @@ class UrlValidationTest extends AbstractTestCase
 			$dto = $this->url_validation->validate($url);
 			self::assertEquals('must not resolve to a private or reserved IP address.', $dto->error, $url . ' should be blocked');
 		}
+	}
+
+	public function testNonStandardNumericHostIsRejected(): void
+	{
+		// HTTP clients read these hosts as IPv4 addresses without asking DNS, and each client
+		// accepts a different set of notations, so they are rejected whatever the import settings.
+		Configs::set('import_via_url_require_https', '0');
+		Configs::set('import_via_url_forbidden_ports', '0');
+		Configs::set('import_via_url_forbidden_local_ip', '0');
+		Configs::set('import_via_url_forbidden_localhost', '0');
+
+		$dns_queries = [];
+		$this->url_validation = $this->makeUrlValidation(function (string $hostname) use (&$dns_queries): array {
+			$dns_queries[] = $hostname;
+
+			return [];
+		});
+
+		$to_be_blocked = [
+			// Single integer
+			'https://2130706433',
+			'https://3232235521',
+			'https://2852039166',
+			'https://0',
+			// Hexadecimal
+			'https://0X7F000001',
+			'https://0X7F.0.0.1',
+			'https://0x7f000001',
+			'https://0x7f.0.0.1',
+			'https://0x',
+			// Octal and leading zeros
+			'https://0177.0.0.1',
+			'https://0254.16.0.1',
+			'https://127.0.0.01',
+			// Shortened forms
+			'https://127.1',
+			'https://10.1.1',
+			// Out of range or too many parts
+			'https://256.0.0.1',
+			'https://1.2.3.4.5',
+			// Trailing dot
+			'https://93.184.216.34.',
+			// A domain whose last label is numeric is read as IPv4 too
+			'https://example.123',
+		];
+
+		foreach ($to_be_blocked as $url) {
+			$dto = $this->url_validation->validate($url);
+			self::assertEquals('must use a host name or a standard IP address.', $dto->error, $url . ' should be blocked');
+			self::assertNull($dto->resolved_ip, $url . ' should not be resolved');
+		}
+
+		self::assertSame([], $dns_queries);
+	}
+
+	public function testNumericLookingHostnameIsResolvedThroughDns(): void
+	{
+		// No HTTP client reads "1e270000001" as an IPv4 address: it is a host name and must
+		// go through DNS like any other name, so the fetch can be pinned to the checked address.
+		$dns_queries = [];
+		$this->url_validation = $this->makeUrlValidation(function (string $hostname, int $type) use (&$dns_queries): array {
+			$dns_queries[] = $hostname;
+
+			return $type === DNS_A ? [['ip' => '93.184.216.34']] : [];
+		});
+
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertEquals('93.184.216.34', $dto->resolved_ip);
+		self::assertSame(['1e270000001', '1e270000001'], $dns_queries);
+	}
+
+	public function testNumericLookingHostnameResolvingToPrivateIpIsRejected(): void
+	{
+		$this->url_validation = $this->makeUrlValidation(fn (string $hostname, int $type) => match ($type) {
+			DNS_A => [['ip' => '10.0.0.1']],
+			default => [],
+		});
+
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertEquals('must not resolve to a private or reserved IP address.', $dto->error);
+	}
+
+	public function testNumericLookingHostnameWithoutDnsRecordIsNotResolved(): void
+	{
+		$dto = $this->url_validation->validate('https://1e270000001/test.jpg');
+
+		self::assertNull($dto->error);
+		self::assertNull($dto->resolved_ip);
 	}
 
 	public function testForbiddenLocalhost(): void
