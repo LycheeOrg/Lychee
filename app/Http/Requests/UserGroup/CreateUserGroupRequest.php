@@ -12,8 +12,6 @@ use App\Contracts\Http\Requests\HasDescription;
 use App\Contracts\Http\Requests\HasName;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasNameTrait;
 use App\Models\UserGroup;
 use App\Policies\UserGroupPolicy;
 use App\Rules\DescriptionRule;
@@ -22,8 +20,9 @@ use Illuminate\Support\Facades\Gate;
 
 class CreateUserGroupRequest extends BaseApiRequest implements HasDescription, HasName
 {
-	use HasNameTrait;
-	use HasDescriptionTrait;
+	public protected(set) string $name;
+
+	public protected(set) ?string $description = null;
 
 	public function authorize(): bool
 	{

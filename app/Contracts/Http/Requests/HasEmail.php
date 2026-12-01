@@ -13,5 +13,5 @@ interface HasEmail
 	/**
 	 * Get the email address.
 	 */
-	public function email(): string;
+	public string $email { get; }
 }

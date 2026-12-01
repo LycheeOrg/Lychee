@@ -17,7 +17,11 @@ use Illuminate\Validation\Rule;
 
 class CleaningRequest extends BaseApiRequest
 {
-	private string $path;
+	/**
+	 * The directory to clean. As a property, it no longer overrides Laravel's
+	 * {@see \Illuminate\Http\Request::path()}, which the getter used to shadow.
+	 */
+	public protected(set) string $path;
 
 	public function rules(): array
 	{
@@ -44,10 +48,5 @@ class CleaningRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		return Gate::check(SettingsPolicy::CAN_EDIT, Configs::class);
-	}
-
-	public function path(): string
-	{
-		return $this->path;
 	}
 }

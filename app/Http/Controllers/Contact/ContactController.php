@@ -50,21 +50,21 @@ class ContactController extends Controller
 		$security_question = $request->configs()->getValueAsString('contact_form_security_question');
 		$security_answer = $request->configs()->getValueAsString('contact_form_security_answer');
 		if ($security_question !== '' && $security_answer !== '') {
-			if (strcasecmp(trim($request->securityAnswer()), trim($security_answer)) !== 0) {
+			if (strcasecmp(trim($request->security_answer), trim($security_answer)) !== 0) {
 				throw new IncorrectSecurityAnswerException();
 			}
 		}
 
 		// Validate consent if configured
 		$is_consent_required = $request->configs()->getValueAsBool('contact_form_custom_consent_required');
-		if ($is_consent_required && !$request->consentAgreed()) {
+		if ($is_consent_required && !$request->consent_agreed) {
 			throw new ConsentRequiredException();
 		}
 
 		ContactMessage::create([
-			'name' => $request->senderName(),
-			'email' => $request->senderEmail(),
-			'message' => $request->senderMessage(),
+			'name' => $request->name,
+			'email' => $request->email,
+			'message' => $request->message_body,
 			'ip_address' => $request->ip(),
 			'user_agent' => $request->userAgent(),
 		]);
@@ -121,8 +121,8 @@ class ContactController extends Controller
 	 */
 	public function update(UpdateContactMessageRequest $request): ContactMessageResource
 	{
-		$message = $request->contactMessage();
-		$message->is_read = $request->isRead();
+		$message = $request->contact_message;
+		$message->is_read = $request->is_read;
 		$message->save();
 
 		return new ContactMessageResource($message);
@@ -137,7 +137,7 @@ class ContactController extends Controller
 	 */
 	public function destroy(DeleteContactMessageRequest $request): Response
 	{
-		$request->contactMessage()->delete();
+		$request->contact_message->delete();
 
 		return response()->noContent();
 	}

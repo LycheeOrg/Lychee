@@ -11,7 +11,6 @@ namespace App\Http\Requests\Statistics;
 use App\Contracts\Http\Requests\HasOwnerId;
 use App\Enum\CountType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasOwnerIdTrait;
 use App\Models\Configs;
 use App\Policies\SettingsPolicy;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +19,7 @@ use Illuminate\Validation\Rule;
 
 class CountsRequest extends BaseApiRequest implements HasOwnerId
 {
-	use HasOwnerIdTrait;
+	public protected(set) ?int $owner_id = null;
 
 	public int $min;
 	public int $max;

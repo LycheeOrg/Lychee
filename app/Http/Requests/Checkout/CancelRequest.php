@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class CancelRequest extends BaseApiRequest implements HasBasket
 {
-	protected Order $order;
+	public protected(set) Order $basket;
 
 	/**
 	 * Determine if the user is authorized to make this request.
@@ -34,7 +34,7 @@ class CancelRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order->status === PaymentStatusType::PROCESSING;
+		return $this->basket->status === PaymentStatusType::PROCESSING;
 	}
 
 	/**
@@ -61,11 +61,6 @@ class CancelRequest extends BaseApiRequest implements HasBasket
 		if ($order === null) {
 			throw new ModelNotFoundException('Order not found.');
 		}
-		$this->order = $order;
-	}
-
-	public function basket(): ?Order
-	{
-		return $this->order;
+		$this->basket = $order;
 	}
 }

@@ -13,18 +13,19 @@ use App\Contracts\Http\Requests\HasPassword;
 use App\Contracts\Http\Requests\HasUsername;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasEmailTrait;
-use App\Http\Requests\Traits\HasPasswordTrait;
-use App\Http\Requests\Traits\HasUsernameTrait;
 use App\Rules\PasswordRule;
 use App\Rules\UsernameRule;
 use Illuminate\Support\Facades\Auth;
 
 class RegistrationRequest extends BaseApiRequest implements HasUsername, HasPassword, HasEmail
 {
-	use HasUsernameTrait;
-	use HasPasswordTrait;
-	use HasEmailTrait;
+	public protected(set) string $username;
+	public protected(set) ?string $password = null;
+
+	/**
+	 * The email address.
+	 */
+	public protected(set) string $email;
 
 	/**
 	 * {@inheritDoc}

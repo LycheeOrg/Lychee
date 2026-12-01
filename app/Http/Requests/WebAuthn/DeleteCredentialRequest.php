@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 class DeleteCredentialRequest extends BaseApiRequest
 {
-	private string $id;
+	public protected(set) string $id;
 
 	/**
 	 * {@inheritDoc}
@@ -36,10 +36,5 @@ class DeleteCredentialRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->id = $values[RequestAttribute::ID_ATTRIBUTE];
-	}
-
-	public function getId(): string
-	{
-		return $this->id;
 	}
 }

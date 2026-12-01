@@ -59,6 +59,6 @@ class AlbumTagsRequest extends BaseApiRequest implements HasAbstractAlbum
 	 */
 	public function albumId(): string
 	{
-		return $this->album->get_id();
+		return $this->album->id;
 	}
 }

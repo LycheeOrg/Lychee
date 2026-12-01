@@ -15,7 +15,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
-use App\Http\Requests\Traits\HasPasswordTrait;
 use App\Http\Resources\Models\Utils\AlbumProtectionPolicy;
 use App\Models\AccessPermission;
 use App\Models\User;
@@ -30,13 +29,14 @@ use Illuminate\Support\Facades\Gate;
 
 class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstractAlbum, HasPassword
 {
-	use HasPasswordTrait;
 	use HasHeldGrantsTrait;
+
+	public protected(set) ?string $password = null;
 
 	public protected(set) ?AbstractAlbum $album = null;
 
-	protected bool $is_password_provided;
-	protected AlbumProtectionPolicy $album_protection_policy;
+	public protected(set) bool $is_password_provided;
+	public protected(set) AlbumProtectionPolicy $album_protection_policy;
 
 	/**
 	 * {@inheritDoc}
@@ -111,18 +111,5 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 		);
 		$this->is_password_provided = array_key_exists(RequestAttribute::PASSWORD_ATTRIBUTE, $values);
 		$this->password = $this->is_password_provided ? $values[RequestAttribute::PASSWORD_ATTRIBUTE] : null;
-	}
-
-	/**
-	 * @return AlbumProtectionPolicy
-	 */
-	public function albumProtectionPolicy(): AlbumProtectionPolicy
-	{
-		return $this->album_protection_policy;
-	}
-
-	public function isPasswordProvided(): bool
-	{
-		return $this->is_password_provided;
 	}
 }

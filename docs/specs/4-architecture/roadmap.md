@@ -6,7 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 123 | [Property Contracts](features/123-property-contracts/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | Q-123-01/02 answered (A, ADR-123-01); plan approved (gate PASS). T-123-01..05 done: guard tests, codemod, album family (11 traits deleted). Q-123-03 approved (A). Next T-123-06 (photo family). |
+| 123 | [Property Contracts](features/123-property-contracts/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-12-01 | T-123-01..13 done; T-123-11 fixed for PHP 8.4 (Q-123-07). Q-123-04 A: T-123-14 converts the 90 request getters no contract declares (committed, guard tests green, PHPStan clean; broad php8.4 sweep pending). Branch refactor/user-property-hooks, local commits not pushed. |
 | 122 | [Album EXIF Statistics](features/122-album-exif-statistics/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, v8 drawer, docs); awaiting commit and PR. |
 
 ## Paused Features

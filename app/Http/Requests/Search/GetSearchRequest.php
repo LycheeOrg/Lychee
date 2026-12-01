@@ -17,11 +17,10 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\AlbumSortingCriterion;
 use App\DTO\PhotoSortingCriterion;
+use App\DTO\Search\SearchToken;
 use App\Enum\OrderSortingType;
 use App\Enum\SearchSortingType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasPhotoSortingCriterionTrait;
-use App\Http\Requests\Traits\HasSearchTokensTrait;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Auth;
@@ -31,8 +30,12 @@ use function Safe\base64_decode;
 
 class GetSearchRequest extends BaseApiRequest implements HasAbstractAlbum, HasSearchTokens, HasPhotoSortingCriterion, HasAlbumSortingCriterion
 {
-	use HasSearchTokensTrait;
-	use HasPhotoSortingCriterionTrait;
+	/**
+	 * @var SearchToken[]
+	 */
+	public protected(set) array $tokens = [];
+
+	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
 
 	public protected(set) ?AbstractAlbum $album = null;
 	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;

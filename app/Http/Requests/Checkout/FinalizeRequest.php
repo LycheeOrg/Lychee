@@ -28,8 +28,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class FinalizeRequest extends BaseApiRequest implements HasBasket
 {
-	protected OmnipayProviderType $provider_type;
-	protected Order $order;
+	public protected(set) OmnipayProviderType $provider_type;
+	public protected(set) Order $basket;
 
 	/**
 	 * Determine if the user is authorized to make this request.
@@ -38,7 +38,7 @@ class FinalizeRequest extends BaseApiRequest implements HasBasket
 	 */
 	public function authorize(): bool
 	{
-		return $this->order->status === PaymentStatusType::PROCESSING && $this->order->provider === $this->provider_type;
+		return $this->basket->status === PaymentStatusType::PROCESSING && $this->basket->provider === $this->provider_type;
 	}
 
 	/**
@@ -67,17 +67,7 @@ class FinalizeRequest extends BaseApiRequest implements HasBasket
 		if ($order === null) {
 			throw new ModelNotFoundException('Order not found.');
 		}
-		$this->order = $order;
+		$this->basket = $order;
 		$this->provider_type = OmnipayProviderType::from($values[RequestAttribute::PROVIDER_ATTRIBUTE]);
-	}
-
-	public function basket(): ?Order
-	{
-		return $this->order;
-	}
-
-	public function provider_type(): ?OmnipayProviderType
-	{
-		return $this->provider_type;
 	}
 }

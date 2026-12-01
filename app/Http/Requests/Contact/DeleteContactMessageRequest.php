@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 class DeleteContactMessageRequest extends BaseApiRequest
 {
-	protected ContactMessage $contact_message;
+	public protected(set) ContactMessage $contact_message;
 
 	/**
 	 * {@inheritDoc}
@@ -44,10 +44,5 @@ class DeleteContactMessageRequest extends BaseApiRequest
 		/** @var int $id */
 		$id = $values['id'];
 		$this->contact_message = ContactMessage::query()->findOrFail($id);
-	}
-
-	public function contactMessage(): ContactMessage
-	{
-		return $this->contact_message;
 	}
 }

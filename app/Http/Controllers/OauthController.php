@@ -119,7 +119,7 @@ class OauthController extends Controller
 	{
 		/** @var User $user */
 		$user = Auth::user() ?? throw new UnauthenticatedException();
-		$user->oauthCredentials()->where('provider', '=', $request->provider())->delete();
+		$user->oauthCredentials()->where('provider', '=', $request->provider)->delete();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);
 	}

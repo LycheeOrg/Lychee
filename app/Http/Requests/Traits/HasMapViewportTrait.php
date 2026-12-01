@@ -17,12 +17,7 @@ use App\DTO\MapViewport;
  */
 trait HasMapViewportTrait
 {
-	protected MapViewport $viewport;
-
-	public function viewport(): MapViewport
-	{
-		return $this->viewport;
-	}
+	public protected(set) MapViewport $viewport;
 
 	/**
 	 * @return array<string,array<int,string>>

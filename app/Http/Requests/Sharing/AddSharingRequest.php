@@ -15,10 +15,7 @@ use App\Contracts\Http\Requests\HasUserIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAccessPermissionResourceTrait;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
-use App\Http\Requests\Traits\HasUserGroupIdsTrait;
-use App\Http\Requests\Traits\HasUserIdsTrait;
 use App\Http\Resources\Models\AccessPermissionResource;
 use App\Policies\AlbumPolicy;
 use App\Rules\HeldGrantRule;
@@ -34,10 +31,18 @@ use Illuminate\Validation\ValidationException;
  */
 class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserIds, HasAccessPermissionResource, HasUserGroupIds
 {
-	use HasUserIdsTrait;
-	use HasUserGroupIdsTrait;
-	use HasAccessPermissionResourceTrait;
 	use HasHeldGrantsTrait;
+
+	/**
+	 * @var array<int>
+	 */
+	public protected(set) array $user_ids = [];
+
+	/**
+	 * @var array<int,int>
+	 */
+	public protected(set) array $user_group_ids = [];
+	public protected(set) AccessPermissionResource $perm_resource;
 
 	/**
 	 * @var string[]

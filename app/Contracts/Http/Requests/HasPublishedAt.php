@@ -12,12 +12,12 @@ use Illuminate\Support\Carbon;
 
 interface HasPublishedAt
 {
-	public function publishedAt(): ?Carbon;
+	public ?Carbon $published_at { get; }
 
 	/**
 	 * Whether the `published_at` key was present in the request payload at
 	 * all. A field can be present-but-null (clear the value) or absent
-	 * (leave the existing value untouched) - see {@see self::publishedAt()}.
+	 * (leave the existing value untouched) - see {@see self::$published_at}.
 	 */
-	public function publishedAtProvided(): bool;
+	public bool $published_at_provided { get; }
 }

@@ -29,12 +29,7 @@ use Illuminate\Validation\Rule;
  */
 class GetScopedAlbumsRequest extends BaseApiRequest
 {
-	private AlbumListingScope $scope;
-
-	public function scope(): AlbumListingScope
-	{
-		return $this->scope;
-	}
+	public protected(set) AlbumListingScope $scope;
 
 	/**
 	 * {@inheritDoc}

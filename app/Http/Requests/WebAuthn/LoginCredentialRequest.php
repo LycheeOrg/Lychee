@@ -27,7 +27,7 @@ class LoginCredentialRequest extends BaseApiRequest
 	private const MAX_RESPONSE_MEMBER = 16384;
 
 	/** @var array<string,mixed> */
-	private array $public_key_credential;
+	public protected(set) array $public_key_credential;
 
 	/**
 	 * {@inheritDoc}
@@ -60,13 +60,5 @@ class LoginCredentialRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->public_key_credential = $values;
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	public function publicKeyCredential(): array
-	{
-		return $this->public_key_credential;
 	}
 }

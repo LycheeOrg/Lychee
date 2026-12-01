@@ -47,7 +47,7 @@ class AlbumPinnedController extends Controller
 	{
 		/** @var User|null $user */
 		$user = Auth::user();
-		$scope = $request->scope();
+		$scope = $request->scope;
 		$pinned_col = $this->config_manager->getValueAsEnum('sorting_pinned_albums_col', ColumnSortingType::class);
 		$pinned_order = $this->config_manager->getValueAsEnum('sorting_pinned_albums_order', OrderSortingType::class);
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();

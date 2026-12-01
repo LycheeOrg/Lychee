@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasPhotoIds
 {
 	/**
-	 * @return string[]
+	 * @var string[]
 	 */
-	public function photoIds(): array;
+	public array $photo_ids { get; }
 }

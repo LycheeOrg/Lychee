@@ -20,13 +20,6 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\LicenseType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasLicenseTrait;
-use App\Http\Requests\Traits\HasPhotoTrait;
-use App\Http\Requests\Traits\HasTagsTrait;
-use App\Http\Requests\Traits\HasTakenAtDateTrait;
-use App\Http\Requests\Traits\HasTitleTrait;
-use App\Http\Requests\Traits\HasUploadDateTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\AlbumIDRule;
@@ -40,17 +33,25 @@ use Illuminate\Validation\ValidationException;
 
 class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasUploadDate, HasDescription, HasLicense, HasTitle, HasTakenAt, HasFromAlbum
 {
-	use HasPhotoTrait;
-	use HasTitleTrait;
-	use HasDescriptionTrait;
-	use HasTagsTrait;
-	use HasUploadDateTrait;
-	use HasLicenseTrait;
-	use HasTakenAtDateTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $tags = [];
+
+	public protected(set) ?string $title = null;
+	public protected(set) ?string $description = null;
+	public protected(set) LicenseType $license = LicenseType::NONE;
+
+	public protected(set) ?Photo $photo = null;
+	public protected(set) ?Carbon $upload_date = null;
+	public protected(set) ?Carbon $taken_at = null;
 
 	public protected(set) ?AbstractAlbum $from_album = null;
 
-	protected ?bool $is_360 = null;
+	/**
+	 * Feature 082: the manual 360° flag, null when the request does not set it.
+	 */
+	public protected(set) ?bool $is_360 = null;
 
 	/**
 	 * {@inheritDoc}
@@ -112,13 +113,5 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 		if ($this->is_360 === true && $this->photo->isVideo()) {
 			throw ValidationException::withMessages([RequestAttribute::IS_360_ATTRIBUTE => '360° videos are not supported.']);
 		}
-	}
-
-	/**
-	 * Feature 082: the manual 360° flag, null when the request does not set it.
-	 */
-	public function is360(): ?bool
-	{
-		return $this->is_360;
 	}
 }

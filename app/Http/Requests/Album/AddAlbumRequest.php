@@ -13,7 +13,6 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasTitleTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Gate;
 
 class AddAlbumRequest extends BaseApiRequest implements HasTitle, HasParentAlbum
 {
-	use HasTitleTrait;
+	public protected(set) ?string $title = null;
 
 	public protected(set) ?Album $parent_album = null;
 

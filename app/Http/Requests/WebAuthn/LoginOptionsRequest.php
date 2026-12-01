@@ -18,8 +18,8 @@ use App\Http\Requests\BaseApiRequest;
  */
 class LoginOptionsRequest extends BaseApiRequest
 {
-	private ?int $user_id = null;
-	private ?string $username = null;
+	public protected(set) ?int $user_id = null;
+	public protected(set) ?string $username = null;
 
 	/**
 	 * {@inheritDoc}
@@ -47,15 +47,5 @@ class LoginOptionsRequest extends BaseApiRequest
 	{
 		$this->user_id = isset($values['user_id']) ? intval($values['user_id']) : null;
 		$this->username = isset($values['username']) && $values['username'] !== '' ? strval($values['username']) : null;
-	}
-
-	public function userId(): ?int
-	{
-		return $this->user_id;
-	}
-
-	public function username(): ?string
-	{
-		return $this->username;
 	}
 }

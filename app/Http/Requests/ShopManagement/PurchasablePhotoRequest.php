@@ -20,21 +20,24 @@ use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasDescriptionTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Rules\DescriptionRule;
 use App\Rules\RandomIDRule;
 use App\Services\MoneyService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Enum;
 
 class PurchasablePhotoRequest extends BaseApiRequest implements HasPhotos, HasAlbum, HasDescription
 {
-	use HasPhotosTrait;
-	use HasDescriptionTrait;
+	public protected(set) ?string $description = null;
+
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
 
 	public protected(set) ?Album $album = null;
 
