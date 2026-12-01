@@ -100,8 +100,10 @@ class ImagickHandler extends BaseImageHandler
 			$this->reset();
 			$this->im_image = new \Imagick();
 
+			// Extensions are case-insensitive: `document.PDF` must take the PDF path and its checks.
+			$extension = strtolower($file->getExtension());
 			$file_extension_service = app(FileExtensionService::class);
-			$is_pdf = $file->getExtension() === '.pdf' && $file_extension_service->isSupportedOrAcceptedFileExtension($file->getExtension());
+			$is_pdf = $extension === '.pdf' && $file_extension_service->isSupportedOrAcceptedFileExtension($extension);
 
 			if ($is_pdf) {
 				$this->loadPdf($file);
