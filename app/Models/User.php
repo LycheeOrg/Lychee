@@ -36,36 +36,36 @@ use function Safe\mb_convert_encoding;
 /**
  * App\Models\User.
  *
- * @property int                                                   $id
- * @property Carbon                                                $created_at
- * @property Carbon                                                $updated_at
- * @property string                                                $username
- * @property string|null                                           $display_name
- * @property string|null                                           $password
- * @property bool                                                  $is_ldap
- * @property string|null                                           $email
- * @property bool                                                  $may_administrate
- * @property bool                                                  $may_upload
- * @property bool                                                  $may_share
- * @property bool                                                  $may_edit
- * @property bool                                                  $may_use_mcp
- * @property bool                                                  $may_edit_own_settings
- * @property int                                                   $quota_kb
- * @property string|null                                           $description
- * @property string|null                                           $note
- * @property string|null                                           $token
- * @property string|null                                           $remember_token
- * @property UserSharedAlbumsVisibility                            $shared_albums_visibility
- * @property UserUploadTrustLevel                                  $upload_trust_level
- * @property string|null                                           $server_path
- * @property Collection<int,BaseAlbumImpl>                         $albums
- * @property Collection<int,OauthCredential>                       $oauthCredentials
- * @property DatabaseNotificationCollection|DatabaseNotification[] $notifications
- * @property Collection<int,BaseAlbumImpl>                         $shared
- * @property Collection<int,Photo>                                 $photos
- * @property int|null                                              $photos_count
- * @property Collection<int,WebAuthnCredential>                    $webAuthnCredentials
- * @property int|null                                              $web_authn_credentials_count
+ * @property int                                                      $id
+ * @property Carbon                                                   $created_at
+ * @property Carbon                                                   $updated_at
+ * @property string                                                   $username
+ * @property string|null                                              $display_name
+ * @property string|null                                              $password
+ * @property bool                                                     $is_ldap
+ * @property string|null                                              $email
+ * @property bool                                                     $may_administrate
+ * @property bool                                                     $may_upload
+ * @property bool                                                     $may_share
+ * @property bool                                                     $may_edit
+ * @property bool                                                     $may_use_mcp
+ * @property bool                                                     $may_edit_own_settings
+ * @property int                                                      $quota_kb
+ * @property string|null                                              $description
+ * @property string|null                                              $note
+ * @property string|null                                              $token
+ * @property string|null                                              $remember_token
+ * @property UserSharedAlbumsVisibility                               $shared_albums_visibility
+ * @property UserUploadTrustLevel                                     $upload_trust_level
+ * @property string|null                                              $server_path
+ * @property Collection<int,BaseAlbumImpl>                            $albums
+ * @property Collection<int,OauthCredential>                          $oauthCredentials
+ * @property DatabaseNotificationCollection<int,DatabaseNotification> $notifications
+ * @property Collection<int,BaseAlbumImpl>                            $shared
+ * @property Collection<int,Photo>                                    $photos
+ * @property int|null                                                 $photos_count
+ * @property Collection<int,WebAuthnCredential>                       $webAuthnCredentials
+ * @property int|null                                                 $web_authn_credentials_count
  *
  * @method static UserBuilder|User addSelect($column)
  * @method static UserBuilder|User join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
@@ -161,7 +161,7 @@ class User extends Authenticatable
 	 *
 	 * @param BaseBuilder $query
 	 *
-	 * @return UserBuilder
+	 * @return UserBuilder<User>
 	 */
 	public function newEloquentBuilder($query): UserBuilder
 	{

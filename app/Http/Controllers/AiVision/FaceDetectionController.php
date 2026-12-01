@@ -152,7 +152,7 @@ class FaceDetectionController extends Controller
 				/** @var string[] $distinct_person_ids */
 				$distinct_person_ids = array_values(array_unique(array_filter($affected_person_ids, static fn ($person_id) => $person_id !== null)));
 				if ($distinct_person_ids !== []) {
-					/** @var \Illuminate\Support\Collection<int,object{person_id:int,face_count:int,photo_count:int}> $stats_by_person */
+					/** @var \Illuminate\Support\Collection<string,object{person_id:string,face_count:int,photo_count:int}> $stats_by_person */
 					$stats_by_person = DB::table('faces')
 						->whereIn('person_id', $distinct_person_ids)
 						->where('is_dismissed', '=', false)
@@ -189,8 +189,8 @@ class FaceDetectionController extends Controller
 	 * Process incoming face detection results for a photo.
 	 * IoU-matches new faces against old faces to preserve person assignments.
 	 *
-	 * @param string                                                                                                                                                                     $photo_id
-	 * @param array<array{x:float,y:float,width:float,height:float,confidence:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> $incoming_faces
+	 * @param string                                                                                                                                                                                              $photo_id
+	 * @param array<array{x:float,y:float,width:float,height:float,confidence:float,laplacian_variance:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> $incoming_faces
 	 *
 	 * @return array<array{embedding_id:string,lychee_face_id:string}>
 	 */

@@ -103,6 +103,9 @@ class AccessPermission extends Model
 		APC::PASSWORD,
 	];
 
+	/**
+	 * @return AccessPermissionBuilder<AccessPermission>
+	 */
 	public function newEloquentBuilder($query): AccessPermissionBuilder
 	{
 		return new AccessPermissionBuilder($query);

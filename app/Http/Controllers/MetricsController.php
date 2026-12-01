@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Auth;
  */
 class MetricsController extends Controller
 {
+	/**
+	 * @return Collection<int,LiveMetricsResource>
+	 */
 	public function get(MetricsRequest $request, GetMetrics $get_metrics, CleanupMetrics $cleanup_metrics): Collection
 	{
 		if ($request->configs()->getValueAsBool('live_metrics_enabled') === false) {

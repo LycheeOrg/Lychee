@@ -21,6 +21,7 @@ class TagsResource extends Data
 {
 	public bool $can_edit;
 
+	/** @var Collection<int,TagResource> */
 	#[LiteralTypeScriptType('App.Http.Resources.Tags.TagResource[]')]
 	public Collection $tags;
 

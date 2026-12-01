@@ -210,7 +210,7 @@ final class BucketScheme
 	/**
 	 * Orders rows by bucket: `unknown` last, then the id in `$order`.
 	 *
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $query
+	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
 	 */
 	public function orderRows($query, string $id_sql, OrderSortingType $order): void
 	{
@@ -332,7 +332,7 @@ final class BucketScheme
 	}
 
 	/**
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $query
+	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
 	 */
 	private function whereStoredId($query, string $key_column, string $bucket_id): void
 	{
@@ -350,7 +350,7 @@ final class BucketScheme
 	}
 
 	/**
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<\Illuminate\Database\Eloquent\Model> $query
+	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
 	 */
 	private function whereSourceId($query, string $bucket_id): void
 	{

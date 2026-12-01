@@ -30,7 +30,7 @@ class PaginatedBulkAlbumResource extends Data
 	public int $total;
 
 	/**
-	 * @param LengthAwarePaginator<BulkAlbumResource> $paginator
+	 * @param LengthAwarePaginator<int,BulkAlbumResource> $paginator
 	 */
 	public function __construct(LengthAwarePaginator $paginator)
 	{

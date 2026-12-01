@@ -62,8 +62,8 @@ class PhotoFactory extends Factory
 			'initial_taken_at_orig_tz' => null,
 			'is_highlighted' => false,
 			'is_validated' => true,
-			'checksum' => sha1(rand()),
-			'original_checksum' => sha1(rand()),
+			'checksum' => $this->faker->sha1(),
+			'original_checksum' => $this->faker->sha1(),
 			'license' => 'none',
 			'rating_avg' => null,
 			'created_at' => now(),
@@ -74,14 +74,14 @@ class PhotoFactory extends Factory
 	/**
 	 * Indicate that the user is suspended.
 	 */
-	public function without_size_variants(): Factory
+	public function without_size_variants(): static
 	{
 		$this->with_size_variants = false;
 
 		return $this;
 	}
 
-	public function with_palette(): Factory
+	public function with_palette(): static
 	{
 		return $this->afterCreating(function (Photo $photo) {
 			Palette::factory()->with_colour_1(0xFF0000)

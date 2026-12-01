@@ -33,6 +33,9 @@ class RatioStrategy implements PhotoSearchTokenStrategy
 	private const BUCKET_LOW = 0.95;
 	private const BUCKET_HIGH = 1.05;
 
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$original = SizeVariantType::ORIGINAL->value;
@@ -51,6 +54,9 @@ class RatioStrategy implements PhotoSearchTokenStrategy
 		}
 	}
 
+	/**
+	 * @param Builder<\App\Models\Photo> $query
+	 */
 	private function applyBucket(Builder $query, string $bucket, int $original): void
 	{
 		match ($bucket) {

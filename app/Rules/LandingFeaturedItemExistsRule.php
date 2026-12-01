@@ -29,7 +29,7 @@ final class LandingFeaturedItemExistsRule implements DataAwareRule, ValidationRu
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * @param array<array-key,mixed> $data
 	 */
 	public function setData(array $data): static
 	{

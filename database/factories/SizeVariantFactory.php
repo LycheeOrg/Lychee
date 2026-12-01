@@ -45,7 +45,7 @@ class SizeVariantFactory extends Factory
 	/**
 	 * Creates 7 size variant with correct type and size,.
 	 */
-	public function allSizeVariants(): Factory
+	public function allSizeVariants(): static
 	{
 		$hash = fake()->sha1();
 		$url = substr($hash, 0, 2) . '/' . substr($hash, 2, 2) . '/' . substr($hash, 4) . '.jpg';

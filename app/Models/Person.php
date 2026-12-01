@@ -37,6 +37,7 @@ use Illuminate\Support\Carbon;
  */
 class Person extends Model
 {
+	/** @phpstan-use HasFactory<\Database\Factories\PersonFactory> */
 	use HasFactory;
 	/** @phpstan-use HasRandomIDAndLegacyTimeBasedID<Person> */
 	use HasRandomIDAndLegacyTimeBasedID;

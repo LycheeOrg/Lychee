@@ -47,6 +47,8 @@ class AlbumBuilder extends NSQueryBuilder
 
 	/**
 	 * Scope limits query to select just root node.
+	 *
+	 * @return AlbumBuilder<TModelClass>
 	 */
 	public function whereIsRoot(): AlbumBuilder
 	{

@@ -113,7 +113,7 @@ class EmbedController extends Controller
 	 * @param string        $sort    Sort order ('asc' or 'desc')
 	 * @param string[]|null $authors Optional usernames to filter photos by uploader
 	 *
-	 * @return \Illuminate\Support\Collection Collection of Photo models with size_variants loaded
+	 * @return \Illuminate\Support\Collection<int,Photo> Collection of Photo models with size_variants loaded
 	 */
 	private function findPublicPhotos(int $limit, int $offset, string $sort, ?array $authors = null): \Illuminate\Support\Collection
 	{

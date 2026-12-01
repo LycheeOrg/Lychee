@@ -54,7 +54,7 @@ class UrlValidation
 
 		try {
 			// Get the URL components.
-			/** @var array{scheme:string|null,host:string,port:string|int|null} $url */
+			/** @var array{scheme?:string,host?:string,port?:int<0,65535>} $url */
 			$url = parse_url($value);
 			// @codeCoverageIgnoreStart
 			// This is already filtered by the previous filter_var check, but we catch it here
@@ -270,7 +270,9 @@ class UrlValidation
 	 *
 	 * @param string $ip_number
 	 *
-	 * @return string|null
+	 * @return string|null null when the host is not a single IP number
+	 *
+	 * @throws LycheeInvalidArgumentException when the number is not a valid IPv4 address
 	 */
 	private function stringToIp(string $ip_number): ?string
 	{
@@ -289,13 +291,22 @@ class UrlValidation
 			$ip_number = octdec($ip_number);
 		}
 
-		if (!is_numeric($ip_number)) {
+		// Only plain decimal digits are an IP number. is_numeric() would also accept exponent
+		// notation such as "1e270000001", which HTTP clients treat as a host name: it must go to DNS.
+		if (is_string($ip_number) && !ctype_digit($ip_number)) {
 			return null;
+		}
+
+		// An IPv4 address holds 32 bits. A larger number would wrap around in long2ip() on 64-bit PHP
+		// and fail the conversion on 32-bit PHP, so the two would disagree: reject it on both.
+		if ((float) $ip_number > 4294967295) {
+			throw new LycheeInvalidArgumentException("Invalid IP number: $ip_number");
 		}
 
 		// 32 bit integer architecture work around.
 		if (PHP_INT_SIZE === 4) {
-			$bin_str = sprintf('%032s', decbin((float) $ip_number));
+			// `decbin()` takes a native int, which cannot hold addresses above 127.255.255.255 here.
+			$bin_str = sprintf('%032s', base_convert((string) $ip_number, 10, 2));
 			if (strlen($bin_str) !== 32) {
 				// Not a valid 32-bit binary string.
 				return null;

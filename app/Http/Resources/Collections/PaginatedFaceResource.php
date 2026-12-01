@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Collections;
 
 use App\Http\Resources\Models\FaceResource;
+use App\Models\Face;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -28,7 +29,7 @@ class PaginatedFaceResource extends Data
 	public int $total;
 
 	/**
-	 * @param LengthAwarePaginator<FaceResource> $paginated_faces
+	 * @param LengthAwarePaginator<int,Face> $paginated_faces
 	 */
 	public function __construct(LengthAwarePaginator $paginated_faces)
 	{

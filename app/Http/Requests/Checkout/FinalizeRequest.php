@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  * @property string $transaction_id
  * @property string $provider
  *
- * @method merge(array $values)
+ * @method merge(array<string,mixed> $values)
  * @method route(string $key)
  */
 class FinalizeRequest extends BaseApiRequest implements HasBasket

@@ -25,6 +25,8 @@ trait MimicModel
 	 *
 	 * @param string $key
 	 *
+	 * @return mixed
+	 *
 	 * @throws InternalLycheeException
 	 */
 	public function __get(mixed $key)

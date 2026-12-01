@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  */
 class UserGroup extends Model
 {
+	/** @phpstan-use HasFactory<\Database\Factories\UserGroupFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions {

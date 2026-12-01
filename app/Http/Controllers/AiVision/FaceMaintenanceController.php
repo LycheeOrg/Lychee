@@ -36,7 +36,7 @@ class FaceMaintenanceController extends Controller
 			$query->whereNull('person_id');
 		}
 
-		$paginated = $query->orderBy($request->sort_by, $request->sort_dir->value)
+		$paginated = $query->orderBy($request->sort_by, strtolower($request->sort_dir->value))
 			->paginate($request->per_page);
 
 		return new PaginatedFaceResource($paginated);

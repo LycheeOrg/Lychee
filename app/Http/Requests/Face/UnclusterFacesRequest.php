@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Gate;
 
 class UnclusterFacesRequest extends BaseApiRequest
 {
+	/** @var string[] */
 	public array $face_ids = [];
 
 	public function authorize(): bool

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Auth;
  * - If the user is logged in, we check if the order belongs to the user.
  * - If the user is not logged in, we check if the order id matches the order's transaction id.
  *
- * @method merge(array $values)
+ * @method merge(array<string,mixed> $values)
  * @method route(string $key)
  */
 class GetOrderRequest extends BaseApiRequest

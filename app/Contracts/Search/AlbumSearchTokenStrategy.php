@@ -20,6 +20,8 @@ interface AlbumSearchTokenStrategy
 {
 	/**
 	 * Apply the token's filter to the given album query builder.
+	 *
+	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void;
 }

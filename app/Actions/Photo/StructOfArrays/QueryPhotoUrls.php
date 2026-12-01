@@ -54,7 +54,9 @@ class QueryPhotoUrls
 	{
 		$grid_chain = self::GRID_CHAINS[$density];
 
-		$visible = array_flip($this->resolvePhotoQuery($album, $user, fn (FixedQueryBuilder $q) => $q->whereIn('photos.id', $photo_ids))
+		$visible = array_flip($this->resolvePhotoQuery($album, $user, function (FixedQueryBuilder $q) use ($photo_ids): void {
+			$q->whereIn('photos.id', $photo_ids);
+		})
 			->toBase()
 			->pluck('photos.id')
 			->all());

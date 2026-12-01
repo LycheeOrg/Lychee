@@ -106,6 +106,9 @@ class MapListingController extends Controller
 
 	// ── GET /Map/tracks ─────────────────────────────────────────────
 
+	/**
+	 * @return TrackResource[]
+	 */
 	public function tracks(GetMapTracksRequest $request): array
 	{
 		$album = $request->album;

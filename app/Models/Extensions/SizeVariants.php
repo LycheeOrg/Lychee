@@ -44,8 +44,8 @@ class SizeVariants
 	/**
 	 * SizeVariants constructor.
 	 *
-	 * @param Photo                            $photo         the parent object this object is tied to
-	 * @param Collection<int,SizeVariant>|null $size_variants a collection of size variants
+	 * @param Photo                                            $photo         the parent object this object is tied to
+	 * @param Collection<array-key,covariant SizeVariant>|null $size_variants a collection of size variants
 	 *
 	 * @throws LycheeInvalidArgumentException thrown if the photo and the collection of size variants don't
 	 *                                        belong together
