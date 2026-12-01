@@ -39,6 +39,12 @@ class FaceDetectionController extends Controller
 	/** @var float IoU threshold below which old face associations are not preserved. */
 	private const DEFAULT_IOU_THRESHOLD = 0.3;
 
+	/** @var int Maximum accepted size (in bytes) of a decoded face crop. */
+	private const MAX_CROP_BYTES = 1048576;
+
+	/** @var string[] MIME types accepted for a face crop. */
+	private const ALLOWED_CROP_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+
 	/**
 	 * Trigger face detection for specific photos or all photos in an album.
 	 *
@@ -251,8 +257,12 @@ class FaceDetectionController extends Controller
 			// Store crop file if provided
 			if (isset($face_data['crop']) && $face_data['crop'] !== '') {
 				try {
-					$decoded = base64_decode($face_data['crop']);
-					Storage::disk('images')->put($crop_path, $decoded);
+					$decoded = base64_decode($face_data['crop'], true);
+					$is_valid_crop = strlen($decoded) <= self::MAX_CROP_BYTES &&
+						in_array((new \finfo(FILEINFO_MIME_TYPE))->buffer($decoded), self::ALLOWED_CROP_MIMES, true);
+					if (!$is_valid_crop || Storage::disk('images')->put($crop_path, $decoded) !== true) {
+						$tok = null;
+					}
 				} catch (MiscException) {
 					$tok = null;
 				}

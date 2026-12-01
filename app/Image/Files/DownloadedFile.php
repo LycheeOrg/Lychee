@@ -14,6 +14,7 @@ use App\DTO\UrlValidatedDTO;
 use App\Exceptions\Internal\LycheeAssertionError;
 use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
+use App\Facades\Helpers;
 use App\Repositories\ConfigManager;
 use App\Services\Image\FileExtensionService;
 use App\Services\UrlValidation;
@@ -25,7 +26,9 @@ use Safe\Exceptions\PcreException;
 use Safe\Exceptions\UrlException;
 use function Safe\fclose;
 use function Safe\fopen;
+use function Safe\fread;
 use function Safe\ftruncate;
+use function Safe\fwrite;
 use function Safe\mime_content_type;
 use function Safe\parse_url;
 use function Safe\preg_match;
@@ -41,6 +44,8 @@ use function Safe\tmpfile;
  */
 final class DownloadedFile extends TemporaryLocalFile
 {
+	/** Overall time limit in seconds for a remote download. */
+	private const DOWNLOAD_TIMEOUT = 60;
 	private const MAX_REDIRECTS = 3;
 
 	protected ?string $originalMimeType = null;
@@ -134,7 +139,14 @@ final class DownloadedFile extends TemporaryLocalFile
 			}
 
 			try {
-				$this->writeDownloadedStream($download_stream, $basename, $extension, $original_mime_type);
+				$temp = tmpfile();
+				try {
+					$this->copyBounded($download_stream, $temp, $config_manager->getValueAsByteSize('import_via_url_max_size'));
+					rewind($temp);
+					$this->writeDownloadedStream($temp, $basename, $extension, $original_mime_type);
+				} finally {
+					fclose($temp);
+				}
 			} finally {
 				fclose($download_stream);
 			}
@@ -164,6 +176,7 @@ final class DownloadedFile extends TemporaryLocalFile
 
 			$config_manager = resolve(ConfigManager::class);
 			$follow_redirects = !$config_manager->getValueAsBool('import_via_url_block_redirect');
+			$max_size = $config_manager->getValueAsByteSize('import_via_url_max_size');
 			$url_validation = resolve(UrlValidation::class);
 
 			$temp = tmpfile();
@@ -172,7 +185,7 @@ final class DownloadedFile extends TemporaryLocalFile
 			try {
 				$hop = $url;
 				for ($redirects = 0; $hop !== null; $redirects++) {
-					[$redirect_url, $original_mime_type] = $this->fetchWithCurl($hop, $temp);
+					[$redirect_url, $original_mime_type] = $this->fetchWithCurl($hop, $temp, $max_size);
 					$hop = $follow_redirects ? $this->validateRedirect($url_validation, $redirect_url, $redirects) : null;
 				}
 
@@ -187,10 +200,37 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
+	 * Copies the stream, aborting if the size or time limit is exceeded.
+	 *
+	 * @param resource $source
+	 * @param resource $destination
+	 * @param int      $max_size    maximum number of bytes to copy
+	 *
+	 * @throws MediaFileOperationException
+	 */
+	private function copyBounded($source, $destination, int $max_size): void
+	{
+		$deadline = time() + self::DOWNLOAD_TIMEOUT;
+		$total = 0;
+		while (!feof($source)) {
+			$chunk = fread($source, 8192);
+			$total += strlen($chunk);
+			if ($total > $max_size) {
+				throw new MediaFileOperationException('The remote file is too large (> ' . Helpers::getSymbolByQuantity($max_size) . ').');
+			}
+			if (time() > $deadline) {
+				throw new MediaFileOperationException('The download took too long.');
+			}
+			fwrite($destination, $chunk);
+		}
+	}
+
+	/**
 	 * Fetch a single URL with curl, pinned to its validated address, without following redirects.
 	 *
 	 * @param UrlValidatedDTO $url
-	 * @param resource        $temp receives the response body, replacing any earlier content
+	 * @param resource        $temp     receives the response body, replacing any earlier content
+	 * @param int             $max_size maximum number of bytes to download
 	 *
 	 * @return array{0:string|null,1:string|null} the redirect target, if the response is a redirect, and the server-side MIME type
 	 *
@@ -198,7 +238,7 @@ final class DownloadedFile extends TemporaryLocalFile
 	 * @throws CurlException
 	 * @throws UrlException
 	 */
-	private function fetchWithCurl(UrlValidatedDTO $url, $temp): array
+	private function fetchWithCurl(UrlValidatedDTO $url, $temp, int $max_size): array
 	{
 		/** @var string $host because the URL has already been validated */
 		$host = parse_url($url->url, PHP_URL_HOST);
@@ -215,6 +255,9 @@ final class DownloadedFile extends TemporaryLocalFile
 			CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $url->resolved_ip],
 			CURLOPT_RETURNTRANSFER => false,
 			CURLOPT_TIMEOUT => 10,
+			CURLOPT_MAXFILESIZE => $max_size,
+			CURLOPT_NOPROGRESS => false,
+			CURLOPT_PROGRESSFUNCTION => fn ($_curl_handle, $_dl_total, $dl_now): int => $dl_now > $max_size ? 1 : 0,
 			CURLOPT_FOLLOWLOCATION => false,
 			CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 			CURLOPT_FILE => $temp,
