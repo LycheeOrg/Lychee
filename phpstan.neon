@@ -41,3 +41,10 @@ parameters:
 			message: '#Parameter \$authed_user_id in App\\Actions\\Oauth\\Oauth::saveOauth#'
 		-
 			message: '#Parameter \$authors in App\\Http\\Controllers\\Gallery\\EmbedController#'
+		# The Safe wrapper rejects null, so restoring libxml's default loader needs the native function.
+		# Safe lists it as unsafe on PHP 8.1–8.5 only, hence reportUnmatched: false (local runs on 8.6).
+		-
+			identifier: theCodingMachineSafe.function
+			message: '#Function libxml_set_external_entity_loader is unsafe to use#'
+			path: app/Services/GpxValidation.php
+			reportUnmatched: false
