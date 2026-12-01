@@ -26,6 +26,7 @@ use function Safe\fclose;
 use function Safe\filesize;
 use function Safe\fopen;
 use function Safe\fread;
+use function Safe\ftell;
 use function Safe\preg_match;
 use function Safe\rename;
 use function Safe\stream_copy_to_stream;
@@ -99,8 +100,10 @@ class ImagickHandler extends BaseImageHandler
 			$this->reset();
 			$this->im_image = new \Imagick();
 
+			// Extensions are case-insensitive: `document.PDF` must take the PDF path and its checks.
+			$extension = strtolower($file->getExtension());
 			$file_extension_service = app(FileExtensionService::class);
-			$is_pdf = $file->getExtension() === '.pdf' && $file_extension_service->isSupportedOrAcceptedFileExtension($file->getExtension());
+			$is_pdf = $extension === '.pdf' && $file_extension_service->isSupportedOrAcceptedFileExtension($extension);
 
 			if ($is_pdf) {
 				$this->loadPdf($file);
@@ -206,6 +209,9 @@ class ImagickHandler extends BaseImageHandler
 			fclose($handle);
 		}
 
+		// ImageMagick sniffs the real format from the content, not from the ".pdf" name.
+		ImagickInputGuard::assertHead($head, true);
+
 		$max_matches = app(ConfigManager::class)->getValueAsInt('pdf_mediabox_max_matches');
 		$pattern = '/\/MediaBox\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/';
 		$filesize = filesize($pdf_path);
@@ -256,6 +262,12 @@ class ImagickHandler extends BaseImageHandler
 				$in_memory_buffer->write($original_stream);
 				$input_stream = $in_memory_buffer->read();
 			}
+
+			// ImageMagick sniffs the real format from the content, not from the extension:
+			// refuse text based / indirect coders (SVG, MSL, MVG, PS, URL, ...) up front.
+			$position = ftell($input_stream);
+			ImagickInputGuard::assertHead(fread($input_stream, ImagickInputGuard::HEAD_LENGTH));
+			fseek($input_stream, $position);
 
 			$this->im_image->readImageFile($input_stream);
 		} finally {
