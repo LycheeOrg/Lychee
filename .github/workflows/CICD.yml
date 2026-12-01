@@ -69,6 +69,7 @@ jobs:
               - 'composer.json'
               - 'composer.lock'
               - '.github/workflows/php_tests.yml'
+              - '.github/actions/install-media-tools/**'
               - 'phpstan.neon'
               - 'phpstan-baseline.neon'
               - 'phpstan/**'
