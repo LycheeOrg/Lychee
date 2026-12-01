@@ -423,7 +423,9 @@ abstract class BaseArchive
 		$flag = $this->should_drop_extension ? PATHINFO_FILENAME : PATHINFO_BASENAME;
 		$valid_title = pathinfo($valid_title, $flag);
 
-		return $valid_title !== '' ? $valid_title : 'Untitled';
+		// Titles consisting only of dots (e.g. '.', '..', '...') would produce
+		// '.' or '..' path segments in the ZIP entry names (zip-slip).
+		return trim($valid_title, '. ') !== '' ? $valid_title : 'Untitled';
 	}
 
 	/**

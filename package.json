@@ -32,7 +32,7 @@
 	"dependencies": {
 		"@dayflow/blossom-color-picker-vue": "^1.5.1",
 		"@fortawesome/fontawesome-free": "^7.3.1",
-		"@iconify-json/lucide": "^1.2.160",
+		"@iconify-json/lucide": "^1.2.161",
 		"@lychee-org/layouts": "^0.1.0",
 		"@lychee-org/nested-set-checker-wasm": "^2.0.0",
 		"@lychee-org/zxcvbn-wasm": "^1.0.1",

@@ -9,13 +9,17 @@
 namespace App\Image\ColourExtractor;
 
 use App\Exceptions\MediaFileOperationException;
+use App\Exceptions\MediaFileUnsupportedException;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\InMemoryBuffer;
+use App\Image\Handlers\GdHandler;
 use App\Services\Image\FileExtensionService;
 use Farzai\ColorPalette\Contracts\ImageInterface;
 use Farzai\ColorPalette\Images\GdImage;
 use Farzai\ColorPalette\Images\ImagickImage;
 use GdImage as GlobalGdImage;
+use Safe\Exceptions\ImageException;
+use function Safe\getimagesizefromstring;
 use function Safe\imagecreatefromstring;
 use function Safe\rewind;
 use function Safe\stream_get_contents;
@@ -62,6 +66,7 @@ class ImageFactoryForColourExtraction
 			rewind($input_stream);
 
 			error_clear_last();
+			self::assertDecodableCanvas($img_binary);
 			$img = imagecreatefromstring($img_binary);
 
 			return $img;
@@ -78,6 +83,21 @@ class ImageFactoryForColourExtraction
 	private static function createGdImage(FlysystemFile $file): GdImage
 	{
 		return new GdImage(self::createGdResourceFromFile($file));
+	}
+
+	/**
+	 * Refuse to decode an image declaring an excessive canvas (decompression bomb),
+	 * with the same limit as GdHandler::load().
+	 *
+	 * @throws MediaFileUnsupportedException
+	 * @throws ImageException                when the dimensions cannot be read
+	 */
+	private static function assertDecodableCanvas(string $img_binary): void
+	{
+		[$width, $height] = getimagesizefromstring($img_binary);
+		if ($width <= 0 || $height <= 0 || $width * $height > GdHandler::maxPixels()) {
+			throw new MediaFileUnsupportedException('Image dimensions exceed the supported maximum');
+		}
 	}
 
 	/**

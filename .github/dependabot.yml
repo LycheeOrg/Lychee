@@ -1,7 +1,10 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    # The composite actions under .github/actions pin actions too.
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     groups:

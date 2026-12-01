@@ -95,12 +95,10 @@ jobs:
 
       # Webshop, Precomputing, Mcp and Install upload no media file, so they need none of these tools.
       # Every other suite does: an upload goes through exiftool whenever it is installed (`has_exiftool`).
+      # The packages come from a cache shared with the dist jobs (see the action).
       - name: Set Up Imagick, FFmpeg & Exiftools
         if: ${{ !contains(fromJSON('["Webshop", "Precomputing", "Mcp", "Install"]'), matrix.test-suite) }}
-        run: |
-          sudo apt-get update
-          sudo apt-get --fix-broken install
-          sudo apt-get -y install --no-install-recommends ffmpeg libimage-exiftool-perl ghostscript
+        uses: ./.github/actions/install-media-tools
 
       - name: setup SQLite database file
         run: touch database/database.sqlite

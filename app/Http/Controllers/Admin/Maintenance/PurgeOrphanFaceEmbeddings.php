@@ -66,15 +66,30 @@ class PurgeOrphanFaceEmbeddings extends Controller
 		$service = app(FacialRecognitionService::class);
 
 		$batch = 0;
-		Face::query()->orderBy('id')->chunk(self::BATCH_SIZE, function ($faces) use ($service, &$batch): void {
-			$service->syncEmbeddingsBatch($faces->pluck('id')->all(), $batch);
+		$failed = false;
+		Face::query()->orderBy('id')->chunk(self::BATCH_SIZE, function ($faces) use ($service, &$batch, &$failed): bool {
+			if ($service->syncEmbeddingsBatch($faces->pluck('id')->all(), $batch) === null) {
+				$failed = true;
+
+				// Stop chunking.
+				return false;
+			}
 			$batch++;
+
+			return true;
 		});
 
 		// Ensure at least one batch is sent so an empty Lychee database still
 		// resets the "present" flags in AI Vision before purging everything.
-		if ($batch === 0) {
-			$service->syncEmbeddingsBatch([], 0);
+		if (!$failed && $batch === 0) {
+			$failed = $service->syncEmbeddingsBatch([], 0) === null;
+		}
+
+		// Never purge if the sync was incomplete: it would delete valid embeddings.
+		if ($failed) {
+			Log::warning('PurgeOrphanFaceEmbeddings::do — AI Vision sync batch failed; purge aborted.');
+
+			return ['purged_count' => 0];
 		}
 
 		$purge = $service->purgeAbsentEmbeddings();

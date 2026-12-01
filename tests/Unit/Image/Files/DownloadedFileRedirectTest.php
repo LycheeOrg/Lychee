@@ -29,7 +29,8 @@ use Tests\AbstractTestCase;
 use Tests\Constants\TestConstants;
 
 /**
- * Redirects in the curl download path, against PHP's built-in web server.
+ * Redirects in the curl download path, and the size limit of both download
+ * paths, against PHP's built-in web server.
  *
  * The server listens on the loopback address, so the first hop is handed over
  * as already validated: only the redirect targets go through UrlValidation.
@@ -73,6 +74,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		foreach (self::SETTINGS as $key) {
 			Configs::set($key, '1');
 		}
+		Configs::set('import_via_url_max_size', '1GB');
 
 		parent::tearDown();
 	}
@@ -149,6 +151,38 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->expectException(MediaFileUnsupportedException::class);
 
 		new DownloadedFile($this->firstHop('/redirect?to=/photo'));
+	}
+
+	public function testCurlDownloadAboveMaxSizeIsRefused(): void
+	{
+		// The night sample weighs about 20 MB.
+		Configs::set('import_via_url_max_size', '1MB');
+
+		$this->assertThrows(
+			fn () => new DownloadedFile($this->firstHop('/photo')),
+			MediaFileOperationException::class,
+			'Exceeded the maximum allowed file size (1048576)');
+	}
+
+	public function testFopenDownloadAboveMaxSizeIsRefused(): void
+	{
+		config(['features.use_fopen_for_url_imports' => true]);
+		Configs::set('import_via_url_max_size', '1MB');
+
+		$this->assertThrows(
+			fn () => new DownloadedFile($this->firstHop('/photo')),
+			MediaFileOperationException::class,
+			'The remote file is too large (> 1.00 MB).');
+	}
+
+	public function testFopenDownloadBelowMaxSizeIsAccepted(): void
+	{
+		config(['features.use_fopen_for_url_imports' => true]);
+		Configs::set('import_via_url_max_size', '50MB');
+
+		$file = new DownloadedFile($this->firstHop('/photo'));
+
+		self::assertSame(filesize(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)), $file->getFilesize());
 	}
 
 	private function fakeDns(\Closure $dns_get_record): void
