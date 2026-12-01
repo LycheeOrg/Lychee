@@ -32,6 +32,14 @@ abstract class BaseApiRequest extends FormRequest
 	protected readonly AlbumFactory $album_factory;
 
 	/**
+	 * @param array<string,mixed>  $query      the GET parameters
+	 * @param array<string,mixed>  $request    the POST parameters
+	 * @param array<string,mixed>  $attributes the request attributes
+	 * @param array<string,mixed>  $cookies    the COOKIE parameters
+	 * @param array<string,mixed>  $files      the FILES parameters
+	 * @param array<string,mixed>  $server     the SERVER parameters
+	 * @param string|resource|null $content    the raw body data
+	 *
 	 * @throws FrameworkException
 	 */
 	public function __construct(

@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  *
  * @property string $transaction_id
  *
- * @method merge(array $values)
+ * @method merge(array<string,mixed> $values)
  * @method route(string $key)
  */
 class CancelRequest extends BaseApiRequest implements HasBasket

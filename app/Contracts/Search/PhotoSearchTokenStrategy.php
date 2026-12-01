@@ -21,6 +21,8 @@ interface PhotoSearchTokenStrategy
 {
 	/**
 	 * Apply the token's filter to the given query builder.
+	 *
+	 * @param Builder<\App\Models\Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void;
 }

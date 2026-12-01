@@ -14,6 +14,9 @@ class OrderFailedResponse implements ResponseInterface
 {
 	private string $message;
 
+	/**
+	 * @param array<string,mixed> $details the gateway's error payload
+	 */
 	public function __construct(
 		array $details,
 	) {

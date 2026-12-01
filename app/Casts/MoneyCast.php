@@ -16,6 +16,8 @@ use Money\Money;
 
 /**
  * Cast an integer cents value from the database to a Money object and vice versa.
+ *
+ * @implements CastsAttributes<Money,Money>
  */
 class MoneyCast implements CastsAttributes
 {
@@ -43,10 +45,10 @@ class MoneyCast implements CastsAttributes
 	/**
 	 * Cast the given value from database integer (cents) to a Money object.
 	 *
-	 * @param Model  $model      The model being cast
-	 * @param string $key        The attribute name
-	 * @param mixed  $value      The database value (integer cents)
-	 * @param array  $attributes All model attributes
+	 * @param Model               $model      The model being cast
+	 * @param string              $key        The attribute name
+	 * @param mixed               $value      The database value (integer cents)
+	 * @param array<string,mixed> $attributes All model attributes
 	 *
 	 * @return Money The Money object or null if value is null
 	 */
@@ -64,10 +66,10 @@ class MoneyCast implements CastsAttributes
 	/**
 	 * Cast the given Money object to an integer cents value for database storage.
 	 *
-	 * @param Model  $model      The model being cast
-	 * @param string $key        The attribute name
-	 * @param mixed  $value      The Money object
-	 * @param array  $attributes All model attributes
+	 * @param Model               $model      The model being cast
+	 * @param string              $key        The attribute name
+	 * @param mixed               $value      The Money object
+	 * @param array<string,mixed> $attributes All model attributes
 	 *
 	 * @return array<string,int|null> The integer value in cents for database storage
 	 *

@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 return new class() extends Migration {
 	public const CAT = 'Theme Colors';
 
+	/**
+	 * @return array{cat:string,name:string,description:string,order:int}
+	 */
 	public function getCategory(): array
 	{
 		return [
@@ -22,6 +25,9 @@ return new class() extends Migration {
 		];
 	}
 
+	/**
+	 * @return array<int,array{key:string,value:string,is_secret:bool,cat:string,type_range:string,description:string,details?:string,order?:int,not_on_docker?:bool,is_expert?:bool,level?:int}>
+	 */
 	public function getConfigs(): array
 	{
 		$details = 'Pick a colour, the nearest colour palette will be used. If you leave this empty, the default color will be used.<br>Note: you will need to refresh the page to see the changes.';

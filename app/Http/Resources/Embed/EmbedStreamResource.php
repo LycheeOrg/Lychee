@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Embed;
 
+use App\Models\Photo;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
@@ -29,8 +30,8 @@ class EmbedStreamResource extends Data
 	public Collection $photos;
 
 	/**
-	 * @param string     $site_title The site title to display
-	 * @param Collection $photos     Collection of Photo models
+	 * @param string                $site_title The site title to display
+	 * @param Collection<int,Photo> $photos     Collection of Photo models
 	 */
 	public function __construct(string $site_title, Collection $photos)
 	{
@@ -53,8 +54,8 @@ class EmbedStreamResource extends Data
 	/**
 	 * Create resource from photo collection.
 	 *
-	 * @param string     $site_title The site title to display
-	 * @param Collection $photos     Collection of Photo models
+	 * @param string                $site_title The site title to display
+	 * @param Collection<int,Photo> $photos     Collection of Photo models
 	 *
 	 * @return self
 	 */

@@ -28,7 +28,7 @@ class RecomputePersonStatsJob implements ShouldQueue
 	use SerializesModels;
 
 	/**
-	 * @param array $person_ids The ID of the persons to recompute
+	 * @param string[] $person_ids The ID of the persons to recompute
 	 */
 	public function __construct(
 		public array $person_ids,
@@ -72,7 +72,7 @@ class RecomputePersonStatsJob implements ShouldQueue
 		}
 	}
 
-	private function deletePerson(string $id)
+	private function deletePerson(string $id): void
 	{
 		// Clean up the faces first.
 		$face_ids = Face::where('person_id', '=', $id)->select('id')->pluck('id')->all();

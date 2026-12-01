@@ -9,6 +9,7 @@
 namespace App\DTO\Delete;
 
 use App\Actions\SizeVariant\Delete as SizeVariantDelete;
+use App\Assets\DbBool;
 use App\Constants\QueryLimits;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -42,7 +43,7 @@ final class PhotosToBeDeletedDTO
 	 * There is no check for album dependencies. This has already be done.
 	 * This is a force delete.
 	 *
-	 * @return array
+	 * @return (FileDeleterJob|RecomputePersonStatsJob|DeleteFaceEmbeddingsJob)[] Jobs to be dispatched after the commit
 	 */
 	public function executeDelete(): array
 	{
@@ -159,7 +160,7 @@ final class PhotosToBeDeletedDTO
 
 		return [
 			'person_ids' => $faces
-				->filter(fn (object $face) => $face->person_id !== null && $face->is_dismissed !== '1')
+				->filter(fn (object $face) => $face->person_id !== null && !DbBool::parse($face->is_dismissed))
 				->pluck('person_id')
 				->unique()
 				->values()

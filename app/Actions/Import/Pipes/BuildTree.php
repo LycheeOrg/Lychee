@@ -29,6 +29,7 @@ class BuildTree implements ImportPipe
 {
 	use HasReporterTrait;
 
+	/** @var string[] */
 	private array $folder_skip_list = [];
 
 	public function __construct(

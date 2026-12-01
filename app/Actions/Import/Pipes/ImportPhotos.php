@@ -93,7 +93,7 @@ class ImportPhotos implements ImportPipe
 	/**
 	 * Filter the list of image_path with the non-already existing the database.
 	 *
-	 * @param array      $image_paths Filename to check
+	 * @param string[]   $image_paths Filename to check
 	 * @param FolderNode $node        Node to check
 	 *
 	 * @return array<int,string> list of photos that need to be imported
@@ -145,10 +145,10 @@ class ImportPhotos implements ImportPipe
 	/**
 	 * Find a photo by filename within a specific album.
 	 *
-	 * @param array  $image_paths Filename to search for
-	 * @param string $album_id    Album ID to search in
+	 * @param string[] $image_paths Filename to search for
+	 * @param string   $album_id    Album ID to search in
 	 *
-	 * @return array True if the photo exists
+	 * @return string[] titles of the matching photos
 	 */
 	private function findPhotoByFilenameInAlbum(array $image_paths, string $album_id): array
 	{

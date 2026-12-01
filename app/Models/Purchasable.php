@@ -66,6 +66,8 @@ class Purchasable extends Model
 
 	/**
 	 * Get the album associated with this purchasable item.
+	 *
+	 * @return BelongsTo<Album,$this>
 	 */
 	public function album(): BelongsTo
 	{
@@ -74,6 +76,8 @@ class Purchasable extends Model
 
 	/**
 	 * Get the photo associated with this purchasable item.
+	 *
+	 * @return BelongsTo<Photo,$this>
 	 */
 	public function photo(): BelongsTo
 	{

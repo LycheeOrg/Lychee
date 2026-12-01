@@ -56,7 +56,7 @@ class GeodecodeLocationJob implements ShouldQueue
 	/**
 	 * Get the middleware the job should pass through.
 	 *
-	 * @return array
+	 * @return array<int,RateLimited>
 	 */
 	public function middleware()
 	{

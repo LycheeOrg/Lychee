@@ -23,8 +23,10 @@ class TagWithPhotosAndAlbumsResource extends Data
 
 	public int $id;
 	public string $name;
+	/** @var Collection<int,PhotoResource> */
 	#[LiteralTypeScriptType('App.Http.Resources.Models.PhotoResource[]')]
 	public Collection $photos;
+	/** @var Collection<int,ThumbAlbumResource> */
 	#[LiteralTypeScriptType('App.Http.Resources.Models.ThumbAlbumResource[]')]
 	public Collection $albums;
 

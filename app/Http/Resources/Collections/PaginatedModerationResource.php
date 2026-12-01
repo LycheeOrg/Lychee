@@ -28,7 +28,7 @@ class PaginatedModerationResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<\App\Models\Photo> $paginated_photos
+	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,

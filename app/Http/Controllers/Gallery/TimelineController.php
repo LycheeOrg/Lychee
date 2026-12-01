@@ -46,7 +46,7 @@ class TimelineController extends Controller
 			Paginator::currentPageResolver(fn () => intdiv($youngers, $limit) + 1);
 		}
 
-		/** @var LengthAwarePaginator<Photo> $photo_results */
+		/** @var LengthAwarePaginator<int,Photo> $photo_results */
 		/** @disregard P1013 Undefined method withQueryString() (stupid intelephense) */
 		$photo_results = $timeline->do()->paginate($pagination_limit);
 

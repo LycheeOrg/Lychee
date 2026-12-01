@@ -114,7 +114,7 @@ class AlbumSearch
 	 *
 	 * @param array<int,SearchToken> $tokens
 	 *
-	 * @return AlbumBuilder
+	 * @return AlbumBuilder<Album>
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -149,10 +149,10 @@ class AlbumSearch
 	 * album strategy is ever applied, and we force an empty result set so the
 	 * caller does not return all albums.
 	 *
-	 * @param array<int,SearchToken>                                                            $tokens
-	 * @param AlbumBuilder|TagAlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album> $query
-	 * @param bool                                                                              $include_tags whether the `tag:`/plain-text-tag strategies apply
-	 *                                                                                                        (Album only, never TagAlbum -- NFR-050-01)
+	 * @param array<int,SearchToken>                                                                   $tokens
+	 * @param AlbumBuilder<Album>|TagAlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album> $query
+	 * @param bool                                                                                     $include_tags whether the `tag:`/plain-text-tag strategies apply
+	 *                                                                                                               (Album only, never TagAlbum -- NFR-050-01)
 	 */
 	private function addSearchCondition(array $tokens, AlbumBuilder|TagAlbumBuilder|FixedQueryBuilder $query, bool $include_tags): void
 	{

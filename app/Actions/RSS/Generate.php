@@ -34,8 +34,8 @@ use function Safe\parse_url;
 use Spatie\Feed\FeedItem;
 
 /**
- * @template T of object{id:string,owner_id:int,title:string,description:?string,mime_type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
- * @template V of object{short_path:string,filesize:int,storage_disk:string,type:int}
+ * @phpstan-type TPhotoRow object{id:string,owner_id:int,title:string,description:?string,mime_type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
+ * @phpstan-type TVariantRow object{short_path:string,filesize:int,storage_disk:string,type:int}
  */
 class Generate
 {
@@ -52,10 +52,10 @@ class Generate
 	}
 
 	/**
-	 * @param T        $data       the row supplying the item's photo/user fields
-	 * @param V        $variant    the size variant the viewer may obtain (see {@see self::authorizedVariant()})
-	 * @param string   $album_id   the album whose view of the photo the item links to
-	 * @param string[] $categories album titles to list on the item as `<category>`
+	 * @param TPhotoRow   $data       the row supplying the item's photo/user fields
+	 * @param TVariantRow $variant    the size variant the viewer may obtain (see {@see self::authorizedVariant()})
+	 * @param string      $album_id   the album whose view of the photo the item links to
+	 * @param string[]    $categories album titles to list on the item as `<category>`
 	 *
 	 * @return FeedItem
 	 *
@@ -98,11 +98,11 @@ class Generate
 	 * is served through the best of them (medium2x, then medium). Otherwise the
 	 * original is what the album API exposes too.
 	 *
-	 * @param T                 $data
-	 * @param bool              $should_downgrade
-	 * @param Collection<int,V> $mediums          medium variants of the photo, medium2x first
+	 * @param TPhotoRow                   $data
+	 * @param bool                        $should_downgrade
+	 * @param Collection<int,TVariantRow> $mediums          medium variants of the photo, medium2x first
 	 *
-	 * @return V
+	 * @return TVariantRow
 	 */
 	private function authorizedVariant(object $data, bool $should_downgrade, Collection $mediums): object
 	{
@@ -138,7 +138,7 @@ class Generate
 			throw new FrameworkException('Date/Time component (Carbon)', $e);
 		}
 
-		/** @var Collection<int,T> $photos */
+		/** @var Collection<int,TPhotoRow> $photos */
 		$photos = $this->photo_query_policy
 			->applySearchabilityFilter(
 				query: Photo::query(),
@@ -235,7 +235,7 @@ class Generate
 		$downgrade_map = $this->resolves_photo_grants->downgradeMap($photos, $user);
 		$downgraded_ids = array_keys(array_filter($downgrade_map));
 
-		/** @var Collection<string,Collection<int,V>> $mediums_by_photo */
+		/** @var Collection<string,Collection<int,TVariantRow>> $mediums_by_photo */
 		$mediums_by_photo = count($downgraded_ids) === 0 ? collect() : DB::table('size_variants')
 			->whereIn('photo_id', $downgraded_ids)
 			->whereIn('type', [SizeVariantType::MEDIUM2X->value, SizeVariantType::MEDIUM->value])

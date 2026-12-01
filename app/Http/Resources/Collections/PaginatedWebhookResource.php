@@ -28,7 +28,7 @@ class PaginatedWebhookResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<\App\Models\Webhook> $paginated_webhooks
+	 * @param ?LengthAwarePaginator<int,\App\Models\Webhook> $paginated_webhooks
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_webhooks,

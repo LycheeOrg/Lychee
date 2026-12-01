@@ -146,7 +146,7 @@ class ConfigManager
 	/**
 	 * load the configuration.
 	 *
-	 * @return array
+	 * @return array<string,string>
 	 */
 	public function load(): array
 	{

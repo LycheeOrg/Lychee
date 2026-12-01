@@ -78,6 +78,11 @@ class LandingLink extends Model
 		});
 	}
 
+	/**
+	 * @param Builder<LandingLink> $query
+	 *
+	 * @return Builder<LandingLink>
+	 */
 	public function scopeEnabled(Builder $query): Builder
 	{
 		return $query->where('enabled', '=', true);

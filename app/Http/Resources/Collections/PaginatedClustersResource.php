@@ -28,7 +28,7 @@ class PaginatedClustersResource extends Data
 	public int $total;
 
 	/**
-	 * @param LengthAwarePaginator<ClusterPreviewResource> $paginated_clusters
+	 * @param LengthAwarePaginator<int,ClusterPreviewResource> $paginated_clusters
 	 */
 	public function __construct(LengthAwarePaginator $paginated_clusters)
 	{

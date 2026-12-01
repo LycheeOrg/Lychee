@@ -54,7 +54,7 @@ class ModerationController extends Controller
 	 */
 	public function list(ListModerationRequest $request): PaginatedModerationResource
 	{
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<Photo> $paginated */
+		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,Photo> $paginated */
 		$paginated = Photo::where('is_validated', false)
 			->with(['owner', 'albums', 'size_variants'])
 			->orderBy('created_at', 'desc')
@@ -173,10 +173,10 @@ class ModerationController extends Controller
 	 * Pass 1 (bulk): set is_validated = true for the hidden photos and record their approval (Feature 089).
 	 * Pass 2 (NSFW subset): update nsfw_status and dispatch album sensitivity jobs.
 	 *
-	 * @param Collection<string> $photo_ids
-	 * @param ConfigManager      $config_manager
-	 * @param ModerationHistory  $moderation_history
-	 * @param int                $admin_id
+	 * @param Collection<int,string> $photo_ids
+	 * @param ConfigManager          $config_manager
+	 * @param ModerationHistory      $moderation_history
+	 * @param int                    $admin_id
 	 *
 	 * @return void
 	 */

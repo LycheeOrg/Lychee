@@ -105,9 +105,9 @@ class PersonAlbumMatcher
 	}
 
 	/**
-	 * @param Builder  &$query
-	 * @param string[] $person_ids
-	 * @param bool     $is_and
+	 * @param Builder<\App\Models\Photo> &$query
+	 * @param string[]                   $person_ids
+	 * @param bool                       $is_and
 	 *
 	 * @return void
 	 */

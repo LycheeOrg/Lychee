@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Safe\Exceptions\FilesystemException;
 use function Safe\realpath;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Controller responsible for serving files securely.
@@ -39,7 +40,7 @@ class SecurePathController extends Controller
 	) {
 	}
 
-	public function __invoke(SecurePathRequest $request, ?string $path)
+	public function __invoke(SecurePathRequest $request, ?string $path): BinaryFileResponse
 	{
 		$url_generator = new UrlGenerator($request->configs());
 

@@ -9,6 +9,7 @@
 namespace App\Actions\Insights;
 
 use App\Actions\Insights\Helpers\ExposureParser;
+use App\Assets\DbBool;
 use App\Services\Image\FileExtensionService;
 
 /**
@@ -65,8 +66,8 @@ final readonly class PhotoRow
 			height: intval($row->height ?? 0),
 			face_count: intval($row->face_count),
 			is_located: $row->latitude !== null && $row->longitude !== null,
-			is_highlighted: $row->is_highlighted === '1',
-			in_album: $row->in_album === '1',
+			is_highlighted: DbBool::parse($row->is_highlighted),
+			in_album: DbBool::parse($row->in_album),
 		);
 	}
 }

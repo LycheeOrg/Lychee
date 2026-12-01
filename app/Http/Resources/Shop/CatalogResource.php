@@ -25,6 +25,10 @@ class CatalogResource extends Data
 	#[LiteralTypeScriptType('App.Http.Resources.Shop.PurchasableResource[]')]
 	public Collection $photo_purchasables;
 
+	/**
+	 * @param Collection<int,Purchasable> $children_purchasables
+	 * @param Collection<int,Purchasable> $photo_purchasables
+	 */
 	public function __construct(
 		?Purchasable $album_purchasable,
 		Collection $children_purchasables,

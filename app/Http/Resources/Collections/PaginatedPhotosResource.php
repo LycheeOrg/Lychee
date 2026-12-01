@@ -35,9 +35,9 @@ class PaginatedPhotosResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<\App\Models\Photo> $paginated_photos
-	 * @param string|null                              $album_id         the album ID for photo resources
-	 * @param TimelinePhotoGranularity|null            $photo_timeline   the timeline granularity setting
+	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
+	 * @param string|null                                  $album_id         the album ID for photo resources
+	 * @param TimelinePhotoGranularity|null                $photo_timeline   the timeline granularity setting
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,

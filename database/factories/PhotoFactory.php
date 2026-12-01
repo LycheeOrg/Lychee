@@ -74,14 +74,14 @@ class PhotoFactory extends Factory
 	/**
 	 * Indicate that the user is suspended.
 	 */
-	public function without_size_variants(): Factory
+	public function without_size_variants(): static
 	{
 		$this->with_size_variants = false;
 
 		return $this;
 	}
 
-	public function with_palette(): Factory
+	public function with_palette(): static
 	{
 		return $this->afterCreating(function (Photo $photo) {
 			Palette::factory()->with_colour_1(0xFF0000)
