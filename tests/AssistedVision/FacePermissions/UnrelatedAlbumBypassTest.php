@@ -168,6 +168,53 @@ class UnrelatedAlbumBypassTest extends BaseApiWithDataTest
 		self::assertEquals($this->person_source->id, $this->victim_face->person_id);
 	}
 
+	public function testBatchUnassignForeignPhotoNextToOwnFaceForbidden(): void
+	{
+		// The own face must not vouch for the foreign photo the handler acts on.
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Face/batch', [
+			'face_ids' => [$this->attacker_face->id],
+			'photo_ids' => [$this->photo3->id],
+			'action' => 'unassign',
+			'person_id' => $this->person_source->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->victim_face->refresh();
+		self::assertEquals($this->person_source->id, $this->victim_face->person_id);
+	}
+
+	public function testBatchUnassignForeignPhotoNextToOwnFaceWithOwnAlbumForbidden(): void
+	{
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Face/batch', [
+			'face_ids' => [$this->attacker_face->id],
+			'photo_ids' => [$this->photo3->id],
+			'action' => 'unassign',
+			'person_id' => $this->person_source->id,
+			'album_id' => $this->album2->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->victim_face->refresh();
+		self::assertEquals($this->person_source->id, $this->victim_face->person_id);
+	}
+
+	public function testBatchUnassignOwnPhotoNextToOwnFaceAllowed(): void
+	{
+		$this->attacker_face->person_id = $this->person_destination->id;
+		$this->attacker_face->save();
+
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Face/batch', [
+			'face_ids' => [$this->attacker_face->id],
+			'photo_ids' => [$this->photo2->id],
+			'action' => 'unassign',
+			'person_id' => $this->person_destination->id,
+		]);
+		$this->assertOk($response);
+
+		$this->attacker_face->refresh();
+		self::assertNull($this->attacker_face->person_id);
+	}
+
 	// ── FaceDetection/scan ───────────────────────────────────────
 
 	public function testScanForeignPhotoWithUnrelatedOwnedAlbumForbidden(): void

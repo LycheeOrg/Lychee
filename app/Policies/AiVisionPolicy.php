@@ -177,6 +177,7 @@ class AiVisionPolicy extends BasePolicy
 	 */
 	public function canChangePersonSearchability(?User $user, Person $person): bool
 	{
-		return $person->user_id === $user?->id;
+		// An unlinked person has user_id === null, which must not match a guest.
+		return $user !== null && $person->user_id === $user->id;
 	}
 }
