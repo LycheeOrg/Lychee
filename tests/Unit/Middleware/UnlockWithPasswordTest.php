@@ -156,7 +156,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 
 	public function testCountsFailedUnlockAttempt(): void
 	{
-		$album = \Mockery::mock(BaseAlbum::class);
+		$album = \Mockery::mock(Album::class);
 		$unlock = \Mockery::mock(Unlock::class);
 		$unlock->shouldReceive('do')->once()->with($album, 'wrong-password')->andThrow(new UnauthorizedException('Password is invalid'));
 
@@ -171,7 +171,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 			RateLimiter::hit(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
 		}
 
-		$album = \Mockery::mock(BaseAlbum::class);
+		$album = \Mockery::mock(Album::class);
 		$unlock = \Mockery::mock(Unlock::class);
 		$unlock->shouldNotReceive('do');
 
@@ -189,7 +189,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 
 		$this->travel(UnlockWithPassword::DECAY_SECONDS + 1)->seconds();
 
-		$album = \Mockery::mock(BaseAlbum::class);
+		$album = \Mockery::mock(Album::class);
 		$unlock = \Mockery::mock(Unlock::class);
 		$unlock->shouldReceive('do')->once()->with($album, 'wrong-password')->andThrow(new UnauthorizedException('Password is invalid'));
 
@@ -214,7 +214,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		});
 	}
 
-	private function mockFactoryReturning(BaseAlbum $album): AlbumFactory
+	private function mockFactoryReturning(Album $album): AlbumFactory
 	{
 		$factory = \Mockery::mock(AlbumFactory::class);
 		$factory->shouldReceive('findBaseAlbumOrFail')->once()->with('abc123456789012345678901')->andReturn($album);
