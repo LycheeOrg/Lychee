@@ -616,6 +616,18 @@ After each increment, verify:
 - _Commands:_ `php artisan test --filter=FaceAccessRightsTest`, `make phpstan`, `npm run check`
 - _Exit:_ All four modes + ownership scenarios tested; rights resources include face flags; all TODOs in request classes removed; PHPStan clean; TypeScript types updated.
 
+### I42 – Linked User Views Their Own Person (≈45 min)
+
+- _Goal:_ Let the User linked to a Person open it and list its photos in `public`, `private`, and `privacy-preserving` modes, even where the mode hides the People page (Q-030-81 Option A, FR-030-50).
+- _Preconditions:_ `GET /Person/{id}/photos` authorizes through `ShowPersonRequest` and filters with `PhotoQueryPolicy::applySearchabilityFilter`.
+- _Steps:_
+  1. Write failing tests in `PrivacyPreservingModeTest` and `RestrictedModeTest` (S-030-74, S-030-75).
+  2. Reorder `AiVisionPolicy::canShowPerson`: linked User first (allowed unless `restricted`), then `canViewPeople` and `is_searchable`.
+  3. Add the "View own Person" row to the policy docblock and to `configure-facial-recognition.md`.
+- _Commands:_ `php artisan test --filter=PrivacyPreservingModeTest`, `php artisan test --filter=RestrictedModeTest`, `php artisan test --filter=PersonPhotosTest`, `make phpstan`
+- _Exit:_ Linked User gets 200 outside `restricted`, 403 in `restricted`; nobody else's access changes; PHPStan clean.
+- _Intent log:_ Raised from a review comment on the person-photos authorization fix, which asked whether linked users should keep access in `privacy-preserving` mode. Owner chose Option A: "a user should be able to see the pictures where they are tagged".
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -685,6 +697,9 @@ After each increment, verify:
 | S-030-63 | I39 | Album owner in restricted mode triggers scan on own album → 200; non-owner → 403 |
 | S-030-64 | I39 | Non-owner requests album people in privacy-preserving mode → 403 |
 | S-030-65 | I39 | Rights resource fields reflect correct booleans for all four modes |
+| S-030-74 | I42 | Linked User in privacy-preserving mode views own Person and its searchable photos → 200; other non-admin → 403 |
+| S-030-75 | I42 | Linked User in restricted mode → 403; admin → 200 |
+| S-030-76 | I42 | Guest lists photos of an unlinked non-searchable Person → 401 |
 
 ## Analysis Gate
 
@@ -707,6 +722,7 @@ _To be completed after spec, plan, and tasks align and before implementation beg
 
 - Face recognition accuracy tuning and confidence threshold configuration (admin UI for `VISION_FACE_DETECTION_THRESHOLD` / `VISION_FACE_MATCH_THRESHOLD`).
 - Notifications when a user is tagged in a new photo.
+- Entry point to the linked User's own Person for users without People-page access (for example from the profile page), so FR-030-50 is reachable from the UI (Q-030-81).
 - GPU acceleration for the Python service (optional CUDA/ROCm support in Dockerfile).
 - Per-user face overlay visibility preference (currently global config only — Q-030-61).
 - Policy refinement: cross-check album/photo edit rights in AiVisionPolicy (Q-030-63, Q-030-72 — deferred to future iteration).
