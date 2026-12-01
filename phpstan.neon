@@ -27,6 +27,19 @@ parameters:
 			message: '#Cast to bool is forbidden.#'
 			paths:
 				- config
+		# Query builder rows are stdClass, the @var tags narrow them to their object shapes.
+		-
+			identifier: varTag.type
+			message: '#is not subtype of type Illuminate\\Support\\Collection<[^>]+, stdClass>#'
+		# The sensitive-parameter keyword 'auth' matches these non-secret names.
+		-
+			identifier: sensitiveParameter.missing
+			message: '#Parameter \$authors in App\\Http\\Controllers\\Gallery\\EmbedController::#'
+			path: app/Http/Controllers/Gallery/EmbedController.php
+		-
+			identifier: sensitiveParameter.missing
+			message: '#Parameter \$authed_user_id in App\\Actions\\Oauth\\Oauth::saveOauth#'
+			path: app/Actions/Oauth/Oauth.php
 		# The Safe wrapper rejects null, so restoring libxml's default loader needs the native function.
 		# Safe lists it as unsafe on PHP 8.1–8.5 only, hence reportUnmatched: false (local runs on 8.6).
 		-
