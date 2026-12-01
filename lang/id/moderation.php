@@ -1,0 +1,57 @@
+<?php
+
+return [
+	/*
+	|--------------------------------------------------------------------------
+	| Moderation page
+	|--------------------------------------------------------------------------
+	*/
+	'title' => 'Moderasi',
+	'description' => 'Tinjau dan setujui foto yang diunggah oleh pengguna dengan tingkat kepercayaan "check" sebelum menjadi publik.',
+	'approve_selected' => 'Setujui yang Dipilih',
+	'delete_selected' => 'Hapus yang Dipilih',
+	'selected' => 'dipilih',
+	'no_pending' => 'Tidak ada foto yang menunggu moderasi.',
+	'approved' => 'Foto berhasil disetujui.',
+	'col_thumbnail' => 'Gambar Mini',
+	'col_title' => 'Judul',
+	'col_owner' => 'Pemilik',
+	'col_album' => 'Album',
+	'col_uploaded' => 'Diunggah',
+	'col_nsfw' => 'NSFW',
+	'nsfw_review' => 'Tinjauan NSFW',
+	'overlay_confidence' => 'Kepercayaan: :value%',
+	'overlay_area' => 'Area: :value',
+	'overlay_mode_all' => 'NSFW: Semua',
+	'overlay_mode_block' => 'NSFW: Blokir',
+	'overlay_mode_review' => 'NSFW: Tinjau',
+	'overlay_mode_sensitive' => 'NSFW: Sensitif',
+	// Feature 089: moderation history and NSFW findings review.
+	'tab_pending' => 'Tertunda',
+	'tab_history' => 'Riwayat',
+	'no_history' => 'Tidak ada riwayat moderasi.',
+	'col_photo' => 'Foto',
+	'col_event' => 'Peristiwa',
+	'col_by' => 'Oleh',
+	'col_date' => 'Tanggal',
+	'event_held' => 'Ditahan',
+	'event_approved' => 'Disetujui',
+	'source_upload' => 'Unggah',
+	'source_nsfw_scan' => 'Pemindaian NSFW',
+	'history_title' => 'Moderasi',
+	'history_show_all' => 'Tampilkan semua (:count)',
+	'findings_title' => 'Temuan NSFW',
+	'findings_description' => 'Tinjau temuan NSFW dan abaikan yang keliru. Temuan yang diabaikan akan dihapus; pemindaian baru dapat menemukannya lagi.',
+	'findings_empty' => 'Tidak ada temuan NSFW.',
+	'findings_col_status' => 'Status',
+	'findings_col_findings' => 'Temuan',
+	'findings_col_albums' => 'Album',
+	'findings_hidden' => 'Disembunyikan',
+	'findings_dismiss' => 'Abaikan',
+	'findings_dismiss_all' => 'Abaikan semua temuan foto ini',
+	'findings_dismiss_selected' => 'Abaikan yang dipilih',
+	'findings_confirm_header' => 'Abaikan temuan',
+	'findings_confirm' => 'Abaikan semua temuan dari :count foto? Temuan tersebut akan dihapus.',
+	'findings_dismissed' => 'Temuan diabaikan.',
+	'findings_error' => 'Temuan NSFW tidak dapat dimuat atau diubah.',
+];
