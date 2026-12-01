@@ -4461,16 +4461,16 @@
         },
         {
             "name": "lychee-org/nestedset",
-            "version": "12.1.1",
+            "version": "12.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/LycheeOrg/laravel-nestedset.git",
-                "reference": "bebf176ec83cd41fae037e7ec2ec8b09e4ddad9d"
+                "reference": "84ee0812363a1d17375255252f591d5f7b75829c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LycheeOrg/laravel-nestedset/zipball/bebf176ec83cd41fae037e7ec2ec8b09e4ddad9d",
-                "reference": "bebf176ec83cd41fae037e7ec2ec8b09e4ddad9d",
+                "url": "https://api.github.com/repos/LycheeOrg/laravel-nestedset/zipball/84ee0812363a1d17375255252f591d5f7b75829c",
+                "reference": "84ee0812363a1d17375255252f591d5f7b75829c",
                 "shasum": ""
             },
             "require": {
@@ -4519,9 +4519,9 @@
                 "nsm"
             ],
             "support": {
-                "source": "https://github.com/LycheeOrg/laravel-nestedset/tree/12.1.1"
+                "source": "https://github.com/LycheeOrg/laravel-nestedset/tree/12.1.2"
             },
-            "time": "2026-12-01T15:34:27+00:00"
+            "time": "2026-12-01T16:26:50+00:00"
         },
         {
             "name": "lychee-org/php-exif",
