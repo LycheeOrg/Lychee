@@ -27,20 +27,6 @@ parameters:
 			message: '#Cast to bool is forbidden.#'
 			paths:
 				- config
-		- '#Dynamic call to static method Illuminate\\.*#'
-		- '#Dynamic call to static method App\\Models\\Builders.*#'
-		- '#Dynamic call to static method App\\Eloquent\\FixedQueryBuilder.*#'
-		- '#Call to an undefined method Illuminate\\Database\\Schema\\ForeignKeyDefinition::after\(\).#'
-		- '#.*stdClass>#'
-		- '#.*contravariant.*#'
-		-
-			message: '#Dynamic call to static method App\\Http\\Requests\\.*::verify\(\)\.#'
-		-
-			message: '#Dynamic call to static method App\\Http\\Requests\\.*::configs\(\)\.#'
-		-
-			message: '#Parameter \$authed_user_id in App\\Actions\\Oauth\\Oauth::saveOauth#'
-		-
-			message: '#Parameter \$authors in App\\Http\\Controllers\\Gallery\\EmbedController#'
 		# The Safe wrapper rejects null, so restoring libxml's default loader needs the native function.
 		# Safe lists it as unsafe on PHP 8.1–8.5 only, hence reportUnmatched: false (local runs on 8.6).
 		-

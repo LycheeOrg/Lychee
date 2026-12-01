@@ -32,6 +32,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/LycheeOrg/verify"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/LycheeOrg/larastan"
         }
     ],
     "license": "MIT",
@@ -116,7 +120,7 @@
         "friendsofphp/php-cs-fixer": "^3.3",
         "fruitcake/laravel-debugbar": "^4.4",
         "laracraft-tech/laravel-xhprof": "^1.2",
-        "larastan/larastan": "^3.2",
+        "larastan/larastan": "dev-3.x-lychee as 3.15.0",
         "lychee-org/phpstan-lychee": "^2.0.1",
         "lychee-org/phpstan-sensitive-parameter-values": "^1.0",
         "mockery/mockery": "^1.5",

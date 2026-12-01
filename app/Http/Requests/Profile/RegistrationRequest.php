@@ -37,7 +37,6 @@ class RegistrationRequest extends BaseApiRequest implements HasUsername, HasPass
 		}
 
 		return $this->configs()->getValueAsBool('user_registration_enabled') ||
-			/** @phpstan-ignore staticMethod.dynamicCall  */
 			$this->hasValidSignature();
 	}
 

@@ -49,7 +49,6 @@ class SecurePathController extends Controller
 		}
 
 		// Then we verify that the request has a valid signature.
-		// @phpstan-ignore staticMethod.dynamicCall (laravel magic strikes again)
 		if (!$url_generator->shouldNotUseSignedUrl() && !$request->hasValidSignature()) {
 			Log::error('Invalid signature for secure path request. Verify that the url generated for the image match.', [
 				'candidate url' => $this->getUrl($request),

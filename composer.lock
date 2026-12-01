@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d14640386d82718f9729bb3a8a200cff",
+    "content-hash": "7f81a3f9d3c125f64aa1372660e741a0",
     "packages": [
         {
             "name": "apimatic/core",
@@ -15443,16 +15443,16 @@
         },
         {
             "name": "larastan/larastan",
-            "version": "v3.15.0",
+            "version": "dev-3.x-lychee",
             "source": {
                 "type": "git",
-                "url": "https://github.com/larastan/larastan.git",
-                "reference": "ffb29680700b7e56000183ddacd68fab991f690b"
+                "url": "https://github.com/LycheeOrg/larastan.git",
+                "reference": "4915e43972350c42cf011be96a55f522045ffd1f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/larastan/larastan/zipball/ffb29680700b7e56000183ddacd68fab991f690b",
-                "reference": "ffb29680700b7e56000183ddacd68fab991f690b",
+                "url": "https://api.github.com/repos/LycheeOrg/larastan/zipball/4915e43972350c42cf011be96a55f522045ffd1f",
+                "reference": "4915e43972350c42cf011be96a55f522045ffd1f",
                 "shasum": ""
             },
             "require": {
@@ -15483,13 +15483,13 @@
             },
             "type": "phpstan-extension",
             "extra": {
+                "branch-alias": {
+                    "dev-master": "3.0-dev"
+                },
                 "phpstan": {
                     "includes": [
                         "extension.neon"
                     ]
-                },
-                "branch-alias": {
-                    "dev-master": "3.0-dev"
                 }
             },
             "autoload": {
@@ -15497,7 +15497,31 @@
                     "Larastan\\Larastan\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "App\\": "tests/application/app/",
+                    "Database\\Factories\\": "tests/application/database/factories/",
+                    "Database\\Migrations\\": "tests/application/database/migrations/"
+                },
+                "classmap": [
+                    "tests/"
+                ]
+            },
+            "scripts": {
+                "test:cs": [
+                    "phpcs"
+                ],
+                "test:types": [
+                    "phpstan analyse --ansi --memory-limit 300M"
+                ],
+                "test:unit": [
+                    "phpunit --colors=always -d memory_limit=1408M"
+                ],
+                "test": [
+                    "@test:types",
+                    "@test:unit"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -15509,26 +15533,25 @@
             ],
             "description": "Larastan - Discover bugs in your code without running it. A phpstan/phpstan extension for Laravel",
             "keywords": [
-                "PHPStan",
                 "code analyse",
                 "code analysis",
                 "larastan",
                 "laravel",
                 "package",
                 "php",
+                "phpstan",
                 "static analysis"
             ],
             "support": {
-                "issues": "https://github.com/larastan/larastan/issues",
-                "source": "https://github.com/larastan/larastan/tree/v3.15.0"
+                "source": "https://github.com/LycheeOrg/larastan/tree/3.x-lychee"
             },
             "funding": [
                 {
-                    "url": "https://github.com/canvural",
-                    "type": "github"
+                    "type": "github",
+                    "url": "https://github.com/canvural"
                 }
             ],
-            "time": "2026-11-11T15:06:29+00:00"
+            "time": "2026-12-01T13:28:17+00:00"
         },
         {
             "name": "lychee-org/phpstan-lychee",
@@ -19373,9 +19396,17 @@
             "time": "2026-10-29T08:23:50+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "larastan/larastan",
+            "version": "dev-3.x-lychee",
+            "alias": "3.15.0",
+            "alias_normalized": "3.15.0.0"
+        }
+    ],
     "minimum-stability": "dev",
     "stability-flags": {
+        "larastan/larastan": 20,
         "opcodesio/log-viewer": 20
     },
     "prefer-stable": true,
@@ -19402,5 +19433,5 @@
     "platform-overrides": {
         "php": "8.4.24"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
