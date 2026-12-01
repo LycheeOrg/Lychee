@@ -22,6 +22,7 @@ use App\Enum\OmnipayProviderType;
 use App\Enum\PaymentStatusType;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
+use App\Models\AccessPermission;
 use App\Models\Order;
 use App\Models\Purchasable;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -51,6 +52,10 @@ class BasketControllerTest extends BaseApiWithDataTest
 		parent::setUp();
 
 		$this->requirePro();
+
+		// Guests can only add photos from albums they may access.
+		AccessPermission::factory()->public()->visible()->for_album($this->album1)->create();
+		AccessPermission::factory()->public()->visible()->for_album($this->album2)->create();
 
 		// Create purchasable items for testing
 		$this->purchasable1 = Purchasable::factory()
