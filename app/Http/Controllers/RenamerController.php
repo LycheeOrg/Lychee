@@ -188,21 +188,21 @@ class RenamerController extends Controller
 	 */
 	public function preview(PreviewRenameRequest $request, PreviewPhotos $preview_photos, PreviewAlbums $preview_albums): Collection
 	{
-		$user_id = Auth::id();
+		$user = Auth::user();
 		$target = $request->target;
 		$scope = $request->scope;
 		$rule_ids = $request->rule_ids;
 
 		return match ($target) {
 			'photos' => $preview_photos->execute(
-				$user_id,
+				$user,
 				$rule_ids,
 				$request->photo_ids,
 				$request->album_id,
 				$scope
 			),
 			default => $preview_albums->execute(
-				$user_id,
+				$user,
 				$rule_ids,
 				$request->album_ids,
 				$request->album_id,
