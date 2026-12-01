@@ -295,7 +295,8 @@ class UrlValidation
 
 		// 32 bit integer architecture work around.
 		if (PHP_INT_SIZE === 4) {
-			$bin_str = sprintf('%032s', decbin((float) $ip_number));
+			// `decbin()` takes a native int, which cannot hold addresses above 127.255.255.255 here.
+			$bin_str = sprintf('%032s', base_convert((string) $ip_number, 10, 2));
 			if (strlen($bin_str) !== 32) {
 				// Not a valid 32-bit binary string.
 				return null;

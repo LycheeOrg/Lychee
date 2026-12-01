@@ -5,7 +5,7 @@ includes:
 	- phpstan-baseline.neon
 
 parameters:
-	level: 4
+	level: 5
 	treatPhpDocTypesAsCertain: false
 	checkOctaneCompatibility: true
 	sensitiveParameter:
@@ -47,3 +47,10 @@ parameters:
 			message: '#Function libxml_set_external_entity_loader is unsafe to use#'
 			path: app/Services/GpxValidation.php
 			reportUnmatched: false
+		# DatabaseStore types its connection and lock lottery looser than DatabaseLock's constructor;
+		# lock() makes the same handoff as Laravel's own DatabaseStore::lock().
+		-
+			identifier: argument.type
+			message: '#^Parameter \#(1 \$connection|6 \$lottery) of class App\\Services\\Cache\\TransactionSafeDatabaseLock constructor expects#'
+			path: app/Services/Cache/TransactionSafeDatabaseStore.php
+			count: 2

@@ -48,6 +48,23 @@ class SharingTest extends BaseApiWithDataTest
 		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e) => $e->base_album_id === $this->album2->id);
 	}
 
+	public function testCreateWithoutUsersOrGroupsIsUnprocessable(): void
+	{
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Sharing', [
+			'user_ids' => [],
+			'group_ids' => [],
+			'album_ids' => [$this->album2->id],
+			'grants_edit' => true,
+			'grants_move' => true,
+			'grants_delete' => true,
+			'grants_download' => true,
+			'grants_full_photo_access' => true,
+			'grants_upload' => true,
+		]);
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['user_ids']);
+	}
+
 	public function testEditDispatchesAccessPermissionChanged(): void
 	{
 		Event::fake([AccessPermissionChanged::class]);

@@ -213,11 +213,11 @@ class AlbumChildrenController extends Controller
 		}
 
 		// PersonAlbum — the only remaining type GetAlbumChildrenRightsRequest resolves.
+		/** @var PersonAlbum $album */
 		if (!$this->config_manager->getValueAsBool('PA_albums_listing_enabled')) {
 			return $this->query_rights_for_matching_albums->emptyResource($album);
 		}
 
-		/** @var PersonAlbum $album */
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$query = $this->album_repository->queryMatchingAlbumsForPerson($album, $unlocked_album_ids);
 

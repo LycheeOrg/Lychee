@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 trait BuildsAlbumCategoryResource
 {
 	/**
-	 * @param Collection<int,object{id:string,title:string,cover_id:?string,owner_id:int,auto_cover_id_max_privilege?:?string,auto_cover_id_least_privilege?:?string,password?:?string}> $rows
+	 * @param Collection<int,covariant object{id:string,title:string,cover_id:?string,owner_id:int,auto_cover_id_max_privilege?:?string,auto_cover_id_least_privilege?:?string,password?:?string}> $rows
 	 */
 	private function toCategoryResource(Collection $rows, bool $resolve_cover = false, ?User $user = null): AlbumCategoryResource
 	{
