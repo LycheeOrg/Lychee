@@ -174,6 +174,26 @@ class PhotoPlaceholdersV3Test extends BaseApiWithDataTest
 		self::assertNotContains($without->id, $response->json('ids'));
 	}
 
+	/**
+	 * A placeholder row not encoded yet still holds its storage path (what
+	 * `lychee:encode_placeholders` looks for): its photo is left out, but
+	 * still counts in a slice.
+	 */
+	public function testUnencodedPlaceholderIsLeftOut(): void
+	{
+		[$album, [$unencoded, $encoded]] = $this->albumWithPhotosCreatedAt(['2020-01-01', '2021-01-01']);
+		$this->withPlaceholder($unencoded, 'placeholder/ab/cd/unencoded.webp');
+		$this->withPlaceholder($encoded, 'RU5DT0RFRA==');
+
+		$whole = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/placeholders");
+		$this->assertOk($whole);
+		$whole->assertExactJson(['ids' => [$encoded->id], 'placeholders' => ['RU5DT0RFRA==']]);
+
+		$first = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/placeholders", ['offset' => 0, 'limit' => 1]);
+		$this->assertOk($first);
+		$first->assertExactJson(['ids' => [], 'placeholders' => []]);
+	}
+
 	public function testEmptyAlbumReturnsEmptyArrays(): void
 	{
 		$response = $this->actingAs($this->admin)->getJsonV3("Albums/{$this->album5->id}/Photos/placeholders");

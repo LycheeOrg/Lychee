@@ -46,7 +46,7 @@ After T-124-16: map every FR/NFR/S row to code and tests (table in this plan), r
 |-------------|------|-------|
 | FR-124-01 | `GetPhotoPlaceholdersRequest`, `QueryPhotoPlaceholders`, `PhotoPlaceholderResource`, `routes/api_v3.php`, `PhotoChildrenController::placeholders()` | `PhotoPlaceholdersV3Test` (gates, 401/403/404, password, shape, regular/tag/person/smart/timeline, `bucket_ids[]`, slices, 422) |
 | FR-124-02 | setting read in `placeholders()` before the cache | `testSettingOffAnswersEmptyWithoutReadingSizeVariants`, `testSettingOffStillChecksAccess`, `testSettingIsReadBeforeTheCache` |
-| FR-124-03 | rows without placeholder dropped after the slice | `testPhotoWithoutPlaceholderIsLeftOut`, `testSliceCountsPhotosWithoutPlaceholder` |
+| FR-124-03 | rows without placeholder dropped after the slice; unencoded rows (storage path) excluded in the join through `PlaceholderEncoder::UNENCODED_PATH_PATTERN`, shared with `lychee:encode_placeholders` | `testPhotoWithoutPlaceholderIsLeftOut`, `testSliceCountsPhotosWithoutPlaceholder`, `testUnencodedPlaceholderIsLeftOut` |
 | FR-124-04 | `CacheKeyProvider::photoPlaceholdersKey()`/`photoPlaceholdersScopeDigest()`, ratios tags; client `cache: false` | `testCacheHitReadsNoSizeVariants`, `testDifferentSlicesAreDifferentCacheEntries`, `testCacheEvictedWhenAPhotoIs{Saved,Deleted}` |
 | FR-124-05 | `TilePlaceholdersState`, `AlbumState.loadPhotosV3()`/`refresh()`/`startPlaceholderWalk()`, `Album.vue` unmount | `TilePlaceholdersState.test.ts`, `AlbumState.placeholders.test.ts` |
 | FR-124-06 | `placeholderWindows.ts`, `useTilePlaceholderPriority()`, `PhotoGridVirtual.vue` | `placeholderWindows.test.ts`, `useTilePlaceholderPriority.test.ts`, `AlbumState.placeholders.test.ts` |

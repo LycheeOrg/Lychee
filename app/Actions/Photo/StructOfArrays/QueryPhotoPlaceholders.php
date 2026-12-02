@@ -12,6 +12,7 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SizeVariantType;
 use App\Http\Resources\V3\PhotoPlaceholderResource;
+use App\Image\PlaceholderEncoder;
 use App\Models\User;
 use Illuminate\Database\Query\JoinClause;
 
@@ -22,9 +23,9 @@ use Illuminate\Database\Query\JoinClause;
  * One query: the album's visible photos (same source and scope as
  * {@see QueryPhotoRatios}), left-joined to their placeholder row and ordered
  * for display. `offset`/`limit` slice the visible photos, photos without a
- * placeholder included, so a slice lines up with the `counts[]` of
- * {@see QueryPhotoBuckets}; those photos are left out of the answer
- * afterwards.
+ * placeholder (or with one not encoded yet) included, so a slice lines up
+ * with the `counts[]` of {@see QueryPhotoBuckets}; those photos are left out
+ * of the answer afterwards.
  */
 class QueryPhotoPlaceholders
 {
@@ -48,8 +49,12 @@ class QueryPhotoPlaceholders
 
 		$scope = $bucket_ids === null ? null : fn (FixedQueryBuilder $q) => $this->applyBucketWindow($q, $album, $scheme, $bucket_ids);
 		$query = $this->resolvePhotoQuery($album, $user, $scope);
+		// A row not encoded yet holds a storage path, not base64: it joins
+		// nothing, so its photo still counts in the slice but is left out.
 		$query->leftJoin('size_variants as sv_placeholder', function (JoinClause $join): void {
-			$join->on('sv_placeholder.photo_id', '=', 'photos.id')->where('sv_placeholder.type', '=', SizeVariantType::PLACEHOLDER->value);
+			$join->on('sv_placeholder.photo_id', '=', 'photos.id')
+				->where('sv_placeholder.type', '=', SizeVariantType::PLACEHOLDER->value)
+				->where('sv_placeholder.short_path', 'NOT LIKE', PlaceholderEncoder::UNENCODED_PATH_PATTERN);
 		});
 		$this->orderByBucket($query, $album, $scheme, $sorting);
 
