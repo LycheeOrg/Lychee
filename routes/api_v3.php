@@ -89,6 +89,8 @@ Route::get('/Albums/{album_id}/Photos/buckets', [Gallery\AlbumListing\PhotoChild
 Route::get('/Albums/{album_id}/Photos/details', [Gallery\AlbumListing\PhotoChildrenController::class, 'details']);
 // Direct tile URLs for the photos about to be rendered (Feature 102, ADR-102-01).
 Route::get('/Albums/{album_id}/Photos/urls', [Gallery\AlbumListing\PhotoChildrenController::class, 'urls']);
+// Placeholders of the album's photos, loaded ahead of the tiles (Feature 124, ADR-124-01).
+Route::get('/Albums/{album_id}/Photos/placeholders', [Gallery\AlbumListing\PhotoChildrenController::class, 'placeholders']);
 // EXIF counts of the album's direct photos for the statistics drawer (Feature 122, ADR-122-01).
 Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoChildrenController::class, 'statistics'])->middleware(['support:se']);
 

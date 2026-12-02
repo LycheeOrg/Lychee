@@ -140,6 +140,7 @@ import PhotoThumbVirtual from "@/v8/components/gallery/albumModule/Virtualized/P
 import PhotoListItemVirtual from "@/v8/components/gallery/albumModule/Virtualized/PhotoListItemVirtual.vue";
 import { useKenBurnsHover } from "@/v8/composables/photo/kenBurnsHover";
 import { useTileUrlRequests } from "@/v8/composables/photo/useTileUrlRequests";
+import { useTilePlaceholderPriority } from "@/v8/composables/photo/useTilePlaceholderPriority";
 import { useTileKeys } from "@/v8/composables/photo/useTileKeys";
 
 const props = defineProps<{
@@ -403,6 +404,33 @@ const virtualChunks = computed(() => virtualizer.value.getVirtualItems().map((it
 useTileUrlRequests(() =>
 	virtualChunks.value.flatMap((item) => (item.chunk === undefined ? [] : tilesForChunk(item.chunk).map((tile) => tile.photo.id))),
 );
+
+/**
+ * Display index of the tile at layout position `tileIndex`: the timeline lays
+ * tiles out in display order; the album layout maps each position to its
+ * index in `photosStore.photos`.
+ */
+function displayIndexOf(tileIndex: number): number | undefined {
+	return source.value === "timeline" ? tileIndex : layoutResult.value.positioned[tileIndex]?.index;
+}
+
+// Feature 124: the display range of the rendered chunks, so the placeholder
+// windows under the viewport are asked first (FR-124-06). Not-yet-loaded
+// timeline tiles count too: their placeholders can be fetched ahead.
+useTilePlaceholderPriority(() => {
+	let first = Infinity;
+	let last = -Infinity;
+	for (const { chunk } of virtualChunks.value) {
+		for (let i = 0; chunk !== undefined && i < chunk.tileCount; i++) {
+			const position = displayIndexOf(chunk.tileStart + i);
+			if (position !== undefined) {
+				first = Math.min(first, position);
+				last = Math.max(last, position);
+			}
+		}
+	}
+	return first === Infinity ? null : [first, last];
+});
 
 /** Sum of `chunk.size` for every chunk entirely above `offset` (i.e. its own bottom is at/before `offset`) — the cumulative height of "already scrolled past" content. */
 function cumulativeChunkHeightAbove(chunkList: (PhotoChunk | TimelineChunk)[], offset: number): number {

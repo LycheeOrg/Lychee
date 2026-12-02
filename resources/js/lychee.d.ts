@@ -708,6 +708,7 @@ declare namespace App {
 					can_autoplay: boolean;
 					is_video_loop_enabled: boolean;
 					is_photo_viewer_highest_quality_enabled: boolean;
+					is_low_quality_image_placeholder_enabled: boolean;
 					is_exif_disabled: boolean;
 					is_favourite_enabled: boolean;
 					photo_previous_next_size: App.Enum.SmallLargeType;
@@ -2267,6 +2268,10 @@ declare namespace App {
 					longitudes?: (number | null)[];
 					altitudes?: (number | null)[];
 					locations?: (string | null)[];
+				};
+				export type PhotoPlaceholderResource = {
+					ids: string[];
+					placeholders: string[];
 				};
 				export type PhotoRatioResource = {
 					ids: string[];

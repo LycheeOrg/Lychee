@@ -9,6 +9,8 @@ import { createDetailRequests } from "@/utils/detailRequests";
 import { computeTimelineBucketLayout, type TimelineBucketBoundary } from "@/v8/utils/albumBucketBoundaries";
 import { AxiosResponse } from "axios";
 import { useSplitter } from "@/composables/album/splitter";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
+import { bucketWindowsOf, buildWholeAlbumWindows } from "@/v8/utils/placeholderWindows";
 
 const { spliter, merge } = useSplitter();
 
@@ -343,6 +345,21 @@ export const useTimelineStore = defineStore("timeline-store", {
 			}
 		},
 
+		/**
+		 * Walks the placeholders of the whole library (Feature 124, FR-124-07,
+		 * Q-124-07), starting at the bucket of `date` (or the top); the grid
+		 * then reorders the walk around the viewport.
+		 */
+		startPlaceholderWalk(date?: string): void {
+			if (this.bucketsV3 === undefined) {
+				return;
+			}
+			const total = this.boundariesV3.reduce((sum, b) => sum + b.count, 0);
+			const windows = bucketWindowsOf(this.bucketsV3) ?? buildWholeAlbumWindows(total);
+			const start = this.boundariesV3.find((b) => b.bucketId === date)?.startIndex ?? 0;
+			void useTilePlaceholdersStore().start("timeline", windows, start, start);
+		},
+
 		/** The target bucket plus its immediate chronological neighbours (FR-066-13's "± neighbors" eager load). */
 		neighborBucketIdsV3(bucketId: string): string[] {
 			const index = this.boundariesV3.findIndex((b) => b.bucketId === bucketId);
@@ -372,6 +389,7 @@ export const useTimelineStore = defineStore("timeline-store", {
 			this.isLoadingV3 = true;
 			try {
 				await this.ensureBucketsV3();
+				this.startPlaceholderWalk(date);
 
 				let targetBucketId: string | undefined = date !== undefined && date !== "" ? date : undefined;
 				if (photoId !== undefined && photoId !== "") {

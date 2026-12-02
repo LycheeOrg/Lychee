@@ -56,6 +56,8 @@ class InitConfig extends Data
 	public bool $can_autoplay;
 	public bool $is_video_loop_enabled;
 	public bool $is_photo_viewer_highest_quality_enabled;
+	// Low quality image placeholders on v8 tiles (Feature 124, FR-124-08)
+	public bool $is_low_quality_image_placeholder_enabled;
 	public bool $is_exif_disabled;
 	public bool $is_favourite_enabled;
 	public SmallLargeType $photo_previous_next_size;
@@ -250,6 +252,7 @@ class InitConfig extends Data
 		$this->can_autoplay = request()->configs()->getValueAsBool('autoplay_enabled');
 		$this->is_video_loop_enabled = request()->configs()->getValueAsBool('video_loop_enabled');
 		$this->is_photo_viewer_highest_quality_enabled = request()->configs()->getValueAsBool('photo_viewer_highest_quality_enabled');
+		$this->is_low_quality_image_placeholder_enabled = request()->configs()->getValueAsBool('low_quality_image_placeholder');
 		$this->is_exif_disabled = request()->configs()->getValueAsBool('exif_disabled_for_all');
 		$this->is_favourite_enabled = request()->configs()->getValueAsBool('client_side_favourite_enabled');
 		$this->photo_previous_next_size = request()->configs()->getValueAsEnum('photo_previous_next_size', SmallLargeType::class);

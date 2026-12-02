@@ -14,6 +14,8 @@ import { adaptAlbumChildTile, combineAlbumChildRights, isRegularAlbumParentOwner
 import PhotoChildrenV3Service, { type PhotoBucketResource } from "@/services/photo-children-v3-service";
 import { adaptPhotoTile, linkNeighbours, mergePhotoDetail, tileIndexById } from "@/v8/utils/adaptPhotoTile";
 import { createDetailRequests } from "@/utils/detailRequests";
+import { useTilePlaceholdersStore } from "./TilePlaceholdersState";
+import { bucketWindowsOf, buildWholeAlbumWindows, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
 
 export type AlbumStore = ReturnType<typeof useAlbumStore>;
 
@@ -99,6 +101,11 @@ export const useAlbumStore = defineStore("album-store", {
 	}),
 	actions: {
 		refresh(): Promise<void> {
+			// After an upload, move or delete: the album's placeholder windows
+			// are asked again (Feature 124, Q-124-09).
+			if (this.albumId !== undefined) {
+				useTilePlaceholdersStore().forget(this.albumId);
+			}
 			this.reset();
 			return this.load();
 		},
@@ -378,7 +385,12 @@ export const useAlbumStore = defineStore("album-store", {
 			const requestedAlbumId = this.albumId;
 			this.photos_loading = true;
 
-			return Promise.all([PhotoChildrenV3Service.getBuckets(requestedAlbumId), PhotoChildrenV3Service.getRatios(requestedAlbumId)])
+			const bucketsRequest = PhotoChildrenV3Service.getBuckets(requestedAlbumId);
+			// Feature 124 (Q-124-08): the placeholder walk starts on the buckets
+			// answer, without waiting on the ratios. Failures surface below.
+			bucketsRequest.then((response) => this.startPlaceholderWalk(requestedAlbumId, bucketWindowsOf(response.data))).catch(() => undefined);
+
+			return Promise.all([bucketsRequest, PhotoChildrenV3Service.getRatios(requestedAlbumId)])
 				.then(([bucketsResponse, ratiosResponse]) => {
 					if (this.albumId !== requestedAlbumId) {
 						return;
@@ -386,6 +398,10 @@ export const useAlbumStore = defineStore("album-store", {
 
 					const buckets = bucketsResponse.data;
 					const ratios = ratiosResponse.data;
+					if (!buckets.bucketable) {
+						// No counts without buckets: sliced once the ratios give the photo count (FR-124-06).
+						this.startPlaceholderWalk(requestedAlbumId, buildWholeAlbumWindows(ratios.ids.length));
+					}
 
 					this.photoBucketsV3 = buckets;
 					this.photoBoundariesV3 = computeBucketBoundaries(buckets, ratios.ids.length);
@@ -418,6 +434,18 @@ export const useAlbumStore = defineStore("album-store", {
 						this.photos_loading = false;
 					}
 				});
+		},
+
+		/**
+		 * Hands the placeholder windows of `albumId` to the placeholder store
+		 * (Feature 124, FR-124-05), unless the user has left the album or the
+		 * windows are not known yet (`null`).
+		 */
+		startPlaceholderWalk(albumId: string, windows: PlaceholderWindow[] | null): void {
+			if (windows === null || this.albumId !== albumId) {
+				return;
+			}
+			void useTilePlaceholdersStore().start(albumId, windows);
 		},
 
 		/**

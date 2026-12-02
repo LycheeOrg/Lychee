@@ -6,9 +6,17 @@ export type PhotoBucketResource = App.Http.Resources.V3.PhotoBucketResource;
 export type PhotoRatioResource = App.Http.Resources.V3.PhotoRatioResource;
 export type PhotoDetailResource = App.Http.Resources.V3.PhotoDetailResource;
 export type PhotoUrlResource = App.Http.Resources.V3.PhotoUrlResource;
+export type PhotoPlaceholderResource = App.Http.Resources.V3.PhotoPlaceholderResource;
 export type AlbumExifStatisticsResource = App.Http.Resources.V3.AlbumExifStatisticsResource;
 
 export type PhotoDetailsScope = { bucketId: string } | { photoIds: string[] };
+
+/**
+ * Scope of one `Photos/placeholders` request (Feature 124, FR-124-01): some
+ * buckets, or the whole album when `bucketIds` is absent, then an optional
+ * `offset`/`limit` slice (at most 1,000 photos) in display order.
+ */
+export type PhotoPlaceholdersScope = { bucketIds?: string[]; offset?: number; limit?: number };
 
 /**
  * `ratios`' own optional, mutually exclusive scoping (FR-066-06) — `bucketIds`
@@ -109,6 +117,29 @@ const PhotoChildrenV3Service = {
 		const param = photo_ids.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&") + `&density=${density}`;
 
 		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls?${param}`, {
+			data: {},
+			cache: false,
+		});
+	},
+
+	/**
+	 * Placeholders of the album's photos (Feature 124, FR-124-01). Not cached
+	 * here (FR-124-04): the placeholder store keeps every answer by photo id
+	 * for the page's lifetime, and per-window cache ids could not be cleared
+	 * by `AlbumService.clearCache()` after an upload.
+	 */
+	getPlaceholders(album_id: string, scope: PhotoPlaceholdersScope = {}): Promise<AxiosResponse<PhotoPlaceholderResource>> {
+		const requester = axios as unknown as AxiosCacheInstance;
+		const params = (scope.bucketIds ?? []).map((id) => `bucket_ids[]=${encodeURIComponent(id)}`);
+		if (scope.offset !== undefined && scope.offset > 0) {
+			params.push(`offset=${scope.offset}`);
+		}
+		if (scope.limit !== undefined) {
+			params.push(`limit=${scope.limit}`);
+		}
+		const query = params.length > 0 ? `?${params.join("&")}` : "";
+
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/placeholders${query}`, {
 			data: {},
 			cache: false,
 		});
