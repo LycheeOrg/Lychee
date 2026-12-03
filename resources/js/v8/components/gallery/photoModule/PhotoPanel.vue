@@ -14,18 +14,21 @@
 				<UDashboardGroup storageKey="photo-panel" storage="local" :persistent="true" class="relative w-full h-full overflow-hidden bg-black">
 					<PhotoDetails v-if="!is_exif_disabled && !isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<div class="w-0 flex-auto relative">
-						<div class="animate-zoomIn w-full h-full">
-							<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
-								<PhotoBox
-									:key="photoStore.photo.id"
-									:is-zoom-enabled="true"
-									@go-back="emits('goBack')"
-									@next="emits('next')"
-									@previous="emits('previous')"
-									@rotate-overlay="emits('rotateOverlay')"
-								/>
-							</Transition>
-						</div>
+						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back. -->
+						<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
+							<div class="animate-zoomIn w-full h-full" @pointerdown.capture="onPhotoPointerDown" @contextmenu="onPhotoContextMenu">
+								<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
+									<PhotoBox
+										:key="photoStore.photo.id"
+										:is-zoom-enabled="true"
+										@go-back="emits('goBack')"
+										@next="emits('next')"
+										@previous="emits('previous')"
+										@rotate-overlay="emits('rotateOverlay')"
+									/>
+								</Transition>
+							</div>
+						</UContextMenu>
 						<NextPrevious
 							v-if="photoStore.photo.previous_photo_id !== null && !is_slideshow_active"
 							:photo-id="photoStore.photo.previous_photo_id"
@@ -62,7 +65,7 @@
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import NextPrevious from "./NextPrevious.vue";
 import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
@@ -77,6 +80,10 @@ import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";
 import { useLtRorRtL } from "@/utils/Helpers.js";
+import { useGlobalRights } from "@/composables/useGlobalRights";
+import { photoViewMenu, type PhotoViewAction, type PhotoViewMenuState } from "@/v8/composables/contextMenus/photoViewContextMenu";
+import type { ContextMenuItem } from "@nuxt/ui";
+import { trans } from "laravel-vue-i18n";
 
 const lycheeStore = useLycheeStateStore();
 const togglableStore = useTogglablesStateStore();
@@ -86,7 +93,9 @@ const userStore = useUserStore();
 const { isLTR } = useLtRorRtL();
 
 const { is_exif_disabled, is_scroll_to_navigate_photos_enabled, disable_swipe_effect } = storeToRefs(lycheeStore);
-const { is_photo_edit_open, is_slideshow_active, is_full_screen } = storeToRefs(togglableStore);
+const { is_photo_edit_open, is_slideshow_active, is_full_screen, is_download_photo_visible, is_photo_context_menu_open } =
+	storeToRefs(togglableStore);
+const { rights } = useGlobalRights();
 
 const isLeftToRight = computed(() => isLTR());
 
@@ -124,11 +133,17 @@ const props = defineProps<{
 	isMapVisible: boolean;
 	/** False where photos cannot be deleted (views without an album, Feature 119). */
 	canDelete?: boolean;
+	/** Photo opened in its album (Album view): the right-click menu offers the album header and cover. */
+	inAlbum?: boolean;
+	/** The view wires no photo action (People): the right-click menu only zooms. */
+	noPhotoActions?: boolean;
 }>();
 
 const emits = defineEmits<{
 	toggleHighlight: [];
 	setAlbumHeader: [];
+	setAlbumCover: [];
+	toggleCopy: [];
 	rotatePhotoCCW: [];
 	rotatePhotoCW: [];
 	toggleMove: [];
@@ -147,7 +162,7 @@ function scrollTo(event: WheelEvent) {
 		return;
 	}
 
-	if (is_photo_edit_open.value) {
+	if (is_photo_edit_open.value || is_photo_context_menu_open.value) {
 		// We do nothing! Otherwise we are switching photos without noticing.
 		// especially with trackpads.
 		return;
@@ -182,7 +197,100 @@ onMounted(() => {
 
 onUnmounted(() => {
 	window.removeEventListener("wheel", debouncedScrollTo);
+	is_photo_context_menu_open.value = false;
 });
+
+// ---- Right-click menu ----
+
+/** Everything but Zoom is off where the view wires no photo action. */
+function withoutActions(state: PhotoViewMenuState): PhotoViewMenuState {
+	return { ...state, can_edit: false, can_highlight: false, can_download: false, header_id: undefined, cover_id: undefined };
+}
+
+const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
+	const photo = photoStore.photo;
+	if (photo === undefined) {
+		return undefined;
+	}
+	const state: PhotoViewMenuState = {
+		photo,
+		can_zoom: photoStore.zoom_controls !== undefined,
+		can_edit: canEditCurrentPhoto.value,
+		can_highlight: rights.value?.root_album?.can_highlight ?? false,
+		can_rotate: lycheeStore.can_rotate,
+		can_download: albumStore.rights?.can_download ?? false,
+		can_move: albumStore.rights?.can_move_content ?? false,
+		can_delete: props.canDelete !== false,
+		header_id: props.inAlbum ? albumStore.modelAlbum?.header_id : undefined,
+		cover_id: props.inAlbum ? (albumStore.modelAlbum ?? albumStore.tagAlbum)?.cover_id : undefined,
+	};
+	return props.noPhotoActions ? withoutActions(state) : state;
+});
+
+/** Viewport point of the last right-click: the Zoom entry zooms there. */
+let contextMenuPoint = { x: 0, y: 0 };
+
+const contextMenuActions: Record<PhotoViewAction, () => void> = {
+	zoom: () => photoStore.zoom_controls?.zoomAt(contextMenuPoint.x, contextMenuPoint.y),
+	download: () => (is_download_photo_visible.value = true),
+	copy: () => emits("toggleCopy"),
+	move: () => emits("toggleMove"),
+	rotate_cw: () => emits("rotatePhotoCW"),
+	rotate_ccw: () => emits("rotatePhotoCCW"),
+	header: () => emits("setAlbumHeader"),
+	cover: () => emits("setAlbumCover"),
+	highlight: () => emits("toggleHighlight"),
+	delete: () => emits("toggleDelete"),
+};
+
+const contextMenuItems = computed<ContextMenuItem[][]>(() => {
+	if (contextMenuState.value === undefined) {
+		return [];
+	}
+	return photoViewMenu(contextMenuState.value).map((section) =>
+		section.map((entry) => ({
+			label: trans(entry.label),
+			icon: entry.icon,
+			color: entry.is_destructive === true ? "error" : undefined,
+			onSelect: contextMenuActions[entry.action],
+		})),
+	);
+});
+
+/**
+ * A touch long-press keeps the browser's own menu (saving the image, see
+ * `is_photo_viewer_highest_quality_enabled`): the menu answers the mouse only.
+ */
+const isTouchPress = ref(false);
+
+function onPhotoPointerDown(event: PointerEvent) {
+	isTouchPress.value = event.pointerType !== "mouse";
+}
+
+function onPhotoContextMenu(event: MouseEvent) {
+	contextMenuPoint = { x: event.clientX, y: event.clientY };
+}
+
+const isContextMenuEnabled = computed(
+	() => !photoStore.is_zoomed && !is_slideshow_active.value && !isTouchPress.value && contextMenuItems.value.length > 0,
+);
+
+let isContextMenuOpen = false;
+
+function onContextMenuOpenChange(open: boolean) {
+	isContextMenuOpen = open;
+	if (open) {
+		is_photo_context_menu_open.value = true;
+		return;
+	}
+	// Escape closes the menu before the panel shortcuts (on window) see the same keydown:
+	// they stay paused until it is dispatched, or it would also close the photo.
+	setTimeout(() => {
+		if (!isContextMenuOpen) {
+			is_photo_context_menu_open.value = false;
+		}
+	}, 0);
+}
 </script>
 
 <style lang="css">

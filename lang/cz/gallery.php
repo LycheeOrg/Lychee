@@ -406,6 +406,7 @@ return [
         'merge' => 'Sloučit',
         'merge_all' => 'Sloučit vybrané',
         'open_in_new_tab' => 'Otevřít na nové kartě',
+        'zoom' => 'Přiblížit',
         'approve' => 'Schválit',
         'approve_all' => 'Schválit vybrané',
         'apply_renamer' => 'Použít přejmenování',

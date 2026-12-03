@@ -75,7 +75,7 @@
 						:aria-label="$t('gallery.menus.download')"
 						@click="
 							() => {
-								isDownloadOpen = !isDownloadOpen;
+								is_download_photo_visible = !is_download_photo_visible;
 							}
 						"
 					/>
@@ -158,12 +158,13 @@
 		</template>
 	</UHeader>
 	<!-- </UDashboardNavbar> -->
-	<DownloadPhoto v-model:open="isDownloadOpen" />
+	<!-- Also opened by the photo's right-click menu (PhotoPanel), hence the shared flag. -->
+	<DownloadPhoto v-model:open="is_download_photo_visible" />
 	<ShareDialog v-model:open="isShareOpen" :title="photoStore.photo?.title ?? ''" />
 	<ShareCard v-model:open="isPhotoShareCardOpen" :title="photoStore.photo?.title ?? ''" :license="photoStore.photo?.preformatted.license" />
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 import DownloadPhoto from "@/v8/components/modals/DownloadPhoto.vue";
 import ShareCard from "@/v8/components/modals/ShareCard.vue";
 import ShareDialog from "@/v8/components/modals/ShareDialog.vue";
@@ -196,8 +197,9 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const userStore = useUserStore();
 const togglableStore = useTogglablesStateStore();
-const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active } = storeToRefs(togglableStore);
-const isDownloadOpen = ref(false);
+const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active, is_download_photo_visible } = storeToRefs(togglableStore);
+// The download flag is shared (right-click menu): a dialog left open must not outlive the photo.
+onUnmounted(() => (is_download_photo_visible.value = false));
 const isShareOpen = ref(false);
 const isPhotoShareCardOpen = ref(false);
 const lycheeStore = useLycheeStateStore();

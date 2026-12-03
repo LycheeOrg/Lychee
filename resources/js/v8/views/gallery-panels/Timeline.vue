@@ -93,6 +93,7 @@
 				@rotate-photo-c-c-w="rotatePhotoCCW"
 				@set-album-header="setAlbumHeader"
 				@toggle-highlight="toggleHighlight"
+				@toggle-copy="toggleCopy"
 				@toggle-move="toggleMove"
 				:can-delete="false"
 				@go-back="goBack"
