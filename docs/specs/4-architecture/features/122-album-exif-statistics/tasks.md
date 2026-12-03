@@ -33,14 +33,14 @@ _Last updated: 2026-11-30_
   - `vp check --fix resources/js/lychee.d.ts` (the generator's formatting differs from the committed file)
 
 - [x] T-122-05 – Drawer test, failing (S-122-15).  
-  _Intent:_ rewrite `resources/js/v8/components/drawers/AlbumStatistics.test.ts` against a mocked `PhotoChildrenV3Service.getStatistics()`.  
+  _Intent:_ rewrite `resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts` against a mocked `PhotoChildrenV3Service.getStatistics()`.  
   _Verification commands:_  
-  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts` (expected red)
+  - `vp test run resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts` (expected red)
 
 - [x] T-122-06 – v8 drawer and service call (FR-122-07, FR-122-08, N-122-02, S-122-15).  
   _Intent:_ `PhotoChildrenV3Service.getStatistics()`; drawer fetches on open, shows five tables; remove the earlier `loadPhotoDetails()` attempt.  
   _Verification commands:_  
-  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
+  - `vp test run resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
@@ -49,12 +49,12 @@ _Last updated: 2026-11-30_
 - [x] T-122-08 – Drawer tests for stale and out-of-order results, failing (S-122-16, S-122-17).  
   _Intent:_ PR #5032 review: reopening hides the previous results; responses of an earlier opening are ignored.  
   _Verification commands:_  
-  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts` (expected red)
+  - `vp test run resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts` (expected red)
 
 - [x] T-122-09 – Drawer clears results on each load and drops responses of earlier loads (FR-122-07, S-122-16, S-122-17).  
   _Verification commands:_  
-  - `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
-  - `vp check --fix resources/js/v8/components/drawers/AlbumStatistics.vue resources/js/v8/components/drawers/AlbumStatistics.test.ts`  
+  - `vp test run resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts`  
+  - `vp check --fix resources/js/v8/components/drawers/AlbumStatistics.vue resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts`  
   - `vp run typecheck`
 
 - [x] T-122-10 – Load the album without its default eager loads (NFR-122-01).  

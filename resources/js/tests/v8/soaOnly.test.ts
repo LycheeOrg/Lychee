@@ -14,10 +14,7 @@ import { describe, expect, it } from "vite-plus/test";
  */
 const FORBIDDEN = ["is_struct_of_array_enabled", "isTimelineSoaActive", "isSearchSoaActive", "isMapSoaActive", "isFlowSoaActive"];
 
-const sources = import.meta.glob(["./**/*.ts", "./**/*.vue", "!./**/*.test.ts"], { query: "?raw", import: "default", eager: true }) as Record<
-	string,
-	string
->;
+const sources = import.meta.glob(["@/v8/**/*.ts", "@/v8/**/*.vue"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 describe("v8 sources", () => {
 	it("are read", () => {

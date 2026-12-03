@@ -76,7 +76,7 @@ Divergences: none new. Found during the increment: `AlbumThumbPanel.vue` (smart,
    - _Commands:_ `php artisan test --filter=AlbumThumbMinWidthConfigTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp run typecheck`.
 2. **I2 – Minimum-width tile rule** (FR-110-01, FR-110-03, S-110-01 … 03, 13, 14)
    - _Steps:_ `albumTileWidth.test.ts` (red) → `computeAlbumTileGeometry(viewportWidth, containerWidth, breakpoint, perRowMobile, minWidth)` → remove `TILE_WIDTH_FORMULA` → `useAlbumTileWidth` reads `album_thumb_min_width`.
-   - _Commands:_ `vp test resources/js/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`.
+   - _Commands:_ `vp test resources/js/tests/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`.
 3. **I3 – Cover variant by density** (FR-110-12, S-110-15)
    - _Steps:_ guard test (red) → drop `type="small"` on the 3 cover `Thumb`s of `AlbumThumbVirtual.vue`.
 4. **I4 – Pure helpers** (DO-110-02, DO-110-03, FR-110-05, FR-110-07, FR-110-09, NFR-110-01, NFR-110-03)

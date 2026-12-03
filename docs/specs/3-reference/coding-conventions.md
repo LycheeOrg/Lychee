@@ -314,6 +314,8 @@ The frontend has two trees. **v8** is everything under `resources/js/v8/`. **v7*
 
 - **v3 feature tests:** Tests in `tests/Feature_v3/` directory must extend from `Tests\Feature_v3\Base\BaseApiWithDataTest`.
 
+- **Frontend unit tests:** Vitest files (`*.test.ts`, run with `vp test`) live in `resources/js/tests/`, a tree mirroring `resources/js/`: the test of `resources/js/v8/utils/takenRange.ts` is `resources/js/tests/v8/utils/takenRange.test.ts`. Import the code under test through the `@/` alias (`@/v8/utils/takenRange`), `vi.mock()` and `?raw` paths included. Vitest only runs files under `resources/js/tests/` (`test.include` in `vite.config.ts`), so a test placed next to its module is silently skipped.
+
 ### Database Testing
 
 - **No mocking:** Do not mock the database in tests.
@@ -375,4 +377,4 @@ Before committing frontend changes:
 
 ---
 
-*Last updated: September 27, 2026*
+*Last updated: December 3, 2026*

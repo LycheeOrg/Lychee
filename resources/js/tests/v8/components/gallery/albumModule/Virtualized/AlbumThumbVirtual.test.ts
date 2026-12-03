@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import source from "./AlbumThumbVirtual.vue?raw";
+import source from "@/v8/components/gallery/albumModule/Virtualized/AlbumThumbVirtual.vue?raw";
 
 /**
  * Feature 110 (FR-110-12, ADR-110-01): album tile covers do not pin a size

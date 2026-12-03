@@ -138,7 +138,7 @@ Layers: one config migration (6 configs), `InitConfig` + `LycheeState`, v8 front
 - **Models / Actions:** none.
 - **REST API (v2/v3):** `tests/Feature_v3/PanZoom/PanZoomConfigTest` asserts `InitConfig` returns the six configs with their defaults and after changing them, that invalid values are rejected, and that `GET /api/v2/Settings` lists them only with `features.v8` on — S-078-01.
 - **Artisan commands:** none.
-- **Frontend (v8):** the pure helpers in `panZoom.ts` are kept small and typed; `npm run check` + eslint must pass. S-078-02..25 are verified manually in a browser on desktop (mouse + trackpad) and on a touch device. `resources/js/v8/composables/usePanZoom.test.ts` (Vitest, `vp test`, available since Feature 097) covers the `touchmove` cancelling of FR-078-15 / S-078-26; the fling itself only shows on a real Android device.
+- **Frontend (v8):** the pure helpers in `panZoom.ts` are kept small and typed; `npm run check` + eslint must pass. S-078-02..25 are verified manually in a browser on desktop (mouse + trackpad) and on a touch device. `resources/js/tests/v8/composables/usePanZoom.test.ts` (Vitest, `vp test`, available since Feature 097) covers the `touchmove` cancelling of FR-078-15 / S-078-26; the fling itself only shows on a real Android device.
 - **Docs/Contracts:** regenerated TypeScript types (`php artisan typescript:transform`) for `InitConfig` and `PhotoClickAction`.
 
 ## Interface & Contract Catalogue

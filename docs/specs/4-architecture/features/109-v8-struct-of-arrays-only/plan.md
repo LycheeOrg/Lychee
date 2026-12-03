@@ -68,8 +68,8 @@ _Run 2026-11-07, agent; owner acknowledgement pending._
    - _Commands:_ `php artisan test --filter=AdminSetupTest`, `--filter=ToAdminSetterTest`, `--filter=MetaTest`, `--filter=UpTest`, php-cs-fixer, phpstan.
    - _Exit:_ no `nuxt_ui` / `NUXT_UI` left outside ADRs and session logs.
 3. **I3 – Guard test** (FR-109-02)
-   - _Steps:_ Vitest `resources/js/v8/soaOnly.test.ts` reads every `resources/js/v8/**/*.{ts,vue}` through `import.meta.glob(..., { query: "?raw" })` and fails on `is_struct_of_array_enabled`, `isTimelineSoaActive`, `isSearchSoaActive`, `isMapSoaActive`, `isFlowSoaActive`; it lists offending files. Red until I6.
-   - _Commands:_ `vp test run resources/js/v8/soaOnly.test.ts`.
+   - _Steps:_ Vitest `resources/js/tests/v8/soaOnly.test.ts` reads every `resources/js/v8/**/*.{ts,vue}` through `import.meta.glob(..., { query: "?raw" })` and fails on `is_struct_of_array_enabled`, `isTimelineSoaActive`, `isSearchSoaActive`, `isMapSoaActive`, `isFlowSoaActive`; it lists offending files. Red until I6.
+   - _Commands:_ `vp test run resources/js/tests/v8/soaOnly.test.ts`.
 4. **I4 – Albums, album panel and small readers** (FR-109-01, FR-109-02)
    - _Steps:_ `views/gallery-panels/Albums.vue`, `components/gallery/albumModule/AlbumPanel.vue` (flag reads only; `isPhotoSoaActive` stays), `composables/album/albumTileWidth.ts`, `components/forms/album/SearchTargetAlbum.vue`, `components/drawers/LiveMetrics.vue`, `views/admin/Maintenance.vue`.
    - _Commands:_ `vp run typecheck`, `vp check <files>`, guard test (fewer offenders).
@@ -86,15 +86,15 @@ _Run 2026-11-07, agent; owner acknowledgement pending._
    - _Steps:_ knowledge map, roadmap row + backlog rows (N-109-03), release-note line; scratch instance with only `V8_ENABLED=true` (S-109-01, S-109-02) and with `V8_ENABLED=false` (S-109-03); drift gate.
 
 9. **I9 – Flow card header parity** (FR-109-07; S-109-09 … 11; Q-109-05 A)
-   - _Steps:_ (tests first) `resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts`: mount with a Pinia store holding one loaded preview photo, `<Thumb>` stubbed; `fit` renders a blurred background copy plus an `object-contain` foreground, `cover` one `object-cover` photo, "show more" drops the fixed header height → red. Then `AlbumCardV3.vue`.
-   - _Commands:_ `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts`, `vp run typecheck`, scoped `vp check`.
+   - _Steps:_ (tests first) `resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts`: mount with a Pinia store holding one loaded preview photo, `<Thumb>` stubbed; `fit` renders a blurred background copy plus an `object-contain` foreground, `cover` one `object-cover` photo, "show more" drops the fixed header height → red. Then `AlbumCardV3.vue`.
+   - _Commands:_ `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts`, `vp run typecheck`, scoped `vp check`.
 10. **I10 – Map opens fitted to its content** (FR-109-08; S-109-12, S-109-13; Q-109-05 A)
-   - _Steps:_ (tests first) `resources/js/v8/utils/mapContentBounds.test.ts` for a pure helper (points → padded `[[south, west], [north, east]]` or `undefined`; v2's 10 % rule; single point; empty) and the point extraction from a bucket/photo response → red. Then the helper, and `Map.vue`: album map fetches `MapV3Service.getAlbumPoints()`; gallery map uses the first world fetch; tracks extend the bounds when the album has no point; fit once.
-   - _Commands:_ `vp test run resources/js/v8/utils/mapContentBounds.test.ts`, `vp run typecheck`, scoped `vp check`.
+   - _Steps:_ (tests first) `resources/js/tests/v8/utils/mapContentBounds.test.ts` for a pure helper (points → padded `[[south, west], [north, east]]` or `undefined`; v2's 10 % rule; single point; empty) and the point extraction from a bucket/photo response → red. Then the helper, and `Map.vue`: album map fetches `MapV3Service.getAlbumPoints()`; gallery map uses the first world fetch; tracks extend the bounds when the album has no point; fit once.
+   - _Commands:_ `vp test run resources/js/tests/v8/utils/mapContentBounds.test.ts`, `vp run typecheck`, scoped `vp check`.
 
 11. **I11 – Flow top-images grid** (FR-109-09; S-109-14 … 16; Q-109-07 A)
    - _Steps:_ (tests first) `AlbumCardV3.test.ts` cases: header off with 8 photos (5 thumbs, "+N", wrap, no carousel), with 3 photos (one row, no "+N"), click emits the photo, skeleton while loading → red. Then `AlbumCardV3.vue`.
-   - _Commands:_ `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts`, `vp run typecheck`, scoped `vp check`; browser check with `flow_image_header_enabled = 0`.
+   - _Commands:_ `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts`, `vp run typecheck`, scoped `vp check`; browser check with `flow_image_header_enabled = 0`.
 
 ## Scenario Tracking
 

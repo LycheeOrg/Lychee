@@ -43,7 +43,7 @@ After I4: table FR-097-* → file → evidence (unit test or browser scenario) u
 1. **I1 – Spec, plan, tasks, open questions** (this document set)
    - _Exit:_ analysis gate below.
 2. **I2 – Vitest wiring and failing tests** (NFR-097-03; S-097-01, 02, 03, 04, 07)
-   - _Steps:_ `test` block in `vite.config.ts` (`include: resources/js/**/*.test.ts`, `environment: jsdom`); `resources/js/composables/album/openAlbumInNewTab.test.ts` (route mapping, `window.open` arguments); `resources/js/v8/composables/contextMenus/contextMenu.test.ts` and `resources/js/composables/contextMenus/contextMenu.test.ts` (first entry, divider, guest, multi-selection, callback). Confirm they fail (missing module, missing entry).
+   - _Steps:_ `test` block in `vite.config.ts` (`include: resources/js/**/*.test.ts`, `environment: jsdom`); `resources/js/tests/composables/album/openAlbumInNewTab.test.ts` (route mapping, `window.open` arguments); `resources/js/tests/v8/composables/contextMenus/contextMenu.test.ts` and `resources/js/tests/composables/contextMenus/contextMenu.test.ts` (first entry, divider, guest, multi-selection, callback). Confirm they fail (missing module, missing entry).
    - _Commands:_ `vp test`.
 3. **I3 – Helper, composables, labels** (FR-097-01 … 03, NFR-097-02)
    - _Steps:_ `openAlbumInNewTab.ts` (`albumHref`, `openInNewTab`, license header, v7 style: function declarations); both `albumMenu()` return `[open, divider(hasAccessible(actions)), ...actions]`; `'open_in_new_tab'` after `'merge_all'` in 23 `gallery.php` files.
