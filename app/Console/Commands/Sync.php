@@ -62,7 +62,7 @@ class Sync extends Command
 	protected $description = 'Sync files and directories to Lychee. Directories are imported as albums; individual files are imported directly.';
 
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 		// Fill signature with default values from user configuration
 		try {

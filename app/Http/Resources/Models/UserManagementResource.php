@@ -23,6 +23,7 @@ class UserManagementResource extends Data
 	public bool $may_upload;
 	public bool $may_share;
 	public bool $may_edit;
+	public bool $may_use_mcp;
 	public bool $may_edit_own_settings;
 	public bool $is_owner;
 
@@ -50,6 +51,7 @@ class UserManagementResource extends Data
 		$this->may_upload = $user->may_upload || $user->may_administrate;
 		$this->may_share = $user->may_share || $user->may_administrate;
 		$this->may_edit = $user->may_edit || $user->may_administrate;
+		$this->may_use_mcp = $user->may_use_mcp || $user->may_administrate;
 		$this->may_edit_own_settings = $user->may_edit_own_settings || $user->may_administrate;
 		$this->upload_trust_level = $user->upload_trust_level;
 		$this->server_path = $user->server_path;

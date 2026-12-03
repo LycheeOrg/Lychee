@@ -41,7 +41,7 @@ class UserManagementController extends Controller
 	public function list(ManagmentListUsersRequest $request, Spaces $spaces): Collection
 	{
 		/** @var Collection<int,User> $users */
-		$users = User::select(['id', 'username', 'may_administrate', 'may_upload', 'may_share', 'may_edit', 'may_edit_own_settings', 'quota_kb', 'description', 'note', 'upload_trust_level', 'server_path'])->orderBy('id', 'asc')->get();
+		$users = User::select(['id', 'username', 'may_administrate', 'may_upload', 'may_share', 'may_edit', 'may_use_mcp', 'may_edit_own_settings', 'quota_kb', 'description', 'note', 'upload_trust_level', 'server_path'])->orderBy('id', 'asc')->get();
 		$spaces_per_user = $spaces->getFullSpacePerUser();
 		$zipped = $users->zip($spaces_per_user);
 
@@ -67,6 +67,7 @@ class UserManagementController extends Controller
 			server_path: $request->server_path,
 			may_share: $request->may_share,
 			may_edit: $request->may_edit,
+			may_use_mcp: $request->may_use_mcp,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
@@ -105,6 +106,7 @@ class UserManagementController extends Controller
 			server_path: $request->server_path,
 			may_share: $request->may_share,
 			may_edit: $request->may_edit,
+			may_use_mcp: $request->may_use_mcp,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);

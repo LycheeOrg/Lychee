@@ -21,7 +21,7 @@ class PositionData
 {
 	public function __construct(
 		protected PhotoQueryPolicy $photo_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

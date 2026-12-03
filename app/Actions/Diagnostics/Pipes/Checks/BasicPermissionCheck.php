@@ -67,7 +67,7 @@ class BasicPermissionCheck implements DiagnosticPipe
 	protected array $anonymizePaths = [];
 
 	public function __construct(
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

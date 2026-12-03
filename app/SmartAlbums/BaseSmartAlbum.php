@@ -67,7 +67,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	protected ?LengthAwarePaginator $photos = null;
 	protected \Closure $smart_photo_condition;
 	protected AccessPermission|null $public_permissions;
-	protected ConfigManager $config_manager;
+	protected readonly ConfigManager $config_manager;
 
 	/**
 	 * @throws ConfigurationKeyMissingException

@@ -121,6 +121,7 @@ class RequestAttribute
 	public const MAY_UPLOAD_ATTRIBUTE = 'may_upload';
 	public const MAY_SHARE_ATTRIBUTE = 'may_share';
 	public const MAY_EDIT_ATTRIBUTE = 'may_edit';
+	public const MAY_USE_MCP_ATTRIBUTE = 'may_use_mcp';
 	public const MAY_EDIT_OWN_SETTINGS_ATTRIBUTE = 'may_edit_own_settings';
 	public const MAY_ADMINISTRATE = 'may_administrate';
 	public const UPLOAD_TRUST_LEVEL_ATTRIBUTE = 'upload_trust_level';

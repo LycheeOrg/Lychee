@@ -44,7 +44,7 @@ class Generate
 	public function __construct(
 		protected PhotoQueryPolicy $photo_query_policy,
 		protected AlbumQueryPolicy $album_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly UrlGenerator $url_generator,
 		protected readonly ResolvesPhotoGrants $resolves_photo_grants,
 		protected readonly FileExtensionService $file_extension_service,

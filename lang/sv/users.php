@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'När markerat kan användaren ändra sin profil (användarnamn, lösenord).',
     'share_rights' => 'När vald kan användaren dela sina album med andra användare och göra dem offentliga.',
     'content_rights' => 'När vald kan användaren redigera, flytta och ta bort sitt eget innehåll.',
+    'mcp_rights' => 'När markerat kan användaren ansluta AI-assistenter via MCP-servern.',
     'upload_trust_level' => 'Förtroendenivå för uppladdning — styr om uppladdningar blir offentliga direkt.',
 
     'quota' => 'När angivet har användaren en lagringskvot för bilder (i kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Användaren kan ändra sin profil (användarnamn, lösenord).',
         'share_rights' => 'Användaren kan dela sina album.',
         'content_rights' => 'Användaren kan redigera, flytta och ta bort sitt eget innehåll.',
+        'mcp_rights' => 'Användaren kan använda MCP-servern (AI-assistenter).',
         'admin_rights' => 'Användaren har administratörsrättigheter.',
         'upload_trust_level' => 'Förtroendenivå för uppladdning',
         'upload_trust_level_check' => 'Kontrollera – uppladdningar måste godkännas av en administratör innan de blir offentliga.',

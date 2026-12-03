@@ -45,7 +45,7 @@ class Top
 	public function __construct(
 		private AlbumFactory $album_factory,
 		private AlbumQueryPolicy $album_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly ManagedCacheService $managed_cache_service,
 		protected readonly CacheKeyProvider $cache_key_provider,
 	) {

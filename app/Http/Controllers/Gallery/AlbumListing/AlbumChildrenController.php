@@ -53,7 +53,7 @@ class AlbumChildrenController extends Controller
 		protected AlbumRepository $album_repository,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected QueryChildrenForAlbum $query_children_for_album,
 		protected QueryChildrenForTag $query_children_for_tag,
 		protected QueryChildrenForPerson $query_children_for_person,

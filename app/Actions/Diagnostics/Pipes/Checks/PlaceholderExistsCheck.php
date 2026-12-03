@@ -26,6 +26,11 @@ class PlaceholderExistsCheck implements DiagnosticPipe
 	public const INFO_MSG_UNENCODED = 'Found %d placeholder images that have not been encoded.';
 	public const INFO_LINE_UNENCODED = 'You can use `php artisan lychee:encode_placeholders %d` to encode them.';
 
+	public function __construct(
+		private readonly SizeVariantDimensionHelpers $sv_helpers,
+	) {
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -37,8 +42,7 @@ class PlaceholderExistsCheck implements DiagnosticPipe
 			// @codeCoverageIgnoreEnd
 		}
 
-		$sv_helpers = new SizeVariantDimensionHelpers();
-		if (!$sv_helpers->isEnabledByConfiguration(SizeVariantType::PLACEHOLDER)) {
+		if (!$this->sv_helpers->isEnabledByConfiguration(SizeVariantType::PLACEHOLDER)) {
 			// @codeCoverageIgnoreStart
 			return $next($data);
 			// @codeCoverageIgnoreEnd

@@ -41,6 +41,7 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 	public protected(set) bool $may_upload = false;
 	public protected(set) bool $may_share = false;
 	public protected(set) bool $may_edit = false;
+	public protected(set) bool $may_use_mcp = false;
 	public protected(set) bool $may_edit_own_settings = false;
 	public protected(set) bool $may_administrate = false;
 	public protected(set) UserUploadTrustLevel $upload_trust_level = UserUploadTrustLevel::TRUSTED;
@@ -65,6 +66,7 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 			RequestAttribute::MAY_UPLOAD_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_SHARE_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_EDIT_ATTRIBUTE => 'present|boolean',
+			RequestAttribute::MAY_USE_MCP_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_EDIT_OWN_SETTINGS_ATTRIBUTE => 'present|boolean',
 			RequestAttribute::MAY_ADMINISTRATE => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify())],
 			RequestAttribute::UPLOAD_TRUST_LEVEL_ATTRIBUTE => ['sometimes', new Enum(UserUploadTrustLevel::class)],
@@ -85,6 +87,7 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 		$this->may_upload = static::toBoolean($values[RequestAttribute::MAY_UPLOAD_ATTRIBUTE]);
 		$this->may_share = static::toBoolean($values[RequestAttribute::MAY_SHARE_ATTRIBUTE]);
 		$this->may_edit = static::toBoolean($values[RequestAttribute::MAY_EDIT_ATTRIBUTE]);
+		$this->may_use_mcp = static::toBoolean($values[RequestAttribute::MAY_USE_MCP_ATTRIBUTE]);
 		$this->may_edit_own_settings = static::toBoolean($values[RequestAttribute::MAY_EDIT_OWN_SETTINGS_ATTRIBUTE]);
 		$this->may_administrate = static::toBoolean($values[RequestAttribute::MAY_ADMINISTRATE] ?? false);
 		if (array_key_exists(RequestAttribute::UPLOAD_TRUST_LEVEL_ATTRIBUTE, $values)) {

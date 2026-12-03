@@ -63,7 +63,7 @@ class OrderService
 {
 	public function __construct(
 		private PurchasableService $purchasable_service,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

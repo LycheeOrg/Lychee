@@ -56,6 +56,15 @@ return [
         'warning' => 'Dieses Token wird nicht nochmal angezeigt. Kopieren Sie ihn und bewahren Sie ihn an einem sicheren Ort auf.',
         'reset' => 'Token zurücksetzen',
         'create' => 'Einen neuen Sicherheitsschlüssel erstellen',
+        'mcp' => [
+            'title' => 'MCP-Server',
+            'description' => 'Verbinden Sie KI-Assistenten (Claude Code, Cursor, VS Code…) mit dieser URL und Ihrem API-Token.',
+            'url' => 'URL des MCP-Servers',
+            'config' => 'Client-Konfiguration',
+            'no_token' => 'Erstellen Sie zuerst ein Token: Die Konfiguration benötigt es.',
+            'copy' => 'Kopieren',
+            'copied' => 'In die Zwischenablage kopiert.',
+        ],
     ],
     'oauth' => [
         'header' => 'Authentifizierung',

@@ -25,7 +25,7 @@ class CheckUpdateAvailability
 	public function __construct(
 		private FileVersion $file_version,
 		private GitHubVersion $github_version,
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

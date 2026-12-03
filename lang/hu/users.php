@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Ha be van jelölve, a felhasználó módosíthatja a profilját (felhasználónév, jelszó).',
     'share_rights' => 'Ha be van jelölve, a felhasználó megoszthatja az albumait más felhasználókkal, és nyilvánossá teheti őket.',
     'content_rights' => 'Ha be van jelölve, a felhasználó szerkesztheti, áthelyezheti és törölheti a saját tartalmát.',
+    'mcp_rights' => 'Ha be van jelölve, a felhasználó AI-asszisztenseket csatlakoztathat az MCP-szerveren keresztül.',
     'upload_trust_level' => 'Feltöltési bizalmi szint – meghatározza, hogy a feltöltések azonnal nyilvánosak-e.',
 
     'quota' => 'Ha be van állítva, a felhasználónak tárhelykvótája van a képekhez (kB-ban).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'A felhasználó módosíthatja a profilját (felhasználónév, jelszó).',
         'share_rights' => 'A felhasználó megoszthatja az albumait.',
         'content_rights' => 'A felhasználó szerkesztheti, áthelyezheti és törölheti a saját tartalmát.',
+        'mcp_rights' => 'A felhasználó használhatja az MCP-szervert (AI-asszisztensek).',
         'admin_rights' => 'A felhasználó rendszergazdai jogokkal rendelkezik.',
         'upload_trust_level' => 'Feltöltési bizalmi szint',
         'upload_trust_level_check' => 'Ellenőrzés – a feltöltések nyilvánossá válásához rendszergazdai jóváhagyás szükséges.',

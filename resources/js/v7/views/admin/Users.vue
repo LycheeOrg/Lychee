@@ -28,6 +28,7 @@
 								<span v-tooltip.top="$t('users.upload_rights')" class="w-full text-center"><i class="pi pi-upload" /></span>
 								<span v-tooltip.top="$t('users.share_rights')" class="w-full text-center"><i class="pi pi-share-alt" /></span>
 								<span v-tooltip.top="$t('users.content_rights')" class="w-full text-center"><i class="pi pi-pencil" /></span>
+								<span v-tooltip.top="$t('users.mcp_rights')" class="w-full text-center"><i class="pi pi-microchip-ai" /></span>
 								<span v-tooltip.top="$t('users.edit_rights')" class="w-full text-center">
 									<i class="pi pi-lock-open" />
 								</span>
@@ -69,6 +70,10 @@
 						<li class="ltr:ml-2 rtl:mr-2 pt-2 flex items-start gap-x-4">
 							<i class="pi pi-pencil"></i>
 							<span>{{ $t("users.content_rights") }}</span>
+						</li>
+						<li class="ltr:ml-2 rtl:mr-2 pt-2 flex items-start gap-x-4">
+							<i class="pi pi-microchip-ai"></i>
+							<span>{{ $t("users.mcp_rights") }}</span>
 						</li>
 						<li class="ltr:ml-2 rtl:mr-2 pt-2 flex items-start gap-x-4">
 							<i class="pi pi-lock-open"></i>

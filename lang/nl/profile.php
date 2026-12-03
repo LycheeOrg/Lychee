@@ -57,6 +57,15 @@ return [
         'warning' => 'Dit token wordt niet opnieuw weergegeven. Kopieer het en bewaar het op een veilige plaats.',
         'reset' => 'Token opnieuw instellen',
         'create' => 'Nieuw token aanmaken',
+        'mcp' => [
+            'title' => 'MCP-server',
+            'description' => 'Verbind AI-assistenten (Claude Code, Cursor, VS Code…) met deze URL en uw API-token.',
+            'url' => 'URL van de MCP-server',
+            'config' => 'Clientconfiguratie',
+            'no_token' => 'Maak eerst een token aan: de configuratie heeft het nodig.',
+            'copy' => 'Kopiëren',
+            'copied' => 'Gekopieerd naar het klembord.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

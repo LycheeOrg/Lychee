@@ -129,11 +129,10 @@ class FileExtensionService
 
 	/** @var string[] the accepted raw file extensions minus supported extensions */
 	protected array $cached_accepted_raw_file_extensions = [];
-	private ConfigManager $config_manager;
 
-	public function __construct()
-	{
-		$this->config_manager = app(ConfigManager::class);
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
 	}
 
 	/**

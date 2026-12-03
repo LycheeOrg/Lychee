@@ -23,6 +23,7 @@
 					:label="$t('users.create_edit.content_rights')"
 					:ui="{ label: 'text-muted' }"
 				/>
+				<UCheckbox v-model="may_use_mcp" class="w-full" :label="$t('users.create_edit.mcp_rights')" :ui="{ label: 'text-muted' }" />
 				<UCheckbox
 					v-model="may_edit_own_settings"
 					class="w-full"
@@ -157,6 +158,7 @@ const may_administrate = ref(props.user?.may_administrate ?? false);
 const may_upload = ref(props.user?.may_upload ?? false);
 const may_share = ref(props.user?.may_share ?? false);
 const may_edit = ref(props.user?.may_edit ?? false);
+const may_use_mcp = ref(props.user?.may_use_mcp ?? false);
 
 // Upload implies share and edit (Feature 118, FR-118-22): while upload is ticked both
 // show ticked and locked; unticking upload shows their own values again.
@@ -227,6 +229,7 @@ function createUser() {
 		may_upload: may_upload.value,
 		may_share: may_share.value,
 		may_edit: may_edit.value,
+		may_use_mcp: may_use_mcp.value,
 		upload_trust_level: upload_trust_level.value,
 		has_quota: is_se_enabled ? has_quota.value : undefined,
 		quota_kb: is_se_enabled ? parseInt(quota_kb.value) : undefined,
@@ -239,6 +242,7 @@ function createUser() {
 			may_upload.value = false;
 			may_share.value = false;
 			may_edit.value = false;
+			may_use_mcp.value = false;
 			may_administrate.value = false;
 			may_edit_own_settings.value = false;
 			username.value = undefined;
@@ -270,6 +274,7 @@ function editUser() {
 		may_upload: may_upload.value,
 		may_share: may_share.value,
 		may_edit: may_edit.value,
+		may_use_mcp: may_use_mcp.value,
 		upload_trust_level: upload_trust_level.value,
 		has_quota: is_se_enabled ? has_quota.value : undefined,
 		quota_kb: is_se_enabled ? parseInt(quota_kb.value) : undefined,
@@ -282,6 +287,7 @@ function editUser() {
 			may_upload.value = false;
 			may_share.value = false;
 			may_edit.value = false;
+			may_use_mcp.value = false;
 			may_administrate.value = false;
 			may_edit_own_settings.value = false;
 			username.value = undefined;
@@ -306,6 +312,7 @@ watch(
 		may_upload.value = newUser?.may_upload ?? false;
 		may_share.value = newUser?.may_share ?? false;
 		may_edit.value = newUser?.may_edit ?? false;
+		may_use_mcp.value = newUser?.may_use_mcp ?? false;
 		has_quota.value = newUser?.quota_kb !== undefined && newUser?.quota_kb !== null;
 		quota_kb.value = newUser?.quota_kb?.toString() ?? "0";
 		upload_trust_level.value = newUser?.upload_trust_level ?? "trusted";

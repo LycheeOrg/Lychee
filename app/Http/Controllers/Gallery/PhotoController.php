@@ -12,13 +12,15 @@ use App\Actions\Import\FromUrl;
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\MoveOrDuplicate;
 use App\Actions\Photo\Rating;
+use App\Actions\Photo\Rename;
 use App\Actions\Photo\ResolveUploadStatuses;
 use App\Actions\Photo\Rotate;
+use App\Actions\Photo\SetHighlighted;
+use App\Actions\Photo\SetTags;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Enum\SizeVariantType;
-use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
@@ -285,19 +287,9 @@ class PhotoController extends Controller
 	/**
 	 * Set the is-highlighted attribute of the given photos.
 	 */
-	public function highlight(SetPhotosHighlightedRequest $request): void
+	public function highlight(SetPhotosHighlightedRequest $request, SetHighlighted $set_highlighted): void
 	{
-		foreach ($request->photos as $photo) {
-			$photo->is_highlighted = $request->is_highlighted;
-			$photo->save();
-
-			// is_highlighted is a bucket-relevant column - recompute every
-			// album this photo is linked into whenever it actually changed.
-			RecomputePhotoBucketsJob::dispatchIf($photo->wasChanged('is_highlighted'), $photo->id);
-		}
-		$photo_ids = $request->photos->map(fn (Photo $photo) => $photo->id)->all();
-
-		PhotoHighlightToggled::dispatch($photo_ids);
+		$set_highlighted->do($request->photos, $request->is_highlighted);
 	}
 
 	/**
@@ -320,12 +312,6 @@ class PhotoController extends Controller
 			$user,
 			$request->rating
 		);
-
-		// Only the photo owner's own rating gets embedded into the file —
-		// EXIF/XMP has room for exactly one "Rating" value, and only the
-		// owner's opinion is authoritative for what gets embedded.
-		$shoud_dispatch = $user->id === $photo->owner_id && $request->configs()->getValueAsBool('embed_metadata_in_files_enabled');
-		EmbedMetadataJob::dispatchIf($shoud_dispatch, $photo);
 
 		return new PhotoResource(
 			photo: $photo,
@@ -389,57 +375,17 @@ class PhotoController extends Controller
 	/**
 	 * Rename a photo.
 	 */
-	public function rename(RenamePhotoRequest $request): void
+	public function rename(RenamePhotoRequest $request, Rename $rename): void
 	{
-		$photo = $request->photo;
-		$photo->title = $request->title;
-		$title_split = TitleSplitter::split($photo->title);
-		$photo->title_base = $title_split->base;
-		$photo->title_index = $title_split->index;
-		$photo->title_date_key = BucketKeys::titleDateKey($photo->title);
-		$photo->save();
-
-		// title/title_base are bucket-relevant columns - recompute every
-		// album this photo is linked into whenever either actually changed.
-		RecomputePhotoBucketsJob::dispatchIf($photo->wasChanged(['title', 'title_base']), $photo->id);
+		$rename->do($request->photo, $request->title);
 	}
 
 	/**
 	 * Set the tags of a photo.
 	 */
-	public function tags(SetPhotosTagsRequest $request): void
+	public function tags(SetPhotosTagsRequest $request, SetTags $set_tags): void
 	{
-		$tags = $request->tags;
-		$photos = $request->photos;
-		$photo_ids = $photos->pluck('id');
-
-		// Fetch existing tags
-		$existing_tags = Tag::from($tags);
-
-		// Captured before the mutation below - PhotoTagsChanged::$tag_ids
-		// must carry the union of old and new tag IDs (a tag removed by
-		// `shall_override` is otherwise unrecoverable once the delete below
-		// has run), mirroring PhotoPersonsChanged::$person_ids exactly.
-		$old_tag_ids = DB::table('photos_tags')->whereIn('photo_id', $photo_ids)->distinct()->pluck('tag_id')->all();
-
-		DB::transaction(function () use ($request, $existing_tags, $photo_ids): void {
-			if ($request->shall_override) {
-				// Delete existing associations for those photos ids if we override the tags
-				DB::table('photos_tags')
-					->whereIn('photo_id', $photo_ids)
-					->delete();
-			}
-
-			// Associate the existing tags with the photos
-			$existing_tags->each(function (Tag $tag) use ($photo_ids): void {
-				$tag->photos()->syncWithoutDetaching($photo_ids);
-			});
-		});
-		PhotoTagsChanged::dispatch($photo_ids->all(), array_values(array_unique([...$old_tag_ids, ...$existing_tags->pluck('id')->all()])));
-
-		if ($request->configs()->getValueAsBool('embed_metadata_in_files_enabled')) {
-			$photos->each(fn (Photo $photo) => EmbedMetadataJob::dispatch($photo));
-		}
+		$set_tags->do($request->photos, $request->tags, $request->shall_override);
 	}
 
 	/**

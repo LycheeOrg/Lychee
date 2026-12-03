@@ -21,6 +21,10 @@
       <directory suffix="Test.php">./tests/Feature_v3</directory>
       <exclude>./tests/Feature_v3/Base/BaseApiWithDataTest.php</exclude>
     </testsuite>
+    <testsuite name="Mcp">
+      <directory suffix="Test.php">./tests/Mcp</directory>
+      <exclude>./tests/Mcp/Base/BaseMcpTest.php</exclude>
+    </testsuite>
     <testsuite name="Install">
       <directory suffix="Test.php">./tests/Install</directory>
     </testsuite>

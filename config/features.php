@@ -237,6 +237,19 @@ return [
 	'ai-vision' => (bool) env('AI_VISION_ENABLED', true),
 
 	/*
+	|--------------------------------------------------------------------------
+	| MCP server
+	|--------------------------------------------------------------------------
+	|
+	| Serve a Model Context Protocol server at POST /mcp, so AI assistants can
+	| browse, search and tidy a library with a user's API token. Only admins
+	| and users granted the "use MCP" right can connect. Needs v8 as well (the
+	| tools read through the v3 API). Off by default; the endpoint answers 501
+	| when this flag or v8 is disabled (Feature 125, ADR-125-01).
+	*/
+	'mcp' => (bool) env('MCP_ENABLED', false),
+
+	/*
 	 |--------------------------------------------------------------------------
 	 | White Label
 	 |--------------------------------------------------------------------------

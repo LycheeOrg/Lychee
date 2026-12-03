@@ -29,7 +29,7 @@ use function Safe\fread;
 class RawToJpeg
 {
 	public function __construct(
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

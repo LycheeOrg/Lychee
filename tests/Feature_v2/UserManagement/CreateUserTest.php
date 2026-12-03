@@ -33,6 +33,7 @@ class CreateUserTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => false,
 		]);
 		$this->assertUnauthorized($response);
@@ -43,6 +44,7 @@ class CreateUserTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => false,
 		]);
 		$this->assertForbidden($response);
@@ -56,6 +58,7 @@ class CreateUserTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => false,
 		]);
 		$this->assertConflict($response);
@@ -66,6 +69,7 @@ class CreateUserTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => false,
 		]);
 		$this->assertCreated($response);
@@ -79,6 +83,7 @@ class CreateUserTest extends BaseApiWithDataTest
 				'may_upload' => false,
 				'may_share' => false,
 				'may_edit' => false,
+				'may_use_mcp' => false,
 				'may_edit_own_settings' => false,
 			]);
 	}

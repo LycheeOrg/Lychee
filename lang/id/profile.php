@@ -57,6 +57,15 @@ return [
 		'warning' => 'Token ini tidak akan ditampilkan lagi. Salin dan simpan di tempat yang aman.',
 		'reset' => 'Setel ulang token',
 		'create' => 'Buat token baru',
+		'mcp' => [
+			'title' => 'Server MCP',
+			'description' => 'Hubungkan asisten AI (Claude Code, Cursor, VS Code…) dengan URL ini dan token API Anda.',
+			'url' => 'URL server MCP',
+			'config' => 'Konfigurasi klien',
+			'no_token' => 'Buat token terlebih dahulu: konfigurasi memerlukannya.',
+			'copy' => 'Salin',
+			'copied' => 'Disalin ke papan klip.',
+		],
 	],
 	'oauth' => [
 		'header' => 'OAuth',

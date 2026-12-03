@@ -30,6 +30,7 @@ class CreateUser extends Command
 		'{--may-upload : user may upload} ' .
 		'{--may-share : user may share their albums} ' .
 		'{--may-edit : user may edit, move and delete their own content} ' .
+		'{--may-use-mcp : user may use the MCP server (AI assistants)} ' .
 		'{--may-administrate : user is an admin} ';
 
 	/**
@@ -83,7 +84,8 @@ class CreateUser extends Command
 			server_path: $is_first_user ? '/' : null,
 			// Upload implies both (FR-118-22), enforced by Create.
 			may_share: $this->option('may-share') === true,
-			may_edit: $this->option('may-edit') === true);
+			may_edit: $this->option('may-edit') === true,
+			may_use_mcp: $this->option('may-use-mcp') === true);
 		$user->may_administrate = $may_administrate;
 		$user->save();
 

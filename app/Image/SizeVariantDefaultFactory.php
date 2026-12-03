@@ -41,15 +41,17 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 	protected ImageHandlerInterface $reference_image;
 	protected ?Photo $photo = null;
 	protected ?AbstractSizeVariantNamingStrategy $naming_strategy = null;
-	protected ?SizeVariantDimensionHelpers $sv_dimension_helpers = null;
+
+	public function __construct(
+		private readonly SizeVariantDimensionHelpers $sv_dimension_helpers,
+	) {
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function init(Photo $photo, ?ImageHandlerInterface $reference_image = null, ?AbstractSizeVariantNamingStrategy $naming_strategy = null): void
 	{
-		$this->sv_dimension_helpers = new SizeVariantDimensionHelpers();
-
 		try {
 			$this->photo = $photo;
 			if ($reference_image !== null && $reference_image->isLoaded()) {

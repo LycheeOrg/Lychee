@@ -27,7 +27,7 @@ class ManagedCacheService
 	public const TAG = 'MC:';
 
 	public function __construct(
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

@@ -48,7 +48,7 @@ class AlbumRootController extends Controller
 	public function __construct(
 		protected AlbumQueryPolicy $album_query_policy,
 		protected AlbumBucketComputer $bucket_computer,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
 	) {

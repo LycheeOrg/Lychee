@@ -57,6 +57,15 @@ return [
         'warning' => 'This token will not be displayed again. Copy it and keep it in a safe place.',
         'reset' => 'Reset the token',
         'create' => 'Create a new token',
+        'mcp' => [
+            'title' => 'MCP server',
+            'description' => 'Connect AI assistants (Claude Code, Cursor, VS Code…) with this URL and your API token.',
+            'url' => 'MCP server URL',
+            'config' => 'Client configuration',
+            'no_token' => 'Create a token first: the configuration needs it.',
+            'copy' => 'Copy',
+            'copied' => 'Copied to clipboard.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

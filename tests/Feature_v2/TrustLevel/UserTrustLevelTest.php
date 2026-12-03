@@ -44,6 +44,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => true,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 			'upload_trust_level' => 'check',
 		]);
@@ -62,6 +63,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => true,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertCreated($response);
@@ -83,6 +85,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => true,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 			'upload_trust_level' => 'check',
 		]);
@@ -108,6 +111,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => true,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 			// No upload_trust_level field → should preserve existing
 		]);
@@ -129,6 +133,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertForbidden($response);
@@ -142,6 +147,7 @@ class UserTrustLevelTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertUnauthorized($response);

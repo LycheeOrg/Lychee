@@ -15,11 +15,9 @@ use App\Repositories\ConfigManager;
 
 class SizeVariantDimensionHelpers
 {
-	protected ConfigManager $config_manager;
-
-	public function __construct()
-	{
-		$this->config_manager = app(ConfigManager::class);
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
 	}
 
 	/**

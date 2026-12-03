@@ -104,6 +104,16 @@ class Kernel extends HttpKernel
 			\Illuminate\Http\Middleware\HandleCors::class,
 		],
 
+		// Feature 125 (ADR-125-01): MCP server, session-less, bearer token only.
+		// The read tools bridge the v3 listing requests, which need v8.
+		'mcp' => [
+			\App\Http\Middleware\ResolveConfigs::class,
+			\App\Http\Middleware\ResolveVerify::class,
+			'installation:complete',
+			'feature:mcp',
+			'feature:v8',
+		],
+
 		// Feature 117 (ADR-117-01): session-less, any Accept header.
 		'sitemap' => [
 			\App\Http\Middleware\ResolveConfigs::class,
@@ -160,6 +170,7 @@ class Kernel extends HttpKernel
 		'resolve_album_slug' => \App\Http\Middleware\ResolveAlbumSlug::class,
 		'legacy_id_redirect' => \App\Http\Middleware\LegacyLocalIdRedirect::class,
 		'feature' => \App\Http\Middleware\FeatureEnabled::class,
+		'mcp_access' => \App\Http\Middleware\McpAccess::class,
 		'rss_feed_meta' => \App\Http\Middleware\SetRssFeedMeta::class,
 	];
 }

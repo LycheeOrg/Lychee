@@ -103,6 +103,7 @@ class ProfileEmailLoginTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => true,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertConflict($response);

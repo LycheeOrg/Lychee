@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Po wybraniu tej opcji użytkownik może zmodyfikować swój profil (nazwa użytkownika, hasło).',
     'share_rights' => 'Po zaznaczeniu użytkownik może udostępniać swoje albumy innym użytkownikom i ustawiać je jako publiczne.',
     'content_rights' => 'Po zaznaczeniu użytkownik może edytować, przenosić i usuwać własne treści.',
+    'mcp_rights' => 'Po zaznaczeniu użytkownik może łączyć asystentów AI przez serwer MCP.',
     'upload_trust_level' => 'Poziom zaufania przesyłania — określa, czy przesłane pliki są od razu publiczne.',
 
     'quota' => 'Po ustawieniu użytkownik ma limit miejsca na zdjęcia (w kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Użytkownik może modyfikować swój profil (nazwa użytkownika, hasło).',
         'share_rights' => 'Użytkownik może udostępniać swoje albumy.',
         'content_rights' => 'Użytkownik może edytować, przenosić i usuwać własne treści.',
+        'mcp_rights' => 'Użytkownik może korzystać z serwera MCP (asystenci AI).',
         'admin_rights' => 'Użytkownik ma uprawnienia administratora.',
         'upload_trust_level' => 'Poziom zaufania przesyłania',
         'upload_trust_level_check' => 'Sprawdzanie – przesłane pliki wymagają zatwierdzenia przez administratora, zanim staną się publiczne.',

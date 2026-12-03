@@ -61,4 +61,19 @@ class CreateUserCommandTest extends AbstractTestCase
 		self::assertSame(['may_upload' => true, 'may_share' => true, 'may_edit' => true], $rights('uploader'));
 		self::assertSame(['may_upload' => false, 'may_share' => false, 'may_edit' => false], $rights('nobody'));
 	}
+
+	/**
+	 * Feature 125 (CLI-125-01): `--may-use-mcp` grants the MCP right, nothing else does.
+	 */
+	public function testMayUseMcpOption(): void
+	{
+		$this->artisan('lychee:create_user', ['username' => 'first', 'password' => 'password'])->assertExitCode(0);
+		$this->artisan('lychee:create_user', ['username' => 'assistant', 'password' => 'password', '--may-use-mcp' => true])->assertExitCode(0);
+		$this->artisan('lychee:create_user', ['username' => 'uploader', 'password' => 'password', '--may-upload' => true])->assertExitCode(0);
+
+		$may_use_mcp = fn (string $name): bool => User::query()->where('username', '=', $name)->firstOrFail()->may_use_mcp;
+		self::assertTrue($may_use_mcp('assistant'));
+		self::assertFalse($may_use_mcp('uploader'));
+		self::assertFalse($may_use_mcp('first'));
+	}
 }

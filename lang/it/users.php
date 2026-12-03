@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Se selezionato, l\'utente può modificare il proprio profilo (nome utente, password).',
     'share_rights' => 'Se selezionato, l\'utente può condividere i propri album con altri utenti e renderli pubblici.',
     'content_rights' => 'Se selezionato, l\'utente può modificare, spostare ed eliminare i propri contenuti.',
+    'mcp_rights' => 'Se selezionato, l’utente può collegare assistenti IA tramite il server MCP.',
     'upload_trust_level' => 'Livello di fiducia per il caricamento — determina se i caricamenti sono subito pubblici.',
 
     'quota' => 'Se impostato, l\'utente ha una quota di spazio per le immagini (in kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'L\'utente può modificare il proprio profilo (nome utente, password).',
         'share_rights' => 'L\'utente può condividere i propri album.',
         'content_rights' => 'L\'utente può modificare, spostare ed eliminare i propri contenuti.',
+        'mcp_rights' => 'L’utente può usare il server MCP (assistenti IA).',
         'admin_rights' => 'L\'utente ha i diritti di amministratore.',
         'upload_trust_level' => 'Livello di fiducia per il caricamento',
         'upload_trust_level_check' => 'Verifica – i caricamenti richiedono l\'approvazione di un amministratore prima di diventare pubblici.',

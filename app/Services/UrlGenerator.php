@@ -22,7 +22,7 @@ use League\Flysystem\AwsS3V3\AwsS3V3Adapter;
 class UrlGenerator
 {
 	public function __construct(
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

@@ -32,7 +32,7 @@ use function Safe\strtotime;
 class QueryLiveMetrics
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly CleanupMetrics $cleanup_metrics,
 	) {
 	}

@@ -42,6 +42,15 @@ return [
         'warning' => 'Ez a token többé nem jelenik meg. Másolja ki, és tárolja biztonságos helyen.',
         'reset' => 'Token visszaállítása',
         'create' => 'Új token létrehozása',
+        'mcp' => [
+            'title' => 'MCP-szerver',
+            'description' => 'Csatlakoztasson AI-asszisztenseket (Claude Code, Cursor, VS Code…) ezzel az URL-lel és az API-tokenjével.',
+            'url' => 'Az MCP-szerver URL-je',
+            'config' => 'Kliens beállítása',
+            'no_token' => 'Először hozzon létre egy tokent: a beállításhoz szükség van rá.',
+            'copy' => 'Másolás',
+            'copied' => 'Vágólapra másolva.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

@@ -9,6 +9,7 @@
 namespace Tests\ImageProcessing\Import;
 
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\CreatesImportTree;
 
@@ -32,7 +33,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 		parent::tearDown();
 	}
 
-	private function browse(User $user, string $directory): \Illuminate\Testing\TestResponse
+	private function browse(User $user, string $directory): TestResponse
 	{
 		return $this->actingAs($user)->getJsonWithData('/Import::browse', ['directory' => $directory]);
 	}
@@ -40,7 +41,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 	/**
 	 * @return string[]
 	 */
-	private function sorted(\Illuminate\Testing\TestResponse $response): array
+	private function sorted(TestResponse $response): array
 	{
 		$content = $response->json();
 		sort($content);
@@ -82,7 +83,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 	{
 		$response = $this->browse($this->admin, 'tests');
 		$this->assertOk($response);
-		self::assertEquals(['..', 'AssistedVision', 'Constants', 'Feature_v2', 'Feature_v3', 'Fixtures', 'ImageProcessing', 'Install', 'Precomputing', 'Samples', 'Support', 'Traits', 'Unit', 'Webshop', 'docker'], $this->sorted($response));
+		self::assertEquals(['..', 'AssistedVision', 'Constants', 'Feature_v2', 'Feature_v3', 'Fixtures', 'ImageProcessing', 'Install', 'Mcp', 'Precomputing', 'Samples', 'Support', 'Traits', 'Unit', 'Webshop', 'docker'], $this->sorted($response));
 	}
 
 	/** S-115-04: links are never listed, even with full access. */

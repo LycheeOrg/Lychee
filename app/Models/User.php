@@ -48,6 +48,7 @@ use function Safe\mb_convert_encoding;
  * @property bool                                                     $may_upload
  * @property bool                                                     $may_share
  * @property bool                                                     $may_edit
+ * @property bool                                                     $may_use_mcp
  * @property bool                                                     $may_edit_own_settings
  * @property int                                                      $quota_kb
  * @property string|null                                              $description
@@ -124,6 +125,7 @@ class User extends Authenticatable
 		'may_upload' => 'boolean',
 		'may_share' => 'boolean',
 		'may_edit' => 'boolean',
+		'may_use_mcp' => 'boolean',
 		'may_edit_own_settings' => 'boolean',
 		'quota_kb' => 'integer',
 		'shared_albums_visibility' => UserSharedAlbumsVisibility::class,
