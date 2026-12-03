@@ -18,12 +18,14 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 /**
  * `set_photo_rating`, as `POST /api/v2/Photo::setRating`. Listed only
  * when ratings are enabled (FR-125-09).
  */
+#[IsDestructive]
 #[IsIdempotent]
 class SetPhotoRatingTool extends BaseTool
 {

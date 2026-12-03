@@ -13,6 +13,7 @@ use App\Enum\SizeVariantType;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\SizeVariantResource;
 use App\Http\Resources\Models\SizeVariantsResouce;
+use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\Tags\PhotoTagResource;
 use App\Http\Resources\V3\AlbumCategoryResource;
 use App\Http\Resources\V3\AlbumDataResource;
@@ -171,7 +172,7 @@ final class Present
 				'make' => $formatted->make,
 				'model' => $formatted->model,
 				'lens' => self::nullIfEmpty($formatted->lens),
-				'iso' => self::nullIfEmpty($formatted->iso),
+				'iso' => self::isoOrNull($formatted->iso),
 				'aperture' => self::nullIfEmpty($formatted->aperture),
 				'shutter' => self::nullIfEmpty($formatted->shutter),
 				'focal' => $formatted->focal,
@@ -221,5 +222,14 @@ final class Present
 	private static function nullIfEmpty(string $value): ?string
 	{
 		return $value === '' ? null : $value;
+	}
+
+	/**
+	 * The ISO label, or null when the photo has no ISO: the formatter turns a
+	 * missing ISO into the bare label (`ISO `, in the request's language).
+	 */
+	private static function isoOrNull(string $iso): ?string
+	{
+		return in_array($iso, ['', PreformattedPhotoData::formatIso(null)], true) ? null : $iso;
 	}
 }

@@ -98,6 +98,44 @@ class McpEndpointTest extends BaseMcpTest
 		self::assertIsArray($response->json('result.tools'));
 	}
 
+	public function testToolsCarryTheirHints(): void
+	{
+		$token = $this->tokenFor($this->userMayUpload1);
+
+		$response = $this->rpc('tools/list', [], $token);
+		$this->assertOk($response);
+
+		$hints = [];
+		foreach ($response->json('result.tools') as $tool) {
+			$annotations = $tool['annotations'] ?? [];
+			unset($annotations['title']);
+			ksort($annotations);
+			$hints[$tool['name']] = $annotations;
+		}
+		ksort($hints);
+
+		$read = ['readOnlyHint' => true];
+		$additive = ['destructiveHint' => false];
+		$overwrite = ['destructiveHint' => true, 'idempotentHint' => true];
+		self::assertSame([
+			'copy_photos' => $additive,
+			'create_album' => $additive,
+			'get_album' => $read,
+			'get_photo' => $read,
+			'get_photo_image' => $read,
+			'list_albums' => $read,
+			// list_people is only listed with AI vision faces on.
+			'list_tags' => $read,
+			'move_photos' => $overwrite,
+			'rename_photo' => $overwrite,
+			'search' => $read,
+			'set_photo_description' => $overwrite,
+			'set_photo_highlighted' => $overwrite,
+			'set_photo_rating' => $overwrite,
+			'set_photo_tags' => $overwrite,
+		], $hints);
+	}
+
 	public function testGetAnswers405(): void
 	{
 		$token = $this->tokenFor($this->userMayUpload1);

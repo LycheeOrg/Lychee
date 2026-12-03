@@ -15,11 +15,13 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 /**
  * `set_photo_description`, with the edit right of `PATCH /api/v2/Photo`.
  */
+#[IsDestructive]
 #[IsIdempotent]
 class SetPhotoDescriptionTool extends BaseTool
 {

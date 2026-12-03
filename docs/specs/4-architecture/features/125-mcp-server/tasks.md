@@ -87,6 +87,11 @@ _Last updated: 2026-11-30_
   _Intent:_ `get_photo_image` skips a size whose file is not on disk; `search` refuses a tag or person `album_id` (the v3 search would ignore it); `copy_photos` requires `album_id` (a copy to the root copies nothing).  
   _Verification commands:_ `php artisan test --filter='McpPhotoImageToolTest|McpSearchToolTest|McpAlbumWriteToolsTest|GetPhotoImagePickTest'` (red, then green); `make phpstan`; php-cs-fixer on the changed files.
 
+### I14 – Live server check follow-up (2026-12-03)
+- [x] T-125-25 – Failing tests then fixes found by checking `https://lychee.test/mcp` (DO-125-01).  
+  _Intent:_ `get_photo` gave `exif.iso` `"ISO "` for a photo with no ISO (the formatter keeps the bare label), now `null`; write tools state `destructiveHint` (false only for the additive `create_album` and `copy_photos`) and `set_photo_tags` and `move_photos` gain `idempotentHint`.  
+  _Verification commands:_ `php artisan test --filter=McpPhotoReadToolsTest` and `--filter=McpEndpointTest` (red, then green); `McpPhotoWriteToolsTest`, `McpAlbumWriteToolsTest`, `BaseToolTest` green; `make phpstan`; `vendor/bin/php-cs-fixer fix`.
+
 ## Notes / TODOs
 - `PhotoEditTest::testEditPhotoAuthorizedOwner` and `…OwnerNullTakenDate` fail locally on a clean tree (timezone), not caused by this feature.
 - Plan names that changed during implementation: `LycheeTool` → `BaseTool` (PHPStan `PrefixAbstractClassRule`), test base `McpTestCase` (now `Tests\Mcp\Base\BaseMcpTest`), extra test classes `McpUserResourceTest`, `GetPhotoImagePickTest`; no `Rate` wrapper, the embed dispatch moved into `Rating`.

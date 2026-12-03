@@ -15,11 +15,13 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 /**
  * `rename_photo`, as `PATCH /api/v2/Photo::rename`.
  */
+#[IsDestructive]
 #[IsIdempotent]
 class RenamePhotoTool extends BaseTool
 {

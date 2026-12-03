@@ -16,10 +16,14 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 /**
  * `move_photos`, as `POST /api/v2/Photo::move`.
  */
+#[IsDestructive]
+#[IsIdempotent]
 class MovePhotosTool extends BaseTool
 {
 	protected string $name = 'move_photos';

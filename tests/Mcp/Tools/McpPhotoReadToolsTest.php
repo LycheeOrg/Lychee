@@ -18,6 +18,7 @@
 
 namespace Tests\Mcp\Tools;
 
+use App\Models\Photo;
 use Tests\Mcp\Base\BaseMcpTest;
 
 /**
@@ -35,6 +36,16 @@ class McpPhotoReadToolsTest extends BaseMcpTest
 		self::assertSame([['id' => $this->album1->id, 'title' => $this->album1->title]], $result['albums']);
 		self::assertNotNull($result['location']);
 		self::assertArrayHasKey('original', $result['size_variants']);
+		self::assertSame('ISO 100', $result['exif']['iso']);
+	}
+
+	public function testMissingIsoIsNull(): void
+	{
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album1)->create(['iso' => null]);
+
+		$result = $this->callToolOk($this->tokenFor($this->userMayUpload1), 'get_photo', ['photo_id' => $photo->id]);
+
+		self::assertNull($result['exif']['iso']);
 	}
 
 	public function testViewerWithoutFullAccessGetsNoOriginal(): void

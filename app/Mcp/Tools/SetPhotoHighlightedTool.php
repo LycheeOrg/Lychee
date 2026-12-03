@@ -16,11 +16,13 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 /**
  * `set_photo_highlighted`, as `POST /api/v2/Photo::highlight`.
  */
+#[IsDestructive]
 #[IsIdempotent]
 class SetPhotoHighlightedTool extends BaseTool
 {
