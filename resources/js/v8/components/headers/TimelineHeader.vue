@@ -41,7 +41,7 @@
 			<BackLinkButton v-if="userStore.isGuest && timelineStore.rootConfig" :config="timelineStore.rootConfig" />
 			<!-- Maybe logged in. -->
 			<div class="hidden lg:flex items-center gap-1">
-				<template v-for="(item, idx) in menu" :key="`menu-item-${idx}`">
+				<UTooltip v-for="(item, idx) in menu" :key="`menu-item-${idx}`" :text="$t(`gallery.menus.${item.key}`)">
 					<UButton
 						v-if="item.type === 'link'"
 						as="router-link"
@@ -49,15 +49,27 @@
 						:icon="item.icon"
 						:color="item.color ?? 'neutral'"
 						variant="ghost"
+						:aria-label="$t(`gallery.menus.${item.key}`)"
 					/>
-					<UButton v-else :icon="item.icon" :color="item.color ?? 'neutral'" variant="ghost" @click="item.callback" />
-				</template>
+					<UButton
+						v-else
+						:icon="item.icon"
+						:color="item.color ?? 'neutral'"
+						variant="ghost"
+						:aria-label="$t(`gallery.menus.${item.key}`)"
+						@click="item.callback"
+					/>
+				</UTooltip>
 				<UDropdownMenu v-if="timelineStore.rootRights?.can_upload" :items="addMenuSections">
-					<UButton icon="lucide:plus" color="neutral" variant="ghost" />
+					<UTooltip :text="$t('gallery.menus.add')">
+						<UButton icon="lucide:plus" color="neutral" variant="ghost" :aria-label="$t('gallery.menus.add')" />
+					</UTooltip>
 				</UDropdownMenu>
 			</div>
 			<UDropdownMenu :items="mobileMenuSections" class="lg:hidden">
-				<UButton icon="lucide:chevrons-down" color="neutral" variant="ghost" />
+				<UTooltip :text="$t('gallery.menus.more')">
+					<UButton icon="lucide:chevrons-down" color="neutral" variant="ghost" :aria-label="$t('gallery.menus.more')" />
+				</UTooltip>
 			</UDropdownMenu>
 		</template>
 	</UHeader>

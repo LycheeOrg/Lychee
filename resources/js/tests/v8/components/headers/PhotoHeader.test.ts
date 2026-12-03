@@ -72,6 +72,13 @@ function icons(wrapper: ReturnType<typeof mountHeader>): (string | undefined)[] 
 	return wrapper.findAll("button").map((b) => b.attributes("data-icon"));
 }
 
+/** Text of the tooltip wrapping the button drawn with the given icon. */
+function tooltipOf(wrapper: ReturnType<typeof mountHeader>, iconName: string) {
+	const control = wrapper.find(`[data-icon="${iconName}"]`);
+	expect(control.exists(), `${iconName} is rendered`).toBe(true);
+	return control.element.closest("[data-tooltip]")?.getAttribute("data-tooltip");
+}
+
 describe("PhotoHeader share button", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
@@ -126,5 +133,33 @@ describe("PhotoHeader share button", () => {
 		const card = wrapper.find('[data-dialog="ShareCard"]');
 		expect(card.attributes("data-title")).toBe("Photo 1");
 		expect(card.attributes("data-license")).toBe("CC BY 4.0");
+	});
+});
+
+describe("PhotoHeader tooltips", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("gives every action button a tooltip", () => {
+		setup(true);
+		const photoStore = usePhotoStore();
+		photoStore.photo!.size_variants.original = { url: "https://example.com/original.jpg" } as App.Http.Resources.Models.SizeVariantResource;
+		useAlbumStore().modelAlbum = {
+			id: "a1",
+			rights: { can_share: true, can_edit: true, can_download: true, can_access_original: true },
+		} as App.Http.Resources.Models.HeadAlbumResource;
+		const lycheeStore = useLycheeStateStore();
+		lycheeStore.is_slideshow_enabled = true;
+		lycheeStore.is_exif_disabled = false;
+		const wrapper = mountHeader();
+
+		expect(tooltipOf(wrapper, "lucide:play")).toBe("gallery.album.hero.slideshow");
+		expect(tooltipOf(wrapper, "lucide:app-window")).toBe("gallery.photo.actions.open_original");
+		expect(tooltipOf(wrapper, "lucide:cloud-download")).toBe("gallery.menus.download");
+		expect(tooltipOf(wrapper, "lucide:pencil")).toBe("gallery.photo.edit.edit_title");
+		expect(tooltipOf(wrapper, "lucide:info")).toBe("dialogs.keybindings.show_hide_meta");
+		expect(tooltipOf(wrapper, "lucide:share-2")).toBe("gallery.photo.actions.share");
+		expect(tooltipOf(wrapper, "lucide:qr-code")).toBe("gallery.photo.actions.share_card");
 	});
 });

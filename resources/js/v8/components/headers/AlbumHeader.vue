@@ -22,72 +22,92 @@
 		<span v-if="!showBreadcrumb">{{ albumStore.album.title }}</span>
 
 		<template #right>
-			<UButton
+			<UTooltip
 				v-if="is_touch_select_mode && (selectedPhotosIds.length > 0 || selectedAlbumsIds.length > 0)"
-				icon="lucide:ellipsis-vertical"
-				color="neutral"
-				variant="ghost"
-				@click="(e: MouseEvent) => emits('openContextMenu', e)"
-			/>
-			<UButton
-				v-if="isTouchDevice() && canInteractPhoto()"
-				:icon="is_touch_select_mode ? 'lucide:check-square' : 'lucide:square'"
-				color="neutral"
-				variant="ghost"
-				:class="{ 'text-primary': is_touch_select_mode }"
-				@click="togglableStore.toggleTouchSelectMode()"
-			/>
+				:text="$t('gallery.album.photo_actions')"
+			>
+				<UButton
+					icon="lucide:ellipsis-vertical"
+					color="neutral"
+					variant="ghost"
+					:aria-label="$t('gallery.album.photo_actions')"
+					@click="(e: MouseEvent) => emits('openContextMenu', e)"
+				/>
+			</UTooltip>
+			<UTooltip v-if="isTouchDevice() && canInteractPhoto()" :text="$t('gallery.album.toggle_touch_select')">
+				<UButton
+					:icon="is_touch_select_mode ? 'lucide:check-square' : 'lucide:square'"
+					color="neutral"
+					variant="ghost"
+					:class="{ 'text-primary': is_touch_select_mode }"
+					:aria-label="$t('gallery.album.toggle_touch_select')"
+					:aria-pressed="is_touch_select_mode"
+					@click="togglableStore.toggleTouchSelectMode()"
+				/>
+			</UTooltip>
 			<template v-if="!is_touch_select_mode">
-				<UButton
-					v-if="is_se_enabled && albumStore.album.rights?.can_edit"
-					icon="lucide:copy"
-					color="neutral"
-					variant="ghost"
-					class="hover:text-default"
-					@click="emits('showSelected')"
-				/>
-				<RouterLink v-if="orderManagementStore.hasItems" :to="{ name: 'basket' }" class="hidden sm:block">
+				<UTooltip v-if="is_se_enabled && albumStore.album.rights?.can_edit" :text="$t('gallery.album.copy_highlighted_names')">
 					<UButton
-						icon="lucide:shopping-cart"
-						:color="orderManagementStore.order?.status === 'processing' ? 'error' : 'neutral'"
+						icon="lucide:copy"
+						color="neutral"
 						variant="ghost"
+						class="hover:text-default"
+						:aria-label="$t('gallery.album.copy_highlighted_names')"
+						@click="emits('showSelected')"
 					/>
-				</RouterLink>
-				<RouterLink v-if="is_favourite_enabled && (favourites.photos?.length ?? 0) > 0" :to="{ name: 'favourites' }" class="hidden sm:block">
-					<UButton icon="lucide:heart" color="neutral" variant="ghost" />
-				</RouterLink>
-				<UButton
-					v-if="isDateScrubberAvailable"
-					icon="lucide:calendar-range"
-					color="neutral"
-					variant="ghost"
-					class="hidden sm:inline-flex"
-					:class="{ 'text-primary': !isDateScrubberHidden }"
-					:title="$t('gallery.album.date_scrubber.toggle')"
-					:aria-label="$t('gallery.album.date_scrubber.toggle')"
-					:aria-pressed="!isDateScrubberHidden"
-					@click="toggleDateScrubberHidden"
-				/>
-				<UButton
-					v-if="albumStore.config?.is_search_accessible"
-					icon="lucide:search"
-					color="neutral"
-					variant="ghost"
-					class="hidden sm:inline-flex"
-					@click="emits('openSearch')"
-				/>
+				</UTooltip>
+				<UTooltip v-if="orderManagementStore.hasItems" :text="$t('gallery.menus.basket')">
+					<RouterLink :to="{ name: 'basket' }" class="hidden sm:block">
+						<UButton
+							icon="lucide:shopping-cart"
+							:color="orderManagementStore.order?.status === 'processing' ? 'error' : 'neutral'"
+							variant="ghost"
+							:aria-label="$t('gallery.menus.basket')"
+						/>
+					</RouterLink>
+				</UTooltip>
+				<UTooltip v-if="is_favourite_enabled && (favourites.photos?.length ?? 0) > 0" :text="$t('gallery.menus.favourites')">
+					<RouterLink :to="{ name: 'favourites' }" class="hidden sm:block">
+						<UButton icon="lucide:heart" color="neutral" variant="ghost" :aria-label="$t('gallery.menus.favourites')" />
+					</RouterLink>
+				</UTooltip>
+				<UTooltip v-if="isDateScrubberAvailable" :text="$t('gallery.album.date_scrubber.toggle')">
+					<UButton
+						icon="lucide:calendar-range"
+						color="neutral"
+						variant="ghost"
+						class="hidden sm:inline-flex"
+						:class="{ 'text-primary': !isDateScrubberHidden }"
+						:aria-label="$t('gallery.album.date_scrubber.toggle')"
+						:aria-pressed="!isDateScrubberHidden"
+						@click="toggleDateScrubberHidden"
+					/>
+				</UTooltip>
+				<UTooltip v-if="albumStore.config?.is_search_accessible" :text="$t('gallery.menus.search')">
+					<UButton
+						icon="lucide:search"
+						color="neutral"
+						variant="ghost"
+						class="hidden sm:inline-flex"
+						:aria-label="$t('gallery.menus.search')"
+						@click="emits('openSearch')"
+					/>
+				</UTooltip>
 				<UDropdownMenu v-if="albumStore.rights?.can_upload" :items="addMenuSections">
-					<UButton icon="lucide:plus" color="neutral" variant="ghost" />
+					<UTooltip :text="$t('gallery.menus.add')">
+						<UButton icon="lucide:plus" color="neutral" variant="ghost" :aria-label="$t('gallery.menus.add')" />
+					</UTooltip>
 				</UDropdownMenu>
-				<template v-if="albumStore.hasAlbumSettings">
+				<UTooltip v-if="albumStore.hasAlbumSettings" :text="$t('gallery.album.edit_title')">
 					<UButton
 						icon="lucide:settings"
 						color="neutral"
 						variant="ghost"
 						:class="{ 'ltr:mr-2 rtl:ml-2': true, 'text-primary': is_album_edit_open }"
+						:aria-label="$t('gallery.album.edit_title')"
 						@click="emits('toggleEdit')"
 					/>
-				</template>
+				</UTooltip>
 			</template>
 		</template>
 	</UHeader>
