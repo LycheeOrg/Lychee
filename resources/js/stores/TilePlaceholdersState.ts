@@ -7,9 +7,11 @@
 import { defineStore } from "pinia";
 import PhotoChildrenV3Service from "@/services/photo-children-v3-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { windowScope, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
 
 export type TilePlaceholdersStore = ReturnType<typeof useTilePlaceholdersStore>;
+
+/** Photos covered by one `Photos/placeholders` request at most (FR-124-06, NFR-124-03). */
+const PLACEHOLDER_SLICE_SIZE = 1000;
 
 /**
  * Tile placeholders (Feature 124, ADR-124-01), keyed by photo id.
@@ -17,10 +19,10 @@ export type TilePlaceholdersStore = ReturnType<typeof useTilePlaceholdersStore>;
  * A placeholder is the same for a photo in every album, on the timeline and
  * for every viewer, so entries live for the page's lifetime and are never
  * cleared (Q-124-09). The store walks one source (an album id or `timeline`)
- * at a time through its windows ({@see PlaceholderWindow}) top-to-bottom, one
- * request in flight, and remembers the windows each source has completed so
- * coming back costs nothing. Starting another source replaces the queue: the
- * old walk stops, its answer in flight is still stored.
+ * at a time through `offset`/`limit` slices of its photos, top-to-bottom,
+ * one request in flight, and remembers the slices each source has completed
+ * (by offset) so coming back costs nothing. Starting another source replaces
+ * the queue: the old walk stops, its answer in flight is still stored.
  */
 export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	state: () => ({
@@ -28,15 +30,15 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 		placeholders: new Map<string, string>(),
 		/** Source being walked, `undefined` when none. */
 		source: undefined as string | undefined,
-		/** Windows of `source` still to ask, in walk order. */
-		queue: [] as PlaceholderWindow[],
-		/** Keys of the windows each source has completed for the current viewer. */
-		completed: new Map<string, Set<string>>(),
-		/** `source|key` of the request in flight, `undefined` when idle. */
+		/** Offsets of the slices of `source` still to ask, in walk order. */
+		queue: [] as number[],
+		/** Offsets of the slices each source has completed for the current viewer. */
+		completed: new Map<string, Set<number>>(),
+		/** `source|offset` of the request in flight, `undefined` when idle. */
 		inFlight: undefined as string | undefined,
 		/** Id of the logged-in user, `null` for a guest. */
 		viewer: null as number | null,
-		/** Bumped by every viewer change: answers asked by a previous viewer do not complete windows. */
+		/** Bumped by every viewer change: answers asked by a previous viewer do not complete slices. */
 		viewerEpoch: 0,
 	}),
 	getters: {
@@ -50,11 +52,11 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	},
 	actions: {
 		/**
-		 * Walks `windows` of `source` top-to-bottom (FR-124-05 … 07).
-		 * Completed windows and the window in flight are skipped. Nothing
-		 * happens when the setting is off (FR-124-08).
+		 * Walks the `total` photos of `source` in slices, top-to-bottom
+		 * (FR-124-05 … 07). Completed slices and the slice in flight are
+		 * skipped. Nothing happens when the setting is off (FR-124-08).
 		 */
-		async start(source: string, windows: PlaceholderWindow[]): Promise<void> {
+		async start(source: string, total: number): Promise<void> {
 			const lycheeStore = useLycheeStateStore();
 			await lycheeStore.load();
 			if (!lycheeStore.is_low_quality_image_placeholder_enabled) {
@@ -62,8 +64,14 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 			}
 
 			const done = this.completed.get(source);
+			const offsets: number[] = [];
+			for (let offset = 0; offset < total; offset += PLACEHOLDER_SLICE_SIZE) {
+				if (done?.has(offset) !== true && this.inFlight !== `${source}|${offset}`) {
+					offsets.push(offset);
+				}
+			}
 			this.source = source;
-			this.queue = windows.filter((w) => done?.has(w.key) !== true && this.inFlight !== `${source}|${w.key}`);
+			this.queue = offsets;
 			void this.pump();
 		},
 
@@ -76,12 +84,12 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 			this.queue = [];
 		},
 
-		/** Forgets the completed windows of `source`, so its next walk asks them again (after an upload, move or delete). */
+		/** Forgets the completed slices of `source`, so its next walk asks them again (after an upload, move or delete). */
 		forget(source: string): void {
 			this.completed.delete(source);
 		},
 
-		/** A new viewer may see other photos: completed windows are forgotten, placeholders kept. */
+		/** A new viewer may see other photos: completed slices are forgotten, placeholders kept. */
 		setViewer(viewer: number | null): void {
 			if (viewer === this.viewer) {
 				return;
@@ -93,17 +101,17 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 
 		async pump(): Promise<void> {
 			const source = this.source;
-			const window = this.queue[0];
-			if (this.inFlight !== undefined || source === undefined || window === undefined) {
+			const offset = this.queue[0];
+			if (this.inFlight !== undefined || source === undefined || offset === undefined) {
 				return;
 			}
 			this.queue = this.queue.slice(1);
-			this.inFlight = `${source}|${window.key}`;
+			this.inFlight = `${source}|${offset}`;
 			const epoch = this.viewerEpoch;
 
 			try {
-				const response = await PhotoChildrenV3Service.getPlaceholders(source, windowScope(window));
-				this.settle(source, window, response.data, epoch);
+				const response = await PhotoChildrenV3Service.getPlaceholders(source, { offset, limit: PLACEHOLDER_SLICE_SIZE });
+				this.settle(source, offset, response.data, epoch);
 			} catch (error) {
 				console.error(error);
 			} finally {
@@ -112,13 +120,13 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 			void this.pump();
 		},
 
-		settle(source: string, window: PlaceholderWindow, data: App.Http.Resources.V3.PhotoPlaceholderResource, epoch: number): void {
+		settle(source: string, offset: number, data: App.Http.Resources.V3.PhotoPlaceholderResource, epoch: number): void {
 			data.ids.forEach((id, i) => this.placeholders.set(id, data.placeholders[i]));
 			if (epoch !== this.viewerEpoch) {
 				return;
 			}
-			const done = this.completed.get(source) ?? new Set<string>();
-			done.add(window.key);
+			const done = this.completed.get(source) ?? new Set<number>();
+			done.add(offset);
 			this.completed.set(source, done);
 		},
 	},

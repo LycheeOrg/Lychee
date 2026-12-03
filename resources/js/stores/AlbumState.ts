@@ -15,7 +15,6 @@ import PhotoChildrenV3Service, { type PhotoBucketResource } from "@/services/pho
 import { adaptPhotoTile, linkNeighbours, mergePhotoDetail, tileIndexById } from "@/v8/utils/adaptPhotoTile";
 import { createDetailRequests } from "@/utils/detailRequests";
 import { useTilePlaceholdersStore } from "./TilePlaceholdersState";
-import { buildWholeAlbumWindows, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
 
 export type AlbumStore = ReturnType<typeof useAlbumStore>;
 
@@ -101,7 +100,7 @@ export const useAlbumStore = defineStore("album-store", {
 	}),
 	actions: {
 		refresh(): Promise<void> {
-			// After an upload, move or delete: the album's placeholder windows
+			// After an upload, move or delete: the album's placeholder slices
 			// are asked again (Feature 124, Q-124-09).
 			if (this.albumId !== undefined) {
 				useTilePlaceholdersStore().forget(this.albumId);
@@ -396,7 +395,7 @@ export const useAlbumStore = defineStore("album-store", {
 					// Feature 124 (FR-124-05/06): the placeholder walk slices the
 					// album by offset/limit over its photo count; buckets play no
 					// part in it. Never delays the layout below.
-					this.startPlaceholderWalk(requestedAlbumId, buildWholeAlbumWindows(ratios.ids.length));
+					this.startPlaceholderWalk(requestedAlbumId, ratios.ids.length);
 
 					this.photoBucketsV3 = buckets;
 					this.photoBoundariesV3 = computeBucketBoundaries(buckets, ratios.ids.length);
@@ -432,14 +431,14 @@ export const useAlbumStore = defineStore("album-store", {
 		},
 
 		/**
-		 * Hands the placeholder windows of `albumId` to the placeholder store
+		 * Hands the `total` photos of `albumId` to the placeholder store's walk
 		 * (Feature 124, FR-124-05), unless the user has left the album.
 		 */
-		startPlaceholderWalk(albumId: string, windows: PlaceholderWindow[]): void {
+		startPlaceholderWalk(albumId: string, total: number): void {
 			if (this.albumId !== albumId) {
 				return;
 			}
-			void useTilePlaceholdersStore().start(albumId, windows);
+			void useTilePlaceholdersStore().start(albumId, total);
 		},
 
 		/**

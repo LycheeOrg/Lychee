@@ -96,14 +96,14 @@ describe("AlbumState: placeholder walk (FR-124-05, FR-124-06)", () => {
 		expect(getPlaceholders).toHaveBeenCalledExactlyOnceWith("album1", { offset: 0, limit: 1000 });
 	});
 
-	it("slices an album larger than the window size into offset/limit windows (S-124-16)", async () => {
+	it("slices an album larger than 1,000 photos into offset/limit slices (S-124-16)", async () => {
 		const albumStore = openAlbum();
 		void albumStore.loadPhotosV3();
 
 		buckets.resolve({ bucket_ids: [], counts: [], labels: [], bucketable: false });
 		ratios.resolve(ratiosOf(Array.from({ length: 1500 }, (_, i) => `p${i}`)));
 		await flushPromises();
-		// Only the first of the two windows is in flight (one request at a time).
+		// Only the first of the two slices is in flight (one request at a time).
 		expect(scopes()).toEqual([{ offset: 0, limit: 1000 }]);
 	});
 
@@ -141,7 +141,7 @@ describe("AlbumState: placeholder walk (FR-124-05, FR-124-06)", () => {
 		expect(getPlaceholders).not.toHaveBeenCalled();
 	});
 
-	it("forgets the album's completed windows on refresh() (S-124-22)", () => {
+	it("forgets the album's completed slices on refresh() (S-124-22)", () => {
 		const albumStore = openAlbum();
 		const placeholders = useTilePlaceholdersStore();
 		const forget = vi.spyOn(placeholders, "forget");

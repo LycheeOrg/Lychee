@@ -49,13 +49,13 @@ After T-124-16: map every FR/NFR/S row to code and tests (table in this plan), r
 | FR-124-03 | rows without placeholder dropped after the slice; unencoded rows (storage path) excluded in the join through `PlaceholderEncoder::UNENCODED_PATH_PATTERN`, shared with `lychee:encode_placeholders` | `testPhotoWithoutPlaceholderIsLeftOut`, `testSliceCountsPhotosWithoutPlaceholder`, `testUnencodedPlaceholderIsLeftOut` |
 | FR-124-04 | `CacheKeyProvider::photoPlaceholdersKey()`/`photoPlaceholdersScopeDigest()`, ratios tags; client `cache: false` | `testCacheHitReadsNoSizeVariants`, `testDifferentSlicesAreDifferentCacheEntries`, `testCacheEvictedWhenAPhotoIs{Saved,Deleted}` |
 | FR-124-05 | `TilePlaceholdersState`, `AlbumState.loadPhotosV3()`/`refresh()`/`startPlaceholderWalk()`, `Album.vue` unmount | `TilePlaceholdersState.test.ts`, `AlbumState.placeholders.test.ts` |
-| FR-124-06 | `placeholderWindows.ts`, `useTilePlaceholderPriority()`, `PhotoGridVirtual.vue` | `placeholderWindows.test.ts`, `useTilePlaceholderPriority.test.ts`, `AlbumState.placeholders.test.ts` |
+| FR-124-06 | `TilePlaceholdersState.start(source, total)` (slicing by offset, amended 2026-12-03: `placeholderWindows.ts` and `useTilePlaceholderPriority()` removed) | `TilePlaceholdersState.test.ts` (slicing), `AlbumState.placeholders.test.ts` |
 | FR-124-07 | `TimelineState.startPlaceholderWalk()`, `Timeline.vue` unmount | `TimelineState.placeholders.test.ts` |
 | FR-124-08 | `InitConfig`, `LycheeState`, `TilePlaceholdersState.start()` | `PlaceholderInitTest`, flag-off cases in the three store tests |
 | FR-124-09 | `Thumb.vue` (`blank-while-loading`, `loaded`, `failed`), `useTilePlaceholder()`, `PhotoThumbVirtual.vue`, `PhotoListItemVirtual.vue` | `Thumb.test.ts`, `useTilePlaceholder.test.ts`, `PhotoTilePlaceholder.test.ts` |
 | NFR-124-01 | one query in `QueryPhotoPlaceholders` | `testOneSizeVariantQueryWhateverThePhotoCount` |
 | NFR-124-02 | walk not awaited in `loadPhotosV3()` | `AlbumState.placeholders.test.ts` "renders the photos without waiting" |
-| NFR-124-03 | `limit` max 1,000, windows ≤ 1,000 | `placeholderWindows.test.ts`, `testInvalidSliceParametersReturn422`; measurements below |
+| NFR-124-03 | `limit` max 1,000, slices of 1,000 (`PLACEHOLDER_SLICE_SIZE`) | `TilePlaceholdersState.test.ts` (slicing), `testInvalidSliceParametersReturn422`; measurements below |
 | NFR-124-04 | raw base64 in the store, `data:` prefix in `placeholderOf()` | `TilePlaceholdersState.test.ts`; heap measurement pending (owner) |
 
 Divergences, all low impact, fixed or recorded here:

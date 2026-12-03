@@ -10,7 +10,6 @@ import { computeTimelineBucketLayout, type TimelineBucketBoundary } from "@/v8/u
 import { AxiosResponse } from "axios";
 import { useSplitter } from "@/composables/album/splitter";
 import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
-import { buildWholeAlbumWindows } from "@/v8/utils/placeholderWindows";
 
 const { spliter, merge } = useSplitter();
 
@@ -355,7 +354,7 @@ export const useTimelineStore = defineStore("timeline-store", {
 				return;
 			}
 			const total = this.boundariesV3.reduce((sum, b) => sum + b.count, 0);
-			void useTilePlaceholdersStore().start("timeline", buildWholeAlbumWindows(total));
+			void useTilePlaceholdersStore().start("timeline", total);
 		},
 
 		/** The target bucket plus its immediate chronological neighbours (FR-066-13's "± neighbors" eager load). */
