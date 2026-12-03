@@ -406,6 +406,7 @@ return [
         'merge' => 'Scal',
         'merge_all' => 'Scal wybrane',
         'open_in_new_tab' => 'Otwórz w nowej karcie',
+        'zoom' => 'Powiększ',
         'apply_renamer' => 'Zastosuj zmianę nazw',
         'apply_renamer_all' => 'Zastosuj zmianę nazw do zaznaczonych',
         'scan_faces' => 'Skanuj w poszukiwaniu twarzy',

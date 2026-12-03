@@ -406,6 +406,7 @@ return [
         'merge' => 'Fusionner',
         'merge_all' => 'Fusionner la sélection',
         'open_in_new_tab' => 'Ouvrir dans un nouvel onglet',
+        'zoom' => 'Zoomer',
         'apply_renamer' => 'Appliquer le renommage',
         'apply_renamer_all' => 'Appliquer le renommage à la sélection',
         'scan_faces' => 'Rechercher des visages',

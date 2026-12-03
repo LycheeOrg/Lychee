@@ -75,6 +75,9 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 		// Help
 		is_keybindings_help_open: false,
 
+		// Right-click menu of the open photo: the panel shortcuts pause while it takes the keyboard.
+		is_photo_context_menu_open: false,
+
 		// Selections Ids
 		selectedPhotosIds: [] as string[],
 		selectedAlbumsIds: [] as string[],
@@ -121,7 +124,8 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 				state.is_keybindings_help_open ||
 				state.is_download_album_visible ||
 				state.is_download_photo_visible ||
-				state.is_face_assignment_visible
+				state.is_face_assignment_visible ||
+				state.is_photo_context_menu_open
 			);
 		},
 	},

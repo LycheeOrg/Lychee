@@ -15,6 +15,7 @@
 		@rotate-photo-c-c-w="rotatePhotoCCW"
 		@set-album-header="setAlbumHeader"
 		@toggle-highlight="toggleHighlight"
+		@toggle-copy="toggleCopy"
 		@toggle-move="toggleMove"
 		:can-delete="false"
 		@updated="refresh"
@@ -25,6 +26,7 @@
 
 	<!-- Dialogs -->
 	<template v-if="photoStore.isLoaded">
+		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="photoStore.photo" />
 		<MoveDialog v-model:open="is_move_visible" :photo="photoStore.photo" @moved="refresh" />
 		<DeleteDialog v-model:open="is_delete_visible" :photo="photoStore.photo" @deleted="refresh" />
 	</template>
@@ -154,8 +156,17 @@ const { is_photo_edit_open, are_details_open, is_slideshow_active } = storeToRef
 
 const { setScroll } = useScrollable(togglableStore, tagStringId);
 
-const { is_delete_visible, toggleDelete, is_move_visible, toggleMove, is_rename_visible, is_tag_visible, is_license_visible, is_copy_visible } =
-	useGalleryModals(togglableStore);
+const {
+	is_delete_visible,
+	toggleDelete,
+	is_move_visible,
+	toggleMove,
+	is_rename_visible,
+	is_tag_visible,
+	is_license_visible,
+	is_copy_visible,
+	toggleCopy,
+} = useGalleryModals(togglableStore);
 
 const { toggleHighlight, rotatePhotoCCW, rotatePhotoCW, setAlbumHeader, rotateOverlay } = usePhotoActions(photoStore, nullId, toast, lycheeStore);
 

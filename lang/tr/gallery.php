@@ -406,6 +406,7 @@ return [
         'merge' => 'Birleştir',
         'merge_all' => 'Seçilenleri Birleştir',
         'open_in_new_tab' => 'Yeni sekmede aç',
+        'zoom' => 'Yakınlaştır',
         'apply_renamer' => 'Yeniden Adlandırıcıyı Uygula',
         'apply_renamer_all' => 'Seçilenlere Yeniden Adlandırıcıyı Uygula',
         'scan_faces' => 'Yüzleri Tara',

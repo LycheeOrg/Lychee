@@ -406,6 +406,7 @@ return [
         'merge' => 'Zlúčiť',
         'merge_all' => 'Zlúčiť vybrané',
         'open_in_new_tab' => 'Otvoriť na novej karte',
+        'zoom' => 'Priblížiť',
         'apply_renamer' => 'Použiť premenovanie',
         'apply_renamer_all' => 'Použiť premenovanie na vybrané',
         'scan_faces' => 'Hľadať tváre',

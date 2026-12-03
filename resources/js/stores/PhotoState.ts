@@ -17,6 +17,8 @@ export type PhotoStore = ReturnType<typeof usePhotoStore>;
  */
 export type ZoomControls = {
 	toggle: () => void;
+	/** Zoom in on a viewport point (the right-click menu's Zoom); does nothing while zoomed. */
+	zoomAt: (clientX: number, clientY: number) => void;
 	zoomIn: () => void;
 	zoomOut: () => void;
 	reset: () => void;

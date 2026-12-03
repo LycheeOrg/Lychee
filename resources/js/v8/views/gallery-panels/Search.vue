@@ -35,6 +35,7 @@
 		@rotate-photo-c-c-w="rotatePhotoCCW"
 		@set-album-header="setAlbumHeader"
 		@toggle-highlight="toggleHighlight"
+		@toggle-copy="toggleCopy"
 		@toggle-move="toggleMove"
 		:can-delete="false"
 		@updated="refresh()"
@@ -70,7 +71,7 @@
 		<PhotoCopyDialog
 			v-model:open="is_copy_visible"
 			:photo="photoStore.photo"
-			@copied="
+			@copy="
 				() => {
 					unselect();
 					refresh();
@@ -91,7 +92,7 @@
 			:photo-ids="selectedPhotosIds"
 			@licensed="refresh"
 		/>
-		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="selectedPhoto" :photo-ids="selectedPhotosIds" @copied="refresh" />
+		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="selectedPhoto" :photo-ids="selectedPhotosIds" @copy="refresh" />
 		<MoveDialog
 			v-model:open="is_move_visible"
 			:photo="selectedPhoto"

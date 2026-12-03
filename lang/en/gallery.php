@@ -406,6 +406,7 @@ return [
         'merge' => 'Merge',
         'merge_all' => 'Merge Selected',
         'open_in_new_tab' => 'Open in a new tab',
+        'zoom' => 'Zoom',
         'apply_renamer' => 'Apply Renamer',
         'apply_renamer_all' => 'Apply Renamer to Selected',
         'scan_faces' => 'Scan for Faces',

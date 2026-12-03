@@ -407,6 +407,7 @@ return [
 		'merge' => 'Gabungkan',
 		'merge_all' => 'Gabungkan yang Dipilih',
 		'open_in_new_tab' => 'Buka di tab baru',
+		'zoom' => 'Perbesar',
 		'apply_renamer' => 'Terapkan Pengganti Nama',
 		'apply_renamer_all' => 'Terapkan Pengganti Nama ke yang Dipilih',
 		'scan_faces' => 'Pindai Wajah',

@@ -406,6 +406,7 @@ return [
         'merge' => 'Slå sammen',
         'merge_all' => 'Slå sammen valgte',
         'open_in_new_tab' => 'Åpne i ny fane',
+        'zoom' => 'Zoom inn',
         'apply_renamer' => 'Bruk omdøper',
         'apply_renamer_all' => 'Bruk omdøper på valgte',
         'scan_faces' => 'Skann etter ansikter',

@@ -1,0 +1,172 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+import { describe, expect, it } from "vite-plus/test";
+import { photoViewMenu, type PhotoViewMenuState } from "@/v8/composables/contextMenus/photoViewContextMenu";
+
+type Precomputed = App.Http.Resources.Models.Utils.PreComputedPhotoData;
+
+function photo(precomputed: Partial<Precomputed> = {}, is_highlighted: boolean = false): PhotoViewMenuState["photo"] {
+	return {
+		id: "p1",
+		is_highlighted,
+		precomputed: { is_video: false, is_raw: false, is_livephoto: false, is_360: false, ...precomputed } as Precomputed,
+	};
+}
+
+/** An editor of a regular album, with every right. */
+function editor(overrides: Partial<PhotoViewMenuState> = {}): PhotoViewMenuState {
+	return {
+		photo: photo(),
+		can_zoom: true,
+		can_edit: true,
+		can_highlight: false,
+		can_rotate: true,
+		can_download: true,
+		can_move: true,
+		can_delete: true,
+		header_id: null,
+		cover_id: null,
+		...overrides,
+	};
+}
+
+/** A visitor: no right at all. */
+function visitor(overrides: Partial<PhotoViewMenuState> = {}): PhotoViewMenuState {
+	return {
+		photo: photo(),
+		can_zoom: true,
+		can_edit: false,
+		can_highlight: false,
+		can_rotate: true,
+		can_download: false,
+		can_move: false,
+		can_delete: false,
+		...overrides,
+	};
+}
+
+function actions(state: PhotoViewMenuState): string[][] {
+	return photoViewMenu(state).map((section) => section.map((entry) => entry.action));
+}
+
+function labels(state: PhotoViewMenuState): string[] {
+	return photoViewMenu(state)
+		.flat()
+		.map((entry) => entry.label);
+}
+
+describe("photo view context menu", () => {
+	it("starts with Zoom and groups every action of an editor", () => {
+		expect(actions(editor())).toEqual([
+			["zoom"],
+			["download", "copy", "move"],
+			["rotate_cw", "rotate_ccw"],
+			["header", "cover", "highlight"],
+			["delete"],
+		]);
+	});
+
+	it("labels the entries with the existing translation keys", () => {
+		expect(labels(editor())).toEqual([
+			"gallery.menus.zoom",
+			"gallery.menus.download",
+			"gallery.menus.copy_to",
+			"gallery.menus.move",
+			"gallery.photo.actions.rotate_cw",
+			"gallery.photo.actions.rotate_ccw",
+			"gallery.menus.set_header",
+			"gallery.menus.set_cover",
+			"gallery.menus.highlight",
+			"gallery.menus.delete",
+		]);
+	});
+
+	it("marks only Delete as destructive", () => {
+		const destructive = photoViewMenu(editor())
+			.flat()
+			.filter((entry) => entry.is_destructive === true)
+			.map((entry) => entry.action);
+		expect(destructive).toEqual(["delete"]);
+	});
+
+	it("offers a visitor only Zoom", () => {
+		expect(actions(visitor())).toEqual([["zoom"]]);
+	});
+
+	it("is empty for a visitor of a photo that cannot be zoomed", () => {
+		expect(photoViewMenu(visitor({ can_zoom: false }))).toEqual([]);
+	});
+
+	it("drops Zoom where the photo cannot be zoomed", () => {
+		expect(actions(editor({ can_zoom: false }))[0]).toEqual(["download", "copy", "move"]);
+	});
+
+	it("offers the download to anyone with the download right", () => {
+		expect(actions(visitor({ can_download: true }))).toEqual([["zoom"], ["download"]]);
+	});
+
+	it("offers the highlight to non-editors with the global highlight right", () => {
+		expect(actions(visitor({ can_highlight: true }))).toEqual([["zoom"], ["highlight"]]);
+	});
+
+	it("turns Highlight into Unhighlight for a highlighted photo", () => {
+		expect(labels(editor({ photo: photo({}, true) }))).toContain("gallery.menus.unhighlight");
+		expect(labels(editor({ photo: photo({}, true) }))).not.toContain("gallery.menus.highlight");
+	});
+
+	it("needs the edit right on the photo for copy, move, rotate, header, cover and delete", () => {
+		const state = editor({ can_edit: false });
+		expect(actions(state)).toEqual([["zoom"], ["download"]]);
+	});
+
+	it("needs the move right for copy and move", () => {
+		expect(actions(editor({ can_move: false }))[1]).toEqual(["download"]);
+	});
+
+	it("needs the delete right for delete", () => {
+		expect(actions(editor({ can_delete: false })).flat()).not.toContain("delete");
+	});
+
+	it("hides the rotations when the photo editor is disabled", () => {
+		expect(actions(editor({ can_rotate: false })).flat()).not.toContain("rotate_cw");
+	});
+
+	it.each([
+		["video", { is_video: true }],
+		["live photo", { is_livephoto: true }],
+		["raw file", { is_raw: true }],
+		["360° photo", { is_360: true }],
+	])("hides the rotations for a %s", (_kind, precomputed) => {
+		const flat = actions(editor({ photo: photo(precomputed) })).flat();
+		expect(flat).not.toContain("rotate_cw");
+		expect(flat).not.toContain("rotate_ccw");
+	});
+
+	it("hides header and cover outside an album", () => {
+		const flat = actions(editor({ header_id: undefined, cover_id: undefined })).flat();
+		expect(flat).not.toContain("header");
+		expect(flat).not.toContain("cover");
+	});
+
+	it("offers the cover alone in a tag album", () => {
+		const flat = actions(editor({ header_id: undefined, cover_id: "other" })).flat();
+		expect(flat).not.toContain("header");
+		expect(flat).toContain("cover");
+	});
+
+	it("offers to remove the header and cover the photo already is", () => {
+		const shown = labels(editor({ header_id: "p1", cover_id: "p1" }));
+		expect(shown).toContain("gallery.menus.remove_header");
+		expect(shown).toContain("gallery.menus.remove_cover");
+	});
+
+	it("offers to set the header and cover held by another photo", () => {
+		const shown = labels(editor({ header_id: "other", cover_id: "other" }));
+		expect(shown).toContain("gallery.menus.set_header");
+		expect(shown).toContain("gallery.menus.set_cover");
+	});
+});

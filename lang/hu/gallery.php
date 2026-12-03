@@ -406,6 +406,7 @@ return [
         'merge' => 'Egyesítés',
         'merge_all' => 'Kijelöltek egyesítése',
         'open_in_new_tab' => 'Megnyitás új lapon',
+        'zoom' => 'Nagyítás',
         'apply_renamer' => 'Átnevező alkalmazása',
         'apply_renamer_all' => 'Átnevező alkalmazása a kijelöltekre',
         'scan_faces' => 'Arcok keresése',

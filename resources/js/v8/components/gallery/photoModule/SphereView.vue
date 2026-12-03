@@ -39,6 +39,12 @@ const sphere = useSphereViewer({
 
 const zoomControls: ZoomControls = markRaw({
 	toggle: sphere.toggle,
+	// The sphere zooms around the centre of the view, wherever the right-click was.
+	zoomAt: () => {
+		if (!sphere.zoomed.value) {
+			sphere.toggle();
+		}
+	},
 	zoomIn: sphere.zoomIn,
 	zoomOut: sphere.zoomOut,
 	reset: sphere.reset,

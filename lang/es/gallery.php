@@ -406,6 +406,7 @@ return [
         'merge' => 'Unir',
         'merge_all' => 'Fusionar seleccionados',
         'open_in_new_tab' => 'Abrir en una pestaña nueva',
+        'zoom' => 'Ampliar',
         'apply_renamer' => 'Aplicar Renamer',
         'apply_renamer_all' => 'Aplicar Renamer a los archivos seleccionados',
         'scan_faces' => 'Buscar rostros',
