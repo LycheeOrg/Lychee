@@ -14,6 +14,7 @@
 		class="w-full rounded-b-none"
 		v-if="albumStore.album"
 		:class="{ '-mt-22 z-10 relative': album_header_size !== 'half_screen' && albumStore.album && albumStore.album.preFormattedData.url }"
+		:ui="{ body: 'p-4 sm:p-6 lg:px-8' }"
 	>
 		<div class="w-full flex flex-col gap-2 md:flex-row-reverse items-start">
 			<div class="order-1 flex flex-col w-full">
