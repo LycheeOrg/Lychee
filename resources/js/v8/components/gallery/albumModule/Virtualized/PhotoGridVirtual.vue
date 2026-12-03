@@ -18,10 +18,13 @@
 					{{ activeHeaderLabel }}
 				</div>
 			</div>
+			<!-- A masonry tile hangs below its chunk into the next chunks, whose
+			     (later, so higher) boxes would take its clicks: chunks let
+			     pointer events through, their own content takes them back. -->
 			<div
 				v-for="item in virtualChunks"
 				:key="String(item.key)"
-				class="absolute top-0 left-0 w-full"
+				class="absolute top-0 left-0 w-full pointer-events-none"
 				:style="{
 					height: `${item.size}px`,
 					transform: `translate3d(0, ${item.start - scrollMargin}px, 0)`,
@@ -30,7 +33,7 @@
 			>
 				<div
 					v-if="item.chunk?.header !== null && item.chunk !== undefined"
-					class="w-full flex items-center font-semibold text-toned text-lg"
+					class="w-full flex items-center font-semibold text-toned text-lg pointer-events-auto"
 					:style="{ height: `${HEADER_ROW_HEIGHT}px` }"
 				>
 					{{ item.chunk.header.label }}
@@ -39,6 +42,7 @@
 					<template v-for="tile in tilesForChunk(item.chunk)" :key="tile.photo.id">
 						<PhotoListItemVirtual
 							v-if="mode === 'list'"
+							class="pointer-events-auto"
 							:photo="tile.photo"
 							:box="relativeBox(tile.box, item.chunk)"
 							:album-id="tileAlbumId(tile.photo)"
@@ -52,6 +56,7 @@
 						/>
 						<PhotoThumbVirtual
 							v-else
+							class="pointer-events-auto"
 							:photo="tile.photo"
 							:box="relativeBox(tile.box, item.chunk)"
 							:album-id="tileAlbumId(tile.photo)"
@@ -106,7 +111,7 @@
  */
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useElementBounding, useElementSize } from "@vueuse/core";
-import { useWindowVirtualizer } from "@tanstack/vue-virtual";
+import { defaultRangeExtractor, useWindowVirtualizer } from "@tanstack/vue-virtual";
 import { useRoute } from "vue-router";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -127,6 +132,7 @@ import {
 	computeVisiblePhotoLayout,
 	computeTimelinePhotoLayout,
 	buildTimelineChunks,
+	overhangRange,
 	type PhotoLayoutMode,
 	type PhotoBox,
 	type PhotoChunk,
@@ -393,6 +399,8 @@ const virtualizer = useWindowVirtualizer(
 		estimateSize: (index: number) => chunks.value[index]?.size ?? 0,
 		overscan: 8,
 		getItemKey: (index: number) => chunks.value[index]?.key ?? index,
+		// Masonry tiles outgrow their chunk: keep the chunks above the viewport mounted while their tiles still show.
+		rangeExtractor: (range) => overhangRange(defaultRangeExtractor(range), range.startIndex, chunks.value),
 		scrollMargin: scrollMargin.value,
 	})),
 );
