@@ -91,6 +91,9 @@ Lessons: Lychee's `PrefixAbstractClassRule` crashes PHPStan ("Call to a member f
 12. **I12 – Follow-up: standalone suite, read tools on v3** (owner directive 2026-11-30; FR-125-01, FR-125-06, FR-125-13, NFR-125-02; S-125-01, S-125-06 … 08, S-125-19)
     - _Steps:_ move the MCP tests to `tests/Mcp` (own phpunit suite and CI job). Then, from Q-125-09 … 11 (all A): failing tests for v8 off (endpoint 501, `mcp_url` null), `list_albums` on the v3 category and root tiers, `get_album` buckets and `bucket_id`, `photos_truncated` in `get_album` and `search`; `feature:v8` on the `mcp` group, `UserResource::mcp_url` needs v8; `ListAlbumsTool`, `GetAlbumTool`, `SearchTool` bridge the v3 requests and call the v3 controllers; `Present` builds summaries from the v3 Struct-of-Arrays resources; `Paging::run` (v2 paginator override) removed; server instructions describe buckets.
     - _Commands:_ `php artisan test --filter='McpAlbumToolsTest|McpSearchToolTest|McpEndpointTest|McpUserResourceTest'`, then all `Tests\\Mcp\\`; `make phpstan`; php-cs-fixer on the changed files.
+13. **I13 – PR review follow-up** (2026-12-03; FR-125-07, DO-125-01; S-125-08, S-125-10, S-125-17)
+    - _Steps:_ failing tests, then: `get_photo_image` treats a size whose file is not on disk as missing; `search` refuses a tag or person `album_id`; `copy_photos` requires `album_id`.
+    - _Commands:_ `php artisan test --filter='McpPhotoImageToolTest|McpSearchToolTest|McpAlbumWriteToolsTest|GetPhotoImagePickTest'`; `make phpstan`; php-cs-fixer on the changed files.
 
 ## Scenario Tracking
 
@@ -99,10 +102,10 @@ Lessons: Lychee's `PrefixAbstractClassRule` crashes PHPStan ("Call to a member f
 | S-125-01 … 04 | I2 / T-125-03, T-125-04; I12 / T-125-21 (v8 off) | `McpEndpointTest` |
 | S-125-05 | I5, I8 / T-125-09, T-125-14 | `tools/list` filtering |
 | S-125-06, 07 | I4 / T-125-07, T-125-08; I12 / T-125-21, T-125-22 (v3) | `McpAlbumToolsTest` |
-| S-125-08, 09, 11 | I5 / T-125-09; I12 / T-125-21, T-125-22 (search on v3) | search, photo, tags, people |
-| S-125-10 | I6 / T-125-10 | `McpPhotoImageToolTest` |
+| S-125-08, 09, 11 | I5 / T-125-09; I12 / T-125-21, T-125-22 (search on v3); I13 / T-125-24 (search scope) | search, photo, tags, people |
+| S-125-10 | I6 / T-125-10; I13 / T-125-24 (missing file) | `McpPhotoImageToolTest` |
 | S-125-12 … 15 | I8 / T-125-13, T-125-14 | `McpPhotoWriteToolsTest` |
-| S-125-16, 17 | I9 / T-125-15 | `McpAlbumWriteToolsTest` |
+| S-125-16, 17 | I9 / T-125-15; I13 / T-125-24 (copy target) | `McpAlbumWriteToolsTest` |
 | S-125-18 | I3 / T-125-05, T-125-06 | `BaseToolTest` |
 | S-125-19 | I10 / T-125-16; I12 / T-125-21 (v8 off) | user resource test |
 | S-125-20 | I1, I10 / T-125-01, T-125-02, T-125-17 | user management tests, admin UI |
@@ -131,3 +134,4 @@ _Completed 2026-11-30 (agent self-review, owner answers recorded in open-questio
 - 2026-11-30: owner opened "Feature 125: mcp server on Lychee". Agent read roadmap, session notes, auth guard, `laravel/mcp` v1.3.0 source (registrar, tool, response, error mapping, test helpers), Feature 118 right files, v2 photo/album/search controllers and requests. Logged Q-125-01 … 08; owner answered "A A A B A (D: config feature flag) B A". Spec, ADR-125-01/02, plan and tasks written from those answers.
 - 2026-11-30: implementation I1 … I11 in one session on branch `feature-125-mcp-server`; owner approved `laravel/mcp` through Q-125-01 A; `composer require laravel/mcp:^1.3` added only `laravel/mcp` v1.3.0 and `symfony/yaml` v8.1.13.
 - 2026-11-30: owner: "Make the tests for the MCP stand alone just like feature v3 is separate / Prefer the v3 actions, we will want to retire v2 at some point." Tests moved to the `Mcp` suite (T-125-20). Agent read the v3 listing routes, requests, controllers and Struct-of-Arrays resources, found the `features.v8` gate in every v3 request, the bucket/limit model for photos and the absence of a v3 photo endpoint without album; logged Q-125-09 … 11; owner answered "9:A 10:A 11:A". Spec, ADR-125-01 (amended), plan and tasks updated before the I12 tests.
+- 2026-12-03: owner: "see comments" on PR #5048. Agent read the CodeRabbit threads and checked each against the code. Fixed three in I13: a size variant with a row but no file now falls back like a missing one (it raised an internal error); `search` with a tag or person `album_id` searched the whole gallery, now refused; `copy_photos` with no `album_id` reported success and copied nothing, now required. Not changed: the admin user list reports rights as stored right OR admin, so saving an admin stores `may_use_mcp` true; that is how `may_upload`, `may_share`, `may_edit` and `may_edit_own_settings` have behaved since v6, and the edit form shows the box ticked when an admin is demoted.

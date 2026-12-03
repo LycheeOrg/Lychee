@@ -66,6 +66,27 @@ class McpPhotoImageToolTest extends BaseMcpTest
 		self::assertSame(md5($bytes), md5((string) base64_decode($response->json('result.content.0.data'), true)), 'returned ' . strlen((string) base64_decode($response->json('result.content.0.data'), true)) . ' bytes, expected ' . strlen($bytes) . ', head ' . bin2hex(substr((string) base64_decode($response->json('result.content.0.data'), true), 0, 8)));
 	}
 
+	public function testSizeWithoutItsFileFallsBackToTheNextLargerOne(): void
+	{
+		Storage::fake('images');
+		$bytes = $this->storeVariant($this->photo1, SizeVariantType::SMALL);
+
+		$response = $this->callTool($this->tokenFor($this->userMayUpload1), 'get_photo_image', ['photo_id' => $this->photo1->id]);
+
+		$this->assertOk($response);
+		self::assertFalse($response->json('result.isError'), (string) $response->json('result.content.0.text'));
+		self::assertSame(md5($bytes), md5((string) base64_decode($response->json('result.content.0.data'), true)));
+	}
+
+	public function testPhotoWithoutAnyFileIsRefused(): void
+	{
+		Storage::fake('images');
+
+		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'get_photo_image', ['photo_id' => $this->photo1->id]);
+
+		self::assertStringContainsString('no image size up to medium', $error);
+	}
+
 	public function testFileOverFiveMegabytesIsRefused(): void
 	{
 		Storage::fake('images');

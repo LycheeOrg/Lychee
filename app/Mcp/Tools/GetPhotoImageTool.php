@@ -55,7 +55,7 @@ class GetPhotoImageTool extends BaseTool
 	{
 		return [
 			'photo_id' => $schema->string()->required()->description('Photo id.'),
-			'size' => $schema->string()->enum(self::sizeNames())->description('Size to return. Default thumb2x (about 400 px). A missing size falls back to the next larger one up to medium, then to smaller ones.'),
+			'size' => $schema->string()->enum(self::sizeNames())->description('Size to return. Default thumb2x (about 400 px). A size the photo does not have, or whose file is missing, falls back to the next larger one up to medium, then to smaller ones.'),
 		];
 	}
 
@@ -68,12 +68,12 @@ class GetPhotoImageTool extends BaseTool
 		$photo = RequestBridge::resolve(GetPhotoAlbumsRequest::class, ['photo_id' => $values['photo_id']])->photo;
 		$photo->load('size_variants');
 
-		$variant = self::pick(fn (SizeVariantType $type): ?SizeVariant => $photo->size_variants->getSizeVariant($type), $values['size'] ?? SizeVariantType::THUMB2X->name());
+		$variant = self::pick(fn (SizeVariantType $type): ?SizeVariant => self::withFile($photo->size_variants->getSizeVariant($type)), $values['size'] ?? SizeVariantType::THUMB2X->name());
 		if ($variant === null) {
 			return Response::error('This photo has no image size up to medium.');
 		}
 
-		$file = new FlysystemFile(Storage::disk($variant->storage_disk->value), resolve(Watermarker::class)->get_path($variant));
+		$file = self::fileOf($variant);
 		if ($file->getFilesize() > self::MAX_BYTES) {
 			return Response::error('This image is too large to return (over 5 MB). Try a smaller size.');
 		}
@@ -103,6 +103,23 @@ class GetPhotoImageTool extends BaseTool
 		}
 
 		return null;
+	}
+
+	/**
+	 * The variant when its file is on disk: a size whose file is missing
+	 * falls back like a size the photo does not have.
+	 */
+	private static function withFile(?SizeVariant $variant): ?SizeVariant
+	{
+		return $variant !== null && self::fileOf($variant)->exists() ? $variant : null;
+	}
+
+	/**
+	 * The file the gallery URL of this variant points to (watermark aware).
+	 */
+	private static function fileOf(SizeVariant $variant): FlysystemFile
+	{
+		return new FlysystemFile(Storage::disk($variant->storage_disk->value), resolve(Watermarker::class)->get_path($variant));
 	}
 
 	/**

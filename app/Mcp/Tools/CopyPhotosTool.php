@@ -26,21 +26,24 @@ class CopyPhotosTool extends BaseTool
 {
 	protected string $name = 'copy_photos';
 
-	protected string $description = 'Copy photos into an album (null: unsorted). The originals stay where they are.';
+	protected string $description = 'Copy photos into an album. The originals stay where they are.';
 
 	public function schema(JsonSchema $schema): array
 	{
 		return [
 			'photo_ids' => $schema->array()->items($schema->string())->min(1)->required()->description('Photo ids.'),
-			'album_id' => $schema->string()->nullable()->description('Target album. Omit or null for unsorted.'),
+			'album_id' => $schema->string()->required()->description('Target album.'),
 		];
 	}
 
 	protected function run(Request $request): ResponseFactory
 	{
+		// The REST route accepts a null album and then copies nothing: a
+		// copy keeps the original links, so "unsorted" is not a target.
+		$values = $request->validate(['album_id' => ['required', 'string']]);
 		$copy_request = RequestBridge::resolve(CopyPhotosRequest::class, [
 			'photo_ids' => $request->get('photo_ids'),
-			'album_id' => $request->get('album_id'),
+			'album_id' => $values['album_id'],
 		]);
 		resolve(MoveOrDuplicate::class)->do($copy_request->photos, $copy_request->album, $copy_request->album);
 

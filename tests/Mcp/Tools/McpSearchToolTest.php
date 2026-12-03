@@ -66,6 +66,27 @@ class McpSearchToolTest extends BaseMcpTest
 		self::assertTrue($result['photos_truncated']);
 	}
 
+	public function testSearchInsideARegularAlbum(): void
+	{
+		$result = $this->callToolOk($this->tokenFor($this->userMayUpload1), 'search', ['term' => 'tag:test', 'album_id' => $this->album1->id]);
+
+		self::assertContains($this->photo1->id, array_column($result['photos'], 'id'));
+	}
+
+	public function testSearchInsideATagAlbumIsRefused(): void
+	{
+		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'search', ['term' => 'tag:test', 'album_id' => $this->tagAlbum1->id]);
+
+		self::assertStringContainsString('album_id', $error);
+	}
+
+	public function testSearchInsideASmartAlbumIsRefused(): void
+	{
+		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'search', ['term' => 'tag:test', 'album_id' => 'highlighted']);
+
+		self::assertStringContainsString('album id', $error);
+	}
+
 	public function testEmptyTermIsRefused(): void
 	{
 		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'search', ['term' => '']);

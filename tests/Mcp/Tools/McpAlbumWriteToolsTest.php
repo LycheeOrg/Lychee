@@ -105,6 +105,17 @@ class McpAlbumWriteToolsTest extends BaseMcpTest
 		self::assertContains($this->photo1->id, $this->photoIdsIn($this->album1));
 	}
 
+	public function testCopyWithoutTargetAlbumIsRefused(): void
+	{
+		$token = $this->tokenFor($this->userMayUpload1);
+
+		$missing = $this->callToolError($token, 'copy_photos', ['photo_ids' => [$this->photo1->id]]);
+		$null = $this->callToolError($token, 'copy_photos', ['photo_ids' => [$this->photo1->id], 'album_id' => null]);
+
+		self::assertStringContainsString('album', $missing);
+		self::assertStringContainsString('album', $null);
+	}
+
 	public function testCopyIntoAnAlbumTheUserCannotEditIsRefused(): void
 	{
 		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'copy_photos', [

@@ -82,6 +82,11 @@ _Last updated: 2026-11-30_
   _Verification commands:_ same filter (green), all `Tests\\Mcp\\` tests, `make phpstan`, php-cs-fixer on the changed files.
 - [x] T-125-23 – Docs: knowledge map, roadmap, drift gate, commit preparation.
 
+### I13 – PR review follow-up (2026-12-03)
+- [x] T-125-24 – Failing tests then fixes for the PR #5048 review (FR-125-07, DO-125-01, S-125-08, S-125-10, S-125-17).  
+  _Intent:_ `get_photo_image` skips a size whose file is not on disk; `search` refuses a tag or person `album_id` (the v3 search would ignore it); `copy_photos` requires `album_id` (a copy to the root copies nothing).  
+  _Verification commands:_ `php artisan test --filter='McpPhotoImageToolTest|McpSearchToolTest|McpAlbumWriteToolsTest|GetPhotoImagePickTest'` (red, then green); `make phpstan`; php-cs-fixer on the changed files.
+
 ## Notes / TODOs
 - `PhotoEditTest::testEditPhotoAuthorizedOwner` and `…OwnerNullTakenDate` fail locally on a clean tree (timezone), not caused by this feature.
 - Plan names that changed during implementation: `LycheeTool` → `BaseTool` (PHPStan `PrefixAbstractClassRule`), test base `McpTestCase` (now `Tests\Mcp\Base\BaseMcpTest`), extra test classes `McpUserResourceTest`, `GetPhotoImagePickTest`; no `Rate` wrapper, the embed dispatch moved into `Rating`.

@@ -35,11 +35,11 @@ class SearchTool extends BaseTool
 	{
 		return [
 			'term' => $schema->string()->required()->description('Search query, for example: tag:holiday date:>=2024-06-01 "lake como".'),
-			'album_id' => $schema->string()->description('Only search inside this album and its sub-albums.'),
+			'album_id' => $schema->string()->description('Only search inside this regular album and its sub-albums. Smart, tag and person albums are refused.'),
 		];
 	}
 
-	protected function run(Request $request): ResponseFactory
+	protected function run(Request $request): Response|ResponseFactory
 	{
 		$values = $request->validate([
 			'term' => ['required', 'string'],
@@ -51,6 +51,12 @@ class SearchTool extends BaseTool
 		}
 
 		$search_request = RequestBridge::resolve(GetSearchV3Request::class, $input);
+		// The v3 search drops a tag or person album as origin and searches
+		// everywhere: refuse it rather than return photos from outside it.
+		if ($search_request->album !== null && $search_request->origin() === null) {
+			return Response::error('album_id must be a regular album: a tag or person album cannot scope a search.');
+		}
+
 		$controller = resolve(SearchListingController::class);
 		$photos = $controller->photos($search_request);
 
