@@ -59,9 +59,13 @@ function mountWithAlbum() {
 	return shallowMount(AlbumProperties, {
 		global: {
 			mocks: { $t: (key: string) => key },
+			// PrimeVue's `v-tooltip` is registered by the app, not by this test.
+			directives: { tooltip: {} },
 			renderStubDefaultSlot: true,
 			stubs: {
 				Card: { template: '<div><slot name="content" /></div>' },
+				// The automatic stub would copy Select's `scrollHeight` default onto a DOM element, whose `scrollHeight` is read-only.
+				Select: { template: "<div />" },
 				Button: { template: '<button type="button"><slot /></button>' },
 			},
 		},

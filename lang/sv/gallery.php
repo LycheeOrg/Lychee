@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrera efter stjärnbetyg',
         'n_stars_or_higher' => 'Filtrera efter :n stjärnor eller fler',
+        'by_tags' => 'Filtrera efter taggar',
     ],
     'overlay' => [
         'none' => 'Ingen',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Delningskort',
             'show_sphere' => 'Visa som sfär',
             'show_flat' => 'Visa platt',
+            'open_original' => 'Öppna original',
             'rotate_ccw' => 'Rotera moturs',
             'rotate_cw' => 'Rotera medurs',
             'set_album_header' => 'Ange som albumets sidhuvud',
@@ -368,6 +370,9 @@ return [
         'help' => 'Kortkommandon',
         'hide_nsfw' => 'Dölj NSFW',
         'show_nsfw' => 'Visa NSFW',
+        'more' => 'Mer',
+        'menu' => 'Meny',
+        'back' => 'Tillbaka',
         'highlight' => 'Markera',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

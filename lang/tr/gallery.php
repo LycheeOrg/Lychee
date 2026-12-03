@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Yıldız puanına göre filtrele',
         'n_stars_or_higher' => ':n yıldız veya üzerine göre filtrele',
+        'by_tags' => 'Etiketlere göre filtrele',
     ],
     'overlay' => [
         'none' => 'Yok',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Paylaşım Kartı',
             'show_sphere' => 'Küre olarak göster',
             'show_flat' => 'Düz göster',
+            'open_original' => 'Orijinali aç',
             'rotate_ccw' => 'Saat yönünün tersine döndür',
             'rotate_cw' => 'Saat yönünde döndür',
             'set_album_header' => 'Albüm başlık görseli olarak ayarla',
@@ -368,6 +370,9 @@ return [
         'help' => 'Klavye Kısayolları',
         'hide_nsfw' => 'NSFW\'yi Gizle',
         'show_nsfw' => 'NSFW\'yi Göster',
+        'more' => 'Daha fazla',
+        'menu' => 'Menü',
+        'back' => 'Geri',
         'highlight' => 'Vurgula',
         'unhighlight' => 'Vurguyu Kaldır',
         'highlight_all' => 'Seçilenleri Vurgula',

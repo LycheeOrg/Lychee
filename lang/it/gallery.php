@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtra per valutazione in stelle',
         'n_stars_or_higher' => 'Filtra per :n stelle o più',
+        'by_tags' => 'Filtra per tag',
     ],
     'overlay' => [
         'none' => 'Nessuna',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Scheda di condivisione',
             'show_sphere' => 'Mostra come sfera',
             'show_flat' => 'Mostra piatta',
+            'open_original' => 'Apri l\'originale',
             'rotate_ccw' => 'Ruota in senso antiorario',
             'rotate_cw' => 'Ruota in senso orario',
             'set_album_header' => 'Imposta come intestazione dell\'album',
@@ -368,6 +370,9 @@ return [
         'help' => 'Scorciatoie da tastiera',
         'hide_nsfw' => 'Nascondi NSFW',
         'show_nsfw' => 'Mostra NSFW',
+        'more' => 'Altro',
+        'menu' => 'Menu',
+        'back' => 'Indietro',
         'highlight' => 'Metti in evidenza',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

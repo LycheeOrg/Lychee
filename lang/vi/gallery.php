@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Lọc theo số sao',
         'n_stars_or_higher' => 'Lọc từ :n sao trở lên',
+        'by_tags' => 'Lọc theo thẻ',
     ],
     'overlay' => [
         'none' => 'Không',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Thẻ chia sẻ',
             'show_sphere' => 'Hiển thị dạng cầu',
             'show_flat' => 'Hiển thị phẳng',
+            'open_original' => 'Mở ảnh gốc',
             'rotate_ccw' => 'Xoay ngược chiều kim đồng hồ',
             'rotate_cw' => 'Xoay theo chiều kim đồng hồ',
             'set_album_header' => 'Đặt làm ảnh đầu trang album',
@@ -368,6 +370,9 @@ return [
         'help' => 'Phím tắt',
         'hide_nsfw' => 'Ẩn NSFW',
         'show_nsfw' => 'Hiện NSFW',
+        'more' => 'Thêm',
+        'menu' => 'Menu',
+        'back' => 'Quay lại',
         'highlight' => 'Đánh dấu nổi bật',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

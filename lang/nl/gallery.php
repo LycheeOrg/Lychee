@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filteren op sterbeoordeling',
         'n_stars_or_higher' => 'Filteren op :n sterren of hoger',
+        'by_tags' => 'Filteren op tags',
     ],
     'overlay' => [
         'none' => 'Geen',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Deelkaart',
             'show_sphere' => 'Als bol tonen',
             'show_flat' => 'Plat tonen',
+            'open_original' => 'Origineel openen',
             'rotate_ccw' => 'Linksom draaien',
             'rotate_cw' => 'Rechtsom draaien',
             'set_album_header' => 'Instellen als albumkop',
@@ -368,6 +370,9 @@ return [
         'help' => 'Toetsenbord sneltoetsen',
         'hide_nsfw' => 'Gevoelige inhoud verbergen',
         'show_nsfw' => 'Gevoelige inhoud tonen',
+        'more' => 'Meer',
+        'menu' => 'Menu',
+        'back' => 'Terug',
         'highlight' => 'Ster',
         'unhighlight' => 'Ster verwijderen',
         'highlight_all' => 'Alles sterren',

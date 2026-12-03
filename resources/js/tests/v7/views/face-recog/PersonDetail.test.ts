@@ -29,7 +29,12 @@ function personResponse(id: string) {
 function mountPerson(person_id: string) {
 	return shallowMount(PersonDetail, {
 		props: { personId: person_id },
-		global: { mocks: { $t: (key: string) => key, $router: { push: vi.fn() } }, renderStubDefaultSlot: true },
+		global: {
+			mocks: { $t: (key: string) => key, $router: { push: vi.fn() } },
+			// PrimeVue's `v-tooltip` is registered by the app, not by this test.
+			directives: { tooltip: {} },
+			renderStubDefaultSlot: true,
+		},
 	});
 }
 

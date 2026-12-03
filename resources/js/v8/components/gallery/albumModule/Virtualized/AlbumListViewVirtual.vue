@@ -1,13 +1,13 @@
 <template>
-	<div class="w-full px-4 sm:px-6 pt-4">
+	<div class="w-full px-4 sm:px-6 lg:px-8 pt-4">
 		<div ref="containerRef" data-album-grid-root role="list" class="relative w-full" :style="{ height: `${totalSize}px` }">
 			<!-- Sticky pinned header — see AlbumThumbGridVirtual.vue for the identical mechanism. -->
 			<div
 				v-if="activeHeaderLabel !== null"
-				class="sticky top-(--ui-header-height) z-10 pointer-events-none -mx-4 sm:-mx-6"
+				class="sticky top-(--ui-header-height) z-10 pointer-events-none -mx-4 sm:-mx-6 lg:-mx-8"
 				:style="{ height: `${HEADER_ROW_HEIGHT}px`, marginBottom: `-${HEADER_ROW_HEIGHT}px` }"
 			>
-				<div class="w-full h-full flex items-center px-4 sm:px-6 font-semibold text-toned text-lg bg-default/95 backdrop-blur">
+				<div class="w-full h-full flex items-center px-4 sm:px-6 lg:px-8 font-semibold text-toned text-lg bg-default/95 backdrop-blur">
 					{{ activeHeaderLabel }}
 				</div>
 			</div>

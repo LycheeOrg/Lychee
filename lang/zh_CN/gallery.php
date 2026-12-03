@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '按星级筛选',
         'n_stars_or_higher' => '筛选 :n 星及以上',
+        'by_tags' => '按标签筛选',
     ],
     'overlay' => [
         'none' => '无',
@@ -268,6 +269,7 @@ return [
             'share_card' => '分享卡片',
             'show_sphere' => '以球面显示',
             'show_flat' => '平面显示',
+            'open_original' => '打开原图',
             'rotate_ccw' => '逆时针旋转',
             'rotate_cw' => '顺时针旋转',
             'set_album_header' => '设为相册页眉图片',
@@ -368,6 +370,9 @@ return [
         'help' => '键盘快捷键',
         'hide_nsfw' => '隐藏 NSFW',
         'show_nsfw' => '显示 NSFW',
+        'more' => '更多',
+        'menu' => '菜单',
+        'back' => '返回',
         'highlight' => '标星',
         'unhighlight' => '取消标星',
         'highlight_all' => '标星所选',

@@ -14,6 +14,7 @@
 		class="w-full rounded-b-none"
 		v-if="albumStore.album"
 		:class="{ '-mt-22 z-10 relative': album_header_size !== 'half_screen' && albumStore.album && albumStore.album.preFormattedData.url }"
+		:ui="{ body: 'p-4 sm:p-6 lg:px-8' }"
 	>
 		<div class="w-full flex flex-col gap-2 md:flex-row-reverse items-start">
 			<div class="order-1 flex flex-col w-full">
@@ -49,22 +50,24 @@
 			</div>
 			<div class="flex flex-col w-full gap-2">
 				<div class="flex flex-row-reverse items-center">
-					<a
-						v-if="albumStore.rights?.can_download"
-						class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
-						:title="$t('gallery.album.hero.download')"
-						@click="download"
-					>
-						<UIcon name="lucide:cloud-download" />
-					</a>
-					<a
-						v-if="albumStore.rights?.can_share"
-						class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
-						:title="$t('gallery.album.hero.share')"
-						@click="openSharingModal"
-					>
-						<UIcon name="lucide:share-2" />
-					</a>
+					<UTooltip v-if="albumStore.rights?.can_download" :text="$t('gallery.album.hero.download')">
+						<a
+							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('gallery.album.hero.download')"
+							@click="download"
+						>
+							<UIcon name="lucide:cloud-download" />
+						</a>
+					</UTooltip>
+					<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.album.hero.share')">
+						<a
+							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('gallery.album.hero.share')"
+							@click="openSharingModal"
+						>
+							<UIcon name="lucide:share-2" />
+						</a>
+					</UTooltip>
 					<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.album.hero.share_card')">
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
@@ -82,18 +85,21 @@
 							<UIcon name="lucide:code" />
 						</a>
 					</UTooltip>
-					<a
-						v-if="is_se_enabled && userStore.isLoggedIn"
-						class="shrink-0 px-3 cursor-pointer inline-block transform duration-300 hover:scale-150 hover:text-default"
-						@click="openStatistics"
-					>
-						<UIcon name="lucide:chart-scatter" class="text-primary" />
-					</a>
-					<UTooltip v-if="is_se_preview_enabled && userStore.isLoggedIn" :text="$t('gallery.album.hero.stats_only_se')">
-						<a class="shrink-0 px-3 cursor-not-allowed text-primary">
-							<UIcon name="lucide:chart-scatter" />
-						</a>
-					</UTooltip>
+					<template v-if="userStore.isLoggedIn && photosStore.photos.length > 0">
+						<UTooltip v-if="is_se_enabled" :text="$t('statistics.title')">
+							<a
+								class="shrink-0 px-3 cursor-pointer inline-block transform duration-300 hover:scale-150 hover:text-default"
+								@click="openStatistics"
+							>
+								<UIcon name="lucide:chart-scatter" class="text-primary" />
+							</a>
+						</UTooltip>
+						<UTooltip v-else-if="is_se_preview_enabled && userStore.isLoggedIn" :text="$t('gallery.album.hero.stats_only_se')">
+							<a class="shrink-0 px-3 cursor-not-allowed text-primary">
+								<UIcon name="lucide:chart-scatter" />
+							</a>
+						</UTooltip>
+					</template>
 					<UTooltip v-if="albumStore.config?.is_mod_frame_enabled" :text="$t('left-menu.frame')">
 						<RouterLink
 							:to="{ name: 'frame', params: { albumId: albumStore.album.id } }"
@@ -102,13 +108,14 @@
 							<UIcon name="lucide:monitor" />
 						</RouterLink>
 					</UTooltip>
-					<RouterLink
-						v-if="albumStore.config?.is_map_accessible && hasCoordinates"
-						:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
-						class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
-					>
-						<UIcon name="lucide:map" />
-					</RouterLink>
+					<UTooltip v-if="albumStore.config?.is_map_accessible && hasCoordinates" :text="$t('left-menu.map')">
+						<RouterLink
+							:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
+							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+						>
+							<UIcon name="lucide:map" />
+						</RouterLink>
+					</UTooltip>
 					<UTooltip v-if="photosStore.photos.length > 0 && is_slideshow_enabled" :text="$t('gallery.album.hero.slideshow')">
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
@@ -143,38 +150,30 @@
 					</UTooltip>
 
 					<!-- Album view toggle buttons -->
-					<UButton
-						v-if="lycheeStore.album_view_mode === 'list' && albumsStore.albums.length > 0"
-						icon="lucide:layout-grid"
-						color="neutral"
-						variant="ghost"
-						@click="toggleAlbumView('grid')"
-					/>
-					<UButton
-						v-else-if="albumsStore.albums.length > 0"
-						icon="lucide:list"
-						color="neutral"
-						variant="ghost"
-						@click="toggleAlbumView('list')"
-					/>
+					<UTooltip v-if="lycheeStore.album_view_mode === 'list' && albumsStore.albums.length > 0" :text="$t('gallery.menus.view_grid')">
+						<UButton icon="lucide:layout-grid" color="neutral" variant="ghost" @click="toggleAlbumView('grid')" />
+					</UTooltip>
+					<UTooltip v-else-if="albumsStore.albums.length > 0" :text="$t('gallery.menus.view_list')">
+						<UButton icon="lucide:list" color="neutral" variant="ghost" @click="toggleAlbumView('list')" />
+					</UTooltip>
 
 					<template v-if="isTouchDevice() && userStore.isLoggedIn">
-						<a
-							v-if="albumsStore.hasHidden && are_nsfw_visible"
-							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
-							:title="'hide hidden'"
-							@click="are_nsfw_visible = false"
-						>
-							<UIcon name="lucide:eye-off" />
-						</a>
-						<a
-							v-if="albumsStore.hasHidden && !are_nsfw_visible"
-							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
-							:title="'show hidden'"
-							@click="are_nsfw_visible = true"
-						>
-							<UIcon name="lucide:eye" />
-						</a>
+						<UTooltip v-if="albumsStore.hasHidden && are_nsfw_visible" :text="$t('gallery.menus.hide_nsfw')">
+							<a
+								class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+								@click="are_nsfw_visible = false"
+							>
+								<UIcon name="lucide:eye-off" />
+							</a>
+						</UTooltip>
+						<UTooltip v-if="albumsStore.hasHidden && !are_nsfw_visible" :text="$t('gallery.menus.show_nsfw')">
+							<a
+								class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+								@click="are_nsfw_visible = true"
+							>
+								<UIcon name="lucide:eye" />
+							</a>
+						</UTooltip>
 					</template>
 				</div>
 				<AlbumStatistics v-if="albumStore.album.statistics" :stats="albumStore.album.statistics" />

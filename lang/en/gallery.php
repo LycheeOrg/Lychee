@@ -127,6 +127,7 @@ return [
     'filter' => [
         'by_rating' => 'Filter by star rating',
         'n_stars_or_higher' => 'Filter by :n stars or higher',
+        'by_tags' => 'Filter by tags',
     ],
     'overlay' => [
         'none' => 'None',
@@ -269,6 +270,7 @@ return [
             'share_card' => 'Share Card',
             'show_sphere' => 'Show as sphere',
             'show_flat' => 'Show flat',
+            'open_original' => 'Open original',
             'rotate_ccw' => 'Rotate counterclockwise',
             'rotate_cw' => 'Rotate clockwise',
             'set_album_header' => 'Set as album header',
@@ -369,6 +371,9 @@ return [
         'help' => 'Keyboard Shortcuts',
         'hide_nsfw' => 'Hide NSFW',
         'show_nsfw' => 'Show NSFW',
+        'more' => 'More',
+        'menu' => 'Menu',
+        'back' => 'Back',
         'highlight' => 'Highlight',
         'unhighlight' => 'Unhighlight',
         'highlight_all' => 'Highlight Selected',

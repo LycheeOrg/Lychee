@@ -8,7 +8,7 @@
 	<div class="text-muted text-center mt-2 p-2">
 		{{ $t("maintenance.description") }}
 	</div>
-	<div class="max-w-7xl mt-9 mx-auto flex flex-col divide-y divide-default w-full px-4 sm:px-6">
+	<div class="max-w-7xl mt-9 mx-auto flex flex-col divide-y divide-default w-full px-4 sm:px-6 lg:px-8">
 		<MaintenanceOptimize />
 		<MaintenanceFlushCache />
 		<MaintenanceGenSizevariants :sv="2" />

@@ -127,6 +127,7 @@ return [
 	'filter' => [
 		'by_rating' => 'Filter berdasarkan peringkat bintang',
 		'n_stars_or_higher' => 'Filter berdasarkan :n bintang atau lebih tinggi',
+		'by_tags' => 'Filter berdasarkan tag',
 	],
 	'overlay' => [
 		'none' => 'Tidak ada',
@@ -269,6 +270,7 @@ return [
 			'share_card' => 'Kartu Bagikan',
 			'show_sphere' => 'Tampilkan sebagai bola',
 			'show_flat' => 'Tampilkan datar',
+			'open_original' => 'Buka asli',
 			'rotate_ccw' => 'Putar berlawanan arah jarum jam',
 			'rotate_cw' => 'Putar searah jarum jam',
 			'set_album_header' => 'Atur sebagai tajuk album',
@@ -369,6 +371,9 @@ return [
 		'help' => 'Pintasan Keyboard',
 		'hide_nsfw' => 'Sembunyikan NSFW',
 		'show_nsfw' => 'Tampilkan NSFW',
+		'more' => 'Lainnya',
+		'menu' => 'Menu',
+		'back' => 'Kembali',
 		'highlight' => 'Sorot',
 		'unhighlight' => 'Batalkan sorot',
 		'highlight_all' => 'Sorot yang Dipilih',

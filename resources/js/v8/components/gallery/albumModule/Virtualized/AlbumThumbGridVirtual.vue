@@ -1,5 +1,5 @@
 <template>
-	<div class="w-full px-4 sm:px-6 pt-4">
+	<div class="w-full px-4 sm:px-6 lg:px-8 pt-4">
 		<div ref="containerRef" data-album-grid-root role="list" class="relative w-full" :style="{ height: `${totalSize}px` }">
 			<!-- Sticky pinned header: only rendered once the active bucket's own
 			     real header row has scrolled past the top — see activeHeaderLabel below. The
@@ -9,10 +9,10 @@
 			     page/window's own scroll, not a nested scroll container. -->
 			<div
 				v-if="activeHeaderLabel !== null"
-				class="sticky top-(--ui-header-height) z-10 pointer-events-none -mx-4 sm:-mx-6"
+				class="sticky top-(--ui-header-height) z-10 pointer-events-none -mx-4 sm:-mx-6 lg:-mx-8"
 				:style="{ height: `${HEADER_ROW_HEIGHT}px`, marginBottom: `-${HEADER_ROW_HEIGHT}px` }"
 			>
-				<div class="w-full h-full flex items-center px-4 sm:px-6 font-semibold text-toned text-lg bg-default/50 backdrop-blur">
+				<div class="w-full h-full flex items-center px-4 sm:px-6 lg:px-8 font-semibold text-toned text-lg bg-default/50 backdrop-blur">
 					{{ activeHeaderLabel }}
 				</div>
 			</div>

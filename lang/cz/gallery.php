@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrovat podle hodnocení',
         'n_stars_or_higher' => 'Filtrovat podle :n hvězdiček nebo více',
+        'by_tags' => 'Filtrovat podle štítků',
     ],
     'overlay' => [
         'none' => 'Žádné',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Sdílecí karta',
             'show_sphere' => 'Zobrazit jako kouli',
             'show_flat' => 'Zobrazit plošně',
+            'open_original' => 'Otevřít originál',
             'rotate_ccw' => 'Otočit proti směru hodinových ručiček',
             'rotate_cw' => 'Otočit po směru hodinových ručiček',
             'set_album_header' => 'Nastavit jako záhlaví alba',
@@ -368,6 +370,9 @@ return [
         'help' => 'Klávesové zkratky',
         'hide_nsfw' => 'Skrýt NSFW',
         'show_nsfw' => 'Zobrazit NSFW',
+        'more' => 'Více',
+        'menu' => 'Nabídka',
+        'back' => 'Zpět',
         'highlight' => 'Označit hvězdičkou',
         'unhighlight' => 'Zrušit označení hvězdičkou',
         'highlight_all' => 'Označit vybrané',

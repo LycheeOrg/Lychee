@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '依星級篩選',
         'n_stars_or_higher' => '篩選 :n 星以上',
+        'by_tags' => '依標籤篩選',
     ],
     'overlay' => [
         'none' => '無',
@@ -268,6 +269,7 @@ return [
             'share_card' => '分享卡片',
             'show_sphere' => '以球形顯示',
             'show_flat' => '以平面顯示',
+            'open_original' => '開啟原圖',
             'rotate_ccw' => '逆時針旋轉',
             'rotate_cw' => '順時針旋轉',
             'set_album_header' => '設為相簿頁首',
@@ -368,6 +370,9 @@ return [
         'help' => '鍵盤快速鍵',
         'hide_nsfw' => '隱藏 NSFW',
         'show_nsfw' => '顯示 NSFW',
+        'more' => '更多',
+        'menu' => '選單',
+        'back' => '返回',
         'highlight' => '加星號',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

@@ -1,5 +1,7 @@
 <template>
-	<UButton icon="lucide:menu" color="neutral" variant="ghost" @click="openLeftMenu" />
+	<UTooltip :text="$t('gallery.menus.menu')">
+		<UButton icon="lucide:menu" color="neutral" variant="ghost" :aria-label="$t('gallery.menus.menu')" @click="openLeftMenu" />
+	</UTooltip>
 </template>
 <script setup lang="ts">
 import { useLeftMenuStateStore } from "@/stores/LeftMenuState";

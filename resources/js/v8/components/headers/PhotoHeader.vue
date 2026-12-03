@@ -45,48 +45,67 @@
 						@click="photoStore.toggleSphereFlat()"
 					/>
 				</UTooltip>
-				<UButton v-if="is_slideshow_enabled" variant="ghost" icon="lucide:play" color="neutral" @click="emits('toggleSlideShow')" />
-				<UButton
+				<UTooltip v-if="is_slideshow_enabled" :text="$t('gallery.album.hero.slideshow')">
+					<UButton
+						variant="ghost"
+						icon="lucide:play"
+						color="neutral"
+						:aria-label="$t('gallery.album.hero.slideshow')"
+						@click="emits('toggleSlideShow')"
+					/>
+				</UTooltip>
+				<UTooltip
 					v-if="albumStore.rights?.can_access_original && photoStore.photo!.size_variants.original?.url"
-					variant="ghost"
-					icon="lucide:app-window"
-					class="font-bold"
-					color="neutral"
-					@click="openInNewTab(photoStore.photo!.size_variants.original.url)"
-				/>
-				<UButton
-					v-if="albumStore.rights?.can_download"
-					variant="ghost"
-					icon="lucide:cloud-download"
-					color="neutral"
-					@click="
-						() => {
-							isDownloadOpen = !isDownloadOpen;
-						}
-					"
-				/>
-				<UButton
-					v-if="canEditCurrentPhoto"
-					variant="ghost"
-					icon="lucide:pencil"
-					color="neutral"
-					@click="
-						() => {
-							is_photo_edit_open = !is_photo_edit_open;
-						}
-					"
-				/>
-				<UButton
-					v-if="!is_exif_disabled"
-					variant="ghost"
-					icon="lucide:info"
-					color="neutral"
-					@click="
-						() => {
-							are_details_open = !are_details_open;
-						}
-					"
-				/>
+					:text="$t('gallery.photo.actions.open_original')"
+				>
+					<UButton
+						variant="ghost"
+						icon="lucide:app-window"
+						class="font-bold"
+						color="neutral"
+						:aria-label="$t('gallery.photo.actions.open_original')"
+						@click="openInNewTab(photoStore.photo!.size_variants.original.url)"
+					/>
+				</UTooltip>
+				<UTooltip v-if="albumStore.rights?.can_download" :text="$t('gallery.menus.download')">
+					<UButton
+						variant="ghost"
+						icon="lucide:cloud-download"
+						color="neutral"
+						:aria-label="$t('gallery.menus.download')"
+						@click="
+							() => {
+								isDownloadOpen = !isDownloadOpen;
+							}
+						"
+					/>
+				</UTooltip>
+				<UTooltip v-if="canEditCurrentPhoto" :text="$t('gallery.photo.edit.edit_title')">
+					<UButton
+						variant="ghost"
+						icon="lucide:pencil"
+						color="neutral"
+						:aria-label="$t('gallery.photo.edit.edit_title')"
+						@click="
+							() => {
+								is_photo_edit_open = !is_photo_edit_open;
+							}
+						"
+					/>
+				</UTooltip>
+				<UTooltip v-if="!is_exif_disabled" :text="$t('dialogs.keybindings.show_hide_meta')">
+					<UButton
+						variant="ghost"
+						icon="lucide:info"
+						color="neutral"
+						:aria-label="$t('dialogs.keybindings.show_hide_meta')"
+						@click="
+							() => {
+								are_details_open = !are_details_open;
+							}
+						"
+					/>
+				</UTooltip>
 				<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.photo.actions.share')">
 					<UButton
 						variant="ghost"
@@ -105,6 +124,7 @@
 						variant="ghost"
 						icon="lucide:qr-code"
 						color="neutral"
+						:aria-label="$t('gallery.photo.actions.share_card')"
 						@click="
 							() => {
 								isPhotoShareCardOpen = !isPhotoShareCardOpen;

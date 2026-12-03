@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Szűrés csillagos értékelés szerint',
         'n_stars_or_higher' => 'Szűrés: :n vagy több csillag',
+        'by_tags' => 'Szűrés címkék szerint',
     ],
     'overlay' => [
         'none' => 'Nincs',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Megosztókártya',
             'show_sphere' => 'Megjelenítés gömbként',
             'show_flat' => 'Sík megjelenítés',
+            'open_original' => 'Eredeti megnyitása',
             'rotate_ccw' => 'Forgatás az óramutató járásával ellentétesen',
             'rotate_cw' => 'Forgatás az óramutató járásával megegyezően',
             'set_album_header' => 'Beállítás album fejléceként',
@@ -368,6 +370,9 @@ return [
         'help' => 'Billentyűparancsok',
         'hide_nsfw' => 'NSFW elrejtése',
         'show_nsfw' => 'NSFW megjelenítése',
+        'more' => 'Továbbiak',
+        'menu' => 'Menü',
+        'back' => 'Vissza',
         'highlight' => 'Kiemelés',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

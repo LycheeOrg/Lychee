@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '星評価で絞り込む',
         'n_stars_or_higher' => '星 :n つ以上で絞り込む',
+        'by_tags' => 'タグで絞り込む',
     ],
     'overlay' => [
         'none' => 'なし',
@@ -268,6 +269,7 @@ return [
             'share_card' => '共有カード',
             'show_sphere' => '球面で表示',
             'show_flat' => '平面で表示',
+            'open_original' => 'オリジナルを開く',
             'rotate_ccw' => '反時計回りに回転',
             'rotate_cw' => '時計回りに回転',
             'set_album_header' => 'アルバムヘッダーに設定',
@@ -368,6 +370,9 @@ return [
         'help' => 'キーボードショートカット',
         'hide_nsfw' => 'NSFWを非表示',
         'show_nsfw' => 'NSFWを表示',
+        'more' => 'その他',
+        'menu' => 'メニュー',
+        'back' => '戻る',
         'highlight' => 'スターを付ける',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

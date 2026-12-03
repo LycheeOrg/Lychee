@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrer etter stjernevurdering',
         'n_stars_or_higher' => 'Filtrer etter :n stjerner eller høyere',
+        'by_tags' => 'Filtrer etter tagger',
     ],
     'overlay' => [
         'none' => 'Ingen',
@@ -268,6 +269,7 @@ return [
             'share_card' => 'Delekort',
             'show_sphere' => 'Vis som sfære',
             'show_flat' => 'Vis flatt',
+            'open_original' => 'Åpne original',
             'rotate_ccw' => 'Roter mot klokken',
             'rotate_cw' => 'Roter med klokken',
             'set_album_header' => 'Angi som albumoverskrift',
@@ -368,6 +370,9 @@ return [
         'help' => 'Tastatursnarveier',
         'hide_nsfw' => 'Skjul NSFW',
         'show_nsfw' => 'Vis NSFW',
+        'more' => 'Mer',
+        'menu' => 'Meny',
+        'back' => 'Tilbake',
         'highlight' => 'Stjerne',
         'unhighlight' => 'Unstar',
         'highlight_all' => 'Star Selected',

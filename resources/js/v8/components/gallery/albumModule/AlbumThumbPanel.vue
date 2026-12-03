@@ -1,5 +1,5 @@
 <template>
-	<div v-if="isTimeline === false" class="border-0 w-full px-4 sm:px-6" :class="paddingTopClass">
+	<div v-if="isTimeline === false" class="border-0 w-full px-4 sm:px-6 lg:px-8" :class="paddingTopClass">
 		<template v-if="isAlone">
 			<div class="flex flex-wrap flex-row shrink w-full justify-start pt-4" :style="gapStyle">
 				<AlbumListView
