@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrer par note (étoiles)',
         'n_stars_or_higher' => 'Filtrer par :n étoiles ou plus',
+        'by_tags' => 'Filtrer par étiquettes',
     ],
     'overlay' => [
         'none' => 'Aucun',

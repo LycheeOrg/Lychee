@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Lọc theo số sao',
         'n_stars_or_higher' => 'Lọc từ :n sao trở lên',
+        'by_tags' => 'Lọc theo thẻ',
     ],
     'overlay' => [
         'none' => 'Không',

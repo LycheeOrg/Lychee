@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '星評価で絞り込む',
         'n_stars_or_higher' => '星 :n つ以上で絞り込む',
+        'by_tags' => 'タグで絞り込む',
     ],
     'overlay' => [
         'none' => 'なし',

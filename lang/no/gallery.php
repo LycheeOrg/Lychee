@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrer etter stjernevurdering',
         'n_stars_or_higher' => 'Filtrer etter :n stjerner eller høyere',
+        'by_tags' => 'Filtrer etter tagger',
     ],
     'overlay' => [
         'none' => 'Ingen',

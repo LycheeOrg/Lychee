@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '按星级筛选',
         'n_stars_or_higher' => '筛选 :n 星及以上',
+        'by_tags' => '按标签筛选',
     ],
     'overlay' => [
         'none' => '无',

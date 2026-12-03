@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Фильтр по оценке',
         'n_stars_or_higher' => 'Фильтр: от :n звёзд и выше',
+        'by_tags' => 'Фильтр по тегам',
     ],
     'overlay' => [
         'none' => 'Нет',

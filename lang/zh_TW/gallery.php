@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => '依星級篩選',
         'n_stars_or_higher' => '篩選 :n 星以上',
+        'by_tags' => '依標籤篩選',
     ],
     'overlay' => [
         'none' => '無',

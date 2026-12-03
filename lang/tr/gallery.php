@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Yıldız puanına göre filtrele',
         'n_stars_or_higher' => ':n yıldız veya üzerine göre filtrele',
+        'by_tags' => 'Etiketlere göre filtrele',
     ],
     'overlay' => [
         'none' => 'Yok',

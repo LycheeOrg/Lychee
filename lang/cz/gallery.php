@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Filtrovat podle hodnocení',
         'n_stars_or_higher' => 'Filtrovat podle :n hvězdiček nebo více',
+        'by_tags' => 'Filtrovat podle štítků',
     ],
     'overlay' => [
         'none' => 'Žádné',

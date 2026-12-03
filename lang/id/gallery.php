@@ -127,6 +127,7 @@ return [
 	'filter' => [
 		'by_rating' => 'Filter berdasarkan peringkat bintang',
 		'n_stars_or_higher' => 'Filter berdasarkan :n bintang atau lebih tinggi',
+		'by_tags' => 'Filter berdasarkan tag',
 	],
 	'overlay' => [
 		'none' => 'Tidak ada',

@@ -126,6 +126,7 @@ return [
     'filter' => [
         'by_rating' => 'Szűrés csillagos értékelés szerint',
         'n_stars_or_higher' => 'Szűrés: :n vagy több csillag',
+        'by_tags' => 'Szűrés címkék szerint',
     ],
     'overlay' => [
         'none' => 'Nincs',
