@@ -20,7 +20,9 @@ namespace Tests\Unit\Jobs\Middleware;
 
 use App\Exceptions\ExternalComponentFailedException;
 use App\Jobs\Middleware\WaitForRateLimit;
+use Illuminate\Cache\RateLimiter as CacheRateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Sleep;
@@ -64,16 +66,52 @@ class WaitForRateLimitTest extends AbstractTestCase
 
 		$this->assertSame('ran', $result);
 		$this->assertFalse($job->released);
-		Sleep::assertSequence([Sleep::for(1)->second()]);
+		Sleep::assertSequence([Sleep::for(1000)->milliseconds()]);
 	}
 
 	public function testFailsWhenNoSlotFreesUpWithinTheMaximumWait(): void
 	{
-		// The clock does not move with the fake sleeps: the slot never frees up.
-		Sleep::fake();
-		$middleware = new WaitForRateLimit(self::LIMITER, max_wait_seconds: 3);
-		$middleware->handle($this->makeJob(), fn () => 'ran');
+		Sleep::fake(syncWithCarbon: true);
+		$this->useScriptedLimiter(rejections: PHP_INT_MAX, probe_ms: 0);
 		$job = $this->makeJob();
+
+		$this->assertGivesUp(new WaitForRateLimit(self::LIMITER, max_wait_seconds: 3), $job);
+
+		$this->assertFalse($job->released);
+		Sleep::assertSleptTimes(3);
+	}
+
+	/**
+	 * Probes of 200 ms between sleeps of 1 s: the 26th probe gets a slot at
+	 * 30.2 s, past the 30 s budget, so the job must not run.
+	 */
+	public function testCountsTheTimeSpentProbingTheLimiter(): void
+	{
+		Sleep::fake(syncWithCarbon: true);
+		$this->useScriptedLimiter(rejections: 25, probe_ms: 200);
+
+		$this->assertGivesUp(new WaitForRateLimit(self::LIMITER, max_wait_seconds: 30), $this->makeJob());
+
+		Sleep::assertSleptTimes(25);
+		$this->assertSame('12:00:30.200', Carbon::now()->format('H:i:s.v'));
+	}
+
+	/**
+	 * Probes of 300 ms against a 2 s budget: after the first sleep and the
+	 * second probe, only 400 ms are left.
+	 */
+	public function testCapsTheLastSleepAtTheRemainingBudget(): void
+	{
+		Sleep::fake(syncWithCarbon: true);
+		$this->useScriptedLimiter(rejections: PHP_INT_MAX, probe_ms: 300);
+
+		$this->assertGivesUp(new WaitForRateLimit(self::LIMITER, max_wait_seconds: 2), $this->makeJob());
+
+		Sleep::assertSequence([Sleep::for(1000)->milliseconds(), Sleep::for(400)->milliseconds()]);
+	}
+
+	private function assertGivesUp(WaitForRateLimit $middleware, object $job): void
+	{
 		$ran = false;
 
 		try {
@@ -86,8 +124,34 @@ class WaitForRateLimitTest extends AbstractTestCase
 		}
 
 		$this->assertFalse($ran);
-		$this->assertFalse($job->released);
-		Sleep::assertSleptTimes(3);
+	}
+
+	/**
+	 * Replace the rate limiter with one whose every probe takes $probe_ms on
+	 * the test clock and refuses the first $rejections slots.
+	 */
+	private function useScriptedLimiter(int $rejections, int $probe_ms): void
+	{
+		$limiter = new class(app('cache')->driver(), $rejections, $probe_ms) extends CacheRateLimiter {
+			public function __construct(Repository $cache, private int $rejections, private int $probe_ms)
+			{
+				parent::__construct($cache);
+			}
+
+			public function hit($key, $decay_seconds = 60)
+			{
+				Carbon::setTestNow(Carbon::now()->addMilliseconds($this->probe_ms));
+
+				return $this->rejections-- > 0 ? PHP_INT_MAX : 1;
+			}
+
+			public function availableIn($key)
+			{
+				return 1;
+			}
+		};
+		$limiter->for(self::LIMITER, fn () => Limit::perSecond(1));
+		$this->app->instance(CacheRateLimiter::class, $limiter);
 	}
 
 	/**

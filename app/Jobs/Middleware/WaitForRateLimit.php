@@ -10,6 +10,7 @@ namespace App\Jobs\Middleware;
 
 use App\Exceptions\ExternalComponentFailedException;
 use Illuminate\Queue\Middleware\RateLimited;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
 
 /**
@@ -30,7 +31,7 @@ class WaitForRateLimit extends RateLimited
 {
 	/**
 	 * @param string $limiter_name     the rate limiter registered with RateLimiter::for()
-	 * @param int    $max_wait_seconds how long to wait for a slot before giving up
+	 * @param int    $max_wait_seconds how long, in elapsed time (limiter probes included), to wait for a slot before giving up
 	 */
 	public function __construct(string $limiter_name, private int $max_wait_seconds = 30)
 	{
@@ -40,22 +41,26 @@ class WaitForRateLimit extends RateLimited
 	/**
 	 * Wait until every limit grants a slot, then run the job.
 	 *
+	 * The budget is checked after every probe of the limiter, and each sleep
+	 * is capped at what is left of it. A slot granted once the budget is spent
+	 * is not used: the job does not run.
+	 *
 	 * @param mixed        $job
 	 * @param callable     $next
 	 * @param array<mixed> $limits the limits as {@see RateLimited::handle()} builds them
 	 *
 	 * @return mixed
 	 *
-	 * @throws ExternalComponentFailedException when no slot frees up within the maximum wait
+	 * @throws ExternalComponentFailedException when the maximum wait has elapsed
 	 */
 	protected function handleJob($job, $next, array $limits)
 	{
-		$waited = 0;
-		while (($wait = $this->secondsUntilSlot($limits)) > 0) {
-			$waited += $wait;
-			$this->ensureWithinMaxWait($waited);
-			Sleep::for($wait)->seconds();
+		$deadline_ms = $this->nowInMilliseconds() + $this->max_wait_seconds * 1000;
+		while (($wait_seconds = $this->secondsUntilSlot($limits)) > 0) {
+			Sleep::for(min($wait_seconds * 1000, $this->millisecondsLeft($deadline_ms)))->milliseconds();
 		}
+		// Throws when the probe that got the slot ended past the deadline.
+		$this->millisecondsLeft($deadline_ms);
 
 		return $next($job);
 	}
@@ -80,12 +85,25 @@ class WaitForRateLimit extends RateLimited
 	}
 
 	/**
-	 * @throws ExternalComponentFailedException
+	 * @return int the milliseconds left before the deadline, always at least 1
+	 *
+	 * @throws ExternalComponentFailedException once the deadline is reached
 	 */
-	private function ensureWithinMaxWait(int $waited): void
+	private function millisecondsLeft(int $deadline_ms): int
 	{
-		if ($waited > $this->max_wait_seconds) {
+		$left = $deadline_ms - $this->nowInMilliseconds();
+		if ($left <= 0) {
 			throw new ExternalComponentFailedException(sprintf('No slot of the "%s" rate limit freed up within %d seconds.', $this->limiterName, $this->max_wait_seconds));
 		}
+
+		return $left;
+	}
+
+	/**
+	 * Read from Carbon so that tests can move the clock.
+	 */
+	private function nowInMilliseconds(): int
+	{
+		return (int) Carbon::now()->getPreciseTimestamp(3);
 	}
 }
