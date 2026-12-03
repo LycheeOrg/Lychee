@@ -230,7 +230,7 @@ function isHeaderId(photoId: string): boolean {
 const containerRef = ref<HTMLElement>();
 const { width: elementWidth } = useElementSize(containerRef);
 // const ASSUMED_SCROLLBAR_WIDTH = 15;
-const containerWidth = computed(() => Math.max(0, elementWidth.value));// - (isTouchDevice() ? 0 : ASSUMED_SCROLLBAR_WIDTH)));
+const containerWidth = computed(() => Math.max(0, elementWidth.value)); // - (isTouchDevice() ? 0 : ASSUMED_SCROLLBAR_WIDTH)));
 
 const ready = ref(false);
 

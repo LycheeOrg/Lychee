@@ -30,7 +30,9 @@ export const useLayoutStore = defineStore("layout-store", {
 			return BASE + HOVER_STROKE + (this.layout === "square" ? "stroke-primary-400" : "stroke-neutral-400");
 		},
 		justifiedClass(): string {
-			return BASE + (this.layout === "justified" ? "fill-primary-400" : "fill-neutral-400 dark:group-hover:fill-white group-hover:fill-black/80");
+			return (
+				BASE + (this.layout === "justified" ? "fill-primary-400" : "fill-neutral-400 dark:group-hover:fill-white group-hover:fill-black/80")
+			);
 		},
 		masonryClass(): string {
 			return BASE + HOVER_STROKE + (this.layout === "masonry" ? "stroke-primary-400" : "stroke-neutral-400");
