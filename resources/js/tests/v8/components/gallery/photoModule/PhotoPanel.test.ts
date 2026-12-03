@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { defineComponent } from "vue";
+import { defineComponent, h, type VNode } from "vue";
 import PhotoPanel from "@/v8/components/gallery/photoModule/PhotoPanel.vue";
 import { usePhotoStore, type ZoomControls } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
@@ -24,11 +24,20 @@ const { globalRights } = vi.hoisted(() => ({ globalRights: { value: undefined as
 vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: globalRights }) }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 
+/** Props given to the element the menu wraps (its trigger, as-child). */
+let triggerProps: Record<string, unknown> | null = null;
+
 const contextMenu = defineComponent({
 	name: "ContextMenuStub",
 	props: { items: { type: Array, default: () => [] }, disabled: { type: Boolean, default: false } },
 	emits: ["update:open"],
-	template: "<div><slot /></div>",
+	setup(_props, { slots }) {
+		return () => {
+			const children: VNode[] = slots.default?.() ?? [];
+			triggerProps = children.find((child) => typeof child.type === "string")?.props ?? null;
+			return h("div", children);
+		};
+	},
 });
 const slot = { template: "<div><slot /></div>" };
 const modal = { template: '<div><slot name="content" /></div>' };
@@ -249,6 +258,15 @@ describe("PhotoPanel right-click menu", () => {
 
 		await photoArea(panel).trigger("pointerdown", { pointerType: "mouse", button: 2 });
 		expect(menu(panel).props("disabled")).toBe(false);
+	});
+
+	it("turns the iOS long-press callout back on, which the menu trigger turns off", () => {
+		// Reka merges the trigger's own style first and the wrapped element's last: this one wins.
+		setup();
+		zoomControls();
+		mountPanel();
+
+		expect(triggerProps?.style).toEqual({ WebkitTouchCallout: "default" });
 	});
 
 	it("leaves the browser's menu where nothing would be offered", () => {

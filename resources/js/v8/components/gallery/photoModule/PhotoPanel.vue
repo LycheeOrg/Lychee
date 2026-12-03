@@ -14,9 +14,16 @@
 				<UDashboardGroup storageKey="photo-panel" storage="local" :persistent="true" class="relative w-full h-full overflow-hidden bg-black">
 					<PhotoDetails v-if="!is_exif_disabled && !isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<div class="w-0 flex-auto relative">
-						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back. -->
+						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
+						     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
+						     (merged after it) turns it back on, touch keeps the browser's menu. -->
 						<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
-							<div class="animate-zoomIn w-full h-full" @pointerdown.capture="onPhotoPointerDown" @contextmenu="onPhotoContextMenu">
+							<div
+								class="animate-zoomIn w-full h-full"
+								:style="{ WebkitTouchCallout: 'default' }"
+								@pointerdown.capture="onPhotoPointerDown"
+								@contextmenu="onPhotoContextMenu"
+							>
 								<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
 									<PhotoBox
 										:key="photoStore.photo.id"
