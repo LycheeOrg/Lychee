@@ -65,6 +65,15 @@
 					>
 						<UIcon name="lucide:share-2" />
 					</a>
+					<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.album.hero.share_card')">
+						<a
+							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('gallery.album.hero.share_card')"
+							@click="isShareCardOpen = !isShareCardOpen"
+						>
+							<UIcon name="lucide:qr-code" />
+						</a>
+					</UTooltip>
 					<UTooltip v-if="isEmbeddable" :text="$t('gallery.album.hero.embed')">
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
@@ -178,6 +187,12 @@
 		/>
 		<AlbumPeopleFilter v-if="is_face_recognition_enabled && isPeopleOpen && albumStore.album_people.length > 0" class="mt-2" />
 	</UCard>
+	<ShareCard
+		v-if="albumStore.album"
+		v-model:open="isShareCardOpen"
+		:title="albumStore.album.title"
+		:license="albumStore.album.preFormattedData.license"
+	/>
 </template>
 <script setup lang="ts">
 import { trans_choice } from "laravel-vue-i18n";
@@ -194,6 +209,7 @@ import { usePhotosStore } from "@/stores/PhotosState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import AlbumHeaderPanel from "./AlbumHeaderPanel.vue";
 import { needSizeVariantsWatermark } from "@/utils/watermarkHelpers";
+import ShareCard from "@/v8/components/modals/ShareCard.vue";
 
 // Feature 086: Leaflet only loads for albums whose header is a map (NFR-086-05).
 const AlbumMapHeader = defineAsyncComponent(() => import("./AlbumMapHeader.vue"));
@@ -238,6 +254,7 @@ const isWatermarkerEnabled = computed(
 const albumTags = computed(() => albumStore.tagOrModelAlbum?.editable?.tags ?? []);
 
 const isPeopleOpen = ref(false);
+const isShareCardOpen = ref(false);
 
 // Load people whenever the album changes (and AI vision is on)
 watch(

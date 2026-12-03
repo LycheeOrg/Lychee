@@ -31,6 +31,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  *
  * Expected behaviour per operation:
  *   View People page   → admin only
+ *   View own Person    → admin only (not even the linked user)
  *   View face overlays → photo owner or album editor (canEdit)
  *   Create/edit Person → admin only
  *   Assign face        → admin only (photo + album level both return false)
@@ -105,6 +106,35 @@ class RestrictedModeTest extends BaseApiWithDataTest
 	{
 		$response = $this->actingAs($this->admin)->getJson('People');
 		$this->assertOk($response);
+	}
+
+	// ── View own Person ──────────────────────────────────────────
+
+	public function testShowPersonHttpLinkedUserForbidden(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id);
+		$this->assertForbidden($response);
+	}
+
+	public function testPersonPhotosHttpLinkedUserForbidden(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $linked->id . '/photos');
+		$this->assertForbidden($response);
+	}
+
+	public function testPersonPhotosHttpAdminReturnsOk(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($linked)->create();
+
+		$response = $this->actingAs($this->admin)->getJson('Person/' . $linked->id . '/photos');
+		$this->assertOk($response);
+		self::assertContains($this->photo1->id, collect($response->json('photos'))->pluck('id')->all());
 	}
 
 	// ── View face overlays ───────────────────────────────────────

@@ -201,6 +201,7 @@ return [
             'images' => 'Fényképek',
             'download' => 'Album letöltése',
             'share' => 'Album megosztása',
+            'share_card' => 'Megosztókártya',
             'embed' => 'Album beágyazása',
             'slideshow' => 'Diavetítés indítása',
             'stats_only_se' => 'A statisztikák a Supporter Editionben érhetők el',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Kiemelés',
             'unhighlight' => 'Unstar',
+            'share' => 'Fotó megosztása',
             'share_card' => 'Megosztókártya',
             'show_sphere' => 'Megjelenítés gömbként',
             'show_flat' => 'Sík megjelenítés',

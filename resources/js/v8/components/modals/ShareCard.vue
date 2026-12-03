@@ -1,11 +1,11 @@
 <template>
-	<UModal v-if="photoStore.photo" v-model:open="visible" :dismissible="true" :fullscreen="isMobile">
+	<UModal v-model:open="visible" :dismissible="true" :fullscreen="isMobile">
 		<template #body>
 			<div class="flex flex-col items-center gap-3 text-center py-4">
-				<h2 class="text-xl font-bold wrap-break-word">{{ photoStore.photo.title }}</h2>
+				<h2 class="text-xl font-bold wrap-break-word">{{ props.title }}</h2>
 				<canvas ref="qrCanvas"></canvas>
 				<span v-if="site_owner" class="text-muted text-sm">{{ $t("dialogs.photo_share_card.by", { name: site_owner }) }}</span>
-				<span v-if="photoStore.photo.preformatted.license" class="text-muted text-xs">{{ photoStore.photo.preformatted.license }}</span>
+				<span v-if="props.license" class="text-muted text-xs">{{ props.license }}</span>
 			</div>
 		</template>
 		<template #footer>
@@ -20,10 +20,17 @@ import { nextTick, ref, watch } from "vue";
 import QRCode from "qrcode";
 import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { usePhotoStore } from "@/stores/PhotoState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 
-const photoStore = usePhotoStore();
+/**
+ * Card with a title, a QR code of the page being viewed (an album, or the
+ * photo open in the photo view), the site owner and a license.
+ */
+const props = defineProps<{
+	title: string;
+	license?: string;
+}>();
+
 const lycheeStore = useLycheeStateStore();
 const { site_owner } = storeToRefs(lycheeStore);
 

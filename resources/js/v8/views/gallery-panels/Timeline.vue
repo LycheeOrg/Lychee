@@ -212,6 +212,7 @@ import { useMouseEvents } from "@/v8/composables/album/uploadEvents";
 import RenameDialog from "@/v8/components/forms/gallery-dialogs/RenameDialog.vue";
 import { useLtRorRtL } from "@/utils/Helpers";
 import { onUnmounted } from "vue";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useLayoutStore } from "@/stores/LayoutState";
@@ -501,7 +502,11 @@ function cleanupEventListeners() {
 	window.removeEventListener("drop", dropUpload);
 }
 router.afterEach(cleanupEventListeners);
-onUnmounted(cleanupEventListeners);
+onUnmounted(() => {
+	cleanupEventListeners();
+	// Feature 124: leaving the timeline ends its placeholder walk.
+	useTilePlaceholdersStore().stop("timeline");
+});
 
 function openSearch() {
 	router.push({ name: "search" });

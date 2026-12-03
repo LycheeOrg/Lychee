@@ -20,12 +20,15 @@ namespace Tests\Unit\Jobs;
 
 use App\Enum\JobStatus;
 use App\Jobs\GeodecodeLocationJob;
+use App\Jobs\Middleware\WaitForRateLimit;
 use App\Metadata\Extractor;
 use App\Metadata\Geodecoder;
 use App\Models\JobHistory;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Sleep;
 use Tests\AbstractTestCase;
 
 /**
@@ -288,8 +291,9 @@ class GeodecodeLocationJobTest extends AbstractTestCase
 		$this->assertEquals(JobStatus::SUCCESS, $history->status);
 	}
 
-	public function testMiddlewareIncludesRateLimiter(): void
+	public function testMiddlewareWaitsForTheRateLimitWithPublicNominatim(): void
 	{
+		config(['features.v8' => true, 'services.local-geo-decoding.base_url' => '']);
 		$user = User::factory()->create();
 		$photo = Photo::factory()->create([
 			'owner_id' => $user->id,
@@ -300,8 +304,52 @@ class GeodecodeLocationJobTest extends AbstractTestCase
 		$job = new GeodecodeLocationJob($photo);
 		$middleware = $job->middleware();
 
-		$this->assertIsArray($middleware);
 		$this->assertCount(1, $middleware);
-		$this->assertInstanceOf(\Illuminate\Queue\Middleware\RateLimited::class, $middleware[0]);
+		$this->assertInstanceOf(WaitForRateLimit::class, $middleware[0]);
+	}
+
+	public function testMiddlewareIsEmptyWhenGeodecodingIsSelfHosted(): void
+	{
+		config(['features.v8' => true, 'services.local-geo-decoding.base_url' => 'http://geo.local']);
+		$user = User::factory()->create();
+		$photo = Photo::factory()->create([
+			'owner_id' => $user->id,
+			'latitude' => 48.8566,
+			'longitude' => 2.3522,
+		]);
+
+		$job = new GeodecodeLocationJob($photo);
+
+		$this->assertSame([], $job->middleware());
+	}
+
+	/**
+	 * On the sync queue, a rate-limited job used to be released, which drops it:
+	 * the photo never got a location and its history stayed READY.
+	 */
+	public function testSyncDispatchWithinTheSameSecondRunsEveryJob(): void
+	{
+		config(['features.v8' => true, 'services.local-geo-decoding.base_url' => '']);
+		Carbon::setTestNow(Carbon::create(2026, 12, 3, 12, 0, 0));
+		Sleep::fake(syncWithCarbon: true);
+		$user = User::factory()->create();
+		// No coordinates: handle() succeeds without calling Nominatim.
+		$photos = Photo::factory()->count(2)->create([
+			'owner_id' => $user->id,
+			'latitude' => null,
+			'longitude' => null,
+		]);
+
+		foreach ($photos as $photo) {
+			GeodecodeLocationJob::dispatch($photo);
+		}
+
+		$statuses = JobHistory::query()
+			->where('owner_id', '=', $user->id)
+			->get()
+			->map(fn (JobHistory $history) => $history->status)
+			->all();
+		$this->assertSame([JobStatus::SUCCESS, JobStatus::SUCCESS], $statuses);
+		Sleep::assertSleptTimes(1);
 	}
 }

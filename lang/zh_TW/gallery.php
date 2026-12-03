@@ -201,6 +201,7 @@ return [
             'images' => '照片',
             'download' => '下載相簿',
             'share' => '分享相簿',
+            'share_card' => '分享卡片',
             'embed' => '嵌入相簿',
             'slideshow' => '開始幻燈片',
             'stats_only_se' => '統計資料僅於 Supporter Edition 提供',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => '加星號',
             'unhighlight' => 'Unstar',
+            'share' => '分享相片',
             'share_card' => '分享卡片',
             'show_sphere' => '以球形顯示',
             'show_flat' => '以平面顯示',

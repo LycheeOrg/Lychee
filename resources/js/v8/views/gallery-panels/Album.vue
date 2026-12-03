@@ -169,6 +169,7 @@ import { useLayoutStore } from "@/stores/LayoutState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import { useCatalogStore } from "@/stores/CatalogState";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 import { useRating } from "@/composables/photo/useRating";
 import { useAdvisoryModal } from "@/composables/modals/useAdvisoryModal";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
@@ -204,6 +205,7 @@ const albumListStore = useAlbumListStore();
 const photosStore = usePhotosStore();
 const layoutStore = useLayoutStore();
 const catalogStore = useCatalogStore();
+const tilePlaceholders = useTilePlaceholdersStore();
 
 /**
  * Read the ?page=N query parameter from the current route.
@@ -521,6 +523,10 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+	// Feature 124: leaving the album page ends its placeholder walk.
+	if (albumId.value !== undefined) {
+		tilePlaceholders.stop(albumId.value);
+	}
 	unselect();
 	window.removeEventListener("paste", onPaste);
 	window.removeEventListener("dragover", dragEnd);

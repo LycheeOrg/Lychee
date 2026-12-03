@@ -6,9 +6,17 @@ export type PhotoBucketResource = App.Http.Resources.V3.PhotoBucketResource;
 export type PhotoRatioResource = App.Http.Resources.V3.PhotoRatioResource;
 export type PhotoDetailResource = App.Http.Resources.V3.PhotoDetailResource;
 export type PhotoUrlResource = App.Http.Resources.V3.PhotoUrlResource;
+export type PhotoPlaceholderResource = App.Http.Resources.V3.PhotoPlaceholderResource;
 export type AlbumExifStatisticsResource = App.Http.Resources.V3.AlbumExifStatisticsResource;
 
 export type PhotoDetailsScope = { bucketId: string } | { photoIds: string[] };
+
+/**
+ * Scope of one `Photos/placeholders` request (Feature 124, FR-124-01): some
+ * buckets, or the whole album when `bucketIds` is absent, then an optional
+ * `offset`/`limit` slice (at most 1,000 photos) in display order.
+ */
+export type PhotoPlaceholdersScope = { bucketIds?: string[]; offset?: number; limit?: number };
 
 /**
  * `ratios`' own optional, mutually exclusive scoping (FR-066-06) — `bucketIds`
@@ -44,28 +52,34 @@ const PhotoChildrenV3Service = {
 	 * a bucket window vs. the whole scope) for the same album never collide
 	 * in the axios-cache-interceptor client cache — mirrors `getDetails()`'s
 	 * own `cacheDigest` construction exactly (Feature 066, FR-066-11).
+	 *
+	 * axios serializes `params` (arrays as `bucket_ids[]=…`, as Laravel
+	 * expects); only the cache `id` digest is built here. The interceptor
+	 * keys on that `id`, not on the URL, and the ids are sorted so set-equal
+	 * scopes share one cache entry.
 	 */
 	getRatios(album_id: string, scope?: PhotoRatiosScope): Promise<AxiosResponse<PhotoRatioResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 
-		let param = "";
+		let params = {};
 		let cacheDigest = "";
 		if (scope !== undefined) {
 			if ("bucketIds" in scope) {
 				const sortedIds = [...scope.bucketIds].sort();
-				param = `?${sortedIds.map((id) => `bucket_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+				params = { bucket_ids: sortedIds };
 				cacheDigest = `_buckets_${sortedIds.join(",")}`;
 			} else if ("photoIds" in scope) {
 				const sortedIds = [...scope.photoIds].sort();
-				param = `?${sortedIds.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+				params = { photo_ids: sortedIds };
 				cacheDigest = `_ids_${sortedIds.join(",")}`;
 			} else {
-				param = `?limit=${scope.limit}`;
+				params = { limit: scope.limit };
 				cacheDigest = `_limit_${scope.limit}`;
 			}
 		}
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos`, {
+			params,
 			data: {},
 			id: `photo_v3_ratios_${album_id}${cacheDigest}`,
 		});
@@ -81,18 +95,19 @@ const PhotoChildrenV3Service = {
 	getDetails(album_id: string, scope: PhotoDetailsScope): Promise<AxiosResponse<PhotoDetailResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 
-		let param = "";
+		let params = {};
 		let cacheDigest = "";
 		if ("bucketId" in scope) {
-			param = `?bucket_id=${encodeURIComponent(scope.bucketId)}`;
+			params = { bucket_id: scope.bucketId };
 			cacheDigest = `bucket_${scope.bucketId}`;
 		} else {
 			const sortedIds = [...scope.photoIds].sort();
-			param = `?${sortedIds.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+			params = { photo_ids: sortedIds };
 			cacheDigest = `ids_${sortedIds.join(",")}`;
 		}
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/details${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/details`, {
+			params,
 			data: {},
 			id: `photo_v3_details_${album_id}_${cacheDigest}`,
 		});
@@ -106,9 +121,26 @@ const PhotoChildrenV3Service = {
 	 */
 	getUrls(album_id: string, photo_ids: string[], density: 1 | 2): Promise<AxiosResponse<PhotoUrlResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
-		const param = photo_ids.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&") + `&density=${density}`;
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls?${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls`, {
+			params: { photo_ids, density },
+			data: {},
+			cache: false,
+		});
+	},
+
+	/**
+	 * Placeholders of the album's photos (Feature 124, FR-124-01). Not cached
+	 * here (FR-124-04): the placeholder store keeps every answer by photo id
+	 * for the page's lifetime, and per-window cache ids could not be cleared
+	 * by `AlbumService.clearCache()` after an upload.
+	 */
+	getPlaceholders(album_id: string, scope: PhotoPlaceholdersScope = {}): Promise<AxiosResponse<PhotoPlaceholderResource>> {
+		const requester = axios as unknown as AxiosCacheInstance;
+
+		// axios leaves out the `undefined` members of the scope.
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/placeholders`, {
+			params: { bucket_ids: scope.bucketIds, offset: scope.offset, limit: scope.limit },
 			data: {},
 			cache: false,
 		});

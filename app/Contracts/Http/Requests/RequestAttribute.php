@@ -40,6 +40,7 @@ class RequestAttribute
 	public const BUCKET_ID_ATTRIBUTE = 'bucket_id';
 	public const BUCKET_IDS_ATTRIBUTE = 'bucket_ids';
 	public const LIMIT_ATTRIBUTE = 'limit';
+	public const OFFSET_ATTRIBUTE = 'offset';
 	public const DENSITY_ATTRIBUTE = 'density';
 	public const PUBLISHED_AT_ATTRIBUTE = 'published_at';
 	public const SIZE_VARIANT_TOKEN_ATTRIBUTE = 'size_variant';

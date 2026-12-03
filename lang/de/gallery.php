@@ -201,6 +201,7 @@ return [
             'images' => 'Fotos',
             'download' => 'Album herunterladen',
             'share' => 'Album teilen',
+            'share_card' => 'Albumkarte teilen',
             'embed' => 'Album einbetten',
             'slideshow' => 'Diashow starten',
             'stats_only_se' => 'In der Supporter-Edition verfügbare Statistiken',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Mit Stern bewerten',
             'unhighlight' => 'Stern entfernen',
+            'share' => 'Foto teilen',
             'share_card' => 'Fotokarte teilen',
             'show_sphere' => 'Als Kugel anzeigen',
             'show_flat' => 'Flach anzeigen',

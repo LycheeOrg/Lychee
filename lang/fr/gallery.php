@@ -201,6 +201,7 @@ return [
             'images' => 'Photos',
             'download' => 'Télécharger l\'album',
             'share' => 'Partager l\'album',
+            'share_card' => 'Carte de partage',
             'embed' => 'Intégrer l\'album',
             'slideshow' => 'Lancer le diaporama',
             'edit' => 'Modifier',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Favori',
             'unhighlight' => 'Retirer des favoris',
+            'share' => 'Partager la photo',
             'share_card' => 'Carte de partage',
             'show_sphere' => 'Afficher en sphère',
             'show_flat' => 'Afficher à plat',

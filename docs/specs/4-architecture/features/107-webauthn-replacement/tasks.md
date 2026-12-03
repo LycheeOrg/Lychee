@@ -75,7 +75,7 @@ _Last updated: 2026-11-04_
 
 ### I5 – Front-end encoding
 - [x] T-107-10 – Vitest for the base64url encoder (FR-107-10, S-107-24).
-  _Intent:_ `resources/js/vendor/webauthn/base64url.test.ts`: bytes with `+`/`/` positions → `-`/`_`, no `=`; empty buffer → `""`. Red first.
+  _Intent:_ `resources/js/tests/vendor/webauthn/base64url.test.ts`: bytes with `+`/`/` positions → `-`/`_`, no `=`; empty buffer → `""`. Red first.
   _Verification commands:_
   - `vp test run resources/js/vendor/webauthn`
 
@@ -83,7 +83,7 @@ _Last updated: 2026-11-04_
   _Intent:_ `resources/js/vendor/webauthn/base64url.ts` (`bufferToBase64Url`), `webauthn.ts` `#parseOutgoingCredentials` on it, `userHandle` `null` when absent.
   _Verification commands:_
   - `vp test run resources/js/vendor/webauthn`
-  - `vp check --fix resources/js/vendor/webauthn/base64url.ts resources/js/vendor/webauthn/base64url.test.ts resources/js/vendor/webauthn/webauthn.ts`
+  - `vp check --fix resources/js/vendor/webauthn/base64url.ts resources/js/tests/vendor/webauthn/base64url.test.ts resources/js/vendor/webauthn/webauthn.ts`
   - `vp run typecheck`
 
 ### I6 – Remove Laragear, diagnostics
@@ -143,7 +143,7 @@ _Last updated: 2026-11-04_
 - [x] T-107-21 – Encoder test compares the full output (S-107-24).
   _Intent:_ `base64url.test.ts` large buffer with varied bytes against a byte-by-byte `btoa` reference.
   _Verification commands:_
-  - `vp test run resources/js/vendor/webauthn/base64url.test.ts`
+  - `vp test run resources/js/tests/vendor/webauthn/base64url.test.ts`
 - [x] T-107-22 – ADR-107-02 wording, plan intent log, quality gate.
   _Verification commands:_
   - `vendor/bin/php-cs-fixer fix`

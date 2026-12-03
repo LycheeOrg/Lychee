@@ -32,6 +32,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		can_autoplay: false,
 		is_video_loop_enabled: false,
 		is_photo_viewer_highest_quality_enabled: false,
+		// Feature 124 (FR-124-08): `Photos/placeholders` is only asked when on.
+		is_low_quality_image_placeholder_enabled: false,
 		is_exif_disabled: false,
 		is_favourite_enabled: false,
 		photo_previous_next_size: "small" as App.Enum.SmallLargeType,
@@ -242,6 +244,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.can_autoplay = data.can_autoplay;
 					this.is_video_loop_enabled = data.is_video_loop_enabled;
 					this.is_photo_viewer_highest_quality_enabled = data.is_photo_viewer_highest_quality_enabled;
+					this.is_low_quality_image_placeholder_enabled = data.is_low_quality_image_placeholder_enabled;
 					this.is_exif_disabled = data.is_exif_disabled;
 					this.is_favourite_enabled = data.is_favourite_enabled;
 

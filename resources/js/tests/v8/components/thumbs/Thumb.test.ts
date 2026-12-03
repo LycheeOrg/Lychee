@@ -158,3 +158,59 @@ describe("Thumb on S3 (Feature 113)", () => {
 		expect(wrapper.find("img").attributes("src")).toBe("blob:asset");
 	});
 });
+
+describe("Thumb under a tile placeholder (Feature 124, FR-124-09)", () => {
+	it("shows nothing instead of the icon while pending (UI-124-01)", async () => {
+		const wrapper = mountThumb({ pending: true, blankWhileLoading: true });
+		await flushPromises();
+
+		expect(wrapper.find("img").classes()).toContain("invisible");
+	});
+
+	it("keeps the icon visible without a placeholder (UI-124-02)", async () => {
+		const wrapper = mountThumb({ pending: true });
+		await flushPromises();
+
+		expect(wrapper.find("img").classes()).not.toContain("invisible");
+	});
+
+	it("is visible with its image and reports it loaded (UI-124-03)", async () => {
+		const wrapper = mountThumb({ directUrl: "/uploads/small2x/p1.jpg", blankWhileLoading: true });
+		await flushPromises();
+		expect(wrapper.find("img").classes()).not.toContain("invisible");
+
+		await wrapper.find("img").trigger("load");
+		expect(wrapper.emitted("loaded")).toHaveLength(1);
+	});
+
+	it("does not report the icon as loaded", async () => {
+		const wrapper = mountThumb({ pending: true, blankWhileLoading: true });
+		await wrapper.find("img").trigger("load");
+
+		expect(wrapper.emitted("loaded")).toBeUndefined();
+	});
+
+	it("reports a failure and shows the icon once it gives up", async () => {
+		acquire.mockReturnValue({ promise: Promise.resolve("https://bucket.example/gone.jpg"), release: vi.fn() });
+		const wrapper = mountThumb({ blankWhileLoading: true });
+		await flushPromises();
+
+		await wrapper.find("img").trigger("error");
+		await flushPromises();
+		await wrapper.find("img").trigger("error");
+		await flushPromises();
+
+		expect(wrapper.emitted("failed")).toHaveLength(1);
+		expect(wrapper.find("img").attributes("src")).toBe("placeholder.svg");
+		expect(wrapper.find("img").classes()).not.toContain("invisible");
+	});
+
+	it("reports a failure when /Asset cannot be reached", async () => {
+		acquire.mockReturnValue({ promise: Promise.reject(new Error("offline")), release: vi.fn() });
+		const wrapper = mountThumb({ blankWhileLoading: true });
+		await flushPromises();
+
+		expect(wrapper.emitted("failed")).toHaveLength(1);
+		expect(wrapper.find("img").classes()).not.toContain("invisible");
+	});
+});

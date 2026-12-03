@@ -201,6 +201,7 @@ return [
             'images' => 'Foto’s',
             'download' => 'Album downloaden',
             'share' => 'Deel Album',
+            'share_card' => 'Deelkaart',
             'embed' => 'Album insluiten',
             'slideshow' => 'Diavoorstelling starten',
             'stats_only_se' => 'Statistieken beschikbaar in de Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Ster',
             'unhighlight' => 'Ster verwijderen',
+            'share' => 'Deel Foto',
             'share_card' => 'Deelkaart',
             'show_sphere' => 'Als bol tonen',
             'show_flat' => 'Plat tonen',

@@ -201,6 +201,7 @@ return [
             'images' => 'Foton',
             'download' => 'Ladda ner album',
             'share' => 'Dela album',
+            'share_card' => 'Delningskort',
             'embed' => 'Bädda in album',
             'slideshow' => 'Starta bildspel',
             'stats_only_se' => 'Statistik finns i Supporter Edition',
@@ -263,6 +264,7 @@ return [
         'actions' => [
             'highlight' => 'Markera',
             'unhighlight' => 'Unstar',
+            'share' => 'Dela foto',
             'share_card' => 'Delningskort',
             'show_sphere' => 'Visa som sfär',
             'show_flat' => 'Visa platt',

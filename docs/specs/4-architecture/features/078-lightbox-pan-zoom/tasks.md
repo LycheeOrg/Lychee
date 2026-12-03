@@ -136,8 +136,8 @@ _Last updated: 2026-11-30_
 - [x] T-078-18 – Cancel `touchmove` on zoomable photos (FR-078-15, S-078-26).  
   _Intent:_ `usePanZoom` adds a non-passive `touchmove` listener on `#imageview` that calls `preventDefault()` when the event is cancelable and the photo is zoomable, so Chromium on Android starts no invisible fling that eats the next tap. Non-zoomable photos keep native page pinch and pan. Sphere counterpart: T-082-23. Test first: `usePanZoom.test.ts` failed 3/5 before the listener existed.  
   _Verification commands:_  
-  - `vp test run resources/js/v8/composables/usePanZoom.test.ts`  
-  - `vp check resources/js/v8/composables/usePanZoom.ts resources/js/v8/composables/usePanZoom.test.ts resources/js/v8/composables/useSphereViewer.ts` (not a repo-wide `vp check --fix`: its oxlint autofix rewrites `<\/script>` in both `EmbedCodeDialog.vue` and breaks the SFCs)  
+  - `vp test run resources/js/tests/v8/composables/usePanZoom.test.ts`  
+  - `vp check resources/js/v8/composables/usePanZoom.ts resources/js/tests/v8/composables/usePanZoom.test.ts resources/js/v8/composables/useSphereViewer.ts` (not a repo-wide `vp check --fix`: its oxlint autofix rewrites `<\/script>` in both `EmbedCodeDialog.vue` and breaks the SFCs)  
   - `vp run typecheck`  
   - Real-device check of S-078-26 on Android Chrome: open, folded into T-078-17.
 
