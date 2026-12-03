@@ -585,6 +585,41 @@ class CacheKeyProvider
 	}
 
 	/**
+	 * Cache key for `GET /api/v3/Albums/{album_id}/Photos/placeholders`
+	 * (Feature 124, FR-124-04), mirrors {@see self::photoRatiosKey()}.
+	 *
+	 * @param string $scope_digest    see {@see self::photoPlaceholdersScopeDigest()}
+	 * @param string $unlocked_digest see {@see self::photoBucketsKey()}
+	 */
+	public function photoPlaceholdersKey(string $album_id, string $scope_digest, int|string|null $user_id, string $unlocked_digest): string
+	{
+		$tag = $this->photoListingTag($album_id);
+		$user_tag = $this->userTag($user_id);
+
+		return "{$tag}:placeholders:{$scope_digest}:{$user_tag}:unlocked:{$unlocked_digest}";
+	}
+
+	/**
+	 * Digest identifying the exact `placeholders` request scope: the sorted,
+	 * hashed `bucket_ids[]` list (or `all` for the whole album), then the
+	 * `offset`/`limit` slice, so two different windows or slices never share
+	 * an entry.
+	 *
+	 * @param string[]|null $bucket_ids
+	 */
+	public function photoPlaceholdersScopeDigest(?array $bucket_ids, int $offset, ?int $limit): string
+	{
+		$buckets = 'all';
+		if ($bucket_ids !== null) {
+			$ids = $bucket_ids;
+			sort($ids);
+			$buckets = 'buckets:' . hash('xxh3', json_encode($ids, JSON_THROW_ON_ERROR));
+		}
+
+		return $buckets . ':offset:' . $offset . ':limit:' . ($limit ?? 'none');
+	}
+
+	/**
 	 * Cache key for `GET /api/v3/Albums/{album_id}/Photos/details`: a pure
 	 * function of `(album_id, user identity, scope, unlocked-album state)` —
 	 * `$scope_digest` must distinguish every distinct `bucket_id`/

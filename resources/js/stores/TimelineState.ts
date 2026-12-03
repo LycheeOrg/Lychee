@@ -9,6 +9,7 @@ import { createDetailRequests } from "@/utils/detailRequests";
 import { computeTimelineBucketLayout, type TimelineBucketBoundary } from "@/v8/utils/albumBucketBoundaries";
 import { AxiosResponse } from "axios";
 import { useSplitter } from "@/composables/album/splitter";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 
 const { spliter, merge } = useSplitter();
 
@@ -343,6 +344,19 @@ export const useTimelineStore = defineStore("timeline-store", {
 			}
 		},
 
+		/**
+		 * Walks the placeholders of the whole library top-to-bottom (Feature
+		 * 124, FR-124-07, Q-124-07), sliced by offset/limit over the library's
+		 * photo count.
+		 */
+		startPlaceholderWalk(): void {
+			if (this.bucketsV3 === undefined) {
+				return;
+			}
+			const total = this.boundariesV3.reduce((sum, b) => sum + b.count, 0);
+			void useTilePlaceholdersStore().start("timeline", total);
+		},
+
 		/** The target bucket plus its immediate chronological neighbours (FR-066-13's "± neighbors" eager load). */
 		neighborBucketIdsV3(bucketId: string): string[] {
 			const index = this.boundariesV3.findIndex((b) => b.bucketId === bucketId);
@@ -370,8 +384,12 @@ export const useTimelineStore = defineStore("timeline-store", {
 		 */
 		async loadV3(date?: string, photoId?: string): Promise<void> {
 			this.isLoadingV3 = true;
+			// Feature 124 (S-124-23): the timeline holds the placeholder walk from
+			// now on, so the start after the buckets is dropped if the view leaves first.
+			useTilePlaceholdersStore().claim("timeline");
 			try {
 				await this.ensureBucketsV3();
+				this.startPlaceholderWalk();
 
 				let targetBucketId: string | undefined = date !== undefined && date !== "" ? date : undefined;
 				if (photoId !== undefined && photoId !== "") {

@@ -1,5 +1,5 @@
 <template>
-	<img :src="src" :alt="$t('gallery.thumbnail')" @error="onError" />
+	<img :src="src" :alt="$t('gallery.thumbnail')" :class="{ invisible: isIconHidden }" @load="onLoad" @error="onError" />
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -19,12 +19,27 @@ const props = defineProps<{
 	directUrl?: string | null;
 	/** The direct URL is still being asked for: show the placeholder only. */
 	pending?: boolean;
+	/**
+	 * Feature 124 (FR-124-09): the tile draws a blurred placeholder under
+	 * this image, so show nothing instead of the "no image" icon until the
+	 * image loads or loading gives up.
+	 */
+	blankWhileLoading?: boolean;
+}>();
+
+const emits = defineEmits<{
+	/** The image (not the icon) has loaded. */
+	loaded: [];
+	/** Loading gave up: the icon is shown. */
+	failed: [];
 }>();
 
 const { getNoImageIcon } = useImageHelpers();
 const placeholder = getNoImageIcon();
 
 const src = ref<string>(placeholder);
+const gaveUp = ref(false);
+const isIconHidden = computed(() => props.blankWhileLoading === true && src.value === placeholder && !gaveUp.value);
 
 // When `type` isn't pinned by the caller, pick the 2x variant on HiDPI screens instead of
 // always fetching the 1x one - the same choice as the direct grid URLs (Feature 102).
@@ -48,6 +63,7 @@ function load() {
 	const id = ++loadId;
 	assetUrl = undefined;
 	assetRetried = false;
+	gaveUp.value = false;
 
 	if (props.photoId === null) {
 		src.value = placeholder;
@@ -79,8 +95,20 @@ function loadAsset(photoId: string, id: number) {
 		.catch(() => {
 			if (id === loadId) {
 				src.value = placeholder;
+				giveUp();
 			}
 		});
+}
+
+function giveUp() {
+	gaveUp.value = true;
+	emits("failed");
+}
+
+function onLoad() {
+	if (src.value !== placeholder) {
+		emits("loaded");
+	}
 }
 
 type ErrorAction = "none" | "fallback" | "retry" | "give-up";
@@ -114,6 +142,7 @@ function onError() {
 	// Placeholder meanwhile, so a URL handed back unchanged loads (and fails) again instead of sticking.
 	src.value = placeholder;
 	if (action === "give-up") {
+		giveUp();
 		return;
 	}
 	if (action === "retry") {

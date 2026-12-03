@@ -14,6 +14,7 @@ import { adaptAlbumChildTile, combineAlbumChildRights, isRegularAlbumParentOwner
 import PhotoChildrenV3Service, { type PhotoBucketResource } from "@/services/photo-children-v3-service";
 import { adaptPhotoTile, linkNeighbours, mergePhotoDetail, tileIndexById } from "@/v8/utils/adaptPhotoTile";
 import { createDetailRequests } from "@/utils/detailRequests";
+import { useTilePlaceholdersStore } from "./TilePlaceholdersState";
 
 export type AlbumStore = ReturnType<typeof useAlbumStore>;
 
@@ -99,6 +100,11 @@ export const useAlbumStore = defineStore("album-store", {
 	}),
 	actions: {
 		refresh(): Promise<void> {
+			// After an upload, move or delete: the album's placeholder slices
+			// are asked again (Feature 124, Q-124-09).
+			if (this.albumId !== undefined) {
+				useTilePlaceholdersStore().forget(this.albumId);
+			}
 			this.reset();
 			return this.load();
 		},
@@ -377,6 +383,9 @@ export const useAlbumStore = defineStore("album-store", {
 
 			const requestedAlbumId = this.albumId;
 			this.photos_loading = true;
+			// Feature 124 (S-124-23): the album holds the placeholder walk from
+			// now on, so the start below is dropped if the page leaves first.
+			useTilePlaceholdersStore().claim(requestedAlbumId);
 
 			return Promise.all([PhotoChildrenV3Service.getBuckets(requestedAlbumId), PhotoChildrenV3Service.getRatios(requestedAlbumId)])
 				.then(([bucketsResponse, ratiosResponse]) => {
@@ -386,6 +395,10 @@ export const useAlbumStore = defineStore("album-store", {
 
 					const buckets = bucketsResponse.data;
 					const ratios = ratiosResponse.data;
+					// Feature 124 (FR-124-05/06): the placeholder walk slices the
+					// album by offset/limit over its photo count; buckets play no
+					// part in it. Never delays the layout below.
+					void useTilePlaceholdersStore().start(requestedAlbumId, ratios.ids.length);
 
 					this.photoBucketsV3 = buckets;
 					this.photoBoundariesV3 = computeBucketBoundaries(buckets, ratios.ids.length);

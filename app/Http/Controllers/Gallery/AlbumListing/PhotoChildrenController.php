@@ -11,16 +11,19 @@ namespace App\Http\Controllers\Gallery\AlbumListing;
 use App\Actions\Photo\StructOfArrays\QueryPhotoBuckets;
 use App\Actions\Photo\StructOfArrays\QueryPhotoDetails;
 use App\Actions\Photo\StructOfArrays\QueryPhotoExifCounts;
+use App\Actions\Photo\StructOfArrays\QueryPhotoPlaceholders;
 use App\Actions\Photo\StructOfArrays\QueryPhotoRatios;
 use App\Actions\Photo\StructOfArrays\QueryPhotoUrls;
 use App\Http\Requests\Photo\GetPhotoBucketsRequest;
 use App\Http\Requests\Photo\GetPhotoDetailsRequest;
+use App\Http\Requests\Photo\GetPhotoPlaceholdersRequest;
 use App\Http\Requests\Photo\GetPhotoRatiosRequest;
 use App\Http\Requests\Photo\GetPhotoStatisticsRequest;
 use App\Http\Requests\Photo\GetPhotoUrlsRequest;
 use App\Http\Resources\V3\AlbumExifStatisticsResource;
 use App\Http\Resources\V3\PhotoBucketResource;
 use App\Http\Resources\V3\PhotoDetailResource;
+use App\Http\Resources\V3\PhotoPlaceholderResource;
 use App\Http\Resources\V3\PhotoRatioResource;
 use App\Http\Resources\V3\PhotoUrlResource;
 use App\Models\User;
@@ -43,6 +46,7 @@ class PhotoChildrenController extends Controller
 		protected QueryPhotoRatios $query_photo_ratios,
 		protected QueryPhotoDetails $query_photo_details,
 		protected QueryPhotoUrls $query_photo_urls,
+		protected QueryPhotoPlaceholders $query_photo_placeholders,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
 	) {
@@ -191,5 +195,41 @@ class PhotoChildrenController extends Controller
 		$user = Auth::user();
 
 		return $this->query_photo_urls->do($request->album, $user, $request->photo_ids, $request->density);
+	}
+
+	// ── GET /Albums/{album_id}/Photos/placeholders ──────────────────
+
+	/**
+	 * Placeholders of the album's visible photos (Feature 124, ADR-124-01).
+	 * The setting is read before the cache, so turning it off takes effect
+	 * at once (FR-124-02); entries carry the same tags as the ratios tier
+	 * (FR-124-04).
+	 */
+	public function placeholders(GetPhotoPlaceholdersRequest $request): PhotoPlaceholderResource
+	{
+		if (!$request->configs()->getValueAsBool('low_quality_image_placeholder')) {
+			return PhotoPlaceholderResource::none();
+		}
+
+		$album = $request->album;
+		/** @var User|null $user */
+		$user = Auth::user();
+		$bucket_ids = $request->bucket_ids;
+		$offset = $request->offset;
+		$limit = $request->limit;
+
+		$scope_digest = $this->cache_key_provider->photoPlaceholdersScopeDigest($bucket_ids, $offset, $limit);
+		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
+		$key = $this->cache_key_provider->photoPlaceholdersKey($album->id, $scope_digest, $user?->id, $unlocked_digest);
+		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
+		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
+
+		return $this->managed_cache_service->rememberIf(
+			$enabled,
+			$key,
+			$this->photoRatiosTags($album->id, $bucket_ids, $user?->id),
+			fn (): PhotoPlaceholderResource => $this->query_photo_placeholders->do($album, $user, $bucket_ids, $offset, $limit),
+			ttl: $ttl,
+		);
 	}
 }
