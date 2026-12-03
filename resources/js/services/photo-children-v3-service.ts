@@ -52,28 +52,34 @@ const PhotoChildrenV3Service = {
 	 * a bucket window vs. the whole scope) for the same album never collide
 	 * in the axios-cache-interceptor client cache — mirrors `getDetails()`'s
 	 * own `cacheDigest` construction exactly (Feature 066, FR-066-11).
+	 *
+	 * axios serializes `params` (arrays as `bucket_ids[]=…`, as Laravel
+	 * expects); only the cache `id` digest is built here. The interceptor
+	 * keys on that `id`, not on the URL, and the ids are sorted so set-equal
+	 * scopes share one cache entry.
 	 */
 	getRatios(album_id: string, scope?: PhotoRatiosScope): Promise<AxiosResponse<PhotoRatioResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 
-		let param = "";
+		let params = {};
 		let cacheDigest = "";
 		if (scope !== undefined) {
 			if ("bucketIds" in scope) {
 				const sortedIds = [...scope.bucketIds].sort();
-				param = `?${sortedIds.map((id) => `bucket_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+				params = { bucket_ids: sortedIds };
 				cacheDigest = `_buckets_${sortedIds.join(",")}`;
 			} else if ("photoIds" in scope) {
 				const sortedIds = [...scope.photoIds].sort();
-				param = `?${sortedIds.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+				params = { photo_ids: sortedIds };
 				cacheDigest = `_ids_${sortedIds.join(",")}`;
 			} else {
-				param = `?limit=${scope.limit}`;
+				params = { limit: scope.limit };
 				cacheDigest = `_limit_${scope.limit}`;
 			}
 		}
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos`, {
+			params,
 			data: {},
 			id: `photo_v3_ratios_${album_id}${cacheDigest}`,
 		});
@@ -89,18 +95,19 @@ const PhotoChildrenV3Service = {
 	getDetails(album_id: string, scope: PhotoDetailsScope): Promise<AxiosResponse<PhotoDetailResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 
-		let param = "";
+		let params = {};
 		let cacheDigest = "";
 		if ("bucketId" in scope) {
-			param = `?bucket_id=${encodeURIComponent(scope.bucketId)}`;
+			params = { bucket_id: scope.bucketId };
 			cacheDigest = `bucket_${scope.bucketId}`;
 		} else {
 			const sortedIds = [...scope.photoIds].sort();
-			param = `?${sortedIds.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&")}`;
+			params = { photo_ids: sortedIds };
 			cacheDigest = `ids_${sortedIds.join(",")}`;
 		}
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/details${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/details`, {
+			params,
 			data: {},
 			id: `photo_v3_details_${album_id}_${cacheDigest}`,
 		});
@@ -114,9 +121,9 @@ const PhotoChildrenV3Service = {
 	 */
 	getUrls(album_id: string, photo_ids: string[], density: 1 | 2): Promise<AxiosResponse<PhotoUrlResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
-		const param = photo_ids.map((id) => `photo_ids[]=${encodeURIComponent(id)}`).join("&") + `&density=${density}`;
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls?${param}`, {
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/urls`, {
+			params: { photo_ids, density },
 			data: {},
 			cache: false,
 		});
@@ -130,16 +137,10 @@ const PhotoChildrenV3Service = {
 	 */
 	getPlaceholders(album_id: string, scope: PhotoPlaceholdersScope = {}): Promise<AxiosResponse<PhotoPlaceholderResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
-		const params = (scope.bucketIds ?? []).map((id) => `bucket_ids[]=${encodeURIComponent(id)}`);
-		if (scope.offset !== undefined && scope.offset > 0) {
-			params.push(`offset=${scope.offset}`);
-		}
-		if (scope.limit !== undefined) {
-			params.push(`limit=${scope.limit}`);
-		}
-		const query = params.length > 0 ? `?${params.join("&")}` : "";
 
-		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/placeholders${query}`, {
+		// axios leaves out the `undefined` members of the scope.
+		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/Photos/placeholders`, {
+			params: { bucket_ids: scope.bucketIds, offset: scope.offset, limit: scope.limit },
 			data: {},
 			cache: false,
 		});
