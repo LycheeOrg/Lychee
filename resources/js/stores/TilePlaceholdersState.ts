@@ -7,7 +7,7 @@
 import { defineStore } from "pinia";
 import PhotoChildrenV3Service from "@/services/photo-children-v3-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { orderWindows, windowScope, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
+import { windowScope, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
 
 export type TilePlaceholdersStore = ReturnType<typeof useTilePlaceholdersStore>;
 
@@ -17,10 +17,10 @@ export type TilePlaceholdersStore = ReturnType<typeof useTilePlaceholdersStore>;
  * A placeholder is the same for a photo in every album, on the timeline and
  * for every viewer, so entries live for the page's lifetime and are never
  * cleared (Q-124-09). The store walks one source (an album id or `timeline`)
- * at a time through its windows ({@see PlaceholderWindow}), one request in
- * flight, and remembers the windows each source has completed so coming back
- * costs nothing. Starting another source replaces the queue: the old walk
- * stops, its answer in flight is still stored.
+ * at a time through its windows ({@see PlaceholderWindow}) top-to-bottom, one
+ * request in flight, and remembers the windows each source has completed so
+ * coming back costs nothing. Starting another source replaces the queue: the
+ * old walk stops, its answer in flight is still stored.
  */
 export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	state: () => ({
@@ -34,8 +34,6 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 		completed: new Map<string, Set<string>>(),
 		/** `source|key` of the request in flight, `undefined` when idle. */
 		inFlight: undefined as string | undefined,
-		/** Last display range a grid reported, so a walk starting after the first render still begins at the viewport. */
-		focus: undefined as { source: string; first: number; last: number } | undefined,
 		/** Id of the logged-in user, `null` for a guest. */
 		viewer: null as number | null,
 		/** Bumped by every viewer change: answers asked by a previous viewer do not complete windows. */
@@ -52,13 +50,11 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	},
 	actions: {
 		/**
-		 * Walks `windows` of `source`, the ones overlapping the display range
-		 * the grid last reported for `source` first, or `[first, last]` when
-		 * it reported none yet (FR-124-05 … 07). Completed windows and the
-		 * window in flight are skipped. Nothing happens when the setting is
-		 * off (FR-124-08).
+		 * Walks `windows` of `source` top-to-bottom (FR-124-05 … 07).
+		 * Completed windows and the window in flight are skipped. Nothing
+		 * happens when the setting is off (FR-124-08).
 		 */
-		async start(source: string, windows: PlaceholderWindow[], first: number = 0, last: number = 0): Promise<void> {
+		async start(source: string, windows: PlaceholderWindow[]): Promise<void> {
 			const lycheeStore = useLycheeStateStore();
 			await lycheeStore.load();
 			if (!lycheeStore.is_low_quality_image_placeholder_enabled) {
@@ -66,20 +62,9 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 			}
 
 			const done = this.completed.get(source);
-			const todo = windows.filter((w) => done?.has(w.key) !== true && this.inFlight !== `${source}|${w.key}`);
-			const focus = this.focus?.source === source ? this.focus : { first, last };
 			this.source = source;
-			this.queue = orderWindows(todo, focus.first, focus.last);
+			this.queue = windows.filter((w) => done?.has(w.key) !== true && this.inFlight !== `${source}|${w.key}`);
 			void this.pump();
-		},
-
-		/** Reorders the queue of `source` around the display range `[first, last]`; the request in flight goes on. */
-		prioritize(source: string, first: number, last: number): void {
-			this.focus = { source, first, last };
-			if (source !== this.source) {
-				return;
-			}
-			this.queue = orderWindows(this.queue, first, last);
 		},
 
 		/** Ends the walk of `source`, e.g. when its page is left. */

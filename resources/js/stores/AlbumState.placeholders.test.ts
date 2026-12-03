@@ -82,26 +82,28 @@ beforeEach(() => {
 });
 
 describe("AlbumState: placeholder walk (FR-124-05, FR-124-06)", () => {
-	it("starts on the buckets answer while the ratios are still pending (Q-124-08)", async () => {
+	it("starts the walk once the ratios give the photo count, sliced by offset/limit (FR-124-05)", async () => {
 		const albumStore = openAlbum();
 		void albumStore.loadPhotosV3();
 
 		buckets.resolve({ bucket_ids: ["2024"], counts: [3], labels: ["2024"], bucketable: true });
 		await flushPromises();
+		// Placeholders slice by the ratios' photo count, not by buckets: nothing goes out yet.
+		expect(getPlaceholders).not.toHaveBeenCalled();
 
-		expect(getPlaceholders).toHaveBeenCalledExactlyOnceWith("album1", { bucketIds: ["2024"] });
+		ratios.resolve(ratiosOf(["p1", "p2", "p3"], "2024"));
+		await flushPromises();
+		expect(getPlaceholders).toHaveBeenCalledExactlyOnceWith("album1", { offset: 0, limit: 1000 });
 	});
 
-	it("slices an album without buckets once the ratios give its photo count (S-124-16)", async () => {
+	it("slices an album larger than the window size into offset/limit windows (S-124-16)", async () => {
 		const albumStore = openAlbum();
 		void albumStore.loadPhotosV3();
 
 		buckets.resolve({ bucket_ids: [], counts: [], labels: [], bucketable: false });
+		ratios.resolve(ratiosOf(Array.from({ length: 1500 }, (_, i) => `p${i}`)));
 		await flushPromises();
-		expect(getPlaceholders).not.toHaveBeenCalled();
-
-		ratios.resolve(ratiosOf(["p1", "p2"]));
-		await flushPromises();
+		// Only the first of the two windows is in flight (one request at a time).
 		expect(scopes()).toEqual([{ offset: 0, limit: 1000 }]);
 	});
 
@@ -134,6 +136,7 @@ describe("AlbumState: placeholder walk (FR-124-05, FR-124-06)", () => {
 		albumStore.albumId = "album2";
 
 		buckets.resolve({ bucket_ids: ["2024"], counts: [2], labels: ["2024"], bucketable: true });
+		ratios.resolve(ratiosOf(["p1", "p2"], "2024"));
 		await flushPromises();
 		expect(getPlaceholders).not.toHaveBeenCalled();
 	});

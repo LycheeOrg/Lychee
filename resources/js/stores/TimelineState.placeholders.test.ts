@@ -43,7 +43,7 @@ function enable(on: boolean = true) {
 	lychee.is_low_quality_image_placeholder_enabled = on;
 }
 
-const askedBuckets = () => pending.map((p) => p.scope.bucketIds?.join(","));
+const offsets = () => pending.map((p) => p.scope.offset);
 
 beforeEach(() => {
 	setActivePinia(createPinia());
@@ -53,30 +53,28 @@ beforeEach(() => {
 });
 
 describe("TimelineState: placeholder walk (FR-124-07, S-124-18)", () => {
-	it("starts at the requested date's bucket as soon as the buckets answer", async () => {
+	it("starts at the top of the library as soon as the buckets answer", async () => {
 		void useTimelineStore().loadV3("2023");
 		await flushPromises();
 
 		expect(getPlaceholders).toHaveBeenCalledOnce();
 		expect(getPlaceholders.mock.calls[0][0]).toBe("timeline");
-		expect(askedBuckets()).toEqual(["2023"]);
+		expect(offsets()).toEqual([0]);
 	});
 
-	it("then walks the whole library outward, one request at a time", async () => {
+	it("then walks the whole library, one request at a time", async () => {
 		void useTimelineStore().loadV3("2023");
 		await flushPromises();
 
-		for (let i = 0; i < 2; i++) {
-			pending[i].resolve({ ids: [], placeholders: [] });
-			await flushPromises();
-		}
-		expect(askedBuckets()).toEqual(["2023", "2022", "2024"]);
+		pending[0].resolve({ ids: [], placeholders: [] });
+		await flushPromises();
+		expect(offsets()).toEqual([0, 1000]);
 	});
 
-	it("starts from the top without a date", async () => {
+	it("walks from the top with or without a date (no viewport ordering)", async () => {
 		void useTimelineStore().loadV3();
 		await flushPromises();
-		expect(askedBuckets()).toEqual(["2024"]);
+		expect(offsets()).toEqual([0]);
 	});
 
 	it("sends nothing when the setting is off (S-124-17)", async () => {

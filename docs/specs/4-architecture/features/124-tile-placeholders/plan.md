@@ -10,7 +10,7 @@ _Last updated:_ 2026-12-02
 ## Vision & Success Criteria
 On the v8 album page and the timeline, a tile scrolled into view shows a blurred placeholder before `Photos/urls` or `Photos/details` answers for it, and keeps it until its image has loaded (G1 … G4, ADR-124-01). Success:
 - `GET /api/v3/Albums/{album_id}/Photos/placeholders` answers parallel `ids[]`/`placeholders[]`, whole album or by `bucket_ids[]`, sliced by `offset`/`limit` (at most 1,000), with a fixed query count (FR-124-01 … 04, NFR-124-01).
-- The album and timeline stores walk the buckets in windows of at most 1,000 photos (oversized buckets sliced), visible windows first, then outward from the viewport, one request in flight, without delaying the layout (FR-124-05 … 07, NFR-124-02, NFR-124-03).
+- The album and timeline stores walk the source in flat `offset`/`limit` slices of at most 1,000 photos, top-to-bottom, one request in flight, without delaying the layout (FR-124-05 … 07, NFR-124-02, NFR-124-03). _Amended 2026-12-03 (ADR-124-01): viewport-aware ordering and bucket windows were dropped; the walk slices by the source's photo count alone._
 - Placeholders kept by photo id for the page's lifetime, never cleared; completed windows skipped on revisit and forgotten on `refresh()` and on a viewer change; no client HTTP cache (FR-124-04, FR-124-05).
 - No request when `is_low_quality_image_placeholder_enabled` is false (FR-124-08).
 - Grid and list tiles render the placeholder layer and drop it on the image's `load` (FR-124-09, UI-124-01 … 03).

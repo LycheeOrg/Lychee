@@ -24,10 +24,10 @@ vi.mock("@/services/photo-children-v3-service", () => ({ default: { getPlacehold
 
 import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { buildBucketWindows } from "@/v8/utils/placeholderWindows";
+import { buildWholeAlbumWindows } from "@/v8/utils/placeholderWindows";
 
-/** Three windows of one bucket each: a, b, c. */
-const WINDOWS = buildBucketWindows(["a", "b", "c"], [600, 600, 600], 1000);
+/** Three windows of 600 photos each: offsets 0, 600, 1200. */
+const WINDOWS = buildWholeAlbumWindows(1800, 600);
 
 function answer(ids: string[]): PhotoPlaceholderResource {
 	return { ids, placeholders: ids.map((id) => `b64-${id}`) };
@@ -39,7 +39,7 @@ function enable(on: boolean = true) {
 	lychee.is_low_quality_image_placeholder_enabled = on;
 }
 
-const asked = () => pending.map((p) => [p.source, p.scope.bucketIds?.join(",")]);
+const asked = () => pending.map((p) => [p.source, p.scope.offset]);
 
 beforeEach(() => {
 	setActivePinia(createPinia());
@@ -49,16 +49,16 @@ beforeEach(() => {
 });
 
 describe("TilePlaceholdersState: walk (FR-124-05, FR-124-06)", () => {
-	it("sends one window at a time, in order", async () => {
+	it("sends one window at a time, top-to-bottom", async () => {
 		const store = useTilePlaceholdersStore();
 		await store.start("album1", WINDOWS);
-		expect(asked()).toEqual([["album1", "a"]]);
+		expect(asked()).toEqual([["album1", 0]]);
 
 		pending[0].resolve(answer(["p1"]));
 		await flushPromises();
 		expect(asked()).toEqual([
-			["album1", "a"],
-			["album1", "b"],
+			["album1", 0],
+			["album1", 600],
 		]);
 	});
 
@@ -79,41 +79,6 @@ describe("TilePlaceholdersState: walk (FR-124-05, FR-124-06)", () => {
 		expect(getPlaceholders).not.toHaveBeenCalled();
 	});
 
-	it("reorders the queue around the viewport without cancelling the request in flight (S-124-15)", async () => {
-		const store = useTilePlaceholdersStore();
-		await store.start("album1", WINDOWS);
-		store.prioritize("album1", 1300, 1300);
-		expect(asked()).toEqual([["album1", "a"]]);
-
-		pending[0].resolve(answer(["p1"]));
-		await flushPromises();
-		expect(asked()[1]).toEqual(["album1", "c"]);
-	});
-
-	it("starts a walk at the range the grid reported before it started", async () => {
-		const store = useTilePlaceholdersStore();
-		store.prioritize("album1", 1300, 1300);
-		await store.start("album1", WINDOWS);
-		expect(asked()).toEqual([["album1", "c"]]);
-	});
-
-	it("starts at the given range when the grid reported none for that source", async () => {
-		const store = useTilePlaceholdersStore();
-		store.prioritize("album2", 1300, 1300);
-		await store.start("album1", WINDOWS, 700, 700);
-		expect(asked()).toEqual([["album1", "b"]]);
-	});
-
-	it("ignores a reorder for another source", async () => {
-		const store = useTilePlaceholdersStore();
-		await store.start("album1", WINDOWS);
-		store.prioritize("album2", 1300, 1300);
-
-		pending[0].resolve(answer(["p1"]));
-		await flushPromises();
-		expect(asked()[1]).toEqual(["album1", "b"]);
-	});
-
 	it("skips a failed window and goes on (S-124-12)", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		const store = useTilePlaceholdersStore();
@@ -121,7 +86,7 @@ describe("TilePlaceholdersState: walk (FR-124-05, FR-124-06)", () => {
 
 		pending[0].reject(new Error("boom"));
 		await flushPromises();
-		expect(asked()[1]).toEqual(["album1", "b"]);
+		expect(asked()[1]).toEqual(["album1", 600]);
 	});
 
 	it("stops the walk of a source on stop()", async () => {
@@ -131,7 +96,7 @@ describe("TilePlaceholdersState: walk (FR-124-05, FR-124-06)", () => {
 
 		pending[0].resolve(answer(["p1"]));
 		await flushPromises();
-		expect(asked()).toEqual([["album1", "a"]]);
+		expect(asked()).toEqual([["album1", 0]]);
 		expect(store.placeholderOf("p1")).toBe("data:image/webp;base64,b64-p1");
 	});
 });
@@ -141,12 +106,12 @@ describe("TilePlaceholdersState: lifetime (Q-124-09, S-124-10, S-124-21)", () =>
 		const store = useTilePlaceholdersStore();
 		await store.start("album1", WINDOWS);
 		await store.start("album2", WINDOWS);
-		expect(asked()).toEqual([["album1", "a"]]);
+		expect(asked()).toEqual([["album1", 0]]);
 
 		pending[0].resolve(answer(["p1"]));
 		await flushPromises();
 		expect(store.placeholderOf("p1")).toBe("data:image/webp;base64,b64-p1");
-		expect(asked()[1]).toEqual(["album2", "a"]);
+		expect(asked()[1]).toEqual(["album2", 0]);
 	});
 
 	it("skips completed windows when coming back", async () => {
@@ -171,8 +136,8 @@ describe("TilePlaceholdersState: lifetime (Q-124-09, S-124-10, S-124-21)", () =>
 		store.forget("album1");
 		await store.start("album1", WINDOWS.slice(0, 1));
 		expect(asked()).toEqual([
-			["album1", "a"],
-			["album1", "a"],
+			["album1", 0],
+			["album1", 0],
 		]);
 	});
 
@@ -216,13 +181,13 @@ describe("TilePlaceholdersState: lifetime (Q-124-09, S-124-10, S-124-21)", () =>
 		const store = useTilePlaceholdersStore();
 		await store.start("album1", WINDOWS);
 		await store.start("album1", WINDOWS);
-		expect(asked()).toEqual([["album1", "a"]]);
+		expect(asked()).toEqual([["album1", 0]]);
 
 		pending[0].resolve(answer(["p1"]));
 		await flushPromises();
 		expect(asked()).toEqual([
-			["album1", "a"],
-			["album1", "b"],
+			["album1", 0],
+			["album1", 600],
 		]);
 	});
 });

@@ -15,7 +15,7 @@ import PhotoChildrenV3Service, { type PhotoBucketResource } from "@/services/pho
 import { adaptPhotoTile, linkNeighbours, mergePhotoDetail, tileIndexById } from "@/v8/utils/adaptPhotoTile";
 import { createDetailRequests } from "@/utils/detailRequests";
 import { useTilePlaceholdersStore } from "./TilePlaceholdersState";
-import { bucketWindowsOf, buildWholeAlbumWindows, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
+import { buildWholeAlbumWindows, type PlaceholderWindow } from "@/v8/utils/placeholderWindows";
 
 export type AlbumStore = ReturnType<typeof useAlbumStore>;
 
@@ -385,12 +385,7 @@ export const useAlbumStore = defineStore("album-store", {
 			const requestedAlbumId = this.albumId;
 			this.photos_loading = true;
 
-			const bucketsRequest = PhotoChildrenV3Service.getBuckets(requestedAlbumId);
-			// Feature 124 (Q-124-08): the placeholder walk starts on the buckets
-			// answer, without waiting on the ratios. Failures surface below.
-			bucketsRequest.then((response) => this.startPlaceholderWalk(requestedAlbumId, bucketWindowsOf(response.data))).catch(() => undefined);
-
-			return Promise.all([bucketsRequest, PhotoChildrenV3Service.getRatios(requestedAlbumId)])
+			return Promise.all([PhotoChildrenV3Service.getBuckets(requestedAlbumId), PhotoChildrenV3Service.getRatios(requestedAlbumId)])
 				.then(([bucketsResponse, ratiosResponse]) => {
 					if (this.albumId !== requestedAlbumId) {
 						return;
@@ -398,10 +393,10 @@ export const useAlbumStore = defineStore("album-store", {
 
 					const buckets = bucketsResponse.data;
 					const ratios = ratiosResponse.data;
-					if (!buckets.bucketable) {
-						// No counts without buckets: sliced once the ratios give the photo count (FR-124-06).
-						this.startPlaceholderWalk(requestedAlbumId, buildWholeAlbumWindows(ratios.ids.length));
-					}
+					// Feature 124 (FR-124-05/06): the placeholder walk slices the
+					// album by offset/limit over its photo count; buckets play no
+					// part in it. Never delays the layout below.
+					this.startPlaceholderWalk(requestedAlbumId, buildWholeAlbumWindows(ratios.ids.length));
 
 					this.photoBucketsV3 = buckets;
 					this.photoBoundariesV3 = computeBucketBoundaries(buckets, ratios.ids.length);
@@ -438,11 +433,10 @@ export const useAlbumStore = defineStore("album-store", {
 
 		/**
 		 * Hands the placeholder windows of `albumId` to the placeholder store
-		 * (Feature 124, FR-124-05), unless the user has left the album or the
-		 * windows are not known yet (`null`).
+		 * (Feature 124, FR-124-05), unless the user has left the album.
 		 */
-		startPlaceholderWalk(albumId: string, windows: PlaceholderWindow[] | null): void {
-			if (windows === null || this.albumId !== albumId) {
+		startPlaceholderWalk(albumId: string, windows: PlaceholderWindow[]): void {
+			if (this.albumId !== albumId) {
 				return;
 			}
 			void useTilePlaceholdersStore().start(albumId, windows);
