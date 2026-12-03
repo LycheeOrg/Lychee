@@ -5855,12 +5855,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/LycheeOrg/log-viewer.git",
-                "reference": "a6a0f8a19bcc5b25e82ce79bfb32e877c191c0a1"
+                "reference": "0756234a7201772f317343096fc706a26f6f1c8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LycheeOrg/log-viewer/zipball/a6a0f8a19bcc5b25e82ce79bfb32e877c191c0a1",
-                "reference": "a6a0f8a19bcc5b25e82ce79bfb32e877c191c0a1",
+                "url": "https://api.github.com/repos/LycheeOrg/log-viewer/zipball/0756234a7201772f317343096fc706a26f6f1c8b",
+                "reference": "0756234a7201772f317343096fc706a26f6f1c8b",
                 "shasum": ""
             },
             "require": {
@@ -5953,7 +5953,7 @@
                     "url": "https://www.buymeacoffee.com/arunas"
                 }
             ],
-            "time": "2026-03-22T20:17:13+00:00"
+            "time": "2026-12-03T22:05:57+00:00"
         },
         {
             "name": "opcodesio/mail-parser",
