@@ -384,6 +384,9 @@ export const useTimelineStore = defineStore("timeline-store", {
 		 */
 		async loadV3(date?: string, photoId?: string): Promise<void> {
 			this.isLoadingV3 = true;
+			// Feature 124 (S-124-23): the timeline holds the placeholder walk from
+			// now on, so the start after the buckets is dropped if the view leaves first.
+			useTilePlaceholdersStore().claim("timeline");
 			try {
 				await this.ensureBucketsV3();
 				this.startPlaceholderWalk();

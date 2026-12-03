@@ -21,14 +21,20 @@ const PLACEHOLDER_SLICE_SIZE = 1000;
  * cleared (Q-124-09). The store walks one source (an album id or `timeline`)
  * at a time through `offset`/`limit` slices of its photos, top-to-bottom,
  * one request in flight, and remembers the slices each source has completed
- * (by offset) so coming back costs nothing. Starting another source replaces
- * the queue: the old walk stops, its answer in flight is still stored.
+ * (by offset) so coming back costs nothing.
+ *
+ * A page claims the walk for its source as it starts loading (`claim()`), and
+ * starts it once its photo count is known (`start()`). Claiming another
+ * source stops the old walk (its answer in flight is still stored); leaving
+ * the page (`stop()`) withdraws the claim. A `start()` whose source no longer
+ * holds the claim is dropped, so a load that answers after its page has gone
+ * never takes over the walk (S-124-23).
  */
 export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	state: () => ({
 		/** Raw base64 by photo id; the `data:` prefix is added by `placeholderOf()` (NFR-124-04). */
 		placeholders: new Map<string, string>(),
-		/** Source being walked, `undefined` when none. */
+		/** Source holding the walk (claimed by its page), `undefined` when none. */
 		source: undefined as string | undefined,
 		/** Offsets of the slices of `source` still to ask, in walk order. */
 		queue: [] as number[],
@@ -52,14 +58,29 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 	},
 	actions: {
 		/**
+		 * Hands the walk to `source` as its page starts loading, before its
+		 * photo count is known; the walk of another source stops. Claiming
+		 * the source that already holds the walk (a reload) keeps its walk.
+		 */
+		claim(source: string): void {
+			if (source === this.source) {
+				return;
+			}
+			this.source = source;
+			this.queue = [];
+		},
+
+		/**
 		 * Walks the `total` photos of `source` in slices, top-to-bottom
 		 * (FR-124-05 … 07). Completed slices and the slice in flight are
-		 * skipped. Nothing happens when the setting is off (FR-124-08).
+		 * skipped. Nothing happens when the setting is off (FR-124-08), or
+		 * when `source` no longer holds the walk: its page has left or
+		 * another page has claimed it since (S-124-23).
 		 */
 		async start(source: string, total: number): Promise<void> {
 			const lycheeStore = useLycheeStateStore();
 			await lycheeStore.load();
-			if (!lycheeStore.is_low_quality_image_placeholder_enabled) {
+			if (source !== this.source || !lycheeStore.is_low_quality_image_placeholder_enabled) {
 				return;
 			}
 
@@ -70,12 +91,11 @@ export const useTilePlaceholdersStore = defineStore("tile-placeholders-store", {
 					offsets.push(offset);
 				}
 			}
-			this.source = source;
 			this.queue = offsets;
 			void this.pump();
 		},
 
-		/** Ends the walk of `source`, e.g. when its page is left. */
+		/** Ends the walk of `source` and withdraws its claim, e.g. when its page is left. */
 		stop(source: string): void {
 			if (source !== this.source) {
 				return;

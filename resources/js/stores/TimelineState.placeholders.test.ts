@@ -36,6 +36,7 @@ vi.mock("@/services/photo-children-v3-service", () => ({
 
 import { useTimelineStore } from "@/stores/TimelineState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 
 function enable(on: boolean = true) {
 	const lychee = useLycheeStateStore();
@@ -75,6 +76,15 @@ describe("TimelineState: placeholder walk (FR-124-07, S-124-18)", () => {
 		void useTimelineStore().loadV3();
 		await flushPromises();
 		expect(offsets()).toEqual([0]);
+	});
+
+	it("starts no walk when the timeline view left before its buckets answered (S-124-23)", async () => {
+		void useTimelineStore().loadV3("2023");
+		// Timeline.vue's unmount, while `ensureBucketsV3()` is still pending.
+		useTilePlaceholdersStore().stop("timeline");
+
+		await flushPromises();
+		expect(getPlaceholders).not.toHaveBeenCalled();
 	});
 
 	it("sends nothing when the setting is off (S-124-17)", async () => {

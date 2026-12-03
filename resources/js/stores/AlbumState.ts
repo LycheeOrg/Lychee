@@ -383,6 +383,9 @@ export const useAlbumStore = defineStore("album-store", {
 
 			const requestedAlbumId = this.albumId;
 			this.photos_loading = true;
+			// Feature 124 (S-124-23): the album holds the placeholder walk from
+			// now on, so the start below is dropped if the page leaves first.
+			useTilePlaceholdersStore().claim(requestedAlbumId);
 
 			return Promise.all([PhotoChildrenV3Service.getBuckets(requestedAlbumId), PhotoChildrenV3Service.getRatios(requestedAlbumId)])
 				.then(([bucketsResponse, ratiosResponse]) => {
@@ -395,7 +398,7 @@ export const useAlbumStore = defineStore("album-store", {
 					// Feature 124 (FR-124-05/06): the placeholder walk slices the
 					// album by offset/limit over its photo count; buckets play no
 					// part in it. Never delays the layout below.
-					this.startPlaceholderWalk(requestedAlbumId, ratios.ids.length);
+					void useTilePlaceholdersStore().start(requestedAlbumId, ratios.ids.length);
 
 					this.photoBucketsV3 = buckets;
 					this.photoBoundariesV3 = computeBucketBoundaries(buckets, ratios.ids.length);
@@ -428,17 +431,6 @@ export const useAlbumStore = defineStore("album-store", {
 						this.photos_loading = false;
 					}
 				});
-		},
-
-		/**
-		 * Hands the `total` photos of `albumId` to the placeholder store's walk
-		 * (Feature 124, FR-124-05), unless the user has left the album.
-		 */
-		startPlaceholderWalk(albumId: string, total: number): void {
-			if (this.albumId !== albumId) {
-				return;
-			}
-			void useTilePlaceholdersStore().start(albumId, total);
 		},
 
 		/**

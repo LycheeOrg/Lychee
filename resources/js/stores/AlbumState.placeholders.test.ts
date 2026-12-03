@@ -141,6 +141,18 @@ describe("AlbumState: placeholder walk (FR-124-05, FR-124-06)", () => {
 		expect(getPlaceholders).not.toHaveBeenCalled();
 	});
 
+	it("starts no walk when the album page left before the ratios answered (S-124-23)", async () => {
+		const albumStore = openAlbum();
+		void albumStore.loadPhotosV3();
+		// Album.vue's unmount: the walk is stopped, `albumId` is left as is.
+		useTilePlaceholdersStore().stop("album1");
+
+		buckets.resolve({ bucket_ids: ["2024"], counts: [2], labels: ["2024"], bucketable: true });
+		ratios.resolve(ratiosOf(["p1", "p2"], "2024"));
+		await flushPromises();
+		expect(getPlaceholders).not.toHaveBeenCalled();
+	});
+
 	it("forgets the album's completed slices on refresh() (S-124-22)", () => {
 		const albumStore = openAlbum();
 		const placeholders = useTilePlaceholdersStore();
