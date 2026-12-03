@@ -24,7 +24,7 @@ use function Safe\set_time_limit;
 class TrackS3Migrate extends Command
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 		parent::__construct();
 	}

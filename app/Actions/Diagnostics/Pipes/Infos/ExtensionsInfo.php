@@ -19,7 +19,7 @@ use App\Repositories\ConfigManager;
 class ExtensionsInfo implements DiagnosticStringPipe
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

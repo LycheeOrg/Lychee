@@ -27,7 +27,7 @@ class WebshopCheck implements DiagnosticPipe
 		private OmnipayFactory $factory,
 		private OrderService $order_service,
 		private Verify $verify,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

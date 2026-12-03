@@ -22,7 +22,7 @@ use function Safe\set_time_limit;
 class MoveToS3 extends Command
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 		parent::__construct();
 	}

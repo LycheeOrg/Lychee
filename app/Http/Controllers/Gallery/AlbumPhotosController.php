@@ -30,7 +30,7 @@ class AlbumPhotosController extends Controller
 {
 	public function __construct(
 		private PhotoRepository $photo_repository,
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

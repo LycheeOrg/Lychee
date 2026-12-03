@@ -24,7 +24,7 @@ class OldLicenseCheck implements DiagnosticPipe
 	public function __construct(
 		private Verify $verify,
 		private Rotation $rotation,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

@@ -30,7 +30,7 @@ class Oauth
 	public const OAUTH_REGISTER = 'register';
 
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

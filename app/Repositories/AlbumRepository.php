@@ -37,7 +37,7 @@ class AlbumRepository
 		protected AlbumQueryPolicy $album_query_policy,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected PersonAlbumMatcher $person_album_matcher,
 	) {
 	}

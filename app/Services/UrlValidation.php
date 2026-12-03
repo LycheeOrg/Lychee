@@ -28,7 +28,7 @@ class UrlValidation
 	 * @return void
 	 */
 	public function __construct(
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		private \Closure|null $dns_get_record = null,
 	) {
 		$this->dns_get_record = $dns_get_record ?? \Closure::fromCallable('dns_get_record');

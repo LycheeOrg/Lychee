@@ -32,6 +32,11 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 	public const INFO_MSG = 'Found %d %s that could be generated.';
 	public const INFO_LINE = 'You can use `php artisan lychee:generate_thumbs %s %d` to generate them.';
 
+	public function __construct(
+		private readonly SizeVariantDimensionHelpers $sv_helpers,
+	) {
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -42,8 +47,6 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 			return $next($data);
 			// @codeCoverageIgnoreEnd
 		}
-
-		$sv_helpers = new SizeVariantDimensionHelpers();
 
 		/** @var object{num_small:int,num_medium:int,num_small2x:int,num_medium2x:int,max_num_small:int,max_num_medium:int,max_num_small2x:int,max_num_medium2x:int} $result */
 		/** @phpstan-ignore varTag.type */
@@ -78,8 +81,8 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
-				->when($sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
-				->when($sv_helpers->getMaxHeight(SizeVariantType::SMALL) !== 0, fn ($q2) => $q2->orWhere('height', '>', $sv_helpers->getMaxHeight(SizeVariantType::SMALL)))
+				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
+				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL)))
 			)
 			->where('size_variants.type', '=', SizeVariantType::ORIGINAL),
 			self::MAX_NUM_SMALL
@@ -90,8 +93,8 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
-				->when($sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
-				->when($sv_helpers->getMaxHeight(SizeVariantType::SMALL2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $sv_helpers->getMaxHeight(SizeVariantType::SMALL2X)))
+				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
+				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X)))
 			)
 			->where('size_variants.type', '=', SizeVariantType::ORIGINAL),
 			self::MAX_NUM_SMALL2X
@@ -102,8 +105,8 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
-				->when($sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
-				->when($sv_helpers->getMaxHeight(SizeVariantType::MEDIUM) !== 0, fn ($q2) => $q2->orWhere('height', '>', $sv_helpers->getMaxHeight(SizeVariantType::MEDIUM)))
+				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
+				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM)))
 			)
 			->where('size_variants.type', '=', SizeVariantType::ORIGINAL),
 			self::MAX_NUM_MEDIUM
@@ -114,8 +117,8 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 			->whereLike('photos.mime_type', 'image/%')
 			->selectRaw('COUNT(*)')
 			->where(fn ($q) => $q
-				->when($sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))
-				->when($sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X)))
+				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))
+				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X)))
 			)
 			->where('size_variants.type', '=', SizeVariantType::ORIGINAL),
 			self::MAX_NUM_MEDIUM2X
@@ -134,7 +137,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		}
 
 		$num = $result->{self::MAX_NUM_SMALL2X} - $result->{self::NUM_SMALL2X};
-		if ($num > 0 && $sv_helpers->isEnabledByConfiguration(SizeVariantType::SMALL2X)) {
+		if ($num > 0 && $this->sv_helpers->isEnabledByConfiguration(SizeVariantType::SMALL2X)) {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::SMALL2X->name()),
@@ -156,7 +159,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 		}
 
 		$num = $result->{self::MAX_NUM_MEDIUM2X} - $result->{self::NUM_MEDIUM2X};
-		if ($num > 0 && $sv_helpers->isEnabledByConfiguration(SizeVariantType::MEDIUM2X)) {
+		if ($num > 0 && $this->sv_helpers->isEnabledByConfiguration(SizeVariantType::MEDIUM2X)) {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::MEDIUM2X->name()),

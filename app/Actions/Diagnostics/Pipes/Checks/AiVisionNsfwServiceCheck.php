@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
 class AiVisionNsfwServiceCheck implements DiagnosticPipe
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly NsfwDetectionService $nsfw_detection_service,
 	) {
 	}

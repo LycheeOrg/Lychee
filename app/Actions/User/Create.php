@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Hash;
 class Create
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly AssertIdentifierIsUnambiguous $assert_identifier_is_unambiguous,
 	) {
 	}

@@ -21,6 +21,11 @@ use Illuminate\Support\Facades\DB;
 
 class Rating
 {
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
+	}
+
 	/**
 	 * Set or update the rating for the photo.
 	 *
@@ -127,7 +132,7 @@ class Rating
 			// Only the photo owner's own rating gets embedded into the file —
 			// EXIF/XMP has room for exactly one "Rating" value, and only the
 			// owner's opinion is authoritative for what gets embedded.
-			$should_embed = $user->id === $photo->owner_id && resolve(ConfigManager::class)->getValueAsBool('embed_metadata_in_files_enabled');
+			$should_embed = $user->id === $photo->owner_id && $this->config_manager->getValueAsBool('embed_metadata_in_files_enabled');
 			EmbedMetadataJob::dispatchIf($should_embed, $photo);
 
 			return $photo;

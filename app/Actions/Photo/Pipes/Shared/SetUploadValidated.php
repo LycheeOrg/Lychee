@@ -12,7 +12,6 @@ use App\Contracts\PhotoCreate\SharedPipe;
 use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\UserUploadTrustLevel;
-use App\Repositories\ConfigManager;
 
 /**
  * Determines and sets the `is_validated` flag on the photo being created.
@@ -32,11 +31,6 @@ use App\Repositories\ConfigManager;
  */
 class SetUploadValidated implements SharedPipe
 {
-	public function __construct(
-		protected readonly ConfigManager $config_manager,
-	) {
-	}
-
 	public function handle(DuplicateDTO|StandaloneDTO $state, \Closure $next): DuplicateDTO|StandaloneDTO
 	{
 		$state->photo->is_validated = $state->upload_trust_level !== UserUploadTrustLevel::CHECK;

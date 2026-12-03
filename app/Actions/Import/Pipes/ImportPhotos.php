@@ -28,7 +28,7 @@ class ImportPhotos implements ImportPipe
 	protected ImportDTO $state;
 
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

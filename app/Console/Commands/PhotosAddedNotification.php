@@ -37,7 +37,7 @@ class PhotosAddedNotification extends Command
 	protected $description = 'Send email notifications for newly added photos';
 
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 		parent::__construct();
 	}

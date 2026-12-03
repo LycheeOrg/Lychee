@@ -31,7 +31,7 @@ class Timeline
 
 	public function __construct(
 		PhotoQueryPolicy $photo_query_policy,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 		$this->photo_query_policy = $photo_query_policy;
 		$this->photo_granularity = $this->config_manager->getValueAsEnum('timeline_photos_granularity', TimelinePhotoGranularity::class);

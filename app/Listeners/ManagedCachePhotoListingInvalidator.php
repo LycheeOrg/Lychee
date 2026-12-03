@@ -42,7 +42,7 @@ class ManagedCachePhotoListingInvalidator
 	public function __construct(
 		private ManagedCacheService $cache,
 		private CacheKeyProvider $cache_key_provider,
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		private PhotoBucketComputer $bucket_computer,
 	) {
 	}

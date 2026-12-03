@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Auth;
 class PhotoSearch
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected PhotoQueryPolicy $photo_query_policy,
 	) {
 	}

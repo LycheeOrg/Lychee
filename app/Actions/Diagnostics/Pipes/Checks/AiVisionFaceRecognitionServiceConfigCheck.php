@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 class AiVisionFaceRecognitionServiceConfigCheck implements DiagnosticPipe
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly FacialRecognitionService $facial_recognition_service,
 	) {
 	}

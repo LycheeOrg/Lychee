@@ -41,7 +41,7 @@ class GetTagWithPhotosAndAlbums
 	public function __construct(
 		private PhotoQueryPolicy $photo_query_policy,
 		private AlbumQueryPolicy $album_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly ManagedCacheService $managed_cache_service,
 		protected readonly CacheKeyProvider $cache_key_provider,
 	) {

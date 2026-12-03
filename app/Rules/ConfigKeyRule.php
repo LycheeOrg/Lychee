@@ -14,7 +14,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 final class ConfigKeyRule implements ValidationRule
 {
 	public function __construct(
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
