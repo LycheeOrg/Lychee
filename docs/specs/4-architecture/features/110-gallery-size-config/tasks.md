@@ -20,22 +20,22 @@ _Last updated: 2026-11-07_
 
 - [x] T-110-03 – Minimum-width tile rule (FR-110-01, FR-110-03, S-110-01, S-110-03, S-110-13, S-110-14).
   _Intent:_ `albumTileWidth.test.ts` red (rule, exact fit, stretch bound, album-count independence, below `sm`, Appendix A rows); `computeAlbumTileGeometry` takes `minWidth`; `TILE_WIDTH_FORMULA` removed; `useAlbumTileWidth` reads the store.
-  _Verification commands:_ `vp test resources/js/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`
+  _Verification commands:_ `vp test resources/js/tests/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`
   _Result 2026-11-07:_ red 13/14 → green 14/14; typecheck green. `computeAlbumTileGeometry(containerWidth, breakpoint, perRowMobile, minWidth)` (viewport width no longer an input); `computeAlbumContainerWidth` extracted for the preview.
 
 - [x] T-110-04 – Cover variant by density (FR-110-12, S-110-15).
   _Intent:_ guard test red (no `type` on `AlbumThumbVirtual.vue` cover `Thumb`s); drop the 3 `type="small"`.
-  _Verification commands:_ `vp test resources/js/v8/components/gallery/albumModule/Virtualized/AlbumThumbVirtual.test.ts`, `vp run typecheck`
+  _Verification commands:_ `vp test resources/js/tests/v8/components/gallery/albumModule/Virtualized/AlbumThumbVirtual.test.ts`, `vp run typecheck`
   _Result 2026-11-07:_ source guard red (3 pinned tags) → green 2/2.
 
 - [x] T-110-05 – Pure helpers (DO-110-02, DO-110-03, FR-110-05, FR-110-07, FR-110-09, NFR-110-01, NFR-110-03, S-110-13, S-110-14).
   _Intent:_ tests red, then `v8/utils/gallerySizes.ts`, `v8/utils/galleryPreviewPlaceholders.ts`, `v8/utils/galleryPreviewGeometry.ts`.
-  _Verification commands:_ `vp test resources/js/v8/utils/gallerySizes.test.ts resources/js/v8/utils/galleryPreviewPlaceholders.test.ts resources/js/v8/utils/galleryPreviewGeometry.test.ts`
+  _Verification commands:_ `vp test resources/js/tests/v8/utils/gallerySizes.test.ts resources/js/tests/v8/utils/galleryPreviewPlaceholders.test.ts resources/js/tests/v8/utils/galleryPreviewGeometry.test.ts`
   _Result 2026-11-07:_ red (modules missing) → green 23/23 (one test expectation fixed: 1440 px is `xl`, not `2xl`). WASM primitives mocked in the geometry test (they do not run under jsdom); the test checks the arguments and equality with `computeBucketLayout`. Photo container width mirrors `PhotoGridVirtual.vue` (scrollbar counted twice): to confirm in the browser check (T-110-14).
 
 - [x] T-110-06 – Draft composable (FR-110-10, FR-110-11, S-110-09 … S-110-11).
   _Intent:_ `useGallerySizesDraft.test.ts` red (mocked `SettingsService`), then `v8/composables/gallerySizes/useGallerySizesDraft.ts`.
-  _Verification commands:_ `vp test resources/js/v8/composables/gallerySizes/useGallerySizesDraft.test.ts`
+  _Verification commands:_ `vp test resources/js/tests/v8/composables/gallerySizes/useGallerySizesDraft.test.ts`
   _Result 2026-11-07:_ red (module missing) → green 7/7. Save also updates the open album's config when it has no own aspect ratio (FR-110-11 amended). `LangTest`, `ConfigTranslationKeysTest` green after the `all_settings.php` change.
 
 - [x] T-110-07 – Controls component (FR-110-05, FR-110-08, NFR-110-06).
@@ -57,7 +57,7 @@ _Last updated: 2026-11-07_
 
 - [x] T-110-11 – Live override and consumers (DO-110-04, FR-110-14, NFR-110-01, S-110-17, S-110-20).
   _Intent:_ `gallerySizesLive.test.ts` red; `useGallerySizesLiveStore`; `useAlbumTileWidth` reads it; `useAlbumThumbAspectRatio()` and `usePhotoLayoutConfig()` used by the album tiles, grids, `PhotoGridVirtual.vue` and `dragAndSelect.ts`.
-  _Verification commands:_ `vp test resources/js/v8/composables/gallerySizes/gallerySizesLive.test.ts`, `vp test resources/js/v8`, `vp run typecheck`
+  _Verification commands:_ `vp test resources/js/tests/v8/composables/gallerySizes/gallerySizesLive.test.ts`, `vp test resources/js/v8`, `vp run typecheck`
 
 - [x] T-110-12 – Live drawer (FR-110-14, FR-110-15, S-110-16 … S-110-21).
   _Intent:_ `is_gallery_sizes_live_open` in `ModalsState`; `v8/components/drawers/GallerySizesLive.vue` (non-modal USlideover, controls + draft + override, restore layout on close, close when leaving gallery routes); mounted in `v8/views/App.vue`.
@@ -86,7 +86,7 @@ _Last updated: 2026-11-07_
 
 - [x] T-110-18 – Gap rule in the album geometry (FR-110-16, S-110-22, S-110-23).
   _Intent:_ `albumTileWidth.test.ts` gap cases red; `albumGapForBreakpoint()` replaces `GAP_PX`; `computeAlbumTileGeometry(containerWidth, breakpoint, settings)`; `useEffectiveAlbumTileSettings` gains `gap`; `AlbumThumbPanel.vue` flex gaps from `useAlbumTileWidth().gap`.
-  _Verification commands:_ `vp test resources/js/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`
+  _Verification commands:_ `vp test resources/js/tests/v8/composables/album/albumTileWidth.test.ts`, `vp run typecheck`
 
 - [x] T-110-19 – Gap on the page and in the drawer (FR-110-05, FR-110-11, FR-110-14, S-110-24).
   _Intent:_ tests red (sizes parse 0, draft applies gap, live override gap, preview geometry gap) → `GallerySizes.album_thumb_gap`, controls row (Albums), draft session values and store update.

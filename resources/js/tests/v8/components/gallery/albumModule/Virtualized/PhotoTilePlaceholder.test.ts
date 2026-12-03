@@ -5,8 +5,8 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import grid from "./PhotoThumbVirtual.vue?raw";
-import list from "./PhotoListItemVirtual.vue?raw";
+import grid from "@/v8/components/gallery/albumModule/Virtualized/PhotoThumbVirtual.vue?raw";
+import list from "@/v8/components/gallery/albumModule/Virtualized/PhotoListItemVirtual.vue?raw";
 
 /**
  * Feature 124 (FR-124-09): both photo tiles draw the blurred placeholder

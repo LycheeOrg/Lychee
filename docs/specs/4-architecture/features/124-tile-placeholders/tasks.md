@@ -58,11 +58,11 @@ _Last updated: 2026-12-02_
 - [x] T-124-08 – Failing `TilePlaceholdersState.test.ts` (FR-124-05, NFR-124-04, S-124-10, S-124-12, S-124-21).  
   _Intent:_ one request in flight, not cancelled by a reorder; late answer of a left source stored, its walk stopped; completed windows skipped on revisit; `forget(source)` re-enables them; failed window skipped, next window sent; viewer change forgets the completed windows but keeps the placeholders; `placeholderOf()` returns the `data:` URL or `undefined`.  
   _Verification commands:_  
-  - `vp test run resources/js/stores/TilePlaceholdersState.test.ts` (expected red)
+  - `vp test run resources/js/tests/stores/TilePlaceholdersState.test.ts` (expected red)
 
 - [x] T-124-09 – `resources/js/stores/TilePlaceholdersState.ts` (FR-124-05).  
   _Verification commands:_  
-  - `vp test run resources/js/stores/TilePlaceholdersState.test.ts`  
+  - `vp test run resources/js/tests/stores/TilePlaceholdersState.test.ts`  
   - `vp check --fix <changed paths>` and `vp run typecheck`
 
 ### I5 – Album page wiring

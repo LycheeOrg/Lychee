@@ -115,7 +115,7 @@ Photo timeline opened (SE off), album stores `default`:
 
 ## Test Strategy
 - **REST API (v2/v3):** `Tests\Feature_v3\Album\AlbumSortingColumnTest` for S-105-01 … 03 (red before FR-105-01).
-- **Frontend (v8):** `resources/js/v8/utils/albumSelectOptions.test.ts` (Vitest) for the null mapping, the timeline list, the order coupling (`sortingOrderFor`, `sortingOrderValueFor`) and the entry thumbnail source (S-105-04 … 07, 09, 11, 14, 15 at helper level); `resources/js/composables/album/buyMeActions.test.ts` for S-105-13; Playwright on the scratch instance for S-105-04 … 08, 10, 12, 14 … 16.
+- **Frontend (v8):** `resources/js/tests/v8/utils/albumSelectOptions.test.ts` (Vitest) for the null mapping, the timeline list, the order coupling (`sortingOrderFor`, `sortingOrderValueFor`) and the entry thumbnail source (S-105-04 … 07, 09, 11, 14, 15 at helper level); `resources/js/tests/composables/album/buyMeActions.test.ts` for S-105-13; Playwright on the scratch instance for S-105-04 … 08, 10, 12, 14 … 16.
 - **Lang:** `LangTest`, `scripts/check_translations.php`.
 
 ## Interface & Contract Catalogue

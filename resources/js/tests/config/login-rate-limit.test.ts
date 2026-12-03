@@ -5,11 +5,11 @@
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import axios, { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from "axios";
-import AxiosConfig from "./axios-config";
+import AxiosConfig from "@/config/axios-config";
 
-vi.mock("./client-cache", () => ({ isClientCacheEnabled: () => false, setUpClientCache: vi.fn() }));
-vi.mock("./csrf-getter", () => ({ default: { get: () => "test-token" } }));
-vi.mock("../services/init-service", () => ({ default: { fetchMac: vi.fn() } }));
+vi.mock("@/config/client-cache", () => ({ isClientCacheEnabled: () => false, setUpClientCache: vi.fn() }));
+vi.mock("@/config/csrf-getter", () => ({ default: { get: () => "test-token" } }));
+vi.mock("@/services/init-service", () => ({ default: { fetchMac: vi.fn() } }));
 
 afterEach(() => {
 	axios.interceptors.request.clear();
