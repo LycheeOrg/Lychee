@@ -259,8 +259,9 @@ class GdHandler extends BaseImageHandler
 	/**
 	 * {@inheritDoc}
 	 */
-	public function save(MediaFile $file, bool $collect_statistics = false): ?StreamStats
+	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats
 	{
+		// GD cannot write metadata: `$keep_metadata` only skips the lossless optimization.
 		if ($this->gd_image === null) {
 			throw new MediaFileOperationException('No image loaded');
 		}
@@ -288,7 +289,7 @@ class GdHandler extends BaseImageHandler
 			$file->close();
 			$in_memory_buffer->close();
 
-			return $this->applyLosslessOptimizationConditionally($file) ?? $stream_stat;
+			return $keep_metadata ? $stream_stat : ($this->applyLosslessOptimizationConditionally($file) ?? $stream_stat);
 		} catch (\ErrorException|ImageException $e) {
 			throw new MediaFileOperationException('Failed to save image', $e);
 		}

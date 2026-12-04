@@ -37,13 +37,13 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `make phpstan`
 
 ### I3 – Handler save keeps metadata
-- [ ] T-126-05 – Failing tests for `keep_metadata` (FR-126-03, S-126-16).  
-  _Intent:_ `tests/ImageProcessing/Image/ImagickKeepMetadataTest.php`: Imagick save of `night.jpg` with `keep_metadata` keeps `Make`/`Model`/`DateTimeOriginal`; `orientation-90.jpg` loaded and saved with `keep_metadata` has orientation 1 and upright pixels; default save still strips (regression). GD with `keep_metadata` behaves as today (no exception).  
-  _Verification commands:_ `php artisan test --filter=ImagickKeepMetadataTest` (red)
+- [x] T-126-05 – Failing tests for `keep_metadata` (FR-126-03, S-126-16).  
+  _Intent:_ `tests/ImageProcessing/Image/KeepMetadataSaveTest.php`: Imagick save of `night.jpg` with `keep_metadata` keeps `Make`/`Model`/`DateTimeOriginal`; `orientation-90.jpg` loaded and saved with `keep_metadata` has orientation 1 and upright pixels; default save still strips (regression). GD with `keep_metadata` behaves as today (no exception). With `lossless_optimization` on, `keep_metadata` skips the optimiser (it strips EXIF).  
+  _Verification commands:_ `php artisan test --filter=KeepMetadataSaveTest` (red)
 
-- [ ] T-126-06 – `save(..., bool $keep_metadata = false)` (FR-126-03).  
-  _Intent:_ `ImageHandlerInterface`, `ImageHandler`, `ImagickHandler` (no `stripImage()`, orientation top-left), `GdHandler` (parameter accepted, ignored).  
-  _Verification commands:_ `php artisan test --filter=ImagickKeepMetadataTest`, the existing handler test classes under `tests/ImageProcessing/Image`, `make phpstan`
+- [x] T-126-06 – `save(..., bool $keep_metadata = false)` (FR-126-03).  
+  _Intent:_ `ImageHandlerInterface`, `ImageHandler`, `ImagickHandler` (no `stripImage()`; orientation already top-left after load), `GdHandler` (no metadata written); both skip the lossless optimisation with `keep_metadata`.  
+  _Verification commands:_ `php artisan test --filter=KeepMetadataSaveTest`, `--filter=PhotosAddHandlerImagickTest`, `--filter=PhotosAddHandlerGDTest`, `--filter=WatermarkerTest`, `make phpstan`
 
 ### I4 – exiftool tag copy
 - [ ] T-126-07 – Failing tests for `TagCopier` (FR-126-03, S-126-16).  

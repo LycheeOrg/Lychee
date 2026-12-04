@@ -297,7 +297,7 @@ class ImagickHandler extends BaseImageHandler
 	/**
 	 * {@inheritDoc}
 	 */
-	public function save(MediaFile $file, bool $collect_statistics = false): ?StreamStats
+	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats
 	{
 		if ($this->im_image === null) {
 			throw new MediaFileOperationException('No image loaded');
@@ -316,12 +316,8 @@ class ImagickHandler extends BaseImageHandler
 			} elseif ($format === SizeVariantFormat::JXL->value) {
 				$this->im_image->setOption('jxl:quality', (string) $this->resolveQuality());
 			}
-			$profiles = $this->im_image->getImageProfiles('icc', true);
-			// Remove metadata to save some bytes
-			$this->im_image->stripImage();
-			// Re-add  color profiles
-			if (array_key_exists('icc', $profiles)) {
-				$this->im_image->profileImage('icc', $profiles['icc']);
+			if (!$keep_metadata) {
+				$this->stripMetadataButColourProfile();
 			}
 
 			// We write the image into a memory buffer first, because
@@ -333,12 +329,26 @@ class ImagickHandler extends BaseImageHandler
 			$file->close();
 			$in_memory_buffer->close();
 
-			return $this->applyLosslessOptimizationConditionally($file, $collect_statistics) ?? $stream_stat;
+			return $keep_metadata ? $stream_stat : ($this->applyLosslessOptimizationConditionally($file, $collect_statistics) ?? $stream_stat);
 			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new MediaFileOperationException('Failed to save image', $e);
 		}
 		// @codeCoverageIgnoreEnd
+	}
+
+	/**
+	 * Removes the metadata to save some bytes, but keeps the colour profile.
+	 *
+	 * @throws \ImagickException
+	 */
+	private function stripMetadataButColourProfile(): void
+	{
+		$profiles = $this->im_image->getImageProfiles('icc', true);
+		$this->im_image->stripImage();
+		if (array_key_exists('icc', $profiles)) {
+			$this->im_image->profileImage('icc', $profiles['icc']);
+		}
 	}
 
 	/**
