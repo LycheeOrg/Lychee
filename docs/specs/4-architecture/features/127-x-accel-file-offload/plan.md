@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Draft  
+_Status:_ Implemented (awaiting PR)  
 _Last updated:_ 2026-12-04
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -35,7 +35,7 @@ A PHP worker serving `/image/{path}`, `/api/v3/Asset/...` or `/api/v3/Faces/{fac
   - Image builds are slow (ImageMagick stage) → build each image once per increment, reuse the build cache.
 
 ## Implementation Drift Gate
-Run 2026-12-04 after T-127-16, before T-127-17's final rerun.
+Run 2026-12-04 with T-127-17. Final rerun green: `XAccelRedirectTest` 5, `OffloadedFileResponseTest` 8, `PhotoAssetV3Test` 58, `FacePhotoAssetTest` 15, `SecureImageLinksTest` 13, `SecurePathControllerTest` 8, `AssetMiddlewareV3Test` 18, `ZipChunkedDownloadTest` 6, `TrashVisibilityTest` 8, `McpPhotoImageToolTest` 7, `XAccelProbeTest` 6, `XAccelRedirectCheckTest` 12, Diagnostics `ErrorsTest` 1, `DiagnosticsTest` 1; php-cs-fixer 0 of 16 files changed; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
 
 | Requirement | Code | Evidence |
 |-------------|------|----------|
@@ -50,7 +50,7 @@ Run 2026-12-04 after T-127-16, before T-127-17's final rerun.
 | FR-127-09 | `docker/scripts/entrypoint.sh` | Docker Results (unset → `true`, `false` kept) |
 | FR-127-10 | `XAccelRedirectCheck`, `Errors` | `XAccelRedirectCheckTest` (12 cases), Docker Results (clean run, leaked-header error on a real server) |
 | FR-127-11 | `XAccelProbeController`, route `x-accel-probe`, `resources/x-accel-probe.txt` | `XAccelProbeTest` (6 cases) |
-| NFR-127-01 | — | Docker Results measurement (FrankenPHP) |
+| NFR-127-01 | — | Docker Results measurements (FrankenPHP: 13.9 s stall gone; legacy: no stall either way, nginx buffers FastCGI) |
 | NFR-127-02 | — | Docker Results, I1 prototype |
 | NFR-127-03 | — | `XAccelRedirectCheckTest`, Docker Results |
 

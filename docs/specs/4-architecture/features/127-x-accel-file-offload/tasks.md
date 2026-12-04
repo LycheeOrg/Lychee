@@ -1,6 +1,6 @@
 # Feature 127 Tasks – X-Accel File Offload
 
-_Status: Draft_  
+_Status: Complete_  
 _Last updated: 2026-12-04_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -112,10 +112,10 @@ _Last updated: 2026-12-04_
   _Notes:_ Record in plan.md "Docker Results".
 
 ### I8 – Documentation and gates
-- [ ] T-127-16 – Documentation (Documentation Deliverables).  
+- [x] T-127-16 – Documentation (Documentation Deliverables).  
   _Intent:_ `.env.example`, `docs/specs/2-how-to/configure-x-accel-redirect.md`, knowledge map, roadmap.
 
-- [ ] T-127-17 – Quality gate and drift gate.  
+- [x] T-127-17 – Quality gate and drift gate.  
   _Verification commands:_  
   - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`  
   - every test class above  
