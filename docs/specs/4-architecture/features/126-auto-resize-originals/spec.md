@@ -12,13 +12,13 @@
 > Guardrail: This specification is the single normative source of truth for the feature. Track high- and medium-impact questions in the feature's [open-questions.md](open-questions.md), encode resolved answers directly in the Requirements/NFR/Behaviour/UI/Telemetry sections below (no per-feature `## Clarifications` sections), and use ADRs under `docs/specs/6-decisions/` for architecturally significant clarifications (referencing their IDs from the relevant spec sections).
 
 ## Overview
-Lychee keeps every original at its uploaded size. Admins who want to save disk space (phone and camera photos of 12 to 50 megapixels, shown on screens of 2 to 8 megapixels) have no way to cap it. This feature adds an opt-in resize of the original at upload time, done by a standalone job dispatched after the upload, and a way to apply it to photos already in the library (owner request, 2026-12-04). It is a Supporter Edition feature (Q-126-10 B).
+Lychee keeps every original at its uploaded size. Admins who want to save disk space (phone and camera photos of 12 to 50 megapixels, shown on screens of 2 to 8 megapixels) have no way to cap it. This feature adds an opt-in resize of the original at upload time, done by a standalone job dispatched after the upload, and a way to apply it to photos already in the library (owner request, 2026-12-04). It is a Supporter Edition feature (Q-126-10 B) and v8 only (owner, 2026-12-04).
 
 Five settings in the Image Processing category drive it: enabled (off by default), maximum long edge, maximum short edge (Q-126-09 C), recompute hash (off by default), apply to existing pictures. The job scales the original down to fit the limits, writes it in its own format with its metadata, points the original size variant at the new file and updates its width, height and file size. Variants larger than the new original are deleted (Q-126-01 A). It works on any storage disk (Q-126-07 A). See [ADR-126-01](../../../6-decisions/ADR-126-01-post-upload-original-resize.md).
 
-Affected layers: a config migration (five keys, plus the details text of `keep_original_untouched`), `ConfigIntegrity::SE_FIELDS`, a new job, a new upload pipe and a change to `UploadSizeVariantsToS3` in `App\Actions\Photo\Create` (standalone and photo-live-partner pipelines), a resize action used by the job, an image-handler save path that keeps metadata, an admin Maintenance controller with two routes, an artisan command, the v8 Maintenance page (no v7 card, Q-126-08) and the `maintenance` and settings translations. No change to existing REST contracts.
+Affected layers: a config migration (five keys, plus the details text of `keep_original_untouched`), `ConfigIntegrity::SE_FIELDS`, `SettingsController::V8_CONFIGS`, a new job, a new upload pipe and a change to `UploadSizeVariantsToS3` in `App\Actions\Photo\Create` (standalone and photo-live-partner pipelines), a resize action used by the job, an image-handler save path that keeps metadata, an admin Maintenance controller with two routes, an artisan command, the v8 Maintenance page (no v7 card, Q-126-08) and the `maintenance` and settings translations. No change to existing REST contracts.
 
-Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, Q-126-05 A, Q-126-06 A, Q-126-07 A, Q-126-08 A with a v8-only card, Q-126-09 C, Q-126-10 B (owner, 2026-12-04). Owner follow-up (2026-12-04): every dependent setting declares its `required_keys`. Q-126-11 A (owner, 2026-12-04): both edge limits apply together, 0 = no limit on that edge, defaults 3840 and 2160.
+Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, Q-126-05 A, Q-126-06 A, Q-126-07 A, Q-126-08 A with a v8-only card, Q-126-09 C, Q-126-10 B (owner, 2026-12-04). Owner follow-ups (2026-12-04): every dependent setting declares its `required_keys`; the feature is v8 only, so its keys join `SettingsController::V8_CONFIGS` and every entry point requires `features.v8` (FR-126-14). Q-126-11 A (owner, 2026-12-04): both edge limits apply together, 0 = no limit on that edge, defaults 3840 and 2160.
 
 ## Goals
 - With the setting on, every eligible new upload whose original exceeds the limits ends with an original that fits them, aspect ratio kept, never upscaled.
@@ -33,7 +33,7 @@ Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, 
 - Changing the original's file format (a PNG stays a PNG); `size_variant_format` does not apply to originals.
 - Restoring the full-size file after a resize: the resize is lossy and not reversible.
 - Writing to originals imported as symbolic links (Q-126-03 A).
-- A v7 Maintenance card (Q-126-08). The settings appear in v7 and v8 through the generic settings page.
+- v7 (owner, 2026-12-04): no v7 Maintenance card (Q-126-08); with `features.v8` off the settings are hidden and nothing is resized (FR-126-14).
 - Automatic processing of existing photos (Q-126-08 B rejected).
 - Per-user or per-album limits; resizing in the browser before upload.
 - Same-checksum duplicates sharing files (legacy, Feature 112 Non-Goals): not handled.
@@ -48,14 +48,14 @@ Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, 
 | `auto_resize_original_update_checksum` | bool | `0` | Update the stored checksum after resizing. | `auto_resize_original_enabled` |
 | `auto_resize_original_existing_enabled` | bool | `0` | Allow resizing photos already in the library (Maintenance page and command). | `auto_resize_original_enabled` |
 
-All five: category `Image Processing`, placed right after `keep_original_untouched`, `is_expert` true, `level` 1 and listed in `ConfigIntegrity::SE_FIELDS` (Q-126-10 B). The type `int` accepts 0 ("positive integer or 0").
+All five: category `Image Processing`, placed right after `keep_original_untouched`, `is_expert` true, `level` 1 and listed in `ConfigIntegrity::SE_FIELDS` (Q-126-10 B), listed in `SettingsController::V8_CONFIGS` (FR-126-14). The type `int` accepts 0 ("positive integer or 0").
 
 Details texts (drafts, final wording in the translation task):
 - `auto_resize_original_enabled`: "⚠ Rewrites the original file of every new photo larger than the limits below. **The full-size file is not kept and cannot be restored.** This also applies when "Keep original image untouched" is on. Videos, PDFs, RAW files, GIFs, 360° photos and photos imported as symbolic links are never resized. With the GD library, EXIF data is kept only when exiftool is available."
 - `auto_resize_original_max_long_edge` / `_short_edge`: "0 means no limit on this side. Both 0: nothing is resized."
 - `auto_resize_original_update_checksum`: "When on, the photo's checksum follows the resized file. The checksum of the uploaded file is always kept, so uploading the full-size file again is still found as a duplicate."
 - `auto_resize_original_existing_enabled`: "Shows a task on the Maintenance page and allows `php artisan lychee:resize-originals`. Turning this on changes no file by itself."
-- `keep_original_untouched` (existing, details text extended, Q-126-04): "⚠ Only about auto-rotation. When "Resize the original image at upload" is on, originals larger than its limits are rewritten anyway."
+- `keep_original_untouched` (existing, details text extended, Q-126-04): "⚠ Only about auto-rotation. With v8, when "Resize the original image at upload" is on, originals larger than its limits are rewritten anyway." (v7 installs see this text too, as the key is not v8 only.)
 
 ## Functional Requirements
 
@@ -73,7 +73,8 @@ Details texts (drafts, final wording in the translation task):
 | FR-126-10 | Any storage disk; no race with S3 (Q-126-07 A). | The job reads and writes the original on the disk the row names (local or S3), as `Rotate` does. When dispatched from the upload with `use-s3` active (FR-126-01), the job ends, whatever its outcome (resized, skipped or failed), by dispatching `UploadSizeVariantToS3Job` for each remaining non-placeholder variant still on the local disk. Jobs from Maintenance or the command dispatch no S3 upload. | — | If the S3 dispatch fails, the variants stay local and `lychee:s3_migrate` moves them later, as today. | — | Q-126-07 A, ADR-126-01 |
 | FR-126-11 | `keep_original_untouched` does not block the resize (Q-126-04 A). | The resize runs whatever its value. The migration extends its details text with the warning of the Settings section, and `auto_resize_original_enabled`'s details repeat it. | — | — | — | Q-126-04 A, owner warning |
 | FR-126-12 | Supporter Edition (Q-126-10 B). | The five keys are `level` 1 and in `ConfigIntegrity::SE_FIELDS`, so only an SE install changes them (existing `ConfigKeyRequireSupportRule`). The upload pipe, the Maintenance controller and the command also require `verify()->check()`. The job does not repeat the check (it is dispatched only from these three). | No licence: nothing dispatched (FR-126-01, FR-126-08, FR-126-09). | — | — | Q-126-10 B |
-| FR-126-13 | Setting dependencies are declared. | The four dependent keys carry `required_keys = 'auto_resize_original_enabled'` (Settings table), so the v8 settings page dims them while it is off and highlights it on hover. The v7 settings page has no `required_keys` support and shows them as plain rows (unchanged, as for every other dependent key). | — | — | — | Owner follow-up 2026-12-04 |
+| FR-126-13 | Setting dependencies are declared. | The four dependent keys carry `required_keys = 'auto_resize_original_enabled'` (Settings table), so the v8 settings page dims them while it is off and highlights it on hover. With `features.v8` off they are not listed at all (FR-126-14). | — | — | — | Owner follow-up 2026-12-04 |
+| FR-126-14 | v8 only (owner, 2026-12-04). | The five keys are in `SettingsController::V8_CONFIGS`, so `GET /api/v2/Settings` leaves them out when `features.v8` is off. The upload pipe, the Maintenance controller and the command also require `config('features.v8') === true`, as other v8-only features do (`Geodecoder`, `GeodecodeLocationJob`, the v3 requests), through the same `ResizeSettings` record as the licence check; the job does not repeat it. | `features.v8` off: keys not listed, nothing dispatched, Maintenance count 0, command exits 1. | — | — | Owner 2026-12-04 |
 
 ## Non-Functional Requirements
 
@@ -140,11 +141,12 @@ v8 Maintenance page card (Q-126-08 A), shown when the count is above 0:
 | S-126-18 | Upload with `use-s3` and a resize due: `UploadSizeVariantsToS3` dispatches nothing; the job dispatches the S3 uploads of the remaining variants after it ends, none for the variants it deleted. |
 | S-126-19 | `keep_original_untouched` on: the resize still runs. |
 | S-126-20 | Configs: the four dependent keys carry `required_keys = auto_resize_original_enabled`, all five are `level` 1 and in `SE_FIELDS`. Checked by running the migration up and down on the SQLite test database (no migration test, owner rule). |
+| S-126-21 | `features.v8` off: the five keys are not in `GET /api/v2/Settings`; with the keys forced on, an upload is not resized, Maintenance returns 0, the command exits 1. `features.v8` on with an SE licence: the keys are listed, the four dependent ones with `required_keys` = `auto_resize_original_enabled`. |
 
 ## Test Strategy
 - **Job and resize action (Feature_v2):** the resize job on `tests/Samples` images with low limits (for example long 200, short 150): dimensions, file size, row id kept, old file deleted, checksums, skips, failure path, variant deletion, watermark, metadata (Imagick; GD with and without exiftool where the test environment allows), S3 dispatch flag with `Queue::fake()`.
 - **Upload pipeline (Feature_v2):** uploads with the setting on and off on the sync queue, live photo, duplicate upload after a resize, SE and non-SE.
-- **REST (Feature_v2):** `Maintenance::resizeOriginals` `GET`/`POST`, admin and non-admin, settings off, no licence.
+- **REST (Feature_v2):** `Maintenance::resizeOriginals` `GET`/`POST`, admin and non-admin, settings off, no licence, `features.v8` off. Settings listing with `features.v8` off and on (model: `Feature_v3/Frame/FrameOverlaySettingsTest`).
 - **Artisan command:** dry-run, limit, settings off, no licence.
 - **Configs:** no migration test (owner rule): the migration is run up and down on the SQLite test database, and the keys are exercised through the feature tests above.
 - **Frontend (v8):** Maintenance card; `vp check` on changed paths, `vp run typecheck`.
@@ -200,6 +202,7 @@ domain_objects:
     name: auto_resize_original configs
     category: Image Processing
     level: 1
+    v8_only: true
     fields:
       - { name: auto_resize_original_enabled, type: bool, default: false, required_keys: [] }
       - { name: auto_resize_original_max_long_edge, type: int, constraints: ">= 0", default: 3840, required_keys: [auto_resize_original_enabled] }

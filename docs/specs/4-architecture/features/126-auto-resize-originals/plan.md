@@ -14,7 +14,7 @@ An SE admin turns on one setting and every eligible new upload ends with an orig
 Success signals: the scenarios S-126-01 … 20 pass; `make phpstan` (and `php8.4 vendor/bin/phpstan`), php-cs-fixer, `vp check` on changed paths, `vp run typecheck` and `LangTest` are green.
 
 ## Scope Alignment
-- **In scope:** FR-126-01 … 13, NFR-126-01 … 05: five SE configs with `required_keys` and the `keep_original_untouched` warning; a resize action, a job and an upload pipe; metadata kept through the handler and exiftool; variant pruning, watermark and album sizes after a resize; S3 uploads after the resize; v8 Maintenance task; artisan command; translations in 24 locales.
+- **In scope:** FR-126-01 … 14, NFR-126-01 … 05: five SE, v8-only configs with `required_keys` and the `keep_original_untouched` warning; a resize action, a job and an upload pipe; metadata kept through the handler and exiftool; variant pruning, watermark and album sizes after a resize; S3 uploads after the resize; v8 Maintenance task; artisan command; translations in 24 locales.
 - **Out of scope:** spec Non-Goals (videos, PDFs, RAW, GIF, 360°, format change, restore, symlinked originals, v7 card, automatic processing, per-user limits, browser-side resize, legacy shared files).
 
 ## Dependencies & Interfaces
@@ -23,7 +23,7 @@ Success signals: the scenarios S-126-01 … 20 pass; `make phpstan` (and `php8.4
 - Naming: `AbstractSizeVariantNamingStrategy` / `SizeVariantGroupedWithRandomSuffixNamingStrategy`. `setPhoto($photo)` reuses the original's random middle path, so `createFile(ORIGINAL)` would return the current path; the resize uses `setPhoto(null)` then `setExtension(<original extension>)` to draw a fresh path (NFR-126-01).
 - Metadata: `App\Metadata\Writer` (exiftool through `Process`, Feature 059), `ConfigManager::hasExiftool()`, config `exiftool_path`.
 - Variants and files: `App\Actions\SizeVariant\Delete` (rows, files and watermarked files through `FileDeleterJob`), `Image\Watermarker::do()`, `Jobs\UploadSizeVariantToS3Job`, `Jobs\RecomputeAlbumSizeJob`, `Models\JobHistory`, `Enum\JobStatus`.
-- Configs: `BaseConfigMigration`, `ConfigType::INT` (≥ 0), `required_keys`, `Http\Middleware\ConfigIntegrity::SE_FIELDS`, `Rules\ConfigKeyRequireSupportRule`, `lang/*/all_settings.php`.
+- Configs: `BaseConfigMigration`, `ConfigType::INT` (≥ 0), `required_keys`, `Http\Middleware\ConfigIntegrity::SE_FIELDS`, `Rules\ConfigKeyRequireSupportRule`, `Http\Controllers\Admin\SettingsController::V8_CONFIGS` (test model: `tests/Feature_v3/Frame/FrameOverlaySettingsTest.php`), `config('features.v8')`, `lang/*/all_settings.php`.
 - Licence: `LycheeVerify\Contract\VerifyInterface::check()`; tests through `Tests\Traits\RequireSE` (`requireSe()`, `resetSe()`).
 - Maintenance: `Http\Requests\Maintenance\MaintenanceRequest`, `Admin\Maintenance\*` (`check`/`do`), `routes/api_v2.php`, `resources/js/services/maintenance-service.ts`, `resources/js/v8/views/admin/Maintenance.vue`, `resources/js/v8/components/maintenance/*` (`MaintenanceMissingPalettes.vue` as the model), `lang/*/maintenance.php`, config `maintenance_processing_limit`.
 - Test bases: `Tests\Feature_v2\Base\BaseApiWithDataTest` (Feature_v2 and ImageProcessing suites), `Tests\AbstractTestCase` (Unit). Samples: `night.jpg` (Canon EXIF), `png.png` (400 × 300), `webp.webp`, `gif.gif`, `photosphere.jpg`, `orientation-90.jpg`, `google_motion_photo.jpg`, `gaming.mp4`, `pdf.pdf`.
@@ -45,12 +45,12 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 
 ## Increment Map
 
-1. **I1 – Settings and translations** (FR-126-11, FR-126-12, FR-126-13, S-126-20)
-   - _Steps:_ migration `2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys, `level` 1, `is_expert`, `required_keys`, order after `keep_original_untouched`); a second migration extends the details of `keep_original_untouched` (down restores the old text). Add the five keys to `ConfigIntegrity::SE_FIELDS`. Descriptions and details in `lang/*/all_settings.php` (en written, other locales translated).
-   - _Commands:_ migration up/down on the SQLite test DB, `php -l` on the lang files, `php artisan test --filter=LangTest`, `make phpstan`.
+1. **I1 – Settings and translations** (FR-126-11, FR-126-12, FR-126-13, FR-126-14, S-126-20, S-126-21)
+   - _Steps:_ migration `2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys, `level` 1, `is_expert`, `required_keys`, order after `keep_original_untouched`); a second migration extends the details of `keep_original_untouched` (down restores the old text). Add the five keys to `ConfigIntegrity::SE_FIELDS` and `SettingsController::V8_CONFIGS`, settings listing test first (`AutoResizeSettingsTest`). Descriptions and details in `lang/*/all_settings.php` (en written, other locales translated).
+   - _Commands:_ migration up/down on the SQLite test DB, `php artisan test --filter=AutoResizeSettingsTest`, `php -l` on the lang files, `php artisan test --filter=LangTest`, `make phpstan`.
    - _Exit:_ keys present with the right level and dependencies; rollback clean.
 2. **I2 – Pure helpers** (FR-126-02, FR-126-12, S-126-02, S-126-04, S-126-07)
-   - _Steps (tests first):_ `App\Image\ResizeTarget::compute(ImageDimension $dim, int $long, int $short): ?ImageDimension` (null when nothing to do; factor min of the non-zero ratios, capped at 1, rounded, at least 1 px). `App\Image\ResizableFormats::mimeTypes(): list<string>`. `App\Actions\Photo\ResizeOriginal\Eligibility::check(Photo): ?ResizeSkipReason` (enum: not_photo, gif, is_360, raw, unsupported_format, no_original, symlink checked later in the action). `App\Actions\Photo\ResizeOriginal\ResizeSettings` record read once from `ConfigManager` + licence (`isActive()`, `existingAllowed()`, `long`, `short`, `updateChecksum`).
+   - _Steps (tests first):_ `App\Image\ResizeTarget::compute(ImageDimension $dim, int $long, int $short): ?ImageDimension` (null when nothing to do; factor min of the non-zero ratios, capped at 1, rounded, at least 1 px). `App\Image\ResizableFormats::mimeTypes(): list<string>`. `App\Actions\Photo\ResizeOriginal\Eligibility::check(Photo): ?ResizeSkipReason` (enum: not_photo, gif, is_360, raw, unsupported_format, no_original, symlink checked later in the action). `App\Actions\Photo\ResizeOriginal\ResizeSettings` record read once from `ConfigManager`, the licence and `features.v8` (`isActive()`, `existingAllowed()`, `long`, `short`, `updateChecksum`).
    - _Commands:_ `php artisan test --filter=ResizeTargetTest`, `--filter=ResizeEligibilityTest`, `make phpstan`.
 3. **I3 – Handler save keeps metadata** (FR-126-03, S-126-16)
    - _Steps (tests first):_ `ImageHandlerInterface::save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false)`; `ImageHandler` forwards it; `ImagickHandler` skips `stripImage()` and sets orientation top-left when `keep_metadata`; `GdHandler` ignores it (cannot write metadata). Default behaviour unchanged.
@@ -109,6 +109,7 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 | S-126-18 | I7, I8 / T-126-15, T-126-17 | `Bus::fake()` |
 | S-126-19 | I8 / T-126-17 | |
 | S-126-20 | I1 / T-126-01 | migration up/down, no test |
+| S-126-21 | I1, I2, I8, I9, I10 / T-126-01, T-126-04, T-126-17, T-126-19, T-126-21 | `AutoResizeSettingsTest`, `Config::set('features.v8', false)` |
 
 ## Analysis Gate
 Run 2026-12-04 by the agent, before implementation.
@@ -116,11 +117,13 @@ Run 2026-12-04 by the agent, before implementation.
 1. Specification completeness: ✅ goals, FR-126-01 … 13, NFR-126-01 … 05 populated; Q-126-01 … 11 folded into normative sections; ASCII mock-ups for settings and the v8 card.
 2. Open questions: ✅ none open (Q-126-01 … 11 resolved). ✅ ADR-126-01 covers the architecturally significant answers (Q-126-01, 06, 07) and is linked from spec and open-questions.
 3. Plan alignment: ✅ plan links spec, tasks and ADR; success criteria use the spec's wording.
-4. Tasks coverage: ✅ every FR maps to a task (FR-126-01 T-126-17/18, 02 T-126-03/04/09/10, 03 T-126-05 … 12, 04, 05 and 07 T-126-13/14, 06 T-126-09/10, 08 T-126-19/20/23, 09 T-126-21/22, 10 T-126-15 … 18, 11 T-126-01/17, 12 T-126-01/04/17/19/21, 13 T-126-01; NFR-126-01 T-126-09, 02 and 03 T-126-15, 04 T-126-09, 05 every task). ✅ tests precede code in each increment; increments planned at ≤ 90 min. ✅ success, validation and failure branches listed per task.
+4. Tasks coverage: ✅ every FR maps to a task (FR-126-01 T-126-17/18, 02 T-126-03/04/09/10, 03 T-126-05 … 12, 04, 05 and 07 T-126-13/14, 06 T-126-09/10, 08 T-126-19/20/23, 09 T-126-21/22, 10 T-126-15 … 18, 11 T-126-01/17, 12 T-126-01/04/17/19/21, 13 T-126-01, 14 T-126-01/04/17/19/21; NFR-126-01 T-126-09, 02 and 03 T-126-15, 04 T-126-09, 05 every task). ✅ tests precede code in each increment; increments planned at ≤ 90 min. ✅ success, validation and failure branches listed per task.
 5. Working agreements: ✅ no new dependency; no migration test (owner rule); branching kept in small helpers (`ResizeTarget`, `Eligibility`, `ResizeSettings`, `ResizeOutcome`). ✅ ADR-126-01 reviewed; Feature 059 (`EmbedMetadataJob`) and Feature 119 (Maintenance pattern) used as references.
 6. Tooling: ✅ commands listed per increment and in tasks.md.
 
 Result: passed, no findings.
+
+Re-run 2026-12-04 after the owner made the feature v8 only (FR-126-14, S-126-21): mapped to T-126-01, 04, 17, 19, 21; same convention as the other v8-only features. Passed.
 
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).

@@ -13,10 +13,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 ## Checklist
 
 ### I1 – Settings and translations
-- [ ] T-126-01 – Config migrations and SE protection (FR-126-11, FR-126-12, FR-126-13, S-126-20).  
-  _Intent:_ `database/migrations/2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys of the spec's Settings table: category `Image Processing`, `level` 1, `is_expert` true, `required_keys` = `auto_resize_original_enabled` on the four dependent keys, `order` after `keep_original_untouched`). `2026_12_04_000002_extend_keep_original_untouched_details.php`: up sets the warning of FR-126-11, down restores "In case of auto rotation, the original image will be kept untouched.". Add the five keys to `ConfigIntegrity::SE_FIELDS`. No migration test (owner rule).  
+- [ ] T-126-01 – Config migrations, SE protection and v8-only listing (FR-126-11, FR-126-12, FR-126-13, FR-126-14, S-126-20, S-126-21).  
+  _Intent:_ `database/migrations/2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys of the spec's Settings table: category `Image Processing`, `level` 1, `is_expert` true, `required_keys` = `auto_resize_original_enabled` on the four dependent keys, `order` after `keep_original_untouched`). `2026_12_04_000002_extend_keep_original_untouched_details.php`: up sets the warning of FR-126-11, down restores "In case of auto rotation, the original image will be kept untouched.". Add the five keys to `ConfigIntegrity::SE_FIELDS` and to `SettingsController::V8_CONFIGS`. Test first: `tests/Feature_v3/Settings/AutoResizeSettingsTest.php` (model: `FrameOverlaySettingsTest`): `features.v8` off → none of the five keys in `GET /api/v2/Settings`; on with `requireSe()` → all five listed, the four dependent ones with `required_keys` = `[auto_resize_original_enabled]`; the five keys are all in `V8_CONFIGS`. No migration test (owner rule).  
   _Verification commands:_  
   - on the SQLite test database only (the dev `.env` is MySQL): `DB_CONNECTION=sqlite DB_DATABASE=$PWD/database/database.sqlite php artisan migrate --force`, then `… migrate:rollback --step=2 --force`, then `… migrate --force` again  
+  - `php artisan test --filter=AutoResizeSettingsTest`  
   - `make phpstan`  
   - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed files>`
 
@@ -31,8 +32,8 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Intent:_ tests first (`tests/Unit/Image/ResizeTargetTest.php`): 6000 × 4000 → 3240 × 2160, 4000 × 6000 → 2160 × 3240, 12000 × 2000 → 3840 × 640 (long 3840, short 2160); long 0 short 1000: 1500 × 6000 → 1000 × 4000, 4000 × 800 → null; both 0 → null; within limits → null; never upscaled; rounding keeps at least 1 px. Then `App\Image\ResizeTarget::compute()`.  
   _Verification commands:_ `php artisan test --filter=ResizeTargetTest`, `make phpstan`
 
-- [ ] T-126-04 – Eligibility, formats and settings record (FR-126-02, FR-126-12, S-126-07, S-126-17).  
-  _Intent:_ tests first (`tests/Unit/Actions/Photo/ResizeEligibilityTest.php`): video, PDF, RAW, GIF, `is_360`, missing original, format the active handler cannot write → skip reason; JPEG, PNG, WebP → eligible; HEIC/AVIF/TIFF eligible only with Imagick listing the format. `ResizeSettings`: inactive without licence or with the setting off; `existingAllowed()` needs both settings. Then `App\Image\ResizableFormats`, `App\Enum\ResizeSkipReason`, `App\Actions\Photo\ResizeOriginal\Eligibility`, `ResizeSettings`.  
+- [ ] T-126-04 – Eligibility, formats and settings record (FR-126-02, FR-126-12, FR-126-14, S-126-07, S-126-17, S-126-21).  
+  _Intent:_ tests first (`tests/Unit/Actions/Photo/ResizeEligibilityTest.php`): video, PDF, RAW, GIF, `is_360`, missing original, format the active handler cannot write → skip reason; JPEG, PNG, WebP → eligible; HEIC/AVIF/TIFF eligible only with Imagick listing the format. `ResizeSettings`: inactive without licence, with `features.v8` off or with the setting off; `existingAllowed()` needs both settings. Then `App\Image\ResizableFormats`, `App\Enum\ResizeSkipReason`, `App\Actions\Photo\ResizeOriginal\Eligibility`, `ResizeSettings`.  
   _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `make phpstan`
 
 ### I3 – Handler save keeps metadata
@@ -87,8 +88,8 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`
 
 ### I8 – Upload pipe
-- [ ] T-126-17 – Failing upload tests (FR-126-01, FR-126-10, FR-126-11, FR-126-12, S-126-01, S-126-02, S-126-03, S-126-07, S-126-14, S-126-15, S-126-17, S-126-18, S-126-19).  
-  _Intent:_ `tests/ImageProcessing/Photo/PhotoAutoResizeTest.php` (sync queue, `requireSe()`/`resetSe()`): setting off → original unchanged; on → resized (JPEG, PNG); within limits → unchanged; GIF, video, PDF, photosphere → unchanged; Google motion photo → still image resized, video untouched; duplicate upload of the full-size file after a resize with recompute hash on → duplicate; no licence with the keys forced on → unchanged; `keep_original_untouched` on → resized; with `use-s3` forced and `Bus::fake()` → no upload from `UploadSizeVariantsToS3`, the job dispatched with `then_upload_to_s3`.  
+- [ ] T-126-17 – Failing upload tests (FR-126-01, FR-126-10, FR-126-11, FR-126-12, S-126-01, S-126-02, S-126-03, S-126-07, S-126-14, S-126-15, S-126-17, S-126-18, S-126-19, S-126-21).  
+  _Intent:_ `tests/ImageProcessing/Photo/PhotoAutoResizeTest.php` (sync queue, `requireSe()`/`resetSe()`): setting off → original unchanged; on → resized (JPEG, PNG); within limits → unchanged; GIF, video, PDF, photosphere → unchanged; Google motion photo → still image resized, video untouched; duplicate upload of the full-size file after a resize with recompute hash on → duplicate; no licence with the keys forced on → unchanged; `features.v8` off with the keys forced on → unchanged; `keep_original_untouched` on → resized; with `use-s3` forced and `Bus::fake()` → no upload from `UploadSizeVariantsToS3`, the job dispatched with `then_upload_to_s3`.  
   _Verification commands:_ `php artisan test --filter=PhotoAutoResizeTest` (red)
 
 - [ ] T-126-18 – `Standalone\DispatchResizeOriginal` and the S3 hand-over (FR-126-01, FR-126-10).  
@@ -96,16 +97,16 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=PhotoAutoResizeTest`, `php artisan test --filter=PhotoAddTest`, `make phpstan`
 
 ### I9 – Maintenance endpoint
-- [ ] T-126-19 – Failing Maintenance tests (FR-126-08, FR-126-12, S-126-11, S-126-12, S-126-17).  
-  _Intent:_ `tests/Feature_v2/Maintenance/ResizeOriginalsTest.php`: `GET` counts only eligible originals above a non-zero limit (portable long/short side); `POST` dispatches at most `maintenance_processing_limit` jobs (`Queue::fake()`) without `then_upload_to_s3`; either setting off, both limits 0 or no licence → 0 and nothing dispatched; guest 401, non-admin 403.  
+- [ ] T-126-19 – Failing Maintenance tests (FR-126-08, FR-126-12, FR-126-14, S-126-11, S-126-12, S-126-17, S-126-21).  
+  _Intent:_ `tests/Feature_v2/Maintenance/ResizeOriginalsTest.php`: `GET` counts only eligible originals above a non-zero limit (portable long/short side); `POST` dispatches at most `maintenance_processing_limit` jobs (`Queue::fake()`) without `then_upload_to_s3`; either setting off, both limits 0, no licence or `features.v8` off → 0 and nothing dispatched; guest 401, non-admin 403.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsTest` (red)
 
 - [ ] T-126-20 – `OversizedOriginalsQuery`, `Admin\Maintenance\ResizeOriginals`, routes (FR-126-08).  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsTest`, `make phpstan`
 
 ### I10 – Artisan command
-- [ ] T-126-21 – Failing command tests (FR-126-09, FR-126-12, S-126-13, S-126-17).  
-  _Intent:_ `tests/ImageProcessing/Commands/ResizeOriginalsCommandTest.php`: dispatches up to `limit` jobs; `--dry-run` lists id, current and target size, dispatches nothing; a setting off, both limits 0 or no licence → message and exit 1.  
+- [ ] T-126-21 – Failing command tests (FR-126-09, FR-126-12, FR-126-14, S-126-13, S-126-17, S-126-21).  
+  _Intent:_ `tests/ImageProcessing/Commands/ResizeOriginalsCommandTest.php`: dispatches up to `limit` jobs; `--dry-run` lists id, current and target size, dispatches nothing; a setting off, both limits 0, no licence or `features.v8` off → message and exit 1.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest` (red)
 
 - [ ] T-126-22 – `lychee:resize-originals` (FR-126-09).  
