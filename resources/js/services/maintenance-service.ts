@@ -51,6 +51,13 @@ const MaintenanceService = {
 		return axios.post(`${Constants.getApiUrl()}Maintenance::missingPalettes`, {});
 	},
 
+	resizeOriginalsCheck(): Promise<AxiosResponse<number>> {
+		return axios.get(`${Constants.getApiUrl()}Maintenance::resizeOriginals`, { data: {} });
+	},
+	resizeOriginalsDo(): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Maintenance::resizeOriginals`, {});
+	},
+
 	purgeTrashCheck(): Promise<AxiosResponse<number>> {
 		return axios.get(`${Constants.getApiUrl()}Maintenance::purgeTrash`, { data: {} });
 	},

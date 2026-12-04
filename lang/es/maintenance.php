@@ -62,6 +62,11 @@ return [
         'description' => '%d fotos están ocultas y pendientes de eliminación.<br/>Equivale a ejecutar: php artisan lychee:purge-trash',
         'button' => 'Purgar',
     ],
+    'resize-originals' => [
+        'title' => 'Redimensionar originales',
+        'description' => '%d originales superan los límites del redimensionado automático.<br/>Cada clic pone en cola hasta el límite de procesamiento de mantenimiento, igual que: php artisan lychee:resize-originals<br/><b>Los archivos a tamaño completo no se conservan.</b>',
+        'button' => 'Redimensionar',
+    ],
     'statistics-check' => [
         'title' => 'Comprobación de integridad de las estadísticas',
         'missing_photos' => 'Faltan %d estadísticas de fotos.',

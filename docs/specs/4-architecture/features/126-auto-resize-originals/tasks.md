@@ -113,7 +113,7 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest`, `make phpstan`
 
 ### I11 – v8 Maintenance card
-- [ ] T-126-23 – `MaintenanceResizeOriginals.vue` and translations (FR-126-08, UI-126-01, UI-126-02).  
+- [x] T-126-23 – `MaintenanceResizeOriginals.vue` and translations (FR-126-08, UI-126-01, UI-126-02).  
   _Intent:_ `maintenance-service.ts` (`resizeOriginalsCheck`, `resizeOriginalsDo`), card modelled on `MaintenanceMissingPalettes.vue` with the full-size warning, registered in `resources/js/v8/views/admin/Maintenance.vue`; `maintenance.resize-originals.*` (title, description with the count, button, warning) in `lang/*/maintenance.php`.  
   _Verification commands:_  
   - `vp check --fix <changed frontend files>` (scoped paths, never the whole tree)  

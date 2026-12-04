@@ -62,6 +62,11 @@ return [
         'description' => '%d Fotos sind ausgeblendet und warten auf das Löschen.<br/>Entspricht dem Befehl: php artisan lychee:purge-trash',
         'button' => 'Bereinigen',
     ],
+    'resize-originals' => [
+        'title' => 'Originale verkleinern',
+        'description' => '%d Originale überschreiten die Grenzen der automatischen Verkleinerung.<br/>Jeder Klick reiht bis zur Verarbeitungsgrenze der Wartung ein, wie: php artisan lychee:resize-originals<br/><b>Die Dateien in voller Größe werden nicht behalten.</b>',
+        'button' => 'Verkleinern',
+    ],
     'statistics-check' => [
         'title' => 'Integritätsprüfung der Statistik',
         'missing_photos' => '%d Fotostatistiken fehlen.',

@@ -64,6 +64,11 @@ return [
         'description' => '%d zdjęć jest ukrytych i czeka na usunięcie.<br/>Odpowiada poleceniu: php artisan lychee:purge-trash',
         'button' => 'Wyczyść',
     ],
+    'resize-originals' => [
+        'title' => 'Zmniejsz oryginały',
+        'description' => 'Oryginały przekraczające limity automatycznego zmniejszania: %d.<br/>Każde kliknięcie kolejkuje do limitu przetwarzania konserwacji, tak jak: php artisan lychee:resize-originals<br/><b>Pliki w pełnym rozmiarze nie są zachowywane.</b>',
+        'button' => 'Zmniejsz',
+    ],
     'statistics-check' => [
         'title' => 'Sprawdzanie integralności statystyk',
         'missing_photos' => 'Brakujące statystyki zdjęć: %d.',

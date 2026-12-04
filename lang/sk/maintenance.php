@@ -63,6 +63,11 @@ return [
         'description' => '%d fotografií je skrytých a čaká na zmazanie.<br/>Zodpovedá príkazu: php artisan lychee:purge-trash',
         'button' => 'Vyčistiť',
     ],
+    'resize-originals' => [
+        'title' => 'Zmenšiť originály',
+        'description' => 'Originály prekračujúce limity automatického zmenšovania: %d.<br/>Každé kliknutie zaradí do frontu až po limit spracovania údržby, rovnako ako: php artisan lychee:resize-originals<br/><b>Súbory v plnej veľkosti sa nezachovajú.</b>',
+        'button' => 'Zmenšiť',
+    ],
     'statistics-check' => [
         'title' => 'Kontrola integrity štatistík',
         'missing_photos' => 'Chýba %d štatistík fotografií.',

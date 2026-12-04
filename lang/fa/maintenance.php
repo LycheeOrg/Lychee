@@ -63,6 +63,11 @@ return [
         'description' => '%d عکس پنهان شده و در انتظار حذف است.<br/>معادل اجرای: php artisan lychee:purge-trash',
         'button' => 'پاک‌سازی',
     ],
+    'resize-originals' => [
+        'title' => 'تغییر اندازه تصاویر اصلی',
+        'description' => 'تصاویر اصلی بزرگ‌تر از محدودیت‌های تغییر اندازه خودکار: %d.<br/>هر کلیک تا سقف پردازش نگهداری در صف قرار می‌دهد، مانند اجرای: php artisan lychee:resize-originals<br/><b>فایل‌های با اندازه کامل نگه داشته نمی‌شوند.</b>',
+        'button' => 'تغییر اندازه',
+    ],
     'statistics-check' => [
         'title' => 'بررسی صحت آمار',
         'missing_photos' => '%d آمار عکس گمشده است.',
