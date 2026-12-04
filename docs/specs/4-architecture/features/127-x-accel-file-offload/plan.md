@@ -35,7 +35,28 @@ A PHP worker serving `/image/{path}`, `/api/v3/Asset/...` or `/api/v3/Faces/{fac
   - Image builds are slow (ImageMagick stage) → build each image once per increment, reuse the build cache.
 
 ## Implementation Drift Gate
-After T-127-17: map FR-127-01 … 11 and NFR-127-01 … 03 to tests and manual checks below, rerun the scoped test classes, record the manual Docker results (I6, I7) and lessons learned in this section.
+Run 2026-12-04 after T-127-16, before T-127-17's final rerun.
+
+| Requirement | Code | Evidence |
+|-------------|------|----------|
+| FR-127-01 | `config/features.php` `x-accel-redirect`, `XAccelRedirect::isEnabled()` | `XAccelRedirectTest` (on, off, unset), `OffloadedFileResponseTest` (off, unset) |
+| FR-127-02 | `OffloadedFileResponse::prepare()`, `XAccelRedirect::headerValue()`, `ServesSizeVariantAssetTrait::responseFile()`, `SecurePathController` | `OffloadedFileResponseTest`, `PhotoAssetV3Test` (incl. watermarked path), `FacePhotoAssetTest`, `SecureImageLinksTest` (signed, encrypted), `XAccelProbeTest`; I1 prototype (special names, symlink) |
+| FR-127-03 | unchanged controllers / requests | `PhotoAssetV3Test`, `FacePhotoAssetTest`, `SecureImageLinksTest` (errors with flag on), S3 JSON with flag on |
+| FR-127-04 | `trustXSendfileTypeHeader()` never called | `OffloadedFileResponseTest`, `PhotoAssetV3Test`, `SecureImageLinksTest` (client `X-Sendfile-Type`/`X-Accel-Mapping`) |
+| FR-127-05 | `header -X-Accel-Redirect` (Caddy), `internal` (nginx) | I1 prototype, Docker Results (direct `/_lychee_files/...` → `404`, no leaked header) |
+| FR-127-06 | `prepare()` leaves `304` alone, `Content-Length: 0` | `OffloadedFileResponseTest`, `PhotoAssetV3Test::testFlagOnNotModifiedStaysWithPhp`; I1 and Docker `If-None-Match` → `304` |
+| FR-127-07 | `docker/Caddyfile`, `Dockerfile` CMD | Docker Results (FrankenPHP) |
+| FR-127-08 | `docker/nginx.conf` | Docker Results (legacy) |
+| FR-127-09 | `docker/scripts/entrypoint.sh` | Docker Results (unset → `true`, `false` kept) |
+| FR-127-10 | `XAccelRedirectCheck`, `Errors` | `XAccelRedirectCheckTest` (12 cases), Docker Results (clean run, leaked-header error on a real server) |
+| FR-127-11 | `XAccelProbeController`, route `x-accel-probe`, `resources/x-accel-probe.txt` | `XAccelProbeTest` (6 cases) |
+| NFR-127-01 | — | Docker Results measurement (FrankenPHP) |
+| NFR-127-02 | — | Docker Results, I1 prototype |
+| NFR-127-03 | — | `XAccelRedirectCheckTest`, Docker Results |
+
+Divergences: none of high or medium impact. Low-impact adjustments made in place: FR-127-06 / ADR-127-01 / FR-102-04 narrowed after I1 (Caddy keeps Lychee's `ETag`); T-127-02 used nginx with `proxy_pass` instead of PHP-FPM (the legacy image covers FastCGI); T-127-06 tests live in `SecureImageLinksTest` only; the probe route uses `ValidateSignature::relative()` (no `signed` alias); `OffloadedFileResponse` sets `Content-Length: 0` so a misconfigured server answers a clean empty `200` instead of a truncated body (found while designing the Diagnostics check, confirmed in the FrankenPHP image). S-127-13 (ZIP) checked by test only.
+
+Lessons: the Caddy/nginx prototype before any code settled the header format in minutes and found the `ETag` difference early; a negative run of the real image (Octane's stock Caddyfile) is a cheap way to prove the Diagnostics check.
 
 ## Increment Map
 
@@ -184,6 +205,30 @@ NFR-127-01, `--workers=4`, 12 parallel `curl --limit-rate 500k` downloads of the
 | Flag off | 5 ms | **13.9 s**, then 6, 5, 6, 9 ms |
 
 With the flag off the first `/up` waited behind the four streaming workers; on loopback the kernel socket buffers absorb most of each file, so the workers came free after ~17 s instead of the full 40 s a remote slow client would take.
+
+### Legacy image (T-127-15, 2026-12-04)
+`docker build -f Dockerfile-legacy -t lychee-legacy-xaccel:test .`; `nginx -t` inside the image passes. Same data, uploads and checks as above, nginx 1.26.3 with PHP-FPM over FastCGI (pool `pm.max_children = 5`).
+
+| Check | Result |
+|-------|--------|
+| Entrypoint default (S-127-14) | log `X_ACCEL_REDIRECT_ENABLED=true`, `config:show` → `true`; `false` kept |
+| `small.txt`, `with space.txt` (S-127-11) | `200`, bytes served, no `X-Accel-Redirect` |
+| 20 MB file | sha256 identical |
+| `Range: bytes=1000-1999` | `206`, `Content-Range`, bytes match |
+| `HEAD` | `200`, `Content-Length` |
+| `If-None-Match` with nginx's `ETag` (`"6b133fa8-c"`) | `304` |
+| Broken payload | `403`, no header |
+| Direct `/_lychee_files/app/public/uploads/small.txt`, `/_lychee_files/etc/passwd` (S-127-12) | `404`, no content |
+| `php artisan lychee:diagnostics` (S-127-15) | no X-Accel-Redirect entry |
+
+NFR-127-01, default pool, same 12 throttled downloads:
+
+| | `/up` before | `/up` during downloads |
+|-|--------------|------------------------|
+| Flag on | 15 ms | 24, 19, 18, 20, 16 ms |
+| Flag off | 23 ms | 20, 16, 17, 19, 17 ms |
+
+No stall with the flag off: nginx's default `fastcgi_buffering` reads the whole response from PHP-FPM (memory, then temporary files up to 1 GB), so slow clients never held a child. In this image the offload saves PHP copying each file through FastCGI and nginx's temporary files, and nginx answers `Range` itself; the worker pool problem is the FrankenPHP image's. Spec overview and ADR-127-01 context corrected accordingly.
 
 Not checked by hand: a ZIP download (S-127-13). The ZIP path (`StreamedResponse`) does not use `OffloadedFileResponse`; `ZipChunkedDownloadTest` stays green.
 

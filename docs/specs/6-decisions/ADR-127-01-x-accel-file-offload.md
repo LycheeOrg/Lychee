@@ -7,7 +7,7 @@
 
 ## Context
 
-`/image/{path}`, `/api/v3/Asset/...` and `/api/v3/Faces/{face_id}/photo/{variant}` return a `BinaryFileResponse`. Under Octane, `FrankenPhpClient::respond()` calls `send()`, and `BinaryFileResponse::sendContent()` writes the file to `php://output` 16 KB at a time, so the worker is held until the client has the last byte. Slow clients, originals and videos fill the pool (2 workers per CPU by default) and stall every other request. PHP-FPM in the legacy image has the same problem per child.
+`/image/{path}`, `/api/v3/Asset/...` and `/api/v3/Faces/{face_id}/photo/{variant}` return a `BinaryFileResponse`. Under Octane, `FrankenPhpClient::respond()` calls `send()`, and `BinaryFileResponse::sendContent()` writes the file to `php://output` 16 KB at a time, so the worker is held until the client has the last byte. Slow clients, originals and videos fill the pool (2 workers per CPU by default) and stall every other request. In the legacy image nginx buffers the FastCGI response, so a PHP-FPM child is freed once nginx has read the file, but every byte still goes through PHP and nginx's temporary files (measured 2026-12-04, plan.md "Docker Results").
 
 The usual fix is `X-Accel-Redirect`: PHP authorizes, answers with an empty body and a header naming the file, and the web server sends it. Symfony supports it through `BinaryFileResponse::trustXSendfileTypeHeader()`, reading the type (`X-Sendfile-Type`) and the path mapping (`X-Accel-Mapping`) from request headers the web server is expected to set. Checked on 2026-12-04, that path also percent-encodes the slashes of the header value (`%2F_x%2Fab…`), which Caddy's `rewrite` may not decode.
 

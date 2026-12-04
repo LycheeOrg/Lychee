@@ -100,11 +100,11 @@ _Last updated: 2026-12-04_
   _Notes:_ Recorded in plan.md "Docker Results". ZIP download not checked by hand (no `OffloadedFileResponse` on that path, `ZipChunkedDownloadTest` green).
 
 ### I7 – Legacy image
-- [ ] T-127-14 – Internal location in `docker/nginx.conf` (FR-127-08).  
+- [x] T-127-14 – Internal location in `docker/nginx.conf` (FR-127-08).  
   _Verification commands:_  
-  - `docker run --rm -v "$PWD/docker/nginx.conf:/etc/nginx/nginx.conf:ro" nginx nginx -t` (syntax)
+  - `docker run --rm --entrypoint nginx lychee-legacy-xaccel:test -t` (syntax, inside the built image: the stock nginx image has no `www-data` user)
 
-- [ ] T-127-15 – Build and check the legacy image (S-127-11, S-127-12, S-127-15, NFR-127-01, NFR-127-02).  
+- [x] T-127-15 – Build and check the legacy image (S-127-11, S-127-12, S-127-15, NFR-127-01, NFR-127-02).  
   _Intent:_ Same checks as T-127-13.  
   _Verification commands:_  
   - `docker build -f Dockerfile-legacy -t lychee-legacy-xaccel .`  
