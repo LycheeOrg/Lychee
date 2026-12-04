@@ -11,6 +11,7 @@ namespace App\Actions\Photo\Pipes\Shared;
 use App\Assets\Features;
 use App\Contracts\PhotoCreate\PhotoDTO;
 use App\Contracts\PhotoCreate\PhotoPipe;
+use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\SizeVariantType;
 use App\Jobs\UploadSizeVariantToS3Job;
 use App\Models\SizeVariant;
@@ -24,6 +25,11 @@ class UploadSizeVariantsToS3 implements PhotoPipe
 {
 	public function handle(PhotoDTO $state, \Closure $next): PhotoDTO
 	{
+		// Feature 126: the auto-resize job dispatches these uploads once done.
+		if ($state instanceof StandaloneDTO && $state->s3_upload_deferred) {
+			return $next($state);
+		}
+
 		if (Features::active('use-s3')) {
 			// @codeCoverageIgnoreStart
 			$state->getPhoto()->size_variants->toCollection()

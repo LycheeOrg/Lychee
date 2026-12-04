@@ -88,12 +88,12 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`
 
 ### I8 – Upload pipe
-- [ ] T-126-17 – Failing upload tests (FR-126-01, FR-126-10, FR-126-11, FR-126-12, S-126-01, S-126-02, S-126-03, S-126-07, S-126-14, S-126-15, S-126-17, S-126-18, S-126-19, S-126-21).  
+- [x] T-126-17 – Failing upload tests (FR-126-01, FR-126-10, FR-126-11, FR-126-12, S-126-01, S-126-02, S-126-03, S-126-07, S-126-14, S-126-15, S-126-17, S-126-18, S-126-19, S-126-21).  
   _Intent:_ `tests/ImageProcessing/Photo/PhotoAutoResizeTest.php` (sync queue, `requireSe()`/`resetSe()`): setting off → original unchanged; on → resized (JPEG, PNG); within limits → unchanged; GIF, video, PDF, photosphere → unchanged; Google motion photo → still image resized, video untouched; duplicate upload of the full-size file after a resize with recompute hash on → duplicate; no licence with the keys forced on → unchanged; `features.v8` off with the keys forced on → unchanged; `keep_original_untouched` on → resized; with `use-s3` forced and `Bus::fake()` → no upload from `UploadSizeVariantsToS3`, the job dispatched with `then_upload_to_s3`.  
   _Verification commands:_ `php artisan test --filter=PhotoAutoResizeTest` (red)
 
-- [ ] T-126-18 – `Standalone\DispatchResizeOriginal` and the S3 hand-over (FR-126-01, FR-126-10).  
-  _Intent:_ pipe after `ReplaceOriginalWithBackup` in `handleStandalone()` and `handlePhotoLivePartner()`; `StandaloneDTO::$s3_upload_deferred`; `PhotoDTO::isS3UploadDeferred()` (false in the other DTOs); `UploadSizeVariantsToS3` returns early when it is true. Dispatch errors logged, upload continues.  
+- [x] T-126-18 – `Standalone\DispatchResizeOriginal` and the S3 hand-over (FR-126-01, FR-126-10).  
+  _Intent:_ pipe after `ReplaceOriginalWithBackup` in `handleStandalone()` and `handlePhotoLivePartner()`; `StandaloneDTO::$s3_upload_deferred`; `UploadSizeVariantsToS3` returns early when the state is a `StandaloneDTO` with the flag set (only those pipelines run it). Dispatch errors logged, upload continues.  
   _Verification commands:_ `php artisan test --filter=PhotoAutoResizeTest`, `php artisan test --filter=PhotoAddTest`, `make phpstan`
 
 ### I9 – Maintenance endpoint

@@ -56,7 +56,7 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 
 	public function __construct(
 		protected Photo $photo,
-		protected bool $then_upload_to_s3 = false,
+		public bool $then_upload_to_s3 = false,
 	) {
 	}
 
