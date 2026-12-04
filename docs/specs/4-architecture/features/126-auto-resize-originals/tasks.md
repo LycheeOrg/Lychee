@@ -80,11 +80,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ both classes above, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
 ### I7 – Job
-- [ ] T-126-15 – Failing tests for `ResizeOriginalJob` (FR-126-10, NFR-126-02, NFR-126-03, S-126-09, S-126-18).  
+- [x] T-126-15 – Failing tests for `ResizeOriginalJob` (FR-126-10, NFR-126-02, NFR-126-03, S-126-09, S-126-18).  
   _Intent:_ `tests/ImageProcessing/Jobs/ResizeOriginalJobTest.php`: job history success / failure; setting off → quick exit, no history; exception inside the action never escapes `handle()`; `uniqueId()` = `resize-original:<id>`; with `then_upload_to_s3` and `Bus::fake([UploadSizeVariantToS3Job::class])`: one upload per remaining local non-placeholder variant, none for pruned ones, also after a skip or failure; without the flag no upload.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest` (red)
 
-- [ ] T-126-16 – `App\Jobs\ResizeOriginalJob` (FR-126-10, NFR-126-02, NFR-126-03).  
+- [x] T-126-16 – `App\Jobs\ResizeOriginalJob` (FR-126-10, NFR-126-02, NFR-126-03).  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`
 
 ### I8 – Upload pipe
@@ -126,5 +126,6 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ as listed.
 
 ## Notes / TODOs
+- Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.
 - About 9 date/bucket tests fail locally on a clean tree (`.env` `TIMEZONE=Europe/Paris`); not part of these classes. Quick check: rerun with `TIMEZONE=UTC`.
 - `UploadSizeVariantsToS3` stays `@codeCoverageIgnore` for the real upload; FR-126-10 is covered on the dispatch list only.

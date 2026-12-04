@@ -1,0 +1,157 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Jobs;
+
+use App\Enum\JobStatus;
+use App\Enum\SizeVariantType;
+use App\Jobs\ResizeOriginalJob;
+use App\Jobs\UploadSizeVariantToS3Job;
+use App\Models\Configs;
+use App\Models\JobHistory;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Config;
+use Tests\Constants\TestConstants;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequireSE;
+use Tests\Traits\UploadsPhotoModel;
+
+/**
+ * Feature 126 (FR-126-10, NFR-126-02, NFR-126-03; S-126-09, S-126-18):
+ * the job records its outcome, never throws, and hands the photo over to
+ * the S3 upload once it is done when the upload deferred it.
+ */
+class ResizeOriginalJobTest extends BaseApiWithDataTest
+{
+	use RequireSE;
+	use UploadsPhotoModel;
+
+	private Photo $photo;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		// Before any request: the request scopes the licence it resolves.
+		$this->requireSe();
+		// Uploaded while the feature is off, so the upload does not resize it.
+		$this->photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		Config::set('features.v8', true);
+		Configs::set('auto_resize_original_enabled', true);
+		Configs::set('auto_resize_original_max_long_edge', 1000);
+		Configs::set('auto_resize_original_max_short_edge', 0);
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('auto_resize_original_enabled', false);
+		Configs::set('auto_resize_original_max_long_edge', 3840);
+		Configs::set('auto_resize_original_max_short_edge', 2160);
+		$this->resetSe();
+		parent::tearDown();
+	}
+
+	private function history(): ?JobHistory
+	{
+		return JobHistory::query()->where('job', '=', 'Resize original of photo: ' . $this->photo->id . '.')->latest('id')->first();
+	}
+
+	private function originalWidth(): int
+	{
+		return $this->photo->fresh('size_variants')->size_variants->getOriginal()->width;
+	}
+
+	/**
+	 * Local variants the job must hand over to S3: all but the placeholder.
+	 */
+	private function uploadableVariantCount(): int
+	{
+		return SizeVariant::query()
+			->where('photo_id', '=', $this->photo->id)
+			->where('type', '!=', SizeVariantType::PLACEHOLDER->value)
+			->count();
+	}
+
+	public function testResizesAndRecordsSuccess(): void
+	{
+		new ResizeOriginalJob($this->photo)->handle();
+
+		self::assertSame(1000, $this->originalWidth());
+		self::assertSame(JobStatus::SUCCESS, $this->history()?->status);
+	}
+
+	public function testSkipIsRecorded(): void
+	{
+		Configs::set('auto_resize_original_max_long_edge', 10000);
+
+		new ResizeOriginalJob($this->photo)->handle();
+
+		self::assertSame(6720, $this->originalWidth());
+		self::assertSame(JobStatus::SKIPPED, $this->history()?->status);
+	}
+
+	public function testQuickExitWhenTurnedOff(): void
+	{
+		Configs::set('auto_resize_original_enabled', false);
+
+		new ResizeOriginalJob($this->photo)->handle();
+
+		self::assertSame(6720, $this->originalWidth());
+		self::assertNull($this->history());
+	}
+
+	public function testFailureIsRecordedAndNotThrown(): void
+	{
+		file_put_contents($this->originalPath($this->photo->size_variants->getOriginal()), 'not an image');
+
+		new ResizeOriginalJob($this->photo)->handle();
+
+		self::assertSame(JobStatus::FAILURE, $this->history()?->status);
+	}
+
+	public function testUniqueIdIsPerPhoto(): void
+	{
+		self::assertSame('resize-original:' . $this->photo->id, new ResizeOriginalJob($this->photo)->uniqueId());
+	}
+
+	public function testS3UploadsFollowTheResize(): void
+	{
+		Bus::fake([UploadSizeVariantToS3Job::class]);
+
+		new ResizeOriginalJob($this->photo, then_upload_to_s3: true)->handle();
+
+		// Pruned variants (medium2x, medium, small2x at 1000 px) are not uploaded.
+		self::assertSame(1000, $this->originalWidth());
+		Bus::assertDispatchedTimes(UploadSizeVariantToS3Job::class, $this->uploadableVariantCount());
+	}
+
+	public function testS3UploadsFollowASkipToo(): void
+	{
+		Configs::set('auto_resize_original_enabled', false);
+		Bus::fake([UploadSizeVariantToS3Job::class]);
+
+		new ResizeOriginalJob($this->photo, then_upload_to_s3: true)->handle();
+
+		Bus::assertDispatchedTimes(UploadSizeVariantToS3Job::class, $this->uploadableVariantCount());
+	}
+
+	public function testNoS3UploadsWithoutTheFlag(): void
+	{
+		Bus::fake([UploadSizeVariantToS3Job::class]);
+
+		new ResizeOriginalJob($this->photo)->handle();
+
+		Bus::assertNotDispatched(UploadSizeVariantToS3Job::class);
+	}
+}
