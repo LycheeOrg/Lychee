@@ -69,6 +69,8 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 	{
 		try {
 			$this->resize();
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->error('Resize original job stopped for photo: ' . $this->photo->id, ['exception' => $e]);
 		} finally {
 			$this->dispatchS3Uploads();
 		}
@@ -85,7 +87,7 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 		$history->owner_id = $this->photo->owner_id;
 		$history->job = Str::limit(sprintf('Resize original of photo: %s.', $this->photo->id), 200);
 		$history->status = JobStatus::STARTED;
-		$history->save();
+		self::record($history);
 
 		try {
 			$outcome = resolve(ResizeOriginal::class)->do($this->photo, $settings);
@@ -96,7 +98,20 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 			Log::channel('jobs')->error('Resize original job failed for photo: ' . $this->photo->id, ['exception' => $e]);
 			$history->status = JobStatus::FAILURE;
 		}
-		$history->save();
+		self::record($history);
+	}
+
+	/**
+	 * The history only reports: a write that fails must stop neither the
+	 * resize nor the S3 hand-over (NFR-126-02).
+	 */
+	private static function record(JobHistory $history): void
+	{
+		try {
+			$history->save();
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Resize original job could not record its history.', ['exception' => $e]);
+		}
 	}
 
 	private static function status(ResizeOutcome $outcome): JobStatus

@@ -41,6 +41,14 @@ class ResizeOriginals extends Command
 
 	public function handle(ConfigManager $config_manager, OversizedOriginalsQuery $oversized): int
 	{
+		// Laravel drops a negative LIMIT: the query would then select every original.
+		$limit = $this->limit();
+		if ($limit === null) {
+			$this->error('The limit must be a positive integer.');
+
+			return self::FAILURE;
+		}
+
 		$settings = ResizeSettings::fromConfig($config_manager);
 		if (!$settings->existingAllowed()) {
 			$this->error('Resizing existing originals needs "Resize the original image at upload" and "Allow resizing photos already in the library" on, a non-zero limit, a Supporter Edition licence and v8.');
@@ -48,7 +56,7 @@ class ResizeOriginals extends Command
 			return self::FAILURE;
 		}
 
-		$photos = $oversized->query($settings)->with('size_variants')->limit((int) $this->argument('limit'))->get();
+		$photos = $oversized->query($settings)->with('size_variants')->limit($limit)->get();
 		if ($photos->isEmpty()) {
 			$this->line('No originals exceed the limits.');
 
@@ -65,6 +73,16 @@ class ResizeOriginals extends Command
 		$this->info(sprintf($dry_run ? '%d original(s) would be resized.' : '%d original(s) queued for resizing.', $photos->count()));
 
 		return self::SUCCESS;
+	}
+
+	/**
+	 * The `limit` argument, or null when it is not an integer of at least 1.
+	 */
+	private function limit(): ?int
+	{
+		$limit = filter_var($this->argument('limit'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+		return $limit === false ? null : $limit;
 	}
 
 	/**

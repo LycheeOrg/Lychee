@@ -1,6 +1,6 @@
 # Feature 126 Tasks – Auto-Resize Originals
 
-_Status: Done (owner browser check pending)_  
+_Status: In progress (PR #5067 review fixes)_  
 _Last updated: 2026-12-04_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -124,6 +124,34 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 - [x] T-126-24 – Knowledge map, roadmap, drift gate.  
   _Intent:_ knowledge-map entries (pipe, job, action, query, Maintenance controller, command, handler `keep_metadata`, `TagCopier`); roadmap row; Implementation Drift Gate report in plan.md; `_current-session.md`. Full rerun of the classes above (one at a time), `make phpstan`, `php8.4 vendor/bin/phpstan`, php-cs-fixer on changed PHP files.  
   _Verification commands:_ as listed.
+
+### I13 – PR #5067 review fixes
+- [x] T-126-25 – Animated PNG and WebP are skipped (FR-126-02, Q-126-05 A, S-126-22).  
+  _Intent:_ tests first: `tests/Unit/Image/ImageHeaderTest.php` on hand-built headers (still, `acTL` APNG, `tRNS`, RGBA colour type, WebP `VP8 `, `VP8L` alpha bit, `VP8X` alpha and animation flags, JPEG, stream position restored); `ResizeOriginalTest` uploads a PNG with an `acTL` chunk and expects `SKIPPED`/`animated` with the file unchanged. Then `App\Image\ImageHeader` (stream probe, no decoding) and `ResizeSkipReason::ANIMATED`, checked in `ResizeOriginal` after the symlink check.  
+  _Verification commands:_ `php artisan test --filter=ImageHeaderTest`, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
+
+- [x] T-126-26 – GD keeps transparency when it scales a PNG or WebP (FR-126-02, S-126-23).  
+  _Intent:_ tests first: `ResizeOriginalTest` with `imagick` off, a 400 × 300 PNG with a transparent border resized to 200 × 150 keeps a transparent corner pixel and an opaque centre, and an opaque PNG stays RGB (colour type 2); `tests/Unit/Image/Handlers/GdHandlerAlphaTest.php` scales transparent PNG and WebP on the direct and the two-step copy. Then `GdHandler::load()` records the alpha flag from `ImageHeader`, and `cloneAndScale()` turns off alpha blending and saves alpha on the clone (and the intermediate image of `fastImageCopyResampled`) only for such images.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalTest`, `php artisan test --filter=GdHandlerAlphaTest`, `php artisan test --filter=PhotosAddHandlerGDTest`, `make phpstan`
+
+- [x] T-126-27 – `lychee:resize-originals` refuses a `limit` below 1 (FR-126-09, S-126-13).  
+  _Intent:_ test first in `ResizeOriginalsCommandTest` (`0` and `-1`: exit 1, no job dispatched), then the check in the command.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest`, `make phpstan`
+
+- [x] T-126-28 – Job history writes are best effort (NFR-126-02, S-126-24).  
+  _Intent:_ test first in `ResizeOriginalJobTest`: a `JobHistory` save that throws: the original is resized, the deferred S3 uploads are dispatched once, `handle()` does not throw. Then a quiet history save and a catch-all in `handle()`.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`
+
+- [x] T-126-29 – The Maintenance card leaves its spinner when a request fails without a response (FR-126-08).  
+  _Intent:_ `e.response?.data?.message` in both catch handlers of `MaintenanceResizeOriginals.vue`.  
+  _Verification commands:_ `vp check --fix resources/js/v8/components/maintenance/MaintenanceResizeOriginals.vue`, `vp run typecheck`
+
+- [x] T-126-30 – Test hardening from the review.  
+  _Intent:_ `ResizeTargetTest`: one pixel over the long limit (3841 × 2000 → 3840 × 1999), one pixel over the short limit (3000 × 2161 → 2999 × 2160), both limits negative (no resize). `ResizeOriginalMetadataTest`: exiftool required only by the tests that run it, so the GD-without-exiftool test runs on hosts without it. `ResizeOriginalTest`: both checksum tests assert `RESIZED` first.  
+  _Verification commands:_ `php artisan test --filter=ResizeTargetTest`, `php artisan test --filter=ResizeOriginalMetadataTest`, `php artisan test --filter=ResizeOriginalTest`
+
+- [ ] T-126-31 – Batches move past originals the job cannot resize (FR-126-08, FR-126-09). **Blocked on Q-126-12.**  
+  _Intent:_ defined once Q-126-12 is answered.
 
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.

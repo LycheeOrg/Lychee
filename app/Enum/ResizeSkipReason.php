@@ -17,6 +17,8 @@ enum ResizeSkipReason: string
 	case VIDEO = 'video';
 	case RAW = 'raw';
 	case GIF = 'gif';
+	// Animated PNG or WebP, told by the file header (Q-126-05 A: still images only).
+	case ANIMATED = 'animated';
 	case PANORAMA_360 = 'is_360';
 	case UNSUPPORTED_FORMAT = 'unsupported_format';
 

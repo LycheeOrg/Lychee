@@ -16,7 +16,8 @@ use App\Models\Photo;
  * Whether the original of a photo may be resized (Feature 126, Q-126-05 A).
  *
  * Only reads the photo row and its size variants: whether the original is a
- * symbolic link is checked by {@see ResizeOriginal} on the file itself.
+ * symbolic link or an animated PNG or WebP is checked by {@see ResizeOriginal}
+ * on the file itself.
  */
 class Eligibility
 {

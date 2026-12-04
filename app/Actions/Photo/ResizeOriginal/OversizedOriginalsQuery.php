@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\DB;
  * (Feature 126, FR-126-08, FR-126-09).
  *
  * Same eligibility as {@see Eligibility} as far as the database tells:
- * resizable MIME types, not a 360° photo. Symbolic links are invisible here;
- * the job skips them.
+ * resizable MIME types, not a 360° photo. Symbolic links and animated PNG or
+ * WebP files are invisible here; the job skips them.
  */
 class OversizedOriginalsQuery
 {

@@ -16,7 +16,9 @@ use App\Repositories\ConfigManager;
  *
  * GD (always available as fallback) writes JPEG, PNG and WebP. AVIF, HEIC/HEIF
  * and JPEG XL need Imagick with the matching coder. GIF is left out on purpose:
- * a resize keeps a single frame of an animation.
+ * a resize keeps a single frame of an animation. Animated PNG and WebP files
+ * share these MIME types: {@see \App\Actions\Photo\ResizeOriginal\ResizeOriginal}
+ * tells them from their header.
  */
 class ResizableFormats
 {

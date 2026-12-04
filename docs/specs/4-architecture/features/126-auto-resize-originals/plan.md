@@ -84,6 +84,9 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
     - _Commands:_ `vp check --fix <changed paths>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
 13. **I12 – Docs and drift gate**
     - _Steps:_ knowledge map (pipe, job, action, query, Maintenance controller, command, handler `keep_metadata`), roadmap, drift gate report below, `_current-session.md`.
+14. **I13 – PR #5067 review fixes** (FR-126-02, FR-126-08, FR-126-09, NFR-126-02, S-126-13, S-126-22 … 24)
+    - _Steps (tests first):_ `App\Image\ImageHeader` (PNG chunk walk and WebP header, no decoding) and `ResizeSkipReason::ANIMATED`; GD `cloneAndScale()` keeps alpha when the header declares it; `lychee:resize-originals` refuses a `limit` below 1; quiet job history writes and a catch-all in `ResizeOriginalJob::handle()`; optional chaining in the card's error toasts; test hardening. T-126-31 (batches stalled by originals the job cannot resize) waits for Q-126-12.
+    - _Commands:_ the classes listed in tasks T-126-25 … 30, one at a time on `php8.4`, `make phpstan`, php-cs-fixer on changed PHP files (never lang files), `vp check --fix` on the card, `vp run typecheck`.
 
 ## Scenario Tracking
 
@@ -110,6 +113,9 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 | S-126-19 | I8 / T-126-17 | |
 | S-126-20 | I1 / T-126-01 | migration up/down, no test |
 | S-126-21 | I1, I2, I8, I9, I10 / T-126-01, T-126-04, T-126-17, T-126-19, T-126-21 | `AutoResizeSettingsTest`, `Config::set('features.v8', false)` |
+| S-126-22 | I13 / T-126-25 | `ImageHeaderTest`, `ResizeOriginalTest::testAnimatedPngIsSkipped` (APNG made by inserting `acTL`) |
+| S-126-23 | I13 / T-126-26 | `ResizeOriginalTest` (GD), `GdHandlerAlphaTest` |
+| S-126-24 | I13 / T-126-28 | `ResizeOriginalJobTest::testHistoryWriteFailureDoesNotStopTheResize` |
 
 ## Analysis Gate
 Run 2026-12-04 by the agent, before implementation.
@@ -166,6 +172,26 @@ Lessons:
 - Tests that mock the `Log` facade break when new listeners log; spy instead.
 - A model loaded from `$photo->size_variants` is updated in place by the action: tests copy it before comparing.
 
+## Review Fixes – PR #5067 (2026-12-04)
+Prompt: "See comments https://github.com/LycheeOrg/Lychee/pull/5067" (CodeRabbit review of f37e1ff66: 5 major, 2 minor, 3 nitpicks). Comments read with `gh api repos/LycheeOrg/Lychee/pulls/5067/comments` and `…/reviews`.
+
+| Finding | Outcome |
+|---------|---------|
+| GD drops PNG/WebP transparency | Fixed (T-126-26). Alpha kept only when the header declares it, so opaque PNGs stay RGB; thumbnails (`cloneAndCrop`) unchanged. Also benefits GD medium variants and watermark scaling of transparent sources. |
+| Animated WebP/APNG lose frames | Fixed by skipping them (T-126-25), as Q-126-05 A limits the resize to still images. |
+| Skipped originals stall the command batch | Open: Q-126-12, T-126-31. |
+| Negative `limit` removes the bound | Fixed (T-126-27); `0` and non-integers refused too. |
+| Skipped symlinks stall the Maintenance batch | Open: Q-126-12, T-126-31. |
+| History write failure escapes `handle()` | Fixed (T-126-28). |
+| Card spinner stuck on network errors | Fixed (T-126-29). |
+| `ResizeTarget` boundary and negative cases | Added (T-126-30). The review expected 3840 × 2160 for 3841 × 2161; the short limit binds, so the pinned result is 3839 × 2160. Green on first run: no code change. |
+| exiftool prerequisite too broad | Fixed (T-126-30): checked per test; the GD-without-exiftool test sets `has_exiftool` 0 before its upload. |
+| Checksum tests may pass on a no-op | Fixed (T-126-30): `RESIZED` asserted first. |
+
+Red before green: `ImageHeaderTest` (class missing), `ResizeOriginalTest` (animated, GD transparency), `GdHandlerAlphaTest` (4 failed against the old `GdHandler`), `ResizeOriginalsCommandTest` (3), `ResizeOriginalJobTest` (1, also red against the old job).
+
+Not done: the settings help text in the 21 other locales still lists GIFs without animated PNG and WebP (English updated).
+
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).
 - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php` on changed PHP files (never lang files), `make phpstan`, `php8.4 vendor/bin/phpstan`.
@@ -175,5 +201,5 @@ Lessons:
 
 ## Follow-ups / Backlog
 - A v7 Maintenance card if the owner wants parity later (not planned, Q-126-08).
-- Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons).
+- Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons): now Q-126-12.
 - Same pruning and metadata rules could serve `Rotate` (today it regenerates everything and strips metadata).

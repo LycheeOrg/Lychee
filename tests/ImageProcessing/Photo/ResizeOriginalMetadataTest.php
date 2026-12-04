@@ -37,8 +37,9 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
-		if (!is_executable(self::EXIFTOOL_PATH) || !extension_loaded('imagick')) {
-			self::markTestSkipped('exiftool and Imagick are needed.');
+		// Imagick reads the metadata of the resized originals.
+		if (!extension_loaded('imagick')) {
+			self::markTestSkipped('Imagick is needed.');
 		}
 		Configs::set('imagick', true);
 		Configs::set('has_exiftool', 1);
@@ -51,6 +52,13 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 		Configs::set('has_exiftool', 1);
 		Configs::set('exiftool_path', '');
 		parent::tearDown();
+	}
+
+	private static function requireExiftool(): void
+	{
+		if (!is_executable(self::EXIFTOOL_PATH)) {
+			self::markTestSkipped('exiftool is needed.');
+		}
 	}
 
 	private function resize(Photo $photo): ResizeStatus
@@ -72,6 +80,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	public function testImagickKeepsExifWithNewPixelSize(): void
 	{
+		self::requireExiftool();
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
@@ -85,6 +94,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	public function testImagickKeepsRotatedImageUpright(): void
 	{
+		self::requireExiftool();
 		$photo = $this->uploadPhotoModel('tests/Samples/orientation-90.jpg');
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
@@ -98,6 +108,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	public function testGdWithExiftoolKeepsExif(): void
 	{
+		self::requireExiftool();
 		Configs::set('imagick', false);
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 
@@ -110,9 +121,10 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	public function testGdWithoutExiftoolDropsExifAndWarns(): void
 	{
+		// Runs without exiftool on the host: the upload must not call it either.
 		Configs::set('imagick', false);
-		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		Configs::set('has_exiftool', 0);
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		Log::spy();
 		Log::shouldReceive('channel')->andReturnSelf();
 
@@ -124,6 +136,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	public function testExiftoolFailureIsLoggedAndTheResizeKept(): void
 	{
+		self::requireExiftool();
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		Configs::set('exiftool_path', '/bin/false');
 		Log::spy();

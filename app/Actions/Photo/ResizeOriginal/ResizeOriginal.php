@@ -21,6 +21,7 @@ use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryLocalFile;
 use App\Image\Handlers\ImageHandler;
+use App\Image\ImageHeader;
 use App\Image\ResizeTarget;
 use App\Image\SizeVariantDimensionHelpers;
 use App\Image\StreamStat;
@@ -91,6 +92,9 @@ class ResizeOriginal
 		try {
 			$source_copy = $old_file->isLocalFile() ? null : self::downloadToTemporaryFile($old_file);
 			$source = $source_copy ?? $old_file->toLocalFile();
+			if (ImageHeader::ofFile($source->getPath())->animated) {
+				return ResizeOutcome::skipped(ResizeSkipReason::ANIMATED);
+			}
 
 			$image = new ImageHandler();
 			$image->load($source);

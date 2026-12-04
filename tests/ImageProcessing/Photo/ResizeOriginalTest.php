@@ -17,6 +17,7 @@ use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeSkipReason;
 use App\Enum\ResizeStatus;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Tests\Constants\TestConstants;
@@ -41,6 +42,7 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 				unlink($path);
 			}
 		}
+		Configs::set('imagick', true);
 		parent::tearDown();
 	}
 
@@ -120,7 +122,7 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		$checksum = $photo->checksum;
 		$original_checksum = $photo->original_checksum;
 
-		$this->resize($photo, self::settings());
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo, self::settings())->status);
 
 		$photo->refresh();
 		self::assertSame($checksum, $photo->checksum);
@@ -132,7 +134,7 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		$original_checksum = $photo->original_checksum;
 
-		$this->resize($photo, self::settings(update_checksum: true));
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo, self::settings(update_checksum: true))->status);
 
 		$photo->refresh();
 		self::assertSame(sha1_file($this->originalPath(self::freshOriginal($photo))), $photo->checksum);
@@ -175,5 +177,76 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		self::assertSame($before->short_path, $after->short_path);
 		self::assertSame($before->width, $after->width);
 		self::assertSame('not an image', file_get_contents($path));
+	}
+
+	/**
+	 * The PNG with `$type` inserted right after its IHDR chunk.
+	 */
+	private static function withChunkAfterIhdr(string $png, string $type, string $data): string
+	{
+		// Signature (8 bytes), then IHDR: length, type, 13 bytes of data, CRC.
+		$ihdr_end = 8 + 4 + 4 + 13 + 4;
+		$chunk = pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+
+		return substr($png, 0, $ihdr_end) . $chunk . substr($png, $ihdr_end);
+	}
+
+	/**
+	 * Writes a transparent PNG with an opaque red rectangle in its middle half.
+	 */
+	private static function writeTransparentPng(string $path, int $width, int $height): void
+	{
+		$image = imagecreatetruecolor($width, $height);
+		imagealphablending($image, false);
+		imagesavealpha($image, true);
+		imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+		imagefilledrectangle($image, intdiv($width, 4), intdiv($height, 4), intdiv(3 * $width, 4), intdiv(3 * $height, 4), imagecolorallocate($image, 255, 0, 0));
+		imagepng($image, $path);
+	}
+
+	private static function alphaAt(\GdImage $image, int $x, int $y): int
+	{
+		return (imagecolorat($image, $x, $y) >> 24) & 0x7F;
+	}
+
+	public function testAnimatedPngIsSkipped(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_PNG);
+		$path = $this->originalPath($photo->size_variants->getOriginal());
+		file_put_contents($path, self::withChunkAfterIhdr(file_get_contents($path), 'acTL', pack('NN', 2, 0)));
+		$hash = sha1_file($path);
+
+		$outcome = $this->resize($photo, self::settings(long: 200, short: 0));
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertSame(ResizeSkipReason::ANIMATED, $outcome->reason);
+		self::assertSame($hash, sha1_file($path));
+	}
+
+	public function testGdKeepsTransparency(): void
+	{
+		Configs::set('imagick', false);
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_PNG);
+		self::writeTransparentPng($this->originalPath($photo->size_variants->getOriginal()), 400, 300);
+
+		$outcome = $this->resize($photo, self::settings(long: 200, short: 0));
+
+		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
+		$image = imagecreatefrompng($this->originalPath(self::freshOriginal($photo)));
+		self::assertSame([200, 150], [imagesx($image), imagesy($image)]);
+		self::assertSame(127, self::alphaAt($image, 0, 0), 'transparent corner');
+		self::assertSame(0, self::alphaAt($image, 100, 75), 'opaque centre');
+	}
+
+	public function testGdWritesAnOpaquePngWithoutAlpha(): void
+	{
+		Configs::set('imagick', false);
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_PNG);
+
+		$outcome = $this->resize($photo, self::settings(long: 200, short: 0));
+
+		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
+		// Byte 25 is the IHDR colour type: 2 is RGB, 6 would be RGBA.
+		self::assertSame(2, ord(file_get_contents($this->originalPath(self::freshOriginal($photo)), length: 26)[25]));
 	}
 }

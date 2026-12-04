@@ -92,6 +92,30 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 		Bus::assertNotDispatched(ResizeOriginalJob::class);
 	}
 
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function invalidLimitProvider(): array
+	{
+		return [
+			'zero' => ['0'],
+			'negative' => ['-1'],
+			'not a number' => ['all'],
+		];
+	}
+
+	#[DataProvider('invalidLimitProvider')]
+	public function testLimitBelowOneIsRefused(string $limit): void
+	{
+		$this->oversizedPhoto();
+
+		$this->artisan(self::COMMAND, ['limit' => $limit])
+			->expectsOutputToContain('The limit must be a positive integer.')
+			->assertExitCode(1);
+
+		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+
 	public function testNothingToDo(): void
 	{
 		$this->artisan(self::COMMAND)

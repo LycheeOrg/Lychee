@@ -29,7 +29,7 @@ use Tests\Traits\RequireSE;
 use Tests\Traits\UploadsPhotoModel;
 
 /**
- * Feature 126 (FR-126-10, NFR-126-02, NFR-126-03; S-126-09, S-126-18):
+ * Feature 126 (FR-126-10, NFR-126-02, NFR-126-03; S-126-09, S-126-18, S-126-24):
  * the job records its outcome, never throws, and hands the photo over to
  * the S3 upload once it is done when the upload deferred it.
  */
@@ -118,6 +118,23 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 		new ResizeOriginalJob($this->photo)->handle();
 
 		self::assertSame(JobStatus::FAILURE, $this->history()?->status);
+	}
+
+	public function testHistoryWriteFailureDoesNotStopTheResize(): void
+	{
+		Bus::fake([UploadSizeVariantToS3Job::class]);
+		// Only the rows of this job: the S3 upload jobs write their own.
+		JobHistory::saving(fn (JobHistory $history) => str_starts_with($history->job, 'Resize original') ? throw new \RuntimeException('Job history unavailable') : null);
+
+		try {
+			new ResizeOriginalJob($this->photo, then_upload_to_s3: true)->handle();
+		} finally {
+			JobHistory::flushEventListeners();
+		}
+
+		self::assertSame(1000, $this->originalWidth());
+		self::assertNull($this->history());
+		Bus::assertDispatchedTimes(UploadSizeVariantToS3Job::class, $this->uploadableVariantCount());
 	}
 
 	public function testUniqueIdIsPerPhoto(): void

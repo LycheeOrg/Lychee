@@ -39,6 +39,11 @@ class ResizeTargetTest extends AbstractTestCase
 			'both limits zero' => [6000, 4000, 0, 0, null, null],
 			'within limits' => [2000, 1500, 3840, 2160, null, null],
 			'exactly at the limits' => [3840, 2160, 3840, 2160, null, null],
+			'one pixel over the long limit' => [3841, 2000, 3840, 2160, 3840, 1999],
+			'one pixel over the short limit' => [3000, 2161, 3840, 2160, 2999, 2160],
+			'one pixel over both limits, short limit wins' => [3841, 2161, 3840, 2160, 3839, 2160],
+			'negative limits mean no limit' => [6000, 4000, -1, -1, null, null],
+			'negative long limit, short limit applies' => [6000, 4000, -1, 2000, 3000, 2000],
 			'square' => [5000, 5000, 3840, 2160, 2160, 2160],
 			'never below one pixel' => [10000, 3, 100, 0, 100, 1],
 		];

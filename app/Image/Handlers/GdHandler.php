@@ -18,6 +18,7 @@ use App\Exceptions\Internal\LycheeDomainException;
 use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
 use App\Image\Files\InMemoryBuffer;
+use App\Image\ImageHeader;
 use App\Repositories\ConfigManager;
 use Safe\Exceptions\ImageException;
 use function Safe\getimagesizefromstring;
@@ -70,6 +71,9 @@ class GdHandler extends BaseImageHandler
 
 	/** @var int the image type detected by GD upon loading */
 	private int $gd_image_type = 0;
+
+	/** @var bool whether the PNG or WebP header declares transparency: scaled copies keep it */
+	private bool $has_alpha = false;
 
 	/**
 	 * Maximum number of pixels (width * height) GD is allowed to decode.
@@ -163,6 +167,7 @@ class GdHandler extends BaseImageHandler
 	{
 		$this->gd_image = null;
 		$this->gd_image_type = 0;
+		$this->has_alpha = false;
 	}
 
 	/**
@@ -187,6 +192,7 @@ class GdHandler extends BaseImageHandler
 				$input_stream = $in_memory_buffer->read();
 			}
 
+			$this->has_alpha = ImageHeader::read($input_stream)->alpha;
 			$img_binary = stream_get_contents($input_stream);
 			rewind($input_stream);
 
@@ -380,11 +386,15 @@ class GdHandler extends BaseImageHandler
 			$height = (int) round($scale * $src_dim->height);
 
 			$cloned_gd_image = imagecreatetruecolor($width, $height);
-			$this->fastImageCopyResampled($cloned_gd_image, $this->gd_image, 0, 0, 0, 0, $width, $height, $src_dim->width, $src_dim->height);
+			if ($this->has_alpha) {
+				self::keepAlpha($cloned_gd_image);
+			}
+			$this->fastImageCopyResampled($cloned_gd_image, $this->gd_image, 0, 0, 0, 0, $width, $height, $src_dim->width, $src_dim->height, keep_alpha: $this->has_alpha);
 
 			$clone = new self();
 			$clone->gd_image = $cloned_gd_image;
 			$clone->gd_image_type = $this->gd_image_type;
+			$clone->has_alpha = $this->has_alpha;
 
 			return $clone;
 		} catch (\ErrorException $e) {
@@ -479,10 +489,14 @@ class GdHandler extends BaseImageHandler
 		int $src_w,
 		int $src_h,
 		int $quality = 4,
+		bool $keep_alpha = false,
 	): void {
 		try {
 			if ($quality < 5 && (($dst_w * $quality) < $src_w || ($dst_h * $quality) < $src_h)) {
 				$temp = imagecreatetruecolor($dst_w * $quality + 1, $dst_h * $quality + 1);
+				if ($keep_alpha) {
+					self::keepAlpha($temp);
+				}
 				imagecopyresized($temp, $src_image, 0, 0, $src_x, $src_y, $dst_w * $quality + 1, $dst_h * $quality + 1, $src_w, $src_h);
 				imagecopyresampled($dst_image, $temp, $dst_x, $dst_y, 0, 0, $dst_w, $dst_h, $dst_w * $quality, $dst_h * $quality);
 			} else {
@@ -491,6 +505,17 @@ class GdHandler extends BaseImageHandler
 		} catch (\ErrorException $e) {
 			throw new ImageProcessingException('Could not resample image', $e);
 		}
+	}
+
+	/**
+	 * Copies into `$image` replace its pixels, alpha included, and PNG output keeps the alpha channel.
+	 *
+	 * @throws ImageException
+	 */
+	private static function keepAlpha(\GdImage $image): void
+	{
+		imagealphablending($image, false);
+		imagesavealpha($image, true);
 	}
 
 	/**
