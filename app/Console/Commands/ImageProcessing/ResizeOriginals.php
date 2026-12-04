@@ -14,6 +14,7 @@ use App\DTO\ImageDimension;
 use App\Image\ResizeTarget;
 use App\Jobs\ResizeOriginalJob;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Console\Command;
 
@@ -71,8 +72,9 @@ class ResizeOriginals extends Command
 	 */
 	private static function describe(Photo $photo, ResizeSettings $settings): string
 	{
+		/** @var SizeVariant $original the query only returns photos with an original */
 		$original = $photo->size_variants->getOriginal();
-		$current = new ImageDimension($original?->width ?? 0, $original?->height ?? 0);
+		$current = new ImageDimension($original->width, $original->height);
 		$target = ResizeTarget::compute($current, $settings->max_long_edge, $settings->max_short_edge) ?? $current;
 
 		return sprintf('%s: %d × %d → %d × %d', $photo->id, $current->width, $current->height, $target->width, $target->height);
