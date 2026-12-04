@@ -18,6 +18,8 @@ use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeSkipReason;
 use App\Image\ResizableFormats;
 use App\Models\Configs;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Photo;
 use App\Models\User;
 use App\Repositories\ConfigManager;
@@ -100,6 +102,20 @@ class ResizeEligibilityTest extends AbstractTestCase
 		$photo->refresh();
 
 		self::assertSame(ResizeSkipReason::NO_ORIGINAL, resolve(Eligibility::class)->check($photo));
+	}
+
+	public function testSoldOriginal(): void
+	{
+		$photo = $this->photo('image/jpeg');
+		$order = Order::factory()->create(['user_id' => User::factory()->create()->id]);
+		OrderItem::factory()->create([
+			'order_id' => $order->id,
+			'photo_id' => $photo->id,
+			'size_variant_id' => $photo->size_variants->getOriginal()->id,
+			'title' => 'sold',
+		]);
+
+		self::assertSame(ResizeSkipReason::SOLD, resolve(Eligibility::class)->check($photo));
 	}
 
 	public function testFormatsWithoutImagick(): void

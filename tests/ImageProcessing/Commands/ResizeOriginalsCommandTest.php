@@ -19,6 +19,7 @@ use App\Jobs\ResizeOriginalJob;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +117,29 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 			->assertExitCode(1);
 
 		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+
+	public function testDispatchErrorIsReportedAndTheLoopContinues(): void
+	{
+		$this->oversizedPhoto();
+		$this->oversizedPhoto();
+		$calls = 0;
+		$bus = \Mockery::mock(Dispatcher::class);
+		$bus->shouldReceive('dispatch')->andReturnUsing(function () use (&$calls) {
+			if (++$calls === 1) {
+				throw new \RuntimeException('Queue unavailable');
+			}
+
+			return null;
+		});
+		$this->app->instance(Dispatcher::class, $bus);
+
+		$this->artisan(self::COMMAND)
+			->expectsOutputToContain('could not be queued')
+			->expectsOutputToContain('1 original(s) queued for resizing.')
+			->assertExitCode(0);
+
+		self::assertSame(2, $calls);
 	}
 
 	public function testRecordedOriginalsAreLeftOut(): void

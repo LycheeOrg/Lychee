@@ -18,6 +18,8 @@ Open questions for [Feature 126](spec.md). Log every high- and medium-impact que
 | ~~Q-126-10~~ | 126 | Medium | Edition: all five settings free, `level` 0 (A); Supporter Edition only, `level` 1 (B) | Resolved (B, owner 2026-12-04, spec Settings, FR-126-12, S-126-17) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-11~~ | 126 | Medium | Long and short edge limits (Q-126-09 C): both apply together, 0 = no limit on that edge, defaults long 3840 and short 2160 (A); same rule, defaults long 3840 and short 0 (B); same rule, defaults long 0 and short 2160 (C) | Resolved (A, owner 2026-12-04, spec Settings, FR-126-02, S-126-02, S-126-04) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-12~~ | 126 | High | Originals the job cannot resize (symlink, animated, GD size limit, unreadable) are picked again by every Maintenance and command batch: record them in a table that the selection leaves out (A); cursor by photo id in the cache (B); check the files before dispatching (C) | Resolved (A without `--retry-failed`, owner 2026-12-04, spec FR-126-02, FR-126-08, DO-126-02, S-126-25, ADR-126-02) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-13~~ | 126 | High | Originals sold through the shop: never resize an original an order item references (A); also skip photos offered for sale with an ORIGINAL option (B); resize them anyway (C) | Resolved (A, owner 2026-12-04, spec FR-126-02, FR-126-08, S-126-26, ADR-126-03) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-14~~ | 126 | Medium | Rotate or an S3 upload writing the same original during a resize: conditional writes in the resize commit and the S3 upload job (A); one lock per photo shared by the resize, Rotate and the S3 upload (B); conditional write in the resize commit only (C) | Resolved (B, owner 2026-12-04, spec FR-126-02, FR-126-15, NFR-126-03, S-126-27, ADR-126-04) | 2026-12-04 | 2026-12-04 |
 
 ## Question Details
 
@@ -234,3 +236,49 @@ Owner selected A on 2026-12-04. Normative outcome: spec Settings (defaults 3840 
 - Cons: unreadable files still come back in every batch, and the count still includes all of them. S3 originals need a header read per photo inside the HTTP request.
 
 Owner selected A on 2026-12-04, without the `--retry-failed` option: a row stays until the photo is deleted. Normative outcome: spec FR-126-02, FR-126-08, DO-126-02, S-126-25, ADR-126-02.
+
+### ~~Q-126-13~~ — Originals sold through the shop
+
+**Context.** An order item links to the size variant it sells by `size_variant_id`. For an ORIGINAL product, the download reads that size variant's `short_path` (`OrderItem::getContentUrlAttribute()`). The resize updates the `ORIGINAL` row in place (same id) and deletes the old file, so a buyer who downloads after the resize gets the smaller file, and the full-size file is gone. Feature 112 already keeps every size variant an order item references when variants are deleted (`SizeVariant\Delete::orderItemOf()`). The resize changes the row in place, so it bypasses that guard. Photos can also be offered for sale with an ORIGINAL option (`PurchasableSizeVariantType::ORIGINAL`), on the photo or on an album that contains it, before anyone buys them. Raised in the second review of PR #5067.
+
+**Option A (recommended): never resize an original that an order item references.**
+- Idea: `Eligibility` skips with a new reason `sold`, and `OversizedOriginalsQuery` adds `NOT EXISTS` on `order_items.size_variant_id` with the same subquery as Feature 112 (`orderItemOf()`). Not recorded in `original_resize_skips`: the query already leaves these photos out.
+- Pros: a file someone paid for never changes, the same rule as the Feature 112 delete guard. One subquery, no shop logic in the resize.
+- Cons: a photo offered for sale but not sold yet is resized, so a later ORIGINAL sale delivers the resized file.
+
+**Option B: also skip photos offered for sale with an ORIGINAL option.**
+- Idea: as A, plus `NOT EXISTS` on an active `purchasables` row with an ORIGINAL price for the photo, or for an album that contains it.
+- Pros: what the shop sells as the original stays the original, before and after a sale.
+- Cons: a heavier query (purchasables on the photo and on its albums), so the resize depends on shop rules. Shop owners who want smaller originals can never get them for these photos.
+
+**Option C: resize them anyway.**
+- Idea: the settings warning tells shop owners that sold originals are resized too.
+- Pros: no change.
+- Cons: buyers can receive a file smaller than what they paid for, with no way back.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-02, FR-126-08, S-126-26, ADR-126-03.
+
+### ~~Q-126-14~~ — Rotate or an S3 upload writing the same original during a resize
+
+**Context.** Only resize jobs are serialized (`ShouldBeUnique` per photo). Two other writers can change the same original while a resize runs:
+- `Rotate` deletes every size variant, the `ORIGINAL` row included, and creates new ones with a new checksum. A resize that commits afterwards updates a row that no longer exists, leaves its new file behind, and, with "Recompute hash" on, writes its checksum over the rotated one.
+- `UploadSizeVariantToS3Job` copies the local file to S3 under the same path, deletes the local file, then sets `storage_disk` to S3. If the upload marks the row S3 after the resize committed, the row points to the resized local file but says S3. If the upload marked it first, the resize commit leaves `storage_disk` at S3 while writing a local file.
+
+At upload the S3 upload already waits for the resize (ADR-126-01). These races need an existing photo resized from Maintenance or the command while it is rotated, or while its S3 upload or `lychee:s3_migrate` runs. Raised in the second review of PR #5067.
+
+**Option A (recommended): conditional writes in the resize commit and the S3 upload job.**
+- Idea: the resize commit updates the `ORIGINAL` row only where its id, `short_path` and `storage_disk` are still those it loaded, and the checksum only where it is unchanged. If the row changed, it deletes its new file and skips with a new reason `changed`, which is not recorded, so the next batch tries again with the current row. `UploadSizeVariantToS3Job` sets `storage_disk` only where `short_path` is still the path it copied; if not, it deletes its S3 copy.
+- Pros: no locks and no waiting. The normal path is unchanged. Covers both writers.
+- Cons: changes the S3 upload job, which belongs to another feature. A resize that loses the race has done its work for nothing.
+
+**Option B: one lock per photo, shared by the resize commit, Rotate and the S3 upload job.**
+- Idea: `Cache::lock('photo-files:<id>')` around each writer.
+- Pros: one rule for every writer, easy to extend.
+- Cons: three places to change. An S3 upload of a large file holds the lock for a long time, and the other writers wait or time out. Depends on a cache store with atomic locks.
+
+**Option C: conditional write in the resize commit only.**
+- Idea: the resize side of A. The S3 upload job is unchanged.
+- Pros: no change outside Feature 126. Covers Rotate, and an S3 upload that finished before the commit.
+- Cons: an S3 upload that finishes after the commit still marks the resized local file as S3.
+
+Owner selected B on 2026-12-04. Normative outcome: spec FR-126-02, FR-126-15, NFR-126-03, S-126-27, ADR-126-04 (lock `photo_files:<photo id>`, 600 s expiry, 10 s wait).

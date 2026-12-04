@@ -35,7 +35,7 @@ Success signals: the scenarios S-126-01 … 20 pass; `make phpstan` (and `php8.4
 - **Imagick orientation.** `ImagickHandler` rotates pixels on load; keeping the EXIF profile without resetting the orientation would rotate the image twice. Mitigation: `save(..., keep_metadata: true)` sets orientation top-left, tested with `orientation-90.jpg` (S-126-16).
 - **exiftool and ICC.** `-TagsFromFile … -all:all` does not copy the ICC profile; the copy names `-ICC_Profile` explicitly so GD output regains it.
 - **Stale EXIF dimensions.** Imagick keeps the EXIF blob as is; the exiftool step rewrites `ExifImageWidth`/`ExifImageHeight`. Without exiftool they stay stale (documented in FR-126-03).
-- **Format support differs by handler.** `ResizableFormats` (I2) lists JPEG, PNG and WebP always and HEIC, HEIF, AVIF, TIFF, JXL only when Imagick is active and lists the format. Maintenance counts only those, so photos a handler cannot write are never counted.
+- **Format support differs by handler.** `ResizableFormats` (I2) lists JPEG, PNG and WebP always and HEIC, HEIF, AVIF, JXL only when Imagick is active and lists the format (TIFF is not a Lychee photo type). Maintenance counts only those, so photos a handler cannot write are never counted.
 - **Symlinks are invisible to SQL.** Maintenance and the command count symlinked originals (Q-126-03 cons); the job skips them each time. Accepted.
 - **Pre-existing failures.** About 9 date/bucket tests fail locally on a clean tree (CET); they are not part of the filtered classes here.
 - **PHPStan version.** Local php 8.6 vs CI 8.4: run `php8.4 vendor/bin/phpstan` too.
@@ -195,6 +195,22 @@ Q-126-12 (owner: "A but only the table part, not the --retry-failed"): tests fir
 
 Not done: the settings help text in the 21 other locales still lists GIFs without animated PNG and WebP (English updated).
 
+## Second Review – PR #5067 (2026-12-04)
+Prompt: the review link `pullrequestreview-6196603522` (CodeRabbit on 4495d163b: 2 major, 4 minor), read with `gh api …/reviews/6196603522/comments`.
+
+| Finding | Outcome |
+|---------|---------|
+| Resize overwrites a sold ORIGINAL | Fixed (T-126-38): Q-126-13 A, ADR-126-03. |
+| Resize and S3 upload overlap | Fixed (T-126-39, T-126-40): Q-126-14 B, per-photo file lock, ADR-126-04. |
+| TIFF missing from `ResizableFormats` | Not a code change: TIFF is not a Lychee photo type; plan and tasks corrected (T-126-37). |
+| Rotation during a resize leaves a stale checksum | Fixed by the same lock: Rotate holds it and reads the photo again. |
+| Unavailable disk leaves no skip record | Fixed (T-126-35), red first. |
+| Dispatch error stops the command | Fixed (T-126-36), red first; FR-126-09 already required it. |
+
+Owner answers "A B": Q-126-13 A, Q-126-14 B. Tests first for T-126-38 (eligibility, skip records, Maintenance) and T-126-39 (resize busy and reload, rotate 409, S3 upload put back and deleted variant), all red, then green. PHPStan flagged a catch of `ModelNotFoundException` around `refresh()` as dead (Laravel does not declare it): replaced by an existence check that also skips photos in the trash. CI then failed `OptimizeDbTest` and `OptimizeTablesTest` (59 tables on MySQL): counts bumped (T-126-42).
+
+Not done: `EmbedMetadataJob` (Feature 059) also rewrites originals but does not take the lock (ADR-126-04).
+
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).
 - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php` on changed PHP files (never lang files), `make phpstan`, `php8.4 vendor/bin/phpstan`.
@@ -206,4 +222,5 @@ Not done: the settings help text in the 21 other locales still lists GIFs withou
 - A v7 Maintenance card if the owner wants parity later (not planned, Q-126-08).
 - Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons): done with Q-126-12 A.
 - A way to retry recorded failures (left out on purpose, Q-126-12): today only deleting the row by hand.
+- `EmbedMetadataJob` could take the per-photo file lock too (ADR-126-04).
 - Same pruning and metadata rules could serve `Rotate` (today it regenerates everything and strips metadata).

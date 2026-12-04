@@ -17,6 +17,7 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Resizes existing originals above the auto-resize limits (Feature 126, FR-126-09).
@@ -63,16 +64,35 @@ class ResizeOriginals extends Command
 			return self::SUCCESS;
 		}
 
-		$dry_run = $this->option('dry-run') === true;
-		foreach ($photos as $photo) {
-			$this->line(self::describe($photo, $settings));
-			if (!$dry_run) {
-				ResizeOriginalJob::dispatch($photo);
-			}
+		if ($this->option('dry-run') === true) {
+			$photos->each(fn (Photo $photo) => $this->line(self::describe($photo, $settings)));
+			$this->info(sprintf('%d original(s) would be resized.', $photos->count()));
+
+			return self::SUCCESS;
 		}
-		$this->info(sprintf($dry_run ? '%d original(s) would be resized.' : '%d original(s) queued for resizing.', $photos->count()));
+
+		$queued = $photos->filter(fn (Photo $photo) => $this->queue($photo, $settings))->count();
+		$this->info(sprintf('%d original(s) queued for resizing.', $queued));
 
 		return self::SUCCESS;
+	}
+
+	/**
+	 * A dispatch error is reported and the loop goes on (FR-126-09).
+	 */
+	private function queue(Photo $photo, ResizeSettings $settings): bool
+	{
+		$this->line(self::describe($photo, $settings));
+		try {
+			ResizeOriginalJob::dispatch($photo);
+
+			return true;
+		} catch (\Exception $e) {
+			$this->error('The resize of photo ' . $photo->id . ' could not be queued: ' . $e->getMessage());
+			Log::error('Error dispatching the resize of the original of photo ' . $photo->id, ['exception' => $e]);
+
+			return false;
+		}
 	}
 
 	/**

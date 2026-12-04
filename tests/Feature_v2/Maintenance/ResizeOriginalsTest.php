@@ -17,6 +17,8 @@ use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\SizeVariantType;
 use App\Jobs\ResizeOriginalJob;
 use App\Models\Configs;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
@@ -27,7 +29,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 126 (FR-126-08, FR-126-12, FR-126-14; S-126-11, S-126-12, S-126-17, S-126-21, S-126-25):
+ * Feature 126 (FR-126-08, FR-126-12, FR-126-14; S-126-11, S-126-12, S-126-17, S-126-21, S-126-25, S-126-26):
  * the Maintenance task counts and queues the existing originals above the limits.
  * Fixture originals are 4320 × 2880, below the 7000 px limit used here.
  */
@@ -138,6 +140,26 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		self::recordSkip($this->photo('image/jpeg', 8000, 6000));
 
 		self::assertSame(1, $this->oversizedCount());
+	}
+
+	public function testSoldOriginalsAreLeftOut(): void
+	{
+		$photo = $this->photo('image/jpeg', 8000, 6000);
+		$sold = $this->photo('image/jpeg', 8000, 6000);
+		$order = Order::factory()->create(['user_id' => $this->userMayUpload2->id]);
+		OrderItem::factory()->create([
+			'order_id' => $order->id,
+			'photo_id' => $sold->id,
+			'size_variant_id' => $sold->size_variants->getOriginal()->id,
+			'title' => 'sold',
+		]);
+		Bus::fake([ResizeOriginalJob::class]);
+
+		self::assertSame(1, $this->oversizedCount());
+		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
+
+		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
 	}
 
 	public function testBatchPassesOverRecordedOriginals(): void

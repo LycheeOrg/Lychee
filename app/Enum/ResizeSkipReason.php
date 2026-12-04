@@ -26,6 +26,10 @@ enum ResizeSkipReason: string
 	case NO_ORIGINAL = 'no_original';
 	case SYMLINK = 'symlink';
 	case WITHIN_LIMITS = 'within_limits';
+	// An order item references the original: its buyer keeps the full size (Q-126-13 A).
+	case SOLD = 'sold';
+	// Another writer held the photo's file lock too long; the next batch tries again (FR-126-15).
+	case BUSY = 'busy';
 
 	// The feature was turned off since the job was dispatched.
 	case DISABLED = 'disabled';

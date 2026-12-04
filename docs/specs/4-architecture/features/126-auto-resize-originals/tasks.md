@@ -33,7 +33,7 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeTargetTest`, `make phpstan`
 
 - [x] T-126-04 – Eligibility, formats and settings record (FR-126-02, FR-126-12, FR-126-14, S-126-07, S-126-17, S-126-21).  
-  _Intent:_ tests first (`tests/Unit/Actions/Photo/ResizeEligibilityTest.php`): video, PDF, RAW, GIF, `is_360`, missing original, format the active handler cannot write → skip reason; JPEG, PNG, WebP → eligible; HEIC/AVIF/TIFF eligible only with Imagick listing the format. `ResizeSettings`: inactive without licence, with `features.v8` off or with the setting off; `existingAllowed()` needs both settings. Then `App\Image\ResizableFormats`, `App\Enum\ResizeSkipReason`, `App\Actions\Photo\ResizeOriginal\Eligibility`, `ResizeSettings`.  
+  _Intent:_ tests first (`tests/Unit/Actions/Photo/ResizeEligibilityTest.php`): video, PDF, RAW, GIF, `is_360`, missing original, format the active handler cannot write → skip reason; JPEG, PNG, WebP → eligible; HEIC/AVIF eligible only with Imagick listing the format. `ResizeSettings`: inactive without licence, with `features.v8` off or with the setting off; `existingAllowed()` needs both settings. Then `App\Image\ResizableFormats`, `App\Enum\ResizeSkipReason`, `App\Actions\Photo\ResizeOriginal\Eligibility`, `ResizeSettings`.  
   _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `make phpstan`
 
 ### I3 – Handler save keeps metadata
@@ -164,6 +164,36 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 
 - [x] T-126-34 – Docs: knowledge map, roadmap, plan, `_current-session.md` (ADR-126-02 written with the spec).  
   _Verification commands:_ review the diff.
+
+### I14 – Second PR #5067 review
+- [x] T-126-35 – A disk that cannot be built fails the resize instead of escaping it (FR-126-02, NFR-126-02, DO-126-02).  
+  _Intent:_ test first in `ResizeOriginalJobTest` (S3 disk unconfigured, original marked S3: history failure and a `failed` row), then `getFile()` and the symlink check inside the guarded block of `ResizeOriginal::do()`.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
+
+- [x] T-126-36 – `lychee:resize-originals` reports a dispatch error and goes on (FR-126-09).  
+  _Intent:_ test first in `ResizeOriginalsCommandTest` (a dispatcher that throws once: error line, the second photo queued, "1 original(s) queued"), then a per-photo guard that counts only accepted dispatches.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest`, `make phpstan`
+
+- [x] T-126-37 – Plan and tasks no longer list TIFF.  
+  _Intent:_ TIFF is not a Lychee photo type (`FileExtensionService::SUPPORTED_IMAGE_MIME_TYPES`), so `ResizableFormats` is right to leave it out. Listing it would count TIFF RAW files that the job always skips.
+
+- [x] T-126-38 – Sold originals are never resized (FR-126-02, FR-126-08, S-126-26, Q-126-13 A).  
+  _Intent:_ tests first: `ResizeEligibilityTest` (an order item on the `ORIGINAL` row → `sold`), `ResizeSkipsTest` (`sold` not recorded), `ResizeOriginalsTest` (a sold oversized photo is not counted nor dispatched). Then `ResizeSkipReason::SOLD`, the check in `Eligibility`, and `SizeVariant\Delete::orderItemOf()` in `OversizedOriginalsQuery`.  
+  _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `php artisan test --filter=ResizeSkipsTest`, `php artisan test --filter=ResizeOriginalsTest`, `make phpstan`
+
+- [x] T-126-39 – Failing tests for the per-photo file lock (FR-126-15, S-126-27, Q-126-14 B).  
+  _Intent:_ `ResizeOriginalTest`: lock held → `busy`, file unchanged; a photo whose original is within the limits in the database once reloaded → `within_limits`. `ResizeSkipsTest`: `busy` not recorded. `PhotoRotateTest`: lock held → 409, original unchanged. `UploadSizeVariantToS3JobTest`: lock held → variant still local, history back to ready; variant deleted before the job runs its upload → nothing uploaded. Tests bind `PhotoFileLock` with a 0 s wait.  
+  _Verification commands:_ the four classes (red)
+
+- [x] T-126-40 – `PhotoFileLock` and its three users (FR-126-15).  
+  _Intent:_ `App\Actions\Photo\PhotoFileLock` (`photo_files:<id>`, 600 s, wait 10 s, resolved from the container); `ResizeOriginal::do()` holds it, skips a photo gone or in the trash, and reloads the photo, `ResizeSkipReason::BUSY`; `PhotoController::rotate()` holds it around `Rotate` (409 via `ConflictingPropertyException`); `UploadSizeVariantToS3Job::handle()` holds it, reloads the variant, releases itself for 60 s when busy. The resize job still dispatches its S3 uploads after the action.  
+  _Verification commands:_ the classes of T-126-39, `ResizeOriginalJobTest`, `PhotoAutoResizeTest`, `PhotoAddTest` (S3 path), `make phpstan`
+
+- [x] T-126-41 – Docs: knowledge map, roadmap, plan, `_current-session.md` (ADR-126-03 and ADR-126-04 written with the spec).
+
+- [x] T-126-42 – Table-count tests follow `original_resize_skips` (DO-126-02).  
+  _Intent:_ CI (MySQL) counted 59 tables: `OptimizeDbTest` expects 3 or 59, `OptimizeTablesTest` 58 (PostgreSQL) or 59 (MySQL), as #5018 did for `trashed_photos`. The PostgreSQL value is inferred, not run locally.  
+  _Verification commands:_ `php artisan test --filter=OptimizeDbTest`, `php artisan test --filter=OptimizeTablesTest`
 
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.

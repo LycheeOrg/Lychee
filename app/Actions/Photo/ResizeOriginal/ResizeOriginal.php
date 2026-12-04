@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\ResizeOriginal;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Actions\SizeVariant\Delete as DeleteSizeVariants;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\DTO\CreateSizeVariantFlags;
@@ -30,6 +31,7 @@ use App\Metadata\TagCopier;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -42,6 +44,9 @@ use Illuminate\Support\Facades\Storage;
  * original. The original size variant row (same id) points to it only once
  * it is fully written, and the old file is deleted only after that commit:
  * a failure never loses the original (NFR-126-01).
+ *
+ * Runs under the photo's file lock, on the photo read again once the lock is
+ * held (FR-126-15, ADR-126-04).
  *
  * Never throws: failures are returned as {@see ResizeOutcome::failed()}.
  */
@@ -64,11 +69,27 @@ class ResizeOriginal
 		private readonly ConfigManager $config_manager,
 		private readonly TagCopier $tag_copier,
 		private readonly SizeVariantDimensionHelpers $dimension_helpers,
+		private readonly PhotoFileLock $file_lock,
 	) {
 	}
 
 	public function do(Photo $photo, ResizeSettings $settings): ResizeOutcome
 	{
+		try {
+			return $this->file_lock->hold($photo->id, fn () => $this->resizeLocked($photo, $settings));
+		} catch (LockTimeoutException) {
+			return ResizeOutcome::skipped(ResizeSkipReason::BUSY);
+		}
+	}
+
+	private function resizeLocked(Photo $photo, ResizeSettings $settings): ResizeOutcome
+	{
+		// Another writer may have changed the photo before the lock was taken,
+		// or a delete sent it to the trash (the default scopes hide it).
+		if (!Photo::query()->whereKey($photo->id)->exists()) {
+			return ResizeOutcome::skipped(ResizeSkipReason::NO_ORIGINAL);
+		}
+		$photo->refresh();
 		$skip = $this->eligibility->check($photo);
 		if ($skip !== null) {
 			return ResizeOutcome::skipped($skip);
@@ -81,15 +102,16 @@ class ResizeOriginal
 			return ResizeOutcome::skipped(ResizeSkipReason::WITHIN_LIMITS);
 		}
 
-		$old_file = $original->getFile();
-		if (self::isSymlink($old_file)) {
-			return ResizeOutcome::skipped(ResizeSkipReason::SYMLINK);
-		}
-
 		$source_copy = null;
 		$resized = null;
 		$new_file = null;
 		try {
+			// Inside the guard: `getFile()` builds the disk, which may fail.
+			$old_file = $original->getFile();
+			if (self::isSymlink($old_file)) {
+				return ResizeOutcome::skipped(ResizeSkipReason::SYMLINK);
+			}
+
 			$source_copy = $old_file->isLocalFile() ? null : self::downloadToTemporaryFile($old_file);
 			$source = $source_copy ?? $old_file->toLocalFile();
 			if (ImageHeader::ofFile($source->getPath())->animated) {

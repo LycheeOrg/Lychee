@@ -16,6 +16,7 @@ namespace Tests\ImageProcessing\Jobs;
 use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Jobs\ResizeOriginalJob;
 use App\Jobs\UploadSizeVariantToS3Job;
 use App\Models\Configs;
@@ -25,6 +26,7 @@ use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
@@ -125,6 +127,23 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 	public function testFailureIsRecordedAndNotThrown(): void
 	{
 		file_put_contents($this->originalPath($this->photo->size_variants->getOriginal()), 'not an image');
+
+		new ResizeOriginalJob($this->photo)->handle();
+
+		self::assertSame(JobStatus::FAILURE, $this->history()?->status);
+		self::assertSame('failed', $this->recordedReason());
+	}
+
+	public function testUnreachableDiskIsRecordedAsFailed(): void
+	{
+		// The original's disk cannot be built: `Storage::disk()` throws.
+		Config::set('filesystems.disks.s3', null);
+		Storage::forgetDisk(StorageDiskType::S3->value);
+		SizeVariant::query()
+			->where('photo_id', '=', $this->photo->id)
+			->where('type', '=', SizeVariantType::ORIGINAL->value)
+			->update(['storage_disk' => StorageDiskType::S3->value]);
+		$this->photo->load('size_variants');
 
 		new ResizeOriginalJob($this->photo)->handle();
 

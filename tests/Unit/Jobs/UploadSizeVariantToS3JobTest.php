@@ -18,6 +18,7 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -27,6 +28,7 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
@@ -161,5 +163,57 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
+	}
+
+	/**
+	 * Feature 126 (FR-126-15, S-126-27): the upload waits for the other
+	 * writers of the photo's files and goes back to the queue when they hold
+	 * them too long.
+	 */
+	public function testLockedPhotoPutsTheUploadBack(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(wait_seconds: 0));
+
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$lock = Cache::lock(PhotoFileLock::key($photo->id), PhotoFileLock::EXPIRES_SECONDS);
+		self::assertTrue($lock->get());
+
+		try {
+			// No underlying queue `$job` is bound, so `release()` is a safe no-op.
+			new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		} finally {
+			$lock->release();
+		}
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($variant->short_path);
+		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
+		self::assertEquals(StorageDiskType::LOCAL, $variant->refresh()->storage_disk);
+		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
+		self::assertEquals(JobStatus::READY, $history->status);
+	}
+
+	public function testVariantDeletedMeanwhileUploadsNothing(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$job = new UploadSizeVariantToS3Job($variant, $user->id);
+		// Pruned by a resize after the dispatch.
+		SizeVariant::query()->where('id', '=', $variant->id)->delete();
+
+		$job->handle();
+
+		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
+		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
+		self::assertEquals(JobStatus::SKIPPED, $history->status);
 	}
 }

@@ -8,6 +8,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -15,6 +16,7 @@ use App\Models\JobHistory;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -29,6 +31,9 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	use InteractsWithQueue;
 	use Queueable;
 	use SerializesModels;
+
+	/** Seconds before an upload put back by a busy photo is tried again */
+	private const RETRY_DELAY_SECONDS = 60;
 
 	protected JobHistory $history;
 
@@ -51,6 +56,45 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		$this->history->status = JobStatus::STARTED;
 		$this->history->save();
 
+		try {
+			$this->history->status = $this->withPhotoLock(fn (): JobStatus => $this->upload());
+		} catch (LockTimeoutException) {
+			// Another writer holds the photo's files (Feature 126, FR-126-15): try again later.
+			Log::channel('jobs')->notice('Upload to S3 put back: the files of photo ' . $this->variant->photo_id . ' are being changed.');
+			$this->history->status = JobStatus::READY;
+			$this->release(self::RETRY_DELAY_SECONDS);
+		}
+		$this->history->save();
+	}
+
+	/**
+	 * Under the photo's file lock (Feature 126, FR-126-15, ADR-126-04).
+	 * A size variant without a photo (a sold variant kept by Feature 112)
+	 * has no other writer.
+	 *
+	 * @param \Closure(): JobStatus $upload
+	 *
+	 * @throws LockTimeoutException
+	 */
+	private function withPhotoLock(\Closure $upload): JobStatus
+	{
+		$photo_id = $this->variant->photo_id;
+
+		return $photo_id === null ? $upload() : resolve(PhotoFileLock::class)->hold($photo_id, $upload);
+	}
+
+	/**
+	 * Moves the files of the size variant as it is now: a resize or a
+	 * rotation may have changed or deleted it since the dispatch.
+	 */
+	private function upload(): JobStatus
+	{
+		$variant = SizeVariant::query()->find($this->variant->id);
+		if ($variant === null || $variant->storage_disk === StorageDiskType::S3) {
+			return JobStatus::SKIPPED;
+		}
+		$this->variant = $variant;
+
 		$this->handlePath($this->variant->short_path);
 		$this->handlePath($this->variant->short_path_watermarked);
 
@@ -59,9 +103,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 
 		$this->handleVideoPartner();
 
-		// Once the job has finished, set history status to 1.
-		$this->history->status = JobStatus::SUCCESS;
-		$this->history->save();
+		return JobStatus::SUCCESS;
 	}
 
 	public function failed(\Throwable $th): void

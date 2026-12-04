@@ -13,6 +13,7 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeSkipReason;
@@ -20,6 +21,8 @@ use App\Enum\ResizeStatus;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\UploadsPhotoModel;
@@ -248,5 +251,37 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
 		// Byte 25 is the IHDR colour type: 2 is RGB, 6 would be RGBA.
 		self::assertSame(2, ord(file_get_contents($this->originalPath(self::freshOriginal($photo)), length: 26)[25]));
+	}
+
+	public function testBusyWhileAnotherWriterHoldsTheLock(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$before = clone $photo->size_variants->getOriginal();
+		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(wait_seconds: 0));
+		$lock = Cache::lock(PhotoFileLock::key($photo->id), PhotoFileLock::EXPIRES_SECONDS);
+		self::assertTrue($lock->get());
+
+		try {
+			$outcome = $this->resize($photo, self::settings());
+		} finally {
+			$lock->release();
+		}
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertSame(ResizeSkipReason::BUSY, $outcome->reason);
+		self::assertSame($before->short_path, self::freshOriginal($photo)->short_path);
+		self::assertFileExists($this->originalPath($before));
+	}
+
+	public function testPhotoIsReadAgainOnceTheLockIsHeld(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		// Another writer replaced the original meanwhile: the loaded model is stale.
+		DB::table('size_variants')->where('id', '=', $photo->size_variants->getOriginal()->id)->update(['width' => 150, 'height' => 100]);
+
+		$outcome = $this->resize($photo, self::settings());
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertSame(ResizeSkipReason::WITHIN_LIMITS, $outcome->reason);
 	}
 }
