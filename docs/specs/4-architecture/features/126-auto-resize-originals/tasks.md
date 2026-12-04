@@ -105,11 +105,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsTest`, `make phpstan`
 
 ### I10 – Artisan command
-- [ ] T-126-21 – Failing command tests (FR-126-09, FR-126-12, FR-126-14, S-126-13, S-126-17, S-126-21).  
+- [x] T-126-21 – Failing command tests (FR-126-09, FR-126-12, FR-126-14, S-126-13, S-126-17, S-126-21).  
   _Intent:_ `tests/ImageProcessing/Commands/ResizeOriginalsCommandTest.php`: dispatches up to `limit` jobs; `--dry-run` lists id, current and target size, dispatches nothing; a setting off, both limits 0, no licence or `features.v8` off → message and exit 1.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest` (red)
 
-- [ ] T-126-22 – `lychee:resize-originals` (FR-126-09).  
+- [x] T-126-22 – `lychee:resize-originals` (FR-126-09).  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsCommandTest`, `make phpstan`
 
 ### I11 – v8 Maintenance card

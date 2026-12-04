@@ -1,0 +1,132 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Commands;
+
+use App\Enum\SizeVariantType;
+use App\Jobs\ResizeOriginalJob;
+use App\Models\Configs;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Config;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequireSE;
+
+/**
+ * Feature 126 (FR-126-09, FR-126-12, FR-126-14; S-126-13, S-126-17, S-126-21):
+ * `lychee:resize-originals` queues or lists the existing originals above the
+ * limits. Fixture originals are 4320 × 2880, below the 7000 px limit used here.
+ */
+class ResizeOriginalsCommandTest extends BaseApiWithDataTest
+{
+	use RequireSE;
+
+	private const COMMAND = 'lychee:resize-originals';
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->requireSe();
+		Config::set('features.v8', true);
+		Configs::set('auto_resize_original_enabled', true);
+		Configs::set('auto_resize_original_existing_enabled', true);
+		Configs::set('auto_resize_original_max_long_edge', 7000);
+		Configs::set('auto_resize_original_max_short_edge', 0);
+		Bus::fake([ResizeOriginalJob::class]);
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('auto_resize_original_enabled', false);
+		Configs::set('auto_resize_original_existing_enabled', false);
+		Configs::set('auto_resize_original_max_long_edge', 3840);
+		Configs::set('auto_resize_original_max_short_edge', 2160);
+		$this->resetSe();
+		parent::tearDown();
+	}
+
+	private function oversizedPhoto(): Photo
+	{
+		$photo = Photo::factory()->owned_by($this->admin)->create(['mime_type' => 'image/jpeg']);
+		SizeVariant::query()
+			->where('photo_id', '=', $photo->id)
+			->where('type', '=', SizeVariantType::ORIGINAL->value)
+			->update(['width' => 8000, 'height' => 6000]);
+
+		return $photo;
+	}
+
+	public function testQueuesUpToTheLimit(): void
+	{
+		$this->oversizedPhoto();
+		$this->oversizedPhoto();
+
+		$this->artisan(self::COMMAND, ['limit' => 1])
+			->expectsOutputToContain('1 original(s) queued for resizing.')
+			->assertExitCode(0);
+
+		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
+	}
+
+	public function testDryRunListsWithoutQueueing(): void
+	{
+		$photo = $this->oversizedPhoto();
+
+		$this->artisan(self::COMMAND, ['--dry-run' => true])
+			->expectsOutputToContain($photo->id . ': 8000 × 6000 → 7000 × 5250')
+			->expectsOutputToContain('1 original(s) would be resized.')
+			->assertExitCode(0);
+
+		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+
+	public function testNothingToDo(): void
+	{
+		$this->artisan(self::COMMAND)
+			->expectsOutput('No originals exceed the limits.')
+			->assertExitCode(0);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function disabledProvider(): array
+	{
+		return [
+			'auto-resize off' => ['enabled'],
+			'existing photos off' => ['existing'],
+			'both limits zero' => ['limits'],
+			'v8 off' => ['v8'],
+			'no licence' => ['licence'],
+		];
+	}
+
+	#[DataProvider('disabledProvider')]
+	public function testDisabled(string $case): void
+	{
+		$this->oversizedPhoto();
+		match ($case) {
+			'enabled' => Configs::set('auto_resize_original_enabled', false),
+			'existing' => Configs::set('auto_resize_original_existing_enabled', false),
+			'limits' => Configs::set('auto_resize_original_max_long_edge', 0),
+			'v8' => Config::set('features.v8', false),
+			'licence' => $this->resetSe(),
+		};
+
+		$this->artisan(self::COMMAND)->assertExitCode(1);
+
+		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+}
