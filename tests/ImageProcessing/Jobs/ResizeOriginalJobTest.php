@@ -13,6 +13,7 @@
 
 namespace Tests\ImageProcessing\Jobs;
 
+use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Jobs\ResizeOriginalJob;
@@ -23,13 +24,14 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 use Tests\Traits\UploadsPhotoModel;
 
 /**
- * Feature 126 (FR-126-10, NFR-126-02, NFR-126-03; S-126-09, S-126-18, S-126-24):
+ * Feature 126 (FR-126-02, FR-126-10, NFR-126-02, NFR-126-03; S-126-09, S-126-18, S-126-24, S-126-25):
  * the job records its outcome, never throws, and hands the photo over to
  * the S3 upload once it is done when the upload deferred it.
  */
@@ -67,6 +69,12 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 		return JobHistory::query()->where('job', '=', 'Resize original of photo: ' . $this->photo->id . '.')->latest('id')->first();
 	}
 
+	private function recordedReason(): ?string
+	{
+		/** @var string|null */
+		return DB::table(ResizeSkips::TABLE)->where('photo_id', '=', $this->photo->id)->value('reason');
+	}
+
 	private function originalWidth(): int
 	{
 		return $this->photo->fresh('size_variants')->size_variants->getOriginal()->width;
@@ -89,6 +97,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 
 		self::assertSame(1000, $this->originalWidth());
 		self::assertSame(JobStatus::SUCCESS, $this->history()?->status);
+		self::assertNull($this->recordedReason());
 	}
 
 	public function testSkipIsRecorded(): void
@@ -99,6 +108,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 
 		self::assertSame(6720, $this->originalWidth());
 		self::assertSame(JobStatus::SKIPPED, $this->history()?->status);
+		self::assertNull($this->recordedReason());
 	}
 
 	public function testQuickExitWhenTurnedOff(): void
@@ -109,6 +119,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 
 		self::assertSame(6720, $this->originalWidth());
 		self::assertNull($this->history());
+		self::assertNull($this->recordedReason());
 	}
 
 	public function testFailureIsRecordedAndNotThrown(): void
@@ -118,6 +129,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 		new ResizeOriginalJob($this->photo)->handle();
 
 		self::assertSame(JobStatus::FAILURE, $this->history()?->status);
+		self::assertSame('failed', $this->recordedReason());
 	}
 
 	public function testHistoryWriteFailureDoesNotStopTheResize(): void

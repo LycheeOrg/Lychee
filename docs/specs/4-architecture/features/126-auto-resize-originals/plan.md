@@ -85,7 +85,7 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 13. **I12 – Docs and drift gate**
     - _Steps:_ knowledge map (pipe, job, action, query, Maintenance controller, command, handler `keep_metadata`), roadmap, drift gate report below, `_current-session.md`.
 14. **I13 – PR #5067 review fixes** (FR-126-02, FR-126-08, FR-126-09, NFR-126-02, S-126-13, S-126-22 … 24)
-    - _Steps (tests first):_ `App\Image\ImageHeader` (PNG chunk walk and WebP header, no decoding) and `ResizeSkipReason::ANIMATED`; GD `cloneAndScale()` keeps alpha when the header declares it; `lychee:resize-originals` refuses a `limit` below 1; quiet job history writes and a catch-all in `ResizeOriginalJob::handle()`; optional chaining in the card's error toasts; test hardening. T-126-31 (batches stalled by originals the job cannot resize) waits for Q-126-12.
+    - _Steps (tests first):_ `App\Image\ImageHeader` (PNG chunk walk and WebP header, no decoding) and `ResizeSkipReason::ANIMATED`; GD `cloneAndScale()` keeps alpha when the header declares it; `lychee:resize-originals` refuses a `limit` below 1; quiet job history writes and a catch-all in `ResizeOriginalJob::handle()`; optional chaining in the card's error toasts; test hardening. Q-126-12 A without a retry option (T-126-31 … 34): migration `create_original_resize_skips_table`, `ResizeSkips` and `OriginalResizeSkipReason`, the job records symbolic-link, animated and failed originals, `OversizedOriginalsQuery` leaves them out (ADR-126-02).
     - _Commands:_ the classes listed in tasks T-126-25 … 30, one at a time on `php8.4`, `make phpstan`, php-cs-fixer on changed PHP files (never lang files), `vp check --fix` on the card, `vp run typecheck`.
 
 ## Scenario Tracking
@@ -116,6 +116,7 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 | S-126-22 | I13 / T-126-25 | `ImageHeaderTest`, `ResizeOriginalTest::testAnimatedPngIsSkipped` (APNG made by inserting `acTL`) |
 | S-126-23 | I13 / T-126-26 | `ResizeOriginalTest` (GD), `GdHandlerAlphaTest` |
 | S-126-24 | I13 / T-126-28 | `ResizeOriginalJobTest::testHistoryWriteFailureDoesNotStopTheResize` |
+| S-126-25 | I13 / T-126-31 … 33 | `ResizeSkipsTest`, `ResizeOriginalJobTest`, `ResizeOriginalsTest`, `ResizeOriginalsCommandTest` |
 
 ## Analysis Gate
 Run 2026-12-04 by the agent, before implementation.
@@ -179,9 +180,9 @@ Prompt: "See comments https://github.com/LycheeOrg/Lychee/pull/5067" (CodeRabbit
 |---------|---------|
 | GD drops PNG/WebP transparency | Fixed (T-126-26). Alpha kept only when the header declares it, so opaque PNGs stay RGB; thumbnails (`cloneAndCrop`) unchanged. Also benefits GD medium variants and watermark scaling of transparent sources. |
 | Animated WebP/APNG lose frames | Fixed by skipping them (T-126-25), as Q-126-05 A limits the resize to still images. |
-| Skipped originals stall the command batch | Open: Q-126-12, T-126-31. |
+| Skipped originals stall the command batch | Fixed (T-126-31 … 33): Q-126-12 A without `--retry-failed`, ADR-126-02. |
 | Negative `limit` removes the bound | Fixed (T-126-27); `0` and non-integers refused too. |
-| Skipped symlinks stall the Maintenance batch | Open: Q-126-12, T-126-31. |
+| Skipped symlinks stall the Maintenance batch | Fixed with the same table. |
 | History write failure escapes `handle()` | Fixed (T-126-28). |
 | Card spinner stuck on network errors | Fixed (T-126-29). |
 | `ResizeTarget` boundary and negative cases | Added (T-126-30). The review expected 3840 × 2160 for 3841 × 2161; the short limit binds, so the pinned result is 3839 × 2160. Green on first run: no code change. |
@@ -189,6 +190,8 @@ Prompt: "See comments https://github.com/LycheeOrg/Lychee/pull/5067" (CodeRabbit
 | Checksum tests may pass on a no-op | Fixed (T-126-30): `RESIZED` asserted first. |
 
 Red before green: `ImageHeaderTest` (class missing), `ResizeOriginalTest` (animated, GD transparency), `GdHandlerAlphaTest` (4 failed against the old `GdHandler`), `ResizeOriginalsCommandTest` (3), `ResizeOriginalJobTest` (1, also red against the old job).
+
+Q-126-12 (owner: "A but only the table part, not the --retry-failed"): tests first (`ResizeSkipsTest` failed on the missing class, the job, Maintenance and command tests on the missing table and rows), then the migration, run with `php artisan migrate` on the dev database (no migration test, owner rule), `down()` then `up()` once through a bootstrap script, schema checked with `php artisan db:table original_resize_skips` (char(24) primary key, foreign key cascading on delete).
 
 Not done: the settings help text in the 21 other locales still lists GIFs without animated PNG and WebP (English updated).
 
@@ -201,5 +204,6 @@ Not done: the settings help text in the 21 other locales still lists GIFs withou
 
 ## Follow-ups / Backlog
 - A v7 Maintenance card if the owner wants parity later (not planned, Q-126-08).
-- Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons): now Q-126-12.
+- Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons): done with Q-126-12 A.
+- A way to retry recorded failures (left out on purpose, Q-126-12): today only deleting the row by hand.
 - Same pruning and metadata rules could serve `Rotate` (today it regenerates everything and strips metadata).

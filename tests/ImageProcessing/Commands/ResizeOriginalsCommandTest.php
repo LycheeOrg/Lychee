@@ -13,6 +13,7 @@
 
 namespace Tests\ImageProcessing\Commands;
 
+use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\SizeVariantType;
 use App\Jobs\ResizeOriginalJob;
 use App\Models\Configs;
@@ -20,12 +21,13 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 126 (FR-126-09, FR-126-12, FR-126-14; S-126-13, S-126-17, S-126-21):
+ * Feature 126 (FR-126-09, FR-126-12, FR-126-14; S-126-13, S-126-17, S-126-21, S-126-25):
  * `lychee:resize-originals` queues or lists the existing originals above the
  * limits. Fixture originals are 4320 × 2880, below the 7000 px limit used here.
  */
@@ -114,6 +116,23 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 			->assertExitCode(1);
 
 		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+
+	public function testRecordedOriginalsAreLeftOut(): void
+	{
+		$recorded = $this->oversizedPhoto();
+		DB::table(ResizeSkips::TABLE)->insert(['photo_id' => $recorded->id, 'reason' => 'failed', 'created_at' => now()]);
+		$photo = $this->oversizedPhoto();
+
+		$this->artisan(self::COMMAND, ['--dry-run' => true])
+			->expectsOutputToContain($photo->id . ': 8000 × 6000')
+			->doesntExpectOutputToContain($recorded->id)
+			->expectsOutputToContain('1 original(s) would be resized.')
+			->assertExitCode(0);
+
+		$this->artisan(self::COMMAND)->assertExitCode(0);
+		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
 	}
 
 	public function testNothingToDo(): void

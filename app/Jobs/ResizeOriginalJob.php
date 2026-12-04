@@ -11,6 +11,7 @@ namespace App\Jobs;
 use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeOutcome;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
+use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\JobStatus;
 use App\Enum\ResizeStatus;
 use App\Enum\SizeVariantType;
@@ -87,30 +88,43 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 		$history->owner_id = $this->photo->owner_id;
 		$history->job = Str::limit(sprintf('Resize original of photo: %s.', $this->photo->id), 200);
 		$history->status = JobStatus::STARTED;
-		self::record($history);
+		self::quietly('record its history', fn () => $history->save());
 
 		try {
 			$outcome = resolve(ResizeOriginal::class)->do($this->photo, $settings);
 			$history->status = self::status($outcome);
 			$this->log($outcome);
+			$this->recordSkip($outcome);
 		} catch (\Throwable $e) {
 			// ResizeOriginal does not throw; this guards the sync queue anyway.
 			Log::channel('jobs')->error('Resize original job failed for photo: ' . $this->photo->id, ['exception' => $e]);
 			$history->status = JobStatus::FAILURE;
 		}
-		self::record($history);
+		self::quietly('record its history', fn () => $history->save());
 	}
 
 	/**
-	 * The history only reports: a write that fails must stop neither the
-	 * resize nor the S3 hand-over (NFR-126-02).
+	 * Originals that would come back in every Maintenance batch are recorded,
+	 * so the batches leave them out (DO-126-02, ADR-126-02).
 	 */
-	private static function record(JobHistory $history): void
+	private function recordSkip(ResizeOutcome $outcome): void
+	{
+		$reason = ResizeSkips::reasonFor($outcome);
+		if ($reason !== null) {
+			self::quietly('record the original it could not resize', fn () => ResizeSkips::record($this->photo->id, $reason));
+		}
+	}
+
+	/**
+	 * Records only report: a write that fails must stop neither the resize
+	 * nor the S3 hand-over (NFR-126-02).
+	 */
+	private static function quietly(string $step, \Closure $write): void
 	{
 		try {
-			$history->save();
+			$write();
 		} catch (\Throwable $e) {
-			Log::channel('jobs')->warning('Resize original job could not record its history.', ['exception' => $e]);
+			Log::channel('jobs')->warning('Resize original job could not ' . $step . '.', ['exception' => $e]);
 		}
 	}
 

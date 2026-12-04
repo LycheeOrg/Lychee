@@ -17,7 +17,7 @@ Open questions for [Feature 126](spec.md). Log every high- and medium-impact que
 | ~~Q-126-09~~ | 126 | Medium | Max width/height: fit-inside box, never upscaled, 0 = no limit on that axis, defaults 3840 × 3840 (A); same box, defaults 3840 × 2160 (B); long edge/short edge instead of width/height (C) | Resolved (C, owner 2026-12-04, spec Settings, FR-126-02, S-126-02, S-126-04; defaults and edge rule in Q-126-11) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-10~~ | 126 | Medium | Edition: all five settings free, `level` 0 (A); Supporter Edition only, `level` 1 (B) | Resolved (B, owner 2026-12-04, spec Settings, FR-126-12, S-126-17) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-11~~ | 126 | Medium | Long and short edge limits (Q-126-09 C): both apply together, 0 = no limit on that edge, defaults long 3840 and short 2160 (A); same rule, defaults long 3840 and short 0 (B); same rule, defaults long 0 and short 2160 (C) | Resolved (A, owner 2026-12-04, spec Settings, FR-126-02, S-126-02, S-126-04) | 2026-12-04 | 2026-12-04 |
-| Q-126-12 | 126 | High | Originals the job cannot resize (symlink, animated, GD size limit, unreadable) are picked again by every Maintenance and command batch: record them in a table that the selection leaves out (A); cursor by photo id in the cache (B); check the files before dispatching (C) | Open | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-12~~ | 126 | High | Originals the job cannot resize (symlink, animated, GD size limit, unreadable) are picked again by every Maintenance and command batch: record them in a table that the selection leaves out (A); cursor by photo id in the cache (B); check the files before dispatching (C) | Resolved (A without `--retry-failed`, owner 2026-12-04, spec FR-126-02, FR-126-08, DO-126-02, S-126-25, ADR-126-02) | 2026-12-04 | 2026-12-04 |
 
 ## Question Details
 
@@ -214,7 +214,7 @@ Owner selected B on 2026-12-04. Owner follow-up (same day): every dependent sett
 
 Owner selected A on 2026-12-04. Normative outcome: spec Settings (defaults 3840 and 2160, "0 = no limit", both 0 resizes nothing), FR-126-02 (scale factor rule), S-126-02, S-126-04.
 
-### Q-126-12 — Originals the job cannot resize block the Maintenance batches
+### ~~Q-126-12~~ — Originals the job cannot resize block the Maintenance batches
 
 **Context.** The Maintenance batch (`POST Maintenance::resizeOriginals`) and `lychee:resize-originals` select the first `limit` oversized originals by photo id from the database (FR-126-08, FR-126-09). The job skips or fails some of them for reasons only the file shows: symbolic links (Q-126-03 A), animated PNG or WebP (S-126-22), originals above `gd_max_megapixels` on GD (NFR-126-04), unreadable files. The job writes only a job history row and a log line, which the selection does not read. The next batch selects the same originals again. If they fill the whole `limit`, every batch dispatches the same jobs and the originals after them are never reached. The Maintenance count keeps including them, so the card never goes away. Raised in the review of PR #5067.
 
@@ -232,3 +232,5 @@ Owner selected A on 2026-12-04. Normative outcome: spec Settings (defaults 3840 
 - Idea: before a photo counts toward `limit`, the batch checks its file for a symbolic link or an animation and passes over it. The query leaves out originals above `gd_max_megapixels` when GD is the handler.
 - Pros: no migration. The common cases (symbolic links, animations, GD size limit) no longer stall a batch.
 - Cons: unreadable files still come back in every batch, and the count still includes all of them. S3 originals need a header read per photo inside the HTTP request.
+
+Owner selected A on 2026-12-04, without the `--retry-failed` option: a row stays until the photo is deleted. Normative outcome: spec FR-126-02, FR-126-08, DO-126-02, S-126-25, ADR-126-02.

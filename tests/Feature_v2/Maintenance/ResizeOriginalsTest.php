@@ -13,6 +13,7 @@
 
 namespace Tests\Feature_v2\Maintenance;
 
+use App\Actions\Photo\ResizeOriginal\ResizeSkips;
 use App\Enum\SizeVariantType;
 use App\Jobs\ResizeOriginalJob;
 use App\Models\Configs;
@@ -20,12 +21,13 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 126 (FR-126-08, FR-126-12, FR-126-14; S-126-11, S-126-12, S-126-17, S-126-21):
+ * Feature 126 (FR-126-08, FR-126-12, FR-126-14; S-126-11, S-126-12, S-126-17, S-126-21, S-126-25):
  * the Maintenance task counts and queues the existing originals above the limits.
  * Fixture originals are 4320 × 2880, below the 7000 px limit used here.
  */
@@ -67,6 +69,11 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 			->update(['width' => $width, 'height' => $height]);
 
 		return $photo;
+	}
+
+	private static function recordSkip(Photo $photo): void
+	{
+		DB::table(ResizeSkips::TABLE)->insert(['photo_id' => $photo->id, 'reason' => 'symlink', 'created_at' => now()]);
 	}
 
 	private function oversizedCount(): int
@@ -123,6 +130,29 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
 		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->then_upload_to_s3 === false);
+	}
+
+	public function testRecordedOriginalsAreNotCounted(): void
+	{
+		$this->photo('image/jpeg', 8000, 6000);
+		self::recordSkip($this->photo('image/jpeg', 8000, 6000));
+
+		self::assertSame(1, $this->oversizedCount());
+	}
+
+	public function testBatchPassesOverRecordedOriginals(): void
+	{
+		Configs::set('maintenance_processing_limit', 1);
+		$photos = [$this->photo('image/jpeg', 8000, 6000), $this->photo('image/jpeg', 8000, 6000)];
+		// Batches go by photo id: record the one the batch would take first.
+		usort($photos, fn (Photo $a, Photo $b) => strcmp($a->id, $b->id));
+		self::recordSkip($photos[0]);
+		Bus::fake([ResizeOriginalJob::class]);
+
+		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
+
+		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photos[1]->id);
 	}
 
 	/**

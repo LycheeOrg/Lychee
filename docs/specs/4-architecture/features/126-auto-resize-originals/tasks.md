@@ -1,6 +1,6 @@
 # Feature 126 Tasks – Auto-Resize Originals
 
-_Status: In progress (PR #5067 review fixes)_  
+_Status: Done (owner browser check pending)_  
 _Last updated: 2026-12-04_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -150,8 +150,20 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Intent:_ `ResizeTargetTest`: one pixel over the long limit (3841 × 2000 → 3840 × 1999), one pixel over the short limit (3000 × 2161 → 2999 × 2160), both limits negative (no resize). `ResizeOriginalMetadataTest`: exiftool required only by the tests that run it, so the GD-without-exiftool test runs on hosts without it. `ResizeOriginalTest`: both checksum tests assert `RESIZED` first.  
   _Verification commands:_ `php artisan test --filter=ResizeTargetTest`, `php artisan test --filter=ResizeOriginalMetadataTest`, `php artisan test --filter=ResizeOriginalTest`
 
-- [ ] T-126-31 – Batches move past originals the job cannot resize (FR-126-08, FR-126-09). **Blocked on Q-126-12.**  
-  _Intent:_ defined once Q-126-12 is answered.
+- [x] T-126-31 – Failing tests for the recorded originals (FR-126-02, FR-126-08, FR-126-09, DO-126-02, S-126-25, Q-126-12 A).  
+  _Intent:_ `tests/Unit/Actions/Photo/ResizeSkipsTest.php`: `ResizeSkips::reasonFor()` gives `symlink`, `animated`, `failed`, and null for a resize, a within-limits skip and a disabled skip. `ResizeOriginalJobTest`: a failed resize adds a `failed` row; a resize, a within-limits skip and a job turned off add none. `ResizeOriginalsTest` (Maintenance): `GET` leaves a recorded photo out of the count; with `maintenance_processing_limit` 1 and the first photo recorded, `POST` dispatches the second. `ResizeOriginalsCommandTest`: a recorded photo is neither listed by `--dry-run` nor dispatched.  
+  _Verification commands:_ the four classes (red)
+
+- [x] T-126-32 – Migration `create_original_resize_skips_table` (DO-126-02).  
+  _Intent:_ modelled on `create_trashed_photos_table` (`char(24)` primary key, foreign key cascading on photo delete, `reason`, `created_at`). No migration test (owner rule): run `php artisan migrate` on the dev database, call `down()` then `up()` once, check the schema.  
+  _Verification commands:_ `php artisan migrate`, schema check, `make phpstan`
+
+- [x] T-126-33 – `ResizeSkips`, `OriginalResizeSkipReason`, the job records, the query leaves recorded photos out (FR-126-02, FR-126-08, FR-126-09).  
+  _Intent:_ the job writes the row best effort after the outcome (same quiet wrapper as the history); `OversizedOriginalsQuery` adds `NOT EXISTS` on the table.  
+  _Verification commands:_ the four classes of T-126-31, `ResizeOriginalTest`, `PhotoAutoResizeTest`, `make phpstan`
+
+- [x] T-126-34 – Docs: knowledge map, roadmap, plan, `_current-session.md` (ADR-126-02 written with the spec).  
+  _Verification commands:_ review the diff.
 
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.

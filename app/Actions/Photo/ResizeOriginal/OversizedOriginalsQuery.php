@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Same eligibility as {@see Eligibility} as far as the database tells:
  * resizable MIME types, not a 360° photo. Symbolic links and animated PNG or
- * WebP files are invisible here; the job skips them.
+ * WebP files are invisible here: the job skips them, and records them with its
+ * failures in {@see ResizeSkips::TABLE}, which this query leaves out
+ * (DO-126-02, ADR-126-02).
  */
 class OversizedOriginalsQuery
 {
@@ -50,6 +52,10 @@ class OversizedOriginalsQuery
 				->whereColumn('size_variants.photo_id', '=', 'photos.id')
 				->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)
 				->where(fn (BaseBuilder $limits) => self::aboveLimits($limits, $settings)))
+			->whereNotExists(fn (BaseBuilder $q) => $q
+				->select(DB::raw(1))
+				->from(ResizeSkips::TABLE)
+				->whereColumn(ResizeSkips::TABLE . '.photo_id', '=', 'photos.id'))
 			->orderBy('photos.id');
 	}
 
