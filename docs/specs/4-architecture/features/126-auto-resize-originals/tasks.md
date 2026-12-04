@@ -28,11 +28,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   - `php artisan test --filter=LangTest`
 
 ### I2 – Pure helpers
-- [ ] T-126-03 – Resize target (FR-126-02, S-126-02, S-126-04).  
+- [x] T-126-03 – Resize target (FR-126-02, S-126-02, S-126-04).  
   _Intent:_ tests first (`tests/Unit/Image/ResizeTargetTest.php`): 6000 × 4000 → 3240 × 2160, 4000 × 6000 → 2160 × 3240, 12000 × 2000 → 3840 × 640 (long 3840, short 2160); long 0 short 1000: 1500 × 6000 → 1000 × 4000, 4000 × 800 → null; both 0 → null; within limits → null; never upscaled; rounding keeps at least 1 px. Then `App\Image\ResizeTarget::compute()`.  
   _Verification commands:_ `php artisan test --filter=ResizeTargetTest`, `make phpstan`
 
-- [ ] T-126-04 – Eligibility, formats and settings record (FR-126-02, FR-126-12, FR-126-14, S-126-07, S-126-17, S-126-21).  
+- [x] T-126-04 – Eligibility, formats and settings record (FR-126-02, FR-126-12, FR-126-14, S-126-07, S-126-17, S-126-21).  
   _Intent:_ tests first (`tests/Unit/Actions/Photo/ResizeEligibilityTest.php`): video, PDF, RAW, GIF, `is_360`, missing original, format the active handler cannot write → skip reason; JPEG, PNG, WebP → eligible; HEIC/AVIF/TIFF eligible only with Imagick listing the format. `ResizeSettings`: inactive without licence, with `features.v8` off or with the setting off; `existingAllowed()` needs both settings. Then `App\Image\ResizableFormats`, `App\Enum\ResizeSkipReason`, `App\Actions\Photo\ResizeOriginal\Eligibility`, `ResizeSettings`.  
   _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `make phpstan`
 
