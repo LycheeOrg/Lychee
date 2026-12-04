@@ -3,7 +3,7 @@
 _Linked specification:_ [spec.md](spec.md)  
 _Tasks:_ [tasks.md](tasks.md)  
 _Decision:_ [ADR-126-01](../../../6-decisions/ADR-126-01-post-upload-original-resize.md)  
-_Status:_ Draft (analysis gate passed 2026-12-04, implementation not started)  
+_Status:_ Implemented (analysis gate and drift gate passed 2026-12-04; PR and owner browser check pending)  
 _Last updated:_ 2026-12-04
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -124,6 +124,47 @@ Run 2026-12-04 by the agent, before implementation.
 Result: passed, no findings.
 
 Re-run 2026-12-04 after the owner made the feature v8 only (FR-126-14, S-126-21): mapped to T-126-01, 04, 17, 19, 21; same convention as the other v8-only features. Passed.
+
+## Implementation Drift Gate Report
+Run 2026-12-04 by the agent after T-126-01 … 23 (owner: "implement, commit after every increment").
+
+| Requirement | Code | Tests |
+|-------------|------|-------|
+| FR-126-01 | `Pipes\Standalone\DispatchResizeOriginal`, `Create` (both pipelines) | `PhotoAutoResizeTest` |
+| FR-126-02 | `ResizeOriginal\ResizeOriginal`, `Image\ResizeTarget`, `ResizeOriginal\Eligibility`, `Image\ResizableFormats` | `ResizeTargetTest`, `ResizeEligibilityTest`, `ResizeOriginalTest` |
+| FR-126-03 | `ImageHandlerInterface::save(keep_metadata)`, `ImagickHandler`, `GdHandler`, `Metadata\TagCopier`, `ResizeOriginal::copyMetadata()` | `KeepMetadataSaveTest`, `TagCopierTest`, `ResizeOriginalMetadataTest` |
+| FR-126-04 | `ResizeOriginal::pruneVariants()` | `ResizeOriginalVariantsTest` |
+| FR-126-05 | `ResizeOriginal::rewatermark()` | `ResizeOriginalWatermarkTest` |
+| FR-126-06 | `ResizeOriginal::commit()` | `ResizeOriginalTest`, `PhotoAutoResizeTest` (duplicate) |
+| FR-126-07 | `PhotoSaved` after the resize | `ResizeOriginalVariantsTest` (album sizes) |
+| FR-126-08 | `Admin\Maintenance\ResizeOriginals`, `ResizeOriginal\OversizedOriginalsQuery`, routes, `MaintenanceResizeOriginals.vue` | `ResizeOriginalsTest`; card: `vp check`, typecheck (no browser check yet) |
+| FR-126-09 | `Console\Commands\ImageProcessing\ResizeOriginals` | `ResizeOriginalsCommandTest` |
+| FR-126-10 | `ResizeOriginal` (disk-agnostic), `ResizeOriginalJob::dispatchS3Uploads()`, `StandaloneDTO::$s3_upload_deferred`, `UploadSizeVariantsToS3` | `ResizeOriginalJobTest`, `PhotoAutoResizeTest` (dispatch lists only, no real bucket) |
+| FR-126-11 | migration `2026_12_04_000002`, lang `all_settings` | `PhotoAutoResizeTest::testKeepOriginalUntouchedDoesNotBlock` |
+| FR-126-12 | `ResizeSettings`, `ConfigIntegrity::SE_FIELDS` | `ResizeEligibilityTest`, `AutoResizeSettingsTest`, upload/Maintenance/command tests |
+| FR-126-13 | migration `2026_12_04_000001` (`required_keys`) | `AutoResizeSettingsTest`; migration run up/down |
+| FR-126-14 | `SettingsController::V8_CONFIGS`, `ResizeSettings` | `AutoResizeSettingsTest`, upload/Maintenance/command tests |
+| NFR-126-01 | `ResizeOriginal` (fresh path, commit, then delete) | `ResizeOriginalTest::testCorruptOriginalFailsAndKeepsEverything` |
+| NFR-126-02, 03 | `ResizeOriginalJob` (try/finally, `ShouldBeUnique`) | `ResizeOriginalJobTest` |
+| NFR-126-04 | handler limits unchanged; failure path of the action | `ResizeOriginalTest` (failure path) |
+| NFR-126-05 | — | `make phpstan`, `php8.4 vendor/bin/phpstan`, php-cs-fixer, `vp check`, typecheck |
+
+Divergences and adjustments (low impact, fixed in the docs):
+- Settings order 42–46 after the embed-metadata settings, not right after `keep_original_untouched` (three free slots only).
+- FR-126-02: resized originals skip the lossless optimiser (it strips metadata).
+- FR-126-07 goes through `PhotoSaved`, which also clears the listing caches holding the old size and URL.
+- S3 hand-over flag read with `instanceof StandaloneDTO` instead of a new `PhotoDTO` method (only those pipelines run the S3 pipe).
+- T-126-21: the command test was written together with the command and not seen red first.
+- T-126-22: a PHPStan finding slipped into commit 28c2839a9 (the command chain did not stop on it); fixed in a1119082c.
+
+Not covered by automated tests: a real S3 bucket, and the v8 card in a browser (owner check).
+
+Results (one class at a time): AutoResizeSettingsTest 3, FrameOverlaySettingsTest 18, LangTest 2, ResizeTargetTest 12, ResizeEligibilityTest 17, KeepMetadataSaveTest 5, TagCopierTest 4, WriterTest 7, ResizeOriginalTest 7, ResizeOriginalMetadataTest 5, ResizeOriginalVariantsTest 4, ResizeOriginalWatermarkTest 2, ResizeOriginalJobTest 8, PhotoAutoResizeTest 14, PhotoAddTest 10, PhotoUploadWithWatermarkTest 4, PhotoRotateTest 4, ResizeOriginalsTest 9, ResizeOriginalsCommandTest 8, MissingPalettesTest 3, EmbedMetadataJobTest 12, PhotosAddHandlerImagickTest 40 (5 skipped), PhotosAddHandlerGDTest 34 (5 skipped), WatermarkerTest 39 (5 skipped): all passed; the skips are pre-existing (no JXL coder locally). `make phpstan` and `php8.4 vendor/bin/phpstan` clean; php-cs-fixer clean; `vp check` (changed paths) and `vp run typecheck` pass; migrations run up, down and up on the SQLite test database.
+
+Lessons:
+- `requireSe()` must run before the first request of a test that later needs the licence (`ResolveVerify` scopes `VerifyInterface`).
+- Tests that mock the `Log` facade break when new listeners log; spy instead.
+- A model loaded from `$photo->size_variants` is updated in place by the action: tests copy it before comparing.
 
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).

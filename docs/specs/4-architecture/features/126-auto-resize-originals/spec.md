@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft |
+| Status | Implemented |
 | Last updated | 2026-12-04 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |

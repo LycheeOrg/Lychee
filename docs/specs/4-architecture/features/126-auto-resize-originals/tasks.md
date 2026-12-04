@@ -1,6 +1,6 @@
 # Feature 126 Tasks – Auto-Resize Originals
 
-_Status: Draft_  
+_Status: Done (owner browser check pending)_  
 _Last updated: 2026-12-04_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -121,7 +121,7 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   - `php -l` on the lang files, `php artisan test --filter=LangTest`
 
 ### I12 – Docs and drift gate
-- [ ] T-126-24 – Knowledge map, roadmap, drift gate.  
+- [x] T-126-24 – Knowledge map, roadmap, drift gate.  
   _Intent:_ knowledge-map entries (pipe, job, action, query, Maintenance controller, command, handler `keep_metadata`, `TagCopier`); roadmap row; Implementation Drift Gate report in plan.md; `_current-session.md`. Full rerun of the classes above (one at a time), `make phpstan`, `php8.4 vendor/bin/phpstan`, php-cs-fixer on changed PHP files.  
   _Verification commands:_ as listed.
 
