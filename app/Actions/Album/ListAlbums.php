@@ -28,6 +28,7 @@ class ListAlbums
 {
 	public function __construct(
 		protected readonly AlbumQueryPolicy $album_query_policy,
+		protected readonly ThumbProtection $thumb_protection,
 	) {
 	}
 
@@ -71,7 +72,7 @@ class ListAlbums
 
 		$fetched = $query->get();
 		// One decision for every cover of the list (Feature 121, FR-121-08 C2).
-		resolve(ThumbProtection::class)->decideForAlbums($user, $fetched);
+		$this->thumb_protection->decideForAlbums($user, $fetched);
 		/** @var NestedSetCollection<Album> $albums */
 		/** @phpstan-ignore varTag.nativeType (False positive, NestedSetCollection requires Eloquent Collection) */
 		$albums = $fetched;

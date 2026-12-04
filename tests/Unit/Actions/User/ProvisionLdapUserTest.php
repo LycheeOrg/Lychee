@@ -36,7 +36,7 @@ class ProvisionLdapUserTest extends AbstractTestCase
 
 		// Mock LdapService
 		$this->ldapService = $this->createMock(LdapService::class);
-		$this->action = new ProvisionLdapUser($this->ldapService);
+		$this->action = new ProvisionLdapUser($this->ldapService, resolve(ConfigManager::class));
 	}
 
 	public function testCreateNewUser(): void

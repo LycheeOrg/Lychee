@@ -23,6 +23,11 @@ use Illuminate\Support\Facades\Notification;
 
 class Notify
 {
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
+	}
+
 	/**
 	 * Notify users that a new photo has been uploaded.
 	 *
@@ -52,7 +57,7 @@ class Notify
 	 */
 	public function doMany(Collection $photos): void
 	{
-		if ($photos->isEmpty() || !resolve(ConfigManager::class)->getValueAsBool('new_photos_notification')) {
+		if ($photos->isEmpty() || !$this->config_manager->getValueAsBool('new_photos_notification')) {
 			return;
 		}
 

@@ -155,12 +155,13 @@ class ModerationController extends Controller
 	 * FR-119-10).
 	 *
 	 * @param DeleteModerationRequest $request
+	 * @param Delete                  $delete
 	 *
 	 * @return Response
 	 */
-	public function delete(DeleteModerationRequest $request): Response
+	public function delete(DeleteModerationRequest $request, Delete $delete): Response
 	{
-		new Delete()->deleteEverywhere($request->photo_ids);
+		$delete->deleteEverywhere($request->photo_ids);
 
 		return response()->noContent();
 	}

@@ -44,6 +44,9 @@ class Diagnostics extends Command
 	 */
 	public function __construct(
 		private Colorize $col,
+		private readonly Errors $errors,
+		private readonly Info $info,
+		private readonly Configuration $configuration,
 	) {
 		parent::__construct();
 	}
@@ -109,11 +112,11 @@ class Diagnostics extends Command
 		try {
 			$this->line('');
 			$this->line('');
-			$this->blockDiagnostic('Smart Diagnostics', resolve(Errors::class)->get($skip_diagnostics));
+			$this->blockDiagnostic('Smart Diagnostics', $this->errors->get($skip_diagnostics));
 			$this->line('');
-			$this->block('System Information', resolve(Info::class)->get());
+			$this->block('System Information', $this->info->get());
 			$this->line('');
-			$this->block('Config Information', resolve(Configuration::class)->get());
+			$this->block('Config Information', $this->configuration->get());
 		} catch (QueryBuilderException $e) {
 			throw new UnexpectedException($e);
 		}

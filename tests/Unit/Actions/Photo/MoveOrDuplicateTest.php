@@ -19,7 +19,6 @@
 namespace Tests\Unit\Actions\Photo;
 
 use App\Actions\Photo\MoveOrDuplicate;
-use App\Actions\Shop\PurchasableService;
 use App\Contracts\Models\AbstractAlbum;
 use App\Events\AlbumSaved;
 use App\Events\PhotoDeleted;
@@ -66,7 +65,7 @@ class MoveOrDuplicateTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$photo->albums()->attach($album->id);
 
-		$move_action = new MoveOrDuplicate(resolve(PurchasableService::class));
+		$move_action = resolve(MoveOrDuplicate::class);
 		$move_action->do(collect([$photo]), $album, null);
 
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
@@ -89,7 +88,7 @@ class MoveOrDuplicateTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$photo->albums()->attach($source_album->id);
 
-		$move_action = new MoveOrDuplicate(resolve(PurchasableService::class));
+		$move_action = resolve(MoveOrDuplicate::class);
 		$move_action->do(collect([$photo]), $source_album, $dest_album);
 
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
@@ -230,7 +229,7 @@ class MoveOrDuplicateTest extends AbstractTestCase
 
 	private function moveAction(): MoveOrDuplicate
 	{
-		return new MoveOrDuplicate(resolve(PurchasableService::class));
+		return resolve(MoveOrDuplicate::class);
 	}
 
 	/**

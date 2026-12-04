@@ -28,6 +28,8 @@ class MoveOrDuplicate
 {
 	public function __construct(
 		private PurchasableService $purchasable_service,
+		private readonly PhotoBucketComputer $bucket_computer,
+		private readonly Notify $notify,
 	) {
 	}
 
@@ -75,14 +77,13 @@ class MoveOrDuplicate
 			// Each new pivot row's key, for $to_album's effective photo sort
 			// column (FR-092-03). A photo kept in its $from_album link too
 			// (the "copy" case) keeps that other row's key untouched.
-			$bucket_computer = resolve(PhotoBucketComputer::class);
 			$column = $to_album->getEffectivePhotoSorting()->column;
 
 			// Add the new links.
 			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(fn (Photo $photo) => [
 				'photo_id' => $photo->id,
 				'album_id' => $to_album->id,
-				'bucket_key' => $bucket_computer->keyForPhoto($column, $photo),
+				'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo),
 			])->all());
 
 			// Dispatch event for destination album (photos added)
@@ -115,7 +116,7 @@ class MoveOrDuplicate
 			}
 		}
 
-		new Notify()->doMany($photos);
+		$this->notify->doMany($photos);
 	}
 
 	/**

@@ -33,6 +33,11 @@ class EditTag
 {
 	use TagCleanupTrait;
 
+	public function __construct(
+		private readonly MergeTag $merge_tag,
+	) {
+	}
+
 	public function do(Tag $old_tag, string $name): void
 	{
 		/** @var Tag|null $new_tag */
@@ -48,8 +53,7 @@ class EditTag
 
 		$new_tag ??= Tag::create(['name' => $name]);
 
-		$merge = resolve(MergeTag::class);
-		$merge->do(
+		$this->merge_tag->do(
 			source: $old_tag,
 			into: $new_tag
 		);
