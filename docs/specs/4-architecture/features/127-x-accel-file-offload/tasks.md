@@ -75,12 +75,12 @@ _Last updated: 2026-12-04_
   - `make phpstan`
 
 ### I5 – Diagnostics check
-- [ ] T-127-10 – Failing `XAccelRedirectCheckTest` (FR-127-10, NFR-127-03, S-127-15, S-127-16, S-127-17, S-127-18, S-127-19).  
+- [x] T-127-10 – Failing `XAccelRedirectCheckTest` (FR-127-10, NFR-127-03, S-127-15, S-127-16, S-127-17, S-127-18, S-127-19).  
   _Intent:_ `Http::fake` for each outcome; base URL `http://127.0.0.1:8000` in a LycheeOrg image and `APP_URL` otherwise (`DockerVersionInfo` mocked); non-admin web request skipped. Base class `BaseApiWithDataTest`.  
   _Verification commands:_  
   - `php artisan test --filter=XAccelRedirectCheckTest` (red)
 
-- [ ] T-127-11 – `XAccelRedirectCheck` with a pure outcome helper, registered in `Errors` (FR-127-10).  
+- [x] T-127-11 – `XAccelRedirectCheck` with a pure outcome helper, registered in `Errors` (FR-127-10).  
   _Verification commands:_  
   - `php artisan test --filter=XAccelRedirectCheckTest`  
   - `php artisan test --filter=DiagnosticsTest`  

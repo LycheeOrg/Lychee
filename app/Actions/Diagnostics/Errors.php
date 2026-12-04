@@ -46,6 +46,7 @@ use App\Actions\Diagnostics\Pipes\Checks\WatermarkerEnabledCheck;
 use App\Actions\Diagnostics\Pipes\Checks\WebAuthnCredentialsCheck;
 use App\Actions\Diagnostics\Pipes\Checks\WebshopCheck;
 use App\Actions\Diagnostics\Pipes\Checks\WorkerCacheCheck;
+use App\Actions\Diagnostics\Pipes\Checks\XAccelRedirectCheck;
 use App\DTO\DiagnosticData;
 use Illuminate\Pipeline\Pipeline;
 
@@ -88,6 +89,7 @@ class Errors
 		AiVisionFaceRecognitionServiceConfigCheck::class,
 		AiVisionNsfwServiceCheck::class,
 		LocalGeoDecodingServiceCheck::class,
+		XAccelRedirectCheck::class,
 		StatisticsIntegrityCheck::class,
 		AlbumSizeStatisticsCheck::class,
 		AlbumTakenAtRangeCheck::class,
