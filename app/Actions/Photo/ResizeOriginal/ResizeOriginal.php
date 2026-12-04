@@ -21,8 +21,10 @@ use App\Image\Files\TemporaryLocalFile;
 use App\Image\Handlers\ImageHandler;
 use App\Image\ResizeTarget;
 use App\Image\StreamStat;
+use App\Metadata\TagCopier;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -41,6 +43,8 @@ class ResizeOriginal
 {
 	public function __construct(
 		private readonly Eligibility $eligibility,
+		private readonly ConfigManager $config_manager,
+		private readonly TagCopier $tag_copier,
 	) {
 	}
 
@@ -76,6 +80,7 @@ class ResizeOriginal
 			$dimension = $scaled->getDimensions();
 			$resized = new TemporaryLocalFile($old_file->getExtension());
 			$scaled->save($resized, false, true);
+			$this->copyMetadata($source, $resized, $dimension);
 
 			$new_file = self::createTargetFile($old_file->getExtension(), $original->storage_disk ?? StorageDiskType::LOCAL);
 			$stat = $new_file->write($resized->read(), true) ?? throw new MediaFileOperationException('No statistics for the resized original');
@@ -124,6 +129,30 @@ class ResizeOriginal
 		$copy->close();
 
 		return $copy;
+	}
+
+	/**
+	 * Metadata of the resized original (FR-126-03, Q-126-02 A).
+	 *
+	 * Imagick already kept it (`save(keep_metadata: true)`); exiftool, when
+	 * available, copies it for GD and sets the EXIF pixel size for both.
+	 * Without exiftool, GD output has none: logged, the resize stays.
+	 */
+	private function copyMetadata(NativeLocalFile $source, NativeLocalFile $resized, ImageDimension $dimension): void
+	{
+		if (!$this->config_manager->hasExiftool()) {
+			if (!$this->config_manager->hasImagick()) {
+				Log::channel('jobs')->warning('Auto-resize dropped the metadata of an original: GD cannot keep it and exiftool is not available.');
+			}
+
+			return;
+		}
+
+		try {
+			$this->tag_copier->copy($source, $resized, $dimension, $this->config_manager->getValueAsString('exiftool_path'));
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Auto-resize: exiftool could not copy the metadata of an original.', ['exception' => $e]);
+		}
 	}
 
 	/**

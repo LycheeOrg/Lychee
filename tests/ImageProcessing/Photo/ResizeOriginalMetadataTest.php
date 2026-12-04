@@ -1,0 +1,135 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Photo;
+
+use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
+use App\Actions\Photo\ResizeOriginal\ResizeSettings;
+use App\Enum\ResizeStatus;
+use App\Models\Configs;
+use App\Models\Photo;
+use Illuminate\Support\Facades\Log;
+use Tests\Constants\TestConstants;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\UploadsPhotoModel;
+
+/**
+ * Feature 126 (FR-126-03, Q-126-02 A, S-126-16): the resized original keeps
+ * its metadata, upright with orientation 1; GD without exiftool drops it and
+ * says so.
+ */
+class ResizeOriginalMetadataTest extends BaseApiWithDataTest
+{
+	use UploadsPhotoModel;
+
+	private const EXIFTOOL_PATH = '/usr/bin/exiftool';
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		if (!is_executable(self::EXIFTOOL_PATH) || !extension_loaded('imagick')) {
+			self::markTestSkipped('exiftool and Imagick are needed.');
+		}
+		Configs::set('imagick', true);
+		Configs::set('has_exiftool', 1);
+		Configs::set('exiftool_path', '');
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('imagick', true);
+		Configs::set('has_exiftool', 1);
+		Configs::set('exiftool_path', '');
+		parent::tearDown();
+	}
+
+	private function resize(Photo $photo): ResizeStatus
+	{
+		$settings = new ResizeSettings(enabled: true, existing_enabled: true, max_long_edge: 200, max_short_edge: 150, update_checksum: false);
+
+		return resolve(ResizeOriginal::class)->do($photo, $settings)->status;
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	private function exifOfOriginal(Photo $photo): array
+	{
+		$path = $this->originalPath($photo->fresh('size_variants')->size_variants->getOriginal());
+
+		return new \Imagick($path)->getImageProperties('exif:*');
+	}
+
+	public function testImagickKeepsExifWithNewPixelSize(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		$exif = $this->exifOfOriginal($photo);
+		self::assertSame('Canon', $exif['exif:Make'] ?? null);
+		self::assertSame('Canon EOS R', $exif['exif:Model'] ?? null);
+		self::assertSame('200', $exif['exif:ExifImageWidth'] ?? $exif['exif:PixelXDimension'] ?? null);
+		self::assertSame('133', $exif['exif:ExifImageLength'] ?? $exif['exif:PixelYDimension'] ?? null);
+	}
+
+	public function testImagickKeepsRotatedImageUpright(): void
+	{
+		$photo = $this->uploadPhotoModel('tests/Samples/orientation-90.jpg');
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		$original = $photo->fresh('size_variants')->size_variants->getOriginal();
+		self::assertGreaterThan($original->height, $original->width);
+		$image = new \Imagick($this->originalPath($original));
+		self::assertSame([$original->width, $original->height], [$image->getImageWidth(), $image->getImageHeight()]);
+		self::assertSame('1', $image->getImageProperties('exif:Orientation')['exif:Orientation'] ?? '1');
+	}
+
+	public function testGdWithExiftoolKeepsExif(): void
+	{
+		Configs::set('imagick', false);
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		$exif = $this->exifOfOriginal($photo);
+		self::assertSame('Canon', $exif['exif:Make'] ?? null);
+		self::assertSame('200', $exif['exif:ExifImageWidth'] ?? $exif['exif:PixelXDimension'] ?? null);
+	}
+
+	public function testGdWithoutExiftoolDropsExifAndWarns(): void
+	{
+		Configs::set('imagick', false);
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		Configs::set('has_exiftool', 0);
+		Log::shouldReceive('channel')->with('jobs')->andReturnSelf();
+		Log::shouldReceive('warning')->once()->withArgs(fn (string $message) => str_contains($message, 'metadata'));
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		self::assertArrayNotHasKey('exif:Make', $this->exifOfOriginal($photo));
+	}
+
+	public function testExiftoolFailureIsLoggedAndTheResizeKept(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		Configs::set('exiftool_path', '/bin/false');
+		Log::shouldReceive('channel')->with('jobs')->andReturnSelf();
+		Log::shouldReceive('warning')->once()->withArgs(fn (string $message) => str_contains($message, 'exiftool'));
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		self::assertSame(200, $photo->fresh('size_variants')->size_variants->getOriginal()->width);
+	}
+}

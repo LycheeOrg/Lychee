@@ -62,11 +62,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Intent:_ `App\Actions\Photo\ResizeOriginal\ResizeOriginal`, `ResizeOutcome`. Fresh file path: naming strategy `setPhoto(null)` then `setExtension(<original extension>)`, `CreateSizeVariantFlags(disk: <original disk>)`. Local working copy (`TemporaryLocalFile`) when the disk is not local. Transaction for the row and checksum; old file deleted after the commit; new file deleted on failure.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
-- [ ] T-126-11 – Failing tests: metadata step (FR-126-03, S-126-16).  
+- [x] T-126-11 – Failing tests: metadata step (FR-126-03, S-126-16).  
   _Intent:_ `tests/ImageProcessing/Photo/ResizeOriginalMetadataTest.php`: Imagick keeps `Make`/`Model`, orientation 1, EXIF pixel dimensions = new size (exiftool present); GD with exiftool keeps them; GD with `has_exiftool` 0 → no metadata and a `jobs` warning (`Log::spy()`); exiftool failure logged, resized file kept.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalMetadataTest` (red)
 
-- [ ] T-126-12 – Metadata step in the action (FR-126-03).  
+- [x] T-126-12 – Metadata step in the action (FR-126-03).  
   _Intent:_ save with `keep_metadata: true`; `TagCopier` when `hasExiftool()`; GD without exiftool → warning.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalMetadataTest`, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
