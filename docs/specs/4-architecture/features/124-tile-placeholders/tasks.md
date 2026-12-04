@@ -99,7 +99,7 @@ _Last updated: 2026-12-02_
   - `vp check --fix <changed paths>` and `vp run typecheck`
 
 ### I8 – Measurements, docs, drift gate
-- [ ] T-124-16 – Measurements and documentation (NFR-124-03, NFR-124-04).  
+- [x] T-124-16 – Measurements and documentation (NFR-124-03, NFR-124-04).  
   _Intent:_ payload of a 7,000-photo album (raw, gzip) and heap on a large timeline recorded in plan.md (owner-assisted); knowledge-map entry for the tier and the store; roadmap; Implementation Drift Gate report.  
   _Verification commands:_  
   - full scoped PHP tests of I1, I2 and related classes  
@@ -108,5 +108,6 @@ _Last updated: 2026-12-02_
 
 ## Notes / TODOs
 - T-124-16 partly done (2026-12-02): synthetic payload measured, knowledge map, roadmap, drift gate report written. Still open, owner-assisted: payload on a real 7,000-photo album and heap on a large timeline; manual browser check (album page, timeline, list view, secure-link viewer).
+- T-124-16 closed by the owner on 2026-12-04, with [#5060](https://github.com/LycheeOrg/Lychee/pull/5060) merged on 2026-12-03; the real-album payload and timeline heap figures are not recorded in plan.md.
 - Run PHP test classes one at a time (shared SQLite database).
 - Pass changed paths to `vp check --fix` (whole-tree runs break both `EmbedCodeDialog.vue`).

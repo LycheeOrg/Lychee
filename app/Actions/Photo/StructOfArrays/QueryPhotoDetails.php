@@ -168,7 +168,8 @@ class QueryPhotoDetails
 			$updated_ats[] = $photo->updated_at->toIso8601String();
 			$live_photo_checksums[] = $photo->live_photo_checksum;
 			$live_photo_content_ids[] = $photo->live_photo_content_id;
-			$live_photo_urls[] = $photo->live_photo_url;
+			// The live video is part of the original (Feature 121, FR-121-01, ADR-121-01).
+			$live_photo_urls[] = ($should_downgrade_by_id[$photo->id] ?? true) ? null : $photo->live_photo_url;
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
 			$face_counts[] = $photo->face_count;
 			// Same derivation as `PreComputedPhotoData`.

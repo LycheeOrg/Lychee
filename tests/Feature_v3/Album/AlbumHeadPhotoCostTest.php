@@ -22,6 +22,7 @@ use App\Models\Person;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -107,7 +108,20 @@ class AlbumHeadPhotoCostTest extends BaseApiWithDataTest
 	private function assertHeaderIs(Photo $photo, ?string $url): void
 	{
 		self::assertNotNull($url);
-		self::assertStringContainsString(self::headerPathOf($photo), $url);
+		self::assertStringContainsString(self::headerPathOf($photo), self::pathOf($url));
+	}
+
+	/**
+	 * The path an `/image/<encrypted>` URL carries (a header protected for
+	 * the viewer, Feature 121, FR-121-08 C3); any other URL as is.
+	 */
+	private static function pathOf(string $url): string
+	{
+		if (!str_contains($url, '/image/')) {
+			return $url;
+		}
+
+		return Crypt::decryptString(rawurldecode(explode('?', substr($url, strpos($url, '/image/') + strlen('/image/')))[0]));
 	}
 
 	/**

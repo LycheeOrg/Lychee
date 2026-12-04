@@ -25,14 +25,14 @@ class SizeVariantResource extends Data
 	public ?string $url;
 	public bool $is_watermarked;
 
-	public function __construct(SizeVariant $size_variant, bool $no_url = false)
+	public function __construct(SizeVariant $size_variant, bool $no_url = false, bool $is_protected = false)
 	{
 		$this->type = $size_variant->type;
 		$this->locale = $size_variant->type->localization();
 		$this->filesize = Helpers::getSymbolByQuantity(floatval($size_variant->filesize));
 		$this->height = $size_variant->height;
 		$this->width = $size_variant->width;
-		$this->url = !$no_url ? $size_variant->url : null;
+		$this->url = !$no_url ? $size_variant->urlFor($is_protected) : null;
 		$this->is_watermarked = $size_variant->is_watermarked;
 	}
 }

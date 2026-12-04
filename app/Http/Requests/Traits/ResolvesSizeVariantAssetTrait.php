@@ -114,26 +114,13 @@ trait ResolvesSizeVariantAssetTrait
 	 * locking guests out, so a disabled-feature guest relies solely on the
 	 * ordinary `AlbumPolicy`/`PhotoPolicy` check like any other caller.
 	 * Otherwise, guests are only ever authorized via a valid temporary link
-	 * (FR-056-05) — there's no session to fall back on. For authenticated
-	 * users, this mirrors
-	 * {@link \App\Services\UrlGenerator::shouldNotUseSignedUrl()}'s
-	 * generation-time predicate, re-purposed for validation.
+	 * (FR-056-05) — there's no session to fall back on. The rule itself
+	 * lives in {@link TemporaryLinkSigner::isRequiredFor()}, shared with
+	 * `/image` and the URLs built on v8 (Feature 121, FR-121-06, FR-121-07).
 	 */
 	protected function signatureRequired(?User $user): bool
 	{
-		if (!$this->configs()->getValueAsBool('temporary_image_link_enabled')) {
-			return false;
-		}
-
-		if ($user === null) {
-			return true;
-		}
-
-		if ($user->may_administrate) {
-			return $this->configs()->getValueAsBool('temporary_image_link_when_admin');
-		}
-
-		return $this->configs()->getValueAsBool('temporary_image_link_when_logged_in');
+		return resolve(TemporaryLinkSigner::class)->isRequiredFor($user);
 	}
 
 	/**

@@ -23,7 +23,7 @@ use App\Enum\StorageDiskType;
 use App\Exceptions\SecurePaths\InvalidPayloadException;
 use App\Exceptions\SecurePaths\PathTraversalException;
 use App\Exceptions\SecurePaths\WrongPathException;
-use App\Http\Controllers\SecurePathController;
+use App\Http\Controllers\SecurePathControllerLegacy;
 use App\Http\Requests\SecurePath\SecurePathRequest;
 use App\Models\Configs;
 use Carbon\Carbon;
@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
 
 /**
- * Unit tests for SecurePathController.
+ * Unit tests for SecurePathControllerLegacy.
  *
  * Tests the secure file serving functionality including:
  * - Signature validation
@@ -43,16 +43,16 @@ use Tests\AbstractTestCase;
  * - Encryption/decryption of paths
  * - File existence checks
  */
-class SecurePathControllerTest extends AbstractTestCase
+class SecurePathControllerLegacyTest extends AbstractTestCase
 {
 	use DatabaseTransactions;
 
-	private SecurePathController $controller;
+	private SecurePathControllerLegacy $controller;
 
 	public function setUp(): void
 	{
 		parent::setUp();
-		$this->controller = new SecurePathController(new DockerVersionInfo());
+		$this->controller = new SecurePathControllerLegacy(new DockerVersionInfo());
 	}
 
 	/**
@@ -207,7 +207,7 @@ class SecurePathControllerTest extends AbstractTestCase
 		$request = Request::create('/', 'GET', ['expires' => (string) $expiredTimestamp]);
 
 		// Use reflection to access private method
-		$reflection = new \ReflectionClass(SecurePathController::class);
+		$reflection = new \ReflectionClass(SecurePathControllerLegacy::class);
 		$method = $reflection->getMethod('signatureHasNotExpired');
 		$result = $method->invoke($this->controller, $request);
 
@@ -224,7 +224,7 @@ class SecurePathControllerTest extends AbstractTestCase
 		$request = Request::create('/', 'GET', ['expires' => (string) $futureTimestamp]);
 
 		// Use reflection to access private method
-		$reflection = new \ReflectionClass(SecurePathController::class);
+		$reflection = new \ReflectionClass(SecurePathControllerLegacy::class);
 		$method = $reflection->getMethod('signatureHasNotExpired');
 
 		$result = $method->invoke($this->controller, $request);
@@ -241,7 +241,7 @@ class SecurePathControllerTest extends AbstractTestCase
 		$request = Request::create('/', 'GET');
 
 		// Use reflection to access private method
-		$reflection = new \ReflectionClass(SecurePathController::class);
+		$reflection = new \ReflectionClass(SecurePathControllerLegacy::class);
 		$method = $reflection->getMethod('signatureHasNotExpired');
 
 		$result = $method->invoke($this->controller, $request);
@@ -262,7 +262,7 @@ class SecurePathControllerTest extends AbstractTestCase
 		]);
 
 		// Use reflection to access private method
-		$reflection = new \ReflectionClass(SecurePathController::class);
+		$reflection = new \ReflectionClass(SecurePathControllerLegacy::class);
 		$method = $reflection->getMethod('getUrl');
 
 		$result = $method->invoke($this->controller, $request);

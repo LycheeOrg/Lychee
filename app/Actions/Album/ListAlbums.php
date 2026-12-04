@@ -14,6 +14,7 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
+use App\Services\ThumbProtection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -68,9 +69,12 @@ class ListAlbums
 		$query = new SortingDecorator($unfiltered)
 			->orderBy($sorting->column, $sorting->order);
 
+		$fetched = $query->get();
+		// One decision for every cover of the list (Feature 121, FR-121-08 C2).
+		resolve(ThumbProtection::class)->decideForAlbums($user, $fetched);
 		/** @var NestedSetCollection<Album> $albums */
 		/** @phpstan-ignore varTag.nativeType (False positive, NestedSetCollection requires Eloquent Collection) */
-		$albums = $query->get();
+		$albums = $fetched;
 		/** @var NestedSetCollection<Album> $tree */
 		$tree = $albums->toTree(null);
 

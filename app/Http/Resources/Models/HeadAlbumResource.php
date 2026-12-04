@@ -96,7 +96,7 @@ class HeadAlbumResource extends Data
 		$this->policy = AlbumProtectionPolicy::ofBaseAlbum($album);
 		$this->rights = new AlbumRightsResource($album);
 		$is_map_header = $this->isMapHeaderShown($album);
-		$url = $is_map_header ? null : $this->getHeaderUrl($album)?->url;
+		$url = $is_map_header ? null : $this->headerUrlOf($this->getHeaderUrl($album));
 		$this->preFormattedData = new PreFormattedAlbumData($album, $url, $is_map_header);
 		$this->is_pinned = $album->is_pinned;
 		$this->breadcrumb = $breadcrumb;

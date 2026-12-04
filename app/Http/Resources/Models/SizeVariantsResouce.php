@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Models;
 
+use App\Assets\ProtectedPhoto;
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
 use App\Repositories\ConfigManager;
@@ -30,7 +31,8 @@ class SizeVariantsResouce extends Data
 	public function __construct(Photo $photo, bool $should_downgrade)
 	{
 		$size_variants = $photo->relationLoaded('size_variants') ? $photo->size_variants : null;
-		$downgrade = $should_downgrade && !$photo->isVideo() && $size_variants?->hasMedium() === true;
+		// Protected for the viewer: no original, and on v8 no readable path (Feature 121, FR-121-04, FR-121-08 C1).
+		$downgrade = ProtectedPhoto::isProtected($should_downgrade, $photo->isVideo(), $size_variants?->hasMedium() === true);
 
 		$is_raw_download_enabled = resolve(ConfigManager::class)->getValueAsBool('raw_download_enabled');
 		$raw = !$is_raw_download_enabled ? null : $size_variants?->getSizeVariant(SizeVariantType::RAW);
@@ -44,14 +46,14 @@ class SizeVariantsResouce extends Data
 		$thumb2x = $size_variants?->getSizeVariant(SizeVariantType::THUMB2X);
 		$placeholder = $size_variants?->getSizeVariant(SizeVariantType::PLACEHOLDER);
 
-		$this->medium = $medium?->toDataResource();
-		$this->medium2x = $medium2x?->toDataResource();
+		$this->medium = $medium?->toDataResource(is_protected: $downgrade);
+		$this->medium2x = $medium2x?->toDataResource(is_protected: $downgrade);
 		$this->raw = $raw?->toDataResource(true); // ALWAYS downgrade the raw file: we do not expose the url.
 		$this->original = $original?->toDataResource($downgrade);
-		$this->small = $small?->toDataResource();
-		$this->small2x = $small2x?->toDataResource();
-		$this->thumb = $thumb?->toDataResource();
-		$this->thumb2x = $thumb2x?->toDataResource();
+		$this->small = $small?->toDataResource(is_protected: $downgrade);
+		$this->small2x = $small2x?->toDataResource(is_protected: $downgrade);
+		$this->thumb = $thumb?->toDataResource(is_protected: $downgrade);
+		$this->thumb2x = $thumb2x?->toDataResource(is_protected: $downgrade);
 		$this->placeholder = $placeholder?->toDataResource();
 	}
 }

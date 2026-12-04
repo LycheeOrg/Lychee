@@ -28,11 +28,14 @@ class PreComputedPhotoData extends Data
 	public ?float $longitude = null;
 	public ?float $altitude = null;
 
-	public function __construct(Photo $photo, bool $include_exif_data)
+	/**
+	 * @param bool $is_livephoto whether the viewer receives the live video (Feature 121, FR-121-02)
+	 */
+	public function __construct(Photo $photo, bool $include_exif_data, bool $is_livephoto)
 	{
 		$this->is_video = $photo->isVideo();
 		$this->is_raw = $photo->isRaw();
-		$this->is_livephoto = $photo->live_photo_url !== null;
+		$this->is_livephoto = $is_livephoto;
 		$this->is_360 = $photo->is_360 === true;
 		$this->is_camera_date = $photo->taken_at !== null;
 		// if taken_at is null, it is for sure not modified.
