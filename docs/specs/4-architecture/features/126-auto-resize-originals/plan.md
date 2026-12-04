@@ -1,0 +1,135 @@
+# Feature Plan 126 – Auto-Resize Originals
+
+_Linked specification:_ [spec.md](spec.md)  
+_Tasks:_ [tasks.md](tasks.md)  
+_Decision:_ [ADR-126-01](../../../6-decisions/ADR-126-01-post-upload-original-resize.md)  
+_Status:_ Draft (analysis gate passed 2026-12-04, implementation not started)  
+_Last updated:_ 2026-12-04
+
+> Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
+
+## Vision & Success Criteria
+An SE admin turns on one setting and every eligible new upload ends with an original that fits the long/short edge limits (default 3840 / 2160), its metadata kept, the variant set consistent with the smaller file, and the disk usage, album sizes and quota smaller. The same resize runs for existing photos from the v8 Maintenance page or `lychee:resize-originals`. A failed resize never loses a file and never fails an upload.
+
+Success signals: the scenarios S-126-01 … 20 pass; `make phpstan` (and `php8.4 vendor/bin/phpstan`), php-cs-fixer, `vp check` on changed paths, `vp run typecheck` and `LangTest` are green.
+
+## Scope Alignment
+- **In scope:** FR-126-01 … 13, NFR-126-01 … 05: five SE configs with `required_keys` and the `keep_original_untouched` warning; a resize action, a job and an upload pipe; metadata kept through the handler and exiftool; variant pruning, watermark and album sizes after a resize; S3 uploads after the resize; v8 Maintenance task; artisan command; translations in 24 locales.
+- **Out of scope:** spec Non-Goals (videos, PDFs, RAW, GIF, 360°, format change, restore, symlinked originals, v7 card, automatic processing, per-user limits, browser-side resize, legacy shared files).
+
+## Dependencies & Interfaces
+- Upload pipeline: `App\Actions\Photo\Create` (`handleStandalone()`, `handlePhotoLivePartner()`), `StandaloneDTO`, `Contracts\PhotoCreate\PhotoDTO`, `Shared\UploadSizeVariantsToS3`, `Standalone\ReplaceOriginalWithBackup`, `Standalone\ApplyWatermark`.
+- Images: `Contracts\Image\ImageHandlerInterface` (`load`, `cloneAndScale`, `save`, `getDimensions`), `Image\Handlers\ImageHandler`, `ImagickHandler::save()` (`stripImage()`), `GdHandler`, `Image\Files\TemporaryLocalFile`, `FlysystemFile`, `StreamStat`, `ImageDimension`, `SizeVariantDimensionHelpers` (`getMaxDimensions`, `isLargeEnough`, `isEnabledByConfiguration`).
+- Naming: `AbstractSizeVariantNamingStrategy` / `SizeVariantGroupedWithRandomSuffixNamingStrategy`. `setPhoto($photo)` reuses the original's random middle path, so `createFile(ORIGINAL)` would return the current path; the resize uses `setPhoto(null)` then `setExtension(<original extension>)` to draw a fresh path (NFR-126-01).
+- Metadata: `App\Metadata\Writer` (exiftool through `Process`, Feature 059), `ConfigManager::hasExiftool()`, config `exiftool_path`.
+- Variants and files: `App\Actions\SizeVariant\Delete` (rows, files and watermarked files through `FileDeleterJob`), `Image\Watermarker::do()`, `Jobs\UploadSizeVariantToS3Job`, `Jobs\RecomputeAlbumSizeJob`, `Models\JobHistory`, `Enum\JobStatus`.
+- Configs: `BaseConfigMigration`, `ConfigType::INT` (≥ 0), `required_keys`, `Http\Middleware\ConfigIntegrity::SE_FIELDS`, `Rules\ConfigKeyRequireSupportRule`, `lang/*/all_settings.php`.
+- Licence: `LycheeVerify\Contract\VerifyInterface::check()`; tests through `Tests\Traits\RequireSE` (`requireSe()`, `resetSe()`).
+- Maintenance: `Http\Requests\Maintenance\MaintenanceRequest`, `Admin\Maintenance\*` (`check`/`do`), `routes/api_v2.php`, `resources/js/services/maintenance-service.ts`, `resources/js/v8/views/admin/Maintenance.vue`, `resources/js/v8/components/maintenance/*` (`MaintenanceMissingPalettes.vue` as the model), `lang/*/maintenance.php`, config `maintenance_processing_limit`.
+- Test bases: `Tests\Feature_v2\Base\BaseApiWithDataTest` (Feature_v2 and ImageProcessing suites), `Tests\AbstractTestCase` (Unit). Samples: `night.jpg` (Canon EXIF), `png.png` (400 × 300), `webp.webp`, `gif.gif`, `photosphere.jpg`, `orientation-90.jpg`, `google_motion_photo.jpg`, `gaming.mp4`, `pdf.pdf`.
+- Local tools (2026-12-04): GD and Imagick loaded, Imagick writes JPEG, PNG, WebP, HEIC, AVIF, TIFF (no JXL), `exiftool` at `/usr/bin/exiftool`.
+
+## Assumptions & Risks
+- **Sync queue in tests.** The upload runs the job inline, so upload tests assert the resized state directly. `Queue::fake()` / `Bus::fake()` cover the dispatch-only branches (S3, Maintenance, command).
+- **S3 not testable end to end.** `UploadSizeVariantsToS3` is `@codeCoverageIgnore` today. FR-126-10 is tested on the dispatch list (`Bus::fake()`, `Features::active('use-s3')` forced), not on a bucket.
+- **Imagick orientation.** `ImagickHandler` rotates pixels on load; keeping the EXIF profile without resetting the orientation would rotate the image twice. Mitigation: `save(..., keep_metadata: true)` sets orientation top-left, tested with `orientation-90.jpg` (S-126-16).
+- **exiftool and ICC.** `-TagsFromFile … -all:all` does not copy the ICC profile; the copy names `-ICC_Profile` explicitly so GD output regains it.
+- **Stale EXIF dimensions.** Imagick keeps the EXIF blob as is; the exiftool step rewrites `ExifImageWidth`/`ExifImageHeight`. Without exiftool they stay stale (documented in FR-126-03).
+- **Format support differs by handler.** `ResizableFormats` (I2) lists JPEG, PNG and WebP always and HEIC, HEIF, AVIF, TIFF, JXL only when Imagick is active and lists the format. Maintenance counts only those, so photos a handler cannot write are never counted.
+- **Symlinks are invisible to SQL.** Maintenance and the command count symlinked originals (Q-126-03 cons); the job skips them each time. Accepted.
+- **Pre-existing failures.** About 9 date/bucket tests fail locally on a clean tree (CET); they are not part of the filtered classes here.
+- **PHPStan version.** Local php 8.6 vs CI 8.4: run `php8.4 vendor/bin/phpstan` too.
+
+## Implementation Drift Gate
+After T-126-24, rerun every test class listed in tasks.md (one at a time, never concurrently), `make phpstan`, `php8.4 vendor/bin/phpstan`, php-cs-fixer on the changed PHP files, `vp check --fix` on the changed frontend paths and `vp run typecheck`. Record in this plan: a table FR/NFR → classes → tests, any divergence (logged in open-questions.md when medium or high), and lessons learned.
+
+## Increment Map
+
+1. **I1 – Settings and translations** (FR-126-11, FR-126-12, FR-126-13, S-126-20)
+   - _Steps:_ migration `2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys, `level` 1, `is_expert`, `required_keys`, order after `keep_original_untouched`); a second migration extends the details of `keep_original_untouched` (down restores the old text). Add the five keys to `ConfigIntegrity::SE_FIELDS`. Descriptions and details in `lang/*/all_settings.php` (en written, other locales translated).
+   - _Commands:_ migration up/down on the SQLite test DB, `php -l` on the lang files, `php artisan test --filter=LangTest`, `make phpstan`.
+   - _Exit:_ keys present with the right level and dependencies; rollback clean.
+2. **I2 – Pure helpers** (FR-126-02, FR-126-12, S-126-02, S-126-04, S-126-07)
+   - _Steps (tests first):_ `App\Image\ResizeTarget::compute(ImageDimension $dim, int $long, int $short): ?ImageDimension` (null when nothing to do; factor min of the non-zero ratios, capped at 1, rounded, at least 1 px). `App\Image\ResizableFormats::mimeTypes(): list<string>`. `App\Actions\Photo\ResizeOriginal\Eligibility::check(Photo): ?ResizeSkipReason` (enum: not_photo, gif, is_360, raw, unsupported_format, no_original, symlink checked later in the action). `App\Actions\Photo\ResizeOriginal\ResizeSettings` record read once from `ConfigManager` + licence (`isActive()`, `existingAllowed()`, `long`, `short`, `updateChecksum`).
+   - _Commands:_ `php artisan test --filter=ResizeTargetTest`, `--filter=ResizeEligibilityTest`, `make phpstan`.
+3. **I3 – Handler save keeps metadata** (FR-126-03, S-126-16)
+   - _Steps (tests first):_ `ImageHandlerInterface::save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false)`; `ImageHandler` forwards it; `ImagickHandler` skips `stripImage()` and sets orientation top-left when `keep_metadata`; `GdHandler` ignores it (cannot write metadata). Default behaviour unchanged.
+   - _Commands:_ `php artisan test --filter=ImagickKeepMetadataTest`, existing `--filter=ImagickHandlerTest` (or the closest existing handler test), `make phpstan`.
+4. **I4 – exiftool tag copy** (FR-126-03, S-126-16)
+   - _Steps (tests first):_ `App\Metadata\TagCopier::copy(NativeLocalFile $from, NativeLocalFile $to, ImageDimension $dim, string $exiftool_path): void` running `exiftool -overwrite_original -TagsFromFile <from> -all:all -ICC_Profile -Orientation#=1 -ExifImageWidth=<w> -ExifImageHeight=<h> <to>`; throws `ExternalComponentFailedException` on a non-zero exit, as `Writer`. Unit test of the arguments with `Process::fake()`, one real run on `night.jpg` (skipped when exiftool is missing).
+   - _Commands:_ `php artisan test --filter=TagCopierTest`, `make phpstan`.
+5. **I5a – Resize action: file and row** (FR-126-02, FR-126-06, NFR-126-01, S-126-02, S-126-04, S-126-05, S-126-08, S-126-09)
+   - _Steps (tests first):_ `App\Actions\Photo\ResizeOriginal\ResizeOriginal::do(Photo): ResizeOutcome` (enum resized / skipped + reason / failed). Eligibility, target, symlink check (local disk, `is_link`), local working copy (`TemporaryLocalFile` when the disk is not local), load, `cloneAndScale`, save to a temporary file with `keep_metadata`, new target file from a fresh naming path on the original's disk, stream with `StreamStat`, transaction (same `ORIGINAL` row: `short_path`, `width`, `height`, `filesize`; `checksum` when the setting is on), old file deleted after the commit, new file deleted on failure.
+   - _Commands:_ `php artisan test --filter=ResizeOriginalTest`, `make phpstan`.
+6. **I5b – Resize action: metadata step** (FR-126-03, S-126-16)
+   - _Steps (tests first):_ after the save: exiftool available → `TagCopier` (both handlers); not available and GD → warning on the `jobs` channel. Tests: Imagick keeps `Make`/`Model` and orientation 1 on `orientation-90.jpg`; GD with exiftool keeps them; GD without exiftool (config `has_exiftool` 0) strips and logs.
+   - _Commands:_ `php artisan test --filter=ResizeOriginalMetadataTest`, `make phpstan`.
+7. **I6 – After the resize: variants, watermark, album sizes** (FR-126-04, FR-126-05, FR-126-07, S-126-06, S-126-10)
+   - _Steps (tests first):_ prune generated variants that `isLargeEnough()` rejects for the new dimensions through `SizeVariant\Delete` (placeholder and RAW untouched); watermark: delete the old watermarked original file, `Watermarker::do()` on the new original when enabled and possible; dispatch `RecomputeAlbumSizeJob` for each album of the photo.
+   - _Commands:_ `php artisan test --filter=ResizeOriginalVariantsTest`, `--filter=ResizeOriginalWatermarkTest`, `make phpstan`.
+8. **I7 – Job** (FR-126-02, FR-126-10, NFR-126-02, NFR-126-03, S-126-09, S-126-18)
+   - _Steps (tests first):_ `App\Jobs\ResizeOriginalJob` (`ShouldQueue`, `ShouldBeUnique`, `uniqueId` = `resize-original:<photo id>`, constructor `Photo $photo, bool $then_upload_to_s3 = false`): quick exit when the setting is off, `JobHistory` row, `ResizeOriginal::do()` inside a top-level try/catch, `finally` dispatches `UploadSizeVariantToS3Job` for the remaining local non-placeholder variants when `then_upload_to_s3`.
+   - _Commands:_ `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`.
+9. **I8 – Upload pipe** (FR-126-01, FR-126-10, FR-126-11, FR-126-12, S-126-01, S-126-02, S-126-03, S-126-07, S-126-14, S-126-15, S-126-17, S-126-18, S-126-19)
+   - _Steps (tests first):_ `Standalone\DispatchResizeOriginal` after `ReplaceOriginalWithBackup` in both pipelines; `StandaloneDTO::$s3_upload_deferred`; `PhotoDTO::isS3UploadDeferred()` (false for the other DTOs) read by `UploadSizeVariantsToS3`. Upload tests on the sync queue with low limits.
+   - _Commands:_ `php artisan test --filter=PhotoAutoResizeTest`, existing `--filter=PhotoAddTest`, `make phpstan`.
+10. **I9 – Maintenance endpoint** (FR-126-08, FR-126-12, S-126-11, S-126-12, S-126-17)
+    - _Steps (tests first):_ `App\Actions\Photo\ResizeOriginal\OversizedOriginalsQuery` (eligible MIME types, not `is_360`, `ORIGINAL` above a non-zero limit with portable `CASE`), `Admin\Maintenance\ResizeOriginals` (`check`, `do`), two routes.
+    - _Commands:_ `php artisan test --filter=ResizeOriginalsTest` (Feature_v2/Maintenance), `make phpstan`.
+11. **I10 – Artisan command** (FR-126-09, FR-126-12, S-126-13, S-126-17)
+    - _Steps (tests first):_ `App\Console\Commands\ImageProcessing\ResizeOriginals` (`lychee:resize-originals {limit=100} {--dry-run}`) on `OversizedOriginalsQuery`.
+    - _Commands:_ `php artisan test --filter=ResizeOriginalsCommandTest`, `make phpstan`.
+12. **I11 – v8 Maintenance card** (FR-126-08, UI-126-01, UI-126-02)
+    - _Steps:_ `maintenance-service.ts` (`resizeOriginalsCheck`, `resizeOriginalsDo`), `MaintenanceResizeOriginals.vue` (model: `MaintenanceMissingPalettes.vue`), registered in `v8/views/admin/Maintenance.vue`; `maintenance.resize-originals.*` in `lang/*/maintenance.php`.
+    - _Commands:_ `vp check --fix <changed paths>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+13. **I12 – Docs and drift gate**
+    - _Steps:_ knowledge map (pipe, job, action, query, Maintenance controller, command, handler `keep_metadata`), roadmap, drift gate report below, `_current-session.md`.
+
+## Scenario Tracking
+
+| Scenario ID | Increment / Task reference | Notes |
+|-------------|---------------------------|-------|
+| S-126-01 | I8 / T-126-17 | `PhotoAutoResizeTest` |
+| S-126-02 | I2, I5a, I8 / T-126-03, T-126-09, T-126-17 | `ResizeTargetTest`, `ResizeOriginalTest`, `PhotoAutoResizeTest` |
+| S-126-03 | I8 / T-126-17 | |
+| S-126-04 | I2 / T-126-03 | pure helper |
+| S-126-05 | I5a / T-126-09 | |
+| S-126-06 | I6 / T-126-13 | `ResizeOriginalVariantsTest` |
+| S-126-07 | I2, I8 / T-126-04, T-126-17 | |
+| S-126-08 | I5a / T-126-09 | symlink created in the test |
+| S-126-09 | I5a, I7 / T-126-09, T-126-15 | corrupt original |
+| S-126-10 | I6 / T-126-13 | `ResizeOriginalWatermarkTest` |
+| S-126-11 | I9 / T-126-19 | |
+| S-126-12 | I9 / T-126-19 | |
+| S-126-13 | I10 / T-126-21 | |
+| S-126-14 | I8 / T-126-17 | `google_motion_photo.jpg` |
+| S-126-15 | I8 / T-126-17 | |
+| S-126-16 | I3, I4, I5b / T-126-05, T-126-07, T-126-11 | |
+| S-126-17 | I2, I8, I9, I10 / T-126-04, T-126-17, T-126-19, T-126-21 | `resetSe()` |
+| S-126-18 | I7, I8 / T-126-15, T-126-17 | `Bus::fake()` |
+| S-126-19 | I8 / T-126-17 | |
+| S-126-20 | I1 / T-126-01 | migration up/down, no test |
+
+## Analysis Gate
+Run 2026-12-04 by the agent, before implementation.
+
+1. Specification completeness: ✅ goals, FR-126-01 … 13, NFR-126-01 … 05 populated; Q-126-01 … 11 folded into normative sections; ASCII mock-ups for settings and the v8 card.
+2. Open questions: ✅ none open (Q-126-01 … 11 resolved). ✅ ADR-126-01 covers the architecturally significant answers (Q-126-01, 06, 07) and is linked from spec and open-questions.
+3. Plan alignment: ✅ plan links spec, tasks and ADR; success criteria use the spec's wording.
+4. Tasks coverage: ✅ every FR maps to a task (FR-126-01 T-126-17/18, 02 T-126-03/04/09/10, 03 T-126-05 … 12, 04, 05 and 07 T-126-13/14, 06 T-126-09/10, 08 T-126-19/20/23, 09 T-126-21/22, 10 T-126-15 … 18, 11 T-126-01/17, 12 T-126-01/04/17/19/21, 13 T-126-01; NFR-126-01 T-126-09, 02 and 03 T-126-15, 04 T-126-09, 05 every task). ✅ tests precede code in each increment; increments planned at ≤ 90 min. ✅ success, validation and failure branches listed per task.
+5. Working agreements: ✅ no new dependency; no migration test (owner rule); branching kept in small helpers (`ResizeTarget`, `Eligibility`, `ResizeSettings`, `ResizeOutcome`). ✅ ADR-126-01 reviewed; Feature 059 (`EmbedMetadataJob`) and Feature 119 (Maintenance pattern) used as references.
+6. Tooling: ✅ commands listed per increment and in tasks.md.
+
+Result: passed, no findings.
+
+## Exit Criteria
+- All tasks `[x]`; every listed test class green (run one at a time).
+- `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php` on changed PHP files (never lang files), `make phpstan`, `php8.4 vendor/bin/phpstan`.
+- `vp check --fix` on changed frontend paths, `vp run typecheck`, `LangTest`.
+- Migration up/down on the SQLite test DB.
+- Knowledge map, roadmap and drift gate report updated.
+
+## Follow-ups / Backlog
+- A v7 Maintenance card if the owner wants parity later (not planned, Q-126-08).
+- Recording symlinked originals in the database so Maintenance stops counting them (Q-126-03 cons).
+- Same pruning and metadata rules could serve `Rotate` (today it regenerates everything and strips metadata).

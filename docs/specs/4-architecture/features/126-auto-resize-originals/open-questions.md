@@ -1,0 +1,214 @@
+# Open Questions – Feature 126
+
+Open questions for [Feature 126](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-126-01~~ | 126 | High | Size variants made from the full-size image before the resize: delete those the resized original would not have produced, keep the rest (A); keep all (B); regenerate all from the resized original (C) | Resolved (A, owner 2026-12-04, spec FR-126-04, S-126-06, ADR-126-01) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-02~~ | 126 | High | Metadata of the resized original: kept, orientation reset to 1 (Imagick natively, GD through exiftool when available, else stripped and logged) (A); stripped like size variants, ICC kept (B); resize skipped when metadata cannot be kept (C) | Resolved (A, owner 2026-12-04, spec FR-126-03, S-126-16) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-03~~ | 126 | High | Originals imported as symbolic links (`import_via_symlink`): skipped (A); link replaced by a resized copy in Lychee storage (B); linked file resized in place (C) | Resolved (A, owner 2026-12-04, spec FR-126-02, S-126-08) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-04~~ | 126 | Medium | `keep_original_untouched` (on by default, about auto-rotation): auto-resize ignores it (A); it blocks the resize (B) | Resolved (A + clear warning, owner 2026-12-04, spec FR-126-11, Settings) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-05~~ | 126 | Medium | Which originals: still images the active handler re-encodes in their own format, except GIF and 360° photos (A); same but 360° photos included (B); JPEG only (C) | Resolved (A, owner 2026-12-04, spec FR-126-02, Non-Goals, S-126-07, S-126-14) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-06~~ | 126 | High | "Recompute hash" on: update `checksum` only, `original_checksum` keeps the upload fingerprint (A); update both, as Feature 059 does (B) | Resolved (A, owner 2026-12-04, spec FR-126-06, S-126-05, S-126-15, ADR-126-01) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-07~~ | 126 | High | Originals on S3: job works on any disk like `Rotate`, and at upload the original's S3 upload is chained after the resize (A); local disk only, S3 originals skipped (B) | Resolved (A, owner 2026-12-04, spec FR-126-01, FR-126-10, ADR-126-01) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-08~~ | 126 | Medium | Setting "apply to existing": unlocks a Maintenance card (v8 and v7) and an artisan command, both run by the admin (A); existing photos processed automatically while on (B) | Resolved (A, Maintenance card v8 only, owner 2026-12-04, spec FR-126-08, FR-126-09, UI mock-up) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-09~~ | 126 | Medium | Max width/height: fit-inside box, never upscaled, 0 = no limit on that axis, defaults 3840 × 3840 (A); same box, defaults 3840 × 2160 (B); long edge/short edge instead of width/height (C) | Resolved (C, owner 2026-12-04, spec Settings, FR-126-02, S-126-02, S-126-04; defaults and edge rule in Q-126-11) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-10~~ | 126 | Medium | Edition: all five settings free, `level` 0 (A); Supporter Edition only, `level` 1 (B) | Resolved (B, owner 2026-12-04, spec Settings, FR-126-12, S-126-17) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-11~~ | 126 | Medium | Long and short edge limits (Q-126-09 C): both apply together, 0 = no limit on that edge, defaults long 3840 and short 2160 (A); same rule, defaults long 3840 and short 0 (B); same rule, defaults long 0 and short 2160 (C) | Resolved (A, owner 2026-12-04, spec Settings, FR-126-02, S-126-02, S-126-04) | 2026-12-04 | 2026-12-04 |
+
+## Question Details
+
+### ~~Q-126-01~~ — Size variants made from the full-size image
+
+**Context.** The upload pipeline (`App\Actions\Photo\Create::handleStandalone()`) creates the size variants from the full-size source image (`CreateSizeVariants`, `SizeVariantDefaultFactory::createSizeVariantCond()`). A variant is created only when the image is larger than the variant's box (`SizeVariantDimensionHelpers::isLargeEnough()`): medium2x is 3840 × 2160 by default, medium 1920 × 1080. The resize job runs after the pipeline, so when it shrinks a 6000 × 4000 original to 2560 × 1707, the photo still has a medium2x of 3840 × 2560, larger than its original. A fresh upload of the 2560 px file would have no medium2x.
+
+**Option A (recommended): delete the variants the resized original would not have produced, keep the others.**
+- Idea: after the resize, apply the `isLargeEnough()` rule to the new dimensions. Variants that fail it are deleted with their files and watermarked copies. The others, made from the full-size image, stay.
+- Pros: same set of variants as a fresh upload of the resized file. The kept variants were made from the better source. Cheap: no re-encoding.
+- Cons: a photo can lose its medium2x (screens above 1920 px then load the original). Deleting files and rows adds a branch to test.
+
+**Option B: keep every variant.**
+- Pros: nothing to delete; the job only touches the original.
+- Cons: a medium2x larger than the original, served to 2x screens instead of the smaller original. Inconsistent with photos uploaded already small.
+
+**Option C: regenerate every variant from the resized original.**
+- Pros: the variant set is exactly what a fresh upload gives.
+- Cons: re-encodes all variants (CPU and time) for no visible gain; the variants are made from a lower-quality source. Watermarks and placeholders must be redone.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-04, S-126-06, ADR-126-01.
+
+### ~~Q-126-02~~ — Metadata of the resized original
+
+**Context.** `ImagickHandler::save()` strips all metadata except the ICC profile (`stripImage()`), as size variants should. `GdHandler` writes no metadata at all. Both handlers rotate the pixels from the EXIF orientation on load. The EXIF/IPTC/XMP values are already in the database (taken at upload), but a downloaded original is expected to carry them.
+
+**Option A (recommended): keep the metadata, orientation reset to 1.**
+- Idea: with Imagick, the save of the original keeps EXIF, IPTC, XMP and ICC, and sets the orientation to 1 (the pixels are already upright). With GD, exiftool copies the tags from the old file to the new one when `has_exiftool` is on (`-TagsFromFile`, orientation 1); without exiftool, the file is stripped and the job logs a warning.
+- Pros: downloads of the original keep camera, date, GPS and copyright. Re-import of a downloaded original keeps its taken date.
+- Cons: a `save()` option or a separate code path for originals. GD installs without exiftool still lose the metadata.
+
+**Option B: strip, as size variants do (ICC kept).**
+- Pros: reuses `save()` unchanged; smallest file.
+- Cons: the original file loses camera, date, GPS and copyright data. Re-importing a downloaded original gives a photo without a taken date.
+
+**Option C: resize only when the metadata can be kept.**
+- Pros: never loses metadata.
+- Cons: GD installs without exiftool never resize, silently or with a warning on every upload.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-03, S-126-16.
+
+### ~~Q-126-03~~ — Originals imported as symbolic links
+
+**Context.** With `import_via_symlink` (server import, `lychee:sync`), `PlacePhoto` makes the original a symbolic link to the user's own file outside Lychee storage. Writing through the link changes the user's file.
+
+**Option A (recommended): skip symlinked originals.**
+- Idea: the job checks the original's path; a link is skipped and logged.
+- Pros: Lychee never writes outside its storage. Matches the meaning of a symlink import (the user keeps the files).
+- Cons: the Maintenance count (Q-126-08) keeps counting those photos, because the database does not record links; the card shows a number it cannot reduce.
+
+**Option B: replace the link with a resized copy in Lychee storage.**
+- Pros: every photo shown by Lychee is within the limits; the user's file is untouched.
+- Cons: uses more disk, not less (the user's file stays, plus a copy). Breaks the symlink import's promise that Lychee follows the user's files.
+
+**Option C: resize the linked file in place.**
+- Pros: the count goes to zero; disk space saved.
+- Cons: rewrites files Lychee does not own, often a user's archive. Not reversible.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-02, S-126-08.
+
+### ~~Q-126-04~~ — `keep_original_untouched`
+
+**Context.** `keep_original_untouched` (default on, Image Processing) is about auto-rotation: when `auto_fix_orientation` rotates an upload, `ReplaceOriginalWithBackup` puts the un-rotated file back as the original. Its description says "Keep Original image untouched", which a resize contradicts.
+
+**Option A (recommended): auto-resize ignores it.**
+- Idea: the setting keeps its orientation-only meaning. Its details text gains one sentence: auto-resize, when enabled, still rewrites the original. The resized original is upright (orientation 1, Q-126-02).
+- Pros: enabling auto-resize is enough; no second setting to find. The default (on) does not block the new feature.
+- Cons: an admin who read "untouched" literally may be surprised; the details text must say it.
+
+**Option B: it blocks the resize.**
+- Pros: the word "untouched" stays literal.
+- Cons: the default is on, so every install must turn off an unrelated orientation setting before auto-resize does anything. Needs a `required_keys` link and a warning in the settings.
+
+Owner selected A on 2026-12-04, with a clear warning: the details texts of `keep_original_untouched` and `auto_resize_original_enabled` both say that auto-resize rewrites the original even when `keep_original_untouched` is on. Normative outcome: spec Settings, FR-126-11.
+
+### ~~Q-126-05~~ — Which originals are resized
+
+**Context.** Supported image types include JPEG, PNG, WebP, GIF, HEIC/HEIF, AVIF, JXL and TIFF (`FileExtensionService`). GD writes JPEG, PNG, WebP and GIF; Imagick writes most of them, HEIC/AVIF/JXL depending on its delegates. GIFs may be animated (one frame survives a resize). 360° photos (`photos.is_360`, Feature 082) are equirectangular panoramas, often 8000 px wide or more, shown as a sphere where the full width is visible detail. Videos, PDFs and RAW originals are not resizable images. When a RAW upload was converted, the RAW file is its own `RAW` size variant; the original is the converted image.
+
+**Option A (recommended): still images the active handler can re-encode in their own format, except GIF and 360° photos.**
+- Idea: the format is never changed (a PNG stays PNG; `size_variant_format` does not apply). Skipped: videos, PDFs, RAW originals, GIF, `is_360`, formats the handler cannot write. The `RAW` size variant is never touched. Live photos: the still image is resized, the video is not.
+- Pros: no animation lost, panoramas keep their detail, no format surprise.
+- Cons: a library of large 360° panoramas gains no space. The set depends on the handler (GD or Imagick and its delegates).
+
+**Option B: as A, but 360° photos included.**
+- Pros: more space saved; one rule for all still photos.
+- Cons: a 12000 px panorama shrunk to 3840 px looks blurred in the sphere viewer.
+
+**Option C: JPEG only.**
+- Pros: simplest, the bulk of camera photos, both handlers write it well.
+- Cons: large PNG, WebP or HEIC uploads (screenshots, phone photos) are never resized.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-02, Non-Goals, S-126-07, S-126-14.
+
+### ~~Q-126-06~~ — Checksums when "recompute hash" is on
+
+**Context.** A photo has `original_checksum` (the bytes uploaded, `SetOriginalChecksum`) and `checksum` (the file as placed, which differs after auto-rotation, `SetChecksum`; `Rotate` updates it). `FindDuplicate` matches an upload against both columns. Feature 059's `EmbedMetadataJob` updates both when `embed_metadata_update_checksum_enabled` is on. With the setting off (default), neither column changes: the stored checksum no longer matches the file.
+
+**Option A (recommended): update `checksum` only.**
+- Idea: `checksum` becomes the SHA-1 of the resized file, `original_checksum` stays the fingerprint of the upload.
+- Pros: re-uploading the full-size file is still found as a duplicate (`original_checksum`), and re-uploading a downloaded resized original too (`checksum`). Same split as auto-rotation and `Rotate` today.
+- Cons: differs from Feature 059, which updates both.
+
+**Option B: update both, as Feature 059 does.**
+- Pros: same behaviour as `embed_metadata_update_checksum_enabled`.
+- Cons: re-uploading the full-size file is no longer found as a duplicate: it is imported again, then resized again.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-06, S-126-05, S-126-15, ADR-126-01.
+
+### ~~Q-126-07~~ — Originals on S3
+
+**Context.** With `use-s3` active, `UploadSizeVariantsToS3` dispatches one `UploadSizeVariantToS3Job` per variant at the end of the upload; each moves the local file to S3. On a queue with several workers, a resize job dispatched at the same time may read the local file while it is moved. `Rotate` already reads and writes the original on any disk (`getFile()`, `CreateSizeVariantFlags(disk: …)`). Feature 059's `EmbedMetadataJob` skips non-local files. Existing photos may already be on S3 (`lychee:s3_migrate`).
+
+**Option A (recommended): any disk; at upload, the original's S3 upload is chained after the resize.**
+- Idea: the job reads the original from its disk and writes the new file to the same disk, as `Rotate` does. At upload, when both auto-resize and S3 are on, the pipeline sends the resize and the original's S3 upload as one chain (`Bus::chain`), so they never run at the same time. Other variants upload as today.
+- Pros: works for new and existing photos on every storage. No race.
+- Cons: S3 originals are downloaded and uploaded again (traffic, cost). The upload pipe gets a branch for the chain.
+
+**Option B: local disk only.**
+- Idea: originals not on the local disk are skipped and logged, as in Feature 059. At upload with S3 on, the same chain as A runs, so new uploads are resized before leaving the disk.
+- Pros: no S3 traffic; simpler job.
+- Cons: libraries already on S3 cannot be resized; the Maintenance count keeps counting them unless the query excludes S3.
+
+Owner selected A on 2026-12-04. Normative outcome: spec FR-126-01, FR-126-10, ADR-126-01.
+
+### ~~Q-126-08~~ — Setting "apply to existing pictures"
+
+**Context.** The owner's fifth setting is "apply to existing pictures", with "maintenance + command". Existing Maintenance cards (`MissingPalettes`, `GenSizeVariants`) count the work in `check` and dispatch up to `maintenance_processing_limit` jobs per click in `do`. Artisan commands such as `lychee:encode_placeholders {limit} {tm}` do the same from the CLI.
+
+**Option A (recommended): the setting unlocks a Maintenance card and a command, run by the admin.**
+- Idea: with auto-resize and this setting on, the Maintenance page (v8 and v7) shows a card with the number of originals larger than the limits and a button that dispatches up to `maintenance_processing_limit` resize jobs. `php artisan lychee:resize-originals {limit} {--dry-run}` does the same from the CLI. With either setting off, the card is hidden and the command exits with a message. Turning the setting on changes no file by itself.
+- Pros: rewriting a whole library is a deliberate act, in batches the admin starts. Same pattern as the other Maintenance cards.
+- Cons: large libraries need many clicks, or the command.
+
+**Option B: existing photos processed automatically while the setting is on.**
+- Idea: a scheduled task (or each upload) dispatches a batch of resize jobs for older photos until none is left.
+- Pros: no admin action.
+- Cons: rewrites the whole library without a confirmation; needs a scheduler, which the Docker image does not run. No Maintenance or command, contrary to the owner's wording.
+
+Owner selected A on 2026-12-04, with the Maintenance card in v8 only (no v7 card). Normative outcome: spec FR-126-08, FR-126-09, UI mock-up.
+
+### ~~Q-126-09~~ — Meaning and defaults of max width and max height
+
+**Context.** Size variants use a fit-inside box: the image is scaled so both sides fit, aspect kept (`medium_max_width` 1920 × `medium_max_height` 1080), and `0` on one axis means "no limit" (`small_max_width` is 0). A landscape box (3840 × 2160) shrinks a portrait 4000 × 6000 photo to 1440 × 2160.
+
+**Option A (recommended): fit-inside box, never upscaled, 0 = no limit on that axis, defaults 3840 × 3840.**
+- Idea: an original is resized only when its width exceeds max width or its height exceeds max height. Both 0 means nothing is resized (the settings page warns). Defaults keep the long edge at 3840 px whatever the orientation.
+- Pros: same rules as the size variant settings. Portrait and landscape photos are treated alike by default.
+- Cons: a square box is not what "width" and "height" suggest at first; the details text must explain.
+
+**Option B: same box, defaults 3840 × 2160 (UHD screen).**
+- Pros: matches a 4K screen for landscape photos; same rules as A.
+- Cons: portrait photos end at 2160 px tall, about a third of the pixels a landscape photo keeps.
+
+**Option C: long edge / short edge instead of width / height.**
+- Pros: orientation-independent by construction.
+- Cons: the owner asked for width and height; differs from every other dimension setting in Lychee.
+
+Owner selected C on 2026-12-04: the two limits are a maximum long edge and a maximum short edge. The combination rule and the defaults were not part of option C: logged as Q-126-11. Normative outcome: spec Settings, FR-126-02.
+
+### ~~Q-126-10~~ — Edition
+
+**Context.** Configs carry a `level`: 0 for everyone, 1 for the Supporter Edition (shown but locked otherwise). Feature 059's metadata embedding and the colour palette are level 0.
+
+**Option A (recommended): all five settings at level 0.**
+- Pros: storage savings help small self-hosted installs most, which are the least likely to have SE.
+- Cons: none for the code; a product choice.
+
+**Option B: Supporter Edition (level 1).**
+- Pros: another SE incentive.
+- Cons: the Maintenance card and command need the SE check too (`verify()->is_supporter()`), more branches to test.
+
+Owner selected B on 2026-12-04. Owner follow-up (same day): every dependent setting declares its `required_keys`, so the settings page shows which setting needs which. Normative outcome: spec Settings, FR-126-12, S-126-17.
+
+### ~~Q-126-11~~ — Long and short edge limits
+
+**Context.** Q-126-09 C replaced max width and max height with a maximum long edge and a maximum short edge, so portrait and landscape photos follow the same limits. Option C fixed neither how the two limits combine nor their defaults. Below, "scaled to fit" means the factor is the smallest of `long_limit / long_side` and `short_limit / short_side` (a limit of 0 left out), capped at 1 (never upscaled). Example photos: a 6000 × 4000 camera photo (24 MP), a 4000 × 6000 portrait, a 12000 × 2000 panorama (not 360°; 360° photos are skipped, Q-126-05).
+
+**Option A (recommended): both limits apply together, 0 = no limit on that edge, defaults long 3840 and short 2160.**
+- Idea: an original is resized when its long side exceeds the long limit or its short side exceeds the short limit. The defaults are a UHD screen (3840 × 2160) in either orientation. Both limits 0: nothing is resized, and the settings text says so.
+- Results: 6000 × 4000 → 3240 × 2160 (7 MP); portrait → 2160 × 3240; panorama → 3840 × 640.
+- Pros: any photo fills a UHD screen in either orientation, no pixel beyond it. Same "0 = no limit" rule as the size variant settings.
+- Cons: panoramas end very thin (the long limit wins). A 3:2 photo keeps less than its long edge suggests (3240, not 3840).
+
+**Option B: same rule, defaults long 3840 and short 0 (long-edge cap only).**
+- Results: 6000 × 4000 → 3840 × 2560 (9.8 MP); portrait → 2560 × 3840; panorama → 3840 × 640.
+- Pros: the usual "long edge" convention of photo exports; more pixels kept for 3:2 photos.
+- Cons: the short limit is unused by default; panoramas end very thin.
+
+**Option C: same rule, defaults long 0 and short 2160 (short-edge cap only).**
+- Results: 6000 × 4000 → 3240 × 2160; portrait → 2160 × 3240; panorama unchanged (short side 2000).
+- Pros: panoramas keep their detail; normal photos are capped like A.
+- Cons: very long images are never capped on length (a 30000 × 2000 scan stays as is). The long limit is unused by default.
+
+Owner selected A on 2026-12-04. Normative outcome: spec Settings (defaults 3840 and 2160, "0 = no limit", both 0 resizes nothing), FR-126-02 (scale factor rule), S-126-02, S-126-04.
