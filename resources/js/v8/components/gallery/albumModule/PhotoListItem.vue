@@ -19,7 +19,8 @@
 			<img
 				:alt="photo.title ?? $t('gallery.thumbnail')"
 				class="w-full h-full object-cover object-center rounded"
-				:src="photo.size_variants.small?.url ?? photo.size_variants.thumb?.url ?? srcNoImage"
+				:class="{ [PLACEHOLDER_ICON_CLASS]: thumbSrc === srcNoImage }"
+				:src="thumbSrc"
 				:srcset="photo.size_variants.small2x?.url ? photo.size_variants.small?.url + ' 1x, ' + photo.size_variants.small2x.url + ' 2x' : ''"
 				draggable="false"
 				loading="lazy"
@@ -109,6 +110,7 @@ import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { storeToRefs } from "pinia";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 import { usePhotoFlags } from "@/v8/composables/photo/photoFlags";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const props = defineProps<{
 	photo: App.Http.Resources.Models.PhotoResource;
@@ -134,6 +136,7 @@ const { showHighlightedFlag, showCoverIdFlag, showHeaderIdFlag } = usePhotoFlags
 	toRef(props, "isHeaderId"),
 );
 const srcNoImage = getNoImageIcon();
+const thumbSrc = computed(() => props.photo.size_variants.small?.url ?? props.photo.size_variants.thumb?.url ?? srcNoImage);
 
 const showRating = computed(() => rating_album_view_mode.value !== "never");
 

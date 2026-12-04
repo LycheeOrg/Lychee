@@ -48,7 +48,7 @@
 				class="thumbimg absolute w-full h-full m-0 p-0 object-cover top-0 left-0 ease-out transition-transform"
 				:alt="$t('gallery.thumbnail')"
 				:src="noCoverIconSrc"
-				:class="[chromeClass, cornerClass, cssClass]"
+				:class="[chromeClass, cornerClass, cssClass, PLACEHOLDER_ICON_CLASS]"
 				draggable="false"
 			/>
 			<!-- </span> -->
@@ -117,6 +117,7 @@ import { useAlbumThumbAspectRatio } from "@/v8/composables/gallerySizes/galleryS
 import { ALBUM_BADGE_BG } from "@/v8/utils/albumBadgeColors";
 import { useAlbumFlags } from "@/v8/composables/album/albumFlags";
 import type { AdaptedAlbumTile } from "@/v8/utils/adaptAlbumChildTile";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const props = defineProps<{
 	isSelected: boolean;
