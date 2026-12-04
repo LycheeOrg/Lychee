@@ -16,6 +16,7 @@ use App\Exceptions\SecurePaths\PathTraversalException;
 use App\Exceptions\SecurePaths\SignatureExpiredException;
 use App\Exceptions\SecurePaths\WrongPathException;
 use App\Http\Requests\SecurePath\SecurePathRequest;
+use App\Http\Responses\OffloadedFileResponse;
 use App\Services\UrlGenerator;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Controller responsible for serving files securely.
+ * With `features.x-accel-redirect` on, the web server sends the bytes
+ * (Feature 127, ADR-127-01).
  */
 class SecurePathController extends Controller
 {
@@ -93,7 +96,7 @@ class SecurePathController extends Controller
 			throw new WrongPathException();
 		}
 
-		return response()->file($file);
+		return new OffloadedFileResponse($file);
 	}
 
 	private function getUrl(Request $request): string

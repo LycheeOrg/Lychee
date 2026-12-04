@@ -39,19 +39,20 @@ _Last updated: 2026-12-04_
   - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`
 
 ### I3 – Wire the three routes
-- [ ] T-127-05 – Failing tests for `/Asset` and face photos with the flag on and off (FR-127-02, FR-127-03, FR-127-06, S-127-01, S-127-02, S-127-04, S-127-05, S-127-06, S-127-08).  
+- [x] T-127-05 – Failing tests for `/Asset` and face photos with the flag on and off (FR-127-02, FR-127-03, FR-127-06, S-127-01, S-127-02, S-127-04, S-127-05, S-127-06, S-127-08).  
   _Intent:_ Extend `PhotoAssetV3Test` and `FacePhotoAssetTest`: header value, empty body, `Cache-Control`, `304` from PHP, errors and S3 JSON unchanged.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoAssetV3Test` (red)  
   - `php artisan test --filter=FacePhotoAssetTest` (red)
 
-- [ ] T-127-06 – Failing tests for `/image/{path}` with the flag on and off (FR-127-02, FR-127-03, FR-127-04, S-127-01, S-127-03, S-127-06, S-127-07).  
-  _Intent:_ Extend `SecureImageLinksTest` and/or `SecurePathControllerTest`: signed and encrypted paths, traversal and signature errors unchanged, request headers ignored.  
+- [x] T-127-06 – Failing tests for `/image/{path}` with the flag on and off (FR-127-02, FR-127-03, FR-127-04, S-127-01, S-127-03, S-127-06, S-127-07).  
+  _Intent:_ Extend `SecureImageLinksTest` and/or `SecurePathControllerTest`: signed and encrypted paths, traversal and signature errors unchanged, request headers ignored.
+  _Notes:_ Done in `SecureImageLinksTest` (a stored file on a faked uploads disk); `SecurePathControllerTest` unchanged and green.  
   _Verification commands:_  
   - `php artisan test --filter=SecureImageLinksTest` (red)  
   - `php artisan test --filter=SecurePathControllerTest` (red)
 
-- [ ] T-127-07 – `ServesSizeVariantAssetTrait::responseFile()` and `SecurePathController` build `OffloadedFileResponse` (FR-127-02, FR-127-03).  
+- [x] T-127-07 – `ServesSizeVariantAssetTrait::responseFile()` and `SecurePathController` build `OffloadedFileResponse` (FR-127-02, FR-127-03).  
   _Verification commands:_  
   - `php artisan test --filter=PhotoAssetV3Test`  
   - `php artisan test --filter=FacePhotoAssetTest`  

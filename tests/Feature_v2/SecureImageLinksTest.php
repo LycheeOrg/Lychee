@@ -18,7 +18,11 @@
 
 namespace Tests\Feature_v2;
 
+use App\Enum\StorageDiskType;
+use App\Http\Responses\XAccelRedirect;
 use App\Models\Configs;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -129,5 +133,103 @@ class SecureImageLinksTest extends BaseApiWithDataTest
 		$traversal_path = str_replace('c3/3d/c661c594a5a781cd44db06828783.png', '../.env', $path);
 		$response = $this->actingAs($this->userMayUpload1)->get($traversal_path);
 		$this->assertStatus($response, 418);
+	}
+
+	private const STORED_PATH = 'xa/cc/stored.jpg';
+
+	/**
+	 * A file that exists on the (faked) uploads disk, and its temporary
+	 * signed `/image` URL.
+	 */
+	private function storedImageUrl(): string
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::disk(StorageDiskType::LOCAL->value)->put(self::STORED_PATH, 'stored-bytes');
+		$this->setTemporaryLink();
+
+		return URL::temporarySignedRoute('image', now()->addMinutes(5), ['path' => self::STORED_PATH]);
+	}
+
+	private function xAccelValueOfStored(): string
+	{
+		return XAccelRedirect::headerValue(realpath(Storage::disk(StorageDiskType::LOCAL->value)->path(self::STORED_PATH)));
+	}
+
+	/**
+	 * S-127-01: flag off, the bytes come from PHP (Feature 127).
+	 */
+	public function testFlagOffStreamsTheImage(): void
+	{
+		$response = $this->get($this->storedImageUrl());
+
+		$this->assertOk($response);
+		$response->assertHeaderMissing('X-Accel-Redirect');
+		self::assertSame('stored-bytes', $response->streamedContent());
+	}
+
+	/**
+	 * S-127-03: flag on, a signed `/image` URL hands the file to the web
+	 * server.
+	 */
+	public function testFlagOnHandsTheSignedImageToTheWebServer(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+
+		$response = $this->get($this->storedImageUrl());
+
+		$this->assertOk($response);
+		self::assertSame($this->xAccelValueOfStored(), $response->headers->get('X-Accel-Redirect'));
+		self::assertSame('', $response->streamedContent());
+	}
+
+	/**
+	 * S-127-03: flag on, an encrypted `/image` URL hands the file to the web
+	 * server.
+	 */
+	public function testFlagOnHandsTheEncryptedImageToTheWebServer(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::disk(StorageDiskType::LOCAL->value)->put(self::STORED_PATH, 'stored-bytes');
+		$this->setSecureLink();
+
+		$response = $this->get(URL::route('image', ['path' => Crypt::encryptString(self::STORED_PATH)]));
+
+		$this->assertOk($response);
+		self::assertSame($this->xAccelValueOfStored(), $response->headers->get('X-Accel-Redirect'));
+		self::assertSame('', $response->streamedContent());
+	}
+
+	/**
+	 * S-127-06: expired links and missing files keep their errors and hand
+	 * nothing over.
+	 */
+	public function testFlagOnErrorsHandNothingOver(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$this->storedImageUrl();
+
+		$expired = $this->get(URL::temporarySignedRoute('image', now()->subMinutes(10), ['path' => self::STORED_PATH]));
+		$this->assertForbidden($expired);
+		$expired->assertHeaderMissing('X-Accel-Redirect');
+
+		$missing = $this->get(URL::temporarySignedRoute('image', now()->addMinutes(5), ['path' => 'xa/cc/missing.jpg']));
+		$this->assertNotFound($missing);
+		$missing->assertHeaderMissing('X-Accel-Redirect');
+	}
+
+	/**
+	 * S-127-07: `X-Sendfile-Type` / `X-Accel-Mapping` sent by the client
+	 * change nothing.
+	 */
+	public function testFlagOnIgnoresClientSendfileHeaders(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+
+		$response = $this->get($this->storedImageUrl(), ['X-Sendfile-Type' => 'X-Sendfile', 'X-Accel-Mapping' => '/=/evil/']);
+
+		$this->assertOk($response);
+		$response->assertHeaderMissing('X-Sendfile');
+		self::assertSame($this->xAccelValueOfStored(), $response->headers->get('X-Accel-Redirect'));
 	}
 }
