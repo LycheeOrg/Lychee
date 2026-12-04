@@ -54,11 +54,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=TagCopierTest`, `make phpstan`
 
 ### I5 – Resize action
-- [ ] T-126-09 – Failing tests: file and row (FR-126-02, FR-126-06, NFR-126-01, NFR-126-04, S-126-02, S-126-05, S-126-08, S-126-09).  
+- [x] T-126-09 – Failing tests: file and row (FR-126-02, FR-126-06, NFR-126-01, NFR-126-04, S-126-02, S-126-05, S-126-08, S-126-09).  
   _Intent:_ `tests/ImageProcessing/Photo/ResizeOriginalTest.php` on uploaded samples with auto-resize off at upload, then `ResizeOriginal::do()`: dimensions and file size updated on the same `ORIGINAL` row id, new `short_path`, old file deleted, file format unchanged (PNG stays PNG); within limits → skipped, nothing written; checksum setting off → both checksums unchanged, on → `checksum` = SHA-1 of the new file and `original_checksum` unchanged; symlinked original (created in the test) → skipped, linked file byte-identical; corrupt original → failed, old row and file unchanged, no new file left.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalTest` (red)
 
-- [ ] T-126-10 – `ResizeOriginal::do()`: file and row (FR-126-02, FR-126-06, NFR-126-01).  
+- [x] T-126-10 – `ResizeOriginal::do()`: file and row (FR-126-02, FR-126-06, NFR-126-01).  
   _Intent:_ `App\Actions\Photo\ResizeOriginal\ResizeOriginal`, `ResizeOutcome`. Fresh file path: naming strategy `setPhoto(null)` then `setExtension(<original extension>)`, `CreateSizeVariantFlags(disk: <original disk>)`. Local working copy (`TemporaryLocalFile`) when the disk is not local. Transaction for the row and checksum; old file deleted after the commit; new file deleted on failure.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
