@@ -46,11 +46,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=KeepMetadataSaveTest`, `--filter=PhotosAddHandlerImagickTest`, `--filter=PhotosAddHandlerGDTest`, `--filter=WatermarkerTest`, `make phpstan`
 
 ### I4 – exiftool tag copy
-- [ ] T-126-07 – Failing tests for `TagCopier` (FR-126-03, S-126-16).  
+- [x] T-126-07 – Failing tests for `TagCopier` (FR-126-03, S-126-16).  
   _Intent:_ `tests/Unit/Metadata/TagCopierTest.php`: arguments with `Process::fake()` (`-overwrite_original`, `-TagsFromFile <from>`, `-all:all`, `-ICC_Profile`, `-Orientation#=1`, `-ExifImageWidth=`, `-ExifImageHeight=`, target last; empty `exiftool_path` → `exiftool`); non-zero exit → `ExternalComponentFailedException`. One real run on a stripped copy of `night.jpg` (skipped when exiftool is missing).  
   _Verification commands:_ `php artisan test --filter=TagCopierTest` (red)
 
-- [ ] T-126-08 – `App\Metadata\TagCopier` (FR-126-03).  
+- [x] T-126-08 – `App\Metadata\TagCopier` (FR-126-03).  
   _Verification commands:_ `php artisan test --filter=TagCopierTest`, `make phpstan`
 
 ### I5 – Resize action
