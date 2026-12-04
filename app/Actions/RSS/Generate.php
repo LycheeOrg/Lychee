@@ -9,6 +9,7 @@
 namespace App\Actions\RSS;
 
 use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
+use App\Assets\ProtectedPhoto;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Exceptions\InternalLycheeException;
 use App\Enum\SizeVariantType;
@@ -52,16 +53,17 @@ class Generate
 	}
 
 	/**
-	 * @param TPhotoRow   $data       the row supplying the item's photo/user fields
-	 * @param TVariantRow $variant    the size variant the viewer may obtain (see {@see self::authorizedVariant()})
-	 * @param string      $album_id   the album whose view of the photo the item links to
-	 * @param string[]    $categories album titles to list on the item as `<category>`
+	 * @param TPhotoRow   $data         the row supplying the item's photo/user fields
+	 * @param TVariantRow $variant      the size variant the viewer may obtain (see {@see self::authorizedVariant()})
+	 * @param bool        $is_protected the photo is protected for the reader, so on v8 the enclosure hides its path (Feature 121)
+	 * @param string      $album_id     the album whose view of the photo the item links to
+	 * @param string[]    $categories   album titles to list on the item as `<category>`
 	 *
 	 * @return FeedItem
 	 *
 	 * @throws BindingResolutionException
 	 */
-	private function toFeedItem(object $data, object $variant, string $album_id, array $categories): FeedItem
+	private function toFeedItem(object $data, object $variant, bool $is_protected, string $album_id, array $categories): FeedItem
 	{
 		$page_link = route('gallery', ['albumId' => $album_id, 'photoId' => $data->id]);
 		// A tag: URI (RFC 4151) is an opaque, album-independent identity for the
@@ -76,7 +78,8 @@ class Generate
 			'summary' => Markdown::convert($data->description ?? '')->getContent(),
 			'updated' => $this->asDateTime($data->updated_at),
 			'link' => $page_link,
-			'enclosure' => $this->url_generator->pathToUrl($variant->short_path, $variant->storage_disk, SizeVariantType::from($variant->type)),
+			// On v8, a photo protected for the reader hides its path (Feature 121, FR-121-08 C7).
+			'enclosure' => $this->url_generator->pathToUrl($variant->short_path, $variant->storage_disk, SizeVariantType::from($variant->type), $is_protected),
 			// A photo's medium variants keep the original's file extension (see
 			// BaseSizeVariantNamingStrategy::generateExtension()), so the mime
 			// type is unchanged when the enclosure is downgraded.
@@ -261,9 +264,13 @@ class Generate
 				// still yields the newest album for the link (order is preserved).
 				$albums = $albums->unique('album_id');
 
+				$mediums = $mediums_by_photo->get($photo->id, collect());
+				$should_downgrade = $downgrade_map[$photo->id] ?? true;
+
 				return $this->toFeedItem(
 					$photo,
-					$this->authorizedVariant($photo, $downgrade_map[$photo->id] ?? true, $mediums_by_photo->get($photo->id, collect())),
+					$this->authorizedVariant($photo, $should_downgrade, $mediums),
+					ProtectedPhoto::isProtected($should_downgrade, $this->file_extension_service->isSupportedVideoMimeType($photo->mime_type), $mediums->isNotEmpty()),
 					$albums->first()->album_id,
 					$albums->pluck('album_title')->all(),
 				);

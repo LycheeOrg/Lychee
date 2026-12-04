@@ -14,6 +14,7 @@
 namespace Tests\Feature_v3\Search;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Crypt;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 
 /**
@@ -153,8 +154,8 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 			self::assertSame($expected['original_checksum'], $details['original_checksums'][$i], "original_checksum mismatch for {$id}");
 			self::assertSame($expected['license'], $details['licenses'][$i], "license mismatch for {$id}");
 			self::assertSame(
-				self::withoutOriginalUrl($expected['size_variants']),
-				self::withoutOriginalUrl($details['size_variants'][$i]),
+				self::withDecryptedImageUrls(self::withoutOriginalUrl($expected['size_variants'])),
+				self::withDecryptedImageUrls(self::withoutOriginalUrl($details['size_variants'][$i])),
 				"size_variants mismatch for {$id}"
 			);
 
@@ -205,6 +206,27 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 	{
 		if (is_array($size_variants['original'] ?? null)) {
 			unset($size_variants['original']['url']);
+		}
+
+		return $size_variants;
+	}
+
+	/**
+	 * An encrypted `/image` URL (protected photos, Feature 121) differs on every
+	 * response (random IV): compare the path it carries.
+	 *
+	 * @param array<string,mixed> $size_variants
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withDecryptedImageUrls(array $size_variants): array
+	{
+		foreach ($size_variants as $type => $variant) {
+			$url = is_array($variant) ? ($variant['url'] ?? null) : null;
+			if (is_string($url) && str_contains($url, '/image/')) {
+				$payload = rawurldecode(explode('?', substr($url, strpos($url, '/image/') + strlen('/image/')))[0]);
+				$size_variants[$type]['url'] = 'decrypted:' . Crypt::decryptString($payload);
+			}
 		}
 
 		return $size_variants;

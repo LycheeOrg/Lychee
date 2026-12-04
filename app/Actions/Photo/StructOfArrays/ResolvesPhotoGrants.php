@@ -81,6 +81,30 @@ class ResolvesPhotoGrants
 	}
 
 	/**
+	 * Ids of the rows whose live photo video the viewer may receive (Feature 121,
+	 * FR-121-02, NFR-121-02): rows carrying a video, with full-photo access.
+	 *
+	 * Grants are resolved only for the rows with a video, so a page without live
+	 * photos runs no query (and an admin never does, see {@see self::do()}).
+	 * Deny by default, as {@see self::downgradeMap()}.
+	 *
+	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows query rows with `id`, `owner_id`, `live_photo_short_path`
+	 *
+	 * @return array<string,true> keyed by photo id
+	 */
+	public function liveVideoIds(\Illuminate\Support\Collection $rows, ?User $user): array
+	{
+		$live_rows = $rows
+			->filter(fn (\stdClass $row): bool => ($row->live_photo_short_path ?? '') !== '')
+			->map(fn (\stdClass $row): object => (object) ['id' => (string) $row->id, 'owner_id' => (int) $row->owner_id])
+			->values();
+
+		$received = array_filter($this->downgradeMap($live_rows, $user), fn (bool $downgrade): bool => !$downgrade);
+
+		return array_fill_keys(array_keys($received), true);
+	}
+
+	/**
 	 * @param string[] $photo_ids
 	 *
 	 * @return array<string,PhotoGrants> keyed by photo id; absent means no album grants anything

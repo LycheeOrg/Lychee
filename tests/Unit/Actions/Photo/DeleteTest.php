@@ -68,7 +68,7 @@ class DeleteTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->in($album_x)->create();
 		$photo->albums()->attach($album_y->id);
 
-		new Delete()->deleteEverywhere([$photo->id]);
+		resolve(Delete::class)->deleteEverywhere([$photo->id]);
 
 		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_x->id);
 		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_y->id);
@@ -102,7 +102,7 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('photos', ['id' => $photo_b->id]);
 
 		// Execute deletion of photos A and B from album X
-		$delete_action = new Delete();
+		$delete_action = resolve(Delete::class);
 		$delete_action->do([$photo_a->id, $photo_b->id], $album_x->id);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
 		new PurgeTrash()->run();
@@ -189,7 +189,7 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('order_items', ['size_variant_id' => $purchased_size_variant->id]);
 
 		// Execute deletion of photo A from album X
-		$delete_action = new Delete();
+		$delete_action = resolve(Delete::class);
 		$delete_action->do([$photo_a->id], $album_x->id);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
 		new PurgeTrash()->run();
@@ -270,7 +270,7 @@ class DeleteTest extends AbstractTestCase
 		]);
 
 		// Execute deletion of photo A from album X
-		$delete_action = new Delete();
+		$delete_action = resolve(Delete::class);
 		$delete_action->do([$photo_a->id], $album_x->id);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
 		new PurgeTrash()->run();
@@ -325,7 +325,7 @@ class DeleteTest extends AbstractTestCase
 			'title' => $photo->title,
 		]);
 
-		new Delete()->do([$photo->id], $album->id);
+		resolve(Delete::class)->do([$photo->id], $album->id);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
 		new PurgeTrash()->run();
 
@@ -366,7 +366,7 @@ class DeleteTest extends AbstractTestCase
 			]);
 		}
 
-		new Delete()->do([$deleted_photo->id], $album->id);
+		resolve(Delete::class)->do([$deleted_photo->id], $album->id);
 		// Feature 119: the delete trashes the photos, the purge deletes them.
 		new PurgeTrash()->run();
 

@@ -35,13 +35,17 @@ class LandingFeaturedContentResource extends Data
 
 	private const FALLBACK_IMAGE = 'dist/cat.webp';
 
-	public function __construct(Photo|Album $item)
+	/**
+	 * @param Photo|null $display_photo the photo shown for the item, see {@see self::displayPhotoOf()}
+	 * @param bool       $is_protected  the display photo is protected for the visitor (Feature 121, FR-121-08 C4)
+	 */
+	public function __construct(Photo|Album $item, ?Photo $display_photo, bool $is_protected)
 	{
 		if ($item instanceof Photo) {
 			$this->item_type = LandingFeaturedItemType::PHOTO;
 			$this->id = $item->id;
 			$this->title = $item->title;
-			$this->applyThumb($item->size_variants);
+			$this->applyThumb($display_photo?->size_variants, $is_protected);
 			$album_id = $item->albums()->first()?->id;
 			$this->url = $album_id !== null
 				? route('gallery', ['albumId' => $album_id, 'photoId' => $item->id])
@@ -54,9 +58,7 @@ class LandingFeaturedContentResource extends Data
 		$this->item_type = LandingFeaturedItemType::ALBUM;
 		$this->id = $item->id;
 		$this->title = $item->title;
-		$cover_id = $item->cover_id ?? $item->auto_cover_id_least_privilege;
-		$cover_photo = $cover_id !== null ? Photo::query()->with('size_variants')->find($cover_id) : null;
-		$this->applyThumb($cover_photo?->size_variants);
+		$this->applyThumb($display_photo?->size_variants, $is_protected);
 		$this->url = route('gallery', ['albumId' => $item->id]);
 		$this->num_photos = $item->num_photos;
 	}
@@ -68,11 +70,25 @@ class LandingFeaturedContentResource extends Data
 	 * alongside it for a `srcset` 2x candidate, matching the main gallery grid's own thumbnails
 	 * (PhotoThumb.vue).
 	 */
-	private function applyThumb(?SizeVariants $size_variants): void
+	/**
+	 * The photo shown for an item: the photo itself, or the album's cover.
+	 */
+	public static function displayPhotoOf(Photo|Album $item): ?Photo
+	{
+		if ($item instanceof Photo) {
+			return $item;
+		}
+
+		$cover_id = $item->cover_id ?? $item->auto_cover_id_least_privilege;
+
+		return $cover_id !== null ? Photo::query()->with('size_variants')->find($cover_id) : null;
+	}
+
+	private function applyThumb(?SizeVariants $size_variants, bool $is_protected): void
 	{
 		$variant = $size_variants?->getSmall() ?? $size_variants?->getThumb();
-		$this->thumb_url = $variant->url ?? self::FALLBACK_IMAGE;
-		$this->thumb_url_2x = $size_variants?->getSmall2x()?->url;
+		$this->thumb_url = $variant?->urlFor($is_protected) ?? self::FALLBACK_IMAGE;
+		$this->thumb_url_2x = $size_variants?->getSmall2x()?->urlFor($is_protected);
 		$this->width = $variant?->width;
 		$this->height = $variant?->height;
 	}

@@ -27,6 +27,7 @@ class ProvisionLdapUser
 {
 	public function __construct(
 		private readonly LdapService $ldap_service,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
@@ -179,7 +180,7 @@ class ProvisionLdapUser
 	 */
 	private function mayDemote(User $user): bool
 	{
-		if ($user->id === resolve(ConfigManager::class)->getValueAsInt('owner_id')) {
+		if ($user->id === $this->config_manager->getValueAsInt('owner_id')) {
 			return false;
 		}
 
