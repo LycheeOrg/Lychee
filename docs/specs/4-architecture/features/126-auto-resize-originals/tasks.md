@@ -97,11 +97,11 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=PhotoAutoResizeTest`, `php artisan test --filter=PhotoAddTest`, `make phpstan`
 
 ### I9 – Maintenance endpoint
-- [ ] T-126-19 – Failing Maintenance tests (FR-126-08, FR-126-12, FR-126-14, S-126-11, S-126-12, S-126-17, S-126-21).  
+- [x] T-126-19 – Failing Maintenance tests (FR-126-08, FR-126-12, FR-126-14, S-126-11, S-126-12, S-126-17, S-126-21).  
   _Intent:_ `tests/Feature_v2/Maintenance/ResizeOriginalsTest.php`: `GET` counts only eligible originals above a non-zero limit (portable long/short side); `POST` dispatches at most `maintenance_processing_limit` jobs (`Queue::fake()`) without `then_upload_to_s3`; either setting off, both limits 0, no licence or `features.v8` off → 0 and nothing dispatched; guest 401, non-admin 403.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsTest` (red)
 
-- [ ] T-126-20 – `OversizedOriginalsQuery`, `Admin\Maintenance\ResizeOriginals`, routes (FR-126-08).  
+- [x] T-126-20 – `OversizedOriginalsQuery`, `Admin\Maintenance\ResizeOriginals`, routes (FR-126-08).  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalsTest`, `make phpstan`
 
 ### I10 – Artisan command

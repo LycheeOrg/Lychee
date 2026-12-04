@@ -1,0 +1,73 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+namespace App\Actions\Photo\ResizeOriginal;
+
+use App\Enum\SizeVariantType;
+use App\Image\ResizableFormats;
+use App\Models\Builders\PhotoBuilder;
+use App\Models\Photo;
+use Illuminate\Database\Query\Builder as BaseBuilder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Existing photos whose original exceeds the auto-resize limits
+ * (Feature 126, FR-126-08, FR-126-09).
+ *
+ * Same eligibility as {@see Eligibility} as far as the database tells:
+ * resizable MIME types, not a 360° photo. Symbolic links are invisible here;
+ * the job skips them.
+ */
+class OversizedOriginalsQuery
+{
+	// Portable on MySQL, PostgreSQL and SQLite (no GREATEST/LEAST).
+	private const LONG_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.width ELSE size_variants.height END';
+	private const SHORT_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.height ELSE size_variants.width END';
+
+	public function __construct(
+		private readonly ResizableFormats $formats,
+	) {
+	}
+
+	/**
+	 * Oldest first (by id), so batches progress through the library.
+	 *
+	 * @return PhotoBuilder<Photo>
+	 */
+	public function query(ResizeSettings $settings): PhotoBuilder
+	{
+		return Photo::query()
+			->whereIn('photos.mime_type', $this->formats->mimeTypes())
+			->where(fn ($q) => $q->whereNull('photos.is_360')->orWhere('photos.is_360', '=', false))
+			->whereExists(fn (BaseBuilder $q) => $q
+				->select(DB::raw(1))
+				->from('size_variants')
+				->whereColumn('size_variants.photo_id', '=', 'photos.id')
+				->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)
+				->where(fn (BaseBuilder $limits) => self::aboveLimits($limits, $settings)))
+			->orderBy('photos.id');
+	}
+
+	/**
+	 * Long side above a non-zero long limit, or short side above a non-zero short limit.
+	 */
+	private static function aboveLimits(BaseBuilder $query, ResizeSettings $settings): void
+	{
+		if ($settings->max_long_edge <= 0 && $settings->max_short_edge <= 0) {
+			$query->whereRaw('1 = 0');
+
+			return;
+		}
+		if ($settings->max_long_edge > 0) {
+			$query->orWhereRaw(self::LONG_SIDE . ' > ?', [$settings->max_long_edge]);
+		}
+		if ($settings->max_short_edge > 0) {
+			$query->orWhereRaw(self::SHORT_SIDE . ' > ?', [$settings->max_short_edge]);
+		}
+	}
+}
