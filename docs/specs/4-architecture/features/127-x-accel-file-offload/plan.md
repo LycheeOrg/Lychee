@@ -158,7 +158,34 @@ location /_lychee_files/ {
 Outcome: per-segment `rawurlencode` works on both servers, no new question. FR-127-06, ADR-127-01 and FR-102-04 narrowed: Caddy keeps Lychee's `ETag`, nginx replaces it.
 
 ## Docker Results (I6, I7)
-_To be filled by T-127-13 and T-127-15 (including NFR-127-01 numbers)._
+
+### FrankenPHP image (T-127-13, 2026-12-04)
+`docker build -t lychee-xaccel:test .`, run with SQLite (`DB_CONNECTION=sqlite`), a mounted uploads folder and the flag unset. Protected files reached through `/image/{encrypted path}` (`secure_image_link_enabled` set in the database, path encrypted with the container's `APP_KEY`).
+
+| Check | Result |
+|-------|--------|
+| Entrypoint default (S-127-14) | flag unset → log `X_ACCEL_REDIRECT_ENABLED=true`, `config:show features.x-accel-redirect` → `true`; `-e X_ACCEL_REDIRECT_ENABLED=false` kept (`false` in the log) |
+| Caddyfile in use (FR-127-07) | `frankenphp run -c /app/docker/Caddyfile` |
+| `small.txt`, `with space.txt` (S-127-10) | `200`, bytes served, no `X-Accel-Redirect` |
+| 20 MB file | sha256 identical to the container's copy |
+| `Range: bytes=1000-1999` | `206`, `Content-Range: bytes 1000-1999/20971520`, bytes match |
+| `HEAD` | `200`, `Content-Length`, no body |
+| `If-None-Match` with the returned `ETag` | `304` (no PHP `ETag` on `/image`, so Caddy's) |
+| Broken payload | `403`, no header |
+| Direct `/_lychee_files/app/public/uploads/small.txt`, `/_lychee_files/etc/passwd` (S-127-12) | `404`, no content (before an admin exists: `307` to `/setup-admin`, no content either) |
+| `php artisan lychee:diagnostics` (S-127-15) | no X-Accel-Redirect entry |
+| Same image started with Octane's own Caddyfile (S-127-16 on a real server) | `200`, `Content-Length: 0`, `X-Accel-Redirect` leaked, empty body; Diagnostics: "the web server does not handle X-Accel-Redirect, offloaded files are sent empty." |
+
+NFR-127-01, `--workers=4`, 12 parallel `curl --limit-rate 500k` downloads of the 20 MB file, then 5 sequential `GET /up` after 3 s:
+
+| | `/up` before | `/up` during downloads |
+|-|--------------|------------------------|
+| Flag on | 4 ms | 6, 7, 6, 6, 10 ms |
+| Flag off | 5 ms | **13.9 s**, then 6, 5, 6, 9 ms |
+
+With the flag off the first `/up` waited behind the four streaming workers; on loopback the kernel socket buffers absorb most of each file, so the workers came free after ~17 s instead of the full 40 s a remote slow client would take.
+
+Not checked by hand: a ZIP download (S-127-13). The ZIP path (`StreamedResponse`) does not use `OffloadedFileResponse`; `ZipChunkedDownloadTest` stays green.
 
 ## Exit Criteria
 - All tasks `[x]`, every listed test class green, `make phpstan` and `php8.4 vendor/bin/phpstan` clean, php-cs-fixer applied.

@@ -87,17 +87,17 @@ _Last updated: 2026-12-04_
   - `make phpstan`
 
 ### I6 – FrankenPHP image
-- [ ] T-127-12 – `docker/Caddyfile`, `Dockerfile` CMD and entrypoint default (FR-127-07, FR-127-09).  
+- [x] T-127-12 – `docker/Caddyfile`, `Dockerfile` CMD and entrypoint default (FR-127-07, FR-127-09).  
   _Intent:_ Octane v2.26.0 stub + T-127-01 block; `--caddyfile=/app/docker/Caddyfile`; `export X_ACCEL_REDIRECT_ENABLED="${X_ACCEL_REDIRECT_ENABLED:-true}"` before any `artisan` call, echoed.  
   _Verification commands:_  
   - `sh -n docker/scripts/entrypoint.sh`
 
-- [ ] T-127-13 – Build and check the FrankenPHP image (S-127-10, S-127-12, S-127-13, S-127-14, S-127-15, NFR-127-01, NFR-127-02).  
+- [x] T-127-13 – Build and check the FrankenPHP image (S-127-10, S-127-12, S-127-13, S-127-14, S-127-15, NFR-127-01, NFR-127-02).  
   _Intent:_ Protected thumbnail and original bytes, no header, `206`, direct `/_lychee_files/...` → `404`, ZIP download, `false` kept, Diagnostics page clean, throttled-download measurement with and without the flag.  
   _Verification commands:_  
   - `docker build -t lychee-xaccel .`  
   - `curl -sD - …`  
-  _Notes:_ Record in plan.md "Docker Results".
+  _Notes:_ Recorded in plan.md "Docker Results". ZIP download not checked by hand (no `OffloadedFileResponse` on that path, `ZipChunkedDownloadTest` green).
 
 ### I7 – Legacy image
 - [ ] T-127-14 – Internal location in `docker/nginx.conf` (FR-127-08).  

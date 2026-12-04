@@ -10,6 +10,12 @@ source /usr/local/bin/00-conf-check.sh
 # Run environment validation
 source /usr/local/bin/01-validate-env.sh
 
+# Feature 127: both LycheeOrg images serve the internal location /_lychee_files/
+# (docker/Caddyfile, docker/nginx.conf), so protected files are handed to the
+# web server unless the operator set X_ACCEL_REDIRECT_ENABLED (false turns it off).
+export X_ACCEL_REDIRECT_ENABLED="${X_ACCEL_REDIRECT_ENABLED:-true}"
+echo "📦 X_ACCEL_REDIRECT_ENABLED=${X_ACCEL_REDIRECT_ENABLED}"
+
 # This is commended for now as FrankenPHP uses native env vars
 # And we are double checking that php also has access to them
 # If php is complaining, then we can re-enable this.
