@@ -15,6 +15,7 @@ use App\Http\Middleware\VerifyCsrfToken;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -143,6 +144,20 @@ Route::get('image/{path}', SecurePathController::class)
 		VerifyCsrfToken::class,
 	])
 	->middleware(ReadOnlyStartSession::class);
+
+// Probe file of the X-Accel-Redirect Diagnostics check (Feature 127,
+// FR-127-11): signed relative URL only, no session and no cookie.
+Route::get('x-accel-probe', XAccelProbeController::class)
+	->name('x-accel-probe')
+	->withoutMiddleware([
+		'installation:complete',
+		'admin_user:set',
+		AddQueuedCookiesToResponse::class,
+		StartSession::class,
+		ShareErrorsFromSession::class,
+		VerifyCsrfToken::class,
+	])
+	->middleware(ValidateSignature::relative());
 
 Route::get('/.well-known/appspecific/com.chrome.devtools.json', fn () => response()->noContent());
 

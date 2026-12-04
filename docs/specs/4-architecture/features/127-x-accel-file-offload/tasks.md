@@ -63,13 +63,13 @@ _Last updated: 2026-12-04_
   - `make phpstan`
 
 ### I4 – Probe route
-- [ ] T-127-08 – Failing `XAccelProbeTest` (FR-127-11, S-127-20).  
+- [x] T-127-08 – Failing `XAccelProbeTest` (FR-127-11, S-127-20).  
   _Intent:_ Signed relative URL → bytes (flag off) or header (flag on); missing, tampered or expired signature → `403`. Base class `BaseApiWithDataTest` (Feature_v2).  
   _Verification commands:_  
   - `php artisan test --filter=XAccelProbeTest` (red)
 
-- [ ] T-127-09 – Probe file, controller and route (FR-127-11).  
-  _Intent:_ `resources/x-accel-probe.txt`, `XAccelProbeController`, route `x-accel-probe` in `routes/web_v2.php` with `signed:relative` and the `image/{path}` middleware exemptions.  
+- [x] T-127-09 – Probe file, controller and route (FR-127-11).  
+  _Intent:_ `resources/x-accel-probe.txt`, `XAccelProbeController`, route `x-accel-probe` in `routes/web_v2.php` with `ValidateSignature::relative()` (no `signed` alias in the kernel) and the `image/{path}` middleware exemptions, without `ReadOnlyStartSession`.  
   _Verification commands:_  
   - `php artisan test --filter=XAccelProbeTest`  
   - `make phpstan`
