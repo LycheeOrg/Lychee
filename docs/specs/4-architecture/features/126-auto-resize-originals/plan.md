@@ -46,7 +46,7 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 ## Increment Map
 
 1. **I1 – Settings and translations** (FR-126-11, FR-126-12, FR-126-13, FR-126-14, S-126-20, S-126-21)
-   - _Steps:_ migration `2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys, `level` 1, `is_expert`, `required_keys`, order after `keep_original_untouched`); a second migration extends the details of `keep_original_untouched` (down restores the old text). Add the five keys to `ConfigIntegrity::SE_FIELDS` and `SettingsController::V8_CONFIGS`, settings listing test first (`AutoResizeSettingsTest`). Descriptions and details in `lang/*/all_settings.php` (en written, other locales translated).
+   - _Steps:_ migration `2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys, `level` 1, `is_expert`, `required_keys`, orders 42–46 after the embed-metadata settings); a second migration extends the details of `keep_original_untouched` (down restores the old text). Add the five keys to `ConfigIntegrity::SE_FIELDS` and `SettingsController::V8_CONFIGS`, settings listing test first (`AutoResizeSettingsTest`). Descriptions and details in `lang/*/all_settings.php` (en written, other locales translated).
    - _Commands:_ migration up/down on the SQLite test DB, `php artisan test --filter=AutoResizeSettingsTest`, `php -l` on the lang files, `php artisan test --filter=LangTest`, `make phpstan`.
    - _Exit:_ keys present with the right level and dependencies; rollback clean.
 2. **I2 – Pure helpers** (FR-126-02, FR-126-12, S-126-02, S-126-04, S-126-07)

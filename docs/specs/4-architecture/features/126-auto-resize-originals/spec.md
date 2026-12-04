@@ -48,7 +48,7 @@ Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, 
 | `auto_resize_original_update_checksum` | bool | `0` | Update the stored checksum after resizing. | `auto_resize_original_enabled` |
 | `auto_resize_original_existing_enabled` | bool | `0` | Allow resizing photos already in the library (Maintenance page and command). | `auto_resize_original_enabled` |
 
-All five: category `Image Processing`, placed right after `keep_original_untouched`, `is_expert` true, `level` 1 and listed in `ConfigIntegrity::SE_FIELDS` (Q-126-10 B), listed in `SettingsController::V8_CONFIGS` (FR-126-14). The type `int` accepts 0 ("positive integer or 0").
+All five: category `Image Processing`, orders 42–46 right after the embed-metadata settings (which also rewrite originals; the slots after `keep_original_untouched` hold only three keys), `is_expert` true, `level` 1 and listed in `ConfigIntegrity::SE_FIELDS` (Q-126-10 B), listed in `SettingsController::V8_CONFIGS` (FR-126-14). The type `int` accepts 0 ("positive integer or 0").
 
 Details texts (drafts, final wording in the translation task):
 - `auto_resize_original_enabled`: "⚠ Rewrites the original file of every new photo larger than the limits below. **The full-size file is not kept and cannot be restored.** This also applies when "Keep original image untouched" is on. Videos, PDFs, RAW files, GIFs, 360° photos and photos imported as symbolic links are never resized. With the GD library, EXIF data is kept only when exiftool is available."

@@ -13,15 +13,15 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 ## Checklist
 
 ### I1 – Settings and translations
-- [ ] T-126-01 – Config migrations, SE protection and v8-only listing (FR-126-11, FR-126-12, FR-126-13, FR-126-14, S-126-20, S-126-21).  
-  _Intent:_ `database/migrations/2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys of the spec's Settings table: category `Image Processing`, `level` 1, `is_expert` true, `required_keys` = `auto_resize_original_enabled` on the four dependent keys, `order` after `keep_original_untouched`). `2026_12_04_000002_extend_keep_original_untouched_details.php`: up sets the warning of FR-126-11, down restores "In case of auto rotation, the original image will be kept untouched.". Add the five keys to `ConfigIntegrity::SE_FIELDS` and to `SettingsController::V8_CONFIGS`. Test first: `tests/Feature_v3/Settings/AutoResizeSettingsTest.php` (model: `FrameOverlaySettingsTest`): `features.v8` off → none of the five keys in `GET /api/v2/Settings`; on with `requireSe()` → all five listed, the four dependent ones with `required_keys` = `[auto_resize_original_enabled]`; the five keys are all in `V8_CONFIGS`. No migration test (owner rule).  
+- [x] T-126-01 – Config migrations, SE protection and v8-only listing (FR-126-11, FR-126-12, FR-126-13, FR-126-14, S-126-20, S-126-21).  
+  _Intent:_ `database/migrations/2026_12_04_000001_add_auto_resize_original_configs.php` (`BaseConfigMigration`, five keys of the spec's Settings table: category `Image Processing`, `level` 1, `is_expert` true, `required_keys` = `auto_resize_original_enabled` on the four dependent keys, `order` 42–46, after the embed-metadata settings). `2026_12_04_000002_extend_keep_original_untouched_details.php`: up sets the warning of FR-126-11, down restores "In case of auto rotation, the original image will be kept untouched.". Add the five keys to `ConfigIntegrity::SE_FIELDS` and to `SettingsController::V8_CONFIGS`. Test first: `tests/Feature_v3/Settings/AutoResizeSettingsTest.php` (model: `FrameOverlaySettingsTest`): `features.v8` off → none of the five keys in `GET /api/v2/Settings`; on with `requireSe()` → all five listed, the four dependent ones with `required_keys` = `[auto_resize_original_enabled]`; the five keys are all in `V8_CONFIGS`. No migration test (owner rule).  
   _Verification commands:_  
   - on the SQLite test database only (the dev `.env` is MySQL): `DB_CONNECTION=sqlite DB_DATABASE=$PWD/database/database.sqlite php artisan migrate --force`, then `… migrate:rollback --step=2 --force`, then `… migrate --force` again  
   - `php artisan test --filter=AutoResizeSettingsTest`  
   - `make phpstan`  
   - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed files>`
 
-- [ ] T-126-02 – Settings texts in every locale (FR-126-11, FR-126-13).  
+- [x] T-126-02 – Settings texts in every locale (FR-126-11, FR-126-13).  
   _Intent:_ descriptions and details of the five keys, and the extended `keep_original_untouched` details, in `lang/*/all_settings.php` (24 locales; English written from the spec drafts, others translated).  
   _Verification commands:_  
   - `php -l` on each changed lang file (never php-cs-fixer on lang files)  

@@ -234,6 +234,12 @@ class SettingsController extends Controller
 		'mod_frame_info_background_color',
 		'mod_frame_info_background_opacity',
 		'mod_frame_info_opacity',
+		// Feature 126: auto-resize of originals (FR-126-14)
+		'auto_resize_original_enabled',
+		'auto_resize_original_max_long_edge',
+		'auto_resize_original_max_short_edge',
+		'auto_resize_original_update_checksum',
+		'auto_resize_original_existing_enabled',
 	];
 
 	/**
