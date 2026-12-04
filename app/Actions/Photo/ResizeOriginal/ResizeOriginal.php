@@ -8,25 +8,30 @@
 
 namespace App\Actions\Photo\ResizeOriginal;
 
+use App\Actions\SizeVariant\Delete as DeleteSizeVariants;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\DTO\CreateSizeVariantFlags;
 use App\DTO\ImageDimension;
 use App\Enum\ResizeSkipReason;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
+use App\Events\PhotoSaved;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryLocalFile;
 use App\Image\Handlers\ImageHandler;
 use App\Image\ResizeTarget;
+use App\Image\SizeVariantDimensionHelpers;
 use App\Image\StreamStat;
+use App\Image\Watermarker;
 use App\Metadata\TagCopier;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Scales the original of a photo down to the auto-resize limits
@@ -41,10 +46,23 @@ use Illuminate\Support\Facades\Log;
  */
 class ResizeOriginal
 {
+	/**
+	 * Variants made from the original; placeholder and RAW are never touched.
+	 */
+	private const GENERATED = [
+		SizeVariantType::MEDIUM2X,
+		SizeVariantType::MEDIUM,
+		SizeVariantType::SMALL2X,
+		SizeVariantType::SMALL,
+		SizeVariantType::THUMB2X,
+		SizeVariantType::THUMB,
+	];
+
 	public function __construct(
 		private readonly Eligibility $eligibility,
 		private readonly ConfigManager $config_manager,
 		private readonly TagCopier $tag_copier,
+		private readonly SizeVariantDimensionHelpers $dimension_helpers,
 	) {
 	}
 
@@ -87,10 +105,12 @@ class ResizeOriginal
 			$new_file->close();
 			$resized->close();
 
+			$old_watermarked = $original->short_path_watermarked;
 			self::commit($photo, $original, $new_file, $dimension, $stat, $settings);
 			// From here on the new file belongs to the row.
 			$new_file = null;
 			self::deleteQuietly($old_file);
+			$this->afterResize($photo, $original, $dimension, $old_watermarked);
 
 			return ResizeOutcome::resized($dimension);
 		} catch (\Throwable $e) {
@@ -106,6 +126,61 @@ class ResizeOriginal
 			if ($source_copy !== null) {
 				self::deleteQuietly($source_copy);
 			}
+		}
+	}
+
+	/**
+	 * Steps after the commit; each one logs and continues on failure:
+	 * the resize itself is done.
+	 */
+	private function afterResize(Photo $photo, SizeVariant $original, ImageDimension $dimension, ?string $old_watermarked): void
+	{
+		self::attempt('prune the size variants', fn () => $this->pruneVariants($photo, $dimension));
+		self::attempt('remake the watermarked original', fn () => self::rewatermark($original, $old_watermarked));
+		// Album sizes (RecomputeAlbumSizeJob) and listing caches follow the new file (FR-126-07).
+		self::attempt('announce the photo change', fn () => PhotoSaved::dispatch([$photo->id]));
+	}
+
+	/**
+	 * Deletes the variants a fresh upload of the resized file would not have
+	 * produced (FR-126-04, Q-126-01 A), with their files and watermarked copies.
+	 */
+	private function pruneVariants(Photo $photo, ImageDimension $dimension): void
+	{
+		$ids = [];
+		foreach (self::GENERATED as $type) {
+			$variant = $photo->size_variants->getSizeVariant($type);
+			$max_dim = $this->dimension_helpers->getMaxDimensions($type);
+			if ($variant !== null && !$this->dimension_helpers->isLargeEnough($dimension, $max_dim, $type)) {
+				$ids[] = $variant->id;
+			}
+		}
+
+		if (count($ids) > 0) {
+			new DeleteSizeVariants()->do($ids);
+			$photo->load('size_variants');
+		}
+	}
+
+	/**
+	 * Replaces the watermarked copy of the original, when it had one (FR-126-05).
+	 */
+	private static function rewatermark(SizeVariant $original, ?string $old_watermarked): void
+	{
+		if ($old_watermarked === null) {
+			return;
+		}
+
+		Storage::disk(($original->storage_disk ?? StorageDiskType::LOCAL)->value)->delete($old_watermarked);
+		resolve(Watermarker::class)->do($original);
+	}
+
+	private static function attempt(string $step, \Closure $callback): void
+	{
+		try {
+			$callback();
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Auto-resize could not ' . $step . '.', ['exception' => $e]);
 		}
 	}
 
@@ -176,6 +251,8 @@ class ResizeOriginal
 			$original->height = $dimension->height;
 			$original->ratio = $dimension->getRatio();
 			$original->filesize = $stat->bytes;
+			// The old watermarked copy shows the old image: remade after the commit.
+			$original->short_path_watermarked = null;
 			$original->save();
 
 			// `original_checksum` stays the fingerprint of the upload (Q-126-06 A).

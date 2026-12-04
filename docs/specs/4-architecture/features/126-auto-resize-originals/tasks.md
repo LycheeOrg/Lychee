@@ -71,12 +71,12 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Verification commands:_ `php artisan test --filter=ResizeOriginalMetadataTest`, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
 ### I6 – After the resize
-- [ ] T-126-13 – Failing tests: variants, watermark, album sizes (FR-126-04, FR-126-05, FR-126-07, S-126-06, S-126-10).  
+- [x] T-126-13 – Failing tests: variants, watermark, album sizes (FR-126-04, FR-126-05, FR-126-07, S-126-06, S-126-10).  
   _Intent:_ `tests/ImageProcessing/Photo/ResizeOriginalVariantsTest.php`: variants rejected by `isLargeEnough()` for the new size are deleted with their files, the others, the placeholder and `RAW` stay; `RecomputeAlbumSizeJob` dispatched for each album of the photo (`Queue::fake()` in that test only). `ResizeOriginalWatermarkTest.php` (setup as `PhotoUploadWithWatermarkTest`): old watermarked original file gone, new one made from the resized original; watermark disabled → old copy deleted, none made.  
   _Verification commands:_ `php artisan test --filter=ResizeOriginalVariantsTest`, `php artisan test --filter=ResizeOriginalWatermarkTest` (red)
 
-- [ ] T-126-14 – Pruning, watermark and album sizes in the action (FR-126-04, FR-126-05, FR-126-07).  
-  _Intent:_ pruning through `App\Actions\SizeVariant\Delete`; `Watermarker::do()` on the new original; `RecomputeAlbumSizeJob` per album. Each step logs and continues on failure.  
+- [x] T-126-14 – Pruning, watermark and album sizes in the action (FR-126-04, FR-126-05, FR-126-07).  
+  _Intent:_ pruning through `App\Actions\SizeVariant\Delete`; `Watermarker::do()` on the new original; `PhotoSaved` for the photo (its listeners dispatch `RecomputeAlbumSizeJob` per album and clear the listing caches). Each step logs and continues on failure.  
   _Verification commands:_ both classes above, `php artisan test --filter=ResizeOriginalTest`, `make phpstan`
 
 ### I7 – Job

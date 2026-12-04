@@ -113,11 +113,12 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 		Configs::set('imagick', false);
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		Configs::set('has_exiftool', 0);
-		Log::shouldReceive('channel')->with('jobs')->andReturnSelf();
-		Log::shouldReceive('warning')->once()->withArgs(fn (string $message) => str_contains($message, 'metadata'));
+		Log::spy();
+		Log::shouldReceive('channel')->andReturnSelf();
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
 
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message) => str_contains($message, 'dropped the metadata'))->once();
 		self::assertArrayNotHasKey('exif:Make', $this->exifOfOriginal($photo));
 	}
 
@@ -125,10 +126,12 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 	{
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		Configs::set('exiftool_path', '/bin/false');
-		Log::shouldReceive('channel')->with('jobs')->andReturnSelf();
-		Log::shouldReceive('warning')->once()->withArgs(fn (string $message) => str_contains($message, 'exiftool'));
+		Log::spy();
+		Log::shouldReceive('channel')->andReturnSelf();
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message) => str_contains($message, 'exiftool could not copy'))->once();
 
 		self::assertSame(200, $photo->fresh('size_variants')->size_variants->getOriginal()->width);
 	}
