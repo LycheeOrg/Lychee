@@ -4,6 +4,7 @@
 - **Date:** 2026-10-21
 - **Related features/specs:** Feature 102 (docs/specs/4-architecture/features/102-asset-endpoint-speedup/spec.md), Feature 056 (docs/specs/4-architecture/features/056-api-v3-asset-retrieval/spec.md)
 - **Related open questions:** Q-102-04
+- **Amended by:** ADR-121-02 (Feature 121). Direct URLs are per photo, not only per viewer: a photo protected for the viewer gets `null` (FR-121-05). The "no temporary link required" test of rule 2 is `TemporaryLinkSigner::isRequiredFor()`, the rule `/Asset` and `/image` check (FR-121-06). On v8, `image/{path}` is served by the decrypt-only `SecurePathController`, which checks the `X-Mac`/`x-mac` code (FR-121-07).
 
 ## Context
 

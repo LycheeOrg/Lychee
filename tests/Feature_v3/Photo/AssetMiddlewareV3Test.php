@@ -117,7 +117,9 @@ class AssetMiddlewareV3Test extends BaseApiWithDataTest
 	{
 		Configs::set('temporary_image_link_enabled', '1');
 		$url = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id])->json('photos.0.size_variants.medium.url');
-		self::assertStringContainsString('/image/medium/', $url);
+		// v8: encrypted path and the temporary-link code (Feature 121, FR-121-06).
+		self::assertStringContainsString('/image/', $url);
+		self::assertStringContainsString('x-mac=', $url);
 		session()->setPreviousUrl(self::PREVIOUS_URL);
 
 		$response = $this->get($url);

@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\GalleryConfigs;
 
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Enum\LandingAnimationPreset;
 use App\Enum\LandingBackgroundModeType;
 use App\Enum\LandingCtaPosition;
@@ -25,6 +26,7 @@ use App\Models\LandingLink;
 use App\Models\Photo;
 use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use LycheeVerify\Verify;
 use Spatie\LaravelData\Data;
@@ -199,7 +201,7 @@ class LandingPageResource extends Data
 			->limit($count)
 			->get();
 
-		return $albums->map(fn (Album $album) => new LandingFeaturedContentResource($album))->all();
+		return $this->featuredResources($albums->all());
 	}
 
 	/**
@@ -213,7 +215,7 @@ class LandingPageResource extends Data
 	{
 		$items = LandingFeaturedItem::query()->enabled()->orderBy('sort_order')->get();
 
-		$resolved = [];
+		$models = [];
 		foreach ($items as $item) {
 			$model = match ($item->item_type) {
 				LandingFeaturedItemType::PHOTO => Photo::query()->with('size_variants')->find($item->item_id),
@@ -221,11 +223,45 @@ class LandingPageResource extends Data
 			};
 
 			if ($model !== null) {
-				$resolved[] = new LandingFeaturedContentResource($model);
+				$models[] = $model;
 			}
 		}
 
-		return $resolved;
+		return $this->featuredResources($models);
+	}
+
+	/**
+	 * One protection decision for every featured item (Feature 121, FR-121-08 C4).
+	 *
+	 * @param array<int,Photo|Album> $items
+	 *
+	 * @return LandingFeaturedContentResource[]
+	 */
+	private function featuredResources(array $items): array
+	{
+		$display_photos = array_map(fn (Photo|Album $item): ?Photo => LandingFeaturedContentResource::displayPhotoOf($item), $items);
+		$is_protected = resolve(ResolveProtectedPhotos::class)->do(
+			collect($display_photos)->filter(fn (?Photo $photo): bool => $photo !== null)->values(),
+			Auth::user(),
+		);
+
+		return array_map(
+			fn (Photo|Album $item, ?Photo $photo): LandingFeaturedContentResource => new LandingFeaturedContentResource($item, $photo, $is_protected[$photo->id ?? ''] ?? true),
+			$items,
+			$display_photos,
+		);
+	}
+
+	/**
+	 * Medium, else original (the display file of a photo without medium, so
+	 * never protected). On v8, a photo protected for the visitor hides its
+	 * path (Feature 121, FR-121-08 C4).
+	 */
+	private function displayUrlOf(Photo $photo): string
+	{
+		$is_protected = resolve(ResolveProtectedPhotos::class)->isProtected($photo, Auth::user());
+
+		return $photo->size_variants->getMedium()?->urlFor($is_protected) ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
 	}
 
 	/**
@@ -290,7 +326,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $this->displayUrlOf($photo);
 	}
 
 	/**
@@ -312,7 +348,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $this->displayUrlOf($photo);
 	}
 
 	/**
@@ -352,7 +388,7 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $this->displayUrlOf($photo);
 	}
 
 	/**
@@ -390,6 +426,6 @@ class LandingPageResource extends Data
 			return self::FALLBACK_IMAGE;
 		}
 
-		return $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()->url ?? self::FALLBACK_IMAGE;
+		return $this->displayUrlOf($photo);
 	}
 }

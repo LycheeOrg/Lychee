@@ -17,6 +17,7 @@ use App\Exceptions\InvalidPropertyException;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use App\Services\ThumbProtection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -25,22 +26,44 @@ class Thumb
 {
 	public string $id;
 	public string $mime_type;
-	public ?string $thumbUrl;
-	public ?string $thumb2xUrl;
 	public ?string $placeholderUrl;
+	/** Owner of the cover photo, `null` when the row was read without it. */
+	public ?int $owner_id;
+	/** Whether the cover photo has a medium: part of the protected predicate. */
+	public bool $has_medium;
 
-	protected function __construct(string $id, string $mime_type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
-	{
+	/**
+	 * On v8 the path stays hidden unless {@see ThumbProtection} decided the
+	 * cover is not protected for this viewer (Feature 121, FR-121-08 C2).
+	 */
+	public ?string $thumbUrl {
+		get => $this->thumb_variant->urlFor(resolve(ThumbProtection::class)->isProtected($this->id));
+	}
+
+	public ?string $thumb2xUrl {
+		get => $this->thumb2x_variant?->urlFor(resolve(ThumbProtection::class)->isProtected($this->id));
+	}
+
+	protected function __construct(
+		string $id,
+		string $mime_type,
+		private readonly SizeVariant $thumb_variant,
+		private readonly ?SizeVariant $thumb2x_variant,
+		?string $placeholder_url,
+		?int $owner_id,
+		bool $has_medium,
+	) {
 		$this->id = $id;
 		$this->mime_type = $mime_type;
-		$this->thumbUrl = $thumb_url;
-		$this->thumb2xUrl = $thumb2x_url;
 		$this->placeholderUrl = $placeholder_url;
+		$this->owner_id = $owner_id;
+		$this->has_medium = $has_medium;
 	}
 
 	/**
 	 * Restricts the given relation for size variants such that only the
-	 * necessary variants for a thumbnail are selected.
+	 * necessary variants for a thumbnail are selected, plus `medium`, whose
+	 * presence the protected predicate needs (Feature 121).
 	 *
 	 * @param HasMany<SizeVariant,Photo> $relation
 	 *
@@ -48,7 +71,7 @@ class Thumb
 	 */
 	public static function sizeVariantsFilter(HasMany $relation): HasMany
 	{
-		$sv_album_thumbs = [SizeVariantType::SMALL, SizeVariantType::SMALL2X, SizeVariantType::THUMB, SizeVariantType::THUMB2X, SizeVariantType::PLACEHOLDER];
+		$sv_album_thumbs = [SizeVariantType::SMALL, SizeVariantType::SMALL2X, SizeVariantType::THUMB, SizeVariantType::THUMB2X, SizeVariantType::PLACEHOLDER, SizeVariantType::MEDIUM];
 
 		return $relation->whereIn('type', $sv_album_thumbs);
 	}
@@ -81,7 +104,7 @@ class Thumb
 				->applyOrdering();
 
 			/** @var Photo|null $cover */
-			$cover = $photo_queryable->select(['photos.id', 'photos.mime_type'])->first();
+			$cover = $photo_queryable->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])->first();
 
 			return self::createFromPhoto($cover);
 			// @codeCoverageIgnoreStart
@@ -118,7 +141,7 @@ class Thumb
 			$cover = $photo_queryable
 				->withOnly(['size_variants' => (fn ($r) => self::sizeVariantsFilter($r))])
 				->inRandomOrder()
-				->select(['photos.id', 'photos.mime_type'])
+				->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])
 				->first();
 
 			return self::createFromPhoto($cover);
@@ -160,12 +183,18 @@ class Thumb
 			: null;
 		// @codeCoverageIgnoreEnd
 
+		// Read without the strict-mode guard: a row selected without
+		// `owner_id` counts as not owned (deny by default).
+		$owner_id = $photo->getAttributes()['owner_id'] ?? null;
+
 		return new self(
 			$photo->id,
 			$photo->mime_type,
-			$thumb->url,
-			$thumb2x?->url,
+			$thumb,
+			$thumb2x,
 			$placeholder?->url,
+			$owner_id === null ? null : (int) $owner_id,
+			$photo->size_variants->hasMedium(),
 		);
 	}
 }

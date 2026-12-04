@@ -31,6 +31,7 @@ use App\Services\Cache\TransactionSafeDatabaseStore;
 use App\Services\MoneyService;
 use App\Services\OwnedPhotoCheck;
 use App\Services\Telemetry\TraceService;
+use App\Services\ThumbProtection;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
@@ -200,6 +201,8 @@ class AppServiceProvider extends ServiceProvider
 		$this->app->scoped(AlbumFactory::class);
 		$this->app->scoped(MoneyService::class);
 		$this->app->scoped(OwnedPhotoCheck::class);
+		// Per-request decisions on album covers (Feature 121, FR-121-08 C2).
+		$this->app->scoped(ThumbProtection::class);
 	}
 
 	/**

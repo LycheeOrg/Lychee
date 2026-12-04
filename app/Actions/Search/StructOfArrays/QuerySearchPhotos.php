@@ -9,6 +9,7 @@
 namespace App\Actions\Search\StructOfArrays;
 
 use App\Actions\Photo\StructOfArrays\JoinsRatioSizeVariants;
+use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\Assets\DbBool;
 use App\DTO\PhotoSortingCriterion;
 use App\DTO\Search\SearchToken;
@@ -53,6 +54,7 @@ class QuerySearchPhotos
 		private readonly SearchPhotoSource $source,
 		private readonly ConfigManager $config_manager,
 		private readonly FileExtensionService $file_extension_service,
+		private readonly ResolvesPhotoGrants $resolve_photo_grants,
 	) {
 	}
 
@@ -135,8 +137,12 @@ class QuerySearchPhotos
 		$photo_ids = $rows->pluck('id')->all();
 		$album_ids_by_photo_id = $this->source->resolveAlbumIds($photo_ids, $origin, $user);
 
+		// The live flag follows the live video: full-photo access only (Feature 121, FR-121-02).
+		$live_ids = $this->resolve_photo_grants->liveVideoIds($rows, $user);
+
 		return $this->buildResource(
 			$rows,
+			$live_ids,
 			$album_ids_by_photo_id,
 			$is_truncated,
 			$can_read_ratings,
@@ -182,10 +188,12 @@ class QuerySearchPhotos
 
 	/**
 	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows
+	 * @param array<string,true>                            $live_ids              rows whose live flag the viewer receives
 	 * @param array<string,string>                          $album_ids_by_photo_id
 	 */
 	private function buildResource(
 		\Illuminate\Support\Collection $rows,
+		array $live_ids,
 		array $album_ids_by_photo_id,
 		bool $is_truncated,
 		bool $can_read_ratings,
@@ -234,7 +242,7 @@ class QuerySearchPhotos
 			$is_validateds[] = DbBool::parse($row->is_validated);
 			$is_videos[] = $is_video;
 			$is_raws[] = !$is_photo && !$is_video;
-			$is_live_photos[] = $row->live_photo_short_path !== null && $row->live_photo_short_path !== '';
+			$is_live_photos[] = isset($live_ids[$row->id]);
 			$is_360s[] = DbBool::parse($row->is_360);
 			$taken_ats[] = $row->taken_at;
 			$created_ats[] = $row->created_at;

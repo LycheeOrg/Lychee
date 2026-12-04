@@ -74,7 +74,8 @@ class PhotoResource extends Data
 		$this->license = $photo->license;
 		$this->live_photo_checksum = $photo->live_photo_checksum;
 		$this->live_photo_content_id = $photo->live_photo_content_id;
-		$this->live_photo_url = $photo->live_photo_url;
+		// The live video is part of the original: only for full-photo access (Feature 121, FR-121-01, ADR-121-01).
+		$this->live_photo_url = $should_downgrade_size_variants ? null : $photo->live_photo_url;
 		$this->original_checksum = $photo->original_checksum;
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade_size_variants);
 		$this->tags = $photo->tags->map(fn ($tag) => new PhotoTagResource($tag->id, $tag->name))->all();
@@ -94,7 +95,7 @@ class PhotoResource extends Data
 		$this->owner_id = $is_smart_album ? $photo->owner_id : Optional::create();
 		$include_exif_data = request()->configs()->getValueAsBool('display_exif_data');
 		$this->preformatted = new PreformattedPhotoData($photo, $include_exif_data, $this->size_variants->original);
-		$this->precomputed = new PreComputedPhotoData($photo, $include_exif_data);
+		$this->precomputed = new PreComputedPhotoData($photo, $include_exif_data, $this->live_photo_url !== null);
 		$this->palette = ColourPaletteResource::fromModel($photo->palette);
 		$this->panorama = PanoramaResource::fromPhoto($photo);
 

@@ -8,12 +8,15 @@
 
 namespace App\Http\Resources\Shop;
 
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Enum\OmnipayProviderType;
 use App\Enum\PaymentStatusType;
 use App\Enum\SizeVariantType;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Services\MoneyService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -66,6 +69,8 @@ class OrderResource extends Data
 				SizeVariantType::THUMB,
 				SizeVariantType::THUMB2X,
 				SizeVariantType::PLACEHOLDER,
+				// Presence only, for the protected predicate (Feature 121).
+				SizeVariantType::MEDIUM,
 			]),
 		]);
 		if ($order->status === PaymentStatusType::CLOSED) {
@@ -84,7 +89,7 @@ class OrderResource extends Data
 			created_at: $order->created_at?->toIso8601String(),
 			updated_at: $order->updated_at?->toIso8601String(),
 			comment: $order->comment,
-			items: $order->relationLoaded('items') ? OrderItemResource::collect($order->items) : null,
+			items: $order->relationLoaded('items') ? self::itemResources($order) : null,
 			can_process_payment: $order->relationLoaded('items') ? $order->canProcessPayment() : false, // only if items are loaded we are able to check this.
 			shipping_street_name: $order->shipping_street_name,
 			shipping_street_number: $order->shipping_street_number,
@@ -93,5 +98,18 @@ class OrderResource extends Data
 			shipping_post_code: $order->shipping_post_code,
 			shipping_country: $order->shipping_country,
 		);
+	}
+
+	/**
+	 * One protection decision for the photos of every item (Feature 121, FR-121-08 C8).
+	 *
+	 * @return Collection<int,OrderItemResource>
+	 */
+	private static function itemResources(Order $order): Collection
+	{
+		$photos = $order->items->map(fn (OrderItem $item) => $item->photo)->filter(fn ($photo): bool => $photo !== null)->values();
+		$is_protected = resolve(ResolveProtectedPhotos::class)->do($photos, Auth::user());
+
+		return $order->items->map(fn (OrderItem $item): OrderItemResource => OrderItemResource::fromModel($item, $is_protected[$item->photo_id ?? ''] ?? true))->values();
 	}
 }

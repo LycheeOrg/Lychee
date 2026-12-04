@@ -30,6 +30,11 @@ use App\Services\Image\FileExtensionService;
  */
 class DetectAndStoreRaw extends AbstractInitPipe
 {
+	public function __construct(
+		private readonly RawToJpeg $raw_to_jpeg,
+	) {
+	}
+
 	/**
 	 * @param InitDTO                           $state
 	 * @param \Closure(InitDTO $state): InitDTO $next
@@ -50,8 +55,7 @@ class DetectAndStoreRaw extends AbstractInitPipe
 
 		// Try to convert the RAW file to JPEG
 		try {
-			$raw_to_jpeg = resolve(RawToJpeg::class);
-			$jpeg_file = $raw_to_jpeg->handle($state->source_file);
+			$jpeg_file = $this->raw_to_jpeg->handle($state->source_file);
 
 			// Stash the original file for CreateRawSizeVariant to pick up later
 			$state->raw_source_file = $state->source_file;

@@ -83,6 +83,9 @@ class ResultsResource extends Data
 		$should_downgrade = resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)
 			->downgradeMap(collect($photos->items()), $user);
 
+		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
+		resolve(\App\Services\ThumbProtection::class)->decideForAlbums($user, $albums);
+
 		/** @disregard Undefined method through() (stupid intelephense) */ return new self(
 			albums: ThumbAlbumResource::collect($albums),
 			/** @phpstan-ignore method.notFound (this methods exists, it's in the doc...) */

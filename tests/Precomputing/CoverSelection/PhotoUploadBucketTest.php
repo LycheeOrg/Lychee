@@ -9,7 +9,6 @@
 namespace Tests\Precomputing\CoverSelection;
 
 use App\Actions\Photo\MoveOrDuplicate;
-use App\Actions\Shop\PurchasableService;
 use App\DTO\PhotoSortingCriterion;
 use App\Enum\ColumnSortingType;
 use App\Enum\OrderSortingType;
@@ -44,7 +43,7 @@ class PhotoUploadBucketTest extends BasePrecomputingTest
 
 		$photo = Photo::factory()->owned_by($user)->create(['created_at' => '2026-07-01 14:05:00']);
 
-		$move_action = new MoveOrDuplicate(resolve(PurchasableService::class));
+		$move_action = resolve(MoveOrDuplicate::class);
 		$move_action->do(collect([$photo]), null, $dest);
 
 		$row = DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $dest->id)->first();
@@ -69,7 +68,7 @@ class PhotoUploadBucketTest extends BasePrecomputingTest
 
 		$photo = Photo::factory()->owned_by($user)->with_title('2024-03 Trip')->create(['created_at' => '2026-07-01 14:05:00']);
 
-		$move_action = new MoveOrDuplicate(resolve(PurchasableService::class));
+		$move_action = resolve(MoveOrDuplicate::class);
 		// Two move-style inserts from root keep both links.
 		$move_action->do(collect([$photo]), null, $album_a);
 		$move_action->do(collect([$photo]), null, $album_b);
@@ -94,7 +93,7 @@ class PhotoUploadBucketTest extends BasePrecomputingTest
 			Photo::factory()->owned_by($user)->create(),
 		]);
 
-		$move_action = new MoveOrDuplicate(resolve(PurchasableService::class));
+		$move_action = resolve(MoveOrDuplicate::class);
 
 		DB::flushQueryLog();
 		DB::enableQueryLog();

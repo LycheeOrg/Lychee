@@ -58,7 +58,7 @@ final class ServerPathRule implements ValidationRule
 	}
 
 	/**
-	 * Same sequences as SecurePathController, compared case-insensitively (`%2E`, `%2F`).
+	 * Same sequences as ResolvesLocalImagePathTrait (`/image`), compared case-insensitively (`%2E`, `%2F`).
 	 * `..` as a substring also covers the `..` segment.
 	 */
 	private static function hasForbiddenSequence(string $value): bool
