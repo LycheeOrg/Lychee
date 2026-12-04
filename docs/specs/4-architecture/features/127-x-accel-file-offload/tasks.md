@@ -24,13 +24,13 @@ _Last updated: 2026-12-04_
   _Notes:_ Recorded in plan.md "Prototype Results". Ran nginx 1.26.3 with `proxy_pass` to a plain `php_server` instead of PHP-FPM: X-Accel goes through the same `ngx_http_upstream` code for proxy and FastCGI. The legacy image's FastCGI path is checked in T-127-15.
 
 ### I2 – Flag, header helper, response class
-- [ ] T-127-03 – Failing Unit tests for `XAccelRedirect::headerValue()` and `OffloadedFileResponse` (FR-127-01, FR-127-02, FR-127-04, FR-127-06, S-127-01, S-127-05, S-127-07, S-127-09).  
+- [x] T-127-03 – Failing Unit tests for `XAccelRedirect::headerValue()` and `OffloadedFileResponse` (FR-127-01, FR-127-02, FR-127-04, FR-127-06, S-127-01, S-127-05, S-127-07, S-127-09).  
   _Intent:_ `XAccelRedirectTest` (prefix, `realpath`, per-segment `rawurlencode`, symlink target) and `OffloadedFileResponseTest` (flag off → bytes; flag on → header, empty body, `200` without `Content-Range` on a `Range` request, `304` without header, request `X-Sendfile-Type`/`X-Accel-Mapping` ignored, never `X-Sendfile`). Base class `AbstractTestCase`.  
   _Verification commands:_  
   - `php artisan test --filter=XAccelRedirectTest` (red)  
   - `php artisan test --filter=OffloadedFileResponseTest` (red)
 
-- [ ] T-127-04 – Implement the flag, `XAccelRedirect` and `OffloadedFileResponse` (FR-127-01, FR-127-02, FR-127-04).  
+- [x] T-127-04 – Implement the flag, `XAccelRedirect` and `OffloadedFileResponse` (FR-127-01, FR-127-02, FR-127-04).  
   _Intent:_ `features.x-accel-redirect` (`X_ACCEL_REDIRECT_ENABLED`, unset = off) in `config/features.php`; helper; `BinaryFileResponse` subclass overriding `prepare()`.  
   _Verification commands:_  
   - `php artisan test --filter=XAccelRedirectTest`  
