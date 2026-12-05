@@ -46,7 +46,7 @@ use Illuminate\Support\Facades\Storage;
  * a failure never loses the original (NFR-126-01).
  *
  * Runs under the photo's file lock, on the photo read again once the lock is
- * held (FR-126-15, ADR-126-04).
+ * held, and commits only over the rows it read (FR-126-15, ADR-126-04).
  *
  * Never throws: failures are returned as {@see ResizeOutcome::failed()}.
  */
@@ -132,7 +132,12 @@ class ResizeOriginal
 			$resized->close();
 
 			$old_watermarked = $original->short_path_watermarked;
-			self::commit($photo, $original, $new_file, $dimension, $stat, $settings);
+			if (!self::commit($photo, $original, $new_file, $dimension, $stat, $settings)) {
+				// A writer that bypassed the lock changed the rows: they stay its own.
+				self::deleteQuietly($new_file);
+
+				return ResizeOutcome::skipped(ResizeSkipReason::CHANGED);
+			}
 			// From here on the new file belongs to the row.
 			$new_file = null;
 			self::deleteQuietly($old_file);
@@ -269,9 +274,16 @@ class ResizeOriginal
 		return $naming_strategy->createFile(SizeVariantType::ORIGINAL, new CreateSizeVariantFlags(disk: $disk));
 	}
 
-	private static function commit(Photo $photo, SizeVariant $original, FlysystemFile $new_file, ImageDimension $dimension, StreamStat $stat, ResizeSettings $settings): void
+	/**
+	 * @return bool false, with nothing written, when the rows are no longer those the action read
+	 */
+	private static function commit(Photo $photo, SizeVariant $original, FlysystemFile $new_file, ImageDimension $dimension, StreamStat $stat, ResizeSettings $settings): bool
 	{
-		DB::transaction(function () use ($photo, $original, $new_file, $dimension, $stat, $settings): void {
+		return DB::transaction(function () use ($photo, $original, $new_file, $dimension, $stat, $settings): bool {
+			if (!self::isUnchanged($photo, $original)) {
+				return false;
+			}
+
 			$original->short_path = $new_file->getRelativePath();
 			$original->width = $dimension->width;
 			$original->height = $dimension->height;
@@ -286,7 +298,28 @@ class ResizeOriginal
 				$photo->checksum = $stat->checksum;
 				$photo->save();
 			}
+
+			return true;
 		});
+	}
+
+	/**
+	 * Whether the `ORIGINAL` row and the photo's checksum are still those the
+	 * action read; both stay locked until the commit ends (FR-126-15,
+	 * Q-126-16 A). The file lock does not stop every writer: `Rotate`
+	 * rewrites same-checksum duplicates under another photo's lock, and the
+	 * lock can expire under a long resize.
+	 */
+	private static function isUnchanged(Photo $photo, SizeVariant $original): bool
+	{
+		$row = SizeVariant::query()->whereKey($original->id)->lockForUpdate()->first();
+		$checksum = Photo::query()->whereKey($photo->id)->lockForUpdate()->value('checksum');
+
+		return $row !== null &&
+			$row->photo_id === $photo->id &&
+			$row->short_path === $original->short_path &&
+			$row->storage_disk === $original->storage_disk &&
+			$checksum === $photo->checksum;
 	}
 
 	private static function deleteQuietly(FlysystemFile|NativeLocalFile $file): void

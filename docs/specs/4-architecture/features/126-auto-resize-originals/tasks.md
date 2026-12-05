@@ -204,6 +204,25 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 
 - [x] T-126-45 – Docs: knowledge map, roadmap, plan, `_current-session.md` (ADR-126-03 amended with the spec).
 
+### I15 – Third PR #5067 review, remaining findings
+- [x] T-126-46 – Failing tests: the resize commit never overwrites a writer that bypassed the lock (FR-126-02, FR-126-15, S-126-29, Q-126-16 A).  
+  _Intent:_ `ResizeOriginalTest` binds an `Eligibility` that runs the real check, then changes the rows as another writer would: the `ORIGINAL` row deleted and recreated (as `Rotate` does to a duplicate) → `changed`, the other writer's row kept, the old file kept, no new file left in the original's folder; the photo's checksum changed with "Recompute hash" on → `changed`, the other writer's checksum kept. `ResizeSkipsTest`: `changed` not recorded.  
+  _Verification commands:_ `php artisan test --filter=ResizeOriginalTest`, `php artisan test --filter=ResizeSkipsTest` (red)
+
+- [x] T-126-47 – `ResizeSkipReason::CHANGED` and the checked commit in `ResizeOriginal` (FR-126-15).  
+  _Intent:_ the commit transaction reads the `ORIGINAL` row and the photo's checksum with `lockForUpdate()`, compares id, photo, `short_path`, `storage_disk` and checksum with what the action loaded, and returns false without writing; the action then deletes its new file and skips `changed`.  
+  _Verification commands:_ the classes of T-126-46, `ResizeOriginalJobTest`, `ResizeOriginalVariantsTest`, `ResizeOriginalWatermarkTest`, `make phpstan`
+
+- [x] T-126-48 – `Rotate` refuses a 360° photo read under the lock (FR-126-15, S-126-29).  
+  _Intent:_ test first in `Photo360RotateTest`: a `PhotoFileLock` that sets `is_360` before it runs the callback (an edit during the wait) → 422 with the same message, checksum unchanged. Then the check moves from `PhotoController::rotate()` into the `Rotate` constructor, with the video, live and RAW checks.  
+  _Verification commands:_ `php artisan test --filter=Photo360RotateTest`, `php artisan test --filter=PhotoRotateTest`, `make phpstan`
+
+- [x] T-126-49 – `UploadSizeVariantToS3Job` keeps ids, not the model (FR-126-15, S-126-29).  
+  _Intent:_ test first in `UploadSizeVariantToS3JobTest`: a job serialized, its variant deleted, then restored and run → nothing uploaded, history `skipped` (red: restoring fails on the missing model). Then the job stores the variant id, photo id and path, and loads the variant under the lock.  
+  _Verification commands:_ `php artisan test --filter=UploadSizeVariantToS3JobTest`, `php artisan test --filter=ResizeOriginalJobTest`, `make phpstan`
+
+- [x] T-126-50 – Docs: knowledge map, roadmap, plan, `_current-session.md` (Q-126-16 logged and resolved, spec and ADR-126-04 amended before the code).
+
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.
 - About 9 date/bucket tests fail locally on a clean tree (`.env` `TIMEZONE=Europe/Paris`); not part of these classes. Quick check: rerun with `TIMEZONE=UTC`.

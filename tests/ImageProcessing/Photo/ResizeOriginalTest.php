@@ -14,15 +14,19 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\Photo\ResizeOriginal\Eligibility;
 use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeSkipReason;
 use App\Enum\ResizeStatus;
+use App\Enum\StorageDiskType;
+use App\Image\ResizableFormats;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\UploadsPhotoModel;
@@ -283,5 +287,83 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 
 		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
 		self::assertSame(ResizeSkipReason::WITHIN_LIMITS, $outcome->reason);
+	}
+
+	/**
+	 * Feature 126 (FR-126-15, S-126-29, Q-126-16 A): `Rotate` deletes the
+	 * size variants of a same-checksum duplicate without that photo's lock.
+	 * The resize must not commit over it.
+	 */
+	public function testOriginalReplacedByAWriterWithoutTheLockIsNotOverwritten(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$before = clone $photo->size_variants->getOriginal();
+		$files = $this->originalFiles($before);
+		$this->changeRowsAfterTheCheck(fn () => DB::table('size_variants')->where('id', '=', $before->id)->delete());
+
+		$outcome = $this->resize($photo, self::settings());
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertSame(ResizeSkipReason::CHANGED, $outcome->reason);
+		self::assertFalse(DB::table('size_variants')->where('id', '=', $before->id)->exists());
+		self::assertFileExists($this->originalPath($before));
+		self::assertSame($files, $this->originalFiles($before));
+	}
+
+	public function testChecksumChangedByAWriterWithoutTheLockIsNotOverwritten(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$before = clone $photo->size_variants->getOriginal();
+		$files = $this->originalFiles($before);
+		$checksum = str_repeat('c', 40);
+		$this->changeRowsAfterTheCheck(fn () => DB::table('photos')->where('id', '=', $photo->id)->update(['checksum' => $checksum]));
+
+		$outcome = $this->resize($photo, self::settings(update_checksum: true));
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertSame(ResizeSkipReason::CHANGED, $outcome->reason);
+		self::assertSame($checksum, DB::table('photos')->where('id', '=', $photo->id)->value('checksum'));
+		$after = self::freshOriginal($photo);
+		self::assertSame([$before->short_path, $before->width], [$after->short_path, $after->width]);
+		self::assertFileExists($this->originalPath($before));
+		self::assertSame($files, $this->originalFiles($before));
+	}
+
+	/**
+	 * A writer that bypasses the photo's file lock changes the rows right
+	 * after the resize has read them under the lock.
+	 */
+	private function changeRowsAfterTheCheck(\Closure $writer): void
+	{
+		$this->app->instance(Eligibility::class, new class(resolve(ResizableFormats::class), $writer) extends Eligibility {
+			public function __construct(
+				ResizableFormats $formats,
+				private readonly \Closure $writer,
+			) {
+				parent::__construct($formats);
+			}
+
+			public function check(Photo $photo): ?ResizeSkipReason
+			{
+				$skip = parent::check($photo);
+				($this->writer)();
+
+				return $skip;
+			}
+		});
+	}
+
+	/**
+	 * Every file under the originals' folder: a resize that does not commit
+	 * leaves none behind.
+	 *
+	 * @return string[]
+	 */
+	private function originalFiles(SizeVariant $original): array
+	{
+		$files = Storage::disk(StorageDiskType::LOCAL->value)->allFiles(explode('/', $original->short_path)[0]);
+		sort($files);
+
+		return $files;
 	}
 }

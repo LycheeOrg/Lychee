@@ -21,6 +21,7 @@ Open questions for [Feature 126](spec.md). Log every high- and medium-impact que
 | ~~Q-126-13~~ | 126 | High | Originals sold through the shop: never resize an original an order item references (A); also skip photos offered for sale with an ORIGINAL option (B); resize them anyway (C) | Resolved (A, owner 2026-12-04, spec FR-126-02, FR-126-08, S-126-26, ADR-126-03) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-14~~ | 126 | Medium | Rotate or an S3 upload writing the same original during a resize: conditional writes in the resize commit and the S3 upload job (A); one lock per photo shared by the resize, Rotate and the S3 upload (B); conditional write in the resize commit only (C) | Resolved (B, owner 2026-12-04, spec FR-126-02, FR-126-15, NFR-126-03, S-126-27, ADR-126-04) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-15~~ | 126 | High | A sale linked while its original is resized: never resize a photo offered in the shop, on the photo or on one of its albums (A); also count a paid ORIGINAL item not yet linked, and check again in the commit (B); take the photo's file lock when an order links the ORIGINAL (C) | Resolved (A, owner 2026-12-05, spec FR-126-02, FR-126-08, S-126-26, S-126-28, ADR-126-03) | 2026-12-05 | 2026-12-05 |
+| ~~Q-126-16~~ | 126 | Medium | A writer that bypasses the photo's file lock (`Rotate` rewriting a same-checksum duplicate, a lock that expired) changes the original during a resize: the resize commit checks the rows it loaded and skips `changed` (A); `Rotate` also locks every duplicate it rewrites (B); leave it, duplicates are a Non-Goal (C) | Resolved (A, owner 2026-12-05, spec FR-126-02, FR-126-15, S-126-29, ADR-126-04) | 2026-12-05 | 2026-12-05 |
 
 ## Question Details
 
@@ -304,3 +305,28 @@ Owner selected B on 2026-12-04. Normative outcome: spec FR-126-02, FR-126-15, NF
 - Cons: a busy lock throws `LockTimeoutException` while the payment completes.
 
 Owner selected A on 2026-12-05 ("any photo in a purchasable album cannot be original resized"). An offer on the photo itself and an inactive offer count too (agent reading of "purchasable", reported to the owner on 2026-12-05). Normative outcome: spec FR-126-02, FR-126-08, S-126-26, S-126-28, ADR-126-03.
+
+### ~~Q-126-16~~ — A writer that bypasses the photo's file lock
+
+**Context.** Q-126-14 B serializes the writers of one photo's files with `photo_files:<photo id>`. Two writers can still change a photo's original while its resize holds that lock:
+- `Rotate` rewrites every photo that has the rotated photo's old checksum (`Rotate::do()`, the duplicates loop): it deletes their size variants, the `ORIGINAL` row included, and sets their checksum. It holds the lock of the rotated photo only. Same-checksum duplicates are legacy data (a duplicate upload reuses the existing photo).
+- Any writer, once the lock has expired (600 s) under a long resize.
+
+The resize read the photo once, under the lock. Its commit then updates a row that is gone or detached, leaves its new file behind, and, with "Recompute hash" on, writes its checksum over the rotated one. Raised in the second and third reviews of PR #5067.
+
+**Option A (recommended, owner): the resize commit checks the rows it loaded.**
+- Idea: in the commit transaction, the resize reads the `ORIGINAL` row and the photo's checksum again with `lockForUpdate()`. If the row is gone, belongs to another photo, or has another `short_path` or `storage_disk`, or if the checksum changed, it writes nothing, deletes its new file and skips with a new reason `changed`. The skip is not recorded in `original_resize_skips`: the next batch tries again with the current rows.
+- Pros: covers every writer that bypasses the lock, the expired lock included. No change to `Rotate`. The normal path costs two reads in the transaction.
+- Cons: a resize that loses the race has done its work for nothing. When the other writer deletes the original file before the resize reads it, the resize fails and is recorded `failed` (legacy duplicates only).
+
+**Option B: `Rotate` also locks every duplicate it rewrites.**
+- Idea: `Rotate` finds the duplicates before it changes anything, takes their file locks in photo id order, reads them again, then rotates.
+- Pros: the duplicates are never written under another writer's feet.
+- Cons: changes `Rotate`, outside Feature 126, with a multi-lock and a deadlock rule. Does not cover an expired lock.
+
+**Option C: leave it.**
+- Idea: same-checksum duplicates are a Non-Goal of the spec.
+- Pros: no change.
+- Cons: a legacy duplicate rotated during a resize keeps a checksum that does not match its files, and an orphan file.
+
+Owner selected A on 2026-12-05 ("Fix the missing parts", after the recommendation). Normative outcome: spec FR-126-02, FR-126-15, S-126-29, ADR-126-04 (amended).

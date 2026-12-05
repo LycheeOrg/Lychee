@@ -26,7 +26,6 @@ use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
-use App\Exceptions\MediaFileUnsupportedException;
 use App\Factories\IdFactory;
 use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Http\Requests\Photo\DeletePhotosRequest;
@@ -349,10 +348,6 @@ class PhotoController extends Controller
 	{
 		if (!$request->configs()->getValueAsBool('editor_enabled')) {
 			throw new ConfigurationException('support for rotation disabled by configuration');
-		}
-
-		if ($request->photo->is_360 === true) {
-			throw new MediaFileUnsupportedException('360° photos cannot be rotated');
 		}
 
 		$photo = $this->rotateLocked($request->photo, $request->direction);

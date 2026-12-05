@@ -117,6 +117,10 @@ After T-126-24, rerun every test class listed in tasks.md (one at a time, never 
 | S-126-23 | I13 / T-126-26 | `ResizeOriginalTest` (GD), `GdHandlerAlphaTest` |
 | S-126-24 | I13 / T-126-28 | `ResizeOriginalJobTest::testHistoryWriteFailureDoesNotStopTheResize` |
 | S-126-25 | I13 / T-126-31 … 33 | `ResizeSkipsTest`, `ResizeOriginalJobTest`, `ResizeOriginalsTest`, `ResizeOriginalsCommandTest` |
+| S-126-26 | I14 / T-126-38 | `ResizeEligibilityTest`, `ResizeSkipsTest`, `ResizeOriginalsTest` |
+| S-126-27 | I14 / T-126-39, T-126-40 | `ResizeOriginalTest`, `PhotoRotateTest`, `UploadSizeVariantToS3JobTest` (lock bound with a 0 s wait) |
+| S-126-28 | T-126-43, T-126-44 | `ResizeEligibilityTest`, `ResizeOriginalsTest`, `ResizeOriginalsCommandTest`, `PhotoAutoResizeTest` |
+| S-126-29 | I15 / T-126-46 … 49 | `ResizeOriginalTest` (an `Eligibility` that changes the rows after its check), `ResizeSkipsTest`, `Photo360RotateTest` (a `PhotoFileLock` that sets `is_360` before the callback), `UploadSizeVariantToS3JobTest` (serialize, delete, restore) |
 
 ## Analysis Gate
 Run 2026-12-04 by the agent, before implementation.
@@ -217,13 +221,15 @@ Prompt: "check comments" on PR #5067. CodeRabbit review 6197445279 on f2e74c3da 
 | Finding | Outcome |
 |---------|---------|
 | Resizing can replace an original while its sale is being linked | Fixed (T-126-43, T-126-44): owner decision Q-126-15 A, photos offered in the shop are never resized; ADR-126-03 amended. |
-| Photo lock can expire while its callback runs | Open. |
-| Rotating a duplicate changes a photo under another photo's lock | Open (same-checksum duplicates sharing files are a Non-Goal). |
-| `is_360` not checked again after the refresh | Open. |
-| S3 upload: pruned variant fails on deserialization | Open. |
-| S3 upload: lock-timeout retry needs `--tries` | Open. |
+| Photo lock can expire while its callback runs | Thread resolved by the owner, no lock renewal. The resize commit no longer overwrites a writer that took an expired lock (Q-126-16 A, T-126-47). |
+| Rotating a duplicate changes a photo under another photo's lock | Fixed (T-126-46, T-126-47): owner decision Q-126-16 A, the resize commit checks the rows it loaded and skips `changed`; ADR-126-04 amended. `Rotate` unchanged. |
+| `is_360` not checked again after the refresh | Fixed (T-126-48): the check moved from `PhotoController::rotate()` into the `Rotate` constructor, which runs on the photo read under the lock. |
+| S3 upload: pruned variant fails on deserialization | Fixed (T-126-49): the job keeps the variant id, photo id and path, not the model. |
+| S3 upload: lock-timeout retry needs `--tries` | Thread resolved by the owner, no code change. |
 
 Owner: "any photo in a purchasable album cannot be original resized". A photo-level offer and an inactive offer count too: agent reading, reported to the owner. Tests first (eligibility, skip records, Maintenance, command, upload), red on the missing enum case and on the count; the upload test red against the previous `Eligibility`, then all green. The local `storage/logs/daily-2026-12-05.log` was owned by `www-data` and not writable by the test user (507 and `UnexpectedValueException` in tests that log); renamed to `*.www-data-owned`, as earlier days were.
+
+Remaining findings (owner: "Fix the missing parts", after the recommendation for the duplicates): Q-126-16 logged, resolved A, folded into FR-126-02, FR-126-15, S-126-29 and ADR-126-04 before the code. Tests first, all red: `ResizeSkipsTest` (missing `CHANGED`), `ResizeOriginalTest` (both resizes returned `resized` over the other writer), `Photo360RotateTest` (the rotation went on with the flag set during the wait), `UploadSizeVariantToS3JobTest` (`ModelNotFoundException` when the job was restored). Then green, with `ResizeOriginalJobTest`, `ResizeOriginalVariantsTest`, `ResizeOriginalWatermarkTest`, `PhotoRotateTest`, `MoveToS3Test`, `PhotoAutoResizeTest`, php-cs-fixer on the changed PHP files, `make phpstan` and `php8.4 vendor/bin/phpstan`. The other writer is simulated by an `Eligibility` that changes the rows after its check, the edit during the lock wait by a `PhotoFileLock` that sets `is_360` before the callback.
 
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).

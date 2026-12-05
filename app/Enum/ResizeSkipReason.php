@@ -32,6 +32,8 @@ enum ResizeSkipReason: string
 	case PURCHASABLE = 'purchasable';
 	// Another writer held the photo's file lock too long; the next batch tries again (FR-126-15).
 	case BUSY = 'busy';
+	// A writer that bypassed the lock changed the original or the checksum before the commit; the next batch tries again (Q-126-16 A).
+	case CHANGED = 'changed';
 
 	// The feature was turned off since the job was dispatched.
 	case DISABLED = 'disabled';

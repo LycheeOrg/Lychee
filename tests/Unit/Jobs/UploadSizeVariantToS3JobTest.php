@@ -216,4 +216,31 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::SKIPPED, $history->status);
 	}
+
+	/**
+	 * Feature 126 (FR-126-15, S-126-29): a queued job is restored by the
+	 * worker. A variant pruned while it waited must reach the skip, not fail
+	 * the restore.
+	 */
+	public function testQueuedJobOfAVariantDeletedBeforeItRunsUploadsNothing(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$payload = serialize(new UploadSizeVariantToS3Job($variant, $user->id));
+		// Pruned by a resize while the job waited in the queue.
+		SizeVariant::query()->where('id', '=', $variant->id)->delete();
+
+		/** @var UploadSizeVariantToS3Job $job */
+		$job = unserialize($payload);
+		$job->handle();
+
+		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
+		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
+		self::assertEquals(JobStatus::SKIPPED, $history->status);
+	}
 }

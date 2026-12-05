@@ -37,16 +37,28 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 
 	protected JobHistory $history;
 
+	/*
+	 * The size variant is kept by id, not as a model: a worker restores a
+	 * model before `handle()` and fails when it is gone, while a variant
+	 * deleted after the dispatch must reach the skip of `upload()`
+	 * (Feature 126, FR-126-15).
+	 */
+	private int $variant_id;
+	private ?string $photo_id;
+	private string $short_path;
+
 	public function __construct(
-		protected SizeVariant $variant,
+		SizeVariant $variant,
 		int $owner_id,
 	) {
-		$this->variant = $variant;
+		$this->variant_id = $variant->id;
+		$this->photo_id = $variant->photo_id;
+		$this->short_path = $variant->short_path;
 
 		// Set up our new history record.
 		$this->history = new JobHistory();
 		$this->history->owner_id = $owner_id;
-		$this->history->job = Str::limit(sprintf('Upload sizeVariant to S3: %s.', $this->variant->short_path), 200);
+		$this->history->job = Str::limit(sprintf('Upload sizeVariant to S3: %s.', $this->short_path), 200);
 		$this->history->status = JobStatus::READY;
 		$this->history->save();
 	}
@@ -60,7 +72,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 			$this->history->status = $this->withPhotoLock(fn (): JobStatus => $this->upload());
 		} catch (LockTimeoutException) {
 			// Another writer holds the photo's files (Feature 126, FR-126-15): try again later.
-			Log::channel('jobs')->notice('Upload to S3 put back: the files of photo ' . $this->variant->photo_id . ' are being changed.');
+			Log::channel('jobs')->notice('Upload to S3 put back: the files of photo ' . $this->photo_id . ' are being changed.');
 			$this->history->status = JobStatus::READY;
 			$this->release(self::RETRY_DELAY_SECONDS);
 		}
@@ -78,9 +90,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	 */
 	private function withPhotoLock(\Closure $upload): JobStatus
 	{
-		$photo_id = $this->variant->photo_id;
-
-		return $photo_id === null ? $upload() : resolve(PhotoFileLock::class)->hold($photo_id, $upload);
+		return $this->photo_id === null ? $upload() : resolve(PhotoFileLock::class)->hold($this->photo_id, $upload);
 	}
 
 	/**
@@ -89,19 +99,18 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	 */
 	private function upload(): JobStatus
 	{
-		$variant = SizeVariant::query()->find($this->variant->id);
+		$variant = SizeVariant::query()->find($this->variant_id);
 		if ($variant === null || $variant->storage_disk === StorageDiskType::S3) {
 			return JobStatus::SKIPPED;
 		}
-		$this->variant = $variant;
 
-		$this->handlePath($this->variant->short_path);
-		$this->handlePath($this->variant->short_path_watermarked);
+		$this->handlePath($variant->short_path);
+		$this->handlePath($variant->short_path_watermarked);
 
-		$this->variant->storage_disk = StorageDiskType::S3;
-		$this->variant->save();
+		$variant->storage_disk = StorageDiskType::S3;
+		$variant->save();
 
-		$this->handleVideoPartner();
+		$this->handleVideoPartner($variant);
 
 		return JobStatus::SUCCESS;
 	}
@@ -114,7 +123,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		if ($th->getCode() === 999) {
 			$this->release();
 		} else {
-			Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' Upload failed for ' . $this->variant->short_path);
+			Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' Upload failed for ' . $this->short_path);
 			Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' ' . $th->getMessage(), $th->getTrace());
 		}
 	}
@@ -136,13 +145,13 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	/**
 	 * If we have a live partner, then we also upload it.
 	 */
-	private function handleVideoPartner(): void
+	private function handleVideoPartner(SizeVariant $variant): void
 	{
-		if ($this->variant->type !== SizeVariantType::ORIGINAL) {
+		if ($variant->type !== SizeVariantType::ORIGINAL) {
 			return;
 		}
 
-		$photo = Photo::query()->where('id', '=', $this->variant->photo_id)->first();
+		$photo = Photo::query()->where('id', '=', $variant->photo_id)->first();
 
 		if ($photo->live_photo_short_path === null) {
 			return;
