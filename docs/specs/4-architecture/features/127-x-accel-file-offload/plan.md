@@ -250,8 +250,7 @@ Prompt: "check comments" on PR #5070. CodeRabbit review 6203525290 on a920e6cf3 
 
 ## Follow-ups / Backlog
 - ZIP downloads: build the archive in a job and offload the finished file.
-- Apache `X-Sendfile` for bare-metal installs, if asked.
 
 ## Intent Log
 - 2026-12-04: owner asked to explore why PHP file sending blocks the site; exploration found the worker held for the whole transfer (Octane `FrankenPhpClient::respond()` → `BinaryFileResponse::sendContent()`). Owner chose X-Accel-Redirect behind a flag, on by default in both images via the entrypoint; answers Q-127-01 … 05: A A A C A.
-- 2026-12-05: master merged (Feature 121 split of `/image`, Feature 126); owner asked to "check comments" on PR #5070; four CodeRabbit findings fixed, the entrypoint one answered by documenting "unset or empty" (see PR #5070 Review).
+- 2026-12-05: master merged (Feature 121 split of `/image`, Feature 126); owner asked to "check comments" on PR #5070; four CodeRabbit findings fixed, the entrypoint one answered by documenting "unset or empty" (see PR #5070 Review). Owner asked about Apache support: Q-127-06 resolved C, not supported (`mod_xsendfile` unmaintained upstream).

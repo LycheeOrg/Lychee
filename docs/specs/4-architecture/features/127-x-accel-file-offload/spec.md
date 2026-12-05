@@ -24,7 +24,8 @@ Lychee sends protected files through PHP: `GET /image/{path}` (`SecurePathContro
 ## Non-Goals
 - ZIP downloads (`StreamedResponse`, built while sent).
 - S3 size variants (already a URL hand-over, ADR-113-01).
-- Apache `X-Sendfile` (`mod_xsendfile`) and the LinuxServer.io image (third party: the flag stays unset there).
+- Apache `X-Sendfile`: it needs the third-party `mod_xsendfile`, with no upstream release since about 2012 (Q-127-06 C).
+- The LinuxServer.io image (third party: the flag stays unset there).
 - A CI job running the built images (Q-127-04: the Diagnostics check is the verification).
 - Changing the worker count.
 

@@ -11,6 +11,7 @@ Open questions for [Feature 127](spec.md). Log every high- and medium-impact que
 | ~~Q-127-03~~ | 127 | High | What the internal location maps to: filesystem root (A, recommended), uploads root with PHP fallback (B), uploads root without fallback (C) | Resolved (A, 2026-12-04: filesystem root, FR-127-02/07/08, ADR-127-01) | 2026-12-04 | 2026-12-04 |
 | ~~Q-127-04~~ | 127 | Medium | How the web-server side is verified: CI smoke test (A, recommended), manual checklist (B), Diagnostics self-check (C) | Resolved (C, 2026-12-04: Diagnostics self-check, FR-127-10/11, NFR-127-03) | 2026-12-04 | 2026-12-04 |
 | ~~Q-127-05~~ | 127 | Medium | URL the Diagnostics self-check calls: loopback in LycheeOrg images, `APP_URL` elsewhere (A, recommended), always `APP_URL` (B), loopback in LycheeOrg images only (C) | Resolved (A, 2026-12-04: FR-127-10) | 2026-12-04 | 2026-12-04 |
+| ~~Q-127-06~~ | 127 | Medium | Apache support (`X-Sendfile`, `mod_xsendfile`): follow-up feature with its own `X_SENDFILE_ENABLED` flag (A, recommended), fold into 127 with one `FILE_OFFLOAD` setting (B), not supported (C) | Resolved (C, 2026-12-05: not supported, `mod_xsendfile` unmaintained upstream, spec Non-Goals) | 2026-12-05 | 2026-12-05 |
 
 ## Question Details
 
@@ -213,3 +214,52 @@ The check (FR-127-10) asks Lychee's own web server for the probe file (FR-127-11
   - ✅ One reliable code path.
 - **Cons:**  
   - ❌ Bare-metal admins who turn the flag on get no check.
+
+### ❓ Q-127-06 · Apache support
+
+**Status:** Resolved (Option C, 2026-12-05)  
+**Feature:** F-127 – X-Accel File Offload  
+**Preferred option:** 🅰️ (**recommended**) Option A – Follow-up feature with its own `X_SENDFILE_ENABLED` flag  
+
+**Question**  
+The how-to says Apache is not supported, because Apache hands files over with `X-Sendfile` (third-party `mod_xsendfile`, packaged as `libapache2-mod-xsendfile`, last upstream release around 2012), and Lychee only sends `X-Accel-Redirect`. Owner, 2026-12-05: "could we support Apache? what is needed?"
+
+**Answer (owner, 2026-12-05):** "Drop it. You said it : no upstream release since 2012". Option C: Apache stays unsupported; recorded in the spec Non-Goals and the how-to.
+
+What it needs, whatever the option:
+- PHP: `OffloadedFileResponse::prepare()` sends `X-Sendfile: <real path>` instead of `X-Accel-Redirect: /_lychee_files<real path>`. No prefix and no internal location: `mod_xsendfile` reads a filesystem path and only serves under the directories listed in `XSendFilePath`. The same header also works for lighttpd.
+- Diagnostics: the probe and `XAccelRedirectCheck` check whichever header is on (a leaked `X-Sendfile` means the module is missing).
+- How-to: an Apache section with `a2enmod xsendfile`, `XSendFile On`, and `XSendFilePath` for the uploads folder, Lychee's `resources/` (probe file) and the targets of symlinked originals.
+- Hand-check in Docker (Debian `apache2` with php-fpm through `mod_proxy_fcgi`, and with `mod_php`): bytes served, header removed, `HEAD`, `Range`, `304`, and whether the percent-encoded path is decoded (`XSendFileUnescape`). Biggest unknown: `mod_xsendfile` acting on `mod_proxy_fcgi` responses.
+- No Docker image change: neither LycheeOrg image runs Apache.
+
+---
+
+#### 🅰️ (**recommended**) Option A – Follow-up feature with its own `X_SENDFILE_ENABLED` flag
+- **Idea:** New feature after #5070 merges. `X_SENDFILE_ENABLED` (unset = off) sits beside `X_ACCEL_REDIRECT_ENABLED`; each variable names the header it turns on. If both are on, `X-Accel-Redirect` wins and Diagnostics reports a warning.
+- **Spec impact:** New feature spec; Feature 127 unchanged; ADR-127-01 extended or a new ADR for the header choice.
+- **Pros:**  
+  - ✅ #5070 merges as reviewed, green CI kept.  
+  - ✅ No rename: the Docker entrypoint and existing `.env` files keep working.
+- **Cons:**  
+  - ❌ Two booleans for one choice; both on is a state to handle.
+
+---
+
+#### 🅱️ Option B – Fold into 127 with one `FILE_OFFLOAD` setting
+- **Idea:** Before #5070 merges, replace `X_ACCEL_REDIRECT_ENABLED` with `FILE_OFFLOAD` = `x-accel-redirect` | `x-sendfile` (unset = off), while the variable is still unreleased.
+- **Spec impact:** FR-127-01, FR-127-09, FR-127-10, ADR-127-01, how-to, `.env.example`, entrypoint and every flag test change.
+- **Pros:**  
+  - ✅ One setting, no impossible state.
+- **Cons:**  
+  - ❌ Grows a reviewed PR and delays its merge; renames a variable across code, Docker and docs.
+
+---
+
+#### 🅲 Option C – Not supported
+- **Idea:** Keep the how-to as is.
+- **Spec impact:** None.
+- **Pros:**  
+  - ✅ Nothing to maintain around an unmaintained third-party module.
+- **Cons:**  
+  - ❌ Apache with php-fpm keeps a PHP-FPM child busy for as long as a slow client downloads, the problem Feature 127 fixes for nginx and Caddy.

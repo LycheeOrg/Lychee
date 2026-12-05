@@ -1,7 +1,7 @@
 # How-To: Hand Protected Files to the Web Server (X-Accel-Redirect)
 
 **Author:** Lychee Team
-**Last Updated:** 2026-12-04
+**Last Updated:** 2026-12-05
 **Feature:** 127-x-accel-file-offload
 **Related:** [Feature 127 Spec](../4-architecture/features/127-x-accel-file-offload/spec.md), [ADR-127-01](../6-decisions/ADR-127-01-x-accel-file-offload.md)
 
@@ -62,7 +62,16 @@ Then set `X_ACCEL_REDIRECT_ENABLED=true` in `.env`.
 
 ## Apache
 
-Not supported: Apache uses `X-Sendfile` (`mod_xsendfile`), which Lychee does not send. Leave `X_ACCEL_REDIRECT_ENABLED` unset.
+Not supported. Leave `X_ACCEL_REDIRECT_ENABLED` unset: Lychee then sends protected files through PHP, as it does without this setting.
+
+Why:
+
+- **No built-in hand-over.** Apache cannot act on `X-Accel-Redirect`. Its equivalent needs the third-party module `mod_xsendfile`, which reads another header (`X-Sendfile`) and allows folders through its own list (`XSendFilePath`) instead of an internal location.
+- **Unmaintained module.** `mod_xsendfile` has had no upstream release since about 2012. Lychee would depend on a module that gets no security fixes and no updates for newer Apache versions.
+- **Cost on our side.** Lychee would need a second header format and a second Diagnostics check. Each Apache setup (PHP-FPM through `mod_proxy_fcgi`, `mod_php`) would also need its own checks for byte ranges, `HEAD` and caching, all on top of that unmaintained module.
+- **No Docker image gains from it.** Neither LycheeOrg image runs Apache.
+
+If nginx or Caddy already sits in front of Apache on the same machine, that proxy can do the hand-over. Add the nginx location or the Caddy block above to the proxy; in Caddy, put the block before `reverse_proxy`. Then set `X_ACCEL_REDIRECT_ENABLED=true`. The proxy acts on the header in Apache's response and reads the file itself, so it must see Lychee's files at the same paths and be allowed to read them.
 
 ## Checking the Setup
 
