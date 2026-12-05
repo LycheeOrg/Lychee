@@ -1,5 +1,5 @@
 <template>
-	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false" :ui="{ content: 'bg-black' }">
+	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false" :content="{ onOpenAutoFocus: focusPanelOnOpen }">
 		<template #content>
 			<PhotoHeader
 				:can-delete="props.canDelete !== false"
@@ -11,7 +11,12 @@
 			/>
 			<!-- In full screen the header only fades out over the photo: its height is given back. -->
 			<UMain class="relative" :class="is_full_screen ? 'min-h-dvh' : 'mt-(--ui-header-height)'">
-				<UDashboardGroup storageKey="photo-panel" storage="local" :persistent="true" class="relative w-full h-full overflow-hidden bg-black">
+				<UDashboardGroup
+					storageKey="photo-panel"
+					storage="local"
+					:persistent="true"
+					class="relative w-full h-full overflow-hidden dark:bg-black"
+				>
 					<PhotoDetails v-if="!is_exif_disabled && !isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<div class="w-0 flex-auto relative">
 						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
@@ -162,6 +167,16 @@ const emits = defineEmits<{
 	next: [];
 	previous: [];
 }>();
+
+/**
+ * The modal would focus its first tabbable element on open: the header's back
+ * button, whose tooltip then pops up. Focus the panel itself instead, so the
+ * focus still leaves the album behind.
+ */
+function focusPanelOnOpen(event: Event) {
+	event.preventDefault();
+	(event.target as HTMLElement | null)?.focus();
+}
 
 // We use debounce to avoid multiple skipping too many pictures in one go via the trackpad
 function scrollTo(event: WheelEvent) {
