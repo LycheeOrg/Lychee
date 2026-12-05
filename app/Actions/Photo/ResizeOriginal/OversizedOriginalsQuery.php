@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\DB;
  * (Feature 126, FR-126-08, FR-126-09).
  *
  * Same eligibility as {@see Eligibility} as far as the database tells:
- * resizable MIME types, not a 360° photo, not sold. Symbolic links and animated PNG or
- * WebP files are invisible here: the job skips them, and records them with its
- * failures in {@see ResizeSkips::TABLE}, which this query leaves out
- * (DO-126-02, ADR-126-02).
+ * resizable MIME types, not a 360° photo, not sold, not offered in the shop.
+ * Symbolic links and animated PNG or WebP files are invisible here: the job
+ * skips them, and records them with its failures in {@see ResizeSkips::TABLE},
+ * which this query leaves out (DO-126-02, ADR-126-02).
  */
 class OversizedOriginalsQuery
 {
@@ -55,6 +55,8 @@ class OversizedOriginalsQuery
 				->where(fn (BaseBuilder $limits) => self::aboveLimits($limits, $settings))
 				// Sold originals are never resized (Q-126-13 A).
 				->whereNotExists(fn (BaseBuilder $sold) => DeleteSizeVariants::orderItemOf($sold, 'size_variants.id')))
+			// Neither are photos the shop offers (Q-126-15 A).
+			->whereNotExists(fn (BaseBuilder $offer) => Eligibility::shopOfferOf($offer, 'photos.id'))
 			->whereNotExists(fn (BaseBuilder $q) => $q
 				->select(DB::raw(1))
 				->from(ResizeSkips::TABLE)

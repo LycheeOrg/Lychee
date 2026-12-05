@@ -42,6 +42,7 @@ class ResizeSkipsTest extends AbstractTestCase
 			'not eligible' => [ResizeOutcome::skipped(ResizeSkipReason::GIF), null],
 			'no original' => [ResizeOutcome::skipped(ResizeSkipReason::NO_ORIGINAL), null],
 			'sold, left out by the query' => [ResizeOutcome::skipped(ResizeSkipReason::SOLD), null],
+			'offered in the shop, left out by the query' => [ResizeOutcome::skipped(ResizeSkipReason::PURCHASABLE), null],
 			'busy, tried again by the next batch' => [ResizeOutcome::skipped(ResizeSkipReason::BUSY), null],
 		];
 	}

@@ -195,6 +195,15 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
   _Intent:_ CI (MySQL) counted 59 tables: `OptimizeDbTest` expects 3 or 59, `OptimizeTablesTest` 58 (PostgreSQL) or 59 (MySQL), as #5018 did for `trashed_photos`. The PostgreSQL value is inferred, not run locally.  
   _Verification commands:_ `php artisan test --filter=OptimizeDbTest`, `php artisan test --filter=OptimizeTablesTest`
 
+- [x] T-126-43 – Failing tests: photos offered in the shop are never resized (FR-126-02, FR-126-08, S-126-28, Q-126-15 A).  
+  _Intent:_ `ResizeEligibilityTest` (an offer on an album that contains the photo, on the photo itself, an inactive offer → `purchasable`; an offer on another album or on another photo of the album → eligible), `ResizeSkipsTest` (`purchasable` not recorded), `ResizeOriginalsTest` (an oversized photo in a shop album, or offered on its own, is not counted nor dispatched), `ResizeOriginalsCommandTest` (not listed), `PhotoAutoResizeTest` (an upload into a shop album keeps its full size).  
+  _Verification commands:_ `php artisan test --filter=ResizeEligibilityTest`, `php artisan test --filter=ResizeSkipsTest`, `php artisan test --filter=ResizeOriginalsTest`, `php artisan test --filter=ResizeOriginalsCommandTest`, `php artisan test --filter=PhotoAutoResizeTest`
+
+- [x] T-126-44 – `ResizeSkipReason::PURCHASABLE`, `Eligibility::shopOfferOf()` used by `Eligibility::check()` and `OversizedOriginalsQuery` (FR-126-02, FR-126-08).  
+  _Verification commands:_ the four classes of T-126-43, `make phpstan`, `vendor/bin/php-cs-fixer fix`
+
+- [x] T-126-45 – Docs: knowledge map, roadmap, plan, `_current-session.md` (ADR-126-03 amended with the spec).
+
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.
 - About 9 date/bucket tests fail locally on a clean tree (`.env` `TIMEZONE=Europe/Paris`); not part of these classes. Quick check: rerun with `TIMEZONE=UTC`.

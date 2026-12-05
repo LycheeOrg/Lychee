@@ -20,6 +20,7 @@ use App\Models\Configs;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Photo;
+use App\Models\Purchasable;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
@@ -153,6 +154,28 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 			'size_variant_id' => $sold->size_variants->getOriginal()->id,
 			'title' => 'sold',
 		]);
+		Bus::fake([ResizeOriginalJob::class]);
+
+		self::assertSame(1, $this->oversizedCount());
+		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
+
+		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
+	}
+
+	/**
+	 * Q-126-15 A, S-126-28: photos offered in the shop, through one of their
+	 * albums or on their own, are neither counted nor dispatched.
+	 */
+	public function testPhotosOfferedInTheShopAreLeftOut(): void
+	{
+		$photo = $this->photo('image/jpeg', 8000, 6000);
+		$in_shop_album = $this->photo('image/jpeg', 8000, 6000);
+		$in_shop_album->albums()->attach($this->album1->id);
+		Purchasable::factory()->forAlbum($this->album1->id)->create();
+		$offered_alone = $this->photo('image/jpeg', 8000, 6000);
+		$offered_alone->albums()->attach($this->album2->id);
+		Purchasable::factory()->forPhoto($offered_alone->id, $this->album2->id)->create();
 		Bus::fake([ResizeOriginalJob::class]);
 
 		self::assertSame(1, $this->oversizedCount());

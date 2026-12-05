@@ -211,6 +211,20 @@ Owner answers "A B": Q-126-13 A, Q-126-14 B. Tests first for T-126-38 (eligibili
 
 Not done: `EmbedMetadataJob` (Feature 059) also rewrites originals but does not take the lock (ADR-126-04).
 
+## Third Review – PR #5067 (2026-12-05)
+Prompt: "check comments" on PR #5067. CodeRabbit review 6197445279 on f2e74c3da (3 major, 3 minor); CodeRabbit resolved 5 earlier threads on the owner's request. Threads read with `gh api …/pulls/5067/comments` and their state with the `reviewThreads` GraphQL query.
+
+| Finding | Outcome |
+|---------|---------|
+| Resizing can replace an original while its sale is being linked | Fixed (T-126-43, T-126-44): owner decision Q-126-15 A, photos offered in the shop are never resized; ADR-126-03 amended. |
+| Photo lock can expire while its callback runs | Open. |
+| Rotating a duplicate changes a photo under another photo's lock | Open (same-checksum duplicates sharing files are a Non-Goal). |
+| `is_360` not checked again after the refresh | Open. |
+| S3 upload: pruned variant fails on deserialization | Open. |
+| S3 upload: lock-timeout retry needs `--tries` | Open. |
+
+Owner: "any photo in a purchasable album cannot be original resized". A photo-level offer and an inactive offer count too: agent reading, reported to the owner. Tests first (eligibility, skip records, Maintenance, command, upload), red on the missing enum case and on the count; the upload test red against the previous `Eligibility`, then all green. The local `storage/logs/daily-2026-12-05.log` was owned by `www-data` and not writable by the test user (507 and `UnexpectedValueException` in tests that log); renamed to `*.www-data-owned`, as earlier days were.
+
 ## Exit Criteria
 - All tasks `[x]`; every listed test class green (run one at a time).
 - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php` on changed PHP files (never lang files), `make phpstan`, `php8.4 vendor/bin/phpstan`.

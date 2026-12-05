@@ -20,6 +20,7 @@ Open questions for [Feature 126](spec.md). Log every high- and medium-impact que
 | ~~Q-126-12~~ | 126 | High | Originals the job cannot resize (symlink, animated, GD size limit, unreadable) are picked again by every Maintenance and command batch: record them in a table that the selection leaves out (A); cursor by photo id in the cache (B); check the files before dispatching (C) | Resolved (A without `--retry-failed`, owner 2026-12-04, spec FR-126-02, FR-126-08, DO-126-02, S-126-25, ADR-126-02) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-13~~ | 126 | High | Originals sold through the shop: never resize an original an order item references (A); also skip photos offered for sale with an ORIGINAL option (B); resize them anyway (C) | Resolved (A, owner 2026-12-04, spec FR-126-02, FR-126-08, S-126-26, ADR-126-03) | 2026-12-04 | 2026-12-04 |
 | ~~Q-126-14~~ | 126 | Medium | Rotate or an S3 upload writing the same original during a resize: conditional writes in the resize commit and the S3 upload job (A); one lock per photo shared by the resize, Rotate and the S3 upload (B); conditional write in the resize commit only (C) | Resolved (B, owner 2026-12-04, spec FR-126-02, FR-126-15, NFR-126-03, S-126-27, ADR-126-04) | 2026-12-04 | 2026-12-04 |
+| ~~Q-126-15~~ | 126 | High | A sale linked while its original is resized: never resize a photo offered in the shop, on the photo or on one of its albums (A); also count a paid ORIGINAL item not yet linked, and check again in the commit (B); take the photo's file lock when an order links the ORIGINAL (C) | Resolved (A, owner 2026-12-05, spec FR-126-02, FR-126-08, S-126-26, S-126-28, ADR-126-03) | 2026-12-05 | 2026-12-05 |
 
 ## Question Details
 
@@ -282,3 +283,24 @@ At upload the S3 upload already waits for the resize (ADR-126-01). These races n
 - Cons: an S3 upload that finishes after the commit still marks the resized local file as S3.
 
 Owner selected B on 2026-12-04. Normative outcome: spec FR-126-02, FR-126-15, NFR-126-03, S-126-27, ADR-126-04 (lock `photo_files:<photo id>`, 600 s expiry, 10 s wait).
+
+### ~~Q-126-15~~ — A sale linked while its original is resized
+
+**Context.** Q-126-13 A skips an original only once an order item references it by `size_variant_id`. `OrderCompletedListener::fullfillOrder()` writes that id when the order completes, without the photo's file lock. A sale linked after the eligibility check and before the resize commit points the buyer at the row that now holds the resized file, and the full-size file is deleted after the commit. A paid ORIGINAL item that has no `size_variant_id` yet is not seen either. Raised in the third review of PR #5067.
+
+**Option A (owner): never resize a photo offered in the shop.**
+- Idea: `Eligibility` skips with a new reason `purchasable` when a `purchasables` row exists for the photo itself, or for an album that contains it (`photo_album`), active or not. `OversizedOriginalsQuery` leaves these photos out with the same subquery. Not recorded in `original_resize_skips`: the photo becomes resizable again once it leaves the shop. The `sold` rule of Q-126-13 A stays, for originals sold from an album that is no longer in the shop.
+- Pros: an original cannot be sold before or during its resize, because it is never resized while it can be bought. No shop code changes, no lock in the payment flow.
+- Cons: uploads into a shop album keep their full size, so a shop library saves no space. A photo added to the shop during a resize (the offer, a purchase and its payment all within one resize) is not covered.
+
+**Option B: count a paid ORIGINAL item not yet linked, and check again in the commit.**
+- Idea: `sold` also matches a paid ORIGINAL order item for the photo without `size_variant_id`, and the check runs again in the commit transaction.
+- Pros: photos offered for sale are still resized until someone buys them.
+- Cons: a sale paid between the check and the commit still sees the resized file.
+
+**Option C: take the photo's file lock when an order links the ORIGINAL.**
+- Idea: `OrderCompletedListener` holds `PhotoFileLock` while it links an ORIGINAL item, and the resize checks `sold` again under the lock before its commit.
+- Pros: closes the race completely.
+- Cons: a busy lock throws `LockTimeoutException` while the payment completes.
+
+Owner selected A on 2026-12-05 ("any photo in a purchasable album cannot be original resized"). An offer on the photo itself and an inactive offer count too (agent reading of "purchasable", reported to the owner on 2026-12-05). Normative outcome: spec FR-126-02, FR-126-08, S-126-26, S-126-28, ADR-126-03.

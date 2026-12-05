@@ -17,10 +17,12 @@ use App\Actions\Photo\ResizeOriginal\Eligibility;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeSkipReason;
 use App\Image\ResizableFormats;
+use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Photo;
+use App\Models\Purchasable;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -116,6 +118,43 @@ class ResizeEligibilityTest extends AbstractTestCase
 		]);
 
 		self::assertSame(ResizeSkipReason::SOLD, resolve(Eligibility::class)->check($photo));
+	}
+
+	/**
+	 * @return array<string,array{string,?ResizeSkipReason}>
+	 */
+	public static function shopOfferProvider(): array
+	{
+		return [
+			'offer on an album that contains the photo' => ['album', ResizeSkipReason::PURCHASABLE],
+			'offer on the photo itself' => ['photo', ResizeSkipReason::PURCHASABLE],
+			'inactive offer' => ['inactive', ResizeSkipReason::PURCHASABLE],
+			'offer on another album' => ['other album', null],
+			'offer on another photo of the album' => ['other photo', null],
+		];
+	}
+
+	/**
+	 * Q-126-15 A, S-126-28: a photo offered in the shop is never resized.
+	 */
+	#[DataProvider('shopOfferProvider')]
+	public function testShopOffer(string $offer, ?ResizeSkipReason $expected): void
+	{
+		$owner = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($owner)->create();
+		$other_album = Album::factory()->as_root()->owned_by($owner)->create();
+		$photo = Photo::factory()->owned_by($owner)->in($album)->create(['mime_type' => 'image/jpeg']);
+		$other_photo = Photo::factory()->owned_by($owner)->in($album)->create(['mime_type' => 'image/jpeg']);
+		$purchasable = match ($offer) {
+			'album' => Purchasable::factory()->forAlbum($album->id),
+			'photo' => Purchasable::factory()->forPhoto($photo->id, $album->id),
+			'inactive' => Purchasable::factory()->forAlbum($album->id)->inactive(),
+			'other album' => Purchasable::factory()->forAlbum($other_album->id),
+			'other photo' => Purchasable::factory()->forPhoto($other_photo->id, $album->id),
+		};
+		$purchasable->create();
+
+		self::assertSame($expected, resolve(Eligibility::class)->check($photo->refresh()));
 	}
 
 	public function testFormatsWithoutImagick(): void

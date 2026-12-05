@@ -18,6 +18,7 @@ use App\Jobs\ResizeOriginalJob;
 use App\Jobs\UploadSizeVariantToS3Job;
 use App\Models\Configs;
 use App\Models\Photo;
+use App\Models\Purchasable;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Config;
@@ -31,7 +32,7 @@ use Tests\Traits\UploadsPhotoModel;
 /**
  * Feature 126: uploads are resized by the upload pipeline
  * (FR-126-01, FR-126-10 … 12, FR-126-14; S-126-01 … 03, S-126-07,
- * S-126-14, S-126-15, S-126-17 … 19, S-126-21).
+ * S-126-14, S-126-15, S-126-17 … 19, S-126-21, S-126-28).
  */
 class PhotoAutoResizeTest extends BaseApiWithDataTest
 {
@@ -120,6 +121,16 @@ class PhotoAutoResizeTest extends BaseApiWithDataTest
 		$this->uploadPhotoModel($filename);
 
 		Bus::assertNotDispatched(ResizeOriginalJob::class);
+	}
+
+	/**
+	 * Q-126-15 A: an upload into an album the shop offers keeps its full size.
+	 */
+	public function testUploadIntoAShopAlbumIsNotResized(): void
+	{
+		Purchasable::factory()->forAlbum($this->album5->id)->create();
+
+		self::assertSame([6720, 4480], self::originalSize($this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)));
 	}
 
 	public function testMotionPhotoStillIsResizedAndItsVideoKept(): void

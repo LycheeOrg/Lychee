@@ -28,6 +28,8 @@ enum ResizeSkipReason: string
 	case WITHIN_LIMITS = 'within_limits';
 	// An order item references the original: its buyer keeps the full size (Q-126-13 A).
 	case SOLD = 'sold';
+	// The shop offers the photo, on itself or on one of its albums: what can be bought stays full size (Q-126-15 A).
+	case PURCHASABLE = 'purchasable';
 	// Another writer held the photo's file lock too long; the next batch tries again (FR-126-15).
 	case BUSY = 'busy';
 
