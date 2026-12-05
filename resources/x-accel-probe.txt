@@ -1,0 +1,1 @@
+Lychee X-Accel-Redirect probe (Feature 127). Served through the web server by the Diagnostics check.

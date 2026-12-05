@@ -12,6 +12,7 @@ use App\Actions\Diagnostics\Pipes\Infos\DockerVersionInfo;
 use App\Exceptions\SecurePaths\InvalidPayloadException;
 use App\Http\Controllers\Traits\ResolvesLocalImagePathTrait;
 use App\Http\Requests\SecurePath\SecureImagePathRequest;
+use App\Http\Responses\OffloadedFileResponse;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Crypt;
@@ -25,6 +26,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * code ({@see SecureImagePathRequest}); there is no Laravel signature and no
  * gate on the link settings, since only the server can build a payload that
  * decrypts. Instances with v8 off use {@see SecurePathControllerLegacy}.
+ *
+ * With `features.x-accel-redirect` on, the web server sends the bytes
+ * (Feature 127, ADR-127-01).
  */
 class SecurePathController extends Controller
 {
@@ -43,6 +47,6 @@ class SecurePathController extends Controller
 			throw new InvalidPayloadException();
 		}
 
-		return response()->file($this->resolveLocalImagePath($decrypted_path));
+		return new OffloadedFileResponse($this->resolveLocalImagePath($decrypted_path));
 	}
 }

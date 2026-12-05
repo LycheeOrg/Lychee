@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented |
-| Last updated | 2026-12-04 |
+| Status | Implemented (#5067; ADR-126-01 … ADR-126-04) |
+| Last updated | 2026-12-05 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

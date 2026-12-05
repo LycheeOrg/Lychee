@@ -61,6 +61,21 @@ return [
 
 	/*
 	|--------------------------------------------------------------------------
+	| Hand protected files to the web server (X-Accel-Redirect)
+	|--------------------------------------------------------------------------
+	|
+	| When enabled, /image/..., /api/v3/Asset/... and the face photos answer
+	| with an empty body and an X-Accel-Redirect header after authorization,
+	| and the web server sends the file: the PHP worker is free again right
+	| away instead of streaming the whole file (Feature 127, ADR-127-01).
+	| The web server must map the internal location /_lychee_files/ to the
+	| filesystem root: the LycheeOrg Docker images do, and turn this on when
+	| it is not set. Unset means off.
+	*/
+	'x-accel-redirect' => (bool) env('X_ACCEL_REDIRECT_ENABLED', false),
+
+	/*
+	|--------------------------------------------------------------------------
 	| Disable Basic Auth. This means that the only way to authenticate is via
 	| the API token, Webauthn or Oauth.
 	| This should only be toggled AFTER having set up the admin account and

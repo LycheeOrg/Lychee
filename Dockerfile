@@ -302,9 +302,10 @@ ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 # Health check against the Octane web server
 HEALTHCHECK CMD ["sh", "-c", "curl --fail http://localhost:8000/ || exit 1"]
 
-# Default command: run Octane with FrankenPHP
+# Default command: run Octane with FrankenPHP, using Lychee's Caddyfile
+# (Octane's stub plus the X-Accel-Redirect block, Feature 127)
 # Container mode is controlled by LYCHEE_MODE environment variable:
 # - "web" (default): Runs FrankenPHP/Octane web server (this CMD)
 # - "worker": Runs Laravel queue worker (entrypoint.sh overrides CMD)
 # See docs/specs/2-how-to/deploy-worker-mode.md for deployment guide
-CMD ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000"]
+CMD ["php", "artisan", "octane:start", "--server=frankenphp", "--host=0.0.0.0", "--port=8000", "--caddyfile=/app/docker/Caddyfile"]

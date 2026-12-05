@@ -3,8 +3,8 @@
 _Linked specification:_ [spec.md](spec.md)  
 _Tasks:_ [tasks.md](tasks.md)  
 _Decision:_ [ADR-126-01](../../../6-decisions/ADR-126-01-post-upload-original-resize.md)  
-_Status:_ Implemented (analysis gate and drift gate passed 2026-12-04; PR and owner browser check pending)  
-_Last updated:_ 2026-12-04
+_Status:_ Complete (analysis gate and drift gate passed 2026-12-04; #5067 merged 2026-12-05, owner closed the feature)  
+_Last updated:_ 2026-12-05
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 

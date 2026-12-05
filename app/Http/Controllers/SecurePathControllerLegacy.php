@@ -14,6 +14,7 @@ use App\Exceptions\SecurePaths\InvalidSignatureException;
 use App\Exceptions\SecurePaths\SignatureExpiredException;
 use App\Http\Controllers\Traits\ResolvesLocalImagePathTrait;
 use App\Http\Requests\SecurePath\SecurePathRequest;
+use App\Http\Responses\OffloadedFileResponse;
 use App\Services\UrlGenerator;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -31,6 +32,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * Checks the Laravel signature when a temporary link applies, decrypts the
  * path when secure links are on, then serves the file. v8 instances use
  * {@see SecurePathController} instead.
+ *
+ * With `features.x-accel-redirect` on, the web server sends the bytes
+ * (Feature 127, ADR-127-01).
  */
 class SecurePathControllerLegacy extends Controller
 {
@@ -66,7 +70,7 @@ class SecurePathControllerLegacy extends Controller
 			}
 		}
 
-		return response()->file($this->resolveLocalImagePath($path));
+		return new OffloadedFileResponse($this->resolveLocalImagePath($path));
 	}
 
 	private function getUrl(Request $request): string

@@ -1,0 +1,73 @@
+# Lychee's Caddyfile for `php artisan octane:start --server=frankenphp`.
+#
+# Copy of Laravel Octane's stub (vendor/laravel/octane/src/Commands/stubs/Caddyfile,
+# Octane v2.26.0) with the X-Accel-Redirect block of Feature 127 added before
+# `php_server`. Compare with the stub when upgrading Octane.
+
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		worker {
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+			{$CADDY_SERVER_WATCH_DIRECTIVES}
+		}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$CADDY_SERVER_SERVER_NAME} {
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+
+		# Redact the authorization query parameter that can be set by Mercure...
+		format filter {
+			wrap {$CADDY_SERVER_LOGGER}
+			fields {
+				request>uri query {
+					replace authorization REDACTED
+				}
+			}
+		}
+	}
+
+	# Compressing the Mercure stream costs memory per subscriber and enables BREACH-style attacks...
+	@compressible not path /.well-known/mercure
+
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		encode @compressible zstd br gzip
+
+		# Mercure configuration is injected here...
+		{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+		# Feature 127 (ADR-127-01): with X_ACCEL_REDIRECT_ENABLED on, Lychee answers
+		# protected files with an empty body and X-Accel-Redirect:
+		# /_lychee_files<absolute path>. Caddy sends the file itself, so the PHP
+		# worker is free again right after authorization. The header is removed
+		# before the client; /_lychee_files/ is not reachable from outside.
+		# No `method * GET` (FrankenPHP's recipe has one): only GET routes are
+		# offloaded, and a HEAD kept as HEAD is answered without reading the file.
+		intercept {
+			@accel header X-Accel-Redirect *
+			handle_response @accel {
+				root * /
+				rewrite * {resp.header.X-Accel-Redirect}
+				uri strip_prefix /_lychee_files
+				header -X-Accel-Redirect
+				file_server
+			}
+		}
+
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+			# Required for the public/storage/ directory...
+			resolve_root_symlink
+		}
+	}
+}

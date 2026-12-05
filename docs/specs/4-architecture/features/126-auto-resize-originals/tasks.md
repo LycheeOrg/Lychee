@@ -1,7 +1,7 @@
 # Feature 126 Tasks – Auto-Resize Originals
 
-_Status: Done (owner browser check pending)_  
-_Last updated: 2026-12-04_
+_Status: Done (#5067 merged 2026-12-05)_  
+_Last updated: 2026-12-05_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.

@@ -6,7 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 126 | [Auto-Resize Originals](features/126-auto-resize-originals/spec.md) | In progress | Medium | ildyria | 2026-12-04 | 2026-12-05 | T-126-01 … 23 done and committed per increment on `feat/auto-resize` (SE and v8-only settings with `required_keys`, `ResizeOriginal` action keeping metadata, variant pruning, watermark, `ResizeOriginalJob` with the S3 hand-over, upload pipe, v8 Maintenance card, `lychee:resize-originals`; ADR-126-01). T-126-24 drift gate written. PR #5067 review: T-126-25 … 30 done (animated PNG/WebP skipped, GD keeps transparency, command `limit` ≥ 1, job history best effort, card error toasts, test hardening); Q-126-12 A without a retry option: T-126-31 … 34 done, `original_resize_skips` table left out of the Maintenance count and batches (ADR-126-02). Second review: T-126-35 … 42 done; sold originals never resized (Q-126-13 A, ADR-126-03); resize, Rotate and S3 upload share a per-photo file lock (Q-126-14 B, ADR-126-04). Third review: T-126-43 … 45 done; photos offered in the shop are never resized (Q-126-15 A, ADR-126-03 amended). T-126-46 … 50 done: the resize commit never overwrites a writer that bypassed the lock (Q-126-16 A, ADR-126-04 amended), `Rotate` checks `is_360` under the lock, the S3 upload job keeps ids. Lock renewal and the S3 job `$tries` threads resolved by the owner without a code change. Next: owner browser check of the settings and the card. |
+| 127 | [X-Accel File Offload](features/127-x-accel-file-offload/spec.md) | In progress | Medium | ildyria | 2026-12-04 | 2026-12-05 | All tasks done and green (T-127-01 … 17): `OffloadedFileResponse` behind `X_ACCEL_REDIRECT_ENABLED` for `/image`, `/Asset` and face photos, own Caddyfile and nginx `internal` location, entrypoint default `true`, signed probe + `XAccelRedirectCheck` (ADR-127-01). Both images checked by hand; FrankenPHP `/up` stall under slow downloads 13.9 s → ms. Master merged 2026-12-05: `/image` offloaded by both `SecurePathController` (v8) and `SecurePathControllerLegacy`, tests in `SecureImageLinksTest` and `SecureImageLinksLegacyTest`. PR [#5070](https://github.com/LycheeOrg/Lychee/pull/5070) review (T-127-18 … 21): nginx `location ^~`, no `method * GET` in Caddy (HEAD no longer reads the file), flag pinned off in tests, entrypoint empty = unset documented. Branch `feat/x-accel-redirect`. |
 
 ## Paused Features
 
@@ -17,6 +17,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Completed | Notes |
 |------------|------|-----------|-------|
+| 126 | Auto-Resize Originals | 2026-12-05 | [#5067](https://github.com/LycheeOrg/Lychee/pull/5067): SE, v8-only opt-in resize of the original to a long/short edge limit, after upload or from the v8 Maintenance page and `lychee:resize-originals`, keeping its metadata; sold and shop-offered originals are never resized, failures are recorded, and resize, Rotate and S3 upload share a per-photo file lock (ADR-126-01 … ADR-126-04). |
 | 125 | MCP Server | 2026-12-03 | [#5048](https://github.com/LycheeOrg/Lychee/pull/5048): MCP server at `/mcp` with 15 tools behind the `may_use_mcp` right, a v8 token dialog and its own `Mcp` test suite; read tools use the v3 listing API (ADR-125-01, ADR-125-02). |
 | 124 | Tile Placeholders | 2026-12-03 | [#5060](https://github.com/LycheeOrg/Lychee/pull/5060): v8 album page and timeline load blurred tile placeholders ahead of the tiles from a `Photos/placeholders` tier, behind a `Gallery::Init` flag (ADR-124-01). |
 | 123 | Property Contracts | 2026-12-01 | [#5038](https://github.com/LycheeOrg/Lychee/pull/5038), [#5050](https://github.com/LycheeOrg/Lychee/pull/5050): Album request values exposed as interface properties instead of getters (ADR-123-01). |
@@ -206,4 +207,4 @@ features/
 
 ---
 
-*Last updated: 2026-11-30 (all features to 120 complete; 014, 027, 031, 033, 035, 036, 038 and 039 added to Completed)*
+*Last updated: 2026-12-05 (126 moved to Completed)*

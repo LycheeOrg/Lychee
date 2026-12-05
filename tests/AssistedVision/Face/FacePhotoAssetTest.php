@@ -15,6 +15,7 @@ namespace Tests\AssistedVision\Face;
 
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
+use App\Http\Responses\XAccelRedirect;
 use App\Models\Configs;
 use App\Models\Face;
 use App\Models\Photo;
@@ -192,5 +193,37 @@ class FacePhotoAssetTest extends BaseApiWithDataTest
 		$response->assertOk();
 		$response->assertExactJson(['url' => 'https://example-bucket.s3.amazonaws.com/signed-medium']);
 		$response->assertHeaderMissing('Location');
+	}
+
+	/**
+	 * S-127-04: with the flag on, the face photo is handed to the web
+	 * server (Feature 127, FR-127-02).
+	 */
+	public function testFlagOnHandsTheMediumToTheWebServer(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$medium = $this->variantOf($this->photo1, SizeVariantType::MEDIUM);
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3($this->url());
+
+		$response->assertOk();
+		self::assertSame(
+			XAccelRedirect::headerValue(realpath(Storage::disk(StorageDiskType::LOCAL->value)->path($medium->short_path))),
+			$response->headers->get('X-Accel-Redirect')
+		);
+		self::assertSame('', $response->streamedContent());
+	}
+
+	/**
+	 * S-127-06: a denied face photo hands nothing over.
+	 */
+	public function testFlagOnForbiddenHandsNothingOver(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+
+		$response = $this->actingAs($this->userMayUpload2)->getV3($this->url());
+
+		$response->assertForbidden();
+		$response->assertHeaderMissing('X-Accel-Redirect');
 	}
 }

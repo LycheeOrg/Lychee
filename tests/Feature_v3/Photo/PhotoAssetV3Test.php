@@ -21,6 +21,7 @@ namespace Tests\Feature_v3\Photo;
 use App\Enum\SizeVariantType;
 use App\Enum\SmartAlbumType;
 use App\Enum\StorageDiskType;
+use App\Http\Responses\XAccelRedirect;
 use App\Models\AlbumUserThumb;
 use App\Models\Configs;
 use App\Models\Face;
@@ -1102,5 +1103,128 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 		$not_found = $this->actingAs($this->userMayUpload1)->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/placeholder", ['If-Modified-Since' => $since]);
 		$not_found->assertNotFound();
 		$this->assertNotCacheable($not_found);
+	}
+
+	/**
+	 * S-127-02: with the flag on, the file is handed to the web server:
+	 * `X-Accel-Redirect` with its real path, empty body, caching headers
+	 * kept (Feature 127, FR-127-02, FR-127-06).
+	 */
+	public function testFlagOnHandsTheFileToTheWebServer(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$variant = $this->thumbVariantOf($this->photo1);
+		$this->putBytes($variant);
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3($this->thumbUri());
+
+		$response->assertOk();
+		self::assertSame($this->xAccelValueOf($variant->short_path), $response->headers->get('X-Accel-Redirect'));
+		self::assertSame('', $response->streamedContent());
+		self::assertStringContainsString('max-age=3600', (string) $response->headers->get('Cache-Control'));
+		self::assertNotNull($response->headers->get('ETag'));
+	}
+
+	/**
+	 * S-127-02: the watermark-aware path is the one handed over.
+	 */
+	public function testFlagOnHandsOverTheWatermarkedFile(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$variant = $this->smallVariantOf($this->photo1);
+		$variant->short_path_watermarked = 'watermarked/' . $variant->short_path;
+		$variant->save();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path_watermarked, 'watermarked-bytes');
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'plain-bytes');
+		Configs::set('watermark_enabled', '1');
+		Configs::set('watermark_logged_in_users_enabled', '1');
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/small");
+
+		$response->assertOk();
+		self::assertSame($this->xAccelValueOf($variant->short_path_watermarked), $response->headers->get('X-Accel-Redirect'));
+	}
+
+	/**
+	 * S-127-05: validators matching Lychee's → `304` from PHP, nothing
+	 * handed over.
+	 */
+	public function testFlagOnNotModifiedStaysWithPhp(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$this->putBytes($this->thumbVariantOf($this->photo1));
+		$since = gmdate('D, d M Y H:i:s', $this->thumbMtime()) . ' GMT';
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3($this->thumbUri(), ['If-Modified-Since' => $since]);
+
+		$response->assertStatus(304);
+		$response->assertHeaderMissing('X-Accel-Redirect');
+	}
+
+	/**
+	 * S-127-06: errors keep their bodies and hand nothing over.
+	 */
+	public function testFlagOnErrorsHandNothingOver(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		$this->putBytes($this->thumbVariantOf($this->photo1));
+
+		$forbidden = $this->actingAs($this->userMayUpload2)->getV3("Asset/{$this->album1->id}/{$this->photo2->id}/thumb");
+		$forbidden->assertForbidden();
+		$forbidden->assertHeaderMissing('X-Accel-Redirect');
+
+		$not_found = $this->actingAs($this->userMayUpload1)->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/placeholder");
+		$not_found->assertNotFound();
+		$not_found->assertHeaderMissing('X-Accel-Redirect');
+	}
+
+	/**
+	 * S-127-08: an S3 variant still answers with its URL.
+	 */
+	public function testFlagOnS3VariantStillAnswersWithItsUrl(): void
+	{
+		config(['features.x-accel-redirect' => true]);
+		config(['filesystems.disks.s3.visibility' => 'private']);
+		$variant = $this->smallVariantOf($this->photo1);
+		$this->moveToFakeS3($variant, function (MockInterface $mock) use ($variant): void {
+			$mock->shouldReceive('temporaryUrl')
+				->once()
+				->with($variant->short_path, \Mockery::any())
+				->andReturn('https://example-bucket.s3.amazonaws.com/signed-url');
+		});
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/small");
+
+		$response->assertOk();
+		$response->assertExactJson(['url' => 'https://example-bucket.s3.amazonaws.com/signed-url']);
+		$response->assertHeaderMissing('X-Accel-Redirect');
+	}
+
+	/**
+	 * S-127-01, S-127-07: `X-Sendfile-Type` / `X-Accel-Mapping` sent by the
+	 * client change nothing, flag off (bytes from PHP) or on.
+	 */
+	public function testClientSendfileHeadersAreIgnored(): void
+	{
+		$variant = $this->thumbVariantOf($this->photo1);
+		$this->putBytes($variant);
+		$headers = ['X-Sendfile-Type' => 'X-Sendfile', 'X-Accel-Mapping' => '/=/evil/'];
+
+		$off = $this->actingAs($this->userMayUpload1)->getV3($this->thumbUri(), $headers);
+		$off->assertOk();
+		$off->assertHeaderMissing('X-Sendfile');
+		$off->assertHeaderMissing('X-Accel-Redirect');
+		self::assertSame('thumb-bytes', $off->streamedContent());
+
+		config(['features.x-accel-redirect' => true]);
+		$on = $this->actingAs($this->userMayUpload1)->getV3($this->thumbUri(), $headers);
+		$on->assertOk();
+		$on->assertHeaderMissing('X-Sendfile');
+		self::assertSame($this->xAccelValueOf($variant->short_path), $on->headers->get('X-Accel-Redirect'));
+	}
+
+	private function xAccelValueOf(string $short_path): string
+	{
+		return XAccelRedirect::headerValue(realpath(Storage::disk(StorageDiskType::LOCAL->value)->path($short_path)));
 	}
 }
