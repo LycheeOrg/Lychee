@@ -45,53 +45,86 @@
 						@click="photoStore.toggleSphereFlat()"
 					/>
 				</UTooltip>
-				<UButton v-if="is_slideshow_enabled" variant="ghost" icon="lucide:play" color="neutral" @click="emits('toggleSlideShow')" />
-				<UButton
+				<UTooltip v-if="is_slideshow_enabled" :text="$t('gallery.album.hero.slideshow')">
+					<UButton
+						variant="ghost"
+						icon="lucide:play"
+						color="neutral"
+						:aria-label="$t('gallery.album.hero.slideshow')"
+						@click="emits('toggleSlideShow')"
+					/>
+				</UTooltip>
+				<UTooltip
 					v-if="albumStore.rights?.can_access_original && photoStore.photo!.size_variants.original?.url"
-					variant="ghost"
-					icon="lucide:app-window"
-					class="font-bold"
-					color="neutral"
-					@click="openInNewTab(photoStore.photo!.size_variants.original.url)"
-				/>
-				<UButton
-					v-if="albumStore.rights?.can_download"
-					variant="ghost"
-					icon="lucide:cloud-download"
-					color="neutral"
-					@click="
-						() => {
-							isDownloadOpen = !isDownloadOpen;
-						}
-					"
-				/>
-				<UButton
-					v-if="canEditCurrentPhoto"
-					variant="ghost"
-					icon="lucide:pencil"
-					color="neutral"
-					@click="
-						() => {
-							is_photo_edit_open = !is_photo_edit_open;
-						}
-					"
-				/>
-				<UButton
-					v-if="!is_exif_disabled"
-					variant="ghost"
-					icon="lucide:info"
-					color="neutral"
-					@click="
-						() => {
-							are_details_open = !are_details_open;
-						}
-					"
-				/>
+					:text="$t('gallery.photo.actions.open_original')"
+				>
+					<UButton
+						variant="ghost"
+						icon="lucide:app-window"
+						class="font-bold"
+						color="neutral"
+						:aria-label="$t('gallery.photo.actions.open_original')"
+						@click="openInNewTab(photoStore.photo!.size_variants.original.url)"
+					/>
+				</UTooltip>
+				<UTooltip v-if="albumStore.rights?.can_download" :text="$t('gallery.menus.download')">
+					<UButton
+						variant="ghost"
+						icon="lucide:cloud-download"
+						color="neutral"
+						:aria-label="$t('gallery.menus.download')"
+						@click="
+							() => {
+								is_download_photo_visible = !is_download_photo_visible;
+							}
+						"
+					/>
+				</UTooltip>
+				<UTooltip v-if="canEditCurrentPhoto" :text="$t('gallery.photo.edit.edit_title')">
+					<UButton
+						variant="ghost"
+						icon="lucide:pencil"
+						color="neutral"
+						:aria-label="$t('gallery.photo.edit.edit_title')"
+						@click="
+							() => {
+								is_photo_edit_open = !is_photo_edit_open;
+							}
+						"
+					/>
+				</UTooltip>
+				<UTooltip v-if="!is_exif_disabled" :text="$t('dialogs.keybindings.show_hide_meta')">
+					<UButton
+						variant="ghost"
+						icon="lucide:info"
+						color="neutral"
+						:aria-label="$t('dialogs.keybindings.show_hide_meta')"
+						@click="
+							() => {
+								are_details_open = !are_details_open;
+							}
+						"
+					/>
+				</UTooltip>
+				<UTooltip v-if="albumStore.rights?.can_share" :text="$t('gallery.photo.actions.share')">
+					<UButton
+						variant="ghost"
+						icon="lucide:share-2"
+						color="neutral"
+						:aria-label="$t('gallery.photo.actions.share')"
+						@click="
+							() => {
+								isShareOpen = !isShareOpen;
+							}
+						"
+					/>
+				</UTooltip>
 				<UTooltip v-if="is_photo_share_card_enabled" :text="$t('gallery.photo.actions.share_card')">
 					<UButton
 						variant="ghost"
 						icon="lucide:qr-code"
 						color="neutral"
+						:aria-label="$t('gallery.photo.actions.share_card')"
 						@click="
 							() => {
 								isPhotoShareCardOpen = !isPhotoShareCardOpen;
@@ -125,13 +158,16 @@
 		</template>
 	</UHeader>
 	<!-- </UDashboardNavbar> -->
-	<DownloadPhoto v-model:open="isDownloadOpen" />
-	<PhotoShareCard v-model:open="isPhotoShareCardOpen" />
+	<!-- Also opened by the photo's right-click menu (PhotoPanel), hence the shared flag. -->
+	<DownloadPhoto v-model:open="is_download_photo_visible" />
+	<ShareDialog v-model:open="isShareOpen" :title="photoStore.photo?.title ?? ''" />
+	<ShareCard v-model:open="isPhotoShareCardOpen" :title="photoStore.photo?.title ?? ''" :license="photoStore.photo?.preformatted.license" />
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
 import DownloadPhoto from "@/v8/components/modals/DownloadPhoto.vue";
-import PhotoShareCard from "@/v8/components/modals/PhotoShareCard.vue";
+import ShareCard from "@/v8/components/modals/ShareCard.vue";
+import ShareDialog from "@/v8/components/modals/ShareDialog.vue";
 import { storeToRefs } from "pinia";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -161,8 +197,10 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const userStore = useUserStore();
 const togglableStore = useTogglablesStateStore();
-const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active } = storeToRefs(togglableStore);
-const isDownloadOpen = ref(false);
+const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active, is_download_photo_visible } = storeToRefs(togglableStore);
+// The download flag is shared (right-click menu): a dialog left open must not outlive the photo.
+onUnmounted(() => (is_download_photo_visible.value = false));
+const isShareOpen = ref(false);
 const isPhotoShareCardOpen = ref(false);
 const lycheeStore = useLycheeStateStore();
 const { rights } = useGlobalRights();

@@ -101,9 +101,9 @@ class HasManySizeVariants extends HasMany
 	 * but additionally sets the reverse association of the child object
 	 * back to its parent object.
 	 *
-	 * @param Photo[]                     $models   an array of parent models
-	 * @param Collection<int,SizeVariant> $results  the unified collection of all child models of all parent models
-	 * @param string                      $relation the name of the relation from the parent to the child models
+	 * @param Photo[]                       $models   an array of parent models
+	 * @param Collection<int,TRelatedModel> $results  the unified collection of all child models of all parent models
+	 * @param string                        $relation the name of the relation from the parent to the child models
 	 *
 	 * @return array<int,Photo>
 	 */

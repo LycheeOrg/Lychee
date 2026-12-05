@@ -13,23 +13,26 @@ use App\Contracts\Http\Requests\HasBaseAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
-use App\Http\Requests\Traits\HasBaseAlbumTrait;
+use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Gate;
 
 class DeleteAlbumsRequest extends BaseApiRequest implements HasBaseAlbum, HasAlbumIds
 {
-	use HasBaseAlbumTrait;
-	use HasAlbumIdsTrait;
+	public protected(set) ?BaseAlbum $album = null;
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(AlbumPolicy::CAN_DELETE_ID, [AbstractAlbum::class, $this->albumIds()]);
+		return Gate::check(AlbumPolicy::CAN_DELETE_ID, [AbstractAlbum::class, $this->album_ids]);
 	}
 
 	/**

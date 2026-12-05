@@ -1,7 +1,16 @@
 <template>
 	<!-- Tag filtering -->
 	<div class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8" v-if="albumStore.modelAlbum">
-		<UButton icon="lucide:tag" color="neutral" variant="ghost" class="hover:text-default" @click="modalStore.toggleFilters" />
+		<UTooltip :text="$t('gallery.filter.by_tags')">
+			<UButton
+				icon="lucide:tag"
+				color="neutral"
+				variant="ghost"
+				class="hover:text-default"
+				:aria-label="$t('gallery.filter.by_tags')"
+				@click="modalStore.toggleFilters"
+			/>
+		</UTooltip>
 	</div>
 	<!-- Star Rating Filter (visible only when rated photos exist) -->
 	<div
@@ -26,36 +35,46 @@
 		:aria-label="$t('gallery.filter.by_rating')"
 		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8"
 	>
-		<button
-			v-for="star in 5"
-			:key="star"
-			ref="starButtons"
-			type="button"
-			:aria-label="$t('gallery.filter.n_stars_or_higher', { n: star.toString() })"
-			:aria-pressed="photosStore.photoRatingFilter === star"
-			class="p-1 cursor-pointer transition-transform duration-150 hover:scale-110 rounded outline-primary/25 focus-visible:outline-3 focus-visible:ring-primary"
-			@click="handleStarClick(star)"
-			@keydown="handleKeyDown($event, star)"
-		>
-			<UIcon name="lucide:star" :class="starIconClass(star)" />
-		</button>
+		<UTooltip v-for="star in 5" :key="star" :text="$t('gallery.filter.n_stars_or_higher', { n: star.toString() })">
+			<button
+				ref="starButtons"
+				type="button"
+				:aria-label="$t('gallery.filter.n_stars_or_higher', { n: star.toString() })"
+				:aria-pressed="photosStore.photoRatingFilter === star"
+				class="p-1 cursor-pointer transition-transform duration-150 hover:scale-110 rounded outline-primary/25 focus-visible:outline-3 focus-visible:ring-primary"
+				@click="handleStarClick(star)"
+				@keydown="handleKeyDown($event, star)"
+			>
+				<UIcon name="lucide:star" :class="starIconClass(star)" />
+			</button>
+		</UTooltip>
 	</div>
 	<!-- Layout buttons -->
-	<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :title="$t('gallery.layout.squares')" @click="layout = 'square'">
-		<MiniIcon icon="squares" fill="fill-transparent" :class="layoutStore.squareClass" />
-	</a>
-	<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :title="$t('gallery.layout.justified')" @click="layout = 'justified'">
-		<MiniIcon icon="justified" fill="" :class="layoutStore.justifiedClass" />
-	</a>
-	<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :title="$t('gallery.layout.masonry')" @click="layout = 'masonry'">
-		<MiniIcon icon="masonry" fill="fill-transparent" :class="layoutStore.masonryClass" />
-	</a>
-	<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :title="$t('gallery.layout.grid')" @click="layout = 'grid'">
-		<MiniIcon icon="grid" fill="fill-transparent" :class="layoutStore.gridClass" />
-	</a>
-	<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :title="$t('gallery.layout.list')" @click="layout = 'list'">
-		<MiniIcon icon="list" fill="" :class="layoutStore.listClass" />
-	</a>
+	<UTooltip :text="$t('gallery.layout.squares')">
+		<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :aria-label="$t('gallery.layout.squares')" @click="layout = 'square'">
+			<MiniIcon icon="squares" fill="fill-transparent" :class="layoutStore.squareClass" />
+		</a>
+	</UTooltip>
+	<UTooltip :text="$t('gallery.layout.justified')">
+		<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :aria-label="$t('gallery.layout.justified')" @click="layout = 'justified'">
+			<MiniIcon icon="justified" fill="" :class="layoutStore.justifiedClass" />
+		</a>
+	</UTooltip>
+	<UTooltip :text="$t('gallery.layout.masonry')">
+		<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :aria-label="$t('gallery.layout.masonry')" @click="layout = 'masonry'">
+			<MiniIcon icon="masonry" fill="fill-transparent" :class="layoutStore.masonryClass" />
+		</a>
+	</UTooltip>
+	<UTooltip :text="$t('gallery.layout.grid')">
+		<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :aria-label="$t('gallery.layout.grid')" @click="layout = 'grid'">
+			<MiniIcon icon="grid" fill="fill-transparent" :class="layoutStore.gridClass" />
+		</a>
+	</UTooltip>
+	<UTooltip :text="$t('gallery.layout.list')">
+		<a class="px-1 cursor-pointer group hidden sm:inline-block h-8" :aria-label="$t('gallery.layout.list')" @click="layout = 'list'">
+			<MiniIcon icon="list" fill="" :class="layoutStore.listClass" />
+		</a>
+	</UTooltip>
 </template>
 <script setup lang="ts">
 import MiniIcon from "@/v8/components/icons/MiniIcon.vue";

@@ -18,6 +18,7 @@
 
 namespace Tests\Unit\View\Components;
 
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\OgImageAlbumSourceType;
@@ -32,11 +33,11 @@ use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use App\Services\UrlGenerator;
 use App\View\Components\Meta;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use LycheeVerify\Verify;
 use Mockery\MockInterface;
+use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
 use Tests\AbstractTestCase;
 
 class MetaTest extends AbstractTestCase
@@ -55,6 +56,12 @@ class MetaTest extends AbstractTestCase
 
 		$this->setUpDefaultConfig();
 		Storage::fake(FileSystem::DIST);
+
+		// Feature 121: whether a photo is protected is ResolveProtectedPhotos' job, tested on its own.
+		$protection = \Mockery::mock(ResolveProtectedPhotos::class);
+		$protection->shouldReceive('isProtected')->andReturn(false)->byDefault();
+		$protection->shouldReceive('isProtectedById')->andReturn(false)->byDefault();
+		$this->app->instance(ResolveProtectedPhotos::class, $protection);
 
 		config(['app.dir_url' => '']);
 	}
@@ -90,6 +97,8 @@ class MetaTest extends AbstractTestCase
 		$sv = \Mockery::mock(SizeVariant::class);
 		$sv->shouldReceive('offsetExists')->with('url')->andReturn(true);
 		$sv->shouldReceive('getAttribute')->with('url')->andReturn($url);
+		$sv->shouldReceive('urlFor')->with(false)->andReturn($url);
+		$sv->shouldReceive('getAttribute')->with('photo_id')->andReturn('photo-mock');
 		$sv->shouldReceive('offsetExists')->with('width')->andReturn(true);
 		$sv->shouldReceive('getAttribute')->with('width')->andReturn($width);
 		$sv->shouldReceive('offsetExists')->with('height')->andReturn(true);
@@ -200,7 +209,7 @@ class MetaTest extends AbstractTestCase
 	public function testAccessDeniedPreventsAlbumAndPhotoProcessing(): void
 	{
 		$album = \Mockery::mock(Album::class);
-		$album->shouldReceive('get_title')->never();
+		$album->shouldReceive('getAttribute')->with('title')->never();
 
 		session(['access' => false]);
 		session(['album' => $album]);
@@ -214,7 +223,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumInSessionSetsTitle(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Vacation 2024');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Vacation 2024');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Summer photos');
 		$album->shouldReceive('getAttribute')->with('cover_id')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('auto_cover_id_least_privilege')->andReturn(null);
@@ -234,7 +243,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithNullDescriptionFallsBackToSiteTitle(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Untitled');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Untitled');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('cover_id')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('auto_cover_id_least_privilege')->andReturn(null);
@@ -253,9 +262,8 @@ class MetaTest extends AbstractTestCase
 
 	public function testNonBaseAlbumDoesNotSetDescription(): void
 	{
-		$album = \Mockery::mock(AbstractAlbum::class);
-		$album->shouldReceive('get_title')->andReturn('Smart Album');
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
+		$album = $this->createStub(AbstractAlbum::class);
+		$album->method(PropertyHook::get('title'))->willReturn('Smart Album');
 
 		session(['album' => $album]);
 
@@ -338,7 +346,7 @@ class MetaTest extends AbstractTestCase
 	public function testPhotoOverridesAlbumWhenBothInSession(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album Title');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album Title');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Album Desc');
 		$album->shouldReceive('getAttribute')->with('cover_id')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('auto_cover_id_least_privilege')->andReturn(null);
@@ -370,9 +378,8 @@ class MetaTest extends AbstractTestCase
 		$sizeVariants->shouldReceive('getSmall2x')->andReturn(null);
 		$sizeVariants->shouldReceive('getSmall')->andReturn(null);
 
-		$album = \Mockery::mock(AbstractAlbum::class);
-		$album->shouldReceive('get_title')->andReturn('T');
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
+		$album = $this->createStub(AbstractAlbum::class);
+		$album->method(PropertyHook::get('title'))->willReturn('T');
 
 		$photo = $this->makePhotoMock('P', 'D', $sizeVariants);
 
@@ -415,9 +422,8 @@ class MetaTest extends AbstractTestCase
 
 	public function testAlbumWithCoverSourceAndNonAlbumTypeReturnsNull(): void
 	{
-		$album = \Mockery::mock(AbstractAlbum::class);
-		$album->shouldReceive('get_title')->andReturn('Smart Album');
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
+		$album = $this->createStub(AbstractAlbum::class);
+		$album->method(PropertyHook::get('title'))->willReturn('Smart Album');
 
 		$this->config_manager->shouldReceive('getValueAsEnum')
 			->with('sm_card_album_source', OgImageAlbumSourceType::class)
@@ -433,7 +439,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithCoverSourceAndNullCoverIds(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('cover_id')->andReturn(null);
 		$album->shouldReceive('getAttribute')->with('auto_cover_id_least_privilege')->andReturn(null);
@@ -452,7 +458,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithHeaderSourceAndCompactHeaderEnabled(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Desc');
 
 		$this->config_manager->shouldReceive('getValueAsEnum')
@@ -472,10 +478,9 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithHeaderSourceAndCompactHeaderId(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Desc');
 		$album->shouldReceive('getAttribute')->with('header_id')->andReturn(AlbumController::COMPACT_HEADER);
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
 
 		$this->config_manager->shouldReceive('getValueAsEnum')
 			->with('sm_card_album_source', OgImageAlbumSourceType::class)
@@ -494,10 +499,11 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithHeaderSourceAndEmptyPhotos(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Empty Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Empty Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('No photos');
 		$album->shouldReceive('getAttribute')->with('header_id')->andReturn(null);
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
+		// The photos relation reads the album id; no photo belongs to this one.
+		$album->shouldReceive('getAttribute')->with('id')->andReturn('emptyAlbumWithoutPhotos0');
 
 		$this->config_manager->shouldReceive('getValueAsEnum')
 			->with('sm_card_album_source', OgImageAlbumSourceType::class)
@@ -516,7 +522,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithHeaderSourceSetsImageUrl(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Desc');
 
 		$this->config_manager->shouldReceive('getValueAsEnum')
@@ -547,7 +553,7 @@ class MetaTest extends AbstractTestCase
 	public function testAlbumWithCoverSourceSetsImageUrl(): void
 	{
 		$album = \Mockery::mock(Album::class)->makePartial();
-		$album->shouldReceive('get_title')->andReturn('Album');
+		$album->shouldReceive('getAttribute')->with('title')->andReturn('Album');
 		$album->shouldReceive('getAttribute')->with('description')->andReturn('Desc');
 		$album->shouldReceive('getAttribute')->with('cover_id')->andReturn('photo-123');
 		$album->shouldReceive('getAttribute')->with('auto_cover_id_least_privilege')->andReturn(null);
@@ -642,9 +648,8 @@ class MetaTest extends AbstractTestCase
 
 	public function testAccessTrueInSessionAllowsProcessing(): void
 	{
-		$album = \Mockery::mock(AbstractAlbum::class);
-		$album->shouldReceive('get_title')->andReturn('Visible Album');
-		$album->shouldReceive('get_photos')->andReturn(new Collection());
+		$album = $this->createStub(AbstractAlbum::class);
+		$album->method(PropertyHook::get('title'))->willReturn('Visible Album');
 
 		session(['access' => true, 'album' => $album]);
 

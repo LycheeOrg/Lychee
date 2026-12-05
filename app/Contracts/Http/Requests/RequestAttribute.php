@@ -40,6 +40,7 @@ class RequestAttribute
 	public const BUCKET_ID_ATTRIBUTE = 'bucket_id';
 	public const BUCKET_IDS_ATTRIBUTE = 'bucket_ids';
 	public const LIMIT_ATTRIBUTE = 'limit';
+	public const OFFSET_ATTRIBUTE = 'offset';
 	public const DENSITY_ATTRIBUTE = 'density';
 	public const PUBLISHED_AT_ATTRIBUTE = 'published_at';
 	public const SIZE_VARIANT_TOKEN_ATTRIBUTE = 'size_variant';
@@ -120,6 +121,7 @@ class RequestAttribute
 	public const MAY_UPLOAD_ATTRIBUTE = 'may_upload';
 	public const MAY_SHARE_ATTRIBUTE = 'may_share';
 	public const MAY_EDIT_ATTRIBUTE = 'may_edit';
+	public const MAY_USE_MCP_ATTRIBUTE = 'may_use_mcp';
 	public const MAY_EDIT_OWN_SETTINGS_ATTRIBUTE = 'may_edit_own_settings';
 	public const MAY_ADMINISTRATE = 'may_administrate';
 	public const UPLOAD_TRUST_LEVEL_ATTRIBUTE = 'upload_trust_level';

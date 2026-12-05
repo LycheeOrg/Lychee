@@ -68,7 +68,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Delete photo using Delete action (dispatches events)
-		$deleteAction = new PhotoDelete();
+		$deleteAction = resolve(PhotoDelete::class);
 		$deleteAction->do([$photo->id], $album->id);
 
 		// Assert job was dispatched for the album
@@ -95,7 +95,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$photo->albums()->attach($sourceAlbum->id);
 
 		// Move photo using MoveOrDuplicate action
-		$moveAction = new MoveOrDuplicate(resolve(\App\Actions\Shop\PurchasableService::class));
+		$moveAction = resolve(MoveOrDuplicate::class);
 		$moveAction->do(collect([$photo]), $sourceAlbum, $destAlbum);
 
 		// Assert jobs dispatched for both albums
@@ -285,7 +285,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$this->assertGreaterThan(0, $initialStats->size_original);
 
 		// Delete photo
-		$deleteAction = new PhotoDelete();
+		$deleteAction = resolve(PhotoDelete::class);
 		$deleteAction->do([$photo->id], $album->id);
 
 		// Re-run computation

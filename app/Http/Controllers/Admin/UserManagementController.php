@@ -41,7 +41,7 @@ class UserManagementController extends Controller
 	public function list(ManagmentListUsersRequest $request, Spaces $spaces): Collection
 	{
 		/** @var Collection<int,User> $users */
-		$users = User::select(['id', 'username', 'may_administrate', 'may_upload', 'may_share', 'may_edit', 'may_edit_own_settings', 'quota_kb', 'description', 'note', 'upload_trust_level', 'server_path'])->orderBy('id', 'asc')->get();
+		$users = User::select(['id', 'username', 'may_administrate', 'may_upload', 'may_share', 'may_edit', 'may_use_mcp', 'may_edit_own_settings', 'quota_kb', 'description', 'note', 'upload_trust_level', 'server_path'])->orderBy('id', 'asc')->get();
 		$spaces_per_user = $spaces->getFullSpacePerUser();
 		$zipped = $users->zip($spaces_per_user);
 
@@ -55,18 +55,19 @@ class UserManagementController extends Controller
 	public function save(SetUserSettingsRequest $request, Save $save): void
 	{
 		$save->do(
-			user: $request->user2(),
-			username: $request->username(),
-			password: $request->password(),
-			may_upload: $request->mayUpload(),
-			may_edit_own_settings: $request->mayEditOwnSettings(),
-			may_administrate: $request->mayAdministrate(),
-			quota_kb: $request->quota_kb(),
-			note: $request->note(),
-			upload_trust_level: $request->uploadTrustLevel(),
-			server_path: $request->serverPath(),
-			may_share: $request->mayShare(),
-			may_edit: $request->mayEdit(),
+			user: $request->user2,
+			username: $request->username,
+			password: $request->password,
+			may_upload: $request->may_upload,
+			may_edit_own_settings: $request->may_edit_own_settings,
+			may_administrate: $request->may_administrate,
+			quota_kb: $request->quota_kb,
+			note: $request->note,
+			upload_trust_level: $request->upload_trust_level,
+			server_path: $request->server_path,
+			may_share: $request->may_share,
+			may_edit: $request->may_edit,
+			may_use_mcp: $request->may_use_mcp,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
@@ -80,10 +81,10 @@ class UserManagementController extends Controller
 	 */
 	public function delete(DeleteUserRequest $request): void
 	{
-		if ($request->user2()->id === Auth::id()) {
+		if ($request->user2->id === Auth::id()) {
 			throw new UnauthorizedException('You are not allowed to delete yourself');
 		}
-		$request->user2()->delete();
+		$request->user2->delete();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);
 	}
@@ -94,17 +95,18 @@ class UserManagementController extends Controller
 	public function create(AddUserRequest $request, Create $create): UserManagementResource
 	{
 		$user = $create->do(
-			username: $request->username(),
-			password: $request->password(),
-			may_upload: $request->mayUpload(),
-			may_edit_own_settings: $request->mayEditOwnSettings(),
-			may_administrate: $request->mayAdministrate(),
-			quota_kb: $request->quota_kb(),
-			note: $request->note(),
-			upload_trust_level: $request->uploadTrustLevel(),
-			server_path: $request->serverPath(),
-			may_share: $request->mayShare(),
-			may_edit: $request->mayEdit(),
+			username: $request->username,
+			password: $request->password,
+			may_upload: $request->may_upload,
+			may_edit_own_settings: $request->may_edit_own_settings,
+			may_administrate: $request->may_administrate,
+			quota_kb: $request->quota_kb,
+			note: $request->note,
+			upload_trust_level: $request->upload_trust_level,
+			server_path: $request->server_path,
+			may_share: $request->may_share,
+			may_edit: $request->may_edit,
+			may_use_mcp: $request->may_use_mcp,
 		);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USERS);

@@ -15,8 +15,6 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\SmartAlbumType;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasFromIdTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\AlbumIDRule;
@@ -27,15 +25,18 @@ use Illuminate\Validation\ValidationException;
 
 class DeletePhotosRequest extends BaseApiRequest implements HasPhotoIds, HasFromId
 {
-	use HasPhotoIdsTrait;
-	use HasFromIdTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
+	public protected(set) ?string $from_id = null;
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
-		return Gate::check(PhotoPolicy::CAN_DELETE_BY_ID, [Photo::class, $this->photoIds()]);
+		return Gate::check(PhotoPolicy::CAN_DELETE_BY_ID, [Photo::class, $this->photo_ids]);
 	}
 
 	/**
@@ -64,7 +65,7 @@ class DeletePhotosRequest extends BaseApiRequest implements HasPhotoIds, HasFrom
 	{
 		parent::validateResolved();
 
-		$outside = $this->photosOutside($this->photoIds(), $this->from_id);
+		$outside = $this->photosOutside($this->photo_ids, $this->from_id);
 		if ($outside !== []) {
 			throw ValidationException::withMessages([RequestAttribute::PHOTO_IDS_ATTRIBUTE => [self::outsideMessage($outside)]]);
 		}

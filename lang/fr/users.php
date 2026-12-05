@@ -14,6 +14,7 @@ return [
     'edit_rights' => 'Si cette option est cochée, l’utilisateur peut modifier son profil (nom d’utilisateur, mot de passe).',
     'share_rights' => 'Si cette option est cochée, l’utilisateur peut partager ses albums avec d’autres utilisateurs et les rendre publics.',
     'content_rights' => 'Si cette option est cochée, l’utilisateur peut modifier, déplacer et supprimer son propre contenu.',
+    'mcp_rights' => 'Si cette option est cochée, l’utilisateur peut connecter des assistants IA via le serveur MCP.',
     'upload_trust_level' => 'Niveau de confiance des téléversements — détermine si les téléversements deviennent immédiatement publics.',
 
     'quota' => 'Si défini, l’utilisateur dispose d’un quota d’espace pour les photos (en Ko).',
@@ -28,6 +29,7 @@ return [
         'edit_rights' => 'L’utilisateur peut modifier son nom d’utilisateur et son mot de passe.',
         'share_rights' => 'L’utilisateur peut partager ses albums.',
         'content_rights' => 'L’utilisateur peut modifier, déplacer et supprimer son propre contenu.',
+        'mcp_rights' => 'L’utilisateur peut utiliser le serveur MCP (assistants IA).',
         'admin_rights' => 'L’utilisateur peut administrer Lychee.',
         'upload_trust_level' => 'Niveau de confiance des téléversements',
         'upload_trust_level_check' => 'Vérifier – les téléversements nécessitent l’approbation d’un administrateur avant de devenir publics.',

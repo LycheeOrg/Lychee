@@ -11,13 +11,15 @@ namespace App\Http\Requests\ShopManagement;
 use App\Contracts\Http\Requests\HasAlbumIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Auth;
 
 class ListPurchasablesRequest extends BaseApiRequest implements HasAlbumIds
 {
-	use HasAlbumIdsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	/**
 	 * {@inheritDoc}

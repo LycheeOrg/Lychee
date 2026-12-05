@@ -57,6 +57,15 @@ return [
         'warning' => 'Denne tokenen vil ikke vises igjen. Kopier den og oppbevar den på et trygt sted.',
         'reset' => 'Tilbakestill tokenet',
         'create' => 'Opprett et nytt token',
+        'mcp' => [
+            'title' => 'MCP-server',
+            'description' => 'Koble til KI-assistenter (Claude Code, Cursor, VS Code…) med denne URL-en og API-tokenet ditt.',
+            'url' => 'URL til MCP-serveren',
+            'config' => 'Klientkonfigurasjon',
+            'no_token' => 'Opprett et token først: konfigurasjonen trenger det.',
+            'copy' => 'Kopier',
+            'copied' => 'Kopiert til utklippstavlen.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

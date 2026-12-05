@@ -13,17 +13,21 @@ use App\Contracts\Http\Requests\HasPhotos;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanMovePhotosTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
-use App\Http\Requests\Traits\HasPhotosTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Collection;
 
 class CopyPhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum
 {
-	use HasPhotosTrait;
-	use HasAlbumTrait;
 	use AuthorizeCanMovePhotosTrait;
+
+	/**
+	 * @var Collection<int,Photo>
+	 */
+	public protected(set) Collection $photos;
+
+	public protected(set) ?Album $album = null;
 
 	/**
 	 * {@inheritDoc}

@@ -29,7 +29,7 @@ use App\Repositories\ConfigManager;
 class AssertIdentifierIsUnambiguous
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
@@ -67,6 +67,9 @@ class AssertIdentifierIsUnambiguous
 		}
 	}
 
+	/**
+	 * @return UserBuilder<User>
+	 */
 	private function otherUsers(?int $user_id): UserBuilder
 	{
 		$query = User::query();

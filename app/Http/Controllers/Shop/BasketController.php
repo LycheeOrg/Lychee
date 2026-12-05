@@ -41,7 +41,7 @@ class BasketController extends Controller
 	 */
 	public function addPhoto(AddPhotoToBasketRequest $request): OrderResource
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		$basket = $this->basket_service->addPhotoToBasket(
 			$basket,
@@ -64,7 +64,7 @@ class BasketController extends Controller
 	 */
 	public function addAlbum(AddAlbumToBasketRequest $request): OrderResource
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		$basket = $this->basket_service->addAlbumToBasket(
 			$basket,
@@ -87,7 +87,7 @@ class BasketController extends Controller
 	 */
 	public function addPrintItem(AddPrintItemRequest $request): OrderResource
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		$basket = $this->basket_service->addPrintItemToBasket(
 			$basket,
@@ -109,7 +109,7 @@ class BasketController extends Controller
 	 */
 	public function addPixelItem(AddPixelItemRequest $request): OrderResource
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		$basket = $this->basket_service->addPixelItemToBasket(
 			$basket,
@@ -132,7 +132,7 @@ class BasketController extends Controller
 	 */
 	public function removeItem(DeleteItemRequest $request): OrderResource
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		$basket = $this->basket_service->removeItemFromBasket($basket, $request->item_id);
 
@@ -151,7 +151,7 @@ class BasketController extends Controller
 	 */
 	public function delete(DeleteBasketRequest $request): void
 	{
-		$basket = $request->basket();
+		$basket = $request->basket;
 
 		if ($basket === null) {
 			// Basket is already gone, nothing to do
@@ -176,7 +176,7 @@ class BasketController extends Controller
 	{
 		/** @var User|null $user */
 		$user = Auth::user();
-		$basket = $this->basket_service->getOrCreateBasket($request->basket(), $user);
+		$basket = $this->basket_service->getOrCreateBasket($request->basket, $user);
 		Cookie::queue(RequestAttribute::BASKET_ID_ATTRIBUTE, $basket->id, config('session.lifetime'));
 
 		return OrderResource::fromModel($basket);

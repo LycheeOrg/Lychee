@@ -58,7 +58,7 @@ Not verified: the drawer in a running app (browser), and MySQL/PostgreSQL (CI).
    - _Commands:_ `php artisan test --filter=PhotoStatisticsV3Test`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 4. **I4 – v8 drawer** (FR-122-07, FR-122-08, S-122-15)
    - _Steps:_ regenerate `lychee.d.ts`; rewrite the Vitest drawer test against a mocked `PhotoChildrenV3Service.getStatistics()` and confirm it fails; add the service call; rewrite the drawer (fetch on open, five tables, revert the earlier `loadPhotoDetails()` attempt).
-   - _Commands:_ `vp test run resources/js/v8/components/drawers/AlbumStatistics.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`.
+   - _Commands:_ `vp test run resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`.
 5. **I5 – Docs** — knowledge map, roadmap, drift gate.
 
 ## Scenario Tracking

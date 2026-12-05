@@ -13,6 +13,7 @@ use App\Enum\SmartAlbumType;
 use App\Factories\AlbumFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Class LoginRequired.
@@ -21,6 +22,12 @@ use Illuminate\Support\Facades\Log;
  */
 class UnlockWithPassword
 {
+	/** Number of unlock attempts allowed per client IP and album within the decay window. */
+	public const MAX_ATTEMPTS = 10;
+
+	/** Length of the window during which unlock attempts are counted, in seconds. */
+	public const DECAY_SECONDS = 60;
+
 	public function __construct(
 		private AlbumFactory $album_factory,
 		private Unlock $unlock)
@@ -58,7 +65,25 @@ class UnlockWithPassword
 
 		try {
 			$album = $this->album_factory->findBaseAlbumOrFail($album_id);
+		} catch (\Exception) {
+			// fail silently, and do not count the attempt:
+			// a limiter entry per unknown album id would let anyone fill the cache.
+			return $next($request);
+		}
+
+		// Throttle password guessing per client IP and album.
+		// The attempt is counted before the password is checked, so that
+		// concurrent requests cannot all pass the limit at the same time.
+		$throttle_key = 'unlock_with_password:' . $request->ip() . '|' . $album_id;
+		if (RateLimiter::hit($throttle_key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
+			Log::warning('Too many album unlock attempts via URL parameter.', ['ip' => $request->ip(), 'album_id' => $album_id]);
+
+			return $next($request);
+		}
+
+		try {
 			$this->unlock->do($album, $request['password']);
+			RateLimiter::clear($throttle_key);
 		} catch (\Exception) {
 			// fail silently
 		}

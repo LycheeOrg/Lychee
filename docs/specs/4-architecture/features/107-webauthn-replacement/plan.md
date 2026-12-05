@@ -114,7 +114,7 @@ Seen, not changed: v8 calls `GET /api/v3/Albums/root/rights?scope=own` as a gues
 9. **I9 – PR #4957 review** (commit slice 5)
    - _Goal:_ Fixes for the accepted CodeRabbit findings (see "PR #4957 review" below): registration options tied to the requesting user, expiry to the microsecond, login field length limits, "delete, then register again" wording, resumable schema migration with batched reads, full-output encoder test, ADR-107-02 wording.
    - _Steps:_ Tests first per task (T-107-16 … 21), then code; spec FR-107-01/03/05/09/12, NFR-107-04, S-107-23/28/29 updated before the code.
-   - _Commands:_ `php artisan test --filter=` for `CeremonyStoreTest`, `WebAuthTest`, `WebAuthnCredentialsCheckTest`, `WebAuthnCredentialMigrationTest`, `WebAuthnKeyConversionTest`; `vp test run resources/js/vendor/webauthn/base64url.test.ts`; `make phpstan`; `vendor/bin/php-cs-fixer fix`; scoped `vp check --fix`; `vp run typecheck`.
+   - _Commands:_ `php artisan test --filter=` for `CeremonyStoreTest`, `WebAuthTest`, `WebAuthnCredentialsCheckTest`, `WebAuthnCredentialMigrationTest`, `WebAuthnKeyConversionTest`; `vp test run resources/js/tests/vendor/webauthn/base64url.test.ts`; `make phpstan`; `vendor/bin/php-cs-fixer fix`; scoped `vp check --fix`; `vp run typecheck`.
    - _Exit:_ Tests green, phpstan clean.
 
 ## Scenario Tracking

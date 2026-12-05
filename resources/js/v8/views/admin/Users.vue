@@ -24,6 +24,10 @@
 					<span>{{ $t("users.content_rights") }}</span>
 				</li>
 				<li class="text-sm flex items-start gap-x-4">
+					<UIcon name="lucide:bot" class="text-lg" />
+					<span>{{ $t("users.mcp_rights") }}</span>
+				</li>
+				<li class="text-sm flex items-start gap-x-4">
 					<UIcon name="lucide:lock-open" class="text-xl" />
 					<span>{{ $t("users.edit_rights") }}</span>
 				</li>
@@ -107,6 +111,18 @@
 				<UIcon
 					:name="row.original.may_edit ? 'lucide:check' : 'lucide:x'"
 					:class="row.original.may_edit ? 'text-success' : 'text-muted opacity-30'"
+				/>
+			</template>
+
+			<template #may_use_mcp-header>
+				<UTooltip :text="$t('users.mcp_rights')">
+					<UIcon name="lucide:bot" />
+				</UTooltip>
+			</template>
+			<template #may_use_mcp-cell="{ row }">
+				<UIcon
+					:name="row.original.may_use_mcp ? 'lucide:check' : 'lucide:x'"
+					:class="row.original.may_use_mcp ? 'text-success' : 'text-muted opacity-30'"
 				/>
 			</template>
 
@@ -256,6 +272,7 @@ const columns = computed<TableColumn<User>[]>(() => {
 		{ id: "may_upload" },
 		{ id: "may_share" },
 		{ id: "may_edit" },
+		{ id: "may_use_mcp" },
 		{ id: "may_edit_own_settings" },
 		{ id: "upload_trust_level" },
 	];

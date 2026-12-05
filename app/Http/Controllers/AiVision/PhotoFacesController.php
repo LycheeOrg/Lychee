@@ -21,6 +21,6 @@ class PhotoFacesController extends Controller
 	 */
 	public function show(GetPhotoFacesRequest $request, string $id): PhotoFacesResource
 	{
-		return new PhotoFacesResource($request->photo());
+		return new PhotoFacesResource($request->photo);
 	}
 }

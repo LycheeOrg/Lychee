@@ -49,6 +49,7 @@ class UserRightsManagementTest extends BaseApiWithDataTest
 			'may_upload' => $upload,
 			'may_share' => $share,
 			'may_edit' => $edit,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		];
 	}
@@ -90,6 +91,7 @@ class UserRightsManagementTest extends BaseApiWithDataTest
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => true,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertNoContent($response);
@@ -104,6 +106,7 @@ class UserRightsManagementTest extends BaseApiWithDataTest
 			'may_upload' => true,
 			'may_share' => false,
 			'may_edit' => false,
+			'may_use_mcp' => false,
 			'may_edit_own_settings' => true,
 		]);
 		$this->assertNoContent($response);

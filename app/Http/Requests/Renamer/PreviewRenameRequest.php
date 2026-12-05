@@ -13,8 +13,6 @@ use App\Contracts\Http\Requests\HasPhotoIds;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAlbumIdsTrait;
-use App\Http\Requests\Traits\HasPhotoIdsTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -28,8 +26,15 @@ use Illuminate\Validation\Rule;
  */
 class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlbumIds
 {
-	use HasPhotoIdsTrait;
-	use HasAlbumIdsTrait;
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $photo_ids = [];
+
+	/**
+	 * @var string[]
+	 */
+	public protected(set) array $album_ids = [];
 
 	public string $album_id = '';
 	public string $target = 'photos';
@@ -40,23 +45,27 @@ class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlb
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * At most one selector is set (see {@link PreviewRenameRequest::processValidatedValues()}),
+	 * and it is the one the preview reads: no other identifier reaches the preview.
 	 */
 	public function authorize(): bool
 	{
-		// If explicit photo/album IDs are provided (context menu path), authorize those
-		if (count($this->photoIds()) > 0) {
-			return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photoIds()]);
+		// Explicit photo/album IDs (context menu path)
+		if (count($this->photo_ids) > 0) {
+			return Gate::check(PhotoPolicy::CAN_EDIT_ID, [Photo::class, $this->photo_ids]);
 		}
 
-		if (count($this->albumIds()) > 0) {
-			return Gate::check(AlbumPolicy::CAN_EDIT_ID, [AbstractAlbum::class, $this->albumIds()]);
+		if (count($this->album_ids) > 0) {
+			return Gate::check(AlbumPolicy::CAN_EDIT_ID, [AbstractAlbum::class, $this->album_ids]);
 		}
 
-		// Otherwise, authorize via album_id (hero button path)
+		// Parent album (hero button path)
 		if ($this->album_id !== '') {
 			return Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, Album::query()->findOrFail($this->album_id)]);
 		}
 
+		// Nothing selects what the target previews.
 		return false;
 	}
 
@@ -83,11 +92,16 @@ class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlb
 	 */
 	protected function processValidatedValues(array $values, array $files): void
 	{
-		$this->album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE] ?? '';
 		$this->target = $values['target'];
 		$this->scope = $values['scope'];
 		$this->rule_ids = array_map('intval', $values['rule_ids']);
-		$this->photo_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE] ?? [];
-		$this->album_ids = $values[RequestAttribute::ALBUM_IDS_ATTRIBUTE] ?? [];
+
+		// Keep only the selector the preview reads: the explicit IDs of the target,
+		// or else the parent album. Photo IDs never select albums and album IDs
+		// never select photos, so the other list is dropped.
+		$this->photo_ids = $this->target === 'photos' ? ($values[RequestAttribute::PHOTO_IDS_ATTRIBUTE] ?? []) : [];
+		$this->album_ids = $this->target === 'albums' ? ($values[RequestAttribute::ALBUM_IDS_ATTRIBUTE] ?? []) : [];
+		$has_explicit_ids = count($this->photo_ids) > 0 || count($this->album_ids) > 0;
+		$this->album_id = $has_explicit_ids ? '' : ($values[RequestAttribute::ALBUM_ID_ATTRIBUTE] ?? '');
 	}
 }

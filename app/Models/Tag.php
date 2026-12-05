@@ -94,7 +94,7 @@ class Tag extends Model
 	/**
 	 * Fetches the tags from the database, creating them if they do not exist.
 	 *
-	 * @param array $tags
+	 * @param string[] $tags
 	 *
 	 * @return Collection<int,self>
 	 */

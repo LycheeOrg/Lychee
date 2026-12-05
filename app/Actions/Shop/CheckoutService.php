@@ -54,10 +54,10 @@ class CheckoutService
 	/**
 	 * Process an order payment.
 	 *
-	 * @param Order  $order           The order to processed
-	 * @param string $return_url      The URL to return to after successful payment
-	 * @param string $cancel_url      The URL to return to after canceled payment
-	 * @param array  $additional_data Additional data for the payment gateway
+	 * @param Order               $order           The order to processed
+	 * @param string              $return_url      The URL to return to after successful payment
+	 * @param string              $cancel_url      The URL to return to after canceled payment
+	 * @param array<string,mixed> $additional_data Additional data for the payment gateway
 	 *
 	 * @return CheckoutDTO
 	 */
@@ -224,12 +224,12 @@ class CheckoutService
 	/**
 	 * Prepare parameters for the purchase request.
 	 *
-	 * @param Order  $order           The order being processed
-	 * @param string $return_url      The return URL after successful payment
-	 * @param string $cancel_url      The cancel URL after failed payment
-	 * @param array  $additional_data Additional data for the payment gateway
+	 * @param Order               $order           The order being processed
+	 * @param string              $return_url      The return URL after successful payment
+	 * @param string              $cancel_url      The cancel URL after failed payment
+	 * @param array<string,mixed> $additional_data Additional data for the payment gateway
 	 *
-	 * @return array
+	 * @return array<string,mixed>
 	 */
 	private function preparePurchaseParameters(Order $order, string $return_url, string $cancel_url, array $additional_data = []): array
 	{

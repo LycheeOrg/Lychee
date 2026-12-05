@@ -26,6 +26,12 @@ class PlaceholderEncoder
 {
 	private const IMAGE_QUALITY = 30;
 
+	/**
+	 * `LIKE` pattern of a placeholder row not encoded yet: its `short_path`
+	 * still holds the storage path of the image file instead of the base64.
+	 */
+	public const UNENCODED_PATH_PATTERN = '%placeholder/%';
+
 	/** Character length that the encoded base64 image cannot exceed.
 	 *	The initial value 255 is determined by the max characters in size_variants.short_path DB column.
 	 *  Since base64 encodes into groups of 4 characters, with padding to fill the final

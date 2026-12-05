@@ -15,10 +15,14 @@ use App\Repositories\ConfigManager;
 
 class ThrowUnownedDuplicate implements DuplicatePipe
 {
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
+	}
+
 	public function handle(DuplicateDTO $state, \Closure $next): DuplicateDTO
 	{
-		$config_manager = resolve(ConfigManager::class);
-		$skip_duplicates_not_owned = $config_manager->getValueAsBool('skip_duplicates_not_owned');
+		$skip_duplicates_not_owned = $this->config_manager->getValueAsBool('skip_duplicates_not_owned');
 		// A scoped server import never touches another user's photo (FR-115-12).
 		// A guest owns no photo: their upload is owned by the album owner, so the owner check
 		// alone would link the owner's private photo into the public album (GHSA-9m66-3ccm-jfxg).

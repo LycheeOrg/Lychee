@@ -60,7 +60,7 @@ use Illuminate\Validation\Rules\Enum;
  *
  * This is a hot, high-frequency endpoint (one request per rendered image):
  * `photo_id` is taken straight from the validated route parameter with no
- * extra Photo lookup, and {@link self::sizeVariant()}'s query is narrowed to
+ * extra Photo lookup, and the query behind {@link self::$size_variant} is narrowed to
  * only the columns {@link \App\Image\Watermarker::get_path()} and the
  * controller actually read. The album is loaded with its base record and
  * access permissions only, a regular album's membership is selected by the
@@ -75,22 +75,8 @@ class GetPhotoAssetRequest extends BaseApiRequest
 	/** `null` for admins, who skip the album checks (see {@link self::skipsAlbumCheck()}). */
 	private ?AbstractAlbum $album = null;
 	private string $photo_id;
-	private SizeVariant $size_variant;
+	public protected(set) SizeVariant $size_variant;
 	private SizeVariantType $size_variant_type;
-
-	/**
-	 * Set to true only when a required temporary-link signature is absent,
-	 * malformed, invalid, expired, or in the future (FR-056-04's failure
-	 * path) — i.e. when the caller failed to authenticate at all, as opposed
-	 * to authenticating but being denied by PhotoPolicy.
-	 * Drives {@link self::failedAuthorization()}'s 401-vs-403 choice
-	 * (FR-056-05), since the inherited `Auth::check()`-based mechanism
-	 * cannot express this endpoint's required mapping.
-	 */
-	public function sizeVariant(): SizeVariant
-	{
-		return $this->size_variant;
-	}
 
 	/**
 	 * {@inheritDoc}
@@ -169,7 +155,7 @@ class GetPhotoAssetRequest extends BaseApiRequest
 			return true;
 		}
 
-		if ($album instanceof BaseSmartAlbum && $this->isComputedAlbumThumb($album->get_id())) {
+		if ($album instanceof BaseSmartAlbum && $this->isComputedAlbumThumb($album->id)) {
 			return true;
 		}
 

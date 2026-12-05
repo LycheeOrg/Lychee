@@ -167,6 +167,7 @@
 		<PhotoPanel
 			v-if="photoStore.isLoaded"
 			:is-map-visible="false"
+			no-photo-actions
 			@go-back="closePhoto"
 			@next="next"
 			@previous="previous"

@@ -24,18 +24,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class AlbumListV3Request extends BaseApiRequest
 {
-	private bool $with_parent_id = false;
-	private bool $for_bulk_edit = false;
-
-	public function withParentId(): bool
-	{
-		return $this->with_parent_id;
-	}
-
-	public function forBulkEdit(): bool
-	{
-		return $this->for_bulk_edit;
-	}
+	public protected(set) bool $with_parent_id = false;
+	public protected(set) bool $for_bulk_edit = false;
 
 	/**
 	 * {@inheritDoc}

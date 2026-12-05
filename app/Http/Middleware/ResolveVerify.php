@@ -14,7 +14,7 @@ use LycheeVerify\Verify;
 
 class ResolveVerify
 {
-	public function handle(Request $request, \Closure $next)
+	public function handle(Request $request, \Closure $next): mixed
 	{
 		// ResolveConfigs (just before) leaves `configs` unset when the
 		// instance is not installed yet: there is no license to verify.

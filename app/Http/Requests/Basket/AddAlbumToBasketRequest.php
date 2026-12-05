@@ -52,7 +52,8 @@ class AddAlbumToBasketRequest extends BaseBasketRequest
 	 */
 	public function authorize(): bool
 	{
-		return $this->order?->canAddItems() === true; // Requires an active order which accept items.
+		// Requires an active order which accept items and an album the current user may access.
+		return $this->basket?->canAddItems() === true && $this->canAccessAlbum($this->album);
 	}
 
 	/**

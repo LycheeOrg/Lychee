@@ -41,6 +41,7 @@ class ImportSettingsTest extends BaseApiWithDataTest
 		'import_via_url_require_https' => '1',
 		'import_via_url_forbidden_ports' => '1',
 		'import_via_url_block_redirect' => '1',
+		'import_via_url_max_size' => '1GB',
 	];
 
 	public function testCategoryHoldsImportSettingsInOrder(): void

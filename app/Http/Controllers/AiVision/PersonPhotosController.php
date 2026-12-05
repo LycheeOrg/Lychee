@@ -8,11 +8,11 @@
 
 namespace App\Http\Controllers\AiVision;
 
-use App\Exceptions\UnauthorizedException;
-use App\Http\Requests\Person\ListPersonsRequest;
+use App\Http\Requests\Person\ShowPersonRequest;
 use App\Http\Resources\Collections\PaginatedPhotosResource;
-use App\Models\Person;
 use App\Models\Photo;
+use App\Policies\AlbumPolicy;
+use App\Policies\PhotoQueryPolicy;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,52 +26,34 @@ class PersonPhotosController extends Controller
 {
 	/**
 	 * Return paginated photos that contain at least one face for the given person.
-	 * Applies access control:
-	 * - Admin: all photos
-	 * - Authenticated user: photos they own + photos in public albums
-	 * - Guest: photos in public albums only.
+	 *
+	 * Access to the person itself is checked by {@link ShowPersonRequest}
+	 * (non-searchable persons are only visible to their linked user and admins).
+	 * The photos are then restricted to those the current user may search,
+	 * exactly like any other cross-album photo listing.
 	 *
 	 * @return PaginatedPhotosResource
-	 *
-	 * @throws UnauthorizedException
 	 */
-	public function index(ListPersonsRequest $_request, string $id): PaginatedPhotosResource
+	public function index(ShowPersonRequest $request, PhotoQueryPolicy $photo_query_policy): PaginatedPhotosResource
 	{
-		$user = Auth::user();
-		$person = Person::findOrFail($id);
+		$person_photo_ids = DB::table('faces')
+			->select('faces.photo_id')
+			->where('faces.person_id', '=', $request->person->id);
 
-		// Non-admin cannot see non-searchable persons unless linked to them
-		if (!($user?->may_administrate === true) && !$person->is_searchable && $person->user_id !== $user?->id) {
-			throw new UnauthorizedException();
-		}
+		// Keep the access-control joins inside a sub-query so that a photo in
+		// several albums is not listed several times.
+		$searchable_photo_ids = $photo_query_policy->applySearchabilityFilter(
+			query: Photo::query()->select('photos.id'),
+			user: Auth::user(),
+			unlocked_album_ids: AlbumPolicy::getUnlockedAlbumIDs(),
+		);
 
-		$query = Photo::query()
-			->select('photos.*')
-			->join('faces', 'faces.photo_id', '=', 'photos.id')
-			->where('faces.person_id', '=', $id)
+		$paginated = Photo::query()
+			->whereIn('photos.id', $person_photo_ids)
+			->whereIn('photos.id', $searchable_photo_ids)
 			->with(['size_variants', 'tags', 'palette', 'statistics', 'rating'])
-			->orderBy('photos.taken_at', 'desc');
-
-		// Access control: restrict to photos accessible to the current user
-		if (!($user?->may_administrate === true)) {
-			$query->where(function ($q) use ($user): void {
-				// Photos in at least one public album (base_albums.is_public = true)
-				$q->whereExists(function ($sub): void {
-					$sub->select(DB::raw(1))
-						->from('photo_album')
-						->join('base_albums', 'base_albums.id', '=', 'photo_album.album_id')
-						->whereColumn('photo_album.photo_id', 'photos.id')
-						->where('base_albums.is_public', '=', true);
-				});
-
-				// OR photos owned by the authenticated user
-				if ($user !== null) {
-					$q->orWhere('photos.owner_id', '=', $user->id);
-				}
-			});
-		}
-
-		$paginated = $query->distinct()->paginate(50);
+			->orderBy('photos.taken_at', 'desc')
+			->paginate(50);
 
 		return new PaginatedPhotosResource(
 			paginated_photos: $paginated,

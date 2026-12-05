@@ -142,9 +142,13 @@ class BasketService
 		// If we would just fetch the photos from the purchasables, we could end
 		// up with photos that are purchasable but in albums that the user cannot see.
 		// This would lead to inconsistencies in the OrderItems.
+		// The browsability filter only checks the path from the origin, it does not
+		// restrict the query to the subtree of the origin: we must do it ourselves.
 		if ($include_subalbums) {
 			$albums_ids = $this->album_query_policy->applyBrowsabilityFilter(
-				query: Album::query()->select('id'),
+				query: Album::query()->select('albums.id')
+					->where('albums._lft', '>=', $album->_lft)
+					->where('albums._rgt', '<=', $album->_rgt),
 				user: Auth::user(),
 				unlocked_album_ids: AlbumPolicy::getUnlockedAlbumIDs(),
 				origin_left: $album->_lft,

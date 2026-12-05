@@ -109,7 +109,7 @@ use function Safe\preg_match;
  * @method static PhotoBuilder|Photo newQuery()
  * @method static PhotoBuilder|Photo orderBy($column, $direction = 'asc')
  * @method static PhotoBuilder|Photo query()
- * @method static PhotoBuilder|Photo with(array|string $relations)
+ * @method static PhotoBuilder|Photo with(array<array-key,mixed>|string $relations)
  * @method static PhotoBuilder|Photo select($columns = [])
  * @method static PhotoBuilder|Photo whereAlbumId($value)
  * @method static PhotoBuilder|Photo whereAltitude($value)
@@ -216,6 +216,9 @@ class Photo extends Model implements HasUTCBasedTimes
 		static::addGlobalScope(new NotTrashedScope());
 	}
 
+	/**
+	 * @return PhotoBuilder<Photo>
+	 */
 	public function newEloquentBuilder($query): PhotoBuilder
 	{
 		return new PhotoBuilder($query);
@@ -574,7 +577,7 @@ class Photo extends Model implements HasUTCBasedTimes
 		// Delete all the links to the photo.
 		DB::table(PA::PHOTO_ALBUM)->where('photo_id', $this->id)->delete();
 		// Clean up the files.
-		new Delete()->do([$this->id], SmartAlbumType::UNSORTED->value);
+		resolve(Delete::class)->do([$this->id], SmartAlbumType::UNSORTED->value);
 		$this->exists = false;
 	}
 }

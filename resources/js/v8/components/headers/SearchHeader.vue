@@ -22,15 +22,16 @@
 		</div>
 
 		<template #right>
-			<UButton
-				v-if="scopedAlbumTitle"
-				icon="lucide:x"
-				size="sm"
-				color="neutral"
-				variant="ghost"
-				:aria-label="$t('gallery.search.clear_scope')"
-				@click="emits('clearScope')"
-			/>
+			<UTooltip v-if="scopedAlbumTitle" :text="$t('gallery.search.clear_scope')">
+				<UButton
+					icon="lucide:x"
+					size="sm"
+					color="neutral"
+					variant="ghost"
+					:aria-label="$t('gallery.search.clear_scope')"
+					@click="emits('clearScope')"
+				/>
+			</UTooltip>
 		</template>
 	</UHeader>
 </template>

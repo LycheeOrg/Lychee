@@ -9,6 +9,7 @@
 namespace App\Http\Controllers\Gallery;
 
 use App\Actions\Frame\ListBrowsableAlbumTitles;
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Contracts\Models\AbstractAlbum;
 use App\Exceptions\PhotoCollectionEmptyException;
 use App\Http\Requests\Frame\FrameRequest;
@@ -46,17 +47,20 @@ class FrameController extends Controller
 		$timeout = $request->configs()->getValueAsInt('mod_frame_refresh');
 		$clock = FrameClockData::fromConfigs($request->configs());
 		$info = FrameInfoData::fromConfigs($request->configs());
-		$photo = $this->loadPhoto($request->album(), $request->subAlbumRoot(), 5);
+		$photo = $this->loadPhoto($request->album, $request->subAlbumRoot(), 5);
 
 		if ($photo === null) {
 			return new FrameData($timeout, '', '', $clock, $info, null);
 		}
 
-		$src = $photo->size_variants->getMedium()->url ?? $photo->size_variants->getOriginal()?->url;
+		// On v8, a photo protected for the viewer hides its path (Feature 121, FR-121-08 C5).
+		// The original is only used without medium, where it is the display file.
+		$is_protected = resolve(ResolveProtectedPhotos::class)->isProtected($photo, Auth::user());
+		$src = $photo->size_variants->getMedium()?->urlFor($is_protected) ?? $photo->size_variants->getOriginal()?->url;
 
 		if ($photo->size_variants->getMedium() !== null && $photo->size_variants->getMedium2x() !== null) {
-			$srcset = $photo->size_variants->getMedium()->url . ' ' . $photo->size_variants->getMedium()->width . 'w,';
-			$srcset .= $photo->size_variants->getMedium2x()->url . ' ' . $photo->size_variants->getMedium2x()->width . 'w';
+			$srcset = $photo->size_variants->getMedium()->urlFor($is_protected) . ' ' . $photo->size_variants->getMedium()->width . 'w,';
+			$srcset .= $photo->size_variants->getMedium2x()->urlFor($is_protected) . ' ' . $photo->size_variants->getMedium2x()->width . 'w';
 		} else {
 			$srcset = '';
 		}
@@ -89,11 +93,11 @@ class FrameController extends Controller
 	 */
 	public function random(FrameRequest $request): PhotoResource
 	{
-		$photo = $this->loadPhoto($request->album(), null, 5);
+		$photo = $this->loadPhoto($request->album, null, 5);
 
 		return new PhotoResource(
 			photo: $photo,
-			album_id: $request->album()?->get_id(),
+			album_id: $request->album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
 		);
 	}
@@ -142,7 +146,7 @@ class FrameController extends Controller
 			throw new PhotoCollectionEmptyException();
 		}
 		if ($photo === null && $album !== null) {
-			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->get_title() . ' is empty');
+			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->title . ' is empty');
 		}
 
 		// retry

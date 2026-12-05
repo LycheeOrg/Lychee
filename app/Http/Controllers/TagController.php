@@ -31,15 +31,15 @@ class TagController extends Controller
 
 	public function get(GetTagRequest $request, GetTagWithPhotosAndAlbums $get_tag_with_photos_and_albums): TagWithPhotosAndAlbumsResource
 	{
-		$tag = $request->tag();
+		$tag = $request->tag;
 
 		return $get_tag_with_photos_and_albums->do($tag);
 	}
 
 	public function edit(EditTagRequest $request, EditTag $edit_tag): void
 	{
-		$tag = $request->tag();
-		$name = $request->name();
+		$tag = $request->tag;
+		$name = $request->name;
 
 		$edit_tag->do($tag, $name);
 	}
@@ -57,6 +57,6 @@ class TagController extends Controller
 
 	public function merge(MergeTagRequest $request, MergeTag $merge_tag): void
 	{
-		$merge_tag->do($request->tag(), $request->destinationTag());
+		$merge_tag->do($request->tag, $request->destination_tag);
 	}
 }

@@ -54,7 +54,7 @@ class ModerationController extends Controller
 	 */
 	public function list(ListModerationRequest $request): PaginatedModerationResource
 	{
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<Photo> $paginated */
+		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,Photo> $paginated */
 		$paginated = Photo::where('is_validated', false)
 			->with(['owner', 'albums', 'size_variants'])
 			->orderBy('created_at', 'desc')
@@ -75,7 +75,7 @@ class ModerationController extends Controller
 	public function photo(GetModerationPhotoRequest $request): PhotoResource
 	{
 		/** @var Photo $photo */
-		$photo = Photo::where('id', $request->photoId())
+		$photo = Photo::where('id', $request->photo_id)
 			->with(['size_variants', 'palette', 'tags', 'statistics', 'rating', 'albums.access_permissions', 'owner', 'faces', 'faces.person'])
 			->firstOrFail();
 
@@ -116,7 +116,7 @@ class ModerationController extends Controller
 	 */
 	public function photoHistory(GetModerationPhotoHistoryRequest $request): Collection
 	{
-		$photo = Photo::query()->with(['size_variants', 'owner'])->findOrFail($request->photoId());
+		$photo = Photo::query()->with(['size_variants', 'owner'])->findOrFail($request->photo_id);
 
 		return PhotoModerationEvent::query()
 			->where('photo_id', '=', $photo->id)
@@ -140,7 +140,7 @@ class ModerationController extends Controller
 	 */
 	public function approve(ApproveModerationRequest $request, ConfigManager $config_manager, ModerationHistory $moderation_history): Response
 	{
-		$ids = $request->photoIds();
+		$ids = $request->photo_ids;
 		/** @var int $admin_id */
 		$admin_id = $request->user()->id;
 
@@ -155,12 +155,13 @@ class ModerationController extends Controller
 	 * FR-119-10).
 	 *
 	 * @param DeleteModerationRequest $request
+	 * @param Delete                  $delete
 	 *
 	 * @return Response
 	 */
-	public function delete(DeleteModerationRequest $request): Response
+	public function delete(DeleteModerationRequest $request, Delete $delete): Response
 	{
-		new Delete()->deleteEverywhere($request->photoIds());
+		$delete->deleteEverywhere($request->photo_ids);
 
 		return response()->noContent();
 	}
@@ -173,10 +174,10 @@ class ModerationController extends Controller
 	 * Pass 1 (bulk): set is_validated = true for the hidden photos and record their approval (Feature 089).
 	 * Pass 2 (NSFW subset): update nsfw_status and dispatch album sensitivity jobs.
 	 *
-	 * @param Collection<string> $photo_ids
-	 * @param ConfigManager      $config_manager
-	 * @param ModerationHistory  $moderation_history
-	 * @param int                $admin_id
+	 * @param Collection<int,string> $photo_ids
+	 * @param ConfigManager          $config_manager
+	 * @param ModerationHistory      $moderation_history
+	 * @param int                    $admin_id
 	 *
 	 * @return void
 	 */

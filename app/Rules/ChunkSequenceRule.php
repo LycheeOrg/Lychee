@@ -43,7 +43,7 @@ final class ChunkSequenceRule implements DataAwareRule, ValidationRule
 	private ?Lock $lock = null;
 
 	/**
-	 * {@inheritDoc}
+	 * @param array<array-key,mixed> $data
 	 */
 	public function setData(array $data): static
 	{

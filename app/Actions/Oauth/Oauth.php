@@ -30,7 +30,8 @@ class Oauth
 	public const OAUTH_REGISTER = 'register';
 
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
+		private readonly Create $create,
 	) {
 	}
 
@@ -85,8 +86,7 @@ class Oauth
 			throw new UnauthorizedException('User already exists!');
 		}
 
-		$create = resolve(Create::class);
-		$new_user = $create->do(
+		$new_user = $this->create->do(
 			username: $this->determineUsername($user),
 			email: $user->getEmail(),
 			password: strtr(base64_encode(random_bytes(8)), '+/', '-_'),

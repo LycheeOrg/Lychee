@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Wanneer geselecteerd, kan de gebruiker zijn profiel wijzigen (gebruikersnaam, wachtwoord).',
     'share_rights' => 'Indien geselecteerd, kan de gebruiker zijn albums met andere gebruikers delen en openbaar maken.',
     'content_rights' => 'Indien geselecteerd, kan de gebruiker zijn eigen content bewerken, verplaatsen en verwijderen.',
+    'mcp_rights' => 'Indien geselecteerd, kan de gebruiker AI-assistenten verbinden via de MCP-server.',
     'upload_trust_level' => 'Vertrouwensniveau voor uploads — bepaalt of geüploade inhoud direct openbaar is.',
 
     'quota' => 'Wanneer ingesteld, heeft de gebruiker een ruimtequotum voor foto’s (in kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'Gebruiker kan zijn profiel wijzigen (gebruikersnaam, wachtwoord).',
         'share_rights' => 'Gebruiker kan zijn albums delen.',
         'content_rights' => 'Gebruiker kan eigen content bewerken, verplaatsen en verwijderen.',
+        'mcp_rights' => 'Gebruiker kan de MCP-server gebruiken (AI-assistenten).',
         'admin_rights' => 'Gebruiker heeft beheerdersrechten.',
         'upload_trust_level' => 'Vertrouwensniveau voor uploads',
         'upload_trust_level_check' => 'Controle – geüploade inhoud vereist goedkeuring van een beheerder voordat deze openbaar wordt.',

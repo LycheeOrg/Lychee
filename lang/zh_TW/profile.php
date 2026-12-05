@@ -57,6 +57,15 @@ return [
         'warning' => '此權杖不會再次顯示。請複製並妥善保存。',
         'reset' => '重設權杖',
         'create' => '建立新權杖',
+        'mcp' => [
+            'title' => 'MCP 伺服器',
+            'description' => '使用此 URL 和您的 API 權杖連接 AI 助理（Claude Code、Cursor、VS Code 等）。',
+            'url' => 'MCP 伺服器 URL',
+            'config' => '用戶端設定',
+            'no_token' => '請先建立權杖：設定需要它。',
+            'copy' => '複製',
+            'copied' => '已複製到剪貼簿。',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

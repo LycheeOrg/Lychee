@@ -30,12 +30,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetAlbumBucketsRequest extends BaseApiRequest
 {
-	private Album $album;
-
-	public function album(): Album
-	{
-		return $this->album;
-	}
+	public protected(set) Album $album;
 
 	/**
 	 * {@inheritDoc}

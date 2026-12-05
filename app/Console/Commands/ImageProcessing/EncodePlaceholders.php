@@ -47,7 +47,7 @@ class EncodePlaceholders extends Command
 			}
 
 			$placeholders = SizeVariant::query()
-				->where('short_path', 'LIKE', '%placeholder/%')
+				->where('short_path', 'LIKE', PlaceholderEncoder::UNENCODED_PATH_PATTERN)
 				->limit($limit)
 				->get();
 			if (count($placeholders) === 0) {

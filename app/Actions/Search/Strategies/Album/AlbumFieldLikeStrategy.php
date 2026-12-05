@@ -38,6 +38,9 @@ class AlbumFieldLikeStrategy implements AlbumSearchTokenStrategy
 	{
 	}
 
+	/**
+	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum>|QueryBuilder $query
+	 */
 	public function apply(Builder|QueryBuilder $query, SearchToken $token): void
 	{
 		$escaped = $this->escapeLike($token->value);

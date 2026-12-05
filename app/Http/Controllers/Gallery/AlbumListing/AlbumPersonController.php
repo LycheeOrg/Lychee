@@ -33,7 +33,7 @@ class AlbumPersonController extends Controller
 {
 	public function __construct(
 		protected AlbumQueryPolicy $album_query_policy,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
 	) {
@@ -43,7 +43,7 @@ class AlbumPersonController extends Controller
 	{
 		/** @var User|null $user */
 		$user = Auth::user();
-		$scope = $request->scope();
+		$scope = $request->scope;
 		$sorting = AlbumSortingCriterion::createDefault();
 
 		if (!$this->config_manager->getValueAsBool('ai_vision_face_enabled')) {

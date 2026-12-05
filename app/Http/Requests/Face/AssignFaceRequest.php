@@ -10,7 +10,6 @@ namespace App\Http\Requests\Face;
 
 use App\Contracts\Http\Requests\HasFace;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasFaceTrait;
 use App\Models\Face;
 use App\Policies\PhotoPolicy;
 use App\Rules\RandomIDRule;
@@ -19,7 +18,7 @@ use Illuminate\Validation\Validator;
 
 class AssignFaceRequest extends BaseApiRequest implements HasFace
 {
-	use HasFaceTrait;
+	public protected(set) Face $face;
 
 	public ?string $person_id = null;
 	public string $new_person_name;

@@ -53,7 +53,7 @@ class AlbumChildrenController extends Controller
 		protected AlbumRepository $album_repository,
 		protected ManagedCacheService $managed_cache_service,
 		protected CacheKeyProvider $cache_key_provider,
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected QueryChildrenForAlbum $query_children_for_album,
 		protected QueryChildrenForTag $query_children_for_tag,
 		protected QueryChildrenForPerson $query_children_for_person,
@@ -66,7 +66,7 @@ class AlbumChildrenController extends Controller
 
 	public function buckets(GetAlbumBucketsRequest $request): AlbumBucketResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -118,7 +118,7 @@ class AlbumChildrenController extends Controller
 
 	public function index(GetAlbumChildrenDataRequest $request): AlbumDataResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -132,7 +132,7 @@ class AlbumChildrenController extends Controller
 		// skipped for a regular Album.
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 
-		$key = $this->cache_key_provider->albumChildrenDataKey($album->get_id(), $user?->id, $unlocked_digest);
+		$key = $this->cache_key_provider->albumChildrenDataKey($album->id, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
 		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
 
@@ -140,7 +140,7 @@ class AlbumChildrenController extends Controller
 			$enabled,
 			$key,
 			[
-				$this->cache_key_provider->albumChildrenTag($album->get_id()),
+				$this->cache_key_provider->albumChildrenTag($album->id),
 				$this->cache_key_provider->userTag($user?->id),
 				$this->cache_key_provider->albumListingGlobalTag(),
 			],
@@ -167,7 +167,7 @@ class AlbumChildrenController extends Controller
 
 	public function rights(GetAlbumChildrenRightsRequest $request): AlbumRightsResource
 	{
-		$album = $request->album();
+		$album = $request->album;
 		/** @var User|null $user */
 		$user = Auth::user();
 
@@ -177,7 +177,7 @@ class AlbumChildrenController extends Controller
 			? $this->cache_key_provider->unlockedAlbumsDigest()
 			: '';
 
-		$key = $this->cache_key_provider->albumChildrenRightsKey($album->get_id(), $user?->id, $unlocked_digest);
+		$key = $this->cache_key_provider->albumChildrenRightsKey($album->id, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
 		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
 
@@ -185,7 +185,7 @@ class AlbumChildrenController extends Controller
 			$enabled,
 			$key,
 			[
-				$this->cache_key_provider->albumChildrenTag($album->get_id()),
+				$this->cache_key_provider->albumChildrenTag($album->id),
 				$this->cache_key_provider->userTag($user?->id),
 				$this->cache_key_provider->albumListingGlobalTag(),
 			],
@@ -213,11 +213,11 @@ class AlbumChildrenController extends Controller
 		}
 
 		// PersonAlbum — the only remaining type GetAlbumChildrenRightsRequest resolves.
+		/** @var PersonAlbum $album */
 		if (!$this->config_manager->getValueAsBool('PA_albums_listing_enabled')) {
 			return $this->query_rights_for_matching_albums->emptyResource($album);
 		}
 
-		/** @var PersonAlbum $album */
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$query = $this->album_repository->queryMatchingAlbumsForPerson($album, $unlocked_album_ids);
 

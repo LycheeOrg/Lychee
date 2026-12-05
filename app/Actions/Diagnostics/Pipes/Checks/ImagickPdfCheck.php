@@ -22,7 +22,7 @@ use function Safe\preg_match;
  */
 class ImagickPdfCheck implements DiagnosticPipe
 {
-	public function __construct(protected readonly ConfigManager $config_manager)
+	public function __construct(private readonly ConfigManager $config_manager)
 	{
 	}
 

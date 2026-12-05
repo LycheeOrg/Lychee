@@ -33,16 +33,16 @@ _Last updated: 2026-11-07_
   - `vendor/bin/php-cs-fixer fix`, `make phpstan`
 
 - [x] T-109-04 – Guard test for v8 SoA-only sources (F-109-02).
-  _Intent:_ `resources/js/v8/soaOnly.test.ts` fails on any v8 read of `is_struct_of_array_enabled`, `isTimelineSoaActive`, `isSearchSoaActive`, `isMapSoaActive`, `isFlowSoaActive` and names the files. Red until T-109-07.
+  _Intent:_ `resources/js/tests/v8/soaOnly.test.ts` fails on any v8 read of `is_struct_of_array_enabled`, `isTimelineSoaActive`, `isSearchSoaActive`, `isMapSoaActive`, `isFlowSoaActive` and names the files. Red until T-109-07.
   _Verification commands:_
-  - `vp test run resources/js/v8/soaOnly.test.ts` (red expected)
+  - `vp test run resources/js/tests/v8/soaOnly.test.ts` (red expected)
 
 - [x] T-109-05 – Albums, album panel and small readers on v3 only (F-109-01, F-109-02, F-109-06, S-109-01, S-109-02).
   _Intent:_ `Albums.vue`, `AlbumPanel.vue` (flag reads; `isPhotoSoaActive` stays), `albumTileWidth.ts`, `SearchTargetAlbum.vue`, `LiveMetrics.vue`, v8 `Maintenance.vue`.
   _Verification commands:_
   - `vp run typecheck`
   - `vp check <changed files>`
-  - `vp test run resources/js/v8/soaOnly.test.ts` (fewer offenders)
+  - `vp test run resources/js/tests/v8/soaOnly.test.ts` (fewer offenders)
 
 - [x] T-109-06 – Timeline and Flow on v3 only (F-109-01, F-109-02, S-109-01).
   _Intent:_ `Timeline.vue` (v2 dates/pages path), `Flow.vue` (v2 `load()` path).
@@ -72,30 +72,30 @@ _Last updated: 2026-11-07_
 - [x] T-109-13 – Flow card header tests (F-109-07, S-109-09, S-109-10, S-109-11).
   _Intent:_ `AlbumCardV3.test.ts`: fit (blurred copy + contained photo), cover (one cropped photo), "show more" (no fixed header height). Red against today's card.
   _Verification commands:_
-  - `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts` (red expected)
+  - `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts` (red expected)
 
 - [x] T-109-14 – Flow card header parity (F-109-07, S-109-09, S-109-10, S-109-11).
   _Intent:_ `AlbumCardV3.vue` renders `fit` and the "show more" natural height like v2 `HeaderImage.vue`; header variant per Q-109-06.
   _Status:_ done; header `small2x` per Q-109-06 A (test asserted the size first, red, then green).
   _Verification commands:_
-  - `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts`
+  - `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts`
   - `vp run typecheck`, `vp check <files>`
 
 - [x] T-109-15 – Map fits its content on open (F-109-08, S-109-12, S-109-13).
   _Intent:_ tests first for `resources/js/v8/utils/mapContentBounds.ts` (padding, single point, empty, response extraction); then the helper and `Map.vue` (album points, first world fetch, tracks fallback, fit once).
   _Verification commands:_
-  - `vp test run resources/js/v8/utils/mapContentBounds.test.ts`
+  - `vp test run resources/js/tests/v8/utils/mapContentBounds.test.ts`
   - `vp run typecheck`, `vp check <files>`
 
 - [x] T-109-16 – Flow top-images grid tests (F-109-09, S-109-14, S-109-15, S-109-16).
   _Intent:_ `AlbumCardV3.test.ts`: header off with 8 photos (5 thumbs, "+N", wrapped rows, no carousel), with 3 photos (one full-height row, no "+N"), click emits the photo id, skeleton while loading. Red against today's card.
   _Verification commands:_
-  - `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts` (red expected)
+  - `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts` (red expected)
 
 - [x] T-109-17 – Flow top-images grid (F-109-09, S-109-14, S-109-15, S-109-16).
   _Intent:_ `AlbumCardV3.vue` grid as v2 `TopImages.vue`; skeleton not gated on the image header.
   _Verification commands:_
-  - `vp test run resources/js/v8/components/gallery/flowModule/AlbumCardV3.test.ts`
+  - `vp test run resources/js/tests/v8/components/gallery/flowModule/AlbumCardV3.test.ts`
   - `vp run typecheck`, `vp check <files>`
   - browser check (scratch instance, `flow_image_header_enabled = 0`)
 

@@ -34,6 +34,15 @@ trait ResolvesSizeVariantAssetTrait
 
 	protected ?string $mac = null;
 
+	/**
+	 * Set to true only when a required temporary-link signature is absent,
+	 * malformed, invalid, expired, or in the future (FR-056-04's failure
+	 * path) — i.e. when the caller failed to authenticate at all, as opposed
+	 * to authenticating but being denied by PhotoPolicy.
+	 * Drives the request's `failedAuthorization()` 401-vs-403 choice
+	 * (FR-056-05), since the inherited `Auth::check()`-based mechanism
+	 * cannot express this endpoint's required mapping.
+	 */
 	protected bool $signature_check_failed = false;
 
 	/**
@@ -105,26 +114,13 @@ trait ResolvesSizeVariantAssetTrait
 	 * locking guests out, so a disabled-feature guest relies solely on the
 	 * ordinary `AlbumPolicy`/`PhotoPolicy` check like any other caller.
 	 * Otherwise, guests are only ever authorized via a valid temporary link
-	 * (FR-056-05) — there's no session to fall back on. For authenticated
-	 * users, this mirrors
-	 * {@link \App\Services\UrlGenerator::shouldNotUseSignedUrl()}'s
-	 * generation-time predicate, re-purposed for validation.
+	 * (FR-056-05) — there's no session to fall back on. The rule itself
+	 * lives in {@link TemporaryLinkSigner::isRequiredFor()}, shared with
+	 * `/image` and the URLs built on v8 (Feature 121, FR-121-06, FR-121-07).
 	 */
 	protected function signatureRequired(?User $user): bool
 	{
-		if (!$this->configs()->getValueAsBool('temporary_image_link_enabled')) {
-			return false;
-		}
-
-		if ($user === null) {
-			return true;
-		}
-
-		if ($user->may_administrate) {
-			return $this->configs()->getValueAsBool('temporary_image_link_when_admin');
-		}
-
-		return $this->configs()->getValueAsBool('temporary_image_link_when_logged_in');
+		return resolve(TemporaryLinkSigner::class)->isRequiredFor($user);
 	}
 
 	/**

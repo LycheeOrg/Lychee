@@ -21,7 +21,7 @@ interface HasUser
 	 * This method returns another user object which is explicitly part of the
 	 * request.
 	 *
-	 * @return User
+	 * @var User
 	 */
-	public function user2(): User;
+	public User $user2 { get; }
 }

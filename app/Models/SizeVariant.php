@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Actions\SizeVariant\Delete;
+use App\Assets\ProtectedPhoto;
 use App\Casts\MustNotSetCast;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -131,7 +132,7 @@ class SizeVariant extends Model
 	/**
 	 * @param $query
 	 *
-	 * @return SizeVariantBuilder
+	 * @return SizeVariantBuilder<SizeVariant>
 	 */
 	public function newEloquentBuilder($query): SizeVariantBuilder
 	{
@@ -163,6 +164,19 @@ class SizeVariant extends Model
 	 */
 	public function getUrlAttribute(): string
 	{
+		return $this->urlFor(false);
+	}
+
+	/**
+	 * URL of this variant for a viewer.
+	 *
+	 * `$is_protected`: the photo is protected for the viewer (Feature 121,
+	 * FR-121-04, {@see ProtectedPhoto::isProtected()}), so on v8 the URL must
+	 * not show the stem. A file served watermarked under its own random path
+	 * shows none and keeps its URL (A.2 X1).
+	 */
+	public function urlFor(bool $is_protected): string
+	{
 		if ($this->type === SizeVariantType::PLACEHOLDER) {
 			return 'data:image/webp;base64,' . $this->short_path;
 		}
@@ -176,6 +190,7 @@ class SizeVariant extends Model
 			$path,
 			$this->storage_disk->value,
 			$this->type,
+			$is_protected && ProtectedPhoto::showsStem($path, $this->short_path),
 		);
 	}
 
@@ -221,9 +236,12 @@ class SizeVariant extends Model
 		$this->exists = false;
 	}
 
-	public function toDataResource(bool $no_url = false): SizeVariantResource
+	/**
+	 * @param bool $is_protected the photo is protected for the viewer, see {@see self::urlFor()}
+	 */
+	public function toDataResource(bool $no_url = false, bool $is_protected = false): SizeVariantResource
 	{
-		return new SizeVariantResource($this, no_url: $no_url);
+		return new SizeVariantResource($this, no_url: $no_url, is_protected: $is_protected);
 	}
 
 	/**

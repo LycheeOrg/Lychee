@@ -88,8 +88,16 @@ export type PhotoChunk = {
 	key: string;
 	/** Absolute top, in the same coordinate space as `PhotoLayoutResult.boxes`. */
 	top: number;
-	/** Virtualizer row size — the stride to the next chunk's top (or this chunk's own content height if it's the last one). A pure virtualization bookkeeping value, not a layout concept. */
+	/** Virtualizer row size — exactly the stride to the next chunk's top (or down to `reach` for the last one). A pure virtualization bookkeeping value, not a layout concept. */
 	size: number;
+	/**
+	 * Lowest absolute bottom of any tile in this chunk or an earlier one. A
+	 * masonry tile is taller than its chunk's stride and hangs into the chunks
+	 * after it, so a chunk scrolled above the viewport can still show a tile in
+	 * it (`overhangRange()`). In row layouts nothing hangs over: this is just
+	 * the chunk's own bottom.
+	 */
+	reach: number;
 	tileStart: number;
 	tileCount: number;
 	header: { label: string; bucketId: string } | null;
@@ -152,6 +160,7 @@ export function buildPhotoChunks(
 					key: `chunk-${bucket.bucketId}-header-only`,
 					top: headerInfo.top,
 					size: HEADER_ROW_HEIGHT,
+					reach: 0,
 					tileStart: bucket.startIndex,
 					tileCount: 0,
 					header: { label: headerInfo.label, bucketId: headerInfo.bucketId },
@@ -164,14 +173,13 @@ export function buildPhotoChunks(
 		rows.forEach((row, rowIdx) => {
 			const isFirstRowOfBucket = rowIdx === 0;
 			const firstBox = boxes[row.start];
-			const lastBox = boxes[row.start + row.count - 1];
 			const chunkTop = isFirstRowOfBucket && headerInfo !== undefined ? headerInfo.top : (firstBox?.top ?? 0);
-			const contentBottom = lastBox !== undefined ? lastBox.top + lastBox.height : chunkTop;
 
 			chunks.push({
 				key: `chunk-${bucket.bucketId}-${row.start}`,
 				top: chunkTop,
-				size: contentBottom - chunkTop,
+				size: rowBottom(boxes, row.start, row.count, chunkTop) - chunkTop,
+				reach: 0,
 				tileStart: row.start,
 				tileCount: row.count,
 				header: isFirstRowOfBucket && headerInfo !== undefined ? { label: headerInfo.label, bucketId: headerInfo.bucketId } : null,
@@ -179,21 +187,74 @@ export function buildPhotoChunks(
 		});
 	});
 
-	// Each chunk's virtualizer size is the stride to the next chunk's top
-	// (folding the inter-bucket gap in), not its own bare content height —
-	// mirrors `buildVirtualAlbumRows()`'s `rowHeights` vs `rowContentHeights`
-	// distinction, except here every chunk's children are absolutely
-	// positioned relative to the chunk's own top regardless, so a shorter
-	// "bare" content height would leave harmless empty space, not a visual
-	// stretch bug — using the stride directly is simplest.
-	for (let i = 0; i < chunks.length; i++) {
-		const next = chunks[i + 1];
-		if (next !== undefined) {
-			chunks[i].size = Math.max(chunks[i].size, next.top - chunks[i].top);
+	return foldStrides(chunks);
+}
+
+/** Lowest bottom among `count` boxes from `start` — not just the last one's: a masonry chunk's first row holds one tile per column, each its own height. */
+function rowBottom(boxes: (PhotoBox | undefined)[], start: number, count: number, fallback: number): number {
+	let bottom = fallback;
+	for (let i = start; i < start + count; i++) {
+		const box = boxes[i];
+		if (box !== undefined) {
+			bottom = Math.max(bottom, box.top + box.height);
 		}
 	}
+	return bottom;
+}
 
+/**
+ * Takes chunks whose `size` is their own content height and turns each
+ * `size` into the stride to the next chunk's top (folding the inter-bucket
+ * gap in), recording in `reach` how far down the tiles really go.
+ *
+ * The virtualizer places a chunk at the sum of the sizes before it, never at
+ * its `top`, so the size must be the stride exactly: any more pushes every
+ * later chunk down. A row is shorter than its stride by the gap, so row
+ * layouts never notice; a masonry chunk is one column step, much shorter
+ * than its tiles, and sizing it by content drew a masonry album several
+ * times its real height. Tiles that hang past their chunk are kept mounted
+ * by `overhangRange()` instead.
+ */
+function foldStrides<T extends PhotoChunk>(chunks: T[]): T[] {
+	let reach = 0;
+	for (let i = 0; i < chunks.length; i++) {
+		const chunk = chunks[i];
+		reach = Math.max(reach, chunk.top + chunk.size);
+		chunk.reach = reach;
+		const next = chunks[i + 1];
+		chunk.size = next !== undefined ? next.top - chunk.top : reach - chunk.top;
+	}
 	return chunks;
+}
+
+/**
+ * Virtualizer `rangeExtractor` step: widens the virtualizer's own range
+ * (`indexes`, overscan included) upwards to every chunk whose tiles still
+ * reach the chunk at the viewport top (`startIndex`). Without it a tall
+ * masonry tile unmounts once its chunk scrolls past the overscan while its
+ * lower part is still on screen. Row layouts get `indexes` back unchanged.
+ */
+export function overhangRange(indexes: number[], startIndex: number, chunks: readonly PhotoChunk[]): number[] {
+	const first = indexes[0];
+	const viewTop = chunks[startIndex]?.top;
+	if (first === undefined || viewTop === undefined) {
+		return indexes;
+	}
+	// `reach` never decreases, so the chunks reaching below `viewTop` are a suffix of [0, first).
+	let lo = 0;
+	let hi = first;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if (chunks[mid].reach > viewTop) {
+			hi = mid;
+		} else {
+			lo = mid + 1;
+		}
+	}
+	if (lo === first) {
+		return indexes;
+	}
+	return [...Array.from({ length: first - lo }, (_, i) => lo + i), ...indexes];
 }
 
 /** `index` is the tile's position in the photo array the layout was computed from. */
@@ -402,6 +463,7 @@ export function buildTimelineChunks(boxes: (PhotoBox | undefined)[], buckets: Ti
 				key: `chunk-${bucket.bucketId}-placeholder`,
 				top: bucket.top,
 				size: bucket.height,
+				reach: 0,
 				tileStart: bucket.startIndex,
 				tileCount: 0,
 				header: showHeaders ? { label: bucket.label, bucketId: bucket.bucketId } : null,
@@ -415,14 +477,13 @@ export function buildTimelineChunks(boxes: (PhotoBox | undefined)[], buckets: Ti
 		rows.forEach((row, rowIdx) => {
 			const isFirstRowOfBucket = rowIdx === 0;
 			const firstBox = boxes[row.start];
-			const lastBox = boxes[row.start + row.count - 1];
 			const chunkTop = isFirstRowOfBucket && showHeaders ? bucket.top : (firstBox?.top ?? 0);
-			const contentBottom = lastBox !== undefined ? lastBox.top + lastBox.height : chunkTop;
 
 			chunks.push({
 				key: `chunk-${bucket.bucketId}-${row.start}`,
 				top: chunkTop,
-				size: contentBottom - chunkTop,
+				size: rowBottom(boxes, row.start, row.count, chunkTop) - chunkTop,
+				reach: 0,
 				tileStart: row.start,
 				tileCount: row.count,
 				header: isFirstRowOfBucket && showHeaders ? { label: bucket.label, bucketId: bucket.bucketId } : null,
@@ -432,13 +493,5 @@ export function buildTimelineChunks(boxes: (PhotoBox | undefined)[], buckets: Ti
 		});
 	});
 
-	// Same stride-folding pass as `buildPhotoChunks()` — see there.
-	for (let i = 0; i < chunks.length; i++) {
-		const next = chunks[i + 1];
-		if (next !== undefined) {
-			chunks[i].size = Math.max(chunks[i].size, next.top - chunks[i].top);
-		}
-	}
-
-	return chunks;
+	return foldStrides(chunks);
 }

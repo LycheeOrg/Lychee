@@ -16,6 +16,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript()]
 class EditablePurchasableResource extends Data
 {
+	/**
+	 * @param array<int,array<string,mixed>> $prices      serialized {@see PriceResource}s
+	 * @param array<int,array<string,mixed>> $print_sizes serialized {@see PurchasablePrintSizeResource}s
+	 * @param array<int,array<string,mixed>> $pixel_sizes serialized {@see PurchasablePixelSizeResource}s
+	 */
 	public function __construct(
 		public int $purchasable_id,
 		public ?string $album_id,

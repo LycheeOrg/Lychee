@@ -131,7 +131,7 @@
 							</div>
 						</div>
 					</UContextMenu>
-					<ShareAlbum :key="`share_modal_${albumStore.album.id}`" v-model:open="is_share_album_visible" :title="albumStore.album.title" />
+					<ShareDialog v-model:open="is_share_album_visible" :title="albumStore.album.title" />
 					<ApplyRenamerDialog
 						v-model:open="is_apply_renamer_visible"
 						:album-id="albumStore.album.id"
@@ -158,7 +158,7 @@ import { MOTION_URL_LOADER } from "@/v8/composables/photo/motionUrlLoader";
 import AlbumThumbPanelVirtual from "@/v8/components/gallery/albumModule/Virtualized/AlbumThumbPanelVirtual.vue";
 import PhotoThumbPanel from "@/v8/components/gallery/albumModule/PhotoThumbPanel.vue";
 import PhotoThumbPanelVirtual from "@/v8/components/gallery/albumModule/Virtualized/PhotoThumbPanelVirtual.vue";
-import ShareAlbum from "@/v8/components/modals/ShareAlbum.vue";
+import ShareDialog from "@/v8/components/modals/ShareDialog.vue";
 import AlbumHero from "@/v8/components/gallery/albumModule/AlbumHero.vue";
 import AlbumEdit from "@/v8/components/drawers/AlbumEdit.vue";
 import AlbumHeader from "@/v8/components/headers/AlbumHeader.vue";

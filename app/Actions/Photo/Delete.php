@@ -50,15 +50,11 @@ use Illuminate\Support\Facades\DB;
  */
 readonly class Delete
 {
-	private PurchasableService $purchasable_service;
-	private AlbumUserThumbTargets $thumb_targets;
-	private Trash $trash;
-
 	public function __construct(
+		private readonly PurchasableService $purchasable_service,
+		private readonly AlbumUserThumbTargets $thumb_targets,
+		private readonly Trash $trash,
 	) {
-		$this->purchasable_service = resolve(PurchasableService::class);
-		$this->thumb_targets = resolve(AlbumUserThumbTargets::class);
-		$this->trash = resolve(Trash::class);
 	}
 
 	/**

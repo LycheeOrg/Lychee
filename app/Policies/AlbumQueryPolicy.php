@@ -161,11 +161,11 @@ class AlbumQueryPolicy
 	 *  - the album does not require a direct link, is public and has no password set, or
 	 *  - the album does not require a direct link, is public and has been unlocked
 	 *
-	 * @param AlbumBuilder $query
-	 * @param User|null    $user               the current user, or null if not authenticated
-	 * @param string[]     $unlocked_album_ids array of unlocked album IDs
+	 * @param AlbumBuilder<Album> $query
+	 * @param User|null           $user               the current user, or null if not authenticated
+	 * @param string[]            $unlocked_album_ids array of unlocked album IDs
 	 *
-	 * @return AlbumBuilder
+	 * @return AlbumBuilder<Album>
 	 *
 	 * @throws QueryBuilderException
 	 * @throws InvalidQueryModelException
@@ -246,13 +246,13 @@ class AlbumQueryPolicy
 	 * of the origin), the runtime is O(n), but for a high tree (the nodes are
 	 * basically a sequence), the runtime is O(n²).
 	 *
-	 * @param AlbumBuilder    $query              the album query which shall be restricted
-	 * @param User|null       $user               the current user, or null if not authenticated
-	 * @param string[]        $unlocked_album_ids array of unlocked album IDs
-	 * @param int|string|null $origin_left        left boundary
-	 * @param int|string|null $origin_right       right boundary
+	 * @param AlbumBuilder<Album> $query              the album query which shall be restricted
+	 * @param User|null           $user               the current user, or null if not authenticated
+	 * @param string[]            $unlocked_album_ids array of unlocked album IDs
+	 * @param int|string|null     $origin_left        left boundary
+	 * @param int|string|null     $origin_right       right boundary
 	 *
-	 * @return AlbumBuilder the restricted album query
+	 * @return AlbumBuilder<Album> the restricted album query
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -286,11 +286,11 @@ class AlbumQueryPolicy
 	 * the album itself is not required to be reachable, so a visible but
 	 * still-locked album is kept (the user can click it to unlock it).
 	 *
-	 * @param AlbumBuilder $query              the album query which shall be restricted
-	 * @param User|null    $user               the current user, or null if not authenticated
-	 * @param string[]     $unlocked_album_ids array of unlocked album IDs
+	 * @param AlbumBuilder<Album> $query              the album query which shall be restricted
+	 * @param User|null           $user               the current user, or null if not authenticated
+	 * @param string[]            $unlocked_album_ids array of unlocked album IDs
 	 *
-	 * @return AlbumBuilder the restricted album query
+	 * @return AlbumBuilder<Album> the restricted album query
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -489,8 +489,8 @@ class AlbumQueryPolicy
 	/**
 	 * Throws an exception if the given query does not query for an album.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<PersonAlbum>|FixedQueryBuilder<BaseAlbumImpl> $query
-	 * @param User|null                                                                                                                         $user  the current user, or null if not authenticated
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<PersonAlbum>|FixedQueryBuilder<BaseAlbumImpl> $query
+	 * @param User|null                                                                                                                                $user  the current user, or null if not authenticated
 	 *
 	 * @throws QueryBuilderException
 	 * @throws InvalidQueryModelException
@@ -619,8 +619,8 @@ class AlbumQueryPolicy
 	 * Only sub-queries on `albums.id` are used, so the condition does not
 	 * depend on which joins the calling query already carries.
 	 *
-	 * @param AlbumBuilder|BaseBuilder $query
-	 * @param User|null                $user
+	 * @param AlbumBuilder<Album>|BaseBuilder $query
+	 * @param User|null                       $user
 	 */
 	public function appendEditableCondition(AlbumBuilder|BaseBuilder $query, ?User $user): void
 	{
@@ -672,12 +672,12 @@ class AlbumQueryPolicy
 	/**
 	 * Helper to join the the computed property for the possibly logged-in user.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<\App\Models\Photo>|BaseBuilder $query  query to join to
-	 * @param string                                                                                                             $second id to link with
-	 * @param string                                                                                                             $type   left|inner
-	 * @param string                                                                                                             $prefix prefix in the future queries
-	 * @param bool                                                                                                               $full   Select most columns instead of just restricted
-	 * @param User|null                                                                                                          $user   the current user, or null if not authenticated
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<\App\Models\Photo>|BaseBuilder $query  query to join to
+	 * @param string                                                                                                                    $second id to link with
+	 * @param string                                                                                                                    $type   left|inner
+	 * @param string                                                                                                                    $prefix prefix in the future queries
+	 * @param bool                                                                                                                      $full   Select most columns instead of just restricted
+	 * @param User|null                                                                                                                 $user   the current user, or null if not authenticated
 	 *
 	 * @return void
 	 *
@@ -705,10 +705,10 @@ class AlbumQueryPolicy
 	 * Join BaseAlbum for ownership and more.
 	 * This aim to give lighter sub selection to make the queries run faster.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                        $second
-	 * @param string                                                                        $prefix
-	 * @param bool                                                                          $full
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
+	 * @param string                                                                               $second
+	 * @param string                                                                               $prefix
+	 * @param bool                                                                                 $full
 	 *
 	 * @return void
 	 *
@@ -768,9 +768,9 @@ class AlbumQueryPolicy
 	 * ({@see self::joinBaseAlbumOwnerId()}, prefix `''`) that
 	 * {@see self::applyVisibilityFilter()} always adds.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                        $second
-	 * @param string                                                                        $prefix
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
+	 * @param string                                                                               $second
+	 * @param string                                                                               $prefix
 	 *
 	 * @return void
 	 *
@@ -805,9 +805,9 @@ class AlbumQueryPolicy
 	 * Join BaseAlbum for sensitivity only.
 	 * This aim to give lighter sub selection to make the queries run faster.
 	 *
-	 * @param AlbumBuilder|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                        $second
-	 * @param string                                                                        $prefix
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
+	 * @param string                                                                               $second
+	 * @param string                                                                               $prefix
 	 *
 	 * @return void
 	 *

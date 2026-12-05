@@ -42,10 +42,10 @@ class AuthController extends Controller
 	 */
 	public function login(LoginRequest $request): void
 	{
-		$username = $request->username();
-		$password = $request->password();
+		$username = $request->username;
+		$password = $request->password;
 		$ip = $request->ip();
-		$remember = $request->rememberMe();
+		$remember = $request->remember_me;
 
 		try {
 			// Try LDAP authentication first if enabled
@@ -192,7 +192,7 @@ class AuthController extends Controller
 			}
 
 			// Provision (create or update) local user
-			$provision_action = new ProvisionLdapUser($ldap_service);
+			$provision_action = resolve(ProvisionLdapUser::class, ['ldap_service' => $ldap_service]);
 			$user = $provision_action->do($ldap_user);
 
 			// Log the user in

@@ -49,7 +49,7 @@ trait ThrowsConsistentExceptions
 	abstract public function toArray();
 
 	/**
-	 * @param array<string,mixed> $options
+	 * @param array{touch?:bool|null} $options
 	 *
 	 * @return bool always return true
 	 *

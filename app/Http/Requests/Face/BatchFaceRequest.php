@@ -24,10 +24,12 @@ class BatchFaceRequest extends BaseApiRequest
 {
 	use AuthorizePhotosBelongToAlbumTrait;
 
+	/** @var string[] */
 	public array $face_ids = [];
 	public string $action;
 	public ?string $person_id = null;
 	public ?string $new_person_name = null;
+	/** @var string[] */
 	public array $photo_ids = [];
 	private ?Album $album = null;
 
@@ -62,22 +64,24 @@ class BatchFaceRequest extends BaseApiRequest
 	/**
 	 * Resolve the photos carrying the explicitly selected objects.
 	 *
+	 * Both `face_ids` and `photo_ids` may be supplied together, and the handler
+	 * picks which list to act on. Authorizing only one of them would let the
+	 * other one through unchecked, so the photos of the selected faces and the
+	 * selected photos are always authorized together.
+	 *
 	 * @return Collection<int,Photo>
 	 */
 	private function selectedPhotos(): Collection
 	{
-		if (count($this->face_ids) > 0) {
-			/** @var Collection<int,Photo> */
-			return Face::with('photo.albums')
-				->whereIn('id', $this->face_ids)
-				->get()
-				->pluck('photo')
-				->filter(fn (?Photo $photo): bool => $photo !== null)
-				->unique('id')
-				->values();
-		}
+		$photo_ids = Face::query()
+			->whereIn('id', $this->face_ids)
+			->pluck('photo_id')
+			->merge($this->photo_ids)
+			->unique()
+			->values()
+			->all();
 
-		return Photo::with('albums')->whereIn('id', $this->photo_ids)->get();
+		return Photo::with('albums')->whereIn('id', $photo_ids)->get();
 	}
 
 	public function rules(): array

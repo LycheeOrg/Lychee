@@ -13,6 +13,7 @@ use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Encryption\EncryptException;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
@@ -22,19 +23,23 @@ use League\Flysystem\AwsS3V3\AwsS3V3Adapter;
 class UrlGenerator
 {
 	public function __construct(
-		protected ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
 	/**
 	 * Given a short, path, storage disk and size variant type, we return the URL formatted data.
 	 *
+	 * `$hide_path`: on v8, a local-disk URL never shows the path (a photo
+	 * protected for the viewer, Feature 121, FR-121-04). Ignored when v8 is
+	 * off (N7) and on S3 (N5).
+	 *
 	 * @throws \InvalidArgumentException
 	 * @throws ConfigurationKeyMissingException
 	 * @throws \RuntimeException
 	 * @throws EncryptException
 	 */
-	public function pathToUrl(string $short_path, string $storage_disk, SizeVariantType $type): string
+	public function pathToUrl(string $short_path, string $storage_disk, SizeVariantType $type, bool $hide_path = false): string
 	{
 		if ($type === SizeVariantType::PLACEHOLDER) {
 			throw new LycheeLogicException('Cannot generate URL for placeholder size variant.');
@@ -48,6 +53,10 @@ class UrlGenerator
 			// @codeCoverageIgnoreStart
 			return self::getAwsUrl($short_path, $storage_disk);
 			// @codeCoverageIgnoreEnd
+		}
+
+		if (config('features.v8') === true) {
+			return $this->v8Url($image_disk, $short_path, $hide_path);
 		}
 
 		// If we do not sign the URL or we do not use secure image links, we return the URL directly.
@@ -69,6 +78,31 @@ class UrlGenerator
 
 		/** @disregard P1013 */
 		return URL::temporarySignedRoute('image', now()->addSeconds($temporary_image_link_life_in_seconds), ['path' => $short_path], true);
+	}
+
+	/**
+	 * Local-disk URL on v8 (Feature 121, FR-121-06): never a Laravel signature.
+	 *
+	 * `/image/<encrypted>` when the path must stay hidden (a protected photo,
+	 * FR-121-04), secure links are on, or a temporary link applies to the
+	 * viewer, with the current code as `x-mac` in the latter case; otherwise
+	 * the static URL. The rule for the code is the one `/Asset` and
+	 * `/image` check ({@see TemporaryLinkSigner::isRequiredFor()}).
+	 */
+	private function v8Url(Filesystem $image_disk, string $short_path, bool $hide_path): string
+	{
+		$signer = resolve(TemporaryLinkSigner::class);
+		$needs_code = $signer->isRequiredFor(Auth::user());
+
+		if (!$needs_code && !$hide_path && !$this->config_manager->getValueAsBool('secure_image_link_enabled')) {
+			/** @disregard P1013 */
+			return $image_disk->url($short_path);
+		}
+
+		return URL::route('image', array_filter([
+			'path' => Crypt::encryptString($short_path),
+			'x-mac' => $needs_code ? $signer->sign() : null,
+		], fn (?string $value): bool => $value !== null));
 	}
 
 	/**

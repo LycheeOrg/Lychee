@@ -11,6 +11,9 @@ namespace Database\Factories;
 use App\Models\UserGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends Factory<UserGroup>
+ */
 class UserGroupFactory extends Factory
 {
 	/**

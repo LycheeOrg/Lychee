@@ -11,16 +11,20 @@ namespace App\Http\Requests\Tags;
 use App\Contracts\Http\Requests\HasTag;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasTagTrait;
 use App\Models\Tag;
 use App\Policies\TagPolicy;
 use Illuminate\Support\Facades\Gate;
 
 class MergeTagRequest extends BaseApiRequest implements HasTag
 {
-	use HasTagTrait;
+	public protected(set) Tag $tag;
 
-	protected Tag $destination_tag;
+	/**
+	 * The destination tag to merge into.
+	 *
+	 * @var Tag
+	 */
+	public protected(set) Tag $destination_tag;
 
 	public function rules(): array
 	{
@@ -39,15 +43,5 @@ class MergeTagRequest extends BaseApiRequest implements HasTag
 	{
 		$this->tag = Tag::query()->findOrFail($values[RequestAttribute::TAG_ID]);
 		$this->destination_tag = Tag::query()->findOrFail($values['destination_id']);
-	}
-
-	/**
-	 * Get the destination tag to merge into.
-	 *
-	 * @return Tag
-	 */
-	public function destinationTag(): Tag
-	{
-		return $this->destination_tag;
 	}
 }

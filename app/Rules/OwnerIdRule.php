@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 final class OwnerIdRule implements ValidationRule
 {
 	public function __construct(
-		private ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

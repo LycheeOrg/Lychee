@@ -31,8 +31,8 @@ class PaginatedNsfwFindingsResource extends Data
 	public int $total;
 
 	/**
-	 * @param LengthAwarePaginator<int,object>    $paginated page of photo ids
-	 * @param Collection<int,NsfwFindingResource> $photos    the entries of the page, in page order
+	 * @param LengthAwarePaginator<int,covariant object> $paginated page of photo ids
+	 * @param Collection<int,NsfwFindingResource>        $photos    the entries of the page, in page order
 	 */
 	public function __construct(LengthAwarePaginator $paginated, Collection $photos)
 	{

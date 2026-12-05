@@ -13,6 +13,17 @@
 		@mouseleave="stopMotion"
 	>
 		<span class="thumbimg block relative w-full h-full border-none overflow-hidden">
+			<!-- Feature 124: blurred placeholder under the image until it loads (FR-124-09). -->
+			<img
+				v-if="hasPlaceholder"
+				:src="placeholderSrc"
+				alt=""
+				aria-hidden="true"
+				class="absolute w-full h-full top-0 left-0 object-cover object-center blur-md transition-opacity duration-300"
+				:class="isPlaceholderVisible ? 'opacity-100' : 'opacity-0'"
+				data-overlay="false"
+				draggable="false"
+			/>
 			<Thumb
 				class="thumb-image absolute w-full h-full top-0 left-0 object-cover object-center"
 				draggable="false"
@@ -20,6 +31,9 @@
 				:photo-id="props.photo.id"
 				:direct-url="tileUrls?.grid"
 				:pending="tileUrls === undefined"
+				:blank-while-loading="hasPlaceholder"
+				@loaded="settle"
+				@failed="settle"
 			/>
 			<video
 				v-if="motionSrc"
@@ -144,6 +158,7 @@ import { computed, inject, ref, toRef } from "vue";
 import { useMotionHover } from "@/v8/composables/photo/useMotionHover";
 import { MOTION_URL_LOADER } from "@/v8/composables/photo/motionUrlLoader";
 import { useTileUrlsStore } from "@/stores/TileUrlsState";
+import { useTilePlaceholder } from "@/v8/composables/photo/useTilePlaceholder";
 import MiniIcon from "@/v8/components/icons/MiniIcon.vue";
 import ThumbBadge from "@/v8/components/gallery/albumModule/thumbs/ThumbBadge.vue";
 import ThumbRatingOverlay from "@/v8/components/gallery/albumModule/thumbs/ThumbRatingOverlay.vue";
@@ -240,6 +255,9 @@ const {
 // Feature 102: the image comes from a direct URL when the route has a tile URL source.
 const tileUrlsStore = useTileUrlsStore();
 const tileUrls = computed(() => tileUrlsStore.urlsOf(props.photo.id));
+
+// Feature 124: blurred placeholder until the image has loaded (FR-124-09).
+const { placeholderSrc, hasPlaceholder, isPlaceholderVisible, settle } = useTilePlaceholder(() => props.photo.id);
 
 function onMouseEnter() {
 	prefetchFaces();

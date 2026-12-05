@@ -30,13 +30,13 @@ class HeadSmartAlbumResource extends Data
 
 	public function __construct(BaseSmartAlbum $smart_album)
 	{
-		$this->id = $smart_album->get_id();
-		$this->title = $smart_album->get_title();
+		$this->id = $smart_album->id;
+		$this->title = $smart_album->title;
 
 		/** @disregard P1006 */
 		$this->policy = AlbumProtectionPolicy::ofSmartAlbum($smart_album);
 		$this->rights = new AlbumRightsResource($smart_album);
-		$url = $this->getHeaderUrl($smart_album)?->url;
+		$url = $this->headerUrlOf($this->getHeaderUrl($smart_album));
 		$this->preFormattedData = new PreFormattedAlbumData($smart_album, $url);
 	}
 

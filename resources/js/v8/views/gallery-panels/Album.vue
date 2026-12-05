@@ -31,12 +31,15 @@
 	<PhotoPanel
 		v-if="photoStore.isLoaded"
 		:is-map-visible="albumStore.config?.is_map_accessible ?? false"
+		in-album
 		@toggle-slide-show="slideshow"
 		@rotate-overlay="rotateOverlay"
 		@rotate-photo-c-w="rotatePhotoCW"
 		@rotate-photo-c-c-w="rotatePhotoCCW"
 		@set-album-header="setAlbumHeader"
+		@set-album-cover="setAlbumCover"
 		@toggle-highlight="toggleHighlight"
+		@toggle-copy="toggleCopy"
 		@toggle-move="toggleMove"
 		:can-delete="albumStore.canDeletePhotos"
 		@toggle-delete="toggleDelete"
@@ -48,6 +51,7 @@
 	<!-- Dialogs -->
 	<template v-if="photoStore.isLoaded">
 		<PhotoEdit v-if="albumStore.rights?.can_edit" v-model:is-edit-open="is_photo_edit_open" />
+		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="photoStore.photo" />
 		<MoveDialog v-model:open="is_move_visible" @moved="refresh" />
 		<DeleteDialog v-model:open="is_delete_visible" @deleted="refresh(true)" />
 	</template>
@@ -169,6 +173,7 @@ import { useLayoutStore } from "@/stores/LayoutState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import { useCatalogStore } from "@/stores/CatalogState";
+import { useTilePlaceholdersStore } from "@/stores/TilePlaceholdersState";
 import { useRating } from "@/composables/photo/useRating";
 import { useAdvisoryModal } from "@/composables/modals/useAdvisoryModal";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
@@ -204,6 +209,7 @@ const albumListStore = useAlbumListStore();
 const photosStore = usePhotosStore();
 const layoutStore = useLayoutStore();
 const catalogStore = useCatalogStore();
+const tilePlaceholders = useTilePlaceholdersStore();
 
 /**
  * Read the ?page=N query parameter from the current route.
@@ -276,6 +282,7 @@ const {
 	is_tag_visible,
 	is_license_visible,
 	is_copy_visible,
+	toggleCopy,
 	is_import_from_dropbox_open,
 	is_import_from_server_open,
 } = useGalleryModals(togglableStore);
@@ -292,7 +299,12 @@ watch(is_move_visible, (isOpen) => {
 
 const { getParentId } = usePhotoRoute(router);
 
-const { toggleHighlight, rotatePhotoCCW, rotatePhotoCW, setAlbumHeader, rotateOverlay } = usePhotoActions(photoStore, albumId, toast, lycheeStore);
+const { toggleHighlight, rotatePhotoCCW, rotatePhotoCW, setAlbumHeader, setAlbumCover, rotateOverlay } = usePhotoActions(
+	photoStore,
+	albumId,
+	toast,
+	lycheeStore,
+);
 
 const { getNext, getPrevious } = getNextPreviousPhoto(router, photoStore);
 const { slideshow, next, previous, stop } = useSlideshowFunction(1000, is_slideshow_active, slideshow_timeout, videoElement, getNext, getPrevious);
@@ -521,6 +533,10 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+	// Feature 124: leaving the album page ends its placeholder walk.
+	if (albumId.value !== undefined) {
+		tilePlaceholders.stop(albumId.value);
+	}
 	unselect();
 	window.removeEventListener("paste", onPaste);
 	window.removeEventListener("dragover", dragEnd);

@@ -14,7 +14,6 @@ use App\Contracts\Models\AbstractAlbum;
 use App\DTO\UrlValidatedDTO;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasAlbumTrait;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
 use App\Rules\PhotoUrlRule;
@@ -24,11 +23,12 @@ use Illuminate\Support\Facades\Gate;
 
 class FromUrlRequest extends BaseApiRequest implements HasAlbum
 {
-	use HasAlbumTrait;
 	use AuthorizeCanEditAlbumTrait;
 
+	public protected(set) ?Album $album = null;
+
 	/** @var UrlValidatedDTO[] */
-	protected array $urls;
+	public protected(set) array $urls;
 
 	/**
 	 * {@inheritDoc}
@@ -89,13 +89,5 @@ class FromUrlRequest extends BaseApiRequest implements HasAlbum
 			$this->album = Album::query()->findOrFail($id);
 		}
 		$this->urls = $values[RequestAttribute::URLS_ATTRIBUTE];
-	}
-
-	/**
-	 * @return UrlValidatedDTO[]
-	 */
-	public function urls(): array
-	{
-		return $this->urls;
 	}
 }

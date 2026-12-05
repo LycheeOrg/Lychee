@@ -13,7 +13,7 @@ use App\DTO\PhotoSortingCriterion;
 interface HasPhotoSortingCriterion
 {
 	/**
-	 * @return PhotoSortingCriterion|null
+	 * @var PhotoSortingCriterion|null
 	 */
-	public function photoSortingCriterion(): ?PhotoSortingCriterion;
+	public ?PhotoSortingCriterion $photo_sorting_criterion { get; }
 }

@@ -66,6 +66,11 @@ class LandingFeaturedItem extends Model
 		});
 	}
 
+	/**
+	 * @param Builder<LandingFeaturedItem> $query
+	 *
+	 * @return Builder<LandingFeaturedItem>
+	 */
 	public function scopeEnabled(Builder $query): Builder
 	{
 		return $query->where('enabled', '=', true);

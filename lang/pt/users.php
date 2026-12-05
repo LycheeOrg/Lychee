@@ -16,6 +16,7 @@ return [
     'edit_rights' => 'Quando selecionado, o utilizador pode modificar o seu perfil (nome de utilizador, palavra-passe).',
     'share_rights' => 'Quando selecionado, o utilizador pode partilhar os seus álbuns com outros utilizadores e torná-los públicos.',
     'content_rights' => 'Quando selecionado, o utilizador pode editar, mover e eliminar o seu próprio conteúdo.',
+    'mcp_rights' => 'Quando selecionado, o utilizador pode ligar assistentes de IA através do servidor MCP.',
     'upload_trust_level' => 'Nível de confiança de carregamento — controla se os carregamentos ficam imediatamente públicos.',
 
     'quota' => 'Quando definido, o utilizador tem uma quota de espaço para imagens (em kB).',
@@ -30,6 +31,7 @@ return [
         'edit_rights' => 'O utilizador pode modificar o seu perfil (nome de utilizador, palavra-passe).',
         'share_rights' => 'O utilizador pode partilhar os seus álbuns.',
         'content_rights' => 'O utilizador pode editar, mover e eliminar o seu próprio conteúdo.',
+        'mcp_rights' => 'O utilizador pode usar o servidor MCP (assistentes de IA).',
         'admin_rights' => 'O utilizador tem direitos de administrador.',
         'upload_trust_level' => 'Nível de confiança de carregamento',
         'upload_trust_level_check' => 'Verificar – os carregamentos requerem aprovação de um administrador antes de ficarem públicos.',

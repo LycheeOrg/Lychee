@@ -513,9 +513,19 @@ function onTap(point: Point) {
 	onOverlayModeTap(point);
 }
 
+/** Click zoom centred on a viewport point (the right-click menu's Zoom). */
+function zoomAt(clientX: number, clientY: number) {
+	const rect = containerEl.value?.getBoundingClientRect();
+	if (rect === undefined || panZoom.zoomed.value) {
+		return;
+	}
+	panZoom.toggleAt({ x: clientX - rect.left, y: clientY - rect.top });
+}
+
 // Keyboard (FR-078-11): the panel shortcuts drive the zoom through these controls.
 const zoomControls: ZoomControls = markRaw({
 	toggle: panZoom.toggle,
+	zoomAt,
 	zoomIn: panZoom.zoomIn,
 	zoomOut: panZoom.zoomOut,
 	reset: panZoom.reset,

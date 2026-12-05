@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
 class DeleteModerationRequest extends BaseApiRequest
 {
 	/** @var string[] */
-	protected array $photo_ids = [];
+	public protected(set) array $photo_ids = [];
 
 	public function authorize(): bool
 	{
@@ -40,13 +40,5 @@ class DeleteModerationRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->photo_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE];
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function photoIds(): array
-	{
-		return $this->photo_ids;
 	}
 }

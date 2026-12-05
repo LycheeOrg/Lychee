@@ -40,6 +40,7 @@ class RecomputeChildAlbumBucketsJob implements ShouldQueue, ShouldBeUniqueUntilP
 	use SerializesModels;
 	use HasSharedUniqueLockTrait;
 
+	/** @var int */
 	public $tries = 3;
 
 	/**

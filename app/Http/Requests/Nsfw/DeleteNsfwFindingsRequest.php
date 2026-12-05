@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Auth;
 class DeleteNsfwFindingsRequest extends BaseApiRequest
 {
 	/** @var int[] */
-	protected array $detection_ids = [];
+	public protected(set) array $detection_ids = [];
 
 	public function authorize(): bool
 	{
@@ -41,13 +41,5 @@ class DeleteNsfwFindingsRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->detection_ids = array_map(fn ($id) => (int) $id, $values['detection_ids']);
-	}
-
-	/**
-	 * @return int[]
-	 */
-	public function detectionIds(): array
-	{
-		return $this->detection_ids;
 	}
 }

@@ -15,15 +15,29 @@
 		@keydown.enter="emits('clicked', $event, photo.id)"
 	>
 		<!-- Thumbnail -->
-		<div class="relative block shrink-0 w-12 h-12 md:w-16 md:h-16">
+		<div class="relative block shrink-0 w-12 h-12 md:w-16 md:h-16 overflow-hidden rounded">
+			<!-- Feature 124: blurred placeholder under the image until it loads (FR-124-09). -->
+			<img
+				v-if="hasPlaceholder"
+				:src="placeholderSrc"
+				alt=""
+				aria-hidden="true"
+				class="absolute inset-0 w-full h-full object-cover object-center blur-md transition-opacity duration-300"
+				:class="isPlaceholderVisible ? 'opacity-100' : 'opacity-0'"
+				data-overlay="false"
+				draggable="false"
+			/>
 			<Thumb
-				class="w-full h-full object-cover object-center rounded"
+				class="relative w-full h-full object-cover object-center rounded"
 				:album-id="albumId"
 				:photo-id="photo.id"
 				type="thumb"
 				:direct-url="tileUrls?.list"
 				:pending="tileUrls === undefined"
+				:blank-while-loading="hasPlaceholder"
 				draggable="false"
+				@loaded="settle"
+				@failed="settle"
 			/>
 			<!-- Video play icon overlay -->
 			<div v-if="photo.precomputed.is_video" class="absolute inset-0 flex items-center justify-center">
@@ -118,6 +132,7 @@
  */
 import { computed, toRef } from "vue";
 import { useTileUrlsStore } from "@/stores/TileUrlsState";
+import { useTilePlaceholder } from "@/v8/composables/photo/useTilePlaceholder";
 import ListBadge from "@/v8/components/gallery/albumModule/thumbs/ListBadge.vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -152,6 +167,9 @@ const { showHighlightedFlag, showCoverIdFlag, showHeaderIdFlag } = usePhotoFlags
 // Feature 102: the image comes from a direct URL when the route has a tile URL source.
 const tileUrlsStore = useTileUrlsStore();
 const tileUrls = computed(() => tileUrlsStore.urlsOf(props.photo.id));
+
+// Feature 124: blurred placeholder until the image has loaded (FR-124-09).
+const { placeholderSrc, hasPlaceholder, isPlaceholderVisible, settle } = useTilePlaceholder(() => props.photo.id);
 
 const showRating = computed(() => rating_album_view_mode.value !== "never");
 

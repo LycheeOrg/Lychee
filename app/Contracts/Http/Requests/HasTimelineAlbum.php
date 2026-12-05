@@ -13,7 +13,7 @@ use App\Enum\TimelineAlbumGranularity;
 interface HasTimelineAlbum
 {
 	/**
-	 * @return TimelineAlbumGranularity|null
+	 * @var TimelineAlbumGranularity|null
 	 */
-	public function album_timeline(): ?TimelineAlbumGranularity;
+	public ?TimelineAlbumGranularity $album_timeline { get; }
 }

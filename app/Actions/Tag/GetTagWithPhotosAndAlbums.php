@@ -21,6 +21,7 @@ use App\Policies\PhotoQueryPolicy;
 use App\Repositories\ConfigManager;
 use App\Services\Cache\CacheKeyProvider;
 use App\Services\Cache\ManagedCacheService;
+use App\Services\ThumbProtection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,7 +42,7 @@ class GetTagWithPhotosAndAlbums
 	public function __construct(
 		private PhotoQueryPolicy $photo_query_policy,
 		private AlbumQueryPolicy $album_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly ManagedCacheService $managed_cache_service,
 		protected readonly CacheKeyProvider $cache_key_provider,
 	) {
@@ -131,6 +132,9 @@ class GetTagWithPhotosAndAlbums
 				$albums->map(fn (Album $album) => $album->id)->all()
 			),
 		);
+
+		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
+		resolve(ThumbProtection::class)->decideForAlbums(Auth::user(), $albums);
 
 		return $albums->map(fn (Album $album) => ThumbAlbumResource::fromModel($album));
 	}

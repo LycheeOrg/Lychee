@@ -9,6 +9,7 @@
 namespace App\Jobs;
 
 use App\Enum\JobStatus;
+use App\Jobs\Middleware\WaitForRateLimit;
 use App\Jobs\Traits\HasFailedTrait;
 use App\Metadata\Extractor;
 use App\Metadata\Geodecoder;
@@ -18,7 +19,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -56,7 +56,7 @@ class GeodecodeLocationJob implements ShouldQueue
 	/**
 	 * Get the middleware the job should pass through.
 	 *
-	 * @return array
+	 * @return array<int,WaitForRateLimit>
 	 */
 	public function middleware()
 	{
@@ -66,7 +66,10 @@ class GeodecodeLocationJob implements ShouldQueue
 			return [];
 		}
 
-		return [new RateLimited('geo-queue')];
+		// Wait for the slot rather than release the job: a release counts as an
+		// attempt on a worker (a batch fails past --tries) and drops the job on
+		// the sync queue.
+		return [new WaitForRateLimit('geo-queue')];
 	}
 
 	/**

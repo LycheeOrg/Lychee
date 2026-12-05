@@ -112,7 +112,7 @@ class MyBestPicturesAlbum extends BaseSmartAlbum
 		$nth_rating = DB::table('photo_ratings')
 			->where('user_id', '=', $user_id)
 			->join('photos', 'photo_ratings.photo_id', '=', 'photos.id')
-			->orderBy('photo_ratings.rating', 'DESC')
+			->orderBy('photo_ratings.rating', 'desc')
 			->skip($limit - 1)
 			->take(1)
 			->value('photo_ratings.rating');
@@ -123,7 +123,7 @@ class MyBestPicturesAlbum extends BaseSmartAlbum
 			$lowest_rating = DB::table('photo_ratings')
 				->where('user_id', '=', $user_id)
 				->join('photos', 'photo_ratings.photo_id', '=', 'photos.id')
-				->orderBy('photo_ratings.rating', 'ASC')
+				->orderBy('photo_ratings.rating', 'asc')
 				->value('photo_ratings.rating');
 
 			return $lowest_rating;

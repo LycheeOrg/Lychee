@@ -63,7 +63,7 @@ class OrderService
 {
 	public function __construct(
 		private PurchasableService $purchasable_service,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
@@ -434,7 +434,7 @@ class OrderService
 	 *
 	 * @param int $weeks Age threshold in weeks (default: 2)
 	 *
-	 * @return Builder Query builder for old orders
+	 * @return Builder<Order> Query builder for old orders
 	 */
 	protected function getQueryOldOrders(int $weeks = 2): Builder
 	{
@@ -569,7 +569,7 @@ class OrderService
 	 * - Can be chained with additional constraints
 	 * - Uses EXISTS subquery for efficiency
 	 *
-	 * @return Builder Query builder for COMPLETED orders needing fulfillment
+	 * @return Builder<Order> Query builder for COMPLETED orders needing fulfillment
 	 */
 	public function selectCompleteOrderNeedingFulfillmentQuery(): Builder
 	{
@@ -606,7 +606,7 @@ class OrderService
 	 * The FulfillOrders maintenance task processes both COMPLETED and CLOSED
 	 * orders to ensure data consistency and customer satisfaction.
 	 *
-	 * @return Builder Query builder for CLOSED orders needing fulfillment
+	 * @return Builder<Order> Query builder for CLOSED orders needing fulfillment
 	 */
 	public function selectClosedOrderNeedingFulfillmentQuery(): Builder
 	{

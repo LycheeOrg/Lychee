@@ -53,8 +53,8 @@ class AddPhotoToBasketRequest extends BaseBasketRequest
 	public function authorize(): bool
 	{
 		// Validate that the order support new additions
-		// Validate that the photo is in the specified album
-		return $this->order?->canAddItems() === true && $this->photo->albums()->where('id', $this->album_id)->exists();
+		// Validate that the photo is in the specified album and that the album is accessible
+		return $this->basket?->canAddItems() === true && $this->canAccessPhotoInAlbum($this->photo, $this->album_id);
 	}
 
 	/**

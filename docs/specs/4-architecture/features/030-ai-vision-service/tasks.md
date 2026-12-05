@@ -809,6 +809,25 @@ _Last updated: 2026-11-30_
   - `php artisan test --filter=PrivacyPreservingModeTest`
   - `make phpstan`
 
+### I42 — Linked User views their own Person (Q-030-81)
+
+- [x] T-030-111 – Add failing tests for viewing a Person as its linked User (FR-030-50, S-030-74 … S-030-76).
+  _Intent:_ `PrivacyPreservingModeTest`: the linked User gets 200 on `Person/{id}` and on `Person/{id}/photos`, the latter listing only photos they may search; another non-admin user gets 403 on both; gate checks for both. `RestrictedModeTest`: the linked User gets 403 on both; admin gets 200. `PersonPhotosTest` already covers the guest on an unlinked non-searchable Person (S-030-76).
+  _Verification commands:_
+  - `php artisan test --filter=PrivacyPreservingModeTest`
+  - `php artisan test --filter=RestrictedModeTest`
+
+- [x] T-030-112 – Let the linked User through `canShowPerson` outside `restricted` mode (FR-030-50 (b)).
+  _Intent:_ `AiVisionPolicy::canShowPerson` checks the link first (a small `isLinkedUser()` helper, also reused by `canChangePersonSearchability`): linked → allowed unless the mode is `restricted`; otherwise `canViewPeople` and `is_searchable`. Policy docblock matrix gains the "View own Person" row; `configure-facial-recognition.md` matrix too.
+  _Verification commands:_
+  - `php artisan test --filter=PrivacyPreservingModeTest`
+  - `php artisan test --filter=RestrictedModeTest`
+  - `php artisan test --filter=PublicModeTest`
+  - `php artisan test --filter=PrivateModeTest`
+  - `php artisan test --filter=PersonPhotosTest`
+  - `php artisan test --filter=PeopleControllerTest`
+  - `make phpstan`
+
 ## Notes / TODOs
 
 **Q-030-01 through Q-030-53 have been resolved.** All decisions are encoded in spec.md normative sections.
@@ -835,3 +854,5 @@ _Last updated: 2026-11-30_
 **I40 added (2026-09-23):** Fix for GHSA-x6f7-qp5q-w37f — an unrelated album supplied as `album_id` authorized batch face operations and scan dispatch on another user's faces/photos. `album_id` now only narrows a request that already passed per-object authorization. Spec: FR-030-48, FR-030-47 (c)/(d), S-030-66 … S-030-69. Tasks T-030-104 through T-030-106.
 
 **I41 added (2026-11-02):** Fix for GHSA-wc2r-9r6v-f3ch — a non-admin could send `user_id: null` to unlink another user's claimed Person and then claim it, and could rename, delete, or merge away Persons linked to other users. `user_id` is now admin-only by presence, and a linked Person is managed only by its linked User or an admin (Q-030-80). Spec: FR-030-49, S-030-70 … S-030-73. Tasks T-030-107 through T-030-110.
+
+**I42 added (2026-12-01):** The linked User may open their own Person and list the photos it appears in, outside `restricted` mode, even where the mode hides the People page (Q-030-81 Option A). Spec: FR-030-50, S-030-74 … S-030-76. Tasks T-030-111 through T-030-112.

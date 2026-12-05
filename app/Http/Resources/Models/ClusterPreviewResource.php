@@ -25,6 +25,9 @@ class ClusterPreviewResource extends Data
 	#[LiteralTypeScriptType('string[]')]
 	public array $sample_crop_urls;
 
+	/**
+	 * @param list<string> $sample_crop_urls
+	 */
 	public function __construct(int $cluster_label, int $face_count, array $sample_crop_urls)
 	{
 		$this->cluster_label = $cluster_label;

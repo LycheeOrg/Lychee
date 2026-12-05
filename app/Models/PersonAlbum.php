@@ -11,7 +11,6 @@ namespace App\Models;
 use App\Constants\PersonAlbumPersons;
 use App\DTO\EffectiveAccessPermission;
 use App\Exceptions\InvalidPropertyException;
-use App\ModelFunctions\HasAbstractAlbumProperties;
 use App\Models\Builders\PersonAlbumBuilder;
 use App\Models\Extensions\BaseAlbum;
 use App\Models\Extensions\CachesAlbumUserThumb;
@@ -19,7 +18,6 @@ use App\Models\Extensions\Thumb;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Relations\HasManyPhotosByPerson;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\Builder as BaseBuilder;
@@ -32,8 +30,8 @@ use Illuminate\Support\Facades\Auth;
  * @property bool                   $is_and
  * @property AlbumUserThumb|null    $userThumbRow
  *
- * @method static PersonAlbumBuilder|PersonAlbum query()                       Begin querying the model.
- * @method static PersonAlbumBuilder|PersonAlbum with(array|string $relations) Begin querying the model with eager loading.
+ * @method static PersonAlbumBuilder|PersonAlbum query()                                        Begin querying the model.
+ * @method static PersonAlbumBuilder|PersonAlbum with(array<array-key,mixed>|string $relations) Begin querying the model with eager loading.
  *
  * @property string                            $id
  * @property BaseAlbumImpl                     $base_class
@@ -62,8 +60,6 @@ use Illuminate\Support\Facades\Auth;
 class PersonAlbum extends BaseAlbum
 {
 	use ToArrayThrowsNotImplemented;
-	use HasFactory;
-	use HasAbstractAlbumProperties;
 	use CachesAlbumUserThumb;
 
 	/**
@@ -146,7 +142,7 @@ class PersonAlbum extends BaseAlbum
 	/**
 	 * @param BaseBuilder $query
 	 *
-	 * @return PersonAlbumBuilder
+	 * @return PersonAlbumBuilder<PersonAlbum>
 	 */
 	public function newEloquentBuilder($query): PersonAlbumBuilder
 	{

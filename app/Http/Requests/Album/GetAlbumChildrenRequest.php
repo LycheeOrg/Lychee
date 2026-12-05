@@ -12,7 +12,6 @@ use App\Contracts\Http\Requests\HasAbstractAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasAbstractAlbumTrait;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\TagAlbum;
@@ -31,9 +30,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class GetAlbumChildrenRequest extends BaseApiRequest implements HasAbstractAlbum
 {
-	use HasAbstractAlbumTrait;
+	public protected(set) ?AbstractAlbum $album = null;
 
-	protected int $page = 1;
+	public protected(set) int $page = 1;
 
 	/**
 	 * {@inheritDoc}
@@ -82,10 +81,5 @@ class GetAlbumChildrenRequest extends BaseApiRequest implements HasAbstractAlbum
 
 		// If neither found, throw ModelNotFoundException
 		$this->album ??= throw new ModelNotFoundException();
-	}
-
-	public function page(): int
-	{
-		return $this->page;
 	}
 }

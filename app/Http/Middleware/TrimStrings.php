@@ -24,6 +24,11 @@ class TrimStrings extends Middleware
 		'replacement', // Specific to renamer rules
 	];
 
+	/**
+	 * The names of the attributes that should never be trimmed.
+	 *
+	 * @var array<int,string>
+	 */
 	protected static $neverTrim = [
 		'password',
 		'password_confirmation',

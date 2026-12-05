@@ -78,10 +78,10 @@ class BasketPrintPixelItemsTest extends BaseApiWithDataTest
 
 	public function testAddPrintItemToBasket(): void
 	{
-		$response = $this->getJson('Shop/Basket/');
+		$response = $this->actingAs($this->userMayUpload2)->getJson('Shop/Basket/');
 		$order_id = $response->getCookie('basket_id')->getValue();
 
-		$response = $this->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
+		$response = $this->actingAs($this->userMayUpload2)->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
 			'photo_id' => $this->photo1->id,
 			'album_id' => $this->album1->id,
 			'print_size_id' => $this->print_size->id,
@@ -102,10 +102,10 @@ class BasketPrintPixelItemsTest extends BaseApiWithDataTest
 
 	public function testAddPixelItemToBasket(): void
 	{
-		$response = $this->getJson('Shop/Basket/');
+		$response = $this->actingAs($this->userMayUpload2)->getJson('Shop/Basket/');
 		$order_id = $response->getCookie('basket_id')->getValue();
 
-		$response = $this->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Pixel', [
+		$response = $this->actingAs($this->userMayUpload2)->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Pixel', [
 			'photo_id' => $this->photo1->id,
 			'album_id' => $this->album1->id,
 			'pixel_size_id' => $this->pixel_size->id,
@@ -164,10 +164,10 @@ class BasketPrintPixelItemsTest extends BaseApiWithDataTest
 
 	public function testAddPrintItemWithNotesStoresNotes(): void
 	{
-		$response = $this->getJson('Shop/Basket/');
+		$response = $this->actingAs($this->userMayUpload2)->getJson('Shop/Basket/');
 		$order_id = $response->getCookie('basket_id')->getValue();
 
-		$response = $this->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
+		$response = $this->actingAs($this->userMayUpload2)->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
 			'photo_id' => $this->photo1->id,
 			'album_id' => $this->album1->id,
 			'print_size_id' => $this->print_size->id,
@@ -178,5 +178,67 @@ class BasketPrintPixelItemsTest extends BaseApiWithDataTest
 		$items = $response->json('items');
 		$this->assertCount(1, $items);
 		$this->assertEquals('Please use satin finish', $items[0]['item_notes']);
+	}
+
+	public function testGuestCannotAddPrintItemFromPrivateAlbum(): void
+	{
+		$response = $this->getJson('Shop/Basket/');
+		$order_id = $response->getCookie('basket_id')->getValue();
+
+		$response = $this->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
+			'photo_id' => $this->photo1->id,
+			'album_id' => $this->album1->id,
+			'print_size_id' => $this->print_size->id,
+		]);
+
+		$this->assertUnauthorized($response);
+		$this->assertDatabaseMissing('order_items', ['photo_id' => $this->photo1->id]);
+	}
+
+	public function testUserCannotAddPrintItemFromUnsharedAlbum(): void
+	{
+		$response = $this->actingAs($this->userNoUpload)->getJson('Shop/Basket/');
+		$order_id = $response->getCookie('basket_id')->getValue();
+
+		$response = $this->actingAs($this->userNoUpload)->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Print', [
+			'photo_id' => $this->photo1->id,
+			'album_id' => $this->album1->id,
+			'print_size_id' => $this->print_size->id,
+		]);
+
+		$this->assertForbidden($response);
+		$this->assertDatabaseMissing('order_items', ['photo_id' => $this->photo1->id]);
+	}
+
+	public function testGuestCannotAddPixelItemFromPrivateAlbum(): void
+	{
+		$response = $this->getJson('Shop/Basket/');
+		$order_id = $response->getCookie('basket_id')->getValue();
+
+		$response = $this->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Pixel', [
+			'photo_id' => $this->photo1->id,
+			'album_id' => $this->album1->id,
+			'pixel_size_id' => $this->pixel_size->id,
+			'license_type' => PurchasableLicenseType::PERSONAL->value,
+		]);
+
+		$this->assertUnauthorized($response);
+		$this->assertDatabaseMissing('order_items', ['photo_id' => $this->photo1->id]);
+	}
+
+	public function testUserCannotAddPixelItemFromUnsharedAlbum(): void
+	{
+		$response = $this->actingAs($this->userNoUpload)->getJson('Shop/Basket/');
+		$order_id = $response->getCookie('basket_id')->getValue();
+
+		$response = $this->actingAs($this->userNoUpload)->withCookie('basket_id', $order_id)->postJson('Shop/Basket/Pixel', [
+			'photo_id' => $this->photo1->id,
+			'album_id' => $this->album1->id,
+			'pixel_size_id' => $this->pixel_size->id,
+			'license_type' => PurchasableLicenseType::PERSONAL->value,
+		]);
+
+		$this->assertForbidden($response);
+		$this->assertDatabaseMissing('order_items', ['photo_id' => $this->photo1->id]);
 	}
 }

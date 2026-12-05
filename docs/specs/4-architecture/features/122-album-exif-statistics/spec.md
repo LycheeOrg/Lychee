@@ -88,7 +88,7 @@ Drawer open on a regular album (v8, logged-in SE user). The first card (total, s
 ## Test Strategy
 - **Models / Actions:** covered through the feature tests below.
 - **REST API (v3):** `tests/Feature_v3/Photo/PhotoStatisticsV3Test.php` (`BaseApiWithDataTest`) covers S-122-01 to S-122-14 on albums and photos it creates, so the shared fixtures stay untouched (ADR-120-02).
-- **Frontend (v8):** `resources/js/v8/components/drawers/AlbumStatistics.test.ts` (Vitest) covers S-122-15 to S-122-17 with the services mocked.
+- **Frontend (v8):** `resources/js/tests/v8/components/drawers/AlbumStatistics.test.ts` (Vitest) covers S-122-15 to S-122-17 with the services mocked.
 - **Docs/Contracts:** `AlbumExifStatisticsResource` and `ExifCountsResource` carry `#[TypeScript()]`; `resources/js/lychee.d.ts` is regenerated.
 
 ## Interface & Contract Catalogue

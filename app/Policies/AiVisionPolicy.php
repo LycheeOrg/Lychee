@@ -23,6 +23,7 @@ use App\Repositories\ConfigManager;
  * | Operation          | public              | private             | privacy-preserving        | restricted                |
  * |--------------------|---------------------|---------------------|---------------------------|---------------------------|
  * | View People page   | guest               | logged users        | admin only (*)            | admin only                |
+ * | View own Person    | linked user         | linked user         | linked user               | admin only                |
  * | Create/edit Person | logged users        | logged users        | admin only (*)            | admin only                |
  * | Claim person       | logged users        | logged users        | logged users              | logged users              |
  * | Merge persons      | logged users        | logged users        | admin only (*)            | admin only                |
@@ -39,6 +40,9 @@ use App\Repositories\ConfigManager;
  *
  * A Person linked to a user can only be renamed, deleted, or merged away by that user or an admin
  * (canManagePerson). Setting or clearing the link via PATCH is admin-only.
+ *
+ * Opening a Person or listing its photos (canShowPerson) follows "View People page" and requires the
+ * Person to be searchable; "View own Person" lets its linked user through regardless of both.
  */
 class AiVisionPolicy extends BasePolicy
 {
@@ -101,17 +105,28 @@ class AiVisionPolicy extends BasePolicy
 	}
 
 	/**
-	 * View a specific Person record.
-	 * Requires canViewPeople access, plus the person must be searchable or linked to the user.
+	 * Whether the user is the one linked to the Person.
+	 * An unlinked person has user_id === null, which must not match a guest.
+	 */
+	private function isLinkedUser(?User $user, Person $person): bool
+	{
+		return $user !== null && $person->user_id === $user->id;
+	}
+
+	/**
+	 * View a specific Person record and the photos it appears in.
+	 * The linked user may always view their own Person, except in restricted mode,
+	 * even where the mode hides the People page from them.
+	 * Anyone else requires canViewPeople access, and the person must be searchable.
 	 * Admins always pass via before().
 	 */
 	public function canShowPerson(?User $user, Person $person): bool
 	{
-		if (!$this->canViewPeople($user)) {
-			return false;
+		if ($this->isLinkedUser($user, $person)) {
+			return $this->getMode() !== FacePermissionMode::RESTRICTED;
 		}
 
-		return $person->is_searchable || ($user !== null && $person->user_id === $user->id);
+		return $this->canViewPeople($user) && $person->is_searchable;
 	}
 
 	/**
@@ -177,6 +192,6 @@ class AiVisionPolicy extends BasePolicy
 	 */
 	public function canChangePersonSearchability(?User $user, Person $person): bool
 	{
-		return $person->user_id === $user?->id;
+		return $this->isLinkedUser($user, $person);
 	}
 }

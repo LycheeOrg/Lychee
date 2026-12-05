@@ -102,6 +102,39 @@ export function usePhotoActions(photoStore: PhotoStore, albumId: Ref<string | un
 		});
 	}
 
+	/** Set the open photo as cover of its album, or remove it when it already is (toggle on the server). */
+	function setAlbumCover() {
+		const photoId = photoStore.photo?.id;
+		const album = albumId.value;
+		if (photoId === undefined || album === undefined) {
+			return;
+		}
+
+		PhotoService.setAsCover(photoId, album).then(() => {
+			toast.add({ severity: "success", summary: trans("toasts.success"), life: 2000 });
+			AlbumService.clearCache(album);
+			// Another album may have been opened meanwhile: its cover is not the one just changed.
+			if (albumStore.album?.id !== album) {
+				return;
+			}
+			const coverId = (albumStore.modelAlbum?.cover_id ?? albumStore.tagAlbum?.cover_id) === photoId ? null : photoId;
+			if (albumStore.modelAlbum !== undefined) {
+				albumStore.modelAlbum.cover_id = coverId;
+			}
+			if (albumStore.tagAlbum !== undefined) {
+				albumStore.tagAlbum.cover_id = coverId;
+			}
+			if (
+				albumStore.album !== undefined &&
+				"editable" in albumStore.album &&
+				albumStore.album.editable !== undefined &&
+				albumStore.album.editable !== null
+			) {
+				albumStore.album.editable.cover_id = coverId;
+			}
+		});
+	}
+
 	function rotateOverlay() {
 		const overlays = ["none", "desc", "date", "exif"] as App.Enum.ImageOverlayType[];
 		for (let i = 0; i < overlays.length; i++) {
@@ -117,6 +150,7 @@ export function usePhotoActions(photoStore: PhotoStore, albumId: Ref<string | un
 		rotatePhotoCCW,
 		rotatePhotoCW,
 		setAlbumHeader,
+		setAlbumCover,
 		rotateOverlay,
 	};
 }

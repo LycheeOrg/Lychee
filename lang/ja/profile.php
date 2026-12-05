@@ -57,6 +57,15 @@ return [
         'warning' => 'このトークンは二度と表示されません。コピーして安全な場所に保管してください。',
         'reset' => 'トークンをリセット',
         'create' => '新しいトークンを作成',
+        'mcp' => [
+            'title' => 'MCP サーバー',
+            'description' => 'この URL と API トークンで AI アシスタント（Claude Code、Cursor、VS Code など）を接続します。',
+            'url' => 'MCP サーバーの URL',
+            'config' => 'クライアント設定',
+            'no_token' => '先にトークンを作成してください。設定に必要です。',
+            'copy' => 'コピー',
+            'copied' => 'クリップボードにコピーしました。',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

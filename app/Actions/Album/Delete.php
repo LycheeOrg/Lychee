@@ -55,6 +55,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Delete
 {
+	/** @var array<int,\Illuminate\Contracts\Queue\ShouldQueue> */
 	private array $jobs = [];
 
 	/**
@@ -142,7 +143,7 @@ class Delete
 	/**
 	 * Delete tag albums and dependencies.
 	 *
-	 * @param array $tag_album_ids
+	 * @param string[] $tag_album_ids
 	 *
 	 * @return void
 	 */
@@ -170,7 +171,7 @@ class Delete
 	/**
 	 * Delete person albums and dependencies.
 	 *
-	 * @param array $person_album_ids
+	 * @param string[] $person_album_ids
 	 *
 	 * @return void
 	 */
@@ -231,7 +232,7 @@ class Delete
 	/**
 	 * Find all albums we want to delete (sub trees).
 	 *
-	 * @param array $album_ids
+	 * @param string[] $album_ids
 	 *
 	 * @return AlbumsToBeDeletedDTO
 	 */

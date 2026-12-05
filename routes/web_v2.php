@@ -116,7 +116,7 @@ Route::get('/checkout/{step?}', VueController::class)->middleware(['migration:co
 
 Route::match(['get', 'post'], '/migrate', [Admin\MigrateController::class, 'migrate'])
 	->name('migrate')
-	->middleware(['migration:incomplete']);
+	->middleware(['throttle:10,1,migrate', 'migration:incomplete']);
 
 Route::get('/auth/{provider}/redirect', [OauthController::class, 'redirected'])->whereIn('provider', OauthProvidersType::values());
 Route::get('/auth/{provider}/authenticate', [OauthController::class, 'authenticate'])->name('oauth-authenticate')->whereIn('provider', OauthProvidersType::values());
@@ -131,7 +131,10 @@ Route::match(['get', 'post'], '/api/v1/{path}', fn () => view('error.v1-is-dead'
 
 // One request per image: skip the installation/admin-user checks, read the
 // session without writing it back, and issue no cookie (session, XSRF-TOKEN).
-Route::get('image/{path}', SecurePathController::class)
+// v8 serves encrypted paths with the temporary-link code, other instances keep
+// Laravel signed URLs (Feature 121, FR-121-07). Chosen when routes load: rebuild
+// the route cache after toggling V8_ENABLED.
+Route::get('image/{path}', config('features.v8') === true ? SecurePathController::class : SecurePathControllerLegacy::class)
 	->name('image')
 	->where('path', '.*')
 	->withoutMiddleware([

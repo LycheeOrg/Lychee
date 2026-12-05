@@ -218,7 +218,7 @@ abstract class BaseArchive
 			return;
 		}
 
-		$full_name_of_directory = $this->makeUnique($this->createValidTitle($album->get_title()), $used_dir_names);
+		$full_name_of_directory = $this->makeUnique($this->createValidTitle($album->title), $used_dir_names);
 		if ($full_name_of_parent !== '') {
 			$full_name_of_directory = $full_name_of_parent . '/' . $full_name_of_directory;
 		}
@@ -402,7 +402,7 @@ abstract class BaseArchive
 	private function createZipTitle(Collection $albums): string
 	{
 		return $albums->hasSole() ?
-			$this->createValidTitle($albums->first()->get_title()) :
+			$this->createValidTitle($albums->first()->title) :
 			'Albums';
 	}
 
@@ -423,7 +423,9 @@ abstract class BaseArchive
 		$flag = $this->should_drop_extension ? PATHINFO_FILENAME : PATHINFO_BASENAME;
 		$valid_title = pathinfo($valid_title, $flag);
 
-		return $valid_title !== '' ? $valid_title : 'Untitled';
+		// Titles consisting only of dots (e.g. '.', '..', '...') would produce
+		// '.' or '..' path segments in the ZIP entry names (zip-slip).
+		return trim($valid_title, '. ') !== '' ? $valid_title : 'Untitled';
 	}
 
 	/**

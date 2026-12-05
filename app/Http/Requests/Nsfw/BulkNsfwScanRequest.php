@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class BulkNsfwScanRequest extends BaseApiRequest
 {
-	private ?string $album_id = null;
-	private bool $force = false;
+	public protected(set) ?string $album_id = null;
+	public protected(set) bool $force = false;
 
 	public function authorize(): bool
 	{
@@ -43,15 +43,5 @@ class BulkNsfwScanRequest extends BaseApiRequest
 	{
 		$this->album_id = $values['album_id'] ?? null;
 		$this->force = self::toBoolean($values['force'] ?? false);
-	}
-
-	public function albumId(): ?string
-	{
-		return $this->album_id;
-	}
-
-	public function force(): bool
-	{
-		return $this->force;
 	}
 }

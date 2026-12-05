@@ -56,7 +56,7 @@ _Last updated: 2026-11-28_
   _Verification:_ `vp check --fix` on the changed files, `vp run typecheck`, `php artisan test --filter=LangTest`.
 
 ### I7b – Refused deletes
-- [x] T-119-16 – Failing S-119-17/18 in `tests/Feature_v3/Photo/TrashDeleteTest.php` (`from_id` `recent`, a tag album, a person album → 422; a photo not in X with `from_id` X → 422 naming it; `unsorted` with a photo in an album → 422; `unsorted` with a photo without album → trashed; nothing trashed or unlinked on 422) and S-119-19 in `resources/js/v8/composables/contextMenus/contextMenu.test.ts` (smart album other than Unsorted: no delete entry) (FR-119-09).  
+- [x] T-119-16 – Failing S-119-17/18 in `tests/Feature_v3/Photo/TrashDeleteTest.php` (`from_id` `recent`, a tag album, a person album → 422; a photo not in X with `from_id` X → 422 naming it; `unsorted` with a photo in an album → 422; `unsorted` with a photo without album → trashed; nothing trashed or unlinked on 422) and S-119-19 in `resources/js/tests/v8/composables/contextMenus/contextMenu.test.ts` (smart album other than Unsorted: no delete entry) (FR-119-09).  
   _Verification:_ `php artisan test --filter=TrashDeleteTest`, `vp test` on `contextMenu.test.ts` (red).
 
 - [x] T-119-17 – `DeletePhotosRequest`: membership check in photo chunks (linked to `from_id`, or no link for `unsorted`), 422 naming at most 10 photos then a count; v8: delete hidden in `contextMenu.ts` and the `Album.vue` shortcuts for smart (non-Unsorted), tag and person album views, and in `Timeline.vue`, `Tag.vue`, `Search.vue`, `face-recog/PersonDetail.vue` (FR-119-09).  

@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\StructOfArrays;
 
+use App\Assets\ProtectedPhoto;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SizeVariantType;
@@ -16,6 +17,8 @@ use App\Image\Watermarker;
 use App\Models\SizeVariant;
 use App\Models\User;
 use App\Repositories\ConfigManager;
+use App\Services\Image\FileExtensionService;
+use App\Services\TemporaryLinkSigner;
 use App\Services\UrlGenerator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +30,10 @@ use League\Flysystem\AwsS3V3\AwsS3V3Adapter;
  * Lychee-side protection for this viewer.
  *
  * Two queries: the visible ids among the requested ones (same scoping as
- * {@see QueryPhotoDetails}), then their `small2x`/`small`/`thumb` rows.
+ * {@see QueryPhotoDetails}), then their `small2x`/`small`/`thumb` rows (and
+ * `medium`, for the protected predicate). A third, grouped grants query runs
+ * only when local tiles would be direct: a photo protected for the viewer
+ * gets `null`, so its tiles load through `/Asset` (Feature 121, FR-121-05).
  */
 class QueryPhotoUrls
 {
@@ -43,6 +49,8 @@ class QueryPhotoUrls
 		private readonly ConfigManager $config_manager,
 		private readonly UrlGenerator $url_generator,
 		private readonly Watermarker $watermarker,
+		private readonly ResolvesPhotoGrants $resolve_photo_grants,
+		private readonly FileExtensionService $file_extension_service,
 	) {
 	}
 
@@ -54,28 +62,37 @@ class QueryPhotoUrls
 	{
 		$grid_chain = self::GRID_CHAINS[$density];
 
-		$visible = array_flip($this->resolvePhotoQuery($album, $user, fn (FixedQueryBuilder $q) => $q->whereIn('photos.id', $photo_ids))
+		$visible = $this->resolvePhotoQuery($album, $user, function (FixedQueryBuilder $q) use ($photo_ids): void {
+			$q->whereIn('photos.id', $photo_ids);
+		})
 			->toBase()
-			->pluck('photos.id')
-			->all());
+			->select(['photos.id', 'photos.owner_id', 'photos.mime_type'])
+			->get()
+			->keyBy('id');
 		// Request order, each id once.
-		$ids = array_values(array_unique(array_filter($photo_ids, fn (string $id) => array_key_exists($id, $visible))));
+		$ids = array_values(array_unique(array_filter($photo_ids, fn (string $id) => $visible->has($id))));
 
 		/** @var Collection<string,Collection<int,SizeVariant>> $variants_by_photo */
 		$variants_by_photo = SizeVariant::query()
 			->whereIn('photo_id', $ids)
-			->whereIn('type', $grid_chain)
+			->whereIn('type', [...$grid_chain, SizeVariantType::MEDIUM])
 			->get()
 			->groupBy('photo_id');
 
-		$local_is_direct = $this->localFilesAreDirect();
+		$local_is_direct = $this->localFilesAreDirect($user);
+		$should_downgrade = $this->downgradeMap($visible, $user, $local_is_direct);
 		$grid_urls = [];
 		$thumb_urls = [];
 		foreach ($ids as $id) {
 			$by_type = ($variants_by_photo->get($id) ?? collect())->keyBy(fn (SizeVariant $variant) => $variant->type->value);
 			$grid = collect($grid_chain)->map(fn (SizeVariantType $type) => $by_type->get($type->value))->first(fn (?SizeVariant $variant) => $variant !== null);
-			$grid_urls[] = $this->directUrl($grid, $local_is_direct);
-			$thumb_urls[] = $this->directUrl($by_type->get(SizeVariantType::THUMB->value), $local_is_direct);
+			$is_protected = ProtectedPhoto::isProtected(
+				$should_downgrade[$id] ?? true,
+				$this->file_extension_service->isSupportedVideoMimeType((string) $visible->get($id)?->mime_type),
+				$by_type->has(SizeVariantType::MEDIUM->value),
+			);
+			$grid_urls[] = $this->directUrl($grid, $local_is_direct && !$is_protected);
+			$thumb_urls[] = $this->directUrl($by_type->get(SizeVariantType::THUMB->value), $local_is_direct && !$is_protected);
 		}
 
 		return new PhotoUrlResource(ids: $ids, grid_urls: $grid_urls, thumb_urls: $thumb_urls);
@@ -83,12 +100,33 @@ class QueryPhotoUrls
 
 	/**
 	 * Local files are reachable by path for this viewer: no secure links,
-	 * no temporary link required.
+	 * no temporary-link code required (the rule `/Asset` and `/image` check,
+	 * Feature 121, FR-121-06).
 	 */
-	private function localFilesAreDirect(): bool
+	private function localFilesAreDirect(?User $user): bool
 	{
 		return !$this->config_manager->getValueAsBool('secure_image_link_enabled') &&
-			$this->url_generator->shouldNotUseSignedUrl();
+			!resolve(TemporaryLinkSigner::class)->isRequiredFor($user);
+	}
+
+	/**
+	 * Grants only matter when local tiles would be direct; otherwise every
+	 * local tile is `null` already and no query runs.
+	 *
+	 * @param Collection<string,\stdClass> $visible rows with `id`, `owner_id`
+	 *
+	 * @return array<string,bool> keyed by photo id; `true` means downgrade
+	 */
+	private function downgradeMap(Collection $visible, ?User $user, bool $local_is_direct): array
+	{
+		if (!$local_is_direct) {
+			return [];
+		}
+
+		return $this->resolve_photo_grants->downgradeMap(
+			$visible->map(fn (\stdClass $row): object => (object) ['id' => (string) $row->id, 'owner_id' => (int) $row->owner_id])->values(),
+			$user,
+		);
 	}
 
 	/**

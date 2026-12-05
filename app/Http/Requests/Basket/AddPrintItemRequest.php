@@ -26,7 +26,7 @@ class AddPrintItemRequest extends BaseBasketRequest
 	 */
 	public function authorize(): bool
 	{
-		return $this->order?->canAddItems() === true && $this->photo->albums()->where('id', $this->album_id)->exists();
+		return $this->basket?->canAddItems() === true && $this->canAccessPhotoInAlbum($this->photo, $this->album_id);
 	}
 
 	/**

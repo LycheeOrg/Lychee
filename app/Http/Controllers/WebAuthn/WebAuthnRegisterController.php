@@ -42,7 +42,7 @@ class WebAuthnRegisterController extends Controller
 	 */
 	public function register(RegisterCredentialRequest $request, StoreCredential $store): void
 	{
-		$store->do($this->user(), $request->publicKeyCredential());
+		$store->do($this->user(), $request->public_key_credential);
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);
 	}

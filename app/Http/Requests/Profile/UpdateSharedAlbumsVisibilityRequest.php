@@ -18,7 +18,7 @@ use Illuminate\Validation\Rules\Enum;
 
 class UpdateSharedAlbumsVisibilityRequest extends BaseApiRequest
 {
-	protected UserSharedAlbumsVisibility $sharedAlbumsVisibility;
+	public protected(set) UserSharedAlbumsVisibility $sharedAlbumsVisibility;
 
 	/**
 	 * {@inheritDoc}
@@ -44,10 +44,5 @@ class UpdateSharedAlbumsVisibilityRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		$this->sharedAlbumsVisibility = UserSharedAlbumsVisibility::from($values[RequestAttribute::SHARED_ALBUMS_VISIBILITY_ATTRIBUTE]);
-	}
-
-	public function sharedAlbumsVisibility(): UserSharedAlbumsVisibility
-	{
-		return $this->sharedAlbumsVisibility;
 	}
 }

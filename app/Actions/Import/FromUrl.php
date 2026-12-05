@@ -28,6 +28,12 @@ use function Safe\set_time_limit;
 
 class FromUrl
 {
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+		private readonly FileExtensionService $file_extension_service,
+	) {
+	}
+
 	/**
 	 * Imports photos from a list of URLs.
 	 *
@@ -43,7 +49,6 @@ class FromUrl
 	 */
 	public function do(array $urls, ?Album $album, int $intended_owner_id): Collection
 	{
-		$config_manager = resolve(ConfigManager::class);
 		$result = new Collection();
 		$exceptions = [];
 
@@ -53,21 +58,20 @@ class FromUrl
 		} elseif ($user !== null) {
 			$upload_trust_level = $user->upload_trust_level;
 		} else {
-			$upload_trust_level = $config_manager->getValueAsEnum('guest_upload_trust_level', UserUploadTrustLevel::class)
+			$upload_trust_level = $this->config_manager->getValueAsEnum('guest_upload_trust_level', UserUploadTrustLevel::class)
 				?? UserUploadTrustLevel::CHECK;
 		}
 
 		$create = new Create(
 			import_mode: new ImportMode(
 				delete_imported: true,
-				skip_duplicates: $config_manager->getValueAsBool('skip_duplicates'),
-				shall_rename_photo_title: $config_manager->getValueAsBool('renamer_photo_title_enabled'),
+				skip_duplicates: $this->config_manager->getValueAsBool('skip_duplicates'),
+				shall_rename_photo_title: $this->config_manager->getValueAsBool('renamer_photo_title_enabled'),
 			),
 			intended_owner_id: $intended_owner_id,
 			upload_trust_level: $upload_trust_level,
 		);
 
-		$file_extension_service = resolve(FileExtensionService::class);
 		foreach ($urls as $url) {
 			try {
 				try {
@@ -83,7 +87,7 @@ class FromUrl
 				if ($extension !== '.') {
 					// Validate photo extension even when `$create->add()` will do later.
 					// This prevents us from downloading unsupported files.
-					$file_extension_service->assertIsSupportedOrAcceptedFileExtension($extension);
+					$this->file_extension_service->assertIsSupportedOrAcceptedFileExtension($extension);
 				}
 
 				// Download file

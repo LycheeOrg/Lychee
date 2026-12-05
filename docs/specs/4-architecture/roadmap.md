@@ -6,7 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
-| 122 | [Album EXIF Statistics](features/122-album-exif-statistics/spec.md) | In progress | Medium | ildyria | 2026-11-30 | 2026-11-30 | All tasks done and green (endpoint, v8 drawer, docs); awaiting commit and PR. |
+| 121 | [Original Path Hardening](features/121-original-path-hardening/spec.md) | In progress | High | ildyria | 2026-11-23 | 2026-12-04 | All tasks done and green (T-121-01..21): live photo video only with full-photo access (every instance); on v8, `/image` decrypt-only controller with `X-Mac`/`x-mac` and no Laravel signed image URL; protected photos get `/image/<encrypted>` on every surface of Appendix A.2, `/Photos/urls` nulls; architecture guard `ProtectedPhotoUrlGuardTest`. Branch `hardening/original-path`, awaiting PR. |
 
 ## Paused Features
 
@@ -17,6 +17,10 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Completed | Notes |
 |------------|------|-----------|-------|
+| 125 | MCP Server | 2026-12-03 | [#5048](https://github.com/LycheeOrg/Lychee/pull/5048): MCP server at `/mcp` with 15 tools behind the `may_use_mcp` right, a v8 token dialog and its own `Mcp` test suite; read tools use the v3 listing API (ADR-125-01, ADR-125-02). |
+| 124 | Tile Placeholders | 2026-12-03 | [#5060](https://github.com/LycheeOrg/Lychee/pull/5060): v8 album page and timeline load blurred tile placeholders ahead of the tiles from a `Photos/placeholders` tier, behind a `Gallery::Init` flag (ADR-124-01). |
+| 123 | Property Contracts | 2026-12-01 | [#5038](https://github.com/LycheeOrg/Lychee/pull/5038), [#5050](https://github.com/LycheeOrg/Lychee/pull/5050): Album request values exposed as interface properties instead of getters (ADR-123-01). |
+| 122 | Album EXIF Statistics | 2026-11-30 | [#5032](https://github.com/LycheeOrg/Lychee/pull/5032): Per-album EXIF counts computed server side and shown in the v8 statistics drawer (ADR-122-01). |
 | 120 | Test Suite Speedup | 2026-11-29 | [#5027](https://github.com/LycheeOrg/Lychee/pull/5027): The `Integrate` workflow drops from 96 to 12 minutes with a new CI coverage strategy and shared Feature_v2 fixtures (ADR-120-01, ADR-120-02). |
 | 119 | Background Photo Delete | 2026-11-29 | [#5018](https://github.com/LycheeOrg/Lychee/pull/5018): Photo deletes go through a trash table purged by a background job; Moderation deletes photos without an album (ADR-119-01). |
 | 118 | Share Rights Decoupling | 2026-11-25 | [#5013](https://github.com/LycheeOrg/Lychee/pull/5013): `may_share` and `may_edit` user rights separated from `may_upload`; upload implies share and edit (ADR-118-01). |

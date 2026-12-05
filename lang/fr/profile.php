@@ -57,6 +57,15 @@ return [
         'warning' => 'Ce jeton ne sera plus affiché. Copiez-le et conservez-le dans un endroit sûr.',
         'reset' => 'Réinitialiser le jeton',
         'create' => 'Créer un nouveau jeton',
+        'mcp' => [
+            'title' => 'Serveur MCP',
+            'description' => 'Connectez des assistants IA (Claude Code, Cursor, VS Code…) avec cette URL et votre jeton d’API.',
+            'url' => 'URL du serveur MCP',
+            'config' => 'Configuration du client',
+            'no_token' => 'Créez d’abord un jeton : la configuration en a besoin.',
+            'copy' => 'Copier',
+            'copied' => 'Copié dans le presse-papiers.',
+        ],
     ],
     'oauth' => [
         'header' => 'OAuth',

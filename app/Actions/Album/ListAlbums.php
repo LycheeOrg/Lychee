@@ -14,6 +14,7 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
+use App\Services\ThumbProtection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -27,13 +28,15 @@ class ListAlbums
 {
 	public function __construct(
 		protected readonly AlbumQueryPolicy $album_query_policy,
+		protected readonly ThumbProtection $thumb_protection,
 	) {
 	}
 
 	private const SHORTEN_BY = 80;
 
 	/**
-	 * @param bool $editable_only restrict to albums the user may edit, i.e. valid move/copy/merge targets
+	 * @param Collection<int,Album> $albums_filtering albums whose subtrees are left out
+	 * @param bool                  $editable_only    restrict to albums the user may edit, i.e. valid move/copy/merge targets
 	 *
 	 * @return TAlbumSaved[]
 	 */
@@ -67,9 +70,12 @@ class ListAlbums
 		$query = new SortingDecorator($unfiltered)
 			->orderBy($sorting->column, $sorting->order);
 
+		$fetched = $query->get();
+		// One decision for every cover of the list (Feature 121, FR-121-08 C2).
+		$this->thumb_protection->decideForAlbums($user, $fetched);
 		/** @var NestedSetCollection<Album> $albums */
 		/** @phpstan-ignore varTag.nativeType (False positive, NestedSetCollection requires Eloquent Collection) */
-		$albums = $query->get();
+		$albums = $fetched;
 		/** @var NestedSetCollection<Album> $tree */
 		$tree = $albums->toTree(null);
 

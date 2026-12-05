@@ -20,10 +20,10 @@ use Illuminate\Support\Facades\Log;
 class ClusterResultsRequest extends BaseApiRequest
 {
 	/** @var array<array{face_id:string,cluster_label:int}> */
-	private array $labels = [];
+	public protected(set) array $labels = [];
 
 	/** @var array<array{face_id:string,suggested_face_id:string,confidence:float}> */
-	private array $suggestions = [];
+	public protected(set) array $suggestions = [];
 
 	public function authorize(): bool
 	{
@@ -55,21 +55,5 @@ class ClusterResultsRequest extends BaseApiRequest
 				'labels' => $this->labels,
 				'suggestions' => $this->suggestions,
 			]);
-	}
-
-	/**
-	 * @return array<array{face_id:string,cluster_label:int}>
-	 */
-	public function labels(): array
-	{
-		return $this->labels;
-	}
-
-	/**
-	 * @return array<array{face_id:string,suggested_face_id:string,confidence:float}>
-	 */
-	public function suggestions(): array
-	{
-		return $this->suggestions;
 	}
 }

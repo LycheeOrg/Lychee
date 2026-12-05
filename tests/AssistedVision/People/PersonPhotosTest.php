@@ -92,6 +92,37 @@ class PersonPhotosTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 	}
 
+	public function testNonSearchableUnlinkedPersonForbiddenForGuest(): void
+	{
+		$hidden = Person::factory()->not_searchable()->create();
+		Face::factory()->for_photo($this->photo4)->for_person($hidden)->create();
+
+		$response = $this->getJson('Person/' . $hidden->id . '/photos');
+		$this->assertUnauthorized($response);
+	}
+
+	public function testSearchablePersonOnlyListsPublicPhotosToGuest(): void
+	{
+		Face::factory()->for_photo($this->photo1)->for_person($this->person1)->create();
+		Face::factory()->for_photo($this->photo4)->for_person($this->person1)->create();
+
+		$response = $this->getJson('Person/' . $this->person1->id . '/photos');
+		$this->assertOk($response);
+
+		$photo_ids = collect($response->json('photos'))->pluck('id')->all();
+		self::assertSame([$this->photo4->id], $photo_ids);
+	}
+
+	public function testNonSearchablePersonVisibleToLinkedUser(): void
+	{
+		$hidden = Person::factory()->not_searchable()->linked_to($this->userMayUpload1)->create();
+		Face::factory()->for_photo($this->photo1)->for_person($hidden)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $hidden->id . '/photos');
+		$this->assertOk($response);
+		self::assertContains($this->photo1->id, collect($response->json('photos'))->pluck('id')->all());
+	}
+
 	public function testAdminCanViewPhotosOfNonSearchablePerson(): void
 	{
 		$hidden = Person::factory()->not_searchable()->create();

@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class AlbumDateStrategy implements AlbumSearchTokenStrategy
 {
+	/**
+	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
+	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		if ($token->operator === null) {

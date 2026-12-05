@@ -9,6 +9,7 @@
 namespace App\Actions\RSS;
 
 use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
+use App\Assets\ProtectedPhoto;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Exceptions\InternalLycheeException;
 use App\Enum\SizeVariantType;
@@ -34,8 +35,8 @@ use function Safe\parse_url;
 use Spatie\Feed\FeedItem;
 
 /**
- * @template T of object{id:string,owner_id:int,title:string,description:?string,mime_type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
- * @template V of object{short_path:string,filesize:int,storage_disk:string,type:int}
+ * @phpstan-type TPhotoRow object{id:string,owner_id:int,title:string,description:?string,mime_type:string,created_at:string,updated_at:string,short_path:string,filesize:int,storage_disk:string,username:string,display_name:?string}
+ * @phpstan-type TVariantRow object{short_path:string,filesize:int,storage_disk:string,type:int}
  */
 class Generate
 {
@@ -44,7 +45,7 @@ class Generate
 	public function __construct(
 		protected PhotoQueryPolicy $photo_query_policy,
 		protected AlbumQueryPolicy $album_query_policy,
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 		protected readonly UrlGenerator $url_generator,
 		protected readonly ResolvesPhotoGrants $resolves_photo_grants,
 		protected readonly FileExtensionService $file_extension_service,
@@ -52,16 +53,17 @@ class Generate
 	}
 
 	/**
-	 * @param T        $data       the row supplying the item's photo/user fields
-	 * @param V        $variant    the size variant the viewer may obtain (see {@see self::authorizedVariant()})
-	 * @param string   $album_id   the album whose view of the photo the item links to
-	 * @param string[] $categories album titles to list on the item as `<category>`
+	 * @param TPhotoRow   $data         the row supplying the item's photo/user fields
+	 * @param TVariantRow $variant      the size variant the viewer may obtain (see {@see self::authorizedVariant()})
+	 * @param bool        $is_protected the photo is protected for the reader, so on v8 the enclosure hides its path (Feature 121)
+	 * @param string      $album_id     the album whose view of the photo the item links to
+	 * @param string[]    $categories   album titles to list on the item as `<category>`
 	 *
 	 * @return FeedItem
 	 *
 	 * @throws BindingResolutionException
 	 */
-	private function toFeedItem(object $data, object $variant, string $album_id, array $categories): FeedItem
+	private function toFeedItem(object $data, object $variant, bool $is_protected, string $album_id, array $categories): FeedItem
 	{
 		$page_link = route('gallery', ['albumId' => $album_id, 'photoId' => $data->id]);
 		// A tag: URI (RFC 4151) is an opaque, album-independent identity for the
@@ -76,7 +78,8 @@ class Generate
 			'summary' => Markdown::convert($data->description ?? '')->getContent(),
 			'updated' => $this->asDateTime($data->updated_at),
 			'link' => $page_link,
-			'enclosure' => $this->url_generator->pathToUrl($variant->short_path, $variant->storage_disk, SizeVariantType::from($variant->type)),
+			// On v8, a photo protected for the reader hides its path (Feature 121, FR-121-08 C7).
+			'enclosure' => $this->url_generator->pathToUrl($variant->short_path, $variant->storage_disk, SizeVariantType::from($variant->type), $is_protected),
 			// A photo's medium variants keep the original's file extension (see
 			// BaseSizeVariantNamingStrategy::generateExtension()), so the mime
 			// type is unchanged when the enclosure is downgraded.
@@ -98,11 +101,11 @@ class Generate
 	 * is served through the best of them (medium2x, then medium). Otherwise the
 	 * original is what the album API exposes too.
 	 *
-	 * @param T                 $data
-	 * @param bool              $should_downgrade
-	 * @param Collection<int,V> $mediums          medium variants of the photo, medium2x first
+	 * @param TPhotoRow                   $data
+	 * @param bool                        $should_downgrade
+	 * @param Collection<int,TVariantRow> $mediums          medium variants of the photo, medium2x first
 	 *
-	 * @return V
+	 * @return TVariantRow
 	 */
 	private function authorizedVariant(object $data, bool $should_downgrade, Collection $mediums): object
 	{
@@ -138,7 +141,7 @@ class Generate
 			throw new FrameworkException('Date/Time component (Carbon)', $e);
 		}
 
-		/** @var Collection<int,T> $photos */
+		/** @var Collection<int,TPhotoRow> $photos */
 		$photos = $this->photo_query_policy
 			->applySearchabilityFilter(
 				query: Photo::query(),
@@ -235,7 +238,7 @@ class Generate
 		$downgrade_map = $this->resolves_photo_grants->downgradeMap($photos, $user);
 		$downgraded_ids = array_keys(array_filter($downgrade_map));
 
-		/** @var Collection<string,Collection<int,V>> $mediums_by_photo */
+		/** @var Collection<string,Collection<int,TVariantRow>> $mediums_by_photo */
 		$mediums_by_photo = count($downgraded_ids) === 0 ? collect() : DB::table('size_variants')
 			->whereIn('photo_id', $downgraded_ids)
 			->whereIn('type', [SizeVariantType::MEDIUM2X->value, SizeVariantType::MEDIUM->value])
@@ -261,9 +264,13 @@ class Generate
 				// still yields the newest album for the link (order is preserved).
 				$albums = $albums->unique('album_id');
 
+				$mediums = $mediums_by_photo->get($photo->id, collect());
+				$should_downgrade = $downgrade_map[$photo->id] ?? true;
+
 				return $this->toFeedItem(
 					$photo,
-					$this->authorizedVariant($photo, $downgrade_map[$photo->id] ?? true, $mediums_by_photo->get($photo->id, collect())),
+					$this->authorizedVariant($photo, $should_downgrade, $mediums),
+					ProtectedPhoto::isProtected($should_downgrade, $this->file_extension_service->isSupportedVideoMimeType($photo->mime_type), $mediums->isNotEmpty()),
 					$albums->first()->album_id,
 					$albums->pluck('album_title')->all(),
 				);

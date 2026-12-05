@@ -11,7 +11,7 @@ namespace App\Contracts\Http\Requests;
 interface HasTitle
 {
 	/**
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function title(): ?string;
+	public ?string $title { get; }
 }

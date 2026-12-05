@@ -23,7 +23,7 @@ class ImagickJxlCheck implements DiagnosticPipe
 	public const UNSUPPORTED_WITH_JXL_FORMAT = 'size_variant_format is jxl but JPEG XL is not supported by this system: every upload will fail.';
 	public const DETAILS = ['JPEG XL requires Imagick enabled and ImageMagick built with JXL support (check `magick -list format`).'];
 
-	public function __construct(protected readonly ConfigManager $config_manager)
+	public function __construct(private readonly ConfigManager $config_manager)
 	{
 	}
 

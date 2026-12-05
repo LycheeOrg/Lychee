@@ -39,6 +39,12 @@ class FaceDetectionController extends Controller
 	/** @var float IoU threshold below which old face associations are not preserved. */
 	private const DEFAULT_IOU_THRESHOLD = 0.3;
 
+	/** @var int Maximum accepted size (in bytes) of a decoded face crop. */
+	private const MAX_CROP_BYTES = 1048576;
+
+	/** @var string[] MIME types accepted for a face crop. */
+	private const ALLOWED_CROP_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+
 	/**
 	 * Trigger face detection for specific photos or all photos in an album.
 	 *
@@ -48,9 +54,9 @@ class FaceDetectionController extends Controller
 	 */
 	public function scan(ScanPhotosRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
 	{
-		$photo_ids = $request->photoIds();
-		$album_id = $request->album()?->id;
-		$force = $request->force();
+		$photo_ids = $request->photo_ids;
+		$album_id = $request->album?->id;
+		$force = $request->force;
 
 		$service->dispatchPhotos($photo_ids, $album_id, $force);
 
@@ -67,17 +73,17 @@ class FaceDetectionController extends Controller
 	 */
 	public function results(FaceDetectionResultsRequest $request): array
 	{
-		$photo_id = $request->photoId();
+		$photo_id = $request->photo_id;
 
-		if ($request->status() === 'error') {
+		if ($request->status === 'error') {
 			Photo::where('id', '=', $photo_id)->update(['face_scan_status' => FaceScanStatus::FAILED->value]);
-			Log::info("FaceDetectionController::results — photo {$photo_id} face scan failed: " . ($request->message() ?? 'unknown error'));
+			Log::info("FaceDetectionController::results — photo {$photo_id} face scan failed: " . ($request->message ?? 'unknown error'));
 
 			return ['faces' => []];
 		}
 
 		// Process success payload
-		$mapping = $this->processFaceResults($photo_id, $request->faces());
+		$mapping = $this->processFaceResults($photo_id, $request->faces);
 
 		Photo::where('id', '=', $photo_id)->update(['face_scan_status' => FaceScanStatus::COMPLETED->value]);
 
@@ -93,7 +99,7 @@ class FaceDetectionController extends Controller
 	 */
 	public function bulkScan(BulkScanRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
 	{
-		$album_id = $request->album()?->id;
+		$album_id = $request->album?->id;
 
 		$service->dispatchUnscanedPhotos($album_id);
 
@@ -117,7 +123,7 @@ class FaceDetectionController extends Controller
 			Face::whereNotNull('cluster_label')->update(['cluster_label' => null]);
 
 			// Apply new cluster labels in bulk.
-			foreach ($request->labels() as $item) {
+			foreach ($request->labels as $item) {
 				Face::where('id', '=', $item['face_id'])
 					->update(['cluster_label' => $item['cluster_label']]);
 			}
@@ -152,7 +158,7 @@ class FaceDetectionController extends Controller
 				/** @var string[] $distinct_person_ids */
 				$distinct_person_ids = array_values(array_unique(array_filter($affected_person_ids, static fn ($person_id) => $person_id !== null)));
 				if ($distinct_person_ids !== []) {
-					/** @var \Illuminate\Support\Collection<int,object{person_id:int,face_count:int,photo_count:int}> $stats_by_person */
+					/** @var \Illuminate\Support\Collection<string,object{person_id:string,face_count:int,photo_count:int}> $stats_by_person */
 					$stats_by_person = DB::table('faces')
 						->whereIn('person_id', $distinct_person_ids)
 						->where('is_dismissed', '=', false)
@@ -172,7 +178,7 @@ class FaceDetectionController extends Controller
 			}
 
 			// Upsert cross-cluster suggestions.
-			foreach ($request->suggestions() as $sug) {
+			foreach ($request->suggestions as $sug) {
 				FaceSuggestion::updateOrCreate(
 					['face_id' => $sug['face_id'], 'suggested_face_id' => $sug['suggested_face_id']],
 					['confidence' => $sug['confidence']],
@@ -180,7 +186,7 @@ class FaceDetectionController extends Controller
 			}
 		});
 
-		Log::info('FaceDetectionController::clusterResults — updated ' . count($request->labels()) . ' cluster labels.');
+		Log::info('FaceDetectionController::clusterResults — updated ' . count($request->labels) . ' cluster labels.');
 
 		return response()->noContent(202);
 	}
@@ -189,8 +195,8 @@ class FaceDetectionController extends Controller
 	 * Process incoming face detection results for a photo.
 	 * IoU-matches new faces against old faces to preserve person assignments.
 	 *
-	 * @param string                                                                                                                                                                     $photo_id
-	 * @param array<array{x:float,y:float,width:float,height:float,confidence:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> $incoming_faces
+	 * @param string                                                                                                                                                                                              $photo_id
+	 * @param array<array{x:float,y:float,width:float,height:float,confidence:float,laplacian_variance:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> $incoming_faces
 	 *
 	 * @return array<array{embedding_id:string,lychee_face_id:string}>
 	 */
@@ -251,8 +257,12 @@ class FaceDetectionController extends Controller
 			// Store crop file if provided
 			if (isset($face_data['crop']) && $face_data['crop'] !== '') {
 				try {
-					$decoded = base64_decode($face_data['crop']);
-					Storage::disk('images')->put($crop_path, $decoded);
+					$decoded = base64_decode($face_data['crop'], true);
+					$is_valid_crop = strlen($decoded) <= self::MAX_CROP_BYTES &&
+						in_array((new \finfo(FILEINFO_MIME_TYPE))->buffer($decoded), self::ALLOWED_CROP_MIMES, true);
+					if (!$is_valid_crop || Storage::disk('images')->put($crop_path, $decoded) !== true) {
+						$tok = null;
+					}
 				} catch (MiscException) {
 					$tok = null;
 				}

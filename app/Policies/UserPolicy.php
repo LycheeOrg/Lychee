@@ -23,6 +23,7 @@ class UserPolicy extends BasePolicy
 	public const CAN_CREATE_OR_EDIT_OR_DELETE = 'canCreateOrEditOrDelete';
 	public const CAN_LIST = 'canList';
 	public const CAN_EDIT_SERVER_PATH = 'canEditServerPath';
+	public const CAN_USE_MCP = 'canUseMcp';
 
 	/**
 	 * Admins skip every ability except {@link UserPolicy::CAN_EDIT_SERVER_PATH},
@@ -46,6 +47,15 @@ class UserPolicy extends BasePolicy
 	 * Only the server owner may grant, change or revoke a user's `server_path`
 	 * (Feature 115, FR-115-19): other admins must not widen anyone's access to the file system.
 	 */
+	/**
+	 * Using the MCP server (Feature 125, FR-125-04, ADR-125-02).
+	 * Admins are handled by `before()`.
+	 */
+	public function canUseMcp(User $user): bool
+	{
+		return $user->may_use_mcp;
+	}
+
 	public function canEditServerPath(User $user): bool
 	{
 		return false;

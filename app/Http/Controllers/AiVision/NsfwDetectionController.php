@@ -72,7 +72,7 @@ class NsfwDetectionController extends Controller
 	 */
 	public function bulkScan(BulkNsfwScanRequest $request, NsfwDetectionService $service): Response
 	{
-		$service->dispatchUnscannedPhotos($request->albumId(), $request->force());
+		$service->dispatchUnscannedPhotos($request->album_id, $request->force);
 
 		return response()->noContent();
 	}

@@ -12,5 +12,5 @@ use App\Models\UserGroup;
 
 interface HasUserGroup
 {
-	public function user_group(): UserGroup;
+	public UserGroup $user_group { get; }
 }

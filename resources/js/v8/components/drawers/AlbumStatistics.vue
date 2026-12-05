@@ -1,6 +1,10 @@
 <template>
 	<Collapse class="w-full flex flex-wrap justify-center" :when="areStatisticsOpen">
-		<UCard v-if="albumStore.album" class="border-0 w-full" :ui="{ header: 'hidden', body: 'flex sm:justify-center flex-wrap justify-start' }">
+		<UCard
+			v-if="albumStore.album"
+			class="border-0 w-full max-w-7xl"
+			:ui="{ header: 'hidden', body: 'flex sm:justify-center flex-wrap lg:flex-nowrap justify-start items-start' }"
+		>
 			<TotalCard v-if="total !== undefined" :total="total" />
 			<SizeVariantMeter v-if="albumStore.config?.is_model_album" />
 		</UCard>

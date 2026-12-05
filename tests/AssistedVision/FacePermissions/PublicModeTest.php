@@ -295,6 +295,28 @@ class PublicModeTest extends BaseApiWithDataTest
 		$this->assertTrue(Gate::check(AlbumPolicy::CAN_TRIGGER_SCAN_ON_ALBUM, [AbstractAlbum::class, $this->album1]));
 	}
 
+	// ── Person searchability ─────────────────────────────────────
+
+	public function testChangeSearchabilityGateGuestOnUnlinkedPersonDenied(): void
+	{
+		Auth::logout();
+		$this->assertFalse(Gate::check(AiVisionPolicy::CAN_CHANGE_PERSON_SEARCHABILITY, [Person::class, $this->person1]));
+	}
+
+	public function testChangeSearchabilityGateLinkedUserAllowed(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		$this->actingAs($this->userMayUpload1);
+		$this->assertTrue(Gate::check(AiVisionPolicy::CAN_CHANGE_PERSON_SEARCHABILITY, [Person::class, $linked]));
+	}
+
+	public function testChangeSearchabilityGateOtherUserDenied(): void
+	{
+		$linked = Person::factory()->linked_to($this->userMayUpload1)->create();
+		$this->actingAs($this->userMayUpload2);
+		$this->assertFalse(Gate::check(AiVisionPolicy::CAN_CHANGE_PERSON_SEARCHABILITY, [Person::class, $linked]));
+	}
+
 	// ── Claim person ─────────────────────────────────────────────
 
 	public function testClaimPersonGateGuestDenied(): void

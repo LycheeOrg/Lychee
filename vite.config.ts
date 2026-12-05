@@ -193,7 +193,7 @@ const toolchain = {
 };
 
 function leafletGlobalPlugin(): Plugin {
-	const LEAFLET_PLUGINS = ["leaflet-gpx", "leaflet-rotatedmarker", "leaflet.markercluster"];
+	const LEAFLET_PLUGINS = ["leaflet-gpx", "leaflet-rotatedmarker"];
 	return {
 		name: "vite-plugin-leaflet-global",
 		transform(code, id) {
@@ -261,9 +261,12 @@ const baseConfig = {
 	...toolchain,
 	base: "./",
 	/**
-	 * Vitest (bundled with Vite+, run with `vp test`): frontend unit tests sit
-	 * next to the module they cover as `*.test.ts` under resources/js (Feature
-	 * 097). `e2e/` holds Playwright specs, which Vitest must not pick up.
+	 * Vitest (bundled with Vite+, run with `vp test`): frontend unit tests live
+	 * in resources/js/tests/, a tree mirroring resources/js/ (the test of
+	 * resources/js/v8/utils/foo.ts is resources/js/tests/v8/utils/foo.test.ts),
+	 * and import what they cover through the `@/` alias. A `*.test.ts` outside
+	 * that tree is not run. `e2e/` holds Playwright specs, which Vitest must
+	 * not pick up.
 	 *
 	 * Vitest's hint to reuse jsdom (`isolate: false` or `pool: 'vmThreads'`) is
 	 * declined: about half the test files rely on `vi.mock`, which leaks between
@@ -271,7 +274,7 @@ const baseConfig = {
 	 * 4 workers, 2026-11-15). Per-file isolation costs about 0.5 s of wall time.
 	 */
 	test: {
-		include: ["resources/js/**/*.test.ts"],
+		include: ["resources/js/tests/**/*.test.ts"],
 		environment: "jsdom",
 	},
 	plugins: [

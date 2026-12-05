@@ -19,7 +19,10 @@
 namespace Tests\Feature_v2\RenamerRules;
 
 use App\Enum\RenamerModeType;
+use App\Models\AccessPermission;
+use App\Models\Album;
 use App\Models\RenamerRule;
+use App\Models\User;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class RenamerPreviewTest extends BaseApiWithDataTest
@@ -244,5 +247,150 @@ class RenamerPreviewTest extends BaseApiWithDataTest
 		$data = $response->json();
 		$changed_ids = array_column($data, 'id');
 		$this->assertContains($this->subAlbum1->id, $changed_ids);
+	}
+
+	public function testPreviewPhotosWithOnlyAlbumIdsIsForbidden(): void
+	{
+		// album_ids select albums: they cannot scope a photo preview.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'target' => 'photos',
+			'scope' => 'current',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload1)],
+			'album_ids' => [$this->album1->id],
+		]);
+		$this->assertForbidden($response);
+	}
+
+	public function testPreviewAlbumsWithOnlyPhotoIdsIsForbidden(): void
+	{
+		// photo_ids select photos: they cannot scope an album preview.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'target' => 'albums',
+			'scope' => 'current',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload1)],
+			'photo_ids' => [$this->photo1->id],
+		]);
+		$this->assertForbidden($response);
+	}
+
+	public function testPreviewPhotosChecksAlbumIdWhenOnlyAlbumIdsAreEditable(): void
+	{
+		// album1 is editable, album2 is not: the photo preview reads album2.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'album_id' => $this->album2->id,
+			'target' => 'photos',
+			'scope' => 'current',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload1)],
+			'album_ids' => [$this->album1->id],
+		]);
+		$this->assertForbidden($response);
+	}
+
+	public function testPreviewAlbumsChecksAlbumIdWhenOnlyPhotoIdsAreEditable(): void
+	{
+		// photo1 is editable, album2 is not: the album preview reads album2.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'album_id' => $this->album2->id,
+			'target' => 'albums',
+			'scope' => 'descendants',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload1)],
+			'photo_ids' => [$this->photo1->id],
+		]);
+		$this->assertForbidden($response);
+	}
+
+	public function testPreviewPhotosWithPhotoIdsIgnoresAlbumId(): void
+	{
+		// The explicit photo selection is what is previewed, not the album.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'album_id' => $this->album1->id,
+			'target' => 'photos',
+			'scope' => 'current',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload1)],
+			'photo_ids' => [$this->photo1->id],
+			'album_ids' => [$this->subAlbum1->id],
+		]);
+		$this->assertOk($response);
+		$this->assertSame([$this->photo1->id], array_column($response->json(), 'id'));
+	}
+
+	public function testPreviewDescendantsIncludesOwnedSubAlbums(): void
+	{
+		$rule_id = $this->catchAllRule($this->userMayUpload1);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'album_id' => $this->album1->id,
+			'target' => 'photos',
+			'scope' => 'descendants',
+			'rule_ids' => [$rule_id],
+		]);
+		$this->assertOk($response);
+		$changed_ids = array_column($response->json(), 'id');
+		$this->assertContains($this->photo1->id, $changed_ids);
+		$this->assertContains($this->subPhoto1->id, $changed_ids);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Renamer::preview', [
+			'album_id' => $this->album1->id,
+			'target' => 'albums',
+			'scope' => 'descendants',
+			'rule_ids' => [$rule_id],
+		]);
+		$this->assertOk($response);
+		$this->assertContains($this->subAlbum1->id, array_column($response->json(), 'id'));
+	}
+
+	public function testPreviewPhotosDescendantsSkipsAlbumsNotEditable(): void
+	{
+		// userMayUpload2 may edit album1 (perm1) but not subAlbum1.
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Renamer::preview', [
+			'album_id' => $this->album1->id,
+			'target' => 'photos',
+			'scope' => 'descendants',
+			'rule_ids' => [$this->catchAllRule($this->userMayUpload2)],
+		]);
+		$this->assertOk($response);
+		$changed_ids = array_column($response->json(), 'id');
+		$this->assertContains($this->photo1->id, $changed_ids);
+		$this->assertNotContains($this->subPhoto1->id, $changed_ids);
+	}
+
+	public function testPreviewAlbumsSkipsAlbumsNotEditable(): void
+	{
+		// userMayUpload2 may edit album1 (perm1) and the new sub-album, but not subAlbum1.
+		$editable_sub_album = Album::factory()->children_of($this->album1)->owned_by($this->userMayUpload1)->create();
+		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($editable_sub_album)->visible()->grants_edit()->create();
+		$rule_id = $this->catchAllRule($this->userMayUpload2);
+
+		foreach (['current', 'descendants'] as $scope) {
+			$response = $this->actingAs($this->userMayUpload2)->postJson('Renamer::preview', [
+				'album_id' => $this->album1->id,
+				'target' => 'albums',
+				'scope' => $scope,
+				'rule_ids' => [$rule_id],
+			]);
+			$this->assertOk($response);
+			$changed_ids = array_column($response->json(), 'id');
+			$this->assertContains($editable_sub_album->id, $changed_ids);
+			$this->assertNotContains($this->subAlbum1->id, $changed_ids);
+		}
+	}
+
+	/**
+	 * Creates a rule of $owner that renames every photo and album title.
+	 */
+	private function catchAllRule(User $owner): int
+	{
+		return RenamerRule::create([
+			'owner_id' => $owner->id,
+			'rule' => 'catch_all_rule',
+			'description' => 'Prefix every title',
+			'needle' => '/^/',
+			'replacement' => 'Renamed_',
+			'mode' => RenamerModeType::REGEX,
+			'order' => 10,
+			'is_enabled' => true,
+			'is_photo_rule' => true,
+			'is_album_rule' => true,
+		])->id;
 	}
 }

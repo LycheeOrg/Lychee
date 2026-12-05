@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 class WatermarkerEnabledCheck implements DiagnosticPipe
 {
 	public function __construct(
-		protected readonly ConfigManager $config_manager,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 
