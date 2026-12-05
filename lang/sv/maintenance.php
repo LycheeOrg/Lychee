@@ -63,6 +63,11 @@ return [
         'description' => '%d foton är dolda och väntar på att tas bort.<br/>Samma som att köra: php artisan lychee:purge-trash',
         'button' => 'Rensa',
     ],
+    'resize-originals' => [
+        'title' => 'Ändra storlek på original',
+        'description' => '%d original överskrider gränserna för automatisk storleksändring.<br/>Varje klick köar upp till underhållets bearbetningsgräns, samma som: php artisan lychee:resize-originals<br/><b>Filerna i full storlek sparas inte.</b>',
+        'button' => 'Ändra storlek',
+    ],
     'statistics-check' => [
         'title' => 'Integritetskontroll av statistik',
         'missing_photos' => '%d fotostatistikposter saknas.',

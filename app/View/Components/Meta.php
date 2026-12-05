@@ -8,6 +8,7 @@
 
 namespace App\View\Components;
 
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Assets\Features;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
@@ -21,6 +22,7 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Services\GalleryLockState;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Component;
 use Illuminate\View\View;
@@ -111,7 +113,8 @@ class Meta extends Component
 			}
 			$size_variant = $this->getAlbumOgImageUrl($this->album);
 			if ($size_variant !== null) {
-				$this->image_url = $size_variant->url;
+				// On v8, a photo protected for the visitor hides its path (Feature 121, FR-121-08 C6).
+				$this->image_url = $this->headerUrlOf($size_variant) ?? $this->image_url;
 				$this->width = $size_variant->width;
 				$this->height = $size_variant->height;
 			}
@@ -121,7 +124,8 @@ class Meta extends Component
 			$this->page_title = $this->photo->title;
 			$this->page_description = $this->photo->description ?? request()->configs()->getValueAsString('site_title');
 			$size_variant = $this->photo->size_variants->getMedium() ?? $this->photo->size_variants->getSmall2x() ?? $this->photo->size_variants->getSmall();
-			$this->image_url = $size_variant->url ?? $this->image_url;
+			$is_protected = resolve(ResolveProtectedPhotos::class)->isProtected($this->photo, Auth::user());
+			$this->image_url = $size_variant?->urlFor($is_protected) ?? $this->image_url;
 			$this->width = $size_variant->width ?? 0;
 			$this->height = $size_variant->height ?? 0;
 		}
@@ -231,10 +235,13 @@ class Meta extends Component
 			return $value;
 		}
 
-		return $photo->size_variants->getMedium2x()->url
-			?? $photo->size_variants->getMedium()->url
-			?? $photo->size_variants->getSmall2x()->url
-			?? $photo->size_variants->getSmall()->url
-			?? $value;
+		// On v8, a photo protected for the visitor hides its path (Feature 121, FR-121-08 C6).
+		$is_protected = resolve(ResolveProtectedPhotos::class)->isProtected($photo, Auth::user());
+		$size_variant = $photo->size_variants->getMedium2x()
+			?? $photo->size_variants->getMedium()
+			?? $photo->size_variants->getSmall2x()
+			?? $photo->size_variants->getSmall();
+
+		return $size_variant?->urlFor($is_protected) ?? $value;
 	}
 }

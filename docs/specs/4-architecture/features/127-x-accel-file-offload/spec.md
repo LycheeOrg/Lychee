@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Implemented |
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-05 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -12,7 +12,7 @@
 > Guardrail: This specification is the single normative source of truth for the feature. Track high- and medium-impact questions in the feature's [open-questions.md](open-questions.md), encode resolved answers directly in the Requirements/NFR/Behaviour/UI/Telemetry sections below (no per-feature `## Clarifications` sections), and use ADRs under `docs/specs/6-decisions/` for architecturally significant clarifications (referencing their IDs from the relevant spec sections).
 
 ## Overview
-Lychee sends protected files through PHP: `GET /image/{path}` (`SecurePathController`), `GET /api/v3/Asset/...` and `GET /api/v3/Faces/{face_id}/photo/{variant}` (`ServesSizeVariantAssetTrait`) return a `BinaryFileResponse`, which copies the file to the client 16 KB at a time. Under FrankenPHP/Octane each download holds a worker thread until the client has received the last byte, so slow clients and large files (originals, videos) fill the pool and stall every other request. Behind nginx (legacy image), `fastcgi_buffering` frees the PHP-FPM child once nginx has read the file, but every byte still goes through PHP and nginx's temporary files. With a new feature flag on, PHP still authorizes the request and sets the caching headers, then answers with an empty body and an `X-Accel-Redirect` header; the web server (Caddy inside FrankenPHP, nginx in the legacy image) sends the file (ADR-127-01). Both LycheeOrg Docker images turn the flag on when the operator has not set it, and the Diagnostics page checks that the web server handles the header.
+Lychee sends protected files through PHP: `GET /image/{path}` (`SecurePathController` on v8, `SecurePathControllerLegacy` otherwise), `GET /api/v3/Asset/...` and `GET /api/v3/Faces/{face_id}/photo/{variant}` (`ServesSizeVariantAssetTrait`) return a `BinaryFileResponse`, which copies the file to the client 16 KB at a time. Under FrankenPHP/Octane each download holds a worker thread until the client has received the last byte, so slow clients and large files (originals, videos) fill the pool and stall every other request. Behind nginx (legacy image), `fastcgi_buffering` frees the PHP-FPM child once nginx has read the file, but every byte still goes through PHP and nginx's temporary files. With a new feature flag on, PHP still authorizes the request and sets the caching headers, then answers with an empty body and an `X-Accel-Redirect` header; the web server (Caddy inside FrankenPHP, nginx in the legacy image) sends the file (ADR-127-01). Both LycheeOrg Docker images turn the flag on when the operator has not set it, and the Diagnostics page checks that the web server handles the header.
 
 ## Goals
 - Release the PHP worker right after authorization for local files served by the three routes.

@@ -26,6 +26,7 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Exception;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -331,7 +332,9 @@ class RssTest extends BaseApiWithDataTest
 	 * GHSA-m9h3-925m-vvpp (FR-070-10): a public album whose share withholds
 	 * full-resolution access must not leak the original file through the feed.
 	 * The item carries the best authorized derivative (medium2x) instead, both
-	 * as the `<enclosure>` and as the `<img>` in the description.
+	 * as the `<enclosure>` and as the `<img>` in the description. On v8 its
+	 * path is encrypted, so the original cannot be derived from it either
+	 * (Feature 121, FR-121-08 C7).
 	 */
 	public function testRSSDeniesOriginalWhenTheAlbumGrantIsOff(): void
 	{
@@ -339,7 +342,11 @@ class RssTest extends BaseApiWithDataTest
 
 		$this->assertStringNotContainsString($this->shortPathOf($this->subPhoto4, SizeVariantType::ORIGINAL), $content, 'feed must not expose the original');
 		$medium2x = $this->shortPathOf($this->subPhoto4, SizeVariantType::MEDIUM2X);
-		$this->assertSame(2, substr_count($content, $medium2x), 'enclosure and <img> must both carry medium2x');
+		$this->assertStringNotContainsString($medium2x, $content, 'feed must not show the derivative path');
+		$item = $this->itemOf($content, $this->subPhoto4);
+		$enclosure = $this->enclosureUrlOf($item);
+		$this->assertSame($medium2x, $this->decryptedPathOf($enclosure), 'the enclosure is medium2x');
+		$this->assertSame(2, substr_count($item, $enclosure), 'enclosure and <img> must both carry it');
 		$this->assertStringContainsString('length="' . $this->subPhoto4->size_variants->getSizeVariant(SizeVariantType::MEDIUM2X)->filesize . '"', $content, 'enclosure length must be the derivative\'s');
 	}
 
@@ -374,7 +381,9 @@ class RssTest extends BaseApiWithDataTest
 		$content = $this->fetchFeedAsGuestWithAlbumGrant(false);
 
 		$this->assertStringNotContainsString($this->shortPathOf($this->subPhoto4, SizeVariantType::ORIGINAL), $content);
-		$this->assertSame(2, substr_count($content, $this->shortPathOf($this->subPhoto4, SizeVariantType::MEDIUM)));
+		$medium = $this->shortPathOf($this->subPhoto4, SizeVariantType::MEDIUM);
+		$this->assertStringNotContainsString($medium, $content, 'feed must not show the derivative path');
+		$this->assertSame($medium, $this->decryptedPathOf($this->enclosureUrlOf($this->itemOf($content, $this->subPhoto4))));
 	}
 
 	/**
@@ -424,6 +433,38 @@ class RssTest extends BaseApiWithDataTest
 		} finally {
 			Configs::set('rss_enable', $init_config_value);
 		}
+	}
+
+	/**
+	 * The `<item>` of `$photo` in `subAlbum4`.
+	 */
+	private function itemOf(string $content, Photo $photo): string
+	{
+		$link = route('gallery', ['albumId' => $this->subAlbum4->id, 'photoId' => $photo->id]);
+		foreach (explode('<item>', $content) as $chunk) {
+			if (str_contains($chunk, $link)) {
+				return explode('</item>', $chunk)[0];
+			}
+		}
+		self::fail('no item for the photo');
+	}
+
+	private function enclosureUrlOf(string $item): string
+	{
+		$matches = [];
+		self::assertSame(1, preg_match('#<enclosure[^>]*\burl="([^"]+)"#', $item, $matches), 'the item has an enclosure');
+
+		return html_entity_decode($matches[1]);
+	}
+
+	/**
+	 * The path carried by an `/image/<encrypted>` URL.
+	 */
+	private function decryptedPathOf(string $url): string
+	{
+		self::assertStringContainsString('/image/', $url);
+
+		return Crypt::decryptString(rawurldecode(explode('?', substr($url, strpos($url, '/image/') + strlen('/image/')))[0]));
 	}
 
 	private function shortPathOf(Photo $photo, SizeVariantType $type): string

@@ -15,7 +15,9 @@ use App\Http\Resources\GalleryConfigs\RootConfig;
 use App\Http\Resources\Models\ThumbAlbumResource;
 use App\Http\Resources\Models\Utils\TimelineData;
 use App\Http\Resources\Rights\RootAlbumRightsResource;
+use App\Services\ThumbProtection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -91,6 +93,17 @@ class RootAlbumResource extends Data
 
 	public static function fromDTO(TopAlbumDTO $dto, RootConfig $config): self
 	{
+		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
+		resolve(ThumbProtection::class)->decideForAlbums(
+			Auth::user(),
+			$dto->smart_albums,
+			$dto->tag_albums,
+			$dto->person_albums,
+			$dto->pinned_albums,
+			$dto->albums,
+			$dto->shared_albums ?? [],
+		);
+
 		return new self(
 			smart_albums: ThumbAlbumResource::collect($dto->smart_albums->values()),
 			tag_albums: ThumbAlbumResource::collect($dto->tag_albums),

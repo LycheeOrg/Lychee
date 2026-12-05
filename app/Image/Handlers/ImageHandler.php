@@ -86,9 +86,9 @@ class ImageHandler extends BaseImageHandler implements ImageHandlerInterface
 	/**
 	 * {@inheritDoc}
 	 */
-	public function save(MediaFile $file, bool $collect_statistics = false): ?StreamStats
+	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats
 	{
-		return $this->engine->save($file, $collect_statistics);
+		return $this->engine->save($file, $collect_statistics, $keep_metadata);
 	}
 
 	/**

@@ -296,6 +296,7 @@ class CheckoutServiceTest extends AbstractTestCase
 	public function testHandlePaymentReturnSuccessful(): void
 	{
 		$this->order->status = PaymentStatusType::PROCESSING;
+		$this->order->save();
 
 		// Mock successful response
 		$response_mock = \Mockery::mock(ResponseInterface::class);
@@ -334,6 +335,7 @@ class CheckoutServiceTest extends AbstractTestCase
 	public function testHandlePaymentReturnFailed(): void
 	{
 		$this->order->status = PaymentStatusType::PROCESSING;
+		$this->order->save();
 
 		// Mock failed response
 		$response_mock = \Mockery::mock(ResponseInterface::class);
@@ -375,6 +377,7 @@ class CheckoutServiceTest extends AbstractTestCase
 		Log::shouldReceive('error')->once();
 
 		$this->order->status = PaymentStatusType::COMPLETED;
+		$this->order->save();
 
 		// Mock factory (should still be called)
 		$this->omnipay_factory_mock->shouldReceive('create_gateway')
@@ -389,6 +392,7 @@ class CheckoutServiceTest extends AbstractTestCase
 
 		// Assert - should return the order even when exception occurs
 		$this->assertSame($this->order, $result);
+		$this->assertEquals(PaymentStatusType::COMPLETED, $result->status);
 	}
 
 	/**
@@ -402,6 +406,7 @@ class CheckoutServiceTest extends AbstractTestCase
 		Log::shouldReceive('error')->once();
 
 		$this->order->status = PaymentStatusType::PROCESSING;
+		$this->order->save();
 
 		// Mock request to throw exception
 		$request_mock = \Mockery::mock(RequestInterface::class);
@@ -425,6 +430,41 @@ class CheckoutServiceTest extends AbstractTestCase
 
 		// Assert - should return the order even when exception occurs
 		$this->assertSame($this->order, $result);
+	}
+
+	/**
+	 * Test handlePaymentReturn does not complete an order again when it holds a stale PROCESSING status.
+	 *
+	 * @return void
+	 */
+	public function testHandlePaymentReturnStaleStatusDoesNotCompleteAgain(): void
+	{
+		Log::shouldReceive('info')->once();
+		Log::shouldReceive('error')->once();
+
+		// Another return request has already completed the order.
+		$this->order->status = PaymentStatusType::COMPLETED;
+		$this->order->save();
+
+		// This request still holds the PROCESSING status it loaded before.
+		$this->order->status = PaymentStatusType::PROCESSING;
+
+		$this->gateway_mock->shouldNotReceive('completePurchase');
+
+		// Mock factory
+		$this->omnipay_factory_mock->shouldReceive('create_gateway')
+			->with(OmnipayProviderType::DUMMY)
+			->andReturn($this->gateway_mock);
+
+		// Execute
+		$result = $this->checkout_service->handlePaymentReturn(
+			$this->order,
+			OmnipayProviderType::DUMMY
+		);
+
+		// Assert - the completed order is left untouched and the gateway is not called again
+		$this->assertSame($this->order, $result);
+		$this->assertEquals(PaymentStatusType::COMPLETED, $result->status);
 	}
 
 	/**

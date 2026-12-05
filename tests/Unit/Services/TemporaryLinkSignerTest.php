@@ -18,7 +18,10 @@
 
 namespace Tests\Unit\Services;
 
+use App\Models\Configs;
+use App\Models\User;
 use App\Services\TemporaryLinkSigner;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\AbstractTestCase;
 
 /**
@@ -29,6 +32,8 @@ use Tests\AbstractTestCase;
  */
 class TemporaryLinkSignerTest extends AbstractTestCase
 {
+	use DatabaseTransactions;
+
 	public function testValidCodeVerifies(): void
 	{
 		$signer = new TemporaryLinkSigner();
@@ -53,5 +58,57 @@ class TemporaryLinkSignerTest extends AbstractTestCase
 		$signer = new TemporaryLinkSigner();
 
 		self::assertFalse($signer->verify('000000000000'));
+	}
+
+	/**
+	 * Feature 121, FR-121-06/09, S-121-23: one rule for `/Asset`, `/image` and the URLs.
+	 */
+	public function testNotRequiredWhenTemporaryLinksAreDisabled(): void
+	{
+		$this->setTemporaryLinks(enabled: false, when_logged_in: true, when_admin: true);
+
+		$signer = new TemporaryLinkSigner();
+
+		self::assertFalse($signer->isRequiredFor(null));
+		self::assertFalse($signer->isRequiredFor(User::factory()->make()));
+		self::assertFalse($signer->isRequiredFor(User::factory()->may_administrate()->make()));
+	}
+
+	public function testRequiredForGuests(): void
+	{
+		$this->setTemporaryLinks(enabled: true, when_logged_in: false, when_admin: false);
+
+		self::assertTrue(new TemporaryLinkSigner()->isRequiredFor(null));
+	}
+
+	public function testLoggedInUserFollowsWhenLoggedIn(): void
+	{
+		$signer = new TemporaryLinkSigner();
+		$user = User::factory()->make();
+
+		$this->setTemporaryLinks(enabled: true, when_logged_in: false, when_admin: true);
+		self::assertFalse($signer->isRequiredFor($user));
+
+		$this->setTemporaryLinks(enabled: true, when_logged_in: true, when_admin: false);
+		self::assertTrue($signer->isRequiredFor($user));
+	}
+
+	public function testAdminFollowsWhenAdminOnly(): void
+	{
+		$signer = new TemporaryLinkSigner();
+		$admin = User::factory()->may_administrate()->make();
+
+		$this->setTemporaryLinks(enabled: true, when_logged_in: false, when_admin: true);
+		self::assertTrue($signer->isRequiredFor($admin));
+
+		$this->setTemporaryLinks(enabled: true, when_logged_in: true, when_admin: false);
+		self::assertFalse($signer->isRequiredFor($admin));
+	}
+
+	private function setTemporaryLinks(bool $enabled, bool $when_logged_in, bool $when_admin): void
+	{
+		Configs::set('temporary_image_link_enabled', $enabled);
+		Configs::set('temporary_image_link_when_logged_in', $when_logged_in);
+		Configs::set('temporary_image_link_when_admin', $when_admin);
 	}
 }

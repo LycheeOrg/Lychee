@@ -3,7 +3,7 @@
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
 _Status:_ Implemented (awaiting PR)  
-_Last updated:_ 2026-12-04
+_Last updated:_ 2026-12-05
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -20,7 +20,7 @@ A PHP worker serving `/image/{path}`, `/api/v3/Asset/...` or `/api/v3/Faces/{fac
 
 ## Dependencies & Interfaces
 - `Symfony\Component\HttpFoundation\BinaryFileResponse` (subclassed, not its `trustXSendfileTypeHeader()` path).
-- `App\Http\Controllers\Traits\ServesSizeVariantAssetTrait::responseFile()`, `App\Http\Controllers\SecurePathController`.
+- `App\Http\Controllers\Traits\ServesSizeVariantAssetTrait::responseFile()`, `App\Http\Controllers\SecurePathController` (v8) and `App\Http\Controllers\SecurePathControllerLegacy` (v8 off), split by Feature 121 and merged from master on 2026-12-05.
 - `App\Actions\Diagnostics\Errors` pipeline, `App\Actions\Diagnostics\Pipes\Infos\DockerVersionInfo::isLycheeOrgImage()`, `Illuminate\Support\Facades\Http` (as `LocalGeoDecodingServiceCheck`).
 - Octane's Caddyfile stub (`vendor/laravel/octane/src/Commands/stubs/Caddyfile`, Octane v2.26.0) copied to `docker/Caddyfile`; `octane:start --caddyfile`.
 - `docker/nginx.conf`, `docker/scripts/entrypoint.sh`, `Dockerfile`, `Dockerfile-legacy`.
@@ -40,9 +40,9 @@ Run 2026-12-04 with T-127-17. Final rerun green: `XAccelRedirectTest` 5, `Offloa
 | Requirement | Code | Evidence |
 |-------------|------|----------|
 | FR-127-01 | `config/features.php` `x-accel-redirect`, `XAccelRedirect::isEnabled()` | `XAccelRedirectTest` (on, off, unset), `OffloadedFileResponseTest` (off, unset) |
-| FR-127-02 | `OffloadedFileResponse::prepare()`, `XAccelRedirect::headerValue()`, `ServesSizeVariantAssetTrait::responseFile()`, `SecurePathController` | `OffloadedFileResponseTest`, `PhotoAssetV3Test` (incl. watermarked path), `FacePhotoAssetTest`, `SecureImageLinksTest` (signed, encrypted), `XAccelProbeTest`; I1 prototype (special names, symlink) |
-| FR-127-03 | unchanged controllers / requests | `PhotoAssetV3Test`, `FacePhotoAssetTest`, `SecureImageLinksTest` (errors with flag on), S3 JSON with flag on |
-| FR-127-04 | `trustXSendfileTypeHeader()` never called | `OffloadedFileResponseTest`, `PhotoAssetV3Test`, `SecureImageLinksTest` (client `X-Sendfile-Type`/`X-Accel-Mapping`) |
+| FR-127-02 | `OffloadedFileResponse::prepare()`, `XAccelRedirect::headerValue()`, `ServesSizeVariantAssetTrait::responseFile()`, `SecurePathController`, `SecurePathControllerLegacy` | `OffloadedFileResponseTest`, `PhotoAssetV3Test` (incl. watermarked path), `FacePhotoAssetTest`, `SecureImageLinksTest` (v8: code, secure link), `SecureImageLinksLegacyTest` (signed, encrypted), `XAccelProbeTest`; I1 prototype (special names, symlink) |
+| FR-127-03 | unchanged controllers / requests | `PhotoAssetV3Test`, `FacePhotoAssetTest`, `SecureImageLinksTest`, `SecureImageLinksLegacyTest` (errors with flag on), S3 JSON with flag on |
+| FR-127-04 | `trustXSendfileTypeHeader()` never called | `OffloadedFileResponseTest`, `PhotoAssetV3Test`, `SecureImageLinksTest`, `SecureImageLinksLegacyTest` (client `X-Sendfile-Type`/`X-Accel-Mapping`) |
 | FR-127-05 | `header -X-Accel-Redirect` (Caddy), `internal` (nginx) | I1 prototype, Docker Results (direct `/_lychee_files/...` → `404`, no leaked header) |
 | FR-127-06 | `prepare()` leaves `304` alone, `Content-Length: 0` | `OffloadedFileResponseTest`, `PhotoAssetV3Test::testFlagOnNotModifiedStaysWithPhp`; I1 and Docker `If-None-Match` → `304` |
 | FR-127-07 | `docker/Caddyfile`, `Dockerfile` CMD | Docker Results (FrankenPHP) |
@@ -108,7 +108,7 @@ Lessons: the Caddy/nginx prototype before any code settled the header format in 
 |-------------|---------------------------|-------|
 | S-127-01 | I2, I3 / T-127-03, T-127-05, T-127-06 | flag off in each test class |
 | S-127-02 | I3 / T-127-05 | `PhotoAssetV3Test` |
-| S-127-03 | I3 / T-127-06 | `SecureImageLinksTest`, `SecurePathControllerTest` |
+| S-127-03 | I3 / T-127-06 | `SecureImageLinksTest`, `SecureImageLinksLegacyTest`, `SecurePathControllerTest` |
 | S-127-04 | I3 / T-127-05 | `FacePhotoAssetTest` |
 | S-127-05 | I2, I3 / T-127-03, T-127-05 | `OffloadedFileResponseTest`, `PhotoAssetV3Test` |
 | S-127-06 | I3 / T-127-05, T-127-06 | |

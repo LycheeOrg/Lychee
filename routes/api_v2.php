@@ -358,6 +358,8 @@ Route::post('/Maintenance::backfillAlbumSizes', [Admin\Maintenance\BackfillAlbum
 Route::post('/Maintenance::recomputeBuckets', [Admin\Maintenance\RecomputeBuckets::class, 'do']);
 Route::get('/Maintenance::recomputeTakenAtRange', [Admin\Maintenance\RecomputeTakenAtRange::class, 'check']);
 Route::post('/Maintenance::recomputeTakenAtRange', [Admin\Maintenance\RecomputeTakenAtRange::class, 'do']);
+Route::get('/Maintenance::resizeOriginals', [Admin\Maintenance\ResizeOriginals::class, 'check']);
+Route::post('/Maintenance::resizeOriginals', [Admin\Maintenance\ResizeOriginals::class, 'do']);
 
 /**
  * STATISTICS.

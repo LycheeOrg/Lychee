@@ -48,7 +48,10 @@ class OrderItemResource extends Data
 	/**
 	 * @return OrderItemResource
 	 */
-	public static function fromModel(OrderItem $item): OrderItemResource
+	/**
+	 * @param bool $is_protected the item's photo is protected for the viewer, so on v8 the thumb hides its path (Feature 121, FR-121-08 C8)
+	 */
+	public static function fromModel(OrderItem $item, bool $is_protected): OrderItemResource
 	{
 		$money_service = resolve(MoneyService::class);
 
@@ -74,7 +77,7 @@ class OrderItemResource extends Data
 			pixel_width: $item->pixel_width,
 			pixel_height: $item->pixel_height,
 			album_title: $item->album?->title,
-			thumb_url: $item->photo?->size_variants->getSizeVariant(SizeVariantType::THUMB)?->url,
+			thumb_url: $item->photo?->size_variants->getSizeVariant(SizeVariantType::THUMB)?->urlFor($is_protected),
 		);
 	}
 }

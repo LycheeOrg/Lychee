@@ -18,6 +18,7 @@
 
 namespace Tests\Unit\View\Components;
 
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\OgImageAlbumSourceType;
@@ -56,6 +57,12 @@ class MetaTest extends AbstractTestCase
 		$this->setUpDefaultConfig();
 		Storage::fake(FileSystem::DIST);
 
+		// Feature 121: whether a photo is protected is ResolveProtectedPhotos' job, tested on its own.
+		$protection = \Mockery::mock(ResolveProtectedPhotos::class);
+		$protection->shouldReceive('isProtected')->andReturn(false)->byDefault();
+		$protection->shouldReceive('isProtectedById')->andReturn(false)->byDefault();
+		$this->app->instance(ResolveProtectedPhotos::class, $protection);
+
 		config(['app.dir_url' => '']);
 	}
 
@@ -90,6 +97,8 @@ class MetaTest extends AbstractTestCase
 		$sv = \Mockery::mock(SizeVariant::class);
 		$sv->shouldReceive('offsetExists')->with('url')->andReturn(true);
 		$sv->shouldReceive('getAttribute')->with('url')->andReturn($url);
+		$sv->shouldReceive('urlFor')->with(false)->andReturn($url);
+		$sv->shouldReceive('getAttribute')->with('photo_id')->andReturn('photo-mock');
 		$sv->shouldReceive('offsetExists')->with('width')->andReturn(true);
 		$sv->shouldReceive('getAttribute')->with('width')->andReturn($width);
 		$sv->shouldReceive('offsetExists')->with('height')->andReturn(true);

@@ -1,5 +1,11 @@
 <template>
-	<img :src="src" :alt="$t('gallery.thumbnail')" :class="{ invisible: isIconHidden }" @load="onLoad" @error="onError" />
+	<img
+		:src="src"
+		:alt="$t('gallery.thumbnail')"
+		:class="{ invisible: isIconHidden, [PLACEHOLDER_ICON_CLASS]: src === placeholder }"
+		@load="onLoad"
+		@error="onError"
+	/>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -7,6 +13,7 @@ import ThumbAssetService from "@/services/thumb-asset-service";
 import { isObjectUrl } from "@/services/asset-url";
 import { useImageHelpers } from "@/utils/Helpers";
 import { screenDensity } from "@/v8/utils/screenDensity";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const props = defineProps<{
 	albumId: string;

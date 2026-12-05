@@ -41,35 +41,47 @@ trait TagCleanupTrait
 			return;
 		}
 
-		// Just to be sure.
-		DB::table('photos_tags')
-			->whereIn('tag_id', $ids)
-			->delete();
+		DB::transaction(function () use ($ids): void {
+			// Just to be sure.
+			DB::table('photos_tags')
+				->whereIn('tag_id', $ids)
+				->delete();
 
-		// Remove any links to the tags in albums (should already be empty
-		// per the whereNotExists above, but kept for symmetry/safety).
-		DB::table('albums_tags')
-			->whereIn('tag_id', $ids)
-			->delete();
+			// Remove any links to the tags in albums (should already be empty
+			// per the whereNotExists above, but kept for symmetry/safety).
+			DB::table('albums_tags')
+				->whereIn('tag_id', $ids)
+				->delete();
 
-		// Remove any links to the tags in tag albums.
-		DB::table('tag_albums_tags')
-			->whereIn('tag_id', $ids)
-			->delete();
+			// Only tag albums which lose a link here may be removed below.
+			$affected_album_ids = DB::table('tag_albums_tags')
+				->whereIn('tag_id', $ids)
+				->pluck('album_id')
+				->unique()
+				->all();
 
-		// Finally, delete the tags themselves.
-		DB::table('tags')
-			->whereIn('id', $ids)
-			->delete();
+			// Remove any links to the tags in tag albums.
+			DB::table('tag_albums_tags')
+				->whereIn('tag_id', $ids)
+				->delete();
 
-		// Also remove the tag album if it does not have any tag left.
-		DB::table('tag_albums')
-			->whereNotExists(
-				function (Builder $query): void {
-					$query->select(DB::raw(1))
-						->from('tag_albums_tags')
-						->whereColumn('tag_albums_tags.album_id', 'tag_albums.id');
-				}
-			)->delete();
+			// Finally, delete the tags themselves.
+			DB::table('tags')
+				->whereIn('id', $ids)
+				->delete();
+
+			// Also remove the affected tag albums if they do not have any tag left.
+			if (count($affected_album_ids) > 0) {
+				DB::table('tag_albums')
+					->whereIn('id', $affected_album_ids)
+					->whereNotExists(
+						function (Builder $query): void {
+							$query->select(DB::raw(1))
+								->from('tag_albums_tags')
+								->whereColumn('tag_albums_tags.album_id', 'tag_albums.id');
+						}
+					)->delete();
+			}
+		});
 	}
 }

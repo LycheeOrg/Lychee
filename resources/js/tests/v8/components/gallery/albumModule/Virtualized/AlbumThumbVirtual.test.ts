@@ -23,3 +23,11 @@ describe("AlbumThumbVirtual.vue covers", () => {
 		expect(thumbs.filter((tag) => /\btype=/.test(tag))).toEqual([]);
 	});
 });
+
+describe("AlbumThumbVirtual.vue without a cover", () => {
+	it("pales the no-cover icon in light mode", () => {
+		const icon = source.match(/<img\b[^>]*:src="noCoverIconSrc"[^>]*>/)?.[0] ?? "";
+
+		expect(icon).toContain("PLACEHOLDER_ICON_CLASS");
+	});
+});

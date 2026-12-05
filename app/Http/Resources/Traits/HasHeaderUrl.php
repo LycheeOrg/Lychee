@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Traits;
 
 use App\Actions\Map\QueryAlbumMapPoints;
+use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SizeVariantType;
 use App\Http\Controllers\Gallery\AlbumController;
@@ -16,6 +17,7 @@ use App\Models\Album;
 use App\Models\SizeVariant;
 use App\Policies\AlbumPolicy;
 use Illuminate\Database\Query\Builder as BaseBuilder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 trait HasHeaderUrl
@@ -39,6 +41,15 @@ trait HasHeaderUrl
 	private static function isMapHeaderId(?string $header_id): bool
 	{
 		return $header_id !== null && trim($header_id) === AlbumController::MAP_HEADER;
+	}
+
+	/**
+	 * URL of the header for the viewer. On v8, a header photo protected for
+	 * them hides its path (Feature 121, FR-121-08 C3).
+	 */
+	protected function headerUrlOf(?SizeVariant $header): ?string
+	{
+		return $header?->urlFor(resolve(ResolveProtectedPhotos::class)->isProtectedById($header->photo_id, Auth::user()));
 	}
 
 	protected function getHeaderUrl(AbstractAlbum $album): ?SizeVariant

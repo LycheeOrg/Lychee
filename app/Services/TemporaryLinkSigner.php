@@ -8,6 +8,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\ConfigManager;
 use ParagonIE\ConstantTime\Base64 as ParagonieBase64;
 
@@ -32,6 +33,29 @@ class TemporaryLinkSigner
 {
 	private const CODE_DIGITS = 12;
 	private const GRACE_STEPS_BACK = 1;
+
+	/**
+	 * Whether a temporary link applies to this viewer, so the code is required.
+	 *
+	 * The single rule shared by `/Asset`, `/image` on v8 and the URLs built for
+	 * v8 (Feature 121, FR-121-06, FR-121-07), so a URL and its check agree.
+	 * Guests always need it; logged-in users follow `_when_logged_in`, admins
+	 * follow `_when_admin` alone.
+	 */
+	public function isRequiredFor(?User $user): bool
+	{
+		$config_manager = resolve(ConfigManager::class);
+
+		if (!$config_manager->getValueAsBool('temporary_image_link_enabled')) {
+			return false;
+		}
+
+		if ($user === null) {
+			return true;
+		}
+
+		return $config_manager->getValueAsBool($user->may_administrate ? 'temporary_image_link_when_admin' : 'temporary_image_link_when_logged_in');
+	}
 
 	/**
 	 * The current, valid rotating code.

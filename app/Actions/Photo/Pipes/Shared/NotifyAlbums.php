@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\DB;
  */
 class NotifyAlbums implements PhotoPipe
 {
+	public function __construct(
+		private readonly Notify $notify,
+	) {
+	}
+
 	public function handle(PhotoDTO $state, \Closure $next): PhotoDTO
 	{
 		$count_albums = DB::table(PA::PHOTO_ALBUM)
@@ -26,8 +31,7 @@ class NotifyAlbums implements PhotoPipe
 			->count();
 
 		if ($count_albums > 0) {
-			$notify = new Notify();
-			$notify->do($state->getPhoto());
+			$this->notify->do($state->getPhoto());
 		}
 
 		return $next($state);

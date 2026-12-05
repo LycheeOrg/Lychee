@@ -18,10 +18,12 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 
 /**
@@ -50,6 +52,36 @@ class Photo360RotateTest extends BaseApiWithDataTest
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_360' => true]);
 		$checksum = $photo->checksum;
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
+			'photo_id' => $photo->id,
+			'direction' => 1,
+			'from_id' => $album->id,
+		]);
+
+		$this->assertUnprocessable($response);
+		$response->assertJsonPath('message', '360° photos cannot be rotated');
+		self::assertSame($checksum, $photo->fresh()->checksum);
+	}
+
+	/**
+	 * Feature 126 (FR-126-15, S-126-29): the rotation checks the photo it
+	 * read under the file lock, so an edit made while it waited counts.
+	 */
+	public function testA360FlagSetWhileTheRotationWaitsIsRejected(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['is_360' => false]);
+		$checksum = $photo->checksum;
+		$this->app->instance(PhotoFileLock::class, new class() extends PhotoFileLock {
+			public function hold(string $photo_id, \Closure $callback): mixed
+			{
+				// An edit lands while the rotation waits for the lock.
+				DB::table('photos')->where('id', '=', $photo_id)->update(['is_360' => true]);
+
+				return parent::hold($photo_id, $callback);
+			}
+		});
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
 			'photo_id' => $photo->id,

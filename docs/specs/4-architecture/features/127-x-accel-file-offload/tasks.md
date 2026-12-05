@@ -1,7 +1,7 @@
 # Feature 127 Tasks – X-Accel File Offload
 
 _Status: Complete_  
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -47,16 +47,17 @@ _Last updated: 2026-12-04_
 
 - [x] T-127-06 – Failing tests for `/image/{path}` with the flag on and off (FR-127-02, FR-127-03, FR-127-04, S-127-01, S-127-03, S-127-06, S-127-07).  
   _Intent:_ Extend `SecureImageLinksTest` and/or `SecurePathControllerTest`: signed and encrypted paths, traversal and signature errors unchanged, request headers ignored.
-  _Notes:_ Done in `SecureImageLinksTest` (a stored file on a faked uploads disk); `SecurePathControllerTest` unchanged and green.  
+  _Notes:_ Done in `SecureImageLinksTest` (a stored file on a faked uploads disk); `SecurePathControllerTest` unchanged and green. After the master merge of 2026-12-05 (Feature 121 split `/image` into `SecurePathController` for v8 and `SecurePathControllerLegacy`), the signed and encrypted tests live in `SecureImageLinksLegacyTest` and `SecureImageLinksTest` has v8 versions (encrypted path with the `x-mac` code, secure link, `401` on a wrong code, traversal, missing file).  
   _Verification commands:_  
   - `php artisan test --filter=SecureImageLinksTest` (red)  
   - `php artisan test --filter=SecurePathControllerTest` (red)
 
-- [x] T-127-07 – `ServesSizeVariantAssetTrait::responseFile()` and `SecurePathController` build `OffloadedFileResponse` (FR-127-02, FR-127-03).  
+- [x] T-127-07 – `ServesSizeVariantAssetTrait::responseFile()`, `SecurePathController` and `SecurePathControllerLegacy` build `OffloadedFileResponse` (FR-127-02, FR-127-03).  
   _Verification commands:_  
   - `php artisan test --filter=PhotoAssetV3Test`  
   - `php artisan test --filter=FacePhotoAssetTest`  
   - `php artisan test --filter=SecureImageLinksTest`  
+  - `php artisan test --filter=SecureImageLinksLegacyTest`  
   - `php artisan test --filter=SecurePathControllerTest`  
   - `php artisan test --filter=AssetMiddlewareV3Test`  
   - `php artisan test --filter=ZipChunkedDownloadTest`  

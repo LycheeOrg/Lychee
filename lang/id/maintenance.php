@@ -63,6 +63,11 @@ return [
 		'description' => '%d foto disembunyikan dan menunggu untuk dihapus.<br/>Sama seperti menjalankan: php artisan lychee:purge-trash',
 		'button' => 'Purge (Bersihkan Total)',
 	],
+	'resize-originals' => [
+		'title' => 'Ubah ukuran gambar asli',
+		'description' => '%d gambar asli melebihi batas pengubahan ukuran otomatis.<br/>Setiap klik mengantrekan hingga batas pemrosesan pemeliharaan, sama seperti: php artisan lychee:resize-originals<br/><b>File ukuran penuh tidak disimpan.</b>',
+		'button' => 'Ubah ukuran',
+	],
 	'statistics-check' => [
 		'title' => 'Pemeriksaan Integritas Statistik',
 		'missing_photos' => '%d statistik foto tidak ada.',

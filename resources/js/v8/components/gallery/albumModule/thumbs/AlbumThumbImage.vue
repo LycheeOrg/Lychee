@@ -46,6 +46,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { watch, ref, computed } from "vue";
 import { storeToRefs } from "pinia";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const { isNotEmpty, getPlayIcon, getPlaceholderIcon, getNoImageIcon, getPaswwordIcon } = useImageHelpers();
 
@@ -82,7 +83,7 @@ const src = ref("");
 const srcSet = ref("");
 const placeholderSrc = ref("");
 const classObject = computed(() => ({
-	"invert brightness-25 dark:invert-0 dark:brightness-100": src.value === getNoImageIcon() || src.value === getPaswwordIcon(),
+	[PLACEHOLDER_ICON_CLASS]: src.value === getNoImageIcon() || src.value === getPaswwordIcon(),
 	invisible: !isImageLoaded.value,
 }));
 

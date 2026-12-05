@@ -474,3 +474,15 @@ body {
 .filter-shadow-darker {
 	filter: drop-shadow(0 0 1rem black) drop-shadow(0 0 2rem black) drop-shadow(0 0 4rem black);
 }
+
+.text-shadow {
+	text-shadow: 1px 1px 2px #000;
+}
+
+.text-shadow-sm {
+	text-shadow: 0 1px 3px #00000066;
+}
+
+.box-shadow {
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+}

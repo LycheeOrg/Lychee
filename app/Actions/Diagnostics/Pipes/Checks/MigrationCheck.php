@@ -18,6 +18,12 @@ use App\Metadata\Versions\InstalledVersion;
  */
 class MigrationCheck implements DiagnosticPipe
 {
+	public function __construct(
+		private readonly InstalledVersion $installed_version,
+		private readonly FileVersion $file_version,
+	) {
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -51,11 +57,8 @@ class MigrationCheck implements DiagnosticPipe
 
 	private function isInFuture(): bool
 	{
-		$installed_version = resolve(InstalledVersion::class);
-		$file_version = resolve(FileVersion::class);
-
-		$db_ver = $installed_version->getVersion();
-		$file_ver = $file_version->getVersion();
+		$db_ver = $this->installed_version->getVersion();
+		$file_ver = $this->file_version->getVersion();
 
 		return $db_ver->toInteger() > $file_ver->toInteger();
 	}

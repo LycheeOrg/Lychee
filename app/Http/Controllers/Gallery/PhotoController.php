@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Gallery;
 use App\Actions\Import\FromUrl;
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\MoveOrDuplicate;
+use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\Rating;
 use App\Actions\Photo\Rename;
 use App\Actions\Photo\ResolveUploadStatuses;
@@ -25,7 +26,6 @@ use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
-use App\Exceptions\MediaFileUnsupportedException;
 use App\Factories\IdFactory;
 use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Http\Requests\Photo\DeletePhotosRequest;
@@ -66,6 +66,7 @@ use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use App\Services\Telemetry\TraceService;
 use App\Services\TitleSplitter;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -349,18 +350,31 @@ class PhotoController extends Controller
 			throw new ConfigurationException('support for rotation disabled by configuration');
 		}
 
-		if ($request->photo->is_360 === true) {
-			throw new MediaFileUnsupportedException('360° photos cannot be rotated');
-		}
-
-		$rotate_strategy = new Rotate($request->photo, $request->direction);
-		$photo = $rotate_strategy->do();
+		$photo = $this->rotateLocked($request->photo, $request->direction);
 
 		return new PhotoResource(
 			photo: $photo,
 			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
+	}
+
+	/**
+	 * Rotates under the photo's file lock, on the photo read again once the
+	 * lock is held (Feature 126, FR-126-15, ADR-126-04).
+	 */
+	private function rotateLocked(Photo $photo, int $direction): Photo
+	{
+		try {
+			return resolve(PhotoFileLock::class)->hold($photo->id, function () use ($photo, $direction): Photo {
+				$photo->refresh();
+				$rotate_strategy = new Rotate($photo, $direction);
+
+				return $rotate_strategy->do();
+			});
+		} catch (LockTimeoutException $e) {
+			throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
+		}
 	}
 
 	/**

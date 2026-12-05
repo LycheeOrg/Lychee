@@ -35,14 +35,21 @@ interface ImageHandlerInterface
 	/**
 	 * Save the image into the provided file.
 	 *
+	 * By default, metadata other than the colour profile is stripped and the
+	 * file goes through the lossless optimization when it is enabled. With
+	 * `$keep_metadata` (resized originals, Feature 126), the handler keeps
+	 * the metadata it can write (Imagick: EXIF, IPTC, XMP and ICC; GD: none)
+	 * and skips the lossless optimization, which strips it.
+	 *
 	 * @param MediaFile $file               the file to write into
 	 * @param bool      $collect_statistics if true, the method returns statistics about the stream
+	 * @param bool      $keep_metadata      if true, keep the image metadata
 	 *
 	 * @return StreamStats|null optional statistics about the stream, if requested
 	 *
 	 * @throws MediaFileOperationException
 	 */
-	public function save(MediaFile $file, bool $collect_statistics = false): ?StreamStats;
+	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats;
 
 	/**
 	 * Frees all internal resources.

@@ -63,6 +63,11 @@ return [
         'description' => '%d foto\'s zijn verborgen en wachten op verwijdering.<br/>Gelijk aan het uitvoeren van: php artisan lychee:purge-trash',
         'button' => 'Opschonen',
     ],
+    'resize-originals' => [
+        'title' => 'Originelen verkleinen',
+        'description' => '%d originelen overschrijden de limieten van automatisch verkleinen.<br/>Elke klik zet er tot de verwerkingslimiet van onderhoud in de wachtrij, zoals: php artisan lychee:resize-originals<br/><b>De bestanden op volledige grootte worden niet bewaard.</b>',
+        'button' => 'Verkleinen',
+    ],
     'statistics-check' => [
         'title' => 'Controle op statistische integriteit',
         'missing_photos' => '%d fotostatistieken ontbreken.',

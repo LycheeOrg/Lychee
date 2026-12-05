@@ -63,6 +63,11 @@ return [
         'description' => '%d fotoğraf gizlendi ve silinmeyi bekliyor.<br/>Şu komutla aynı: php artisan lychee:purge-trash',
         'button' => 'Temizle',
     ],
+    'resize-originals' => [
+        'title' => 'Orijinalleri yeniden boyutlandır',
+        'description' => '%d orijinal, otomatik yeniden boyutlandırma sınırlarını aşıyor.<br/>Her tıklama bakım işleme sınırına kadar kuyruğa ekler, şununla aynı: php artisan lychee:resize-originals<br/><b>Tam boyutlu dosyalar saklanmaz.</b>',
+        'button' => 'Yeniden boyutlandır',
+    ],
     'statistics-check' => [
         'title' => 'İstatistik Bütünlüğü Denetimi',
         'missing_photos' => '%d fotoğraf istatistiği eksik.',

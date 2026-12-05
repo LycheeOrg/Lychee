@@ -21,133 +21,117 @@ namespace Tests\Feature_v2;
 use App\Enum\StorageDiskType;
 use App\Http\Responses\XAccelRedirect;
 use App\Models\Configs;
+use App\Services\TemporaryLinkSigner;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
+/**
+ * Image URLs from the API to `/image` on a v8 instance (Feature 121, FR-121-06, FR-121-07, S-121-16).
+ *
+ * The files are not on disk: reaching `File not found` means the URL was
+ * accepted (code, payload and path checks) and only the file was missing.
+ * The X-Accel tests (Feature 127) store one on a faked uploads disk.
+ */
 class SecureImageLinksTest extends BaseApiWithDataTest
 {
-	private function setSecureLink()
-	{
-		Configs::set('secure_image_link_enabled', '1');
-	}
-
-	private function setTemporaryLink()
-	{
-		Configs::set('temporary_image_link_enabled', '1');
-	}
-
 	public function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', '0');
+		Configs::set('temporary_image_link_when_logged_in', '0');
 		Configs::set('secure_image_link_enabled', '0');
 		parent::tearDown();
 	}
 
-	public function testSignedImage(): void
+	public function testTemporaryLinkUrlCarriesTheCode(): void
 	{
-		$this->setTemporaryLink();
-		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id]);
-		$this->assertOk($response);
-		$url = $response->json('photos.0.size_variants.medium.url');
-		$this->assertStringContainsString('/image/medium/', $url);
+		Configs::set('temporary_image_link_enabled', '1');
+
+		$url = $this->mediumUrl();
+
+		self::assertStringContainsString('/image/', $url);
+		self::assertStringContainsString('x-mac=', $url);
+		self::assertStringNotContainsString('signature=', $url);
+		self::assertStringNotContainsString('expires=', $url);
+		self::assertStringNotContainsString('/image/medium/', $url);
 
 		$response = $this->get($url);
 		$this->assertNotFound($response);
-		$response->assertSeeText('File not found'); // We mocked the file !
+		$response->assertSeeText('File not found');
 	}
 
-	public function testExpiredSignature(): void
+	public function testTemporaryLinkUrlWithoutTheCodeIsRefused(): void
 	{
-		$this->setTemporaryLink();
-		$expired_url = URL::temporarySignedRoute('image', now()->subMinutes(10), ['path' => 'c3/3d/c661c594a5a781cd44db06828783.png']);
-		$response = $this->get($expired_url);
-		$this->assertForbidden($response);
-		$response->assertSeeText('Link expired');
+		Configs::set('temporary_image_link_enabled', '1');
+
+		$url = explode('?', $this->mediumUrl())[0];
+
+		$this->assertUnauthorized($this->get($url));
+		$this->assertUnauthorized($this->get($url . '?x-mac=000000000000'));
 	}
 
-	public function testBrokenSignature(): void
+	public function testSecureLinkUrlHasNoCode(): void
 	{
-		$this->setTemporaryLink();
-		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id]);
-		$this->assertOk($response);
-		$url = $response->json('photos.0.size_variants.medium.url');
-		$this->assertStringContainsString('/image/medium/', $url);
+		Configs::set('secure_image_link_enabled', '1');
 
-		$unsigned_url = explode('?', $url)[0];
-		$response = $this->get($unsigned_url);
-		$this->assertForbidden($response);
-	}
+		$url = $this->mediumUrl();
 
-	public function testBrokenSignature2(): void
-	{
-		$this->setTemporaryLink();
-		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id]);
-		$this->assertOk($response);
-		$url = $response->json('photos.0.size_variants.medium.url');
-		$this->assertStringContainsString('/image/medium/', $url);
-
-		$unsigned_url = explode('?', $url)[0];
-		$response = $this->get($unsigned_url . '?signature=broken_signature');
-		$this->assertForbidden($response);
-	}
-
-	public function testEncryptedImages(): void
-	{
-		$this->setSecureLink();
-
-		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id]);
-		$this->assertOk($response);
-		$url = $response->json('photos.0.size_variants.medium.url');
-		$this->assertStringContainsString('/image/', $url);
+		self::assertStringContainsString('/image/', $url);
+		self::assertStringNotContainsString('?', $url);
 
 		$response = $this->get($url);
 		$this->assertNotFound($response);
-		$response->assertSeeText('File not found'); // We mocked the file !
+		$response->assertSeeText('File not found');
 	}
 
-	public function testBrokenEncryption(): void
+	public function testOriginalOfFullAccessViewerGoesThroughImage(): void
 	{
-		$this->setSecureLink();
-		$broken_url = URL::route('image', ['path' => 'broken_path']);
-		$response = $this->get($broken_url);
-		$this->assertForbidden($response);
-		$response->assertSeeText('Invalid payload');
+		Configs::set('temporary_image_link_enabled', '1');
+		Configs::set('temporary_image_link_when_logged_in', '1');
+
+		// The owner has full-photo access.
+		$url = $this->actingAs($this->userLocked)->getJsonWithData('Album::photos', ['album_id' => $this->album4->id])->json('photos.0.size_variants.original.url');
+
+		self::assertIsString($url);
+		self::assertStringContainsString('/image/', $url);
+		self::assertStringContainsString('x-mac=', $url);
+		self::assertStringNotContainsString('/image/original/', $url);
 	}
 
-	public function testDisabledSecureImageLinkIsForbidden(): void
+	private function mediumUrl(): string
 	{
-		Configs::set('temporary_image_link_enabled', '0');
-		Configs::set('secure_image_link_enabled', '0');
+		$response = $this->getJsonWithData('Album::photos', ['album_id' => $this->album4->id]);
+		$this->assertOk($response);
+		$url = $response->json('photos.0.size_variants.medium.url');
+		self::assertIsString($url);
 
-		$broken_url = URL::route('image', ['path' => 'broken_path']);
-		$response = $this->get($broken_url);
-		$this->assertUnauthorized($response);
-	}
-
-	public function testPathTraversalIsForbidden(): void
-	{
-		$this->setTemporaryLink();
-		$path = URL::route('image', ['path' => 'c3/3d/c661c594a5a781cd44db06828783.png']);
-		$traversal_path = str_replace('c3/3d/c661c594a5a781cd44db06828783.png', '../.env', $path);
-		$response = $this->actingAs($this->userMayUpload1)->get($traversal_path);
-		$this->assertStatus($response, 418);
+		return $url;
 	}
 
 	private const STORED_PATH = 'xa/cc/stored.jpg';
 
 	/**
-	 * A file that exists on the (faked) uploads disk, and its temporary
-	 * signed `/image` URL.
+	 * A file that exists on the (faked) uploads disk, and its encrypted
+	 * `/image` URL with the current temporary-link code.
 	 */
 	private function storedImageUrl(): string
 	{
+		$this->storeImage();
+		Configs::set('temporary_image_link_enabled', '1');
+
+		return $this->imageUrl(self::STORED_PATH) . '?x-mac=' . resolve(TemporaryLinkSigner::class)->sign();
+	}
+
+	private function storeImage(): void
+	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 		Storage::disk(StorageDiskType::LOCAL->value)->put(self::STORED_PATH, 'stored-bytes');
-		$this->setTemporaryLink();
+	}
 
-		return URL::temporarySignedRoute('image', now()->addMinutes(5), ['path' => self::STORED_PATH]);
+	private function imageUrl(string $path): string
+	{
+		return URL::route('image', ['path' => Crypt::encryptString($path)]);
 	}
 
 	private function xAccelValueOfStored(): string
@@ -168,10 +152,10 @@ class SecureImageLinksTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-127-03: flag on, a signed `/image` URL hands the file to the web
-	 * server.
+	 * S-127-03: flag on, an `/image` URL with the temporary-link code hands
+	 * the file to the web server.
 	 */
-	public function testFlagOnHandsTheSignedImageToTheWebServer(): void
+	public function testFlagOnHandsTheImageWithCodeToTheWebServer(): void
 	{
 		config(['features.x-accel-redirect' => true]);
 
@@ -183,17 +167,16 @@ class SecureImageLinksTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-127-03: flag on, an encrypted `/image` URL hands the file to the web
-	 * server.
+	 * S-127-03: flag on, an `/image` URL under secure links hands the file
+	 * to the web server.
 	 */
-	public function testFlagOnHandsTheEncryptedImageToTheWebServer(): void
+	public function testFlagOnHandsTheSecureLinkImageToTheWebServer(): void
 	{
 		config(['features.x-accel-redirect' => true]);
-		Storage::fake(StorageDiskType::LOCAL->value);
-		Storage::disk(StorageDiskType::LOCAL->value)->put(self::STORED_PATH, 'stored-bytes');
-		$this->setSecureLink();
+		$this->storeImage();
+		Configs::set('secure_image_link_enabled', '1');
 
-		$response = $this->get(URL::route('image', ['path' => Crypt::encryptString(self::STORED_PATH)]));
+		$response = $this->get($this->imageUrl(self::STORED_PATH));
 
 		$this->assertOk($response);
 		self::assertSame($this->xAccelValueOfStored(), $response->headers->get('X-Accel-Redirect'));
@@ -201,19 +184,23 @@ class SecureImageLinksTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-127-06: expired links and missing files keep their errors and hand
-	 * nothing over.
+	 * S-127-06: a wrong code, a traversal and a missing file keep their
+	 * errors and hand nothing over.
 	 */
 	public function testFlagOnErrorsHandNothingOver(): void
 	{
 		config(['features.x-accel-redirect' => true]);
-		$this->storedImageUrl();
+		$code = explode('?x-mac=', $this->storedImageUrl())[1];
 
-		$expired = $this->get(URL::temporarySignedRoute('image', now()->subMinutes(10), ['path' => self::STORED_PATH]));
-		$this->assertForbidden($expired);
-		$expired->assertHeaderMissing('X-Accel-Redirect');
+		$wrong_code = $this->get($this->imageUrl(self::STORED_PATH) . '?x-mac=000000000000');
+		$this->assertUnauthorized($wrong_code);
+		$wrong_code->assertHeaderMissing('X-Accel-Redirect');
 
-		$missing = $this->get(URL::temporarySignedRoute('image', now()->addMinutes(5), ['path' => 'xa/cc/missing.jpg']));
+		$traversal = $this->get($this->imageUrl('../.env') . '?x-mac=' . $code);
+		$this->assertStatus($traversal, 418);
+		$traversal->assertHeaderMissing('X-Accel-Redirect');
+
+		$missing = $this->get($this->imageUrl('xa/cc/missing.jpg') . '?x-mac=' . $code);
 		$this->assertNotFound($missing);
 		$missing->assertHeaderMissing('X-Accel-Redirect');
 	}

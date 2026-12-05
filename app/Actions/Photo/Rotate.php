@@ -64,6 +64,10 @@ class Rotate
 			if ($photo->isRaw()) {
 				throw new MediaFileUnsupportedException('Rotation of a raw photo is unsupported');
 			}
+			// Feature 082 (FR-082-07); checked on the photo read under its file lock (Feature 126, FR-126-15).
+			if ($photo->is_360 === true) {
+				throw new MediaFileUnsupportedException('360° photos cannot be rotated');
+			}
 			// direction is valid?
 			if (($direction !== 1) && ($direction !== -1)) {
 				throw new InvalidRotationDirectionException();
