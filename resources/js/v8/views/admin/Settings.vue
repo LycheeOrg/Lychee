@@ -23,6 +23,7 @@
 						<nav class="border-0 lg:sticky top-11 mt-2 flex flex-col">
 							<a
 								class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
+								:class="navItemClass('')"
 								@click="router.push({ name: 'settings', params: { tab: '' } })"
 							>
 								{{ $t("settings.groups.general") }}
@@ -34,6 +35,7 @@
 									v-for="item in group.items"
 									:key="item.cat"
 									class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
+									:class="navItemClass(item.cat)"
 									@click="router.push({ name: 'settings', params: { tab: item.cat } })"
 								>
 									{{ item.label }}
@@ -42,6 +44,7 @@
 							<hr class="my-2 border-default" />
 							<a
 								class="px-4 py-2 rounded hover:bg-elevated cursor-pointer"
+								:class="navItemClass('CssJs')"
 								@click="router.push({ name: 'settings', params: { tab: 'CssJs' } })"
 							>
 								{{ $t("settings.cssjs.header") }}
@@ -59,7 +62,12 @@
 						<General v-if="tab === ''" :configs="configs" :hash="hash" @refresh="load" />
 						<CssJs v-if="tab === 'CssJs'" />
 						<template v-for="config in configs" :key="config.cat">
-							<Fieldset v-if="tab === config.cat" :legend="tCatName({ key: config.cat, name: config.name })" class="pb-20 h-full">
+							<Fieldset
+								v-if="tab === config.cat"
+								:legend="tCatName({ key: config.cat, name: config.name })"
+								class="pb-20 h-full"
+								legend-class="text-primary"
+							>
 								<div
 									v-if="tCatDesc({ key: config.cat, description: config.description })"
 									class="configDescription w-full text-highlighted pl-6 pb-8"
@@ -118,6 +126,12 @@ const { spliter } = useSplitter();
 const { tCatName, tCatDesc } = useTranslation();
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
+
+// The sidebar entry of the section currently shown is coloured primary, matching the legend of
+// that section's fieldset on the right.
+function navItemClass(cat: string): string {
+	return tab.value === cat ? "text-primary font-semibold" : "";
+}
 
 const isCollapsed = computed(() => {
 	return tab.value === "" || tab.value === "CssJs";

@@ -371,7 +371,7 @@ class InitConfig extends Data
 
 		// Homepage
 		$this->default_homepage = request()->configs()->getValueAsString('home_page_default');
-		$this->is_timeline_page_enabled = request()->configs()->getValueAsBool('timeline_page_enabled');
+		$this->is_timeline_page_enabled = $this->isTimelineAvailable();
 		$this->is_contact_form_enabled = $this->isContactFormEnabled();
 		$this->is_contact_form_enabled_on_gallery = $this->is_contact_form_enabled && request()->configs()->getValueAsBool('contact_form_enabled_on_gallery');
 		$this->is_contact_form_enabled_on_album = $this->is_contact_form_enabled && request()->configs()->getValueAsBool('contact_form_enabled_on_album');
@@ -442,6 +442,19 @@ class InitConfig extends Data
 	 *
 	 * @return bool
 	 */
+	/**
+	 * Mirrors the authorization of the timeline requests (GetTimelineRequest): guests only get the
+	 * timeline when its photos are public, so the left menu must not offer them a page they cannot open.
+	 */
+	private function isTimelineAvailable(): bool
+	{
+		if (!request()->configs()->getValueAsBool('timeline_page_enabled')) {
+			return false;
+		}
+
+		return Auth::check() || request()->configs()->getValueAsBool('timeline_photos_public');
+	}
+
 	private function isContactFormEnabled(): bool
 	{
 		if (!request()->configs()->getValueAsBool('contact_form_enabled')) {

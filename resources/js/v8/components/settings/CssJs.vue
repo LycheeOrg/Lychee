@@ -1,5 +1,5 @@
 <template>
-	<Fieldset :legend="$t('settings.cssjs.header')" :toggleable="false" :collapsed="false">
+	<Fieldset :legend="$t('settings.cssjs.header')" :toggleable="false" :collapsed="false" legend-class="text-primary">
 		<div class="flex flex-col gap-4">
 			<div>
 				<UTextarea v-model="css" class="w-full h-48" :rows="10" />
