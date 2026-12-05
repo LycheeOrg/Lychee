@@ -162,6 +162,7 @@ const selectedIds = ref(new Set<string>());
 const currentPage = ref(1);
 const lastPage = ref(1);
 const perPage = ref(30);
+const isDeleteConfirmationSkipped = ref(false);
 const sentinel = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
@@ -216,8 +217,25 @@ function approveSingle(photoId: string) {
 		});
 }
 
-/** A photo is deleted from every album it is in, not only the one listed: ask first. */
+function runDelete(photoIds: string[]) {
+	ModerationService.delete(photoIds)
+		.then(() => {
+			removeFromList(photoIds);
+		})
+		.catch(() => {
+			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
+		});
+}
+
+/**
+ * A photo is deleted from every album it is in, not only the one listed: ask first,
+ * unless the admin turned the warning off (`moderation_skip_delete_confirmation`).
+ */
 function deletePhotos(photoIds: string[]) {
+	if (isDeleteConfirmationSkipped.value) {
+		runDelete(photoIds);
+		return;
+	}
 	confirm.require({
 		header: trans("moderation.delete_confirm_header"),
 		message: trans("moderation.delete_confirm", { count: String(photoIds.length) }),
@@ -233,15 +251,7 @@ function deletePhotos(photoIds: string[]) {
 			severity: "danger",
 			class: "border-none",
 		},
-		accept: () => {
-			ModerationService.delete(photoIds)
-				.then(() => {
-					removeFromList(photoIds);
-				})
-				.catch(() => {
-					toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
-				});
-		},
+		accept: () => runDelete(photoIds),
 	});
 }
 
@@ -276,6 +286,7 @@ function load(page: number = 1) {
 			currentPage.value = response.data.current_page;
 			lastPage.value = response.data.last_page;
 			perPage.value = response.data.per_page;
+			isDeleteConfirmationSkipped.value = response.data.is_delete_confirmation_skipped;
 		})
 		.catch(() => {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });

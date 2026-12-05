@@ -67,6 +67,20 @@ describe("v8 Moderation", () => {
 		expect(ModerationService.delete).not.toHaveBeenCalled();
 	});
 
+	it("deletes at once, without the warning, when the admin turned it off", async () => {
+		vi.mocked(ModerationService.list).mockResolvedValueOnce({
+			data: { photos: [], current_page: 1, last_page: 1, per_page: 30, total: 0, is_delete_confirmation_skipped: true },
+		} as unknown as Awaited<ReturnType<typeof ModerationService.list>>);
+		const wrapper = mountModeration();
+		await flushPromises();
+
+		(wrapper.vm as unknown as ModerationVm).deleteSingle("p1");
+		await flushPromises();
+
+		expect(confirm).not.toHaveBeenCalled();
+		expect(ModerationService.delete).toHaveBeenCalledWith(["p1"]);
+	});
+
 	it("deletes the selected photos once the warning is accepted", async () => {
 		confirm.mockResolvedValue(true);
 		const wrapper = mountModeration();
