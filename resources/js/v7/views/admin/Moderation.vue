@@ -143,6 +143,7 @@ import Panel from "primevue/panel";
 import Tag from "primevue/tag";
 import Toolbar from "primevue/toolbar";
 import ProgressSpinner from "primevue/progressspinner";
+import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
 import OpenLeftMenu from "@/v7/components/headers/OpenLeftMenu.vue";
 import PhotoBox from "@/v7/components/gallery/photoModule/PhotoBox.vue";
@@ -151,6 +152,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { trans } from "laravel-vue-i18n";
 
 const toast = useToast();
+const confirm = useConfirm();
 const photoStore = usePhotoStore();
 
 const loading = ref(false);
@@ -214,14 +216,37 @@ function approveSingle(photoId: string) {
 		});
 }
 
+/** A photo is deleted from every album it is in, not only the one listed: ask first. */
+function deletePhotos(photoIds: string[]) {
+	confirm.require({
+		header: trans("moderation.delete_confirm_header"),
+		message: trans("moderation.delete_confirm", { count: String(photoIds.length) }),
+		icon: "pi pi-exclamation-triangle before:text-orange-500",
+		rejectProps: {
+			label: trans("dialogs.button.cancel"),
+			severity: "secondary",
+			class: "border-none",
+			outlined: true,
+		},
+		acceptProps: {
+			label: trans("moderation.delete"),
+			severity: "danger",
+			class: "border-none",
+		},
+		accept: () => {
+			ModerationService.delete(photoIds)
+				.then(() => {
+					removeFromList(photoIds);
+				})
+				.catch(() => {
+					toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
+				});
+		},
+	});
+}
+
 function deleteSingle(photoId: string) {
-	ModerationService.delete([photoId])
-		.then(() => {
-			removeFromList([photoId]);
-		})
-		.catch(() => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
-		});
+	deletePhotos([photoId]);
 }
 
 function approveSelected() {
@@ -237,14 +262,7 @@ function approveSelected() {
 }
 
 function deleteSelected() {
-	const ids = Array.from(selectedIds.value);
-	ModerationService.delete(ids)
-		.then(() => {
-			removeFromList(ids);
-		})
-		.catch(() => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
-		});
+	deletePhotos(Array.from(selectedIds.value));
 }
 
 function load(page: number = 1) {

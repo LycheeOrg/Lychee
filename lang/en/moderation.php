@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Dismiss all findings of :count photo(s)? They are deleted.',
     'findings_dismissed' => 'Findings dismissed.',
     'findings_error' => 'The NSFW findings could not be loaded or changed.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

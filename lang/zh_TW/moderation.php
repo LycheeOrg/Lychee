@@ -54,4 +54,7 @@ return [
     'findings_confirm' => '要駁回 :count 張相片的所有偵測結果嗎？這些結果將被刪除。',
     'findings_dismissed' => '已駁回偵測結果。',
     'findings_error' => '無法載入或變更 NSFW 偵測結果。',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

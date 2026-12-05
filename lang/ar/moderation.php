@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'تجاهل جميع نتائج :count صورة؟ سيتم حذفها.',
     'findings_dismissed' => 'تم تجاهل النتائج.',
     'findings_error' => 'تعذر تحميل نتائج فحص المحتوى الحساس أو تغييرها.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];
