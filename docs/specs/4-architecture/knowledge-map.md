@@ -177,7 +177,7 @@ This document tracks modules, dependencies, and architectural relationships acro
   - Forms, modals, drawers, settings components
     - **FaceAssignmentModal** - Assign an unknown face to an existing or new Person; shows suggestions ranked by confidence
     - **FaceQuickNaming** (`resources/js/v8/views/face-recog/FaceQuickNaming.vue`, Feature 093) - Keyboard-first naming view at `/people/quick-naming`; state in `v8/composables/useQuickNamingSession.ts` (optimistic actions, per-face request chains, pending-person reuse), pure rules in `v8/utils/quickNaming.ts` (`rankMatches`, `resolveSuggestion`, `decideKey`), name box `v8/components/forms/people/QuickNamingInput.vue`; images through `services/face-quick-naming-service.ts` (axios blob, `X-Mac` added by `config/axios-config.ts`)
-    - **SelfieClaimModal** - Upload a selfie to match and claim a Person profile (links Person ↔ User)
+    - **SelfieClaimModal** (v8-only, `resources/js/v8/components/modals/faceRecog/`, opened from `v8/components/forms/profile/ClaimBySelfie.vue`) - Upload or take a selfie to match and claim a Person profile (links Person ↔ User); the front camera comes from `v8/composables/useCamera.ts`, shared with `CameraCapture`
   - Maintenance components
     - **MaintenanceBulkScanFaces** - Card to trigger a bulk scan of all unscanned photos
 - **Views** (`resources/js/v7/views/`) - Page-level Vue components (Nuxt UI twins at `resources/js/v8/views/`, Feature 049)
