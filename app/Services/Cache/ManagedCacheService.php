@@ -10,7 +10,6 @@ namespace App\Services\Cache;
 
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Repositories\ConfigManager;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -84,7 +83,7 @@ class ManagedCacheService
 		try {
 			Cache::put($key, $value, $ttl);
 			$all_tags = $extra_tags === null ? $tags : [...$tags, ...$extra_tags($value)];
-			$this->rememberTags($all_tags, $key, $ttl);
+			$this->rememberTags($all_tags, $key);
 			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			// If we can't cache the value, we will just return the value.
@@ -155,7 +154,7 @@ class ManagedCacheService
 			return;
 		}
 
-		$this->rememberTags($tags, $key, $this->config_manager->getValueAsInt('managed_cache_ttl'));
+		$this->rememberTags($tags, $key);
 	}
 
 	/**
@@ -183,28 +182,26 @@ class ManagedCacheService
 	 */
 	public function forgetTags(array $tags): void
 	{
+		$keys_to_forget = [];
 		try {
-			$forgotten = [];
 			foreach ($tags as $tag) {
-				// Hold the tag lock so a concurrent rememberTags() cannot add a key
-				// between reading the set and dropping it (which would leave that
-				// key cached but untracked).
-				$this->withTagLock($tag, function () use ($tag, &$forgotten): void {
-					$keys = Cache::get(self::TAG . $tag, []);
+				$keys = Cache::get(self::TAG . $tag, []);
 
-					foreach (array_keys($keys) as $key) {
-						if (!is_string($key)) {
-							throw new LycheeLogicException('The keys should be a string');
-						}
-
-						if (!isset($forgotten[$key])) {
-							$forgotten[$key] = true;
-							Cache::forget($key);
-						}
+				foreach (array_keys($keys) as $key) {
+					if (!is_string($key)) {
+						throw new LycheeLogicException('The keys should be a string');
 					}
 
-					Cache::forget(self::TAG . $tag);
-				});
+					$keys_to_forget[$key] = true;
+				}
+			}
+
+			foreach (array_keys($keys_to_forget) as $key) {
+				Cache::forget($key);
+			}
+
+			foreach ($tags as $tag) {
+				Cache::forget(self::TAG . $tag);
 			}
 		} catch (LycheeLogicException $e) {
 			throw $e;
@@ -217,43 +214,17 @@ class ManagedCacheService
 	 * Remember the tags for the given key.
 	 * This allows to later erase all the keys related to a tag (e.g. an album id).
 	 *
-	 * @param string[]                             $tags
-	 * @param string                               $key
-	 * @param \DateTimeInterface|\DateInterval|int $ttl  lifetime of the tag sets, matching the tracked data entries
+	 * @param string[] $tags
+	 * @param string   $key
 	 *
 	 * @return void
 	 */
-	private function rememberTags(array $tags, string $key, \DateTimeInterface|\DateInterval|int $ttl): void
+	private function rememberTags(array $tags, string $key): void
 	{
 		foreach ($tags as $tag) {
-			$this->withTagLock($tag, function () use ($tag, $key, $ttl): void {
-				$already_cached_for_tag = Cache::get(self::TAG . $tag, []);
-				$already_cached_for_tag[$key] = true;
-				// The tag expires with the data entries it tracks (refreshed on each add),
-				// so tag sets of abandoned keys (e.g. one-off search queries) do not
-				// accumulate forever.
-				Cache::put(self::TAG . $tag, $already_cached_for_tag, $ttl);
-			});
-		}
-	}
-
-	/**
-	 * Run the callback while holding a short-lived lock on the tag set, so the
-	 * read-modify-write of the set is atomic. If the lock cannot be obtained in
-	 * time, the callback still runs (unlocked): a possible lost update is
-	 * preferable to skipping an invalidation.
-	 *
-	 * @param string           $tag
-	 * @param \Closure(): void $callback
-	 *
-	 * @return void
-	 */
-	private function withTagLock(string $tag, \Closure $callback): void
-	{
-		try {
-			Cache::lock(self::TAG . 'lock:' . $tag, 10)->block(5, $callback);
-		} catch (LockTimeoutException) {
-			$callback();
+			$already_cached_for_tag = Cache::get(self::TAG . $tag, []);
+			$already_cached_for_tag[$key] = true;
+			Cache::put(self::TAG . $tag, $already_cached_for_tag);
 		}
 	}
 }

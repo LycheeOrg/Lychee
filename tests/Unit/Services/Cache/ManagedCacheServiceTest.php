@@ -44,9 +44,6 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$config_manager->shouldReceive('getValueAsBool')
 			->with('managed_cache_enabled')
 			->andReturn($enabled);
-		$config_manager->shouldReceive('getValueAsInt')
-			->with('managed_cache_ttl')
-			->andReturn(60);
 
 		return new ManagedCacheService($config_manager);
 	}
