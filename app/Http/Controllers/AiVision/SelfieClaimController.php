@@ -17,10 +17,12 @@ use App\Http\Requests\Person\SelfieClaimRequest;
 use App\Http\Resources\Models\PersonResource;
 use App\Models\Face;
 use App\Models\Person;
+use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\Image\FacialRecognitionService;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use function Safe\unlink;
 
 /**
@@ -87,26 +89,38 @@ class SelfieClaimController extends Controller
 			throw new NoMatchingPersonException('No person associated with the matched face.');
 		}
 
-		$person = Person::findOrFail($face->person_id);
-
-		// Check if already claimed by another user
-		if ($person->user_id !== null && $person->user_id !== $user->id) {
-			throw new PersonAlreadyClaimedException();
-		}
-
-		// Ensure user doesn't already have a different person linked
-		$existing = Person::where('user_id', '=', $user->id)->where('id', '!=', $person->id)->first();
-		if ($existing !== null) {
-			throw new DifferentPersonAlreadyClaimedException();
-		}
+		$person_id = $face->person_id;
 
 		// Check if user claims are allowed
 		if (!$user->may_administrate && !$config_manager->getValueAsBool('ai_vision_face_allow_user_claim')) {
 			throw new UnauthorizedException('User claims are not permitted by the administrator.');
 		}
 
-		$person->user_id = $user->id;
-		$person->save();
+		$person = DB::transaction(function () use ($person_id, $user): Person {
+			// Lock the user row (serializes concurrent claims by the same user)
+			// and the Person row (serializes concurrent claims of the same Person),
+			// so the checks below and the save are atomic.
+			// On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode (config/database.php)
+			// takes the write lock before these reads instead.
+			User::query()->where('id', '=', $user->id)->lockForUpdate()->firstOrFail();
+			$person = Person::query()->where('id', '=', $person_id)->lockForUpdate()->firstOrFail();
+
+			// Check if already claimed by another user
+			if ($person->user_id !== null && $person->user_id !== $user->id) {
+				throw new PersonAlreadyClaimedException();
+			}
+
+			// Ensure user doesn't already have a different person linked
+			$existing = Person::where('user_id', '=', $user->id)->where('id', '!=', $person->id)->first();
+			if ($existing !== null) {
+				throw new DifferentPersonAlreadyClaimedException();
+			}
+
+			$person->user_id = $user->id;
+			$person->save();
+
+			return $person;
+		});
 
 		return PersonResource::fromModel($person->fresh());
 	}
