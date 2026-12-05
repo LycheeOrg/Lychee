@@ -1,5 +1,5 @@
 <template>
-	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false">
+	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false" :content="{ onOpenAutoFocus: focusPanelOnOpen }">
 		<template #content>
 			<PhotoHeader
 				:can-delete="props.canDelete !== false"
@@ -167,6 +167,16 @@ const emits = defineEmits<{
 	next: [];
 	previous: [];
 }>();
+
+/**
+ * The modal would focus its first tabbable element on open: the header's back
+ * button, whose tooltip then pops up. Focus the panel itself instead, so the
+ * focus still leaves the album behind.
+ */
+function focusPanelOnOpen(event: Event) {
+	event.preventDefault();
+	(event.target as HTMLElement | null)?.focus();
+}
 
 // We use debounce to avoid multiple skipping too many pictures in one go via the trackpad
 function scrollTo(event: WheelEvent) {
