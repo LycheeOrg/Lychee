@@ -1,7 +1,7 @@
 # ADR-127-01: Lychee builds the X-Accel-Redirect header, mapped from the filesystem root
 
 - **Status:** Accepted
-- **Date:** 2026-12-04
+- **Date:** 2026-12-04 (amended 2026-12-05: `^~` on the nginx location, no `method * GET` in Caddy, empty flag counts as unset)
 - **Related features/specs:** Feature 127 (docs/specs/4-architecture/features/127-x-accel-file-offload/spec.md), Feature 102 (docs/specs/4-architecture/features/102-asset-endpoint-speedup/spec.md), Feature 056 (docs/specs/4-architecture/features/056-api-v3-asset-retrieval/spec.md)
 - **Related open questions:** Q-127-01, Q-127-02, Q-127-03, Q-127-04, Q-127-05
 
@@ -13,9 +13,9 @@ The usual fix is `X-Accel-Redirect`: PHP authorizes, answers with an empty body 
 
 ## Decision
 
-1. A feature flag (`X_ACCEL_REDIRECT_ENABLED`, unset = off) turns offloading on. The LycheeOrg Docker entrypoint sets it to `true` when the operator has not set it.
+1. A feature flag (`X_ACCEL_REDIRECT_ENABLED`, unset = off) turns offloading on. The LycheeOrg Docker entrypoint sets it to `true` when the operator has not set it or left it empty.
 2. Lychee builds `X-Accel-Redirect` itself: `/_lychee_files` followed by the file's real path, each segment `rawurlencode`d, slashes kept. `X-Sendfile-Type` and `X-Accel-Mapping` request headers are ignored; `trustXSendfileTypeHeader()` is never called.
-3. The internal location maps to the filesystem root: Caddy (`intercept` block in Lychee's own Caddyfile, passed to Octane with `--caddyfile`) strips the prefix and serves from `/`; nginx declares `location /_lychee_files/ { internal; alias /; }`. Both remove the header before the client.
+3. The internal location maps to the filesystem root: Caddy (`intercept` block in Lychee's own Caddyfile, passed to Octane with `--caddyfile`) strips the prefix and serves from `/`; nginx declares `location ^~ /_lychee_files/ { internal; alias /; }`, so no regex location takes over. Both remove the header before the client.
 4. PHP keeps answering `304` itself when the request's validators match its own (FR-102-04). For responses it hands over, the web server answers conditional requests: Caddy keeps Lychee's `ETag`, nginx replaces it with its own (mtime and size). `Cache-Control` and `Content-Type` pass through (prototype, 2026-12-04).
 5. A Diagnostics check requests a signed probe file through the web server (`http://127.0.0.1:8000` inside a LycheeOrg image, `APP_URL` elsewhere) and reports a header passed through or wrong bytes as an error, an unreachable probe as a warning. No CI job runs the images.
 

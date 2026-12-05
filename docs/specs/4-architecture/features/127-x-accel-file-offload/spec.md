@@ -38,9 +38,9 @@ Lychee sends protected files through PHP: `GET /image/{path}` (`SecurePathContro
 | FR-127-04 | `X-Sendfile-Type` and `X-Accel-Mapping` request headers never change a response. Lychee never calls `BinaryFileResponse::trustXSendfileTypeHeader()`. | A client sending `X-Sendfile-Type: X-Sendfile` and an `X-Accel-Mapping` gets the FR-127-02 response (flag on) or the file bytes (flag off), never an `X-Sendfile` header. | — | — | — | Q-127-01 A |
 | FR-127-05 | `X-Accel-Redirect` never reaches the client, and a client request to `/_lychee_files/...` never returns a file. | — | — | Direct request → Lychee's `404`. | — | Security, ADR-127-01 |
 | FR-127-06 | PHP evaluates `If-None-Match` / `If-Modified-Since` against its own validators (FR-102-04) after authorization and answers `304` itself when they match, without `X-Accel-Redirect`. Otherwise it hands over, and the web server answers the client's later conditional requests: Caddy keeps Lychee's `ETag` and sends the file's `Last-Modified`; nginx replaces the `ETag` with its own (mtime and size). Both keep `Content-Type` from PHP. `Cache-Control: private, max-age=3600` reaches the client. FR-102-04 is amended accordingly. | Reload within the hour sends no request; later ones get `304` from PHP or the web server. | — | — | — | Q-127-02 A |
-| FR-127-07 | FrankenPHP image: Lychee ships its own Caddyfile (Octane's stub plus an `intercept` block before `php_server`) and starts Octane with `--caddyfile`. On a response carrying `X-Accel-Redirect`, the block rewrites to the header's path, strips `/_lychee_files`, serves it as `GET` from root `/` with `file_server`, and removes the header. | Client receives the file bytes, `206` on a `Range` request. | — | Missing file → web server `404`. | — | Owner directive 2026-12-04, Q-127-03 A |
-| FR-127-08 | Legacy image: `docker/nginx.conf` declares `location /_lychee_files/ { internal; alias /; }`. | Client receives the file bytes, `206` on a `Range` request. | — | Missing file → nginx `404`. | — | Owner directive 2026-12-04, Q-127-03 A |
-| FR-127-09 | `docker/scripts/entrypoint.sh` sets `X_ACCEL_REDIRECT_ENABLED=true` when the variable is unset, before `config:cache`. An operator value (`false` included) is kept. | Both images run with the flag on by default. | — | — | Entrypoint prints the resulting value. | Owner directive 2026-12-04 |
+| FR-127-07 | FrankenPHP image: Lychee ships its own Caddyfile (Octane's stub plus an `intercept` block before `php_server`) and starts Octane with `--caddyfile`. On a response carrying `X-Accel-Redirect`, the block rewrites to the header's path, strips `/_lychee_files`, serves it from root `/` with `file_server`, and removes the header. The request method is kept: a `HEAD` is answered without reading the file. | Client receives the file bytes, `206` on a `Range` request. | — | Missing file → web server `404`. | — | Owner directive 2026-12-04, Q-127-03 A |
+| FR-127-08 | Legacy image: `docker/nginx.conf` declares `location ^~ /_lychee_files/ { internal; alias /; }`; `^~` keeps regex locations (the `.php` denial) from taking over a path with a directory ending in `.php`. | Client receives the file bytes, `206` on a `Range` request. | — | Missing file → nginx `404`. | — | Owner directive 2026-12-04, Q-127-03 A |
+| FR-127-09 | `docker/scripts/entrypoint.sh` sets `X_ACCEL_REDIRECT_ENABLED=true` when the variable is unset or empty (as for the image's other variables), before `config:cache`. An operator value (`false` included) is kept. | Both images run with the flag on by default. | — | — | Entrypoint prints the resulting value. | Owner directive 2026-12-04 |
 | FR-127-10 | Diagnostics check `XAccelRedirectCheck` (errors pipeline). With the flag on, for an admin or from the console, it requests a fresh probe URL (FR-127-11) through the web server with a 5 s timeout. Base URL: `http://127.0.0.1:8000` inside a LycheeOrg image (`DockerVersionInfo::isLycheeOrgImage()`, both images listen there), `APP_URL` elsewhere. | Bytes equal to the probe file and no `X-Accel-Redirect` header → no entry. | Flag off → no request, no entry. | Response carries `X-Accel-Redirect` → error ("the web server does not handle X-Accel-Redirect: files are sent empty"). Other status or different bytes → error with the status. Connection failure or timeout → warning ("could not verify"). | — | Q-127-04 C, Q-127-05 A |
 | FR-127-11 | Probe route `GET /x-accel-probe`: a signed, relative URL valid 60 s, without session, cookies or CSRF, serving the fixed file `resources/x-accel-probe.txt` through the FR-127-02 response. | Signed request → the file (offloaded when the flag is on). | Missing, invalid or expired signature → `403`. | — | — | Q-127-04 C |
 
@@ -69,7 +69,7 @@ Lychee sends protected files through PHP: `GET /image/{path}` (`SecurePathContro
 | S-127-11 | Legacy image: as S-127-10. |
 | S-127-12 | Either image: direct request to `/_lychee_files/...` → `404`, no file. |
 | S-127-13 | ZIP download: streamed by PHP as today. |
-| S-127-14 | Entrypoint: unset → `true`; operator `false` kept. |
+| S-127-14 | Entrypoint: unset or empty → `true`; operator `false` kept. |
 | S-127-15 | Diagnostics, flag on, web server configured: no entry. |
 | S-127-16 | Diagnostics, flag on, web server passes `X-Accel-Redirect` through: error. |
 | S-127-17 | Diagnostics, flag on, wrong status or bytes: error with the status. |
@@ -128,7 +128,7 @@ config:
   - id: CFG-127-01
     key: features.x-accel-redirect
     env: X_ACCEL_REDIRECT_ENABLED
-    default: null   # off; Docker entrypoint sets true when unset
+    default: null   # off; Docker entrypoint sets true when unset or empty
 headers:
   - id: HDR-127-01
     name: X-Accel-Redirect
@@ -153,5 +153,5 @@ fixtures:
 
 ## Appendix
 - Symfony's built-in support (`BinaryFileResponse::trustXSendfileTypeHeader()` + `X-Accel-Mapping`) was checked on 2026-12-04: it empties the body, but percent-encodes the whole path including slashes (`%2F_x%2Fab%2Fcd%2Fef%20gh.jpg`), and it trusts request headers. Lychee builds the header itself instead (FR-127-02, FR-127-04).
-- FrankenPHP's documented recipe: `intercept { @accel header X-Accel-Redirect *; handle_response @accel { root …; rewrite * {resp.header.X-Accel-Redirect}; method * GET; header -X-Accel-Redirect; file_server } }` before `php_server`.
+- FrankenPHP's documented recipe: `intercept { @accel header X-Accel-Redirect *; handle_response @accel { root …; rewrite * {resp.header.X-Accel-Redirect}; method * GET; header -X-Accel-Redirect; file_server } }` before `php_server`. Lychee leaves out `method * GET` (FR-127-07): only GET routes are offloaded, and a `HEAD` rewritten to `GET` makes Caddy read the whole file (252 MiB of a 1 GiB file read for one `HEAD`, 0 without, measured 2026-12-05).
 - Octane's Caddyfile stub (`vendor/laravel/octane/src/Commands/stubs/Caddyfile`) has no slot for this block (`CADDY_SERVER_EXTRA_DIRECTIVES` is filled by Octane with the Mercure config), hence FR-127-07.

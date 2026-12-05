@@ -50,13 +50,14 @@
 		# /_lychee_files<absolute path>. Caddy sends the file itself, so the PHP
 		# worker is free again right after authorization. The header is removed
 		# before the client; /_lychee_files/ is not reachable from outside.
+		# No `method * GET` (FrankenPHP's recipe has one): only GET routes are
+		# offloaded, and a HEAD kept as HEAD is answered without reading the file.
 		intercept {
 			@accel header X-Accel-Redirect *
 			handle_response @accel {
 				root * /
 				rewrite * {resp.header.X-Accel-Redirect}
 				uri strip_prefix /_lychee_files
-				method * GET
 				header -X-Accel-Redirect
 				file_server
 			}

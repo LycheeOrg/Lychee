@@ -176,6 +176,8 @@ class SecureImageLinksLegacyTest extends BaseApiWithDataTest
 	 */
 	public function testFlagOffStreamsTheImage(): void
 	{
+		config(['features.x-accel-redirect' => false]);
+
 		$response = $this->get($this->storedImageUrl());
 
 		$this->assertOk($response);

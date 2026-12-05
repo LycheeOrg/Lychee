@@ -15,7 +15,7 @@ The web server must know the internal location `/_lychee_files/`. If it does not
 
 ## LycheeOrg Docker Images
 
-Nothing to do. Both images (FrankenPHP and `-legacy`) serve `/_lychee_files/` and the entrypoint sets `X_ACCEL_REDIRECT_ENABLED=true` when you have not set it.
+Nothing to do. Both images (FrankenPHP and `-legacy`) serve `/_lychee_files/` and the entrypoint sets `X_ACCEL_REDIRECT_ENABLED=true` when you have not set it or left it empty.
 
 To turn it off, set it in the container environment (not in a mounted `.env` file):
 
@@ -31,13 +31,13 @@ A reverse proxy in front of the container (Traefik, nginx, Caddy) needs no chang
 Add this location to Lychee's `server` block, then set `X_ACCEL_REDIRECT_ENABLED=true` in `.env` and run `php artisan config:cache` if you cache the configuration:
 
 ```nginx
-location /_lychee_files/ {
+location ^~ /_lychee_files/ {
     internal;
     alias /;
 }
 ```
 
-`internal` makes the location unreachable from clients; only a response of Lychee can lead there. nginx must be able to read Lychee's uploads (it runs as its own user, often `www-data` or `nginx`).
+`internal` makes the location unreachable from clients; only a response of Lychee can lead there. `^~` keeps regex locations, such as a `\.php` denial, from taking over a path with a directory ending in `.php`. nginx must be able to read Lychee's uploads (it runs as its own user, often `www-data` or `nginx`).
 
 ## Bare-Metal FrankenPHP / Caddy
 
@@ -50,7 +50,6 @@ intercept {
 		root * /
 		rewrite * {resp.header.X-Accel-Redirect}
 		uri strip_prefix /_lychee_files
-		method * GET
 		header -X-Accel-Redirect
 		file_server
 	}

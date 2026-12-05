@@ -123,5 +123,26 @@ _Last updated: 2026-12-05_
   - `make phpstan` and `php8.4 vendor/bin/phpstan`  
   _Notes:_ Drift gate report in plan.md, commit prepared for the operator.
 
+### I9 – PR #5070 review (2026-12-05)
+- [x] T-127-18 – Flag-off tests pin the flag; the test suites pin `X_ACCEL_REDIRECT_ENABLED=false` (S-127-01).  
+  _Intent:_ `XAccelProbeTest`, `SecureImageLinksTest` and `SecureImageLinksLegacyTest` flag-off tests set `features.x-accel-redirect` to `false`; `phpunit.xml`, `phpunit.ci.xml`, `phpunit.pgsql.xml` add `<server name="X_ACCEL_REDIRECT_ENABLED" value="false" force="true"/>` (`<env>` loses to a real environment variable, which Laravel reads from `$_SERVER` first).  
+  _Verification commands:_  
+  - `X_ACCEL_REDIRECT_ENABLED=true php artisan test --filter='XAccelProbeTest|SecureImageLinks'` (red: 3 flag-off tests, then green)  
+  - `X_ACCEL_REDIRECT_ENABLED=true php artisan test --filter='PhotoAssetV3Test|FacePhotoAssetTest|OffloadedFileResponseTest'` (red with `<env>`, green with `<server>`)
+
+- [x] T-127-19 – `docker/nginx.conf` and the how-to use `location ^~ /_lychee_files/` (FR-127-08).  
+  _Verification commands:_  
+  - `nginx:1.26` with the internal location, the `.php` denial and an upstream sending `X-Accel-Redirect: /_lychee_files/data/archive.php/photo.jpg`: `403` without `^~`, `200` with it; a direct `/_lychee_files/...` request stays `404`  
+  - `nginx -t` on `docker/nginx.conf` in `lychee-legacy-xaccel:test`
+
+- [x] T-127-20 – `docker/Caddyfile` and the how-to drop `method * GET` (FR-127-07).  
+  _Verification commands:_  
+  - `frankenphp run` (`lychee-xaccel:test`, Caddy 2.11.9) with the intercept block in front of an upstream naming a 1 GiB file: `HEAD` read 252 MiB with the rewrite, 0 without; both `200` with `Content-Length` and no body; `GET` with `Range` `206`  
+  - `frankenphp adapt` on `docker/Caddyfile` (no `GET` method rewrite left)
+
+- [x] T-127-21 – Entrypoint keeps `${X_ACCEL_REDIRECT_ENABLED:-true}`; spec, ADR-127-01 and how-to say "unset or empty" (FR-127-09, S-127-14).  
+  _Verification commands:_  
+  - `bash -n docker/scripts/entrypoint.sh`
+
 ## Notes / TODOs
 - Image builds compile ImageMagick; reuse the build cache between T-127-13 and later rebuilds.

@@ -13,6 +13,7 @@ source /usr/local/bin/01-validate-env.sh
 # Feature 127: both LycheeOrg images serve the internal location /_lychee_files/
 # (docker/Caddyfile, docker/nginx.conf), so protected files are handed to the
 # web server unless the operator set X_ACCEL_REDIRECT_ENABLED (false turns it off).
+# Empty counts as unset, as for the image's other variables.
 export X_ACCEL_REDIRECT_ENABLED="${X_ACCEL_REDIRECT_ENABLED:-true}"
 echo "📦 X_ACCEL_REDIRECT_ENABLED=${X_ACCEL_REDIRECT_ENABLED}"
 

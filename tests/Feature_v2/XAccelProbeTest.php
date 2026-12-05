@@ -36,6 +36,8 @@ class XAccelProbeTest extends BaseApiWithDataTest
 
 	public function testFlagOffServesTheProbeFile(): void
 	{
+		config(['features.x-accel-redirect' => false]);
+
 		$response = $this->get($this->signedProbeUrl());
 
 		$this->assertOk($response);

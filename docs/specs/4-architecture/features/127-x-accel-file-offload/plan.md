@@ -232,6 +232,17 @@ No stall with the flag off: nginx's default `fastcgi_buffering` reads the whole 
 
 Not checked by hand: a ZIP download (S-127-13). The ZIP path (`StreamedResponse`) does not use `OffloadedFileResponse`; `ZipChunkedDownloadTest` stays green.
 
+## PR #5070 Review (2026-12-05)
+Prompt: "check comments" on PR #5070. CodeRabbit review 6203525290 on a920e6cf3 (5 minor). Threads read with the `reviewThreads` GraphQL query.
+
+| Finding | Outcome |
+|---------|---------|
+| Caddy: `method * GET` makes a `HEAD` read the whole file | Fixed (T-127-20): measured 252 MiB read for one `HEAD` on a 1 GiB file with the rewrite, 0 without. Removed from `docker/Caddyfile` and the how-to; FR-127-07 and the spec appendix updated. |
+| nginx: a directory ending in `.php` returns `403` | Fixed (T-127-19): reproduced on `nginx:1.26` (`403`), `location ^~` serves it (`200`). FR-127-08, ADR-127-01 and the how-to updated. |
+| Entrypoint: `X_ACCEL_REDIRECT_ENABLED=""` becomes `true` | Kept `:-true` (T-127-21): the image's other variables and `docker-compose.yaml` (`${VAR:-default}`) treat empty as unset, so a blank line in `.env` keeps the image default; `false` turns it off. Spec FR-127-09, S-127-14, ADR-127-01 and the how-to now say "unset or empty". |
+| `XAccelProbeTest` flag-off test reads the environment | Fixed (T-127-18): the three flag-off tests pin `false`, and the phpunit configs force it for every test (the asset tests that compare streamed bytes failed with the variable set to `true`). |
+| Roadmap "Awaiting PR" | Thread resolved by the owner; the roadmap row now links PR #5070. |
+
 ## Exit Criteria
 - All tasks `[x]`, every listed test class green, `make phpstan` and `php8.4 vendor/bin/phpstan` clean, php-cs-fixer applied.
 - Manual Docker results recorded for both images.
@@ -243,3 +254,4 @@ Not checked by hand: a ZIP download (S-127-13). The ZIP path (`StreamedResponse`
 
 ## Intent Log
 - 2026-12-04: owner asked to explore why PHP file sending blocks the site; exploration found the worker held for the whole transfer (Octane `FrankenPhpClient::respond()` → `BinaryFileResponse::sendContent()`). Owner chose X-Accel-Redirect behind a flag, on by default in both images via the entrypoint; answers Q-127-01 … 05: A A A C A.
+- 2026-12-05: master merged (Feature 121 split of `/image`, Feature 126); owner asked to "check comments" on PR #5070; four CodeRabbit findings fixed, the entrypoint one answered by documenting "unset or empty" (see PR #5070 Review).
