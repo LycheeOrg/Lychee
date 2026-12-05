@@ -191,6 +191,8 @@ class CheckoutService
 
 		return DB::transaction(function () use ($order, $gateway, $metadata, $provider): Order {
 			// Lock the order row so that concurrent return requests are processed one after the other.
+			// On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode (config/database.php)
+			// takes the write lock before this read, so the save after the gateway call cannot fail on it.
 			Order::query()->lockForUpdate()->findOrFail($order->id);
 			// Re-read the status under the lock: the status loaded with this request may be stale.
 			$order->refresh();

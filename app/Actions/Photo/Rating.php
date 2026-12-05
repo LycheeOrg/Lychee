@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\DB;
 
 class Rating
 {
+	/** Number of times the rating transaction is attempted when it hits a deadlock. */
+	private const TRANSACTION_ATTEMPTS = 3;
+
 	public function __construct(
 		private readonly ConfigManager $config_manager,
 	) {
@@ -46,6 +49,11 @@ class Rating
 	public function do(Photo $photo, User $user, int $rating): Photo
 	{
 		try {
+			// The locking reads on photo_ratings below take a gap lock on MySQL/MariaDB
+			// when the user has not rated the photo yet. Two ratings of *different*
+			// photos can share that gap and deadlock on their inserts, in which case
+			// InnoDB rolls one of them back. The transaction only touches the
+			// database, so it is safe to run it again on a concurrency error.
 			DB::transaction(function () use ($photo, $user, $rating): void {
 				// Ensure statistics record exists atomically (Q001-07)
 				Statistics::firstOrCreate(
@@ -116,7 +124,7 @@ class Rating
 					? number_format($statistics->rating_sum / $statistics->rating_count, 4, '.', '')
 					: null;
 				$photo->save();
-			});
+			}, self::TRANSACTION_ATTEMPTS);
 
 			// rating_avg is a bucket-relevant column - recompute every album
 			// this photo is linked into whenever it actually changed. Must

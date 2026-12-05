@@ -83,6 +83,11 @@ return [
 			'foreign_key_constraints' => true,
 			// Wait for the write lock instead of failing at once (web requests and queue workers share the file).
 			'busy_timeout' => env('DB_BUSY_TIMEOUT', 30000),
+			// Take the write lock when the transaction begins (BEGIN IMMEDIATE) instead of on its first write.
+			// A DEFERRED transaction that reads and then writes cannot upgrade its lock once another connection
+			// has committed a write: it fails with "database is locked" without waiting for busy_timeout.
+			// lockForUpdate() is a no-op on SQLite, so this is what serializes read-then-write transactions.
+			'transaction_mode' => 'IMMEDIATE',
 		],
 
 		'mysql' => [

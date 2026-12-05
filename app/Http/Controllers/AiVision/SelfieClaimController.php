@@ -100,6 +100,8 @@ class SelfieClaimController extends Controller
 			// Lock the user row (serializes concurrent claims by the same user)
 			// and the Person row (serializes concurrent claims of the same Person),
 			// so the checks below and the save are atomic.
+			// On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode (config/database.php)
+			// takes the write lock before these reads instead.
 			User::query()->where('id', '=', $user->id)->lockForUpdate()->firstOrFail();
 			$person = Person::query()->where('id', '=', $person_id)->lockForUpdate()->firstOrFail();
 
