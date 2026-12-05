@@ -159,6 +159,22 @@ describe("Thumb on S3 (Feature 113)", () => {
 	});
 });
 
+describe("Thumb icon in light mode", () => {
+	it("pales the icon in light mode only", async () => {
+		const wrapper = mountThumb({ pending: true });
+		await flushPromises();
+
+		expect(wrapper.find("img").classes()).toEqual(expect.arrayContaining(["invert", "brightness-25", "dark:invert-0", "dark:brightness-100"]));
+	});
+
+	it("leaves the loaded image unfiltered", async () => {
+		const wrapper = mountThumb({ directUrl: "/uploads/small2x/p1.jpg" });
+		await flushPromises();
+
+		expect(wrapper.find("img").classes()).not.toContain("invert");
+	});
+});
+
 describe("Thumb under a tile placeholder (Feature 124, FR-124-09)", () => {
 	it("shows nothing instead of the icon while pending (UI-124-01)", async () => {
 		const wrapper = mountThumb({ pending: true, blankWhileLoading: true });

@@ -30,7 +30,8 @@
 			<img
 				:alt="$t('gallery.thumbnail')"
 				class="thumb-image h-full w-full border-none object-cover object-center"
-				:src="props.photo.size_variants.small?.url ?? props.photo.size_variants.thumb?.url ?? srcNoImage"
+				:class="{ [PLACEHOLDER_ICON_CLASS]: thumbSrc === srcNoImage }"
+				:src="thumbSrc"
 				:srcset="
 					props.photo.size_variants.small2x?.url
 						? props.photo.size_variants.small?.url + ' 1x, ' + props.photo.size_variants.small2x.url + ' 2x'
@@ -154,6 +155,7 @@ import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 import { usePhotoFlags } from "@/v8/composables/photo/photoFlags";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const { getNoImageIcon, getPlayIcon } = useImageHelpers();
 
@@ -190,6 +192,7 @@ const facesStore = usePhotoFacesStore();
 const { is_touch_select_mode } = storeToRefs(togglableStore);
 const srcPlay = ref(getPlayIcon());
 const srcNoImage = ref(getNoImageIcon());
+const thumbSrc = computed(() => props.photo.size_variants.small?.url ?? props.photo.size_variants.thumb?.url ?? srcNoImage.value);
 const isImageLoaded = ref(false);
 const photoId = ref(props.photo.id);
 

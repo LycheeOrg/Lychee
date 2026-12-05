@@ -45,7 +45,13 @@
 				type="small"
 			/>
 			<span v-else class="absolute w-full h-full m-0 p-0 border-0 flex items-center justify-center">
-				<img class="w-1/3 h-1/3 object-contain opacity-60" :alt="$t('gallery.thumbnail')" :src="noCoverIconSrc" draggable="false" />
+				<img
+					class="w-1/3 h-1/3 object-contain opacity-60"
+					:class="PLACEHOLDER_ICON_CLASS"
+					:alt="$t('gallery.thumbnail')"
+					:src="noCoverIconSrc"
+					draggable="false"
+				/>
 			</span>
 		</router-link>
 
@@ -113,6 +119,7 @@ import { ALBUM_BADGE_FILL } from "@/v8/utils/albumBadgeColors";
 import { useAlbumFlags } from "@/v8/composables/album/albumFlags";
 import { useImageHelpers } from "@/utils/Helpers";
 import type { AdaptedAlbumTile } from "@/v8/utils/adaptAlbumChildTile";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const lycheeStore = useLycheeStateStore();
 const togglableStore = useTogglablesStateStore();

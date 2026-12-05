@@ -12,7 +12,7 @@
 	>
 		<template #item-leading="{ item }">
 			<Thumb v-if="item.id !== null" :album-id="item.id" :photo-id="item.coverId ?? null" type="small" class="w-4 rounded-sm" />
-			<img v-else :src="item.thumb" alt="poster" class="w-4 rounded-sm" />
+			<img v-else :src="item.thumb" alt="poster" class="w-4 rounded-sm" :class="PLACEHOLDER_ICON_CLASS" />
 		</template>
 		<template #item-label="{ item }">
 			{{ item.title }}
@@ -25,6 +25,7 @@ import { trans } from "laravel-vue-i18n";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
 import { useImageHelpers } from "@/utils/Helpers";
+import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 type TargetOption = App.Http.Resources.Models.TargetAlbumResource & { coverId?: string | null };
 
