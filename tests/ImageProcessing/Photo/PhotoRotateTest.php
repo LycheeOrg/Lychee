@@ -18,11 +18,13 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Enum\SizeVariantType;
 use App\Models\Configs;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\SizeVariant;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
@@ -175,5 +177,42 @@ class PhotoRotateTest extends BaseApiWithDataTest
 			'from_id' => $new_album_id,
 		]);
 		$this->assertStatus($response, 201);
+	}
+
+	/**
+	 * Feature 126 (FR-126-15, S-126-27): a rotation waits for the other
+	 * writers of the photo's files and answers 409 when they hold them too long.
+	 */
+	public function testRotateAnswersConflictWhileTheFilesAreLocked(): void
+	{
+		$this->setUpRequiresGD();
+		Configs::set('editor_enabled', true);
+		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(wait_seconds: 0));
+
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', album_id: $this->album1->id, filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$this->assertCreated($response);
+		$photo_id = DB::table('photo_album')
+			->where('album_id', '=', $this->album1->id)
+			->whereNotIn('photo_id', [$this->photo1->id, $this->photo1b->id])
+			->value('photo_id');
+		$original = SizeVariant::query()->where('photo_id', $photo_id)->where('type', SizeVariantType::ORIGINAL)->firstOrFail();
+		$lock = Cache::lock(PhotoFileLock::key($photo_id), PhotoFileLock::EXPIRES_SECONDS);
+		self::assertTrue($lock->get());
+
+		try {
+			$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
+				'photo_id' => $photo_id,
+				'direction' => 1,
+				'from_id' => $this->album1->id,
+			]);
+			$this->assertStatus($response, 409);
+
+			$after = SizeVariant::query()->where('photo_id', $photo_id)->where('type', SizeVariantType::ORIGINAL)->firstOrFail();
+			self::assertSame([$original->id, $original->short_path, $original->width], [$after->id, $after->short_path, $after->width]);
+		} finally {
+			$lock->release();
+			Configs::set('editor_enabled', false);
+			$this->tearDownRequiresImageHandler();
+		}
 	}
 }

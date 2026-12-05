@@ -63,6 +63,11 @@ return [
         'description' => '%d صورة مخفية وفي انتظار الحذف.<br/>مماثل لتشغيل: php artisan lychee:purge-trash',
         'button' => 'تنظيف',
     ],
+    'resize-originals' => [
+        'title' => 'تصغير الصور الأصلية',
+        'description' => 'صور أصلية تتجاوز حدود التصغير التلقائي: %d.<br/>كل نقرة تضيف إلى قائمة الانتظار حتى حد معالجة الصيانة، مثل تشغيل: php artisan lychee:resize-originals<br/><b>لا يُحتفظ بالملفات بالحجم الكامل.</b>',
+        'button' => 'تصغير',
+    ],
     'statistics-check' => [
         'title' => 'فحص سلامة الإحصائيات',
         'missing_photos' => 'إحصائيات %d صورة مفقودة.',

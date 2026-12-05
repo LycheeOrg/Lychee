@@ -131,6 +131,12 @@ class ConfigIntegrity
 		'ai_vision_nsfw_trust_but_verify_hide_on_scan',
 		'ai_vision_nsfw_trust_hide_on_scan',
 		'moderation_history_log_nsfw_holds',
+		// Feature 126: auto-resize of originals
+		'auto_resize_original_enabled',
+		'auto_resize_original_max_long_edge',
+		'auto_resize_original_max_short_edge',
+		'auto_resize_original_update_checksum',
+		'auto_resize_original_existing_enabled',
 	];
 
 	public const PRO_FIELDS = [

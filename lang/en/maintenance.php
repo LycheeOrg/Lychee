@@ -63,6 +63,11 @@ return [
         'description' => '%d photos are hidden and waiting to be deleted.<br/>Same as running: php artisan lychee:purge-trash',
         'button' => 'Purge',
     ],
+    'resize-originals' => [
+        'title' => 'Resize originals',
+        'description' => '%d originals exceed the auto-resize limits.<br/>Each click queues up to the maintenance processing limit, same as running: php artisan lychee:resize-originals<br/><b>The full-size files are not kept.</b>',
+        'button' => 'Resize',
+    ],
     'statistics-check' => [
         'title' => 'Statistics integrity Check',
         'missing_photos' => '%d photo statistics missing.',

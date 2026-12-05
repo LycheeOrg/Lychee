@@ -63,6 +63,11 @@ return [
         'description' => '%d 枚の写真が非表示になり、削除を待っています。<br/>次のコマンドと同等です: php artisan lychee:purge-trash',
         'button' => '削除する',
     ],
+    'resize-originals' => [
+        'title' => '元画像を縮小',
+        'description' => '%d 件の元画像が自動縮小の制限を超えています。<br/>クリックごとにメンテナンス処理上限までキューに追加します（php artisan lychee:resize-originals と同じ）。<br/><b>フルサイズのファイルは保持されません。</b>',
+        'button' => '縮小',
+    ],
     'statistics-check' => [
         'title' => '統計の整合性チェック',
         'missing_photos' => '%d 件の写真統計が欠落しています。',

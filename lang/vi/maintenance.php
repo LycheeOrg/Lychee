@@ -63,6 +63,11 @@ return [
         'description' => '%d ảnh đã bị ẩn và đang chờ xóa.<br/>Tương đương với: php artisan lychee:purge-trash',
         'button' => 'Dọn dẹp',
     ],
+    'resize-originals' => [
+        'title' => 'Thay đổi kích thước ảnh gốc',
+        'description' => '%d ảnh gốc vượt quá giới hạn tự động thay đổi kích thước.<br/>Mỗi lần nhấp sẽ xếp hàng tối đa đến giới hạn xử lý bảo trì, giống như: php artisan lychee:resize-originals<br/><b>Các tệp kích thước đầy đủ không được giữ lại.</b>',
+        'button' => 'Thay đổi kích thước',
+    ],
     'statistics-check' => [
         'title' => 'Kiểm tra tính toàn vẹn thống kê',
         'missing_photos' => 'Thiếu %d thống kê ảnh.',

@@ -63,6 +63,11 @@ return [
         'description' => '%d bilder er skjult og venter på sletting.<br/>Samme som å kjøre: php artisan lychee:purge-trash',
         'button' => 'Tøm',
     ],
+    'resize-originals' => [
+        'title' => 'Endre størrelse på originaler',
+        'description' => '%d originaler overskrider grensene for automatisk størrelsesendring.<br/>Hvert klikk legger i kø opptil vedlikeholdets behandlingsgrense, som: php artisan lychee:resize-originals<br/><b>Filene i full størrelse beholdes ikke.</b>',
+        'button' => 'Endre størrelse',
+    ],
     'statistics-check' => [
         'title' => 'Statistikk integritetskontroll',
         'missing_photos' => '%d fotostatistikk mangler.',

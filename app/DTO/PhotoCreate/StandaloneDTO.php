@@ -42,6 +42,9 @@ class StandaloneDTO implements PhotoDTO
 	// User-supplied description override (takes precedence over EXIF-extracted description when non-null).
 	public ?string $description = null;
 
+	// Feature 126: the auto-resize job uploads the photo to S3 once it is done.
+	public bool $s3_upload_deferred = false;
+
 	public function __construct(
 		// The resulting photo
 		public Photo $photo,

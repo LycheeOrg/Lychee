@@ -63,6 +63,11 @@ return [
         'description' => '%d fénykép el van rejtve, és törlésre vár.<br/>Megegyezik ezzel: php artisan lychee:purge-trash',
         'button' => 'Törlés',
     ],
+    'resize-originals' => [
+        'title' => 'Eredetik átméretezése',
+        'description' => '%d eredeti meghaladja az automatikus átméretezés korlátait.<br/>Minden kattintás a karbantartási feldolgozási korlátig sorba állít, ugyanúgy, mint: php artisan lychee:resize-originals<br/><b>A teljes méretű fájlok nem maradnak meg.</b>',
+        'button' => 'Átméretezés',
+    ],
     'statistics-check' => [
         'title' => 'Statisztikák integritásának ellenőrzése',
         'missing_photos' => '%d fénykép statisztikája hiányzik.',

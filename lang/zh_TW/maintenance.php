@@ -63,6 +63,11 @@ return [
         'description' => '%d 張照片已隱藏，等待刪除。<br/>等同於執行：php artisan lychee:purge-trash',
         'button' => '清除',
     ],
+    'resize-originals' => [
+        'title' => '縮小原圖',
+        'description' => '%d 張原圖超出自動縮小的限制。<br/>每次點擊最多排入維護處理上限，等同於執行：php artisan lychee:resize-originals<br/><b>完整尺寸的檔案不會保留。</b>',
+        'button' => '縮小',
+    ],
     'statistics-check' => [
         'title' => '統計資料完整性檢查',
         'missing_photos' => '缺少 %d 筆照片統計資料。',
