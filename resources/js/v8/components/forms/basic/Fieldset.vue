@@ -15,6 +15,7 @@
 				<button
 					type="button"
 					class="absolute -top-4 ltr:left-2 rtl:right-2 inline-flex items-center gap-2 bg-default px-2 py-1 text-left font-semibold capitalize"
+					:class="props.legendClass"
 				>
 					<UIcon name="lucide:chevron-down" class="transition-transform" :class="{ '-rotate-90': !isOpen }" />
 					<slot name="legend">{{ props.legend }}</slot>
@@ -29,7 +30,7 @@
 		<template v-else>
 			<!-- A native <legend> straddles the fieldset's own top border automatically (the browser
 			cuts a notch for it); no custom positioning needed to get that classic overlap look. -->
-			<legend v-if="props.legend || $slots.legend" class="px-2 font-semibold capitalize">
+			<legend v-if="props.legend || $slots.legend" class="px-2 font-semibold capitalize" :class="props.legendClass">
 				<slot name="legend">{{ props.legend }}</slot>
 			</legend>
 			<slot />
@@ -43,6 +44,7 @@ const props = defineProps<{
 	legend?: string;
 	toggleable?: boolean;
 	class?: string;
+	legendClass?: string;
 }>();
 const collapsed = defineModel<boolean | undefined>("collapsed");
 const isOpen = ref(!(collapsed.value ?? false));

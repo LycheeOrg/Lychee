@@ -1,5 +1,5 @@
 <template>
-	<Fieldset :legend="$t('settings.system.header')">
+	<Fieldset :legend="$t('settings.system.header')" legend-class="text-primary">
 		<div class="flex flex-col gap-4 mb-8">
 			<BoolField
 				v-if="dark_mode_enabled !== undefined"
