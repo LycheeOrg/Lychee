@@ -95,13 +95,15 @@ export function useCamera(facing_mode: "user" | "environment") {
 
 			const video = videoEl.value;
 			const canvas = canvasEl.value;
+			// A capture that ends after the camera was closed or restarted belongs to the old session.
+			const token = cameraToken;
 			canvas.width = video.videoWidth;
 			canvas.height = video.videoHeight;
 			canvas.getContext("2d")?.drawImage(video, 0, 0);
 
 			canvas.toBlob(
 				function (blob) {
-					if (blob) {
+					if (blob && token === cameraToken) {
 						capturedBlob.value = blob;
 						capturedDataUrl.value = canvas.toDataURL("image/jpeg");
 						stopStream();

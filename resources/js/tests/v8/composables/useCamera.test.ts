@@ -92,6 +92,28 @@ describe("v8 useCamera", () => {
 		expect(track.stop).toHaveBeenCalled();
 	});
 
+	it("ignores a capture that finishes after the camera was closed and reopened", async () => {
+		let finish_capture: BlobCallback = () => {};
+		HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback) {
+			finish_capture = callback;
+		};
+		const reopened_track = { stop: vi.fn() };
+		const camera = setup("user");
+		camera.startCamera();
+		await flushPromises();
+
+		const capturing = camera.capture();
+		camera.stopCamera();
+		getUserMedia.mockResolvedValueOnce({ getTracks: () => [reopened_track] });
+		camera.startCamera();
+		await flushPromises();
+		finish_capture(new Blob(["stale"], { type: "image/jpeg" }));
+		await capturing;
+
+		expect(camera.capturedBlob.value).toBeNull();
+		expect(reopened_track.stop).not.toHaveBeenCalled();
+	});
+
 	it("gives no file before anything is captured", () => {
 		const camera = setup("user");
 

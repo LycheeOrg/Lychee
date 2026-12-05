@@ -212,6 +212,8 @@ function submit() {
 	uploading.value = true;
 	PeopleService.claimBySelfie(selectedFile.value)
 		.then((response) => {
+			// The match replaces the camera panel: a camera restarted while the claim ran must not stay on.
+			closeCamera();
 			matchedPerson.value = response.data;
 			emits("claimed", response.data);
 			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("people.claims.success"), life: 4000 });

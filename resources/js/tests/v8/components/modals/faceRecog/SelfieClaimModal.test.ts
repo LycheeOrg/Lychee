@@ -101,6 +101,30 @@ describe("v8 SelfieClaimModal", () => {
 		expect(getUserMedia).toHaveBeenCalledTimes(2);
 	});
 
+	it("turns the camera off once the claim succeeds, even if it was restarted meanwhile", async () => {
+		let answer_claim: (value: unknown) => void = () => {};
+		vi.mocked(PeopleService.claimBySelfie).mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					answer_claim = resolve as (value: unknown) => void;
+				}),
+		);
+		const wrapper = mountModal();
+		await openCamera(wrapper);
+		await findButton(wrapper, "dialogs.camera.capture").trigger("click");
+		await flushPromises();
+		await findButton(wrapper, "people.claim_by_selfie").trigger("click");
+		await findButton(wrapper, "dialogs.camera.retake").trigger("click");
+		await flushPromises();
+		track.stop.mockClear();
+
+		answer_claim({ data: { id: "person", name: "Me", photo_count: 3 } });
+		await flushPromises();
+
+		expect(track.stop).toHaveBeenCalled();
+		expect(wrapper.find("video").exists()).toBe(false);
+	});
+
 	it("turns the camera off when the modal closes", async () => {
 		const wrapper = mountModal();
 		await openCamera(wrapper);
