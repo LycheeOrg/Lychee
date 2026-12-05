@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Bỏ qua tất cả phát hiện của :count ảnh? Chúng sẽ bị xóa.',
     'findings_dismissed' => 'Đã bỏ qua các phát hiện.',
     'findings_error' => 'Không thể tải hoặc thay đổi các phát hiện NSFW.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

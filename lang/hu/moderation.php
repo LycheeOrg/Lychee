@@ -54,4 +54,7 @@ return [
     'findings_confirm' => ':count fénykép összes találatát elveti? A találatok törlődnek.',
     'findings_dismissed' => 'Találatok elvetve.',
     'findings_error' => 'Az NSFW-találatokat nem sikerült betölteni vagy módosítani.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

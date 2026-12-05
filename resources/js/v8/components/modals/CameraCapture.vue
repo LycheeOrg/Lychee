@@ -79,116 +79,33 @@
 </template>
 <script setup lang="ts">
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
-import { ref, watch, onUnmounted } from "vue";
+import { watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useRandomId } from "@/composables/useRandomId";
-import { trans } from "laravel-vue-i18n";
+import { useCamera } from "@/v8/composables/useCamera";
 const togglableStore = useTogglablesStateStore();
 const generateId = useRandomId();
 const { is_camera_capture_visible, is_upload_visible, list_upload_files } = storeToRefs(togglableStore);
 
-const videoEl = ref<HTMLVideoElement | null>(null);
-const canvasEl = ref<HTMLCanvasElement | null>(null);
-const cameraReady = ref(false);
-const cameraLoading = ref(false);
-const capturedBlob = ref<Blob | null>(null);
-const capturedDataUrl = ref<string>("");
-const errorMessage = ref<string>("");
-
-let stream: MediaStream | null = null;
-let cameraToken = 0;
-
-function startCamera() {
-	errorMessage.value = "";
-	cameraReady.value = false;
-	cameraLoading.value = true;
-	capturedBlob.value = null;
-	capturedDataUrl.value = "";
-
-	if (!navigator.mediaDevices?.getUserMedia) {
-		cameraLoading.value = false;
-		errorMessage.value = trans("dialogs.camera.secure_connection_required");
-		return;
-	}
-
-	const token = ++cameraToken;
-
-	navigator.mediaDevices
-		.getUserMedia({ video: { facingMode: "environment" }, audio: false })
-		.then(function (s) {
-			if (token !== cameraToken) {
-				s.getTracks().forEach(function (t) {
-					t.stop();
-				});
-				return;
-			}
-			stream = s;
-			if (videoEl.value) {
-				videoEl.value.srcObject = s;
-				videoEl.value.onloadedmetadata = function () {
-					cameraLoading.value = false;
-					cameraReady.value = true;
-				};
-			}
-		})
-		.catch(function (e: Error) {
-			if (token !== cameraToken) return;
-			cameraLoading.value = false;
-			errorMessage.value = e.message ?? trans("dialogs.camera.secure_connection_required");
-		});
-}
-
-function stopStream() {
-	if (stream) {
-		stream.getTracks().forEach(function (t) {
-			t.stop();
-		});
-		stream = null;
-	}
-	cameraReady.value = false;
-	cameraLoading.value = false;
-}
-
-function stopCamera() {
-	stopStream();
-	capturedBlob.value = null;
-	capturedDataUrl.value = "";
-	errorMessage.value = "";
-}
-
-function capture() {
-	if (!videoEl.value || !canvasEl.value) return;
-
-	const video = videoEl.value;
-	const canvas = canvasEl.value;
-	canvas.width = video.videoWidth;
-	canvas.height = video.videoHeight;
-	canvas.getContext("2d")?.drawImage(video, 0, 0);
-
-	canvas.toBlob(
-		function (blob) {
-			if (!blob) return;
-			capturedBlob.value = blob;
-			capturedDataUrl.value = canvas.toDataURL("image/jpeg");
-			stopStream();
-		},
-		"image/jpeg",
-		0.92,
-	);
-}
-
-function retake() {
-	capturedBlob.value = null;
-	capturedDataUrl.value = "";
-	startCamera();
-}
+const {
+	videoEl,
+	canvasEl,
+	cameraReady,
+	cameraLoading,
+	capturedBlob,
+	capturedDataUrl,
+	errorMessage,
+	startCamera,
+	stopCamera,
+	capture,
+	retake,
+	capturedFile,
+} = useCamera("environment");
 
 function upload() {
-	if (!capturedBlob.value) return;
-
-	const filename = `photo_${new Date().toISOString().replace(/[:.]/g, "-")}.jpg`;
-	const file = new File([capturedBlob.value], filename, { type: "image/jpeg" });
+	const file = capturedFile("photo");
+	if (!file) return;
 
 	list_upload_files.value.push({ uid: generateId(), file, status: "waiting" });
 	is_upload_visible.value = true;
@@ -202,6 +119,4 @@ watch(is_camera_capture_visible, function (visible) {
 		stopCamera();
 	}
 });
-
-onUnmounted(stopCamera);
 </script>

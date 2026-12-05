@@ -53,4 +53,7 @@ return [
     'findings_confirm' => 'Alle Funde von :count Foto(s) verwerfen? Sie werden gelöscht.',
     'findings_dismissed' => 'Funde verworfen.',
     'findings_error' => 'Die NSFW-Funde konnten nicht geladen oder geändert werden.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

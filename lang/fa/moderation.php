@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'همه یافته‌های :count عکس رد شوند؟ این یافته‌ها حذف می‌شوند.',
     'findings_dismissed' => 'یافته‌ها رد شدند.',
     'findings_error' => 'بارگذاری یا تغییر یافته‌های NSFW ممکن نشد.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

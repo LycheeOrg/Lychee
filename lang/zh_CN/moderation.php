@@ -54,4 +54,7 @@ return [
     'findings_confirm' => '忽略 :count 张照片的所有检测结果？这些结果将被删除。',
     'findings_dismissed' => '检测结果已忽略。',
     'findings_error' => '无法加载或更改 NSFW 检测结果。',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

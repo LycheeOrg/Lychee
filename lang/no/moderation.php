@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Avvise alle funn for :count bilde(r)? De blir slettet.',
     'findings_dismissed' => 'Funn avvist.',
     'findings_error' => 'NSFW-funnene kunne ikke lastes eller endres.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

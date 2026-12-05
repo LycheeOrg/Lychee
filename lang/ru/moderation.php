@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Отклонить все находки для фотографий (:count)? Они будут удалены.',
     'findings_dismissed' => 'Находки отклонены.',
     'findings_error' => 'Не удалось загрузить или изменить находки NSFW.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];

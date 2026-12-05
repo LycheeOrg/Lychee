@@ -54,4 +54,7 @@ return [
     'findings_confirm' => ':count fotoğrafın tüm bulguları reddedilsin mi? Bulgular silinecek.',
     'findings_dismissed' => 'Bulgular reddedildi.',
     'findings_error' => 'NSFW bulguları yüklenemedi veya değiştirilemedi.',
+    'delete_confirm_header' => 'Delete photos',
+    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
+    'delete' => 'Delete',
 ];
