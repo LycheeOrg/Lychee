@@ -37,31 +37,31 @@ jobs:
           - Mcp
           - Install
         php-version:
-          - 8.4
           - 8.5
+          - 8.6
         sql-versions:
           - mariadb
           - postgresql
           - sqlite
         exclude:
         # Some skips to reduce the number of runs
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Unit
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Feature_v2
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Feature_v3
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Webshop
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: ImageProcessing-1
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: ImageProcessing-2
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Precomputing
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: AssistedVision
-          - php-version: 8.4
+          - php-version: 8.5
             test-suite: Mcp
     # Service containers to run with `container-job`
     services:
