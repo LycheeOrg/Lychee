@@ -31,6 +31,7 @@ class Merge
 	public function __construct(
 		private readonly PhotoHighlightSync $photo_highlight_sync,
 		private readonly BucketKeyWriter $bucket_key_writer,
+		private readonly AlbumRowValues $row_values,
 	) {
 	}
 
@@ -108,15 +109,14 @@ class Merge
 	 */
 	private function moveLinks(array $photo_ids, Collection $origins, string $target_id): void
 	{
-		$row_values = resolve(AlbumRowValues::class);
 		$origin_ids = $origins->pluck('id')->all();
 		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			// Read the values before any row goes; the first origin wins.
 			$carried = [];
 			foreach ($origins as $origin) {
-				$carried += $row_values->carriedFrom($chunk, $origin);
+				$carried += $this->row_values->carriedFrom($chunk, $origin);
 			}
-			$existing = $row_values->of($chunk, $target_id);
+			$existing = $this->row_values->of($chunk, $target_id);
 
 			// Delete the existing links at destination (avoid duplicates key contraint)
 			DB::table(PA::PHOTO_ALBUM)
