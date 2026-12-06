@@ -39,8 +39,8 @@ return [
         'upload' => '授予上传权限',
         'edit' => '授予编辑权限',
         'move' => '授予移动、复制和合并权限',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => '授予标星权限',
+        'cull' => '授予选用、拒绝和颜色标签权限',
         'delete' => '授予删除权限',
     ],
 ];

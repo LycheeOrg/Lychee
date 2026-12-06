@@ -39,8 +39,8 @@ return [
         'upload' => 'Tillåter uppladdning',
         'edit' => 'Tillåter redigering',
         'move' => 'Tillåter flytt, kopiering och sammanslagning',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => 'Tillåter markering',
+        'cull' => 'Tillåter val, avvisning och färgetiketter',
         'delete' => 'Tillåter radering',
     ],
 ];

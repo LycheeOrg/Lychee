@@ -38,8 +38,8 @@ return [
         'upload' => 'Hochladen erlauben',
         'edit' => 'Gewährt das Recht zur Bearbeitung',
         'move' => 'Erlaubt verschieben, kopieren und zusammenführen',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => 'Erlaubt Favoriten markieren',
+        'cull' => 'Erlaubt Auswahl, Ablehnung und Farbmarkierungen',
         'delete' => 'Gewährt das Recht zu löschen',
     ],
 ];

@@ -39,8 +39,8 @@ return [
         'upload' => 'Autorise l’envoi de fichiers',
         'edit' => 'Autorise la modification',
         'move' => 'Accorde le déplacement, la copie et la fusion',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => 'Autorise la mise en favori',
+        'cull' => 'Autorise le choix, le rejet et les étiquettes de couleur',
         'delete' => 'Autorise la suppression',
     ],
 ];

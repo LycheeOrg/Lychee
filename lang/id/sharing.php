@@ -39,8 +39,8 @@ return [
 		'upload' => 'Memberikan unggahan',
 		'edit' => 'Memberikan edit',
 		'move' => 'Memberikan hak pindah, salin, dan gabung',
-		'highlight' => 'Grants highlight',
-		'cull' => 'Grants pick, reject and colour labels',
+		'highlight' => 'Memberikan hak sorot',
+		'cull' => 'Memberikan hak pilih, tolak, dan label warna',
 		'delete' => 'Memberikan hak hapus',
 	],
 ];

@@ -39,8 +39,8 @@ return [
         'upload' => 'Feltöltést engedélyez',
         'edit' => 'Szerkesztést engedélyez',
         'move' => 'Áthelyezést, másolást és egyesítést engedélyez',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => 'Kiemelést engedélyez',
+        'cull' => 'Kiválasztást, elutasítást és színcímkéket engedélyez',
         'delete' => 'Törlést engedélyez',
     ],
 ];

@@ -39,8 +39,8 @@ return [
         'upload' => 'Gir opplasting',
         'edit' => 'Gir redigering',
         'move' => 'Gir rett til å flytte, kopiere og slå sammen',
-        'highlight' => 'Grants highlight',
-        'cull' => 'Grants pick, reject and colour labels',
+        'highlight' => 'Gir stjernemerking',
+        'cull' => 'Gir valg, avvisning og fargeetiketter',
         'delete' => 'Gir sletting',
     ],
 ];
