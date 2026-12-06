@@ -238,7 +238,7 @@ const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
 		photo,
 		can_zoom: photoStore.zoom_controls !== undefined,
 		can_edit: canEditCurrentPhoto.value,
-		can_highlight: rights.value?.root_album?.can_highlight ?? false,
+		can_highlight: albumStore.rights?.can_highlight ?? false,
 		can_rotate: lycheeStore.can_rotate,
 		can_download: albumStore.rights?.can_download ?? false,
 		can_move: albumStore.rights?.can_move_content ?? false,

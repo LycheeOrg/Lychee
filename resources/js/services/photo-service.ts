@@ -42,16 +42,22 @@ const PhotoService = {
 		return axios.patch(`${Constants.getApiUrl()}Photo::license`, { photo_ids: photo_ids, license: license });
 	},
 
-	copy(destination_id: string | null, photo_ids: string[]): Promise<AxiosResponse> {
-		return axios.post(`${Constants.getApiUrl()}Photo::copy`, { album_id: destination_id, photo_ids: photo_ids });
+	/** `from_id`: the album copied from, so its highlight, pick/reject and colour come along (Feature 129, FR-129-10). */
+	copy(destination_id: string | null, photo_ids: string[], from_id?: string): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Photo::copy`, {
+			album_id: destination_id,
+			photo_ids: photo_ids,
+			...(from_id !== undefined ? { from_id: from_id } : {}),
+		});
 	},
 
 	delete(photo_ids: string[], from_id: string): Promise<AxiosResponse> {
 		return axios.delete(`${Constants.getApiUrl()}Photo`, { data: { photo_ids: photo_ids, from_id: from_id } });
 	},
 
-	highlight(photo_ids: string[], is_highlighted: boolean): Promise<AxiosResponse> {
-		return axios.post(`${Constants.getApiUrl()}Photo::highlight`, { photo_ids: photo_ids, is_highlighted: is_highlighted });
+	/** Highlight in one regular album (Feature 129, FR-129-01). */
+	highlight(album_id: string, photo_ids: string[], is_highlighted: boolean): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Photo::highlight`, { album_id: album_id, photo_ids: photo_ids, is_highlighted: is_highlighted });
 	},
 
 	duplicate(destination_id: string | null, photo_ids: string[]): Promise<AxiosResponse> {

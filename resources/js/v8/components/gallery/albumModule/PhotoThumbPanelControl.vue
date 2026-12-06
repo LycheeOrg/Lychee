@@ -15,7 +15,7 @@
 	<!-- Star Rating Filter (visible only when rated photos exist) -->
 	<div
 		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8"
-		v-if="lycheeStore.is_se_enabled && (albumsStore.rootRights?.can_highlight || albumStore.album?.rights?.can_edit)"
+		v-if="lycheeStore.is_se_enabled && (albumStore.album?.rights?.can_highlight || albumStore.album?.rights?.can_edit)"
 	>
 		<UTooltip :text="$t('gallery.album.show_highlighted')">
 			<UButton

@@ -53,6 +53,7 @@ declare namespace App {
 		export type AspectRatioGroup = "1:1" | "5:4" | "4:3" | "3:2" | "16:9" | "2:1" | "panorama" | "other";
 		export type AspectRatioType = "5/4" | "3/2" | "1/1" | "2/3" | "4/5" | "16/9";
 		export type CacheTag = "gallery" | "auth" | "user" | "settings" | "statistics" | "users";
+		export type ColourLabel = "red" | "yellow" | "green" | "blue";
 		export type ColumnSortingAlbumType = "created_at" | "title" | "min_taken_at" | "max_taken_at";
 		export type ColumnSortingPhotoType = "owner_id" | "created_at" | "title" | "taken_at" | "is_highlighted" | "mime_type" | "rating_avg";
 		export type ColumnSortingType =
@@ -82,6 +83,7 @@ declare namespace App {
 			| "password";
 		export type CountType = "taken_at" | "created_at";
 		export type CoverFitType = "cover" | "fit";
+		export type CullStatus = "picked" | "rejected";
 		export type DateOrderingType = "older_younger" | "younger_older";
 		export type DbDriverType = "mysql" | "pgsql" | "sqlite";
 		export type DefaultAlbumProtectionType = "private" | "public" | "inherit" | "public_hidden";
@@ -195,12 +197,12 @@ declare namespace App {
 		export type PaginationMode = "infinite_scroll" | "load_more_button" | "page_navigation";
 		export type PaymentStatusType = "pending" | "cancelled" | "failed" | "refunded" | "processing" | "offline" | "completed" | "closed";
 		export type PhotoClickAction = "overlay" | "zoom";
-		export type PhotoHighlightVisibilityType = "anonymous" | "authenticated" | "editor";
 		export type PhotoLayoutType = "square" | "justified" | "masonry" | "grid";
 		export type PhotoThumbInfoType = "title" | "description";
 		export type PhotoWebhookEvent = "photo.add" | "photo.move" | "photo.delete";
 		export type PurchasableLicenseType = "personal" | "commercial" | "extended" | "print";
 		export type PurchasableSizeVariantType = "medium" | "medium2x" | "original" | "full";
+		export type RejectedPhotosVisibility = "shown" | "hidden_from_visitors" | "hidden_from_everyone";
 		export type RenamerModeType = "first" | "all" | "regex" | "trim" | "strtolower" | "strtoupper" | "ucwords" | "ucfirst";
 		export type ResizeSkipReason =
 			| "video"
@@ -235,7 +237,9 @@ declare namespace App {
 			| "shutter"
 			| "focal"
 			| "model"
-			| "rating";
+			| "rating"
+			| "label"
+			| "cull";
 		export type SearchSortingType = "title" | "created_at" | "taken_at";
 		export type SeverityType = "emergency" | "alert" | "critical" | "error" | "warning" | "notice" | "info" | "debug";
 		export type SharedAlbumsVisibility = "show" | "separate" | "separate_shared_only" | "hide";
@@ -537,6 +541,7 @@ declare namespace App {
 					cover_id: string | null;
 					album_timeline: App.Enum.TimelineAlbumGranularity | null;
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
+					rejected_photos_visibility: App.Enum.RejectedPhotosVisibility | null;
 					is_date_scrubber_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];
@@ -682,6 +687,7 @@ declare namespace App {
 					is_breadcrumb_enabled: boolean;
 					album_thumb_css_aspect_ratio: App.Enum.AspectRatioCSSType;
 					photo_layout: App.Enum.PhotoLayoutType;
+					rejected_photos_visibility: App.Enum.RejectedPhotosVisibility;
 					is_album_timeline_enabled: boolean;
 					is_photo_timeline_enabled: boolean;
 					is_date_scrubber_enabled: boolean;
@@ -834,7 +840,6 @@ declare namespace App {
 					photos_infinite_scroll_threshold: number;
 					albums_infinite_scroll_threshold: number;
 					default_album_protection: App.Enum.DefaultAlbumProtectionType;
-					photos_star_visibility: App.Enum.PhotoHighlightVisibilityType;
 					expert_album_settings: boolean;
 					is_album_enhanced_display_enabled: boolean;
 					album_header_size: App.Enum.AlbumHeaderSize;
@@ -1162,6 +1167,8 @@ declare namespace App {
 					grants_edit: boolean;
 					grants_delete: boolean;
 					grants_move: boolean;
+					grants_highlight: boolean;
+					grants_cull: boolean;
 				};
 				export type AdminStatsResource = {
 					photos_count: number;
@@ -1489,6 +1496,8 @@ declare namespace App {
 					face_count: number;
 					is_validated: boolean;
 					owner_id?: number;
+					cull_status?: App.Enum.CullStatus | null;
+					colour_label?: App.Enum.ColourLabel | null;
 				};
 				export type PhotoStatisticsResource = {
 					visit_count: number;
@@ -1676,6 +1685,8 @@ declare namespace App {
 						grants_download: boolean;
 						grants_upload: boolean;
 						is_password_required: boolean;
+						grants_highlight: boolean | null;
+						grants_cull: boolean | null;
 					};
 					export type HeaderFocusData = {
 						x: number;
@@ -1773,6 +1784,8 @@ declare namespace App {
 					can_trigger_scan: boolean;
 					can_assign_face: boolean;
 					can_batch_face_ops: boolean;
+					can_highlight: boolean;
+					can_cull: boolean;
 				};
 				export type GlobalRightsResource = {
 					root_album: App.Http.Resources.Rights.RootAlbumRightsResource;
@@ -1814,7 +1827,6 @@ declare namespace App {
 					can_share_with_users: boolean;
 					can_see_live_metrics: boolean;
 					can_import_from_server: boolean;
-					can_highlight: boolean;
 				};
 				export type SettingsRightsResource = {
 					can_edit: boolean;
@@ -2102,6 +2114,8 @@ declare namespace App {
 					grants_edits: (boolean | null)[];
 					grants_deletes: (boolean | null)[];
 					grants_moves: (boolean | null)[];
+					grants_highlights: (boolean | null)[];
+					grants_culls: (boolean | null)[];
 				};
 				export type AlbumBucketResource = {
 					bucket_ids: string[];
@@ -2332,6 +2346,8 @@ declare namespace App {
 					rating_users?: (number | null)[];
 					thumb_infos?: (string | null)[];
 					tags?: string[][];
+					cull_statuses?: (App.Enum.CullStatus | null)[];
+					colour_labels?: (App.Enum.ColourLabel | null)[];
 				};
 				export type PhotoUrlResource = {
 					ids: string[];

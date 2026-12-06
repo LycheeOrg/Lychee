@@ -26,8 +26,9 @@ export type Selectors = {
 };
 
 export type PhotoCallbacks = {
-	star: () => void;
-	unstar: () => void;
+	/** Only where the view is a regular album (Feature 129, FR-129-09). */
+	star?: () => void;
+	unstar?: () => void;
 	setAsCover: () => void;
 	setAsHeader: () => void;
 	toggleTag: () => void;
@@ -133,15 +134,15 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 			menuItems.push({
 				label: "gallery.menus.unhighlight",
 				icon: "lucide:flag",
-				callback: photoCallbacks.unstar,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.unstar ?? (() => {}),
+				access: photoCallbacks.unstar !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		} else {
 			menuItems.push({
 				label: "gallery.menus.highlight",
 				icon: "lucide:flag",
-				callback: photoCallbacks.star,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.star ?? (() => {}),
+				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
 
@@ -265,15 +266,15 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 			menuItems.push({
 				label: "gallery.menus.unhighlight_all",
 				icon: "lucide:flag",
-				callback: photoCallbacks.unstar,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.unstar ?? (() => {}),
+				access: photoCallbacks.unstar !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		} else {
 			menuItems.push({
 				label: "gallery.menus.highlight_all",
 				icon: "lucide:flag",
-				callback: photoCallbacks.star,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.star ?? (() => {}),
+				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
 

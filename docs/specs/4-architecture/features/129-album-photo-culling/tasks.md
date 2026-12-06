@@ -210,7 +210,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=SearchV3ParityTest`
 
 ### I15 – v8 rights, types and highlight
-- [ ] T-129-30 – v8 reads album rights (FR-129-08, FR-129-10, FR-129-20, UI-129-05).  
+- [x] T-129-30 – v8 reads album rights (FR-129-08, FR-129-10, FR-129-20, UI-129-05).  
   _Intent:_ `php artisan typescript:transform`; `photoFlags.ts`, `contextMenu.ts`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, `PhotoHeader.vue`, `PhotoThumbPanelControl.vue`, `Album.vue`/`Search.vue` `s` key, highlight service call with album id; `photo-service.ts` `copy()` sends `from_id` from an album view; read-only ⚑ outside regular albums. Vitest updates first.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/composables/contextMenus resources/js/tests/v8/components/headers`  
@@ -218,7 +218,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vp run typecheck`
 
 ### I16 – v7 highlight toggle
-- [ ] T-129-31 – v7 reads album rights and sends the album id (FR-129-10, FR-129-19, FR-129-20).  
+- [x] T-129-31 – v7 reads album rights and sends the album id (FR-129-10, FR-129-19, FR-129-20).  
   _Intent:_ `contextMenu.ts` (shared), `PhotoThumb.vue`, `PhotoListItem.vue`, `PhotoThumbPanelControl.vue`, Dock, header; v7 copy sends `from_id` from an album view.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/composables/contextMenus/contextMenu.test.ts`  

@@ -51,7 +51,7 @@
 	<!-- Dialogs -->
 	<template v-if="photoStore.isLoaded">
 		<PhotoEdit v-if="albumStore.rights?.can_edit" v-model:is-edit-open="is_photo_edit_open" />
-		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="photoStore.photo" />
+		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="photoStore.photo" :from-id="albumStore.modelAlbum?.id" />
 		<MoveDialog v-model:open="is_move_visible" @moved="refresh" />
 		<DeleteDialog v-model:open="is_delete_visible" @deleted="refresh(true)" />
 	</template>
@@ -70,7 +70,13 @@
 			:photo-ids="selectedPhotosIds"
 			@licensed="refreshInPlace"
 		/>
-		<PhotoCopyDialog v-model:open="is_copy_visible" :photo="selectedPhoto" :photo-ids="selectedPhotosIds" @copy="refreshInPlace" />
+		<PhotoCopyDialog
+			v-model:open="is_copy_visible"
+			:photo="selectedPhoto"
+			:photo-ids="selectedPhotosIds"
+			:from-id="albumStore.modelAlbum?.id"
+			@copy="refreshInPlace"
+		/>
 		<MoveDialog
 			v-model:open="is_move_visible"
 			:photo="move_album_override ? undefined : selectedPhoto"
@@ -472,7 +478,7 @@ definePanelShortcuts({
 	delete: () => albumStore.canDeletePhotos && (photoStore.isLoaded ? toggleDelete() : hasSelection() && toggleDelete()),
 	backspace: () => albumStore.canDeletePhotos && (photoStore.isLoaded ? toggleDelete() : hasSelection() && toggleDelete()),
 	e: () => photoStore.isLoaded && albumStore.rights?.can_edit && toggleEdit(),
-	s: () => photoStore.isLoaded && (albumsStore.rootRights?.can_highlight || albumStore.rights?.can_edit) && toggleHighlight(),
+	s: () => photoStore.isLoaded && albumStore.rights?.can_highlight && toggleHighlight(),
 	"0": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 0),
 	"1": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 1),
 	"2": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 2),

@@ -59,7 +59,7 @@ function setup(options: { canEdit?: boolean; is360?: boolean } = {}) {
 		id: "a1",
 		header_id: null,
 		cover_id: "p1",
-		rights: { can_edit: canEdit, can_download: true, can_move_content: canEdit },
+		rights: { can_edit: canEdit, can_highlight: canEdit, can_download: true, can_move_content: canEdit },
 	} as unknown as App.Http.Resources.Models.HeadAlbumResource;
 	const lycheeStore = useLycheeStateStore();
 	lycheeStore.can_rotate = true;
@@ -154,7 +154,8 @@ describe("PhotoPanel right-click menu", () => {
 	it("offers a visitor what the album lets them do", () => {
 		setup({ canEdit: false });
 		zoomControls();
-		globalRights.value = { root_album: { can_highlight: true } };
+		// Feature 129: the highlight right comes from the album (grants_highlight).
+		useAlbumStore().modelAlbum!.rights.can_highlight = true;
 		const panel = mountPanel();
 
 		expect(labels(panel)).toEqual([["gallery.menus.zoom"], ["gallery.menus.download"], ["gallery.menus.highlight"]]);
@@ -180,7 +181,7 @@ describe("PhotoPanel right-click menu", () => {
 	it("only zooms where the view wires no photo action", () => {
 		setup();
 		zoomControls();
-		globalRights.value = { root_album: { can_highlight: true } };
+		useAlbumStore().modelAlbum!.rights.can_highlight = true;
 
 		expect(labels(mountPanel({ noPhotoActions: true }))).toEqual([["gallery.menus.zoom"]]);
 	});

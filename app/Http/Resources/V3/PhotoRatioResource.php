@@ -28,27 +28,27 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class PhotoRatioResource extends Data
 {
 	/**
-	 * @param string[]                 $ids
-	 * @param string[]                 $titles            guest-blanked identically to {@see \App\Http\Resources\Models\PhotoResource::$title}'s `file_name_hidden` rule
-	 * @param string[]                 $mime_types        raw photo MIME type
-	 * @param string[]                 $bucket_ids        `"unknown"` for a `null` bucket key
-	 * @param float[]                  $ratios            aspect ratio, `width/height`
-	 * @param int[]                    $owner_ids
-	 * @param bool[]                   $is_highlighteds
-	 * @param bool[]                   $is_validateds
-	 * @param bool[]                   $is_videos
-	 * @param bool[]                   $is_raws
-	 * @param bool[]                   $is_live_photos
-	 * @param bool[]                   $is_360s           Feature 082 `photos.is_360`, `NULL` (never checked) reads as false
-	 * @param (string|null)[]          $taken_ats         raw ISO 8601, never Carbon-formatted
-	 * @param string[]                 $created_ats       raw ISO 8601, never Carbon-formatted
-	 * @param (string|null)[]          $taken_at_orig_tzs
-	 * @param float[]|Optional         $rating_avgs       gated by `rating_enabled` + `PhotoPolicy::CAN_READ_RATINGS`
-	 * @param (int|null)[]|Optional    $rating_users      the caller's own rating for that photo; gated the same as `rating_avgs`
-	 * @param (string|null)[]|Optional $thumb_infos       description-mode only; gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=description`
-	 * @param string[][]|Optional      $tags              gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=title` AND `photo_thumb_tags_enabled`
-	 * @param (string|null)[]|Optional $cull_statuses     Feature 129: the album row's `picked`/`rejected`/null; regular albums, curators on Pro only
-	 * @param (string|null)[]|Optional $colour_labels     Feature 129: the album row's colour label; same gate as `cull_statuses`
+	 * @param string[]                                $ids
+	 * @param string[]                                $titles            guest-blanked identically to {@see \App\Http\Resources\Models\PhotoResource::$title}'s `file_name_hidden` rule
+	 * @param string[]                                $mime_types        raw photo MIME type
+	 * @param string[]                                $bucket_ids        `"unknown"` for a `null` bucket key
+	 * @param float[]                                 $ratios            aspect ratio, `width/height`
+	 * @param int[]                                   $owner_ids
+	 * @param bool[]                                  $is_highlighteds
+	 * @param bool[]                                  $is_validateds
+	 * @param bool[]                                  $is_videos
+	 * @param bool[]                                  $is_raws
+	 * @param bool[]                                  $is_live_photos
+	 * @param bool[]                                  $is_360s           Feature 082 `photos.is_360`, `NULL` (never checked) reads as false
+	 * @param (string|null)[]                         $taken_ats         raw ISO 8601, never Carbon-formatted
+	 * @param string[]                                $created_ats       raw ISO 8601, never Carbon-formatted
+	 * @param (string|null)[]                         $taken_at_orig_tzs
+	 * @param float[]|Optional                        $rating_avgs       gated by `rating_enabled` + `PhotoPolicy::CAN_READ_RATINGS`
+	 * @param (int|null)[]|Optional                   $rating_users      the caller's own rating for that photo; gated the same as `rating_avgs`
+	 * @param (string|null)[]|Optional                $thumb_infos       description-mode only; gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=description`
+	 * @param string[][]|Optional                     $tags              gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=title` AND `photo_thumb_tags_enabled`
+	 * @param (\App\Enum\CullStatus|null)[]|Optional  $cull_statuses     Feature 129: the album row's cull status; regular albums, curators on Pro only
+	 * @param (\App\Enum\ColourLabel|null)[]|Optional $colour_labels     Feature 129: the album row's colour label; same gate as `cull_statuses`
 	 */
 	public function __construct(
 		public array $ids,

@@ -88,16 +88,7 @@ function photoClick(photoId: string, _e: MouseEvent) {
 }
 
 const photoCallbacks = {
-	star: () => {
-		PhotoService.highlight(selectedPhotosIds.value, true);
-		AlbumService.clearCache();
-		emits("refresh");
-	},
-	unstar: () => {
-		PhotoService.highlight(selectedPhotosIds.value, false);
-		AlbumService.clearCache();
-		emits("refresh");
-	},
+	// No highlight outside a regular album (Feature 129, FR-129-09).
 	setAsCover: () => {},
 	setAsHeader: () => {},
 	toggleTag: toggleTag,

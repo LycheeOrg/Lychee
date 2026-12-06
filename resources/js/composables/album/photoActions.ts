@@ -13,12 +13,13 @@ export function usePhotoActions(photoStore: PhotoStore, albumId: Ref<string | un
 	const albumStore = useAlbumStore();
 
 	function toggleHighlight() {
-		if (photoStore.photo === undefined) {
+		// Highlights belong to a regular album (Feature 129, FR-129-01).
+		if (photoStore.photo === undefined || albumId.value === undefined) {
 			return;
 		}
 
 		const newStarValue = !photoStore.photo.is_highlighted;
-		PhotoService.highlight([photoStore.photo.id], newStarValue).then(() => {
+		PhotoService.highlight(albumId.value, [photoStore.photo.id], newStarValue).then(() => {
 			// Update the current photo store
 			photoStore.photo!.is_highlighted = newStarValue;
 

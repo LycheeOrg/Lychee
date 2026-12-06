@@ -12,6 +12,8 @@ use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
+use App\Enum\ColourLabel;
+use App\Enum\CullStatus;
 use App\Enum\PhotoThumbInfoType;
 use App\Enum\VisibilityType;
 use App\Http\Resources\V3\PhotoRatioResource;
@@ -261,8 +263,8 @@ class QueryPhotoRatios
 			}
 
 			if ($culling_on) {
-				$cull_statuses[] = $row->cull_status;
-				$colour_labels[] = $row->colour_label;
+				$cull_statuses[] = CullStatus::tryFrom($row->cull_status ?? '');
+				$colour_labels[] = ColourLabel::tryFrom($row->colour_label ?? '');
 			}
 		}
 

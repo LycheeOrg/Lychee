@@ -357,16 +357,7 @@ const {
 } = useGalleryModals(togglableStore);
 
 const photoCallbacks = {
-	star: () => {
-		PhotoService.highlight(selectedPhotosIds.value, true);
-		AlbumService.clearCache();
-		refresh();
-	},
-	unstar: () => {
-		PhotoService.highlight(selectedPhotosIds.value, false);
-		AlbumService.clearCache();
-		refresh();
-	},
+	// No highlight outside a regular album (Feature 129, FR-129-09).
 	setAsCover: () => {},
 	setAsHeader: () => {},
 	toggleTag: toggleTag,

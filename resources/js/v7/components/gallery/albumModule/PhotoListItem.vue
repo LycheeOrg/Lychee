@@ -87,7 +87,7 @@
 		<!-- Badges -->
 		<div class="flex gap-1 items-center">
 			<ListBadge
-				v-if="photo.is_highlighted && (albumsStore.rootRights?.can_highlight || albumStore.rights?.can_edit)"
+				v-if="photo.is_highlighted && (albumStore.rights?.can_highlight || albumStore.rights?.can_edit)"
 				class="fill-yellow-500"
 				pi="flag-fill"
 			/>

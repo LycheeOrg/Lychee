@@ -398,14 +398,7 @@ onKeyStroke(
 // Priviledged Photo operations
 onKeyStroke("m", () => !shouldIgnoreKeystroke() && photoStore.isLoaded && albumStore.rights?.can_edit && toggleMove());
 onKeyStroke("e", () => !shouldIgnoreKeystroke() && photoStore.isLoaded && albumStore.rights?.can_edit && toggleEdit());
-onKeyStroke(
-	"s",
-	() =>
-		!shouldIgnoreKeystroke() &&
-		photoStore.isLoaded &&
-		(albumsStore.rootRights?.can_highlight || albumStore.rights?.can_edit) &&
-		toggleHighlight(),
-);
+onKeyStroke("s", () => !shouldIgnoreKeystroke() && photoStore.isLoaded && albumStore.rights?.can_highlight && toggleHighlight());
 onKeyStroke(["Delete", "Backspace"], () => !shouldIgnoreKeystroke() && photoStore.isLoaded && albumStore.canDeletePhotos && toggleDelete());
 onKeyStroke("0", () => !shouldIgnoreKeystroke() && photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 0));
 onKeyStroke("1", () => !shouldIgnoreKeystroke() && photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 1));

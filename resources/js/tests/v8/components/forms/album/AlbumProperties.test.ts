@@ -47,6 +47,7 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	is_and: false,
 	is_model_album: true,
 	is_pinned: false,
+	rejected_photos_visibility: null,
 };
 
 function mountWithAlbum(expert_mode: boolean) {

@@ -182,6 +182,8 @@ function adaptPermissionRow(data: AccessPermissionResource, i: number): Permissi
 		grants_edit: data.grants_edits[i] ?? false,
 		grants_delete: data.grants_deletes[i] ?? false,
 		grants_move: data.grants_moves[i] ?? false,
+		grants_highlight: data.grants_highlights[i] ?? false,
+		grants_cull: data.grants_culls[i] ?? false,
 	};
 }
 
