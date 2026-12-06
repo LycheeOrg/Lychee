@@ -84,4 +84,34 @@ describe("v7 Moderation", () => {
 
 		expect(ModerationService.delete).toHaveBeenCalledWith(["p1", "p2"]);
 	});
+
+	it("has no NSFW classifier column, even for a photo flagged for review", async () => {
+		vi.mocked(ModerationService.list).mockResolvedValueOnce({
+			data: {
+				photos: [
+					{
+						id: "p1",
+						title: "Photo 1",
+						owner_name: "bob",
+						album_id: null,
+						album_title: null,
+						created_at: "2026-01-01",
+						nsfw_status: "review",
+						thumb: null,
+					},
+				],
+				current_page: 1,
+				last_page: 1,
+				per_page: 30,
+				total: 1,
+			},
+		} as unknown as Awaited<ReturnType<typeof ModerationService.list>>);
+		// The table sits in the (stubbed) Panel: render stub slots to reach it.
+		const wrapper = shallowMount(Moderation, { global: { renderStubDefaultSlot: true, mocks: { $t: (key: string) => key } } });
+		await flushPromises();
+
+		expect(wrapper.text()).toContain("moderation.col_title");
+		expect(wrapper.text()).not.toContain("moderation.col_nsfw");
+		expect(wrapper.html()).not.toContain("moderation.nsfw_review");
+	});
 });

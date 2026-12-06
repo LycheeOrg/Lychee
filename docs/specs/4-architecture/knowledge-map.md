@@ -173,18 +173,18 @@ This document tracks modules, dependencies, and architectural relationships acro
       - Conditional rendering (hidden when no rated photos)
       - Toggle behavior (click same star to clear)
       - Keyboard accessible (Arrow keys, Enter/Space)
-    - **FaceOverlay** (`photoModule/FaceOverlay.vue`) - Absolutely-positioned bounding boxes over the photo detail view; opens `FaceAssignmentModal` on click of unknown faces
+    - **FaceOverlay** (v8-only, `resources/js/v8/components/gallery/photoModule/FaceOverlay.vue`) - Absolutely-positioned bounding boxes over the photo detail view; opens `FaceAssignmentModal` on click of unknown faces
   - Forms, modals, drawers, settings components
-    - **FaceAssignmentModal** - Assign an unknown face to an existing or new Person; shows suggestions ranked by confidence
+    - **FaceAssignmentModal** (v8-only, `resources/js/v8/components/modals/faceRecog/`) - Assign an unknown face to an existing or new Person; shows suggestions ranked by confidence
     - **FaceQuickNaming** (`resources/js/v8/views/face-recog/FaceQuickNaming.vue`, Feature 093) - Keyboard-first naming view at `/people/quick-naming`; state in `v8/composables/useQuickNamingSession.ts` (optimistic actions, per-face request chains, pending-person reuse), pure rules in `v8/utils/quickNaming.ts` (`rankMatches`, `resolveSuggestion`, `decideKey`), name box `v8/components/forms/people/QuickNamingInput.vue`; images through `services/face-quick-naming-service.ts` (axios blob, `X-Mac` added by `config/axios-config.ts`)
     - **SelfieClaimModal** (v8-only, `resources/js/v8/components/modals/faceRecog/`, opened from `v8/components/forms/profile/ClaimBySelfie.vue`) - Upload or take a selfie to match and claim a Person profile (links Person ↔ User); the front camera comes from `v8/composables/useCamera.ts`, shared with `CameraCapture`
   - Maintenance components
-    - **MaintenanceBulkScanFaces** - Card to trigger a bulk scan of all unscanned photos
+    - **MaintenanceBulkScanFaces** (v8-only, `resources/js/v8/components/maintenance/`) - Card to trigger a bulk scan of all unscanned photos
 - **Views** (`resources/js/v7/views/`) - Page-level Vue components (Nuxt UI twins at `resources/js/v8/views/`, Feature 049)
   - Gallery views: Albums, Album, Favourites, Flow, Frame, Map, Search
   - Admin views (`resources/js/v7/views/admin/`): AdminDashboard, Settings, Users, UserGroups, Purchasables, ContactMessages, Webhooks, Moderation, Maintenance, Jobs (v8 adds NsfwFindings, Feature 089)
   - Diagnostics remains at top-level (`views/Diagnostics.vue`)
-  - People views: **People** (`/people`) — paginated PersonCard grid; **PersonDetail** (`/people/:personId`) — photos grid with edit/delete/merge actions
+  - People views (v8-only, `resources/js/v8/views/face-recog/`; v7 has no People or face UI and its People routes render `Placeholder.vue`): **People** (`/people`) — paginated PersonCard grid; **PersonDetail** (`/people/:personId`) — photos grid with edit/delete/merge actions
   - **AdminSetupPage** (`/setup-admin`, v8-only, Feature 051) — first-admin creation form shown instead of the legacy Blade `install/admin` page when `features.v8` is active (was `nuxt_ui` before Feature 109) and no admin user exists yet; posts to `POST /Admin::Setup`, then navigates to `gallery` on success. Registered in the shared `router/paths.ts` manifest; v7's `componentByName` lookup falls back to a new `Placeholder.vue` for this and any other unmapped route name.
 - **Composables** (`resources/js/composables/`) - Reusable composition functions
   - Album, photo, search, selection, context menu composables
@@ -547,6 +547,7 @@ Key modules:
 - **Controller**: `NsfwDetectionController` (callback + bulk scan), `NsfwConfigController` (config proxy), `NsfwFindingsController` (findings review, Feature 089)
 - **Pipe**: `AutoScanNsfwOnUpload` (upload pipeline integration)
 - **Model**: `NsfwDetection` (detection audit log)
+- **Frontend**: v8 only (NSFW config page, bulk scan card, Moderation NSFW column, detection overlay). v7 has no AI Vision UI at all, neither NSFW nor People.
 
 ## Cross-Module Contracts
 

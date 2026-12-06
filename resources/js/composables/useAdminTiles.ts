@@ -23,7 +23,7 @@ export type AdminTile = {
 };
 
 export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: GlobalRightsStore): AdminTile[] {
-	const { clockwork_url, is_face_recognition_enabled } = storeToRefs(lycheeStore);
+	const { clockwork_url } = storeToRefs(lycheeStore);
 	const { rights } = storeToRefs(globalRightsStore);
 
 	return [
@@ -107,24 +107,6 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			to: "/admin/webhooks",
 			isExternal: false,
 			visible: computed(() => rights.value?.modules.is_mod_webhook_enabled ?? false),
-		},
-		{
-			key: "faces",
-			group: "extensions",
-			label: "maintenance.face_quality.title",
-			icon: "pi pi-face-smile",
-			to: "/admin/maintenance/faces",
-			isExternal: false,
-			visible: computed(() => (rights.value?.settings.can_edit ?? false) && (is_face_recognition_enabled.value ?? false)),
-		},
-		{
-			key: "nsfw-config",
-			group: "extensions",
-			label: "admin-dashboard.nsfw_config.title",
-			icon: "pi pi-eye",
-			to: "/admin/nsfw-config",
-			isExternal: false,
-			visible: computed(() => (rights.value?.settings.can_edit ?? false) && (rights.value?.modules.is_nsfw_classifier_enabled ?? false)),
 		},
 		{
 			key: "bulk-album-edit",

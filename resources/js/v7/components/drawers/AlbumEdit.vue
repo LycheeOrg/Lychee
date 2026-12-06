@@ -127,7 +127,10 @@ const canTransfer = computed(() => albumStore.config?.is_base_album && numUsers.
 const canDelete = computed(() => albumStore.config?.is_base_album && albumStore.rights?.can_delete);
 const canManagePurchase = computed(() => albumStore.config?.is_model_album && albumStore.rights?.can_make_purchasable);
 // An owner with the share right but no edit right sees visibility, sharing and transfer only (Feature 118, FR-118-06).
-const canEditProperties = computed(() => albumStore.config?.is_base_album === true && albumStore.rights?.can_edit === true);
+// v7 has no People feature: a person album opened by URL gets no properties form (it would save as a tag album).
+const canEditProperties = computed(
+	() => albumStore.config?.is_base_album === true && albumStore.rights?.can_edit === true && albumStore.personAlbum === undefined,
+);
 // The protection policy is a sharing decision: the same rule as transfer.
 const canChangeVisibility = computed(() => albumStore.rights?.can_transfer ?? false);
 const hasAboutTab = computed(() => canEditProperties.value || canChangeVisibility.value);

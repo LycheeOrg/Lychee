@@ -70,12 +70,12 @@ const isTouchDev = isTouchDevice();
 // Config-driven: is the overlay feature enabled at all?
 const overlayEnabled = computed(() => rights.value?.modules.is_face_overlay_enabled ?? true);
 
-// Visibility toggle (P key) — stored in lycheeStore for persistence
+// Visibility toggle (Shift+F) — stored in lycheeStore for persistence
 const isVisible = computed(() => lycheeStore.is_face_overlay_visible);
 
-// P key toggles overlay visibility
+// Shift+F toggles overlay visibility (plain F is full screen)
 definePanelShortcuts({
-	p: () => (lycheeStore.is_face_overlay_visible = !lycheeStore.is_face_overlay_visible),
+	shift_f: () => (lycheeStore.is_face_overlay_visible = !lycheeStore.is_face_overlay_visible),
 });
 
 // CTRL+click dismiss mode — desktop only

@@ -15,7 +15,7 @@ All shortcuts are ignored while the focus is inside an `input`, `textarea` or `s
 | `Esc` | While a modal is open the modal closes and the view below ignores every key. Otherwise: clear the selection if there is one, then blur the focused field, then go back |
 | `Enter` | Confirm the current dialog or input |
 | `F` | Toggle full screen |
-| `H` | Toggle sensitive albums (cycles the NSFW blur overlay when a photo is open) |
+| `H` | Toggle sensitive albums (cycles the NSFW blur overlay when a photo is open, v8 only) |
 | `L` | Open the login dialog |
 | `K` | Open passkey login (root albums view only) |
 | `Mod` + `V` | Paste an image or video from the clipboard into the upload dialog |
@@ -55,7 +55,7 @@ All shortcuts are ignored while the focus is inside an `input`, `textarea` or `s
 | `Space` | Start or stop the slideshow |
 | `I` | Show or hide the details panel |
 | `O` | Cycle the overlay mode (EXIF, description, none) |
-| `P` | Toggle the face overlay |
+| `Shift` + `F` | Toggle the face overlay (v8 only) |
 | `E` | Edit the photo information |
 | `S` | Highlight the photo (star) |
 | `M` | Move the photo |
@@ -63,7 +63,7 @@ All shortcuts are ignored while the focus is inside an `input`, `textarea` or `s
 | `0` to `5` | Set the rating from 0 to 5 stars (album view) |
 | `Esc` | Stop the slideshow, then close the details, then close the photo |
 
-## Face recognition
+## Face recognition (v8 only)
 
 | Key | Action | Where |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Tous les raccourcis sont ignorés quand le focus est dans un `input`, un `textar
 | `Esc` | Quand une fenêtre est ouverte, elle se ferme et la vue en dessous ignore toutes les touches. Sinon : vider la sélection s'il y en a une, puis retirer le focus du champ, puis revenir en arrière |
 | `Enter` | Valider la fenêtre ou le champ courant |
 | `F` | Basculer en plein écran |
-| `H` | Afficher ou masquer les albums sensibles (fait défiler le flou NSFW quand une photo est ouverte) |
+| `H` | Afficher ou masquer les albums sensibles (fait défiler le flou NSFW quand une photo est ouverte, v8 uniquement) |
 | `L` | Ouvrir la fenêtre de connexion |
 | `K` | Ouvrir la connexion par passkey (vue racine des albums uniquement) |
 | `Mod` + `V` | Coller une image ou une vidéo du presse-papier dans la fenêtre de téléversement |
@@ -158,7 +158,7 @@ Tous les raccourcis sont ignorés quand le focus est dans un `input`, un `textar
 | `Space` | Démarrer ou arrêter le diaporama |
 | `I` | Afficher ou masquer le panneau d'informations |
 | `O` | Changer le mode d'affichage de la surimpression (EXIF, description, aucune) |
-| `P` | Afficher ou masquer la surimpression des visages |
+| `Shift` + `F` | Afficher ou masquer la surimpression des visages (v8 uniquement) |
 | `E` | Modifier les informations de la photo |
 | `S` | Mettre la photo en avant (étoile) |
 | `M` | Déplacer la photo |
@@ -166,7 +166,7 @@ Tous les raccourcis sont ignorés quand le focus est dans un `input`, un `textar
 | `0` à `5` | Attribuer une note de 0 à 5 étoiles (vue album) |
 | `Esc` | Arrêter le diaporama, puis fermer les détails, puis fermer la photo |
 
-## Reconnaissance faciale
+## Reconnaissance faciale (v8 uniquement)
 
 | Touche | Action | Où |
 | --- | --- | --- |
