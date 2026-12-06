@@ -39,6 +39,8 @@ return [
         'upload' => 'Concede il caricamento',
         'edit' => 'Concede la modifica',
         'move' => 'Concede lo spostamento, la copia e l\'unione',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Concede l\'eliminazione',
     ],
 ];

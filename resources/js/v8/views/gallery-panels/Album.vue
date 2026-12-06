@@ -136,6 +136,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useDebounceFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
+import { useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
 import { useSelection } from "@/composables/selections/selections";
 import RenameDialog from "@/v8/components/forms/gallery-dialogs/RenameDialog.vue";
 import AlbumMergeDialog from "@/v8/components/forms/gallery-dialogs/AlbumMergeDialog.vue";
@@ -324,11 +325,17 @@ function toggleSlideShow() {
 	router.push({ name: albumRoutes().album, params: { albumId: albumStore.album.id, photoId: photosStore.photos[0].id } });
 }
 
-const { selectedPhoto, selectedAlbum, selectedPhotosIds, selectedAlbumsIds, selectEverything, unselect, pruneSelection, hasSelection } = useSelection(
-	photosStore,
-	albumsStore,
-	togglableStore,
-);
+const {
+	selectedPhoto,
+	selectedPhotos,
+	selectedAlbum,
+	selectedPhotosIds,
+	selectedAlbumsIds,
+	selectEverything,
+	unselect,
+	pruneSelection,
+	hasSelection,
+} = useSelection(photosStore, albumsStore, togglableStore);
 
 /**
  * Refresh after an operation which leaves the photos of this album where they
@@ -404,6 +411,10 @@ function openSearch() {
 	router.push({ name: "search", params: { albumId: albumStore.album.id } });
 }
 
+// Feature 129, FR-129-12: culling keys; `6`–`9` by physical key.
+const { setCullStatus } = useCulling();
+useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined ? [photoStore.photo] : selectedPhotos.value));
+
 // Feature 071 (FR-071-07): keyboard counterpart of the header's date scrubber toggle.
 const { isAvailable: isDateScrubberAvailable, toggleHidden: toggleDateScrubberHidden } = useAlbumDateScrubberState();
 
@@ -418,7 +429,14 @@ definePanelShortcuts({
 	f: () => togglableStore.toggleFullScreen(),
 	" ": () => (photoStore.isLoaded ? is_slideshow_enabled.value && slideshow() : unselect()),
 	n: () => !photoStore.isLoaded && (is_create_album_visible.value = true),
-	u: () => !photoStore.isLoaded && (is_upload_visible.value = true),
+	// Feature 129, FR-129-12: in the photo view `u` clears pick/reject; in the grid it stays upload.
+	u: () => (photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], null) : (is_upload_visible.value = true)),
+	p: () =>
+		photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], "picked") : hasSelection() && setCullStatus(selectedPhotosIds.value, "picked"),
+	x: () =>
+		photoStore.isLoaded
+			? setCullStatus([photoStore.photo!.id], "rejected")
+			: hasSelection() && setCullStatus(selectedPhotosIds.value, "rejected"),
 	i: () => (photoStore.isLoaded ? toggleDetails() : toggleEdit()),
 	l: () => !photoStore.isLoaded && !userStore.isLoggedIn && (is_login_open.value = true),
 	"/": () => !photoStore.isLoaded && albumStore.config?.is_search_accessible && openSearch(),

@@ -39,6 +39,8 @@ return [
         'upload' => 'Uděluje nahrávání',
         'edit' => 'Uděluje úpravy',
         'move' => 'Uděluje přesun, kopírování a slučování',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Uděluje mazání',
     ],
 ];

@@ -226,12 +226,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vp run typecheck`
 
 ### I17 – v8 culling actions and keys
-- [ ] T-129-32 – Dock, context menu, badges, keys (FR-129-12, FR-129-13, S-129-14, S-129-15).  
+- [x] T-129-32 – Dock, context menu, badges, keys (FR-129-12, FR-129-13, S-129-14, S-129-15).  
   _Intent:_ Vitest first (key handlers: `p`/`x` set, colour toggle rule on a selection; `adaptPhotoTile` badges; `canInteractPhoto` and Dock visibility for `can_highlight`/`can_cull`-only users, S-129-29); context-menu entries Pick, Reject, Clear pick/reject, Label ▸ colours and None; then `photo-service.ts` calls, Dock buttons, context-menu entries, thumbnail dot/✓/dimmed ✕, keys in `Album.vue` (photo and grid; digits matched on `Digit6`…`Digit9`/`Numpad6`…`Numpad9`), keybindings help rows; Pro and right gating.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/adaptPhotoTile.test.ts resources/js/tests/v8/composables/contextMenus`  
   - `vp check --fix <changed paths>`  
-  - `vp run typecheck`
+  - `vp run typecheck`  
+  _Notes:_ the culling rule, keys, context-menu entries and `canInteractPhoto` cases live in `resources/js/tests/v8/composables/photo/culling.test.ts` (8 cases), the tile fields in `adaptPhotoTile.test.ts`; full `vp test` 580/580. The `lang/*/{gallery,dialogs,sharing}.php` strings for I17–I19 land with this commit (T-129-35 stays open until I19 uses them all).
 
 ### I18 – v8 filters and show-rejected
 - [ ] T-129-33 – Filter bar (FR-129-11, FR-129-18, S-129-10, S-129-24, UI-129-01, UI-129-02, UI-129-07).  

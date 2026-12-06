@@ -39,6 +39,8 @@ return [
         'upload' => 'Cấp quyền tải lên',
         'edit' => 'Cấp quyền chỉnh sửa',
         'move' => 'Cấp quyền di chuyển, sao chép và hợp nhất',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Cấp quyền xóa',
     ],
 ];

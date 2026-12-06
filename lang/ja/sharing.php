@@ -39,6 +39,8 @@ return [
         'upload' => 'アップロードを許可',
         'edit' => '編集を許可',
         'move' => '移動、コピー、統合を許可',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => '削除を許可',
     ],
 ];

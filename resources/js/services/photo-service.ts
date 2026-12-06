@@ -55,6 +55,16 @@ const PhotoService = {
 		return axios.delete(`${Constants.getApiUrl()}Photo`, { data: { photo_ids: photo_ids, from_id: from_id } });
 	},
 
+	/** Pick, reject or clear (null) photos in one regular album (Feature 129, FR-129-02, Pro). */
+	cull(album_id: string, photo_ids: string[], cull_status: App.Enum.CullStatus | null): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Photo::cull`, { album_id: album_id, photo_ids: photo_ids, cull_status: cull_status });
+	},
+
+	/** Colour-label or clear (null) photos in one regular album (Feature 129, FR-129-03, Pro). */
+	colourLabel(album_id: string, photo_ids: string[], colour_label: App.Enum.ColourLabel | null): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Photo::colourLabel`, { album_id: album_id, photo_ids: photo_ids, colour_label: colour_label });
+	},
+
 	/** Highlight in one regular album (Feature 129, FR-129-01). */
 	highlight(album_id: string, photo_ids: string[], is_highlighted: boolean): Promise<AxiosResponse> {
 		return axios.post(`${Constants.getApiUrl()}Photo::highlight`, { album_id: album_id, photo_ids: photo_ids, is_highlighted: is_highlighted });

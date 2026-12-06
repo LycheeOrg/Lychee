@@ -25,7 +25,8 @@
 					@click="photoStore.live_photo_controls?.toggle()"
 				/>
 			</UTooltip>
-			<template v-if="props.canEdit">
+			<!-- Feature 129, FR-129-12: highlight and culling for whoever holds the right, editor or not. -->
+			<template v-if="props.canHighlight">
 				<UTooltip v-if="photoStore.photo.is_highlighted" :text="$t('gallery.photo.actions.unhighlight')">
 					<DockButton
 						:pi="`lucide:flag ${FILL_OVERRIDE_CLASS}`"
@@ -42,6 +43,41 @@
 						@click="emits('toggleHighlight')"
 					/>
 				</UTooltip>
+			</template>
+			<template v-if="props.canCull">
+				<UTooltip :text="$t('gallery.menus.pick')">
+					<DockButton
+						pi="lucide:check"
+						:aria-label="$t('gallery.menus.pick')"
+						:aria-pressed="photoStore.photo.cull_status === 'picked'"
+						:class="photoStore.photo.cull_status === 'picked' ? 'text-green-500' : 'text-white lg:hover:text-green-500'"
+						@click="emits('setCullStatus', photoStore.photo.cull_status === 'picked' ? null : 'picked')"
+					/>
+				</UTooltip>
+				<UTooltip :text="$t('gallery.menus.reject')">
+					<DockButton
+						pi="lucide:x"
+						:aria-label="$t('gallery.menus.reject')"
+						:aria-pressed="photoStore.photo.cull_status === 'rejected'"
+						:class="photoStore.photo.cull_status === 'rejected' ? 'text-red-500' : 'text-white lg:hover:text-red-500'"
+						@click="emits('setCullStatus', photoStore.photo.cull_status === 'rejected' ? null : 'rejected')"
+					/>
+				</UTooltip>
+				<UTooltip v-for="colour in COLOUR_LABELS" :key="colour" :text="$t(`gallery.menus.label_${colour}`)">
+					<button
+						type="button"
+						class="inline-block w-4 h-4 mx-1 align-middle rounded-full pointer-events-auto cursor-pointer"
+						:class="[
+							COLOUR_LABEL_BG[colour],
+							photoStore.photo.colour_label === colour ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100',
+						]"
+						:aria-label="$t(`gallery.menus.label_${colour}`)"
+						:aria-pressed="photoStore.photo.colour_label === colour"
+						@click="emits('setColourLabel', photoStore.photo.colour_label === colour ? null : colour)"
+					/>
+				</UTooltip>
+			</template>
+			<template v-if="props.canEdit">
 				<UTooltip v-if="!isTimeline" :text="$t('gallery.photo.actions.set_album_header')">
 					<DockButton
 						pi="lucide:image"
@@ -118,6 +154,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 import { needSizeVariantsWatermark } from "@/utils/watermarkHelpers";
+import { COLOUR_LABELS, COLOUR_LABEL_BG } from "@/v8/composables/photo/culling";
 
 const toast = useAppToast();
 const lycheeStore = useLycheeStateStore();
@@ -182,6 +219,10 @@ const props = defineProps<{
 	canEdit: boolean;
 	/** Delete button shown (Feature 119: hidden where the server would refuse a photo delete). */
 	canDelete: boolean;
+	/** Highlight button (Feature 129: the album's `can_highlight`, regular albums only). */
+	canHighlight?: boolean;
+	/** Pick/reject and colour buttons (Feature 129: the album's `can_cull`, Pro). */
+	canCull?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -191,6 +232,8 @@ const emits = defineEmits<{
 	rotatePhotoCW: [];
 	toggleMove: [];
 	toggleDelete: [];
+	setCullStatus: [cull_status: App.Enum.CullStatus | null];
+	setColourLabel: [colour_label: App.Enum.ColourLabel | null];
 }>();
 
 const route = useRoute();

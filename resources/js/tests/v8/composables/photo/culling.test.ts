@@ -1,0 +1,157 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { createPinia, setActivePinia } from "pinia";
+import { defineComponent, h, ref } from "vue";
+import { mount } from "@vue/test-utils";
+
+const { cull, colourLabel } = vi.hoisted(() => ({
+	cull: vi.fn(() => Promise.resolve({})),
+	colourLabel: vi.fn(() => Promise.resolve({})),
+}));
+
+vi.mock("@/services/photo-service", () => ({ default: { cull, colourLabel } }));
+vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } }));
+vi.mock("vue-router", () => ({ useRouter: () => ({ currentRoute: { value: { name: "gallery", params: {} } }, resolve: vi.fn() }) }));
+vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: { value: undefined } }) }));
+
+import { useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
+import { useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/v8/composables/contextMenus/contextMenu";
+import { useAlbumStore } from "@/stores/AlbumState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
+import { usePhotosStore } from "@/stores/PhotosState";
+import { useAlbumActions } from "@/composables/album/albumActions";
+
+type Photo = App.Http.Resources.Models.PhotoResource;
+
+function photo(id: string, colour: App.Enum.ColourLabel | null = null): Photo {
+	return { id, is_highlighted: false, cull_status: null, colour_label: colour, is_validated: true } as unknown as Photo;
+}
+
+function regularAlbum(rights: Partial<App.Http.Resources.Rights.AlbumRightsResource>) {
+	useAlbumStore().modelAlbum = { id: "a1", rights } as unknown as App.Http.Resources.Models.HeadAlbumResource;
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+beforeEach(() => {
+	setActivePinia(createPinia());
+	cull.mockClear();
+	colourLabel.mockClear();
+	useLycheeStateStore().is_pro_enabled = true;
+});
+
+describe("useCulling (Feature 129, FR-129-12)", () => {
+	it("picks in the open regular album and updates the stores", async () => {
+		regularAlbum({ can_cull: true });
+		const p = photo("p1");
+		usePhotosStore().photos = [p];
+
+		useCulling().setCullStatus(["p1"], "picked");
+		await flush();
+
+		expect(cull).toHaveBeenCalledWith("a1", ["p1"], "picked");
+		expect(usePhotosStore().photos[0].cull_status).toBe("picked");
+	});
+
+	it("does nothing without the cull right or without Pro", () => {
+		regularAlbum({ can_cull: false });
+		useCulling().setCullStatus(["p1"], "picked");
+
+		regularAlbum({ can_cull: true });
+		useLycheeStateStore().is_pro_enabled = false;
+		useCulling().setColourLabel(["p1"], "red");
+
+		expect(cull).not.toHaveBeenCalled();
+		expect(colourLabel).not.toHaveBeenCalled();
+	});
+
+	it("colour key: sets on all when one lacks it, clears when all have it (S-129-15)", () => {
+		regularAlbum({ can_cull: true });
+		const { toggleColourLabel } = useCulling();
+
+		toggleColourLabel([photo("p1", "green"), photo("p2"), photo("p3")], "green");
+		expect(colourLabel).toHaveBeenLastCalledWith("a1", ["p1", "p2", "p3"], "green");
+
+		toggleColourLabel([photo("p1", "green"), photo("p2", "green")], "green");
+		expect(colourLabel).toHaveBeenLastCalledWith("a1", ["p1", "p2"], null);
+	});
+});
+
+describe("colour keys by physical key (FR-129-12)", () => {
+	function mountKeys(targets: Photo[]) {
+		return mount(
+			defineComponent({
+				setup() {
+					useColourLabelKeys(() => targets);
+					return () => h("div", [h("input", { id: "field" })]);
+				},
+			}),
+			{ attachTo: document.body },
+		);
+	}
+
+	it("labels on Digit8 whatever the layout produces as key", () => {
+		regularAlbum({ can_cull: true });
+		const wrapper = mountKeys([photo("p1")]);
+
+		window.dispatchEvent(new KeyboardEvent("keydown", { code: "Digit8", key: "_" }));
+
+		expect(colourLabel).toHaveBeenCalledWith("a1", ["p1"], "green");
+		wrapper.unmount();
+	});
+
+	it("ignores keys typed in an input and with modifiers", () => {
+		regularAlbum({ can_cull: true });
+		const wrapper = mountKeys([photo("p1")]);
+
+		wrapper.find("#field").element.dispatchEvent(new KeyboardEvent("keydown", { code: "Digit6", key: "6", bubbles: true }));
+		window.dispatchEvent(new KeyboardEvent("keydown", { code: "Digit6", key: "6", ctrlKey: true }));
+
+		expect(colourLabel).not.toHaveBeenCalled();
+		wrapper.unmount();
+	});
+});
+
+describe("culling entries of the context menu (FR-129-12)", () => {
+	function labels(callbacks: Partial<PhotoCallbacks>, canCull: boolean): string[] {
+		const p = photo("p1");
+		const { Menu } = useContextMenu(
+			{
+				album: ref({ id: "a1", rights: { can_cull: canCull, can_highlight: false } }) as never,
+				selectedPhoto: ref(p),
+				selectedPhotos: ref([p]),
+				selectedPhotosIds: ref([p.id]),
+			},
+			callbacks as PhotoCallbacks,
+			{} as AlbumCallbacks,
+		);
+		return Menu.value.map((item) => item.label ?? "divider");
+	}
+
+	const callbacks = { setCullStatus: vi.fn(), setColourLabel: vi.fn() };
+
+	it("offers pick, reject and the colours with the cull right on Pro", () => {
+		expect(labels(callbacks, true)).toEqual(
+			expect.arrayContaining(["gallery.menus.pick", "gallery.menus.reject", "gallery.menus.label_green", "gallery.menus.clear_label"]),
+		);
+	});
+
+	it("offers none without the right, without Pro or where the view wires none", () => {
+		expect(labels(callbacks, false)).not.toContain("gallery.menus.pick");
+		expect(labels({}, true)).not.toContain("gallery.menus.pick");
+		useLycheeStateStore().is_pro_enabled = false;
+		expect(labels(callbacks, true)).not.toContain("gallery.menus.pick");
+	});
+});
+
+describe("photo selection for highlight and cull holders (FR-129-12, S-129-29)", () => {
+	it("lets a cull-only user select photos", () => {
+		regularAlbum({ can_cull: true, can_download: false, can_edit: false });
+		expect(useAlbumActions().canInteractPhoto()).toBe(true);
+	});
+});

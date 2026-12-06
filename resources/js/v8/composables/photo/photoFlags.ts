@@ -22,10 +22,18 @@ export function usePhotoFlags(photo: Ref<App.Http.Resources.Models.PhotoResource
 
 	const showValidatedFlag = computed(() => is_validated_flag_enabled.value && !photo.value.is_validated);
 
+	// Feature 129, FR-129-13: the fields only come for curators on Pro.
+	const colourLabel = computed<App.Enum.ColourLabel | null>(() => (lycheeStore.is_pro_enabled ? (photo.value.colour_label ?? null) : null));
+	const isPicked = computed(() => lycheeStore.is_pro_enabled && photo.value.cull_status === "picked");
+	const isRejected = computed(() => lycheeStore.is_pro_enabled && photo.value.cull_status === "rejected");
+
 	return {
 		showHighlightedFlag,
 		showCoverIdFlag,
 		showHeaderIdFlag,
 		showValidatedFlag,
+		colourLabel,
+		isPicked,
+		isRejected,
 	};
 }

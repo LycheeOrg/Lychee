@@ -39,6 +39,8 @@ return [
         'upload' => 'Παρέχει δικαίωμα μεταφόρτωσης',
         'edit' => 'Παρέχει δικαίωμα επεξεργασίας',
         'move' => 'Παρέχει δικαίωμα μετακίνησης, αντιγραφής και συγχώνευσης',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Παρέχει δικαίωμα διαγραφής',
     ],
 ];

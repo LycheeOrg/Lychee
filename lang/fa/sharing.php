@@ -39,6 +39,8 @@ return [
         'upload' => 'دسترسی بارگذاری را می‌دهد',
         'edit' => 'دسترسی ویرایش را می‌دهد',
         'move' => 'اجازه جابه‌جایی، کپی و ادغام',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'دسترسی حذف را می‌دهد',
     ],
 ];

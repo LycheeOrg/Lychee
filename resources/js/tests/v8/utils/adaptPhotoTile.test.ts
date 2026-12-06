@@ -135,3 +135,20 @@ describe("linkNeighbours (FR-103-03, S-103-11)", () => {
 		]);
 	});
 });
+
+describe("adaptPhotoTile culling fields (Feature 129, FR-129-12)", () => {
+	it("carries the album row values when the server sends them to curators", () => {
+		const r = { ...ratios(), cull_statuses: ["picked", null, "rejected"], colour_labels: [null, "blue", null] } as AdaptablePhotoTierTwo;
+
+		expect(adaptPhotoTile(0, r, "album", FORMATS)).toMatchObject({ cull_status: "picked", colour_label: null });
+		expect(adaptPhotoTile(1, r, "album", FORMATS)).toMatchObject({ cull_status: null, colour_label: "blue" });
+		expect(adaptPhotoTile(2, r, "album", FORMATS)).toMatchObject({ cull_status: "rejected", colour_label: null });
+	});
+
+	it("leaves the fields out for everyone else", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+
+		expect("cull_status" in tile).toBe(false);
+		expect("colour_label" in tile).toBe(false);
+	});
+});

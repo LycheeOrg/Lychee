@@ -59,6 +59,10 @@
 							v-if="isDockShown"
 							:can-edit="canEditCurrentPhoto"
 							:can-delete="props.canDelete !== false"
+							:can-highlight="canHighlightCurrentPhoto"
+							:can-cull="canCull"
+							@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
+							@set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)"
 							@toggle-highlight="emits('toggleHighlight')"
 							@set-album-header="emits('setAlbumHeader')"
 							@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
@@ -74,6 +78,7 @@
 	</UModal>
 </template>
 <script setup lang="ts">
+import { useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
@@ -132,10 +137,14 @@ const canEditCurrentPhoto = computed(() => {
 	return true;
 });
 
-/** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06). */
+// Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
+const { canCull, setCullStatus, setColourLabel } = useCulling();
+const canHighlightCurrentPhoto = computed(() => albumStore.modelAlbum !== undefined && (albumStore.rights?.can_highlight ?? false));
+
+/** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons. */
 const isDockShown = computed(
 	() =>
-		(canEditCurrentPhoto.value || photoStore.live_photo_controls !== undefined) &&
+		(canEditCurrentPhoto.value || canHighlightCurrentPhoto.value || canCull.value || photoStore.live_photo_controls !== undefined) &&
 		!is_photo_edit_open.value &&
 		!photoStore.is_zoomed &&
 		photoStore.imageViewMode !== ImageViewMode.Pdf,

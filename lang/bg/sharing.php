@@ -40,6 +40,8 @@ return [
         'upload' => 'Дава право за качване',
         'edit' => 'Дава право за редактиране',
         'move' => 'Разрешава преместване, копиране и сливане',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Дава право за изтриване',
     ],
 ];

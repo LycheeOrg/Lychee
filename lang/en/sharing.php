@@ -39,6 +39,8 @@ return [
         'upload' => 'Grants upload',
         'edit' => 'Grants edit',
         'move' => 'Grants move, copy and merge',
+        'highlight' => 'Grants highlight',
+        'cull' => 'Grants pick, reject and colour labels',
         'delete' => 'Grants delete',
     ],
 ];

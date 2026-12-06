@@ -5,6 +5,7 @@ import { useUserStore } from "@/stores/UserState";
 import { computed, Ref, ref } from "vue";
 import { useRouter } from "vue-router";
 import { albumHref, openInNewTab } from "@/composables/album/openAlbumInNewTab";
+import { COLOUR_LABELS } from "@/v8/composables/photo/culling";
 
 export type Selectors = {
 	config?: Ref<App.Http.Resources.GalleryConfigs.AlbumConfig | undefined>;
@@ -29,6 +30,9 @@ export type PhotoCallbacks = {
 	/** Only where the view is a regular album (Feature 129, FR-129-09). */
 	star?: () => void;
 	unstar?: () => void;
+	/** Pick/reject and colour labels of the selection (Feature 129, FR-129-12); only in a regular album. */
+	setCullStatus?: (cull_status: App.Enum.CullStatus | null) => void;
+	setColourLabel?: (colour_label: App.Enum.ColourLabel | null) => void;
 	setAsCover: () => void;
 	setAsHeader: () => void;
 	toggleTag: () => void;
@@ -62,6 +66,26 @@ type MenuItem = {
 	access?: boolean;
 	callback?: () => void;
 };
+
+/**
+ * Feature 129, FR-129-12: Pick, Reject, Clear and the colour labels, on Pro,
+ * where the view wires them and the album grants the cull right.
+ */
+function cullingItems(photoCallbacks: PhotoCallbacks, canCull: boolean): MenuItem[] {
+	const access = canCull && photoCallbacks.setCullStatus !== undefined && photoCallbacks.setColourLabel !== undefined;
+	return [
+		{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.("picked"), access },
+		{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.("rejected"), access },
+		{ label: "gallery.menus.clear_cull", icon: "lucide:circle-off", callback: () => photoCallbacks.setCullStatus?.(null), access },
+		...COLOUR_LABELS.map((colour) => ({
+			label: `gallery.menus.label_${colour}`,
+			icon: "lucide:circle",
+			callback: () => photoCallbacks.setColourLabel?.(colour),
+			access,
+		})),
+		{ label: "gallery.menus.clear_label", icon: "lucide:circle-dashed", callback: () => photoCallbacks.setColourLabel?.(null), access },
+	];
+}
 
 /** Whether at least one entry survives the `access` filter: gates the divider that precedes a group. */
 function hasAccessibleItem(items: MenuItem[]): boolean {
@@ -145,6 +169,8 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
+
+		menuItems.push(...cullingItems(photoCallbacks, useLycheeStateStore().is_pro_enabled && (selectors.album?.value?.rights.can_cull ?? false)));
 
 		if (
 			selectors.album !== undefined &&
@@ -277,6 +303,8 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
+
+		menuItems.push(...cullingItems(photoCallbacks, useLycheeStateStore().is_pro_enabled && (selectors.album?.value?.rights.can_cull ?? false)));
 
 		menuItems.push(
 			{

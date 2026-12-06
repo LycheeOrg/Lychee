@@ -153,6 +153,7 @@
 	</UMain>
 </template>
 <script setup lang="ts">
+import { useCulling } from "@/v8/composables/photo/culling";
 import { computed, ref, ComponentPublicInstance, provide } from "vue";
 import { MOTION_URL_LOADER } from "@/v8/composables/photo/motionUrlLoader";
 import AlbumThumbPanelVirtual from "@/v8/components/gallery/albumModule/Virtualized/AlbumThumbPanelVirtual.vue";
@@ -375,7 +376,10 @@ function toggleDownloadAlbumFromSelection() {
 	is_download_album_visible.value = true;
 }
 
+const { setCullStatus, setColourLabel } = useCulling();
 const photoCallbacks = {
+	setCullStatus: (status: App.Enum.CullStatus | null) => setCullStatus(selectedPhotosIds.value, status),
+	setColourLabel: (label: App.Enum.ColourLabel | null) => setColourLabel(selectedPhotosIds.value, label),
 	star: () => {
 		PhotoService.highlight(albumStore.album!.id, selectedPhotosIds.value, true);
 		// Update the photos in the store immediately to reflect the change
