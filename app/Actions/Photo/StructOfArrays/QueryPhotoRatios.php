@@ -263,7 +263,7 @@ class QueryPhotoRatios
 			}
 
 			if ($culling_on) {
-				$cull_statuses[] = CullStatus::tryFrom($row->cull_status ?? '');
+				$cull_statuses[] = CullStatus::from(intval($row->cull_status));
 				$colour_labels[] = ColourLabel::tryFrom($row->colour_label ?? '');
 			}
 		}

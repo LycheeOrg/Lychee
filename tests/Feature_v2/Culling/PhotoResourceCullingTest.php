@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\User;
@@ -42,7 +43,7 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		$this->photo1->albums()->attach($y->id);
 		// photo1: picked and green in album1, highlighted in album y only.
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
-			->update(['cull_status' => 'picked', 'colour_label' => 'green']);
+			->update(['cull_status' => CullStatus::PICKED->value, 'colour_label' => 'green']);
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $y->id)
 			->update(['is_highlighted' => true]);
 		DB::table('photos')->where('id', '=', $this->photo1->id)->update(['is_highlighted' => true]);
@@ -60,7 +61,7 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo1->id);
 		self::assertFalse($photo['is_highlighted']);
-		self::assertSame('picked', $photo['cull_status']);
+		self::assertSame(CullStatus::PICKED->value, $photo['cull_status']);
 		self::assertSame('green', $photo['colour_label']);
 	}
 
@@ -110,6 +111,6 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 		$response->assertJsonPath('is_highlighted', false);
-		$response->assertJsonPath('cull_status', 'picked');
+		$response->assertJsonPath('cull_status', CullStatus::PICKED->value);
 	}
 }

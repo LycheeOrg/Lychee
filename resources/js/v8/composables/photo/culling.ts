@@ -43,7 +43,7 @@ export function useCulling() {
 		AlbumService.clearCache(albumId.value);
 	}
 
-	function setCullStatus(photoIds: string[], cull_status: App.Enum.CullStatus | null) {
+	function setCullStatus(photoIds: string[], cull_status: App.Enum.CullStatus) {
 		if (!canCull.value || albumId.value === undefined || photoIds.length === 0) {
 			return;
 		}

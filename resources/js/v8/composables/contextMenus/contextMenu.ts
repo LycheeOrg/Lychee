@@ -6,6 +6,7 @@ import { computed, Ref, ref } from "vue";
 import { useRouter } from "vue-router";
 import { albumHref, openInNewTab } from "@/composables/album/openAlbumInNewTab";
 import { COLOUR_LABELS } from "@/v8/composables/photo/culling";
+import { CullStatus } from "@/utils/cullStatus";
 
 export type Selectors = {
 	config?: Ref<App.Http.Resources.GalleryConfigs.AlbumConfig | undefined>;
@@ -31,7 +32,7 @@ export type PhotoCallbacks = {
 	star?: () => void;
 	unstar?: () => void;
 	/** Pick/reject and colour labels of the selection (Feature 129, FR-129-12); only in a regular album. */
-	setCullStatus?: (cull_status: App.Enum.CullStatus | null) => void;
+	setCullStatus?: (cull_status: App.Enum.CullStatus) => void;
 	setColourLabel?: (colour_label: App.Enum.ColourLabel | null) => void;
 	setAsCover: () => void;
 	setAsHeader: () => void;
@@ -74,9 +75,14 @@ type MenuItem = {
 function cullingItems(photoCallbacks: PhotoCallbacks, canCull: boolean): MenuItem[] {
 	const access = canCull && photoCallbacks.setCullStatus !== undefined && photoCallbacks.setColourLabel !== undefined;
 	return [
-		{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.("picked"), access },
-		{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.("rejected"), access },
-		{ label: "gallery.menus.clear_cull", icon: "lucide:circle-off", callback: () => photoCallbacks.setCullStatus?.(null), access },
+		{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.(CullStatus.PICKED), access },
+		{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.(CullStatus.REJECTED), access },
+		{
+			label: "gallery.menus.clear_cull",
+			icon: "lucide:circle-off",
+			callback: () => photoCallbacks.setCullStatus?.(CullStatus.UNFLAGGED),
+			access,
+		},
 		...COLOUR_LABELS.map((colour) => ({
 			label: `gallery.menus.label_${colour}`,
 			icon: "lucide:circle",

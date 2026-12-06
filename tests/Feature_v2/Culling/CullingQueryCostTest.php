@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Photo;
@@ -85,7 +86,7 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 	{
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->count($count)->owned_by($this->userMayUpload1)->in($album)->create();
-		DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'picked', 'colour_label' => 'red', 'is_highlighted' => true]);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::PICKED->value, 'colour_label' => 'red', 'is_highlighted' => true]);
 		if ($culler !== null) {
 			AccessPermission::factory()->for_user($culler)->for_album($album)->visible()->grants_full_photo()->create(['grants_cull' => true]);
 		}
@@ -97,7 +98,7 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 	{
 		$response = $this->getJsonWithData('Album::photos', ['album_id' => $album->id]);
 		$this->assertOk($response);
-		self::assertSame('picked', $response->json('photos.0.cull_status'));
+		self::assertSame(CullStatus::PICKED->value, $response->json('photos.0.cull_status'));
 	}
 
 	private function headOf(Album $album): void

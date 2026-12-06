@@ -55,8 +55,8 @@ const PhotoService = {
 		return axios.delete(`${Constants.getApiUrl()}Photo`, { data: { photo_ids: photo_ids, from_id: from_id } });
 	},
 
-	/** Pick, reject or clear (null) photos in one regular album (Feature 129, FR-129-02, Pro). */
-	cull(album_id: string, photo_ids: string[], cull_status: App.Enum.CullStatus | null): Promise<AxiosResponse> {
+	/** Pick (1), reject (-1) or clear (0) photos in one regular album (Feature 129, FR-129-02, Pro). */
+	cull(album_id: string, photo_ids: string[], cull_status: App.Enum.CullStatus): Promise<AxiosResponse> {
 		return axios.post(`${Constants.getApiUrl()}Photo::cull`, { album_id: album_id, photo_ids: photo_ids, cull_status: cull_status });
 	},
 

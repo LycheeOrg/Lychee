@@ -136,6 +136,7 @@ import { useLayoutStore } from "@/stores/LayoutState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotosStore, type ColourFilter, type CullFilter, type PhotoRatingFilter } from "@/stores/PhotosState";
+import { CullStatus } from "@/utils/cullStatus";
 import { storeToRefs } from "pinia";
 import { computed, ref, type Ref } from "vue";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
@@ -159,9 +160,9 @@ const COLOUR_FILTER_LABEL: Record<ColourFilter, string> = {
 	none: "gallery.filter.no_label",
 };
 const CULL_CHOICES: { value: CullFilter; icon: string; label: string }[] = [
-	{ value: "picked", icon: "lucide:check", label: "gallery.filter.picked" },
-	{ value: "rejected", icon: "lucide:x", label: "gallery.filter.rejected" },
-	{ value: "unflagged", icon: "lucide:minus", label: "gallery.filter.unflagged" },
+	{ value: CullStatus.PICKED, icon: "lucide:check", label: "gallery.filter.picked" },
+	{ value: CullStatus.REJECTED, icon: "lucide:x", label: "gallery.filter.rejected" },
+	{ value: CullStatus.UNFLAGGED, icon: "lucide:minus", label: "gallery.filter.unflagged" },
 ];
 
 /** Pro only; the values reach curators only, so `hasCullingValues` also gates on FR-129-08. */

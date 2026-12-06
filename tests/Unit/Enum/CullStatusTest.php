@@ -22,31 +22,32 @@ use App\Enum\CullStatus;
 use Tests\AbstractTestCase;
 
 /**
- * Unit tests for the CullStatus enum (Feature 129, FR-129-02, T-129-01).
+ * Unit tests for the CullStatus enum (Feature 129, FR-129-02, FR-129-17, T-129-01, T-129-45).
  */
 class CullStatusTest extends AbstractTestCase
 {
 	public function testValues(): void
 	{
-		$this->assertSame(['picked', 'rejected'], array_map(fn (CullStatus $s) => $s->value, CullStatus::cases()));
+		$this->assertSame([-1, 0, 1], array_map(fn (CullStatus $s) => $s->value, CullStatus::cases()));
+		$this->assertSame(['REJECTED', 'UNFLAGGED', 'PICKED'], array_map(fn (CullStatus $s) => $s->name, CullStatus::cases()));
 	}
 
 	public function testFromValue(): void
 	{
-		$this->assertSame(CullStatus::PICKED, CullStatus::from('picked'));
-		$this->assertSame(CullStatus::REJECTED, CullStatus::from('rejected'));
+		$this->assertSame(CullStatus::REJECTED, CullStatus::from(-1));
+		$this->assertSame(CullStatus::UNFLAGGED, CullStatus::from(0));
+		$this->assertSame(CullStatus::PICKED, CullStatus::from(1));
+		$this->assertNull(CullStatus::tryFrom(2));
 	}
 
-	public function testUnknownValueReturnsNull(): void
+	/**
+	 * `cull:` search tokens (FR-129-17): only the two words, not `unflagged`.
+	 */
+	public function testFromToken(): void
 	{
-		$this->assertNull(CullStatus::tryFrom('unflagged'));
-		$this->assertNull(CullStatus::tryFrom(''));
-	}
-
-	public function testValuesFitTheColumn(): void
-	{
-		foreach (CullStatus::cases() as $case) {
-			$this->assertLessThanOrEqual(8, strlen($case->value));
-		}
+		$this->assertSame(CullStatus::PICKED, CullStatus::fromToken('picked'));
+		$this->assertSame(CullStatus::REJECTED, CullStatus::fromToken('rejected'));
+		$this->assertNull(CullStatus::fromToken('unflagged'));
+		$this->assertNull(CullStatus::fromToken('1'));
 	}
 }

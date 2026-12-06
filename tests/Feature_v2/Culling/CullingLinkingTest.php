@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Photo;
@@ -34,8 +35,8 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class CullingLinkingTest extends BaseApiWithDataTest
 {
-	private const CULLED = ['is_highlighted' => true, 'cull_status' => 'picked', 'colour_label' => 'green'];
-	private const CLEAN = ['is_highlighted' => false, 'cull_status' => null, 'colour_label' => null];
+	private const CULLED = ['is_highlighted' => true, 'cull_status' => CullStatus::PICKED->value, 'colour_label' => 'green'];
+	private const CLEAN = ['is_highlighted' => false, 'cull_status' => CullStatus::UNFLAGGED->value, 'colour_label' => null];
 
 	public function testMoveCarriesTheValues(): void
 	{
@@ -54,7 +55,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 	{
 		$z = $this->album();
 		$this->photo1->albums()->attach($z->id);
-		$this->setRow($this->photo1, $z, ['is_highlighted' => false, 'cull_status' => 'rejected', 'colour_label' => 'red']);
+		$this->setRow($this->photo1, $z, ['is_highlighted' => false, 'cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'red']);
 		$this->setRow($this->photo1, $this->album1, self::CULLED);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::move', ['photo_ids' => [$this->photo1->id], 'from_id' => $this->album1->id, 'album_id' => $z->id]);
@@ -126,7 +127,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Photo::copy', ['photo_ids' => [$this->photo1->id], 'album_id' => $z->id, 'from_id' => $this->album1->id]);
 		$this->assertNoContent($response);
 
-		self::assertSame(['is_highlighted' => true, 'cull_status' => null, 'colour_label' => null], $this->row($this->photo1, $z));
+		self::assertSame(['is_highlighted' => true, 'cull_status' => CullStatus::UNFLAGGED->value, 'colour_label' => null], $this->row($this->photo1, $z));
 	}
 
 	public function testMergeCarriesTheValuesFirstOriginWins(): void
@@ -136,7 +137,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$second = $this->album();
 		$photo = Photo::factory()->owned_by($this->userMayUpload1)->create();
 		$photo->albums()->attach([$first->id, $second->id]);
-		$this->setRow($photo, $first, ['is_highlighted' => false, 'cull_status' => 'rejected', 'colour_label' => 'blue']);
+		$this->setRow($photo, $first, ['is_highlighted' => false, 'cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'blue']);
 		$this->setRow($photo, $second, self::CULLED);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::merge', ['album_id' => $target->id, 'album_ids' => [$second->id, $first->id]]);
@@ -188,7 +189,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 
 		$row = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $x->id)->where(PA::PHOTO_ID, '=', $photo_id)->first();
 		self::assertNotNull($row);
-		self::assertSame('picked', $row->cull_status);
+		self::assertSame(CullStatus::PICKED->value, (int) $row->cull_status);
 		self::assertSame('green', $row->colour_label);
 	}
 
@@ -208,7 +209,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * @param array{is_highlighted:bool,cull_status:string|null,colour_label:string|null} $values
+	 * @param array{is_highlighted:bool,cull_status:int,colour_label:string|null} $values
 	 */
 	private function setRow(Photo $photo, Album $album, array $values): void
 	{
@@ -221,7 +222,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * @return array{is_highlighted:bool,cull_status:string|null,colour_label:string|null}|null
+	 * @return array{is_highlighted:bool,cull_status:int,colour_label:string|null}|null
 	 */
 	private function row(Photo $photo, Album $album): ?array
 	{
@@ -229,7 +230,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 
 		return $row === null ? null : [
 			'is_highlighted' => (bool) $row->is_highlighted,
-			'cull_status' => $row->cull_status,
+			'cull_status' => (int) $row->cull_status,
 			'colour_label' => $row->colour_label,
 		];
 	}

@@ -19,6 +19,7 @@
 namespace Tests\Feature_v3\Search;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 		parent::setUp();
 		$this->requirePro();
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
-			->update(['colour_label' => 'red', 'cull_status' => 'picked']);
+			->update(['colour_label' => 'red', 'cull_status' => CullStatus::PICKED->value]);
 	}
 
 	public function tearDown(): void
@@ -88,6 +89,12 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 	public function testInvalidValueIsRefused(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
+		$this->assertUnprocessable($response);
+	}
+
+	public function testUnflaggedIsNotACullToken(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('cull:unflagged')]);
 		$this->assertUnprocessable($response);
 	}
 

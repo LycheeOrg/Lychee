@@ -12,6 +12,7 @@ import PhotoThumbPanelControl from "@/v8/components/gallery/albumModule/PhotoThu
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { usePhotosStore } from "@/stores/PhotosState";
+import { CullStatus } from "@/utils/cullStatus";
 
 /**
  * Every control of the photo panel toolbar (tag filter, highlight filter,
@@ -114,8 +115,8 @@ describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129
 		useLycheeStateStore().is_pro_enabled = true;
 		usePhotosStore().setPhotos(
 			[
-				{ id: "p", rating: null, colour_label: "red", cull_status: "picked" },
-				{ id: "x", rating: null, colour_label: null, cull_status: "rejected" },
+				{ id: "p", rating: null, colour_label: "red", cull_status: CullStatus.PICKED },
+				{ id: "x", rating: null, colour_label: null, cull_status: CullStatus.REJECTED },
 			] as unknown as App.Http.Resources.Models.PhotoResource[],
 			false,
 			1,

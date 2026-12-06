@@ -26,7 +26,7 @@ class SetCullStatus
 	/**
 	 * @param Collection<int,Photo> $photos photos linked into $album
 	 */
-	public function do(Collection $photos, Album $album, ?CullStatus $cull_status): void
+	public function do(Collection $photos, Album $album, CullStatus $cull_status): void
 	{
 		$photo_ids = $photos->map(fn (Photo $photo) => $photo->id)->values()->all();
 		$rows = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->whereIn(PA::PHOTO_ID, $photo_ids);
@@ -35,7 +35,7 @@ class SetCullStatus
 		// recomputes the album (and its ancestors).
 		$touches_rejected = $cull_status === CullStatus::REJECTED || (clone $rows)->where(PA::CULL_STATUS, '=', CullStatus::REJECTED->value)->exists();
 
-		$rows->update(['cull_status' => $cull_status?->value]);
+		$rows->update(['cull_status' => $cull_status->value]);
 
 		PhotoCullingChanged::dispatch($photo_ids, $album->id);
 		RecomputeAlbumStatsJob::dispatchIf($touches_rejected, $album->id);

@@ -15,7 +15,7 @@ Many readers have no album: unsorted photos (no pivot row), smart, tag and perso
 
 ## Decision
 
-1. `photo_album` gains `is_highlighted` (boolean, default false), `cull_status` (`picked`, `rejected`, null) and `colour_label` (`red`, `yellow`, `green`, `blue`, null). One shared value per photo-in-album; no per-user state.
+1. `photo_album` gains `is_highlighted` (boolean, default false), `cull_status` (integer: `-1` rejected, `0` unflagged by default, `1` picked; not null, Q-129-23) and `colour_label` (`red`, `yellow`, `green`, `blue`, null). One shared value per photo-in-album; no per-user state.
 2. Every album-scoped reader (album listing, sort, bucket key, cover) uses the row through which the photo belongs to the album: for album X, X's row for photos directly in X, a descendant's row for photos only in that descendant.
 3. `photos.is_highlighted` stays, as a derived value: true when at least one `photo_album` row of the photo is highlighted. Only the code that writes `photo_album` (highlight toggle, move, copy, unlink, album delete, photo delete) updates it; nothing sets it directly. Album-less readers keep reading it unchanged and only display it.
 4. Highlighting needs a regular album: unsorted photos cannot be highlighted, and the Highlighted smart album is no longer an upload target.

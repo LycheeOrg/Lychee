@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { toRaw } from "vue";
 import { type SplitData, useSplitter } from "@/composables/album/splitter";
+import { CullStatus } from "@/utils/cullStatus";
 const { spliter, merge } = useSplitter();
 
 export type PhotosStore = ReturnType<typeof usePhotosStore>;
@@ -10,8 +11,8 @@ export type PhotoRatingFilter = null | 1 | 2 | 3 | 4 | 5 | "highlighted";
 /** A colour toggle of the filter bar; `none` matches unlabelled photos (Feature 129, FR-129-11). */
 export type ColourFilter = App.Enum.ColourLabel | "none";
 
-/** The cull choice of the filter bar (Feature 129, FR-129-11). */
-export type CullFilter = "picked" | "rejected" | "unflagged";
+/** The cull choice of the filter bar: a cull status (Feature 129, FR-129-11). */
+export type CullFilter = App.Enum.CullStatus;
 
 type Photo = App.Http.Resources.Models.PhotoResource;
 
@@ -20,12 +21,12 @@ function matchesColour(photo: Photo, colours: ColourFilter[]): boolean {
 	return colours.length === 0 || colours.includes(photo.colour_label ?? "none");
 }
 
-/** Cull group: the chosen status, `unflagged` for none. */
+/** Cull group: the chosen status; no value (not a curator) counts as unflagged. */
 function matchesCull(photo: Photo, cull: CullFilter | null): boolean {
 	if (cull === null) {
 		return true;
 	}
-	return (photo.cull_status ?? "unflagged") === cull;
+	return (photo.cull_status ?? CullStatus.UNFLAGGED) === cull;
 }
 
 /**
@@ -33,7 +34,7 @@ function matchesCull(photo: Photo, cull: CullFilter | null): boolean {
  * sees them only with "Show rejected" on or the Rejected cull choice.
  */
 function passesRejectRule(photo: Photo, hidesRejected: boolean, showRejected: boolean, cull: CullFilter | null): boolean {
-	return !hidesRejected || showRejected || cull === "rejected" || photo.cull_status !== "rejected";
+	return !hidesRejected || showRejected || cull === CullStatus.REJECTED || photo.cull_status !== CullStatus.REJECTED;
 }
 
 export const usePhotosStore = defineStore("photos-store", {
@@ -373,12 +374,12 @@ export const usePhotosStore = defineStore("photos-store", {
 			return (
 				this.colourFilter.length > 0 ||
 				this.cullFilter !== null ||
-				this.photos.some((p) => (p.colour_label ?? null) !== null || (p.cull_status ?? null) !== null)
+				this.photos.some((p) => (p.colour_label ?? null) !== null || (p.cull_status ?? CullStatus.UNFLAGGED) !== CullStatus.UNFLAGGED)
 			);
 		},
 		/** Feature 129, FR-129-18: the "Show rejected" toggle has something to show. */
 		hasRejectedPhotos(): boolean {
-			return this.photos.some((p) => p.cull_status === "rejected");
+			return this.photos.some((p) => p.cull_status === CullStatus.REJECTED);
 		},
 		/**
 		 * Some photos of the array may be left out of the grid: a rating,

@@ -185,6 +185,7 @@ import { useRating } from "@/composables/photo/useRating";
 import { useAdvisoryModal } from "@/composables/modals/useAdvisoryModal";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
+import { CullStatus } from "@/utils/cullStatus";
 
 const { isLTR } = useLtRorRtL();
 
@@ -430,13 +431,15 @@ definePanelShortcuts({
 	" ": () => (photoStore.isLoaded ? is_slideshow_enabled.value && slideshow() : unselect()),
 	n: () => !photoStore.isLoaded && (is_create_album_visible.value = true),
 	// Feature 129, FR-129-12: in the photo view `u` clears pick/reject; in the grid it stays upload.
-	u: () => (photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], null) : (is_upload_visible.value = true)),
+	u: () => (photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], CullStatus.UNFLAGGED) : (is_upload_visible.value = true)),
 	p: () =>
-		photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], "picked") : hasSelection() && setCullStatus(selectedPhotosIds.value, "picked"),
+		photoStore.isLoaded
+			? setCullStatus([photoStore.photo!.id], CullStatus.PICKED)
+			: hasSelection() && setCullStatus(selectedPhotosIds.value, CullStatus.PICKED),
 	x: () =>
 		photoStore.isLoaded
-			? setCullStatus([photoStore.photo!.id], "rejected")
-			: hasSelection() && setCullStatus(selectedPhotosIds.value, "rejected"),
+			? setCullStatus([photoStore.photo!.id], CullStatus.REJECTED)
+			: hasSelection() && setCullStatus(selectedPhotosIds.value, CullStatus.REJECTED),
 	i: () => (photoStore.isLoaded ? toggleDetails() : toggleEdit()),
 	l: () => !photoStore.isLoaded && !userStore.isLoggedIn && (is_login_open.value = true),
 	"/": () => !photoStore.isLoaded && albumStore.config?.is_search_accessible && openSearch(),

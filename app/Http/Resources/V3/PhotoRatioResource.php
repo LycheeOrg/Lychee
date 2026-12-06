@@ -47,7 +47,7 @@ class PhotoRatioResource extends Data
 	 * @param (int|null)[]|Optional                   $rating_users      the caller's own rating for that photo; gated the same as `rating_avgs`
 	 * @param (string|null)[]|Optional                $thumb_infos       description-mode only; gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=description`
 	 * @param string[][]|Optional                     $tags              gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=title` AND `photo_thumb_tags_enabled`
-	 * @param (\App\Enum\CullStatus|null)[]|Optional  $cull_statuses     Feature 129: the album row's cull status; regular albums, curators on Pro only
+	 * @param \App\Enum\CullStatus[]|Optional         $cull_statuses     Feature 129: the album row's cull status; regular albums, curators on Pro only
 	 * @param (\App\Enum\ColourLabel|null)[]|Optional $colour_labels     Feature 129: the album row's colour label; same gate as `cull_statuses`
 	 */
 	public function __construct(

@@ -7,12 +7,13 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { usePhotosStore } from "@/stores/PhotosState";
+import { CullStatus } from "@/utils/cullStatus";
 
 type Photo = App.Http.Resources.Models.PhotoResource;
 
 type Spec = {
 	colour?: App.Enum.ColourLabel | null;
-	cull?: App.Enum.CullStatus | null;
+	cull?: App.Enum.CullStatus;
 	stars?: number;
 	highlighted?: boolean;
 	date?: string;
@@ -22,7 +23,7 @@ function photo(id: string, spec: Spec = {}): Photo {
 	return {
 		id,
 		colour_label: spec.colour ?? null,
-		cull_status: spec.cull ?? null,
+		cull_status: spec.cull ?? CullStatus.UNFLAGGED,
 		is_highlighted: spec.highlighted ?? false,
 		rating: spec.stars === undefined ? null : { rating_user: spec.stars },
 		timeline: spec.date === undefined ? null : { time_date: spec.date, format: spec.date },
@@ -38,12 +39,12 @@ function album(hidesRejected = false) {
 	const store = usePhotosStore();
 	store.setPhotos(
 		[
-			photo("r", { colour: "red", cull: "picked", stars: 2 }),
+			photo("r", { colour: "red", cull: CullStatus.PICKED, stars: 2 }),
 			photo("y", { colour: "yellow", highlighted: true }),
-			photo("g", { colour: "green", cull: "rejected", highlighted: true }),
-			photo("b", { colour: "blue", cull: "picked", stars: 4 }),
+			photo("g", { colour: "green", cull: CullStatus.REJECTED, highlighted: true }),
+			photo("b", { colour: "blue", cull: CullStatus.PICKED, stars: 4 }),
 			photo("n"),
-			photo("x", { cull: "rejected", stars: 5 }),
+			photo("x", { cull: CullStatus.REJECTED, stars: 5 }),
 		],
 		false,
 		1,
@@ -87,24 +88,24 @@ describe("colour and cull filters (FR-129-11, S-129-10, UI-129-01, UI-129-02)", 
 		const store = album();
 		store.toggleColourFilter("red");
 		store.toggleColourFilter("green");
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 
 		expect(ids(store.filteredPhotos)).toEqual(["r"]);
 	});
 
 	it("filters on picked, rejected and unflagged", () => {
 		const store = album();
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 		expect(ids(store.filteredPhotos)).toEqual(["r", "b"]);
-		store.setCullFilter("rejected");
+		store.setCullFilter(CullStatus.REJECTED);
 		expect(ids(store.filteredPhotos)).toEqual(["g", "x"]);
-		store.setCullFilter("unflagged");
+		store.setCullFilter(CullStatus.UNFLAGGED);
 		expect(ids(store.filteredPhotos)).toEqual(["y", "n"]);
 	});
 
 	it("ANDs with the rating and the highlighted filter", () => {
 		const store = album();
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 		store.setPhotoRatingFilter(3);
 		expect(ids(store.filteredPhotos)).toEqual(["b"]);
 
@@ -117,7 +118,7 @@ describe("colour and cull filters (FR-129-11, S-129-10, UI-129-01, UI-129-02)", 
 	it("gives an empty list when nothing matches (S-129-30)", () => {
 		const store = album();
 		store.toggleColourFilter("blue");
-		store.setCullFilter("rejected");
+		store.setCullFilter(CullStatus.REJECTED);
 
 		expect(store.filteredPhotos).toEqual([]);
 		expect(store.isFilterActive).toBe(true);
@@ -142,7 +143,7 @@ describe("colour and cull filters (FR-129-11, S-129-10, UI-129-01, UI-129-02)", 
 		store.setPhotos([photo("a"), photo("b")], false);
 		expect(store.hasCullingValues).toBe(false);
 
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 		expect(store.hasCullingValues).toBe(true);
 
 		expect(album().hasCullingValues).toBe(true);
@@ -164,7 +165,7 @@ describe("show rejected (FR-129-18, S-129-24, S-129-30, UI-129-07)", () => {
 		expect(store.filteredPhotos).toHaveLength(6);
 
 		store.setShowRejected(false);
-		store.setCullFilter("rejected");
+		store.setCullFilter(CullStatus.REJECTED);
 		expect(ids(store.filteredPhotos)).toEqual(["g", "x"]);
 	});
 
@@ -172,7 +173,7 @@ describe("show rejected (FR-129-18, S-129-24, S-129-30, UI-129-07)", () => {
 		expect(album(false).filteredPhotos).toHaveLength(6);
 
 		const store = album(true);
-		store.setPhotos([photo("x", { cull: "rejected" })], false);
+		store.setPhotos([photo("x", { cull: CullStatus.REJECTED })], false);
 		expect(store.filteredPhotos).toHaveLength(1);
 	});
 
@@ -180,7 +181,7 @@ describe("show rejected (FR-129-18, S-129-24, S-129-30, UI-129-07)", () => {
 		const store = album(true);
 		store.setShowRejected(true);
 		store.toggleColourFilter("red");
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 		store.reset();
 
 		expect(store.showRejected).toBe(false);
@@ -218,7 +219,7 @@ describe("neighbours over the filtered list (FR-129-18, S-129-30)", () => {
 
 	it("follows each filter change", () => {
 		const store = album();
-		store.setCullFilter("picked");
+		store.setCullFilter(CullStatus.PICKED);
 		expect(links(store.filteredPhotos)).toEqual({ r: [null, "b"], b: ["r", null] });
 
 		store.setCullFilter(null);
@@ -237,8 +238,8 @@ describe("neighbours over the filtered list (FR-129-18, S-129-30)", () => {
 
 	it("relinks after a value changes in place", () => {
 		const store = album();
-		store.setCullFilter("picked");
-		store.photos[4].cull_status = "picked";
+		store.setCullFilter(CullStatus.PICKED);
+		store.photos[4].cull_status = CullStatus.PICKED;
 		store.relinkNeighbours();
 
 		expect(links(store.filteredPhotos)).toEqual({ r: [null, "b"], b: ["r", "n"], n: ["b", null] });

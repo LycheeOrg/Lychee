@@ -39,7 +39,7 @@ class SetPhotosCullStatusRequest extends BaseApiRequest implements HasPhotos
 
 	public protected(set) Album $album;
 
-	public protected(set) ?CullStatus $cull_status = null;
+	public protected(set) CullStatus $cull_status;
 
 	public function authorize(): bool
 	{
@@ -55,7 +55,8 @@ class SetPhotosCullStatusRequest extends BaseApiRequest implements HasPhotos
 			RequestAttribute::ALBUM_ID_ATTRIBUTE => ['required', new RandomIDRule(false)],
 			RequestAttribute::PHOTO_IDS_ATTRIBUTE => 'required|array|min:1',
 			RequestAttribute::PHOTO_IDS_ATTRIBUTE . '.*' => ['required', new RandomIDRule(false)],
-			RequestAttribute::CULL_STATUS_ATTRIBUTE => ['present', 'nullable', new Enum(CullStatus::class)],
+			// Feature 129, Q-129-23: -1 rejected, 0 unflagged (clears), 1 picked.
+			RequestAttribute::CULL_STATUS_ATTRIBUTE => ['required', 'integer', new Enum(CullStatus::class)],
 		];
 	}
 
@@ -68,6 +69,6 @@ class SetPhotosCullStatusRequest extends BaseApiRequest implements HasPhotos
 		$photo_ids = array_values(array_unique($values[RequestAttribute::PHOTO_IDS_ATTRIBUTE]));
 		$this->album = self::regularAlbumHolding($values[RequestAttribute::ALBUM_ID_ATTRIBUTE], $photo_ids);
 		$this->photos = Photo::query()->findOrFail($photo_ids);
-		$this->cull_status = CullStatus::tryFrom((string) ($values[RequestAttribute::CULL_STATUS_ATTRIBUTE] ?? ''));
+		$this->cull_status = CullStatus::from(intval($values[RequestAttribute::CULL_STATUS_ATTRIBUTE]));
 	}
 }

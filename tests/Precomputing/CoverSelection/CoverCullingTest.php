@@ -21,6 +21,7 @@ namespace Tests\Precomputing\CoverSelection;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoSortingCriterion;
 use App\Enum\ColumnSortingType;
+use App\Enum\CullStatus;
 use App\Enum\OrderSortingType;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\Album;
@@ -152,7 +153,7 @@ class CoverCullingTest extends BasePrecomputingTest
 		$this->recompute($x);
 		self::assertSame($newest->id, $x->refresh()->auto_cover_id_max_privilege);
 
-		$response = $this->actingAs($this->owner)->postJson('Photo::cull', ['album_id' => $x->id, 'photo_ids' => [$newest->id], 'cull_status' => 'rejected']);
+		$response = $this->actingAs($this->owner)->postJson('Photo::cull', ['album_id' => $x->id, 'photo_ids' => [$newest->id], 'cull_status' => CullStatus::REJECTED->value]);
 		$this->assertNoContent($response);
 
 		self::assertSame($older->id, $x->refresh()->auto_cover_id_max_privilege);
@@ -187,7 +188,7 @@ class CoverCullingTest extends BasePrecomputingTest
 
 	private function reject(Photo $photo, Album $album): void
 	{
-		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'rejected']);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::REJECTED->value]);
 	}
 
 	private function album(bool $sorted_by_highlight = false): Album

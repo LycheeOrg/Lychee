@@ -25,11 +25,12 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useAlbumActions } from "@/composables/album/albumActions";
+import { CullStatus } from "@/utils/cullStatus";
 
 type Photo = App.Http.Resources.Models.PhotoResource;
 
 function photo(id: string, colour: App.Enum.ColourLabel | null = null): Photo {
-	return { id, is_highlighted: false, cull_status: null, colour_label: colour, is_validated: true } as unknown as Photo;
+	return { id, is_highlighted: false, cull_status: CullStatus.UNFLAGGED, colour_label: colour, is_validated: true } as unknown as Photo;
 }
 
 function regularAlbum(rights: Partial<App.Http.Resources.Rights.AlbumRightsResource>) {
@@ -51,16 +52,16 @@ describe("useCulling (Feature 129, FR-129-12)", () => {
 		const p = photo("p1");
 		usePhotosStore().photos = [p];
 
-		useCulling().setCullStatus(["p1"], "picked");
+		useCulling().setCullStatus(["p1"], CullStatus.PICKED);
 		await flush();
 
-		expect(cull).toHaveBeenCalledWith("a1", ["p1"], "picked");
-		expect(usePhotosStore().photos[0].cull_status).toBe("picked");
+		expect(cull).toHaveBeenCalledWith("a1", ["p1"], CullStatus.PICKED);
+		expect(usePhotosStore().photos[0].cull_status).toBe(CullStatus.PICKED);
 	});
 
 	it("does nothing without the cull right or without Pro", () => {
 		regularAlbum({ can_cull: false });
-		useCulling().setCullStatus(["p1"], "picked");
+		useCulling().setCullStatus(["p1"], CullStatus.PICKED);
 
 		regularAlbum({ can_cull: true });
 		useLycheeStateStore().is_pro_enabled = false;

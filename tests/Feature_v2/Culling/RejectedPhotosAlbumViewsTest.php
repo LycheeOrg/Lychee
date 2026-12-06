@@ -20,6 +20,7 @@ namespace Tests\Feature_v2\Culling;
 
 use App\Actions\Shop\PurchasableService;
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
@@ -132,7 +133,7 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 
 	private function rejectAndHide(Photo $photo, Album $album): void
 	{
-		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'rejected']);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::REJECTED->value]);
 		Configs::set('rejected_photos_visibility', 'hidden_from_visitors');
 	}
 

@@ -28,6 +28,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-20~~ | 129 | High | `grants_highlight` holders count as curators (see culling values, see hidden rejects), and the upgrade gives that grant to every guest (`anonymous`) or every shared user (`authenticated`): reading follows edit or `grants_cull` only (A); the upgrade never writes public permissions (B); accept and document (C) | Resolved (A, owner 2026-12-06: `grants_highlight` does not allow pick/reject or colours, spec FR-129-08, S-129-11, ADR-129-02, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-21~~ | 129 | High | Copy `from_id`, move and merge can carry culling values to a user who may not see them in the source album: carry only what the caller may see there, otherwise start clean (A); copy with an unreadable `from_id` → 403 (B); copy carries only the highlight (C) | Resolved (B, owner 2026-12-06: copy with a `from_id` the caller cannot access → 403; otherwise A's rule for copy, move and merge, spec FR-129-10, S-129-31) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-22~~ | 129 | High | `rejected_photos_visibility` per album: global instance setting only, the album column and its drawer entry removed (A); keep the album override of Q-129-06 (B) | Resolved (A, owner 2026-12-06, plus: `num_photos` includes rejects, no recompute for hiding; spec FR-129-16, FR-129-18, DO-129-06, API-129-09, ADR-129-03) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-23~~ | 129 | Medium | `cull_status` as a non-null integer (rejected -1, unflagged 0, picked 1): integer in the column, the enum and the API (A); integer column only, the API keeps the words (B); keep the nullable string (C) | Resolved (A, owner 2026-12-06, spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02, ADR-129-01) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -396,3 +397,25 @@ Owner selected B on 2026-12-06. Interpretation recorded in the spec: a copy whos
 - Cons: contradicts the owner's statement; keeps the more complex scope and the extra drawer field.
 
 Owner selected A on 2026-12-06, adding: "stats includes rejected photos, no need for filtering". So `num_photos` counts every photo of the album, rejects included; neither a change of the setting nor a cull change in a hiding album reruns the stats job for the count (a cull change to or from `rejected` still does, for the automatic cover). Supersedes the album override recorded under Q-129-06. Normative outcome: spec FR-129-16, FR-129-18, S-129-21, S-129-24 … 26, S-129-30, DO-129-06, API-129-09, UI-129-07; ADR-129-03 amended.
+
+### ~~Q-129-23~~ — Cull status as an integer: rejected -1, unflagged 0, picked 1
+
+**Context.** `photo_album.cull_status` is `string(8)` nullable (DO-129-01), `NULL` meaning unflagged, so every "not rejected" condition must handle `NULL`: `RejectedPhotosScope` (`IS NULL OR <> 'rejected'`), `AlbumRowSql::excludeRejected` (`COALESCE(…, '') <> ?`), `AlbumRowValues::DEFAULTS` (`null`), readers using `tryFrom($row->cull_status ?? '')`. The owner proposed a non-null integer: picked 1, default 0, rejected -1. Reach: about 16 app files, 10 PHP test files, 22 frontend files; migration `100001` (branch not merged).
+
+**Option A (recommended): integer everywhere.**
+- Idea: `enum CullStatus: int { REJECTED = -1; UNFLAGGED = 0; PICKED = 1 }`; column `tinyInteger` not null, default 0 (migration `100001` edited in place); "not rejected" is `cull_status <> -1`; `Photo::cull` takes `-1`/`0`/`1` (required, no null); resources send the integer, TS type `-1 | 0 | 1`; search tokens keep the words `cull:picked`/`cull:rejected`, mapped by `CullingValueStrategy`.
+- Pros: one representation from the column to the browser; no `NULL` logic left (both culling `COALESCE`s go, `whereNull` pairs go); `ORDER BY cull_status` gives rejected, unflagged, picked; smaller column.
+- Cons: the REST contract changes (`cull_status: -1` is less readable than `"rejected"`); widest change (backend, frontend, tests); a dev database that already ran `100001` needs its branch migrations rolled back and rerun, or the column converted by hand.
+
+**Option B: integer column, the API keeps the words.**
+- Idea: column as A; `CullStatus` stays string-backed for the API with `toColumn()`/`fromColumn()` at every read and write of the column.
+- Pros: frontend and REST contract unchanged; the SQL loses the `NULL` handling.
+- Cons: two representations; a mapping in every raw `DB::table` reader and writer (`AlbumRowValues`, `AlbumPhotoRows`, `QueryPhotoRatios`, linking writers), easy to miss one.
+
+**Option C: keep the nullable string.**
+- Pros: no work; `RejectedPhotosScope` is already `NULL`-safe without `COALESCE`.
+- Cons: `NULL` handling stays in every "not rejected" condition (`AlbumRowSql` keeps its `COALESCE`).
+
+Not covered: `colour_label` has the same nullable pattern (`NULL` = no label); it stays as is unless asked.
+
+Owner selected A on 2026-12-06. Migration `100001` is edited in place (branch not merged). Normative outcome: spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02; ADR-129-01 amended.

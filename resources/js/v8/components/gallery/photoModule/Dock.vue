@@ -49,18 +49,20 @@
 					<DockButton
 						pi="lucide:check"
 						:aria-label="$t('gallery.menus.pick')"
-						:aria-pressed="photoStore.photo.cull_status === 'picked'"
-						:class="photoStore.photo.cull_status === 'picked' ? 'text-green-500' : 'text-white lg:hover:text-green-500'"
-						@click="emits('setCullStatus', photoStore.photo.cull_status === 'picked' ? null : 'picked')"
+						:aria-pressed="photoStore.photo.cull_status === CullStatus.PICKED"
+						:class="photoStore.photo.cull_status === CullStatus.PICKED ? 'text-green-500' : 'text-white lg:hover:text-green-500'"
+						@click="emits('setCullStatus', photoStore.photo.cull_status === CullStatus.PICKED ? CullStatus.UNFLAGGED : CullStatus.PICKED)"
 					/>
 				</UTooltip>
 				<UTooltip :text="$t('gallery.menus.reject')">
 					<DockButton
 						pi="lucide:x"
 						:aria-label="$t('gallery.menus.reject')"
-						:aria-pressed="photoStore.photo.cull_status === 'rejected'"
-						:class="photoStore.photo.cull_status === 'rejected' ? 'text-red-500' : 'text-white lg:hover:text-red-500'"
-						@click="emits('setCullStatus', photoStore.photo.cull_status === 'rejected' ? null : 'rejected')"
+						:aria-pressed="photoStore.photo.cull_status === CullStatus.REJECTED"
+						:class="photoStore.photo.cull_status === CullStatus.REJECTED ? 'text-red-500' : 'text-white lg:hover:text-red-500'"
+						@click="
+							emits('setCullStatus', photoStore.photo.cull_status === CullStatus.REJECTED ? CullStatus.UNFLAGGED : CullStatus.REJECTED)
+						"
 					/>
 				</UTooltip>
 				<UTooltip v-for="colour in COLOUR_LABELS" :key="colour" :text="$t(`gallery.menus.label_${colour}`)">
@@ -140,6 +142,7 @@
 import PhotoService from "@/services/photo-service";
 import FaceDetectionService from "@/services/face-detection-service";
 import DockButton from "./DockButton.vue";
+import { CullStatus } from "@/utils/cullStatus";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { isTouchDevice } from "@/utils/keybindings-utils";
@@ -232,7 +235,7 @@ const emits = defineEmits<{
 	rotatePhotoCW: [];
 	toggleMove: [];
 	toggleDelete: [];
-	setCullStatus: [cull_status: App.Enum.CullStatus | null];
+	setCullStatus: [cull_status: App.Enum.CullStatus];
 	setColourLabel: [colour_label: App.Enum.ColourLabel | null];
 }>();
 

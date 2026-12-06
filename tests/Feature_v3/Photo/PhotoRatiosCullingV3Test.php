@@ -19,6 +19,7 @@
 namespace Tests\Feature_v3\Photo;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
@@ -51,7 +52,7 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 
 		foreach ([$this->userMayUpload1, $this->userMayUpload2, $this->admin, $this->viewerWith(['grants_cull' => true])] as $curator) {
 			$json = $this->ratios($curator);
-			self::assertSame(['picked'], $this->valuesOf($json, 'cull_statuses'), 'cull for ' . $curator->id);
+			self::assertSame([CullStatus::PICKED->value], $this->valuesOf($json, 'cull_statuses'), 'cull for ' . $curator->id);
 			self::assertSame(['green'], $this->valuesOf($json, 'colour_labels'), 'colour for ' . $curator->id);
 		}
 	}
@@ -74,16 +75,16 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 
 		$json = $this->ratios($this->userMayUpload1);
 		self::assertArrayNotHasKey('cull_statuses', $json);
-		self::assertSame('picked', DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->value('cull_status'));
+		self::assertSame(CullStatus::PICKED->value, (int) DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->value('cull_status'));
 
 		$this->requirePro();
-		self::assertSame(['picked'], $this->valuesOf($this->ratios($this->userMayUpload1), 'cull_statuses'));
+		self::assertSame([CullStatus::PICKED->value], $this->valuesOf($this->ratios($this->userMayUpload1), 'cull_statuses'));
 	}
 
 	private function cullPhoto1(): void
 	{
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
-			->update(['cull_status' => 'picked', 'colour_label' => 'green']);
+			->update(['cull_status' => CullStatus::PICKED->value, 'colour_label' => 'green']);
 	}
 
 	/**

@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Events\PhotoCullingChanged;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\AccessPermission;
@@ -56,60 +57,65 @@ class PhotoCullTest extends BaseApiWithDataTest
 		$y = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$this->photo1->albums()->attach($y->id);
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		$this->assertNoContent($response);
-		self::assertSame('picked', $this->cullStatusOf($this->photo1, $this->album1));
-		self::assertNull($this->cullStatusOf($this->photo1, $y));
+		self::assertSame(CullStatus::PICKED, $this->cullStatusOf($this->photo1, $this->album1));
+		self::assertSame(CullStatus::UNFLAGGED, $this->cullStatusOf($this->photo1, $y));
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], null));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::UNFLAGGED->value));
 		$this->assertNoContent($response);
-		self::assertNull($this->cullStatusOf($this->photo1, $this->album1));
+		self::assertSame(CullStatus::UNFLAGGED, $this->cullStatusOf($this->photo1, $this->album1));
 	}
 
+	/**
+	 * Q-129-23 A: only -1, 0 and 1; no null, no words.
+	 */
 	public function testInvalidValueIsRefused(): void
 	{
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'unflagged'));
-		$this->assertUnprocessable($response);
+		foreach ([2, null, 'picked', 'unflagged'] as $value) {
+			$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], $value));
+			$this->assertUnprocessable($response);
+		}
 	}
 
 	public function testAlbumMustBeRegularAndHoldThePhotos(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', [
-			'album_id' => $this->tagAlbum1->id, 'photo_ids' => [$this->photo1->id], 'cull_status' => 'picked',
+			'album_id' => $this->tagAlbum1->id, 'photo_ids' => [$this->photo1->id], 'cull_status' => CullStatus::PICKED->value,
 		]);
 		$this->assertUnprocessable($response);
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->subPhoto1], 'picked'));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->subPhoto1], CullStatus::PICKED->value));
 		$this->assertUnprocessable($response);
 	}
 
 	public function testRights(): void
 	{
-		$response = $this->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$response = $this->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		$this->assertUnauthorized($response);
 
-		$response = $this->actingAs($this->userNoUpload)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$response = $this->actingAs($this->userNoUpload)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		$this->assertForbidden($response);
 
 		$highlighter = User::factory()->create();
 		AccessPermission::factory()->for_user($highlighter)->for_album($this->album1)->visible()->create(['grants_highlight' => true]);
-		$response = $this->actingAs($highlighter)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$response = $this->actingAs($highlighter)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		$this->assertForbidden($response);
 
 		$culler = User::factory()->create();
 		AccessPermission::factory()->for_user($culler)->for_album($this->album1)->visible()->create(['grants_cull' => true]);
-		$response = $this->actingAs($culler)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'rejected'));
+		$response = $this->actingAs($culler)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::REJECTED->value));
 		$this->assertNoContent($response);
-		self::assertSame('rejected', $this->cullStatusOf($this->photo1, $this->album1));
+		self::assertSame(CullStatus::REJECTED, $this->cullStatusOf($this->photo1, $this->album1));
 	}
 
 	public function testNonProIsRefused(): void
 	{
 		$this->resetPro();
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		$this->assertSupporterRequired($response);
-		self::assertNull($this->cullStatusOf($this->photo1, $this->album1));
+		self::assertSame(CullStatus::UNFLAGGED, $this->cullStatusOf($this->photo1, $this->album1));
 	}
 
 	public function testEventAndStatsRecompute(): void
@@ -117,11 +123,11 @@ class PhotoCullTest extends BaseApiWithDataTest
 		Event::fake([PhotoCullingChanged::class]);
 		Queue::fake([RecomputeAlbumStatsJob::class]);
 
-		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'picked'));
+		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
 		Event::assertDispatched(PhotoCullingChanged::class, fn (PhotoCullingChanged $e) => $e->album_id === $this->album1->id && $e->photo_ids === [$this->photo1->id]);
 		Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
 
-		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], 'rejected'));
+		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::REJECTED->value));
 		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $this->album1->id);
 	}
 
@@ -130,13 +136,13 @@ class PhotoCullTest extends BaseApiWithDataTest
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function payload(Album $album, array $photos, ?string $status): array
+	private function payload(Album $album, array $photos, mixed $status): array
 	{
 		return ['album_id' => $album->id, 'photo_ids' => array_map(fn (Photo $p) => $p->id, $photos), 'cull_status' => $status];
 	}
 
-	private function cullStatusOf(Photo $photo, Album $album): ?string
+	private function cullStatusOf(Photo $photo, Album $album): CullStatus
 	{
-		return DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->value('cull_status');
+		return CullStatus::from((int) DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->value('cull_status'));
 	}
 }

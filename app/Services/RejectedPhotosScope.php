@@ -35,24 +35,25 @@ class RejectedPhotosScope
 	public function __construct(
 		private readonly AlbumQueryPolicy $album_query_policy,
 		private readonly ConfigManager $config_manager,
+		private readonly VerifyInterface $verify_interface,
 	) {
 	}
 
 	public function apply(Builder $query, ?User $user): void
 	{
-		if (!app(VerifyInterface::class)->is_pro() || $user?->may_administrate === true) {
+		if (!$this->verify_interface->is_pro() || $user?->may_administrate === true) {
 			return;
 		}
 
 		$setting = $this->config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
-		if (!$setting->hidesFromVisitors()) {
+		if ($setting === RejectedPhotosVisibility::SHOWN) {
 			return;
 		}
 
-		// COALESCE: under whereNot, `NULL = 'rejected'` would drop the unculled rows.
-		$query->whereNot(fn ($q) => $q
-			->whereRaw('COALESCE(' . PA::CULL_STATUS . ", '') = ?", [CullStatus::REJECTED->value])
-			->whereNotIn(PA::ALBUM_ID, function (QueryBuilder $curated) use ($user): void {
+		// Keep the row unless it is rejected in an album this viewer does not curate.
+		$query->where(fn ($q) => $q
+			->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)
+			->orWhereIn(PA::ALBUM_ID, function (QueryBuilder $curated) use ($user): void {
 				$curated->select('albums.id')->from('albums');
 				$this->album_query_policy->appendCullingCuratorCondition($curated, $user, AlbumPolicy::getUnlockedAlbumIDs());
 			})

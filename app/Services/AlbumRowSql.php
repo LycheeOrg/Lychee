@@ -33,6 +33,6 @@ final class AlbumRowSql
 	 */
 	public static function excludeRejected(Builder $query, string $album_id): void
 	{
-		$query->whereRaw('COALESCE(' . self::deciding('cull_status') . ", '') <> ?", [$album_id, CullStatus::REJECTED->value]);
+		$query->whereRaw(self::deciding('cull_status') . ' <> ?', [$album_id, CullStatus::REJECTED->value]);
 	}
 }

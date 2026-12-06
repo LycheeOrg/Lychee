@@ -65,7 +65,7 @@ class PhotoResource extends Data
 	public bool $is_validated;
 	public int|Optional $owner_id;
 	// Feature 129, FR-129-08: the album row's values, for curators on Pro only.
-	public CullStatus|Optional|null $cull_status;
+	public CullStatus|Optional $cull_status;
 	public ColourLabel|Optional|null $colour_label;
 
 	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false)
@@ -80,7 +80,7 @@ class PhotoResource extends Data
 		$row = $album_rows->row($photo->id, $album_id);
 		$this->is_highlighted = $row['is_highlighted'] ?? $photo->is_highlighted;
 		$shows_culling = $row !== null && $album_id !== null && $album_rows->isCurator($album_id);
-		$this->cull_status = $shows_culling ? CullStatus::tryFrom($row['cull_status'] ?? '') : Optional::create();
+		$this->cull_status = $shows_culling ? CullStatus::from($row['cull_status']) : Optional::create();
 		$this->colour_label = $shows_culling ? ColourLabel::tryFrom($row['colour_label'] ?? '') : Optional::create();
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;

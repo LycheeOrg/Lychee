@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Implemented, drift gate passed 2026-12-06, I22 (Q-129-22) done (manual MySQL and browser checks pending)  
+_Status:_ Implemented, drift gate passed 2026-12-06, I22 (Q-129-22) and I23 (Q-129-23) done (manual MySQL and browser checks pending)  
 _Last updated:_ 2026-12-06
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -45,7 +45,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | ID | Implementation | Tests |
 |----|----------------|-------|
 | FR-129-01 | migration `2026_12_06_100001`, `Actions\Photo\SetHighlighted`, `SetPhotosHighlightedRequest` | `PhotoHighlightPerAlbumTest`, `PhotoRatiosCullingV3Test`, `photoActions.test.ts` |
-| FR-129-02 | `CullStatus`, `SetCullStatus`, `SetPhotosCullStatusRequest`, `Photo::cull` | `CullStatusTest`, `PhotoCullTest` |
+| FR-129-02 | `CullStatus` (int, I23), `SetCullStatus`, `SetPhotosCullStatusRequest`, `Photo::cull`, `resources/js/utils/cullStatus.ts` | `CullStatusTest`, `PhotoCullTest`, `PhotosState.culling.test.ts`, `culling.test.ts` |
 | FR-129-03 | `ColourLabel`, `SetColourLabel`, `SetPhotosColourLabelRequest`, `Photo::colourLabel` | `ColourLabelTest`, `PhotoColourLabelTest` |
 | FR-129-04 | migration `2026_12_06_100001` (copy to every row) | up/down on the SQLite test DB (no migration tests); MySQL run pending |
 | FR-129-05 | `SortingDecorator::orderAlbumPhotosBy()`/`orderByAlbumRowHighlight()`, `Thumb::createFromQueryable()`, `RecomputeAlbumStatsJob`, `AlbumRowSql::excludeRejected()` | `CoverCullingTest`, cover tests, `PhotoCullTest` |
@@ -132,6 +132,9 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 22. **I22 – Instance-only hide-rejected setting** (T-129-39 … T-129-43)
     - _Goal:_ Q-129-22 A: the album override goes (migration `100005`, `Album` cast and `getEffectiveRejectedPhotosVisibility()`, album update field, `EditableBaseAlbumResource` fields, drawer select, `PhotosState.setHidesRejected`, five `gallery.album.properties.rejected_*` strings); `RejectedPhotosScope` reads the config only; `num_photos` counts rejects; `SettingsController` flushes listings without recomputing stats (FR-129-16, FR-129-18, S-129-21, S-129-24 … 26).
     - _Steps:_ spec, ADR-129-03 and open questions first; then tests (red), then backend, frontend, translations, docs.
+23. **I23 – Integer cull status** (T-129-44 … T-129-48)
+    - _Goal:_ Q-129-23 A: `photo_album.cull_status` tinyint not null default 0 (migration `100001` edited in place); `CullStatus` int-backed (`REJECTED = -1`, `UNFLAGGED = 0`, `PICKED = 1`); no `NULL` handling left (`RejectedPhotosScope`, `AlbumRowSql::excludeRejected`); `Photo::cull` requires `-1`/`0`/`1`; resources send integers; `cull:` tokens map words to values; v8 compares named constants (FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02).
+    - _Steps:_ spec, ADR-129-01, open questions first; PHP tests (red); backend; `typescript:transform`, frontend and its tests; docs.
 
 ## Scenario Tracking
 
@@ -200,3 +203,5 @@ The numbered items below record the first run; the dated notes above and below s
 ## Intent Log
 - 2026-12-06: owner considered moving `is_highlighted` to `photo_album` to also hold culling (pick, reject, red/yellow/green/blue) and asked to filter by colour; feature opened. Q-129-01 … 14 answered in chat the same day (`p` freed by the face-overlay PR, keys also on grid selections except `u`, Pro gating, highlight/cull grants replacing `photos_star_visibility`, hide-rejected as a three-value setting). Discovery commands: greps over `app/`, `resources/js`, `routes/`, `database/migrations` for `is_highlighted`, `photo_album`, `grants_move`, `photos_star_visibility`, `can_highlight`.
 - 2026-12-06 (I22): reading `RejectedPhotosScope`, the owner asked why `whereRaw`/`COALESCE` (NULL-safe comparison under `whereNot`) and what `hiding_albums` was, then stated the hide-rejected setting is global, never per album. Logged Q-129-22 (the override had been recorded under Q-129-06 and built in 8ea69349b); owner chose A and added that stats include rejected photos, so no filtering or recompute for hiding. Spec, ADR-129-03 and open questions updated before code; the owner's uncommitted constructor-injection edits in `Merge.php`, `SetParent.php` and `QueryPhotoBuckets.php` left untouched.
+- 2026-12-06 (after I22): owner asked why `appendCullingCuratorCondition` (per-row curator check, SQL twin of `canSeeCulling()`) and wanted the `COALESCE` gone; `RejectedPhotosScope` now keeps a row when `cull_status IS NULL OR <> rejected OR album_id IN (curated)`, no `whereNot`/`whereRaw`. No behaviour change, culling scope tests green.
+- 2026-12-06 (I23): owner proposed `cull_status` picked 1, default 0, rejected -1; logged Q-129-23, owner chose A (integer in the column, enum and API). Migration `100001` edited in place; the SQLite test DB's `photo_album.cull_status` rebuilt by hand (`DROP COLUMN` + `ADD COLUMN integer NOT NULL DEFAULT 0`, table empty) and the leftover `albums.rejected_photos_visibility` column and `100005` migrations row dropped, so it matches a fresh migrate. `CullFilter` became the enum type; the filter words stay in the UI labels only.

@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class AlbumPhotoRows
 {
-	/** @var array<string,array<string,array{is_highlighted:bool,cull_status:string|null,colour_label:string|null}|null>> album id → photo id → row */
+	/** @var array<string,array<string,array{is_highlighted:bool,cull_status:int,colour_label:string|null}|null>> album id → photo id → row */
 	private array $rows = [];
 
 	/** @var array<string,bool> album id → the current user is a curator */
@@ -55,7 +55,7 @@ class AlbumPhotoRows
 			foreach ($found as $row) {
 				$this->rows[$album_id][$row->photo_id] = [
 					'is_highlighted' => DbBool::parse($row->is_highlighted),
-					'cull_status' => $row->cull_status,
+					'cull_status' => intval($row->cull_status),
 					'colour_label' => $row->colour_label,
 				];
 			}
@@ -66,7 +66,7 @@ class AlbumPhotoRows
 	 * The photo's row in the album, or null when the album is not a regular
 	 * album or does not hold the photo.
 	 *
-	 * @return array{is_highlighted:bool,cull_status:string|null,colour_label:string|null}|null
+	 * @return array{is_highlighted:bool,cull_status:int,colour_label:string|null}|null
 	 */
 	public function row(string $photo_id, ?string $album_id): ?array
 	{

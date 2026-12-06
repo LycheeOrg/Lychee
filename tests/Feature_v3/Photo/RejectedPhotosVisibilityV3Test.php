@@ -19,6 +19,7 @@
 namespace Tests\Feature_v3\Photo;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
 use App\Enum\RejectedPhotosVisibility;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\AccessPermission;
@@ -52,7 +53,7 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		$this->photo1->albums()->attach($this->y->id);
 		AccessPermission::factory()->for_user($this->viewer)->for_album($this->album1)->visible()->create();
 		AccessPermission::factory()->for_user($this->viewer)->for_album($this->y)->visible()->create();
-		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->update(['cull_status' => 'rejected']);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->update(['cull_status' => CullStatus::REJECTED->value]);
 	}
 
 	public function tearDown(): void

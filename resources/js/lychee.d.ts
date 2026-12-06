@@ -83,7 +83,7 @@ declare namespace App {
 			| "password";
 		export type CountType = "taken_at" | "created_at";
 		export type CoverFitType = "cover" | "fit";
-		export type CullStatus = "picked" | "rejected";
+		export type CullStatus = -1 | 0 | 1;
 		export type DateOrderingType = "older_younger" | "younger_older";
 		export type DbDriverType = "mysql" | "pgsql" | "sqlite";
 		export type DefaultAlbumProtectionType = "private" | "public" | "inherit" | "public_hidden";
@@ -1495,7 +1495,7 @@ declare namespace App {
 					face_count: number;
 					is_validated: boolean;
 					owner_id?: number;
-					cull_status?: App.Enum.CullStatus | null;
+					cull_status?: App.Enum.CullStatus;
 					colour_label?: App.Enum.ColourLabel | null;
 				};
 				export type PhotoStatisticsResource = {
@@ -2345,7 +2345,7 @@ declare namespace App {
 					rating_users?: (number | null)[];
 					thumb_infos?: (string | null)[];
 					tags?: string[][];
-					cull_statuses?: (App.Enum.CullStatus | null)[];
+					cull_statuses?: App.Enum.CullStatus[];
 					colour_labels?: (App.Enum.ColourLabel | null)[];
 				};
 				export type PhotoUrlResource = {

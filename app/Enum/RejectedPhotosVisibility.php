@@ -18,12 +18,4 @@ enum RejectedPhotosVisibility: string
 	case SHOWN = 'shown';
 	case HIDDEN_FROM_VISITORS = 'hidden_from_visitors';
 	case HIDDEN_FROM_EVERYONE = 'hidden_from_everyone';
-
-	/**
-	 * Whether the server leaves rejects out for visitors (non-curators).
-	 */
-	public function hidesFromVisitors(): bool
-	{
-		return $this !== self::SHOWN;
-	}
 }

@@ -378,7 +378,7 @@ function toggleDownloadAlbumFromSelection() {
 
 const { setCullStatus, setColourLabel } = useCulling();
 const photoCallbacks = {
-	setCullStatus: (status: App.Enum.CullStatus | null) => setCullStatus(selectedPhotosIds.value, status),
+	setCullStatus: (status: App.Enum.CullStatus) => setCullStatus(selectedPhotosIds.value, status),
 	setColourLabel: (label: App.Enum.ColourLabel | null) => setColourLabel(selectedPhotosIds.value, label),
 	star: () => {
 		PhotoService.highlight(albumStore.album!.id, selectedPhotosIds.value, true);

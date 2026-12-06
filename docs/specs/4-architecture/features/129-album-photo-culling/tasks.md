@@ -1,6 +1,6 @@
 # Feature 129 Tasks – Album Photo Culling
 
-_Status: Complete, I22 (Q-129-22) included (manual checks pending, see plan drift gate)_  
+_Status: Complete, I22 and I23 included (manual checks pending, see plan drift gate)_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -296,6 +296,28 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-43 – Knowledge map, roadmap, drift gate row (FR-129-18).  
   _Intent:_ Knowledge-map culling entry without the album override, plan drift-gate row, statuses.  
   _Notes:_ I22 verification: the four T-129-40 classes green; related classes (`PhotoCullTest`, `CoverCullingTest`, `CullingCuratorConditionParityTest`, `CullingQueryCostTest`, `CullingRightsTest`, `AlbumUpdateTest`, `UpdateSettingsTest`, `RecomputeAlbumStatsJobTest`, `AlbumSortingBucketDispatchTest`, `PhotoSortingBucketDispatchTest`, `UpdateAlbumDateScrubberTest`, `BucketSettingsV3Test`, `EventListenersTest`, `AlbumsTest`, `PhotoResourceCullingTest`) 232/233, the one failure `BucketSettingsV3Test::testAlbumGranularityChangeShowsInChildListingWithoutJob` pre-existing (passes with `TIMEZONE=UTC`); `LangTest`, `ConfigTranslationKeysTest` 10/10; Vitest drawer and store suites 60/60; `vp run typecheck` clean; `make phpstan` and `php8.4 vendor/bin/phpstan` report only the owner's uncommitted `QueryPhotoBuckets::$photo_bucket_computer` (never read). The SQLite test DB keeps the dropped `albums.rejected_photos_visibility` column from the deleted migration `100005`; unused.
+
+### I23 – Integer cull status (Q-129-23)
+- [x] T-129-44 – Spec, ADR-129-01, open questions (FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02, S-129-02).  
+  _Intent:_ Fold Q-129-23 A into the spec, amend ADR-129-01, resolve Q-129-23.
+
+- [x] T-129-45 – PHP tests on integer values (FR-129-02, FR-129-17, S-129-02).  
+  _Intent:_ `CullStatusTest` (three int cases), `PhotoCullTest` (`-1`/`0`/`1`, null and `'picked'` refused, `0` clears), stored values in every culling test as integers, ratio and `PhotoResource` fields as integers, `cull:picked`/`cull:rejected` tokens, `cull:unflagged` refused.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullStatusTest` and `--filter=PhotoCullTest` (red before T-129-46)
+
+- [x] T-129-46 – Backend (FR-129-02, FR-129-17, DO-129-01, API-129-02).  
+  _Intent:_ Migration `100001` (`tinyInteger` default 0); `CullStatus` int-backed; `AlbumRowValues::DEFAULTS`, `AlbumRowValues`/`AlbumPhotoRows` read integers; `QueryPhotoRatios`, `PhotoRatioResource`, `PhotoResource` non-null; `SetPhotosCullStatusRequest` required; `SetCullStatus` non-null; `CullingValueStrategy` takes a word parser; `RejectedPhotosScope` and `AlbumRowSql::excludeRejected` compare `<> -1` without `NULL` handling.  
+  _Verification commands:_  
+  - every culling test class, one at a time; `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-47 – Frontend (FR-129-02, FR-129-11, FR-129-12, FR-129-13).  
+  _Intent:_ `php artisan typescript:transform`; named constants for the three values; `photo-service.ts`, `culling.ts`, Dock, context menu, `Album.vue` keys, `AlbumPanel.vue`, `photoFlags.ts`, `PhotosState`, `PhotoThumbPanelControl.vue`, `adaptPhotoTile.ts`; Vitest suites updated.  
+  _Verification commands:_  
+  - `vp test <culling suites>`, `vp check --fix <changed paths>`, `vp run typecheck`
+
+- [x] T-129-48 – Knowledge map, drift-gate row, statuses.  
+  _Notes:_ I23 verification: 16 culling test classes green (CullStatusTest 3, PhotoCullTest 6, CullingLinkingTest 13, PhotoResourceCullingTest 5, CullingQueryCostTest 2, SearchCullingTokensTest 9, PhotoRatiosCullingV3Test 5, RejectedPhotosVisibilityV3Test 8, RejectedPhotosAlbumViewsTest 7, CoverCullingTest 9, RejectedPhotosVisibilitySettingTest 5, CullingRightsTest 14, CullingCuratorConditionParityTest 9, PhotoColourLabelTest 4, PhotoHighlightPerAlbumTest 9, CullingGrantsSharingTest 10); move, merge, search, upload and MCP classes 105/105; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 17 changed files, `vp run typecheck` clean, full `vp test` 609/609.
 
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

@@ -28,12 +28,12 @@ use Illuminate\Validation\ValidationException;
 class CullingValueStrategy implements PhotoSearchTokenStrategy
 {
 	/**
-	 * @param string                                                   $column `cull_status` or `colour_label`
-	 * @param class-string<\App\Enum\CullStatus|\App\Enum\ColourLabel> $values the enum of accepted values
+	 * @param string                                                              $column `cull_status` or `colour_label`
+	 * @param \Closure(string): (\App\Enum\CullStatus|\App\Enum\ColourLabel|null) $parse  the token value, or null when it is not accepted
 	 */
 	public function __construct(
 		private readonly string $column,
-		private readonly string $values,
+		private readonly \Closure $parse,
 	) {
 	}
 
@@ -42,7 +42,7 @@ class CullingValueStrategy implements PhotoSearchTokenStrategy
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
-		$value = $this->values::tryFrom(strtolower($token->value));
+		$value = ($this->parse)(strtolower($token->value));
 		if ($value === null) {
 			throw ValidationException::withMessages(['term' => "Unknown value '{$token->value}' for {$token->modifier?->value}:."]);
 		}

@@ -12,6 +12,7 @@ use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\CullStatus;
 use App\Models\Album;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
@@ -27,12 +28,12 @@ use Illuminate\Support\Facades\Gate;
  * carried", so {@see self::rowFor()} falls back to the destination's own
  * value, then to the default.
  *
- * @phpstan-type RowValues array{is_highlighted?:bool,cull_status?:string|null,colour_label?:string|null}
+ * @phpstan-type RowValues array{is_highlighted?:bool,cull_status?:int,colour_label?:string|null}
  */
 class AlbumRowValues
 {
-	/** @var array{is_highlighted:bool,cull_status:null,colour_label:null} */
-	public const DEFAULTS = ['is_highlighted' => false, 'cull_status' => null, 'colour_label' => null];
+	/** @var array{is_highlighted:bool,cull_status:int,colour_label:null} */
+	public const DEFAULTS = ['is_highlighted' => false, 'cull_status' => CullStatus::UNFLAGGED->value, 'colour_label' => null];
 
 	public function __construct(
 		private readonly AlbumPolicy $album_policy,
@@ -58,7 +59,7 @@ class AlbumRowValues
 			foreach ($rows as $row) {
 				$values[$row->photo_id] = [
 					'is_highlighted' => DbBool::parse($row->is_highlighted),
-					'cull_status' => $row->cull_status,
+					'cull_status' => intval($row->cull_status),
 					'colour_label' => $row->colour_label,
 				];
 			}
@@ -98,11 +99,11 @@ class AlbumRowValues
 	 * @param RowValues|null $carried
 	 * @param RowValues|null $existing
 	 *
-	 * @return array{is_highlighted:bool,cull_status:string|null,colour_label:string|null}
+	 * @return array{is_highlighted:bool,cull_status:int,colour_label:string|null}
 	 */
 	public static function rowFor(?array $carried, ?array $existing): array
 	{
-		/** @var array{is_highlighted:bool,cull_status:string|null,colour_label:string|null} */
+		/** @var array{is_highlighted:bool,cull_status:int,colour_label:string|null} */
 		return array_merge(self::DEFAULTS, $existing ?? [], $carried ?? []);
 	}
 }
