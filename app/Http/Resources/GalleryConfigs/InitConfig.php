@@ -27,6 +27,7 @@ use App\Enum\ThumbAlbumSubtitleType;
 use App\Enum\VisibilityType;
 use App\Providers\AuthServiceProvider;
 use App\Rules\DescriptionRule;
+use App\Services\Auth\MagicLinkSigner;
 use App\Services\GalleryLockState;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -160,6 +161,9 @@ class InitConfig extends Data
 	public bool $is_registration_enabled;
 	// The login field also accepts the email address of the account
 	public bool $is_email_login_enabled;
+	// Magic link login is active, and its lifetime in minutes (Feature 130, FR-130-01)
+	public bool $is_magic_link_enabled;
+	public int $magic_link_lifetime;
 
 	// Gesture settings
 	public bool $is_scroll_to_navigate_photos_enabled;
@@ -338,6 +342,9 @@ class InitConfig extends Data
 		// User registration enabled
 		$this->is_registration_enabled = request()->configs()->getValueAsBool('user_registration_enabled');
 		$this->is_email_login_enabled = request()->configs()->getValueAsBool('email_login_enabled');
+		$magic_link = resolve(MagicLinkSigner::class);
+		$this->is_magic_link_enabled = $magic_link->isActive();
+		$this->magic_link_lifetime = $this->is_magic_link_enabled ? intdiv($magic_link->lifetimeInSeconds(), 60) : 0;
 
 		// Gesture settings
 		$this->is_scroll_to_navigate_photos_enabled = request()->configs()->getValueAsBool('is_scroll_to_navigate_photos_enabled');
