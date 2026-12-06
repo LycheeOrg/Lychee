@@ -31,6 +31,7 @@ use App\Actions\Diagnostics\Pipes\Checks\ImagickPdfCheck;
 use App\Actions\Diagnostics\Pipes\Checks\IniSettingsCheck;
 use App\Actions\Diagnostics\Pipes\Checks\KeygenApiTokenCheck;
 use App\Actions\Diagnostics\Pipes\Checks\LocalGeoDecodingServiceCheck;
+use App\Actions\Diagnostics\Pipes\Checks\MagicLinkLoginCheck;
 use App\Actions\Diagnostics\Pipes\Checks\MigrationCheck;
 use App\Actions\Diagnostics\Pipes\Checks\OldLicenseCheck;
 use App\Actions\Diagnostics\Pipes\Checks\OpCacheCheck;
@@ -62,6 +63,7 @@ class Errors
 		AdminUserExistsCheck::class,
 		AuthDisabledCheck::class,
 		WebAuthnCredentialsCheck::class,
+		MagicLinkLoginCheck::class,
 		BasicPermissionCheck::class,
 		ConfigSanityCheck::class,
 		OldLicenseCheck::class,

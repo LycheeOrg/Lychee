@@ -167,6 +167,7 @@ class Kernel extends HttpKernel
 		'support' => \LycheeVerify\Http\Middleware\VerifySupporterStatus::class,
 		'config_integrity' => \App\Http\Middleware\ConfigIntegrity::class,
 		'unlock_with_password' => \App\Http\Middleware\UnlockWithPassword::class,
+		'magic_link_login' => \App\Http\Middleware\LoginWithMagicLink::class,
 		'resolve_album_slug' => \App\Http\Middleware\ResolveAlbumSlug::class,
 		'legacy_id_redirect' => \App\Http\Middleware\LegacyLocalIdRedirect::class,
 		'feature' => \App\Http\Middleware\FeatureEnabled::class,

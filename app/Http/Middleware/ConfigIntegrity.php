@@ -168,6 +168,9 @@ class ConfigIntegrity
 		'contact_form_message_label',
 		'contact_form_message_answer',
 		'contact_form_thank_you_message',
+		// Feature 130: sign in with a link sent by email
+		'magic_link_enabled',
+		'magic_link_lifetime',
 	];
 
 	/**

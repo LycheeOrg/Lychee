@@ -123,6 +123,15 @@ const AxiosConfig = {
 					return Promise.reject(error);
 				}
 
+				// The v8 login form reports a bad address and throttling of the magic link button inline (Feature 130).
+				if (
+					[422, 429].includes(error.response.status) &&
+					error.config?.method === "post" &&
+					error.config.url?.endsWith("/api/v2/Auth::magic-link")
+				) {
+					return Promise.reject(error);
+				}
+
 				const data = await extractErrorData(error.response.data);
 				const message = data.message || "An error occurred";
 

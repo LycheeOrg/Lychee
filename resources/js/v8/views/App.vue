@@ -2,6 +2,7 @@
 	<UApp>
 		<UTheme :props="theme.props" :ui="theme.ui">
 			<ConfirmModalHost />
+			<MagicLinkStatusToast />
 			<Error />
 			<GalleryUnlock v-if="isGalleryLocked" />
 			<template v-else>
@@ -23,6 +24,7 @@
 
 <script setup lang="ts">
 import ConfirmModalHost from "@/v8/components/modals/ConfirmModalHost.vue";
+import MagicLinkStatusToast from "@/v8/components/MagicLinkStatusToast.vue";
 import LeftMenu from "@/v8/menus/LeftMenu.vue";
 import Error from "@/v8/views/Error.vue";
 import EmbedCodeDialog from "@/v8/components/forms/album/EmbedCodeDialog.vue";

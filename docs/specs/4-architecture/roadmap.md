@@ -17,6 +17,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Completed | Notes |
 |------------|------|-----------|-------|
+| 130 | Magic Link Login | 2026-12-06 | [#5077](https://github.com/LycheeOrg/Lychee/pull/5077): Pro, v8-only sign-in by a mailed link, off by default and active only with a mail configuration; a stateless HMAC token keyed from `app.key` and checked by the `magic_link_login` middleware on the gallery route, never remembered, LDAP accounts excluded (ADR-130-01). |
 | 128 | Person Birthdate and Age | 2026-12-06 | [#5074](https://github.com/LycheeOrg/Lychee/pull/5074): SE, per-person birthdate (full date or year only) with two hide switches, edited by the linked user or an admin; ages computed on the server and shown on faces, the person page and People cards (v8 only); admins and the linked user always see both, guests never (ADR-128-01). |
 | 127 | X-Accel File Offload | 2026-12-05 | [#5070](https://github.com/LycheeOrg/Lychee/pull/5070): `/image`, `/Asset` and face photos are sent by the web server through `X-Accel-Redirect` behind `X_ACCEL_REDIRECT_ENABLED` (on by default in the LycheeOrg images), with Lychee's own Caddyfile, an nginx internal location, a signed probe and a Diagnostics check (ADR-127-01). |
 | 126 | Auto-Resize Originals | 2026-12-05 | [#5067](https://github.com/LycheeOrg/Lychee/pull/5067): SE, v8-only opt-in resize of the original to a long/short edge limit, after upload or from the v8 Maintenance page and `lychee:resize-originals`, keeping its metadata; sold and shop-offered originals are never resized, failures are recorded, and resize, Rotate and S3 upload share a per-photo file lock (ADR-126-01 … ADR-126-04). |
@@ -209,4 +210,4 @@ features/
 
 ---
 
-*Last updated: 2026-12-05 (126 moved to Completed)*
+*Last updated: 2026-12-06 (130 moved to Completed)*

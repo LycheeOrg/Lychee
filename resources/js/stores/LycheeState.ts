@@ -149,6 +149,9 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		// Registration settings
 		is_registration_enabled: false,
 		is_email_login_enabled: false,
+		// Magic link login (Feature 130)
+		is_magic_link_enabled: false,
+		magic_link_lifetime: 0,
 
 		// Gesture settings
 		is_scroll_to_navigate_photos_enabled: true,
@@ -332,6 +335,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.is_registration_enabled = data.is_registration_enabled;
 					this.is_email_login_enabled = data.is_email_login_enabled;
+					this.is_magic_link_enabled = data.is_magic_link_enabled;
+					this.magic_link_lifetime = data.magic_link_lifetime;
 
 					this.is_scroll_to_navigate_photos_enabled = data.is_scroll_to_navigate_photos_enabled;
 					this.is_swipe_vertically_to_go_back_enabled = data.is_swipe_vertically_to_go_back_enabled;

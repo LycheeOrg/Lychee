@@ -146,6 +146,7 @@ declare namespace App {
 			| "CC-BY-NC-SA-4.0";
 		export type LiveMetricsAccess = "logged-in users" | "admin";
 		export type LiveMetricsCleanup = "deferred" | "sync" | "disabled";
+		export type MagicLinkRejection = "inactive" | "throttled" | "malformed" | "expired" | "unknown_user" | "ineligible" | "bad_mac";
 		export type MapProviders = "OpenStreetMap.org" | "OpenStreetMap.de" | "OpenStreetMap.fr" | "RRZE";
 		export type MessageType = "info" | "warning" | "error";
 		export type MetricsAccess = "public" | "logged-in users" | "owner" | "admin";
@@ -809,6 +810,8 @@ declare namespace App {
 					is_webauthn_enabled: boolean;
 					is_registration_enabled: boolean;
 					is_email_login_enabled: boolean;
+					is_magic_link_enabled: boolean;
+					magic_link_lifetime: number;
 					is_scroll_to_navigate_photos_enabled: boolean;
 					is_swipe_vertically_to_go_back_enabled: boolean;
 					disable_swipe_effect: boolean;

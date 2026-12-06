@@ -37,7 +37,45 @@
 		</div>
 		<template v-if="is_basic_auth_enabled">
 			<UFormField :label="identifierLabel">
-				<UInput id="username" v-model="username" autocomplete="username" :autofocus="true" class="w-full" />
+				<UInput id="username" v-model="username" autocomplete="username" :autofocus="true" class="w-full">
+					<template v-if="isMagicLinkOffered" #trailing>
+						<UTooltip :text="$t('dialogs.login.magic_link_button')">
+							<UButton
+								color="neutral"
+								variant="link"
+								size="sm"
+								icon="lucide:mail"
+								class="px-0"
+								data-testid="magic-link-button"
+								:aria-label="$t('dialogs.login.magic_link_button')"
+								:loading="isMagicLinkSending"
+								:disabled="isMagicLinkSending"
+								@click="requestMagicLink"
+							/>
+						</UTooltip>
+					</template>
+				</UInput>
+				<UAlert
+					v-if="magicLinkStatus === 'sent'"
+					color="success"
+					variant="soft"
+					class="mt-2"
+					:description="$t('dialogs.login.magic_link_sent', { minutes: String(magic_link_lifetime) })"
+				/>
+				<UAlert
+					v-if="magicLinkStatus === 'invalid_email'"
+					color="error"
+					variant="soft"
+					class="mt-2"
+					:description="$t('dialogs.login.magic_link_invalid_email')"
+				/>
+				<UAlert
+					v-if="magicLinkStatus === 'failed'"
+					color="error"
+					variant="soft"
+					class="mt-2"
+					:description="$t('dialogs.login.magic_link_failed')"
+				/>
 			</UFormField>
 			<UFormField :label="$t('dialogs.login.password')">
 				<InputPassword id="password" v-model="password" autocomplete="current-password" @keydown.enter="login" />
@@ -83,7 +121,8 @@
 	</form>
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import AuthService from "@/services/auth-service";
 import InputPassword from "@/v8/components/forms/basic/InputPassword.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -94,6 +133,7 @@ import { trans } from "laravel-vue-i18n";
 import { sprintf } from "@/utils/sprintf";
 import { useUserStore } from "@/stores/UserState";
 import { useClearViewerState } from "@/composables/useClearViewerState";
+import { magicLinkAlbumId, shouldOfferMagicLink } from "@/v8/utils/magicLink";
 
 const emits = defineEmits<{
 	"logged-in": [];
@@ -118,7 +158,7 @@ const userStore = useUserStore();
 const { clearViewerState } = useClearViewerState();
 const togglableStore = useTogglablesStateStore();
 const lycheeStore = useLycheeStateStore();
-const { is_basic_auth_enabled, is_webauthn_enabled, is_email_login_enabled } = storeToRefs(lycheeStore);
+const { is_basic_auth_enabled, is_webauthn_enabled, is_email_login_enabled, is_magic_link_enabled, magic_link_lifetime } = storeToRefs(lycheeStore);
 const { is_login_open, is_webauthn_open } = storeToRefs(togglableStore);
 const invalidPassword = ref(false);
 const too_many_attempts = ref(false);
@@ -127,6 +167,47 @@ const too_many_attempts = ref(false);
 const identifierLabel = computed(() => trans(is_email_login_enabled.value ? "dialogs.login.username_or_email" : "dialogs.login.username"));
 
 const oauths = ref<OauthProvider[] | undefined>(undefined);
+
+// Feature 130: mail a sign-in link to the address typed in the username field.
+const route = useRoute();
+const isMagicLinkOffered = computed(() => shouldOfferMagicLink(is_magic_link_enabled.value, username.value));
+const isMagicLinkSending = ref(false);
+const magicLinkStatus = ref<"idle" | "sent" | "invalid_email" | "failed">("idle");
+
+watch(username, () => {
+	magicLinkStatus.value = "idle";
+});
+
+function requestMagicLink() {
+	invalidPassword.value = false;
+	too_many_attempts.value = false;
+	magicLinkStatus.value = "idle";
+	isMagicLinkSending.value = true;
+	// The reply only applies while the field still holds the address it was sent for.
+	const requested = username.value;
+	AuthService.requestMagicLink(requested, magicLinkAlbumId(route.name, route.params.albumId))
+		.then(() => {
+			if (username.value === requested) {
+				magicLinkStatus.value = "sent";
+			}
+		})
+		.catch((e) => {
+			if (username.value !== requested) {
+				return;
+			}
+			too_many_attempts.value = e.response?.status === 429;
+			if (e.response?.status === 422) {
+				magicLinkStatus.value = "invalid_email";
+			}
+			// No HTTP response: the axios interceptor reports nothing, so the form does.
+			if (e.response === undefined) {
+				magicLinkStatus.value = "failed";
+			}
+		})
+		.finally(() => {
+			isMagicLinkSending.value = false;
+		});
+}
 
 function login() {
 	invalidPassword.value = false;

@@ -19,6 +19,8 @@ vi.mock("@/stores/LycheeState", () => ({
 		is_basic_auth_enabled: ref(true),
 		is_webauthn_enabled: ref(true),
 		is_email_login_enabled: ref(false),
+		is_magic_link_enabled: ref(false),
+		magic_link_lifetime: ref(5),
 		is_se_enabled: ref(false),
 		is_white_label_enabled: ref(false),
 		is_init: true,
