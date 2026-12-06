@@ -106,7 +106,7 @@ class GetSearchV3Request extends BaseApiRequest implements HasAbstractAlbum, Has
 		$encoded = $values[RequestAttribute::TERM_ATTRIBUTE];
 		/** @var string $raw base64 validity is already enforced by rules() */
 		$raw = base64_decode($encoded, true);
-		$this->tokens = SearchTokenParser::parse($raw);
+		$this->tokens = SearchTokenParser::parse($raw, $this->verify()->is_pro());
 
 		$sorting_column = SearchSortingType::tryFrom($values[RequestAttribute::SORTING_COLUMN_ATTRIBUTE] ?? '');
 		$sorting_order = OrderSortingType::tryFrom($values[RequestAttribute::SORTING_ORDER_ATTRIBUTE] ?? '') ?? OrderSortingType::ASC;

@@ -198,12 +198,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=FrameTest`
 
 ### I14 – Search tokens
-- [ ] T-129-28 – Tests for `label:` and `cull:` (FR-129-17, S-129-19, S-129-16).  
+- [x] T-129-28 – Tests for `label:` and `cull:` (FR-129-17, S-129-19, S-129-16).  
   _Intent:_ `SearchCullingTokensTest`: editor, visitor, `grants_highlight` holder (no match), curator of a locked album not unlocked; combination with another token; v2 `/Search` and album-scoped search; invalid value → 422; non-Pro → the whole token as plain text, any value.  
   _Verification commands:_  
   - `php artisan test --filter=SearchCullingTokensTest` (red)
 
-- [ ] T-129-29 – Implement the strategies (FR-129-17, NFR-129-06).  
+- [x] T-129-29 – Implement the strategies (FR-129-17, NFR-129-06).  
   _Intent:_ `SearchModifier` cases, `ColourLabelStrategy`, `CullStatusStrategy` using the I4 SQL condition; `SearchTokenParser` takes the edition and returns `label:`/`cull:` tokens as plain text when not Pro.  
   _Verification commands:_  
   - `php artisan test --filter=SearchCullingTokensTest`  

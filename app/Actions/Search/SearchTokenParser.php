@@ -37,13 +37,15 @@ class SearchTokenParser
 	/**
 	 * Parse a raw decoded query string into search tokens.
 	 *
-	 * @param string $raw the query string after base64-decode; not LIKE-escaped
+	 * @param string $raw            the query string after base64-decode; not LIKE-escaped
+	 * @param bool   $culling_tokens whether `label:` and `cull:` are modifiers (Pro, Feature 129, FR-129-17);
+	 *                               otherwise such a token is plain text, whatever its value
 	 *
 	 * @return SearchToken[]
 	 *
 	 * @throws ValidationException when a token is syntactically invalid
 	 */
-	public static function parse(string $raw): array
+	public static function parse(string $raw, bool $culling_tokens = false): array
 	{
 		$raw = trim($raw);
 		if ($raw === '') {
@@ -54,7 +56,7 @@ class SearchTokenParser
 		preg_match_all('/"[^"]*"|\S+/', $raw, $matches);
 		$parts = array_map(fn ($t) => trim($t, '"'), $matches[0]);
 
-		return array_map(fn ($part) => self::parseToken($part), $parts);
+		return array_map(fn ($part) => self::parseToken($part, $culling_tokens), $parts);
 	}
 
 	/**
@@ -62,7 +64,7 @@ class SearchTokenParser
 	 *
 	 * @throws ValidationException
 	 */
-	private static function parseToken(string $part): SearchToken
+	private static function parseToken(string $part, bool $culling_tokens): SearchToken
 	{
 		$colon_pos = strpos($part, ':');
 
@@ -77,8 +79,9 @@ class SearchTokenParser
 		$modifier = SearchModifier::tryFrom(strtolower(substr($part, 0, $colon_pos)));
 		$rest = substr($part, $colon_pos + 1);
 
-		// Unknown modifier → treat the whole string as a plain-text term.
-		if ($modifier === null) {
+		// Unknown modifier, or a culling modifier without Pro → treat the
+		// whole string as a plain-text term.
+		if ($modifier === null || (!$culling_tokens && in_array($modifier, [SearchModifier::LABEL, SearchModifier::CULL], true))) {
 			return new SearchToken(null, null, null, $part, false);
 		}
 

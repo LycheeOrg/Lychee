@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v3\Search;
+
+use App\Constants\PhotoAlbum as PA;
+use App\Models\AccessPermission;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Tests\Feature_v3\Base\BaseApiWithDataTest;
+use Tests\Traits\RequirePro;
+
+/**
+ * Feature 129, FR-129-17, NFR-129-06, S-129-16, S-129-19, T-129-28: the
+ * `label:` and `cull:` search tokens.
+ */
+class SearchCullingTokensTest extends BaseApiWithDataTest
+{
+	use RequirePro;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->requirePro();
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
+			->update(['colour_label' => 'red', 'cull_status' => 'picked']);
+	}
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testCuratorFindsTheLabelledPhoto(): void
+	{
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red'));
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'cull:picked'));
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:blue'));
+	}
+
+	public function testCombinesWithOtherTokens(): void
+	{
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red cull:picked'));
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red cull:rejected'));
+	}
+
+	public function testVisitorsAndHighlightOnlyUsersFindNothing(): void
+	{
+		$viewer = User::factory()->create();
+		AccessPermission::factory()->for_user($viewer)->for_album($this->album1)->visible()->grants_full_photo()->create(['grants_highlight' => true]);
+
+		self::assertSame([], $this->v3Ids($viewer, 'label:red'));
+	}
+
+	public function testCullGrantHolderFindsIt(): void
+	{
+		$culler = User::factory()->create();
+		AccessPermission::factory()->for_user($culler)->for_album($this->album1)->visible()->grants_full_photo()->create(['grants_cull' => true]);
+
+		self::assertSame([$this->photo1->id], $this->v3Ids($culler, 'label:red'));
+	}
+
+	public function testLockedAlbumNeedsUnlockingFirst(): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo4->id)->where(PA::ALBUM_ID, '=', $this->album4->id)->update(['colour_label' => 'red']);
+		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_cull' => true, 'password' => Hash::make('secret')]);
+
+		self::assertNotContains($this->photo4->id, $this->v3Ids($this->userNoUpload, 'label:red'));
+	}
+
+	public function testInvalidValueIsRefused(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
+		$this->assertUnprocessable($response);
+	}
+
+	public function testV2SearchKnowsTheTokens(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Search', ['album_id' => null, 'terms' => base64_encode('label:red')]);
+		$this->assertOk($response);
+		self::assertSame([$this->photo1->id], array_column($response->json('photos'), 'id'));
+	}
+
+	public function testWithoutProTheTokenIsPlainText(): void
+	{
+		$this->resetPro();
+
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red'));
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
+		$this->assertOk($response);
+	}
+
+	/**
+	 * @return string[]
+	 */
+	private function v3Ids(User $user, string $terms): array
+	{
+		$response = $this->actingAs($user)->getJsonV3('Search/Photos', ['terms' => base64_encode($terms)]);
+		$this->assertOk($response);
+
+		return $response->json('ids');
+	}
+}
