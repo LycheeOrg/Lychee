@@ -104,7 +104,7 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
    - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot in a regular album's own listings (v3 and v2 `Album::photos`) and cover queries only; covers judge photos directly in X by X's row; MySQL plan check for `(album_id, is_highlighted)`; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
    - _Steps:_ update `PhotoBucketComputerTest`, `BucketSchemeTest`, cover tests, `PhotoRatiosV3Test` first.
 9. **I9 – `PhotoResource` with an album** (T-129-19)
-   - _Goal:_ `is_highlighted` from the album row when the album id is regular, derived otherwise; `cull_status`, `colour_label` `Optional`; one query per resource batch, none for album-less producers (API-129-10).
+   - _Goal:_ `is_highlighted` from the album row when the album id is regular, derived otherwise; `cull_status`, `colour_label` nullable (`null` for non-curators, FR-129-08); one query per resource batch, none for album-less producers (API-129-10).
 10. **I10 – Culling endpoints** (T-129-20, T-129-21)
     - _Goal:_ `Photo::cull`, `Photo::colourLabel` (`support:pro`), actions, event, cache invalidation; rejecting reruns the album's stats job (FR-129-02, 03, 05, 15, S-129-02, 03, 16).
 11. **I11 – Culling in listings and covers** (T-129-22, T-129-23)

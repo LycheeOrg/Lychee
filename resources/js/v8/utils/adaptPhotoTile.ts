@@ -198,9 +198,9 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		face_count: 0,
 		is_validated: ratios.is_validateds[i],
 		owner_id: ratios.owner_ids[i],
-		// Feature 129, FR-129-08: present only for curators on Pro.
-		...(ratios.cull_statuses !== undefined ? { cull_status: ratios.cull_statuses[i] } : {}),
-		...(ratios.colour_labels !== undefined ? { colour_label: ratios.colour_labels[i] ?? null } : {}),
+		// Feature 129, FR-129-08: sent only to curators on Pro, null otherwise.
+		cull_status: ratios.cull_statuses?.[i] ?? null,
+		colour_label: ratios.colour_labels?.[i] ?? null,
 	};
 
 	const preformatted = tile.preformatted;

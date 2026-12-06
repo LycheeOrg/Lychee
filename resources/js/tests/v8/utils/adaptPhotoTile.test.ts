@@ -150,10 +150,10 @@ describe("adaptPhotoTile culling fields (Feature 129, FR-129-12)", () => {
 		expect(adaptPhotoTile(2, r, "album", FORMATS)).toMatchObject({ cull_status: CullStatus.REJECTED, colour_label: null });
 	});
 
-	it("leaves the fields out for everyone else", () => {
+	it("sets the fields to null for everyone else", () => {
 		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
 
-		expect("cull_status" in tile).toBe(false);
-		expect("colour_label" in tile).toBe(false);
+		expect(tile.cull_status).toBeNull();
+		expect(tile.colour_label).toBeNull();
 	});
 });

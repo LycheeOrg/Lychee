@@ -65,7 +65,7 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		self::assertSame('green', $photo['colour_label']);
 	}
 
-	public function testVisitorGetsNoCullingFields(): void
+	public function testVisitorGetsNullCullingFields(): void
 	{
 		$viewer = User::factory()->create();
 		AccessPermission::factory()->for_user($viewer)->for_album($this->album1)->visible()->create(['grants_highlight' => true]);
@@ -74,27 +74,29 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo1->id);
 		self::assertFalse($photo['is_highlighted']);
-		self::assertArrayNotHasKey('cull_status', $photo);
-		self::assertArrayNotHasKey('colour_label', $photo);
+		self::assertNull($photo['cull_status']);
+		self::assertNull($photo['colour_label']);
 	}
 
-	public function testNonProGetsNoCullingFields(): void
+	public function testNonProGetsNullCullingFields(): void
 	{
 		$this->resetPro();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::photos', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
 		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo1->id);
-		self::assertArrayNotHasKey('cull_status', $photo);
+		self::assertNull($photo['cull_status']);
+		self::assertNull($photo['colour_label']);
 	}
 
-	public function testSmartAlbumUsesTheDerivedValueWithoutCulling(): void
+	public function testSmartAlbumUsesTheDerivedValueWithNullCulling(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::photos', ['album_id' => 'highlighted']);
 		$this->assertOk($response);
 		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo1->id);
 		self::assertTrue($photo['is_highlighted']);
-		self::assertArrayNotHasKey('cull_status', $photo);
+		self::assertNull($photo['cull_status']);
+		self::assertNull($photo['colour_label']);
 	}
 
 	public function testRotateResponseCarriesTheAlbumRow(): void
