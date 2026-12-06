@@ -18,7 +18,11 @@ use App\Events\PhotoSaved;
 use App\Exceptions\Internal\QueryBuilderException;
 use App\Exceptions\ModelDBException;
 use App\Models\Album;
+use App\Services\AlbumRowValues;
+use App\Services\BucketKeyWriter;
+use App\Services\PhotoHighlightSync;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +38,11 @@ class Merge
 	 * albums (its own transaction, its jobs after its commit) only start once that
 	 * transaction is committed.
 	 *
-	 * @param Collection<int,Album> $albums
+	 * Feature 129, FR-129-10: the target's new rows carry the per-album values
+	 * of the origin rows; for a photo in several origins, the origin listed
+	 * first in $albums wins.
+	 *
+	 * @param Collection<int,Album> $albums in request order
 	 *
 	 * @throws ModelNotFoundException
 	 * @throws ModelDBException
@@ -46,7 +54,7 @@ class Merge
 
 		$outcome = DB::transaction(function () use ($target_album, $albums, $origin_ids): AlbumMergeResult {
 			$photo_ids = $this->photoIdsOf($origin_ids);
-			$this->moveLinks($photo_ids, $origin_ids, $target_album->id);
+			$this->moveLinks($photo_ids, $albums, $target_album->id);
 			$children = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
 			new SyncRecursiveNsfw()->do();
@@ -61,6 +69,7 @@ class Merge
 		// PhotoSaved (precise, cheap eviction) rather than a coarse flush —
 		// merges are common enough that a global flush would defeat this cache.
 		PhotoSaved::dispatchIf($outcome->photo_ids !== [], $outcome->photo_ids);
+		resolve(PhotoHighlightSync::class)->recomputeAndNotify($outcome->photo_ids);
 		AlbumListingCacheFlushRequested::dispatchIf($outcome->children->moved_descendants);
 		AlbumChildrenChanged::dispatchIf($outcome->children->target_gains_children, [$target_album->id]);
 
@@ -88,12 +97,21 @@ class Merge
 	/**
 	 * Links the photos to the target instead of the origin albums.
 	 *
-	 * @param string[] $photo_ids
-	 * @param string[] $origin_ids
+	 * @param string[]              $photo_ids
+	 * @param Collection<int,Album> $origins
 	 */
-	private function moveLinks(array $photo_ids, array $origin_ids, string $target_id): void
+	private function moveLinks(array $photo_ids, Collection $origins, string $target_id): void
 	{
+		$row_values = resolve(AlbumRowValues::class);
+		$origin_ids = $origins->pluck('id')->all();
 		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+			// Read the values before any row goes; the first origin wins.
+			$carried = [];
+			foreach ($origins as $origin) {
+				$carried += $row_values->carriedFrom($chunk, $origin);
+			}
+			$existing = $row_values->of($chunk, $target_id);
+
 			// Delete the existing links at destination (avoid duplicates key contraint)
 			DB::table(PA::PHOTO_ALBUM)
 				->whereIn(PA::PHOTO_ID, $chunk)
@@ -102,7 +120,14 @@ class Merge
 
 			// Insert the new links
 			DB::table(PA::PHOTO_ALBUM)
-				->insert(array_map(fn (string $id) => ['photo_id' => $id, 'album_id' => $target_id], $chunk));
+				->insert(array_map(fn (string $id) => [
+					'photo_id' => $id,
+					'album_id' => $target_id,
+					...AlbumRowValues::rowFor($carried[$id] ?? null, $existing[$id] ?? null),
+				], $chunk));
+
+			// Bucket keys of the new rows, from their own highlight (FR-129-06).
+			resolve(BucketKeyWriter::class)->writePhotoAlbumKeys(fn (Builder $q) => $q->where('album_id', '=', $target_id)->whereIn('photo_id', $chunk));
 
 			// Delete the existing links from the origins
 			foreach (array_chunk($origin_ids, QueryLimits::ID_CHUNK_SIZE) as $origin_chunk) {

@@ -30,11 +30,13 @@ class InitParentAlbum extends AbstractInitPipe
 			return $next($state);
 		}
 
-		if ($state->album instanceof BaseSmartAlbum) {
-			if ($state->album instanceof HighlightedAlbum) {
-				$state->is_highlighted = true;
-			}
+		// Feature 129, FR-129-09: highlights live on album rows, so the
+		// Highlighted smart album is no upload target.
+		if ($state->album instanceof HighlightedAlbum) {
+			throw new InvalidPropertyException('Photos cannot be uploaded into the highlighted album: highlight them in a regular album.');
+		}
 
+		if ($state->album instanceof BaseSmartAlbum) {
 			$state->album = null;
 
 			return $next($state);

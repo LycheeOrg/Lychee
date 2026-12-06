@@ -76,13 +76,14 @@ final class PhotoBucketComputer
 
 	/**
 	 * Key of a loaded photo, whose `taken_key`/`title_date_key` are already
-	 * assigned.
+	 * assigned. `$row_is_highlighted` is the highlight of the album row the key
+	 * is for (Feature 129, FR-129-06); null reads the photo's derived value.
 	 */
-	public function keyForPhoto(ColumnSortingType $column, Photo $photo): ?string
+	public function keyForPhoto(ColumnSortingType $column, Photo $photo, ?bool $row_is_highlighted = null): ?string
 	{
 		return match ($column) {
 			ColumnSortingType::CREATED_AT => BucketKeys::storedHourKey($photo->created_at),
-			default => $this->key($column, $photo->taken_key, '', $photo->title_date_key, $photo->title_base, $photo->is_highlighted, $photo->mime_type, $photo->rating_avg),
+			default => $this->key($column, $photo->taken_key, '', $photo->title_date_key, $photo->title_base, $row_is_highlighted ?? $photo->is_highlighted, $photo->mime_type, $photo->rating_avg),
 		};
 	}
 

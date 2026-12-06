@@ -59,8 +59,9 @@ class MergeAlbumsRequest extends BaseApiRequest implements HasAlbum, HasAlbums
 		$album = Album::query()->findOrFail($id);
 		$this->album = $album;
 
+		// Keep the request order: for a photo in several origins, the first wins (Feature 129, FR-129-10).
 		/** @var Collection<int,Album> */
-		$albums = Album::query()->with(['children'])->findOrFail($ids)->toBase();
+		$albums = Album::query()->with(['children'])->findOrFail($ids)->sortBy(fn (Album $album) => array_search($album->id, $ids, true))->values()->toBase();
 		$this->albums = $albums;
 	}
 }

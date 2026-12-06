@@ -94,19 +94,19 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Verification commands:_ as T-129-12, plus `php artisan test --filter=PhotoSortingBucketDispatchTest`
 
 ### I7 – Linking write paths
-- [ ] T-129-14 – Move, copy and merge carry the values (FR-129-10, NFR-129-02, S-129-12, S-129-28, S-129-31).  
+- [x] T-129-14 – Move, copy and merge carry the values (FR-129-10, NFR-129-02, S-129-12, S-129-28, S-129-31).  
   _Intent:_ `CullingLinkingTest` first (move, copy with and without `from_id`, merge, merge with the photo in two origins → first origin wins, destination row already present → source wins, move to root); re-upload and copy without source keep existing rows (S-129-28); copy with an inaccessible `from_id` → 403, non-curator copy or move carries the highlight only (S-129-31); merge keeps the request order; carried rows get the bucket key of the carried highlight; then `MoveOrDuplicate::do()` and `Merge::moveLinks()` read the source rows before deleting and write them; `CopyPhotosRequest` and MCP `CopyPhotosTool` accept an optional `from_id`; `PhotoHighlightSync` on touched photos.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  
   - `php artisan test --filter=AlbumMoveTest`
 
-- [ ] T-129-15 – Upload paths (FR-129-09, S-129-18).  
+- [x] T-129-15 – Upload paths (FR-129-09, S-129-18).  
   _Intent:_ Tests first: upload into a regular album → row with defaults; duplicate re-upload or import into the same album → existing row kept (`SetParent` inserts only when missing); upload targeting the Highlighted smart album → 422, upload button hidden; then remove `InitParentAlbum`'s highlight branch and `InitDTO`/`ImportParam`/`StandaloneDTO`/`DuplicateDTO`/`Shared\SetHighlighted` highlight fields that no longer apply.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  
   - `php artisan test --filter=UploadAlbumHydrationTest`
 
-- [ ] T-129-16 – Trash and delete keep the derived column (NFR-129-02).  
+- [x] T-129-16 – Trash and delete keep the derived column (NFR-129-02).  
   _Intent:_ Tests: trashing from album X when the photo is highlighted only in X → `photos.is_highlighted` false; album delete likewise; then `Trash`, `Delete`, `PhotosToBeDeletedDTO` call `PhotoHighlightSync`.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  

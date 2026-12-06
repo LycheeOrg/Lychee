@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\OwnedPhotoCheck;
 use App\SmartAlbums\BaseSmartAlbum;
+use App\SmartAlbums\HighlightedAlbum;
 use App\SmartAlbums\TimelineAlbum;
 use Illuminate\Support\Facades\Session;
 use LycheeVerify\Contract\VerifyInterface;
@@ -268,6 +269,11 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canUpload(?User $user, ?AbstractAlbum $abstract_album = null): bool
 	{
+		// Feature 129, FR-129-09: highlights live on album rows.
+		if ($abstract_album instanceof HighlightedAlbum) {
+			return false;
+		}
+
 		// The upload right on the root album is directly determined by the user's capabilities.
 		if ($abstract_album === null || !$abstract_album instanceof BaseAlbum) {
 			return $user->may_upload ?? false;
@@ -1006,7 +1012,22 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canSeeCulling(?User $user, ?AbstractAlbum $album): bool
 	{
-		if (!$this->isPro() || !$album instanceof Album) {
+		return $this->isPro() && $this->isCurator($user, $album);
+	}
+
+	/**
+	 * The curator rule of {@see self::canSeeCulling()} without the edition
+	 * check: linking photos carries culling values for curators of the source
+	 * album on every edition (Feature 129, FR-129-10, FR-129-16, Q-129-21 B).
+	 *
+	 * @param User|null          $user
+	 * @param AbstractAlbum|null $album
+	 *
+	 * @return bool
+	 */
+	public function isCurator(?User $user, ?AbstractAlbum $album): bool
+	{
+		if (!$album instanceof Album) {
 			return false;
 		}
 

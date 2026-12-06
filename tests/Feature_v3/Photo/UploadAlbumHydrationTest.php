@@ -81,7 +81,8 @@ class UploadAlbumHydrationTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-090-02: upload into the Highlighted smart album.
+	 * S-090-02: upload into the Highlighted smart album. Since Feature 129
+	 * (FR-129-09) it is no upload target: refused, and nothing is hydrated.
 	 */
 	public function testUploadIntoHighlightedSmartAlbum(): void
 	{
@@ -89,7 +90,7 @@ class UploadAlbumHydrationTest extends BaseApiWithDataTest
 		$this->photo1->save();
 
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE, album_id: SmartAlbumType::HIGHLIGHTED->value);
-		$this->assertCreated($response);
+		$this->assertUnprocessable($response);
 
 		$this->assertNotHydrated([$this->photo1->id], []);
 	}

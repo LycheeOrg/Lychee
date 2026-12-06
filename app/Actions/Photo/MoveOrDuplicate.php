@@ -20,7 +20,9 @@ use App\Events\PhotoSaved;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Purchasable;
+use App\Services\AlbumRowValues;
 use App\Services\PhotoBucketComputer;
+use App\Services\PhotoHighlightSync;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +32,8 @@ class MoveOrDuplicate
 		private PurchasableService $purchasable_service,
 		private readonly PhotoBucketComputer $bucket_computer,
 		private readonly Notify $notify,
+		private readonly AlbumRowValues $row_values,
+		private readonly PhotoHighlightSync $highlight_sync,
 	) {
 	}
 
@@ -39,16 +43,28 @@ class MoveOrDuplicate
 	 * If $from_album = $to_album, this is a duplication.
 	 * If $from_album != $to_album, this is a move.
 	 *
-	 * @param Collection<int,Photo> $photos     the source photos
-	 * @param AbstractAlbum         $from_album the origin album; `null` means root album
-	 * @param Album                 $to_album   the destination album; `null` means root album
+	 * Feature 129, FR-129-10: the new rows carry `is_highlighted`, `cull_status`
+	 * and `colour_label` from the source album (the origin of a move, or
+	 * `$copy_source` for a copy) as far as the caller may see them; a
+	 * destination row that already existed keeps its own values for anything
+	 * not carried.
+	 *
+	 * @param Collection<int,Photo> $photos      the source photos
+	 * @param AbstractAlbum         $from_album  the origin album; `null` means root album
+	 * @param Album                 $to_album    the destination album; `null` means root album
+	 * @param Album|null            $copy_source for a copy: the album the user copies from, if any
 	 *
 	 * @return void
 	 */
-	public function do(Collection $photos, ?AbstractAlbum $from_album, ?Album $to_album): void
+	public function do(Collection $photos, ?AbstractAlbum $from_album, ?Album $to_album, ?Album $copy_source = null): void
 	{
 		// Extract the photos Ids.
 		$photos_ids = $photos->pluck('id')->all();
+
+		// Read the values before any row is deleted.
+		$source = $copy_source ?? ($from_album instanceof Album && $from_album->id !== $to_album?->id ? $from_album : null);
+		$carried = $source === null ? [] : $this->row_values->carriedFrom($photos_ids, $source);
+		$existing = $to_album === null ? [] : $this->row_values->of($photos_ids, $to_album->id);
 
 		if ($from_album !== null) {
 			// Delete the existing links.
@@ -80,15 +96,23 @@ class MoveOrDuplicate
 			$column = $to_album->getEffectivePhotoSorting()->column;
 
 			// Add the new links.
-			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(fn (Photo $photo) => [
-				'photo_id' => $photo->id,
-				'album_id' => $to_album->id,
-				'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo),
-			])->all());
+			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(function (Photo $photo) use ($to_album, $column, $carried, $existing): array {
+				$values = AlbumRowValues::rowFor($carried[$photo->id] ?? null, $existing[$photo->id] ?? null);
+
+				return [
+					'photo_id' => $photo->id,
+					'album_id' => $to_album->id,
+					'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo, $values['is_highlighted']),
+					...$values,
+				];
+			})->all());
 
 			// Dispatch event for destination album (photos added)
 			AlbumSaved::dispatch([$to_album->id], [$to_album->parent_id]);
 		}
+
+		// photos.is_highlighted follows the rows (Feature 129, FR-129-09).
+		$this->highlight_sync->recomputeAndNotify($photos_ids);
 
 		// Dispatch PhotoSaved whenever a photo's album links were mutated in
 		// any way (link gained, lost, or both). This covers cross-album

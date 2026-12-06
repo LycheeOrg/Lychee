@@ -12,6 +12,7 @@ use App\Assets\Features;
 use App\Contracts\Models\AbstractAlbum;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
+use App\SmartAlbums\HighlightedAlbum;
 use Illuminate\Support\Facades\Gate;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -50,7 +51,8 @@ class AlbumRightsResource extends Data
 		$this->can_share = Gate::check(AlbumPolicy::CAN_SHARE, [AbstractAlbum::class, $abstract_album]);
 		$this->can_share_with_users = Gate::check(AlbumPolicy::CAN_SHARE_WITH_USERS, [AbstractAlbum::class, $abstract_album]);
 		$this->can_download = Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $abstract_album]);
-		$this->can_upload = Gate::check(AlbumPolicy::CAN_UPLOAD, [AbstractAlbum::class, $abstract_album]);
+		// Feature 129, FR-129-09: no upload into the Highlighted smart album, admins included.
+		$this->can_upload = !$abstract_album instanceof HighlightedAlbum && Gate::check(AlbumPolicy::CAN_UPLOAD, [AbstractAlbum::class, $abstract_album]);
 		$this->can_delete = Gate::check(AlbumPolicy::CAN_DELETE, [AbstractAlbum::class, $abstract_album]);
 		// The move grant on an album covers its content.
 		// can_move: this album may be moved (grant on its parent).

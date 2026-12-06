@@ -383,7 +383,7 @@ class PhotoController extends Controller
 	 */
 	public function copy(CopyPhotosRequest $request, MoveOrDuplicate $duplicate): void
 	{
-		$duplicate->do($request->photos, $request->album, $request->album);
+		$duplicate->do($request->photos, $request->album, $request->album, $request->copy_source);
 	}
 
 	/**
