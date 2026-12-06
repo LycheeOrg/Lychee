@@ -4,7 +4,7 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { getActiveLanguage, trans, trans_choice } from "laravel-vue-i18n";
+import { trans, trans_choice } from "laravel-vue-i18n";
 
 type PersonAge = App.Http.Resources.Models.PersonAgeResource;
 
@@ -44,20 +44,6 @@ export function formatBirthdate(birthdate: string, locale: string, month_style: 
 		day: "numeric",
 		timeZone: "UTC",
 	});
-}
-
-// Lychee language codes that are not the BCP 47 tag Intl expects (lang/cz/ is Czech: cs).
-const INTL_LOCALES: Record<string, string> = { cz: "cs" };
-
-/**
- * Locale for birthdates: the browser's on an English install, the Lychee language otherwise (as the frame clock, FR-088-02).
- */
-export function birthdateLocale(): string {
-	const language = getActiveLanguage();
-	if (language.toLowerCase().startsWith("en")) {
-		return navigator.language;
-	}
-	return INTL_LOCALES[language] ?? language.replace("_", "-");
 }
 
 /**

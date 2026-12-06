@@ -29,7 +29,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { birthdateLocale, formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { intlLocale } from "@/utils/intlLocale";
 
 const props = defineProps<{
 	person: App.Http.Resources.Models.PersonResource;
@@ -39,7 +40,7 @@ const props = defineProps<{
 const birthdateText = computed(() => {
 	const parts: string[] = [];
 	if (props.person.birthdate) {
-		parts.push(formatBirthdate(props.person.birthdate, birthdateLocale(), "short"));
+		parts.push(formatBirthdate(props.person.birthdate, intlLocale(), "short"));
 	}
 	if (props.person.current_age) {
 		parts.push(formatPersonAge(props.person.current_age));

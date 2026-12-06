@@ -7,7 +7,7 @@
 					<UInput v-model="year" inputmode="numeric" maxlength="4" placeholder="1990" class="w-32" />
 				</UFormField>
 				<UFormField v-else :label="$t('people.birthdate.date')">
-					<input v-model="date" type="date" :max="today" class="border border-default rounded-md px-2 py-1.5 bg-default text-sm" />
+					<InputDatePicker v-model="dateValue" :label="$t('people.birthdate.date')" :min-value="MIN_DATE" :max-value="maxDate" />
 				</UFormField>
 				<p v-if="!isValid && hasInput" class="text-error text-sm">{{ $t("people.birthdate.invalid") }}</p>
 				<div class="flex flex-col gap-2">
@@ -34,11 +34,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
+import { CalendarDate, parseDate, toCalendarDate, type DateValue } from "@internationalized/date";
 import { trans } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import PeopleService from "@/services/people-service";
 import { birthdateInput, todayString } from "@/utils/personAge";
+import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
 
 // Feature 128, FR-128-13, UI-128-03: birthdate and its two hide switches.
 const props = defineProps<{
@@ -55,7 +57,11 @@ const toast = useAppToast();
 const today = ref(todayString());
 const isYearOnly = ref(false);
 const year = ref("");
-const date = ref("");
+const dateValue = shallowRef<DateValue | undefined>(undefined);
+// `YYYY-MM-DD`, or empty while the picker holds no complete date.
+const date = computed(() => (dateValue.value === undefined ? "" : toCalendarDate(dateValue.value).toString()));
+const MIN_DATE = new CalendarDate(1000, 1, 1);
+const maxDate = computed(() => parseDate(today.value));
 const isBirthdateHidden = ref(false);
 const isAgeHidden = ref(false);
 const saving = ref(false);
@@ -76,7 +82,7 @@ watch(
 		const stored = props.person.birthdate ?? "";
 		isYearOnly.value = stored.length === 4;
 		year.value = stored.slice(0, 4);
-		date.value = stored.length === 10 ? stored : "";
+		dateValue.value = stored.length === 10 ? parseDate(stored) : undefined;
 		isBirthdateHidden.value = props.person.is_birthdate_hidden;
 		isAgeHidden.value = props.person.is_age_hidden;
 	},

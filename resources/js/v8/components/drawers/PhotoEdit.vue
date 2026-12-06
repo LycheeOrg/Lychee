@@ -15,15 +15,13 @@
 					<label for="tags" class="font-bold h-11 mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.set_tags") }}</label>
 					<TagsInput id="tags" v-model="tags" :add="true" :placeholder="$t('gallery.photo.edit.no_tags')" />
 					<label for="uploadDate" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.set_created_at") }}</label>
-					<input
+					<InputDatePicker
 						id="uploadDate"
-						v-model="uploadDateLocal"
-						type="datetime-local"
-						step="1"
-						:class="{
-							'border-0 p-0 w-full border-b hover:border-b-primary-400 focus:border-b-primary-400 bg-transparent': true,
-							'border-b-error': !uploadDate,
-						}"
+						v-model="uploadDate"
+						granularity="second"
+						:label="$t('gallery.photo.edit.set_created_at')"
+						:color="!uploadDate ? 'error' : undefined"
+						:highlight="!uploadDate"
 					/>
 
 					<label for="takenAtDate" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.set_taken_at") }}</label>
@@ -34,16 +32,13 @@
 								<UCheckbox v-model="is_taken_at_modified" />
 							</UTooltip>
 						</div>
-						<input
+						<InputDatePicker
 							id="takenAtDate"
-							v-model="takenAtDateLocal"
-							type="datetime-local"
-							step="1"
+							v-model="takenAtDate"
+							granularity="second"
+							:label="$t('gallery.photo.edit.set_taken_at')"
 							:disabled="!is_taken_at_modified"
-							:class="{
-								'border-0 p-0 w-full border-b hover:border-b-primary-400 focus:border-b-primary-400 bg-transparent': true,
-								'border-dashed': !is_taken_at_modified,
-							}"
+							class="w-full"
 						/>
 						<USelectMenu
 							v-model="takenAtTzOption"
@@ -80,7 +75,8 @@
 	</UModal>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref, Ref, watch } from "vue";
+import { computed, onMounted, ref, Ref, shallowRef, watch } from "vue";
+import { parseDateTime, toCalendarDateTime, type DateValue } from "@internationalized/date";
 import { trans } from "laravel-vue-i18n";
 import { licenseOptions, SelectOption, SelectBuilders, timeZoneOptions } from "@/config/constants";
 import PhotoService from "@/services/photo-service";
@@ -90,6 +86,7 @@ import { useRouter } from "vue-router";
 import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import TagsInput from "@/v8/components/forms/basic/TagsInput.vue";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
+import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
 import TagsService from "@/services/tags-service";
 import AlbumService from "@/services/album-service";
 import { usePhotoStore } from "@/stores/PhotoState";
@@ -112,8 +109,9 @@ const modalTitle = computed(() =>
 const photo_id = ref<string | undefined>(undefined);
 const title = ref<string | undefined>(undefined);
 const description = ref<string | undefined>(undefined);
-const uploadDate = ref<Date | undefined>(undefined);
-const takenAtDate = ref<Date | undefined>(undefined);
+// Wall-clock date and time, without the offset (kept in uploadTz / takenAtTz).
+const uploadDate = shallowRef<DateValue | undefined>(undefined);
+const takenAtDate = shallowRef<DateValue | undefined>(undefined);
 const tags = ref<string[]>([]);
 const is_taken_at_modified = ref<boolean>(false);
 const is_360 = ref<boolean>(false);
@@ -143,26 +141,16 @@ const takenAtTzOption = computed<SelectOption<string> | undefined>({
 	},
 });
 
-// Native <input type="datetime-local"> uses "YYYY-MM-DDTHH:mm:ss" in local time, with no timezone.
-function dateToLocalInputValue(d: Date | undefined): string {
-	if (d === undefined) return "";
-	const pad = (n: number) => n.toString().padStart(2, "0");
-	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+// The "YYYY-MM-DDTHH:mm:ss" part of a resource date such as "2024-03-12T10:20:30+01:00".
+// No JS Date in between: a time the browser's time zone skips would move by an hour.
+function wallClock(value: string | null | undefined): DateValue | undefined {
+	return value ? parseDateTime(value.slice(0, 19)) : undefined;
 }
 
-const uploadDateLocal = computed<string>({
-	get: () => dateToLocalInputValue(uploadDate.value),
-	set: (v) => {
-		uploadDate.value = v ? new Date(v) : undefined;
-	},
-});
-
-const takenAtDateLocal = computed<string>({
-	get: () => dateToLocalInputValue(takenAtDate.value),
-	set: (v) => {
-		takenAtDate.value = v ? new Date(v) : undefined;
-	},
-});
+// Back to "YYYY-MM-DDTHH:mm:ss", seconds included.
+function wallClockString(value: DateValue): string {
+	return toCalendarDateTime(value).toString();
+}
 
 function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	photo_id.value = photoToEdit.id;
@@ -170,18 +158,16 @@ function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	description.value = photoToEdit.description;
 	tags.value = photoToEdit.tags.map((t) => t.name);
 
-	const dataDate = (photoToEdit.created_at ?? "").slice(0, 19);
 	uploadTz.value = (photoToEdit.created_at ?? "").slice(19);
-	uploadDate.value = new Date(dataDate);
+	uploadDate.value = wallClock(photoToEdit.created_at);
 	is_taken_at_modified.value = photoToEdit.precomputed.is_taken_at_modified;
 
 	if (photoToEdit.taken_at === null) {
 		takenAtDate.value = undefined;
 		takenAtTz.value = undefined;
 	} else {
-		const takenDate = (photoToEdit.taken_at ?? "").slice(0, 19);
-		takenAtTz.value = (photoToEdit.taken_at ?? "").slice(19);
-		takenAtDate.value = new Date(takenDate);
+		takenAtTz.value = photoToEdit.taken_at.slice(19);
+		takenAtDate.value = wallClock(photoToEdit.taken_at);
 	}
 
 	license.value = SelectBuilders.buildLicense(photoToEdit.license);
@@ -196,7 +182,7 @@ function save() {
 
 	let takenDate = null;
 	if (takenAtDate.value !== undefined) {
-		takenDate = dateToLocalInputValue(takenAtDate.value) + (takenAtTz.value ?? "");
+		takenDate = wallClockString(takenAtDate.value) + (takenAtTz.value ?? "");
 	}
 
 	PhotoService.update(photo_id.value, getParentId() ?? null, {
@@ -204,7 +190,7 @@ function save() {
 		description: description.value ?? "",
 		tags: tags.value ?? [],
 		license: license.value?.value ?? "none",
-		upload_date: dateToLocalInputValue(uploadDate.value) + uploadTz.value,
+		upload_date: wallClockString(uploadDate.value) + uploadTz.value,
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
 	}).then((response) => {

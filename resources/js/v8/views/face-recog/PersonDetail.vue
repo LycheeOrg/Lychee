@@ -242,7 +242,8 @@ import PhotoPanel from "@/v8/components/gallery/photoModule/PhotoPanel.vue";
 import PersonDeleteDialog from "@/v8/components/forms/people/PersonDeleteDialog.vue";
 import RemovePhotoFromPersonDialog from "@/v8/components/forms/people/RemovePhotoFromPersonDialog.vue";
 import PersonBirthdateDialog from "@/v8/components/forms/people/PersonBirthdateDialog.vue";
-import { birthdateLocale, formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { intlLocale } from "@/utils/intlLocale";
 import PeopleService from "@/services/people-service";
 import FaceBatchService from "@/services/face-batch-service";
 import { useUserStore } from "@/stores/UserState";
@@ -299,7 +300,7 @@ const isBirthdateDialogOpen = ref(false);
 const birthdateText = computed(() => {
 	const parts: string[] = [];
 	if (person.value?.birthdate) {
-		parts.push(formatBirthdate(person.value.birthdate, birthdateLocale()));
+		parts.push(formatBirthdate(person.value.birthdate, intlLocale()));
 	}
 	if (person.value?.current_age) {
 		parts.push(`(${formatPersonAge(person.value.current_age)})`);
