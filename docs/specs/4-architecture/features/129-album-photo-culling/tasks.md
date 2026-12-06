@@ -185,12 +185,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=PhotoRatiosV3Test`  
   - `php artisan test --filter=RecomputeAlbumStatsJobTest`
 
-- [ ] T-129-37 – Tests for hiding in other album views (FR-129-18, S-129-26).  
+- [x] T-129-37 – Tests for hiding in other album views (FR-129-18, S-129-26).  
   _Intent:_ `RejectedPhotosAlbumViewsTest`: Flow (v2, v3), album download (`ZipController`, `ZipChunkCount`, sub-folders), album map (`ResolvesMapPhotoSource`, v2 `PositionData`, `include_sub_albums`), Frame (`get`, `random`, sub-albums), album embed (`EmbedController::getAlbum`), shop basket add-album (`BasketService`), RSS item linking into the album; descendants judged by their own album; visitor vs curator; both hidden modes; non-Pro.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosAlbumViewsTest` (red)
 
-- [ ] T-129-38 – Apply the album-photos scope to the other album views (FR-129-18, S-129-26).  
+- [x] T-129-38 – Apply the album-photos scope to the other album views (FR-129-18, S-129-26).  
   _Intent:_ The same scope in every source of T-129-37; RSS links the photo through another album where it is visible, or leaves it out. Knowledge-map note that new album-scoped sources must use it.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosAlbumViewsTest`  

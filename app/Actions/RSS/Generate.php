@@ -21,6 +21,7 @@ use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Repositories\ConfigManager;
 use App\Services\Image\FileExtensionService;
+use App\Services\RejectedPhotosScope;
 use App\Services\UrlGenerator;
 use Carbon\Exceptions\InvalidFormatException;
 use Carbon\Exceptions\UnitException;
@@ -157,10 +158,14 @@ class Generate
 			// re-introducing the per-album fan-out a join would add. The
 			// base_albums join mirrors the categories query below, so every
 			// selected photo is guaranteed a row there.
-			->whereExists(fn (BaseBuilder $q) => $q
-				->from(PA::PHOTO_ALBUM)
-				->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
-				->whereColumn(PA::PHOTO_ID, 'photos.id'))
+			// Feature 129, FR-129-18: an album hiding the photo from this
+			// viewer does not count; a photo left with none is left out.
+			->whereExists(function (BaseBuilder $q) use ($user): void {
+				$q->from(PA::PHOTO_ALBUM)
+					->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
+					->whereColumn(PA::PHOTO_ID, 'photos.id');
+				resolve(RejectedPhotosScope::class)->apply($q, $user);
+			})
 			->select([
 				'photos.id',
 				'photos.owner_id',
@@ -197,6 +202,8 @@ class Generate
 		$albums_query = DB::table(PA::PHOTO_ALBUM)
 			->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
 			->whereIn(PA::PHOTO_ID, $photos->pluck('id')->all());
+		// Feature 129, FR-129-18: never link a photo through an album hiding it.
+		resolve(RejectedPhotosScope::class)->apply($albums_query, $user);
 
 		// Accessibility: keep only albums the current user (or a guest, when
 		// $user is null) may access, honouring password locks. Admins may reach

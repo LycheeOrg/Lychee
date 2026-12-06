@@ -1,0 +1,151 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v2\Culling;
+
+use App\Actions\Shop\PurchasableService;
+use App\Constants\PhotoAlbum as PA;
+use App\Models\Album;
+use App\Models\Configs;
+use App\Models\Photo;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequirePro;
+
+/**
+ * Feature 129, FR-129-18, ADR-129-03, S-129-26, T-129-37: album views other
+ * than the listing leave out rejects hidden from the viewer.
+ *
+ * album4 and its sub-album are public; photo4 sits in album4, subPhoto4 in
+ * the sub-album, both with GPS coordinates.
+ */
+class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
+{
+	use RequirePro;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->requirePro();
+	}
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testAlbumPhotosRelationLeavesTheRejectOutForVisitorsOnly(): void
+	{
+		$this->rejectAndHide($this->photo4, $this->album4);
+
+		Auth::logout();
+		self::assertNotContains($this->photo4->id, $this->idsOf(Album::query()->findOrFail($this->album4->id)->photos()->get()));
+
+		$this->actingAs($this->userLocked);
+		self::assertContains($this->photo4->id, $this->idsOf(Album::query()->findOrFail($this->album4->id)->photos()->get()));
+	}
+
+	public function testAllPhotosJudgesEachPhotoByItsOwnAlbum(): void
+	{
+		$this->rejectAndHide($this->subPhoto4, $this->subAlbum4);
+
+		Auth::logout();
+		$ids = $this->idsOf(Album::query()->findOrFail($this->album4->id)->all_photos()->get());
+		self::assertContains($this->photo4->id, $ids);
+		self::assertNotContains($this->subPhoto4->id, $ids);
+	}
+
+	public function testEmbedLeavesTheRejectOut(): void
+	{
+		$this->rejectAndHide($this->photo4, $this->album4);
+
+		$response = $this->getJson('Embed/' . $this->album4->id);
+		$this->assertOk($response);
+		self::assertNotContains($this->photo4->id, array_column($response->json('photos'), 'id'));
+	}
+
+	public function testFrameNeverShowsTheReject(): void
+	{
+		$this->rejectAndHide($this->photo4, $this->album4);
+
+		$response = $this->getJsonWithData('Photo::random', ['album_id' => $this->album4->id]);
+		self::assertNotSame($this->photo4->id, $response->json('id'));
+	}
+
+	public function testAlbumMapLeavesTheRejectOut(): void
+	{
+		$this->rejectAndHide($this->photo4, $this->album4);
+		Configs::set('map_display', '1');
+		try {
+			// A logged-in visitor of the public album (maps are not public by default).
+			$response = $this->actingAs($this->userNoUpload)->getJsonWithData('Map', ['album_id' => $this->album4->id]);
+			$this->assertOk($response);
+			self::assertNotContains($this->photo4->id, array_column($response->json('photos'), 'id'));
+		} finally {
+			Configs::set('map_display', '0');
+		}
+	}
+
+	public function testRssLeavesOutAPhotoWhoseOnlyAlbumHidesIt(): void
+	{
+		Configs::set('rss_enable', '1');
+		try {
+			$this->rejectAndHide($this->photo4, $this->album4);
+
+			$response = $this->get('/feed');
+			$this->assertOk($response);
+			self::assertStringNotContainsString($this->photo4->id, $response->getContent());
+			self::assertStringContainsString($this->subPhoto4->id, $response->getContent());
+		} finally {
+			Configs::set('rss_enable', '0');
+		}
+	}
+
+	public function testBasketLeavesTheRejectOut(): void
+	{
+		$this->rejectAndHide($this->photo4, $this->album4);
+		DB::table('purchasables')->insert(['album_id' => $this->album4->id, 'photo_id' => null, 'is_active' => true]);
+
+		Auth::logout();
+		$ids = $this->idsOf(resolve(PurchasableService::class)->getPurchasablePhotosInAlbum($this->album4->id));
+		self::assertNotContains($this->photo4->id, $ids);
+	}
+
+	private function rejectAndHide(Photo $photo, Album $album): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'rejected']);
+		DB::table('albums')->where('id', '=', $album->id)->update(['rejected_photos_visibility' => 'hidden_from_visitors']);
+	}
+
+	/**
+	 * @param iterable<Photo> $photos
+	 *
+	 * @return string[]
+	 */
+	private function idsOf(iterable $photos): array
+	{
+		$ids = [];
+		foreach ($photos as $photo) {
+			$ids[] = $photo->id;
+		}
+
+		return $ids;
+	}
+}

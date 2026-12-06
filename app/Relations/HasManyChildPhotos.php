@@ -17,6 +17,7 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
+use App\Services\RejectedPhotosScope;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\InvalidCastException;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -85,6 +86,8 @@ class HasManyChildPhotos extends BelongsToMany
 			$user = Auth::user();
 			$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 			$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
+			// Feature 129, FR-129-18: rejects hidden from this viewer.
+			resolve(RejectedPhotosScope::class)->apply($this->getRelationQuery(), $user);
 		}
 	}
 
@@ -99,6 +102,8 @@ class HasManyChildPhotos extends BelongsToMany
 		$user = Auth::user();
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
+		// Feature 129, FR-129-18: rejects hidden from this viewer.
+		resolve(RejectedPhotosScope::class)->apply($this->getRelationQuery(), $user);
 		$album_sorting = $models[0]->getEffectivePhotoSorting();
 		new SortingDecorator($this->query)
 			->orderAlbumPhotosBy($album_sorting->column, $album_sorting->order)
