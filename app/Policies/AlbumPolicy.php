@@ -13,7 +13,6 @@ use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FacePermissionMode;
 use App\Enum\MetricsAccess;
-use App\Enum\PhotoHighlightVisibilityType;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\QueryBuilderException;
@@ -967,8 +966,6 @@ class AlbumPolicy extends BasePolicy
 	 * unlocked) and either edit it (admin, owner with `may_edit`, `grants_edit`)
 	 * or hold `grants_highlight` through their own, a group's or the public permission.
 	 *
-	 * With no album, the former instance-wide rule still answers (removed by T-129-09).
-	 *
 	 * @param User|null          $user
 	 * @param AbstractAlbum|null $album
 	 *
@@ -976,22 +973,8 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
-		if ($album !== null) {
-			return $this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $a->current_user_permissions()?->grants_highlight === true || $a->public_permissions()?->grants_highlight === true);
-		}
-
-		if ($user?->may_administrate === true) {
-			return true;
-		}
-
-		$config_manager = app(ConfigManager::class);
-		$visibility = $config_manager->getValueAsEnum('photos_star_visibility', PhotoHighlightVisibilityType::class);
-
-		return match ($visibility) {
-			PhotoHighlightVisibilityType::ANONYMOUS => true,
-			PhotoHighlightVisibilityType::AUTHENTICATED => $user !== null,
-			default => false, // This is the editor case, this is taken over directly by the canEdit in the front-end.
-		};
+		return $album !== null &&
+			$this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $a->current_user_permissions()?->grants_highlight === true || $a->public_permissions()?->grants_highlight === true);
 	}
 
 	/**

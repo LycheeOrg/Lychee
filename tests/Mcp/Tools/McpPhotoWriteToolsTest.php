@@ -116,18 +116,27 @@ class McpPhotoWriteToolsTest extends BaseMcpTest
 	{
 		$token = $this->tokenFor($this->userMayUpload1);
 
-		$this->callToolOk($token, 'set_photo_highlighted', ['photo_ids' => [$this->photo1->id], 'is_highlighted' => true]);
+		$this->callToolOk($token, 'set_photo_highlighted', ['album_id' => $this->album1->id, 'photo_ids' => [$this->photo1->id], 'is_highlighted' => true]);
 		self::assertTrue($this->photo1->fresh()->is_highlighted);
 
-		$this->callToolOk($token, 'set_photo_highlighted', ['photo_ids' => [$this->photo1->id], 'is_highlighted' => false]);
+		$this->callToolOk($token, 'set_photo_highlighted', ['album_id' => $this->album1->id, 'photo_ids' => [$this->photo1->id], 'is_highlighted' => false]);
 		self::assertFalse($this->photo1->fresh()->is_highlighted);
 	}
 
 	public function testHighlightWithoutRightIsRefused(): void
 	{
-		$error = $this->callToolError($this->tokenFor($this->userNoUpload), 'set_photo_highlighted', ['photo_ids' => [$this->photo1->id], 'is_highlighted' => true]);
+		$error = $this->callToolError($this->tokenFor($this->userNoUpload), 'set_photo_highlighted', ['album_id' => $this->album1->id, 'photo_ids' => [$this->photo1->id], 'is_highlighted' => true]);
 
 		self::assertStringContainsString('Insufficient privileges', $error);
+		self::assertFalse($this->photo1->fresh()->is_highlighted);
+	}
+
+	/** Feature 129, FR-129-14: highlighting needs the album it applies to. */
+	public function testHighlightNeedsAnAlbum(): void
+	{
+		$error = $this->callToolError($this->tokenFor($this->userMayUpload1), 'set_photo_highlighted', ['photo_ids' => [$this->photo1->id], 'is_highlighted' => true]);
+
+		self::assertStringContainsString('album', strtolower($error));
 		self::assertFalse($this->photo1->fresh()->is_highlighted);
 	}
 }

@@ -269,11 +269,15 @@ class ManagedCachePhotoListingInvalidator
 	}
 
 	/**
-	 * Only the `highlighted` smart album's condition reads `is_highlighted`
-	 * (`App\SmartAlbums\HighlightedAlbum`).
+	 * The `highlighted` smart album reads the derived `photos.is_highlighted`
+	 * (`App\SmartAlbums\HighlightedAlbum`); the album whose rows were toggled
+	 * reads its own `photo_album.is_highlighted` (Feature 129, NFR-129-04).
 	 */
 	public function handlePhotoHighlightToggled(PhotoHighlightToggled $event): void
 	{
 		$this->cache->forgetTag($this->cache_key_provider->photoListingTag(SmartAlbumType::HIGHLIGHTED->value));
+		if ($event->album_id !== null) {
+			$this->cache->forgetTag($this->cache_key_provider->photoListingTag($event->album_id));
+		}
 	}
 }

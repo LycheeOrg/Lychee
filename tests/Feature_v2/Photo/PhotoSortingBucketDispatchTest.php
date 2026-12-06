@@ -131,17 +131,25 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 
 	// ── PhotoController::highlight() ────────────────────────────────
 
-	public function testHighlightChangeDispatches(): void
+	/**
+	 * Feature 129, FR-129-06: a highlight toggle rewrites the key of the
+	 * album's own rows directly instead of queuing a recompute of every album
+	 * the photo is in.
+	 */
+	public function testHighlightChangeWritesTheAlbumRowKeyWithoutDispatch(): void
 	{
 		Queue::fake([RecomputePhotoBucketsJob::class]);
+		DB::table('base_albums')->where('id', '=', $this->album1->id)->update(['sorting_col' => 'is_highlighted', 'sorting_order' => 'DESC']);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => true,
 		]);
 		$this->assertNoContent($response);
 
-		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $this->photo1->id);
+		Queue::assertNotPushed(RecomputePhotoBucketsJob::class);
+		self::assertSame('1', DB::table('photo_album')->where('photo_id', '=', $this->photo1->id)->where('album_id', '=', $this->album1->id)->value('bucket_key'));
 	}
 
 	public function testHighlightUnchangedValueDoesNotDispatch(): void
@@ -150,6 +158,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		Queue::fake([RecomputePhotoBucketsJob::class]);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => false,
 		]);

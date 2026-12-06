@@ -290,7 +290,7 @@ class PhotoController extends Controller
 	 */
 	public function highlight(SetPhotosHighlightedRequest $request, SetHighlighted $set_highlighted): void
 	{
-		$set_highlighted->do($request->photos, $request->is_highlighted);
+		$set_highlighted->do($request->photos, $request->album, $request->is_highlighted);
 	}
 
 	/**

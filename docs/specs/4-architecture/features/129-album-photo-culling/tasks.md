@@ -44,7 +44,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=SharingTest`  
   - `php artisan test --filter=MoveGrantRightsV3Test`
 
-- [ ] T-129-06 – Migration converting `photos_star_visibility` (FR-129-20, S-129-23).  
+- [x] T-129-06 – Migration converting `photos_star_visibility` (FR-129-20, S-129-23).  
   _Intent:_ `anonymous` → `grants_highlight` on every permission; `authenticated` → user and group permissions, not public ones; `editor` → none; delete the config row. `down()` restores the config at `editor`.  
   _Verification commands:_  
   - up and down on the SQLite test DB for each of the three values, checked by hand
@@ -61,7 +61,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=CullingRightsTest`  
   - `php artisan test --filter=CullingVisibilityConditionParityTest`
 
-- [ ] T-129-09 – Remove the global highlight rule (FR-129-20, NFR-129-05).  
+- [x] T-129-09 – Remove the global highlight rule (FR-129-20, NFR-129-05).  
   _Intent:_ Delete `PhotoHighlightVisibilityType`, global `AlbumPolicy::canHighlight`, `PhotoPolicy::canHighlight` (replaced by the album ability), `RootAlbumRightsResource::$can_highlight`, `InitConfig::$photos_star_visibility`, the `ConfigIntegrity` entry. Query-count test for rights on a 100-photo album. Re-grep `photo_album` writers to confirm the plan's assumption.  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest`  
@@ -82,14 +82,14 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=GrantsMoveSharingTest`
 
 ### I6 – Highlight per album
-- [ ] T-129-12 – Tests for per-album highlight (FR-129-01, FR-129-09, FR-129-14, S-129-01, S-129-04, S-129-05, S-129-06, S-129-13).  
+- [x] T-129-12 – Tests for per-album highlight (FR-129-01, FR-129-09, FR-129-14, S-129-01, S-129-04, S-129-05, S-129-06, S-129-13).  
   _Intent:_ `PhotoHighlightPerAlbumTest`; rewrite `PhotoStarTest` cases; `McpPhotoWriteToolsTest` with `album_id`; smart/tag/person album → 422; photo not in album → 422; no right → 403; Highlighted smart album follows.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoHighlightPerAlbumTest` (red)  
   - `php artisan test --filter=PhotoStarTest`  
   - `php artisan test --filter=McpPhotoWriteToolsTest`
 
-- [ ] T-129-13 – Implement per-album highlight (FR-129-01, FR-129-06, FR-129-14, NFR-129-04).  
+- [x] T-129-13 – Implement per-album highlight (FR-129-01, FR-129-06, FR-129-14, NFR-129-04).  
   _Intent:_ `SetPhotosHighlightedRequest` (`album_id`, regular album containing every photo, album ability incl. `CAN_ACCESS`); `SetHighlighted` writes the row, recomputes that row's bucket key, calls `PhotoHighlightSync` (returns changed ids and dispatches `PhotoHighlightToggled` for them, NFR-129-04); covers refresh through the existing listeners; `PhotoHighlightToggled` carries the album id; listeners evict the album listing, Highlighted smart album and search; `SetPhotoHighlightedTool` schema.  
   _Verification commands:_ as T-129-12, plus `php artisan test --filter=PhotoSortingBucketDispatchTest`
 

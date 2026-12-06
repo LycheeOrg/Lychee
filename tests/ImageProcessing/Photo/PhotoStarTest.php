@@ -18,73 +18,62 @@
 
 namespace Tests\ImageProcessing\Photo;
 
-use App\Enum\PhotoHighlightVisibilityType;
-use App\Models\Configs;
+use App\Models\AccessPermission;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
+/**
+ * Highlighting photos in an album (`POST /api/v2/Photo::highlight`).
+ * Feature 129: the right comes from the album (edit or `grants_highlight`).
+ */
 class PhotoStarTest extends BaseApiWithDataTest
 {
 	public function testSetStarPhotoUnauthorizedForbidden(): void
 	{
-		// With anonymous visibility (and album1 not public), non-owning users cannot star
-		Configs::set('photos_star_visibility', PhotoHighlightVisibilityType::EDITOR->value);
-
 		$response = $this->postJson('Photo::highlight', []);
 		$this->assertUnprocessable($response);
 
 		$response = $this->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => true,
 		]);
 		$this->assertUnauthorized($response);
 
 		$response = $this->actingAs($this->userNoUpload)->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => true,
 		]);
 		$this->assertForbidden($response);
 	}
 
-	public function testSetStarPhotoAnonymous(): void
+	public function testSetStarPhotoGuestWithPublicGrant(): void
 	{
-		// With anonymous visibility (and album1 not public), non-owning users cannot star
-		Configs::set('photos_star_visibility', PhotoHighlightVisibilityType::ANONYMOUS->value);
-
-		$response = $this->postJson('Photo::highlight', []);
-		$this->assertUnprocessable($response);
+		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_highlight' => true]);
 
 		$response = $this->postJson('Photo::highlight', [
+			'album_id' => $this->album4->id,
 			'photo_ids' => [$this->photo4->id],
 			'is_highlighted' => true,
 		]);
 		$this->assertNoContent($response);
 
 		$response = $this->actingAs($this->userNoUpload)->postJson('Photo::highlight', [
+			'album_id' => $this->album4->id,
 			'photo_ids' => [$this->photo4->id],
 			'is_highlighted' => true,
 		]);
 		$this->assertNoContent($response);
 	}
 
-	public function testSetStarPhotoWithAuthenticatedVisibility(): void
+	public function testSetStarPhotoWithoutPublicGrant(): void
 	{
-		Configs::set('photos_star_visibility', PhotoHighlightVisibilityType::AUTHENTICATED->value);
-
-		$response = $this->postJson('Photo::highlight', []);
-		$this->assertUnprocessable($response);
-
-		$response = $this->postJson('Photo::highlight', [
-			'photo_ids' => [$this->photo4->id],
-			'is_highlighted' => true,
-		]);
-		$this->assertUnauthorized($response);
-
 		$response = $this->actingAs($this->userNoUpload)->postJson('Photo::highlight', [
+			'album_id' => $this->album4->id,
 			'photo_ids' => [$this->photo4->id],
 			'is_highlighted' => true,
 		]);
-		// Under AUTHENTICATED visibility, any logged-in user can star
-		$this->assertNoContent($response);
+		$this->assertForbidden($response);
 	}
 
 	public function testSetStarPhotoAuthorizedOwner(): void
@@ -93,6 +82,7 @@ class PhotoStarTest extends BaseApiWithDataTest
 		$this->assertUnprocessable($response);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => true,
 		]);

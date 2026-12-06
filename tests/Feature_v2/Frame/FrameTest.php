@@ -53,6 +53,7 @@ class FrameTest extends BaseApiWithDataTest
 	public function testRandom(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', [
+			'album_id' => $this->album1->id,
 			'photo_ids' => [$this->photo1->id],
 			'is_highlighted' => true,
 		]);

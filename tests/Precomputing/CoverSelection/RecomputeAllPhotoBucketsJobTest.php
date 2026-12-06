@@ -36,7 +36,8 @@ class RecomputeAllPhotoBucketsJobTest extends BasePrecomputingTest
 		for ($i = 0; $i < 1000; $i++) {
 			$id = sprintf('every%019d', $i);
 			$rows[] = array_merge($template, ['id' => $id, 'is_highlighted' => $i % 2 === 0]);
-			$links[] = ['photo_id' => $id, 'album_id' => $i < 500 ? $album_a->id : $album_b->id, 'bucket_key' => 'stale'];
+			// Feature 129, FR-129-06: the key reads the highlight of the album row.
+			$links[] = ['photo_id' => $id, 'album_id' => $i < 500 ? $album_a->id : $album_b->id, 'bucket_key' => 'stale', 'is_highlighted' => $i % 2 === 0];
 		}
 		foreach (array_chunk($rows, 100) as $chunk) {
 			DB::table('photos')->insert($chunk);

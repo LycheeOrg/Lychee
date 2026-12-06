@@ -20,8 +20,10 @@ class PhotoHighlightToggled
 	 * Create a new event instance.
 	 *
 	 * @param array<int,string> $photo_ids batched so listeners can resolve affected albums once per call instead of once per photo
+	 * @param string|null       $album_id  the album whose rows were toggled (Feature 129), or null when only the derived
+	 *                                     `photos.is_highlighted` changed (move, merge, trash, album delete)
 	 */
-	public function __construct(public array $photo_ids)
+	public function __construct(public array $photo_ids, public ?string $album_id = null)
 	{
 	}
 }
