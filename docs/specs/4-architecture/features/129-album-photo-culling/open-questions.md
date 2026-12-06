@@ -1,0 +1,257 @@
+# Open Questions – Feature 129
+
+Open questions for [Feature 129](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-129-01~~ | 129 | High | Whose state: one shared value per photo-in-album on `photo_album` (A); per user per album in a new table, highlight stays shared (B) | Resolved (A, owner 2026-12-06, spec FR-129-01 … 03, NFR-129-01, ADR-129-01) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-02~~ | 129 | High | Views without an album: `photos.is_highlighted` kept as a derived "highlighted in at least one album" column (A); no photo column, "highlighted in an album the viewer can see" computed per query (B); A, plus unsorted photos keep their own highlight (C) | Resolved (A, owner 2026-12-06, spec FR-129-04, FR-129-09, S-129-13, S-129-18, ADR-129-01) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-03~~ | 129 | High | Who may write: highlight keeps the `photos_star_visibility` rule checked against the album, pick/reject and colours need album edit (A); everything needs album edit, `photos_star_visibility` removed (B); everything follows `photos_star_visibility` (C) | Resolved (D, owner 2026-12-06: new `grants_highlight` and `grants_cull` permissions, admin > owner > edit > highlight / cull, spec FR-129-07; follow-up Q-129-11) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-04~~ | 129 | Medium | Who sees pick/reject and colours: only users who may edit the album (A); everyone who sees the photo (B) | Resolved (A + holders of `grants_cull` or `grants_highlight`, owner 2026-12-06, spec FR-129-08) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-05~~ | 129 | Medium | Highlight vs Pick: separate and independent (A); Pick replaces highlight (B) | Resolved (A, owner 2026-12-06, spec Overview, G2) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-06~~ | 129 | Medium | What Reject does: label only, shown dimmed, the editor moves or deletes rejects in bulk (A); rejects hidden from users who cannot edit the album (B); A, and rejects never become the album cover (C) | Resolved (C + a hide-rejected setting, instance default with album override, owner 2026-12-06, spec FR-129-05, FR-129-13, FR-129-18; follow-ups Q-129-12 … 14) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-07~~ | 129 | Medium | Move and copy: a move keeps the values, a copy starts clean (A); both keep them (B); both start clean (C) | Resolved (B, owner 2026-12-06, spec FR-129-10, S-129-12) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-08~~ | 129 | Medium | Filters: in the browser next to the rating filter, colours OR'ed, plus picked/rejected/unflagged (A); A plus a `label:` search token (B); server-side filter parameters (C) | Resolved (B, owner 2026-12-06, spec FR-129-11, FR-129-17, S-129-19) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-09~~ | 129 | Medium | Keyboard: Lightroom keys `p`/`x`/`u` and `6`–`9` in the photo view (A); pick on `k` instead (B); no shortcuts in this feature (C) | Resolved (A, owner 2026-12-06: `p` freed by the incoming PR moving the face overlay to `shift f`; keys also on a grid selection except `u`, spec FR-129-12, S-129-14, S-129-15) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-10~~ | 129 | Medium | Frontends: culling UI v8 only, v7 keeps a working highlight toggle (A); v7 and v8 alike (B) | Resolved (A, owner 2026-12-06, spec FR-129-19, N6) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-11~~ | 129 | High | What replaces `photos_star_visibility`: removed, its value converted into `grants_highlight` on existing permissions, grants allowed on public permissions (A); removed, no conversion (B); kept as an instance-wide extra on top of the grants (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, FR-129-20, S-129-23, ADR-129-02) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-12~~ | 129 | High | Where hidden rejects are hidden: only in that album's listings and counts (A); A, plus album-less views when every album of the photo hides it (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-21) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-13~~ | 129 | Medium | From whom hidden rejects are hidden: users who cannot see culling values, curators still see them dimmed (A); everyone, curators get a "Show rejected" toggle (B) | Resolved (made a setting: the hide-rejected setting becomes `shown` / `hidden_from_visitors` / `hidden_from_everyone`, owner 2026-12-06, spec FR-129-18, S-129-21, S-129-24) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-14~~ | 129 | Medium | Without Pro: stored rejects keep hiding and staying off covers, the hide setting stays editable (A); rejects stop having any effect (B) | Resolved (B, owner 2026-12-06, spec FR-129-15, FR-129-16, S-129-25) | 2026-12-06 | 2026-12-06 |
+
+## Question Details
+
+### ~~Q-129-01~~ — Shared per album, or per user per album
+
+**Context.** Lychee's ratings are per user (`photo_ratings`). Culling can mean an owner or editor sorting their own album (one shared state), or several people picking in a shared album, for example a client choosing photos (one state per person). Per-user state cannot live on `photo_album`, whose key is `(photo_id, album_id)`.
+
+**Option A (recommended): one shared value per photo-in-album, columns on `photo_album`.**
+- Idea: `photo_album.is_highlighted`, `cull_status`, `colour_label`. Same pattern as `bucket_key`.
+- Pros: no extra join on album listings (they already join `photo_album`); one cache entry per album, not per viewer; simplest to build.
+- Cons: two editors of the same album overwrite each other; client proofing needs a later feature with its own table.
+
+**Option B: per user per album, new table; highlight stays shared on `photo_album`.**
+- Idea: `photo_album_culling (user_id, photo_id, album_id, cull_status, colour_label)`; `is_highlighted` still on the pivot.
+- Pros: client proofing and collaborative picking work out of the box; nobody overwrites anybody.
+- Cons: one more join keyed by the viewer; ratio and bucket caches become per user; deleting a user, album or photo must clean the table; more to build and test.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-01 … 03, NFR-129-01, ADR-129-01.
+
+### ~~Q-129-02~~ — Views without an album
+
+**Context.** Unsorted photos have no `photo_album` row. Smart, tag and person albums, search, timeline, map, Insights, MCP and `PhotoResource` read `photos.is_highlighted` without an album. The Highlighted smart album filters on it, `sorting_photos_col` may sort on it (smart albums included), and five `photos` indexes contain it. Uploading into the Highlighted smart album creates an unsorted photo with the highlight set (`InitParentAlbum`).
+
+**Option A (recommended): `photos.is_highlighted` becomes derived: true when at least one `photo_album` row of the photo is highlighted.**
+- Idea: written only by the code that changes `photo_album` (toggle, move, copy, unlink, album delete), never set directly. Views without an album keep reading it and only display it; highlighting happens in a regular album. Unsorted photos cannot be highlighted, and uploads no longer offer the Highlighted smart album as a target.
+- Pros: the smart album, search, Insights, sorting and the existing indexes keep working unchanged and fast; small change outside the album view.
+- Cons: a second copy that every pivot write must keep in sync (a test per write path); a visitor can see a photo as highlighted because of an album they cannot see (only the flag, not the album); unsorted photos lose highlighting.
+
+**Option B: no column on `photos`; views without an album compute "highlighted in an album the viewer can see".**
+- Pros: one source of truth; no cross-album leak.
+- Cons: a correlated `EXISTS` with access checks in every album-less listing; sorting a smart album by highlight becomes slow; the five indexes are lost; many query rewrites.
+
+**Option C: A, plus unsorted photos keep their own highlight on `photos`.**
+- Pros: unsorted photos (and uploads into the Highlighted smart album) can still be highlighted.
+- Cons: the column means two different things depending on whether the photo has an album; a move must convert between the two.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-04, FR-129-09, S-129-13, S-129-18, ADR-129-01.
+
+### ~~Q-129-03~~ — Who may write highlight, pick/reject and colours
+
+**Context.** `PhotoPolicy::canHighlight` follows `photos_star_visibility` (`anonymous`, `authenticated`, `editor`): today a guest can be allowed to highlight. With highlight per album, the check moves to the album.
+
+**Option A (recommended): highlight keeps `photos_star_visibility`, checked against the album; pick/reject and colours need album edit (`AlbumPolicy::CAN_EDIT`).**
+- Pros: highlight behaves as today; culling, a curator's job, stays with editors.
+- Cons: two rules in one dock.
+
+**Option B: everything needs album edit; `photos_star_visibility` is removed.**
+- Pros: one rule; nobody but editors changes shared album state.
+- Cons: instances that let guests or logged-in users highlight lose that.
+
+**Option C: everything follows `photos_star_visibility`.**
+- Pros: one rule, one setting.
+- Cons: guests could reject or colour photos in a shared album.
+
+**Option D (owner, 2026-12-06): highlight and cull become album permissions.**
+- Idea: `access_permissions` gains `grants_highlight` and `grants_cull`, set like the other grants. Order: admin > owner > edit > highlight / cull (edit implies both; highlight and cull are independent).
+
+Owner selected D on 2026-12-06. Normative outcome: spec FR-129-07, S-129-06. What happens to `photos_star_visibility`: Q-129-11.
+
+### ~~Q-129-04~~ — Who sees pick/reject and colours
+
+**Option A (recommended): only users who may edit the album.**
+- Idea: the v3 ratio resource and `PhotoResource` send `cull_statuses`/`colour_labels` as `Optional` (missing) to everyone else, as `rating_avgs` is gated today.
+- Pros: culling stays a private working state; visitors never see "rejected".
+- Cons: an owner cannot use colours as public categories.
+
+**Option B: everyone who sees the photo.**
+- Pros: colours can mark public groupings.
+- Cons: visitors see the curator's rejects and working labels.
+
+Owner selected A on 2026-12-06, extended to users holding `grants_cull` or `grants_highlight` on the album. Normative outcome: spec FR-129-08, S-129-11.
+
+### ~~Q-129-05~~ — Highlight and Pick
+
+**Context.** Highlight drives presentation: Highlighted smart album, first choice for the album cover, sorting first, a visible flag icon. Pick is a culling decision ("keep").
+
+**Option A (recommended): separate and independent.**
+- Pros: presentation and workflow stay apart; a photo can be kept without being promoted.
+- Cons: two similar concepts in the dock.
+
+**Option B: Pick replaces highlight (picked = highlighted).**
+- Pros: one concept fewer; a three-state flag (picked, unflagged, rejected).
+- Cons: every pick becomes a cover candidate and lands in the Highlighted smart album; renames the concept users know.
+
+Owner selected A on 2026-12-06. Normative outcome: spec Overview, G2.
+
+### ~~Q-129-06~~ — What Reject does
+
+**Option A (recommended): label only.**
+- Idea: rejected photos stay where they are, shown dimmed to those who see the flag; the editor filters on "rejected", selects all and moves or deletes them with the existing actions.
+- Pros: no change to visibility, counts, covers, sizes or statistics; nothing is lost by mistake.
+- Cons: until the editor acts, visitors still see rejected photos (only the flag is hidden from them).
+
+**Option B: rejected photos are hidden from users who cannot edit the album.**
+- Pros: a culled album is presentable right away.
+- Cons: touches `PhotoQueryPolicy`, album counts, sizes, covers, buckets and every cache tag; a large change.
+
+**Option C: A, and rejected photos are never picked as album cover.**
+- Pros: small step towards B, keeps covers clean.
+- Cons: the cover jobs read the pivot and must rerun when a cover photo is rejected.
+
+Owner selected C on 2026-12-06, plus a setting to hide rejected photos: an instance config as default, overridable per album. Normative outcome: spec FR-129-05, FR-129-13, FR-129-18, S-129-20, S-129-21. Scope of hiding: Q-129-12 … 14.
+
+### ~~Q-129-07~~ — Move and copy
+
+**Context.** `MoveOrDuplicate::do()` deletes the old `photo_album` row and inserts a new one, so without care a move loses all three values.
+
+**Option A (recommended): a move keeps the values, a copy starts clean.**
+- Pros: moving is "the same photo somewhere else"; a copy into a new selection starts a fresh cull.
+- Cons: a copy of a highlighted photo is not highlighted in the destination.
+
+**Option B: both keep them.**
+- Pros: no surprise for a copy.
+- Cons: a new selection inherits rejects and labels from another one.
+
+**Option C: both start clean.**
+- Pros: simplest code.
+- Cons: moving a photo silently loses its highlight and labels.
+
+Owner selected B on 2026-12-06. Normative outcome: spec FR-129-10, S-129-12.
+
+### ~~Q-129-08~~ — Filters
+
+**Context.** The v8 album page loads the ratio row of every photo of the album up front (`AlbumState`, `getRatios()` without a scope) and filters rating and highlighted in the browser (`PhotosState.filteredPhotos`, `PhotoThumbPanelControl.vue`). The search grammar already uses `color:`/`colour:` for palette similarity (Feature 027).
+
+**Option A (recommended): in the browser, next to the rating filter.**
+- Idea: four colour toggles (any number active, OR'ed, "no label" as a fifth choice) and a picked/rejected/unflagged choice; they combine (AND) with the rating/highlighted filter. Data comes from new `colour_labels` and `cull_statuses` arrays in the ratio resource.
+- Pros: same model as the existing filters; instant; no new cache keys.
+- Cons: only in the album view.
+
+**Option B: A plus a search token `label:red` (and `cull:picked`).**
+- Pros: find red photos across albums.
+- Cons: search has no album, so it must mean "red in at least one album you can edit"; one more strategy to build and test.
+
+**Option C: server-side filter parameters on `/Albums/{id}/Photos` and `/buckets`.**
+- Pros: would also work if the page ever loaded buckets lazily.
+- Cons: one cache entry per filter combination; not needed while ratios load whole.
+
+Owner selected B on 2026-12-06. Normative outcome: spec FR-129-11, FR-129-17, S-129-10, S-129-19.
+
+### ~~Q-129-09~~ — Keyboard shortcuts in the photo view
+
+**Context.** v8 photo view keys today: `s` highlight, `p` face overlay, `o`, `m`, `e`, `i`, `v`, arrows, Space, Backspace. `u` only opens the upload dialog when no photo is open. Digits and `x` are free. Lightroom: `p` pick, `x` reject, `u` unflag, `6` red, `7` yellow, `8` green, `9` blue. Update 2026-12-06 (owner): an incoming PR moves the face overlay from `p` to `shift f`, so `p` becomes free (merged as #5075).
+
+**Option A (recommended): Lightroom keys.**
+- Pros: photographers' muscle memory works; no conflict once the face-overlay PR is merged.
+- Cons: Feature 129 must land after that PR.
+
+**Option B: Lightroom keys except pick on `k` ("keep").**
+- Pros: no dependency on the face-overlay PR.
+- Cons: breaks Lightroom muscle memory on the most used key.
+
+**Option C: no shortcuts in this feature.**
+- Pros: smaller feature.
+- Cons: culling hundreds of photos by mouse is slow.
+
+Owner selected A on 2026-12-06 (pointing out that `p` is being freed), then added: the keys also act on a grid selection, except `u` (upload there). Normative outcome: spec FR-129-12, S-129-14, S-129-15.
+
+### ~~Q-129-10~~ — Frontends
+
+**Context.** v7 shows and toggles highlight (Dock, `PhotoThumb.vue`, `PhotoListItem.vue`, header). Moving highlight to the album means its toggle must send the album id in v7 too. Recent features (126, 128) were v8 only.
+
+**Option A (recommended): culling UI (pick/reject, colours, filters, keys) in v8 only; v7 keeps its highlight toggle working with the album id.**
+- Pros: smaller feature; v7 does not break.
+- Cons: v7 users cannot cull.
+
+**Option B: v7 and v8 alike.**
+- Pros: same features everywhere.
+- Cons: about twice the frontend work on a frontend being phased out.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-19, Non-Goal N6.
+
+### ~~Q-129-11~~ — What replaces `photos_star_visibility`
+
+**Context.** Q-129-03 made highlight a per-album permission (`grants_highlight`). Today the instance setting `photos_star_visibility` (`anonymous`, `authenticated`, `editor`) decides who may highlight anywhere, and drives `rootRights.can_highlight` in v8. Both cannot be the rule. Public (guest) permissions already carry grants (`canEdit` honours `public_permissions()->grants_edit`); the public permission is edited through the album protection policy, not the sharing dialog.
+
+**Option A (recommended): remove the setting; convert its value once into grants; grants allowed on public permissions.**
+- Idea: the migration sets `grants_highlight` on existing permissions: `anonymous` → every permission, public included; `authenticated` → every user and group permission; `editor` → none. The protection-policy dialog offers both grants for guests.
+- Pros: one rule; albums already shared keep today's behaviour; a link shared with a client who has no account can pick (`grants_cull` on the public permission).
+- Cons: albums shared after the upgrade start without highlight rights until the owner ticks them.
+
+**Option B: remove the setting, no conversion; grants only on user and group permissions.**
+- Pros: simplest migration; no guest writes at all.
+- Cons: instances that let users or guests highlight lose it on upgrade; no client proofing over a link.
+
+**Option C: keep the setting as an instance-wide extra.**
+- Idea: may highlight = hierarchy, or a grant, or `photos_star_visibility` allows it.
+- Pros: one switch still opens highlighting everywhere.
+- Cons: two rules; with `anonymous` the grant means nothing.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-07, FR-129-20, S-129-23, ADR-129-02.
+
+### ~~Q-129-12~~ — Where hidden rejects are hidden
+
+**Context.** Q-129-06: a setting hides rejected photos (instance default, album override). Rejection is per album (Q-129-01), so a photo can be rejected in X and not in Y.
+
+**Option A (recommended): only in that album.**
+- Idea: hidden from the album's listings (all v3 tiers: buckets, ratios, details, urls, placeholders, statistics), its photo count and previous/next navigation. The photo still shows in its other albums, smart albums, search, timeline and map; a direct link still opens it for anyone who may see the photo.
+- Pros: one condition on the `photo_album` row the listing already joins; follows "reject is per album".
+- Cons: a photo whose only album hides it still appears in Recent, search, timeline and map.
+
+**Option B: A, plus album-less views when every album of the photo hides it.**
+- Idea: a derived column on `photos` (like `is_highlighted` in Q-129-02), recomputed when a cull status, an album setting or the instance setting changes.
+- Pros: a culled photo disappears for visitors everywhere.
+- Cons: second derived column; touches `PhotoQueryPolicy`, every album-less listing and its caches; changing the instance setting recomputes the whole library.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-18, S-129-21. The stored album photo count (`num_photos`) is the visitor's count (FR-129-18).
+
+### ~~Q-129-13~~ — From whom hidden rejects are hidden
+
+**Option A (recommended): users who cannot see culling values (FR-129-08).**
+- Idea: admins, owners, editors and holders of `grants_cull`/`grants_highlight` still see rejects, dimmed, and can filter on them.
+- Pros: curators never lose track of a reject; visitors never see one.
+- Cons: a curator sees the album as visitors do only by filtering out rejects.
+
+**Option B: everyone; curators get a "Show rejected" toggle in the filter bar, off by default.**
+- Pros: curators see the album as visitors do by default.
+- Cons: one more control; a curator who forgets the toggle cannot find a rejected photo.
+
+Owner answer 2026-12-06: "make it a setting". Folded into the hide-rejected setting of Q-129-06, which becomes a three-value setting: `shown` (default), `hidden_from_visitors` (option A behaviour), `hidden_from_everyone` (option B behaviour, with the "Show rejected" toggle). Instance default, album override. Normative outcome: spec FR-129-18, S-129-21, S-129-24.
+
+### ~~Q-129-14~~ — Hidden rejects without Pro
+
+**Context.** FR-129-16 keeps stored values when Pro lapses. Hiding and cover exclusion are effects visitors see.
+
+**Option A (recommended): stored rejects keep their effects on every edition; the hide setting stays editable without Pro.**
+- Idea: only writing cull status or colours, and the culling UI, need Pro. Hiding (FR-129-18) and cover exclusion (FR-129-05) read stored values whatever the edition.
+- Pros: a lapsed licence never exposes photos the owner hid; the owner can still turn hiding off.
+- Cons: a non-Pro instance has a Pro effect it cannot fully manage (it cannot un-reject one photo).
+
+**Option B: without Pro, rejects have no effect.**
+- Pros: simple rule: no Pro, no culling.
+- Cons: hidden photos become visible to visitors, and can become covers, when the licence lapses.
+
+Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25.

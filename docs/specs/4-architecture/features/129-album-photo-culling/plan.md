@@ -1,0 +1,149 @@
+# Feature Plan 129 – Album Photo Culling
+
+_Linked specification:_ [spec.md](spec.md)  
+_Linked tasks:_ [tasks.md](tasks.md)  
+_Status:_ Ready for implementation  
+_Last updated:_ 2026-12-06
+
+> Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
+
+## Vision & Success Criteria
+Highlighting a photo in one album never changes another album, and Pro instances get a Lightroom-style culling workflow (pick/reject, four colour labels, filters, search tokens, keys, hide rejected) with per-album rights.
+
+Success signals:
+- S-129-01 … 25 covered by green tests (backend) or Vitest/manual checks (frontend).
+- Album listings keep their query count (NFR-129-01, NFR-129-05); no N+1 in `PhotoResource` producers.
+- `photos.is_highlighted` matches "any `photo_album` row highlighted" after every write path (NFR-129-02).
+- Non-Pro instances behave as today for highlight and show no trace of culling (S-129-16, S-129-25).
+
+## Scope Alignment
+- **In scope:** FR-129-01 … 20, NFR-129-01 … 06; v8 UI; v7 highlight toggle and rights source (FR-129-19, FR-129-20).
+- **Out of scope:** N1 … N7 (more colours, XMP, MCP culling tools, per-user state, "delete all rejected", v7 culling UI and v7 grant columns, hiding outside the album).
+
+## Dependencies & Interfaces
+- Face overlay key moved from `p` to `shift f` by #5075 (merged), so `p` is free for FR-129-12.
+- Feature 072 `grants_move` (ADR-0011): template for every grant-carrying class (about 30 files, listed in T-129-05).
+- Feature 092 buckets (`PhotoBucketComputer`, `BucketKeyWriter`, `RecomputePhotoBucketsJob`): bucket key per pivot row.
+- Feature 027 search grammar (`SearchTokenParser`, `PhotoSearch` strategy map, `SearchModifier`).
+- Feature 105 album edit drawer "Default" entries; Feature 064 cache listeners.
+- `LycheeVerify` (`support:pro` middleware → 402, `BooleanRequireSupportRule`, `verify()->is_pro()`); test traits `requirePro()`/`resetPro()`.
+- `php artisan typescript:transform` after every resource/enum change (`resources/js/lychee.d.ts`).
+
+## Assumptions & Risks
+- **Assumptions:** every `photo_album` writer is one of `SetParent`, `MoveOrDuplicate`, `Merge`, `Trash`, `Delete`/`PhotosToBeDeletedDTO`, `BucketKeyWriter` (bucket keys only), found by grep on 2026-12-06; T-129-09 re-greps before closing I4.
+- **Risk – derived column drift:** a missed writer leaves `photos.is_highlighted` stale. Mitigation: one `PhotoHighlightSync` helper called by every writer, one test per writer (NFR-129-02).
+- **Risk – sorting by highlight:** `SortingDecorator` prefixes every column with `photos.`. Mitigation: map `IS_HIGHLIGHTED` to `photo_album.is_highlighted` only when `PA::isJoinedToPhoto()` finds the join, tested on album and smart-album sorts.
+- **Risk – cover/count recompute fan-out:** changing the instance hide setting reruns stats for every album with a `NULL` override. Mitigation: dispatch through the existing deduplicated recompute queue (Feature 090, `low` queue), chunked.
+- **Risk – rights in listings:** `can_highlight`/`can_cull` per album must not add per-photo queries. Mitigation: computed with the album rights (NFR-129-05), query-count test.
+- **Risk – local PHP 8.6 vs CI 8.4:** also run `php8.4 vendor/bin/phpstan` (memory note).
+
+## Implementation Drift Gate
+Run after T-129-36: map FR-129-01 … 20 and NFR-129-01 … 06 to classes and tests in a table appended here, rerun every test class listed in tasks.md, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`. Record divergences as open questions (high/medium) or fix them (low).
+
+## Increment Map
+Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed php files>` (never `lang/`), `php artisan test --filter=<Class>` per touched class, one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`. Frontend increments: `vp check --fix <changed paths>` (never the whole tree), `vp run typecheck`, `vp test <spec files>`.
+
+1. **I1 – Pivot columns and enums** (T-129-01, T-129-02)
+   - _Goal:_ `photo_album.is_highlighted`, `cull_status`, `colour_label`; `CullStatus`, `ColourLabel`; constants in `App\Constants\PhotoAlbum`; data copy of FR-129-04.
+   - _Steps:_ enum unit tests; migration (chunked copy, then derived recompute); up/down on SQLite.
+   - _Exit:_ migration reversible; enums tested.
+2. **I2 – `PhotoHighlightSync`** (T-129-03, T-129-04)
+   - _Goal:_ one helper `recompute(array $photo_ids)` setting `photos.is_highlighted` from the pivot (single `UPDATE … EXISTS`, chunked).
+   - _Steps:_ tests (no row, one row highlighted, two rows one highlighted, chunking); implementation.
+3. **I3 – Grant columns and setting conversion** (T-129-05, T-129-06)
+   - _Goal:_ `access_permissions.grants_highlight`, `grants_cull`; `photos_star_visibility` converted and removed (FR-129-20 data part); model, `APC`, `EffectiveAccessPermission`, resources carry the grants.
+   - _Steps:_ migration (conversion per S-129-23, checked by hand on SQLite); model/DTO/resource fields; existing grant tests updated.
+4. **I4 – Rights and policies** (T-129-07 … T-129-09)
+   - _Goal:_ `AlbumPolicy::canHighlightIn`/`canCullIn` (hierarchy, Pro for cull), `AlbumRightsResource` v2/v3 `can_highlight`/`can_cull`; remove `PhotoHighlightVisibilityType`, global `canHighlight`, `RootAlbumRightsResource::$can_highlight`, `InitConfig::$photos_star_visibility`, `ConfigIntegrity` entry; `AlbumQueryPolicy` SQL twin for "may see culling values" + parity test (NFR-129-06).
+   - _Steps:_ policy tests over S-129-06 on Pro and non-Pro first; implementation; re-grep `photo_album` writers (assumption check).
+5. **I5 – Sharing and protection policy accept the grants** (T-129-10, T-129-11)
+   - _Goal:_ `AddSharingRequest`, `EditSharingRequest`, `Share`, `Propagate`, `SetAlbumProtectionPolicyRequest` (FR-129-07, S-129-22).
+   - _Steps:_ tests (grant saved, propagated, public grant, 422 for `grants_cull` on non-Pro, held-grant rules); implementation.
+6. **I6 – Highlight per album** (T-129-12, T-129-13)
+   - _Goal:_ `Photo::highlight` with `album_id` (FR-129-01, S-129-01, 04, 05, 06, 13), `SetHighlighted` writes the row, recomputes that row's bucket key only (FR-129-06), calls `PhotoHighlightSync`; `PhotoHighlightToggled` carries the album; cache listeners (NFR-129-04); MCP `set_photo_highlighted` with `album_id` (FR-129-14).
+   - _Steps:_ rewrite `PhotoStarTest` cases and MCP tests first; implementation.
+7. **I7 – Linking write paths** (T-129-14 … T-129-16)
+   - _Goal:_ `MoveOrDuplicate` and `Merge` carry the three values (source wins); `SetParent`, `Trash`, `Delete` call `PhotoHighlightSync`; `InitParentAlbum` loses the highlight branch; Highlighted smart album not an upload target (FR-129-09, 10, NFR-129-02, S-129-12, S-129-18).
+   - _Steps:_ one failing test per writer; implementation.
+8. **I8 – Album-scoped highlight readers** (T-129-17, T-129-18)
+   - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot when joined; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
+   - _Steps:_ update `PhotoBucketComputerTest`, `BucketSchemeTest`, cover tests, `PhotoRatiosV3Test` first.
+9. **I9 – `PhotoResource` with an album** (T-129-19)
+   - _Goal:_ `is_highlighted` from the album row when the album id is regular, derived otherwise; `cull_status`, `colour_label` `Optional`; one query per resource batch, none for album-less producers (API-129-10).
+10. **I10 – Culling endpoints** (T-129-20, T-129-21)
+    - _Goal:_ `Photo::cull`, `Photo::colourLabel` (`support:pro`), actions, event, cache invalidation; rejecting reruns the album's stats job (FR-129-02, 03, 05, 15, S-129-02, 03, 16).
+11. **I11 – Culling in listings and covers** (T-129-22, T-129-23)
+    - _Goal:_ ratio resource `cull_statuses`/`colour_labels` gated by Pro and FR-129-08; automatic cover skips rejected rows on Pro (S-129-11, S-129-17, S-129-20).
+12. **I12 – Hide-rejected setting, storage and API** (T-129-24, T-129-25)
+    - _Goal:_ `RejectedPhotosVisibility`; config `rejected_photos_visibility` (level 2); `albums.rejected_photos_visibility`; album update request and album config resource; recompute dispatch on changes (FR-129-18 storage part).
+13. **I13 – Hide-rejected in listings and counts** (T-129-26, T-129-27)
+    - _Goal:_ visitors lose hidden rejects in every listing tier and previous/next; curators receive them; `num_photos` is the visitor count; non-Pro never hides (S-129-21, S-129-24 backend, S-129-25).
+14. **I14 – Search tokens** (T-129-28, T-129-29)
+    - _Goal:_ `label:` and `cull:` strategies registered only on Pro, using the I4 SQL twin (FR-129-17, S-129-19).
+15. **I15 – v8 rights, types and highlight** (T-129-30)
+    - _Goal:_ `typescript:transform`; every `root_album.can_highlight` reader (v8) switches to album `can_highlight`; read-only ⚑ outside regular albums (FR-129-08, FR-129-20, UI-129-05).
+16. **I16 – v7 highlight toggle** (T-129-31)
+    - _Goal:_ v7 readers of `root_album.can_highlight` and the highlight calls send the album id (FR-129-19).
+17. **I17 – v8 culling actions and keys** (T-129-32)
+    - _Goal:_ service calls, dock buttons, context-menu entries, thumbnail badges, keys, keybindings help (FR-129-12, 13, S-129-14, S-129-15).
+18. **I18 – v8 filters and show-rejected** (T-129-33)
+    - _Goal:_ `PhotosState` getters, `PhotoThumbPanelControl` groups and toggle (FR-129-11, FR-129-18 browser part, S-129-10, S-129-24).
+19. **I19 – v8 sharing, protection policy and album drawer** (T-129-34)
+    - _Goal:_ grant columns (edit implies both, cull Pro only), guest grants, "Rejected photos" select (UI-129-06, FR-129-07, FR-129-18).
+20. **I20 – Translations** (T-129-35)
+    - _Goal:_ new keys in `lang/en`, English copies in every other locale (memory: untranslated detection by value).
+21. **I21 – Documentation and gates** (T-129-36)
+    - _Goal:_ knowledge map, roadmap, drift gate report, `_current-session.md`.
+
+## Scenario Tracking
+
+| Scenario ID | Increment / Task reference | Notes |
+|-------------|---------------------------|-------|
+| S-129-01 | I6 / T-129-12 | `PhotoHighlightPerAlbumTest` |
+| S-129-02 | I10 / T-129-20 | `PhotoCullTest` |
+| S-129-03 | I10 / T-129-20 | `PhotoColourLabelTest` |
+| S-129-04 | I6 / T-129-12, I10 / T-129-20 | |
+| S-129-05 | I6 / T-129-12, I10 / T-129-20 | |
+| S-129-06 | I4 / T-129-07, I6 / T-129-12 | `CullingRightsTest` |
+| S-129-07 | I8 / T-129-17 | sorting tests |
+| S-129-08 | I8 / T-129-17 | `CoverCullingTest` |
+| S-129-09 | I1 / T-129-02 | manual migration check (no migration tests) |
+| S-129-10 | I18 / T-129-33 | Vitest `PhotosState` |
+| S-129-11 | I11 / T-129-22 | `PhotoRatiosCullingV3Test` |
+| S-129-12 | I7 / T-129-14 | `CullingLinkingTest` |
+| S-129-13 | I6 / T-129-12 | |
+| S-129-14 | I17 / T-129-32 | Vitest + manual |
+| S-129-15 | I17 / T-129-32 | Vitest + manual |
+| S-129-16 | I10 / T-129-20, I11 / T-129-22, I14 / T-129-28 | non-Pro runs |
+| S-129-17 | I11 / T-129-22 | |
+| S-129-18 | I7 / T-129-15 | |
+| S-129-19 | I14 / T-129-28 | `SearchCullingTokensTest` |
+| S-129-20 | I11 / T-129-23 | `CoverCullingTest` |
+| S-129-21 | I13 / T-129-26 | `RejectedPhotosVisibilityV3Test` |
+| S-129-22 | I5 / T-129-10 | `CullingGrantsSharingTest` |
+| S-129-23 | I3 / T-129-06 | manual migration check |
+| S-129-24 | I13 / T-129-26, I18 / T-129-33 | backend + Vitest |
+| S-129-25 | I13 / T-129-26, I11 / T-129-23 | non-Pro runs |
+
+## Analysis Gate
+Run 2026-12-06 by the agent, before implementation.
+
+1. **Specification completeness** – pass. Goals G1 … G7, FR-129-01 … 20, NFR-129-01 … 06 populated; Q-129-01 … 14 folded into normative sections (no "Pending" left); ASCII mock-ups for the filter bar, thumbnails, dock, sharing grants, guest grants and album drawer.
+2. **Open questions review** – pass. All 14 entries resolved and struck through; ADR-129-01 (Q-129-01, 02) and ADR-129-02 (Q-129-03, 04, 11) written and linked from the spec and the log.
+3. **Plan alignment** – pass. Plan links spec and tasks; success criteria use FR/NFR/S IDs.
+4. **Tasks coverage** – pass. FR-129-01 T-129-12; 02/03 T-129-20, 21; 04 T-129-02; 05 T-129-17, 23; 06 T-129-17; 07 T-129-07 … 11, 34; 08 T-129-19, 22, 30; 09 T-129-03, 12, 15; 10 T-129-14; 11 T-129-33; 12 T-129-32; 13 T-129-32; 14 T-129-12; 15 T-129-20, 22, 26, 28; 16 T-129-22, 26; 17 T-129-28; 18 T-129-24 … 27, 33, 34; 19 T-129-31; 20 T-129-06, 09, 30, 31. NFR-01 T-129-18; 02 T-129-14 … 16; 03 T-129-02, 06; 04 T-129-13, 21; 05 T-129-09; 06 T-129-08. Tests precede code in every backend increment; success, validation (422/400) and failure (403/402) branches listed.
+5. **Working-agreement compliance** – pass. Spec first; no new dependency; derived-column upkeep, rights and hiding conditions in small helpers (`PhotoHighlightSync`, policy methods, one query scope) instead of inline branching. ADRs reviewed: ADR-129-01, ADR-129-02, ADR-0011, ADR-092-01, ADR-0009, ADR-069-01.
+6. **Tooling readiness** – pass. Commands per increment above; `php8.4 vendor/bin/phpstan`; `vp check --fix` on changed paths only; `php artisan typescript:transform` after resource changes.
+
+## Exit Criteria
+- All tasks `[x]`; every test class in tasks.md green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix <paths>` and `vp run typecheck` clean.
+- `resources/js/lychee.d.ts` regenerated.
+- Knowledge map, roadmap and drift gate report updated.
+
+## Follow-ups / Backlog
+- Per-user culling state for client proofing with separate choices (N4).
+- MCP tools for cull status and colour labels (N3).
+- XMP label import/export (N2).
+
+## Intent Log
+- 2026-12-06: owner considered moving `is_highlighted` to `photo_album` to also hold culling (pick, reject, red/yellow/green/blue) and asked to filter by colour; feature opened. Q-129-01 … 14 answered in chat the same day (`p` freed by the face-overlay PR, keys also on grid selections except `u`, Pro gating, highlight/cull grants replacing `photos_star_visibility`, hide-rejected as a three-value setting). Discovery commands: greps over `app/`, `resources/js`, `routes/`, `database/migrations` for `is_highlighted`, `photo_album`, `grants_move`, `photos_star_visibility`, `can_highlight`.
