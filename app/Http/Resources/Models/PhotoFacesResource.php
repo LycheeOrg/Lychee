@@ -32,8 +32,7 @@ class PhotoFacesResource extends Data
 		/** @var User|null $user */
 		$user = Auth::user();
 		$is_admin = $user?->may_administrate === true;
-		$is_age_enabled = request()->configs()->getValueAsBool('ai_vision_face_age_display_enabled');
-		$is_supporter = request()->verify()->is_supporter();
+		$visibility = resolve(PersonalDataVisibility::class);
 
 		foreach ($photo->faces as $face) {
 			/** @var Face $face */
@@ -43,13 +42,13 @@ class PhotoFacesResource extends Data
 
 			// Unassigned face or searchable person: always include.
 			if ($face->person_id === null || ($face->person !== null && $face->person->is_searchable)) {
-				$this->faces[] = new FaceResource($face, $this->ageOf($face, $photo, $user, $is_age_enabled, $is_supporter));
+				$this->faces[] = new FaceResource($face, $this->ageOf($face, $photo, $user, $visibility));
 				continue;
 			}
 
 			// Non-searchable person: visible only to the linked user or admin.
 			if ($is_admin || ($user !== null && $face->person?->user_id === $user->id)) {
-				$this->faces[] = new FaceResource($face, $this->ageOf($face, $photo, $user, $is_age_enabled, $is_supporter));
+				$this->faces[] = new FaceResource($face, $this->ageOf($face, $photo, $user, $visibility));
 			} else {
 				$this->hidden_face_count++;
 			}
@@ -61,13 +60,13 @@ class PhotoFacesResource extends Data
 	/**
 	 * Age of the face's person on the photo's taken date (Feature 128, FR-128-08).
 	 */
-	private function ageOf(Face $face, Photo $photo, ?User $user, bool $is_age_enabled, bool $is_supporter): ?PersonAgeResource
+	private function ageOf(Face $face, Photo $photo, ?User $user, PersonalDataVisibility $visibility): ?PersonAgeResource
 	{
 		$person = $face->person;
 		if ($person === null) {
 			return null;
 		}
 
-		return PersonAgeResource::forPerson($person, $photo->taken_at, PersonalDataVisibility::canSeeAge($user, $person, $is_age_enabled, $is_supporter));
+		return PersonAgeResource::forPerson($person, $photo->taken_at, $visibility->canSeeAge($user, $person));
 	}
 }

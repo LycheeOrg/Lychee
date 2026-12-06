@@ -179,7 +179,7 @@ People cards (UI-128-07):
 | S-128-26 | v8: after a save, a photo page asked before it is dropped and the cached faces showing the person are forgotten; the date bound is today when the dialog opens; page shortcuts pause while the dialog is open; Czech dates use `cs`. |
 
 ## Test Strategy
-- **Unit (`tests/Unit`, `AbstractTestCase`):** `PersonAgeCalculatorTest` (S-128-14 … 18), `PersonalDataVisibilityTest` (S-128-06 … 13 rules without HTTP).
+- **Unit (`tests/Unit`, `AbstractTestCase`):** `PersonAgeCalculatorTest` (S-128-14 … 18), `PersonalDataVisibilityTest` (S-128-06 … 13, 27 rules without HTTP, on a fake `ConfigManager` and licence).
 - **REST API (`tests/Feature_v2`, `BaseApiWithDataTest`):** `PersonBirthdateUpdateTest` (S-128-01 … 05, 24, 25, 28), `PersonBirthdateVisibilityTest` (`GET /Person/{id}`, `GET /People`: S-128-06 … 13, S-128-22, S-128-27), `PhotoFacesAgeTest` (S-128-10 … 13, 19, 22), `PersonPhotosAgeTest` (S-128-10, 11, 19, 22), merge in the existing merge test class or a new `PersonMergeBirthdateTest` (S-128-20, 21, 29); `PhotoFacesAgeTest` and `PersonPhotosAgeTest` also cover S-128-27.
 - **Frontend (v8, Vitest):** `formatPersonAge` unit test; `PersonDetail.test.ts` extended (birthdate line, edit button gating, badges); dialog validation (S-128-23); `PersonBirthdateDialog.test.ts`, `PersonDetail.test.ts` and `personAge.test.ts` (S-128-26).
 - **Migrations:** no tests (owner rule); run on the dev database.
@@ -193,7 +193,7 @@ People cards (UI-128-07):
 | DO-128-01 | `Person` columns `birthdate` (date, nullable, cast `date`), `is_birthdate_year_only`, `is_birthdate_hidden`, `is_age_hidden` (booleans, default false). | models, migrations |
 | DO-128-02 | `App\DTO\PersonAge` (readonly): `years` (int ≥ 0), `months` (int 0–11 or `null`), `is_approximate` (bool). Serialized as `PersonAgeResource` with the same fields. | DTO, resources |
 | DO-128-03 | `App\Actions\Person\PersonAgeCalculator::compute(Carbon $birthdate, bool $is_year_only, CarbonInterface $on): ?PersonAge` (pure). | actions |
-| DO-128-04 | `App\Actions\Person\PersonalDataVisibility` (pure): `canSeeBirthdate(?User, Person, bool $is_display_enabled)`, `canSeeAge(?User, Person, bool $is_display_enabled)`. Edit right: `AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE` (linked user; admins through `before()`), the rule of `CAN_CHANGE_PERSON_SEARCHABILITY`. | actions, policies |
+| DO-128-04 | `App\Actions\Person\PersonalDataVisibility`, a service built by the container on `ConfigManager` and `VerifyInterface` (controller method injection, `resolve()` in resources; not scoped, so it never keeps a past request's licence): `isAvailable()` (SE active), `canSeeBirthdate(?User, Person)`, `canSeeAge(?User, Person)`, each reading its own display setting. Edit right: `AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE` (linked user; admins through `before()`), the rule of `CAN_CHANGE_PERSON_SEARCHABILITY`. | actions, policies |
 
 ### API Routes / Services
 | ID | Transport | Description | Notes |

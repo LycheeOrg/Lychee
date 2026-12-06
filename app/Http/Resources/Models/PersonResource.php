@@ -79,17 +79,16 @@ class PersonResource extends Data
 	private function setBirthdateFields(Person $person): void
 	{
 		$user = Auth::user();
-		$configs = request()->configs();
-		// Supporter Edition feature (FR-128-17): without it, nothing is sent and nothing can be edited.
-		$is_supporter = request()->verify()->is_supporter();
-		$can_see_birthdate = PersonalDataVisibility::canSeeBirthdate($user, $person, $configs->getValueAsBool('ai_vision_face_birthdate_display_enabled'), $is_supporter);
-		$can_see_age = PersonalDataVisibility::canSeeAge($user, $person, $configs->getValueAsBool('ai_vision_face_age_display_enabled'), $is_supporter);
+		$visibility = resolve(PersonalDataVisibility::class);
+		$can_see_birthdate = $visibility->canSeeBirthdate($user, $person);
+		$can_see_age = $visibility->canSeeAge($user, $person);
 
 		$this->birthdate = $can_see_birthdate && $person->birthdate !== null ? BirthdateFormat::format($person->birthdate, $person->is_birthdate_year_only) : null;
 		$this->is_birthdate_hidden = $person->is_birthdate_hidden;
 		$this->is_age_hidden = $person->is_age_hidden;
 		$this->current_age = PersonAgeResource::forPerson($person, Carbon::today(), $can_see_age);
-		$this->can_edit_birthdate = $is_supporter && Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $person]);
+		// Supporter Edition feature (FR-128-17): without it, nothing can be edited.
+		$this->can_edit_birthdate = $visibility->isAvailable() && Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $person]);
 	}
 
 	public static function fromModel(Person $person): self

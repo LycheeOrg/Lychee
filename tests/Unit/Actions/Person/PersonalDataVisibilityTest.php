@@ -21,11 +21,13 @@ namespace Tests\Unit\Actions\Person;
 use App\Actions\Person\PersonalDataVisibility;
 use App\Models\Person;
 use App\Models\User;
+use App\Repositories\ConfigManager;
+use LycheeVerify\Contract\VerifyInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 /**
- * Feature 128, FR-128-05, FR-128-06, ADR-128-01: S-128-06 … S-128-13 without HTTP.
+ * Feature 128, FR-128-05, FR-128-06, FR-128-17, ADR-128-01: S-128-06 … S-128-13, S-128-27 without HTTP.
  */
 class PersonalDataVisibilityTest extends AbstractTestCase
 {
@@ -62,6 +64,22 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 	}
 
 	/**
+	 * The service as the container builds it, on fake settings and licence.
+	 */
+	private static function visibility(bool $birthdate_shown, bool $age_shown, bool $is_supporter = true): PersonalDataVisibility
+	{
+		$configs = \Mockery::mock(ConfigManager::class);
+		$configs->shouldReceive('getValueAsBool')->andReturnUsing(fn (string $key): bool => match ($key) {
+			'ai_vision_face_birthdate_display_enabled' => $birthdate_shown,
+			'ai_vision_face_age_display_enabled' => $age_shown,
+		});
+		$verify = \Mockery::mock(VerifyInterface::class);
+		$verify->shouldReceive('is_supporter')->andReturn($is_supporter);
+
+		return new PersonalDataVisibility($configs, $verify);
+	}
+
+	/**
 	 * Viewer, global display setting, per-person hide switch, expected.
 	 *
 	 * @return array<string,array{0:string,1:bool,2:bool,3:bool}>
@@ -85,16 +103,21 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 		];
 	}
 
+	// The other setting is set the opposite way: each rule must read its own.
 	#[DataProvider('rulesProvider')]
 	public function testBirthdate(string $viewer, bool $is_enabled, bool $is_hidden, bool $expected): void
 	{
-		self::assertSame($expected, PersonalDataVisibility::canSeeBirthdate(self::viewer($viewer), self::person($is_hidden), $is_enabled, is_supporter: true));
+		$visibility = self::visibility(birthdate_shown: $is_enabled, age_shown: !$is_enabled);
+
+		self::assertSame($expected, $visibility->canSeeBirthdate(self::viewer($viewer), self::person($is_hidden)));
 	}
 
 	#[DataProvider('rulesProvider')]
 	public function testAge(string $viewer, bool $is_enabled, bool $is_hidden, bool $expected): void
 	{
-		self::assertSame($expected, PersonalDataVisibility::canSeeAge(self::viewer($viewer), self::person($is_hidden), $is_enabled, is_supporter: true));
+		$visibility = self::visibility(birthdate_shown: !$is_enabled, age_shown: $is_enabled);
+
+		self::assertSame($expected, $visibility->canSeeAge(self::viewer($viewer), self::person($is_hidden)));
 	}
 
 	public function testSwitchesAreIndependent(): void
@@ -103,9 +126,10 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 		$person = self::person(false);
 		$person->is_birthdate_hidden = true;
 		$other = self::viewer('other');
+		$visibility = self::visibility(birthdate_shown: true, age_shown: true);
 
-		self::assertFalse(PersonalDataVisibility::canSeeBirthdate($other, $person, true, is_supporter: true));
-		self::assertTrue(PersonalDataVisibility::canSeeAge($other, $person, true, is_supporter: true));
+		self::assertFalse($visibility->canSeeBirthdate($other, $person));
+		self::assertTrue($visibility->canSeeAge($other, $person));
 	}
 
 	public function testUnlinkedPersonDoesNotMatchAGuest(): void
@@ -113,7 +137,7 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 		$person = self::person(false);
 		$person->user_id = null;
 
-		self::assertFalse(PersonalDataVisibility::canSeeAge(null, $person, true, is_supporter: true));
+		self::assertFalse(self::visibility(birthdate_shown: true, age_shown: true)->canSeeAge(null, $person));
 	}
 
 	/**
@@ -129,8 +153,15 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 	public function testNobodyWithoutSupporterEdition(string $viewer): void
 	{
 		$person = self::person(false);
+		$visibility = self::visibility(birthdate_shown: true, age_shown: true, is_supporter: false);
 
-		self::assertFalse(PersonalDataVisibility::canSeeBirthdate(self::viewer($viewer), $person, true, is_supporter: false));
-		self::assertFalse(PersonalDataVisibility::canSeeAge(self::viewer($viewer), $person, true, is_supporter: false));
+		self::assertFalse($visibility->isAvailable());
+		self::assertFalse($visibility->canSeeBirthdate(self::viewer($viewer), $person));
+		self::assertFalse($visibility->canSeeAge(self::viewer($viewer), $person));
+	}
+
+	public function testAvailableWithSupporterEdition(): void
+	{
+		self::assertTrue(self::visibility(birthdate_shown: false, age_shown: false)->isAvailable());
 	}
 }
