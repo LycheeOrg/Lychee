@@ -8,6 +8,7 @@
 
 namespace App\Models\Extensions;
 
+use App\Constants\PhotoAlbum as PA;
 use App\Enum\ColumnSortingType;
 use App\Enum\OrderSortingType;
 use App\Exceptions\Internal\InvalidOrderDirectionException;
@@ -42,7 +43,7 @@ class SortingDecorator
 	 * the sorting criterion at index `length-1` is the least significant
 	 * criterion.
 	 *
-	 * @var array<int,array{column:string,direction:string,type:ColumnSortingType,prefix:string}>
+	 * @var array<int,array{column:string,direction:string,type:ColumnSortingType,prefix:string,raw?:string,bindings?:array<int,string>}>
 	 */
 	protected array $order_by = [];
 
@@ -90,6 +91,51 @@ class SortingDecorator
 	}
 
 	/**
+	 * Like {@see self::orderPhotosBy()} for the listing of one regular album,
+	 * whose query joins that album's `photo_album` rows: the highlight is the
+	 * album row's (Feature 129, FR-129-05), every other column the photo's.
+	 *
+	 * @return SortingDecorator<TModelClass>
+	 */
+	public function orderAlbumPhotosBy(ColumnSortingType $column, OrderSortingType $direction): SortingDecorator
+	{
+		if ($column !== ColumnSortingType::IS_HIGHLIGHTED) {
+			return $this->orderPhotosBy($column, $direction);
+		}
+
+		$this->order_by[] = [
+			'column' => PA::IS_HIGHLIGHTED,
+			'direction' => $direction->value,
+			'type' => $column,
+			'prefix' => 'photo_album.',
+		];
+
+		return $this;
+	}
+
+	/**
+	 * Highlighted photos of album `$album_id` first, for queries that join the
+	 * `photo_album` rows of the album and its descendants (covers): a photo in
+	 * the album is judged by the album's own row, a photo only in a descendant
+	 * by the joined descendant row (Feature 129, FR-129-05).
+	 *
+	 * @return SortingDecorator<TModelClass>
+	 */
+	public function orderByAlbumRowHighlight(string $album_id): SortingDecorator
+	{
+		$this->order_by[] = [
+			'column' => PA::IS_HIGHLIGHTED,
+			'direction' => OrderSortingType::DESC->value,
+			'type' => ColumnSortingType::IS_HIGHLIGHTED,
+			'prefix' => 'photo_album.',
+			'raw' => 'COALESCE((SELECT own_row.is_highlighted FROM ' . PA::PHOTO_ALBUM . ' own_row WHERE own_row.photo_id = photos.id AND own_row.album_id = ?), ' . PA::IS_HIGHLIGHTED . ') DESC',
+			'bindings' => [$album_id],
+		];
+
+		return $this;
+	}
+
+	/**
 	 * Apply SQL-level sorting for all criteria to the underlying builder,
 	 * without executing the query.
 	 *
@@ -110,8 +156,10 @@ class SortingDecorator
 				$prefix = $criterion['prefix'];
 				$direction = OrderSortingType::from($criterion['direction']);
 
-				// Check if this column requires raw SQL ordering (e.g., COALESCE for rating, or title_base/title_index for title)
-				if ($column_type->requiresRawOrdering()) {
+				if (isset($criterion['raw'])) {
+					$this->base_builder->orderByRaw($criterion['raw'], $criterion['bindings'] ?? []);
+				} elseif ($column_type->requiresRawOrdering()) {
+					// Raw SQL ordering (e.g., COALESCE for rating, or title_base/title_index for title)
 					$this->base_builder->orderByRaw($column_type->getRawOrderExpression($prefix, $direction));
 				} else {
 					$this->base_builder->orderBy($criterion['column'], $criterion['direction']);

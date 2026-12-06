@@ -12,8 +12,6 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\JobQueue;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\AlbumSortingCriterion;
-use App\Enum\ColumnSortingType;
-use App\Enum\OrderSortingType;
 use App\Events\AlbumComputedDataUpdated;
 use App\Jobs\Traits\HasSharedUniqueLockTrait;
 use App\Models\AccessPermission;
@@ -263,9 +261,10 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				origin: $album,
 				include_nsfw: $is_nsfw_context);
 
+		// Feature 129, FR-129-05: the album's own row decides the highlight.
 		new SortingDecorator($query)
-			->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
-			->orderPhotosBy($sorting->column, $sorting->order)
+			->orderByAlbumRowHighlight($album->id)
+			->orderAlbumPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();
 
 		return $query->select('photos.id')->toBase()->first()?->id;

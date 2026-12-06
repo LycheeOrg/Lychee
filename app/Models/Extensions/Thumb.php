@@ -8,6 +8,7 @@
 
 namespace App\Models\Extensions;
 
+use App\Constants\PhotoAlbum as PA;
 use App\DTO\SortingCriterion;
 use App\Enum\ColumnSortingType;
 use App\Enum\OrderSortingType;
@@ -21,6 +22,7 @@ use App\Services\ThumbProtection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\JoinClause;
 
 class Thumb
 {
@@ -77,6 +79,22 @@ class Thumb
 	}
 
 	/**
+	 * Whether the query joins `photo_album` on the photo, which the album-row
+	 * ordering reads (an explicit cover only filters on the photo id).
+	 *
+	 * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
+	 * @template TResult
+	 *
+	 * @param Relation<Photo,TDeclaringModel,TResult>|Builder<Photo> $photo_queryable
+	 */
+	private static function joinsPhotoAlbum(Relation|Builder $photo_queryable): bool
+	{
+		$base = $photo_queryable instanceof Relation ? $photo_queryable->getBaseQuery() : $photo_queryable->getQuery();
+
+		return array_any($base->joins ?? [], fn (JoinClause $join) => PA::isJoinedToPhoto($join));
+	}
+
+	/**
 	 * Creates a thumb by using the best rated photo from the given queryable.
 	 *
 	 * Note, this method assumes that the relation is already restricted
@@ -87,21 +105,26 @@ class Thumb
 	 *
 	 * @param Relation<Photo,TDeclaringModel,TResult>|Builder<Photo> $photo_queryable the relation to or query for {@link Photo} which is used to pick a thumb
 	 * @param SortingCriterion                                       $sorting         the sorting criterion
+	 * @param string|null                                            $album_id        the regular album whose rows (and its descendants') the query joins: its own
+	 *                                                                                row decides the highlight (Feature 129, FR-129-05); null reads the photo's
 	 *
 	 * @return Thumb|null the created thumbnail; null if the relation is empty
 	 *
 	 * @throws InvalidPropertyException thrown, if $sortingOrder neither
 	 *                                  equals `desc` nor `asc`
 	 */
-	public static function createFromQueryable(Relation|Builder $photo_queryable, SortingCriterion $sorting): ?Thumb
+	public static function createFromQueryable(Relation|Builder $photo_queryable, SortingCriterion $sorting, ?string $album_id = null): ?Thumb
 	{
 		try {
 			$photo_queryable = $photo_queryable->withOnly(['size_variants' => (fn ($r) => self::sizeVariantsFilter($r))]);
 
-			new SortingDecorator($photo_queryable)
-				->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
-				->orderPhotosBy($sorting->column, $sorting->order)
-				->applyOrdering();
+			$decorator = new SortingDecorator($photo_queryable);
+			if ($album_id !== null && self::joinsPhotoAlbum($photo_queryable)) {
+				$decorator->orderByAlbumRowHighlight($album_id)->orderAlbumPhotosBy($sorting->column, $sorting->order);
+			} else {
+				$decorator->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)->orderPhotosBy($sorting->column, $sorting->order);
+			}
+			$decorator->applyOrdering();
 
 			/** @var Photo|null $cover */
 			$cover = $photo_queryable->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])->first();

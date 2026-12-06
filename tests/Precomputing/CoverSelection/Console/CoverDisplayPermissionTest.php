@@ -56,6 +56,7 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 		AccessPermission::factory()->for_album($album)->public()->visible()->create();
 
 		// Recompute
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -92,6 +93,7 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 		$photo1->albums()->attach($album->id);
 		$photo2->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -122,6 +124,7 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 		]);
 		$privatePhoto->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -167,6 +170,7 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 		// Grant shared access to specific user
 		AccessPermission::factory()->for_album($album)->for_user($sharedUser)->create();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -197,6 +201,7 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 
 		AccessPermission::factory()->for_album($album)->public()->create();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,

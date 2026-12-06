@@ -226,7 +226,8 @@ class HasAlbumThumb extends Relation
 
 		return Thumb::createFromQueryable(
 			$this->getRelationQuery(),
-			PhotoSortingCriterion::createDefault()
+			PhotoSortingCriterion::createDefault(),
+			$album->id
 		);
 	}
 }

@@ -1,0 +1,140 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Precomputing\CoverSelection;
+
+use App\Constants\PhotoAlbum as PA;
+use App\DTO\PhotoSortingCriterion;
+use App\Enum\ColumnSortingType;
+use App\Enum\OrderSortingType;
+use App\Jobs\RecomputeAlbumStatsJob;
+use App\Models\Album;
+use App\Models\Photo;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Tests\Precomputing\Base\BasePrecomputingTest;
+
+/**
+ * Feature 129, FR-129-05, S-129-07, S-129-08, T-129-17: covers and highlight
+ * sorting read the album's own row.
+ */
+class CoverCullingTest extends BasePrecomputingTest
+{
+	private User $owner;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->owner = User::factory()->may_upload()->create();
+	}
+
+	public function testCoverPrefersThePhotoHighlightedInThisAlbum(): void
+	{
+		$x = $this->album();
+		$y = $this->album();
+		$highlighted_in_y_only = $this->photoIn([$x, $y], taken: '2026-06-01');
+		$highlighted_in_x = $this->photoIn([$x], taken: '2020-01-01');
+		$this->highlight($highlighted_in_y_only, $y);
+		$this->highlight($highlighted_in_x, $x);
+
+		$this->recompute($x);
+
+		self::assertSame($highlighted_in_x->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testOwnRowWinsOverADescendantRow(): void
+	{
+		$x = $this->album();
+		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
+		$in_both = $this->photoIn([$x, $child], taken: '2026-06-01');
+		$plain = $this->photoIn([$x], taken: '2020-01-01');
+		// Highlighted in the child only: for X, X's own row (not highlighted) decides.
+		$this->highlight($in_both, $child);
+		$this->highlight($plain, $x);
+
+		$this->recompute($x);
+
+		self::assertSame($plain->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testDescendantRowCountsForPhotosOnlyInTheDescendant(): void
+	{
+		$x = $this->album();
+		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
+		$only_in_child = $this->photoIn([$child], taken: '2020-01-01');
+		$this->photoIn([$x], taken: '2026-06-01');
+		$this->highlight($only_in_child, $child);
+
+		$this->recompute($x);
+
+		self::assertSame($only_in_child->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testAlbumSortedByHighlightUsesItsOwnRows(): void
+	{
+		$x = $this->album(sorted_by_highlight: true);
+		$y = $this->album(sorted_by_highlight: true);
+		$first = $this->photoIn([$x, $y], taken: '2020-01-01');
+		$second = $this->photoIn([$x, $y], taken: '2026-06-01');
+		$this->highlight($first, $x);
+		$this->highlight($second, $y);
+
+		$response = $this->actingAs($this->owner)->getJsonWithData('Album::photos', ['album_id' => $x->id]);
+		$this->assertOk($response);
+		self::assertSame($first->id, $response->json('photos.0.id'));
+
+		$response = $this->actingAs($this->owner)->getJsonWithData('Album::photos', ['album_id' => $y->id]);
+		$this->assertOk($response);
+		self::assertSame($second->id, $response->json('photos.0.id'));
+	}
+
+	private function album(bool $sorted_by_highlight = false): Album
+	{
+		$album = Album::factory()->as_root()->owned_by($this->owner)->create();
+		// Newest first: on a tie of the photo-wide highlight, the newer photo would win.
+		$album->photo_sorting = $sorted_by_highlight ?
+			new PhotoSortingCriterion(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC) :
+			new PhotoSortingCriterion(ColumnSortingType::TAKEN_AT, OrderSortingType::DESC);
+		$album->save();
+
+		return $album;
+	}
+
+	/**
+	 * @param Album[] $albums
+	 */
+	private function photoIn(array $albums, string $taken): Photo
+	{
+		$photo = Photo::factory()->owned_by($this->owner)->create(['taken_at' => Carbon::parse($taken . ' 12:00:00')]);
+		$photo->albums()->attach(array_map(fn (Album $a) => $a->id, $albums));
+
+		return $photo;
+	}
+
+	private function highlight(Photo $photo, Album $album): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['is_highlighted' => true]);
+		DB::table('photos')->where('id', '=', $photo->id)->update(['is_highlighted' => true]);
+	}
+
+	private function recompute(Album $album): void
+	{
+		new RecomputeAlbumStatsJob($album->id)->handle();
+	}
+}

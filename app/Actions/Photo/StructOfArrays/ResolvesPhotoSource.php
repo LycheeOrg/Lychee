@@ -203,6 +203,9 @@ trait ResolvesPhotoSource
 		if ($scheme->isBucketable()) {
 			$scheme->orderRows($query, $this->bucketIdSql($album, $scheme), $sorting->order);
 		}
-		new SortingDecorator($query)->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
+		// Feature 129, FR-129-05: a regular album's listing joins its own rows.
+		$decorator = new SortingDecorator($query);
+		$album instanceof Album ? $decorator->orderAlbumPhotosBy($sorting->column, $sorting->order) : $decorator->orderPhotosBy($sorting->column, $sorting->order);
+		$decorator->applyOrdering();
 	}
 }

@@ -113,7 +113,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=TrashVisibilityTest`
 
 ### I8 – Album-scoped highlight readers
-- [ ] T-129-17 – Sorting, bucket keys and covers read the album row (FR-129-05, FR-129-06, S-129-07, S-129-08).  
+- [x] T-129-17 – Sorting, bucket keys and covers read the album row (FR-129-05, FR-129-06, S-129-07, S-129-08).  
   _Intent:_ Update `PhotoBucketComputerTest`, `BucketSchemeTest`, `RecomputePhotoBucketsJobTest`, cover tests first (`CoverCullingTest` new); then `SortingDecorator` maps `IS_HIGHLIGHTED` to `photo_album.is_highlighted` in a regular album's own listing and cover queries only (the caller says so: `PhotoQueryPolicy` joins `photo_album` everywhere), with a smart-album sort test; `PhotoBucketComputer::ROW_COLUMNS`, `BucketKeyWriter`, `backfill`-style readers take the pivot value.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoBucketComputerTest`  
@@ -121,9 +121,9 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=RecomputePhotoBucketsJobTest`  
   - `php artisan test --filter=CoverCullingTest`  
   - `php artisan test --filter=RecomputeAlbumStatsJobTest`  
-  _Notes:_ check the cover query plan on MySQL for a large album; add `(album_id, is_highlighted)` on `photo_album` only if it scans (ADR-129-01).
+  _Notes:_ check the cover query plan on MySQL for a large album; add `(album_id, is_highlighted)` on `photo_album` only if it scans (ADR-129-01). Not run during I8: no migrated MySQL test database here (the dev database is off limits); carried to T-129-36's MySQL check.
 
-- [ ] T-129-18 – v3 listing tiers read the album row (FR-129-01, NFR-129-01).  
+- [x] T-129-18 – v3 listing tiers read the album row (FR-129-01, NFR-129-01).  
   _Intent:_ `PhotoRatiosV3Test`, `PhotoDetailsV3Test` expectations first; `QueryPhotoRatios` and siblings select `photo_album.is_highlighted`; query-count assertion unchanged.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoRatiosV3Test`  

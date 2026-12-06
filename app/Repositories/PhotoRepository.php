@@ -87,8 +87,9 @@ class PhotoRepository
 		/** @var SortingDecorator<Photo> */
 		$sorting_decorator = new SortingDecorator($query);
 
+		// Feature 129, FR-129-05: the highlight of this album's rows.
 		return $sorting_decorator
-			->orderPhotosBy($sorting->column, $sorting->order)
+			->orderAlbumPhotosBy($sorting->column, $sorting->order)
 			->paginate($per_page);
 	}
 

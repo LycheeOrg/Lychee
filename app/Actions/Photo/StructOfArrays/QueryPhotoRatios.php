@@ -9,11 +9,13 @@
 namespace App\Actions\Photo\StructOfArrays;
 
 use App\Assets\DbBool;
+use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
 use App\Enum\PhotoThumbInfoType;
 use App\Enum\VisibilityType;
 use App\Http\Resources\V3\PhotoRatioResource;
+use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use App\Repositories\ConfigManager;
@@ -81,7 +83,8 @@ class QueryPhotoRatios
 			'photos.title_base',
 			'photos.mime_type',
 			'photos.owner_id',
-			'photos.is_highlighted',
+			// Feature 129, FR-129-01: a regular album's listing reads its own row.
+			$album instanceof Album ? PA::IS_HIGHLIGHTED . ' as is_highlighted' : 'photos.is_highlighted',
 			'photos.is_validated',
 			'photos.taken_at',
 			'photos.created_at',
