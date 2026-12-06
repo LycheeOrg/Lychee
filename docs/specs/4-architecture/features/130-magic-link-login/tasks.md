@@ -91,6 +91,10 @@ _Last updated: 2026-12-06_
   _Intent:_ `magic_link_enabled` details name v8; `magic_link_sent` no longer promises a mail to every account; new `magic_link_failed`; 24 locales. Spec FR-130-10 (email restored), NFR-130-01 (timing), NFR-130-02 (`log` mailer exception), ADR-130-01 (shared cache, host, logs), roadmap table, stale `MagicLinkFeatureTest` filters.  
   _Verification commands:_ `php artisan test --filter=LangTest`, `--filter=ConfigTranslationKeysTest`; placeholder check.
 
+- [x] T-130-22 – PR #5077 review, link root (FR-130-07, S-130-23, S-130-27, S-130-28).  
+  _Intent:_ `MagicLinkRequestTest` red first: link keeps `APP_DIR` for a request served under the install path; `APP_FORCE_HTTPS` turns an `http://` `app.url` into `https://`; the `Host` test uses `app.url` without a sub-path (`AppUrlMatchCheck` rejects one). Then `MagicLinkController::link()`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkRequestTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
 ## Notes / TODOs
 - `MagicLinkSharedEmailException` was removed with the shared-address branch (`users.email` is unique); never committed.
 - The component test `loginFormMagicLink.test.ts` was written after `LoginForm.vue`; the helper and interceptor tests were red first.

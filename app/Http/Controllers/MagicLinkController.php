@@ -18,6 +18,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use function Safe\preg_replace;
 
 /**
  * Sends magic sign-in links (Feature 130, API-130-01, ADR-130-01).
@@ -101,7 +102,7 @@ class MagicLinkController extends Controller
 	}
 
 	/**
-	 * The gallery or album URL carrying the token, on `app.url` (FR-130-07).
+	 * The gallery or album URL carrying the token, on {@see self::publicRoot()} (FR-130-07).
 	 *
 	 * Never on the request's host: `route()` would follow a forged `Host`
 	 * header and send the token to another server.
@@ -110,7 +111,20 @@ class MagicLinkController extends Controller
 	{
 		$album = $album_id === null ? [] : ['albumId' => $album_id];
 
-		return rtrim((string) config('app.url'), '/') . route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $token], false);
+		return self::publicRoot() . route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $token], false);
+	}
+
+	/**
+	 * `app.url` and the install path `app.dir_url` (`route(..., false)` drops
+	 * the request's base path), on https when `APP_FORCE_HTTPS` is set:
+	 * `URL::forceScheme()` does not reach a literal `app.url`.
+	 */
+	private static function publicRoot(): string
+	{
+		$root = rtrim((string) config('app.url'), '/') . (string) config('app.dir_url');
+		$forced_https = config('features.force_https') === true;
+
+		return $forced_https ? preg_replace('#^http://#i', 'https://', $root) : $root;
 	}
 
 	/**

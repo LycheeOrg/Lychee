@@ -41,7 +41,7 @@ Two questions shaped the design: whether a link may be used more than once (Q-13
 ## Security / Privacy Impact
 
 - The secret stays `app.key`; rotating it cancels every outstanding link (and every image code).
-- The link is built on `app.url`, never on the request's `Host` header, so a forged header cannot send the token to another host.
+- The link is built on `app.url` and `app.dir_url`, never on the request's `Host` header, so a forged header cannot send the token to another host. `APP_FORCE_HTTPS` upgrades an `http://` `app.url`, so the token never travels in clear.
 - Tokens are not written to Lychee's logs: the `login` channel logs reasons, the SQL debug log drops `magic_link` from the URL. The `log` mailer, accepted only in debug mode (Q-130-05), is the one deliberate exception: it writes the mail.
 - Tokens are never logged or stored by Lychee; web server access logs may hold them until they expire.
 - LDAP accounts are excluded so the directory stays in charge of them.

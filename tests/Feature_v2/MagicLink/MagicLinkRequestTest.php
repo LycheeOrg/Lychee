@@ -96,12 +96,46 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 	 */
 	public function testLinkIgnoresTheRequestHost(): void
 	{
-		config(['app.url' => 'https://photos.example/lychee']);
+		config(['app.url' => 'https://photos.example']);
 
 		$this->assertNoContent($this->json('POST', 'http://evil.example/api/v2/Auth::magic-link', ['email' => $this->userMayUpload1->email]));
 
 		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
+			self::assertStringStartsWith('https://photos.example/gallery?magic_link=', $mail->url);
+
+			return true;
+		});
+	}
+
+	/**
+	 * S-130-27, FR-130-07: on an `APP_DIR` install the link keeps the install path.
+	 */
+	public function testLinkKeepsTheInstallPath(): void
+	{
+		config(['app.url' => 'https://photos.example', 'app.dir_url' => '/lychee']);
+
+		// Served under /lychee: the request's base path is /lychee.
+		$this->assertNoContent($this->withServerVariables(['SCRIPT_NAME' => '/lychee/index.php', 'SCRIPT_FILENAME' => public_path('index.php')])
+			->json('POST', 'https://photos.example/lychee/api/v2/Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
 			self::assertStringStartsWith('https://photos.example/lychee/gallery?magic_link=', $mail->url);
+
+			return true;
+		});
+	}
+
+	/**
+	 * S-130-28, FR-130-07: `APP_FORCE_HTTPS` applies to the link even when `app.url` says http.
+	 */
+	public function testLinkFollowsForcedHttps(): void
+	{
+		config(['app.url' => 'http://photos.example', 'features.force_https' => true]);
+
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
+			self::assertStringStartsWith('https://photos.example/gallery?magic_link=', $mail->url);
 
 			return true;
 		});
