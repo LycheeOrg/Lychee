@@ -20,6 +20,11 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-12~~ | 129 | High | Where hidden rejects are hidden: only in that album's listings and counts (A); A, plus album-less views when every album of the photo hides it (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-21) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-13~~ | 129 | Medium | From whom hidden rejects are hidden: users who cannot see culling values, curators still see them dimmed (A); everyone, curators get a "Show rejected" toggle (B) | Resolved (made a setting: the hide-rejected setting becomes `shown` / `hidden_from_visitors` / `hidden_from_everyone`, owner 2026-12-06, spec FR-129-18, S-129-21, S-129-24) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-14~~ | 129 | Medium | Without Pro: stored rejects keep hiding and staying off covers, the hide setting stays editable (A); rejects stop having any effect (B) | Resolved (B, owner 2026-12-06, spec FR-129-15, FR-129-16, S-129-25) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-15~~ | 129 | High | Hidden rejects in other album views (download, album map, slideshow, embed, RSS links): hidden there too for visitors through one shared scope (A); only in the listing tiers and the count (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-26, ADR-129-03) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-16~~ | 129 | Medium | Direct link to a hidden reject inside its album: not opened in that album (A); opened through an extra fetch that skips hiding (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-27, ADR-129-03) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-17~~ | 129 | Medium | Copy has no source album: request gains an optional source album to copy values from, none → clean (A); copy always starts clean (B); copy carries only the highlight (C) | Resolved (A, owner 2026-12-06: optional `from_id` as on move, spec FR-129-10, API-129-11, S-129-12) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-18~~ | 129 | Medium | Owner without `may_edit`: needs a grant like anyone (A); always may highlight and cull own albums (B) | Resolved (A, owner 2026-12-06, spec FR-129-07, ADR-129-02) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-19~~ | 129 | Medium | Converting `photos_star_visibility = authenticated`: user and group permissions only (A); also public permissions (B) | Resolved (A, owner 2026-12-06, spec FR-129-20, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -255,3 +260,82 @@ Owner answer 2026-12-06: "make it a setting". Folded into the hide-rejected sett
 - Cons: hidden photos become visible to visitors, and can become covers, when the licence lapses.
 
 Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25.
+
+### ~~Q-129-15~~ — Hidden rejects in other album views
+
+**Context.** FR-129-18 hides rejects from the album's listing tiers, previous/next and `num_photos`. Other features also serve "the photos of album X" through their own queries: album download (`ZipController`, `ZipChunkCount`), the album map header (`ResolvesMapPhotoSource`), the Frame/slideshow with an album (`FrameController::random`), the album embed (`/Embed/{album_id}`, `EmbedController::getAlbum`) and RSS items that link into the album (`RSS\Generate`). Q-129-12 A scoped hiding to "that album" without listing these.
+
+**Option A (recommended): hidden there too for visitors, through one shared scope.**
+- Idea: one query helper "photos of album X as this viewer sees them" applied by every album-scoped source, the listing tiers included.
+- Pros: a visitor never gets a hidden reject through the album, whatever the entry point; one place to test.
+- Cons: five more call sites and their tests.
+
+**Option B: only the listing tiers and the count, as the spec says now.**
+- Pros: smaller change.
+- Cons: visitors can download, embed, see on the map or get in the slideshow photos the album page hides.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-18, S-129-26, ADR-129-03.
+
+### ~~Q-129-16~~ — Direct link to a hidden reject inside its album
+
+**Context.** v8 opens `/gallery/{album}/{photo}` only when the photo is in the album's loaded list (`PhotoState`: `photosState.photos.find(...)`). A reject hidden from a visitor is not in that list. The Q-129-12 A text said "a direct link still opens it", which the current page cannot do.
+
+**Option A (recommended): not opened in that album.**
+- Idea: same behaviour as any photo id not in the album; FR-129-18 wording corrected. The photo stays reachable through its other albums and search.
+- Pros: hidden means hidden in that album; no new loading path.
+- Cons: links shared before the reject stop working inside that album.
+
+**Option B: opened through an extra fetch.**
+- Idea: when the id is missing from the loaded list, the page requests it with `photo_ids` and that scope skips hiding.
+- Pros: links keep working.
+- Cons: a second loading path in the photo view; anyone with the link sees the reject in the album, with previous/next around it.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-18, S-129-27, ADR-129-03.
+
+### ~~Q-129-17~~ — Copy has no source album
+
+**Context.** Copy calls `MoveOrDuplicate::do($photos, $target, $target)`: the request names only the destination, and a photo may be in several albums. Q-129-07 B ("both keep them") assumed a source row.
+
+**Option A (recommended): the copy request gains an optional source album.**
+- Idea: `from_album_id` (the album the user copies from), sent by v7, v8 and MCP when known; values copied from that row; no source (copying from a smart, tag or person album, or search) → the new row starts clean.
+- Pros: keeps Q-129-07 B for the common case (copy from an album view).
+- Cons: one more request field.
+
+**Option B: copy always starts clean.**
+- Pros: no request change.
+- Cons: departs from Q-129-07 B for copies.
+
+**Option C: copy carries only the highlight, read from `photos.is_highlighted`.**
+- Pros: no request change; highlight follows.
+- Cons: highlighted in any album becomes highlighted in the destination; culling starts clean.
+
+Owner selected A on 2026-12-06. The field is named `from_id`, as on move (`RequestAttribute::FROM_ID_ATTRIBUTE`); a photo without a row in that album starts clean, so no new validation. Normative outcome: spec FR-129-10, API-129-11, S-129-12.
+
+### ~~Q-129-18~~ — Owner without `may_edit`
+
+**Context.** `AlbumPolicy::canEdit()` lets an owner edit only with the `may_edit` user right (Feature 118). Q-129-03 D gave the order admin > owner > edit > highlight / cull.
+
+**Option A (recommended): follow `CAN_EDIT`.**
+- Idea: an owner without `may_edit` may highlight or cull only with a grant, like anyone else.
+- Pros: same rule as every other content right; an admin who removes `may_edit` removes it everywhere.
+- Cons: the owner cannot curate their own album while `may_edit` is off.
+
+**Option B: the owner always may.**
+- Pros: matches "owner above edit" literally.
+- Cons: highlight and cull become the only content rights `may_edit` does not control.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-07, ADR-129-02.
+
+### ~~Q-129-19~~ — Converting `photos_star_visibility = authenticated`
+
+**Context.** With `authenticated`, any logged-in user could highlight every photo they can see, including in albums they reach only through public access (no user or group permission). FR-129-20 converts it into `grants_highlight` on user and group permissions.
+
+**Option A (recommended): user and group permissions only.**
+- Pros: no guest gains a write right.
+- Cons: logged-in users lose highlighting in albums they reach only publicly, until the owner ticks the guest grant there.
+
+**Option B: also public permissions.**
+- Pros: logged-in users keep highlighting everywhere they could.
+- Cons: guests gain highlighting in every public album.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-20, ADR-129-02.

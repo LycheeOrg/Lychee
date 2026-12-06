@@ -45,13 +45,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=MoveGrantRightsV3Test`
 
 - [ ] T-129-06 – Migration converting `photos_star_visibility` (FR-129-20, S-129-23).  
-  _Intent:_ `anonymous` → `grants_highlight` on every permission; `authenticated` → user and group permissions; `editor` → none; delete the config row. `down()` restores the config at `editor`.  
+  _Intent:_ `anonymous` → `grants_highlight` on every permission; `authenticated` → user and group permissions, not public ones; `editor` → none; delete the config row. `down()` restores the config at `editor`.  
   _Verification commands:_  
   - up and down on the SQLite test DB for each of the three values, checked by hand
 
 ### I4 – Rights and policies
 - [ ] T-129-07 – Policy tests for highlight and cull rights (FR-129-07, S-129-06).  
-  _Intent:_ `CullingRightsTest` (BaseApiWithDataTest): owner, admin, `grants_edit`, `grants_highlight` only, `grants_cull` only, public `grants_highlight`, no grant; cull rights on Pro and non-Pro (`requirePro()`/`resetPro()`).  
+  _Intent:_ `CullingRightsTest` (BaseApiWithDataTest): owner with and without `may_edit` (without → needs a grant), admin, `grants_edit`, `grants_highlight` only, `grants_cull` only, public `grants_highlight`, no grant; cull rights on Pro and non-Pro (`requirePro()`/`resetPro()`).  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest` (red)
 
@@ -95,7 +95,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I7 – Linking write paths
 - [ ] T-129-14 – Move, copy and merge carry the values (FR-129-10, NFR-129-02, S-129-12).  
-  _Intent:_ `CullingLinkingTest` first (move, copy, merge, destination row already present → source wins, move to root); then `MoveOrDuplicate::do()` and `Merge::moveLinks()` read the source rows and write them; `PhotoHighlightSync` on touched photos.  
+  _Intent:_ `CullingLinkingTest` first (move, copy with and without `from_id`, merge, merge with the photo in two origins → first origin wins, destination row already present → source wins, move to root); then `MoveOrDuplicate::do()` and `Merge::moveLinks()` read the source rows and write them; `CopyPhotosRequest` and MCP `CopyPhotosTool` accept an optional `from_id`; `PhotoHighlightSync` on touched photos.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  
   - `php artisan test --filter=AlbumMoveTest`
@@ -114,7 +114,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I8 – Album-scoped highlight readers
 - [ ] T-129-17 – Sorting, bucket keys and covers read the album row (FR-129-05, FR-129-06, S-129-07, S-129-08).  
-  _Intent:_ Update `PhotoBucketComputerTest`, `BucketSchemeTest`, `RecomputePhotoBucketsJobTest`, cover tests first (`CoverCullingTest` new); then `SortingDecorator` maps `IS_HIGHLIGHTED` to `photo_album.is_highlighted` when `PA::isJoinedToPhoto()`; `PhotoBucketComputer::ROW_COLUMNS`, `BucketKeyWriter`, `backfill`-style readers take the pivot value.  
+  _Intent:_ Update `PhotoBucketComputerTest`, `BucketSchemeTest`, `RecomputePhotoBucketsJobTest`, cover tests first (`CoverCullingTest` new); then `SortingDecorator` maps `IS_HIGHLIGHTED` to `photo_album.is_highlighted` in a regular album's own listing and cover queries only (the caller says so: `PhotoQueryPolicy` joins `photo_album` everywhere), with a smart-album sort test; `PhotoBucketComputer::ROW_COLUMNS`, `BucketKeyWriter`, `backfill`-style readers take the pivot value.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoBucketComputerTest`  
   - `php artisan test --filter=BucketSchemeTest`  
@@ -168,21 +168,33 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=RejectedPhotosVisibilitySettingTest` (red)
 
 - [ ] T-129-25 – Implement the setting (FR-129-18).  
-  _Intent:_ Enum, config migration (`shown`, level 2), album column migration, album update request, album config resource field, `Album::getEffectiveRejectedPhotosVisibility()`; stats job dispatch on album change and on instance change (albums with `NULL`, deduplicated `low` queue).  
+  _Intent:_ Enum, config migration (`shown`, level 2), album column migration, album update request, `AlbumConfig` (effective value) and `EditableBaseAlbumResource` (album value) fields, `Album::getEffectiveRejectedPhotosVisibility()`; stats job dispatch on album change and on instance change (albums with `NULL`, deduplicated `low` queue).  
   _Verification commands:_ as T-129-24
 
 ### I13 – Hide-rejected in listings and counts
 - [ ] T-129-26 – Tests for hiding (FR-129-18, S-129-21, S-129-24, S-129-25).  
-  _Intent:_ `RejectedPhotosVisibilityV3Test`: every listing tier and previous/next for a visitor, a curator, both hidden modes; the photo still in album Y, Recent and search; `num_photos`; non-Pro never hides.  
+  _Intent:_ `RejectedPhotosVisibilityV3Test`: every listing tier (a `photo_ids`-scoped request included, S-129-27) and previous/next for a visitor, a curator, both hidden modes; the photo still in album Y, Recent and search; `num_photos`; non-Pro never hides.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilityV3Test` (red)
 
 - [ ] T-129-27 – Implement hiding (FR-129-18, NFR-129-01).  
-  _Intent:_ One query scope applied by the listing sources (`ResolvesPhotoSource` and siblings) on the joined row; `RecomputeAlbumStatsJob::computeNumPhotos()` excludes hidden rejects; cull-status changes in hiding albums dispatch the stats job.  
+  _Intent:_ The album-photos scope (ADR-129-03) applied by the listing sources (`ResolvesPhotoSource` and siblings) on the joined row; `RecomputeAlbumStatsJob::computeNumPhotos()` excludes hidden rejects; cull-status changes in hiding albums dispatch the stats job.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilityV3Test`  
   - `php artisan test --filter=PhotoRatiosV3Test`  
   - `php artisan test --filter=RecomputeAlbumStatsJobTest`
+
+- [ ] T-129-37 – Tests for hiding in other album views (FR-129-18, S-129-26).  
+  _Intent:_ `RejectedPhotosAlbumViewsTest`: album download (`ZipController`, `ZipChunkCount`), album map header (`ResolvesMapPhotoSource` with an album), slideshow with an album (`FrameController::random`), album embed (`EmbedController::getAlbum`), RSS item linking into the album; visitor vs curator; both hidden modes; non-Pro.  
+  _Verification commands:_  
+  - `php artisan test --filter=RejectedPhotosAlbumViewsTest` (red)
+
+- [ ] T-129-38 – Apply the album-photos scope to the other album views (FR-129-18, S-129-26).  
+  _Intent:_ The same scope in the five sources; RSS links the photo through another album where it is visible, or leaves it out. Knowledge-map note that new album-scoped sources must use it.  
+  _Verification commands:_  
+  - `php artisan test --filter=RejectedPhotosAlbumViewsTest`  
+  - `php artisan test --filter=ZipChunkedDownloadTest`  
+  - `php artisan test --filter=FrameTest`
 
 ### I14 – Search tokens
 - [ ] T-129-28 – Tests for `label:` and `cull:` (FR-129-17, S-129-19, S-129-16).  
@@ -197,16 +209,16 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=SearchV3ParityTest`
 
 ### I15 – v8 rights, types and highlight
-- [ ] T-129-30 – v8 reads album rights (FR-129-08, FR-129-20, UI-129-05).  
-  _Intent:_ `php artisan typescript:transform`; `photoFlags.ts`, `contextMenu.ts`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, `PhotoHeader.vue`, `PhotoThumbPanelControl.vue`, `Album.vue`/`Search.vue` `s` key, highlight service call with album id; read-only ⚑ outside regular albums. Vitest updates first.  
+- [ ] T-129-30 – v8 reads album rights (FR-129-08, FR-129-10, FR-129-20, UI-129-05).  
+  _Intent:_ `php artisan typescript:transform`; `photoFlags.ts`, `contextMenu.ts`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, `PhotoHeader.vue`, `PhotoThumbPanelControl.vue`, `Album.vue`/`Search.vue` `s` key, highlight service call with album id; `photo-service.ts` `copy()` sends `from_id` from an album view; read-only ⚑ outside regular albums. Vitest updates first.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/composables/contextMenus resources/js/tests/v8/components/headers`  
   - `vp check --fix <changed paths>`  
   - `vp run typecheck`
 
 ### I16 – v7 highlight toggle
-- [ ] T-129-31 – v7 reads album rights and sends the album id (FR-129-19, FR-129-20).  
-  _Intent:_ `contextMenu.ts` (shared), `PhotoThumb.vue`, `PhotoListItem.vue`, `PhotoThumbPanelControl.vue`, Dock, header.  
+- [ ] T-129-31 – v7 reads album rights and sends the album id (FR-129-10, FR-129-19, FR-129-20).  
+  _Intent:_ `contextMenu.ts` (shared), `PhotoThumb.vue`, `PhotoListItem.vue`, `PhotoThumbPanelControl.vue`, Dock, header; v7 copy sends `from_id` from an album view.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/composables/contextMenus/contextMenu.test.ts`  
   - `vp check --fix <changed paths>`  
@@ -214,7 +226,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I17 – v8 culling actions and keys
 - [ ] T-129-32 – Dock, context menu, badges, keys (FR-129-12, FR-129-13, S-129-14, S-129-15).  
-  _Intent:_ Vitest first (key handlers, colour toggle rule on a selection, `adaptPhotoTile` badges); then `photo-service.ts` calls, Dock buttons, context-menu entries, thumbnail dot/✓/dimmed ✕, keys in `Album.vue` (photo and grid), keybindings help rows; Pro and right gating.  
+  _Intent:_ Vitest first (key handlers, colour toggle rule on a selection, `adaptPhotoTile` badges); then `photo-service.ts` calls, Dock buttons, context-menu entries, thumbnail dot/✓/dimmed ✕, keys in `Album.vue` (photo and grid; digits matched on `Digit6`…`Digit9`/`Numpad6`…`Numpad9`), keybindings help rows; Pro and right gating.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/adaptPhotoTile.test.ts resources/js/tests/v8/composables/contextMenus`  
   - `vp check --fix <changed paths>`  

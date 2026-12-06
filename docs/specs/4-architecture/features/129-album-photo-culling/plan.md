@@ -32,13 +32,13 @@ Success signals:
 ## Assumptions & Risks
 - **Assumptions:** every `photo_album` writer is one of `SetParent`, `MoveOrDuplicate`, `Merge`, `Trash`, `Delete`/`PhotosToBeDeletedDTO`, `BucketKeyWriter` (bucket keys only), found by grep on 2026-12-06; T-129-09 re-greps before closing I4.
 - **Risk – derived column drift:** a missed writer leaves `photos.is_highlighted` stale. Mitigation: one `PhotoHighlightSync` helper called by every writer, one test per writer (NFR-129-02).
-- **Risk – sorting by highlight:** `SortingDecorator` prefixes every column with `photos.`. Mitigation: map `IS_HIGHLIGHTED` to `photo_album.is_highlighted` only when `PA::isJoinedToPhoto()` finds the join, tested on album and smart-album sorts.
+- **Risk – sorting by highlight:** `SortingDecorator` prefixes every column with `photos.`, and `PhotoQueryPolicy` left-joins `photo_album` into every photo query, so the join's presence cannot pick the column. Mitigation: the caller states that the query is a regular album's own listing or cover; only then `IS_HIGHLIGHTED` maps to `photo_album.is_highlighted`. Tested on album and smart-album sorts (no duplicate rows, derived value in smart albums).
 - **Risk – cover/count recompute fan-out:** changing the instance hide setting reruns stats for every album with a `NULL` override. Mitigation: dispatch through the existing deduplicated recompute queue (Feature 090, `low` queue), chunked.
 - **Risk – rights in listings:** `can_highlight`/`can_cull` per album must not add per-photo queries. Mitigation: computed with the album rights (NFR-129-05), query-count test.
 - **Risk – local PHP 8.6 vs CI 8.4:** also run `php8.4 vendor/bin/phpstan` (memory note).
 
 ## Implementation Drift Gate
-Run after T-129-36: map FR-129-01 … 20 and NFR-129-01 … 06 to classes and tests in a table appended here, rerun every test class listed in tasks.md, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`. Record divergences as open questions (high/medium) or fix them (low).
+Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes and tests in a table appended here, rerun every test class listed in tasks.md, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`. Record divergences as open questions (high/medium) or fix them (low).
 
 ## Increment Map
 Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed php files>` (never `lang/`), `php artisan test --filter=<Class>` per touched class, one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`. Frontend increments: `vp check --fix <changed paths>` (never the whole tree), `vp run typecheck`, `vp test <spec files>`.
@@ -63,10 +63,10 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
    - _Goal:_ `Photo::highlight` with `album_id` (FR-129-01, S-129-01, 04, 05, 06, 13), `SetHighlighted` writes the row, recomputes that row's bucket key only (FR-129-06), calls `PhotoHighlightSync`; `PhotoHighlightToggled` carries the album; cache listeners (NFR-129-04); MCP `set_photo_highlighted` with `album_id` (FR-129-14).
    - _Steps:_ rewrite `PhotoStarTest` cases and MCP tests first; implementation.
 7. **I7 – Linking write paths** (T-129-14 … T-129-16)
-   - _Goal:_ `MoveOrDuplicate` and `Merge` carry the three values (source wins); `SetParent`, `Trash`, `Delete` call `PhotoHighlightSync`; `InitParentAlbum` loses the highlight branch; Highlighted smart album not an upload target (FR-129-09, 10, NFR-129-02, S-129-12, S-129-18).
+   - _Goal:_ `MoveOrDuplicate` and `Merge` carry the three values (source wins, first origin on merges); copy takes an optional `from_id` (request and MCP `copy_photos`); `SetParent`, `Trash`, `Delete` call `PhotoHighlightSync`; `InitParentAlbum` loses the highlight branch; Highlighted smart album not an upload target (FR-129-09, 10, NFR-129-02, S-129-12, S-129-18).
    - _Steps:_ one failing test per writer; implementation.
 8. **I8 – Album-scoped highlight readers** (T-129-17, T-129-18)
-   - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot when joined; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
+   - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot in a regular album's own listing and cover queries only; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
    - _Steps:_ update `PhotoBucketComputerTest`, `BucketSchemeTest`, cover tests, `PhotoRatiosV3Test` first.
 9. **I9 – `PhotoResource` with an album** (T-129-19)
    - _Goal:_ `is_highlighted` from the album row when the album id is regular, derived otherwise; `cull_status`, `colour_label` `Optional`; one query per resource batch, none for album-less producers (API-129-10).
@@ -76,14 +76,14 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
     - _Goal:_ ratio resource `cull_statuses`/`colour_labels` gated by Pro and FR-129-08; automatic cover skips rejected rows on Pro (S-129-11, S-129-17, S-129-20).
 12. **I12 – Hide-rejected setting, storage and API** (T-129-24, T-129-25)
     - _Goal:_ `RejectedPhotosVisibility`; config `rejected_photos_visibility` (level 2); `albums.rejected_photos_visibility`; album update request and album config resource; recompute dispatch on changes (FR-129-18 storage part).
-13. **I13 – Hide-rejected in listings and counts** (T-129-26, T-129-27)
-    - _Goal:_ visitors lose hidden rejects in every listing tier and previous/next; curators receive them; `num_photos` is the visitor count; non-Pro never hides (S-129-21, S-129-24 backend, S-129-25).
+13. **I13 – Hide-rejected in listings, counts and other album views** (T-129-26, T-129-27, T-129-37, T-129-38)
+    - _Goal:_ one album-photos scope (ADR-129-03): visitors lose hidden rejects in every listing tier (`photo_ids` scope included, so direct links do not open them), previous/next, `num_photos`, album download, album map header, slideshow, embed and RSS links; curators receive them; non-Pro never hides (S-129-21, S-129-24 backend, S-129-25, S-129-26, S-129-27).
 14. **I14 – Search tokens** (T-129-28, T-129-29)
     - _Goal:_ `label:` and `cull:` strategies registered only on Pro, using the I4 SQL twin (FR-129-17, S-129-19).
 15. **I15 – v8 rights, types and highlight** (T-129-30)
-    - _Goal:_ `typescript:transform`; every `root_album.can_highlight` reader (v8) switches to album `can_highlight`; read-only ⚑ outside regular albums (FR-129-08, FR-129-20, UI-129-05).
+    - _Goal:_ `typescript:transform`; every `root_album.can_highlight` reader (v8) switches to album `can_highlight`; read-only ⚑ outside regular albums; copy sends `from_id` from an album view (FR-129-08, FR-129-10, FR-129-20, UI-129-05).
 16. **I16 – v7 highlight toggle** (T-129-31)
-    - _Goal:_ v7 readers of `root_album.can_highlight` and the highlight calls send the album id (FR-129-19).
+    - _Goal:_ v7 readers of `root_album.can_highlight` switch to album rights, highlight calls send the album id, copy sends `from_id` (FR-129-10, FR-129-19).
 17. **I17 – v8 culling actions and keys** (T-129-32)
     - _Goal:_ service calls, dock buttons, context-menu entries, thumbnail badges, keys, keybindings help (FR-129-12, 13, S-129-14, S-129-15).
 18. **I18 – v8 filters and show-rejected** (T-129-33)
@@ -124,9 +124,13 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 | S-129-23 | I3 / T-129-06 | manual migration check |
 | S-129-24 | I13 / T-129-26, I18 / T-129-33 | backend + Vitest |
 | S-129-25 | I13 / T-129-26, I11 / T-129-23 | non-Pro runs |
+| S-129-26 | I13 / T-129-37, T-129-38 | `RejectedPhotosAlbumViewsTest` |
+| S-129-27 | I13 / T-129-26, T-129-27 | `photo_ids`-scoped ratio request leaves the reject out |
 
 ## Analysis Gate
-Run 2026-12-06 by the agent, before implementation.
+Run 2026-12-06 by the agent, before implementation. **Reopened 2026-12-06:** a spec review found Q-129-15 … 19 (album views beyond the listing, direct links to hidden rejects, copy without a source album, owners without `may_edit`, the `authenticated` conversion) and fixed six low-impact gaps directly (sort column rule, group merge and stored grants, merge with several origins, physical digit keys, read side of the hide setting, MCP read tools). Item 2 fails until those questions are resolved; rerun the gate then.
+
+**Rerun 2026-12-06** after the owner answered Q-129-15 … 19 (all A): pass. Spec back to Ready (no Pending left), ADR-129-02 amended (Q-129-18, 19), ADR-129-03 written (Q-129-12 … 16). New tasks T-129-37/38 cover FR-129-18's other album views; T-129-14, 30, 31 cover copy `from_id`. FR-129-18 now maps to T-129-24 … 27, 33, 34, 37, 38; FR-129-10 to T-129-14, 30, 31. ADRs reviewed: ADR-129-01 … 03.
 
 1. **Specification completeness** – pass. Goals G1 … G7, FR-129-01 … 20, NFR-129-01 … 06 populated; Q-129-01 … 14 folded into normative sections (no "Pending" left); ASCII mock-ups for the filter bar, thumbnails, dock, sharing grants, guest grants and album drawer.
 2. **Open questions review** – pass. All 14 entries resolved and struck through; ADR-129-01 (Q-129-01, 02) and ADR-129-02 (Q-129-03, 04, 11) written and linked from the spec and the log.

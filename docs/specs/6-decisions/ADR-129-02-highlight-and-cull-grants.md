@@ -1,9 +1,9 @@
 # ADR-129-02: Highlight and cull are album permissions; `photos_star_visibility` is removed
 
 - **Status:** Accepted
-- **Date:** 2026-12-06
+- **Date:** 2026-12-06 (amended the same day after Q-129-18 and Q-129-19)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md), Feature 072 (move grant, ADR-0011)
-- **Related open questions:** Q-129-03, Q-129-04, Q-129-11
+- **Related open questions:** Q-129-03, Q-129-04, Q-129-11, Q-129-18, Q-129-19
 
 ## Context
 
@@ -14,10 +14,10 @@ Lychee already has per-album rights as grants on `access_permissions` (user, gro
 ## Decision
 
 1. `access_permissions` gains `grants_highlight` and `grants_cull` (boolean, default false), on user, group and public permissions. User and group grants are set through the sharing endpoints; public grants through the owner-only protection policy.
-2. Order: admin > owner > edit > highlight / cull. Whoever `AlbumPolicy::CAN_EDIT` allows may highlight and cull; otherwise a `grants_highlight` or `grants_cull` on the user's, a group's or the public permission of the album gives that right alone. Highlight and cull do not imply each other.
+2. Order: admin > owner > edit > highlight / cull. Whoever `AlbumPolicy::CAN_EDIT` allows may highlight and cull (an owner only with the `may_edit` user right, as for every other content right; without it the owner needs a grant like anyone else); otherwise a `grants_highlight` or `grants_cull` on the user's, a group's or the public permission of the album gives that right alone. Highlight and cull do not imply each other.
 3. Culling is Pro: `can_cull` is false and `grants_cull = true` is refused (422, `BooleanRequireSupportRule` with `Status::PRO_EDITION`) on other editions; stored grants are kept.
 4. Cull status and colour labels are readable by everyone who may highlight or cull in the album.
-5. `photos_star_visibility` is removed. A migration converts its value once: `anonymous` → `grants_highlight` on every permission, public included; `authenticated` → on every user and group permission; `editor` → none. The config, `PhotoHighlightVisibilityType`, the global `canHighlight` and `RootAlbumRightsResource::$can_highlight` go; the frontends read the album's `can_highlight`.
+5. `photos_star_visibility` is removed. A migration converts its value once: `anonymous` → `grants_highlight` on every permission, public included; `authenticated` → on every user and group permission, not on public ones (logged-in users lose highlighting in albums they reach only through public access until the owner ticks the guest grant); `editor` → none. The config, `PhotoHighlightVisibilityType`, the global `canHighlight` and `RootAlbumRightsResource::$can_highlight` go; the frontends read the album's `can_highlight`.
 
 ## Consequences
 
@@ -37,6 +37,8 @@ Lychee already has per-album rights as grants on `access_permissions` (user, gro
 - **Everything needs edit** (Q-129-03 B): simplest; loses guest and user highlighting.
 - **Remove the setting without conversion** (Q-129-11 B): simplest migration; instances that let users or guests highlight lose it.
 - **Keep the setting as an instance-wide extra** (Q-129-11 C): one switch opens highlighting everywhere; two rules, and the grant means nothing under `anonymous`.
+- **Owner always may, whatever `may_edit`** (Q-129-18 B): matches "owner above edit" literally; highlight and cull would be the only content rights `may_edit` does not control.
+- **`authenticated` also converted onto public permissions** (Q-129-19 B): logged-in users keep highlighting everywhere; guests gain it in every public album.
 
 ## Security / Privacy Impact
 
