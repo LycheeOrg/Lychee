@@ -1,6 +1,6 @@
 # Feature 128 Tasks – Person Birthdate and Age
 
-_Status: Done, in review (PR #5074)_  
+_Status: Done (#5074 merged 2026-12-06)_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
