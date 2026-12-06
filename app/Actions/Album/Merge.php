@@ -28,6 +28,12 @@ use Illuminate\Support\Facades\DB;
 
 class Merge
 {
+	public function __construct(
+		private readonly PhotoHighlightSync $photo_highlight_sync,
+		private readonly BucketKeyWriter $bucket_key_writer,
+	) {
+	}
+
 	/**
 	 * Merges the content of the given source albums (photos and sub-albums)
 	 * into the target.
@@ -69,7 +75,7 @@ class Merge
 		// PhotoSaved (precise, cheap eviction) rather than a coarse flush —
 		// merges are common enough that a global flush would defeat this cache.
 		PhotoSaved::dispatchIf($outcome->photo_ids !== [], $outcome->photo_ids);
-		resolve(PhotoHighlightSync::class)->recomputeAndNotify($outcome->photo_ids);
+		$this->photo_highlight_sync->recomputeAndNotify($outcome->photo_ids);
 		AlbumListingCacheFlushRequested::dispatchIf($outcome->children->moved_descendants);
 		AlbumChildrenChanged::dispatchIf($outcome->children->target_gains_children, [$target_album->id]);
 
@@ -127,7 +133,7 @@ class Merge
 				], $chunk));
 
 			// Bucket keys of the new rows, from their own highlight (FR-129-06).
-			resolve(BucketKeyWriter::class)->writePhotoAlbumKeys(fn (Builder $q) => $q->where('album_id', '=', $target_id)->whereIn('photo_id', $chunk));
+			$this->bucket_key_writer->writePhotoAlbumKeys(fn (Builder $q) => $q->where('album_id', '=', $target_id)->whereIn('photo_id', $chunk));
 
 			// Delete the existing links from the origins
 			foreach (array_chunk($origin_ids, QueryLimits::ID_CHUNK_SIZE) as $origin_chunk) {

@@ -29,6 +29,11 @@ class QueryPhotoBuckets
 {
 	use ResolvesPhotoSource;
 
+	public function __construct(
+		private readonly RejectedPhotosScope $photo_bucket_computer,
+	) {
+	}
+
 	public function do(AbstractAlbum $album, ?User $user): PhotoBucketResource
 	{
 		$sorting = $this->resolveEffectiveSorting($album);

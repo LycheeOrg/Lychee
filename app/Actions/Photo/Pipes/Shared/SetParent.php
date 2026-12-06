@@ -24,6 +24,11 @@ use Illuminate\Support\Facades\DB;
  */
 class SetParent implements SharedPipe
 {
+	public function __construct(
+		private readonly PhotoBucketComputer $photo_bucket_computer,
+	) {
+	}
+
 	public function handle(DuplicateDTO|StandaloneDTO $state, \Closure $next): DuplicateDTO|StandaloneDTO
 	{
 		if ($state->album instanceof Album) {
@@ -34,7 +39,7 @@ class SetParent implements SharedPipe
 			// The new pivot row's key, for $state->album's effective photo
 			// sort column (FR-092-03), with the default (not highlighted) row
 			// highlight (Feature 129, FR-129-06).
-			$bucket_key = resolve(PhotoBucketComputer::class)->keyForPhoto($state->album->getEffectivePhotoSorting()->column, $state->photo, false);
+			$bucket_key = $this->photo_bucket_computer->keyForPhoto($state->album->getEffectivePhotoSorting()->column, $state->photo, false);
 
 			// Insert the new link. A photo already in the album (duplicate
 			// re-upload or import) keeps its row and its highlight, cull status
