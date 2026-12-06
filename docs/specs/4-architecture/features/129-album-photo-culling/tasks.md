@@ -1,6 +1,6 @@
 # Feature 129 Tasks – Album Photo Culling
 
-_Status: Draft_  
+_Status: Complete (manual checks pending, see plan drift gate)_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -59,7 +59,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Intent:_ `AlbumPolicy` highlight/cull abilities on an album (`CAN_ACCESS` required, owner needs `may_edit` to write, owner always reads); `Rights\AlbumRightsResource` `can_highlight`/`can_cull`; `AlbumQueryPolicy` condition "may access X and see its culling values"; parity test like `EditableConditionParityTest`.  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest`  
-  - `php artisan test --filter=CullingVisibilityConditionParityTest`
+  - `php artisan test --filter=CullingCuratorConditionParityTest`
 
 - [x] T-129-09 – Remove the global highlight rule (FR-129-20, NFR-129-05).  
   _Intent:_ Delete `PhotoHighlightVisibilityType`, global `AlbumPolicy::canHighlight`, `PhotoPolicy::canHighlight` (replaced by the album ability), `RootAlbumRightsResource::$can_highlight`, `InitConfig::$photos_star_visibility`, the `ConfigIntegrity` entry. Query-count test for rights on a 100-photo album. Re-grep `photo_album` writers to confirm the plan's assumption.  
@@ -261,11 +261,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Notes:_ never pass `lang/` files to php-cs-fixer. Strings landed with I17 (gallery, dialogs, sharing) and earlier increments (`all_settings`); every locale holds them (24/24), `photos_star_visibility` is gone from the tracked files (the git-ignored `lang/php_*.json` are rebuilt by the i18n plugin). All 205 lang-key literals of the frontend files changed by this feature resolve in English. `LangTest` 2/2, `ConfigTranslationKeysTest` 8/8.
 
 ### I21 – Documentation and gates
-- [ ] T-129-36 – Knowledge map, roadmap, drift gate.  
+- [x] T-129-36 – Knowledge map, roadmap, drift gate.  
   _Intent:_ Manual migration run on a large MySQL copy (NFR-129-03); knowledge map entries (pivot columns, derived highlight, grants next to the Feature 072 entry, hide-rejected and the album-photos scope, search tokens); roadmap row; drift gate report in plan.md; `_current-session.md`.  
   _Verification commands:_  
   - every test class above, one at a time  
-  - `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp run typecheck`
+  - `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp run typecheck`  
+  _Notes:_ drift gate report in plan.md. Knowledge map: pivot columns and derived highlight, highlight and cull grants, Album Photo Culling pattern section; stale `highlight()` bucket dispatch removed. Gaps closed with tests: `PhotoRatiosCullingV3Test::testListingReadsThePhotoAlbumRowItAlreadyJoins` (NFR-129-01), `CullingQueryCostTest` (NFR-129-05), `photoFlags.test.ts` (FR-129-13), `toggleHighlight` in `photoActions.test.ts` (FR-129-19). Not done here: the large MySQL migration run and cover query plan (no migrated MySQL test database, the dev database is off limits) and the manual browser pass; both left to the operator.
 
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready for implementation |
+| Status | Implemented (manual MySQL and browser checks pending) |
 | Last updated | 2026-12-06 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |

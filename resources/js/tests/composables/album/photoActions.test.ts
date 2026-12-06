@@ -15,7 +15,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 
-vi.mock("@/services/photo-service", () => ({ default: { setAsCover: vi.fn() } }));
+vi.mock("@/services/photo-service", () => ({ default: { setAsCover: vi.fn(), highlight: vi.fn(() => Promise.resolve({})) } }));
 vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 
@@ -90,5 +90,33 @@ describe("usePhotoActions setAlbumCover", () => {
 		expect(useAlbumStore().modelAlbum?.cover_id).toBe("b-cover");
 		expect(useAlbumStore().modelAlbum?.editable?.cover_id).toBe("b-cover");
 		expect(AlbumService.clearCache).toHaveBeenCalledWith("a1");
+	});
+});
+
+describe("usePhotoActions toggleHighlight (Feature 129, FR-129-01, FR-129-19)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		vi.clearAllMocks();
+	});
+
+	it("highlights the open photo in its album, as v7 and v8 both do", async () => {
+		const photo = { id: "p1", is_highlighted: false } as App.Http.Resources.Models.PhotoResource;
+		usePhotoStore().photo = photo;
+		const { toggleHighlight } = usePhotoActions(usePhotoStore(), ref("a1"), { add: vi.fn() }, useLycheeStateStore());
+
+		toggleHighlight();
+		await vi.waitFor(() => expect(usePhotoStore().photo?.is_highlighted).toBe(true));
+
+		expect(PhotoService.highlight).toHaveBeenCalledWith("a1", ["p1"], true);
+		expect(AlbumService.clearCache).toHaveBeenCalledWith("a1");
+	});
+
+	it("does nothing outside a regular album", () => {
+		usePhotoStore().photo = { id: "p1", is_highlighted: false } as App.Http.Resources.Models.PhotoResource;
+		const { toggleHighlight } = usePhotoActions(usePhotoStore(), ref(undefined), { add: vi.fn() }, useLycheeStateStore());
+
+		toggleHighlight();
+
+		expect(PhotoService.highlight).not.toHaveBeenCalled();
 	});
 });

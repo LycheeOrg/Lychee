@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Ready for implementation  
+_Status:_ Implemented, drift gate passed 2026-12-06 (manual MySQL and browser checks pending)  
 _Last updated:_ 2026-12-06
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -39,6 +39,41 @@ Success signals:
 
 ## Implementation Drift Gate
 Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes and tests in a table appended here, rerun every test class listed in tasks.md, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`. Record divergences as open questions (high/medium) or fix them (low).
+
+**Report 2026-12-06 (T-129-36): pass, two manual checks left to the operator.**
+
+| ID | Implementation | Tests |
+|----|----------------|-------|
+| FR-129-01 | migration `2026_12_06_100001`, `Actions\Photo\SetHighlighted`, `SetPhotosHighlightedRequest` | `PhotoHighlightPerAlbumTest`, `PhotoRatiosCullingV3Test`, `photoActions.test.ts` |
+| FR-129-02 | `CullStatus`, `SetCullStatus`, `SetPhotosCullStatusRequest`, `Photo::cull` | `CullStatusTest`, `PhotoCullTest` |
+| FR-129-03 | `ColourLabel`, `SetColourLabel`, `SetPhotosColourLabelRequest`, `Photo::colourLabel` | `ColourLabelTest`, `PhotoColourLabelTest` |
+| FR-129-04 | migration `2026_12_06_100001` (copy to every row) | up/down on the SQLite test DB (no migration tests); MySQL run pending |
+| FR-129-05 | `SortingDecorator::orderAlbumPhotosBy()`/`orderByAlbumRowHighlight()`, `Thumb::createFromQueryable()`, `RecomputeAlbumStatsJob`, `AlbumRowSql::excludeRejected()` | `CoverCullingTest`, cover tests, `PhotoCullTest` |
+| FR-129-06 | `BucketKeyWriter` from the row highlight (`SetHighlighted`, `MoveOrDuplicate`, `Merge`, `SetParent`) | `PhotoSortingBucketDispatchTest`, `RecomputePhotoBucketsJobTest`, `RecomputeAllPhotoBucketsJobTest`, `PhotoHighlightPerAlbumTest` |
+| FR-129-07 | migration `100002`, `AlbumPolicy` abilities, sharing and protection-policy requests, `AlbumRightsResource`, v8 `highlightCullGrants.ts` and dialogs | `CullingRightsTest`, `CullingGrantsSharingTest`, `SetAlbumProtectionPolicyRequestTest`, `highlightCullGrants.test.ts` |
+| FR-129-08 | `AlbumPolicy::CAN_SEE_CULLING`, `AlbumPhotoRows`, `PhotoResource`, `QueryPhotoRatios` | `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest` |
+| FR-129-09 | `PhotoHighlightSync` in every `photo_album` writer | `PhotoHighlightSyncTest`, `CullingLinkingTest`, `UploadAlbumHydrationTest` |
+| FR-129-10 | `AlbumRowValues`, `MoveOrDuplicate`, `Merge`, `CopyPhotosRequest` `from_id` | `CullingLinkingTest` |
+| FR-129-11 | `PhotosState` filters, `PhotoThumbPanelControl.vue` | `PhotosState.culling.test.ts`, `PhotoThumbPanelControl.test.ts` |
+| FR-129-12 | `useCulling()`, `useColourLabelKeys()`, Dock, context menu, `Album.vue` keys, `canInteractPhoto` | `culling.test.ts`, `adaptPhotoTile.test.ts`, `PhotoPanel.test.ts` |
+| FR-129-13 | `photoFlags.ts`, `PhotoThumb.vue`, `PhotoThumbVirtual.vue` | `photoFlags.test.ts` |
+| FR-129-14 | MCP `SetPhotoHighlightedTool` (`album_id`), `CopyPhotosTool` (`from_id`) | `McpPhotoWriteToolsTest` |
+| FR-129-15 | `support:pro` routes, resources, `canCull`, v8 gates | `PhotoCullTest`, `PhotoColourLabelTest`, `PhotoRatiosCullingV3Test`, `SearchCullingTokensTest`, `CoverCullingTest`, Vitest gates |
+| FR-129-16 | values kept, gated on read | `PhotoRatiosCullingV3Test::testValuesSurviveLosingPro`, `photoFlags.test.ts` |
+| FR-129-17 | `SearchModifier::LABEL`/`CULL`, `CullingValueStrategy` | `SearchCullingTokensTest` |
+| FR-129-18 | migrations `100004`/`100005`, `RejectedPhotosScope`, `AlbumRowSql`, `AlbumConfig`, `EditableBaseAlbumResource`, `SettingsController`, `PhotosState`, `AlbumProperties.vue` | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
+| FR-129-19 | shared `photoActions.toggleHighlight`, v7 Dock/thumb/list rights | `photoActions.test.ts` |
+| FR-129-20 | migration `100003` (conversion), removed setting, enum, `PhotoPolicy::canHighlight`, `RootAlbumRightsResource::$can_highlight` | `CullingRightsTest`, `PhotoStarTest`; conversion run on the SQLite test DB (no migration tests) |
+| NFR-129-01 | culling columns and hiding read the joined `photo_album` row | `PhotoRatiosCullingV3Test::testListingReadsThePhotoAlbumRowItAlreadyJoins` |
+| NFR-129-02 | `PhotoHighlightSync`, `AlbumRowValues` | `PhotoHighlightSyncTest`, `CullingLinkingTest` |
+| NFR-129-03 | chunked, reversible migrations | SQLite up/down done; large MySQL copy pending |
+| NFR-129-04 | `PhotoCullingChanged`, `PhotoHighlightToggled`, `ManagedCachePhotoListingInvalidator` | `PhotoHighlightPerAlbumTest`, `PhotoCullTest`, `PhotoHighlightSyncTest` |
+| NFR-129-05 | `AlbumPhotoRows::prime()`, rights with the album rights | `CullingQueryCostTest` |
+| NFR-129-06 | `AlbumQueryPolicy::appendCullingCuratorCondition()` | `CullingCuratorConditionParityTest`, `SearchCullingTokensTest` |
+
+Divergences found and fixed during the gate (all low impact): no test pinned NFR-129-01, NFR-129-05, FR-129-13 or FR-129-19, so `testListingReadsThePhotoAlbumRowItAlreadyJoins`, `CullingQueryCostTest`, `photoFlags.test.ts` and the `toggleHighlight` cases were added; the knowledge map still said `PhotoController::highlight()` dispatched `RecomputePhotoBucketsJob`; tasks.md named `CullingVisibilityConditionParityTest` for the class `CullingCuratorConditionParityTest`. Added during I19: `EditableBaseAlbumResource.rejected_photos_visibility_default` (spec FR-129-18, DO-129-06). Reruns: feature classes 131 passed, touched classes 124 passed, related classes 251 passed (1 skipped: `SharedFixturesLifecycleTest` dependency outside the filter), new classes green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on changed paths, `vp run typecheck` and the full `vp test` green.
+
+**Left to the operator:** (1) run the migrations up and down on a large MySQL copy (NFR-129-03, S-129-09, S-129-23) and look at the cover query plan for a large album, adding `(album_id, is_highlighted)` on `photo_album` only if it scans (ADR-129-01, T-129-17); the dev database is off limits here and no migrated MySQL test database exists. (2) manual browser pass in v8, Pro and non-Pro (I17 … I19): dock, keys on a selection, filters, show-rejected, sharing columns, guest grants, drawer select.
 
 ## Increment Map
 Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed php files>` (never `lang/`), `php artisan test --filter=<Class>` per touched class, one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`. Frontend increments: `vp check --fix <changed paths>` (never the whole tree), `vp run typecheck`, `vp test <spec files>`.

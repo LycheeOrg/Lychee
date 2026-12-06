@@ -139,4 +139,33 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 		$this->assertOk($response);
 		self::assertSame([true], $response->json('is_highlighteds'));
 	}
+
+	/**
+	 * NFR-129-01: the culling values and the hiding condition read the
+	 * `photo_album` row the listing already joins, in its one query.
+	 */
+	public function testListingReadsThePhotoAlbumRowItAlreadyJoins(): void
+	{
+		$this->requirePro();
+		$this->cullPhoto1();
+		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);
+
+		foreach (['curator' => $this->userMayUpload1, 'visitor' => $this->viewerWith([])] as $who => $user) {
+			DB::flushQueryLog();
+			DB::enableQueryLog();
+			$this->ratios($user);
+			$log = DB::getQueryLog();
+			DB::flushQueryLog();
+			DB::disableQueryLog();
+
+			// The listing query is the one joining the size variants for the ratio (see PhotoRatiosV3Test).
+			$listing = array_values(array_filter($log, fn (array $q) => str_contains(strtolower((string) $q['query']), 'sv_original')));
+			self::assertCount(1, $listing, $who);
+			$sql = strtolower((string) $listing[0]['query']);
+			$joins = substr_count($sql, 'join "photo_album"') + substr_count($sql, 'join `photo_album`');
+			$sub_queries = substr_count($sql, 'from "photo_album"') + substr_count($sql, 'from `photo_album`');
+			self::assertSame(1, $joins, $who . ' joins photo_album once: ' . $sql);
+			self::assertSame(0, $sub_queries, $who . ' reads no other photo_album row: ' . $sql);
+		}
+	}
 }
