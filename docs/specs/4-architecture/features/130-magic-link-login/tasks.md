@@ -61,5 +61,5 @@ _Last updated: 2026-12-06_
 
 ## Notes / TODOs
 - Other locales carry the English text until the owner asks for translations.
-- `app/Exceptions/MagicLinkSharedEmailException.php` is unused since the shared-address branch was dropped (`users.email` is unique); delete it once the owner approves.
+- `MagicLinkSharedEmailException` was removed with the shared-address branch (`users.email` is unique); never committed.
 - The component test `loginFormMagicLink.test.ts` was written after `LoginForm.vue`; the helper and interceptor tests were red first.
