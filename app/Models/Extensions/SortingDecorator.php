@@ -12,6 +12,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Enum\ColumnSortingType;
 use App\Enum\OrderSortingType;
 use App\Exceptions\Internal\InvalidOrderDirectionException;
+use App\Services\AlbumRowSql;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -128,7 +129,7 @@ class SortingDecorator
 			'direction' => OrderSortingType::DESC->value,
 			'type' => ColumnSortingType::IS_HIGHLIGHTED,
 			'prefix' => 'photo_album.',
-			'raw' => 'COALESCE((SELECT own_row.is_highlighted FROM ' . PA::PHOTO_ALBUM . ' own_row WHERE own_row.photo_id = photos.id AND own_row.album_id = ?), ' . PA::IS_HIGHLIGHTED . ') DESC',
+			'raw' => AlbumRowSql::deciding('is_highlighted') . ' DESC',
 			'bindings' => [$album_id],
 		];
 

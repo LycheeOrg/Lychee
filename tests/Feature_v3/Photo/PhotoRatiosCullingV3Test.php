@@ -19,17 +19,109 @@
 namespace Tests\Feature_v3\Photo;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
+use Tests\Traits\RequirePro;
 
 /**
- * Feature 129, FR-129-01, FR-129-08, API-129-04: the v3 ratio tier of a
- * regular album reads its own `photo_album` row.
+ * Feature 129, FR-129-01, FR-129-08, FR-129-15, FR-129-16, API-129-04,
+ * S-129-11, S-129-17, T-129-18, T-129-22: the v3 ratio tier of a regular
+ * album reads its own `photo_album` row; culling values for curators on Pro.
  */
 class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 {
+	use RequirePro;
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testCuratorsGetTheCullingValues(): void
+	{
+		$this->requirePro();
+		$this->cullPhoto1();
+
+		foreach ([$this->userMayUpload1, $this->userMayUpload2, $this->admin, $this->viewerWith(['grants_cull' => true])] as $curator) {
+			$json = $this->ratios($curator);
+			self::assertSame(['picked'], $this->valuesOf($json, 'cull_statuses'), 'cull for ' . $curator->id);
+			self::assertSame(['green'], $this->valuesOf($json, 'colour_labels'), 'colour for ' . $curator->id);
+		}
+	}
+
+	public function testVisitorsGetNoCullingValues(): void
+	{
+		$this->requirePro();
+		$this->cullPhoto1();
+
+		foreach ([$this->viewerWith([]), $this->viewerWith(['grants_highlight' => true])] as $visitor) {
+			$json = $this->ratios($visitor);
+			self::assertArrayNotHasKey('cull_statuses', $json);
+			self::assertArrayNotHasKey('colour_labels', $json);
+		}
+	}
+
+	public function testValuesSurviveLosingPro(): void
+	{
+		$this->cullPhoto1();
+
+		$json = $this->ratios($this->userMayUpload1);
+		self::assertArrayNotHasKey('cull_statuses', $json);
+		self::assertSame('picked', DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->value('cull_status'));
+
+		$this->requirePro();
+		self::assertSame(['picked'], $this->valuesOf($this->ratios($this->userMayUpload1), 'cull_statuses'));
+	}
+
+	private function cullPhoto1(): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
+			->update(['cull_status' => 'picked', 'colour_label' => 'green']);
+	}
+
+	/**
+	 * @param array<string,bool> $grants
+	 */
+	private function viewerWith(array $grants): User
+	{
+		$user = User::factory()->create();
+		AccessPermission::factory()->for_user($user)->for_album($this->album1)->visible()->create($grants);
+
+		return $user;
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	private function ratios(User $user): array
+	{
+		$response = $this->actingAs($user)->getJsonV3("Albums/{$this->album1->id}/Photos");
+		$this->assertOk($response);
+
+		return $response->json();
+	}
+
+	/**
+	 * The value of photo1 only (album1 holds other photos).
+	 *
+	 * @param array<string,mixed> $json
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function valuesOf(array $json, string $field): array
+	{
+		$index = array_search($this->photo1->id, $json['ids'], true);
+		self::assertIsInt($index);
+		self::assertArrayHasKey($field, $json);
+
+		return [$json[$field][$index]];
+	}
+
 	public function testHighlightIsTheAlbumRows(): void
 	{
 		$x = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();

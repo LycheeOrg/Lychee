@@ -18,11 +18,13 @@ use App\Exceptions\InvalidPropertyException;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use App\Services\AlbumRowSql;
 use App\Services\ThumbProtection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\JoinClause;
+use LycheeVerify\Contract\VerifyInterface;
 
 class Thumb
 {
@@ -120,6 +122,10 @@ class Thumb
 
 			$decorator = new SortingDecorator($photo_queryable);
 			if ($album_id !== null && self::joinsPhotoAlbum($photo_queryable)) {
+				// Feature 129, FR-129-05: on Pro, rejected photos are never the automatic cover.
+				if (app(VerifyInterface::class)->is_pro()) {
+					AlbumRowSql::excludeRejected($photo_queryable->getQuery(), $album_id);
+				}
 				$decorator->orderByAlbumRowHighlight($album_id)->orderAlbumPhotosBy($sorting->column, $sorting->order);
 			} else {
 				$decorator->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)->orderPhotosBy($sorting->column, $sorting->order);

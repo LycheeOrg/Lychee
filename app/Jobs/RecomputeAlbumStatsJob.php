@@ -21,6 +21,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Policies\PhotoQueryPolicy;
 use App\Services\AlbumBucketComputer;
+use App\Services\AlbumRowSql;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -31,6 +32,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use LycheeVerify\Contract\VerifyInterface;
 
 /**
  * Recomputes all computed fields for a single album and propagates to parent.
@@ -260,6 +262,11 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				unlocked_album_ids: [],
 				origin: $album,
 				include_nsfw: $is_nsfw_context);
+
+		// Feature 129, FR-129-05: on Pro, rejected photos are never the automatic cover.
+		if (app(VerifyInterface::class)->is_pro()) {
+			AlbumRowSql::excludeRejected($query, $album->id);
+		}
 
 		// Feature 129, FR-129-05: the album's own row decides the highlight.
 		new SortingDecorator($query)

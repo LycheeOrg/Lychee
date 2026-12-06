@@ -47,6 +47,8 @@ class PhotoRatioResource extends Data
 	 * @param (int|null)[]|Optional    $rating_users      the caller's own rating for that photo; gated the same as `rating_avgs`
 	 * @param (string|null)[]|Optional $thumb_infos       description-mode only; gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=description`
 	 * @param string[][]|Optional      $tags              gated by `display_thumb_photo_overlay!==never` AND `photo_thumb_info=title` AND `photo_thumb_tags_enabled`
+	 * @param (string|null)[]|Optional $cull_statuses     Feature 129: the album row's `picked`/`rejected`/null; regular albums, curators on Pro only
+	 * @param (string|null)[]|Optional $colour_labels     Feature 129: the album row's colour label; same gate as `cull_statuses`
 	 */
 	public function __construct(
 		public array $ids,
@@ -68,6 +70,8 @@ class PhotoRatioResource extends Data
 		public array|Optional $rating_users,
 		public array|Optional $thumb_infos,
 		public array|Optional $tags,
+		public array|Optional $cull_statuses = new Optional(),
+		public array|Optional $colour_labels = new Optional(),
 	) {
 	}
 }

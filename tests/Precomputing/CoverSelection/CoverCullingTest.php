@@ -29,13 +29,23 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\Precomputing\Base\BasePrecomputingTest;
+use Tests\Traits\RequirePro;
 
 /**
- * Feature 129, FR-129-05, S-129-07, S-129-08, T-129-17: covers and highlight
- * sorting read the album's own row.
+ * Feature 129, FR-129-05, FR-129-15, S-129-07, S-129-08, S-129-20, S-129-25,
+ * T-129-17, T-129-23: covers and highlight sorting read the album's own row;
+ * on Pro the automatic cover skips rejected photos.
  */
 class CoverCullingTest extends BasePrecomputingTest
 {
+	use RequirePro;
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
 	private User $owner;
 
 	public function setUp(): void
@@ -102,6 +112,82 @@ class CoverCullingTest extends BasePrecomputingTest
 		$response = $this->actingAs($this->owner)->getJsonWithData('Album::photos', ['album_id' => $y->id]);
 		$this->assertOk($response);
 		self::assertSame($second->id, $response->json('photos.0.id'));
+	}
+
+	public function testCoverSkipsRejectedPhotosOnPro(): void
+	{
+		$this->requirePro();
+		$x = $this->album();
+		$rejected = $this->photoIn([$x], taken: '2026-06-01');
+		$kept = $this->photoIn([$x], taken: '2020-01-01');
+		$this->highlight($rejected, $x);
+		$this->reject($rejected, $x);
+
+		$this->recompute($x);
+
+		self::assertSame($kept->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testRejectingInADescendantOnlyCountsForPhotosOnlyThere(): void
+	{
+		$this->requirePro();
+		$x = $this->album();
+		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
+		$in_both = $this->photoIn([$x, $child], taken: '2026-06-01');
+		$this->photoIn([$x], taken: '2020-01-01');
+		// Rejected in the child only: for X, X's own row (not rejected) decides.
+		$this->reject($in_both, $child);
+
+		$this->recompute($x);
+
+		self::assertSame($in_both->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testRejectingTheCoverPicksAnotherThroughTheEndpoint(): void
+	{
+		$this->requirePro();
+		$x = $this->album();
+		$newest = $this->photoIn([$x], taken: '2026-06-01');
+		$older = $this->photoIn([$x], taken: '2020-01-01');
+		$this->recompute($x);
+		self::assertSame($newest->id, $x->refresh()->auto_cover_id_max_privilege);
+
+		$response = $this->actingAs($this->owner)->postJson('Photo::cull', ['album_id' => $x->id, 'photo_ids' => [$newest->id], 'cull_status' => 'rejected']);
+		$this->assertNoContent($response);
+
+		self::assertSame($older->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testExplicitCoverStaysEvenWhenRejected(): void
+	{
+		$this->requirePro();
+		$x = $this->album();
+		$cover = $this->photoIn([$x], taken: '2020-01-01');
+		$this->photoIn([$x], taken: '2026-06-01');
+		$x->cover_id = $cover->id;
+		$x->save();
+		$this->reject($cover, $x);
+
+		$this->recompute($x);
+
+		self::assertSame($cover->id, $x->refresh()->cover_id);
+	}
+
+	public function testWithoutProARejectedPhotoMayBeTheCover(): void
+	{
+		$x = $this->album();
+		$rejected = $this->photoIn([$x], taken: '2026-06-01');
+		$this->photoIn([$x], taken: '2020-01-01');
+		$this->reject($rejected, $x);
+
+		$this->recompute($x);
+
+		self::assertSame($rejected->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	private function reject(Photo $photo, Album $album): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'rejected']);
 	}
 
 	private function album(bool $sorted_by_highlight = false): Album

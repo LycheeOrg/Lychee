@@ -150,13 +150,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Verification commands:_ as T-129-20
 
 ### I11 – Culling in listings and covers
-- [ ] T-129-22 – Ratio resource culling fields (FR-129-08, FR-129-15, FR-129-16, S-129-11, S-129-16, S-129-17).  
+- [x] T-129-22 – Ratio resource culling fields (FR-129-08, FR-129-15, FR-129-16, S-129-11, S-129-16, S-129-17).  
   _Intent:_ `PhotoRatiosCullingV3Test` first: viewer, `grants_highlight`, `grants_cull`, editor; Pro and non-Pro; values kept after losing Pro. Then `PhotoRatioResource` `cull_statuses`/`colour_labels` (`Optional`).  
   _Verification commands:_  
   - `php artisan test --filter=PhotoRatiosCullingV3Test`  
   - `php artisan test --filter=PhotoRatiosV3Test`
 
-- [ ] T-129-23 – Automatic cover skips rejected rows on Pro (FR-129-05, S-129-20, S-129-25).  
+- [x] T-129-23 – Automatic cover skips rejected rows on Pro (FR-129-05, S-129-20, S-129-25).  
   _Intent:_ `CoverCullingTest` cases first (skip, re-pick after reject, explicit cover kept, non-Pro may pick a reject); then `RecomputeAlbumStatsJob` and `Thumb`.  
   _Verification commands:_  
   - `php artisan test --filter=CoverCullingTest`  
