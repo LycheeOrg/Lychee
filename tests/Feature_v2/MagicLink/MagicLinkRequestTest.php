@@ -121,7 +121,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 	{
 		Configs::set('magic_link_enabled', '0');
 
-		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+		$this->assertUnauthorized($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
 
 		Mail::assertNothingSent();
 	}
@@ -133,7 +133,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 	{
 		$this->requirePro(Status::SUPPORTER_EDITION);
 
-		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+		$this->assertUnauthorized($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
 	}
 
 	/**
@@ -143,7 +143,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 	{
 		config(['mail.from.address' => null]);
 
-		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+		$this->assertUnauthorized($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
 	}
 
 	/**
@@ -153,7 +153,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 	{
 		config(['features.v8' => false]);
 
-		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+		$this->assertUnauthorized($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
 	}
 
 	/**

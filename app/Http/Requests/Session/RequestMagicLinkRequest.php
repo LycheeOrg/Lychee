@@ -9,7 +9,6 @@
 namespace App\Http\Requests\Session;
 
 use App\Contracts\Http\Requests\RequestAttribute;
-use App\Exceptions\MagicLinkDisabledException;
 use App\Http\Requests\BaseApiRequest;
 use App\Rules\AlbumIDRule;
 use App\Services\Auth\MagicLinkSigner;
@@ -30,7 +29,7 @@ class RequestMagicLinkRequest extends BaseApiRequest
 	 */
 	public function authorize(): bool
 	{
-		return resolve(MagicLinkSigner::class)->isActive() || throw new MagicLinkDisabledException();
+		return resolve(MagicLinkSigner::class)->isActive();
 	}
 
 	/**
