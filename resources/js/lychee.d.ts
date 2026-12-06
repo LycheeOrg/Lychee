@@ -1495,8 +1495,8 @@ declare namespace App {
 					face_count: number;
 					is_validated: boolean;
 					owner_id?: number;
-					cull_status?: App.Enum.CullStatus;
-					colour_label?: App.Enum.ColourLabel | null;
+					cull_status: App.Enum.CullStatus | null;
+					colour_label: App.Enum.ColourLabel | null;
 				};
 				export type PhotoStatisticsResource = {
 					visit_count: number;
@@ -1683,9 +1683,9 @@ declare namespace App {
 						grants_full_photo_access: boolean;
 						grants_download: boolean;
 						grants_upload: boolean;
+						grants_highlight: boolean;
+						grants_cull: boolean;
 						is_password_required: boolean;
-						grants_highlight: boolean | null;
-						grants_cull: boolean | null;
 					};
 					export type HeaderFocusData = {
 						x: number;

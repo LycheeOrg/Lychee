@@ -44,6 +44,8 @@ class SetProtectionPolicyTest extends AbstractTestCase
 			grants_full_photo_access: false,
 			grants_download: false,
 			grants_upload: false,
+			grants_highlight: false,
+			grants_cull: false,
 		);
 	}
 

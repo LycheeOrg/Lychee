@@ -73,9 +73,8 @@ class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAcces
 			RequestAttribute::GRANTS_EDIT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_EDIT))],
 			RequestAttribute::GRANTS_DELETE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_DELETE))],
 			RequestAttribute::GRANTS_MOVE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_MOVE))],
-			// Feature 129, FR-129-07: optional, absent keeps the stored value.
-			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_HIGHLIGHT))],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL)), ...$this->cullEditionRules()],
+			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_HIGHLIGHT))],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL)), ...$this->cullEditionRules()],
 		];
 	}
 
@@ -132,8 +131,8 @@ class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAcces
 			grants_full_photo_access: static::toBoolean($values[RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE]),
 			grants_upload: static::toBoolean($values[RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE]),
 			grants_move: static::toBoolean($values[RequestAttribute::GRANTS_MOVE_ATTRIBUTE]),
-			grants_highlight: array_key_exists(RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE, $values) ? static::toBoolean($values[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE]) : $this->perm->grants_highlight,
-			grants_cull: array_key_exists(RequestAttribute::GRANTS_CULL_ATTRIBUTE, $values) ? static::toBoolean($values[RequestAttribute::GRANTS_CULL_ATTRIBUTE]) : $this->perm->grants_cull,
+			grants_highlight: static::toBoolean($values[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE]),
+			grants_cull: static::toBoolean($values[RequestAttribute::GRANTS_CULL_ATTRIBUTE]),
 		);
 	}
 }

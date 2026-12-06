@@ -167,7 +167,7 @@ function save() {
 		grants_download: grants_download.value,
 		grants_upload: grants_upload.value,
 		grants_highlight: grants_highlight.value,
-		...(is_pro_enabled.value ? { grants_cull: grants_cull.value } : {}),
+		grants_cull: grants_cull.value,
 		password: is_password_required.value ? password.value : undefined,
 	};
 

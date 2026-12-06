@@ -319,5 +319,44 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-48 – Knowledge map, drift-gate row, statuses.  
   _Notes:_ I23 verification: 16 culling test classes green (CullStatusTest 3, PhotoCullTest 6, CullingLinkingTest 13, PhotoResourceCullingTest 5, CullingQueryCostTest 2, SearchCullingTokensTest 9, PhotoRatiosCullingV3Test 5, RejectedPhotosVisibilityV3Test 8, RejectedPhotosAlbumViewsTest 7, CoverCullingTest 9, RejectedPhotosVisibilitySettingTest 5, CullingRightsTest 14, CullingCuratorConditionParityTest 9, PhotoColourLabelTest 4, PhotoHighlightPerAlbumTest 9, CullingGrantsSharingTest 10); move, merge, search, upload and MCP classes 105/105; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 17 changed files, `vp run typecheck` clean, full `vp test` 609/609.
 
+### I24 – Absent grants mean false (Q-129-24)
+- [x] T-129-49 – Spec, ADR-129-02, open questions (FR-129-07, S-129-22).  
+  _Intent:_ Fold Q-129-24 A into the spec, amend ADR-129-02, resolve Q-129-24.
+
+- [x] T-129-50 – PHP and Vitest tests (FR-129-07, S-129-22).  
+  _Intent:_ `CullingGrantsSharingTest`: edit without the fields clears both, protection policy without the fields clears both, the non-Pro protection policy accepts a stored `grants_cull` sent back; `highlightCullGrants.test.ts`: non-Pro payload carries `grants_cull`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingGrantsSharingTest` (red before T-129-51)
+
+- [x] T-129-51 – Backend (FR-129-07).  
+  _Intent:_ `AlbumProtectionPolicy` grants non-null (default false); `SetAlbumProtectionPolicyRequest` and `EditSharingRequest` read a missing field as false; `SetProtectionPolicy` assigns without fallback; `php artisan typescript:transform`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingGrantsSharingTest`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-52 – Frontend (FR-129-07, UI-129-06).  
+  _Intent:_ `highlightCullGrants.ts` payload and v8 `AlbumVisibility.vue` send `grants_cull` on every edition; service comments.  
+  _Verification commands:_  
+  - `vp test highlightCullGrants`, `vp check --fix <changed paths>`, `vp run typecheck`  
+  _Notes:_ I24 verification: `CullingGrantsSharingTest` 11/11 (two red before T-129-51); `AlbumRecursiveNsfwTest`, `AlbumUpdateTest`, `FlowNsfwFlagTest`, `GrantsMoveSharingTest`, `HeldGrantTest`, `OverridePermissionsTest`, `ProtectionPolicyOwnershipTest`, `ShareRightTest`, `SharingTest`, `TimelineNsfwFlagTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp test highlightCullGrants` 4/4, `vp check --fix` on the 6 changed files, `vp run typecheck` clean. The v7 forms and the service types are unchanged: v7 still omits both grants, which now clears them.
+
+- [x] T-129-53 – Spec, ADR-129-02, Q-129-24: both grants required (FR-129-07, S-129-22).  
+  _Intent:_ Q-129-24 resolved as A (required) after B; spec, ADR and scenario updated.
+
+- [x] T-129-54 – PHP tests (FR-129-07, S-129-22, N8).  
+  _Intent:_ `CullingGrantsSharingTest`: add, edit and protection policy without either field → 422; bulk album edit keeps the stored public grants (`PatchTest`); every test payload for these endpoints carries both; `SetAlbumProtectionPolicyRequestTest` expects `required`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingGrantsSharingTest` and `--filter=PatchTest` (red before T-129-55)
+
+- [x] T-129-55 – Backend (FR-129-07, N8).  
+  _Intent:_ `required` on both grants in `AddSharingRequest`, `EditSharingRequest`, `SetAlbumProtectionPolicyRequest`; `AlbumProtectionPolicy` grants as required constructor arguments; `BulkEditAlbumsAction` passes the stored public grants.  
+  _Verification commands:_  
+  - every test class touching these endpoints, one at a time; `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-56 – Frontend (FR-129-07).  
+  _Intent:_ `CreateSharingData`, `EditSharingData`, `UpdateProtectionPolicyData` grants required; the v7 sharing and visibility forms send both false.  
+  _Verification commands:_  
+  - `vp check --fix <changed paths>`, `vp run typecheck`, `vp test highlightCullGrants`  
+  _Notes:_ I24 (required) verification: `CullingGrantsSharingTest` 13/13 (three red before T-129-55, bulk edit among them: the DTO default had cleared the stored guest grants); `AlbumUpdateTest`, `HeldGrantTest`, `ShareRightTest`, `SharingTest`, `GrantsMoveSharingTest`, `ProtectionPolicyOwnershipTest`, `OverridePermissionsTest`, `AlbumChildrenRightsV3Test`, `AlbumRecursiveNsfwTest`, `FlowNsfwFlagTest`, `TimelineNsfwFlagTest`, `PhotoRotateTest`, `EventPropagationIntegrationTest`, `SetProtectionPolicyTest`, `SetAlbumProtectionPolicyRequestTest`, `PatchTest` green with both grants in every payload; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 11 changed files, `vp run typecheck` clean, `vp test highlightCullGrants` 4/4.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

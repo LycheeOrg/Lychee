@@ -32,6 +32,8 @@ class GrantsMoveSharingTest extends BaseApiWithDataTest
 	private function createPayload(array $extra = []): array
 	{
 		return array_merge([
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userMayUpload1->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album2->id],
@@ -49,6 +51,8 @@ class GrantsMoveSharingTest extends BaseApiWithDataTest
 	private function editPayload(array $extra = []): array
 	{
 		return array_merge([
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $this->perm1->id,
 			'grants_edit' => true,
 			'grants_delete' => true,

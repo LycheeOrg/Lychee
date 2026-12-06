@@ -59,8 +59,8 @@ class SetProtectionPolicy
 		$active_permissions->grants_full_photo_access = $protection_policy->grants_full_photo_access;
 		$active_permissions->grants_download = $protection_policy->grants_download;
 		$active_permissions->grants_upload = $protection_policy->grants_upload;
-		$active_permissions->grants_highlight = $protection_policy->grants_highlight ?? $active_permissions->grants_highlight ?? false;
-		$active_permissions->grants_cull = $protection_policy->grants_cull ?? $active_permissions->grants_cull ?? false;
+		$active_permissions->grants_highlight = $protection_policy->grants_highlight;
+		$active_permissions->grants_cull = $protection_policy->grants_cull;
 		$active_permissions->base_album_id = $album->id;
 
 		// Set password if provided

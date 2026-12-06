@@ -70,6 +70,9 @@ function edit() {
 		grants_full_photo_access: grantsFullPhotoAccess.value,
 		grants_download: grantsDownload.value,
 		grants_upload: grantsUpload.value,
+		// Feature 129, Q-129-24: v7 shows neither grant and sends both false.
+		grants_highlight: false,
+		grants_cull: false,
 		grants_edit: grantsEdit.value,
 		grants_delete: grantsDelete.value,
 		grants_move: grantsEdit.value,

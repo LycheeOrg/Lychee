@@ -155,6 +155,8 @@ class PhotoRotateTest extends BaseApiWithDataTest
 		$this->assertCreated($response);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userMayUpload2->id],
 			'group_ids' => [],
 			'album_ids' => [$new_album_id],

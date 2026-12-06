@@ -220,7 +220,9 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 			is_nsfw: true, // Changed
 			grants_full_photo_access: false,
 			grants_download: false,
-			grants_upload: false
+			grants_upload: false,
+			grants_highlight: false,
+			grants_cull: false
 		);
 
 		$action = new \App\Actions\Album\SetProtectionPolicy();
@@ -252,7 +254,9 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 			is_nsfw: false, // Same as before
 			grants_full_photo_access: false,
 			grants_download: false,
-			grants_upload: false
+			grants_upload: false,
+			grants_highlight: false,
+			grants_cull: false
 		);
 
 		$action = new \App\Actions\Album\SetProtectionPolicy();

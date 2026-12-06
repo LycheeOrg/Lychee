@@ -33,6 +33,8 @@ class SharingTest extends BaseApiWithDataTest
 		Event::fake([AccessPermissionChanged::class]);
 
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userMayUpload1->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album2->id],
@@ -51,6 +53,8 @@ class SharingTest extends BaseApiWithDataTest
 	public function testCreateWithoutUsersOrGroupsIsUnprocessable(): void
 	{
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [],
 			'group_ids' => [],
 			'album_ids' => [$this->album2->id],
@@ -70,6 +74,8 @@ class SharingTest extends BaseApiWithDataTest
 		Event::fake([AccessPermissionChanged::class]);
 
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $this->perm1->id,
 			'grants_edit' => true,
 			'grants_delete' => true,
@@ -261,6 +267,8 @@ class SharingTest extends BaseApiWithDataTest
 		]);
 
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $this->perm1->id,
 			'grants_edit' => true,
 			'grants_delete' => true,
@@ -272,6 +280,8 @@ class SharingTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userMayUpload1->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album2->id],
@@ -333,6 +343,8 @@ class SharingTest extends BaseApiWithDataTest
 
 		// Update the permission with false
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $perm->id,
 			'grants_edit' => false,
 			'grants_delete' => false,
@@ -375,6 +387,8 @@ class SharingTest extends BaseApiWithDataTest
 		// A buggy query scoping in Propagate::applyUpdate would leak this into
 		// album1's descendants because it is not actually restricted to album1.
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [],
 			'group_ids' => [$this->group2->id],
 			'album_ids' => [$this->album2->id],
@@ -408,6 +422,8 @@ class SharingTest extends BaseApiWithDataTest
 	{
 		// Set up the permission in subSlbum
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userLocked->id],
 			'group_ids' => [],
 			'album_ids' => [$this->subAlbum1->id],
@@ -422,6 +438,8 @@ class SharingTest extends BaseApiWithDataTest
 		self::assertEquals(1, AccessPermission::where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)->count());
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userNoUpload->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album1->id],
@@ -462,6 +480,8 @@ class SharingTest extends BaseApiWithDataTest
 	{
 		// Set up the permission in subSlbum
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userLocked->id, $this->userNoUpload->id],
 			'group_ids' => [$this->group2->id],
 			'album_ids' => [$this->subAlbum1->id],
@@ -476,6 +496,8 @@ class SharingTest extends BaseApiWithDataTest
 		self::assertEquals(3, AccessPermission::where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)->count());
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userNoUpload->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album1->id],

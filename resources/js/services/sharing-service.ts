@@ -10,9 +10,9 @@ export type CreateSharingData = {
 	grants_edit: boolean;
 	grants_delete: boolean;
 	grants_move: boolean;
-	// Feature 129 (FR-129-07): `grants_cull` only on Pro; absent keeps the stored value.
-	grants_highlight?: boolean;
-	grants_cull?: boolean;
+	// Feature 129 (FR-129-07, Q-129-24): required; v7 sends both false.
+	grants_highlight: boolean;
+	grants_cull: boolean;
 };
 
 export type EditSharingData = {
@@ -23,8 +23,8 @@ export type EditSharingData = {
 	grants_edit: boolean;
 	grants_delete: boolean;
 	grants_move: boolean;
-	grants_highlight?: boolean;
-	grants_cull?: boolean;
+	grants_highlight: boolean;
+	grants_cull: boolean;
 };
 
 export type PropagateSharingData = {

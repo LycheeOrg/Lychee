@@ -49,14 +49,11 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 		self::assertTrue($perm->grants_cull);
 	}
 
-	public function testAddSharingWithoutTheFieldsGivesNeither(): void
+	public function testAddSharingWithoutTheFieldsIsRefused(): void
 	{
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', $this->addPayload($this->album1));
-		$this->assertOk($response);
-
-		$perm = $this->permOf($this->album1, $this->userNoUpload);
-		self::assertFalse($perm->grants_highlight);
-		self::assertFalse($perm->grants_cull);
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', $this->withoutGrants($this->addPayload($this->album1)));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['grants_highlight', 'grants_cull']);
 	}
 
 	public function testAddCullGrantOnNonProIsRefused(): void
@@ -69,12 +66,13 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 	}
 
-	public function testEditWithoutTheFieldsKeepsThem(): void
+	public function testEditWithoutTheFieldsIsRefused(): void
 	{
 		AccessPermission::query()->where('id', '=', $this->perm1->id)->update(['grants_highlight' => true, 'grants_cull' => true]);
 
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', $this->editPayload($this->perm1->id));
-		$this->assertOk($response);
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', $this->withoutGrants($this->editPayload($this->perm1->id)));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['grants_highlight', 'grants_cull']);
 
 		$perm = $this->perm1->fresh();
 		self::assertTrue($perm->grants_highlight);
@@ -143,8 +141,45 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 		self::assertTrue($public->grants_highlight);
 		self::assertTrue($public->grants_cull);
 
-		// Omitted fields keep the stored values.
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1));
+		$this->assertCreated($response);
+		$response->assertJsonPath('grants_highlight', false);
+		$response->assertJsonPath('grants_cull', false);
+
+		$public = $this->publicPermOf($this->album1);
+		self::assertFalse($public->grants_highlight);
+		self::assertFalse($public->grants_cull);
+	}
+
+	public function testProtectionPolicyWithoutTheFieldsIsRefused(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->withoutGrants($this->policyPayload($this->album1)));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['grants_highlight', 'grants_cull']);
+	}
+
+	public function testBulkAlbumEditKeepsTheGuestGrants(): void
+	{
+		$this->requirePro();
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1, ['grants_highlight' => true, 'grants_cull' => true]));
+		$this->assertCreated($response);
+
+		$response = $this->actingAs($this->admin)->patchJson('BulkAlbumEdit', ['album_ids' => [$this->album1->id], 'grants_download' => true]);
+		$this->assertNoContent($response);
+
+		$public = $this->publicPermOf($this->album1);
+		self::assertTrue($public->grants_download);
+		self::assertTrue($public->grants_highlight);
+		self::assertTrue($public->grants_cull);
+	}
+
+	public function testProtectionPolicyOnNonProKeepsAStoredGuestCullSentBack(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1));
+		$this->assertCreated($response);
+		AccessPermission::query()->where('id', '=', $this->publicPermOf($this->album1)->id)->update(['grants_cull' => true]);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1, ['grants_highlight' => false, 'grants_cull' => true]));
 		$this->assertCreated($response);
 		self::assertTrue($this->publicPermOf($this->album1)->grants_cull);
 	}
@@ -173,6 +208,8 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 			'grants_download' => false,
 			'grants_full_photo_access' => false,
 			'grants_upload' => false,
+			'grants_highlight' => false,
+			'grants_cull' => false,
 		], $grants);
 	}
 
@@ -191,6 +228,8 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 			'grants_download' => true,
 			'grants_full_photo_access' => true,
 			'grants_upload' => true,
+			'grants_highlight' => false,
+			'grants_cull' => false,
 		], $grants);
 	}
 
@@ -209,7 +248,21 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 			'grants_download' => false,
 			'grants_upload' => false,
 			'grants_full_photo_access' => false,
+			'grants_highlight' => false,
+			'grants_cull' => false,
 		], $grants);
+	}
+
+	/**
+	 * @param array<string,mixed> $payload
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function withoutGrants(array $payload): array
+	{
+		unset($payload['grants_highlight'], $payload['grants_cull']);
+
+		return $payload;
 	}
 
 	private function permOf(Album $album, User $user): AccessPermission

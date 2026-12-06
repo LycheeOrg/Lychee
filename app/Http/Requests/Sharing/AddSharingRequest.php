@@ -77,9 +77,8 @@ class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserId
 			RequestAttribute::GRANTS_EDIT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
 			RequestAttribute::GRANTS_DELETE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
 			RequestAttribute::GRANTS_MOVE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
-			// Feature 129, FR-129-07: optional, absent means false on a new share.
-			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants()), new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)],
+			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants()), new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)],
 		];
 	}
 
@@ -106,8 +105,8 @@ class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserId
 			grants_download: static::toBoolean($values[RequestAttribute::GRANTS_DOWNLOAD_ATTRIBUTE]),
 			grants_full_photo_access: static::toBoolean($values[RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE]),
 			grants_upload: static::toBoolean($values[RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE]),
-			grants_highlight: static::toBoolean($values[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE] ?? false),
-			grants_cull: static::toBoolean($values[RequestAttribute::GRANTS_CULL_ATTRIBUTE] ?? false),
+			grants_highlight: static::toBoolean($values[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE]),
+			grants_cull: static::toBoolean($values[RequestAttribute::GRANTS_CULL_ATTRIBUTE]),
 		);
 	}
 }

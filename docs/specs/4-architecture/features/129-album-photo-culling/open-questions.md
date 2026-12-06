@@ -29,6 +29,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-21~~ | 129 | High | Copy `from_id`, move and merge can carry culling values to a user who may not see them in the source album: carry only what the caller may see there, otherwise start clean (A); copy with an unreadable `from_id` → 403 (B); copy carries only the highlight (C) | Resolved (B, owner 2026-12-06: copy with a `from_id` the caller cannot access → 403; otherwise A's rule for copy, move and merge, spec FR-129-10, S-129-31) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-22~~ | 129 | High | `rejected_photos_visibility` per album: global instance setting only, the album column and its drawer entry removed (A); keep the album override of Q-129-06 (B) | Resolved (A, owner 2026-12-06, plus: `num_photos` includes rejects, no recompute for hiding; spec FR-129-16, FR-129-18, DO-129-06, API-129-09, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-23~~ | 129 | Medium | `cull_status` as a non-null integer (rejected -1, unflagged 0, picked 1): integer in the column, the enum and the API (A); integer column only, the API keeps the words (B); keep the nullable string (C) | Resolved (A, owner 2026-12-06, spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02, ADR-129-01) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-24~~ | 129 | Medium | `grants_highlight`/`grants_cull` required in every request, v8 sends the values shown, v7 sends false (A); absent means false (B); absent keeps the stored value (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -419,3 +420,22 @@ Owner selected A on 2026-12-06, adding: "stats includes rejected photos, no need
 Not covered: `colour_label` has the same nullable pattern (`NULL` = no label); it stays as is unless asked.
 
 Owner selected A on 2026-12-06. Migration `100001` is edited in place (branch not merged). Normative outcome: spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02; ADR-129-01 amended.
+
+### ~~Q-129-24~~ — A request without the highlight and cull grants: refused, false, or keep the stored value
+
+**Context.** FR-129-07 made `grants_highlight` and `grants_cull` optional with "absent keeps the stored value", so v7 forms (which predate the grants) and non-Pro v8 (which left `grants_cull` out) never cleared them. That needed a nullable `AlbumProtectionPolicy::$grants_highlight`/`$grants_cull` and a fallback to the stored permission in `SetProtectionPolicy` and `EditSharingRequest`.
+
+**Option A (recommended): required in every request.**
+- Idea: add, edit and the protection policy refuse a request without either field (422); the v8 sharing rows and the protection-policy dialog send the values shown on every edition, the hidden Cull value included without Pro; the v7 forms send both false. `AlbumProtectionPolicy` takes both as required constructor arguments, so admin bulk album edit passes the stored public grants.
+- Pros: one contract for every client; non-null DTO fields without defaults, so no caller drops the grants by accident.
+- Cons: saving a v7 form clears grants given in v8; every API client must send both.
+
+**Option B: optional, absent means false.**
+- Pros: older API clients keep working.
+- Cons: a forgotten field silently clears a grant (admin bulk edit did, through the DTO default).
+
+**Option C: optional, absent keeps the stored value.**
+- Pros: v7 saves leave v8 grants alone.
+- Cons: nullable DTO fields and a stored-value fallback in two places; add and edit read a missing field differently.
+
+Owner first selected B on 2026-12-06 ("v7 forms … default to false", "non-Pro v8 … default to false", "make the front-end always send `grants_highlight`, `grants_cull`"), then A the same day ("both should always be required"). Normative outcome: spec FR-129-07, S-129-22; ADR-129-02 amended.

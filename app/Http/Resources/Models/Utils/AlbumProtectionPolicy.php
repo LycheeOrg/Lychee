@@ -37,10 +37,10 @@ class AlbumProtectionPolicy extends Data
 		public bool $grants_full_photo_access,
 		public bool $grants_download,
 		public bool $grants_upload,
+		// Feature 129, FR-129-07: guest grants, required in the request (Q-129-24).
+		public bool $grants_highlight,
+		public bool $grants_cull,
 		public bool $is_password_required = false, // Only used when sending info to the front-end
-		// Feature 129, FR-129-07: guest grants; null keeps the stored value when received.
-		public ?bool $grants_highlight = null,
-		public ?bool $grants_cull = null,
 	) {
 	}
 

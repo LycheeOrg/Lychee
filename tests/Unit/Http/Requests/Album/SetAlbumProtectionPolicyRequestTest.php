@@ -51,8 +51,8 @@ class SetAlbumProtectionPolicyRequestTest extends BaseRequestTest
 		];
 		// The first 7 rules are compared below; GRANTS_UPLOAD, GRANTS_HIGHLIGHT and GRANTS_CULL (Feature 129) afterwards.
 		$this->assertCount(count($expectedRuleMap) + 3, $rules);
-		$this->assertSame(['sometimes', 'boolean'], array_slice($rules[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE], 0, 2));
-		$this->assertSame(['sometimes', 'boolean'], array_slice($rules[RequestAttribute::GRANTS_CULL_ATTRIBUTE], 0, 2));
+		$this->assertSame(['required', 'boolean'], array_slice($rules[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE], 0, 2));
+		$this->assertSame(['required', 'boolean'], array_slice($rules[RequestAttribute::GRANTS_CULL_ATTRIBUTE], 0, 2));
 
 		foreach ($expectedRuleMap as $key => $value) {
 			$this->assertEquals($value, $rules[$key]);
