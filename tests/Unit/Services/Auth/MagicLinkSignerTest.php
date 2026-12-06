@@ -1,0 +1,254 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Unit\Services\Auth;
+
+use App\DTO\MagicLinkToken;
+use App\Enum\MagicLinkRejection;
+use App\Models\User;
+use App\Services\Auth\MagicLinkSigner;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use ParagonIE\ConstantTime\Base64;
+use ParagonIE\ConstantTime\Base64UrlSafe;
+use Tests\AbstractTestCase;
+use Tests\Traits\ConfiguresMagicLink;
+
+/**
+ * Feature 130, FR-130-07, FR-130-10, NFR-130-03, ADR-130-01: the stateless HMAC token.
+ */
+class MagicLinkSignerTest extends AbstractTestCase
+{
+	use DatabaseTransactions;
+	use ConfiguresMagicLink;
+
+	private User $user;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->configureMagicLink();
+		$this->user = User::factory()->create(['email' => 'alice@example.com']);
+	}
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testIssuedTokenIsAccepted(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+
+		$check = $signer->check($signer->issue($this->user));
+
+		self::assertNull($check->rejection);
+		self::assertTrue($this->user->is($check->user));
+	}
+
+	public function testTokenCarriesUserAndLifetime(): void
+	{
+		$this->freezeTime();
+
+		$token = MagicLinkToken::tryParse(resolve(MagicLinkSigner::class)->issue($this->user));
+
+		self::assertNotNull($token);
+		self::assertSame($this->user->id, $token->user_id);
+		self::assertSame(now()->timestamp + 300, $token->expires_at);
+	}
+
+	/**
+	 * S-130-12, FR-130-10: a link works more than once.
+	 */
+	public function testTokenIsReusable(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		self::assertNull($signer->check($value)->rejection);
+		self::assertNull($signer->check($value)->rejection);
+	}
+
+	public function testTokenIsAcceptedUntilItExpires(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		$this->travel(299)->seconds();
+
+		self::assertNull($signer->check($value)->rejection);
+	}
+
+	/**
+	 * S-130-13.
+	 */
+	public function testExpiredTokenIsRejected(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		$this->travel(300)->seconds();
+
+		$this->assertRejected(MagicLinkRejection::EXPIRED, $signer->check($value)->rejection);
+	}
+
+	public function testGarbageIsRejected(): void
+	{
+		$this->assertRejected(MagicLinkRejection::MALFORMED, resolve(MagicLinkSigner::class)->check('not-a-token')->rejection);
+	}
+
+	/**
+	 * S-130-14: another account's id.
+	 */
+	public function testOtherUserIdIsRejected(): void
+	{
+		$other = User::factory()->create(['email' => 'bob@example.com']);
+		$signer = resolve(MagicLinkSigner::class);
+		$token = MagicLinkToken::tryParse($signer->issue($this->user));
+
+		$forged = new MagicLinkToken(user_id: $other->id, expires_at: $token->expires_at, mac: $token->mac);
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+	}
+
+	/**
+	 * S-130-14: a later expiry.
+	 */
+	public function testLaterExpiryIsRejected(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$token = MagicLinkToken::tryParse($signer->issue($this->user));
+
+		$forged = new MagicLinkToken(user_id: $token->user_id, expires_at: $token->expires_at + 3600, mac: $token->mac);
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+	}
+
+	/**
+	 * S-130-14: an altered MAC.
+	 */
+	public function testAlteredMacIsRejected(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$token = MagicLinkToken::tryParse($signer->issue($this->user));
+		$mac = $token->mac;
+		$mac[0] = $mac[0] === 'A' ? 'B' : 'A';
+
+		$forged = new MagicLinkToken(user_id: $token->user_id, expires_at: $token->expires_at, mac: $mac);
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+	}
+
+	/**
+	 * S-130-15, FR-130-10: changing the email cancels the link.
+	 */
+	public function testEmailChangeCancelsTheLink(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		$this->user->email = 'alice@elsewhere.example';
+		$this->user->save();
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($value)->rejection);
+	}
+
+	/**
+	 * S-130-16: deleted account.
+	 */
+	public function testDeletedUserIsRejected(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		$this->user->delete();
+
+		$this->assertRejected(MagicLinkRejection::UNKNOWN_USER, $signer->check($value)->rejection);
+	}
+
+	/**
+	 * S-130-16, FR-130-05: LDAP accounts are not eligible.
+	 */
+	public function testLdapUserIsRejected(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		$this->user->is_ldap = true;
+		$this->user->save();
+
+		self::assertFalse($signer->isEligible($this->user));
+		$this->assertRejected(MagicLinkRejection::INELIGIBLE, $signer->check($value)->rejection);
+	}
+
+	public function testUserWithoutEmailIsNotEligible(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertTrue($signer->isEligible(User::factory()->make(['email' => 'carol@example.com'])));
+		self::assertFalse($signer->isEligible(User::factory()->make(['email' => null])));
+		self::assertFalse($signer->isEligible(User::factory()->make(['email' => ''])));
+	}
+
+	/**
+	 * NFR-130-03: the MAC input starts with its own prefix.
+	 */
+	public function testMacWithoutPrefixIsRejected(): void
+	{
+		$expires_at = now()->timestamp + 300;
+		$payload = $this->user->id . '|' . $expires_at . '|' . $this->user->email;
+		$mac = Base64UrlSafe::encodeUnpadded(hash_hmac('sha256', $payload, $this->appKey(), true));
+
+		$forged = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, resolve(MagicLinkSigner::class)->check($forged->toString())->rejection);
+	}
+
+	public function testMacWithPrefixIsAccepted(): void
+	{
+		$expires_at = now()->timestamp + 300;
+		$payload = 'lychee-magic-link-v1|' . $this->user->id . '|' . $expires_at . '|' . $this->user->email;
+		$mac = Base64UrlSafe::encodeUnpadded(hash_hmac('sha256', $payload, $this->appKey(), true));
+
+		$token = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
+
+		self::assertNull(resolve(MagicLinkSigner::class)->check($token->toString())->rejection);
+	}
+
+	public function testAppKeyChangeCancelsTheLink(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+		$value = $signer->issue($this->user);
+
+		config(['app.key' => 'base64:' . Base64::encode(random_bytes(32))]);
+
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($value)->rejection);
+	}
+
+	private function assertRejected(MagicLinkRejection $expected, ?MagicLinkRejection $actual): void
+	{
+		self::assertSame($expected, $actual);
+	}
+
+	private function appKey(): string
+	{
+		$key = (string) config('app.key');
+
+		return str_starts_with($key, 'base64:') ? Base64::decode(substr($key, 7)) : $key;
+	}
+}

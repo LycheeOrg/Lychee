@@ -61,6 +61,13 @@ return [
 			'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
 		],
 
+		// Writes mails to the log. Magic link login (Feature 130) accepts it
+		// only with APP_DEBUG on: the mails hold sign-in links.
+		'log' => [
+			'transport' => 'log',
+			'channel' => env('MAIL_LOG_CHANNEL'),
+		],
+
 		'array' => [
 			'transport' => 'array',
 		],

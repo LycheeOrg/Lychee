@@ -25,6 +25,12 @@ describe("password login rate-limit error reporting", () => {
 		["get", "/api/v2/Auth::login", 429, true],
 		["post", "/api/v2/Gallery::unlock", 429, true],
 		["post", "/api/v2/Auth::login-extra", 429, true],
+		// Feature 130: the magic link button reports throttling and a bad address inline.
+		["post", "/api/v2/Auth::magic-link", 429, false],
+		["post", "/api/v2/Auth::magic-link", 422, false],
+		["post", "/api/v2/Auth::magic-link", 403, true],
+		["post", "/api/v2/Auth::magic-link", 500, true],
+		["post", "/api/v2/Auth::login", 422, true],
 	])("%s %s status %i: global error=%s", async (method, url, status, report) => {
 		AxiosConfig.axiosSetUp();
 		const listener = vi.fn();

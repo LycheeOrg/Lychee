@@ -1,0 +1,223 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v2\MagicLink;
+
+use App\Mail\MagicLinkLogin;
+use App\Models\Configs;
+use App\Services\Auth\MagicLinkSigner;
+use Illuminate\Bus\Dispatcher;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use LycheeVerify\Contract\Status;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\ConfiguresMagicLink;
+
+/**
+ * Feature 130, FR-130-04 … FR-130-06, FR-130-08, NFR-130-01: `POST Auth::magic-link`.
+ */
+class MagicLinkRequestTest extends BaseApiWithDataTest
+{
+	use ConfiguresMagicLink;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		// The endpoint is throttled per IP and the cooldown lives in the cache.
+		Cache::flush();
+		Mail::fake();
+		$this->configureMagicLink();
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('magic_link_enabled', '0');
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	/**
+	 * S-130-01: one mail to the account's address, with a link to the gallery that signs in that account.
+	 */
+	public function testSendsLinkToTheGallery(): void
+	{
+		$email = $this->userMayUpload1->email;
+
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $email]));
+
+		Mail::assertSentCount(1);
+		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail) use ($email): bool {
+			self::assertTrue($mail->hasTo($email));
+			self::assertSame($this->userMayUpload1->username, $mail->username);
+			self::assertSame(5, $mail->lifetime_minutes);
+			self::assertStringStartsWith(route('gallery') . '?magic_link=', $mail->url);
+
+			$check = resolve(MagicLinkSigner::class)->check($this->tokenOf($mail->url));
+			self::assertTrue($this->userMayUpload1->is($check->user));
+
+			return true;
+		});
+	}
+
+	/**
+	 * S-130-02: the link opens the album the form was opened from.
+	 */
+	public function testSendsLinkToTheAlbum(): void
+	{
+		$this->assertNoContent($this->postJson('Auth::magic-link', [
+			'email' => $this->userMayUpload1->email,
+			'album_id' => $this->album1->id,
+		]));
+
+		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
+			self::assertStringStartsWith(route('gallery', ['albumId' => $this->album1->id]) . '?magic_link=', $mail->url);
+
+			return true;
+		});
+	}
+
+	/**
+	 * S-130-03.
+	 */
+	public function testUnknownAddressSendsNothing(): void
+	{
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => 'nobody@example.com']));
+
+		Mail::assertNothingSent();
+	}
+
+	/**
+	 * S-130-04, FR-130-05.
+	 */
+	public function testLdapAccountSendsNothing(): void
+	{
+		$this->userMayUpload1->is_ldap = true;
+		$this->userMayUpload1->save();
+
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		Mail::assertNothingSent();
+	}
+
+	/**
+	 * S-130-06.
+	 */
+	public function testRefusedWithSettingOff(): void
+	{
+		Configs::set('magic_link_enabled', '0');
+
+		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		Mail::assertNothingSent();
+	}
+
+	/**
+	 * S-130-06.
+	 */
+	public function testRefusedWithoutPro(): void
+	{
+		$this->requirePro(Status::SUPPORTER_EDITION);
+
+		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+	}
+
+	/**
+	 * S-130-06.
+	 */
+	public function testRefusedWithoutMail(): void
+	{
+		config(['mail.from.address' => null]);
+
+		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+	}
+
+	/**
+	 * S-130-06.
+	 */
+	public function testRefusedWithoutV8(): void
+	{
+		config(['features.v8' => false]);
+
+		$this->assertForbidden($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+	}
+
+	/**
+	 * S-130-07.
+	 */
+	public function testInvalidInput(): void
+	{
+		$this->assertUnprocessable($this->postJson('Auth::magic-link', []));
+		$this->assertUnprocessable($this->postJson('Auth::magic-link', ['email' => 'not an address']));
+		$this->assertUnprocessable($this->postJson('Auth::magic-link', ['email' => str_repeat('a', 95) . '@example.com']));
+		$this->assertUnprocessable($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email, 'album_id' => 'nope']));
+
+		Mail::assertNothingSent();
+	}
+
+	/**
+	 * S-130-08, FR-130-08: one mail per address per minute.
+	 */
+	public function testOneMailPerAddressPerMinute(): void
+	{
+		// Terminating callbacks pile up across requests of one test: send at once instead.
+		resolve(Dispatcher::class)->withoutDispatchingAfterResponses();
+		$email = $this->userMayUpload1->email;
+
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $email]));
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $email]));
+		Mail::assertSentCount(1);
+
+		$this->travel(61)->seconds();
+
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $email]));
+		Mail::assertSentCount(2);
+	}
+
+	/**
+	 * S-130-09, FR-130-08: 10 requests per hour per IP.
+	 */
+	public function testThrottledPerIp(): void
+	{
+		for ($i = 0; $i < 10; $i++) {
+			$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => 'nobody' . $i . '@example.com']));
+		}
+
+		$this->assertStatus($this->postJson('Auth::magic-link', ['email' => 'nobody@example.com']), 429);
+	}
+
+	/**
+	 * FR-130-06: the mail names the site and the account, and holds the link and the lifetime.
+	 */
+	public function testMailContent(): void
+	{
+		$mail = new MagicLinkLogin(url: 'https://lychee.test/gallery?magic_link=1.2.abc', username: 'alice', site_title: 'My Photos', lifetime_minutes: 7);
+
+		$mail->assertHasSubject('Sign in to My Photos');
+		$mail->assertSeeInHtml('https://lychee.test/gallery?magic_link=1.2.abc', false);
+		$mail->assertSeeInHtml('alice');
+		$mail->assertSeeInHtml('7 minutes');
+		$mail->assertSeeInText('https://lychee.test/gallery?magic_link=1.2.abc');
+	}
+
+	private function tokenOf(string $url): string
+	{
+		parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+		return (string) $query['magic_link'];
+	}
+}

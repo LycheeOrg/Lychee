@@ -25,6 +25,13 @@ const AuthService = {
 		);
 	},
 
+	/**
+	 * Asks for a sign-in link mailed to `email` (Feature 130). `albumId` is the album the link opens, if any.
+	 */
+	requestMagicLink(email: string, albumId: string | null): Promise<AxiosResponse<void>> {
+		return axios.post(`${Constants.getApiUrl()}Auth::magic-link`, { email: email, album_id: albumId });
+	},
+
 	logout(): Promise<AxiosResponse<void>> {
 		return axios.post(`${Constants.getApiUrl()}Auth::logout`, {});
 	},

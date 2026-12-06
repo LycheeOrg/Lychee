@@ -10,7 +10,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\ConfigManager;
-use ParagonIE\ConstantTime\Base64 as ParagonieBase64;
+use App\Services\Traits\DerivesAppKey;
 
 /**
  * Signs and verifies temporary-link codes (Feature 056, DO-056-02).
@@ -31,6 +31,8 @@ use ParagonIE\ConstantTime\Base64 as ParagonieBase64;
  */
 class TemporaryLinkSigner
 {
+	use DerivesAppKey;
+
 	private const CODE_DIGITS = 12;
 	private const GRACE_STEPS_BACK = 1;
 
@@ -94,7 +96,7 @@ class TemporaryLinkSigner
 	/**
 	 * Computes the code for a given step counter: the full HMAC-SHA256
 	 * digest of the (big-endian, 8-byte) counter — HOTP's counter encoding,
-	 * see RFC 4226 §5.2 — keyed by {@see self::getKey()}, reduced mod
+	 * see RFC 4226 §5.2 — keyed by `app.key` ({@see DerivesAppKey}), reduced mod
 	 * 10^{@see self::CODE_DIGITS} as a big integer (via bcmath, byte by
 	 * byte, since `ext-gmp` isn't a project dependency) rather than
 	 * RFC 4226's 31-bit truncation.
@@ -102,7 +104,7 @@ class TemporaryLinkSigner
 	private function codeForCounter(int $counter): string
 	{
 		$counter_bytes = pack('J', $counter);
-		$hmac = hash_hmac('sha256', $counter_bytes, $this->getKey(), true);
+		$hmac = hash_hmac('sha256', $counter_bytes, $this->getAppKey(), true);
 
 		$modulus = bcpow('10', (string) self::CODE_DIGITS);
 		$remainder = '0';
@@ -111,16 +113,5 @@ class TemporaryLinkSigner
 		}
 
 		return str_pad($remainder, self::CODE_DIGITS, '0', STR_PAD_LEFT);
-	}
-
-	/**
-	 * Derives the raw HMAC key from `config('app.key')`, decoding its
-	 * `base64:` prefix the same way Laravel's own encrypter does.
-	 */
-	private function getKey(): string
-	{
-		$key = (string) config('app.key');
-
-		return str_starts_with($key, 'base64:') ? ParagonieBase64::decode(substr($key, 7)) : $key;
 	}
 }

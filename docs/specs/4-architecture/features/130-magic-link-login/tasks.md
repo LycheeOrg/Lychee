@@ -1,0 +1,65 @@
+# Feature 130 Tasks – Magic Link Login
+
+_Status: Done (not committed)_  
+_Last updated: 2026-12-06_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+
+## Checklist
+- [x] T-130-01 – Settings and mail configuration (FR-130-02, FR-130-12 settings, S-130-20).  
+  _Intent:_ `MailConfigurationTest` red first; config migration (two keys, level 2), `PRO_FIELDS`, `all_settings.php` in every locale, `MailConfiguration`.  
+  _Verification commands:_ `php artisan test --filter=MailConfigurationTest`, `--filter=ConfigTranslationKeysTest`, `make phpstan`.
+
+- [x] T-130-02 – Feature gate (FR-130-01, S-130-06).  
+  _Intent:_ `MagicLinkFeatureTest` red first; `MagicLinkFeature::isActive()`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkFeatureTest`, `make phpstan`.
+
+- [x] T-130-03 – Token parser (FR-130-07, NFR-130-04).  
+  _Intent:_ `MagicLinkTokenTest` red first; `MagicLinkToken::tryParse()`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkTokenTest`.
+
+- [x] T-130-04 – Signer (FR-130-07, FR-130-10, NFR-130-03, S-130-12 … 16).  
+  _Intent:_ `MagicLinkSignerTest` red first; shared `app.key` trait (also used by `TemporaryLinkSigner`), `MagicLinkRejection`, `MagicLinkCheck`, `MagicLinkSigner`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkSignerTest`, `--filter=TemporaryLink`, `make phpstan`.
+
+- [x] T-130-05 – Request endpoint (FR-130-04, FR-130-05, FR-130-08, NFR-130-01, S-130-01 … 09).  
+  _Intent:_ `MagicLinkRequestTest` red first; request, controller, route.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkRequestTest`, `make phpstan`.
+
+- [x] T-130-06 – Mail (FR-130-06).  
+  _Intent:_ assertions on the mailable (recipient, link, username) in `MagicLinkRequestTest` red first; `MagicLinkLogin` mailable, view, strings.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkRequestTest`, `--filter=LangTest`.
+
+- [x] T-130-07 – Middleware success paths (FR-130-09, S-130-10, S-130-11, S-130-12, S-130-18).  
+  _Intent:_ `MagicLinkLoginMiddlewareTest` red first; `LoginWithMagicLink`, alias, gallery route.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkLoginMiddlewareTest`, `make phpstan`.
+
+- [x] T-130-08 – Middleware rejections (FR-130-09, S-130-13 … 17, S-130-19).  
+  _Intent:_ rejection tests red first; throttle and redirect with `magic_link_status=invalid`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkLoginMiddlewareTest`.
+
+- [x] T-130-09 – InitConfig and Diagnostics (FR-130-01, FR-130-12, S-130-22).  
+  _Intent:_ `MagicLinkLoginCheckTest` and `MagicLinkInitConfigTest` red first; fields, `MagicLinkLoginCheck` in `Errors`, `typescript:transform`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkLoginCheckTest`, `--filter=MagicLinkFeatureTest`, `make phpstan`.
+
+- [x] T-130-10 – Front-end service and strings (FR-130-03).  
+  _Intent:_ `AuthService.requestMagicLink`, `dialogs.login.magic_link_*` in every locale.  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `vp run typecheck`.
+
+- [x] T-130-11 – Login form button (FR-130-03, NFR-130-05, S-130-21).  
+  _Intent:_ `magicLink.test.ts` (helpers) and the magic-link cases of `login-rate-limit.test.ts` red first; trailing button, alerts for 204/422/429, `axios-config` lets the form report 422/429 inline; `loginFormMagicLink.test.ts` (component).  
+  _Verification commands:_ `vp test run resources/js/tests/v8/utils/magicLink.test.ts resources/js/tests/v8/components/loginFormMagicLink.test.ts resources/js/tests/config/login-feedback.test.ts resources/js/tests/config/login-rate-limit.test.ts`, `vp check --fix <files>`, `vp run typecheck`.
+
+- [x] T-130-12 – Rejected-link toast (FR-130-11).  
+  _Intent:_ toast and query cleanup on `magic_link_status=invalid`.  
+  _Verification commands:_ `vp check --fix <files>`, `vp run typecheck`.
+
+- [x] T-130-13 – Docs and full gate.  
+  _Intent:_ knowledge map, roadmap, `.env.example`, `_current-session.md`; `php-cs-fixer`, phpstan, every class above.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+## Notes / TODOs
+- Other locales carry the English text until the owner asks for translations.
+- `app/Exceptions/MagicLinkSharedEmailException.php` is unused since the shared-address branch was dropped (`users.email` is unique); delete it once the owner approves.
+- The component test `loginFormMagicLink.test.ts` was written after `LoginForm.vue`; the helper and interceptor tests were red first.
