@@ -32,6 +32,8 @@ class PersonBirthdateVisibilityTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
+		$this->requireSe();
 
 		Carbon::setTestNow('2026-12-06 12:00:00');
 		Configs::set('ai_vision_enabled', '1');
@@ -47,6 +49,7 @@ class PersonBirthdateVisibilityTest extends BaseApiWithDataTest
 		Carbon::setTestNow();
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();
+		$this->resetSe();
 		parent::tearDown();
 	}
 
@@ -227,5 +230,28 @@ class PersonBirthdateVisibilityTest extends BaseApiWithDataTest
 		DB::disableQueryLog();
 
 		return $count;
+	}
+
+	// FR-128-17, S-128-27: without SE nobody gets a birthdate or an age, admins and the linked user included.
+	public function testNothingWithoutSupporterEdition(): void
+	{
+		$this->settings(birthdate: true, age: true);
+		$this->resetSe();
+
+		foreach ([$this->userMayUpload1, $this->admin] as $viewer) {
+			$response = $this->show($viewer);
+			self::assertNull($response->json('birthdate'));
+			self::assertNull($response->json('current_age'));
+			self::assertFalse($response->json('can_edit_birthdate'));
+		}
+
+		$response = $this->actingAs($this->admin)->getJson('People');
+		$this->assertOk($response);
+		self::assertNotEmpty($response->json('data'));
+		foreach ($response->json('data') as $person) {
+			self::assertNull($person['birthdate']);
+			self::assertNull($person['current_age']);
+			self::assertFalse($person['can_edit_birthdate']);
+		}
 	}
 }

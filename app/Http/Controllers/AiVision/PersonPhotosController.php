@@ -66,7 +66,7 @@ class PersonPhotosController extends Controller
 		return new PaginatedPersonPhotosResource(
 			paginated_photos: $paginated,
 			person: $request->person,
-			can_see_age: PersonalDataVisibility::canSeeAge($user, $request->person, $display_age_enabled),
+			can_see_age: PersonalDataVisibility::canSeeAge($user, $request->person, $display_age_enabled, $request->verify()->is_supporter()),
 		);
 	}
 }

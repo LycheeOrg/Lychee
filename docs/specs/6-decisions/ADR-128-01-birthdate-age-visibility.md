@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-06
 - **Related features/specs:** Feature 128 (docs/specs/4-architecture/features/128-person-birthdate-age/spec.md)
-- **Related open questions:** Q-128-01, Q-128-02
+- **Related open questions:** Q-128-01, Q-128-02, Q-128-07
 
 ## Context
 
@@ -17,6 +17,7 @@ The owner asked for two global settings (birthdate display, off by default; age 
 - **Visibility (Q-128-02 B):** admins and the person's linked user always see the birthdate and the ages. Any other logged-in user sees the birthdate when `ai_vision_face_birthdate_display_enabled` is on and the person's `is_birthdate_hidden` is off, and the ages when `ai_vision_face_age_display_enabled` is on and `is_age_hidden` is off. Guests never see either, in every face permission mode. The two rules are independent.
 - **Computation:** ages are computed on the server (`PersonAgeCalculator`) from the photo's taken date or from today, and only the age record is sent. Resources leave the birthdate out (`null`) for viewers the rule refuses, so the client never has a hidden birthdate to compute from.
 - Both rules live in one pure helper (`PersonalDataVisibility`) used by every resource that carries a birthdate or an age.
+- **Supporter Edition (Q-128-07 A):** the feature needs SE. Without it the helper refuses every viewer, admins and the linked user included, `can_edit_birthdate` is false, `UpdatePersonRequest` refuses a birthdate or a switch turned on (422, as the other SE-only fields), and both settings are SE settings (`level` 1). Clearing still passes; stored values are kept and show again once SE is active. The check is not in `CAN_EDIT_PERSON_BIRTHDATE`, because `AiVisionPolicy::before()` lets admins through.
 
 ## Consequences
 
@@ -28,6 +29,7 @@ The owner asked for two global settings (birthdate display, off by default; age 
 ### Negative
 - In `public`/`private` face modes, users who may rename an unlinked person cannot give it a birthdate; only an admin can.
 - An admin cannot hide ages from themselves with the global setting.
+- Without SE, an admin cannot see the stored birthdates (only clear them through the API).
 - A visible age on a dated photo tells the birth year to within one year, even when the birthdate is hidden; this is accepted (the switches are independent by request).
 
 ## Alternatives Considered

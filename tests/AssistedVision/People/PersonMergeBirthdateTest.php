@@ -29,6 +29,8 @@ class PersonMergeBirthdateTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
+		$this->requireSe();
 
 		Configs::set('ai_vision_enabled', '1');
 		Configs::set('ai_vision_face_enabled', '1');
@@ -41,6 +43,7 @@ class PersonMergeBirthdateTest extends BaseApiWithDataTest
 	{
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();
+		$this->resetSe();
 		parent::tearDown();
 	}
 
@@ -102,5 +105,17 @@ class PersonMergeBirthdateTest extends BaseApiWithDataTest
 		self::assertFalse($target->is_birthdate_hidden);
 		self::assertFalse($target->is_age_hidden);
 		self::assertNull(Person::query()->find($this->source->id));
+	}
+
+	// FR-128-17, S-128-29: stored birthdates are kept without SE, and a merge carries them.
+	public function testMergeWithoutSupporterEditionStillCarriesTheBirthdate(): void
+	{
+		$target = Person::factory()->with_name('Target')->create();
+		$this->resetSe();
+
+		$this->actingAs($this->admin);
+		$this->merge($target);
+
+		self::assertSame('1990-01-01', $target->refresh()->birthdate?->toDateString());
 	}
 }

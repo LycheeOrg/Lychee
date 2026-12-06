@@ -9,7 +9,7 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 128: global switches for the display of birthdates and ages of people.
+ * Feature 128: global switches for the display of birthdates and ages of people (Supporter Edition settings, FR-128-17).
  */
 return new class() extends BaseConfigMigration {
 	public const CAT = 'AI Vision';
@@ -26,7 +26,7 @@ return new class() extends BaseConfigMigration {
 				'details' => 'Guests never see birthdates. Admins and the user linked to a person always see that person\'s birthdate. A person can also hide their birthdate from other users.',
 				'is_expert' => false,
 				'is_secret' => false,
-				'level' => 0,
+				'level' => 1,
 				'order' => 16,
 				'required_keys' => 'ai_vision_enabled,ai_vision_face_enabled',
 			],
@@ -39,7 +39,7 @@ return new class() extends BaseConfigMigration {
 				'details' => 'The age is computed from the person\'s birthdate and shown on their faces, on their photos (from the date the photo was taken) and on their card. Guests never see ages. Admins and the user linked to a person always see that person\'s age. A person can also hide their age from other users.',
 				'is_expert' => false,
 				'is_secret' => false,
-				'level' => 0,
+				'level' => 1,
 				'order' => 17,
 				'required_keys' => 'ai_vision_enabled,ai_vision_face_enabled',
 			],

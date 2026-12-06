@@ -15,7 +15,9 @@ use App\Http\Requests\BaseApiRequest;
 use App\Models\Person;
 use App\Policies\AiVisionPolicy;
 use App\Rules\BirthdateRule;
+use App\Rules\BooleanRequireSupportRule;
 use App\Rules\RandomIDRule;
+use App\Rules\StringRequireSupportRule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
@@ -73,9 +75,10 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 			'name' => ['sometimes', 'string', 'max:255'],
 			'is_searchable' => ['sometimes', 'boolean'],
 			'user_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
-			'birthdate' => ['sometimes', 'nullable', new BirthdateRule()],
-			'is_birthdate_hidden' => ['sometimes', 'boolean'],
-			'is_age_hidden' => ['sometimes', 'boolean'],
+			// Supporter Edition feature (FR-128-17): without it, only clearing passes.
+			'birthdate' => ['sometimes', 'nullable', new BirthdateRule(), new StringRequireSupportRule(null, $this->verify())],
+			'is_birthdate_hidden' => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify())],
+			'is_age_hidden' => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify())],
 		];
 	}
 

@@ -12,6 +12,7 @@ Open questions for [Feature 128](spec.md). Log every high- and medium-impact que
 | ~~Q-128-04~~ | 128 | Medium | Age format: years, months under one year, `~N` for a year-only birthdate (A); years, `N–N+1` range for a year-only birthdate (B); plain years everywhere, year only = photo year − birth year (C) | Resolved (A, owner 2026-12-06, spec FR-128-07, FR-128-16, DO-128-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-128-05~~ | 128 | Medium | Where age and birthdate are shown: age on the face overlay and drawer face list, birthdate on the person page (A); A plus an age badge on each photo of the person page (B); A plus birthdate and current age on the People cards (C) | Resolved (A + B + C, owner 2026-12-06, spec FR-128-09, FR-128-10, FR-128-13 … FR-128-15) | 2026-12-06 | 2026-12-06 |
 | ~~Q-128-06~~ | 128 | Medium | Frontends: v8 only (A); v8, plus the age label on the v7 face overlay and drawer (B); v7 and v8 alike (C) | Resolved (A, owner 2026-12-06, spec Non-Goal N7) | 2026-12-06 | 2026-12-06 |
+| ~~Q-128-07~~ | 128 | High | Birthdates and ages as a Supporter Edition feature: what a non-SE install gets. Full gate as for album slugs: SE settings, nothing sent, writes refused, data kept (A); A plus a disabled teaser in SE preview (B); entry free, display SE only (C) | Resolved (A, owner 2026-12-06, spec FR-128-17, S-128-27 … 29, ADR-128-01) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -123,3 +124,24 @@ Owner selected A, B and C together on 2026-12-06. Normative outcome: spec FR-128
 - Cons: the edit popover built twice.
 
 Owner selected A on 2026-12-06. Normative outcome: spec Non-Goal N7.
+
+### ~~Q-128-07~~ — Birthdates and ages as a Supporter Edition feature
+
+**Context.** Owner, 2026-12-06: "make the birthday thing a SE feature". Lychee gates SE features in three places: configs with `level` 1 are SE settings (listed for a non-SE admin only with `enable_se_preview`, refused by `ConfigKeyRequireSupportRule`); requests refuse SE values with the `*RequireSupportRule` rules (422, "only available in the Supporter Edition"); resources send nothing SE-only without SE (album `slug` is `null` in `HeadAlbumResource`, `EditableBaseAlbumResource`). The v8 UI reads `is_se_enabled` / `is_se_preview_enabled`. `AiVisionPolicy::before()` lets admins through, so the SE check cannot live in `CAN_EDIT_PERSON_BIRTHDATE` alone.
+
+**Option A (recommended): full gate, as for album slugs.**
+- Idea: `ai_vision_face_birthdate_display_enabled` and `ai_vision_face_age_display_enabled` become SE settings (`level` 1). Without SE, `PersonResource`, `FaceResource` and `PaginatedPersonPhotosResource` send no birthdate, no age, and `can_edit_birthdate: false`, to everyone, admins and the linked user included; the v8 line, badges, labels and dialog disappear because they follow those fields. `PATCH /Person/{id}` refuses a birthdate or a switch turned on with the SE 422 message; clearing (`birthdate: null`, switches off) still passes, as a slug can be cleared. Stored birthdates stay in the database and show again once SE is active; a merge still carries them.
+- Pros: same behaviour as the other SE features; one check in the request and in the resources; nothing lost if a license lapses.
+- Cons: a non-SE admin does not see the stored birthdates (only clearing them blind through the API).
+
+**Option B: A, plus a teaser in SE preview.**
+- Idea: with `enable_se_preview` on a non-SE install, the person page shows a disabled "Add birthdate" button with an SE badge.
+- Pros: the feature is discoverable before buying SE.
+- Cons: more UI and one more translated string; the other face features have no such teaser.
+
+**Option C: entry free, display SE only.**
+- Idea: anyone allowed by FR-128-04 may store a birthdate without SE; birthdates and ages are only shown with SE.
+- Pros: data can be prepared before buying SE.
+- Cons: the dialog would have to hide the stored value it edits; users enter data they never see.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-128-17 (with FR-128-02, 03, 05, 06 and the Settings section), S-128-27 … 29, ADR-128-01.

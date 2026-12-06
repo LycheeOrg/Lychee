@@ -88,13 +88,13 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 	#[DataProvider('rulesProvider')]
 	public function testBirthdate(string $viewer, bool $is_enabled, bool $is_hidden, bool $expected): void
 	{
-		self::assertSame($expected, PersonalDataVisibility::canSeeBirthdate(self::viewer($viewer), self::person($is_hidden), $is_enabled));
+		self::assertSame($expected, PersonalDataVisibility::canSeeBirthdate(self::viewer($viewer), self::person($is_hidden), $is_enabled, is_supporter: true));
 	}
 
 	#[DataProvider('rulesProvider')]
 	public function testAge(string $viewer, bool $is_enabled, bool $is_hidden, bool $expected): void
 	{
-		self::assertSame($expected, PersonalDataVisibility::canSeeAge(self::viewer($viewer), self::person($is_hidden), $is_enabled));
+		self::assertSame($expected, PersonalDataVisibility::canSeeAge(self::viewer($viewer), self::person($is_hidden), $is_enabled, is_supporter: true));
 	}
 
 	public function testSwitchesAreIndependent(): void
@@ -104,8 +104,8 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 		$person->is_birthdate_hidden = true;
 		$other = self::viewer('other');
 
-		self::assertFalse(PersonalDataVisibility::canSeeBirthdate($other, $person, true));
-		self::assertTrue(PersonalDataVisibility::canSeeAge($other, $person, true));
+		self::assertFalse(PersonalDataVisibility::canSeeBirthdate($other, $person, true, is_supporter: true));
+		self::assertTrue(PersonalDataVisibility::canSeeAge($other, $person, true, is_supporter: true));
 	}
 
 	public function testUnlinkedPersonDoesNotMatchAGuest(): void
@@ -113,6 +113,24 @@ class PersonalDataVisibilityTest extends AbstractTestCase
 		$person = self::person(false);
 		$person->user_id = null;
 
-		self::assertFalse(PersonalDataVisibility::canSeeAge(null, $person, true));
+		self::assertFalse(PersonalDataVisibility::canSeeAge(null, $person, true, is_supporter: true));
+	}
+
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public static function viewersProvider(): array
+	{
+		return ['guest' => ['guest'], 'other' => ['other'], 'linked' => ['linked'], 'admin' => ['admin']];
+	}
+
+	// FR-128-17, S-128-27: without SE nobody sees either, admins and the linked user included.
+	#[DataProvider('viewersProvider')]
+	public function testNobodyWithoutSupporterEdition(string $viewer): void
+	{
+		$person = self::person(false);
+
+		self::assertFalse(PersonalDataVisibility::canSeeBirthdate(self::viewer($viewer), $person, true, is_supporter: false));
+		self::assertFalse(PersonalDataVisibility::canSeeAge(self::viewer($viewer), $person, true, is_supporter: false));
 	}
 }

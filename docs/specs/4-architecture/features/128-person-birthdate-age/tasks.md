@@ -74,6 +74,10 @@ _Last updated: 2026-12-06_
   _Intent:_ birthdate-only `PATCH` without the rename right, linked user not in `restricted` mode; `CalendarDateCast` and UTC parse; locked merge transaction; roadmap table; v8 dialog date bound, `cz` → `cs`, stale photo pages and cached faces dropped on save, shortcuts paused under the page's dialogs.  
   _Verification commands:_ `php artisan test --filter=PersonBirthdateUpdateTest` (and the other Feature 128, person and `FacePermissions` classes), `vp test run resources/js/tests/v8/views/face-recog/PersonDetail.test.ts resources/js/tests/v8/components/forms/people/PersonBirthdateDialog.test.ts resources/js/tests/utils/personAge.test.ts`, `make phpstan`, `vp run typecheck`
 
+- [x] T-128-17 – Supporter Edition gate, tests first (FR-128-17, S-128-27 … 29, Q-128-07 A).  
+  _Intent:_ `requireSe()` in the five Feature 128 API classes plus no-SE cases; `PersonalDataVisibility` takes `is_supporter`; `can_edit_birthdate` needs SE; SE rules on the three `PATCH` fields; settings `level` 1 and `ConfigIntegrity::SE_FIELDS`.  
+  _Verification commands:_ `php artisan test --filter=PersonalDataVisibilityTest` (and `PersonBirthdateUpdateTest`, `PersonBirthdateVisibilityTest`, `PhotoFacesAgeTest`, `PersonPhotosAgeTest`, `PersonMergeBirthdateTest`, `ConfigIntegrityTest`), `make phpstan`
+
 ## Notes / TODOs
 - New keys translated in every locale (2026-12-06).
 - `ConfigTranslationKeysTest` green since the master merge (054aa1f7d) brought `moderation_skip_delete_confirmation`.

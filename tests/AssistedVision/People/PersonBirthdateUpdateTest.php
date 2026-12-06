@@ -32,6 +32,8 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
+		$this->requireSe();
 
 		Configs::set('ai_vision_enabled', '1');
 		Configs::set('ai_vision_face_enabled', '1');
@@ -46,6 +48,7 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 		Carbon::setTestNow();
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();
+		$this->resetSe();
 		parent::tearDown();
 	}
 
@@ -301,5 +304,48 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 		$person = Person::query()->findOrFail($response->json('id'));
 		self::assertNull($person->birthdate);
 		self::assertFalse($person->is_birthdate_year_only);
+	}
+
+	/**
+	 * @return array<string,array{0:array<string,mixed>}>
+	 */
+	public static function supporterFieldsProvider(): array
+	{
+		return [
+			'birthdate' => [['birthdate' => '1990']],
+			'hide birthdate' => [['is_birthdate_hidden' => true]],
+			'hide age' => [['is_age_hidden' => true]],
+		];
+	}
+
+	// FR-128-17, S-128-28: without SE, a birthdate or a switch turned on is refused, for admins too.
+	#[DataProvider('supporterFieldsProvider')]
+	public function testSettingRequiresSupporterEdition(array $payload): void
+	{
+		$this->resetSe();
+
+		$response = $this->actingAs($this->admin)->patchJson('Person/' . $this->linked->id, $payload);
+
+		$this->assertUnprocessable($response);
+		$response->assertSee('Supporter Edition');
+		$this->linked->refresh();
+		self::assertNull($this->linked->birthdate);
+		self::assertFalse($this->linked->is_birthdate_hidden);
+		self::assertFalse($this->linked->is_age_hidden);
+	}
+
+	// FR-128-17, S-128-28: clearing still passes without SE.
+	public function testClearingWorksWithoutSupporterEdition(): void
+	{
+		$person = Person::factory()->with_birthdate('1990')->birthdate_hidden()->age_hidden()->linked_to($this->userMayUpload2)->create();
+		$this->resetSe();
+
+		$response = $this->actingAs($this->admin)->patchJson('Person/' . $person->id, ['birthdate' => null, 'is_birthdate_hidden' => false, 'is_age_hidden' => false]);
+
+		$this->assertOk($response);
+		$person->refresh();
+		self::assertNull($person->birthdate);
+		self::assertFalse($person->is_birthdate_hidden);
+		self::assertFalse($person->is_age_hidden);
 	}
 }

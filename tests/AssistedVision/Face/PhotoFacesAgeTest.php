@@ -33,6 +33,8 @@ class PhotoFacesAgeTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
+		$this->requireSe();
 
 		Configs::set('ai_vision_enabled', '1');
 		Configs::set('ai_vision_face_enabled', '1');
@@ -50,6 +52,7 @@ class PhotoFacesAgeTest extends BaseApiWithDataTest
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();
+		$this->resetSe();
 		parent::tearDown();
 	}
 
@@ -193,5 +196,14 @@ class PhotoFacesAgeTest extends BaseApiWithDataTest
 		DB::disableQueryLog();
 
 		return $count;
+	}
+
+	// FR-128-17, S-128-27
+	public function testNoAgeWithoutSupporterEdition(): void
+	{
+		$this->resetSe();
+
+		self::assertNull($this->age($this->userMayUpload1));
+		self::assertNull($this->age($this->admin));
 	}
 }
