@@ -54,12 +54,14 @@ class PlaceholderExistsCheck implements DiagnosticPipe
 		->selectSub(
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
+			->whereIsImage()
 			->where('type', '=', SizeVariantType::PLACEHOLDER),
 			'num_placeholder'
 		)
 		->selectSub(
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
+			->whereIsImage()
 			->where('type', '=', SizeVariantType::ORIGINAL),
 			'max_num_placeholder'
 		)

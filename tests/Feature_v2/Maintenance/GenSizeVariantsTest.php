@@ -18,10 +18,35 @@
 
 namespace Tests\Feature_v2\Maintenance;
 
+use App\Enum\SizeVariantType;
+use App\Models\Photo;
+use App\Models\SizeVariant;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class GenSizeVariantsTest extends BaseApiWithDataTest
 {
+	public function testCheckIgnoresVideoWithoutPlaceholder(): void
+	{
+		$before = $this->countMissing(SizeVariantType::PLACEHOLDER);
+		self::assertGreaterThan(0, $before);
+
+		// `do` only processes images: a video must not be listed, or it would stay listed forever.
+		$this->createVideo();
+
+		self::assertSame($before, $this->countMissing(SizeVariantType::PLACEHOLDER));
+	}
+
+	public function testCheckIgnoresVideoPlaceholder(): void
+	{
+		$before = $this->countMissing(SizeVariantType::PLACEHOLDER);
+
+		// A placeholder made from a video frame must not hide a missing image placeholder.
+		$video = $this->createVideo();
+		SizeVariant::factory()->for_photo($video)->type(SizeVariantType::PLACEHOLDER)->create();
+
+		self::assertSame($before, $this->countMissing(SizeVariantType::PLACEHOLDER));
+	}
+
 	public function testGuest(): void
 	{
 		$response = $this->getJsonWithData('Maintenance::genSizeVariants', []);
@@ -69,5 +94,31 @@ class GenSizeVariantsTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($this->admin)->postJson('Maintenance::genSizeVariants', ['variant' => 5]);
 		$this->assertNoContent($response);
+	}
+
+	private function countMissing(SizeVariantType $type): int
+	{
+		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::genSizeVariants', ['variant' => $type->value]);
+		$this->assertOk($response);
+
+		return $response->json();
+	}
+
+	private function createVideo(): Photo
+	{
+		return $this->createWithOriginalOnly(['mime_type' => 'video/mp4']);
+	}
+
+	/**
+	 * @param array<string,mixed> $attributes
+	 */
+	private function createWithOriginalOnly(array $attributes = []): Photo
+	{
+		$photo = Photo::factory()->owned_by($this->admin)->create($attributes);
+		// The factory's without_size_variants() flag is not seen by its afterCreating() hook: clear the variants instead.
+		SizeVariant::query()->where('photo_id', '=', $photo->id)->delete();
+		SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->create();
+
+		return $photo;
 	}
 }
