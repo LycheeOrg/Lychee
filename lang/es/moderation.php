@@ -54,7 +54,7 @@ return [
     'findings_confirm' => '¿Descartar todas las detecciones de :count foto(s)? Se borrarán.',
     'findings_dismissed' => 'Detecciones descartadas.',
     'findings_error' => 'No se han podido cargar o modificar las detecciones NSFW.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Borrar fotos',
+    'delete_confirm' => '¿Borrar :count foto(s)? Cada foto se borra de TODOS los álbumes en los que está, no solo del álbum que se muestra aquí. Esta acción no se puede deshacer.',
+    'delete' => 'Borrar',
 ];

@@ -26,7 +26,7 @@ return [
     ],
     'favourites' => '我的最愛',
     'raw' => 'RAW',
-    'original' => 'Original',
+    'original' => '原圖',
     'medium' => '中尺寸',
     'medium_hidpi' => '中尺寸 HiDPI',
     'small' => '縮圖',

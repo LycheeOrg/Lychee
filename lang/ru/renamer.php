@@ -101,7 +101,7 @@ return [
 
     // Test functionality
     'test_input_placeholder' => 'Введите имя файла для проверки правил переименования (например, IMG_1234.jpg)',
-    'test_original' => 'Original',
+    'test_original' => 'Оригинал',
     'test_result' => 'Результат',
     'test_failed' => 'Не удалось проверить правила переименования',
     'apply_photo_rules' => 'Применить правила для фото',

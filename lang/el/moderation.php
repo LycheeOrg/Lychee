@@ -54,7 +54,7 @@ return [
     'findings_confirm' => 'Απόρριψη όλων των ευρημάτων για :count φωτογραφία(-ες); Θα διαγραφούν.',
     'findings_dismissed' => 'Τα ευρήματα απορρίφθηκαν.',
     'findings_error' => 'Δεν ήταν δυνατή η φόρτωση ή η αλλαγή των ευρημάτων NSFW.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Διαγραφή φωτογραφιών',
+    'delete_confirm' => 'Διαγραφή :count φωτογραφίας(-ιών); Κάθε φωτογραφία διαγράφεται από ΟΛΑ τα άλμπουμ στα οποία βρίσκεται, όχι μόνο από το άλμπουμ που εμφανίζεται εδώ. Αυτό δεν μπορεί να αναιρεθεί.',
+    'delete' => 'Διαγραφή',
 ];

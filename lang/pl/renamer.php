@@ -101,7 +101,7 @@ return [
 
     // Test functionality
     'test_input_placeholder' => 'Wpisz nazwę pliku, aby przetestować reguły zmiany nazw (np. IMG_1234.jpg)',
-    'test_original' => 'Original',
+    'test_original' => 'Oryginał',
     'test_result' => 'Wynik',
     'test_failed' => 'Nie udało się przetestować reguł zmiany nazw',
     'apply_photo_rules' => 'Zastosuj reguły dla zdjęć',

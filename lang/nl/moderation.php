@@ -54,7 +54,7 @@ return [
     'findings_confirm' => 'Alle bevindingen van :count foto(\'s) afwijzen? Ze worden verwijderd.',
     'findings_dismissed' => 'Bevindingen afgewezen.',
     'findings_error' => 'De NSFW-bevindingen konden niet worden geladen of gewijzigd.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Foto\'s verwijderen',
+    'delete_confirm' => ':count foto(\'s) verwijderen? Elke foto wordt verwijderd uit ALLE albums waarin hij staat, niet alleen uit het album dat hier wordt getoond. Dit kan niet ongedaan worden gemaakt.',
+    'delete' => 'Verwijderen',
 ];

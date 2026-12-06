@@ -330,7 +330,7 @@ return [
         'preview' => 'Предпросмотр',
         'preview_title' => 'Предпросмотр изменений',
         'no_changes' => 'Изменений не обнаружено.',
-        'original' => 'Original',
+        'original' => 'Оригинал',
         'new_title' => 'Новое название',
         'count_changes' => 'Будет переименовано элементов: :count.',
         'back' => 'Назад',

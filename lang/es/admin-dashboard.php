@@ -11,7 +11,7 @@ return [
     'overview' => 'Resumen',
     'tools' => 'Herramientas',
     'tool_groups' => [
-        'core' => 'Admin',
+        'core' => 'Administración',
         'monitoring' => 'Supervisión',
         'extensions' => 'Extensiones',
     ],

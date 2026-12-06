@@ -54,7 +54,7 @@ return [
     'findings_confirm' => ':count 枚の写真の検出結果をすべて却下しますか？検出結果は削除されます。',
     'findings_dismissed' => '検出結果を却下しました。',
     'findings_error' => 'NSFW 検出結果を読み込む、または変更することができませんでした。',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => '写真を削除',
+    'delete_confirm' => ':count 枚の写真を削除しますか？各写真は、ここに表示されているアルバムだけでなく、その写真が含まれるすべてのアルバムから削除されます。この操作は元に戻せません。',
+    'delete' => '削除',
 ];

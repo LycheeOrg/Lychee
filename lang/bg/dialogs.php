@@ -330,7 +330,7 @@ return [
         'preview' => 'Преглед',
         'preview_title' => 'Преглед на промените',
         'no_changes' => 'Не са открити промени.',
-        'original' => 'Original',
+        'original' => 'Оригинал',
         'new_title' => 'Ново заглавие',
         'count_changes' => ':count елемент(а) ще бъдат преименувани.',
         'back' => 'Назад',

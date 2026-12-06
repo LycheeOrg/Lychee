@@ -54,7 +54,7 @@ return [
     'findings_confirm' => 'Avfärda alla fynd för :count foto(n)? De raderas.',
     'findings_dismissed' => 'Fynden har avfärdats.',
     'findings_error' => 'NSFW-fynden kunde inte läsas in eller ändras.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Radera foton',
+    'delete_confirm' => 'Radera :count foto(n)? Varje foto raderas från ALLA album det finns i, inte bara från albumet som visas här. Detta kan inte ångras.',
+    'delete' => 'Radera',
 ];

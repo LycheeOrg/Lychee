@@ -54,7 +54,7 @@ return [
 	'findings_confirm' => 'Abaikan semua temuan dari :count foto? Temuan tersebut akan dihapus.',
 	'findings_dismissed' => 'Temuan diabaikan.',
 	'findings_error' => 'Temuan NSFW tidak dapat dimuat atau diubah.',
-	'delete_confirm_header' => 'Delete photos',
-	'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-	'delete' => 'Delete',
+	'delete_confirm_header' => 'Hapus foto',
+	'delete_confirm' => 'Hapus :count foto? Setiap foto akan dihapus dari SEMUA album tempat foto tersebut berada, bukan hanya dari album yang ditampilkan di sini. Tindakan ini tidak dapat dibatalkan.',
+	'delete' => 'Hapus',
 ];

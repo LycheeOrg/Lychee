@@ -54,7 +54,7 @@ return [
     'findings_confirm' => 'Scartare tutti i rilevamenti di :count foto? Verranno eliminati.',
     'findings_dismissed' => 'Rilevamenti scartati.',
     'findings_error' => 'Impossibile caricare o modificare i rilevamenti NSFW.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Elimina foto',
+    'delete_confirm' => 'Eliminare :count foto? Ogni foto viene eliminata da TUTTI gli album in cui si trova, non solo dall\'album mostrato qui. L\'operazione non può essere annullata.',
+    'delete' => 'Elimina',
 ];

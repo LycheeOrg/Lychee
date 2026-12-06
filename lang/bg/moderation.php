@@ -54,7 +54,7 @@ return [
     'findings_confirm' => 'Да се отхвърлят ли всички находки за :count снимка(и)? Те ще бъдат изтрити.',
     'findings_dismissed' => 'Находките са отхвърлени.',
     'findings_error' => 'NSFW находките не можаха да бъдат заредени или променени.',
-    'delete_confirm_header' => 'Delete photos',
-    'delete_confirm' => 'Delete :count photo(s)? Each photo is deleted from ALL the albums it is in, not only the album shown here. This cannot be undone.',
-    'delete' => 'Delete',
+    'delete_confirm_header' => 'Изтриване на снимки',
+    'delete_confirm' => 'Да се изтрият ли :count снимка(и)? Всяка снимка се изтрива от ВСИЧКИ албуми, в които се намира, а не само от показания тук албум. Това не може да бъде отменено.',
+    'delete' => 'Изтрий',
 ];
