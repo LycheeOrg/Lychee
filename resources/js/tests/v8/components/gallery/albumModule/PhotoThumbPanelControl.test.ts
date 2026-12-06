@@ -103,3 +103,69 @@ describe("PhotoThumbPanelControl tooltips", () => {
 		expect(tooltipsOf(wrapper, "mini:list")).toEqual(["gallery.layout.list"]);
 	});
 });
+
+describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129-18)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	function withCulling(hidesRejected: boolean) {
+		setup();
+		useLycheeStateStore().is_pro_enabled = true;
+		usePhotosStore().setPhotos(
+			[
+				{ id: "p", rating: null, colour_label: "red", cull_status: "picked" },
+				{ id: "x", rating: null, colour_label: null, cull_status: "rejected" },
+			] as unknown as App.Http.Resources.Models.PhotoResource[],
+			false,
+			1,
+			hidesRejected,
+		);
+	}
+
+	it("offers the colour toggles and the cull choice to curators on Pro", async () => {
+		withCulling(false);
+		const wrapper = mountControl();
+
+		const colours = wrapper.find('[aria-label="gallery.filter.by_colour"]').findAll("button");
+		expect(colours.map((b) => b.attributes("aria-label"))).toEqual([
+			"gallery.filter.colour_red",
+			"gallery.filter.colour_yellow",
+			"gallery.filter.colour_green",
+			"gallery.filter.colour_blue",
+			"gallery.filter.no_label",
+		]);
+		expect(tooltipsOf(wrapper, "lucide:check")).toEqual(["gallery.filter.picked"]);
+		expect(tooltipsOf(wrapper, "lucide:x")).toEqual(["gallery.filter.rejected"]);
+		expect(tooltipsOf(wrapper, "lucide:minus")).toEqual(["gallery.filter.unflagged"]);
+
+		await colours[0].trigger("click");
+		expect(usePhotosStore().colourFilter).toEqual(["red"]);
+		expect(wrapper.find('[aria-label="gallery.filter.colour_red"]').attributes("aria-pressed")).toBe("true");
+	});
+
+	it("hides them without Pro or when no photo carries a value", () => {
+		withCulling(false);
+		useLycheeStateStore().is_pro_enabled = false;
+		expect(mountControl().find('[aria-label="gallery.filter.by_colour"]').exists()).toBe(false);
+
+		setActivePinia(createPinia());
+		setup();
+		useLycheeStateStore().is_pro_enabled = true;
+		expect(mountControl().find('[aria-label="gallery.filter.by_cull"]').exists()).toBe(false);
+	});
+
+	it("shows the eye toggle only where rejects are hidden from everyone", async () => {
+		withCulling(false);
+		expect(mountControl().find('[aria-label="gallery.filter.show_rejected"]').exists()).toBe(false);
+
+		setActivePinia(createPinia());
+		withCulling(true);
+		const wrapper = mountControl();
+		const eye = wrapper.find('[aria-label="gallery.filter.show_rejected"]');
+		expect(eye.attributes("data-icon")).toBe("lucide:eye-off");
+
+		await eye.trigger("click");
+		expect(usePhotosStore().showRejected).toBe(true);
+	});
+});

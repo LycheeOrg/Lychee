@@ -15,6 +15,8 @@
 				:key="`tags_list_album${albumStore.modelAlbum.id}`"
 			/>
 		</Collapse>
+		<!-- Feature 129 (S-129-30): a filter matching nothing; the filter bar stays -->
+		<p v-if="isNothingMatching" class="py-8 text-center text-muted">{{ $t("gallery.filter.no_match") }}</p>
 		<PhotoGridVirtual
 			ref="gridRef"
 			:selected-photos="props.selectedPhotos"
@@ -45,12 +47,15 @@ import { Collapse } from "vue-collapsed";
 import PhotoThumbPanelControl from "@/v8/components/gallery/albumModule/PhotoThumbPanelControl.vue";
 import AlbumTagFilter from "@/v8/components/gallery/albumModule/AlbumTagFilter.vue";
 import PhotoGridVirtual from "@/v8/components/gallery/albumModule/Virtualized/PhotoGridVirtual.vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { usePhotosStore } from "@/stores/PhotosState";
 import type { DateScrubLayout } from "@/v8/utils/dateScrubber";
 
 const albumStore = useAlbumStore();
 const modalStore = useTogglablesStateStore();
+const photosStore = usePhotosStore();
 const { is_filters_visible } = storeToRefs(modalStore);
+const isNothingMatching = computed(() => photosStore.isFilterActive && photosStore.filteredPhotos.length === 0);
 
 const props = defineProps<{
 	header: string;

@@ -466,7 +466,7 @@ export function useDragAndSelect(
 		const config = photoLayoutConfig.value;
 		const { target, gap } = config === undefined || mode === "list" ? { target: 0, gap: 0 } : photoTargetAndGap(mode, config);
 
-		const ratingFilterActive = photosStore.photoRatingFilter !== null;
+		const ratingFilterActive = photosStore.isFilterActive;
 		const filteredPhotoIds = ratingFilterActive ? new Set(photosStore.filteredPhotos.map((p) => p.id)) : null;
 
 		// Also gated on `is_photo_timeline_enabled` — must match

@@ -38,6 +38,8 @@ export function useCulling() {
 		if (photoStore.photo !== undefined && ids.has(photoStore.photo.id)) {
 			Object.assign(photoStore.photo, values);
 		}
+		// A filter or hidden rejects may now leave the photo out (FR-129-18).
+		photosStore.relinkNeighbours();
 		AlbumService.clearCache(albumId.value);
 	}
 

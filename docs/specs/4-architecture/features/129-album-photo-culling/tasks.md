@@ -235,12 +235,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Notes:_ the culling rule, keys, context-menu entries and `canInteractPhoto` cases live in `resources/js/tests/v8/composables/photo/culling.test.ts` (8 cases), the tile fields in `adaptPhotoTile.test.ts`; full `vp test` 580/580. The `lang/*/{gallery,dialogs,sharing}.php` strings for I17–I19 land with this commit (T-129-35 stays open until I19 uses them all).
 
 ### I18 – v8 filters and show-rejected
-- [ ] T-129-33 – Filter bar (FR-129-11, FR-129-18, S-129-10, S-129-24, UI-129-01, UI-129-02, UI-129-07).  
+- [x] T-129-33 – Filter bar (FR-129-11, FR-129-18, S-129-10, S-129-24, UI-129-01, UI-129-02, UI-129-07).  
   _Intent:_ Vitest for `PhotosState` getters first (colour OR, cull choice, AND with rating, show-rejected rule, reset on album load, unmatched filter → empty list, neighbours linked over the filtered list, ⚑ and bucket counts, S-129-30); then `PhotoThumbPanelControl.vue` groups and eye toggle.  
   _Verification commands:_  
   - `vp test resources/js/tests/stores`  
   - `vp check --fix <changed paths>`  
-  - `vp run typecheck`
+  - `vp run typecheck`  
+  _Notes:_ `PhotosState` holds `colourFilter`, `cullFilter`, `hidesRejected` (set only by the album loader through `setPhotos`, so search, tags and the timeline never hide) and `showRejected`, all cleared by `reset()` on every album load. `isFilterActive` replaces `photoRatingFilter !== null` in `PhotoGridVirtual.vue` and `dragAndSelect.ts`, so bucket counts and empty buckets follow every filter. `relinkNeighbours()` links each photo to the nearest shown photo on each side (a hidden photo opened anyway leads back into the shown ones); filter setters, `setPhotos`/`appendPhotos`/`prependPhotos` and `useCulling` call it. The ⚑ count follows the culling rules, not the rating filter it belongs to. The store is shared with v7: a v7 curator in a `hidden_from_everyone` album does not see rejects either and has no toggle (v7 has no culling UI). Tests: `PhotosState.culling.test.ts` (17), `PhotoThumbPanelControl.test.ts` (+3); full `vp test` 600/600.
 
 ### I19 – v8 sharing, protection policy and album drawer
 - [ ] T-129-34 – Grant columns, guest grants, "Rejected photos" select (FR-129-07, FR-129-18, UI-129-06).  
