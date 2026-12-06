@@ -47,7 +47,6 @@ export function useLeftMenu(
 		use_admin_dashboard,
 		is_embed_enabled,
 		is_white_label_enabled,
-		is_face_recognition_enabled,
 	} = storeToRefs(lycheeStore);
 	const openLycheeAbout = ref(false);
 	const logsEnabled = ref(true);
@@ -92,12 +91,6 @@ export function useLeftMenu(
 				icon: "pi pi-tags",
 				access: user.value?.id !== null,
 				route: "/tags",
-			},
-			{
-				label: "people.title",
-				icon: "pi pi-users",
-				access: (is_face_recognition_enabled.value ?? false) && user.value?.id !== null,
-				route: "/people",
 			},
 			{
 				label: "gallery.favourites",
@@ -219,12 +212,6 @@ export function useLeftMenu(
 									icon: "timer",
 									route: "/admin/maintenance",
 									access: rights.value.settings.can_edit ?? false,
-								},
-								{
-									label: "maintenance.face_quality.title",
-									icon: "pi pi-face-smile",
-									route: "/admin/maintenance/faces",
-									access: (rights.value.settings.can_edit ?? false) && (is_face_recognition_enabled.value ?? false),
 								},
 								{
 									label: "left-menu.logs",

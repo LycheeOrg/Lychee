@@ -23,6 +23,7 @@ vi.mock("@/composables/useGlobalRights", () => ({
 }));
 
 import { useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/composables/contextMenus/contextMenu";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 
 type ThumbAlbum = App.Http.Resources.Models.ThumbAlbumResource;
 
@@ -78,5 +79,15 @@ describe("single-album context menu (v7)", () => {
 		const labels = menuFor([album("a1", true), album("a2", true)]).map((item) => item.label);
 		expect(labels).not.toContain("gallery.menus.open_in_new_tab");
 		expect(labels[0]).toBe("gallery.menus.merge_all");
+	});
+});
+
+describe("face recognition (v7)", () => {
+	it("offers no face scan on an album, even with face recognition enabled", () => {
+		useLycheeStateStore().is_face_recognition_enabled = true;
+
+		const labels = menuFor([album("a1", true)]).map((item) => item.label);
+
+		expect(labels).not.toContain("gallery.menus.scan_faces");
 	});
 });

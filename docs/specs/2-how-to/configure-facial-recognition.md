@@ -7,7 +7,7 @@
 
 ## Overview
 
-Lychee's facial recognition feature is powered by a sidecar Python service ([`lychee-facial-recognition`](https://github.com/LycheeOrg/Lychee-Facial-Recognition)). When enabled, Lychee detects faces in photos, clusters them, groups them into Person profiles, and lets users claim their own profile. This guide covers:
+Lychee's facial recognition feature is powered by a sidecar Python service ([`lychee-facial-recognition`](https://github.com/LycheeOrg/Lychee-Facial-Recognition)). When enabled, Lychee detects faces in photos, clusters them, groups them into Person profiles, and lets users claim their own profile. All People and face screens are part of the v8 interface; the legacy v7 interface has none of them. This guide covers:
 
 1. [Prerequisites](#prerequisites)
 2. [Docker Compose setup](#docker-compose-setup)
@@ -284,7 +284,7 @@ After starting the facial recognition service (Docker or bare-metal), enable the
 | `ai_vision_face_person_is_searchable_default` | `On` | Default `is_searchable` flag for new Person records |
 | `ai_vision_face_allow_user_claim` | `On` | Allow non-admin users to claim a Person |
 | `ai_vision_face_overlay_enabled` | `On` | Show face bounding-box overlays in the UI |
-| `ai_vision_face_overlay_default_visibility` | `visible` | Default overlay state when opening a photo (`visible` or `hidden`; toggle with `P` key) |
+| `ai_vision_face_overlay_default_visibility` | `visible` | Default overlay state when opening a photo (`visible` or `hidden`; toggle with `Shift+F`; overlays show in the v8 interface only) |
 | `ai_vision_face_recognition_warning` | `On` | Show legal warning on Face Clusters and Face Maintenance pages |
 
 These settings are only visible on Supporter Edition instances.

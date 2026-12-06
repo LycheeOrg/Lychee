@@ -163,7 +163,6 @@ import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import { useLtRorRtL } from "@/utils/Helpers";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import { usePhotoStore } from "@/stores/PhotoState";
-import { usePhotoNsfwDetectionsStore } from "@/stores/PhotoNsfwDetectionsState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useUserStore } from "@/stores/UserState";
 import { useSearchStore } from "@/stores/SearchState";
@@ -188,7 +187,6 @@ const props = defineProps<{
 const albumStore = useAlbumStore();
 const albumsStore = useAlbumsStore();
 const photoStore = usePhotoStore();
-const nsfwDetectionsStore = usePhotoNsfwDetectionsStore();
 const photosStore = usePhotosStore();
 const userStore = useUserStore();
 const searchStore = useSearchStore();
@@ -419,7 +417,6 @@ const photoCallbacks = {
 		is_download_photo_visible.value = true;
 	},
 	toggleApplyRenamer: toggleApplyRenamer,
-	toggleScanFaces: () => {},
 	toggleApprove: () => {
 		ModerationService.approve(selectedPhotosIds.value).then(() => {
 			selectedPhotosIds.value.forEach((photoId) => {
@@ -444,7 +441,6 @@ const albumCallbacks = {
 	},
 	togglePin: () => {},
 	toggleApplyRenamer: toggleApplyRenamer,
-	toggleScanFaces: () => {},
 };
 
 const album = computed(() => albumStore.album);
@@ -500,14 +496,7 @@ function goBack() {
 }
 
 // Album operations
-onKeyStroke("h", () => {
-	if (shouldIgnoreKeystroke()) return;
-	if (photoStore.isLoaded && lycheeStore.is_nsfw_classifier_enabled) {
-		lycheeStore.cycleNsfwOverlayMode(nsfwDetectionsStore.get(photoStore.photo?.id ?? "").detections);
-	} else {
-		are_nsfw_visible.value = !are_nsfw_visible.value;
-	}
-});
+onKeyStroke("h", () => !shouldIgnoreKeystroke() && (are_nsfw_visible.value = !are_nsfw_visible.value));
 onKeyStroke("f", () => !shouldIgnoreKeystroke() && !photoStore.isLoaded && togglableStore.toggleFullScreen());
 
 // Photo operations (note that the arrow keys are flipped for RTL languages)
