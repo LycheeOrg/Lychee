@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { shallowMount } from "@vue/test-utils";
 import PersonCard from "@/v8/components/gallery/PersonCard.vue";
 
-vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key, getActiveLanguage: () => "en" }));
+vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key, trans_choice: (key: string) => key, getActiveLanguage: () => "en" }));
 
 function mountCard(fields: Partial<App.Http.Resources.Models.PersonResource>) {
 	const person = { id: "alice", name: "Alice", photo_count: 3, is_searchable: true, birthdate: null, current_age: null, ...fields };

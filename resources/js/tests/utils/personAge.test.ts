@@ -13,10 +13,17 @@ const english: Record<string, string> = {
 	"people.age.approximate": "~:years",
 	"people.age.under_one": "< 1",
 };
+function replace(text: string, replacements: Record<string, string>): string {
+	return Object.entries(replacements).reduce((result, [name, value]) => result.replace(`:${name}`, value), text);
+}
 vi.mock("laravel-vue-i18n", () => ({
 	getActiveLanguage: () => "en",
-	trans: (key: string, replacements: Record<string, string> = {}) =>
-		Object.entries(replacements).reduce((text, [name, value]) => text.replace(`:${name}`, value), english[key] ?? key),
+	trans: (key: string, replacements: Record<string, string> = {}) => replace(english[key] ?? key, replacements),
+	// Two-form rule (one, other), as for English: a single form serves every count.
+	trans_choice: (key: string, count: number, replacements: Record<string, string> = {}) => {
+		const forms = (english[key] ?? key).split("|");
+		return replace(forms[count === 1 ? 0 : forms.length - 1], replacements);
+	},
 }));
 
 function age(years: number, months: number | null, is_approximate: boolean): App.Http.Resources.Models.PersonAgeResource {
@@ -31,6 +38,16 @@ describe("formatPersonAge (FR-128-16, Q-128-04 A)", () => {
 	it("writes months under one year", () => {
 		expect(formatPersonAge(age(0, 7, false))).toBe("7 mo");
 		expect(formatPersonAge(age(0, 0, false))).toBe("0 mo");
+	});
+
+	it("lets the language pick the plural form of the months", () => {
+		english["people.age.months"] = ":count mes|:count meses";
+		try {
+			expect(formatPersonAge(age(0, 1, false))).toBe("1 mes");
+			expect(formatPersonAge(age(0, 7, false))).toBe("7 meses");
+		} finally {
+			english["people.age.months"] = ":count mo";
+		}
 	});
 
 	it("marks a year-only age as approximate", () => {

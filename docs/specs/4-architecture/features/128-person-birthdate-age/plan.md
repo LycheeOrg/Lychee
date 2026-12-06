@@ -110,8 +110,8 @@ Notes:
 
 ## Follow-ups / Backlog
 - v7 support if asked later (N7).
-- Translations of the new keys in the 21 non-English locales.
 
 ## Intent Log
 - 2026-12-06: owner request (birthdate per person, four settings). Q-128-01 … 06 logged and answered "A B A A (ABC) A". Spec, ADR-128-01, plan, tasks written; implementation follows test-first.
 - 2026-12-06: implemented T-128-01 … 15, each test class red before its code. Migrations run on the dev DB (down/up checked). Commands: `php8.4 artisan test --filter=<Class>` (one at a time), `vp test run <files>`, `php artisan typescript:transform` then `vp check --fix resources/js/lychee.d.ts`, `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --path-mode=intersection <changed PHP files>` (never lang files), `make phpstan`, `vp run typecheck`.
+- 2026-12-06: owner "translate the added lines": the 21 Feature 128 strings translated in the 23 non-English locales (one script over the lines still holding the English text). `people.age.months` now goes through `trans_choice`, so Spanish, Italian, Portuguese and Arabic give plural forms; the other languages use a form valid for every count (`mois`, `мес.`, `Mon.` …). Lychee's Czech code `cz` has no plural rule in laravel-vue-i18n, so Czech uses the abbreviation `měs.`.

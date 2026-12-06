@@ -37,7 +37,7 @@ A Person (AI Vision, Feature 030) has a name, an optional linked user and a sear
 | `ai_vision_face_birthdate_display_enabled` | AI Vision | boolean | `0` | Show people's birthdates to logged-in users. Admins and the person's linked user always see them. |
 | `ai_vision_face_age_display_enabled` | AI Vision | boolean | `1` | Show people's ages (on their faces, their photos and their card) to logged-in users. Admins and the person's linked user always see them. |
 
-Both: `required_keys` `ai_vision_enabled,ai_vision_face_enabled`, `level` 0, not expert, not secret, English description and details in `lang/*/all_settings.php` (other locales get the English text).
+Both: `required_keys` `ai_vision_enabled,ai_vision_face_enabled`, `level` 0, not expert, not secret, description and details in `lang/*/all_settings.php`, translated in every locale.
 
 ## Functional Requirements
 
@@ -58,7 +58,7 @@ Both: `required_keys` `ai_vision_enabled,ai_vision_face_enabled`, `level` 0, not
 | FR-128-13 | v8 person page (`PersonDetail.vue`): under the counts, `🎂 <birthdate> (<current age>)` when `birthdate` is set (full date in the viewer's locale, `1990` for year only); only `(<current age>)` when the birthdate is hidden but the age is not. When `can_edit_birthdate`, a ✎ button (or "Add birthdate" when none is set) opens the birthdate dialog (UI-128-03). Each photo tile with an entry in `person_ages` shows an age badge in its bottom-left corner. | See UI-128-01 … 03, UI-128-06. | Dialog: year-only switch; year field (1000 … current year) or date field (not after today); Save disabled while invalid. | Server error: toast with its message; the page keeps the previous values. | None. | Q-128-05 A, B |
 | FR-128-14 | v8 People cards (`PersonCard.vue`): a line `🎂 <birthdate> · <current age>` (or the part that is set) under the name when `birthdate` or `current_age` is set. | See UI-128-07. | – | – | None. | Q-128-05 C |
 | FR-128-15 | v8 face overlay (`FaceOverlay.vue`): label `Name, <age>` when `person_age` is set, else `Name` as today; a long name is truncated, never the age, and the full label is the tooltip. Photo details drawer face list (`PhotoDetails.vue`): the age on a line of its own under the name. | See UI-128-04, UI-128-05. | – | – | None. | Q-128-05 A |
-| FR-128-16 | Age text (one client helper, `formatPersonAge()`): `is_approximate` → `~N`, or `< 1` when `years` is 0; exact with `years` 0 and `months` set → `N mo` (`people.age.months`); else `N`. | `34`, `7 mo`, `~34`, `< 1`. | – | – | None. | Q-128-04 A |
+| FR-128-16 | Age text (one client helper, `formatPersonAge()`): `is_approximate` → `~N`, or `< 1` when `years` is 0; exact with `years` 0 and `months` set → `N mo` (`people.age.months` through `trans_choice`, so a language can give plural forms); else `N`. | `34`, `7 mo`, `~34`, `< 1`. | – | – | None. | Q-128-04 A |
 
 ## Non-Functional Requirements
 

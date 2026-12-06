@@ -4,7 +4,7 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { getActiveLanguage, trans } from "laravel-vue-i18n";
+import { getActiveLanguage, trans, trans_choice } from "laravel-vue-i18n";
 
 type PersonAge = App.Http.Resources.Models.PersonAgeResource;
 
@@ -16,7 +16,8 @@ export function formatPersonAge(age: PersonAge): string {
 		return age.years === 0 ? trans("people.age.under_one") : trans("people.age.approximate", { years: String(age.years) });
 	}
 	if (age.years === 0 && age.months !== null) {
-		return trans("people.age.months", { count: String(age.months) });
+		// Plural forms per language (`:count mes|:count meses`); English has one form for every count.
+		return trans_choice("people.age.months", age.months, { count: String(age.months) });
 	}
 	return String(age.years);
 }

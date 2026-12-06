@@ -71,5 +71,5 @@ _Last updated: 2026-12-06_
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp check --fix <files>`, `vp run typecheck`
 
 ## Notes / TODOs
-- Non-English locales get the English text for the new keys (follow-up in plan).
-- `ConfigTranslationKeysTest` fails on the shared test DB because of a config migrated from the `fix/profile` branch (`moderation_skip_delete_confirmation`); green on a fresh SQLite file.
+- New keys translated in every locale (2026-12-06).
+- `ConfigTranslationKeysTest` green since the master merge (054aa1f7d) brought `moderation_skip_delete_confirmation`.
