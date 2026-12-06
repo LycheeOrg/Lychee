@@ -11,6 +11,15 @@
 		<div class="flex items-center gap-2 justify-center">
 			<span class="text-lg truncate font-semibold text-default">{{ person.name }}</span>
 		</div>
+		<!-- Birthdate and current age (Feature 128, FR-128-14) -->
+		<div
+			v-if="birthdateText !== ''"
+			data-testid="person-card-birthdate"
+			class="text-xs text-muted flex items-center gap-1 justify-center max-w-full"
+		>
+			<UIcon v-if="person.birthdate !== null" name="lucide:cake" class="shrink-0" />
+			<span class="truncate">{{ birthdateText }}</span>
+		</div>
 		<div class="flex gap-2 items-center justify-center">
 			<div class="text-sm text-muted">{{ person.photo_count }} {{ $t("people.photos_label") }}</div>
 			<UBadge v-if="!person.is_searchable" color="neutral" variant="soft" class="text-xs">{{ $t("people.not_searchable") }}</UBadge>
@@ -19,9 +28,25 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from "vue";
+import { formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { intlLocale } from "@/utils/intlLocale";
+
+const props = defineProps<{
 	person: App.Http.Resources.Models.PersonResource;
 }>();
+
+// "<birthdate> · <age>", or the part the viewer may see.
+const birthdateText = computed(() => {
+	const parts: string[] = [];
+	if (props.person.birthdate) {
+		parts.push(formatBirthdate(props.person.birthdate, intlLocale(), "short"));
+	}
+	if (props.person.current_age) {
+		parts.push(formatPersonAge(props.person.current_age));
+	}
+	return parts.join(" · ");
+});
 
 const emit = defineEmits<{
 	contextmenu: [event: MouseEvent];

@@ -21,12 +21,17 @@
 				@click.stop="handleClick(face)"
 			>
 				<div
-					class="absolute top-full left-0 mt-0.5 px-1.5 py-0.5 text-xs rounded whitespace-nowrap max-w-32 truncate"
+					class="absolute top-full left-0 mt-0.5 px-1.5 py-0.5 text-xs rounded whitespace-nowrap max-w-32 flex"
 					:class="
 						ctrlHeld && !isTouchDev ? 'bg-red-600 text-white' : face.person_id ? 'bg-primary-500 text-white' : 'bg-yellow-500 text-black'
 					"
+					:title="ctrlHeld && !isTouchDev ? undefined : labelOf(face)"
 				>
-					{{ ctrlHeld && !isTouchDev ? $t("people.dismiss") : faceLabel(face) }}
+					<template v-if="ctrlHeld && !isTouchDev">{{ $t("people.dismiss") }}</template>
+					<template v-else>
+						<span class="truncate">{{ face.person_name ?? "Unknown" }}</span>
+						<span v-if="face.person_age" class="shrink-0">{{ ", " + formatPersonAge(face.person_age) }}</span>
+					</template>
 				</div>
 			</div>
 		</template>
@@ -49,6 +54,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
+import { faceLabel, formatPersonAge } from "@/utils/personAge";
 
 const props = defineProps<{
 	faces: App.Http.Resources.Models.FaceResource[];
@@ -109,8 +115,9 @@ onUnmounted(() => {
 
 const visibleFaces = computed(() => props.faces.filter((f) => !f.is_dismissed));
 
-function faceLabel(face: App.Http.Resources.Models.FaceResource): string {
-	return face.person_name ?? "Unknown";
+// Full label with the age (Feature 128, FR-128-15), shown as a tooltip when the name is truncated.
+function labelOf(face: App.Http.Resources.Models.FaceResource): string {
+	return faceLabel(face.person_name ?? "Unknown", face.person_age);
 }
 
 function handleClick(face: App.Http.Resources.Models.FaceResource) {

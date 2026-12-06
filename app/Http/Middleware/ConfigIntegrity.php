@@ -137,6 +137,9 @@ class ConfigIntegrity
 		'auto_resize_original_max_short_edge',
 		'auto_resize_original_update_checksum',
 		'auto_resize_original_existing_enabled',
+		// Feature 128: birthdates and ages of people
+		'ai_vision_face_birthdate_display_enabled',
+		'ai_vision_face_age_display_enabled',
 	];
 
 	public const PRO_FIELDS = [

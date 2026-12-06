@@ -29,10 +29,12 @@ class FaceResource extends Data
 	public ?int $cluster_label;
 	public ?string $crop_url;
 	public ?string $person_name;
+	/** Age of the person on the photo's taken date, when visible to the viewer (Feature 128, FR-128-08). */
+	public ?PersonAgeResource $person_age;
 	/** @var FaceSuggestionResource[] */
 	public array $suggestions = [];
 
-	public function __construct(Face $face)
+	public function __construct(Face $face, ?PersonAgeResource $person_age = null)
 	{
 		$this->id = $face->id;
 		$this->photo_id = $face->photo_id;
@@ -47,6 +49,7 @@ class FaceResource extends Data
 		$this->cluster_label = $face->cluster_label;
 		$this->crop_url = $face->crop_url;
 		$this->person_name = $face->person?->name;
+		$this->person_age = $person_age;
 		// $this->suggestions = $face->suggestions
 		// 	->map(fn (FaceSuggestion $s) => new FaceSuggestionResource($s))
 		// 	->values()

@@ -268,6 +268,9 @@
 					<span class="text-xs text-muted text-center max-w-14 truncate">
 						{{ face.person_name ?? "???" }}
 					</span>
+					<span v-if="face.person_age" class="text-xs text-muted text-center">
+						{{ formatPersonAge(face.person_age) }}
+					</span>
 				</div>
 			</div>
 		</div>
@@ -286,6 +289,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import LinksInclude from "@/v8/components/gallery/photoModule/LinksInclude.vue";
 import PhotoModerationHistory from "@/v8/components/gallery/photoModule/PhotoModerationHistory.vue";
 import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
+import { formatPersonAge } from "@/utils/personAge";
 import { storeToRefs } from "pinia";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useRouter } from "vue-router";

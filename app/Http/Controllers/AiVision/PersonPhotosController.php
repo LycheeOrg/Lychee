@@ -8,9 +8,11 @@
 
 namespace App\Http\Controllers\AiVision;
 
+use App\Actions\Person\PersonalDataVisibility;
 use App\Http\Requests\Person\ShowPersonRequest;
-use App\Http\Resources\Collections\PaginatedPhotosResource;
+use App\Http\Resources\Collections\PaginatedPersonPhotosResource;
 use App\Models\Photo;
+use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
 use Illuminate\Routing\Controller;
@@ -31,11 +33,15 @@ class PersonPhotosController extends Controller
 	 * (non-searchable persons are only visible to their linked user and admins).
 	 * The photos are then restricted to those the current user may search,
 	 * exactly like any other cross-album photo listing.
+	 * Each dated photo carries the person's age on it, when the viewer may see it (Feature 128, FR-128-09).
 	 *
-	 * @return PaginatedPhotosResource
+	 * @return PaginatedPersonPhotosResource
 	 */
-	public function index(ShowPersonRequest $request, PhotoQueryPolicy $photo_query_policy): PaginatedPhotosResource
+	public function index(ShowPersonRequest $request, PhotoQueryPolicy $photo_query_policy, PersonalDataVisibility $visibility): PaginatedPersonPhotosResource
 	{
+		/** @var User|null $user */
+		$user = Auth::user();
+
 		$person_photo_ids = DB::table('faces')
 			->select('faces.photo_id')
 			->where('faces.person_id', '=', $request->person->id);
@@ -44,7 +50,7 @@ class PersonPhotosController extends Controller
 		// several albums is not listed several times.
 		$searchable_photo_ids = $photo_query_policy->applySearchabilityFilter(
 			query: Photo::query()->select('photos.id'),
-			user: Auth::user(),
+			user: $user,
 			unlocked_album_ids: AlbumPolicy::getUnlockedAlbumIDs(),
 		);
 
@@ -55,10 +61,10 @@ class PersonPhotosController extends Controller
 			->orderBy('photos.taken_at', 'desc')
 			->paginate(50);
 
-		return new PaginatedPhotosResource(
+		return new PaginatedPersonPhotosResource(
 			paginated_photos: $paginated,
-			album_id: null,
-			photo_timeline: null
+			person: $request->person,
+			can_see_age: $visibility->canSeeAge($user, $request->person),
 		);
 	}
 }

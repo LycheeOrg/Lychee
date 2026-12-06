@@ -53,6 +53,7 @@ class AiVisionPolicy extends BasePolicy
 	public const CAN_CLAIM_PERSON = 'canClaimPerson';
 	public const CAN_MERGE_PERSONS = 'canMergePersons';
 	public const CAN_CHANGE_PERSON_SEARCHABILITY = 'canChangePersonSearchability';
+	public const CAN_EDIT_PERSON_BIRTHDATE = 'canEditPersonBirthdate';
 
 	/**
 	 * Perform pre-authorization checks.
@@ -193,5 +194,15 @@ class AiVisionPolicy extends BasePolicy
 	public function canChangePersonSearchability(?User $user, Person $person): bool
 	{
 		return $this->isLinkedUser($user, $person);
+	}
+
+	/**
+	 * Change the birthdate of a Person and its two hide switches (Feature 128, FR-128-04, ADR-128-01).
+	 * Only the person's linked user or admin (via before()); the linked user wherever they may open
+	 * their own Person (canShowPerson), so not in restricted mode.
+	 */
+	public function canEditPersonBirthdate(?User $user, Person $person): bool
+	{
+		return $this->isLinkedUser($user, $person) && $this->getMode() !== FacePermissionMode::RESTRICTED;
 	}
 }

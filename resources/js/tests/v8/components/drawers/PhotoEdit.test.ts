@@ -1,0 +1,186 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { shallowMount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import { CalendarDateTime, resetLocalTimeZone, setLocalTimeZone } from "@internationalized/date";
+import PhotoService from "@/services/photo-service";
+import { usePhotoStore } from "@/stores/PhotoState";
+import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
+import PhotoEdit from "@/v8/components/drawers/PhotoEdit.vue";
+
+vi.mock("@/services/photo-service", () => ({ default: { update: vi.fn(() => new Promise(() => {})) } }));
+vi.mock("@/services/tags-service", () => ({ default: { clearCache: vi.fn() } }));
+vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } }));
+vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
+vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key, getActiveLanguage: () => "en" }));
+vi.mock("vue-router", () => ({ useRouter: () => ({}) }));
+vi.mock("@/composables/photo/photoRoute", () => ({ usePhotoRoute: () => ({ getParentId: () => "album1" }) }));
+
+const modal = { props: ["open"], template: '<div v-if="open"><slot name="body" /></div>' };
+
+function photo(
+	fields: { id?: string; created_at?: string; taken_at?: string | null; taken_at_orig_tz?: string | null; is_taken_at_modified?: boolean } = {},
+) {
+	return {
+		id: fields.id ?? "p1",
+		title: "Kyoto",
+		description: null,
+		tags: [],
+		license: "none",
+		created_at: fields.created_at ?? "2024-03-12T10:20:30+01:00",
+		taken_at: fields.taken_at === undefined ? "2023-07-01T08:09:10-05:00" : fields.taken_at,
+		taken_at_orig_tz: fields.taken_at_orig_tz ?? null,
+		precomputed: { is_taken_at_modified: fields.is_taken_at_modified ?? true, is_360: false, is_video: false },
+	} as unknown as App.Http.Resources.Models.PhotoResource;
+}
+
+function mountEdit(loaded: App.Http.Resources.Models.PhotoResource) {
+	usePhotoStore().photo = loaded;
+	return shallowMount(PhotoEdit, {
+		props: { isEditOpen: true },
+		global: { mocks: { $t: (key: string) => key }, stubs: { Modal: modal, UModal: modal }, renderStubDefaultSlot: true },
+	});
+}
+
+function pickers(wrapper: ReturnType<typeof mountEdit>) {
+	const [upload, taken] = wrapper.findAllComponents(InputDatePicker);
+	return { upload, taken };
+}
+
+function save(wrapper: ReturnType<typeof mountEdit>) {
+	wrapper
+		.findAllComponents({ name: "Button" })
+		.find((button) => button.text() === "dialogs.button.save")
+		?.vm.$emit("click");
+}
+
+describe("v8 PhotoEdit dates", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("shows the upload and taken dates, to the second, without their offsets", async () => {
+		const wrapper = mountEdit(photo());
+		await wrapper.vm.$nextTick();
+		const { upload, taken } = pickers(wrapper);
+
+		expect(upload.props("modelValue")?.toString()).toBe("2024-03-12T10:20:30");
+		expect(upload.props("granularity")).toBe("second");
+		expect(taken.props("modelValue")?.toString()).toBe("2023-07-01T08:09:10");
+		expect(taken.props("granularity")).toBe("second");
+		expect(taken.props("disabled")).toBe(false);
+	});
+
+	it("sends the picked dates with their offsets", () => {
+		const wrapper = mountEdit(photo());
+		const { upload, taken } = pickers(wrapper);
+
+		upload.vm.$emit("update:modelValue", new CalendarDateTime(2024, 3, 13, 11, 0, 0));
+		taken.vm.$emit("update:modelValue", new CalendarDateTime(2023, 7, 2, 8, 9, 10));
+		save(wrapper);
+
+		expect(PhotoService.update).toHaveBeenCalledWith(
+			"p1",
+			"album1",
+			expect.objectContaining({ upload_date: "2024-03-13T11:00:00+01:00", taken_at: "2023-07-02T08:09:10-05:00" }),
+		);
+	});
+
+	it("does not save without an upload date, and marks the field", async () => {
+		const wrapper = mountEdit(photo());
+
+		pickers(wrapper).upload.vm.$emit("update:modelValue", undefined);
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(PhotoService.update).not.toHaveBeenCalled();
+		expect(pickers(wrapper).upload.props("color")).toBe("error");
+	});
+
+	it("disables the taken date while it is not modified, and sends none", () => {
+		const wrapper = mountEdit(photo({ is_taken_at_modified: false }));
+
+		expect(pickers(wrapper).taken.props("disabled")).toBe(true);
+		save(wrapper);
+		expect(PhotoService.update).toHaveBeenCalledWith("p1", "album1", expect.objectContaining({ taken_at: null }));
+	});
+
+	it("leaves the taken date empty for a photo without one", async () => {
+		const wrapper = mountEdit(photo({ taken_at: null }));
+		await wrapper.vm.$nextTick();
+		const { taken } = pickers(wrapper);
+
+		expect(taken.props("modelValue")).toBeUndefined();
+	});
+
+	describe("v3 tile dates (raw UTC column values)", () => {
+		beforeEach(() => {
+			setLocalTimeZone("Europe/Paris");
+		});
+
+		afterEach(() => {
+			resetLocalTimeZone();
+		});
+
+		function v3Photo(fields: { id?: string; created_at?: string; taken_at_orig_tz?: string } = {}) {
+			return photo({
+				id: fields.id,
+				created_at: fields.created_at ?? "2024-03-12 10:20:30.000000",
+				taken_at: "2023-07-01 13:09:10",
+				taken_at_orig_tz: fields.taken_at_orig_tz ?? "America/Chicago",
+			});
+		}
+
+		it("shows the upload date in the viewer's zone and the taken date in the photo's zone", async () => {
+			const wrapper = mountEdit(v3Photo());
+			await wrapper.vm.$nextTick();
+			const { upload, taken } = pickers(wrapper);
+
+			expect(upload.props("modelValue")?.toString()).toBe("2024-03-12T11:20:30");
+			expect(taken.props("modelValue")?.toString()).toBe("2023-07-01T08:09:10");
+		});
+
+		it("sends the same instants back, with the offsets of those zones", () => {
+			const wrapper = mountEdit(v3Photo());
+
+			save(wrapper);
+
+			expect(PhotoService.update).toHaveBeenCalledWith(
+				"p1",
+				"album1",
+				expect.objectContaining({ upload_date: "2024-03-12T11:20:30+01:00", taken_at: "2023-07-01T08:09:10-05:00" }),
+			);
+		});
+
+		it("keeps the taken date in UTC when the browser does not know the photo's zone", async () => {
+			const wrapper = mountEdit(v3Photo({ taken_at_orig_tz: "Not/AZone" }));
+			await wrapper.vm.$nextTick();
+
+			expect(pickers(wrapper).taken.props("modelValue")?.toString()).toBe("2023-07-01T13:09:10");
+			save(wrapper);
+			expect(PhotoService.update).toHaveBeenCalledWith("p1", "album1", expect.objectContaining({ taken_at: "2023-07-01T13:09:10+00:00" }));
+		});
+
+		it("does not keep the previous photo's upload date when the next one cannot be read", async () => {
+			const wrapper = mountEdit(v3Photo());
+			await wrapper.vm.$nextTick();
+
+			usePhotoStore().photo = v3Photo({ id: "p2", created_at: "not a date" });
+			await wrapper.vm.$nextTick();
+			save(wrapper);
+
+			expect(pickers(wrapper).upload.props("modelValue")).toBeUndefined();
+			expect(PhotoService.update).not.toHaveBeenCalled();
+		});
+	});
+});
