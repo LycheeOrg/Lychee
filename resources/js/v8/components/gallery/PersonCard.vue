@@ -12,7 +12,11 @@
 			<span class="text-lg truncate font-semibold text-default">{{ person.name }}</span>
 		</div>
 		<!-- Birthdate and current age (Feature 128, FR-128-14) -->
-		<div v-if="birthdateText !== ''" data-testid="person-card-birthdate" class="text-xs text-muted flex items-center gap-1 justify-center max-w-full">
+		<div
+			v-if="birthdateText !== ''"
+			data-testid="person-card-birthdate"
+			class="text-xs text-muted flex items-center gap-1 justify-center max-w-full"
+		>
 			<UIcon v-if="person.birthdate !== null" name="lucide:cake" class="shrink-0" />
 			<span class="truncate">{{ birthdateText }}</span>
 		</div>

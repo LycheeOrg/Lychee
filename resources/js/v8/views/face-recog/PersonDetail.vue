@@ -191,7 +191,12 @@
 		</template>
 
 		<PersonDeleteDialog v-if="person" v-model:open="deletePersonVisible" :person="person" @deleted="router.push({ name: 'people' })" />
-		<PersonBirthdateDialog v-if="person && person.can_edit_birthdate" v-model:open="isBirthdateDialogOpen" :person="person" @saved="onBirthdateSaved" />
+		<PersonBirthdateDialog
+			v-if="person && person.can_edit_birthdate"
+			v-model:open="isBirthdateDialogOpen"
+			:person="person"
+			@saved="onBirthdateSaved"
+		/>
 		<MergePersonModal v-if="person && isMergeModalOpen" v-model:visible="isMergeModalOpen" :source-person="person" @merged="onMerged" />
 		<RemovePhotoFromPersonDialog
 			v-if="person && photoToRemove"

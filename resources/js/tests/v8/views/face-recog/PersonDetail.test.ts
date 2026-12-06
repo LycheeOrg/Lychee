@@ -113,7 +113,9 @@ describe("v8 PersonDetail", () => {
 	});
 
 	it("shows the age alone when the birthdate is hidden", async () => {
-		vi.mocked(PeopleService.getPerson).mockResolvedValueOnce(personWith({ current_age: { years: 8, months: null, is_approximate: false } }) as never);
+		vi.mocked(PeopleService.getPerson).mockResolvedValueOnce(
+			personWith({ current_age: { years: 8, months: null, is_approximate: false } }) as never,
+		);
 		const wrapper = mountPerson("alice");
 		await flushPromises();
 
