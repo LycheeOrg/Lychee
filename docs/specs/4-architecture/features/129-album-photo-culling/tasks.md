@@ -253,12 +253,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Notes:_ `resources/js/v8/composables/sharing/highlightCullGrants.ts` holds the row rule (Edit shows both ticked and locked without changing the stored values, giving either needs the sharer's edit right, `grants_cull` offered and sent on Pro only) for `ShareLine.vue`, `AlbumCreateShareDialog.vue` and `BulkSharingModal.vue`; the headers of `AlbumShare.vue` and `Sharing.vue` gain the columns (`AlbumShare.vue` also gains the Move header it lacked, so its columns line up with `ShareLine`). Guest grants in `AlbumVisibility.vue` (cull on Pro only). The drawer's "Default (value)" label needs the instance value while the album overrides it: added `EditableBaseAlbumResource.rejected_photos_visibility_default` (spec FR-129-18 and DO-129-06 updated, test in `RejectedPhotosVisibilitySettingTest`). Saving the setting updates `PhotosState.hidesRejected` without a reload. Tests: `highlightCullGrants.test.ts` (4), `AlbumProperties.test.ts` v8 (+3); full `vp test` 607/607; `make phpstan` and `php8.4 vendor/bin/phpstan` clean. Manual browser check not run in this session (no Pro instance at hand).
 
 ### I20 – Translations
-- [ ] T-129-35 – New strings in every locale.  
+- [x] T-129-35 – New strings in every locale.  
   _Intent:_ Keys in `lang/en` (gallery, dialogs.keybindings, sharing, album properties, settings for `rejected_photos_visibility`), English copies in every other locale; remove `photos_star_visibility` strings.  
   _Verification commands:_  
   - `php artisan test --filter=LangTest`  
   - `php artisan test --filter=ConfigTranslationKeysTest`  
-  _Notes:_ never pass `lang/` files to php-cs-fixer.
+  _Notes:_ never pass `lang/` files to php-cs-fixer. Strings landed with I17 (gallery, dialogs, sharing) and earlier increments (`all_settings`); every locale holds them (24/24), `photos_star_visibility` is gone from the tracked files (the git-ignored `lang/php_*.json` are rebuilt by the i18n plugin). All 205 lang-key literals of the frontend files changed by this feature resolve in English. `LangTest` 2/2, `ConfigTranslationKeysTest` 8/8.
 
 ### I21 – Documentation and gates
 - [ ] T-129-36 – Knowledge map, roadmap, drift gate.  
