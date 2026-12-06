@@ -63,7 +63,10 @@ _Last updated: 2026-12-06_
   _Intent:_ `MagicLinkTokenTest` and `MagicLinkSignerTest` red first; `MagicLinkToken` packs `J` user id, `J` expiry and the raw MAC into 48 bytes, base64url without padding (64 characters); the signer compares raw MACs.  
   _Verification commands:_ `php artisan test --filter=MagicLinkTokenTest`, `--filter=MagicLinkSignerTest`, `--filter=MagicLinkLoginMiddlewareTest`, `--filter=MagicLinkRequestTest`, `make phpstan`.
 
+- [x] T-130-15 – Translations (FR-130-03, FR-130-06, FR-130-11).  
+  _Intent:_ the 14 strings in the 23 other locales, register matched to each locale (formal in de, es, nl, pt, fr), `min` abbreviation where the noun inflects by count (bg, cz, pl, ru, sk); `magic_link_enabled` details no longer mention shared addresses (en and migration). In `fr` the `details` section comes first, so the strings are set by section, which also fixed the swapped `fr` entries.  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `--filter=ConfigTranslationKeysTest`, `--filter=MagicLinkRequestTest`; placeholder check (same `:placeholders` as English in every locale).
+
 ## Notes / TODOs
-- Other locales carry the English text until the owner asks for translations.
 - `MagicLinkSharedEmailException` was removed with the shared-address branch (`users.email` is unique); never committed.
 - The component test `loginFormMagicLink.test.ts` was written after `LoginForm.vue`; the helper and interceptor tests were red first.

@@ -84,10 +84,11 @@ After I7, rerun every test class listed in the tasks, map each S-130 scenario to
 - All tasks `[x]`; test classes above green; `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp check` (changed files), `vp run typecheck` clean; `lychee.d.ts` regenerated; roadmap and knowledge map updated.
 
 ## Follow-ups / Backlog
-- Translations of the new strings in the 22 other locales (English placeholders until then).
+- None.
 
 ## Intent Log
 - 2026-12-06: owner request (v8-only, Pro, mail button next to the username field when it holds `@`, MAC as for images, setting with a lifetime, mail configured). Spec draft and Q-130-01 … 06; owner answers "1 B, 2 middleware on /gallery or an album, 3 A + front-end feedback, 4 A, 5 B with `log` in debug only, 6 B". Spec, ADR-130-01, plan and tasks written.
 - 2026-12-06: implementation showed `users.email` is unique (`users_email_unique`, created by `2021_12_04_181200_refactor_models`; the drop seen while drafting Q-130-03 is in a `down()` method). The shared-address case cannot happen, so the 409 branch was removed from spec, code and tests; Q-130-03 annotated. `config/mail.php` gained Laravel's `log` mailer, without which `MAIL_DRIVER=log` (Q-130-05) fails.
 - 2026-12-06: T-130-01 … 13 done test-first (component test after the form). Commands: `php artisan test --filter=<class>` per class, `php8.4 artisan test` for the new classes, `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php artisan typescript:transform` then `vp check --fix resources/js/lychee.d.ts`, `vp check --fix <changed files>`, `vp run typecheck`, `vp test run <files>`. Migration run on the dev DB. Not committed.
 - 2026-12-06: owner asked to treat the token as bytes and base64-encode it. `MagicLinkToken` now packs the user id and expiry (`J`, 8 bytes each) and the raw 32-byte MAC, base64url without padding (64 characters); spec FR-130-07, DO-130-02 and ADR-130-01 updated first, T-130-14.
+- 2026-12-06: owner asked for the translations: T-130-15, all 23 other locales, applied by a scratch script that sets each string by section and key (the `fr` `details` section comes first, which the earlier insertion had swapped).

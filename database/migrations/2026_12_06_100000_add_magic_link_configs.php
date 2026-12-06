@@ -23,7 +23,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::CAT,
 				'type_range' => self::BOOL,
 				'description' => 'Allow signing in with a link sent by email.',
-				'details' => 'When a user types an email address in the login form, a button sends a sign-in link to that address. Needs Lychee Pro and a mail configuration (MAIL_* in .env). Accounts sharing an email address and LDAP accounts cannot use it.',
+				'details' => 'When a user types an email address in the login form, a button sends a sign-in link to that address. Needs Lychee Pro and a mail configuration (MAIL_* in .env). LDAP accounts cannot use it.',
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 2,
