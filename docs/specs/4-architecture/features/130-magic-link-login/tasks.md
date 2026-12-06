@@ -1,6 +1,6 @@
 # Feature 130 Tasks – Magic Link Login
 
-_Status: Done (not committed)_  
+_Status: Done_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -58,6 +58,10 @@ _Last updated: 2026-12-06_
 - [x] T-130-13 – Docs and full gate.  
   _Intent:_ knowledge map, roadmap, `.env.example`, `_current-session.md`; `php-cs-fixer`, phpstan, every class above.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+- [x] T-130-14 – Token as one base64url value (FR-130-07, DO-130-02).  
+  _Intent:_ `MagicLinkTokenTest` and `MagicLinkSignerTest` red first; `MagicLinkToken` packs `J` user id, `J` expiry and the raw MAC into 48 bytes, base64url without padding (64 characters); the signer compares raw MACs.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkTokenTest`, `--filter=MagicLinkSignerTest`, `--filter=MagicLinkLoginMiddlewareTest`, `--filter=MagicLinkRequestTest`, `make phpstan`.
 
 ## Notes / TODOs
 - Other locales carry the English text until the owner asks for translations.

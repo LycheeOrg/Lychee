@@ -19,34 +19,43 @@
 namespace Tests\Unit\DTO;
 
 use App\DTO\MagicLinkToken;
+use ParagonIE\ConstantTime\Base64UrlSafe;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 /**
- * Feature 130, FR-130-07, NFR-130-04: the `{user_id}.{expires_at}.{mac}` token.
+ * Feature 130, FR-130-07, DO-130-02, NFR-130-04: the token is one base64url
+ * value of 48 bytes: user id and expiry (`J`, 8 bytes each), then the raw MAC.
  */
 class MagicLinkTokenTest extends AbstractTestCase
 {
-	private const MAC = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+	private const MAC_BYTE = "\xAB";
 
 	public function testRoundTrip(): void
 	{
-		$token = new MagicLinkToken(user_id: 42, expires_at: 1_765_000_000, mac: self::MAC);
+		$token = new MagicLinkToken(user_id: 42, expires_at: 1_765_000_000, mac: self::mac());
 
-		self::assertSame('42.1765000000.' . self::MAC, $token->toString());
-		self::assertEquals($token, MagicLinkToken::tryParse($token->toString()));
+		$value = $token->toString();
+
+		self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{64}$/', $value);
+		self::assertEquals($token, MagicLinkToken::tryParse($value));
 	}
 
-	public function testParsesBase64UrlAlphabet(): void
+	public function testByteLayout(): void
 	{
-		$mac = 'abcXYZ0129-_abcXYZ0129-_abcXYZ0129-_abcXYZ0';
+		$token = new MagicLinkToken(user_id: 42, expires_at: 1_765_000_000, mac: self::mac());
 
-		$token = MagicLinkToken::tryParse('7.123.' . $mac);
+		self::assertSame(
+			pack('J', 42) . pack('J', 1_765_000_000) . self::mac(),
+			Base64UrlSafe::decodeNoPadding($token->toString())
+		);
+	}
 
-		self::assertNotNull($token);
-		self::assertSame(7, $token->user_id);
-		self::assertSame(123, $token->expires_at);
-		self::assertSame($mac, $token->mac);
+	public function testLargeValues(): void
+	{
+		$token = new MagicLinkToken(user_id: PHP_INT_MAX, expires_at: PHP_INT_MAX, mac: self::mac());
+
+		self::assertEquals($token, MagicLinkToken::tryParse($token->toString()));
 	}
 
 	#[DataProvider('malformed')]
@@ -60,22 +69,30 @@ class MagicLinkTokenTest extends AbstractTestCase
 	 */
 	public static function malformed(): array
 	{
+		$valid = self::encode(pack('J', 42) . pack('J', 1_765_000_000) . self::mac());
+
 		return [
 			'empty' => [''],
-			'two parts' => ['42.' . self::MAC],
-			'four parts' => ['42.1765000000.' . self::MAC . '.x'],
-			'user id not a number' => ['abc.1765000000.' . self::MAC],
-			'negative user id' => ['-1.1765000000.' . self::MAC],
-			'zero user id' => ['0.1765000000.' . self::MAC],
-			'user id with leading zero' => ['042.1765000000.' . self::MAC],
-			'user id too long' => ['12345678901.1765000000.' . self::MAC],
-			'expiry not a number' => ['42.soon.' . self::MAC],
-			'expiry too long' => ['42.1234567890123.' . self::MAC],
-			'mac too short' => ['42.1765000000.' . substr(self::MAC, 1)],
-			'mac too long' => ['42.1765000000.' . self::MAC . 'A'],
-			'mac with padding' => ['42.1765000000.' . substr(self::MAC, 1) . '='],
-			'mac with base64 plus' => ['42.1765000000.' . substr(self::MAC, 1) . '+'],
-			'whitespace' => [' 42.1765000000.' . self::MAC],
+			'one character short' => [substr($valid, 1)],
+			'one character long' => [$valid . 'A'],
+			'padded' => [substr($valid, 1) . '='],
+			'standard base64 plus' => [substr($valid, 1) . '+'],
+			'standard base64 slash' => [substr($valid, 1) . '/'],
+			'whitespace' => [' ' . substr($valid, 1)],
+			'dotted format' => ['42.1765000000.' . str_repeat('A', 43)],
+			'zero user id' => [self::encode(pack('J', 0) . pack('J', 1_765_000_000) . self::mac())],
+			'negative user id' => [self::encode(pack('J', -1) . pack('J', 1_765_000_000) . self::mac())],
+			'negative expiry' => [self::encode(pack('J', 42) . pack('J', -1) . self::mac())],
 		];
+	}
+
+	private static function mac(): string
+	{
+		return str_repeat(self::MAC_BYTE, 32);
+	}
+
+	private static function encode(string $bytes): string
+	{
+		return Base64UrlSafe::encodeUnpadded($bytes);
 	}
 }

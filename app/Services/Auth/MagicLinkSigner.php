@@ -13,16 +13,16 @@ use App\DTO\MagicLinkToken;
 use App\Enum\MagicLinkRejection;
 use App\Models\User;
 use App\Services\Traits\DerivesAppKey;
-use ParagonIE\ConstantTime\Base64UrlSafe;
 
 /**
  * Issues and checks magic sign-in link tokens (Feature 130, DO-130-01, ADR-130-01).
  *
- * Stateless: the token `{user_id}.{expires_at}.{mac}` carries its own expiry,
- * and the MAC is an HMAC-SHA256 keyed from `app.key`, as the temporary-link
- * codes are, over a fixed prefix, the user id, the expiry and the account's
- * current email. Nothing is stored, so a token works until it expires
- * (FR-130-10); changing the account's email cancels it.
+ * Stateless: the token ({@see MagicLinkToken}, user id, expiry and MAC as one
+ * base64url value) carries its own expiry, and the MAC is an HMAC-SHA256 keyed
+ * from `app.key`, as the temporary-link codes are, over a fixed prefix, the
+ * user id, the expiry and the account's current email. Nothing is stored, so
+ * a token works until it expires (FR-130-10); changing the account's email
+ * cancels it.
  */
 final class MagicLinkSigner
 {
@@ -89,10 +89,13 @@ final class MagicLinkSigner
 		return MagicLinkCheck::accepted($user);
 	}
 
+	/**
+	 * The raw 32-byte MAC.
+	 */
 	private function mac(int $user_id, int $expires_at, string $email): string
 	{
 		$payload = self::DOMAIN . '|' . $user_id . '|' . $expires_at . '|' . $email;
 
-		return Base64UrlSafe::encodeUnpadded(hash_hmac('sha256', $payload, $this->getAppKey(), true));
+		return hash_hmac('sha256', $payload, $this->getAppKey(), true);
 	}
 }

@@ -24,7 +24,6 @@ use App\Models\User;
 use App\Services\Auth\MagicLinkSigner;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use ParagonIE\ConstantTime\Base64;
-use ParagonIE\ConstantTime\Base64UrlSafe;
 use Tests\AbstractTestCase;
 use Tests\Traits\ConfiguresMagicLink;
 
@@ -59,6 +58,14 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		self::assertNull($check->rejection);
 		self::assertTrue($this->user->is($check->user));
+	}
+
+	/**
+	 * FR-130-07: one base64url value of 64 characters, safe in a URL as is.
+	 */
+	public function testTokenIsOneBase64UrlValue(): void
+	{
+		self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{64}$/', resolve(MagicLinkSigner::class)->issue($this->user));
 	}
 
 	public function testTokenCarriesUserAndLifetime(): void
@@ -147,7 +154,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 		$signer = resolve(MagicLinkSigner::class);
 		$token = MagicLinkToken::tryParse($signer->issue($this->user));
 		$mac = $token->mac;
-		$mac[0] = $mac[0] === 'A' ? 'B' : 'A';
+		$mac[0] = $mac[0] === "\x00" ? "\x01" : "\x00";
 
 		$forged = new MagicLinkToken(user_id: $token->user_id, expires_at: $token->expires_at, mac: $mac);
 
@@ -212,7 +219,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 	{
 		$expires_at = now()->timestamp + 300;
 		$payload = $this->user->id . '|' . $expires_at . '|' . $this->user->email;
-		$mac = Base64UrlSafe::encodeUnpadded(hash_hmac('sha256', $payload, $this->appKey(), true));
+		$mac = hash_hmac('sha256', $payload, $this->appKey(), true);
 
 		$forged = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
 
@@ -223,7 +230,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 	{
 		$expires_at = now()->timestamp + 300;
 		$payload = 'lychee-magic-link-v1|' . $this->user->id . '|' . $expires_at . '|' . $this->user->email;
-		$mac = Base64UrlSafe::encodeUnpadded(hash_hmac('sha256', $payload, $this->appKey(), true));
+		$mac = hash_hmac('sha256', $payload, $this->appKey(), true);
 
 		$token = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
 

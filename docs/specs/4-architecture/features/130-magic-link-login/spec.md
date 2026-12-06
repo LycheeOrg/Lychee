@@ -50,7 +50,7 @@ Both: `level` 2 (Pro, listed in `ConfigIntegrity::PRO_FIELDS`), `magic_link_life
 | FR-130-04 | `POST /api/v2/Auth::magic-link` accepts `email` (required, email format, ≤100 chars) and `album_id` (optional, `AlbumIDRule`, format only: the album is not looked up). | An eligible account (FR-130-05) carries the address → 204, one mail sent to that address after the response is sent. | Invalid email or album id → 422. | Feature inactive → 403. Throttled → 429 (FR-130-08). | TE-130-01, TE-130-02. | — |
 | FR-130-05 | Matching: the account whose `email` equals the input (`users.email` is unique, index `users_email_unique`, so at most one). Eligible: an account with `is_ldap` false (Q-130-04 A). | Eligible account → mail. | — | No account, or an LDAP account → 204, no mail. | TE-130-02 with reason `unknown` or `ineligible`. | Q-130-03 (moot, see open-questions), Q-130-04. |
 | FR-130-06 | The mail holds the link as a button and as plain text, the site title, the account's username and the lifetime in minutes, plus a line telling the reader to ignore it if they did not ask. Locale: the request's locale (`SetLocale`). | Mail delivered through the default mailer. | — | Transport error → caught and logged; the API answer is unchanged (it was already sent). | TE-130-05. | Owner. |
-| FR-130-07 | The link is `route('gallery')`, or `route('gallery', albumId)` when an album id was sent, with the query parameter `magic_link={token}`. `token` = `{user_id}.{expires_at}.{mac}`: user id, expiry in Unix seconds (now + `magic_link_lifetime` minutes at issue time) and base64url(HMAC-SHA256) over `lychee-magic-link-v1`, the user id, the expiry and the account's current email, keyed from `app.key` with the same derivation as `TemporaryLinkSigner`. | — | — | — | — | Owner: "MAC similar to the way images are being authorized", "the link can just be to /gallery but also to a specific album"; ADR-130-01. |
+| FR-130-07 | The link is `route('gallery')`, or `route('gallery', albumId)` when an album id was sent, with the query parameter `magic_link={token}`. `token` = base64url without padding of 48 bytes: the user id and the expiry (Unix seconds, now + `magic_link_lifetime` minutes at issue time) as unsigned 64-bit big-endian integers, then the raw 32-byte HMAC-SHA256 over `lychee-magic-link-v1`, the user id, the expiry and the account's current email, keyed from `app.key` with the same derivation as `TemporaryLinkSigner`. Always 64 characters; one opaque value, but not encrypted: the id and the expiry decode back. | — | — | — | — | Owner: "MAC similar to the way images are being authorized", "the link can just be to /gallery but also to a specific album", "look at this as a string of bytes and base64 encode it"; ADR-130-01. |
 | FR-130-08 | Throttling. | `Auth::magic-link`: 10 requests per 60 minutes per IP (`throttle:10,60,magic_link`); and at most one mail per address per 60 seconds (cache key on a hash of the lowercased address): another request for that address in that minute → 204, no mail. | — | Over the IP limit → 429, shown with the existing "too many attempts" alert. | TE-130-02 with reason `cooldown`. | Mailbox flooding. |
 | FR-130-09 | Middleware `magic_link_login`, first after `migration:complete` on the `gallery` web route (`/gallery/{albumId?}/{photoId?}`). Without a `magic_link` query parameter it does nothing. With one, it checks, in order: feature active; at most 10 tokens per IP per minute; token well-formed; not expired; account exists; account eligible (FR-130-05); MAC matches (`hash_equals`). | All pass → `Auth::login($user)` (never remembered, Q-130-06 B), session regenerated, a signed-in user of another account replaced; 302 to the same URL without `magic_link`. | — | Any check fails → not signed in; 302 to the same URL without `magic_link` and with `magic_link_status=invalid`. | TE-130-03 on success, TE-130-04 with the reason code on failure. | Owner: "We use a middleware to do the auth." |
 | FR-130-10 | A link works any number of times until it expires (Q-130-01 B). Changing the account's email invalidates it (FR-130-07). | — | — | — | — | Q-130-01. |
@@ -126,7 +126,7 @@ Someone asked to sign in to <site title> as "alice".
 The link expires in 5 minutes.
 If you did not ask for it, ignore this mail.
 
-If the button does not work, open: https://…/gallery?magic_link=…
+If the button does not work, open: https://…/gallery?magic_link=<64 characters>
 ```
 
 ## Branch & Scenario Matrix
@@ -168,7 +168,7 @@ If the button does not work, open: https://…/gallery?magic_link=…
 | ID | Description | Modules |
 |----|-------------|---------|
 | DO-130-01 | `MagicLinkSigner`: `issue(User): string` (token), `check(string): MagicLinkCheck`. | Services/Auth |
-| DO-130-02 | `MagicLinkToken` (record: `user_id`, `expires_at`, `mac`) and its pure parser. | DTO |
+| DO-130-02 | `MagicLinkToken` (record: `user_id`, `expires_at`, raw 32-byte `mac`): `toString()` packs `J J` + MAC and base64url-encodes the 48 bytes; `tryParse()` accepts exactly 64 base64url characters and returns `null` otherwise or for a user id below 1 or a negative expiry. | DTO |
 | DO-130-03 | `MagicLinkCheck` (record: `?User $user`, `?MagicLinkRejection $rejection`); `MagicLinkRejection` enum: `inactive`, `throttled`, `malformed`, `expired`, `unknown_user`, `ineligible`, `bad_mac`. | DTO, Enum |
 | DO-130-04 | `MailConfiguration::isConfigured(): bool` (FR-130-02). | Services |
 | DO-130-05 | `MagicLinkFeature::isActive(): bool` (FR-130-01). | Services/Auth |
@@ -218,6 +218,7 @@ domain_objects:
   - id: DO-130-02
     name: MagicLinkToken
     fields: [user_id, expires_at, mac]
+    encoding: base64url(pack('J', user_id) . pack('J', expires_at) . mac), 64 chars
   - id: DO-130-03
     name: MagicLinkCheck / MagicLinkRejection
   - id: DO-130-04

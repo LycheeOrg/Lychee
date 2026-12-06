@@ -19,7 +19,7 @@ enum MagicLinkRejection: string
 	case INACTIVE = 'inactive';
 	/** Too many tokens from this IP. */
 	case THROTTLED = 'throttled';
-	/** Not of the shape `{user_id}.{expires_at}.{mac}`. */
+	/** Not 64 base64url characters, or a user id below 1 or a negative expiry. */
 	case MALFORMED = 'malformed';
 	case EXPIRED = 'expired';
 	case UNKNOWN_USER = 'unknown_user';
