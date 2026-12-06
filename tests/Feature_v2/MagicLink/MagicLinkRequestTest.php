@@ -67,8 +67,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 			self::assertSame(5, $mail->lifetime_minutes);
 			self::assertStringStartsWith(route('gallery') . '?magic_link=', $mail->url);
 
-			$check = resolve(MagicLinkSigner::class)->check($this->tokenOf($mail->url));
-			self::assertTrue($this->userMayUpload1->is($check->user));
+			self::assertTrue($this->userMayUpload1->is(resolve(MagicLinkSigner::class)->check($this->tokenOf($mail->url))));
 
 			return true;
 		});

@@ -75,6 +75,10 @@ _Last updated: 2026-12-06_
   _Intent:_ `MagicLinkRequestTest::testRefusedWith*` expect 401 for a guest (red first); `RequestMagicLinkRequest::authorize()` returns `isActive()` and leaves the status to the base request (owner: nobody calls the endpoint while the button is hidden).  
   _Verification commands:_ `php artisan test --filter=MagicLinkRequestTest`, `make phpstan`.
 
+- [x] T-130-18 – Rejections as an exception (DO-130-01, DO-130-03, NFR-130-04).  
+  _Intent:_ `MagicLinkSignerTest` and `MagicLinkRequestTest` expect `check()` to return the user or throw `MagicLinkRejectedException` with its reason (red first); signer and middleware throw and catch it; `MagicLinkCheck` removed.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkSignerTest`, `--filter=MagicLinkRequestTest`, `--filter=MagicLinkLoginMiddlewareTest`, `make phpstan`.
+
 ## Notes / TODOs
 - `MagicLinkSharedEmailException` was removed with the shared-address branch (`users.email` is unique); never committed.
 - The component test `loginFormMagicLink.test.ts` was written after `LoginForm.vue`; the helper and interceptor tests were red first.

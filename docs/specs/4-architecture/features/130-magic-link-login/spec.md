@@ -64,7 +64,7 @@ Both: `level` 2 (Pro, listed in `ConfigIntegrity::PRO_FIELDS`), `magic_link_life
 | NFR-130-01 | No account enumeration: the request endpoint gives the same answer (204, no body) for known, unknown, LDAP and cooling-down addresses, and sends mail after the response (`dispatch(...)->afterResponse()`), so SMTP time does not show. | Privacy | Feature test asserts 204 for each case; `Mail::fake()` assertions. | Laravel mail, queue | — |
 | NFR-130-02 | Tokens are never logged, never stored, and never sent to the browser except inside the mailed URL. The middleware removes the token from the address bar by redirecting. | Security | Code review; middleware test asserts the redirect URL has no `magic_link`. | — | — |
 | NFR-130-03 | Domain separation: the HMAC input starts with `lychee-magic-link-v1`, so neither an image code nor a token of another scheme verifies as a link MAC. | Security | Unit test. | key derivation shared with `TemporaryLinkSigner` | ADR-130-01 |
-| NFR-130-04 | Token parsing and checking are straight-line: a parser returns a record or `null`, the checker returns a result record holding the user or a rejection enum. | Code quality | Code review. | — | AGENTS.md |
+| NFR-130-04 | Token parsing is a pure helper returning a record or `null`; a refused token is reported by `MagicLinkRejectedException` carrying the reason, caught in one place by the middleware (owner choice over a result record). | Code quality | Code review. | — | Owner, 2026-12-06 |
 | NFR-130-05 | Frontend: `vp check` and `vp run typecheck` clean; the mail button has an `aria-label` and a tooltip. | Accessibility | Lint, manual check. | Nuxt UI `UInput` trailing slot | — |
 
 ## UI / Interaction Mock-ups
@@ -167,9 +167,9 @@ If the button does not work, open: https://…/gallery?magic_link=<64 characters
 ### Domain Objects
 | ID | Description | Modules |
 |----|-------------|---------|
-| DO-130-01 | `MagicLinkSigner`, the one magic link service: the gate (`isActive()`, `isEnabled()`, `unmetPrerequisites()` returning `NEEDS_V8` / `NEEDS_PRO` / `NEEDS_MAIL`, `lifetimeInSeconds()`, FR-130-01), `isEligible(User)` (FR-130-05), `issue(User): string` (token) and `check(string): MagicLinkCheck`. | Services/Auth |
+| DO-130-01 | `MagicLinkSigner`, the one magic link service: the gate (`isActive()`, `isEnabled()`, `unmetPrerequisites()` returning `NEEDS_V8` / `NEEDS_PRO` / `NEEDS_MAIL`, `lifetimeInSeconds()`, FR-130-01), `isEligible(User)` (FR-130-05), `issue(User): string` (token) and `check(string): User`, which throws `MagicLinkRejectedException` on any failure. | Services/Auth |
 | DO-130-02 | `MagicLinkToken` (record: `user_id`, `expires_at`, raw 32-byte `mac`): `toString()` packs `J J` + MAC and base64url-encodes the 48 bytes; `tryParse()` accepts exactly 64 base64url characters and returns `null` otherwise or for a user id below 1 or a negative expiry. | DTO |
-| DO-130-03 | `MagicLinkCheck` (record: `?User $user`, `?MagicLinkRejection $rejection`); `MagicLinkRejection` enum: `inactive`, `throttled`, `malformed`, `expired`, `unknown_user`, `ineligible`, `bad_mac`. | DTO, Enum |
+| DO-130-03 | `MagicLinkRejectedException` (401, `reason`: a `MagicLinkRejection`); `MagicLinkRejection` enum: `inactive`, `throttled`, `malformed`, `expired`, `unknown_user`, `ineligible`, `bad_mac`. Thrown by `MagicLinkSigner::check()` and by the middleware's own checks, caught by the middleware. | Exceptions, Enum |
 | DO-130-04 | `MailConfiguration::isConfigured(): bool` (FR-130-02). | Services |
 | DO-130-05 | (merged into DO-130-01: the gate is part of `MagicLinkSigner`) | — |
 | DO-130-06 | `MagicLinkLogin` mailable + `resources/views/emails/magic-link.blade.php`. | Mail |
@@ -220,7 +220,7 @@ domain_objects:
     fields: [user_id, expires_at, mac]
     encoding: base64url(pack('J', user_id) . pack('J', expires_at) . mac), 64 chars
   - id: DO-130-03
-    name: MagicLinkCheck / MagicLinkRejection
+    name: MagicLinkRejectedException / MagicLinkRejection
   - id: DO-130-04
     name: MailConfiguration
   - id: DO-130-05

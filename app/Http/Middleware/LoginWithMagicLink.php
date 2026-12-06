@@ -8,8 +8,9 @@
 
 namespace App\Http\Middleware;
 
-use App\DTO\MagicLinkCheck;
 use App\Enum\MagicLinkRejection;
+use App\Exceptions\MagicLinkRejectedException;
+use App\Models\User;
 use App\Services\Auth\MagicLinkSigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,28 +50,34 @@ class LoginWithMagicLink
 		}
 
 		$ip = (string) $request->ip();
-		$check = $this->check($request->query(self::QUERY_PARAMETER), $ip);
-		if ($check->user === null) {
-			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- Magic link rejected (' . $check->rejection?->value . ') from ' . $ip);
+		try {
+			$user = $this->authenticate($request->query(self::QUERY_PARAMETER), $ip);
+		} catch (MagicLinkRejectedException $e) {
+			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- Magic link rejected (' . $e->reason->value . ') from ' . $ip);
 
 			return $this->redirectWithout($request, [self::STATUS_PARAMETER => 'invalid']);
 		}
 
-		Auth::login($check->user);
+		Auth::login($user);
 		$request->session()->regenerate();
-		Log::channel('login')->notice(__METHOD__ . ':' . __LINE__ . ' -- User (' . $check->user->id . ') has logged in via magic link from ' . $ip);
+		Log::channel('login')->notice(__METHOD__ . ':' . __LINE__ . ' -- User (' . $user->id . ') has logged in via magic link from ' . $ip);
 
 		return $this->redirectWithout($request, []);
 	}
 
-	private function check(mixed $value, string $ip): MagicLinkCheck
+	/**
+	 * The account the token signs in.
+	 *
+	 * @throws MagicLinkRejectedException when the feature is inactive, the IP is throttled or the token is refused
+	 */
+	private function authenticate(mixed $value, string $ip): User
 	{
 		if (!$this->signer->isActive()) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::INACTIVE);
+			throw new MagicLinkRejectedException(MagicLinkRejection::INACTIVE);
 		}
 
 		if (RateLimiter::hit('magic_link_login:' . $ip, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::THROTTLED);
+			throw new MagicLinkRejectedException(MagicLinkRejection::THROTTLED);
 		}
 
 		return $this->signer->check(is_string($value) ? $value : '');

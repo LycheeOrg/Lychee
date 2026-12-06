@@ -8,9 +8,9 @@
 
 namespace App\Services\Auth;
 
-use App\DTO\MagicLinkCheck;
 use App\DTO\MagicLinkToken;
 use App\Enum\MagicLinkRejection;
+use App\Exceptions\MagicLinkRejectedException;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\MailConfiguration;
@@ -113,33 +113,35 @@ final class MagicLinkSigner
 	}
 
 	/**
-	 * Checks shape, expiry, account and MAC, in this order.
+	 * The account `$value` signs in, after checking shape, expiry, account and MAC, in this order.
+	 *
+	 * @throws MagicLinkRejectedException with the first check that fails
 	 */
-	public function check(string $value): MagicLinkCheck
+	public function check(string $value): User
 	{
 		$token = MagicLinkToken::tryParse($value);
 		if ($token === null) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::MALFORMED);
+			throw new MagicLinkRejectedException(MagicLinkRejection::MALFORMED);
 		}
 
 		if ($token->expires_at <= now()->timestamp) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::EXPIRED);
+			throw new MagicLinkRejectedException(MagicLinkRejection::EXPIRED);
 		}
 
 		$user = User::query()->find($token->user_id);
 		if ($user === null) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::UNKNOWN_USER);
+			throw new MagicLinkRejectedException(MagicLinkRejection::UNKNOWN_USER);
 		}
 
 		if (!$this->isEligible($user)) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::INELIGIBLE);
+			throw new MagicLinkRejectedException(MagicLinkRejection::INELIGIBLE);
 		}
 
 		if (!hash_equals($this->mac($user->id, $token->expires_at, (string) $user->email), $token->mac)) {
-			return MagicLinkCheck::rejected(MagicLinkRejection::BAD_MAC);
+			throw new MagicLinkRejectedException(MagicLinkRejection::BAD_MAC);
 		}
 
-		return MagicLinkCheck::accepted($user);
+		return $user;
 	}
 
 	/**

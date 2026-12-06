@@ -20,6 +20,7 @@ namespace Tests\Unit\Services\Auth;
 
 use App\DTO\MagicLinkToken;
 use App\Enum\MagicLinkRejection;
+use App\Exceptions\MagicLinkRejectedException;
 use App\Models\Configs;
 use App\Models\User;
 use App\Services\Auth\MagicLinkSigner;
@@ -122,10 +123,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 	{
 		$signer = resolve(MagicLinkSigner::class);
 
-		$check = $signer->check($signer->issue($this->user));
-
-		self::assertNull($check->rejection);
-		self::assertTrue($this->user->is($check->user));
+		self::assertTrue($this->user->is($signer->check($signer->issue($this->user))));
 	}
 
 	/**
@@ -155,8 +153,8 @@ class MagicLinkSignerTest extends AbstractTestCase
 		$signer = resolve(MagicLinkSigner::class);
 		$value = $signer->issue($this->user);
 
-		self::assertNull($signer->check($value)->rejection);
-		self::assertNull($signer->check($value)->rejection);
+		self::assertTrue($this->user->is($signer->check($value)));
+		self::assertTrue($this->user->is($signer->check($value)));
 	}
 
 	public function testTokenIsAcceptedUntilItExpires(): void
@@ -166,7 +164,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$this->travel(299)->seconds();
 
-		self::assertNull($signer->check($value)->rejection);
+		self::assertTrue($this->user->is($signer->check($value)));
 	}
 
 	/**
@@ -179,12 +177,12 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$this->travel(300)->seconds();
 
-		$this->assertRejected(MagicLinkRejection::EXPIRED, $signer->check($value)->rejection);
+		$this->assertRejected(MagicLinkRejection::EXPIRED, fn () => $signer->check($value));
 	}
 
 	public function testGarbageIsRejected(): void
 	{
-		$this->assertRejected(MagicLinkRejection::MALFORMED, resolve(MagicLinkSigner::class)->check('not-a-token')->rejection);
+		$this->assertRejected(MagicLinkRejection::MALFORMED, fn () => resolve(MagicLinkSigner::class)->check('not-a-token'));
 	}
 
 	/**
@@ -198,7 +196,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$forged = new MagicLinkToken(user_id: $other->id, expires_at: $token->expires_at, mac: $token->mac);
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => $signer->check($forged->toString()));
 	}
 
 	/**
@@ -211,7 +209,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$forged = new MagicLinkToken(user_id: $token->user_id, expires_at: $token->expires_at + 3600, mac: $token->mac);
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => $signer->check($forged->toString()));
 	}
 
 	/**
@@ -226,7 +224,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$forged = new MagicLinkToken(user_id: $token->user_id, expires_at: $token->expires_at, mac: $mac);
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($forged->toString())->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => $signer->check($forged->toString()));
 	}
 
 	/**
@@ -240,7 +238,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 		$this->user->email = 'alice@elsewhere.example';
 		$this->user->save();
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($value)->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => $signer->check($value));
 	}
 
 	/**
@@ -253,7 +251,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$this->user->delete();
 
-		$this->assertRejected(MagicLinkRejection::UNKNOWN_USER, $signer->check($value)->rejection);
+		$this->assertRejected(MagicLinkRejection::UNKNOWN_USER, fn () => $signer->check($value));
 	}
 
 	/**
@@ -268,7 +266,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 		$this->user->save();
 
 		self::assertFalse($signer->isEligible($this->user));
-		$this->assertRejected(MagicLinkRejection::INELIGIBLE, $signer->check($value)->rejection);
+		$this->assertRejected(MagicLinkRejection::INELIGIBLE, fn () => $signer->check($value));
 	}
 
 	public function testUserWithoutEmailIsNotEligible(): void
@@ -291,7 +289,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$forged = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, resolve(MagicLinkSigner::class)->check($forged->toString())->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => resolve(MagicLinkSigner::class)->check($forged->toString()));
 	}
 
 	public function testMacWithPrefixIsAccepted(): void
@@ -302,7 +300,7 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		$token = new MagicLinkToken(user_id: $this->user->id, expires_at: $expires_at, mac: $mac);
 
-		self::assertNull(resolve(MagicLinkSigner::class)->check($token->toString())->rejection);
+		self::assertTrue($this->user->is(resolve(MagicLinkSigner::class)->check($token->toString())));
 	}
 
 	public function testAppKeyChangeCancelsTheLink(): void
@@ -312,12 +310,23 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 		config(['app.key' => 'base64:' . Base64::encode(random_bytes(32))]);
 
-		$this->assertRejected(MagicLinkRejection::BAD_MAC, $signer->check($value)->rejection);
+		$this->assertRejected(MagicLinkRejection::BAD_MAC, fn () => $signer->check($value));
 	}
 
-	private function assertRejected(MagicLinkRejection $expected, ?MagicLinkRejection $actual): void
+	/**
+	 * @param \Closure(): mixed $check
+	 */
+	private function assertRejected(MagicLinkRejection $expected, \Closure $check): void
 	{
-		self::assertSame($expected, $actual);
+		try {
+			$check();
+		} catch (MagicLinkRejectedException $e) {
+			self::assertSame($expected, $e->reason);
+
+			return;
+		}
+
+		self::fail('The token was accepted.');
 	}
 
 	private function appKey(): string
