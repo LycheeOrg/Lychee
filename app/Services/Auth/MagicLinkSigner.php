@@ -60,10 +60,12 @@ final class MagicLinkSigner
 
 	/**
 	 * Whether the admin turned the setting on, whatever the prerequisites.
+	 * Off while the setting does not exist yet (migration pending), so
+	 * `lychee:diagnostics` still reaches its migration check (FR-130-12).
 	 */
 	public function isEnabled(): bool
 	{
-		return $this->configs->getValueAsBool('magic_link_enabled');
+		return $this->configs->hasKey('magic_link_enabled') && $this->configs->getValueAsBool('magic_link_enabled');
 	}
 
 	/**

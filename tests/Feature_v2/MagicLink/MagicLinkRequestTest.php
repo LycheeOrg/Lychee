@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v2\MagicLink;
 
+use App\Http\Controllers\MagicLinkController;
 use App\Mail\MagicLinkLogin;
 use App\Models\Configs;
 use App\Services\Auth\MagicLinkSigner;
@@ -65,7 +66,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 			self::assertTrue($mail->hasTo($email));
 			self::assertSame($this->userMayUpload1->username, $mail->username);
 			self::assertSame(5, $mail->lifetime_minutes);
-			self::assertStringStartsWith(route('gallery') . '?magic_link=', $mail->url);
+			self::assertStringStartsWith(self::appUrl() . '/gallery?magic_link=', $mail->url);
 
 			self::assertTrue($this->userMayUpload1->is(resolve(MagicLinkSigner::class)->check($this->tokenOf($mail->url))));
 
@@ -84,10 +85,46 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 		]));
 
 		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
-			self::assertStringStartsWith(route('gallery', ['albumId' => $this->album1->id]) . '?magic_link=', $mail->url);
+			self::assertStringStartsWith(self::appUrl() . '/gallery/' . $this->album1->id . '?magic_link=', $mail->url);
 
 			return true;
 		});
+	}
+
+	/**
+	 * S-130-23, FR-130-07: the link is built on `app.url`, never on the request's host.
+	 */
+	public function testLinkIgnoresTheRequestHost(): void
+	{
+		config(['app.url' => 'https://photos.example/lychee']);
+
+		$this->assertNoContent($this->json('POST', 'http://evil.example/api/v2/Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		Mail::assertSent(MagicLinkLogin::class, function (MagicLinkLogin $mail): bool {
+			self::assertStringStartsWith('https://photos.example/lychee/gallery?magic_link=', $mail->url);
+
+			return true;
+		});
+	}
+
+	/**
+	 * S-130-24, FR-130-04: a non-string album id is a validation error, not a server error.
+	 */
+	public function testAlbumIdMustBeAString(): void
+	{
+		$this->assertUnprocessable($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email, 'album_id' => ['x']]));
+
+		Mail::assertNothingSent();
+	}
+
+	/**
+	 * S-130-08, FR-130-08: the cooldown belongs to the account, so every spelling the database matches shares it.
+	 */
+	public function testCooldownIsPerAccount(): void
+	{
+		$this->assertNoContent($this->postJson('Auth::magic-link', ['email' => $this->userMayUpload1->email]));
+
+		self::assertTrue(Cache::has(MagicLinkController::cooldownKey($this->userMayUpload1)));
 	}
 
 	/**
@@ -211,6 +248,11 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 		$mail->assertSeeInHtml('alice');
 		$mail->assertSeeInHtml('7 minutes');
 		$mail->assertSeeInText('https://lychee.test/gallery?magic_link=1.2.abc');
+	}
+
+	private static function appUrl(): string
+	{
+		return rtrim((string) config('app.url'), '/');
 	}
 
 	private function tokenOf(string $url): string

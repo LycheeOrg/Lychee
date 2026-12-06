@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Om inaktiverat kan nya användare inte registrera sig själva.',
         'email_login_enabled' => 'När aktiverat accepterar inloggningsfältet antingen kontots användarnamn eller e-postadress. Användare utan e-postadress loggar fortsatt in med sitt användarnamn.',
-        'magic_link_enabled' => 'När en användare skriver en e-postadress i inloggningsformuläret skickar en knapp en inloggningslänk till den adressen. Kräver Lychee Pro och en e-postkonfiguration (MAIL_* i .env). LDAP-konton kan inte använda den.',
+        'magic_link_enabled' => 'När en användare skriver en e-postadress i inloggningsformuläret skickar en knapp en inloggningslänk till den adressen. Kräver v8, Lychee Pro och en e-postkonfiguration (MAIL_* i .env). LDAP-konton kan inte använda den.',
         'magic_link_lifetime' => 'En inloggningslänk fungerar tills den går ut, oavsett hur många gånger den öppnas.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Långsammare: league gör en fullständig sampling och använder ciede2000DeltaE för att beräkna färgavstånd.<br>Snabbare: farzai använder punktsampling och k-means-avstånd.',

@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Pokud je vypnuto, noví uživatelé se nemohou sami registrovat.',
         'email_login_enabled' => 'Je-li zapnuto, přihlašovací pole přijímá uživatelské jméno nebo e-mailovou adresu účtu. Uživatelé bez e-mailu se nadále přihlašují uživatelským jménem.',
-        'magic_link_enabled' => 'Když uživatel zadá do přihlašovacího formuláře e-mailovou adresu, tlačítko na tuto adresu pošle odkaz pro přihlášení. Vyžaduje Lychee Pro a nastavení pošty (MAIL_* v .env). Účty LDAP ho používat nemohou.',
+        'magic_link_enabled' => 'Když uživatel zadá do přihlašovacího formuláře e-mailovou adresu, tlačítko na tuto adresu pošle odkaz pro přihlášení. Vyžaduje v8, Lychee Pro a nastavení pošty (MAIL_* v .env). Účty LDAP ho používat nemohou.',
         'magic_link_lifetime' => 'Odkaz pro přihlášení funguje, dokud nevyprší, bez ohledu na počet otevření.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Pomalejší: league provádí úplné vzorkování a pro výpočet barevné vzdálenosti používá ciede2000DeltaE.<br>Rychlejší: farzai používá bodové vzorkování a vzdálenost k-means.',

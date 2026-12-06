@@ -304,7 +304,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Si désactivé les nouveaux utilisateurs ne peuvent pas s’inscrire eux-mêmes.',
         'email_login_enabled' => 'Si activé, le champ de connexion accepte soit le nom d’utilisateur, soit l’adresse e-mail du compte. Les utilisateurs sans adresse e-mail continuent de se connecter avec leur nom d’utilisateur.',
-        'magic_link_enabled' => 'Quand un utilisateur saisit une adresse e-mail dans le formulaire de connexion, un bouton envoie un lien de connexion à cette adresse. Nécessite Lychee Pro et une configuration e-mail (MAIL_* dans .env). Les comptes LDAP ne peuvent pas l’utiliser.',
+        'magic_link_enabled' => 'Quand un utilisateur saisit une adresse e-mail dans le formulaire de connexion, un bouton envoie un lien de connexion à cette adresse. Nécessite v8, Lychee Pro et une configuration e-mail (MAIL_* dans .env). Les comptes LDAP ne peuvent pas l’utiliser.',
         'magic_link_lifetime' => 'Un lien de connexion fonctionne jusqu’à son expiration, autant de fois qu’il est ouvert.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Plus lent : league fait un échantillonnage complet et utilise ciede2000DeltaE.<br>Plus rapide : farzai utilise un échantillonnage ponctuel et k-means.',

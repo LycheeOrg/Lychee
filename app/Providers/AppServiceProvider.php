@@ -16,6 +16,7 @@ use App\Contracts\Models\SizeVariantFactory;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Factories\AlbumFactory;
 use App\Factories\OmnipayFactory;
+use App\Http\Middleware\LoginWithMagicLink;
 use App\Image\SizeVariantDefaultFactory;
 use App\Image\StreamStatFilter;
 use App\Metadata\Json\UpdateRequest;
@@ -233,7 +234,8 @@ class AppServiceProvider extends ServiceProvider
 							'error' => $error['message'],
 							'file' => $error['file'],
 							'line' => $error['line'],
-							'url' => request()->fullUrl() ?? 'N/A',
+							// Feature 130, NFR-130-02: never log a magic link token.
+							'url' => request()->fullUrlWithoutQuery([LoginWithMagicLink::QUERY_PARAMETER]),
 							'method' => request()->method() ?? 'N/A',
 						]);
 					}
@@ -314,7 +316,8 @@ class AppServiceProvider extends ServiceProvider
 
 		$context = [
 			'connection' => $connection->getDriverName(),
-			'url' => request()->fullUrl() ?? 'N/A',
+			// Feature 130, NFR-130-02: never log a magic link token.
+			'url' => request()->fullUrlWithoutQuery([LoginWithMagicLink::QUERY_PARAMETER]),
 		];
 
 		if ($caller !== null) {

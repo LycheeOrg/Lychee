@@ -857,7 +857,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Devre dışı bırakılırsa yeni kullanıcılar kendi kendilerine kayıt olamaz.',
         'email_login_enabled' => 'Etkinleştirildiğinde, giriş alanı hesabın kullanıcı adını veya e-posta adresini kabul eder. E-postası olmayan kullanıcılar kullanıcı adlarıyla giriş yapmaya devam eder.',
-        'magic_link_enabled' => 'Kullanıcı giriş formuna bir e-posta adresi yazdığında, bir düğme bu adrese giriş bağlantısı gönderir. Lychee Pro ve e-posta yapılandırması (.env içinde MAIL_*) gerektirir. LDAP hesapları bunu kullanamaz.',
+        'magic_link_enabled' => 'Kullanıcı giriş formuna bir e-posta adresi yazdığında, bir düğme bu adrese giriş bağlantısı gönderir. v8, Lychee Pro ve e-posta yapılandırması (.env içinde MAIL_*) gerektirir. LDAP hesapları bunu kullanamaz.',
         'magic_link_lifetime' => 'Giriş bağlantısı, kaç kez açılırsa açılsın süresi dolana kadar çalışır.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Daha yavaş: league tam örnekleme yapar ve renk mesafesi hesaplaması için ciede2000DeltaE kullanır.<br>Daha hızlı: farzai nokta örnekleme ve k-mean mesafesi kullanır.',

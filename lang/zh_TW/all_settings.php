@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => '若停用，新使用者將無法自行註冊。',
         'email_login_enabled' => '啟用後，登入欄位可接受帳號的使用者名稱或電子郵件地址。沒有電子郵件的使用者仍使用使用者名稱登入。',
-        'magic_link_enabled' => '當使用者在登入表單中輸入電子郵件地址時，會出現一個按鈕，用於將登入連結寄到該地址。需要 Lychee Pro 與郵件設定（.env 中的 MAIL_*）。LDAP 帳戶無法使用。',
+        'magic_link_enabled' => '當使用者在登入表單中輸入電子郵件地址時，會出現一個按鈕，用於將登入連結寄到該地址。需要 v8、Lychee Pro 與郵件設定（.env 中的 MAIL_*）。LDAP 帳戶無法使用。',
         'magic_link_lifetime' => '登入連結在失效前有效，開啟次數不限。',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => '較慢：league 會進行完整取樣，並使用 ciede2000DeltaE 計算顏色距離。<br>較快：farzai 使用點取樣與 k-mean 距離。',

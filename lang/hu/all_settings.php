@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Ha le van tiltva, új felhasználók nem regisztrálhatnak maguk.',
         'email_login_enabled' => 'Ha engedélyezve van, a bejelentkezési mező a fiók felhasználónevét vagy e-mail-címét is elfogadja. Az e-mail-cím nélküli felhasználók továbbra is a felhasználónevükkel jelentkeznek be.',
-        'magic_link_enabled' => 'Ha a felhasználó e-mail címet ír a bejelentkezési űrlapba, egy gomb bejelentkezési linket küld erre a címre. Lychee Pro és levelezési beállítás (MAIL_* a .env fájlban) szükséges hozzá. LDAP-fiókok nem használhatják.',
+        'magic_link_enabled' => 'Ha a felhasználó e-mail címet ír a bejelentkezési űrlapba, egy gomb bejelentkezési linket küld erre a címre. v8, Lychee Pro és levelezési beállítás (MAIL_* a .env fájlban) szükséges hozzá. LDAP-fiókok nem használhatják.',
         'magic_link_lifetime' => 'A bejelentkezési link a lejáratáig működik, akárhányszor nyitják meg.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Lassabb: a league teljes mintavételezést végez, és a ciede2000DeltaE módszert használja a színtávolság számításához.<br>Gyorsabb: a farzai pontszerű mintavételezést és k-means távolságot használ.',

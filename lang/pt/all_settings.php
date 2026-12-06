@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Se desativado, os novos utilizadores não se podem registar sozinhos.',
         'email_login_enabled' => 'Quando ativado, o campo de início de sessão aceita o nome de utilizador ou o endereço de e-mail da conta. Os utilizadores sem e-mail continuam a iniciar sessão com o nome de utilizador.',
-        'magic_link_enabled' => 'Quando um utilizador escreve um endereço de email no formulário de início de sessão, um botão envia uma ligação de início de sessão para esse endereço. Requer Lychee Pro e uma configuração de email (MAIL_* no .env). As contas LDAP não a podem usar.',
+        'magic_link_enabled' => 'Quando um utilizador escreve um endereço de email no formulário de início de sessão, um botão envia uma ligação de início de sessão para esse endereço. Requer v8, Lychee Pro e uma configuração de email (MAIL_* no .env). As contas LDAP não a podem usar.',
         'magic_link_lifetime' => 'Uma ligação de início de sessão funciona até expirar, quantas vezes for aberta.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Mais lento: league faz uma amostragem completa e usa ciede2000DeltaE para calcular a distância entre cores.<br>Mais rápido: farzai usa amostragem pontual e a distância k-means.',

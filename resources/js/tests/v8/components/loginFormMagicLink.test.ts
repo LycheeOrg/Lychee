@@ -141,6 +141,50 @@ describe("v8 login form magic link button", () => {
 		expect(wrapper.text()).toContain("dialogs.gallery_unlock.too_many_attempts");
 	});
 
+	it("ignores a reply for an address the field no longer holds", async () => {
+		let finish!: () => void;
+		mocks.requestMagicLink.mockReturnValue(
+			new Promise<void>((resolve) => {
+				finish = resolve;
+			}),
+		);
+		const wrapper = await setup();
+		await typeIdentifier(wrapper, "alice@example.com");
+		await wrapper.get('[data-testid="magic-link-button"]').trigger("click");
+		await typeIdentifier(wrapper, "bob@example.com");
+		finish();
+		await flushPromises();
+
+		expect(wrapper.text()).not.toContain("dialogs.login.magic_link_sent");
+	});
+
+	it("ignores an error for an address the field no longer holds", async () => {
+		let fail!: (reason: unknown) => void;
+		mocks.requestMagicLink.mockReturnValue(
+			new Promise<void>((_resolve, reject) => {
+				fail = reject;
+			}),
+		);
+		const wrapper = await setup();
+		await typeIdentifier(wrapper, "alice@");
+		await wrapper.get('[data-testid="magic-link-button"]').trigger("click");
+		await typeIdentifier(wrapper, "alice@example.com");
+		fail({ response: { status: 422 } });
+		await flushPromises();
+
+		expect(wrapper.text()).not.toContain("dialogs.login.magic_link_invalid_email");
+	});
+
+	it("reports a request that got no response", async () => {
+		mocks.requestMagicLink.mockRejectedValue(new Error("Network Error"));
+		const wrapper = await setup();
+		await typeIdentifier(wrapper, "alice@example.com");
+		await wrapper.get('[data-testid="magic-link-button"]').trigger("click");
+		await flushPromises();
+
+		expect(wrapper.text()).toContain("dialogs.login.magic_link_failed");
+	});
+
 	it("clears the confirmation when the address changes", async () => {
 		mocks.requestMagicLink.mockResolvedValue(undefined);
 		const wrapper = await setup();

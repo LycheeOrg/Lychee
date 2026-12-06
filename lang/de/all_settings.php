@@ -856,7 +856,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Falls deaktiviert, können sich neue Benutzer nicht selbst registrieren.',
         'email_login_enabled' => 'Wenn aktiviert, akzeptiert das Anmeldefeld entweder den Benutzernamen oder die E-Mail-Adresse des Kontos. Benutzer ohne E-Mail-Adresse melden sich weiterhin mit ihrem Benutzernamen an.',
-        'magic_link_enabled' => 'Gibt ein Benutzer im Anmeldeformular eine E-Mail-Adresse ein, sendet eine Schaltfläche einen Anmeldelink an diese Adresse. Erfordert Lychee Pro und eine E-Mail-Konfiguration (MAIL_* in .env). LDAP-Konten können ihn nicht nutzen.',
+        'magic_link_enabled' => 'Gibt ein Benutzer im Anmeldeformular eine E-Mail-Adresse ein, sendet eine Schaltfläche einen Anmeldelink an diese Adresse. Erfordert v8, Lychee Pro und eine E-Mail-Konfiguration (MAIL_* in .env). LDAP-Konten können ihn nicht nutzen.',
         'magic_link_lifetime' => 'Ein Anmeldelink funktioniert bis zu seinem Ablauf, egal wie oft er geöffnet wird.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Langsamer: „league“ führt eine vollständige Abtastung durch und nutzt CIEDE2000 (Delta E) zur Farbabstandsberechnung.<br>Schneller: „farzai“ nutzt Stichproben und K-Means-Abstände.',

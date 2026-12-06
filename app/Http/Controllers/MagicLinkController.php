@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class MagicLinkController extends Controller
 {
-	/** At most one mail per address within this many seconds (FR-130-08). */
+	/** At most one mail per account within this many seconds (FR-130-08). */
 	public const COOLDOWN_SECONDS = 60;
 
 	public function __construct(
@@ -45,15 +45,14 @@ class MagicLinkController extends Controller
 			return;
 		}
 
-		if (!Cache::add(self::cooldownKey($request->email), true, self::COOLDOWN_SECONDS)) {
+		if (!Cache::add(self::cooldownKey($user), true, self::COOLDOWN_SECONDS)) {
 			$this->logNotSent('cooldown', $ip);
 
 			return;
 		}
 
-		$album = $request->album_id === null ? [] : ['albumId' => $request->album_id];
 		$mail = new MagicLinkLogin(
-			url: route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $this->signer->issue($user)]),
+			url: $this->link($request->album_id, $this->signer->issue($user)),
 			username: $user->username,
 			site_title: $this->configs->getValueAsString('site_title'),
 			lifetime_minutes: intdiv($this->signer->lifetimeInSeconds(), 60),
@@ -101,8 +100,25 @@ class MagicLinkController extends Controller
 		Log::channel('login')->notice(__METHOD__ . ':' . __LINE__ . ' -- Magic link not sent (' . $reason . ') requested from ' . $ip);
 	}
 
-	private static function cooldownKey(string $email): string
+	/**
+	 * The gallery or album URL carrying the token, on `app.url` (FR-130-07).
+	 *
+	 * Never on the request's host: `route()` would follow a forged `Host`
+	 * header and send the token to another server.
+	 */
+	private function link(?string $album_id, string $token): string
 	{
-		return 'magic_link_cooldown:' . hash('sha256', mb_strtolower($email));
+		$album = $album_id === null ? [] : ['albumId' => $album_id];
+
+		return rtrim((string) config('app.url'), '/') . route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $token], false);
+	}
+
+	/**
+	 * One cooldown per account (FR-130-08): every spelling the database matches
+	 * to the account (case, accents) shares it.
+	 */
+	public static function cooldownKey(User $user): string
+	{
+		return 'magic_link_cooldown:' . $user->id;
 	}
 }

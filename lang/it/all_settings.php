@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Se disabilitato, i nuovi utenti non possono registrarsi autonomamente.',
         'email_login_enabled' => 'Se abilitato, il campo di accesso accetta il nome utente o l\'indirizzo email dell\'account. Gli utenti senza email continuano ad accedere con il nome utente.',
-        'magic_link_enabled' => 'Quando un utente digita un indirizzo email nel modulo di accesso, un pulsante invia un link di accesso a quell\'indirizzo. Richiede Lychee Pro e una configurazione della posta (MAIL_* in .env). Gli account LDAP non possono usarlo.',
+        'magic_link_enabled' => 'Quando un utente digita un indirizzo email nel modulo di accesso, un pulsante invia un link di accesso a quell\'indirizzo. Richiede v8, Lychee Pro e una configurazione della posta (MAIL_* in .env). Gli account LDAP non possono usarlo.',
         'magic_link_lifetime' => 'Un link di accesso funziona fino alla scadenza, tutte le volte che viene aperto.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Più lento: league esegue un campionamento completo e usa ciede2000DeltaE per calcolare la distanza dei colori.<br>Più veloce: farzai usa un campionamento a punti e la distanza k-mean.',

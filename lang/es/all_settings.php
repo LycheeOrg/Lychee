@@ -856,7 +856,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Si se desactiva, los nuevos usuarios no podrán registrarse por sí mismos.',
         'email_login_enabled' => 'Si está activado, el campo de inicio de sesión acepta el nombre de usuario o la dirección de correo electrónico de la cuenta. Los usuarios sin correo electrónico siguen iniciando sesión con su nombre de usuario.',
-        'magic_link_enabled' => 'Cuando un usuario escribe una dirección de correo electrónico en el formulario de inicio de sesión, un botón envía un enlace de inicio de sesión a esa dirección. Requiere Lychee Pro y una configuración de correo (MAIL_* en .env). Las cuentas LDAP no pueden usarlo.',
+        'magic_link_enabled' => 'Cuando un usuario escribe una dirección de correo electrónico en el formulario de inicio de sesión, un botón envía un enlace de inicio de sesión a esa dirección. Requiere v8, Lychee Pro y una configuración de correo (MAIL_* en .env). Las cuentas LDAP no pueden usarlo.',
         'magic_link_lifetime' => 'Un enlace de inicio de sesión funciona hasta que caduca, tantas veces como se abra.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Más lento: la biblioteca realiza un muestreo completo y utiliza ciede2000DeltaE para calcular la distancia cromática. <br>Más rápido: farzai utiliza muestreo puntual y la distancia k-means.',

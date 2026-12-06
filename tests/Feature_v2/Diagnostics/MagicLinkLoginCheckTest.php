@@ -22,6 +22,8 @@ use App\Actions\Diagnostics\Pipes\Checks\MagicLinkLoginCheck;
 use App\DTO\DiagnosticData;
 use App\Enum\MessageType;
 use App\Models\Configs;
+use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\DB;
 use LycheeVerify\Contract\Status;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\ConfiguresMagicLink;
@@ -41,7 +43,10 @@ class MagicLinkLoginCheckTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
-		Configs::set('magic_link_enabled', '0');
+		// testMissingSettingAddsNothing deletes the row; the rollback brings it back.
+		if (resolve(ConfigManager::class)->hasKey('magic_link_enabled')) {
+			Configs::set('magic_link_enabled', '0');
+		}
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -55,6 +60,17 @@ class MagicLinkLoginCheckTest extends BaseApiWithDataTest
 	{
 		Configs::set('magic_link_enabled', '0');
 		config(['mail.mailers.smtp.host' => null]);
+
+		self::assertEmpty($this->runCheck());
+	}
+
+	/**
+	 * S-130-25: before the migration has run, the check adds nothing and does not fail.
+	 */
+	public function testMissingSettingAddsNothing(): void
+	{
+		DB::table('configs')->whereIn('key', ['magic_link_enabled', 'magic_link_lifetime'])->delete();
+		resolve(ConfigManager::class)->invalidateCache();
 
 		self::assertEmpty($this->runCheck());
 	}

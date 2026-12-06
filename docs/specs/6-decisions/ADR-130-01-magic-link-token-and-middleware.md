@@ -21,12 +21,13 @@ Two questions shaped the design: whether a link may be used more than once (Q-13
 ## Consequences
 
 ### Positive
-- No table, no cache entry, no migration beyond the two settings; works the same on one server or many.
+- Token validation needs no table and no per-token storage, so it works the same on one server or many. The email cooldown and the two rate limits do live in the cache: with a per-server cache (the default `file` store) each server keeps its own budget, so consistent limits across servers need a shared cache (Redis, database).
 - The link opens where the user was (gallery or album) with no extra page or click.
 - The token leaves the address bar at once (redirect), so it does not stay in what the user copies or bookmarks.
 
 ### Negative
 - A link can be replayed until it expires by anyone who sees it: a forwarded mail, a proxy log, web server access logs (the token is a query parameter), or a mail scanner that follows links, which then gets a session of its own.
+- Restoring an account's previous email revives the links issued before the change until they expire: the MAC only sees the current email.
 - Only the gallery route carries the middleware; a token on any other URL is ignored.
 
 ## Alternatives Considered
@@ -40,10 +41,12 @@ Two questions shaped the design: whether a link may be used more than once (Q-13
 ## Security / Privacy Impact
 
 - The secret stays `app.key`; rotating it cancels every outstanding link (and every image code).
+- The link is built on `app.url`, never on the request's `Host` header, so a forged header cannot send the token to another host.
+- Tokens are not written to Lychee's logs: the `login` channel logs reasons, the SQL debug log drops `magic_link` from the URL. The `log` mailer, accepted only in debug mode (Q-130-05), is the one deliberate exception: it writes the mail.
 - Tokens are never logged or stored by Lychee; web server access logs may hold them until they expire.
 - LDAP accounts are excluded so the directory stays in charge of them.
-- The request endpoint answers 204 for known, unknown, LDAP and cooling-down addresses alike, and sends mail after the response, so neither the answer nor its timing tells whether an address is registered.
-- Throttles: 10 requests per hour per IP and one mail per address per minute on the endpoint; 10 tokens per minute per IP in the middleware.
+- The request endpoint answers 204 for known, unknown, LDAP and cooling-down addresses alike and sends mail after the response, so neither the answer nor the mail transport time tells whether an address is registered. The synchronous work still differs a little for an eligible account (cache write, HMAC, route), so response times are not guaranteed equal.
+- Throttles: 10 requests per hour per IP and one mail per account per minute on the endpoint; 10 tokens per minute per IP in the middleware.
 
 ## Operational Impact
 

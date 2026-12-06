@@ -344,7 +344,7 @@ class InitConfig extends Data
 		$this->is_email_login_enabled = request()->configs()->getValueAsBool('email_login_enabled');
 		$magic_link = resolve(MagicLinkSigner::class);
 		$this->is_magic_link_enabled = $magic_link->isActive();
-		$this->magic_link_lifetime = intdiv($magic_link->lifetimeInSeconds(), 60);
+		$this->magic_link_lifetime = $this->is_magic_link_enabled ? intdiv($magic_link->lifetimeInSeconds(), 60) : 0;
 
 		// Gesture settings
 		$this->is_scroll_to_navigate_photos_enabled = request()->configs()->getValueAsBool('is_scroll_to_navigate_photos_enabled');

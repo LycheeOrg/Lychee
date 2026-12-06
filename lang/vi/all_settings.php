@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Nếu tắt, người dùng mới không thể tự đăng ký.',
         'email_login_enabled' => 'Khi bật, trường đăng nhập chấp nhận tên người dùng hoặc địa chỉ email của tài khoản. Người dùng không có email vẫn đăng nhập bằng tên người dùng.',
-        'magic_link_enabled' => 'Khi người dùng nhập địa chỉ email vào biểu mẫu đăng nhập, một nút sẽ gửi liên kết đăng nhập đến địa chỉ đó. Cần Lychee Pro và cấu hình email (MAIL_* trong .env). Tài khoản LDAP không thể sử dụng.',
+        'magic_link_enabled' => 'Khi người dùng nhập địa chỉ email vào biểu mẫu đăng nhập, một nút sẽ gửi liên kết đăng nhập đến địa chỉ đó. Cần v8, Lychee Pro và cấu hình email (MAIL_* trong .env). Tài khoản LDAP không thể sử dụng.',
         'magic_link_lifetime' => 'Liên kết đăng nhập hoạt động cho đến khi hết hạn, dù được mở bao nhiêu lần.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Chậm hơn: league lấy mẫu đầy đủ và dùng ciede2000DeltaE để tính khoảng cách màu.<br>Nhanh hơn: farzai lấy mẫu điểm và dùng khoảng cách k-mean.',

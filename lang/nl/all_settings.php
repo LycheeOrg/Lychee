@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Indien uitgeschakeld, kunnen nieuwe gebruikers zich niet zelf registreren.',
         'email_login_enabled' => 'Indien ingeschakeld, accepteert het inlogveld zowel de gebruikersnaam als het e-mailadres van het account. Gebruikers zonder e-mailadres blijven inloggen met hun gebruikersnaam.',
-        'magic_link_enabled' => 'Wanneer een gebruiker een e-mailadres in het aanmeldformulier typt, stuurt een knop een aanmeldlink naar dat adres. Vereist Lychee Pro en een e-mailconfiguratie (MAIL_* in .env). LDAP-accounts kunnen het niet gebruiken.',
+        'magic_link_enabled' => 'Wanneer een gebruiker een e-mailadres in het aanmeldformulier typt, stuurt een knop een aanmeldlink naar dat adres. Vereist v8, Lychee Pro en een e-mailconfiguratie (MAIL_* in .env). LDAP-accounts kunnen het niet gebruiken.',
         'magic_link_lifetime' => 'Een aanmeldlink werkt tot hij verloopt, ongeacht hoe vaak hij wordt geopend.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Langzamer: league voert volledige bemonstering uit en gebruikt ciede2000DeltaE voor de berekening van kleurafstand.<br>Sneller: farzai gebruikt steekproefbemonstering en k-mean-afstand.',

@@ -842,7 +842,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'If disabled, new users cannot register themselves.',
         'email_login_enabled' => 'When enabled, the login field accepts either the username or the email address of the account. Users without an email keep signing in with their username.',
-        'magic_link_enabled' => 'When a user types an email address in the login form, a button sends a sign-in link to that address. Needs Lychee Pro and a mail configuration (MAIL_* in .env). LDAP accounts cannot use it.',
+        'magic_link_enabled' => 'When a user types an email address in the login form, a button sends a sign-in link to that address. Needs v8, Lychee Pro and a mail configuration (MAIL_* in .env). LDAP accounts cannot use it.',
         'magic_link_lifetime' => 'A sign-in link works until it expires, as many times as it is opened.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Slower: league does a full sampling and use ciede2000DeltaE for colour distance calculation.<br>Faster: farzai uses spot sampling and k-mean distance.',

@@ -37,9 +37,9 @@ After I7, rerun every test class listed in the tasks, map each S-130 scenario to
 ## Increment Map
 
 1. **I1 – Settings and gate** (FR-130-01, FR-130-02, S-130-06, S-130-20)
-   - Tests first: `MailConfigurationTest` (Unit), `MagicLinkFeatureTest` (Feature_v2).
+   - Tests first: `MailConfigurationTest` (Unit), the gate cases of `MagicLinkSignerTest` (Unit; first written as `MagicLinkFeatureTest`, merged by T-130-16).
    - Config migration `magic_link_enabled`, `magic_link_lifetime` (level 2, `PRO_FIELDS`), `all_settings.php` in every locale; `MailConfiguration`, `MagicLinkFeature`.
-   - _Commands:_ `php artisan test --filter=MailConfigurationTest`, `--filter=MagicLinkFeatureTest`, `--filter=ConfigTranslationKeysTest`, `make phpstan`.
+   - _Commands:_ `php artisan test --filter=MailConfigurationTest`, `--filter=MagicLinkSignerTest`, `--filter=ConfigTranslationKeysTest`, `make phpstan`.
 2. **I2 – Token signer** (FR-130-07, FR-130-10, NFR-130-03, NFR-130-04)
    - Tests first: `MagicLinkTokenTest` (Unit, parser), `MagicLinkSignerTest` (Feature_v2: round trip, expiry, tamper, email change, LDAP, deleted user, domain separation).
    - Shared `app.key` trait; `MagicLinkToken`, `MagicLinkRejection`, `MagicLinkCheck`, `MagicLinkSigner`.
@@ -70,7 +70,7 @@ After I7, rerun every test class listed in the tasks, map each S-130 scenario to
 | S-130-01, 02 | I3 / T-130-05 | `MagicLinkRequestTest::testSendsLinkToTheGallery`, `testSendsLinkToTheAlbum` |
 | S-130-03, 04 | I3 / T-130-05 | `testUnknownAddressSendsNothing`, `testLdapAccountSendsNothing` |
 | S-130-05 | — | withdrawn: `users.email` is unique |
-| S-130-06 | I1, I3, I5 | `MagicLinkFeatureTest`, `MagicLinkRequestTest::testRefusedWith*`, `MagicLinkInitConfigTest` |
+| S-130-06 | I1, I3, I5 | `MagicLinkSignerTest` (gate cases), `MagicLinkRequestTest::testRefusedWith*`, `MagicLinkInitConfigTest` |
 | S-130-07 … 09 | I3 / T-130-05 | `testInvalidInput`, `testOneMailPerAddressPerMinute`, `testThrottledPerIp` |
 | S-130-10 … 19 | I2, I4 / T-130-04, T-130-07, T-130-08 | `MagicLinkSignerTest`, `MagicLinkLoginMiddlewareTest` |
 | S-130-20 | I1 / T-130-01 | `MailConfigurationTest` |
@@ -95,3 +95,4 @@ After I7, rerun every test class listed in the tasks, map each S-130 scenario to
 - 2026-12-06: owner asked to merge `MagicLinkSigner` and `MagicLinkFeature`: the gate moved into `MagicLinkSigner`, `MagicLinkFeature` and its test removed, its cases moved to `MagicLinkSignerTest`; T-130-16.
 - 2026-12-06: owner on the `MagicLinkDisabledException` throw: "People are not supposed to use this endpoint if it is disabled." `authorize()` now returns the bool (401 for a guest, 403 signed in); T-130-17. The exception class is unused, awaiting approval to delete.
 - 2026-12-06: owner chose exceptions over the `MagicLinkCheck` result record ("Exception it is"): `check()` returns the `User` or throws `MagicLinkRejectedException`, the middleware catches it; `MagicLinkCheck` removed; T-130-18.
+- 2026-12-06: PR #5077 CodeRabbit review (6212581849, on db3591706): 14 inline findings plus one unverified. All taken: link on `app.url` (Host header), SQL debug log redaction, `album_id` must be a string, cooldown per account, Diagnostics before the migration, form ignores stale replies and reports network failures, v8 in the settings details, softer `magic_link_sent`, spec and ADR clarifications (email restored, timing, `log` mailer, shared cache), roadmap table, stale filters. T-130-19 … 21.

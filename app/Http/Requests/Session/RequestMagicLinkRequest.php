@@ -39,7 +39,7 @@ class RequestMagicLinkRequest extends BaseApiRequest
 	{
 		return [
 			RequestAttribute::EMAIL_ATTRIBUTE => ['required', 'string', 'email', 'max:100'],
-			RequestAttribute::ALBUM_ID_ATTRIBUTE => ['sometimes', 'nullable', new AlbumIDRule(true)],
+			RequestAttribute::ALBUM_ID_ATTRIBUTE => ['sometimes', 'nullable', 'bail', 'string', new AlbumIDRule(true)],
 		];
 	}
 

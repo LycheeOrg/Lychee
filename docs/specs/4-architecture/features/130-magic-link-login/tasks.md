@@ -12,8 +12,8 @@ _Last updated: 2026-12-06_
   _Verification commands:_ `php artisan test --filter=MailConfigurationTest`, `--filter=ConfigTranslationKeysTest`, `make phpstan`.
 
 - [x] T-130-02 – Feature gate (FR-130-01, S-130-06).  
-  _Intent:_ `MagicLinkFeatureTest` red first; `MagicLinkFeature::isActive()`.  
-  _Verification commands:_ `php artisan test --filter=MagicLinkFeatureTest`, `make phpstan`.
+  _Intent:_ `MagicLinkFeatureTest` red first; `MagicLinkFeature::isActive()` (both merged into `MagicLinkSigner` / `MagicLinkSignerTest` by T-130-16).  
+  _Verification commands:_ `php artisan test --filter=MagicLinkSignerTest`, `make phpstan`.
 
 - [x] T-130-03 – Token parser (FR-130-07, NFR-130-04).  
   _Intent:_ `MagicLinkTokenTest` red first; `MagicLinkToken::tryParse()`.  
@@ -41,7 +41,7 @@ _Last updated: 2026-12-06_
 
 - [x] T-130-09 – InitConfig and Diagnostics (FR-130-01, FR-130-12, S-130-22).  
   _Intent:_ `MagicLinkLoginCheckTest` and `MagicLinkInitConfigTest` red first; fields, `MagicLinkLoginCheck` in `Errors`, `typescript:transform`.  
-  _Verification commands:_ `php artisan test --filter=MagicLinkLoginCheckTest`, `--filter=MagicLinkFeatureTest`, `make phpstan`.
+  _Verification commands:_ `php artisan test --filter=MagicLinkLoginCheckTest`, `--filter=MagicLinkSignerTest`, `make phpstan`.
 
 - [x] T-130-10 – Front-end service and strings (FR-130-03).  
   _Intent:_ `AuthService.requestMagicLink`, `dialogs.login.magic_link_*` in every locale.  
@@ -78,6 +78,18 @@ _Last updated: 2026-12-06_
 - [x] T-130-18 – Rejections as an exception (DO-130-01, DO-130-03, NFR-130-04).  
   _Intent:_ `MagicLinkSignerTest` and `MagicLinkRequestTest` expect `check()` to return the user or throw `MagicLinkRejectedException` with its reason (red first); signer and middleware throw and catch it; `MagicLinkCheck` removed.  
   _Verification commands:_ `php artisan test --filter=MagicLinkSignerTest`, `--filter=MagicLinkRequestTest`, `--filter=MagicLinkLoginMiddlewareTest`, `make phpstan`.
+
+- [x] T-130-19 – PR #5077 review, back end (FR-130-04, FR-130-07, FR-130-08, FR-130-12, NFR-130-02, S-130-08, S-130-23 … 25).  
+  _Intent:_ tests red first: link built on `app.url` whatever the `Host` header; `album_id` array → 422; cooldown per account; Diagnostics with the setting row missing; SQL debug log URL without `magic_link`. Then `MagicLinkController`, `RequestMagicLinkRequest`, `MagicLinkLoginCheck`, `AppServiceProvider::logSQLStart()`.  
+  _Verification commands:_ `php artisan test --filter=MagicLinkRequestTest`, `--filter=MagicLinkLoginCheckTest`, `--filter=SqlLogRedactionTest`, `make phpstan`.
+
+- [x] T-130-20 – PR #5077 review, v8 form (FR-130-03, UI-130-05, S-130-26).  
+  _Intent:_ `loginFormMagicLink.test.ts` red first: a reply for an address the field no longer holds is ignored; no HTTP response → `magic_link_failed` alert.  
+  _Verification commands:_ `vp test run resources/js/tests/v8/components/loginFormMagicLink.test.ts`, `vp check --fix <files>`, `vp run typecheck`.
+
+- [x] T-130-21 – PR #5077 review, strings and docs.  
+  _Intent:_ `magic_link_enabled` details name v8; `magic_link_sent` no longer promises a mail to every account; new `magic_link_failed`; 24 locales. Spec FR-130-10 (email restored), NFR-130-01 (timing), NFR-130-02 (`log` mailer exception), ADR-130-01 (shared cache, host, logs), roadmap table, stale `MagicLinkFeatureTest` filters.  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `--filter=ConfigTranslationKeysTest`; placeholder check.
 
 ## Notes / TODOs
 - `MagicLinkSharedEmailException` was removed with the shared-address branch (`users.email` is unique); never committed.

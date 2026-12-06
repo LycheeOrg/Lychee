@@ -69,6 +69,13 @@
 					class="mt-2"
 					:description="$t('dialogs.login.magic_link_invalid_email')"
 				/>
+				<UAlert
+					v-if="magicLinkStatus === 'failed'"
+					color="error"
+					variant="soft"
+					class="mt-2"
+					:description="$t('dialogs.login.magic_link_failed')"
+				/>
 			</UFormField>
 			<UFormField :label="$t('dialogs.login.password')">
 				<InputPassword id="password" v-model="password" autocomplete="current-password" @keydown.enter="login" />
@@ -165,7 +172,7 @@ const oauths = ref<OauthProvider[] | undefined>(undefined);
 const route = useRoute();
 const isMagicLinkOffered = computed(() => shouldOfferMagicLink(is_magic_link_enabled.value, username.value));
 const isMagicLinkSending = ref(false);
-const magicLinkStatus = ref<"idle" | "sent" | "invalid_email">("idle");
+const magicLinkStatus = ref<"idle" | "sent" | "invalid_email" | "failed">("idle");
 
 watch(username, () => {
 	magicLinkStatus.value = "idle";
@@ -176,14 +183,25 @@ function requestMagicLink() {
 	too_many_attempts.value = false;
 	magicLinkStatus.value = "idle";
 	isMagicLinkSending.value = true;
-	AuthService.requestMagicLink(username.value, magicLinkAlbumId(route.name, route.params.albumId))
+	// The reply only applies while the field still holds the address it was sent for.
+	const requested = username.value;
+	AuthService.requestMagicLink(requested, magicLinkAlbumId(route.name, route.params.albumId))
 		.then(() => {
-			magicLinkStatus.value = "sent";
+			if (username.value === requested) {
+				magicLinkStatus.value = "sent";
+			}
 		})
 		.catch((e) => {
+			if (username.value !== requested) {
+				return;
+			}
 			too_many_attempts.value = e.response?.status === 429;
 			if (e.response?.status === 422) {
 				magicLinkStatus.value = "invalid_email";
+			}
+			// No HTTP response: the axios interceptor reports nothing, so the form does.
+			if (e.response === undefined) {
+				magicLinkStatus.value = "failed";
 			}
 		})
 		.finally(() => {

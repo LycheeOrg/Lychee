@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => 'Jeśli wyłączone, nowi użytkownicy nie mogą się sami rejestrować.',
         'email_login_enabled' => 'Gdy włączone, pole logowania akceptuje nazwę użytkownika lub adres e-mail konta. Użytkownicy bez adresu e-mail nadal logują się nazwą użytkownika.',
-        'magic_link_enabled' => 'Gdy użytkownik wpisze adres e-mail w formularzu logowania, przycisk wyśle link logowania na ten adres. Wymaga Lychee Pro i konfiguracji poczty (MAIL_* w .env). Konta LDAP nie mogą z tego korzystać.',
+        'magic_link_enabled' => 'Gdy użytkownik wpisze adres e-mail w formularzu logowania, przycisk wyśle link logowania na ten adres. Wymaga v8, Lychee Pro i konfiguracji poczty (MAIL_* w .env). Konta LDAP nie mogą z tego korzystać.',
         'magic_link_lifetime' => 'Link logowania działa do momentu wygaśnięcia, niezależnie od liczby otwarć.',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => 'Wolniej: league wykonuje pełne próbkowanie i używa ciede2000DeltaE do obliczania odległości kolorów.<br>Szybciej: farzai używa próbkowania punktowego i odległości k-średnich.',

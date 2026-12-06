@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => '無効にすると、新しいユーザーは自分で登録できません。',
         'email_login_enabled' => '有効にすると、ログイン欄にアカウントのユーザー名またはメールアドレスのどちらでも入力できます。メールアドレスのないユーザーは引き続きユーザー名でサインインします。',
-        'magic_link_enabled' => 'ユーザーがログインフォームにメールアドレスを入力すると、そのアドレスにサインインリンクを送信するボタンが表示されます。Lychee Proとメールの設定（.envのMAIL_*）が必要です。LDAPアカウントでは使用できません。',
+        'magic_link_enabled' => 'ユーザーがログインフォームにメールアドレスを入力すると、そのアドレスにサインインリンクを送信するボタンが表示されます。v8、Lychee Pro、メールの設定（.envのMAIL_*）が必要です。LDAPアカウントでは使用できません。',
         'magic_link_lifetime' => 'サインインリンクは有効期限まで、何度開いても使用できます。',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => '低速: leagueは全体をサンプリングし、色の距離計算にciede2000DeltaEを使用します。<br>高速: farzaiはスポットサンプリングとk-means距離を使用します。',

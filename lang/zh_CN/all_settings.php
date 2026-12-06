@@ -858,7 +858,7 @@ return [
         'slideshow_enabled' => '',
         'user_registration_enabled' => '如果禁用，新用户将无法自行注册。',
         'email_login_enabled' => '启用后，登录字段既可接受账户的用户名，也可接受电子邮件地址。没有电子邮件的用户继续使用用户名登录。',
-        'magic_link_enabled' => '当用户在登录表单中输入电子邮件地址时，会出现一个按钮，用于向该地址发送登录链接。需要 Lychee Pro 和邮件配置（.env 中的 MAIL_*）。LDAP 账户无法使用。',
+        'magic_link_enabled' => '当用户在登录表单中输入电子邮件地址时，会出现一个按钮，用于向该地址发送登录链接。需要 v8、Lychee Pro 和邮件配置（.env 中的 MAIL_*）。LDAP 账户无法使用。',
         'magic_link_lifetime' => '登录链接在过期前有效，打开次数不限。',
         'enable_colour_extractions' => '',
         'colour_extraction_driver' => '较慢：league 进行完整采样，并使用 ciede2000DeltaE 计算颜色距离。<br>较快：farzai 使用点采样和 k-mean 距离。',
