@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Rejeter toutes les détections de :count photo(s) ? Elles seront supprimées.',
     'findings_dismissed' => 'Détections rejetées.',
     'findings_error' => 'Les détections NSFW n’ont pas pu être chargées ou modifiées.',
+    'delete_confirm_header' => 'Supprimer des photos',
+    'delete_confirm' => 'Supprimer :count photo(s) ? Chaque photo est supprimée de TOUS les albums dans lesquels elle se trouve, pas seulement de l’album affiché ici. Cette action est irréversible.',
+    'delete' => 'Supprimer',
 ];

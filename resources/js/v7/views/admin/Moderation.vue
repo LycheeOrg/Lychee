@@ -143,6 +143,7 @@ import Panel from "primevue/panel";
 import Tag from "primevue/tag";
 import Toolbar from "primevue/toolbar";
 import ProgressSpinner from "primevue/progressspinner";
+import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
 import OpenLeftMenu from "@/v7/components/headers/OpenLeftMenu.vue";
 import PhotoBox from "@/v7/components/gallery/photoModule/PhotoBox.vue";
@@ -151,6 +152,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { trans } from "laravel-vue-i18n";
 
 const toast = useToast();
+const confirm = useConfirm();
 const photoStore = usePhotoStore();
 
 const loading = ref(false);
@@ -160,6 +162,7 @@ const selectedIds = ref(new Set<string>());
 const currentPage = ref(1);
 const lastPage = ref(1);
 const perPage = ref(30);
+const isDeleteConfirmationSkipped = ref(false);
 const sentinel = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
@@ -214,14 +217,46 @@ function approveSingle(photoId: string) {
 		});
 }
 
-function deleteSingle(photoId: string) {
-	ModerationService.delete([photoId])
+function runDelete(photoIds: string[]) {
+	ModerationService.delete(photoIds)
 		.then(() => {
-			removeFromList([photoId]);
+			removeFromList(photoIds);
 		})
 		.catch(() => {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
 		});
+}
+
+/**
+ * A photo is deleted from every album it is in, not only the one listed: ask first,
+ * unless the admin turned the warning off (`moderation_skip_delete_confirmation`).
+ */
+function deletePhotos(photoIds: string[]) {
+	if (isDeleteConfirmationSkipped.value) {
+		runDelete(photoIds);
+		return;
+	}
+	confirm.require({
+		header: trans("moderation.delete_confirm_header"),
+		message: trans("moderation.delete_confirm", { count: String(photoIds.length) }),
+		icon: "pi pi-exclamation-triangle before:text-orange-500",
+		rejectProps: {
+			label: trans("dialogs.button.cancel"),
+			severity: "secondary",
+			class: "border-none",
+			outlined: true,
+		},
+		acceptProps: {
+			label: trans("moderation.delete"),
+			severity: "danger",
+			class: "border-none",
+		},
+		accept: () => runDelete(photoIds),
+	});
+}
+
+function deleteSingle(photoId: string) {
+	deletePhotos([photoId]);
 }
 
 function approveSelected() {
@@ -237,14 +272,7 @@ function approveSelected() {
 }
 
 function deleteSelected() {
-	const ids = Array.from(selectedIds.value);
-	ModerationService.delete(ids)
-		.then(() => {
-			removeFromList(ids);
-		})
-		.catch(() => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });
-		});
+	deletePhotos(Array.from(selectedIds.value));
 }
 
 function load(page: number = 1) {
@@ -258,6 +286,7 @@ function load(page: number = 1) {
 			currentPage.value = response.data.current_page;
 			lastPage.value = response.data.last_page;
 			perPage.value = response.data.per_page;
+			isDeleteConfirmationSkipped.value = response.data.is_delete_confirmation_skipped;
 		})
 		.catch(() => {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("moderation.no_pending"), life: 3000 });

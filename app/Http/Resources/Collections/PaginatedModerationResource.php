@@ -27,11 +27,16 @@ class PaginatedModerationResource extends Data
 	public int $per_page;
 	public int $total;
 
+	/** The Moderation page deletes without asking first (`moderation_skip_delete_confirmation`). */
+	public bool $is_delete_confirmation_skipped;
+
 	/**
 	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
+	 * @param bool                                         $is_delete_confirmation_skipped
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,
+		bool $is_delete_confirmation_skipped,
 	) {
 		$items = collect($paginated_photos?->items() ?? []);
 		$this->photos = $items->map(fn ($photo) => new ModerationResource($photo));
@@ -39,5 +44,6 @@ class PaginatedModerationResource extends Data
 		$this->last_page = $paginated_photos?->lastPage() ?? 1;
 		$this->per_page = $paginated_photos?->perPage() ?? 0;
 		$this->total = $paginated_photos?->total() ?? 0;
+		$this->is_delete_confirmation_skipped = $is_delete_confirmation_skipped;
 	}
 }

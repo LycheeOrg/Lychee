@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Zamietnuť všetky nálezy :count fotografií? Budú odstránené.',
     'findings_dismissed' => 'Nálezy boli zamietnuté.',
     'findings_error' => 'NSFW nálezy sa nepodarilo načítať ani zmeniť.',
+    'delete_confirm_header' => 'Odstrániť fotografie',
+    'delete_confirm' => 'Odstrániť fotografie (:count)? Každá fotografia sa odstráni zo VŠETKÝCH albumov, v ktorých sa nachádza, nielen z albumu zobrazeného tu. Túto akciu nie je možné vrátiť späť.',
+    'delete' => 'Odstrániť',
 ];

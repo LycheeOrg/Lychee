@@ -11,7 +11,7 @@ return [
     'overview' => 'Общ преглед',
     'tools' => 'Инструменти',
     'tool_groups' => [
-        'core' => 'Admin',
+        'core' => 'Администриране',
         'monitoring' => 'Наблюдение',
         'extensions' => 'Разширения',
     ],

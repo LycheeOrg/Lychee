@@ -418,6 +418,7 @@ declare namespace App {
 					last_page: number;
 					per_page: number;
 					total: number;
+					is_delete_confirmation_skipped: boolean;
 				};
 				export type PaginatedNsfwFindingsResource = {
 					photos: App.Http.Resources.Models.NsfwFindingResource[];

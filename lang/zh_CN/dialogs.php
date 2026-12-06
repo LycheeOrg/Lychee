@@ -330,7 +330,7 @@ return [
         'preview' => '预览',
         'preview_title' => '预览更改',
         'no_changes' => '未检测到更改。',
-        'original' => 'Original',
+        'original' => '原标题',
         'new_title' => '新标题',
         'count_changes' => '将重命名 :count 个项目。',
         'back' => '返回',

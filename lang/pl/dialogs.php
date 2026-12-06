@@ -330,7 +330,7 @@ return [
         'preview' => 'Podgląd',
         'preview_title' => 'Podgląd zmian',
         'no_changes' => 'Nie wykryto zmian.',
-        'original' => 'Original',
+        'original' => 'Oryginał',
         'new_title' => 'Nowy tytuł',
         'count_changes' => 'Liczba elementów, których nazwa zostanie zmieniona: :count.',
         'back' => 'Wstecz',

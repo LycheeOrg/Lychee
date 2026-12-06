@@ -330,7 +330,7 @@ return [
         'preview' => '預覽',
         'preview_title' => '預覽變更',
         'no_changes' => '未偵測到任何變更。',
-        'original' => 'Original',
+        'original' => '原標題',
         'new_title' => '新標題',
         'count_changes' => '將重新命名 :count 個項目。',
         'back' => '返回',
