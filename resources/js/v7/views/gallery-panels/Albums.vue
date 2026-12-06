@@ -5,7 +5,6 @@
 	<KeybindingsHelp v-if="userStore.isLoggedIn" v-model:visible="is_keybindings_help_open" />
 	<AlbumCreateDialog v-if="albumsStore.rootRights?.can_upload" key="create_album_modal" />
 	<AlbumCreateTagDialog v-if="albumsStore.rootRights?.can_upload" key="create_tag_album_modal" />
-	<AlbumCreatePersonDialog v-if="albumsStore.rootRights?.can_upload && lycheeStore.is_person_album_enabled" key="create_person_album_modal" />
 	<LoginModal v-if="!userStore.isLoggedIn" @logged-in="onLoggedIn" />
 	<WebauthnModal v-if="!userStore.isLoggedIn" @logged-in="onLoggedIn" />
 	<SecurityAdvisoriesModal v-if="isAdvisoriesVisible" :visible="isAdvisoriesVisible" :advisories="advisories" @update:visible="advisoryDismiss" />
@@ -22,31 +21,21 @@
 
 		<!-- Smart Albums (always visible, above tabs per spec) -->
 		<AlbumThumbPanel
-			v-if="albumsStore.smartAlbumsPanel.length > 0"
+			v-if="smartAlbums.length > 0"
 			header="gallery.smart_albums"
 			:album="undefined"
-			:albums="albumsStore.smartAlbumsPanel"
+			:albums="smartAlbums"
 			:is-alone="isVirtualPanelAlone"
 			:is-interactive="false"
 			:selected-albums="[]"
 			:is-timeline="false"
 		/>
-		<!-- Tag and Person Albums, when their settings give them their own category (Feature 098) -->
+		<!-- Tag albums, when their setting gives them their own category (Feature 098) -->
 		<AlbumThumbPanel
 			v-if="albumsStore.tagAlbumsPanel.length > 0"
 			header="gallery.tag_albums"
 			:album="undefined"
 			:albums="albumsStore.tagAlbumsPanel"
-			:is-alone="isVirtualPanelAlone"
-			:is-interactive="false"
-			:selected-albums="[]"
-			:is-timeline="false"
-		/>
-		<AlbumThumbPanel
-			v-if="albumsStore.personAlbumsPanel.length > 0"
-			header="gallery.person_albums"
-			:album="undefined"
-			:albums="albumsStore.personAlbumsPanel"
 			:is-alone="isVirtualPanelAlone"
 			:is-interactive="false"
 			:selected-albums="[]"
@@ -244,7 +233,6 @@ import UploadPanel from "@/v7/components/modals/UploadPanel.vue";
 import CameraCapture from "@/v7/components/modals/CameraCapture.vue";
 import AlbumCreateDialog from "@/v7/components/forms/album/AlbumCreateDialog.vue";
 import AlbumCreateTagDialog from "@/v7/components/forms/album/AlbumCreateTagDialog.vue";
-import AlbumCreatePersonDialog from "@/v7/components/forms/album/AlbumCreatePersonDialog.vue";
 import { useScrollable } from "@/composables/album/scrollable";
 import { EmptyPhotoCallbacks } from "@/utils/Helpers";
 import WebauthnModal from "@/v7/components/modals/WebauthnModal.vue";
@@ -363,7 +351,6 @@ const albumCallbacks = {
 		is_download_album_visible.value = true;
 	},
 	toggleApplyRenamer: () => {},
-	toggleScanFaces: () => {},
 };
 
 const {
@@ -435,10 +422,13 @@ const shouldShowSharedAlbums = computed(() => {
 	return displaySharedAlbums.value.length > 0;
 });
 
-// A virtual album panel (smart, tag, person) hides its header only when no other panel is visible (FR-098-07).
+// Person albums belong to the People feature, which v7 does not have: they are left out wherever the store places them.
+const smartAlbums = computed(() => albumsStore.smartAlbumsPanel.filter((album) => !album.is_person_album));
+
+// A virtual album panel (smart, tag) hides its header only when no other panel is visible (FR-098-07).
 const isVirtualPanelAlone = computed(
 	() =>
-		albumsStore.virtualPanelCount === 1 &&
+		[smartAlbums.value, albumsStore.tagAlbumsPanel].filter((panel) => panel.length > 0).length === 1 &&
 		albumsStore.albums.length === 0 &&
 		albumsStore.pinnedAlbums.length === 0 &&
 		!shouldShowSharedAlbums.value,

@@ -7,7 +7,7 @@
 
 ## Overview
 
-Lychee's facial recognition feature is powered by a sidecar Python service ([`lychee-facial-recognition`](https://github.com/LycheeOrg/Lychee-Facial-Recognition)). When enabled, Lychee detects faces in photos, clusters them, groups them into Person profiles, and lets users claim their own profile. This guide covers:
+Lychee's facial recognition feature is powered by a sidecar Python service ([`lychee-facial-recognition`](https://github.com/LycheeOrg/Lychee-Facial-Recognition)). When enabled, Lychee detects faces in photos, clusters them, groups them into Person profiles, and lets users claim their own profile. All People and face screens are part of the v8 interface; the legacy v7 interface has none of them. This guide covers:
 
 1. [Prerequisites](#prerequisites)
 2. [Docker Compose setup](#docker-compose-setup)

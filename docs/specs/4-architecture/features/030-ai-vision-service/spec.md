@@ -15,6 +15,8 @@
 
 Add facial recognition capabilities to Lychee via an **external Python service** running in a separate Docker container. The service detects faces in photos, generates embeddings for similarity matching, and clusters faces to identify individuals. Lychee gains two new Eloquent models — **Person** and **Face** — with relationships that tie detected faces to photos and identified people to users. Users can mark their Person record as non-searchable for privacy.
 
+**Front-end scope:** every People and face screen or control in this spec (People and person pages, cluster review, face maintenance, face overlays, face circles in the photo details, face scan actions and the face maintenance blocks) exists in the v8 front-end only. The v7 front-end has none of them, and its People routes render the "not available in this version" placeholder.
+
 Affected modules: **Models** (new Person, Face), **Migrations** (new tables + pivot), **Controllers** (People management, Face assignment), **API** (REST endpoints for people/faces), **Frontend** (People page, face tagging UI, privacy toggle), **External** (Python face-recognition microservice).
 
 ## Goals

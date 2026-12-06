@@ -57,14 +57,6 @@
 					class="lg:hover:text-primary-500 text-white"
 					@click="watermark"
 				/>
-				<DockButton
-					v-if="isFaceRecognitionEnabled"
-					v-tooltip.bottom="$t('people.scan_faces')"
-					:aria-label="$t('people.scan_faces')"
-					pi="face-smile"
-					class="lg:hover:text-primary-500 text-white"
-					@click="scanFaces"
-				/>
 				<template v-if="lycheeStore.can_rotate">
 					<DockButton
 						icon="counterclockwise"
@@ -100,7 +92,6 @@
 </template>
 <script setup lang="ts">
 import PhotoService from "@/services/photo-service";
-import FaceDetectionService from "@/services/face-detection-service";
 import DockButton from "./DockButton.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
@@ -139,8 +130,6 @@ const isWatermarkerEnabled = computed(
 		needSizeVariantsWatermark(photoStore.photo.size_variants),
 );
 
-const isFaceRecognitionEnabled = computed(() => lycheeStore.is_face_recognition_enabled && photoStore.photo && albumStore.rights?.can_edit);
-
 function watermark() {
 	if (!photoStore.photo) {
 		return;
@@ -153,28 +142,6 @@ function watermark() {
 			life: 3000,
 		});
 	});
-}
-
-function scanFaces() {
-	if (!photoStore.photo) {
-		return;
-	}
-
-	FaceDetectionService.scanPhotos([photoStore.photo.id])
-		.then(() => {
-			toast.add({
-				severity: "success",
-				detail: trans("people.scan_success"),
-				life: 3000,
-			});
-		})
-		.catch((e) => {
-			toast.add({
-				severity: "error",
-				detail: e.response?.data?.message || trans("toasts.error"),
-				life: 3000,
-			});
-		});
 }
 
 const emits = defineEmits<{

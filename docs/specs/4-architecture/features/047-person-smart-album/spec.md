@@ -19,6 +19,8 @@ Introduces a **Person Album** — a user-created album that dynamically collects
 
 **Availability gates:** The Person Album feature is only available when **both** `config('features.v8') === true` **and** the database config `ai_vision_face_enabled` is truthy. If either is disabled, the creation UI is hidden, existing Person Albums are excluded from listings, and API endpoints return 403.
 
+**Front-end scope:** Person Albums exist in the v8 front-end only. The v7 front-end neither lists, creates nor edits them: they are left out of the root listing (own panel and smart albums alike), and one opened by direct URL shows its photos without a properties form.
+
 ## Goals
 
 1. Allow users to create a Person Album by selecting one or more `Person` records and choosing AND or OR match semantics.

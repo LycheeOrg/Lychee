@@ -63,7 +63,7 @@ All shortcuts are ignored while the focus is inside an `input`, `textarea` or `s
 | `0` to `5` | Set the rating from 0 to 5 stars (album view) |
 | `Esc` | Stop the slideshow, then close the details, then close the photo |
 
-## Face recognition
+## Face recognition (v8 only)
 
 | Key | Action | Where |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ All shortcuts are ignored while the focus is inside an `input`, `textarea` or `s
 | `Right arrow` / `Space` | Skip the proposed cluster | Cluster review queue |
 | `Enter` | Assign the cluster to the selected person | Cluster review queue |
 | `Mod` + `A` | Select or unselect every face | Face maintenance |
-| `Ctrl` + click on a face box | Dismiss that face (desktop only) | Photo view (v8 only), details drawer |
+| `Ctrl` + click on a face box | Dismiss that face (desktop only) | Photo view, details drawer |
 
 ## Other views
 
@@ -166,7 +166,7 @@ Tous les raccourcis sont ignorés quand le focus est dans un `input`, un `textar
 | `0` à `5` | Attribuer une note de 0 à 5 étoiles (vue album) |
 | `Esc` | Arrêter le diaporama, puis fermer les détails, puis fermer la photo |
 
-## Reconnaissance faciale
+## Reconnaissance faciale (v8 uniquement)
 
 | Touche | Action | Où |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ Tous les raccourcis sont ignorés quand le focus est dans un `input`, un `textar
 | `Flèche droite` / `Space` | Passer le groupe proposé | File de révision des groupes |
 | `Enter` | Affecter le groupe à la personne sélectionnée | File de révision des groupes |
 | `Mod` + `A` | Sélectionner ou désélectionner tous les visages | Maintenance des visages |
-| `Ctrl` + clic sur un cadre de visage | Rejeter ce visage (bureau uniquement) | Vue photo (v8 uniquement), tiroir de détails |
+| `Ctrl` + clic sur un cadre de visage | Rejeter ce visage (bureau uniquement) | Vue photo, tiroir de détails |
 
 ## Autres vues
 

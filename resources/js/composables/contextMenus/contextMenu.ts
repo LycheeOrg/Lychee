@@ -1,6 +1,5 @@
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useGlobalRights } from "@/composables/useGlobalRights";
-import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useUserStore } from "@/stores/UserState";
 import { computed, Ref, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -38,7 +37,6 @@ export type PhotoCallbacks = {
 	toggleDelete: () => void;
 	toggleDownload: () => void;
 	toggleApplyRenamer: () => void;
-	toggleScanFaces: () => void;
 	toggleApprove?: () => void;
 };
 
@@ -51,7 +49,6 @@ export type AlbumCallbacks = {
 	toggleDelete: () => void;
 	toggleDownload: () => void;
 	toggleApplyRenamer: () => void;
-	toggleScanFaces: () => void;
 };
 
 type MenuItem = {
@@ -116,7 +113,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 		const selectedPhoto = selectors.selectedPhoto.value as App.Http.Resources.Models.PhotoResource;
 		const albumStore = useAlbumStore();
 		const userStore = useUserStore();
-		const lycheeStore = useLycheeStateStore();
 
 		menuItems.push({
 			label: "gallery.menus.approve",
@@ -194,12 +190,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 				access: (albumStore.rights?.can_edit ?? false) && (rights.value?.modules.is_mod_renamer_enabled ?? false),
 			},
 			{
-				label: "gallery.menus.scan_faces",
-				icon: "pi pi-face-smile",
-				callback: photoCallbacks.toggleScanFaces,
-				access: (albumStore.rights?.can_edit ?? false) && (lycheeStore.is_face_recognition_enabled ?? false),
-			},
-			{
 				is_divider: true,
 				access: albumStore.rights?.can_edit ?? false,
 			},
@@ -247,7 +237,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 		const menuItems = [];
 		const albumStore = useAlbumStore();
 		const userStore = useUserStore();
-		const lycheeStore = useLycheeStateStore();
 
 		menuItems.push({
 			label: "gallery.menus.approve_all",
@@ -293,12 +282,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 				access: (albumStore.rights?.can_edit ?? false) && (rights.value?.modules.is_mod_renamer_enabled ?? false),
 			},
 			{
-				label: "gallery.menus.scan_faces_all",
-				icon: "pi pi-face-smile",
-				callback: photoCallbacks.toggleScanFaces,
-				access: (albumStore.rights?.can_edit ?? false) && (lycheeStore.is_face_recognition_enabled ?? false),
-			},
-			{
 				is_divider: true,
 				access: albumStore.rights?.can_edit ?? false,
 			},
@@ -338,7 +321,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 
 		const actions: MenuItem[] = [];
 		const selectedAlbum = selectors.selectedAlbum.value as App.Http.Resources.Models.ThumbAlbumResource;
-		const lycheeStore = useLycheeStateStore();
 
 		if (selectors.config?.value?.is_model_album) {
 			const parent_album = selectors.album?.value as App.Http.Resources.Models.HeadAlbumResource | undefined;
@@ -362,12 +344,6 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 				icon: "pi pi-pencil",
 				callback: albumCallbacks.toggleApplyRenamer,
 				access: (selectedAlbum.rights.can_edit ?? false) && (rights.value?.modules.is_mod_renamer_enabled ?? false),
-			},
-			{
-				label: "gallery.menus.scan_faces",
-				icon: "pi pi-face-smile",
-				callback: albumCallbacks.toggleScanFaces,
-				access: (selectedAlbum.rights.can_edit ?? false) && (lycheeStore.is_face_recognition_enabled ?? false),
 			},
 			{
 				label: "gallery.menus.merge",

@@ -42,10 +42,6 @@ const BasketList = () => import("@/v7/views/webshop/BasketList.vue");
 const CheckoutPage = () => import("@/v7/views/webshop/CheckoutPage.vue");
 const OrderList = () => import("@/v7/views/webshop/OrderList.vue");
 const OrderDownload = () => import("@/v7/views/webshop/OrderDownload.vue");
-const People = () => import("@/v7/views/face-recog/People.vue");
-const PersonDetail = () => import("@/v7/views/face-recog/PersonDetail.vue");
-const FaceClusters = () => import("@/v7/views/face-recog/FaceClusters.vue");
-const FaceMaintenance = () => import("@/v7/views/face-recog/FaceMaintenance.vue");
 const NsfwConfig = () => import("@/v7/views/admin/NsfwConfig.vue");
 
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,7 +64,6 @@ const componentByName: Record<string, any> = {
 	permissions: Permissions,
 	jobs: Jobs,
 	maintenance: Maintenance,
-	"face-maintenance": FaceMaintenance,
 	"nsfw-config": NsfwConfig,
 	tree: FixTree,
 	duplicates: DuplicatesFinder,
@@ -93,9 +88,6 @@ const componentByName: Record<string, any> = {
 	checkout: CheckoutPage,
 	orders: OrderList,
 	order: OrderDownload,
-	people: People,
-	"face-clusters": FaceClusters,
-	person: PersonDetail,
 };
 
 const routes_ = paths.map((p) => ({

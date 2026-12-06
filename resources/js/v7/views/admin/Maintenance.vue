@@ -41,14 +41,6 @@
 		<MaintenanceCleaning path="filesystems.disks.image-jobs.root" />
 		<MaintenanceCleaning path="filesystems.disks.image-upload.root" />
 		<MaintenanceBulkScanNsfw v-if="rights?.modules.is_nsfw_classifier_enabled" />
-		<template v-if="lycheeStore.is_face_recognition_enabled">
-			<MaintenanceBulkScanFaces />
-			<MaintenanceRunClustering />
-			<MaintenanceDestroyDismissedFaces />
-			<MaintenanceSyncFaceEmbeddings ref="syncFaceEmbeddingsRef" />
-			<MaintenanceResetFaceScanStatus />
-			<MaintenancePurgeOrphanFaceEmbeddings @purged="syncFaceEmbeddingsRef?.load()" />
-		</template>
 	</div>
 </template>
 <script setup lang="ts">
@@ -72,18 +64,10 @@ import MaintenanceRecomputeTakenAtRange from "@/v7/components/maintenance/Mainte
 import MaintenanceBackfillAlbumSizes from "@/v7/components/maintenance/MaintenanceBackfillAlbumSizes.vue";
 import MaintenanceRecomputeBuckets from "@/v7/components/maintenance/MaintenanceRecomputeBuckets.vue";
 import MaintenanceFlushQueue from "@/v7/components/maintenance/MaintenanceFlushQueue.vue";
-import MaintenanceBulkScanFaces from "@/v7/components/maintenance/MaintenanceBulkScanFaces.vue";
 import MaintenanceBulkScanNsfw from "@/v7/components/maintenance/MaintenanceBulkScanNsfw.vue";
-import MaintenanceRunClustering from "@/v7/components/maintenance/MaintenanceRunClustering.vue";
-import MaintenanceDestroyDismissedFaces from "@/v7/components/maintenance/MaintenanceDestroyDismissedFaces.vue";
-import MaintenanceSyncFaceEmbeddings from "@/v7/components/maintenance/MaintenanceSyncFaceEmbeddings.vue";
-import MaintenanceResetFaceScanStatus from "@/v7/components/maintenance/MaintenanceResetFaceScanStatus.vue";
-import MaintenancePurgeOrphanFaceEmbeddings from "@/v7/components/maintenance/MaintenancePurgeOrphanFaceEmbeddings.vue";
 import { useGlobalRights } from "@/composables/useGlobalRights";
-import { useTemplateRef } from "vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 
 const lycheeStore = useLycheeStateStore();
 const { rights } = useGlobalRights();
-const syncFaceEmbeddingsRef = useTemplateRef<InstanceType<typeof MaintenanceSyncFaceEmbeddings>>("syncFaceEmbeddingsRef");
 </script>
