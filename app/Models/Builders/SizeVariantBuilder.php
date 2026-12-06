@@ -20,4 +20,17 @@ use App\Models\SizeVariant;
  */
 class SizeVariantBuilder extends FixedQueryBuilder
 {
+	/**
+	 * Only size variants of images.
+	 *
+	 * `lychee:generate_thumbs` and the maintenance page generate size variants
+	 * for images only, so the checks counting what they can generate must
+	 * leave videos out.
+	 *
+	 * @return $this
+	 */
+	public function whereIsImage(): static
+	{
+		return $this->whereRelation('photo', 'mime_type', 'like', 'image/%');
+	}
 }
