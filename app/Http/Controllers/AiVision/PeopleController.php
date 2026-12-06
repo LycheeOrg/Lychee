@@ -76,7 +76,7 @@ class PeopleController extends Controller
 	}
 
 	/**
-	 * Update a Person (name, searchability, and/or linked user).
+	 * Update a Person (name, searchability, linked user, birthdate and its switches).
 	 *
 	 * @return PersonResource
 	 */
@@ -94,6 +94,19 @@ class PeopleController extends Controller
 
 		if ($request->hasUserId()) {
 			$person->user_id = $request->user_id;
+		}
+
+		if ($request->has_birthdate) {
+			$person->birthdate = $request->birthdate?->date;
+			$person->is_birthdate_year_only = $request->birthdate !== null && $request->birthdate->is_year_only;
+		}
+
+		if ($request->is_birthdate_hidden !== null) {
+			$person->is_birthdate_hidden = $request->is_birthdate_hidden;
+		}
+
+		if ($request->is_age_hidden !== null) {
+			$person->is_age_hidden = $request->is_age_hidden;
 		}
 
 		$person->save();

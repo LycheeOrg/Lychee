@@ -10,7 +10,7 @@ const PeopleService = {
 		return axios.get(`${Constants.getApiUrl()}Person/${id}`, { data: {} });
 	},
 
-	getPhotos(id: string, page: number = 1): Promise<AxiosResponse<App.Http.Resources.Collections.PaginatedPhotosResource>> {
+	getPhotos(id: string, page: number = 1): Promise<AxiosResponse<App.Http.Resources.Collections.PaginatedPersonPhotosResource>> {
 		return axios.get(`${Constants.getApiUrl()}Person/${id}/photos`, { params: { page }, data: {} });
 	},
 
@@ -20,7 +20,14 @@ const PeopleService = {
 
 	update(
 		id: string,
-		data: { name?: string; is_searchable?: boolean; user_id?: number | null },
+		data: {
+			name?: string;
+			is_searchable?: boolean;
+			user_id?: number | null;
+			birthdate?: string | null;
+			is_birthdate_hidden?: boolean;
+			is_age_hidden?: boolean;
+		},
 	): Promise<AxiosResponse<App.Http.Resources.Models.PersonResource>> {
 		return axios.patch(`${Constants.getApiUrl()}Person/${id}`, data);
 	},

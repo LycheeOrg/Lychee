@@ -276,6 +276,11 @@ function searchPeople(event: { query: string }) {
 				representative_face_id: null,
 				is_searchable: true,
 				user_id: null,
+				birthdate: null,
+				is_birthdate_hidden: false,
+				is_age_hidden: false,
+				current_age: null,
+				can_edit_birthdate: false,
 			},
 		];
 	}

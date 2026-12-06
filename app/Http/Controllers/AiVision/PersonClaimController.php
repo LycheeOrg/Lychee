@@ -16,8 +16,10 @@ use App\Http\Requests\Person\UnclaimPersonRequest;
 use App\Http\Resources\Models\PersonResource;
 use App\Models\Face;
 use App\Models\Person;
+use App\Policies\AiVisionPolicy;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Controller for Person claim, admin override, and merge actions.
@@ -97,8 +99,26 @@ class PersonClaimController extends Controller
 		// Recount denormalized counters after the bulk update.
 		$target->face_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->count();
 		$target->photo_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->distinct('photo_id')->count('photo_id');
+		$this->takeBirthdate($target, $source);
 		$target->save();
 
 		return PersonResource::fromModel($target->fresh());
+	}
+
+	/**
+	 * The target keeps its birthdate; without one, it takes the source's,
+	 * when the caller may change the target's birthdate (Feature 128, FR-128-11).
+	 */
+	private function takeBirthdate(Person $target, Person $source): void
+	{
+		if ($target->birthdate !== null || $source->birthdate === null ||
+			!Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $target])) {
+			return;
+		}
+
+		$target->birthdate = $source->birthdate;
+		$target->is_birthdate_year_only = $source->is_birthdate_year_only;
+		$target->is_birthdate_hidden = $source->is_birthdate_hidden;
+		$target->is_age_hidden = $source->is_age_hidden;
 	}
 }

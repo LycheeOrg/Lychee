@@ -8,11 +8,15 @@
 
 namespace App\Http\Requests\Person;
 
+use App\Actions\Person\BirthdateFormat;
 use App\Contracts\Http\Requests\HasPerson;
+use App\DTO\Birthdate;
 use App\Http\Requests\BaseApiRequest;
 use App\Models\Person;
 use App\Policies\AiVisionPolicy;
+use App\Rules\BirthdateRule;
 use App\Rules\RandomIDRule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 class UpdatePersonRequest extends BaseApiRequest implements HasPerson
@@ -26,6 +30,13 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 	 * -1 signals "not provided" since null is a valid value (unlink person from user).
 	 */
 	public protected(set) ?int $user_id;
+	/**
+	 * Whether the request contains a birthdate field (null clears the birthdate, Feature 128).
+	 */
+	public protected(set) bool $has_birthdate = false;
+	public protected(set) ?Birthdate $birthdate = null;
+	public protected(set) ?bool $is_birthdate_hidden = null;
+	public protected(set) ?bool $is_age_hidden = null;
 
 	public function authorize(): bool
 	{
@@ -43,6 +54,12 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 			return false;
 		}
 
+		// Birthdate and its switches: the linked user or admin only (Feature 128, FR-128-04)
+		if ($this->changesBirthdate() &&
+			!Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $this->person])) {
+			return false;
+		}
+
 		return true;
 	}
 
@@ -53,6 +70,9 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 			'name' => ['sometimes', 'string', 'max:255'],
 			'is_searchable' => ['sometimes', 'boolean'],
 			'user_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
+			'birthdate' => ['sometimes', 'nullable', new BirthdateRule()],
+			'is_birthdate_hidden' => ['sometimes', 'boolean'],
+			'is_age_hidden' => ['sometimes', 'boolean'],
 		];
 	}
 
@@ -68,6 +88,18 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 		$this->name = $values['name'] ?? null;
 		$this->is_searchable = isset($values['is_searchable']) ? static::toBoolean($values['is_searchable']) : null;
 		$this->user_id = array_key_exists('user_id', $values) ? ($values['user_id'] === null ? null : (int) $values['user_id']) : -1;
+		$this->has_birthdate = array_key_exists('birthdate', $values);
+		$this->birthdate = BirthdateFormat::parse($values['birthdate'] ?? null, Carbon::today());
+		$this->is_birthdate_hidden = isset($values['is_birthdate_hidden']) ? static::toBoolean($values['is_birthdate_hidden']) : null;
+		$this->is_age_hidden = isset($values['is_age_hidden']) ? static::toBoolean($values['is_age_hidden']) : null;
+	}
+
+	/**
+	 * Whether the request changes the birthdate or one of its switches.
+	 */
+	private function changesBirthdate(): bool
+	{
+		return $this->has_birthdate || $this->is_birthdate_hidden !== null || $this->is_age_hidden !== null;
 	}
 
 	/**

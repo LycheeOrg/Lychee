@@ -46,4 +46,27 @@ class PersonFactory extends Factory
 	{
 		return $this->state(fn () => ['name' => $name]);
 	}
+
+	/**
+	 * Birthdate as `YYYY-MM-DD`, or `YYYY` for a year-only birthdate (Feature 128).
+	 */
+	public function with_birthdate(string $birthdate): self
+	{
+		$is_year_only = strlen($birthdate) === 4;
+
+		return $this->state(fn () => [
+			'birthdate' => $is_year_only ? $birthdate . '-01-01' : $birthdate,
+			'is_birthdate_year_only' => $is_year_only,
+		]);
+	}
+
+	public function birthdate_hidden(): self
+	{
+		return $this->state(fn () => ['is_birthdate_hidden' => true]);
+	}
+
+	public function age_hidden(): self
+	{
+		return $this->state(fn () => ['is_age_hidden' => true]);
+	}
 }

@@ -26,6 +26,10 @@ use Illuminate\Support\Carbon;
  * @property string               $name
  * @property int|null             $user_id
  * @property bool                 $is_searchable
+ * @property Carbon|null          $birthdate              1 January of the year when $is_birthdate_year_only (FR-128-01)
+ * @property bool                 $is_birthdate_year_only
+ * @property bool                 $is_birthdate_hidden
+ * @property bool                 $is_age_hidden
  * @property string|null          $representative_face_id
  * @property int                  $face_count
  * @property int                  $photo_count
@@ -64,6 +68,9 @@ class Person extends Model
 	protected $attributes = [
 		'face_count' => 0,
 		'photo_count' => 0,
+		'is_birthdate_year_only' => false,
+		'is_birthdate_hidden' => false,
+		'is_age_hidden' => false,
 	];
 
 	/**
@@ -73,6 +80,10 @@ class Person extends Model
 		'name',
 		'user_id',
 		'is_searchable',
+		'birthdate',
+		'is_birthdate_year_only',
+		'is_birthdate_hidden',
+		'is_age_hidden',
 		'representative_face_id',
 		'face_count',
 		'photo_count',
@@ -87,6 +98,10 @@ class Person extends Model
 			'created_at' => 'datetime',
 			'updated_at' => 'datetime',
 			'is_searchable' => 'boolean',
+			'birthdate' => 'date',
+			'is_birthdate_year_only' => 'boolean',
+			'is_birthdate_hidden' => 'boolean',
+			'is_age_hidden' => 'boolean',
 			'user_id' => 'integer',
 			'representative_face_id' => 'string',
 			'face_count' => 'integer',

@@ -191,6 +191,7 @@ declare namespace App {
 		export type OgImageAlbumSourceType = "header" | "cover";
 		export type OmnipayProviderType = "Dummy" | "Mollie" | "PayPal" | "Stripe";
 		export type OrderSortingType = "ASC" | "DESC";
+		export type OriginalResizeSkipReason = "symlink" | "animated" | "failed";
 		export type PaginationMode = "infinite_scroll" | "load_more_button" | "page_navigation";
 		export type PaymentStatusType = "pending" | "cancelled" | "failed" | "refunded" | "processing" | "offline" | "completed" | "closed";
 		export type PhotoClickAction = "overlay" | "zoom";
@@ -201,6 +202,22 @@ declare namespace App {
 		export type PurchasableLicenseType = "personal" | "commercial" | "extended" | "print";
 		export type PurchasableSizeVariantType = "medium" | "medium2x" | "original" | "full";
 		export type RenamerModeType = "first" | "all" | "regex" | "trim" | "strtolower" | "strtoupper" | "ucwords" | "ucfirst";
+		export type ResizeSkipReason =
+			| "video"
+			| "raw"
+			| "gif"
+			| "animated"
+			| "is_360"
+			| "unsupported_format"
+			| "no_original"
+			| "symlink"
+			| "within_limits"
+			| "sold"
+			| "purchasable"
+			| "busy"
+			| "changed"
+			| "disabled";
+		export type ResizeStatus = "resized" | "skipped" | "failed";
 		export type SearchModifier =
 			| "title"
 			| "description"
@@ -404,6 +421,14 @@ declare namespace App {
 				};
 				export type PaginatedNsfwFindingsResource = {
 					photos: App.Http.Resources.Models.NsfwFindingResource[];
+					current_page: number;
+					last_page: number;
+					per_page: number;
+					total: number;
+				};
+				export type PaginatedPersonPhotosResource = {
+					person_ages: Record<string, App.Http.Resources.Models.PersonAgeResource>;
+					photos: App.Http.Resources.Models.PhotoResource[];
 					current_page: number;
 					last_page: number;
 					per_page: number;
@@ -1223,6 +1248,7 @@ declare namespace App {
 					cluster_label: number | null;
 					crop_url: string | null;
 					person_name: string | null;
+					person_age: App.Http.Resources.Models.PersonAgeResource | null;
 					suggestions: App.Http.Resources.Models.FaceSuggestionResource[];
 				};
 				export type FaceSuggestionResource = {
@@ -1392,6 +1418,11 @@ declare namespace App {
 					crop_left: number;
 					crop_top: number;
 				};
+				export type PersonAgeResource = {
+					years: number;
+					months: number | null;
+					is_approximate: boolean;
+				};
 				export type PersonResource = {
 					id: string;
 					name: string;
@@ -1401,6 +1432,11 @@ declare namespace App {
 					face_count: number;
 					photo_count: number;
 					representative_crop_url: string | null;
+					birthdate: string | null;
+					is_birthdate_hidden: boolean;
+					is_age_hidden: boolean;
+					current_age: App.Http.Resources.Models.PersonAgeResource | null;
+					can_edit_birthdate: boolean;
 				};
 				export type PhotoAlbumResource = {
 					id: string;

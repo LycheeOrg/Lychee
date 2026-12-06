@@ -49,6 +49,37 @@
 					<div class="text-muted text-sm">
 						{{ person.photo_count }} {{ $t("people.photos_label") }} &bull; {{ person.face_count }} {{ $t("people.faces_label") }}
 					</div>
+					<!-- Birthdate and current age (Feature 128, FR-128-13) -->
+					<div
+						v-if="birthdateText !== ''"
+						data-testid="person-birthdate"
+						class="text-muted text-sm flex items-center gap-1.5 justify-center sm:justify-start"
+					>
+						<UIcon v-if="person.birthdate !== null" data-testid="birthdate-icon" name="lucide:cake" />
+						<span>{{ birthdateText }}</span>
+						<UTooltip v-if="person.can_edit_birthdate" :text="$t('people.birthdate.edit')">
+							<UButton
+								data-testid="birthdate-edit"
+								icon="lucide:pencil"
+								size="xs"
+								color="neutral"
+								variant="ghost"
+								:aria-label="$t('people.birthdate.edit')"
+								@click="isBirthdateDialogOpen = true"
+							/>
+						</UTooltip>
+					</div>
+					<UButton
+						v-else-if="person.can_edit_birthdate"
+						data-testid="birthdate-edit"
+						icon="lucide:cake"
+						size="xs"
+						color="neutral"
+						variant="ghost"
+						class="w-fit mx-auto sm:mx-0"
+						:label="$t('people.birthdate.add')"
+						@click="isBirthdateDialogOpen = true"
+					/>
 					<UBadge v-if="!person.is_searchable" color="neutral" variant="subtle" class="w-fit mx-auto sm:mx-0">{{
 						$t("people.not_searchable")
 					}}</UBadge>
@@ -138,6 +169,13 @@
 					<div v-else class="w-full h-full flex items-center justify-center">
 						<UIcon name="lucide:image" class="text-3xl text-muted" />
 					</div>
+					<!-- Age of the person on this photo (Feature 128, FR-128-13, UI-128-06) -->
+					<span
+						v-if="personAges[photo.id]"
+						data-testid="photo-age"
+						class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-inverted text-xs pointer-events-none"
+						>{{ formatPersonAge(personAges[photo.id]) }}</span
+					>
 					<!-- Remove from person compact × badge (shown on hover when not in batch mode) -->
 					<button
 						v-if="canEdit && !isBatchMode"
@@ -153,6 +191,7 @@
 		</template>
 
 		<PersonDeleteDialog v-if="person" v-model:open="deletePersonVisible" :person="person" @deleted="router.push({ name: 'people' })" />
+		<PersonBirthdateDialog v-if="person && person.can_edit_birthdate" v-model:open="isBirthdateDialogOpen" :person="person" @saved="onBirthdateSaved" />
 		<MergePersonModal v-if="person && isMergeModalOpen" v-model:visible="isMergeModalOpen" :source-person="person" @merged="onMerged" />
 		<RemovePhotoFromPersonDialog
 			v-if="person && photoToRemove"
@@ -197,6 +236,8 @@ import PaginationInfiniteScroll from "@/v8/components/pagination/PaginationInfin
 import PhotoPanel from "@/v8/components/gallery/photoModule/PhotoPanel.vue";
 import PersonDeleteDialog from "@/v8/components/forms/people/PersonDeleteDialog.vue";
 import RemovePhotoFromPersonDialog from "@/v8/components/forms/people/RemovePhotoFromPersonDialog.vue";
+import PersonBirthdateDialog from "@/v8/components/forms/people/PersonBirthdateDialog.vue";
+import { birthdateLocale, formatBirthdate, formatPersonAge } from "@/utils/personAge";
 import PeopleService from "@/services/people-service";
 import FaceBatchService from "@/services/face-batch-service";
 import { useUserStore } from "@/stores/UserState";
@@ -243,6 +284,21 @@ const isEditing = ref(false);
 const editName = ref("");
 
 const photos = ref<App.Http.Resources.Models.PhotoResource[]>([]);
+// Age of the person on each dated photo, by photo id (Feature 128, FR-128-09).
+const personAges = ref<Record<string, App.Http.Resources.Models.PersonAgeResource>>({});
+const isBirthdateDialogOpen = ref(false);
+
+// "<birthdate> (<age>)", or the part the viewer may see (FR-128-13).
+const birthdateText = computed(() => {
+	const parts: string[] = [];
+	if (person.value?.birthdate) {
+		parts.push(formatBirthdate(person.value.birthdate, birthdateLocale()));
+	}
+	if (person.value?.current_age) {
+		parts.push(`(${formatPersonAge(person.value.current_age)})`);
+	}
+	return parts.join(" ");
+});
 const photosLoading = ref(false);
 const photosLoadingMore = ref(false);
 const photosPage = ref(1);
@@ -490,6 +546,7 @@ function loadPhotos() {
 				return;
 			}
 			photos.value = response.data.photos;
+			personAges.value = { ...response.data.person_ages };
 			photosPage.value = 1;
 			hasMorePhotos.value = response.data.current_page < response.data.last_page;
 		})
@@ -510,6 +567,7 @@ function loadMorePhotos() {
 				return;
 			}
 			photos.value = [...photos.value, ...response.data.photos];
+			personAges.value = { ...personAges.value, ...response.data.person_ages };
 			photosPage.value = nextPage;
 			hasMorePhotos.value = response.data.current_page < response.data.last_page;
 			// Keep photosStore in sync so lightbox navigation works
@@ -605,6 +663,12 @@ function saveEdit() {
 		});
 }
 
+// The photo ages depend on the birthdate: list the photos again.
+function onBirthdateSaved(updated: App.Http.Resources.Models.PersonResource) {
+	person.value = updated;
+	loadPhotos();
+}
+
 function toggleSearchable() {
 	if (!person.value) {
 		return;
@@ -661,6 +725,8 @@ watch(
 		cancelBatchMode();
 		person.value = undefined;
 		photos.value = [];
+		personAges.value = {};
+		isBirthdateDialogOpen.value = false;
 		hasMorePhotos.value = false;
 		photosLoadingMore.value = false;
 		load();
