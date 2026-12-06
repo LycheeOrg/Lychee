@@ -13,25 +13,25 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 ## Checklist
 
 ### I1 – Pivot columns and enums
-- [ ] T-129-01 – `CullStatus` and `ColourLabel` enums (FR-129-02, FR-129-03).  
+- [x] T-129-01 – `CullStatus` and `ColourLabel` enums (FR-129-02, FR-129-03).  
   _Intent:_ Unit tests for the values and `tryFrom`, then the two backed enums; `App\Constants\PhotoAlbum` gains `IS_HIGHLIGHTED`, `CULL_STATUS`, `COLOUR_LABEL`.  
   _Verification commands:_  
   - `php artisan test --filter=CullStatusTest`  
   - `php artisan test --filter=ColourLabelTest`
 
-- [ ] T-129-02 – Migration: pivot columns and highlight copy (FR-129-01 … 04, S-129-09).  
+- [x] T-129-02 – Migration: pivot columns and highlight copy (FR-129-01 … 04, S-129-09).  
   _Intent:_ Add `is_highlighted` (default false), `cull_status`, `colour_label` (string(8), nullable) to `photo_album`; copy `photos.is_highlighted` to every row of highlighted photos (chunked); recompute `photos.is_highlighted` as derived (raw SQL, no app classes). `down()` drops the columns.  
   _Verification commands:_  
   - run up and down on the SQLite test DB (no migration test, project rule); check S-129-09 by hand on a seeded copy  
   _Notes:_ NFR-129-03.
 
 ### I2 – `PhotoHighlightSync`
-- [ ] T-129-03 – Tests for `PhotoHighlightSync::recompute()` (FR-129-09, NFR-129-02).  
+- [x] T-129-03 – Tests for `PhotoHighlightSync::recompute()` (FR-129-09, NFR-129-02).  
   _Intent:_ Photo without rows → false; one highlighted row → true; two rows, one highlighted → true; un-highlighting the last row → false; more ids than one chunk.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoHighlightSyncTest` (red)
 
-- [ ] T-129-04 – Implement `App\Services\PhotoHighlightSync` (FR-129-09).  
+- [x] T-129-04 – Implement `App\Services\PhotoHighlightSync` (FR-129-09).  
   _Intent:_ One `UPDATE photos SET is_highlighted = EXISTS(…)` per chunk of ids.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoHighlightSyncTest`

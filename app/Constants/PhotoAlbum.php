@@ -20,6 +20,11 @@ class PhotoAlbum
 	public const ALBUM_ID = 'photo_album.album_id';
 	public const BUCKET_KEY = 'photo_album.bucket_key';
 
+	// Per photo-in-album state (Feature 129).
+	public const IS_HIGHLIGHTED = 'photo_album.is_highlighted';
+	public const CULL_STATUS = 'photo_album.cull_status';
+	public const COLOUR_LABEL = 'photo_album.colour_label';
+
 	public static function isJoinedToPhoto(JoinClause $join): bool
 	{
 		if ($join->table !== self::PHOTO_ALBUM) {
