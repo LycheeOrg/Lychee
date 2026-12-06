@@ -1,7 +1,7 @@
 # Feature Plan 128 – Person Birthdate and Age
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Implemented, not committed  
+_Status:_ Implemented, in review (PR #5074)  
 _Last updated:_ 2026-12-06
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -31,17 +31,17 @@ Run 2026-12-06 (agent), all tasks T-128-01 … 15 checked.
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
-| FR-128-01 | `2026_12_06_000001_add_birthdate_to_persons`, `Person` | through every feature test (no migration tests, owner rule) |
+| FR-128-01 | `2026_12_06_000001_add_birthdate_to_persons`, `Person`, `CalendarDateCast` | through every feature test (no migration tests, owner rule); `PersonBirthdateUpdateTest::testSkippedLocalDayIsKept` |
 | Settings | `2026_12_06_000002_add_birthdate_age_display_configs`, `lang/*/all_settings.php` | `ConfigTranslationKeysTest` (see notes) |
-| FR-128-02 … 04, 12 | `BirthdateFormat`, `BirthdateRule`, `UpdatePersonRequest`, `PeopleController::update()`, `AiVisionPolicy::canEditPersonBirthdate()` | `PersonBirthdateUpdateTest` (30) |
+| FR-128-02 … 04, 12 | `BirthdateFormat`, `BirthdateRule`, `UpdatePersonRequest`, `PeopleController::update()`, `AiVisionPolicy::canEditPersonBirthdate()` | `PersonBirthdateUpdateTest` (35) |
 | FR-128-05, 06, 10 | `PersonalDataVisibility`, `PersonResource`, `PersonAgeResource` | `PersonalDataVisibilityTest` (22), `PersonBirthdateVisibilityTest` (12) |
 | FR-128-07 | `PersonAgeCalculator`, `PersonAge` | `PersonAgeCalculatorTest` (18) |
 | FR-128-08 | `FaceResource`, `PhotoFacesResource` | `PhotoFacesAgeTest` (11) |
 | FR-128-09 | `PaginatedPersonPhotosResource`, `PersonPhotosController` | `PersonPhotosAgeTest` (6) |
-| FR-128-11 | `PersonClaimController::takeBirthdate()` | `PersonMergeBirthdateTest` (4) |
-| FR-128-13 | `PersonDetail.vue`, `PersonBirthdateDialog.vue` | `PersonDetail.test.ts` (8), `personAge.test.ts` `birthdateInput` |
+| FR-128-11 | `PersonClaimController::merge()` (locked transaction), `takeBirthdate()` | `PersonMergeBirthdateTest` (4) |
+| FR-128-13 | `PersonDetail.vue`, `PersonBirthdateDialog.vue`, `PhotoFacesState.forgetPerson()` | `PersonDetail.test.ts` (11), `PersonBirthdateDialog.test.ts` (1), `personAge.test.ts` `birthdateInput`, `birthdateLocale` |
 | FR-128-14 | `PersonCard.vue` | `PersonCard.test.ts` (3) |
-| FR-128-15, 16 | `FaceOverlay.vue`, `PhotoDetails.vue`, `utils/personAge.ts` | `personAge.test.ts` (13) |
+| FR-128-15, 16 | `FaceOverlay.vue`, `PhotoDetails.vue`, `utils/personAge.ts` | `personAge.test.ts` (17) |
 | NFR-128-01 | no query added | query-count tests in `PersonBirthdateVisibilityTest`, `PhotoFacesAgeTest`, `PersonPhotosAgeTest` |
 
 Results: all classes above green; existing AI Vision classes green (`PeopleControllerTest`, `PersonClaimTest`, `SelfieClaimTest`, `PhotoFacesTest`, `PersonPhotosTest`, `FaceAssignmentTest`, `FaceMaintenanceTest`, `FaceClusterFacesTest`, `PeopleListV3Test`, the four `FacePermissions` mode classes, `PersonAlbumTest`, `McpTagPeopleToolsTest`), plus `RequestContractsTest`, `LangTest`, `OpenApiTest`, v7 `PersonDetail.test.ts`. `make phpstan` clean, php-cs-fixer on the changed PHP files, `vp check --fix` on the changed frontend files, `vp run typecheck` clean.
@@ -115,3 +115,4 @@ Notes:
 - 2026-12-06: owner request (birthdate per person, four settings). Q-128-01 … 06 logged and answered "A B A A (ABC) A". Spec, ADR-128-01, plan, tasks written; implementation follows test-first.
 - 2026-12-06: implemented T-128-01 … 15, each test class red before its code. Migrations run on the dev DB (down/up checked). Commands: `php8.4 artisan test --filter=<Class>` (one at a time), `vp test run <files>`, `php artisan typescript:transform` then `vp check --fix resources/js/lychee.d.ts`, `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --path-mode=intersection <changed PHP files>` (never lang files), `make phpstan`, `vp run typecheck`.
 - 2026-12-06: owner "translate the added lines": the 21 Feature 128 strings translated in the 23 non-English locales (one script over the lines still holding the English text). `people.age.months` now goes through `trans_choice`, so Spanish, Italian, Portuguese and Arabic give plural forms; the other languages use a form valid for every count (`mois`, `мес.`, `Mon.` …). Lychee's Czech code `cz` has no plural rule in laravel-vue-i18n, so Czech uses the abbreviation `měs.`.
+- 2026-12-06: PR #5074 CodeRabbit review, owner "see comments" (T-128-16). Fixed: linked user's birthdate-only `PATCH` refused in `privacy-preserving` mode (the rename check now applies only when the request renames, relinks or changes `is_searchable`; the linked user's birthdate right follows `canShowPerson`, so not in `restricted` mode; FR-128-04, ADR-128-01 amended); a day skipped by the application time zone shifted the birthdate on parse and on read (`CalendarDateCast`, UTC parse); merge now in one transaction with both rows locked; roadmap row back inside its table; v8: dialog date bound refreshed on opening, `cz` → `cs` for Intl, photo pages asked before a save dropped (generation counter), cached faces of the person forgotten on save, page shortcuts paused while its dialogs are open (birthdate, merge, delete, remove photo). Each new test red on the old code first. Commands as above, plus `vp test run` on the four touched test files.

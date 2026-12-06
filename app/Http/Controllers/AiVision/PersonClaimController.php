@@ -19,6 +19,7 @@ use App\Models\Person;
 use App\Policies\AiVisionPolicy;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -87,20 +88,30 @@ class PersonClaimController extends Controller
 	 */
 	public function merge(MergePersonRequest $request, string $id): PersonResource
 	{
-		$target = Person::findOrFail($id);
-		$source = $request->source_person;
+		$source_id = $request->source_person->id;
 
-		// Reassign all faces from source to target
-		Face::where('person_id', '=', $source->id)->update(['person_id' => $target->id]);
+		$target = DB::transaction(function () use ($id, $source_id): Person {
+			// Lock both rows, so an edit committed while the merge runs (a birthdate, FR-128-11)
+			// is not overwritten by the save below.
+			// On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode (config/database.php)
+			// takes the write lock before these reads instead.
+			$target = Person::query()->lockForUpdate()->findOrFail($id);
+			$source = Person::query()->lockForUpdate()->findOrFail($source_id);
 
-		// Delete source person
-		$source->delete();
+			// Reassign all faces from source to target
+			Face::where('person_id', '=', $source->id)->update(['person_id' => $target->id]);
 
-		// Recount denormalized counters after the bulk update.
-		$target->face_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->count();
-		$target->photo_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->distinct('photo_id')->count('photo_id');
-		$this->takeBirthdate($target, $source);
-		$target->save();
+			// Delete source person
+			$source->delete();
+
+			// Recount denormalized counters after the bulk update.
+			$target->face_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->count();
+			$target->photo_count = Face::where('person_id', '=', $target->id)->where('is_dismissed', '=', false)->distinct('photo_id')->count('photo_id');
+			$this->takeBirthdate($target, $source);
+			$target->save();
+
+			return $target;
+		});
 
 		return PersonResource::fromModel($target->fresh());
 	}

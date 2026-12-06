@@ -211,6 +211,71 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 		self::assertFalse($response->json('can_edit_birthdate'));
 	}
 
+	// FR-128-04: the linked user changes their own birthdate in a mode where they may not rename.
+	public function testLinkedUserSetsBirthdateInPrivacyPreservingMode(): void
+	{
+		Configs::set('ai_vision_face_permission_mode', 'privacy-preserving');
+
+		$this->assertOk($response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $this->linked->id));
+		self::assertTrue($response->json('can_edit_birthdate'));
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Person/' . $this->linked->id, ['birthdate' => '1990', 'is_age_hidden' => true]);
+
+		$this->assertOk($response);
+		self::assertSame('1990', $response->json('birthdate'));
+		self::assertTrue($this->linked->refresh()->is_age_hidden);
+	}
+
+	public function testLinkedUserCannotRenameWithBirthdateInPrivacyPreservingMode(): void
+	{
+		Configs::set('ai_vision_face_permission_mode', 'privacy-preserving');
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Person/' . $this->linked->id, ['name' => 'Renamed', 'birthdate' => '1990']);
+
+		$this->assertForbidden($response);
+		$this->linked->refresh();
+		self::assertSame('Linked', $this->linked->name);
+		self::assertNull($this->linked->birthdate);
+	}
+
+	public function testOtherUserCannotChangeBirthdateInPrivacyPreservingMode(): void
+	{
+		Configs::set('ai_vision_face_permission_mode', 'privacy-preserving');
+
+		$response = $this->actingAs($this->userMayUpload2)->patchJson('Person/' . $this->linked->id, ['birthdate' => '1990']);
+
+		$this->assertForbidden($response);
+		self::assertNull($this->linked->refresh()->birthdate);
+	}
+
+	// FR-128-04: in restricted mode the linked user may not open their person, nor change its birthdate.
+	public function testLinkedUserCannotChangeBirthdateInRestrictedMode(): void
+	{
+		Configs::set('ai_vision_face_permission_mode', 'restricted');
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Person/' . $this->linked->id, ['birthdate' => '1990']);
+
+		$this->assertForbidden($response);
+		self::assertNull($this->linked->refresh()->birthdate);
+	}
+
+	// FR-128-01: a day the application time zone skips keeps its date (Pacific/Apia skipped 30 December 2011).
+	public function testSkippedLocalDayIsKept(): void
+	{
+		$timezone = date_default_timezone_get();
+		date_default_timezone_set('Pacific/Apia');
+		try {
+			$response = $this->actingAs($this->admin)->patchJson('Person/' . $this->unlinked->id, ['birthdate' => '2011-12-30']);
+			$stored = $this->unlinked->refresh()->birthdate?->toDateString();
+		} finally {
+			date_default_timezone_set($timezone);
+		}
+
+		$this->assertOk($response);
+		self::assertSame('2011-12-30', $response->json('birthdate'));
+		self::assertSame('2011-12-30', $stored);
+	}
+
 	public function testCanEditBirthdateFlag(): void
 	{
 		$this->assertOk($response = $this->actingAs($this->userMayUpload1)->getJson('Person/' . $this->linked->id));

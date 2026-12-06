@@ -4,8 +4,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { describe, expect, it, vi } from "vite-plus/test";
-import { birthdateInput, faceLabel, formatBirthdate, formatPersonAge } from "@/utils/personAge";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { birthdateInput, birthdateLocale, faceLabel, formatBirthdate, formatPersonAge } from "@/utils/personAge";
 
 // Same replacement rule as laravel-vue-i18n, on the English strings of lang/en/people.php.
 const english: Record<string, string> = {
@@ -16,8 +16,9 @@ const english: Record<string, string> = {
 function replace(text: string, replacements: Record<string, string>): string {
 	return Object.entries(replacements).reduce((result, [name, value]) => result.replace(`:${name}`, value), text);
 }
+const i18n = vi.hoisted(() => ({ language: "en" }));
 vi.mock("laravel-vue-i18n", () => ({
-	getActiveLanguage: () => "en",
+	getActiveLanguage: () => i18n.language,
 	trans: (key: string, replacements: Record<string, string> = {}) => replace(english[key] ?? key, replacements),
 	// Two-form rule (one, other), as for English: a single form serves every count.
 	trans_choice: (key: string, count: number, replacements: Record<string, string> = {}) => {
@@ -85,6 +86,29 @@ describe("formatBirthdate (FR-128-13)", () => {
 	it("can use a short month", () => {
 		expect(formatBirthdate("1990-03-12", "en", "short")).toBe("Mar 12, 1990");
 		expect(formatBirthdate("1962", "en", "short")).toBe("1962");
+	});
+});
+
+describe("birthdateLocale (FR-128-13)", () => {
+	afterEach(() => {
+		i18n.language = "en";
+	});
+
+	it("uses the browser's locale on an English install", () => {
+		expect(birthdateLocale()).toBe(navigator.language);
+	});
+
+	it("uses the Lychee language as a BCP 47 tag otherwise", () => {
+		i18n.language = "fr";
+		expect(birthdateLocale()).toBe("fr");
+		i18n.language = "zh_CN";
+		expect(birthdateLocale()).toBe("zh-CN");
+	});
+
+	it("maps the Lychee code cz to Czech (cs)", () => {
+		i18n.language = "cz";
+		expect(birthdateLocale()).toBe("cs");
+		expect(formatBirthdate("1990-03-12", birthdateLocale())).toBe("12. března 1990");
 	});
 });
 

@@ -1,6 +1,6 @@
 # Feature 128 Tasks – Person Birthdate and Age
 
-_Status: Done (not committed)_  
+_Status: Done, in review (PR #5074)_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -69,6 +69,10 @@ _Last updated: 2026-12-06_
 - [x] T-128-15 – Docs and quality gate.  
   _Intent:_ knowledge map, roadmap; php-cs-fixer, phpstan, `vp check --fix` on changed files, scoped tests.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp check --fix <files>`, `vp run typecheck`
+
+- [x] T-128-16 – PR #5074 review fixes, tests first (FR-128-01, FR-128-04, FR-128-11, FR-128-13, S-128-24 … 26).  
+  _Intent:_ birthdate-only `PATCH` without the rename right, linked user not in `restricted` mode; `CalendarDateCast` and UTC parse; locked merge transaction; roadmap table; v8 dialog date bound, `cz` → `cs`, stale photo pages and cached faces dropped on save, shortcuts paused under the page's dialogs.  
+  _Verification commands:_ `php artisan test --filter=PersonBirthdateUpdateTest` (and the other Feature 128, person and `FacePermissions` classes), `vp test run resources/js/tests/v8/views/face-recog/PersonDetail.test.ts resources/js/tests/v8/components/forms/people/PersonBirthdateDialog.test.ts resources/js/tests/utils/personAge.test.ts`, `make phpstan`, `vp run typecheck`
 
 ## Notes / TODOs
 - New keys translated in every locale (2026-12-06).

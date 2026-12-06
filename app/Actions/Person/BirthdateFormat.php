@@ -43,7 +43,8 @@ class BirthdateFormat
 			return null;
 		}
 
-		$date = Carbon::create($year, $month, $day, 0, 0, 0, $today->getTimezone());
+		// UTC: a day the application time zone skips keeps its components (CalendarDateCast).
+		$date = Carbon::create($year, $month, $day, 0, 0, 0, 'UTC');
 		$is_future = $is_year_only ? $year > $today->year : $date->toDateString() > $today->toDateString();
 
 		return $is_future ? null : new Birthdate($date, $is_year_only);

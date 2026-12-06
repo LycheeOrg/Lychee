@@ -40,7 +40,10 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 
 	public function authorize(): bool
 	{
-		if (!Gate::check(AiVisionPolicy::CAN_MANAGE_PERSON, [Person::class, $this->person])) {
+		// A request that only touches the birthdate fields needs the birthdate right alone (below):
+		// the linked user may change their own birthdate in modes where they may not rename (FR-128-04).
+		if (!$this->changesOnlyBirthdate() &&
+			!Gate::check(AiVisionPolicy::CAN_MANAGE_PERSON, [Person::class, $this->person])) {
 			return false;
 		}
 
@@ -100,6 +103,14 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 	private function changesBirthdate(): bool
 	{
 		return $this->has_birthdate || $this->is_birthdate_hidden !== null || $this->is_age_hidden !== null;
+	}
+
+	/**
+	 * Whether the request changes the birthdate or its switches, and nothing else.
+	 */
+	private function changesOnlyBirthdate(): bool
+	{
+		return $this->changesBirthdate() && $this->name === null && $this->is_searchable === null && !$this->hasUserId();
 	}
 
 	/**

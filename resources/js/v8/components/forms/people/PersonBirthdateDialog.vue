@@ -51,7 +51,8 @@ const emits = defineEmits<{
 }>();
 
 const toast = useAppToast();
-const today = todayString();
+// Refreshed on each opening: the dialog stays mounted across days.
+const today = ref(todayString());
 const isYearOnly = ref(false);
 const year = ref("");
 const date = ref("");
@@ -59,7 +60,7 @@ const isBirthdateHidden = ref(false);
 const isAgeHidden = ref(false);
 const saving = ref(false);
 
-const birthdate = computed(() => birthdateInput(isYearOnly.value, year.value, date.value, today));
+const birthdate = computed(() => birthdateInput(isYearOnly.value, year.value, date.value, today.value));
 const isValid = computed(() => birthdate.value !== null);
 // Only the field on screen counts for the "invalid" hint.
 const hasInput = computed(() => (isYearOnly.value ? year.value : date.value) !== "");
@@ -71,6 +72,7 @@ watch(
 		if (!open) {
 			return;
 		}
+		today.value = todayString();
 		const stored = props.person.birthdate ?? "";
 		isYearOnly.value = stored.length === 4;
 		year.value = stored.slice(0, 4);

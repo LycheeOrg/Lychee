@@ -8,6 +8,7 @@
 
 namespace App\Models;
 
+use App\Casts\CalendarDateCast;
 use App\Models\Extensions\HasRandomIDAndLegacyTimeBasedID;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string               $name
  * @property int|null             $user_id
  * @property bool                 $is_searchable
- * @property Carbon|null          $birthdate              1 January of the year when $is_birthdate_year_only (FR-128-01)
+ * @property Carbon|null          $birthdate              midnight UTC; 1 January of the year when $is_birthdate_year_only (FR-128-01)
  * @property bool                 $is_birthdate_year_only
  * @property bool                 $is_birthdate_hidden
  * @property bool                 $is_age_hidden
@@ -98,7 +99,7 @@ class Person extends Model
 			'created_at' => 'datetime',
 			'updated_at' => 'datetime',
 			'is_searchable' => 'boolean',
-			'birthdate' => 'date',
+			'birthdate' => CalendarDateCast::class,
 			'is_birthdate_year_only' => 'boolean',
 			'is_birthdate_hidden' => 'boolean',
 			'is_age_hidden' => 'boolean',

@@ -8,8 +8,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { flushPromises, shallowMount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
+import { toValue } from "vue";
 import PeopleService from "@/services/people-service";
 import PersonDetail from "@/v8/views/face-recog/PersonDetail.vue";
+import PersonBirthdateDialog from "@/v8/components/forms/people/PersonBirthdateDialog.vue";
+import PaginationInfiniteScroll from "@/v8/components/pagination/PaginationInfiniteScroll.vue";
+import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
+import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 
 vi.mock("@/services/people-service", () => ({
 	default: {
@@ -34,6 +39,15 @@ function personWith(fields: Partial<App.Http.Resources.Models.PersonResource>) {
 
 function photo(id: string) {
 	return { id, title: id, size_variants: { original: null, small: null, thumb: null } };
+}
+
+function photosPage(ids: string[], years: number, current_page: number, last_page: number) {
+	const person_ages = Object.fromEntries(ids.map((id) => [id, { years, months: null, is_approximate: false }]));
+	return { data: { photos: ids.map(photo), person_ages, current_page, last_page } };
+}
+
+function face(person_id: string) {
+	return { id: `face-${person_id}`, person_id } as App.Http.Resources.Models.FaceResource;
 }
 
 function mountPerson(person_id: string) {
@@ -156,5 +170,57 @@ describe("v8 PersonDetail", () => {
 		const badges = wrapper.findAll('[data-testid="photo-age"]');
 		expect(badges).toHaveLength(1);
 		expect(badges[0].text()).toBe("34");
+	});
+
+	// The page-2 answer was computed from the previous birthdate: it must not join the new list.
+	it("drops a photo page asked before the birthdate was saved", async () => {
+		vi.mocked(PeopleService.getPerson).mockResolvedValueOnce(personWith({ can_edit_birthdate: true }) as never);
+		vi.mocked(PeopleService.getPhotos).mockResolvedValueOnce(photosPage(["p1"], 30, 1, 2) as never);
+		const wrapper = mountPerson("alice");
+		await flushPromises();
+
+		let answer_old_page: (value: unknown) => void = () => {};
+		vi.mocked(PeopleService.getPhotos).mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					answer_old_page = resolve as (value: unknown) => void;
+				}),
+		);
+		wrapper.findComponent(PaginationInfiniteScroll).vm.$emit("load-more");
+		vi.mocked(PeopleService.getPhotos).mockResolvedValueOnce(photosPage(["p1"], 31, 1, 2) as never);
+		wrapper.findComponent(PersonBirthdateDialog).vm.$emit("saved", personWith({ can_edit_birthdate: true }).data);
+		await flushPromises();
+		answer_old_page(photosPage(["p2"], 29, 2, 2));
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-testid="photo-age"]').map((badge) => badge.text())).toEqual(["31"]);
+	});
+
+	it("forgets the cached faces showing the person when its birthdate is saved", async () => {
+		vi.mocked(PeopleService.getPerson).mockResolvedValueOnce(personWith({ can_edit_birthdate: true }) as never);
+		const wrapper = mountPerson("alice");
+		await flushPromises();
+		const faces_store = usePhotoFacesStore();
+		faces_store.cache.set("with-alice", { faces: [face("bob"), face("alice")], hiddenFaceCount: 0 });
+		faces_store.cache.set("with-bob", { faces: [face("bob")], hiddenFaceCount: 0 });
+
+		wrapper.findComponent(PersonBirthdateDialog).vm.$emit("saved", personWith({ can_edit_birthdate: true }).data);
+		await flushPromises();
+
+		expect([...faces_store.cache.keys()]).toEqual(["with-bob"]);
+	});
+
+	// Escape closes the dialog, not the person page.
+	it("pauses the page shortcuts while the birthdate dialog is open", async () => {
+		vi.mocked(PeopleService.getPerson).mockResolvedValueOnce(personWith({ can_edit_birthdate: true }) as never);
+		const wrapper = mountPerson("alice");
+		await flushPromises();
+		const options = vi.mocked(definePanelShortcuts).mock.calls[0][1];
+		expect(toValue(options?.extraModalOpen)).toBe(false);
+
+		wrapper.findComponent(PersonBirthdateDialog).vm.$emit("update:open", true);
+		await flushPromises();
+
+		expect(toValue(options?.extraModalOpen)).toBe(true);
 	});
 });

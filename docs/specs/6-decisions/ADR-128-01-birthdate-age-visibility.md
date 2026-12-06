@@ -13,7 +13,7 @@ The owner asked for two global settings (birthdate display, off by default; age 
 
 ## Decision
 
-- **Edit rights (Q-128-01 A):** the birthdate and both switches follow the `is_searchable` rule: only the person's linked user and admins may change them (`CAN_CHANGE_PERSON_SEARCHABILITY`). An unlinked person's birthdate is admin only. Resources expose `can_edit_birthdate`.
+- **Edit rights (Q-128-01 A):** the birthdate and both switches follow the `is_searchable` rule: only the person's linked user and admins may change them (`CAN_EDIT_PERSON_BIRTHDATE`). The linked user may do so wherever they may open their own person, so in every face mode but `restricted`, and a request that changes only these fields does not need the rename right (`CAN_MANAGE_PERSON`). An unlinked person's birthdate is admin only. Resources expose `can_edit_birthdate`.
 - **Visibility (Q-128-02 B):** admins and the person's linked user always see the birthdate and the ages. Any other logged-in user sees the birthdate when `ai_vision_face_birthdate_display_enabled` is on and the person's `is_birthdate_hidden` is off, and the ages when `ai_vision_face_age_display_enabled` is on and `is_age_hidden` is off. Guests never see either, in every face permission mode. The two rules are independent.
 - **Computation:** ages are computed on the server (`PersonAgeCalculator`) from the photo's taken date or from today, and only the age record is sent. Resources leave the birthdate out (`null`) for viewers the rule refuses, so the client never has a hidden birthdate to compute from.
 - Both rules live in one pure helper (`PersonalDataVisibility`) used by every resource that carries a birthdate or an age.

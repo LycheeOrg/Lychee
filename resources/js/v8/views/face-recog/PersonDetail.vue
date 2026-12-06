@@ -248,6 +248,7 @@ import FaceBatchService from "@/services/face-batch-service";
 import { useUserStore } from "@/stores/UserState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { usePhotosStore } from "@/stores/PhotosState";
+import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { getNextPreviousPhoto } from "@/composables/photo/getNextPreviousPhoto";
 import { storeToRefs } from "pinia";
 import { shouldIgnoreKeystroke } from "@/utils/keybindings-utils";
@@ -275,6 +276,7 @@ const videoElement = ref<HTMLVideoElement | null>(null);
 // Photo lightbox stores
 const photoStore = usePhotoStore();
 const photosStore = usePhotosStore();
+const facesStore = usePhotoFacesStore();
 const { getNext, getPrevious } = getNextPreviousPhoto(router, photoStore);
 const {
 	slideshow,
@@ -308,6 +310,12 @@ const photosLoading = ref(false);
 const photosLoadingMore = ref(false);
 const photosPage = ref(1);
 const hasMorePhotos = ref(false);
+// Bumped by each first-page load: a page asked before it (e.g. before a birthdate change) is dropped.
+let photosGeneration = 0;
+
+function isCurrentPhotos(person_id: string, generation: number): boolean {
+	return person_id === props.personId && generation === photosGeneration;
+}
 
 // Justified layout state
 const photoListingRef = ref<HTMLElement | null>(null);
@@ -544,10 +552,14 @@ function load() {
 
 function loadPhotos() {
 	const person_id = props.personId;
+	const generation = ++photosGeneration;
 	photosLoading.value = true;
+	// No next page until the first one is back: it would mix two generations.
+	hasMorePhotos.value = false;
+	photosLoadingMore.value = false;
 	PeopleService.getPhotos(person_id, 1)
 		.then((response) => {
-			if (person_id !== props.personId) {
+			if (!isCurrentPhotos(person_id, generation)) {
 				return;
 			}
 			photos.value = response.data.photos;
@@ -556,7 +568,7 @@ function loadPhotos() {
 			hasMorePhotos.value = response.data.current_page < response.data.last_page;
 		})
 		.finally(() => {
-			if (person_id === props.personId) {
+			if (isCurrentPhotos(person_id, generation)) {
 				photosLoading.value = false;
 			}
 		});
@@ -564,11 +576,12 @@ function loadPhotos() {
 
 function loadMorePhotos() {
 	const person_id = props.personId;
+	const generation = photosGeneration;
 	photosLoadingMore.value = true;
 	const nextPage = photosPage.value + 1;
 	PeopleService.getPhotos(person_id, nextPage)
 		.then((response) => {
-			if (person_id !== props.personId) {
+			if (!isCurrentPhotos(person_id, generation)) {
 				return;
 			}
 			photos.value = [...photos.value, ...response.data.photos];
@@ -579,7 +592,7 @@ function loadMorePhotos() {
 			photosStore.photos = photos.value;
 		})
 		.finally(() => {
-			if (person_id === props.personId) {
+			if (isCurrentPhotos(person_id, generation)) {
 				photosLoadingMore.value = false;
 			}
 		});
@@ -668,9 +681,10 @@ function saveEdit() {
 		});
 }
 
-// The photo ages depend on the birthdate: list the photos again.
+// The ages depend on the birthdate: list the photos again, and drop the cached faces showing the person.
 function onBirthdateSaved(updated: App.Http.Resources.Models.PersonResource) {
 	person.value = updated;
+	facesStore.forgetPerson(updated.id);
 	loadPhotos();
 }
 
@@ -789,6 +803,8 @@ definePanelShortcuts(
 				lastSelectedIndex.value = -1;
 			},
 		},
+		// The page's own dialogs live outside the togglables store: Escape closes them, not the page.
+		extraModalOpen: () => isBirthdateDialogOpen.value || isMergeModalOpen.value || deletePersonVisible.value || removePhotoDialogVisible.value,
 	},
 );
 </script>

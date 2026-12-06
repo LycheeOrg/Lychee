@@ -198,10 +198,11 @@ class AiVisionPolicy extends BasePolicy
 
 	/**
 	 * Change the birthdate of a Person and its two hide switches (Feature 128, FR-128-04, ADR-128-01).
-	 * Same rule as the is_searchable flag: only the person's linked user or admin (via before()).
+	 * Only the person's linked user or admin (via before()); the linked user wherever they may open
+	 * their own Person (canShowPerson), so not in restricted mode.
 	 */
 	public function canEditPersonBirthdate(?User $user, Person $person): bool
 	{
-		return $this->isLinkedUser($user, $person);
+		return $this->isLinkedUser($user, $person) && $this->getMode() !== FacePermissionMode::RESTRICTED;
 	}
 }

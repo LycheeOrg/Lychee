@@ -50,6 +50,15 @@ export const usePhotoFacesStore = defineStore("photo-faces-store", () => {
 		return fetch(photoId);
 	}
 
+	// Drop the cached faces of every photo showing this person, whose ages changed with its birthdate (Feature 128).
+	function forgetPerson(personId: string): void {
+		for (const [photoId, data] of cache.value) {
+			if (data.faces.some((f: App.Http.Resources.Models.FaceResource) => f.person_id === personId)) {
+				cache.value.delete(photoId);
+			}
+		}
+	}
+
 	function get(photoId: string): FaceData {
 		return cache.value.get(photoId) ?? EMPTY;
 	}
@@ -63,5 +72,5 @@ export const usePhotoFacesStore = defineStore("photo-faces-store", () => {
 		}
 	}
 
-	return { cache, fetch, prefetch, invalidate, get, removeFace };
+	return { cache, fetch, prefetch, invalidate, forgetPerson, get, removeFace };
 });
