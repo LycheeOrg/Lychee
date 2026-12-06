@@ -9,6 +9,7 @@
 		:color="props.color"
 		:highlight="props.highlight"
 		:locale="locale"
+		:aria-label="props.label"
 	>
 		<template #trailing>
 			<UPopover :reference="inputDate?.inputsRef?.[3]?.$el">
@@ -36,6 +37,7 @@ import { intlLocale } from "@/utils/intlLocale";
 
 // A date, or a date and time (granularity "second"), typed segment by segment in the page's locale,
 // with a calendar to pick the day. Picking a day keeps the time already typed.
+// `label` names the segments' group: a `<label for>` reaches only Reka's hidden native input.
 const modelValue = defineModel<DateValue | undefined>();
 const props = defineProps<{
 	label: string;

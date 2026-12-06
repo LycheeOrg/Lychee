@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { shallowMount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { CalendarDateTime } from "@internationalized/date";
+import { CalendarDateTime, resetLocalTimeZone, setLocalTimeZone } from "@internationalized/date";
 import PhotoService from "@/services/photo-service";
 import { usePhotoStore } from "@/stores/PhotoState";
 import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
@@ -24,15 +24,18 @@ vi.mock("@/composables/photo/photoRoute", () => ({ usePhotoRoute: () => ({ getPa
 
 const modal = { props: ["open"], template: '<div v-if="open"><slot name="body" /></div>' };
 
-function photo(fields: { taken_at?: string | null; is_taken_at_modified?: boolean } = {}) {
+function photo(
+	fields: { id?: string; created_at?: string; taken_at?: string | null; taken_at_orig_tz?: string | null; is_taken_at_modified?: boolean } = {},
+) {
 	return {
-		id: "p1",
+		id: fields.id ?? "p1",
 		title: "Kyoto",
 		description: null,
 		tags: [],
 		license: "none",
-		created_at: "2024-03-12T10:20:30+01:00",
+		created_at: fields.created_at ?? "2024-03-12T10:20:30+01:00",
 		taken_at: fields.taken_at === undefined ? "2023-07-01T08:09:10-05:00" : fields.taken_at,
+		taken_at_orig_tz: fields.taken_at_orig_tz ?? null,
 		precomputed: { is_taken_at_modified: fields.is_taken_at_modified ?? true, is_360: false, is_video: false },
 	} as unknown as App.Http.Resources.Models.PhotoResource;
 }
@@ -118,5 +121,66 @@ describe("v8 PhotoEdit dates", () => {
 		const { taken } = pickers(wrapper);
 
 		expect(taken.props("modelValue")).toBeUndefined();
+	});
+
+	describe("v3 tile dates (raw UTC column values)", () => {
+		beforeEach(() => {
+			setLocalTimeZone("Europe/Paris");
+		});
+
+		afterEach(() => {
+			resetLocalTimeZone();
+		});
+
+		function v3Photo(fields: { id?: string; created_at?: string; taken_at_orig_tz?: string } = {}) {
+			return photo({
+				id: fields.id,
+				created_at: fields.created_at ?? "2024-03-12 10:20:30.000000",
+				taken_at: "2023-07-01 13:09:10",
+				taken_at_orig_tz: fields.taken_at_orig_tz ?? "America/Chicago",
+			});
+		}
+
+		it("shows the upload date in the viewer's zone and the taken date in the photo's zone", async () => {
+			const wrapper = mountEdit(v3Photo());
+			await wrapper.vm.$nextTick();
+			const { upload, taken } = pickers(wrapper);
+
+			expect(upload.props("modelValue")?.toString()).toBe("2024-03-12T11:20:30");
+			expect(taken.props("modelValue")?.toString()).toBe("2023-07-01T08:09:10");
+		});
+
+		it("sends the same instants back, with the offsets of those zones", () => {
+			const wrapper = mountEdit(v3Photo());
+
+			save(wrapper);
+
+			expect(PhotoService.update).toHaveBeenCalledWith(
+				"p1",
+				"album1",
+				expect.objectContaining({ upload_date: "2024-03-12T11:20:30+01:00", taken_at: "2023-07-01T08:09:10-05:00" }),
+			);
+		});
+
+		it("keeps the taken date in UTC when the browser does not know the photo's zone", async () => {
+			const wrapper = mountEdit(v3Photo({ taken_at_orig_tz: "Not/AZone" }));
+			await wrapper.vm.$nextTick();
+
+			expect(pickers(wrapper).taken.props("modelValue")?.toString()).toBe("2023-07-01T13:09:10");
+			save(wrapper);
+			expect(PhotoService.update).toHaveBeenCalledWith("p1", "album1", expect.objectContaining({ taken_at: "2023-07-01T13:09:10+00:00" }));
+		});
+
+		it("does not keep the previous photo's upload date when the next one cannot be read", async () => {
+			const wrapper = mountEdit(v3Photo());
+			await wrapper.vm.$nextTick();
+
+			usePhotoStore().photo = v3Photo({ id: "p2", created_at: "not a date" });
+			await wrapper.vm.$nextTick();
+			save(wrapper);
+
+			expect(pickers(wrapper).upload.props("modelValue")).toBeUndefined();
+			expect(PhotoService.update).not.toHaveBeenCalled();
+		});
 	});
 });

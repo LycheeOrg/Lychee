@@ -76,7 +76,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref, Ref, shallowRef, watch } from "vue";
-import { parseDateTime, toCalendarDateTime, type DateValue } from "@internationalized/date";
+import { getLocalTimeZone, parseAbsolute, parseDateTime, toCalendarDateTime, type DateValue, type ZonedDateTime } from "@internationalized/date";
 import { trans } from "laravel-vue-i18n";
 import { licenseOptions, SelectOption, SelectBuilders, timeZoneOptions } from "@/config/constants";
 import PhotoService from "@/services/photo-service";
@@ -141,10 +141,41 @@ const takenAtTzOption = computed<SelectOption<string> | undefined>({
 	},
 });
 
-// The "YYYY-MM-DDTHH:mm:ss" part of a resource date such as "2024-03-12T10:20:30+01:00".
+// A v2 resource date carries the offset of the zone to edit it in: "2024-03-12T10:20:30+01:00".
+// A v3 tile carries the raw column value, in UTC and without offset: "2024-03-12 10:20:30.000000".
+const RESOURCE_DATE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?([+-]\d{2}:\d{2}|Z)?$/;
+
+type EditableDate = { wallClock: DateValue; offset: string };
+
+// The wall clock and offset the form edits. A UTC value is moved into `zone` first.
 // No JS Date in between: a time the browser's time zone skips would move by an hour.
-function wallClock(value: string | null | undefined): DateValue | undefined {
-	return value ? parseDateTime(value.slice(0, 19)) : undefined;
+function editableDate(value: string, zone: string): EditableDate | undefined {
+	const match = RESOURCE_DATE.exec(value);
+	if (match === null) {
+		return undefined;
+	}
+	const [, day, time, offset] = match;
+	if (offset !== undefined) {
+		return { wallClock: parseDateTime(`${day}T${time}`), offset: offset === "Z" ? "+00:00" : offset };
+	}
+	const zoned = utcIn(`${day}T${time}Z`, zone);
+	return { wallClock: toCalendarDateTime(zoned), offset: offsetString(zoned.offset) };
+}
+
+// In UTC when the browser does not know the zone (an offset zone such as "+02:00" in an older engine).
+function utcIn(iso: string, zone: string): ZonedDateTime {
+	try {
+		return parseAbsolute(iso, zone);
+	} catch {
+		return parseAbsolute(iso, "UTC");
+	}
+}
+
+// "+01:00" for an offset of 3 600 000 ms.
+function offsetString(milliseconds: number): string {
+	const minutes = Math.round(Math.abs(milliseconds) / 60000);
+	const pad = (n: number) => n.toString().padStart(2, "0");
+	return `${milliseconds < 0 ? "-" : "+"}${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
 // Back to "YYYY-MM-DDTHH:mm:ss", seconds included.
@@ -158,17 +189,15 @@ function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	description.value = photoToEdit.description;
 	tags.value = photoToEdit.tags.map((t) => t.name);
 
-	uploadTz.value = (photoToEdit.created_at ?? "").slice(19);
-	uploadDate.value = wallClock(photoToEdit.created_at);
+	// A v3 upload date in the viewer's zone, as the v3 sidebar shows it; a v3 taken date in the photo's own.
+	const upload = editableDate(photoToEdit.created_at, getLocalTimeZone());
+	uploadDate.value = upload?.wallClock;
+	uploadTz.value = upload?.offset;
 	is_taken_at_modified.value = photoToEdit.precomputed.is_taken_at_modified;
 
-	if (photoToEdit.taken_at === null) {
-		takenAtDate.value = undefined;
-		takenAtTz.value = undefined;
-	} else {
-		takenAtTz.value = photoToEdit.taken_at.slice(19);
-		takenAtDate.value = wallClock(photoToEdit.taken_at);
-	}
+	const taken = photoToEdit.taken_at === null ? undefined : editableDate(photoToEdit.taken_at, photoToEdit.taken_at_orig_tz ?? "UTC");
+	takenAtDate.value = taken?.wallClock;
+	takenAtTz.value = taken?.offset;
 
 	license.value = SelectBuilders.buildLicense(photoToEdit.license);
 	is_360.value = photoToEdit.precomputed.is_360;
@@ -190,7 +219,7 @@ function save() {
 		description: description.value ?? "",
 		tags: tags.value ?? [],
 		license: license.value?.value ?? "none",
-		upload_date: wallClockString(uploadDate.value) + uploadTz.value,
+		upload_date: wallClockString(uploadDate.value) + (uploadTz.value ?? ""),
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
 	}).then((response) => {

@@ -68,6 +68,12 @@ describe("v8 InputDatePicker", () => {
 		expect(input.attributes("locale")).toBe("fr");
 	});
 
+	it("names the date segments' group with the field label", () => {
+		const wrapper = mountPicker({});
+
+		expect(wrapper.findComponent(inputDate).attributes("aria-label")).toBe("Date");
+	});
+
 	it("disables the calendar button with the field", () => {
 		const wrapper = mountPicker({ disabled: true });
 
