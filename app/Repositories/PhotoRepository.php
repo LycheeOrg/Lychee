@@ -13,6 +13,7 @@ use App\DTO\PhotoSortingCriterion;
 use App\Models\Extensions\FiltersUploadValidation;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
+use App\Services\RejectedPhotosScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
@@ -79,6 +80,8 @@ class PhotoRepository
 
 		// Non-admins must not see unvalidated photos uploaded by other users.
 		$user = Auth::user();
+		// Feature 129, FR-129-18: rejects hidden from this viewer.
+		resolve(RejectedPhotosScope::class)->apply($query, $user);
 		if ($user?->may_administrate !== true) {
 			$this->applyUploadValidationFilter($query, $user?->id);
 		}

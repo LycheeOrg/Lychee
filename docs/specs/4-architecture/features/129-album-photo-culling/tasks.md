@@ -173,12 +173,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Verification commands:_ as T-129-24
 
 ### I13 – Hide-rejected in listings and counts
-- [ ] T-129-26 – Tests for hiding (FR-129-18, S-129-21, S-129-24, S-129-25).  
+- [x] T-129-26 – Tests for hiding (FR-129-18, S-129-21, S-129-24, S-129-25).  
   _Intent:_ `RejectedPhotosVisibilityV3Test`: every listing tier (a `photo_ids`-scoped request included, S-129-27), the v2 `Album::photos`, and previous/next for a visitor, a curator, both hidden modes; the photo still in album Y, Recent and search; `num_photos`; non-Pro never hides.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilityV3Test` (red)
 
-- [ ] T-129-27 – Implement hiding (FR-129-18, NFR-129-01).  
+- [x] T-129-27 – Implement hiding (FR-129-18, NFR-129-01).  
   _Intent:_ The album-photos scope (ADR-129-03) applied by the listing sources (`ResolvesPhotoSource` and siblings) on the joined row; `RecomputeAlbumStatsJob::computeNumPhotos()` excludes hidden rejects; cull-status changes in hiding albums dispatch the stats job.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilityV3Test`  
