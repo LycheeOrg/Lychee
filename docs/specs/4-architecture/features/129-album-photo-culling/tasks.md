@@ -69,12 +69,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=AuthTest`
 
 ### I5 – Sharing and protection policy
-- [ ] T-129-10 – Tests for granting (FR-129-07, S-129-22).  
+- [x] T-129-10 – Tests for granting (FR-129-07, S-129-22).  
   _Intent:_ `CullingGrantsSharingTest`: add, edit, propagate with both grants; public grants through the protection policy (owner only); fields omitted → stored values kept (v7, non-Pro); turning `grants_cull` on non-Pro → 422, unchanged stored true accepted; giving either needs `may_edit` (`holdsEditGrants`).  
   _Verification commands:_  
   - `php artisan test --filter=CullingGrantsSharingTest` (red)
 
-- [ ] T-129-11 – Implement the request, action and resource changes (FR-129-07).  
+- [x] T-129-11 – Implement the request, action and resource changes (FR-129-07).  
   _Intent:_ `AddSharingRequest`, `EditSharingRequest`, `Share`, `Propagate`, `SetAlbumProtectionPolicyRequest`, protection-policy DTO.  
   _Verification commands:_  
   - `php artisan test --filter=CullingGrantsSharingTest`  

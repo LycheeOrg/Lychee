@@ -26,6 +26,7 @@ use App\Rules\PasswordRule;
 use App\SmartAlbums\BaseSmartAlbum;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use LycheeVerify\Contract\Status;
 
 class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstractAlbum, HasPassword
 {
@@ -65,6 +66,9 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 			RequestAttribute::GRANTS_DOWNLOAD_ATTRIBUTE => 'required|boolean',
 			RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE => 'required|boolean',
 			RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify()), new HeldGrantRule($this->holdsUploadGrant(), $this->publicUploadAlreadyGranted())],
+			// Feature 129, FR-129-07: guest grants, optional, absent keeps the stored value.
+			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants(), !$this->holdsEditGrants() && $this->publicGrantStored(APC::GRANTS_HIGHLIGHT))],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['sometimes', 'boolean', new HeldGrantRule($this->holdsEditGrants(), !$this->holdsEditGrants() && $this->publicGrantStored(APC::GRANTS_CULL)), ...($this->publicGrantStored(APC::GRANTS_CULL) ? [] : [new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)])],
 		];
 	}
 
@@ -94,6 +98,29 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 	}
 
 	/**
+	 * Whether the album's public permission already carries this grant, for
+	 * the album's owner only, like {@see self::publicUploadAlreadyGranted()}.
+	 */
+	private function publicGrantStored(string $grant): bool
+	{
+		/** @var User|null $user */
+		$user = Auth::user();
+		$album_id = $this->input(RequestAttribute::ALBUM_ID_ATTRIBUTE);
+		if ($user === null || !is_string($album_id)) {
+			return false;
+		}
+
+		return AccessPermission::query()
+			->join('base_albums', 'base_albums.id', '=', APC::ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID)
+			->where(APC::ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, '=', $album_id)
+			->where('base_albums.owner_id', '=', $user->id)
+			->whereNull(APC::ACCESS_PERMISSIONS . '.' . APC::USER_ID)
+			->whereNull(APC::ACCESS_PERMISSIONS . '.' . APC::USER_GROUP_ID)
+			->where(APC::ACCESS_PERMISSIONS . '.' . $grant, '=', true)
+			->exists();
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	protected function processValidatedValues(array $values, array $files): void
@@ -108,6 +135,8 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 			grants_full_photo_access: static::toBoolean($values[RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE]),
 			grants_download: static::toBoolean($values[RequestAttribute::GRANTS_DOWNLOAD_ATTRIBUTE]),
 			grants_upload: static::toBoolean($values[RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE]),
+			grants_highlight: array_key_exists(RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE, $values) ? static::toBoolean($values[RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE]) : null,
+			grants_cull: array_key_exists(RequestAttribute::GRANTS_CULL_ATTRIBUTE, $values) ? static::toBoolean($values[RequestAttribute::GRANTS_CULL_ATTRIBUTE]) : null,
 		);
 		$this->is_password_provided = array_key_exists(RequestAttribute::PASSWORD_ATTRIBUTE, $values);
 		$this->password = $this->is_password_provided ? $values[RequestAttribute::PASSWORD_ATTRIBUTE] : null;

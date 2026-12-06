@@ -38,6 +38,9 @@ class AlbumProtectionPolicy extends Data
 		public bool $grants_download,
 		public bool $grants_upload,
 		public bool $is_password_required = false, // Only used when sending info to the front-end
+		// Feature 129, FR-129-07: guest grants; null keeps the stored value when received.
+		public ?bool $grants_highlight = null,
+		public ?bool $grants_cull = null,
 	) {
 	}
 
@@ -58,6 +61,8 @@ class AlbumProtectionPolicy extends Data
 			grants_download: $base_album->public_permissions()?->grants_download === true,
 			grants_upload: $base_album->public_permissions()?->grants_upload === true,
 			is_password_required: $base_album->public_permissions()?->password !== null,
+			grants_highlight: $base_album->public_permissions()?->grants_highlight === true,
+			grants_cull: $base_album->public_permissions()?->grants_cull === true,
 		);
 	}
 
@@ -78,6 +83,8 @@ class AlbumProtectionPolicy extends Data
 			grants_download: $base_smart_album->public_permissions()?->grants_download === true,
 			grants_upload: false,
 			is_password_required: false,
+			grants_highlight: false,
+			grants_cull: false,
 		);
 	}
 }
