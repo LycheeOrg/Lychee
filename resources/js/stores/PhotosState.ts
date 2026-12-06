@@ -99,6 +99,11 @@ export const usePhotosStore = defineStore("photos-store", {
 			this.cullFilter = cull;
 			this.relinkNeighbours();
 		},
+		/** The album's effective setting changed in the edit drawer (FR-129-18). */
+		setHidesRejected(hides: boolean) {
+			this.hidesRejected = hides;
+			this.relinkNeighbours();
+		},
 		setShowRejected(show: boolean) {
 			this.showRejected = show;
 			this.relinkNeighbours();

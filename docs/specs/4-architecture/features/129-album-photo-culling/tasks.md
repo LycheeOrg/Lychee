@@ -244,12 +244,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Notes:_ `PhotosState` holds `colourFilter`, `cullFilter`, `hidesRejected` (set only by the album loader through `setPhotos`, so search, tags and the timeline never hide) and `showRejected`, all cleared by `reset()` on every album load. `isFilterActive` replaces `photoRatingFilter !== null` in `PhotoGridVirtual.vue` and `dragAndSelect.ts`, so bucket counts and empty buckets follow every filter. `relinkNeighbours()` links each photo to the nearest shown photo on each side (a hidden photo opened anyway leads back into the shown ones); filter setters, `setPhotos`/`appendPhotos`/`prependPhotos` and `useCulling` call it. The ⚑ count follows the culling rules, not the rating filter it belongs to. The store is shared with v7: a v7 curator in a `hidden_from_everyone` album does not see rejects either and has no toggle (v7 has no culling UI). Tests: `PhotosState.culling.test.ts` (17), `PhotoThumbPanelControl.test.ts` (+3); full `vp test` 600/600.
 
 ### I19 – v8 sharing, protection policy and album drawer
-- [ ] T-129-34 – Grant columns, guest grants, "Rejected photos" select (FR-129-07, FR-129-18, UI-129-06).  
+- [x] T-129-34 – Grant columns, guest grants, "Rejected photos" select (FR-129-07, FR-129-18, UI-129-06).  
   _Intent:_ `ShareLine.vue`, `BulkSharingModal.vue`, `AlbumCreateShareDialog.vue`, `Sharing.vue`, `sharing-service.ts`, protection-policy form, `AlbumProperties.vue`; edit ticks and disables both grants; cull and the select only on Pro.  
   _Verification commands:_  
   - `vp check --fix <changed paths>`  
   - `vp run typecheck`  
-  - manual check in a browser (Pro and non-Pro)
+  - manual check in a browser (Pro and non-Pro)  
+  _Notes:_ `resources/js/v8/composables/sharing/highlightCullGrants.ts` holds the row rule (Edit shows both ticked and locked without changing the stored values, giving either needs the sharer's edit right, `grants_cull` offered and sent on Pro only) for `ShareLine.vue`, `AlbumCreateShareDialog.vue` and `BulkSharingModal.vue`; the headers of `AlbumShare.vue` and `Sharing.vue` gain the columns (`AlbumShare.vue` also gains the Move header it lacked, so its columns line up with `ShareLine`). Guest grants in `AlbumVisibility.vue` (cull on Pro only). The drawer's "Default (value)" label needs the instance value while the album overrides it: added `EditableBaseAlbumResource.rejected_photos_visibility_default` (spec FR-129-18 and DO-129-06 updated, test in `RejectedPhotosVisibilitySettingTest`). Saving the setting updates `PhotosState.hidesRejected` without a reload. Tests: `highlightCullGrants.test.ts` (4), `AlbumProperties.test.ts` v8 (+3); full `vp test` 607/607; `make phpstan` and `php8.4 vendor/bin/phpstan` clean. Manual browser check not run in this session (no Pro instance at hand).
 
 ### I20 – Translations
 - [ ] T-129-35 – New strings in every locale.  

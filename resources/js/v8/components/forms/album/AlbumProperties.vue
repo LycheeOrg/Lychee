@@ -182,6 +182,13 @@
 					<template #item-label="{ item }">{{ $t(item.label) }}</template>
 				</USelectMenu>
 			</UFormField>
+			<!-- Feature 129 (FR-129-18): hide rejected photos, Pro only -->
+			<UFormField v-if="is_model_album && is_pro_enabled" :label="$t('gallery.album.properties.rejected_photos')">
+				<USelectMenu v-model="rejectedPhotos" :items="rejectedPhotosItems" label-key="label" class="w-72">
+					<template #default="{ modelValue }">{{ rejectedPhotosLabel(modelValue) }}</template>
+					<template #item-label="{ item }">{{ rejectedPhotosLabel(item) }}</template>
+				</USelectMenu>
+			</UFormField>
 
 			<div v-if="!is_person_album && (!is_model_album || is_expert_mode)" class="flex flex-col gap-2">
 				<UFormField :label="$t(is_model_album ? 'gallery.album.properties.tags' : 'gallery.album.properties.show_tags')">
@@ -264,7 +271,7 @@ const props = defineProps<{
 const LycheeState = useLycheeStateStore();
 const albumStore = useAlbumStore();
 const albumListStore = useAlbumListStore();
-const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy } = storeToRefs(LycheeState);
+const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy, is_pro_enabled } = storeToRefs(LycheeState);
 
 const photosStore = usePhotosStore();
 const tileUrlsStore = useTileUrlsStore();
@@ -374,6 +381,22 @@ function fromDateScrubberChoice(choice: DateScrubberChoice | undefined): boolean
 		return true;
 	}
 	return choice === "disabled" ? false : null;
+}
+// Feature 129 (FR-129-18): "Default" (null) follows the instance setting, shown in brackets.
+const rejectedPhotosOptions: SelectOption<App.Enum.RejectedPhotosVisibility>[] = [
+	{ value: "shown", label: "gallery.album.properties.rejected_shown" },
+	{ value: "hidden_from_visitors", label: "gallery.album.properties.rejected_hidden_from_visitors" },
+	{ value: "hidden_from_everyone", label: "gallery.album.properties.rejected_hidden_from_everyone" },
+];
+const rejectedPhotosItems = withDefaultOption(rejectedPhotosOptions);
+const rejectedPhotos = ref<SelectOption<App.Enum.RejectedPhotosVisibility | null> | undefined>(undefined);
+const rejectedPhotosDefault = ref<App.Enum.RejectedPhotosVisibility>("shown");
+function rejectedPhotosLabel(option: SelectOption<App.Enum.RejectedPhotosVisibility | null> | undefined): string {
+	if (option === undefined || option.value !== null) {
+		return selectedLabel(option);
+	}
+	const instance = rejectedPhotosOptions.find((o) => o.value === rejectedPhotosDefault.value);
+	return trans("gallery.album.properties.rejected_default", { value: instance === undefined ? "" : trans(instance.label) });
 }
 const license = ref<SelectOption<App.Enum.LicenseType> | undefined>(undefined);
 const copyright = ref<string | undefined>(undefined);
@@ -533,6 +556,8 @@ function load(editable: App.Http.Resources.Editable.EditableBaseAlbumResource, p
 	albumTimeline.value = optionFor(timelineSelectOptions(timelineAlbumGranularityOptions), editable.album_timeline);
 	photoTimeline.value = optionFor(timelineSelectOptions(timelinePhotoGranularityOptions), editable.photo_timeline);
 	dateScrubber.value = dateScrubberOptions.find((o) => o.value === toDateScrubberChoice(editable.is_date_scrubber_enabled));
+	rejectedPhotos.value = optionFor(rejectedPhotosItems, editable.rejected_photos_visibility);
+	rejectedPhotosDefault.value = editable.rejected_photos_visibility_default;
 	header_id.value = buildHeaderId(editable.header_id, photos);
 	cover_id.value = buildCoverId(editable.cover_id, photos);
 	tags.value = editable.tags;
@@ -604,6 +629,8 @@ function saveAlbum() {
 		album_timeline: albumTimeline.value?.value ?? null,
 		photo_timeline: photoTimeline.value?.value ?? null,
 		is_date_scrubber_enabled: fromDateScrubberChoice(dateScrubber.value?.value),
+		// Absent without Pro: a stored override is kept, a non-null value would be refused.
+		...(is_pro_enabled.value ? { rejected_photos_visibility: rejectedPhotos.value?.value ?? null } : {}),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		published_at:
 			is_published_at_enabled.value && publishedAtDate.value !== undefined
@@ -614,7 +641,8 @@ function saveAlbum() {
 		toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
 		AlbumService.clearCache(albumId.value);
 		albumListStore.invalidate();
-		albumStore.loadHead();
+		// The grid follows a changed hide-rejected setting without a reload (FR-129-18).
+		albumStore.loadHead().then(() => photosStore.setHidesRejected(albumStore.hidesRejected));
 	});
 }
 
@@ -702,6 +730,7 @@ watch(
 		photoTimeline,
 		albumTimeline,
 		dateScrubber,
+		rejectedPhotos,
 		license,
 		copyright,
 		aspectRatio,

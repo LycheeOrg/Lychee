@@ -20,6 +20,7 @@ use App\Http\Resources\Models\Utils\PersonNameResource;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\TagAlbum;
+use App\Repositories\ConfigManager;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -42,6 +43,8 @@ class EditableBaseAlbumResource extends Data
 	public ?TimelinePhotoGranularity $photo_timeline;
 	// Feature 129, FR-129-18: the album's own value (null = instance default).
 	public ?RejectedPhotosVisibility $rejected_photos_visibility = null;
+	// Feature 129, FR-129-18: the instance value, shown on the drawer's "Default" entry.
+	public RejectedPhotosVisibility $rejected_photos_visibility_default = RejectedPhotosVisibility::SHOWN;
 	public ?bool $is_date_scrubber_enabled;
 	// Feature 068 (FR-068-15): ISO-8601 string with offset, or null. Only ever
 	// set for a real Album (Flow/Landing Page both only ever query Album, never
@@ -79,6 +82,7 @@ class EditableBaseAlbumResource extends Data
 		if ($album instanceof Album) {
 			$this->is_model_album = true;
 			$this->rejected_photos_visibility = $album->rejected_photos_visibility;
+			$this->rejected_photos_visibility_default = app(ConfigManager::class)->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
 			$this->license = $album->license;
 			$this->album_sorting = $album->album_sorting;
 			$this->header_id = $album->header_id !== null ? trim($album->header_id) : null;

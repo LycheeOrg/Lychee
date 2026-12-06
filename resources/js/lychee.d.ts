@@ -542,6 +542,7 @@ declare namespace App {
 					album_timeline: App.Enum.TimelineAlbumGranularity | null;
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 					rejected_photos_visibility: App.Enum.RejectedPhotosVisibility | null;
+					rejected_photos_visibility_default: App.Enum.RejectedPhotosVisibility;
 					is_date_scrubber_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];

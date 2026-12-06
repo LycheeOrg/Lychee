@@ -95,6 +95,21 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 		self::assertSame(RejectedPhotosVisibility::SHOWN, $this->fresh()->getEffectiveRejectedPhotosVisibility());
 	}
 
+	/**
+	 * The album edit drawer labels its "Default" entry with the instance value,
+	 * also while the album overrides it (UI mock-up of FR-129-18).
+	 */
+	public function testEditableAlbumCarriesItsOwnValueAndTheInstanceDefault(): void
+	{
+		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_VISITORS->value);
+		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
+		$this->assertOk($response);
+		$response->assertJsonPath('resource.editable.rejected_photos_visibility', 'hidden_from_everyone');
+		$response->assertJsonPath('resource.editable.rejected_photos_visibility_default', 'hidden_from_visitors');
+	}
+
 	public function testAlbumConfigExposesTheEffectiveValueOnPro(): void
 	{
 		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);

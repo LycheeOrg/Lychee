@@ -74,6 +74,10 @@
 								<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
 								<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
 								<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
+								<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
+								<UTooltip v-if="lycheeStore.is_pro_enabled" :text="$t('sharing.grants.cull')"
+									><UIcon name="lucide:check-check"
+								/></UTooltip>
 								<UTooltip :text="$t('dialogs.button.delete')"><UIcon name="lucide:user-minus" /></UTooltip>
 							</div>
 						</div>
@@ -112,9 +116,13 @@ import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";
 import type { TableColumn } from "@nuxt/ui";
 import { type UserOrGroupId } from "@/stores/UsersAndGroupsState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 
 type Permission = App.Http.Resources.Models.AccessPermissionResource;
 type AccessPermissionResource = App.Http.Resources.V3.AlbumAccessPermissionResource;
+
+// Feature 129 (FR-129-07): the Cull column is Pro only.
+const lycheeStore = useLycheeStateStore();
 
 // One row per album (tree-ordered), each folding in its own zero-or-more
 // permissions — mirrors BulkAlbumEdit.vue's one-row-per-album table, with a
