@@ -50,12 +50,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - up and down on the SQLite test DB for each of the three values, checked by hand
 
 ### I4 – Rights and policies
-- [ ] T-129-07 – Policy tests for highlight and cull rights (FR-129-07, S-129-06).  
+- [x] T-129-07 – Policy tests for highlight and cull rights (FR-129-07, S-129-06).  
   _Intent:_ `CullingRightsTest` (BaseApiWithDataTest): owner with and without `may_edit` (without → needs a grant; reads culling either way), `grants_highlight` holder (highlights, does not read culling values), admin, `grants_edit`, `grants_highlight` only, `grants_cull` only, public `grants_highlight`, no grant; cull rights on Pro and non-Pro (`requirePro()`/`resetPro()`).  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest` (red)
 
-- [ ] T-129-08 – Implement policy methods, rights resources and the SQL twin (FR-129-07, FR-129-08, NFR-129-06).  
+- [x] T-129-08 – Implement policy methods, rights resources and the SQL twin (FR-129-07, FR-129-08, NFR-129-06).  
   _Intent:_ `AlbumPolicy` highlight/cull abilities on an album (`CAN_ACCESS` required, owner needs `may_edit` to write, owner always reads); `Rights\AlbumRightsResource` `can_highlight`/`can_cull`; `AlbumQueryPolicy` condition "may access X and see its culling values"; parity test like `EditableConditionParityTest`.  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest`  

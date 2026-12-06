@@ -37,6 +37,8 @@ class AlbumRightsResource extends Data
 	public bool $can_trigger_scan = false;
 	public bool $can_assign_face = false;
 	public bool $can_batch_face_ops = false;
+	public bool $can_highlight = false;
+	public bool $can_cull = false;
 
 	/**
 	 * Given an album, returns the access rights associated to it.
@@ -63,6 +65,9 @@ class AlbumRightsResource extends Data
 		$this->can_pasword_protect = !request()->configs()->getValueAsBool('cache_enabled');
 		$this->can_import_from_server = Gate::check(AlbumPolicy::CAN_IMPORT_FROM_SERVER, [AbstractAlbum::class]);
 		$this->can_make_purchasable = $this->canMakePurchasable($abstract_album);
+		// Feature 129, FR-129-07: per-album highlight and cull rights.
+		$this->can_highlight = Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
+		$this->can_cull = Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $abstract_album]);
 
 		if (Features::active('ai-vision')) {
 			$this->can_view_album_people = Gate::check(AlbumPolicy::CAN_VIEW_ALBUM_PEOPLE, [AbstractAlbum::class, $abstract_album]);

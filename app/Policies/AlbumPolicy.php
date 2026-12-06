@@ -16,7 +16,6 @@ use App\Enum\MetricsAccess;
 use App\Enum\PhotoHighlightVisibilityType;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
-use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\Internal\QueryBuilderException;
 use App\Models\AccessPermission;
 use App\Models\Album;
@@ -28,6 +27,7 @@ use App\Services\OwnedPhotoCheck;
 use App\SmartAlbums\BaseSmartAlbum;
 use App\SmartAlbums\TimelineAlbum;
 use Illuminate\Support\Facades\Session;
+use LycheeVerify\Contract\VerifyInterface;
 
 class AlbumPolicy extends BasePolicy
 {
@@ -58,6 +58,8 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_READ_METRICS = 'canReadMetrics';
 	public const CAN_MAKE_PURCHASABLE = 'canMakePurchasable';
 	public const CAN_HIGHLIGHT = 'canHighlight';
+	public const CAN_CULL = 'canCull';
+	public const CAN_SEE_CULLING = 'canSeeCulling';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
 	public const CAN_TRIGGER_SCAN_ON_ALBUM = 'canTriggerScanOnAlbum';
 	public const CAN_ASSIGN_FACE_IN_ALBUM = 'canAssignFaceInAlbum';
@@ -852,6 +854,12 @@ class AlbumPolicy extends BasePolicy
 			return null;
 		}
 
+		// Feature 129: these hold for regular albums only (and culling on Pro
+		// only), admins included, so they decide for admins themselves.
+		if (in_array($ability, [self::CAN_HIGHLIGHT, self::CAN_CULL, self::CAN_SEE_CULLING], true)) {
+			return null;
+		}
+
 		return parent::before($user, $ability);
 	}
 
@@ -953,18 +961,27 @@ class AlbumPolicy extends BasePolicy
 	}
 
 	/**
-	 * This is only used for the global defition and should not be used to validate whether an album is
-	 * starrable or not.
+	 * Whether the user may highlight photos in the album (Feature 129, FR-129-07, ADR-129-02).
 	 *
-	 * @param User|null     $user
-	 * @param AbstractAlbum $album
+	 * Regular albums only. The user must access the album (a locked album must be
+	 * unlocked) and either edit it (admin, owner with `may_edit`, `grants_edit`)
+	 * or hold `grants_highlight` through their own, a group's or the public permission.
+	 *
+	 * With no album, the former instance-wide rule still answers (removed by T-129-09).
+	 *
+	 * @param User|null          $user
+	 * @param AbstractAlbum|null $album
 	 *
 	 * @return bool
 	 */
 	public function canHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
 		if ($album !== null) {
-			throw new LycheeLogicException('The canHighlight method of AlbumPolicy is only used for the global definition and should not be used to validate whether an album is highlightable or not.');
+			return $this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $a->current_user_permissions()?->grants_highlight === true || $a->public_permissions()?->grants_highlight === true);
+		}
+
+		if ($user?->may_administrate === true) {
+			return true;
 		}
 
 		$config_manager = app(ConfigManager::class);
@@ -975,6 +992,82 @@ class AlbumPolicy extends BasePolicy
 			PhotoHighlightVisibilityType::AUTHENTICATED => $user !== null,
 			default => false, // This is the editor case, this is taken over directly by the canEdit in the front-end.
 		};
+	}
+
+	/**
+	 * Whether the user may set cull statuses and colour labels in the album
+	 * (Feature 129, FR-129-07, FR-129-15): Pro only, regular albums only, the
+	 * user accesses the album and either edits it or holds `grants_cull`.
+	 *
+	 * @param User|null          $user
+	 * @param AbstractAlbum|null $album
+	 *
+	 * @return bool
+	 */
+	public function canCull(?User $user, ?AbstractAlbum $album): bool
+	{
+		return $this->isPro() && $album !== null &&
+			$this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $this->holdsCullGrant($a));
+	}
+
+	/**
+	 * Whether the user is a curator of the album: reads its cull statuses and
+	 * colour labels and is not a visitor for hiding rejects (Feature 129,
+	 * FR-129-08, Q-129-20 A): admin, the owner whatever `may_edit`, `grants_edit`
+	 * or `grants_cull`. `grants_highlight` alone does not count. Pro only.
+	 *
+	 * @param User|null          $user
+	 * @param AbstractAlbum|null $album
+	 *
+	 * @return bool
+	 */
+	public function canSeeCulling(?User $user, ?AbstractAlbum $album): bool
+	{
+		if (!$this->isPro() || !$album instanceof Album) {
+			return false;
+		}
+
+		if ($user?->may_administrate === true) {
+			return true;
+		}
+
+		return $this->canAccess($user, $album) && (
+			$this->isOwner($user, $album) ||
+			($user !== null && $this->canEdit($user, $album)) ||
+			$this->holdsCullGrant($album)
+		);
+	}
+
+	/**
+	 * Shared rule of {@see self::canHighlight()} and {@see self::canCull()}:
+	 * a regular album the user accesses, which they edit or hold the grant on.
+	 *
+	 * @param \Closure(BaseAlbum): bool $holds_grant
+	 */
+	private function mayWritePerAlbumState(?User $user, AbstractAlbum $album, \Closure $holds_grant): bool
+	{
+		if (!$album instanceof Album) {
+			return false;
+		}
+
+		if ($user?->may_administrate === true) {
+			return true;
+		}
+
+		return $this->canAccess($user, $album) && (
+			($user !== null && $this->canEdit($user, $album)) ||
+			$holds_grant($album)
+		);
+	}
+
+	private function holdsCullGrant(BaseAlbum $album): bool
+	{
+		return $album->current_user_permissions()?->grants_cull === true || $album->public_permissions()?->grants_cull === true;
+	}
+
+	private function isPro(): bool
+	{
+		return app(VerifyInterface::class)->is_pro();
 	}
 
 	/**

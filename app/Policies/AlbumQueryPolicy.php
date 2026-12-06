@@ -25,6 +25,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\DB;
+use LycheeVerify\Contract\VerifyInterface;
 
 /**
  * Class AlbumQueryPolicy.
@@ -670,6 +671,74 @@ class AlbumQueryPolicy
 				->where('edit_perm.' . APC::USER_ID, '=', $user->id)
 				->orWhereIn('edit_perm.' . APC::USER_GROUP_ID, $user_groups)
 				->orWhere(fn ($q2) => $q2->whereNull('edit_perm.' . APC::USER_ID)->whereNull('edit_perm.' . APC::USER_GROUP_ID))
+			);
+	}
+
+	/**
+	 * Restricts a query to the albums whose culling values the user may see
+	 * (Feature 129, FR-129-17, NFR-129-06).
+	 *
+	 * SQL equivalent of {@link AlbumPolicy::canSeeCulling()} for regular albums:
+	 *  - only on a Pro instance;
+	 *  - the user is an admin, or
+	 *  - the user owns the album (whatever `may_edit`), or
+	 *  - their own or a group's permission grants edit or cull, or
+	 *  - the public permission grants edit or cull and the album is not
+	 *    password-locked or has been unlocked.
+	 *
+	 * @param AlbumBuilder<Album>|BaseBuilder $query
+	 * @param User|null                       $user
+	 * @param string[]                        $unlocked_album_ids
+	 * @param string                          $album_id_column    column holding the album id
+	 */
+	public function appendCullingCuratorCondition(AlbumBuilder|BaseBuilder $query, ?User $user, array $unlocked_album_ids, string $album_id_column = 'albums.id'): void
+	{
+		if (!app(VerifyInterface::class)->is_pro()) {
+			$query->whereRaw('1 = 0');
+
+			return;
+		}
+
+		if ($user?->may_administrate === true) {
+			return;
+		}
+
+		$query->where(fn ($q) => $q
+			->when(
+				$user !== null,
+				fn ($q1) => $q1
+					->orWhereIn($album_id_column, fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user?->id))
+					->orWhereExists(fn ($q3) => $this->curatorGrantQuery($q3, $user, $album_id_column))
+			)
+			->orWhereExists(fn ($q4) => $q4
+				->from(APC::ACCESS_PERMISSIONS, 'cull_public_perm')
+				->selectRaw('1')
+				->whereColumn('cull_public_perm.' . APC::BASE_ALBUM_ID, '=', $album_id_column)
+				->whereNull('cull_public_perm.' . APC::USER_ID)
+				->whereNull('cull_public_perm.' . APC::USER_GROUP_ID)
+				->where(fn ($q5) => $q5->where('cull_public_perm.' . APC::GRANTS_EDIT, '=', true)->orWhere('cull_public_perm.' . APC::GRANTS_CULL, '=', true))
+				->where(fn ($q6) => $q6->whereNull('cull_public_perm.' . APC::PASSWORD)->orWhereIn('cull_public_perm.' . APC::BASE_ALBUM_ID, $unlocked_album_ids))
+			)
+		);
+	}
+
+	/**
+	 * Fills $query with the user's own and their groups' `access_permissions`
+	 * rows granting edit or cull on the album in column $album_id_column.
+	 */
+	private function curatorGrantQuery(BaseBuilder $query, ?User $user, string $album_id_column): BaseBuilder
+	{
+		/** @var int[] $user_groups */
+		$user_groups = $user?->user_groups->map(fn ($g) => $g->id)->all() ?? [];
+
+		return $query
+			->from(APC::ACCESS_PERMISSIONS, 'cull_perm')
+			->selectRaw('1')
+			->whereColumn('cull_perm.' . APC::BASE_ALBUM_ID, '=', $album_id_column)
+			->where(fn ($q) => $q->where('cull_perm.' . APC::GRANTS_EDIT, '=', true)->orWhere('cull_perm.' . APC::GRANTS_CULL, '=', true))
+			->where(fn ($q) => $q
+				->where('cull_perm.' . APC::USER_ID, '=', $user?->id)
+				->orWhereIn('cull_perm.' . APC::USER_GROUP_ID, $user_groups)
 			);
 	}
 

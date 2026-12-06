@@ -1,0 +1,174 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v2\Culling;
+
+use App\Contracts\Models\AbstractAlbum;
+use App\Models\AccessPermission;
+use App\Models\Album;
+use App\Models\User;
+use App\Policies\AlbumPolicy;
+use App\SmartAlbums\RecentAlbum;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequirePro;
+
+/**
+ * Feature 129, FR-129-07, FR-129-08, S-129-06, T-129-07: highlight and cull
+ * rights per album, and who reads culling values.
+ */
+class CullingRightsTest extends BaseApiWithDataTest
+{
+	use RequirePro;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->requirePro();
+	}
+
+	public function tearDown(): void
+	{
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testOwnerWithEditRightMayDoEverything(): void
+	{
+		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: true, see: true);
+	}
+
+	public function testOwnerWithoutEditRightNeedsAGrantButReads(): void
+	{
+		$this->assertRights($this->userNoUpload, $this->album3, highlight: false, cull: false, see: true);
+	}
+
+	public function testAdminMayDoEverything(): void
+	{
+		$this->assertRights($this->admin, $this->album1, highlight: true, cull: true, see: true);
+	}
+
+	public function testEditGrantImpliesBoth(): void
+	{
+		$this->assertRights($this->userMayUpload2, $this->album1, highlight: true, cull: true, see: true);
+	}
+
+	public function testGroupEditGrantImpliesBoth(): void
+	{
+		$this->assertRights($this->userWithGroup1, $this->album1, highlight: true, cull: true, see: true);
+	}
+
+	public function testHighlightGrantOnly(): void
+	{
+		$user = User::factory()->create();
+		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_highlight' => true]);
+
+		$this->assertRights($user, $this->album2, highlight: true, cull: false, see: false);
+	}
+
+	public function testCullGrantOnly(): void
+	{
+		$user = User::factory()->create();
+		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_cull' => true]);
+
+		$this->assertRights($user, $this->album2, highlight: false, cull: true, see: true);
+	}
+
+	public function testCullGrantWithoutProGivesNothing(): void
+	{
+		$user = User::factory()->create();
+		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_cull' => true, 'grants_highlight' => true]);
+		$this->resetPro();
+
+		$this->assertRights($user, $this->album2, highlight: true, cull: false, see: false);
+		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: false, see: false);
+	}
+
+	public function testNoGrantGivesNothing(): void
+	{
+		$this->assertRights($this->userNoUpload, $this->album1, highlight: false, cull: false, see: false);
+	}
+
+	public function testPublicHighlightGrantLetsAGuestHighlight(): void
+	{
+		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_highlight' => true]);
+
+		$this->assertRights(null, $this->album4, highlight: true, cull: false, see: false);
+	}
+
+	public function testPublicGrantsOnALockedAlbumNeedUnlocking(): void
+	{
+		AccessPermission::query()->where('id', '=', $this->perm4->id)->update([
+			'grants_highlight' => true,
+			'grants_cull' => true,
+			'password' => Hash::make('secret'),
+		]);
+
+		$this->assertRights(null, $this->album4, highlight: false, cull: false, see: false);
+	}
+
+	public function testPublicCullGrantLetsAGuestCull(): void
+	{
+		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_cull' => true]);
+
+		$this->assertRights(null, $this->album4, highlight: false, cull: true, see: true);
+	}
+
+	public function testNothingOutsideARegularAlbum(): void
+	{
+		$this->actingAs($this->admin);
+		foreach ([$this->tagAlbum1, RecentAlbum::getInstance()] as $album) {
+			self::assertFalse(Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $album]));
+			self::assertFalse(Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $album]));
+			self::assertFalse(Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]));
+		}
+	}
+
+	public function testAlbumHeadCarriesTheRights(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
+		$this->assertOk($response);
+		$response->assertJsonPath('resource.rights.can_highlight', true);
+		$response->assertJsonPath('resource.rights.can_cull', true);
+
+		$response = $this->actingAs($this->userMayUpload2)->getJsonWithData('Album::head', ['album_id' => $this->album2->id]);
+		$this->assertOk($response);
+
+		Auth::logout();
+		$response = $this->getJsonWithData('Album::head', ['album_id' => $this->album4->id]);
+		$this->assertOk($response);
+		$response->assertJsonPath('resource.rights.can_highlight', false);
+		$response->assertJsonPath('resource.rights.can_cull', false);
+	}
+
+	private function assertRights(?User $user, Album $album, bool $highlight, bool $cull, bool $see): void
+	{
+		if ($user === null) {
+			Auth::logout();
+		} else {
+			$this->actingAs($user);
+		}
+		$fresh = Album::query()->findOrFail($album->id);
+
+		self::assertSame($highlight, Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $fresh]), 'highlight');
+		self::assertSame($cull, Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $fresh]), 'cull');
+		self::assertSame($see, Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $fresh]), 'see culling');
+	}
+}
