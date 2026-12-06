@@ -37,7 +37,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=PhotoHighlightSyncTest`
 
 ### I3 – Grant columns and setting conversion
-- [ ] T-129-05 – `grants_highlight` and `grants_cull` on `access_permissions` (FR-129-07, DO-129-04).  
+- [x] T-129-05 – `grants_highlight` and `grants_cull` on `access_permissions` (FR-129-07, DO-129-04).  
   _Intent:_ Migration (default false); `AccessPermission`, `APC`, `RequestAttribute`, `EffectiveAccessPermission`, `AccessPermissionResource`, `AlbumAccessPermissionResource`, `AlbumAccessPermissionListController`, `DiagnosticsController`, `GrantsAlbumRights`, `QueryRightsForAlbum`, `QueryRightsForMatchingAlbums`, `AlbumRootController` carry them where they carry `grants_move` (Feature 072 list). Existing grant tests updated.  
   _Verification commands:_  
   - `php artisan test --filter=AlbumAccessPermissionListTest`  

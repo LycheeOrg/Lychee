@@ -67,6 +67,8 @@ class AlbumAccessPermissionListController extends Controller
 				'access_permissions.grants_edit',
 				'access_permissions.grants_delete',
 				'access_permissions.grants_move',
+				'access_permissions.grants_highlight',
+				'access_permissions.grants_cull',
 			])
 			->leftJoinSub($base_albums_sub, 'base_albums', 'base_albums.id', '=', 'albums.id')
 			->leftJoinSub($owner_users_sub, 'owner_users', 'owner_users.id', '=', 'base_albums.owner_id')
@@ -113,6 +115,8 @@ class AlbumAccessPermissionListController extends Controller
 		$grants_edits = [];
 		$grants_deletes = [];
 		$grants_moves = [];
+		$grants_highlights = [];
+		$grants_culls = [];
 
 		foreach ($rows as $row) {
 			$has_permission = $row->permission_id !== null;
@@ -134,6 +138,8 @@ class AlbumAccessPermissionListController extends Controller
 			$grants_edits[] = $has_permission ? DbBool::parse($row->grants_edit) : null;
 			$grants_deletes[] = $has_permission ? DbBool::parse($row->grants_delete) : null;
 			$grants_moves[] = $has_permission ? DbBool::parse($row->grants_move) : null;
+			$grants_highlights[] = $has_permission ? DbBool::parse($row->grants_highlight) : null;
+			$grants_culls[] = $has_permission ? DbBool::parse($row->grants_cull) : null;
 		}
 
 		return new AlbumAccessPermissionResource(
@@ -154,6 +160,8 @@ class AlbumAccessPermissionListController extends Controller
 			grants_edits: $grants_edits,
 			grants_deletes: $grants_deletes,
 			grants_moves: $grants_moves,
+			grants_highlights: $grants_highlights,
+			grants_culls: $grants_culls,
 		);
 	}
 }

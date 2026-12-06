@@ -25,6 +25,8 @@ final readonly class EffectiveAccessPermission
 		public bool $grants_edit = false,
 		public bool $grants_delete = false,
 		public bool $grants_move = false,
+		public bool $grants_highlight = false,
+		public bool $grants_cull = false,
 	) {
 	}
 
@@ -43,6 +45,8 @@ final readonly class EffectiveAccessPermission
 			grants_edit: $permissions->contains(fn (AccessPermission $p) => $p->grants_edit),
 			grants_delete: $permissions->contains(fn (AccessPermission $p) => $p->grants_delete),
 			grants_move: $permissions->contains(fn (AccessPermission $p) => $p->grants_move),
+			grants_highlight: $permissions->contains(fn (AccessPermission $p) => $p->grants_highlight),
+			grants_cull: $permissions->contains(fn (AccessPermission $p) => $p->grants_cull),
 		);
 	}
 }

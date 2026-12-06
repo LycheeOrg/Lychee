@@ -541,6 +541,8 @@ class AlbumQueryPolicy
 	 * - grants_edit => MAX as the shared setting takes priority
 	 * - grants_delete => MAX as the shared setting takes priority
 	 * - grants_move => MAX as the shared setting takes priority
+	 * - grants_highlight => MAX as the shared setting takes priority
+	 * - grants_cull => MAX as the shared setting takes priority
 	 *
 	 * @param bool      $full whether to select full columns
 	 * @param User|null $user the current user, or null if not authenticated
@@ -558,6 +560,8 @@ class AlbumQueryPolicy
 		if ($full) {
 			$select[] = APC::GRANTS_DELETE;
 			$select[] = APC::GRANTS_MOVE;
+			$select[] = APC::GRANTS_HIGHLIGHT;
+			$select[] = APC::GRANTS_CULL;
 			$select[] = APC::GRANTS_EDIT;
 			$select[] = APC::GRANTS_DOWNLOAD;
 			$select[] = APC::GRANTS_FULL_PHOTO_ACCESS;

@@ -60,6 +60,10 @@ class AlbumAccessPermissionResource extends Data
 	public array $grants_deletes;
 	/** @var (bool|null)[] */
 	public array $grants_moves;
+	/** @var (bool|null)[] */
+	public array $grants_highlights;
+	/** @var (bool|null)[] */
+	public array $grants_culls;
 
 	/**
 	 * @param string[]        $album_ids
@@ -79,6 +83,8 @@ class AlbumAccessPermissionResource extends Data
 	 * @param (bool|null)[]   $grants_edits
 	 * @param (bool|null)[]   $grants_deletes
 	 * @param (bool|null)[]   $grants_moves
+	 * @param (bool|null)[]   $grants_highlights
+	 * @param (bool|null)[]   $grants_culls
 	 */
 	public function __construct(
 		array $album_ids,
@@ -98,6 +104,8 @@ class AlbumAccessPermissionResource extends Data
 		array $grants_edits,
 		array $grants_deletes,
 		array $grants_moves,
+		array $grants_highlights,
+		array $grants_culls,
 	) {
 		$this->album_ids = $album_ids;
 		$this->album_titles = $album_titles;
@@ -116,5 +124,7 @@ class AlbumAccessPermissionResource extends Data
 		$this->grants_edits = $grants_edits;
 		$this->grants_deletes = $grants_deletes;
 		$this->grants_moves = $grants_moves;
+		$this->grants_highlights = $grants_highlights;
+		$this->grants_culls = $grants_culls;
 	}
 }

@@ -121,6 +121,8 @@ class DiagnosticsController extends Controller
 				APC::GRANTS_UPLOAD,
 				APC::GRANTS_DELETE,
 				APC::GRANTS_MOVE,
+				APC::GRANTS_HIGHLIGHT,
+				APC::GRANTS_CULL,
 				APC::PASSWORD,
 				APC::USER_ID,
 				'title',
@@ -158,6 +160,8 @@ class DiagnosticsController extends Controller
 				APC::GRANTS_UPLOAD,
 				APC::GRANTS_DELETE,
 				APC::GRANTS_MOVE,
+				APC::GRANTS_HIGHLIGHT,
+				APC::GRANTS_CULL,
 				APC::PASSWORD,
 				APC::USER_ID,
 				'title',
@@ -170,6 +174,8 @@ class DiagnosticsController extends Controller
 				$e->grants_upload = DbBool::parse($e->grants_upload);
 				$e->grants_delete = DbBool::parse($e->grants_delete);
 				$e->grants_move = DbBool::parse($e->grants_move);
+				$e->grants_highlight = DbBool::parse($e->grants_highlight);
+				$e->grants_cull = DbBool::parse($e->grants_cull);
 				$e->grants_edit = DbBool::parse($e->grants_edit);
 				$e->grants_full_photo_access = DbBool::parse($e->grants_full_photo_access);
 
