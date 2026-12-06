@@ -979,8 +979,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
-		return $album !== null &&
-			$this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $a->current_user_permissions()?->grants_highlight === true || $a->public_permissions()?->grants_highlight === true);
+		return $this->mayWritePerAlbumState($user, $album, APC::GRANTS_HIGHLIGHT);
 	}
 
 	/**
@@ -995,8 +994,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canCull(?User $user, ?AbstractAlbum $album): bool
 	{
-		return $this->isPro() && $album !== null &&
-			$this->mayWritePerAlbumState($user, $album, fn (BaseAlbum $a) => $this->holdsCullGrant($a));
+		return $this->isPro() && $this->mayWritePerAlbumState($user, $album, APC::GRANTS_CULL);
 	}
 
 	/**
@@ -1035,20 +1033,17 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->canAccess($user, $album) && (
-			$this->isOwner($user, $album) ||
-			($user !== null && $this->canEdit($user, $album)) ||
-			$this->holdsCullGrant($album)
-		);
+		return $this->canAccess($user, $album) &&
+			($this->isOwner($user, $album) || $this->editsOrHolds($user, $album, APC::GRANTS_CULL));
 	}
 
 	/**
 	 * Shared rule of {@see self::canHighlight()} and {@see self::canCull()}:
-	 * a regular album the user accesses, which they edit or hold the grant on.
+	 * a regular album the user accesses, which they edit or hold `$grant` on.
 	 *
-	 * @param \Closure(BaseAlbum): bool $holds_grant
+	 * @param APC::GRANTS_HIGHLIGHT|APC::GRANTS_CULL $grant
 	 */
-	private function mayWritePerAlbumState(?User $user, AbstractAlbum $album, \Closure $holds_grant): bool
+	private function mayWritePerAlbumState(?User $user, ?AbstractAlbum $album, string $grant): bool
 	{
 		if (!$album instanceof Album) {
 			return false;
@@ -1058,15 +1053,29 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->canAccess($user, $album) && (
-			($user !== null && $this->canEdit($user, $album)) ||
-			$holds_grant($album)
-		);
+		return $this->canAccess($user, $album) && $this->editsOrHolds($user, $album, $grant);
 	}
 
-	private function holdsCullGrant(BaseAlbum $album): bool
+	/**
+	 * Whether the user edits the album ({@see self::canEdit()}: owner with
+	 * `may_edit`, `grants_edit`) or holds `$grant` through their own, a group's
+	 * or the public permission: edit implies highlight and cull (FR-129-07).
+	 *
+	 * @param APC::GRANTS_HIGHLIGHT|APC::GRANTS_CULL $grant
+	 */
+	private function editsOrHolds(?User $user, BaseAlbum $album, string $grant): bool
 	{
-		return $album->current_user_permissions()?->grants_cull === true || $album->public_permissions()?->grants_cull === true;
+		if ($user !== null && $this->canEdit($user, $album)) {
+			return true;
+		}
+
+		$own = $album->current_user_permissions();
+		$public = $album->public_permissions();
+
+		return match ($grant) {
+			APC::GRANTS_HIGHLIGHT => $own?->grants_highlight === true || $public?->grants_highlight === true,
+			APC::GRANTS_CULL => $own?->grants_cull === true || $public?->grants_cull === true,
+		};
 	}
 
 	private function isPro(): bool
