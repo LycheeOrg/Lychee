@@ -163,12 +163,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=ExplicitCoverTest`
 
 ### I12 – Hide-rejected setting, storage and API
-- [ ] T-129-24 – Tests for the setting (FR-129-18, DO-129-06).  
+- [x] T-129-24 – Tests for the setting (FR-129-18, DO-129-06).  
   _Intent:_ `RejectedPhotosVisibilitySettingTest`: album value set, cleared to `NULL`, omitted → kept, invalid → 422, non-null on non-Pro → 422; effective value falls back to the instance config; config is level 2; cache eviction (album and instance changes).  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilitySettingTest` (red)
 
-- [ ] T-129-25 – Implement the setting (FR-129-18).  
+- [x] T-129-25 – Implement the setting (FR-129-18).  
   _Intent:_ Enum, config migration (`shown`, level 2), album column migration, album update request, `AlbumConfig` (effective value) and `EditableBaseAlbumResource` (album value) fields, `Album::getEffectiveRejectedPhotosVisibility()`; stats job dispatch on album change and on instance change (albums with `NULL`, deduplicated `low` queue).  
   _Verification commands:_ as T-129-24
 

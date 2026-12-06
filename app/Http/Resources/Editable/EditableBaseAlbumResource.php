@@ -13,6 +13,7 @@ use App\DTO\PhotoSortingCriterion;
 use App\Enum\AspectRatioType;
 use App\Enum\LicenseType;
 use App\Enum\PhotoLayoutType;
+use App\Enum\RejectedPhotosVisibility;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Resources\Models\Utils\PersonNameResource;
@@ -39,6 +40,8 @@ class EditableBaseAlbumResource extends Data
 	public ?string $cover_id;
 	public ?TimelineAlbumGranularity $album_timeline;
 	public ?TimelinePhotoGranularity $photo_timeline;
+	// Feature 129, FR-129-18: the album's own value (null = instance default).
+	public ?RejectedPhotosVisibility $rejected_photos_visibility = null;
 	public ?bool $is_date_scrubber_enabled;
 	// Feature 068 (FR-068-15): ISO-8601 string with offset, or null. Only ever
 	// set for a real Album (Flow/Landing Page both only ever query Album, never
@@ -75,6 +78,7 @@ class EditableBaseAlbumResource extends Data
 
 		if ($album instanceof Album) {
 			$this->is_model_album = true;
+			$this->rejected_photos_visibility = $album->rejected_photos_visibility;
 			$this->license = $album->license;
 			$this->album_sorting = $album->album_sorting;
 			$this->header_id = $album->header_id !== null ? trim($album->header_id) : null;

@@ -24,6 +24,7 @@ use App\Http\Requests\Settings\SetCSSSettingRequest;
 use App\Http\Requests\Settings\SetJSSettingRequest;
 use App\Http\Resources\GalleryConfigs\SettingsConfig;
 use App\Http\Resources\Models\ConfigCategoryResource;
+use App\Jobs\RecomputeAlbumStatsJob;
 use App\Jobs\RecomputeAllAlbumBucketsJob;
 use App\Jobs\RecomputeAllPhotoBucketsJob;
 use App\Models\ConfigCategory;
@@ -31,6 +32,7 @@ use App\Models\Configs;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -307,6 +309,14 @@ class SettingsController extends Controller
 		PhotoListingCacheFlushRequested::dispatchIf($configs->pluck('key')->intersect(self::PHOTO_LISTING_COARSE_FLUSH_CONFIGS)->isNotEmpty());
 		PhotoBucketsRecomputed::dispatchIf($configs->pluck('key')->intersect(self::TIMELINE_PHOTO_LISTING_COARSE_FLUSH_CONFIGS)->isNotEmpty(), ['timeline']);
 		MapListingCacheFlushRequested::dispatchIf($configs->pluck('key')->intersect(self::MAP_LISTING_COARSE_FLUSH_CONFIGS)->isNotEmpty());
+
+		// Feature 129, FR-129-18: the instance hide-rejected default changes
+		// the listings and the stored counts of the albums left on "Default".
+		if ($configs->pluck('key')->contains('rejected_photos_visibility')) {
+			PhotoListingCacheFlushRequested::dispatch();
+			DB::table('albums')->whereNull('rejected_photos_visibility')->select('id')->orderBy('id')
+				->chunk(500, fn ($albums) => $albums->each(fn (object $album) => RecomputeAlbumStatsJob::dispatch($album->id, false)));
+		}
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::SETTINGS);
 

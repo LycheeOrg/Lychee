@@ -99,6 +99,7 @@ class RequestAttribute
 	public const GRANTS_CULL_ATTRIBUTE = 'grants_cull';
 	public const CULL_STATUS_ATTRIBUTE = 'cull_status';
 	public const COLOUR_LABEL_ATTRIBUTE = 'colour_label';
+	public const REJECTED_PHOTOS_VISIBILITY_ATTRIBUTE = 'rejected_photos_visibility';
 
 	public const IS_AND_ATTRIBUTE = 'is_and';
 

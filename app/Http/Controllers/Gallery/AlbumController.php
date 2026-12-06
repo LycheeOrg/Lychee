@@ -57,6 +57,7 @@ use App\Http\Resources\Editable\EditableBaseAlbumResource;
 use App\Http\Resources\Models\TargetAlbumResource;
 use App\Http\Resources\Models\Utils\AlbumProtectionPolicy;
 use App\Jobs\RecomputeAlbumPhotoBucketsJob;
+use App\Jobs\RecomputeAlbumStatsJob;
 use App\Jobs\RecomputeAlbumUserThumbsJob;
 use App\Jobs\RecomputeChildAlbumBucketsJob;
 use App\Jobs\WatermarkerJob;
@@ -140,6 +141,9 @@ class AlbumController extends Controller
 
 		$album->album_timeline = $request->album_timeline;
 		$album->photo_timeline = $request->photo_timeline;
+		if ($request->rejected_photos_visibility_provided) {
+			$album->rejected_photos_visibility = $request->rejected_photos_visibility;
+		}
 		if ($request->is_date_scrubber_enabled_provided) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
@@ -177,6 +181,12 @@ class AlbumController extends Controller
 		$photo_column_changed = self::effectiveColumnChanged($album->base_class, 'sorting_col', 'sorting_order');
 		RecomputeAlbumPhotoBucketsJob::dispatchIf($photo_column_changed, $album->id);
 		AlbumPhotoSortingChanged::dispatchIf(!$photo_column_changed && $album->base_class->wasChanged(['sorting_order', 'photo_timeline']), [$album->id]);
+
+		// Feature 129, FR-129-18: hiding changes the stored count and the
+		// listings of the album.
+		$hiding_changed = $album->wasChanged('rejected_photos_visibility');
+		RecomputeAlbumStatsJob::dispatchIf($hiding_changed, $album->id);
+		AlbumPhotoSortingChanged::dispatchIf($hiding_changed, [$album->id]);
 
 		AlbumSaved::dispatch([$album->id], [$album->parent_id]);
 
