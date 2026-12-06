@@ -27,6 +27,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-19~~ | 129 | Medium | Converting `photos_star_visibility = authenticated`: user and group permissions only (A); also public permissions (B) | Resolved (A, owner 2026-12-06, spec FR-129-20, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-20~~ | 129 | High | `grants_highlight` holders count as curators (see culling values, see hidden rejects), and the upgrade gives that grant to every guest (`anonymous`) or every shared user (`authenticated`): reading follows edit or `grants_cull` only (A); the upgrade never writes public permissions (B); accept and document (C) | Resolved (A, owner 2026-12-06: `grants_highlight` does not allow pick/reject or colours, spec FR-129-08, S-129-11, ADR-129-02, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-21~~ | 129 | High | Copy `from_id`, move and merge can carry culling values to a user who may not see them in the source album: carry only what the caller may see there, otherwise start clean (A); copy with an unreadable `from_id` → 403 (B); copy carries only the highlight (C) | Resolved (B, owner 2026-12-06: copy with a `from_id` the caller cannot access → 403; otherwise A's rule for copy, move and merge, spec FR-129-10, S-129-31) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-22~~ | 129 | High | `rejected_photos_visibility` per album: global instance setting only, the album column and its drawer entry removed (A); keep the album override of Q-129-06 (B) | Resolved (A, owner 2026-12-06, plus: `num_photos` includes rejects, no recompute for hiding; spec FR-129-16, FR-129-18, DO-129-06, API-129-09, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -128,7 +129,7 @@ Owner selected A on 2026-12-06. Normative outcome: spec Overview, G2.
 - Pros: small step towards B, keeps covers clean.
 - Cons: the cover jobs read the pivot and must rerun when a cover photo is rejected.
 
-Owner selected C on 2026-12-06, plus a setting to hide rejected photos: an instance config as default, overridable per album. Normative outcome: spec FR-129-05, FR-129-13, FR-129-18, S-129-20, S-129-21. Scope of hiding: Q-129-12 … 14.
+Owner selected C on 2026-12-06, plus a setting to hide rejected photos: an instance config as default, overridable per album (the album override was removed by Q-129-22: instance setting only). Normative outcome: spec FR-129-05, FR-129-13, FR-129-18, S-129-20, S-129-21. Scope of hiding: Q-129-12 … 14.
 
 ### ~~Q-129-07~~ — Move and copy
 
@@ -380,3 +381,18 @@ Owner answer 2026-12-06: "A grants_highlight does not allow to pick/reject or se
 - Cons: departs from Q-129-17 A.
 
 Owner selected B on 2026-12-06. Interpretation recorded in the spec: a copy whose `from_id` the caller may not access → 403. When the caller may access the source, the highlight is carried and cull status and colour label are carried only if the caller is a curator there (FR-129-08), otherwise they start clean; move and merge follow the same rule (the option noted they still need it). Normative outcome: spec FR-129-10, S-129-31.
+
+### ~~Q-129-22~~ — Hide-rejected setting: global only, or with an album override
+
+**Context.** Q-129-06 records the owner's answer as "an instance config as default, overridable per album", and commit 8ea69349b implemented it: column `albums.rejected_photos_visibility` (migration `2026_12_06_100005`), `Album` cast and `getEffectiveRejectedPhotosVisibility()`, `UpdateAlbumRequest`/`AlbumController` handling, `EditableBaseAlbumResource` fields, the "Default (value)" entry in the v8 album drawer (`AlbumProperties.vue`), the per-album subquery in `RejectedPhotosScope`, and the `SettingsController` recompute of albums with `NULL`. On 2026-12-06 the owner stated that the setting is global and is not set per album.
+
+**Option A (recommended): global instance setting only.**
+- Idea: drop the album column, its migration, model cast, request field, resource fields, drawer entry and their tests; `RejectedPhotosScope` reads the instance config only (no album subquery); changing the config recomputes the stats of every album.
+- Pros: matches the owner's statement; simpler query and UI; one place to look.
+- Cons: touches about a dozen backend and frontend files plus tests, FR-129-18, DO-129-06, API-129-09 and ADR-129-03; an owner cannot present one album differently from the rest.
+
+**Option B: keep the album override as built.**
+- Pros: no rework; per-album control.
+- Cons: contradicts the owner's statement; keeps the more complex scope and the extra drawer field.
+
+Owner selected A on 2026-12-06, adding: "stats includes rejected photos, no need for filtering". So `num_photos` counts every photo of the album, rejects included; neither a change of the setting nor a cull change in a hiding album reruns the stats job for the count (a cull change to or from `rejected` still does, for the automatic cover). Supersedes the album override recorded under Q-129-06. Normative outcome: spec FR-129-16, FR-129-18, S-129-21, S-129-24 … 26, S-129-30, DO-129-06, API-129-09, UI-129-07; ADR-129-03 amended.

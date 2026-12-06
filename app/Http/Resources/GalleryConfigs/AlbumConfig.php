@@ -43,7 +43,7 @@ class AlbumConfig extends Data
 	public bool $is_breadcrumb_enabled;
 	public AspectRatioCSSType $album_thumb_css_aspect_ratio;
 	public PhotoLayoutType $photo_layout;
-	// Feature 129, FR-129-18: effective hide-rejected setting; `shown` without Pro.
+	// Feature 129, FR-129-18: the instance hide-rejected setting; `shown` without Pro.
 	public RejectedPhotosVisibility $rejected_photos_visibility = RejectedPhotosVisibility::SHOWN;
 	public bool $is_album_timeline_enabled = false;
 	public bool $is_photo_timeline_enabled = false;
@@ -63,7 +63,7 @@ class AlbumConfig extends Data
 		$this->is_base_album = $album instanceof BaseAlbum;
 		$this->is_model_album = $album instanceof Album;
 		if ($album instanceof Album && request()->verify()->is_pro()) {
-			$this->rejected_photos_visibility = $album->getEffectiveRejectedPhotosVisibility();
+			$this->rejected_photos_visibility = $config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
 		}
 		$this->is_breadcrumb_enabled = $this->is_model_album && $config_manager->getValueAsBool('breadcrumb_enabled');
 		$this->is_password_protected = !$is_accessible && $public_perm?->password !== null;

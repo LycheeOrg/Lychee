@@ -21,6 +21,7 @@ namespace Tests\Feature_v3\Photo;
 use App\Constants\PhotoAlbum as PA;
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('rejected_photos_visibility', 'shown');
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -148,7 +150,7 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 	{
 		$this->requirePro();
 		$this->cullPhoto1();
-		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);
+		Configs::set('rejected_photos_visibility', 'hidden_from_everyone');
 
 		foreach (['curator' => $this->userMayUpload1, 'visitor' => $this->viewerWith([])] as $who => $user) {
 			DB::flushQueryLog();

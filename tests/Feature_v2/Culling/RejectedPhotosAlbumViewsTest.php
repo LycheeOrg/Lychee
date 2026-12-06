@@ -29,8 +29,9 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * Feature 129, FR-129-18, ADR-129-03, S-129-26, T-129-37: album views other
- * than the listing leave out rejects hidden from the viewer.
+ * Feature 129, FR-129-18, ADR-129-03, S-129-26, T-129-37, T-129-40: album
+ * views other than the listing leave out rejects hidden from the viewer by the
+ * instance setting (Q-129-22).
  *
  * album4 and its sub-album are public; photo4 sits in album4, subPhoto4 in
  * the sub-album, both with GPS coordinates.
@@ -47,6 +48,7 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('rejected_photos_visibility', 'shown');
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -131,7 +133,7 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 	private function rejectAndHide(Photo $photo, Album $album): void
 	{
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => 'rejected']);
-		DB::table('albums')->where('id', '=', $album->id)->update(['rejected_photos_visibility' => 'hidden_from_visitors']);
+		Configs::set('rejected_photos_visibility', 'hidden_from_visitors');
 	}
 
 	/**

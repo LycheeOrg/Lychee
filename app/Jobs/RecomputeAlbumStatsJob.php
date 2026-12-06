@@ -12,7 +12,6 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\JobQueue;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\AlbumSortingCriterion;
-use App\Enum\CullStatus;
 use App\Events\AlbumComputedDataUpdated;
 use App\Jobs\Traits\HasSharedUniqueLockTrait;
 use App\Models\AccessPermission;
@@ -176,14 +175,10 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 	 */
 	private function computeNumPhotos(Album $album): int
 	{
-		// Feature 129, FR-129-18: the count is what visitors see; an album
-		// hiding rejects does not count them (Pro only).
-		$hides_rejects = app(VerifyInterface::class)->is_pro() && $album->getEffectiveRejectedPhotosVisibility()->hidesFromVisitors();
-
+		// Feature 129, Q-129-22: rejects are counted, whatever the hide-rejected setting.
 		return DB::table('photos')
 			->join(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)
 			->where(PA::ALBUM_ID, '=', $album->id)
-			->when($hides_rejects, fn ($q) => $q->whereRaw('COALESCE(' . PA::CULL_STATUS . ", '') <> ?", [CullStatus::REJECTED->value]))
 			->count();
 	}
 

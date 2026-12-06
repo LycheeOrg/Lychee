@@ -36,8 +36,6 @@ export type UpdateAbumData = {
 	photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 	// Feature 071 (FR-071-02): optional - omitting leaves the existing override untouched; `null` follows the global setting.
 	is_date_scrubber_enabled?: boolean | null;
-	// Feature 129 (FR-129-18): Pro only - omitting keeps the stored value; `null` follows the instance setting.
-	rejected_photos_visibility?: App.Enum.RejectedPhotosVisibility | null;
 	// Feature 068 (FR-068-13): optional - omitting leaves the existing value
 	// untouched; `null` clears it. ISO-8601 string with an explicit offset.
 	published_at?: string | null;

@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Implemented, drift gate passed 2026-12-06 (manual MySQL and browser checks pending)  
+_Status:_ Implemented, drift gate passed 2026-12-06, I22 (Q-129-22) done (manual MySQL and browser checks pending)  
 _Last updated:_ 2026-12-06
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -25,7 +25,7 @@ Success signals:
 - Feature 072 `grants_move` (ADR-0011): template for every grant-carrying class (about 30 files, listed in T-129-05).
 - Feature 092 buckets (`PhotoBucketComputer`, `BucketKeyWriter`, `RecomputePhotoBucketsJob`): bucket key per pivot row.
 - Feature 027 search grammar (`SearchTokenParser`, `PhotoSearch` strategy map, `SearchModifier`).
-- Feature 105 album edit drawer "Default" entries; Feature 064 cache listeners.
+- Feature 064 cache listeners.
 - `LycheeVerify` (`support:pro` middleware → 402, `BooleanRequireSupportRule`, `verify()->is_pro()`); test traits `requirePro()`/`resetPro()`.
 - `php artisan typescript:transform` after every resource/enum change (`resources/js/lychee.d.ts`).
 
@@ -33,7 +33,7 @@ Success signals:
 - **Assumptions:** every `photo_album` writer is one of `SetParent`, `MoveOrDuplicate`, `Merge`, `Trash`, `Delete`/`PhotosToBeDeletedDTO`, `BucketKeyWriter` (bucket keys only), found by grep on 2026-12-06; T-129-09 re-greps before closing I4.
 - **Risk – derived column drift:** a missed writer leaves `photos.is_highlighted` stale. Mitigation: one `PhotoHighlightSync` helper called by every writer, one test per writer (NFR-129-02).
 - **Risk – sorting by highlight:** `SortingDecorator` prefixes every column with `photos.`, and `PhotoQueryPolicy` left-joins `photo_album` into every photo query, so the join's presence cannot pick the column. Mitigation: the caller states that the query is a regular album's own listing or cover; only then `IS_HIGHLIGHTED` maps to `photo_album.is_highlighted`. Tested on album and smart-album sorts (no duplicate rows, derived value in smart albums).
-- **Risk – cover/count recompute fan-out:** changing the instance hide setting reruns stats for every album with a `NULL` override. Mitigation: dispatch through the existing deduplicated recompute queue (Feature 090, `low` queue), chunked.
+- **Risk – stale listings after a setting change:** changing the instance hide setting changes what every album serves. Mitigation: `SettingsController` flushes the photo listings; no stats recompute, since `num_photos` counts rejects (Q-129-22).
 - **Risk – rights in listings:** `can_highlight`/`can_cull` per album must not add per-photo queries. Mitigation: computed with the album rights (NFR-129-05), query-count test.
 - **Risk – local PHP 8.6 vs CI 8.4:** also run `php8.4 vendor/bin/phpstan` (memory note).
 
@@ -61,7 +61,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | FR-129-15 | `support:pro` routes, resources, `canCull`, v8 gates | `PhotoCullTest`, `PhotoColourLabelTest`, `PhotoRatiosCullingV3Test`, `SearchCullingTokensTest`, `CoverCullingTest`, Vitest gates |
 | FR-129-16 | values kept, gated on read | `PhotoRatiosCullingV3Test::testValuesSurviveLosingPro`, `photoFlags.test.ts` |
 | FR-129-17 | `SearchModifier::LABEL`/`CULL`, `CullingValueStrategy` | `SearchCullingTokensTest` |
-| FR-129-18 | migrations `100004`/`100005`, `RejectedPhotosScope`, `AlbumRowSql`, `AlbumConfig`, `EditableBaseAlbumResource`, `SettingsController`, `PhotosState`, `AlbumProperties.vue` | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
+| FR-129-18 | migration `100004`, `RejectedPhotosScope`, `AlbumRowSql`, `AlbumConfig`, `SettingsController`, `PhotosState` (I22 removed migration `100005`, the album override and the drawer select) | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
 | FR-129-19 | shared `photoActions.toggleHighlight`, v7 Dock/thumb/list rights | `photoActions.test.ts` |
 | FR-129-20 | migration `100003` (conversion), removed setting, enum, `PhotoPolicy::canHighlight`, `RootAlbumRightsResource::$can_highlight` | `CullingRightsTest`, `PhotoStarTest`; conversion run on the SQLite test DB (no migration tests) |
 | NFR-129-01 | culling columns and hiding read the joined `photo_album` row | `PhotoRatiosCullingV3Test::testListingReadsThePhotoAlbumRowItAlreadyJoins` |
@@ -129,6 +129,9 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
     - _Goal:_ new keys in `lang/en`, English copies in every other locale (memory: untranslated detection by value).
 21. **I21 – Documentation and gates** (T-129-36)
     - _Goal:_ knowledge map, roadmap, drift gate report, `_current-session.md`.
+22. **I22 – Instance-only hide-rejected setting** (T-129-39 … T-129-43)
+    - _Goal:_ Q-129-22 A: the album override goes (migration `100005`, `Album` cast and `getEffectiveRejectedPhotosVisibility()`, album update field, `EditableBaseAlbumResource` fields, drawer select, `PhotosState.setHidesRejected`, five `gallery.album.properties.rejected_*` strings); `RejectedPhotosScope` reads the config only; `num_photos` counts rejects; `SettingsController` flushes listings without recomputing stats (FR-129-16, FR-129-18, S-129-21, S-129-24 … 26).
+    - _Steps:_ spec, ADR-129-03 and open questions first; then tests (red), then backend, frontend, translations, docs.
 
 ## Scenario Tracking
 
@@ -196,3 +199,4 @@ The numbered items below record the first run; the dated notes above and below s
 
 ## Intent Log
 - 2026-12-06: owner considered moving `is_highlighted` to `photo_album` to also hold culling (pick, reject, red/yellow/green/blue) and asked to filter by colour; feature opened. Q-129-01 … 14 answered in chat the same day (`p` freed by the face-overlay PR, keys also on grid selections except `u`, Pro gating, highlight/cull grants replacing `photos_star_visibility`, hide-rejected as a three-value setting). Discovery commands: greps over `app/`, `resources/js`, `routes/`, `database/migrations` for `is_highlighted`, `photo_album`, `grants_move`, `photos_star_visibility`, `can_highlight`.
+- 2026-12-06 (I22): reading `RejectedPhotosScope`, the owner asked why `whereRaw`/`COALESCE` (NULL-safe comparison under `whereNot`) and what `hiding_albums` was, then stated the hide-rejected setting is global, never per album. Logged Q-129-22 (the override had been recorded under Q-129-06 and built in 8ea69349b); owner chose A and added that stats include rejected photos, so no filtering or recompute for hiding. Spec, ADR-129-03 and open questions updated before code; the owner's uncommitted constructor-injection edits in `Merge.php`, `SetParent.php` and `QueryPhotoBuckets.php` left untouched.

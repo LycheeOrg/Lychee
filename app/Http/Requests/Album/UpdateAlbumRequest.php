@@ -35,7 +35,6 @@ use App\Enum\ColumnSortingPhotoType;
 use App\Enum\LicenseType;
 use App\Enum\OrderSortingType;
 use App\Enum\PhotoLayoutType;
-use App\Enum\RejectedPhotosVisibility;
 use App\Enum\TimelineAlbumGranularity;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\BaseApiRequest;
@@ -54,7 +53,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
-use LycheeVerify\Contract\Status;
 
 class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, HasDescription, HasLicense, HasPhotoSortingCriterion, HasAlbumSortingCriterion, HasCopyright, HasPhoto, HasCompactBoolean, HasPhotoLayout, HasTimelineAlbum, HasTimelinePhoto, HasDateScrubber, HasIsPinned, HasTags, HasPublishedAt
 {
@@ -83,9 +81,6 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 	public protected(set) ?PhotoSortingCriterion $photo_sorting_criterion = null;
 	public protected(set) ?PhotoLayoutType $photo_layout = null;
 	public protected(set) ?TimelinePhotoGranularity $photo_timeline = null;
-	// Feature 129, FR-129-18: optional, absent keeps the stored value.
-	public protected(set) bool $rejected_photos_visibility_provided = false;
-	public protected(set) ?RejectedPhotosVisibility $rejected_photos_visibility = null;
 
 	public protected(set) ?Album $album = null;
 	public protected(set) ?AlbumSortingCriterion $album_sorting_criterion = null;
@@ -167,7 +162,6 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 			RequestAttribute::COVER_ID_ATTRIBUTE => ['present', new RandomIDRule(true)],
 			RequestAttribute::ALBUM_TIMELINE_ALBUM => ['present', 'nullable', new Enum(TimelineAlbumGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->verify())],
 			RequestAttribute::ALBUM_TIMELINE_PHOTO => ['present', 'nullable', new Enum(TimelinePhotoGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->verify())],
-			RequestAttribute::REJECTED_PHOTOS_VISIBILITY_ATTRIBUTE => ['sometimes', 'nullable', new Enum(RejectedPhotosVisibility::class), new EnumRequireSupportRule(RejectedPhotosVisibility::class, [], $this->verify(), Status::PRO_EDITION)],
 			RequestAttribute::ALBUM_DATE_SCRUBBER => ['sometimes', 'nullable', 'boolean'],
 			RequestAttribute::SLUG_ATTRIBUTE => ['sometimes', 'nullable', new StringRequireSupportRule(null, $this->verify()), new SlugRule($this->input(RequestAttribute::ALBUM_ID_ATTRIBUTE))],
 			// Feature 068 (FR-068-13): `sometimes`, not `present` - confirmed via
@@ -219,8 +213,6 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 		$this->photo_layout = PhotoLayoutType::tryFrom($values[RequestAttribute::ALBUM_PHOTO_LAYOUT]);
 		$this->album_timeline = TimelineAlbumGranularity::tryFrom($values[RequestAttribute::ALBUM_TIMELINE_ALBUM]);
 		$this->photo_timeline = TimelinePhotoGranularity::tryFrom($values[RequestAttribute::ALBUM_TIMELINE_PHOTO]);
-		$this->rejected_photos_visibility_provided = array_key_exists(RequestAttribute::REJECTED_PHOTOS_VISIBILITY_ATTRIBUTE, $values);
-		$this->rejected_photos_visibility = RejectedPhotosVisibility::tryFrom((string) ($values[RequestAttribute::REJECTED_PHOTOS_VISIBILITY_ATTRIBUTE] ?? ''));
 		$this->is_date_scrubber_enabled_provided = array_key_exists(RequestAttribute::ALBUM_DATE_SCRUBBER, $values);
 		$date_scrubber = $values[RequestAttribute::ALBUM_DATE_SCRUBBER] ?? null;
 		$this->is_date_scrubber_enabled = $date_scrubber === null ? null : static::toBoolean($date_scrubber);

@@ -47,8 +47,6 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	is_and: false,
 	is_model_album: true,
 	is_pinned: false,
-	rejected_photos_visibility: null,
-	rejected_photos_visibility_default: "shown",
 };
 
 function mountWithAlbum(expert_mode: boolean) {
@@ -97,65 +95,5 @@ describe("v8 AlbumProperties", () => {
 
 		expect(AlbumService.updateAlbum).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ title: "Holidays 2026", copyright: "© Jane Doe" });
-	});
-});
-
-describe("v8 AlbumProperties rejected photos (Feature 129, FR-129-18)", () => {
-	beforeEach(() => {
-		setActivePinia(createPinia());
-		vi.useFakeTimers();
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
-		vi.clearAllMocks();
-	});
-
-	function rejectedSelect(wrapper: VueWrapper) {
-		// Nuxt UI components resolve without their `U` prefix.
-		return wrapper.findAllComponents({ name: "SelectMenu" }).find((select) => {
-			const items = select.props("items") as { label: string }[] | undefined;
-			return items?.some((item) => item.label === "gallery.album.properties.rejected_shown") ?? false;
-		});
-	}
-
-	async function changeTitle(wrapper: VueWrapper) {
-		(wrapper.findComponent("#title") as VueWrapper).vm.$emit("update:modelValue", "Holidays 2026");
-		await flushPromises();
-		vi.advanceTimersByTime(1000);
-		await flushPromises();
-	}
-
-	it("is offered on Pro and sends the chosen value", async () => {
-		const wrapper = mountWithAlbum(false);
-		useLycheeStateStore().is_pro_enabled = true;
-		await flushPromises();
-
-		const select = rejectedSelect(wrapper);
-		expect(select).toBeDefined();
-		select!.vm.$emit("update:modelValue", { value: "hidden_from_everyone", label: "gallery.album.properties.rejected_hidden_from_everyone" });
-		await flushPromises();
-		vi.advanceTimersByTime(1000);
-		await flushPromises();
-
-		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ rejected_photos_visibility: "hidden_from_everyone" });
-	});
-
-	it("sends null for Default", async () => {
-		const wrapper = mountWithAlbum(false);
-		useLycheeStateStore().is_pro_enabled = true;
-		await flushPromises();
-		await changeTitle(wrapper);
-
-		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ rejected_photos_visibility: null });
-	});
-
-	it("is hidden and never sent without Pro", async () => {
-		const wrapper = mountWithAlbum(false);
-		await flushPromises();
-		expect(rejectedSelect(wrapper)).toBeUndefined();
-
-		await changeTitle(wrapper);
-		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).not.toHaveProperty("rejected_photos_visibility");
 	});
 });

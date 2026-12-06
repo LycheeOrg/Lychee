@@ -1,6 +1,6 @@
 # Feature 129 Tasks – Album Photo Culling
 
-_Status: Complete (manual checks pending, see plan drift gate)_  
+_Status: Complete, I22 (Q-129-22) included (manual checks pending, see plan drift gate)_  
 _Last updated: 2026-12-06_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -267,6 +267,35 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - every test class above, one at a time  
   - `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp run typecheck`  
   _Notes:_ drift gate report in plan.md. Knowledge map: pivot columns and derived highlight, highlight and cull grants, Album Photo Culling pattern section; stale `highlight()` bucket dispatch removed. Gaps closed with tests: `PhotoRatiosCullingV3Test::testListingReadsThePhotoAlbumRowItAlreadyJoins` (NFR-129-01), `CullingQueryCostTest` (NFR-129-05), `photoFlags.test.ts` (FR-129-13), `toggleHighlight` in `photoActions.test.ts` (FR-129-19). Not done here: the large MySQL migration run and cover query plan (no migrated MySQL test database, the dev database is off limits) and the manual browser pass; both left to the operator.
+
+### I22 – Instance-only hide-rejected setting (Q-129-22)
+- [x] T-129-39 – Spec, ADR and open questions (FR-129-16, FR-129-18, S-129-21, S-129-24 … 26, S-129-30).  
+  _Intent:_ Fold Q-129-22 A into the spec (one instance setting, no album value, `num_photos` counts rejects, no recompute for hiding), amend ADR-129-03, resolve Q-129-22.  
+  _Verification commands:_  
+  - `grep -n -i "override\|albums.rejected" spec.md` returns nothing about the album value
+
+- [x] T-129-40 – Tests for the instance-only setting and the full count (FR-129-18, S-129-21, S-129-24 … 26).  
+  _Intent:_ `RejectedPhotosVisibilitySettingTest`: album update ignores `rejected_photos_visibility`, `AlbumConfig` sends the config value on Pro (`shown` without), `editable` carries no hide fields, a config change dispatches no `RecomputeAlbumStatsJob`. `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotoRatiosCullingV3Test` set the config instead of the album; `num_photos` counts the reject in every mode.  
+  _Verification commands:_  
+  - `php artisan test --filter=RejectedPhotosVisibilitySettingTest` (red before T-129-41)  
+  - `php artisan test --filter=RejectedPhotosVisibilityV3Test`
+
+- [x] T-129-41 – Backend: drop the album override, count rejects (FR-129-16, FR-129-18).  
+  _Intent:_ Remove migration `100005`, `Album` property/cast/default/`getEffectiveRejectedPhotosVisibility()`, `RequestAttribute::REJECTED_PHOTOS_VISIBILITY_ATTRIBUTE`, `UpdateAlbumRequest` fields, `AlbumController` override and recompute, `EditableBaseAlbumResource` fields; `AlbumConfig` reads the config; `RejectedPhotosScope` without the per-album subquery; `RecomputeAlbumStatsJob::computeNumPhotos` without the reject filter; `SettingsController` flushes listings only; `SetCullStatus` comment (recompute kept for covers).  
+  _Verification commands:_  
+  - the four test classes of T-129-40, plus `CoverCullingTest`, `PhotoCullTest`, `CullingCuratorConditionParityTest`, one at a time  
+  - `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-42 – Frontend and translations (FR-129-18).  
+  _Intent:_ `php artisan typescript:transform`; drawer select, `album-service.ts` field and `PhotosState.setHidesRejected` removed; `AlbumProperties.test.ts` (v7, v8) updated; the five `gallery.album.properties.rejected_*` keys removed from every locale.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/forms/album resources/js/tests/v7/components/forms/album resources/js/tests/stores`  
+  - `vp check --fix <changed paths>`, `vp run typecheck`  
+  - `php artisan test --filter=LangTest`
+
+- [x] T-129-43 – Knowledge map, roadmap, drift gate row (FR-129-18).  
+  _Intent:_ Knowledge-map culling entry without the album override, plan drift-gate row, statuses.  
+  _Notes:_ I22 verification: the four T-129-40 classes green; related classes (`PhotoCullTest`, `CoverCullingTest`, `CullingCuratorConditionParityTest`, `CullingQueryCostTest`, `CullingRightsTest`, `AlbumUpdateTest`, `UpdateSettingsTest`, `RecomputeAlbumStatsJobTest`, `AlbumSortingBucketDispatchTest`, `PhotoSortingBucketDispatchTest`, `UpdateAlbumDateScrubberTest`, `BucketSettingsV3Test`, `EventListenersTest`, `AlbumsTest`, `PhotoResourceCullingTest`) 232/233, the one failure `BucketSettingsV3Test::testAlbumGranularityChangeShowsInChildListingWithoutJob` pre-existing (passes with `TIMEZONE=UTC`); `LangTest`, `ConfigTranslationKeysTest` 10/10; Vitest drawer and store suites 60/60; `vp run typecheck` clean; `make phpstan` and `php8.4 vendor/bin/phpstan` report only the owner's uncommitted `QueryPhotoBuckets::$photo_bucket_computer` (never read). The SQLite test DB keeps the dropped `albums.rejected_photos_visibility` column from the deleted migration `100005`; unused.
 
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

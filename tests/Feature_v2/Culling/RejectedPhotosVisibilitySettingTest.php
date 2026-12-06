@@ -19,17 +19,19 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Enum\RejectedPhotosVisibility;
+use App\Events\PhotoListingCacheFlushRequested;
 use App\Jobs\RecomputeAlbumStatsJob;
-use App\Models\Album;
 use App\Models\Configs;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * Feature 129, FR-129-18, DO-129-06, API-129-09, S-129-21, T-129-24: the
- * hide-rejected setting, instance default and album override.
+ * Feature 129, FR-129-18, DO-129-06, API-129-09, S-129-21, T-129-24, T-129-40:
+ * the hide-rejected setting is one instance config; albums carry no value of
+ * their own (Q-129-22).
  */
 class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 {
@@ -50,69 +52,29 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 		self::assertSame(2, (int) $row->level);
 	}
 
-	public function testAlbumValueSetClearedAndKeptWhenOmitted(): void
+	public function testAlbumUpdateTakesNoHideRejectedValue(): void
 	{
 		$this->requirePro();
 
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => 'hidden_from_visitors']));
 		$this->assertOk($response);
-		$response->assertJsonPath('rejected_photos_visibility', 'hidden_from_visitors');
-		self::assertSame(RejectedPhotosVisibility::HIDDEN_FROM_VISITORS, $this->fresh()->rejected_photos_visibility);
-
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload());
-		$this->assertOk($response);
-		self::assertSame(RejectedPhotosVisibility::HIDDEN_FROM_VISITORS, $this->fresh()->rejected_photos_visibility);
-
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => null]));
-		$this->assertOk($response);
-		self::assertNull($this->fresh()->rejected_photos_visibility);
+		$response->assertJsonMissingPath('rejected_photos_visibility');
+		$response->assertJsonMissingPath('rejected_photos_visibility_default');
 	}
 
-	public function testInvalidValueIsRefused(): void
+	public function testEditableAlbumCarriesNoHideRejectedValue(): void
 	{
 		$this->requirePro();
 
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => 'hidden']));
-		$this->assertUnprocessable($response);
-	}
-
-	public function testNonNullValueWithoutProIsRefused(): void
-	{
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => 'hidden_from_everyone']));
-		$this->assertUnprocessable($response);
-
-		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => null]));
-		$this->assertOk($response);
-	}
-
-	public function testEffectiveValueFallsBackToTheInstanceConfig(): void
-	{
-		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE->value);
-
-		self::assertSame(RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE, $this->fresh()->getEffectiveRejectedPhotosVisibility());
-
-		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'shown']);
-		self::assertSame(RejectedPhotosVisibility::SHOWN, $this->fresh()->getEffectiveRejectedPhotosVisibility());
-	}
-
-	/**
-	 * The album edit drawer labels its "Default" entry with the instance value,
-	 * also while the album overrides it (UI mock-up of FR-129-18).
-	 */
-	public function testEditableAlbumCarriesItsOwnValueAndTheInstanceDefault(): void
-	{
-		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_VISITORS->value);
-		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);
-
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
-		$response->assertJsonPath('resource.editable.rejected_photos_visibility', 'hidden_from_everyone');
-		$response->assertJsonPath('resource.editable.rejected_photos_visibility_default', 'hidden_from_visitors');
+		$response->assertJsonMissingPath('resource.editable.rejected_photos_visibility');
+		$response->assertJsonMissingPath('resource.editable.rejected_photos_visibility_default');
 	}
 
-	public function testAlbumConfigExposesTheEffectiveValueOnPro(): void
+	public function testAlbumConfigSendsTheInstanceSettingOnPro(): void
 	{
-		DB::table('albums')->where('id', '=', $this->album1->id)->update(['rejected_photos_visibility' => 'hidden_from_everyone']);
+		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE->value);
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
@@ -124,34 +86,23 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 		$response->assertJsonPath('config.rejected_photos_visibility', 'hidden_from_everyone');
 	}
 
-	public function testAlbumChangeRecomputesTheAlbum(): void
+	/**
+	 * `num_photos` counts rejects (Q-129-22): a change of the setting only
+	 * flushes the photo listings.
+	 */
+	public function testInstanceChangeFlushesListingsAndRecomputesNoAlbum(): void
 	{
 		$this->requirePro();
 		Queue::fake([RecomputeAlbumStatsJob::class]);
-
-		$this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['rejected_photos_visibility' => 'hidden_from_visitors']));
-
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $this->album1->id);
-	}
-
-	public function testInstanceChangeRecomputesTheAlbumsOnDefault(): void
-	{
-		$this->requirePro();
-		DB::table('albums')->where('id', '=', $this->album2->id)->update(['rejected_photos_visibility' => 'shown']);
-		Queue::fake([RecomputeAlbumStatsJob::class]);
+		Event::fake([PhotoListingCacheFlushRequested::class]);
 
 		$response = $this->actingAs($this->admin)->postJson('Settings::setConfigs', [
 			'configs' => [['key' => 'rejected_photos_visibility', 'value' => 'hidden_from_visitors']],
 		]);
 		$this->assertOk($response);
 
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $this->album1->id);
-		Queue::assertNotPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $this->album2->id);
-	}
-
-	private function fresh(): Album
-	{
-		return Album::query()->findOrFail($this->album1->id);
+		Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
+		Event::assertDispatched(PhotoListingCacheFlushRequested::class);
 	}
 
 	/**

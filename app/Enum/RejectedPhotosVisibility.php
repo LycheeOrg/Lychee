@@ -10,8 +10,8 @@ namespace App\Enum;
 
 /**
  * Who rejected photos are hidden from in an album (Feature 129, FR-129-18,
- * ADR-129-03). Instance config `rejected_photos_visibility`, overridden by
- * `albums.rejected_photos_visibility` (null = instance value).
+ * ADR-129-03). Instance config `rejected_photos_visibility`, the same for
+ * every album (Q-129-22).
  */
 enum RejectedPhotosVisibility: string
 {

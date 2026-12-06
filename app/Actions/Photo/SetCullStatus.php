@@ -31,8 +31,8 @@ class SetCullStatus
 		$photo_ids = $photos->map(fn (Photo $photo) => $photo->id)->values()->all();
 		$rows = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->whereIn(PA::PHOTO_ID, $photo_ids);
 
-		// Covers skip rejects and hidden rejects leave the count: any change
-		// to or from `rejected` recomputes the album (and its ancestors).
+		// The automatic cover skips rejects: any change to or from `rejected`
+		// recomputes the album (and its ancestors).
 		$touches_rejected = $cull_status === CullStatus::REJECTED || (clone $rows)->where(PA::CULL_STATUS, '=', CullStatus::REJECTED->value)->exists();
 
 		$rows->update(['cull_status' => $cull_status?->value]);
