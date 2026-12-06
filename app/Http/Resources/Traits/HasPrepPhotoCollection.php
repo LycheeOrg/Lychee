@@ -10,6 +10,7 @@ namespace App\Http\Resources\Traits;
 
 use App\Http\Resources\Models\PhotoResource;
 use App\Models\Photo;
+use App\Services\AlbumPhotoRows;
 use Illuminate\Support\Collection;
 
 /**
@@ -67,6 +68,9 @@ trait HasPrepPhotoCollection
 	 */
 	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false): Collection
 	{
+		// One query for the album rows of the whole batch (Feature 129, FR-129-08).
+		resolve(AlbumPhotoRows::class)->prime($photos->map(fn ($photo) => $photo->id)->all(), $album_id);
+
 		return $photos->map(fn ($photo) => new PhotoResource(
 			photo: $photo,
 			album_id: $album_id,

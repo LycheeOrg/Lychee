@@ -15,6 +15,7 @@ use App\Http\Resources\Models\Utils\TimelineData;
 use App\Http\Resources\Tags\PhotoTagResource;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
+use App\Services\AlbumPhotoRows;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -61,6 +62,9 @@ class PhotoResource extends Data
 	public int $face_count;
 	public bool $is_validated;
 	public int|Optional $owner_id;
+	// Feature 129, FR-129-08: the album row's values, for curators on Pro only.
+	public string|Optional|null $cull_status;
+	public string|Optional|null $colour_label;
 
 	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false)
 	{
@@ -69,7 +73,13 @@ class PhotoResource extends Data
 		$this->checksum = $photo->checksum;
 		$this->created_at = $photo->created_at->toIso8601String();
 		$this->description = $photo->description ?? '';
-		$this->is_highlighted = $photo->is_highlighted;
+		// Feature 129, FR-129-01/09: the album row's highlight, else the derived value.
+		$album_rows = resolve(AlbumPhotoRows::class);
+		$row = $album_rows->row($photo->id, $album_id);
+		$this->is_highlighted = $row['is_highlighted'] ?? $photo->is_highlighted;
+		$shows_culling = $row !== null && $album_id !== null && $album_rows->isCurator($album_id);
+		$this->cull_status = $shows_culling ? $row['cull_status'] : Optional::create();
+		$this->colour_label = $shows_culling ? $row['colour_label'] : Optional::create();
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
 		$this->live_photo_checksum = $photo->live_photo_checksum;

@@ -131,7 +131,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=PhotoBucketsV3Test`
 
 ### I9 – `PhotoResource` with an album
-- [ ] T-129-19 – `PhotoResource` values (FR-129-08, API-129-10).  
+- [x] T-129-19 – `PhotoResource` values (FR-129-08, API-129-10).  
   _Intent:_ Tests: with a regular album id → the row's highlight, culling fields for allowed users on Pro; with none → derived highlight, no culling fields; no extra query for album-less producers (timeline, tag); v2 `Album::photos` (`PaginatedPhotosResource`) carries the row values and sorts by the album row. Then the resource and its producers.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoResourceCullingTest`  
