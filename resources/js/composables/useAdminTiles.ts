@@ -109,15 +109,6 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			visible: computed(() => rights.value?.modules.is_mod_webhook_enabled ?? false),
 		},
 		{
-			key: "nsfw-config",
-			group: "extensions",
-			label: "admin-dashboard.nsfw_config.title",
-			icon: "pi pi-eye",
-			to: "/admin/nsfw-config",
-			isExternal: false,
-			visible: computed(() => (rights.value?.settings.can_edit ?? false) && (rights.value?.modules.is_nsfw_classifier_enabled ?? false)),
-		},
-		{
 			key: "bulk-album-edit",
 			group: "core",
 			label: "bulk_album_edit.title",

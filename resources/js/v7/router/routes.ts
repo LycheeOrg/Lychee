@@ -42,7 +42,6 @@ const BasketList = () => import("@/v7/views/webshop/BasketList.vue");
 const CheckoutPage = () => import("@/v7/views/webshop/CheckoutPage.vue");
 const OrderList = () => import("@/v7/views/webshop/OrderList.vue");
 const OrderDownload = () => import("@/v7/views/webshop/OrderDownload.vue");
-const NsfwConfig = () => import("@/v7/views/admin/NsfwConfig.vue");
 
 // oxlint-disable-next-line @typescript-eslint/no-explicit-any
 const componentByName: Record<string, any> = {
@@ -64,7 +63,6 @@ const componentByName: Record<string, any> = {
 	permissions: Permissions,
 	jobs: Jobs,
 	maintenance: Maintenance,
-	"nsfw-config": NsfwConfig,
 	tree: FixTree,
 	duplicates: DuplicatesFinder,
 	profile: Profile,

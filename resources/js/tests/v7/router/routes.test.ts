@@ -15,13 +15,16 @@ import Placeholder from "@/v7/views/Placeholder.vue";
 
 type LazyComponent = () => Promise<{ default: unknown }>;
 
-/** v7 has no People pages: their routes show the "not available in this version" placeholder. */
+/** v7 has no People or AI Vision pages: their routes show the "not available in this version" placeholder. */
 describe("v7 routes", () => {
-	it.each(["people", "person", "face-clusters", "face-quick-naming", "face-maintenance"])("renders %s with the placeholder", async (name) => {
-		const route = routes.find((r) => r.name === name);
+	it.each(["people", "person", "face-clusters", "face-quick-naming", "face-maintenance", "nsfw-config", "nsfw-findings"])(
+		"renders %s with the placeholder",
+		async (name) => {
+			const route = routes.find((r) => r.name === name);
 
-		expect(route).toBeDefined();
-		const loaded = await (route!.component as LazyComponent)();
-		expect(loaded.default).toBe(Placeholder);
-	});
+			expect(route).toBeDefined();
+			const loaded = await (route!.component as LazyComponent)();
+			expect(loaded.default).toBe(Placeholder);
+		},
+	);
 });

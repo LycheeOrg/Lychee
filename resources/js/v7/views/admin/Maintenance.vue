@@ -40,7 +40,6 @@
 		<MaintenanceCleaning path="filesystems.disks.extract-jobs.root" />
 		<MaintenanceCleaning path="filesystems.disks.image-jobs.root" />
 		<MaintenanceCleaning path="filesystems.disks.image-upload.root" />
-		<MaintenanceBulkScanNsfw v-if="rights?.modules.is_nsfw_classifier_enabled" />
 	</div>
 </template>
 <script setup lang="ts">
@@ -64,7 +63,6 @@ import MaintenanceRecomputeTakenAtRange from "@/v7/components/maintenance/Mainte
 import MaintenanceBackfillAlbumSizes from "@/v7/components/maintenance/MaintenanceBackfillAlbumSizes.vue";
 import MaintenanceRecomputeBuckets from "@/v7/components/maintenance/MaintenanceRecomputeBuckets.vue";
 import MaintenanceFlushQueue from "@/v7/components/maintenance/MaintenanceFlushQueue.vue";
-import MaintenanceBulkScanNsfw from "@/v7/components/maintenance/MaintenanceBulkScanNsfw.vue";
 import { useGlobalRights } from "@/composables/useGlobalRights";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 

@@ -547,6 +547,7 @@ Key modules:
 - **Controller**: `NsfwDetectionController` (callback + bulk scan), `NsfwConfigController` (config proxy), `NsfwFindingsController` (findings review, Feature 089)
 - **Pipe**: `AutoScanNsfwOnUpload` (upload pipeline integration)
 - **Model**: `NsfwDetection` (detection audit log)
+- **Frontend**: v8 only (NSFW config page, bulk scan card, Moderation NSFW column, detection overlay). v7 has no AI Vision UI at all, neither NSFW nor People.
 
 ## Cross-Module Contracts
 
