@@ -167,7 +167,8 @@ function save() {
 		grants_download: grants_download.value,
 		grants_upload: grants_upload.value,
 		grants_highlight: grants_highlight.value,
-		grants_cull: grants_cull.value,
+		// Feature 129, Q-129-25: without Pro, a guest cull grant left from a lapsed Pro is cleared.
+		grants_cull: is_pro_enabled.value && grants_cull.value,
 		password: is_password_required.value ? password.value : undefined,
 	};
 

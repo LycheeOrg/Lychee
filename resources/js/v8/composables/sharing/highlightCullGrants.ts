@@ -8,9 +8,9 @@ export type HighlightCullPayload = { grants_highlight: boolean; grants_cull: boo
  * Feature 129, FR-129-07, UI-129-06: the highlight and cull grants of one
  * sharing row. Edit implies both: while Edit is ticked they show ticked and
  * disabled, the stored values stay as they are. Giving either needs the
- * sharer's edit right, like Edit. Cull is offered on Pro only, but both are
- * required in the request (Q-129-24), so without Pro the hidden cull value
- * goes back as loaded (FR-129-15).
+ * sharer's edit right, like Edit. Cull is offered on Pro only; both are
+ * required in the request (Q-129-24), and without Pro cull is sent false, so
+ * a grant left from a lapsed Pro is cleared (Q-129-25).
  */
 export function useHighlightCullGrants(grantsEdit: Ref<boolean>) {
 	const lycheeStore = useLycheeStateStore();
@@ -45,7 +45,7 @@ export function useHighlightCullGrants(grantsEdit: Ref<boolean>) {
 	}
 
 	function payload(): HighlightCullPayload {
-		return { grants_highlight: grantsHighlight.value, grants_cull: grantsCull.value };
+		return { grants_highlight: grantsHighlight.value, grants_cull: isCullOffered.value && grantsCull.value };
 	}
 
 	return { grantsHighlight, grantsCull, highlightShown, cullShown, isHighlightLocked, isCullLocked, isCullOffered, load, reset, payload };

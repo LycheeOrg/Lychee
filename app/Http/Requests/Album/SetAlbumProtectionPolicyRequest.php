@@ -57,6 +57,9 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 	 */
 	public function rules(): array
 	{
+		$public_grants = $this->getStoredPublicGrant();
+		$can_edit = $this->holdsEditGrants();
+
 		return [
 			RequestAttribute::ALBUM_ID_ATTRIBUTE => ['required', new AlbumIDRule(false)],
 			RequestAttribute::PASSWORD_ATTRIBUTE => ['sometimes', new PasswordRule(true)],
@@ -66,8 +69,8 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 			RequestAttribute::GRANTS_DOWNLOAD_ATTRIBUTE => 'required|boolean',
 			RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE => 'required|boolean',
 			RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify()), new HeldGrantRule($this->holdsUploadGrant(), $this->publicUploadAlreadyGranted())],
-			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), !$this->holdsEditGrants() && $this->publicGrantStored(APC::GRANTS_HIGHLIGHT))],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), !$this->holdsEditGrants() && $this->publicGrantStored(APC::GRANTS_CULL)), ...($this->publicGrantStored(APC::GRANTS_CULL) ? [] : [new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)])],
+			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($can_edit, $public_grants?->grants_highlight === true)],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new HeldGrantRule($can_edit, $public_grants?->grants_cull === true)],
 		];
 	}
 
@@ -97,26 +100,21 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 	}
 
 	/**
-	 * Whether the album's public permission already carries this grant, for
-	 * the album's owner only, like {@see self::publicUploadAlreadyGranted()}.
+	 * The album's public permission, or null. Its guest grants are no secret:
+	 * anyone who opens the album as a guest sees them.
 	 */
-	private function publicGrantStored(string $grant): bool
+	private function getStoredPublicGrant(): ?AccessPermission
 	{
-		/** @var User|null $user */
-		$user = Auth::user();
 		$album_id = $this->input(RequestAttribute::ALBUM_ID_ATTRIBUTE);
-		if ($user === null || !is_string($album_id)) {
-			return false;
+		if (!is_string($album_id)) {
+			return null;
 		}
 
 		return AccessPermission::query()
-			->join('base_albums', 'base_albums.id', '=', APC::ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID)
 			->where(APC::ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, '=', $album_id)
-			->where('base_albums.owner_id', '=', $user->id)
 			->whereNull(APC::ACCESS_PERMISSIONS . '.' . APC::USER_ID)
 			->whereNull(APC::ACCESS_PERMISSIONS . '.' . APC::USER_GROUP_ID)
-			->where(APC::ACCESS_PERMISSIONS . '.' . $grant, '=', true)
-			->exists();
+			->first();
 	}
 
 	/**

@@ -30,6 +30,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-22~~ | 129 | High | `rejected_photos_visibility` per album: global instance setting only, the album column and its drawer entry removed (A); keep the album override of Q-129-06 (B) | Resolved (A, owner 2026-12-06, plus: `num_photos` includes rejects, no recompute for hiding; spec FR-129-16, FR-129-18, DO-129-06, API-129-09, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-23~~ | 129 | Medium | `cull_status` as a non-null integer (rejected -1, unflagged 0, picked 1): integer in the column, the enum and the API (A); integer column only, the API keeps the words (B); keep the nullable string (C) | Resolved (A, owner 2026-12-06, spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02, ADR-129-01) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-24~~ | 129 | Medium | `grants_highlight`/`grants_cull` required in every request, v8 sends the values shown, v7 sends false (A); absent means false (B); absent keeps the stored value (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-25~~ | 129 | High | After Pro lapses, `grants_cull: true` is refused on the protection policy even when stored (owner 2026-12-06). How does a non-Pro user clear it, the v8 switch being hidden: v8 sends false without Pro, sharing too (A); show the switch while the stored value is true (B); protection policy only sends false (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, FR-129-16, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -439,3 +440,23 @@ Owner selected A on 2026-12-06. Migration `100001` is edited in place (branch no
 - Cons: nullable DTO fields and a stored-value fallback in two places; add and edit read a missing field differently.
 
 Owner first selected B on 2026-12-06 ("v7 forms … default to false", "non-Pro v8 … default to false", "make the front-end always send `grants_highlight`, `grants_cull`"), then A the same day ("both should always be required"). Normative outcome: spec FR-129-07, S-129-22; ADR-129-02 amended.
+
+### ~~Q-129-25~~ — Clearing a stored cull grant after Pro lapses
+
+**Context.** The owner decided on 2026-12-06 that, once Pro lapses, the protection policy refuses `grants_cull: true` even when the public permission already stores it ("it lapses, so they deal with the consequences and can reset it back to false"); `SetAlbumProtectionPolicyRequest` now always adds `BooleanRequireSupportRule(false, …, PRO_EDITION)`. But without Pro the v8 visibility dialog hides the Cull switch (`v-if="is_pro_enabled"`) and, since Q-129-24, sends the hidden loaded value back: while the guest cull grant is stored, every visibility save (NSFW, public, link, password) gets a 422 the user cannot clear. The sharing rows hide the Cull checkbox the same way (`isCullOffered`), but `EditSharingRequest::cullEditionRules` still accepts a stored true, so sharing and visibility follow different rules.
+
+**Option A (recommended): without Pro, v8 sends `grants_cull: false`, sharing included.**
+- Idea: `AlbumVisibility.vue` and `highlightCullGrants.payload()` send `false` for cull when `is_pro_enabled` is false; `EditSharingRequest` drops its stored-true exception like the protection policy.
+- Pros: no 422 the user cannot fix; the first save after the lapse resets the grant, as the owner described; one rule for sharing and visibility.
+- Cons: the reset is silent; the grant does not come back if Pro returns.
+
+**Option B: show the switch while the stored value is true.**
+- Idea: without Pro, the Cull switch and checkbox appear only when the loaded value is true, with a hint that cull needs Pro; the user unticks it to save; sharing drops its exception the same way.
+- Pros: the reset is explicit and visible.
+- Cons: every save fails with a 422 until the user finds and unticks the switch; more UI and translations.
+
+**Option C: only the visibility dialog sends false without Pro; sharing keeps accepting a stored true.**
+- Pros: smallest change.
+- Cons: two rules for the same grant; share edits keep a grant the visibility dialog would reset.
+
+Owner selected A on 2026-12-06. Normative outcome: spec FR-129-07, FR-129-16, S-129-22; ADR-129-02 amended.

@@ -358,5 +358,20 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vp check --fix <changed paths>`, `vp run typecheck`, `vp test highlightCullGrants`  
   _Notes:_ I24 (required) verification: `CullingGrantsSharingTest` 13/13 (three red before T-129-55, bulk edit among them: the DTO default had cleared the stored guest grants); `AlbumUpdateTest`, `HeldGrantTest`, `ShareRightTest`, `SharingTest`, `GrantsMoveSharingTest`, `ProtectionPolicyOwnershipTest`, `OverridePermissionsTest`, `AlbumChildrenRightsV3Test`, `AlbumRecursiveNsfwTest`, `FlowNsfwFlagTest`, `TimelineNsfwFlagTest`, `PhotoRotateTest`, `EventPropagationIntegrationTest`, `SetProtectionPolicyTest`, `SetAlbumProtectionPolicyRequestTest`, `PatchTest` green with both grants in every payload; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 11 changed files, `vp run typecheck` clean, `vp test highlightCullGrants` 4/4.
 
+### I25 – Lapsed Pro clears the cull grant (Q-129-25)
+- [x] T-129-57 – Spec, ADR-129-02, Q-129-25 (FR-129-07, FR-129-16, S-129-22).  
+  _Intent:_ Fold Q-129-25 A into the spec, amend ADR-129-02, resolve Q-129-25.
+
+- [x] T-129-58 – PHP and Vitest tests (FR-129-07, S-129-22).  
+  _Intent:_ `CullingGrantsSharingTest`: a share or public permission with a stored `grants_cull` refuses it resent on non-Pro and clears it with false; `highlightCullGrants.test.ts`: non-Pro payload sends `grants_cull: false`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingGrantsSharingTest` (red before T-129-59), `vp test highlightCullGrants`
+
+- [x] T-129-59 – Backend and frontend (FR-129-07).  
+  _Intent:_ `EditSharingRequest` always adds the Pro rule on `grants_cull`; `SetAlbumProtectionPolicyRequest` (owner's single public-permission lookup) PHPStan clean; `highlightCullGrants.payload()` and v8 `AlbumVisibility.vue` send `grants_cull: false` without Pro.  
+  _Verification commands:_  
+  - related test classes one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`  
+  _Notes:_ I25 verification: `CullingGrantsSharingTest` 13/13 (share edit red before), `highlightCullGrants.test.ts` 4/4 (red before); `HeldGrantTest`, `SharingTest`, `ShareRightTest`, `GrantsMoveSharingTest`, `ProtectionPolicyOwnershipTest`, `AlbumUpdateTest`, `SetAlbumProtectionPolicyRequestTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 3 changed files, `vp run typecheck` clean. The protection policy reads the album's public permission once, without the owner restriction: guest grants are visible to anyone who opens the album as a guest (owner, 2026-12-06).
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

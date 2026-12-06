@@ -44,13 +44,13 @@ describe("highlight and cull grants of a sharing row (Feature 129, FR-129-07)", 
 		expect(grants.payload()).toEqual({ grants_highlight: true, grants_cull: false });
 	});
 
-	it("sends the hidden cull value back without Pro, so the stored value is kept (S-129-22)", () => {
+	it("sends cull as false without Pro, so a lapsed grant is cleared (S-129-22, Q-129-25)", () => {
 		useLycheeStateStore().is_pro_enabled = false;
 		const grants = useHighlightCullGrants(ref(false));
 		grants.load({ grants_highlight: true, grants_cull: true });
 
 		expect(grants.isCullOffered.value).toBe(false);
-		expect(grants.payload()).toEqual({ grants_highlight: true, grants_cull: true });
+		expect(grants.payload()).toEqual({ grants_highlight: true, grants_cull: false });
 	});
 
 	it("needs the sharer's edit right to give either, but lets a given one be removed", () => {

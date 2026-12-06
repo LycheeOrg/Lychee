@@ -74,19 +74,8 @@ class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAcces
 			RequestAttribute::GRANTS_DELETE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_DELETE))],
 			RequestAttribute::GRANTS_MOVE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_MOVE))],
 			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_HIGHLIGHT))],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL)), ...$this->cullEditionRules()],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL))],
 		];
-	}
-
-	/**
-	 * Turning `grants_cull` on needs Pro; keeping a stored true does not
-	 * (Feature 129, FR-129-07, FR-129-16).
-	 *
-	 * @return BooleanRequireSupportRule[]
-	 */
-	private function cullEditionRules(): array
-	{
-		return $this->stored_perm?->grants_cull === true ? [] : [new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)];
 	}
 
 	/**

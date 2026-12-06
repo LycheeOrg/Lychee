@@ -92,16 +92,21 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 		self::assertFalse($this->perm1->fresh()->grants_cull);
 	}
 
-	public function testEditOnNonProRefusesTurningCullOnButKeepsAStoredOne(): void
+	public function testEditOnNonProRefusesCullEvenStoredAndClearsIt(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', $this->editPayload($this->perm1->id, ['grants_cull' => true]));
 		$this->assertUnprocessable($response);
 		$response->assertJsonValidationErrors(['grants_cull']);
 
+		// Pro lapsed: a stored cull grant is not kept (Q-129-25).
 		AccessPermission::query()->where('id', '=', $this->perm1->id)->update(['grants_cull' => true]);
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', $this->editPayload($this->perm1->id, ['grants_cull' => true]));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['grants_cull']);
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Sharing', $this->editPayload($this->perm1->id, ['grants_cull' => false]));
 		$this->assertOk($response);
-		self::assertTrue($this->perm1->fresh()->grants_cull);
+		self::assertFalse($this->perm1->fresh()->grants_cull);
 	}
 
 	public function testGivingEitherGrantNeedsTheEditRight(): void
@@ -173,15 +178,20 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 		self::assertTrue($public->grants_cull);
 	}
 
-	public function testProtectionPolicyOnNonProKeepsAStoredGuestCullSentBack(): void
+	public function testProtectionPolicyOnNonProRefusesAStoredGuestCullAndClearsIt(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1));
 		$this->assertCreated($response);
 		AccessPermission::query()->where('id', '=', $this->publicPermOf($this->album1)->id)->update(['grants_cull' => true]);
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1, ['grants_highlight' => false, 'grants_cull' => true]));
+		// Pro lapsed: a stored guest cull grant is not kept (Q-129-25).
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1, ['grants_cull' => true]));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['grants_cull']);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->policyPayload($this->album1, ['grants_cull' => false]));
 		$this->assertCreated($response);
-		self::assertTrue($this->publicPermOf($this->album1)->grants_cull);
+		self::assertFalse($this->publicPermOf($this->album1)->grants_cull);
 	}
 
 	public function testProtectionPolicyRefusesGuestCullOnNonPro(): void
