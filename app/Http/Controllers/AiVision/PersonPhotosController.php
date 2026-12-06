@@ -61,10 +61,12 @@ class PersonPhotosController extends Controller
 			->orderBy('photos.taken_at', 'desc')
 			->paginate(50);
 
+		$display_age_enabled = $request->configs()->getValueAsBool('ai_vision_face_age_display_enabled');
+
 		return new PaginatedPersonPhotosResource(
 			paginated_photos: $paginated,
 			person: $request->person,
-			can_see_age: PersonalDataVisibility::canSeeAge($user, $request->person, $request->configs()->getValueAsBool('ai_vision_face_age_display_enabled')),
+			can_see_age: PersonalDataVisibility::canSeeAge($user, $request->person, $display_age_enabled),
 		);
 	}
 }

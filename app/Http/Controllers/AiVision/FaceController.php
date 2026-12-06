@@ -27,6 +27,13 @@ use Illuminate\Support\Facades\Storage;
  */
 class FaceController extends Controller
 {
+	public function __construct(
+		private PersonFactory $person_factory,
+		private RecountFaceCounters $recount
+	)
+	{
+	}
+
 	/**
 	 * Assign a face to an existing person or create a new person.
 	 * If both person_id and new_person_name are absent/null, unassign the face (set person_id = NULL).
@@ -35,7 +42,7 @@ class FaceController extends Controller
 	 *
 	 * @return FaceResource
 	 */
-	public function assign(AssignFaceRequest $request, string $id, PersonFactory $person_factory, RecountFaceCounters $recount): FaceResource
+	public function assign(AssignFaceRequest $request, string $id): FaceResource
 	{
 		$face = $request->face;
 		$old_person_id = $face->person_id;
@@ -44,12 +51,12 @@ class FaceController extends Controller
 			// Unassign: return face to unassigned pool
 			$face->person_id = null;
 		} else {
-			$person = $person_factory->findOrCreate($request->person_id, $request->new_person_name);
+			$person = $this->person_factory->findOrCreate($request->person_id, $request->new_person_name);
 			$face->person_id = $person->id;
 		}
 		$face->save();
 		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id) => $id !== null)));
-		$recount->forPersons($affected_person_ids);
+		$this->recount->forPersons($affected_person_ids);
 		PhotoPersonsChanged::dispatch([$face->photo_id], $affected_person_ids);
 
 		return FaceResource::fromModel($face->load(['suggestions.suggestedFace.person', 'person']));
@@ -63,7 +70,7 @@ class FaceController extends Controller
 	 *
 	 * @return FaceResource
 	 */
-	public function toggleDismissed(ToggleDismissedRequest $request, string $id, RecountFaceCounters $recount): FaceResource
+	public function toggleDismissed(ToggleDismissedRequest $request, string $id): FaceResource
 	{
 		$face = $request->face;
 		$old_person_id = $face->person_id;
@@ -72,7 +79,7 @@ class FaceController extends Controller
 			$face->person_id = null;
 		}
 		$face->save();
-		$recount->forPhotos([$face->photo_id]);
+		$this->recount->forPhotos([$face->photo_id]);
 		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id) => $id !== null)));
 		PhotoPersonsChanged::dispatch([$face->photo_id], $affected_person_ids);
 
@@ -98,7 +105,7 @@ class FaceController extends Controller
 	 *
 	 * @return array{affected_count: int, person_id: string|null}
 	 */
-	public function batch(BatchFaceRequest $request, PersonFactory $person_factory): array
+	public function batch(BatchFaceRequest $request): array
 	{
 		$face_ids = $request->face_ids;
 
@@ -125,7 +132,7 @@ class FaceController extends Controller
 		if ($request->person_id !== null) {
 			$person = Person::findOrFail($request->person_id);
 		} else {
-			$person = $person_factory->findOrCreate(null, $request->new_person_name ?? '');
+			$person = $this->person_factory->findOrCreate(null, $request->new_person_name ?? '');
 		}
 
 		$old_person_ids = Face::whereIn('id', $face_ids)->whereNotNull('person_id')->distinct()->pluck('person_id')->all();

@@ -19,6 +19,7 @@ use App\Models\FaceSuggestion;
 use App\Models\Person;
 use App\Models\Photo;
 use App\Services\Image\FaceDetectionService;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -36,6 +37,12 @@ use Safe\Exceptions\MiscException;
  */
 class FaceDetectionController extends Controller
 {
+	public function __construct(
+		private FaceDetectionService $service
+	)
+	{
+	}
+
 	/** @var float IoU threshold below which old face associations are not preserved. */
 	private const DEFAULT_IOU_THRESHOLD = 0.3;
 
@@ -50,15 +57,15 @@ class FaceDetectionController extends Controller
 	 *
 	 * POST /FaceDetection/scan
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
-	public function scan(ScanPhotosRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
+	public function scan(ScanPhotosRequest $request): Response
 	{
 		$photo_ids = $request->photo_ids;
 		$album_id = $request->album?->id;
 		$force = $request->force;
 
-		$service->dispatchPhotos($photo_ids, $album_id, $force);
+		$this->service->dispatchPhotos($photo_ids, $album_id, $force);
 
 		return response()->noContent(202);
 	}
@@ -95,13 +102,13 @@ class FaceDetectionController extends Controller
 	 *
 	 * POST /FaceDetection/bulk-scan
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
-	public function bulkScan(BulkScanRequest $request, FaceDetectionService $service): \Illuminate\Http\Response
+	public function bulkScan(BulkScanRequest $request): Response
 	{
 		$album_id = $request->album?->id;
 
-		$service->dispatchUnscanedPhotos($album_id);
+		$this->service->dispatchUnscanedPhotos($album_id);
 
 		return response()->noContent(202);
 	}
@@ -112,9 +119,9 @@ class FaceDetectionController extends Controller
 	 *
 	 * POST /FaceDetection/cluster-results
 	 *
-	 * @return \Illuminate\Http\Response
+	 * @return Response
 	 */
-	public function clusterResults(ClusterResultsRequest $request): \Illuminate\Http\Response
+	public function clusterResults(ClusterResultsRequest $request): Response
 	{
 		DB::transaction(function () use ($request): void {
 			$affected_person_ids = [];
