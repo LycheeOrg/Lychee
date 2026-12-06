@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Auth;
 class HasManyChildPhotos extends BelongsToMany
 {
 	protected PhotoQueryPolicy $photo_query_policy;
+	protected RejectedPhotosScope $rejected_photos_scope;
 
 	public function __construct(Album $owning_album)
 	{
@@ -37,6 +38,7 @@ class HasManyChildPhotos extends BelongsToMany
 		// The parent constructor calls `addConstraints` and thus our own
 		// attributes must be initialized by then
 		$this->photo_query_policy = resolve(PhotoQueryPolicy::class);
+		$this->rejected_photos_scope = resolve(RejectedPhotosScope::class);
 		parent::__construct(
 			query: Photo::query(),
 			parent: $owning_album,
@@ -86,8 +88,7 @@ class HasManyChildPhotos extends BelongsToMany
 			$user = Auth::user();
 			$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 			$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
-			// Feature 129, FR-129-18: rejects hidden from this viewer.
-			resolve(RejectedPhotosScope::class)->apply($this->getRelationQuery(), $user);
+			$this->rejected_photos_scope->apply($this->getRelationQuery(), $user);
 		}
 	}
 
@@ -102,8 +103,7 @@ class HasManyChildPhotos extends BelongsToMany
 		$user = Auth::user();
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
-		// Feature 129, FR-129-18: rejects hidden from this viewer.
-		resolve(RejectedPhotosScope::class)->apply($this->getRelationQuery(), $user);
+		$this->rejected_photos_scope->apply($this->getRelationQuery(), $user);
 		$album_sorting = $models[0]->getEffectivePhotoSorting();
 		new SortingDecorator($this->query)
 			->orderAlbumPhotosBy($album_sorting->column, $album_sorting->order)

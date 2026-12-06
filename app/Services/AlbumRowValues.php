@@ -33,7 +33,11 @@ use Illuminate\Support\Facades\Gate;
 class AlbumRowValues
 {
 	/** @var array{is_highlighted:bool,cull_status:int,colour_label:null} */
-	public const DEFAULTS = ['is_highlighted' => false, 'cull_status' => CullStatus::UNFLAGGED->value, 'colour_label' => null];
+	public const DEFAULTS = [
+		'is_highlighted' => false,
+		'cull_status' => CullStatus::UNFLAGGED->value,
+		'colour_label' => null,
+	];
 
 	public function __construct(
 		private readonly AlbumPolicy $album_policy,

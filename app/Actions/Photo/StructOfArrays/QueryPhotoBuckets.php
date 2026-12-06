@@ -30,7 +30,7 @@ class QueryPhotoBuckets
 	use ResolvesPhotoSource;
 
 	public function __construct(
-		private readonly RejectedPhotosScope $photo_bucket_computer,
+		private readonly RejectedPhotosScope $rejected_photo_scope,
 	) {
 	}
 
@@ -95,7 +95,7 @@ class QueryPhotoBuckets
 	{
 		$query = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id);
 		// Feature 129, FR-129-18: rejects hidden from this viewer.
-		$this->photo_bucket_computer->apply($query, $user);
+		$this->rejected_photo_scope->apply($query, $user);
 
 		if ($user?->may_administrate !== true) {
 			$query->whereNotIn(PA::PHOTO_ID, function (Builder $unvalidated) use ($user): void {
