@@ -19,7 +19,6 @@ use App\Http\Resources\Models\PersonResource;
 use App\Jobs\CleanupOrphanedPersonAlbumsJob;
 use App\Models\Face;
 use App\Models\Person;
-use App\Repositories\ConfigManager;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;

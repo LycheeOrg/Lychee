@@ -29,9 +29,8 @@ class FaceController extends Controller
 {
 	public function __construct(
 		private PersonFactory $person_factory,
-		private RecountFaceCounters $recount
-	)
-	{
+		private RecountFaceCounters $recount,
+	) {
 	}
 
 	/**

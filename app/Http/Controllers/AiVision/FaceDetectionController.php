@@ -38,9 +38,8 @@ use Safe\Exceptions\MiscException;
 class FaceDetectionController extends Controller
 {
 	public function __construct(
-		private FaceDetectionService $service
-	)
-	{
+		private FaceDetectionService $service,
+	) {
 	}
 
 	/** @var float IoU threshold below which old face associations are not preserved. */
