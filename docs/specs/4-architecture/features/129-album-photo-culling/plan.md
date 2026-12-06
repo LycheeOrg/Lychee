@@ -11,7 +11,7 @@ _Last updated:_ 2026-12-06
 Highlighting a photo in one album never changes another album, and Pro instances get a Lightroom-style culling workflow (pick/reject, four colour labels, filters, search tokens, keys, hide rejected) with per-album rights.
 
 Success signals:
-- S-129-01 … 25 covered by green tests (backend) or Vitest/manual checks (frontend).
+- S-129-01 … 31 covered by green tests (backend) or Vitest/manual checks (frontend).
 - Album listings keep their query count (NFR-129-01, NFR-129-05); no N+1 in `PhotoResource` producers.
 - `photos.is_highlighted` matches "any `photo_album` row highlighted" after every write path (NFR-129-02).
 - Non-Pro instances behave as today for highlight and show no trace of culling (S-129-16, S-129-25).
@@ -66,7 +66,7 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
    - _Goal:_ `MoveOrDuplicate` and `Merge` carry the three values (source wins, first origin on merges); copy takes an optional `from_id` (request and MCP `copy_photos`); `SetParent`, `Trash`, `Delete` call `PhotoHighlightSync`; `InitParentAlbum` loses the highlight branch; Highlighted smart album not an upload target (FR-129-09, 10, NFR-129-02, S-129-12, S-129-18).
    - _Steps:_ one failing test per writer; implementation.
 8. **I8 – Album-scoped highlight readers** (T-129-17, T-129-18)
-   - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot in a regular album's own listing and cover queries only; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
+   - _Goal:_ `SortingDecorator` maps `IS_HIGHLIGHTED` to the pivot in a regular album's own listings (v3 and v2 `Album::photos`) and cover queries only; covers judge photos directly in X by X's row; MySQL plan check for `(album_id, is_highlighted)`; `PhotoBucketComputer::ROW_COLUMNS` and `BucketKeyWriter` read the pivot's highlight; `QueryPhotoRatios`/details read it; cover jobs order by the album row (FR-129-05, 06, S-129-07, S-129-08).
    - _Steps:_ update `PhotoBucketComputerTest`, `BucketSchemeTest`, cover tests, `PhotoRatiosV3Test` first.
 9. **I9 – `PhotoResource` with an album** (T-129-19)
    - _Goal:_ `is_highlighted` from the album row when the album id is regular, derived otherwise; `cull_status`, `colour_label` `Optional`; one query per resource batch, none for album-less producers (API-129-10).
@@ -77,7 +77,7 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 12. **I12 – Hide-rejected setting, storage and API** (T-129-24, T-129-25)
     - _Goal:_ `RejectedPhotosVisibility`; config `rejected_photos_visibility` (level 2); `albums.rejected_photos_visibility`; album update request and album config resource; recompute dispatch on changes (FR-129-18 storage part).
 13. **I13 – Hide-rejected in listings, counts and other album views** (T-129-26, T-129-27, T-129-37, T-129-38)
-    - _Goal:_ one album-photos scope (ADR-129-03): visitors lose hidden rejects in every listing tier (`photo_ids` scope included, so direct links do not open them), previous/next, `num_photos`, album download, album map header, slideshow, embed and RSS links; curators receive them; non-Pro never hides (S-129-21, S-129-24 backend, S-129-25, S-129-26, S-129-27).
+    - _Goal:_ one album-photos scope (ADR-129-03): visitors lose hidden rejects in every listing tier (`photo_ids` scope included, so direct links do not open them), the v2 album listing, previous/next, `num_photos`, Flow, Frame (`get` and `random`), album download, album map (v2 and v3), embed, shop basket and RSS links, and in views with descendants; curators receive them; non-Pro never hides (S-129-21, S-129-24 backend, S-129-25, S-129-26, S-129-27).
 14. **I14 – Search tokens** (T-129-28, T-129-29)
     - _Goal:_ `label:` and `cull:` strategies registered only on Pro, using the I4 SQL twin (FR-129-17, S-129-19).
 15. **I15 – v8 rights, types and highlight** (T-129-30)
@@ -126,11 +126,21 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 | S-129-25 | I13 / T-129-26, I11 / T-129-23 | non-Pro runs |
 | S-129-26 | I13 / T-129-37, T-129-38 | `RejectedPhotosAlbumViewsTest` |
 | S-129-27 | I13 / T-129-26, T-129-27 | `photo_ids`-scoped ratio request leaves the reject out |
+| S-129-28 | I7 / T-129-14, T-129-15 | `CullingLinkingTest` |
+| S-129-29 | I17 / T-129-32 | Vitest + manual (grant-only guest) |
+| S-129-30 | I18 / T-129-33 | Vitest `PhotosState` |
+| S-129-31 | I7 / T-129-14 | `CullingLinkingTest` |
 
 ## Analysis Gate
 Run 2026-12-06 by the agent, before implementation. **Reopened 2026-12-06:** a spec review found Q-129-15 … 19 (album views beyond the listing, direct links to hidden rejects, copy without a source album, owners without `may_edit`, the `authenticated` conversion) and fixed six low-impact gaps directly (sort column rule, group merge and stored grants, merge with several origins, physical digit keys, read side of the hide setting, MCP read tools). Item 2 fails until those questions are resolved; rerun the gate then.
 
 **Rerun 2026-12-06** after the owner answered Q-129-15 … 19 (all A): pass. Spec back to Ready (no Pending left), ADR-129-02 amended (Q-129-18, 19), ADR-129-03 written (Q-129-12 … 16). New tasks T-129-37/38 cover FR-129-18's other album views; T-129-14, 30, 31 cover copy `from_id`. FR-129-18 now maps to T-129-24 … 27, 33, 34, 37, 38; FR-129-10 to T-129-14, 30, 31. ADRs reviewed: ADR-129-01 … 03.
+
+**Reopened 2026-12-06 (independent review, 25 findings):** two need the owner (Q-129-20 curators vs the upgrade conversion, Q-129-21 carrying culling values to callers who may not see them); 23 fixed in the spec and ADRs: v2 `Album::photos` and other album sources under the scope, rows kept on re-linking, optional request fields (absent keeps), controls for grant-only users, cover row rule and refresh on highlight, search token gating (edition flag, 422, access), cache gaps, held-grant rule, `CAN_ACCESS` on writes, owner reads whatever `may_edit`, non-Pro 422s, bucket keys of carried rows, merge order, `Verify` in jobs, key semantics, accepted leaks listed, migration details, doc consistency. Item 2 fails until Q-129-20/21 are resolved.
+
+**Rerun 2026-12-06** after the owner answered Q-129-20 (A: `grants_highlight` is highlight only) and Q-129-21 (B: inaccessible `from_id` → 403, culling values only for curators of the source): pass. No Pending left in the spec; all 21 questions resolved; ADR-129-01 … 03 updated; S-129-28 … 31 mapped (scenario table); tasks carry the review's fixes. FR-129-10 maps to T-129-14, 15, 30, 31; FR-129-12 to T-129-32; FR-129-17 to T-129-28, 29; FR-129-18 to T-129-24 … 27, 33, 34, 37, 38. ADRs reviewed: ADR-129-01 … 03, ADR-0004, ADR-0011.
+
+The numbered items below record the first run; the dated notes above and below supersede them.
 
 1. **Specification completeness** – pass. Goals G1 … G7, FR-129-01 … 20, NFR-129-01 … 06 populated; Q-129-01 … 14 folded into normative sections (no "Pending" left); ASCII mock-ups for the filter bar, thumbnails, dock, sharing grants, guest grants and album drawer.
 2. **Open questions review** – pass. All 14 entries resolved and struck through; ADR-129-01 (Q-129-01, 02) and ADR-129-02 (Q-129-03, 04, 11) written and linked from the spec and the log.

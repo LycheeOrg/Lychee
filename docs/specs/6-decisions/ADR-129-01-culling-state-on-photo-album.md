@@ -16,10 +16,10 @@ Many readers have no album: unsorted photos (no pivot row), smart, tag and perso
 ## Decision
 
 1. `photo_album` gains `is_highlighted` (boolean, default false), `cull_status` (`picked`, `rejected`, null) and `colour_label` (`red`, `yellow`, `green`, `blue`, null). One shared value per photo-in-album; no per-user state.
-2. Every album-scoped reader (album listing, sort, bucket key, cover) uses the row through which the photo belongs to the album.
+2. Every album-scoped reader (album listing, sort, bucket key, cover) uses the row through which the photo belongs to the album: for album X, X's row for photos directly in X, a descendant's row for photos only in that descendant.
 3. `photos.is_highlighted` stays, as a derived value: true when at least one `photo_album` row of the photo is highlighted. Only the code that writes `photo_album` (highlight toggle, move, copy, unlink, album delete, photo delete) updates it; nothing sets it directly. Album-less readers keep reading it unchanged and only display it.
 4. Highlighting needs a regular album: unsorted photos cannot be highlighted, and the Highlighted smart album is no longer an upload target.
-5. Move and copy carry all three values to the destination row (Q-129-07).
+5. Move, copy (with `from_id`) and merge carry the three values to the destination row (Q-129-07, Q-129-17); re-linking a photo already in the album (re-upload, import, copy without a source) keeps the existing row. A copy naming a source the caller may not access is refused (403); the highlight is carried from an accessible source, cull status and colour label only for a curator of the source, otherwise they start clean (Q-129-21 B).
 6. The migration copies each highlighted photo's flag onto all its pivot rows, then recomputes the derived column (highlighted unsorted photos lose their highlight).
 
 ## Consequences
@@ -48,7 +48,7 @@ Many readers have no album: unsorted photos (no pivot row), smart, tag and perso
 ## Operational Impact
 
 - One migration touches every `photo_album` row of highlighted photos and recomputes `photos.is_highlighted`; it runs in chunks (NFR-129-03).
-- No new indexes on `photos`; `photo_album` may gain `(album_id, is_highlighted)` if the cover query needs it (decided in the plan).
+- No new indexes on `photos`. `photo_album` gains `(album_id, is_highlighted)` only if the cover query plan on MySQL scans `photo_album` for a large album (checked in T-129-17).
 
 ## Links
 

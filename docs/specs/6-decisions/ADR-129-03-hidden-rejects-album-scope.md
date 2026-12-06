@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-06
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md)
-- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16
+- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20
 
 ## Context
 
@@ -14,8 +14,8 @@ Lychee serves "the photos of album X" from several places, each with its own que
 ## Decision
 
 1. The setting has three values: `shown` (default), `hidden_from_visitors`, `hidden_from_everyone`. An instance config (Pro level) is the default; `albums.rejected_photos_visibility` (nullable) overrides it.
-2. "Visitors" are users who cannot see culling values in the album (not admin, owner with `may_edit`, `grants_edit`, `grants_cull` or `grants_highlight`). Hidden rejects never reach visitors: the server leaves them out. With `hidden_from_everyone`, curators still receive them and the browser hides them until "Show rejected" is on or the Rejected filter is chosen.
-3. One shared query scope, "photos of album X as this viewer sees them", is applied by every source above. Hiding stops at the album: the photo stays visible in its other albums, smart albums, search, timeline and the global map.
+2. "Visitors" are users who cannot see culling values in the album: not admin, the owner (whatever `may_edit`), `grants_edit` or `grants_cull`; holders of `grants_highlight` only are visitors (Q-129-20 A). Hidden rejects never reach visitors: the server leaves them out. With `hidden_from_everyone`, curators still receive them and the browser hides them (`PhotosState.filteredPhotos`, neighbours linked over the filtered list) until "Show rejected" is on or the Rejected filter is chosen.
+3. One shared query scope, "photos of album X as this viewer sees them", is applied by every source above and by the others the review found: the v2 album listing (`Album::photos`, used by v7 and by v8 with a tag or person filter), Flow (v2 and v3), `FrameController::get`, the v2 `/Map?album_id` (`PositionData`) and adding an album to the shop basket (`BasketService`). Views that include descendants judge each photo by its own album's row and that album's effective setting. Hiding stops at the album: the photo stays visible in its other albums, smart albums, search, timeline and the global map. Album date range, size, tags, people, RSS categories, `Photo/{id}/albums`, search `album_ids` and an explicit rejected cover or header still reflect the photo (accepted).
 4. `num_photos` is the visitor count; changes to cull statuses in hiding albums, to the album value or to the instance value rerun the stats job of the affected albums.
 5. A direct link to a hidden reject inside its album does not open it, like any photo id not in the album.
 6. Without Pro, nothing is hidden (Q-129-14 B); stored values are kept.

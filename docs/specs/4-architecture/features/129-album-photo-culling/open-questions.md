@@ -25,6 +25,8 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-17~~ | 129 | Medium | Copy has no source album: request gains an optional source album to copy values from, none → clean (A); copy always starts clean (B); copy carries only the highlight (C) | Resolved (A, owner 2026-12-06: optional `from_id` as on move, spec FR-129-10, API-129-11, S-129-12) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-18~~ | 129 | Medium | Owner without `may_edit`: needs a grant like anyone (A); always may highlight and cull own albums (B) | Resolved (A, owner 2026-12-06, spec FR-129-07, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-19~~ | 129 | Medium | Converting `photos_star_visibility = authenticated`: user and group permissions only (A); also public permissions (B) | Resolved (A, owner 2026-12-06, spec FR-129-20, ADR-129-02) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-20~~ | 129 | High | `grants_highlight` holders count as curators (see culling values, see hidden rejects), and the upgrade gives that grant to every guest (`anonymous`) or every shared user (`authenticated`): reading follows edit or `grants_cull` only (A); the upgrade never writes public permissions (B); accept and document (C) | Resolved (A, owner 2026-12-06: `grants_highlight` does not allow pick/reject or colours, spec FR-129-08, S-129-11, ADR-129-02, ADR-129-03) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-21~~ | 129 | High | Copy `from_id`, move and merge can carry culling values to a user who may not see them in the source album: carry only what the caller may see there, otherwise start clean (A); copy with an unreadable `from_id` → 403 (B); copy carries only the highlight (C) | Resolved (B, owner 2026-12-06: copy with a `from_id` the caller cannot access → 403; otherwise A's rule for copy, move and merge, spec FR-129-10, S-129-31) | 2026-12-06 | 2026-12-06 |
 
 ## Question Details
 
@@ -339,3 +341,42 @@ Owner selected A on 2026-12-06. Normative outcome: spec FR-129-07, ADR-129-02.
 - Cons: guests gain highlighting in every public album.
 
 Owner selected A on 2026-12-06. Normative outcome: spec FR-129-20, ADR-129-02.
+
+### ~~Q-129-20~~ — `grants_highlight` holders as curators, after the upgrade
+
+**Context.** Q-129-04 (extended) lets holders of `grants_highlight` read cull statuses and colour labels, and ADR-129-03 treats them as curators, so `hidden_from_visitors` does not hide rejects from them. Q-129-11/19 convert `photos_star_visibility`: `anonymous` → `grants_highlight` on every permission including public ones, `authenticated` → on every user and group permission. On such an instance every guest, or every shared user, becomes a curator: they read the culling values and see hidden rejects. ADR-129-02's "matching what guests could already do" is wrong for reading: before, they could only highlight. Found by the independent review of 2026-12-06.
+
+**Option A (recommended): reading culling values follows edit or `grants_cull` only.**
+- Idea: curators are admin, owner, `grants_edit`, `grants_cull`. `grants_highlight` gives the highlight right only; its holders read the highlight like everyone, not cull statuses or colours, and are visitors for hiding.
+- Pros: the upgrade conversion stays harmless; "may highlight" and "may see the culling" stay separate.
+- Cons: a highlight-only collaborator cannot see colours; partly reverses the Q-129-04 extension.
+
+**Option B: keep the rule, the upgrade never writes public permissions.**
+- Idea: `anonymous` converts like `authenticated` (user and group permissions only).
+- Pros: no guest becomes a curator.
+- Cons: `anonymous` instances lose guest highlighting; every shared user still becomes a curator under `authenticated`.
+
+**Option C: accept and document.**
+- Pros: no change.
+- Cons: guests and shared users read culling values and see hidden rejects after the upgrade, without anyone choosing it.
+
+Owner answer 2026-12-06: "A grants_highlight does not allow to pick/reject or set colour", read as option A: curators are admin, the owner, `grants_edit` and `grants_cull`; `grants_highlight` gives the highlight right only, its holders do not read cull statuses or colours and are visitors for hiding. Normative outcome: spec FR-129-08, S-129-11, ADR-129-02, ADR-129-03.
+
+### ~~Q-129-21~~ — Carrying culling values to someone who may not see them
+
+**Context.** Q-129-17 A: copy takes `from_id` and copies values "with no new validation". `CopyPhotosRequest` only checks `CAN_EDIT` on the target and the move right on the photos (`AuthorizeCanMovePhotosTrait`), so anyone who may copy P can name any album X as `from_id`, copy P into their own album and read P's cull status and colour label in X, without access to X. Move and merge are milder: a `grants_move` holder without culling visibility in the source carries the values into an album they own, where they read them. Found by the independent review of 2026-12-06.
+
+**Option A (recommended): carry only what the caller may see in the source album.**
+- Idea: cull status and colour label are carried when the caller may see culling values in the source (FR-129-08); the highlight when the caller may access the source; otherwise those values start clean. Same rule for copy, move and merge.
+- Pros: no leak; no new error; Q-129-07 B and Q-129-17 A still hold for curators.
+- Cons: a non-curator mover loses the values on move.
+
+**Option B: copy with a `from_id` the caller cannot read → 403.**
+- Pros: explicit.
+- Cons: moves and merges still need A's rule; a copy fails instead of starting clean.
+
+**Option C: copy carries only the highlight; move and merge follow A.**
+- Pros: smallest copy rule.
+- Cons: departs from Q-129-17 A.
+
+Owner selected B on 2026-12-06. Interpretation recorded in the spec: a copy whose `from_id` the caller may not access → 403. When the caller may access the source, the highlight is carried and cull status and colour label are carried only if the caller is a curator there (FR-129-08), otherwise they start clean; move and merge follow the same rule (the option noted they still need it). Normative outcome: spec FR-129-10, S-129-31.

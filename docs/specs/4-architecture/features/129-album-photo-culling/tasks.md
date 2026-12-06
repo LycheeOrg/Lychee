@@ -51,12 +51,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I4 – Rights and policies
 - [ ] T-129-07 – Policy tests for highlight and cull rights (FR-129-07, S-129-06).  
-  _Intent:_ `CullingRightsTest` (BaseApiWithDataTest): owner with and without `may_edit` (without → needs a grant), admin, `grants_edit`, `grants_highlight` only, `grants_cull` only, public `grants_highlight`, no grant; cull rights on Pro and non-Pro (`requirePro()`/`resetPro()`).  
+  _Intent:_ `CullingRightsTest` (BaseApiWithDataTest): owner with and without `may_edit` (without → needs a grant; reads culling either way), `grants_highlight` holder (highlights, does not read culling values), admin, `grants_edit`, `grants_highlight` only, `grants_cull` only, public `grants_highlight`, no grant; cull rights on Pro and non-Pro (`requirePro()`/`resetPro()`).  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest` (red)
 
 - [ ] T-129-08 – Implement policy methods, rights resources and the SQL twin (FR-129-07, FR-129-08, NFR-129-06).  
-  _Intent:_ `AlbumPolicy` highlight/cull abilities on an album; `AlbumRightsResource` (v2, v3) `can_highlight`/`can_cull`; `AlbumQueryPolicy` condition "may see culling values"; parity test like `EditableConditionParityTest`.  
+  _Intent:_ `AlbumPolicy` highlight/cull abilities on an album (`CAN_ACCESS` required, owner needs `may_edit` to write, owner always reads); `Rights\AlbumRightsResource` `can_highlight`/`can_cull`; `AlbumQueryPolicy` condition "may access X and see its culling values"; parity test like `EditableConditionParityTest`.  
   _Verification commands:_  
   - `php artisan test --filter=CullingRightsTest`  
   - `php artisan test --filter=CullingVisibilityConditionParityTest`
@@ -70,7 +70,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I5 – Sharing and protection policy
 - [ ] T-129-10 – Tests for granting (FR-129-07, S-129-22).  
-  _Intent:_ `CullingGrantsSharingTest`: add, edit, propagate with both grants; public grants through the protection policy (owner only); `grants_cull = true` on non-Pro → 422, `false` OK; held-grant rules as for `grants_upload`.  
+  _Intent:_ `CullingGrantsSharingTest`: add, edit, propagate with both grants; public grants through the protection policy (owner only); fields omitted → stored values kept (v7, non-Pro); turning `grants_cull` on non-Pro → 422, unchanged stored true accepted; giving either needs `may_edit` (`holdsEditGrants`).  
   _Verification commands:_  
   - `php artisan test --filter=CullingGrantsSharingTest` (red)
 
@@ -90,18 +90,18 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=McpPhotoWriteToolsTest`
 
 - [ ] T-129-13 – Implement per-album highlight (FR-129-01, FR-129-06, FR-129-14, NFR-129-04).  
-  _Intent:_ `SetPhotosHighlightedRequest` (`album_id`, regular album containing every photo, album ability); `SetHighlighted` writes the row, recomputes that row's bucket key, calls `PhotoHighlightSync`; `PhotoHighlightToggled` carries the album id; listeners evict the album listing, Highlighted smart album and search; `SetPhotoHighlightedTool` schema.  
+  _Intent:_ `SetPhotosHighlightedRequest` (`album_id`, regular album containing every photo, album ability incl. `CAN_ACCESS`); `SetHighlighted` writes the row, recomputes that row's bucket key, calls `PhotoHighlightSync` (returns changed ids and dispatches `PhotoHighlightToggled` for them, NFR-129-04); covers refresh through the existing listeners; `PhotoHighlightToggled` carries the album id; listeners evict the album listing, Highlighted smart album and search; `SetPhotoHighlightedTool` schema.  
   _Verification commands:_ as T-129-12, plus `php artisan test --filter=PhotoSortingBucketDispatchTest`
 
 ### I7 – Linking write paths
-- [ ] T-129-14 – Move, copy and merge carry the values (FR-129-10, NFR-129-02, S-129-12).  
-  _Intent:_ `CullingLinkingTest` first (move, copy with and without `from_id`, merge, merge with the photo in two origins → first origin wins, destination row already present → source wins, move to root); then `MoveOrDuplicate::do()` and `Merge::moveLinks()` read the source rows and write them; `CopyPhotosRequest` and MCP `CopyPhotosTool` accept an optional `from_id`; `PhotoHighlightSync` on touched photos.  
+- [ ] T-129-14 – Move, copy and merge carry the values (FR-129-10, NFR-129-02, S-129-12, S-129-28, S-129-31).  
+  _Intent:_ `CullingLinkingTest` first (move, copy with and without `from_id`, merge, merge with the photo in two origins → first origin wins, destination row already present → source wins, move to root); re-upload and copy without source keep existing rows (S-129-28); copy with an inaccessible `from_id` → 403, non-curator copy or move carries the highlight only (S-129-31); merge keeps the request order; carried rows get the bucket key of the carried highlight; then `MoveOrDuplicate::do()` and `Merge::moveLinks()` read the source rows before deleting and write them; `CopyPhotosRequest` and MCP `CopyPhotosTool` accept an optional `from_id`; `PhotoHighlightSync` on touched photos.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  
   - `php artisan test --filter=AlbumMoveTest`
 
 - [ ] T-129-15 – Upload paths (FR-129-09, S-129-18).  
-  _Intent:_ Tests first: upload into a regular album → row with defaults; Highlighted smart album → not an upload target (rights `can_upload` false); then remove `InitParentAlbum`'s highlight branch and `InitDTO`/`ImportParam`/`StandaloneDTO`/`DuplicateDTO`/`Shared\SetHighlighted` highlight fields that no longer apply.  
+  _Intent:_ Tests first: upload into a regular album → row with defaults; duplicate re-upload or import into the same album → existing row kept (`SetParent` inserts only when missing); upload targeting the Highlighted smart album → 422, upload button hidden; then remove `InitParentAlbum`'s highlight branch and `InitDTO`/`ImportParam`/`StandaloneDTO`/`DuplicateDTO`/`Shared\SetHighlighted` highlight fields that no longer apply.  
   _Verification commands:_  
   - `php artisan test --filter=CullingLinkingTest`  
   - `php artisan test --filter=UploadAlbumHydrationTest`
@@ -120,7 +120,8 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=BucketSchemeTest`  
   - `php artisan test --filter=RecomputePhotoBucketsJobTest`  
   - `php artisan test --filter=CoverCullingTest`  
-  - `php artisan test --filter=RecomputeAlbumStatsJobTest`
+  - `php artisan test --filter=RecomputeAlbumStatsJobTest`  
+  _Notes:_ check the cover query plan on MySQL for a large album; add `(album_id, is_highlighted)` on `photo_album` only if it scans (ADR-129-01).
 
 - [ ] T-129-18 – v3 listing tiers read the album row (FR-129-01, NFR-129-01).  
   _Intent:_ `PhotoRatiosV3Test`, `PhotoDetailsV3Test` expectations first; `QueryPhotoRatios` and siblings select `photo_album.is_highlighted`; query-count assertion unchanged.  
@@ -131,7 +132,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I9 – `PhotoResource` with an album
 - [ ] T-129-19 – `PhotoResource` values (FR-129-08, API-129-10).  
-  _Intent:_ Tests: with a regular album id → the row's highlight, culling fields for allowed users on Pro; with none → derived highlight, no culling fields; no extra query for album-less producers (timeline, tag). Then the resource and its producers.  
+  _Intent:_ Tests: with a regular album id → the row's highlight, culling fields for allowed users on Pro; with none → derived highlight, no culling fields; no extra query for album-less producers (timeline, tag); v2 `Album::photos` (`PaginatedPhotosResource`) carries the row values and sorts by the album row. Then the resource and its producers.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoResourceCullingTest`  
   - `php artisan test --filter=FrameTest`  
@@ -145,7 +146,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=PhotoColourLabelTest` (red)
 
 - [ ] T-129-21 – Implement the endpoints (FR-129-02, FR-129-03, FR-129-05, NFR-129-04).  
-  _Intent:_ Requests, `SetCullStatus`/`SetColourLabel` actions, routes with `support:pro`, event with `album_id` and photo ids, listing cache eviction; setting or clearing `rejected` dispatches the album's stats job.  
+  _Intent:_ Requests (`CAN_ACCESS` and the cull ability), `SetCullStatus`/`SetColourLabel` actions, routes with `support:pro`, event with `album_id` and photo ids, album listing and search cache eviction; setting or clearing `rejected` dispatches the album's stats job.  
   _Verification commands:_ as T-129-20
 
 ### I11 – Culling in listings and covers
@@ -163,7 +164,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I12 – Hide-rejected setting, storage and API
 - [ ] T-129-24 – Tests for the setting (FR-129-18, DO-129-06).  
-  _Intent:_ `RejectedPhotosVisibilitySettingTest`: album value set, cleared to `NULL`, invalid → 422; effective value falls back to the instance config; config is level 2.  
+  _Intent:_ `RejectedPhotosVisibilitySettingTest`: album value set, cleared to `NULL`, omitted → kept, invalid → 422, non-null on non-Pro → 422; effective value falls back to the instance config; config is level 2; cache eviction (album and instance changes).  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilitySettingTest` (red)
 
@@ -173,7 +174,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I13 – Hide-rejected in listings and counts
 - [ ] T-129-26 – Tests for hiding (FR-129-18, S-129-21, S-129-24, S-129-25).  
-  _Intent:_ `RejectedPhotosVisibilityV3Test`: every listing tier (a `photo_ids`-scoped request included, S-129-27) and previous/next for a visitor, a curator, both hidden modes; the photo still in album Y, Recent and search; `num_photos`; non-Pro never hides.  
+  _Intent:_ `RejectedPhotosVisibilityV3Test`: every listing tier (a `photo_ids`-scoped request included, S-129-27), the v2 `Album::photos`, and previous/next for a visitor, a curator, both hidden modes; the photo still in album Y, Recent and search; `num_photos`; non-Pro never hides.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosVisibilityV3Test` (red)
 
@@ -185,12 +186,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=RecomputeAlbumStatsJobTest`
 
 - [ ] T-129-37 – Tests for hiding in other album views (FR-129-18, S-129-26).  
-  _Intent:_ `RejectedPhotosAlbumViewsTest`: album download (`ZipController`, `ZipChunkCount`), album map header (`ResolvesMapPhotoSource` with an album), slideshow with an album (`FrameController::random`), album embed (`EmbedController::getAlbum`), RSS item linking into the album; visitor vs curator; both hidden modes; non-Pro.  
+  _Intent:_ `RejectedPhotosAlbumViewsTest`: Flow (v2, v3), album download (`ZipController`, `ZipChunkCount`, sub-folders), album map (`ResolvesMapPhotoSource`, v2 `PositionData`, `include_sub_albums`), Frame (`get`, `random`, sub-albums), album embed (`EmbedController::getAlbum`), shop basket add-album (`BasketService`), RSS item linking into the album; descendants judged by their own album; visitor vs curator; both hidden modes; non-Pro.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosAlbumViewsTest` (red)
 
 - [ ] T-129-38 – Apply the album-photos scope to the other album views (FR-129-18, S-129-26).  
-  _Intent:_ The same scope in the five sources; RSS links the photo through another album where it is visible, or leaves it out. Knowledge-map note that new album-scoped sources must use it.  
+  _Intent:_ The same scope in every source of T-129-37; RSS links the photo through another album where it is visible, or leaves it out. Knowledge-map note that new album-scoped sources must use it.  
   _Verification commands:_  
   - `php artisan test --filter=RejectedPhotosAlbumViewsTest`  
   - `php artisan test --filter=ZipChunkedDownloadTest`  
@@ -198,12 +199,12 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I14 – Search tokens
 - [ ] T-129-28 – Tests for `label:` and `cull:` (FR-129-17, S-129-19, S-129-16).  
-  _Intent:_ `SearchCullingTokensTest`: editor, visitor, `grants_highlight` holder; combination with another token; invalid value → 400; non-Pro → plain text.  
+  _Intent:_ `SearchCullingTokensTest`: editor, visitor, `grants_highlight` holder (no match), curator of a locked album not unlocked; combination with another token; v2 `/Search` and album-scoped search; invalid value → 422; non-Pro → the whole token as plain text, any value.  
   _Verification commands:_  
   - `php artisan test --filter=SearchCullingTokensTest` (red)
 
 - [ ] T-129-29 – Implement the strategies (FR-129-17, NFR-129-06).  
-  _Intent:_ `SearchModifier` cases, `ColourLabelStrategy`, `CullStatusStrategy` using the I4 SQL condition; registered in `PhotoSearch` only when `is_pro()`.  
+  _Intent:_ `SearchModifier` cases, `ColourLabelStrategy`, `CullStatusStrategy` using the I4 SQL condition; `SearchTokenParser` takes the edition and returns `label:`/`cull:` tokens as plain text when not Pro.  
   _Verification commands:_  
   - `php artisan test --filter=SearchCullingTokensTest`  
   - `php artisan test --filter=SearchV3ParityTest`
@@ -226,7 +227,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I17 – v8 culling actions and keys
 - [ ] T-129-32 – Dock, context menu, badges, keys (FR-129-12, FR-129-13, S-129-14, S-129-15).  
-  _Intent:_ Vitest first (key handlers, colour toggle rule on a selection, `adaptPhotoTile` badges); then `photo-service.ts` calls, Dock buttons, context-menu entries, thumbnail dot/✓/dimmed ✕, keys in `Album.vue` (photo and grid; digits matched on `Digit6`…`Digit9`/`Numpad6`…`Numpad9`), keybindings help rows; Pro and right gating.  
+  _Intent:_ Vitest first (key handlers: `p`/`x` set, colour toggle rule on a selection; `adaptPhotoTile` badges; `canInteractPhoto` and Dock visibility for `can_highlight`/`can_cull`-only users, S-129-29); context-menu entries Pick, Reject, Clear pick/reject, Label ▸ colours and None; then `photo-service.ts` calls, Dock buttons, context-menu entries, thumbnail dot/✓/dimmed ✕, keys in `Album.vue` (photo and grid; digits matched on `Digit6`…`Digit9`/`Numpad6`…`Numpad9`), keybindings help rows; Pro and right gating.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/adaptPhotoTile.test.ts resources/js/tests/v8/composables/contextMenus`  
   - `vp check --fix <changed paths>`  
@@ -234,7 +235,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I18 – v8 filters and show-rejected
 - [ ] T-129-33 – Filter bar (FR-129-11, FR-129-18, S-129-10, S-129-24, UI-129-01, UI-129-02, UI-129-07).  
-  _Intent:_ Vitest for `PhotosState` getters first (colour OR, cull choice, AND with rating, show-rejected rule, reset on album load); then `PhotoThumbPanelControl.vue` groups and eye toggle.  
+  _Intent:_ Vitest for `PhotosState` getters first (colour OR, cull choice, AND with rating, show-rejected rule, reset on album load, unmatched filter → empty list, neighbours linked over the filtered list, ⚑ and bucket counts, S-129-30); then `PhotoThumbPanelControl.vue` groups and eye toggle.  
   _Verification commands:_  
   - `vp test resources/js/tests/stores`  
   - `vp check --fix <changed paths>`  
@@ -258,7 +259,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 ### I21 – Documentation and gates
 - [ ] T-129-36 – Knowledge map, roadmap, drift gate.  
-  _Intent:_ Knowledge map entries (pivot columns, derived highlight, grants next to the Feature 072 entry, hide-rejected, search tokens); roadmap row; drift gate report in plan.md; `_current-session.md`.  
+  _Intent:_ Manual migration run on a large MySQL copy (NFR-129-03); knowledge map entries (pivot columns, derived highlight, grants next to the Feature 072 entry, hide-rejected and the album-photos scope, search tokens); roadmap row; drift gate report in plan.md; `_current-session.md`.  
   _Verification commands:_  
   - every test class above, one at a time  
   - `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp run typecheck`
