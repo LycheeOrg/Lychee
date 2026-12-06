@@ -284,7 +284,7 @@ After starting the facial recognition service (Docker or bare-metal), enable the
 | `ai_vision_face_person_is_searchable_default` | `On` | Default `is_searchable` flag for new Person records |
 | `ai_vision_face_allow_user_claim` | `On` | Allow non-admin users to claim a Person |
 | `ai_vision_face_overlay_enabled` | `On` | Show face bounding-box overlays in the UI |
-| `ai_vision_face_overlay_default_visibility` | `visible` | Default overlay state when opening a photo (`visible` or `hidden`; toggle with `P` key) |
+| `ai_vision_face_overlay_default_visibility` | `visible` | Default overlay state when opening a photo (`visible` or `hidden`; toggle with `Shift+F`, or `P` in the v7 interface) |
 | `ai_vision_face_recognition_warning` | `On` | Show legal warning on Face Clusters and Face Maintenance pages |
 
 These settings are only visible on Supporter Edition instances.
