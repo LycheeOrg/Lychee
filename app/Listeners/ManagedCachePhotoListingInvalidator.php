@@ -14,6 +14,7 @@ use App\Enum\ColumnSortingType;
 use App\Enum\SmartAlbumType;
 use App\Events\AlbumPhotoSortingChanged;
 use App\Events\PhotoBucketsRecomputed;
+use App\Events\PhotoCullingChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoListingCacheFlushRequested;
@@ -273,6 +274,12 @@ class ManagedCachePhotoListingInvalidator
 	 * (`App\SmartAlbums\HighlightedAlbum`); the album whose rows were toggled
 	 * reads its own `photo_album.is_highlighted` (Feature 129, NFR-129-04).
 	 */
+	public function handlePhotoCullingChanged(PhotoCullingChanged $event): void
+	{
+		// Feature 129, NFR-129-04: the album's listing carries its rows' values.
+		$this->cache->forgetTag($this->cache_key_provider->photoListingTag($event->album_id));
+	}
+
 	public function handlePhotoHighlightToggled(PhotoHighlightToggled $event): void
 	{
 		$this->cache->forgetTag($this->cache_key_provider->photoListingTag(SmartAlbumType::HIGHLIGHTED->value));

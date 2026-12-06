@@ -8,16 +8,15 @@
 
 namespace App\Http\Requests\Photo;
 
-use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Http\Requests\HasPhotos;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanHighlightPhotosTrait;
+use App\Http\Requests\Traits\HasRegularAlbumHoldingPhotos;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -28,6 +27,7 @@ use Illuminate\Validation\ValidationException;
 class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 {
 	use AuthorizeCanHighlightPhotosTrait;
+	use HasRegularAlbumHoldingPhotos;
 
 	/**
 	 * @var Collection<int,Photo>
@@ -65,27 +65,5 @@ class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 		$this->album = self::regularAlbumHolding($values[RequestAttribute::ALBUM_ID_ATTRIBUTE], $photos_ids);
 		$this->photos = Photo::query()->findOrFail($photos_ids);
 		$this->is_highlighted = static::toBoolean($values[RequestAttribute::IS_HIGHLIGHTED_ATTRIBUTE]);
-	}
-
-	/**
-	 * The regular album named by `$album_id`, provided it contains every photo.
-	 *
-	 * @param string[] $photo_ids
-	 *
-	 * @throws ValidationException
-	 */
-	public static function regularAlbumHolding(string $album_id, array $photo_ids): Album
-	{
-		$album = Album::query()->with(['access_permissions'])->find($album_id);
-		if ($album === null) {
-			throw ValidationException::withMessages([RequestAttribute::ALBUM_ID_ATTRIBUTE => 'The album must be a regular album.']);
-		}
-
-		$linked = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album_id)->whereIn(PA::PHOTO_ID, $photo_ids)->count();
-		if ($linked !== count($photo_ids)) {
-			throw ValidationException::withMessages([RequestAttribute::PHOTO_IDS_ATTRIBUTE => 'Every photo must be in the album.']);
-		}
-
-		return $album;
 	}
 }

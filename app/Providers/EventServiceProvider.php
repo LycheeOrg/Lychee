@@ -29,6 +29,7 @@ use App\Events\OrderCompleted;
 use App\Events\PersonAlbumSaved;
 use App\Events\PhotoAdded;
 use App\Events\PhotoBucketsRecomputed;
+use App\Events\PhotoCullingChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoListingCacheFlushRequested;
@@ -193,6 +194,7 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoPersonsChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoPersonsChanged');
 		Event::listen(PhotoRatingChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoRatingChanged');
 		Event::listen(PhotoHighlightToggled::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoHighlightToggled');
+		Event::listen(PhotoCullingChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoCullingChanged');
 
 		// Managed-cache Map-listing invalidation (Feature 067)
 		Event::listen(PhotoSaved::class, ManagedCacheMapListingInvalidator::class . '@handlePhotoSaved');
@@ -209,6 +211,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoTagsChanged::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		Event::listen(PhotoRatingChanged::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		Event::listen(PhotoHighlightToggled::class, ManagedCacheSearchListingInvalidator::class . '@handle');
+		// Feature 129: `label:`/`cull:` search tokens read the album rows.
+		Event::listen(PhotoCullingChanged::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		// The album half of the same cache (FR-069-23). `/Search/albums`
 		// matches on title, description and album tags, and bounds the match
 		// by the origin's `_lft`/`_rgt`, so every one of these can change

@@ -139,13 +139,13 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=PhotoRotateTest`
 
 ### I10 – Culling endpoints
-- [ ] T-129-20 – Tests for `Photo::cull` and `Photo::colourLabel` (FR-129-02, FR-129-03, FR-129-15, S-129-02, S-129-03, S-129-04, S-129-05, S-129-16).  
+- [x] T-129-20 – Tests for `Photo::cull` and `Photo::colourLabel` (FR-129-02, FR-129-03, FR-129-15, S-129-02, S-129-03, S-129-04, S-129-05, S-129-16).  
   _Intent:_ `PhotoCullTest`, `PhotoColourLabelTest`: set, replace, clear; invalid value → 422; non-regular album → 422; photo not in album → 422; no `can_cull` → 403; non-Pro → 402.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoCullTest` (red)  
   - `php artisan test --filter=PhotoColourLabelTest` (red)
 
-- [ ] T-129-21 – Implement the endpoints (FR-129-02, FR-129-03, FR-129-05, NFR-129-04).  
+- [x] T-129-21 – Implement the endpoints (FR-129-02, FR-129-03, FR-129-05, NFR-129-04).  
   _Intent:_ Requests (`CAN_ACCESS` and the cull ability), `SetCullStatus`/`SetColourLabel` actions, routes with `support:pro`, event with `album_id` and photo ids, album listing and search cache eviction; setting or clearing `rejected` dispatches the album's stats job.  
   _Verification commands:_ as T-129-20
 

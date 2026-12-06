@@ -16,6 +16,8 @@ use App\Actions\Photo\Rating;
 use App\Actions\Photo\Rename;
 use App\Actions\Photo\ResolveUploadStatuses;
 use App\Actions\Photo\Rotate;
+use App\Actions\Photo\SetColourLabel;
+use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
 use App\Actions\Photo\SetTags;
 use App\Constants\FileSystem;
@@ -37,6 +39,8 @@ use App\Http\Requests\Photo\MovePhotosRequest;
 use App\Http\Requests\Photo\RenamePhotoRequest;
 use App\Http\Requests\Photo\RotatePhotoRequest;
 use App\Http\Requests\Photo\SetPhotoRatingRequest;
+use App\Http\Requests\Photo\SetPhotosColourLabelRequest;
+use App\Http\Requests\Photo\SetPhotosCullStatusRequest;
 use App\Http\Requests\Photo\SetPhotosHighlightedRequest;
 use App\Http\Requests\Photo\SetPhotosLicenseRequest;
 use App\Http\Requests\Photo\SetPhotosTagsRequest;
@@ -283,6 +287,22 @@ class PhotoController extends Controller
 			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
 		);
+	}
+
+	/**
+	 * Set or clear the cull status of the given photos in one album (Feature 129, FR-129-02).
+	 */
+	public function cull(SetPhotosCullStatusRequest $request, SetCullStatus $set_cull_status): void
+	{
+		$set_cull_status->do($request->photos, $request->album, $request->cull_status);
+	}
+
+	/**
+	 * Set or clear the colour label of the given photos in one album (Feature 129, FR-129-03).
+	 */
+	public function colourLabel(SetPhotosColourLabelRequest $request, SetColourLabel $set_colour_label): void
+	{
+		$set_colour_label->do($request->photos, $request->album, $request->colour_label);
 	}
 
 	/**

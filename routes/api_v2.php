@@ -146,6 +146,8 @@ Route::patch('/Photo::license', [Gallery\PhotoController::class, 'license']);
 Route::post('/Photo::move', [Gallery\PhotoController::class, 'move']);
 Route::post('/Photo::copy', [Gallery\PhotoController::class, 'copy']);
 Route::post('/Photo::highlight', [Gallery\PhotoController::class, 'highlight']);
+Route::post('/Photo::cull', [Gallery\PhotoController::class, 'cull'])->middleware('support:pro');
+Route::post('/Photo::colourLabel', [Gallery\PhotoController::class, 'colourLabel'])->middleware('support:pro');
 Route::post('/Photo::setRating', [Gallery\PhotoController::class, 'rate']);
 Route::post('/Photo::rotate', [Gallery\PhotoController::class, 'rotate']);
 Route::post('/Photo::watermark', [Gallery\PhotoController::class, 'watermark'])->middleware('support:se');
