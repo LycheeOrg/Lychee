@@ -12,7 +12,7 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Exceptions\MagicLinkDisabledException;
 use App\Http\Requests\BaseApiRequest;
 use App\Rules\AlbumIDRule;
-use App\Services\Auth\MagicLinkFeature;
+use App\Services\Auth\MagicLinkSigner;
 
 /**
  * Asks for a magic sign-in link (Feature 130, API-130-01, FR-130-04).
@@ -30,7 +30,7 @@ class RequestMagicLinkRequest extends BaseApiRequest
 	 */
 	public function authorize(): bool
 	{
-		return resolve(MagicLinkFeature::class)->isActive() || throw new MagicLinkDisabledException();
+		return resolve(MagicLinkSigner::class)->isActive() || throw new MagicLinkDisabledException();
 	}
 
 	/**

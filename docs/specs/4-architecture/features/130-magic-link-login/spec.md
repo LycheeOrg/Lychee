@@ -44,7 +44,7 @@ Both: `level` 2 (Pro, listed in `ConfigIntegrity::PRO_FIELDS`), `magic_link_life
 
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
-| FR-130-01 | The feature is **active** when all four hold: `features.v8` is on, the install is Pro (`Verify::is_pro()`), `magic_link_enabled` is on, and mail is configured (FR-130-02). One gate class decides it for the endpoint, the middleware, `InitConfig` and Diagnostics. | `InitConfig::is_magic_link_enabled` is `true`. | — | Any condition false → `is_magic_link_enabled` `false`; the endpoint answers 403; the middleware rejects the token (FR-130-09). | — | Owner: "Pro version", "only if the mail configuration is set", "V8 only". |
+| FR-130-01 | The feature is **active** when all four hold: `features.v8` is on, the install is Pro (`Verify::is_pro()`), `magic_link_enabled` is on, and mail is configured (FR-130-02). `MagicLinkSigner` decides it for the endpoint, the middleware, `InitConfig` and Diagnostics. | `InitConfig::is_magic_link_enabled` is `true`. | — | Any condition false → `is_magic_link_enabled` `false`; the endpoint answers 403; the middleware rejects the token (FR-130-09). | — | Owner: "Pro version", "only if the mail configuration is set", "V8 only". |
 | FR-130-02 | Mail is configured when `mail.from.address` is set and the default mailer has its own settings: `smtp` → host; `sendmail` → path; `mailgun` → domain and secret; `postmark` → token; `ses` → key and secret; `log` → only while `app.debug` is on; `array`, any other or unknown mailer → not configured. | — | — | Not configured → feature inactive. | — | Q-130-05 (B, `log` only in debug mode). |
 | FR-130-03 | On the v8 login form, while the feature is active and the username field contains `@`, a mail button sits at the end of the field (inside it: right in LTR, left in RTL). | Clicking it sends `POST Auth::magic-link` with the field value, and the id of the album the form was opened from, if any. | No `@` in the field → no button. | Feature inactive → no button. | — | Owner: "contains a @ … button at the right/left of the input field". |
 | FR-130-04 | `POST /api/v2/Auth::magic-link` accepts `email` (required, email format, ≤100 chars) and `album_id` (optional, `AlbumIDRule`, format only: the album is not looked up). | An eligible account (FR-130-05) carries the address → 204, one mail sent to that address after the response is sent. | Invalid email or album id → 422. | Feature inactive → 403. Throttled → 429 (FR-130-08). | TE-130-01, TE-130-02. | — |
@@ -167,11 +167,11 @@ If the button does not work, open: https://…/gallery?magic_link=<64 characters
 ### Domain Objects
 | ID | Description | Modules |
 |----|-------------|---------|
-| DO-130-01 | `MagicLinkSigner`: `issue(User): string` (token), `check(string): MagicLinkCheck`. | Services/Auth |
+| DO-130-01 | `MagicLinkSigner`, the one magic link service: the gate (`isActive()`, `isEnabled()`, `unmetPrerequisites()` returning `NEEDS_V8` / `NEEDS_PRO` / `NEEDS_MAIL`, `lifetimeInSeconds()`, FR-130-01), `isEligible(User)` (FR-130-05), `issue(User): string` (token) and `check(string): MagicLinkCheck`. | Services/Auth |
 | DO-130-02 | `MagicLinkToken` (record: `user_id`, `expires_at`, raw 32-byte `mac`): `toString()` packs `J J` + MAC and base64url-encodes the 48 bytes; `tryParse()` accepts exactly 64 base64url characters and returns `null` otherwise or for a user id below 1 or a negative expiry. | DTO |
 | DO-130-03 | `MagicLinkCheck` (record: `?User $user`, `?MagicLinkRejection $rejection`); `MagicLinkRejection` enum: `inactive`, `throttled`, `malformed`, `expired`, `unknown_user`, `ineligible`, `bad_mac`. | DTO, Enum |
 | DO-130-04 | `MailConfiguration::isConfigured(): bool` (FR-130-02). | Services |
-| DO-130-05 | `MagicLinkFeature::isActive(): bool` (FR-130-01). | Services/Auth |
+| DO-130-05 | (merged into DO-130-01: the gate is part of `MagicLinkSigner`) | — |
 | DO-130-06 | `MagicLinkLogin` mailable + `resources/views/emails/magic-link.blade.php`. | Mail |
 | DO-130-07 | `InitConfig::$is_magic_link_enabled`, `InitConfig::$magic_link_lifetime`. | Resources |
 
@@ -224,7 +224,7 @@ domain_objects:
   - id: DO-130-04
     name: MailConfiguration
   - id: DO-130-05
-    name: MagicLinkFeature
+    name: (merged into MagicLinkSigner)
   - id: DO-130-06
     name: MagicLinkLogin (mailable)
   - id: DO-130-07

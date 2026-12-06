@@ -10,7 +10,6 @@ namespace App\Http\Middleware;
 
 use App\DTO\MagicLinkCheck;
 use App\Enum\MagicLinkRejection;
-use App\Services\Auth\MagicLinkFeature;
 use App\Services\Auth\MagicLinkSigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +38,6 @@ class LoginWithMagicLink
 	public const DECAY_SECONDS = 60;
 
 	public function __construct(
-		private readonly MagicLinkFeature $feature,
 		private readonly MagicLinkSigner $signer,
 	) {
 	}
@@ -67,7 +65,7 @@ class LoginWithMagicLink
 
 	private function check(mixed $value, string $ip): MagicLinkCheck
 	{
-		if (!$this->feature->isActive()) {
+		if (!$this->signer->isActive()) {
 			return MagicLinkCheck::rejected(MagicLinkRejection::INACTIVE);
 		}
 

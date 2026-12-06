@@ -12,28 +12,81 @@ use App\DTO\MagicLinkCheck;
 use App\DTO\MagicLinkToken;
 use App\Enum\MagicLinkRejection;
 use App\Models\User;
+use App\Repositories\ConfigManager;
+use App\Services\MailConfiguration;
 use App\Services\Traits\DerivesAppKey;
+use LycheeVerify\Contract\VerifyInterface;
 
 /**
- * Issues and checks magic sign-in link tokens (Feature 130, DO-130-01, ADR-130-01).
+ * Magic link login (Feature 130, DO-130-01, ADR-130-01): whether it is active,
+ * who may use it, and its tokens.
  *
- * Stateless: the token ({@see MagicLinkToken}, user id, expiry and MAC as one
- * base64url value) carries its own expiry, and the MAC is an HMAC-SHA256 keyed
- * from `app.key`, as the temporary-link codes are, over a fixed prefix, the
- * user id, the expiry and the account's current email. Nothing is stored, so
- * a token works until it expires (FR-130-10); changing the account's email
- * cancels it.
+ * Active when `magic_link_enabled` is on and every prerequisite holds: v8,
+ * Lychee Pro, a mail configuration (FR-130-01). The request endpoint, the
+ * middleware, `InitConfig` and Diagnostics all ask this class.
+ *
+ * Tokens are stateless: the token ({@see MagicLinkToken}, user id, expiry and
+ * MAC as one base64url value) carries its own expiry, and the MAC is an
+ * HMAC-SHA256 keyed from `app.key`, as the temporary-link codes are, over a
+ * fixed prefix, the user id, the expiry and the account's current email.
+ * Nothing is stored, so a token works until it expires (FR-130-10); changing
+ * the account's email cancels it.
+ *
+ * Resolve it once the request middleware have run: it reads the settings and
+ * the licence on each call.
  */
 final class MagicLinkSigner
 {
 	use DerivesAppKey;
 
+	public const NEEDS_V8 = 'v8';
+	public const NEEDS_PRO = 'pro';
+	public const NEEDS_MAIL = 'mail';
+
 	/** Keeps these MACs apart from any other HMAC keyed by `app.key` (NFR-130-03). */
 	private const DOMAIN = 'lychee-magic-link-v1';
 
 	public function __construct(
-		private readonly MagicLinkFeature $feature,
+		private readonly ConfigManager $configs,
+		private readonly VerifyInterface $verify,
+		private readonly MailConfiguration $mail_configuration,
 	) {
+	}
+
+	public function isActive(): bool
+	{
+		return $this->isEnabled() && $this->unmetPrerequisites() === [];
+	}
+
+	/**
+	 * Whether the admin turned the setting on, whatever the prerequisites.
+	 */
+	public function isEnabled(): bool
+	{
+		return $this->configs->getValueAsBool('magic_link_enabled');
+	}
+
+	/**
+	 * The prerequisites that do not hold, empty when the setting is off.
+	 *
+	 * @return list<self::NEEDS_*>
+	 */
+	public function unmetPrerequisites(): array
+	{
+		if (!$this->isEnabled()) {
+			return [];
+		}
+
+		return array_keys(array_filter([
+			self::NEEDS_V8 => config('features.v8') !== true,
+			self::NEEDS_PRO => !$this->verify->is_pro(),
+			self::NEEDS_MAIL => !$this->mail_configuration->isConfigured(),
+		]));
+	}
+
+	public function lifetimeInSeconds(): int
+	{
+		return $this->configs->getValueAsInt('magic_link_lifetime') * 60;
 	}
 
 	/**
@@ -50,7 +103,7 @@ final class MagicLinkSigner
 	 */
 	public function issue(User $user): string
 	{
-		$expires_at = now()->timestamp + $this->feature->lifetimeInSeconds();
+		$expires_at = now()->timestamp + $this->lifetimeInSeconds();
 
 		return (new MagicLinkToken(
 			user_id: $user->id,

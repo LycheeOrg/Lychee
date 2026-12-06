@@ -20,15 +20,18 @@ namespace Tests\Unit\Services\Auth;
 
 use App\DTO\MagicLinkToken;
 use App\Enum\MagicLinkRejection;
+use App\Models\Configs;
 use App\Models\User;
 use App\Services\Auth\MagicLinkSigner;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LycheeVerify\Contract\Status;
 use ParagonIE\ConstantTime\Base64;
 use Tests\AbstractTestCase;
 use Tests\Traits\ConfiguresMagicLink;
 
 /**
- * Feature 130, FR-130-07, FR-130-10, NFR-130-03, ADR-130-01: the stateless HMAC token.
+ * Feature 130, FR-130-01, FR-130-05, FR-130-07, FR-130-10, NFR-130-03, ADR-130-01:
+ * the gate, eligibility and the stateless HMAC token.
  */
 class MagicLinkSignerTest extends AbstractTestCase
 {
@@ -48,6 +51,71 @@ class MagicLinkSignerTest extends AbstractTestCase
 	{
 		$this->resetPro();
 		parent::tearDown();
+	}
+
+	/**
+	 * FR-130-01, S-130-06: active only with v8, Pro, the setting on and a mail configuration.
+	 */
+	public function testActiveWithEveryPrerequisite(): void
+	{
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertTrue($signer->isActive());
+		self::assertSame([], $signer->unmetPrerequisites());
+	}
+
+	public function testInactiveWithSettingOff(): void
+	{
+		Configs::set('magic_link_enabled', '0');
+
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertFalse($signer->isActive());
+		self::assertSame([], $signer->unmetPrerequisites());
+	}
+
+	public function testInactiveWithoutV8(): void
+	{
+		config(['features.v8' => false]);
+
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertFalse($signer->isActive());
+		self::assertSame([MagicLinkSigner::NEEDS_V8], $signer->unmetPrerequisites());
+	}
+
+	public function testInactiveWithSupporterEdition(): void
+	{
+		$this->requirePro(Status::SUPPORTER_EDITION);
+
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertFalse($signer->isActive());
+		self::assertSame([MagicLinkSigner::NEEDS_PRO], $signer->unmetPrerequisites());
+	}
+
+	public function testInactiveWithFreeEdition(): void
+	{
+		$this->requirePro(Status::FREE_EDITION);
+
+		self::assertFalse(resolve(MagicLinkSigner::class)->isActive());
+	}
+
+	public function testInactiveWithoutMail(): void
+	{
+		config(['mail.mailers.smtp.host' => null]);
+
+		$signer = resolve(MagicLinkSigner::class);
+
+		self::assertFalse($signer->isActive());
+		self::assertSame([MagicLinkSigner::NEEDS_MAIL], $signer->unmetPrerequisites());
+	}
+
+	public function testLifetimeInSeconds(): void
+	{
+		Configs::set('magic_link_lifetime', '7');
+
+		self::assertSame(420, resolve(MagicLinkSigner::class)->lifetimeInSeconds());
 	}
 
 	public function testIssuedTokenIsAccepted(): void

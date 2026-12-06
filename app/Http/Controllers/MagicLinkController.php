@@ -13,7 +13,6 @@ use App\Http\Requests\Session\RequestMagicLinkRequest;
 use App\Mail\MagicLinkLogin;
 use App\Models\User;
 use App\Repositories\ConfigManager;
-use App\Services\Auth\MagicLinkFeature;
 use App\Services\Auth\MagicLinkSigner;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
@@ -34,7 +33,6 @@ class MagicLinkController extends Controller
 
 	public function __construct(
 		private readonly MagicLinkSigner $signer,
-		private readonly MagicLinkFeature $feature,
 		private readonly ConfigManager $configs,
 	) {
 	}
@@ -58,7 +56,7 @@ class MagicLinkController extends Controller
 			url: route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $this->signer->issue($user)]),
 			username: $user->username,
 			site_title: $this->configs->getValueAsString('site_title'),
-			lifetime_minutes: intdiv($this->feature->lifetimeInSeconds(), 60),
+			lifetime_minutes: intdiv($this->signer->lifetimeInSeconds(), 60),
 		);
 
 		dispatch(fn () => self::send($user, $mail, $ip))->afterResponse();

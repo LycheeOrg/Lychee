@@ -27,7 +27,7 @@ use App\Enum\ThumbAlbumSubtitleType;
 use App\Enum\VisibilityType;
 use App\Providers\AuthServiceProvider;
 use App\Rules\DescriptionRule;
-use App\Services\Auth\MagicLinkFeature;
+use App\Services\Auth\MagicLinkSigner;
 use App\Services\GalleryLockState;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
@@ -342,7 +342,7 @@ class InitConfig extends Data
 		// User registration enabled
 		$this->is_registration_enabled = request()->configs()->getValueAsBool('user_registration_enabled');
 		$this->is_email_login_enabled = request()->configs()->getValueAsBool('email_login_enabled');
-		$magic_link = resolve(MagicLinkFeature::class);
+		$magic_link = resolve(MagicLinkSigner::class);
 		$this->is_magic_link_enabled = $magic_link->isActive();
 		$this->magic_link_lifetime = intdiv($magic_link->lifetimeInSeconds(), 60);
 
