@@ -254,7 +254,6 @@ class AutoScanNsfwOnUploadTest extends AbstractTestCase
 		return new StandaloneDTO(
 			photo: $photo,
 			source_file: $source_file,
-			is_highlighted: false,
 			exif_info: $exif_info,
 			album: null,
 			intended_owner_id: 1,
