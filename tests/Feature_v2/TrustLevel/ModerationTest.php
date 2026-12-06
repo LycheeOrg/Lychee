@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v2\TrustLevel;
 
+use App\Models\Configs;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -43,6 +44,26 @@ class ModerationTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$response->assertJsonStructure(['photos', 'current_page', 'last_page', 'per_page', 'total']);
 		$response->assertJsonPath('total', 0);
+	}
+
+	public function testListAsksForDeleteConfirmationByDefault(): void
+	{
+		$response = $this->actingAs($this->admin)->getJson('Moderation');
+		$this->assertOk($response);
+		$response->assertJsonPath('is_delete_confirmation_skipped', false);
+	}
+
+	public function testListSkipsDeleteConfirmationWhenConfigured(): void
+	{
+		Configs::set('moderation_skip_delete_confirmation', '1');
+
+		try {
+			$response = $this->actingAs($this->admin)->getJson('Moderation');
+			$this->assertOk($response);
+			$response->assertJsonPath('is_delete_confirmation_skipped', true);
+		} finally {
+			Configs::set('moderation_skip_delete_confirmation', '0');
+		}
 	}
 
 	public function testListReturnsPendingPhotos(): void

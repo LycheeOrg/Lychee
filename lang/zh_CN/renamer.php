@@ -101,7 +101,7 @@ return [
 
     // Test functionality
     'test_input_placeholder' => '输入文件名以测试您的重命名规则（例如 IMG_1234.jpg）',
-    'test_original' => 'Original',
+    'test_original' => '原始',
     'test_result' => '结果',
     'test_failed' => '测试重命名规则失败',
     'apply_photo_rules' => '应用照片规则',

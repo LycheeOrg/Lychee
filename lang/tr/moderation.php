@@ -54,4 +54,7 @@ return [
     'findings_confirm' => ':count fotoğrafın tüm bulguları reddedilsin mi? Bulgular silinecek.',
     'findings_dismissed' => 'Bulgular reddedildi.',
     'findings_error' => 'NSFW bulguları yüklenemedi veya değiştirilemedi.',
+    'delete_confirm_header' => 'Fotoğrafları sil',
+    'delete_confirm' => ':count fotoğraf silinsin mi? Her fotoğraf yalnızca burada gösterilen albümden değil, bulunduğu TÜM albümlerden silinir. Bu işlem geri alınamaz.',
+    'delete' => 'Sil',
 ];

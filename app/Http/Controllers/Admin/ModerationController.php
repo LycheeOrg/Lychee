@@ -60,7 +60,7 @@ class ModerationController extends Controller
 			->orderBy('created_at', 'desc')
 			->paginate($request->per_page);
 
-		return new PaginatedModerationResource($paginated);
+		return new PaginatedModerationResource($paginated, $request->configs()->getValueAsBool('moderation_skip_delete_confirmation'));
 	}
 
 	/**

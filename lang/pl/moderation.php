@@ -54,4 +54,7 @@ return [
     'findings_confirm' => 'Odrzucić wszystkie wykrycia dla :count zdjęć? Zostaną one usunięte.',
     'findings_dismissed' => 'Wykrycia zostały odrzucone.',
     'findings_error' => 'Nie udało się wczytać ani zmienić wykryć NSFW.',
+    'delete_confirm_header' => 'Usuń zdjęcia',
+    'delete_confirm' => 'Usunąć zdjęcia (:count)? Każde zdjęcie zostanie usunięte ze WSZYSTKICH albumów, w których się znajduje, a nie tylko z albumu wyświetlanego tutaj. Tej operacji nie można cofnąć.',
+    'delete' => 'Usuń',
 ];

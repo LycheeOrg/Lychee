@@ -54,4 +54,7 @@ return [
     'findings_confirm' => '忽略 :count 张照片的所有检测结果？这些结果将被删除。',
     'findings_dismissed' => '检测结果已忽略。',
     'findings_error' => '无法加载或更改 NSFW 检测结果。',
+    'delete_confirm_header' => '删除照片',
+    'delete_confirm' => '删除 :count 张照片？每张照片都会从其所在的所有相册中删除，而不仅仅是此处显示的相册。此操作无法撤销。',
+    'delete' => '删除',
 ];

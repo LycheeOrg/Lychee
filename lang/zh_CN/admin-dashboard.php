@@ -11,7 +11,7 @@ return [
     'overview' => '概览',
     'tools' => '工具',
     'tool_groups' => [
-        'core' => 'Admin',
+        'core' => '管理',
         'monitoring' => '监控',
         'extensions' => '扩展',
     ],
