@@ -12,7 +12,6 @@ use App\Constants\PhotoAlbum as PA;
 use App\Enum\ColumnSortingType;
 use App\Enum\OrderSortingType;
 use App\Exceptions\Internal\InvalidOrderDirectionException;
-use App\Services\AlbumRowSql;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -44,7 +43,7 @@ class SortingDecorator
 	 * the sorting criterion at index `length-1` is the least significant
 	 * criterion.
 	 *
-	 * @var array<int,array{column:string,direction:string,type:ColumnSortingType,prefix:string,raw?:string,bindings?:array<int,string>}>
+	 * @var array<int,array{column:string,direction:string,type:ColumnSortingType,prefix:string}>
 	 */
 	protected array $order_by = [];
 
@@ -115,28 +114,6 @@ class SortingDecorator
 	}
 
 	/**
-	 * Highlighted photos of album `$album_id` first, for queries that join the
-	 * `photo_album` rows of the album and its descendants (covers): a photo in
-	 * the album is judged by the album's own row, a photo only in a descendant
-	 * by the joined descendant row (Feature 129, FR-129-05).
-	 *
-	 * @return SortingDecorator<TModelClass>
-	 */
-	public function orderByAlbumRowHighlight(string $album_id): SortingDecorator
-	{
-		$this->order_by[] = [
-			'column' => PA::IS_HIGHLIGHTED,
-			'direction' => OrderSortingType::DESC->value,
-			'type' => ColumnSortingType::IS_HIGHLIGHTED,
-			'prefix' => 'photo_album.',
-			'raw' => AlbumRowSql::deciding('is_highlighted') . ' DESC',
-			'bindings' => [$album_id],
-		];
-
-		return $this;
-	}
-
-	/**
 	 * Apply SQL-level sorting for all criteria to the underlying builder,
 	 * without executing the query.
 	 *
@@ -157,9 +134,7 @@ class SortingDecorator
 				$prefix = $criterion['prefix'];
 				$direction = OrderSortingType::from($criterion['direction']);
 
-				if (isset($criterion['raw'])) {
-					$this->base_builder->orderByRaw($criterion['raw'], $criterion['bindings'] ?? []);
-				} elseif ($column_type->requiresRawOrdering()) {
+				if ($column_type->requiresRawOrdering()) {
 					// Raw SQL ordering (e.g., COALESCE for rating, or title_base/title_index for title)
 					$this->base_builder->orderByRaw($column_type->getRawOrderExpression($prefix, $direction));
 				} else {

@@ -31,6 +31,8 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-23~~ | 129 | Medium | `cull_status` as a non-null integer (rejected -1, unflagged 0, picked 1): integer in the column, the enum and the API (A); integer column only, the API keeps the words (B); keep the nullable string (C) | Resolved (A, owner 2026-12-06, spec FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02, ADR-129-01) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-24~~ | 129 | Medium | `grants_highlight`/`grants_cull` required in every request, v8 sends the values shown, v7 sends false (A); absent means false (B); absent keeps the stored value (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-25~~ | 129 | High | After Pro lapses, `grants_cull: true` is refused on the protection policy even when stored (owner 2026-12-06). How does a non-Pro user clear it, the v8 switch being hidden: v8 sends false without Pro, sharing too (A); show the switch while the stored value is true (B); protection policy only sends false (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, FR-129-16, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-26~~ | 129 | Medium | The automatic cover skips rejects on every edition (A); on Pro only, as Q-129-14 B (B) | Resolved (A, owner 2026-12-06, spec G7, FR-129-05, FR-129-15, FR-129-16, S-129-25, ADR-129-03) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-27~~ | 129 | Medium | Automatic cover of X: each `photo_album` row of X and its descendants decides on its own, no subquery (A); X's own row wins for photos in X (B) | Resolved (A, owner 2026-12-07, spec FR-129-05, ADR-129-01) | 2026-12-07 | 2026-12-07 |
 
 ## Question Details
 
@@ -265,7 +267,7 @@ Owner answer 2026-12-06: "make it a setting". Folded into the hide-rejected sett
 - Pros: simple rule: no Pro, no culling.
 - Cons: hidden photos become visible to visitors, and can become covers, when the licence lapses.
 
-Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25.
+Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25. The cover part is superseded by Q-129-26: stored rejects stay off the automatic cover on every edition.
 
 ### ~~Q-129-15~~ — Hidden rejects in other album views
 
@@ -460,3 +462,33 @@ Owner first selected B on 2026-12-06 ("v7 forms … default to false", "non-Pro 
 - Cons: two rules for the same grant; share edits keep a grant the visibility dialog would reset.
 
 Owner selected A on 2026-12-06. Normative outcome: spec FR-129-07, FR-129-16, S-129-22; ADR-129-02 amended.
+
+### ~~Q-129-26~~ — Rejects and the automatic cover without Pro
+
+**Context.** Q-129-14 B made stored rejects lose every effect without Pro, the automatic cover included: `Thumb::createFromQueryable` and `RecomputeAlbumStatsJob` applied `AlbumRowSql::excludeRejected` only when `is_pro()`.
+
+**Option A (recommended): skip rejects on every edition.**
+- Idea: both cover queries always apply `excludeRejected`.
+- Pros: one cover rule whatever the edition; without Pro no photo can be rejected (`Photo::cull` is `support:pro`), so the filter changes nothing there except for rejects stored before Pro lapsed, which stay off the cover instead of becoming it.
+- Cons: one more condition in every cover query on non-Pro instances.
+
+**Option B: on Pro only.**
+- Pros: no extra condition without Pro.
+- Cons: a lapsed licence can turn a rejected photo into an album's cover.
+
+Owner selected A on 2026-12-06 ("make this always the case instead of just Pro: on a normal set-up pictures are not marked as rejected"). Normative outcome: spec G7, FR-129-05, FR-129-15, FR-129-16, S-129-25; ADR-129-03 amended. Supersedes the cover part of Q-129-14.
+
+### ~~Q-129-27~~ — Which row decides for the automatic cover
+
+**Context.** The cover query of album X joins the `photo_album` rows of X and every descendant, one result row per membership. `AlbumRowSql::deciding()` made X's own row decide for every result row of a photo in X (a correlated subquery on `photo_album` per row, `COALESCE` falling back to the joined row for photos only in a descendant), both for skipping rejects and for ranking highlights.
+
+**Option A (recommended): each joined row decides on its own.**
+- Idea: the cover filters `photo_album.cull_status <> -1` and sorts by `photo_album.is_highlighted` on the joined row; `AlbumRowSql::deciding()`, `SortingDecorator::orderByAlbumRowHighlight()` and the raw sort entry go.
+- Pros: no correlated subquery in the cover query; one plain column per condition.
+- Cons: a photo rejected in X but not in a descendant can still be X's cover through the descendant's row; a photo highlighted only in a descendant ranks as highlighted for X's cover.
+
+**Option B: X's own row wins (as implemented by I8).**
+- Pros: X's cull and highlight always decide for photos in X.
+- Cons: a correlated subquery per joined row.
+
+Owner selected A on 2026-12-07 ("yes we accept that"). Normative outcome: spec FR-129-05; ADR-129-01 amended.

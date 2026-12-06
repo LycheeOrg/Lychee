@@ -373,5 +373,47 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - related test classes one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`  
   _Notes:_ I25 verification: `CullingGrantsSharingTest` 13/13 (share edit red before), `highlightCullGrants.test.ts` 4/4 (red before); `HeldGrantTest`, `SharingTest`, `ShareRightTest`, `GrantsMoveSharingTest`, `ProtectionPolicyOwnershipTest`, `AlbumUpdateTest`, `SetAlbumProtectionPolicyRequestTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on the 3 changed files, `vp run typecheck` clean. The protection policy reads the album's public permission once, without the owner restriction: guest grants are visible to anyone who opens the album as a guest (owner, 2026-12-06).
 
+- [x] T-129-60 – `AlbumPolicy`: edit folded into the grant check (FR-129-07, refactor).  
+  _Intent:_ `editsOrHolds()` checks `canEdit` and the highlight or cull grant on the user's (groups merged) and the public permission; `canHighlight`, `canCull` (through `mayWritePerAlbumState`) and `isCurator` use it, the grant closure and `holdsCullGrant()` go. No behaviour change.  
+  _Notes:_ `CullingRightsTest`, `CullingCuratorConditionParityTest`, `PhotoHighlightPerAlbumTest`, `PhotoCullTest`, `PhotoColourLabelTest`, `PhotoResourceCullingTest`, `CullingLinkingTest`, `PhotoRatiosCullingV3Test`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `CullingGrantsSharingTest`, `PhotoStarTest` green unchanged; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
+
+- [x] T-129-61 – v8 photo view menu: highlight on the album right only (FR-129-07, FR-129-12).  
+  _Intent:_ `photoViewMenu` offers Highlight on `can_highlight` alone (edit included server side) and `PhotoPanel.vue` passes the Dock's `canHighlightCurrentPhoto`, so editors outside a regular album no longer get an entry the server refuses. `photoViewContextMenu.test.ts`: editors of a regular album carry `can_highlight`, a new case for editors outside one (red before).  
+  _Notes:_ `vp test photoViewContextMenu` 22/22, `vp test PhotoPanel` 24/24, `vp check --fix` on the 3 changed files, `vp run typecheck` clean. `can_edit ||` stays where it covers tag and smart albums: the highlighted flag and filter (`photoFlags.ts`, `PhotoThumbPanelControl.vue`, v7 thumbs) and photo selection (`canInteractPhoto`).
+
+### I26 – Rejects off the cover on every edition (Q-129-26)
+- [x] T-129-62 – Spec, ADR-129-03, Q-129-26 (G7, FR-129-05, FR-129-15, FR-129-16, S-129-25).  
+  _Intent:_ Fold Q-129-26 A into the spec, amend ADR-129-03, resolve Q-129-26.
+
+- [x] T-129-63 – Test (FR-129-05, S-129-25).  
+  _Intent:_ `CoverCullingTest`: without Pro a stored reject is still not the cover.  
+  _Verification commands:_  
+  - `php artisan test --filter=CoverCullingTest` (red before T-129-64)
+
+- [x] T-129-64 – Backend (FR-129-05).  
+  _Intent:_ `Thumb::createFromQueryable` and `RecomputeAlbumStatsJob` apply `AlbumRowSql::excludeRejected` without the `is_pro()` check.  
+  _Verification commands:_  
+  - cover and culling test classes one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`  
+  _Notes:_ I26 verification: `CoverCullingTest` 9/9 (the non-Pro case red before); `RecomputeAlbumStatsJobTest`, `CoverSelectionNsfwTest`, `DeepNestingPropagationTest`, `EventPropagationIntegrationTest`, `FulfillPreComputeTest`, `AlbumCoverSecurityTest`, `CoverDisplayPermissionTest`, `ExplicitCoverTest`, `AlbumMutationScenariosTest`, `AlbumListV3Test`, `UploadAlbumHydrationTest`, `CullingQueryCostTest`, `CullingLinkingTest`, `RejectedPhotosAlbumViewsTest`, `ThumbTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean. `AlbumRowSql::deciding()` keeps its `COALESCE`: the subquery is NULL when the photo has no row in the album itself (only in a descendant), not because of a nullable column.
+
+### I27 – Cover rows decide on their own (Q-129-27)
+- [x] T-129-65 – Spec, ADR-129-01, Q-129-27 (FR-129-05).  
+  _Intent:_ Fold Q-129-27 A into the spec, amend ADR-129-01, resolve Q-129-27.
+
+- [x] T-129-66 – Tests (FR-129-05).  
+  _Intent:_ `CoverCullingTest`: a photo highlighted in a descendant only ranks as highlighted for X's cover; a photo rejected in X but not in a descendant may be X's cover.  
+  _Verification commands:_  
+  - `php artisan test --filter=CoverCullingTest` (red before T-129-67)
+
+- [x] T-129-67 – Backend (FR-129-05).  
+  _Intent:_ `AlbumRowSql::excludeRejected()` filters the joined `photo_album.cull_status`, `deciding()` goes; the covers sort with `orderAlbumPhotosBy(IS_HIGHLIGHTED, DESC)`; `SortingDecorator::orderByAlbumRowHighlight()` and its `raw`/`bindings` entry go.  
+  _Verification commands:_  
+  - cover and culling test classes one at a time, `make phpstan`, `php8.4 vendor/bin/phpstan`
+  _Notes:_ I27 verification: `CoverCullingTest` 10/10 (two red before); `RecomputeAlbumStatsJobTest`, `CoverSelectionNsfwTest`, `DeepNestingPropagationTest`, `EventPropagationIntegrationTest`, `FulfillPreComputeTest`, `AlbumCoverSecurityTest`, `CoverDisplayPermissionTest`, `ExplicitCoverTest`, `AlbumMutationScenariosTest`, `AlbumListV3Test`, `ThumbTest`, `CullingQueryCostTest`, `CullingLinkingTest`, `PhotoHighlightPerAlbumTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; knowledge map and plan FR-129-05 row updated.
+
+- [x] T-129-68 – Cover reject filter inlined (FR-129-05, refactor).  
+  _Intent:_ `Thumb::createFromQueryable()` and `RecomputeAlbumStatsJob` filter `photo_album.cull_status <> -1` directly; `app/Services/AlbumRowSql.php` deleted (owner approved 2026-12-07). No behaviour change.  
+  _Notes:_ `CoverCullingTest`, `RecomputeAlbumStatsJobTest`, `CoverSelectionNsfwTest`, `ExplicitCoverTest`, `AlbumListV3Test`, `ThumbTest`, `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

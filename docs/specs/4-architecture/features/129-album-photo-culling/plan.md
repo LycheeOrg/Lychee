@@ -48,7 +48,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | FR-129-02 | `CullStatus` (int, I23), `SetCullStatus`, `SetPhotosCullStatusRequest`, `Photo::cull`, `resources/js/utils/cullStatus.ts` | `CullStatusTest`, `PhotoCullTest`, `PhotosState.culling.test.ts`, `culling.test.ts` |
 | FR-129-03 | `ColourLabel`, `SetColourLabel`, `SetPhotosColourLabelRequest`, `Photo::colourLabel` | `ColourLabelTest`, `PhotoColourLabelTest` |
 | FR-129-04 | migration `2026_12_06_100001` (copy to every row) | up/down on the SQLite test DB (no migration tests); MySQL run pending |
-| FR-129-05 | `SortingDecorator::orderAlbumPhotosBy()`/`orderByAlbumRowHighlight()`, `Thumb::createFromQueryable()`, `RecomputeAlbumStatsJob`, `AlbumRowSql::excludeRejected()` | `CoverCullingTest`, cover tests, `PhotoCullTest` |
+| FR-129-05 | `SortingDecorator::orderAlbumPhotosBy()`, `Thumb::createFromQueryable()`, `RecomputeAlbumStatsJob` | `CoverCullingTest`, cover tests, `PhotoCullTest` |
 | FR-129-06 | `BucketKeyWriter` from the row highlight (`SetHighlighted`, `MoveOrDuplicate`, `Merge`, `SetParent`) | `PhotoSortingBucketDispatchTest`, `RecomputePhotoBucketsJobTest`, `RecomputeAllPhotoBucketsJobTest`, `PhotoHighlightPerAlbumTest` |
 | FR-129-07 | migration `100002`, `AlbumPolicy` abilities, sharing and protection-policy requests, `AlbumRightsResource`, v8 `highlightCullGrants.ts` and dialogs | `CullingRightsTest`, `CullingGrantsSharingTest`, `SetAlbumProtectionPolicyRequestTest`, `highlightCullGrants.test.ts` |
 | FR-129-08 | `AlbumPolicy::CAN_SEE_CULLING`, `AlbumPhotoRows`, `PhotoResource`, `QueryPhotoRatios` | `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest` |
@@ -61,7 +61,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | FR-129-15 | `support:pro` routes, resources, `canCull`, v8 gates | `PhotoCullTest`, `PhotoColourLabelTest`, `PhotoRatiosCullingV3Test`, `SearchCullingTokensTest`, `CoverCullingTest`, Vitest gates |
 | FR-129-16 | values kept, gated on read | `PhotoRatiosCullingV3Test::testValuesSurviveLosingPro`, `photoFlags.test.ts` |
 | FR-129-17 | `SearchModifier::LABEL`/`CULL`, `CullingValueStrategy` | `SearchCullingTokensTest` |
-| FR-129-18 | migration `100004`, `RejectedPhotosScope`, `AlbumRowSql`, `AlbumConfig`, `SettingsController`, `PhotosState` (I22 removed migration `100005`, the album override and the drawer select) | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
+| FR-129-18 | migration `100004`, `RejectedPhotosScope`, `AlbumConfig`, `SettingsController`, `PhotosState` (I22 removed migration `100005`, the album override and the drawer select) | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
 | FR-129-19 | shared `photoActions.toggleHighlight`, v7 Dock/thumb/list rights | `photoActions.test.ts` |
 | FR-129-20 | migration `100003` (conversion), removed setting, enum, `PhotoPolicy::canHighlight`, `RootAlbumRightsResource::$can_highlight` | `CullingRightsTest`, `PhotoStarTest`; conversion run on the SQLite test DB (no migration tests) |
 | NFR-129-01 | culling columns and hiding read the joined `photo_album` row | `PhotoRatiosCullingV3Test::testListingReadsThePhotoAlbumRowItAlreadyJoins` |

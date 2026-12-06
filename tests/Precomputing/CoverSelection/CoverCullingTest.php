@@ -69,19 +69,19 @@ class CoverCullingTest extends BasePrecomputingTest
 		self::assertSame($highlighted_in_x->id, $x->refresh()->auto_cover_id_max_privilege);
 	}
 
-	public function testOwnRowWinsOverADescendantRow(): void
+	public function testADescendantRowHighlightCountsForTheCover(): void
 	{
 		$x = $this->album();
 		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
 		$in_both = $this->photoIn([$x, $child], taken: '2026-06-01');
 		$plain = $this->photoIn([$x], taken: '2020-01-01');
-		// Highlighted in the child only: for X, X's own row (not highlighted) decides.
+		// Highlighted in the child only: the child's row ranks it as highlighted for X (Q-129-27).
 		$this->highlight($in_both, $child);
 		$this->highlight($plain, $x);
 
 		$this->recompute($x);
 
-		self::assertSame($plain->id, $x->refresh()->auto_cover_id_max_privilege);
+		self::assertSame($in_both->id, $x->refresh()->auto_cover_id_max_privilege);
 	}
 
 	public function testDescendantRowCountsForPhotosOnlyInTheDescendant(): void
@@ -136,8 +136,23 @@ class CoverCullingTest extends BasePrecomputingTest
 		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
 		$in_both = $this->photoIn([$x, $child], taken: '2026-06-01');
 		$this->photoIn([$x], taken: '2020-01-01');
-		// Rejected in the child only: for X, X's own row (not rejected) decides.
+		// Rejected in the child only: its row in X is not rejected.
 		$this->reject($in_both, $child);
+
+		$this->recompute($x);
+
+		self::assertSame($in_both->id, $x->refresh()->auto_cover_id_max_privilege);
+	}
+
+	public function testRejectedInXMayStillBeTheCoverThroughADescendantRow(): void
+	{
+		$this->requirePro();
+		$x = $this->album();
+		$child = Album::factory()->children_of($x)->owned_by($this->owner)->create();
+		$in_both = $this->photoIn([$x, $child], taken: '2026-06-01');
+		$this->photoIn([$x], taken: '2020-01-01');
+		// Rejected in X only: the child's row is not rejected, so it stays a candidate (Q-129-27).
+		$this->reject($in_both, $x);
 
 		$this->recompute($x);
 
@@ -174,16 +189,17 @@ class CoverCullingTest extends BasePrecomputingTest
 		self::assertSame($cover->id, $x->refresh()->cover_id);
 	}
 
-	public function testWithoutProARejectedPhotoMayBeTheCover(): void
+	public function testWithoutProAStoredRejectIsStillNotTheCover(): void
 	{
+		// Q-129-26: rejects left from a lapsed Pro stay off the automatic cover.
 		$x = $this->album();
 		$rejected = $this->photoIn([$x], taken: '2026-06-01');
-		$this->photoIn([$x], taken: '2020-01-01');
+		$kept = $this->photoIn([$x], taken: '2020-01-01');
 		$this->reject($rejected, $x);
 
 		$this->recompute($x);
 
-		self::assertSame($rejected->id, $x->refresh()->auto_cover_id_max_privilege);
+		self::assertSame($kept->id, $x->refresh()->auto_cover_id_max_privilege);
 	}
 
 	private function reject(Photo $photo, Album $album): void

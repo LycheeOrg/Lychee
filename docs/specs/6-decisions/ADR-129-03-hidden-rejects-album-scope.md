@@ -18,7 +18,7 @@ Lychee serves "the photos of album X" from several places, each with its own que
 3. One shared query scope, "photos of album X as this viewer sees them", is applied by every source above and by the others the review found: the v2 album listing (`Album::photos`, used by v7 and by v8 with a tag or person filter), Flow (v2 and v3), `FrameController::get`, the v2 `/Map?album_id` (`PositionData`) and adding an album to the shop basket (`BasketService`). Views that include descendants judge each photo by its own album's row. Hiding stops at the album: the photo stays visible in its other albums, smart albums, search, timeline and the global map. Album date range, size, tags, people, RSS categories, `Photo/{id}/albums`, search `album_ids` and an explicit rejected cover or header still reflect the photo (accepted).
 4. `num_photos` counts every photo of the album, rejects included, whatever the setting (Q-129-22). Only the automatic cover skips rejects, so a cull change to or from `rejected` reruns the album's stats job; a change of the setting flushes the photo listings and recomputes nothing.
 5. A direct link to a hidden reject inside its album does not open it, like any photo id not in the album.
-6. Without Pro, nothing is hidden (Q-129-14 B); stored values are kept.
+6. Without Pro, nothing is hidden (Q-129-14 B); stored values are kept, and stored rejects stay off the automatic cover (Q-129-26).
 
 ## Consequences
 

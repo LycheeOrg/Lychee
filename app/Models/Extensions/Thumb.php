@@ -11,6 +11,7 @@ namespace App\Models\Extensions;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\SortingCriterion;
 use App\Enum\ColumnSortingType;
+use App\Enum\CullStatus;
 use App\Enum\OrderSortingType;
 use App\Enum\SizeVariantType;
 use App\Exceptions\Internal\InvalidOrderDirectionException;
@@ -18,13 +19,11 @@ use App\Exceptions\InvalidPropertyException;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
-use App\Services\AlbumRowSql;
 use App\Services\ThumbProtection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\JoinClause;
-use LycheeVerify\Contract\VerifyInterface;
 
 class Thumb
 {
@@ -122,11 +121,10 @@ class Thumb
 
 			$decorator = new SortingDecorator($photo_queryable);
 			if ($album_id !== null && self::joinsPhotoAlbum($photo_queryable)) {
-				// Feature 129, FR-129-05: on Pro, rejected photos are never the automatic cover.
-				if (app(VerifyInterface::class)->is_pro()) {
-					AlbumRowSql::excludeRejected($photo_queryable->getQuery(), $album_id);
-				}
-				$decorator->orderByAlbumRowHighlight($album_id)->orderAlbumPhotosBy($sorting->column, $sorting->order);
+				// Feature 129, FR-129-05: rejected photos are never the automatic cover, whatever the edition (Q-129-26).
+				$photo_queryable->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value);
+				// Each joined row ranks on its own highlight (Q-129-27).
+				$decorator->orderAlbumPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)->orderAlbumPhotosBy($sorting->column, $sorting->order);
 			} else {
 				$decorator->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)->orderPhotosBy($sorting->column, $sorting->order);
 			}

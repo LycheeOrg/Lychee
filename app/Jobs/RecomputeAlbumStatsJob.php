@@ -12,6 +12,9 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\JobQueue;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\AlbumSortingCriterion;
+use App\Enum\ColumnSortingType;
+use App\Enum\CullStatus;
+use App\Enum\OrderSortingType;
 use App\Events\AlbumComputedDataUpdated;
 use App\Jobs\Traits\HasSharedUniqueLockTrait;
 use App\Models\AccessPermission;
@@ -21,7 +24,6 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Policies\PhotoQueryPolicy;
 use App\Services\AlbumBucketComputer;
-use App\Services\AlbumRowSql;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -32,7 +34,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use LycheeVerify\Contract\VerifyInterface;
 
 /**
  * Recomputes all computed fields for a single album and propagates to parent.
@@ -264,14 +265,12 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				origin: $album,
 				include_nsfw: $is_nsfw_context);
 
-		// Feature 129, FR-129-05: on Pro, rejected photos are never the automatic cover.
-		if (app(VerifyInterface::class)->is_pro()) {
-			AlbumRowSql::excludeRejected($query, $album->id);
-		}
+		// Feature 129, FR-129-05: rejected photos are never the automatic cover, whatever the edition (Q-129-26).
+		$query->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value);
 
-		// Feature 129, FR-129-05: the album's own row decides the highlight.
+		// Feature 129, FR-129-05: each joined row ranks on its own highlight (Q-129-27).
 		new SortingDecorator($query)
-			->orderByAlbumRowHighlight($album->id)
+			->orderAlbumPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
 			->orderAlbumPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();
 
