@@ -17,7 +17,6 @@ use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use LycheeVerify\Contract\VerifyInterface;
 
 /**
  * "Photos of album X as this viewer sees them" (Feature 129, FR-129-18,
@@ -28,25 +27,22 @@ use LycheeVerify\Contract\VerifyInterface;
  *
  * Each row is judged by its own album, so a view over an album and its
  * descendants judges every photo by the album it is reached through.
- * Without Pro nothing is hidden (FR-129-15).
+ * Hiding does not depend on the edition (FR-129-15, Q-129-28).
  */
 class RejectedPhotosScope
 {
+	private readonly RejectedPhotosVisibility $setting;
+
 	public function __construct(
 		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly ConfigManager $config_manager,
-		private readonly VerifyInterface $verify_interface,
+		ConfigManager $config_manager,
 	) {
+		$this->setting = $config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
 	}
 
 	public function apply(Builder $query, ?User $user): void
 	{
-		if (!$this->verify_interface->is_pro() || $user?->may_administrate === true) {
-			return;
-		}
-
-		$setting = $this->config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
-		if ($setting === RejectedPhotosVisibility::SHOWN) {
+		if ($this->setting === RejectedPhotosVisibility::SHOWN || $user?->may_administrate === true) {
 			return;
 		}
 

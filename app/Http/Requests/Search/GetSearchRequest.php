@@ -78,7 +78,7 @@ class GetSearchRequest extends BaseApiRequest implements HasAbstractAlbum, HasSe
 		$this->album = $this->album_factory->findNullalbleAbstractAlbumOrFail($album_id);
 
 		$raw = base64_decode($values[RequestAttribute::TERM_ATTRIBUTE], true);
-		$this->tokens = SearchTokenParser::parse($raw, $this->verify()->is_pro());
+		$this->tokens = SearchTokenParser::parse($raw);
 
 		$sorting_column = SearchSortingType::tryFrom($values[RequestAttribute::SORTING_COLUMN_ATTRIBUTE] ?? '');
 		$sorting_order = OrderSortingType::tryFrom($values[RequestAttribute::SORTING_ORDER_ATTRIBUTE] ?? '') ?? OrderSortingType::ASC;

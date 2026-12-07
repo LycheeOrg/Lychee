@@ -91,14 +91,17 @@ class CullingRightsTest extends BaseApiWithDataTest
 		$this->assertRights($user, $this->album2, highlight: false, cull: true, see: true);
 	}
 
-	public function testCullGrantWithoutProGivesNothing(): void
+	/**
+	 * Q-129-28: without Pro nobody may cull, but curators still see the values.
+	 */
+	public function testCullGrantWithoutProStillLetsSee(): void
 	{
 		$user = User::factory()->create();
 		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_cull' => true, 'grants_highlight' => true]);
 		$this->resetPro();
 
-		$this->assertRights($user, $this->album2, highlight: true, cull: false, see: false);
-		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: false, see: false);
+		$this->assertRights($user, $this->album2, highlight: true, cull: false, see: true);
+		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: false, see: true);
 	}
 
 	public function testNoGrantGivesNothing(): void

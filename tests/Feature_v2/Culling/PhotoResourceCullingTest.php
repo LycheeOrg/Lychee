@@ -78,15 +78,18 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		self::assertNull($photo['colour_label']);
 	}
 
-	public function testNonProGetsNullCullingFields(): void
+	/**
+	 * Q-129-28: reading the stored values does not depend on the edition.
+	 */
+	public function testNonProCuratorStillGetsTheCullingFields(): void
 	{
 		$this->resetPro();
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::photos', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
 		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo1->id);
-		self::assertNull($photo['cull_status']);
-		self::assertNull($photo['colour_label']);
+		self::assertSame(CullStatus::PICKED->value, $photo['cull_status']);
+		self::assertSame('green', $photo['colour_label']);
 	}
 
 	public function testSmartAlbumUsesTheDerivedValueWithNullCulling(): void

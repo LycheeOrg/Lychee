@@ -165,9 +165,9 @@ const CULL_CHOICES: { value: CullFilter; icon: string; label: string }[] = [
 	{ value: CullStatus.UNFLAGGED, icon: "lucide:minus", label: "gallery.filter.unflagged" },
 ];
 
-/** Pro only; the values reach curators only, so `hasCullingValues` also gates on FR-129-08. */
-const isCullingFilterShown = computed(() => lycheeStore.is_pro_enabled && photosStore.hasCullingValues);
-const isShowRejectedShown = computed(() => lycheeStore.is_pro_enabled && photosStore.hidesRejected && photosStore.hasRejectedPhotos);
+/** Every edition (Q-129-28); the values reach curators only, so `hasCullingValues` also gates on FR-129-08. */
+const isCullingFilterShown = computed(() => photosStore.hasCullingValues);
+const isShowRejectedShown = computed(() => photosStore.hidesRejected && photosStore.hasRejectedPhotos);
 
 /** Filled dot for a colour, hollow ring for "no label"; a ring marks the active ones. */
 function colourDotClass(colour: ColourFilter): string {

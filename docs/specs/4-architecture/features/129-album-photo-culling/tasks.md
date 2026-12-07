@@ -415,5 +415,27 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Intent:_ `Thumb::createFromQueryable()` and `RecomputeAlbumStatsJob` filter `photo_album.cull_status <> -1` directly; `app/Services/AlbumRowSql.php` deleted (owner approved 2026-12-07). No behaviour change.  
   _Notes:_ `CoverCullingTest`, `RecomputeAlbumStatsJobTest`, `CoverSelectionNsfwTest`, `ExplicitCoverTest`, `AlbumListV3Test`, `ThumbTest`, `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
 
+### I28 – Pro gates writing only (Q-129-28)
+- [x] T-129-69 – Spec, ADR-129-03, Q-129-28 (G7, FR-129-08, 11, 13, 15 … 18, S-129-16, 17, 25, DO-129-06, API-129-04, API-129-10).  
+  _Intent:_ Fold Q-129-28 A into the spec, amend ADR-129-03, resolve Q-129-28, mark Q-129-14 superseded.
+
+- [x] T-129-70 – Tests (FR-129-08, 15 … 18, S-129-16, 17, 25).  
+  _Intent:_ Without Pro: curators get `cull_status`/`colour_label` and `cull_statuses`/`colour_labels`; `canSeeCulling` holds and the SQL condition matches it; `label:`/`cull:` search; rejects are hidden as the setting says; `AlbumConfig` sends the setting; the config is level 0. `can_cull` stays false and the write endpoints stay 402.  
+  _Verification commands:_  
+  - `php artisan test --filter=<Class>` for `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest`, `CullingCuratorConditionParityTest`, `SearchCullingTokensTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosVisibilitySettingTest` (red before T-129-71)
+
+- [x] T-129-71 – Backend (FR-129-15, 17, 18).  
+  _Intent:_ `AlbumPolicy::canSeeCulling` without `isPro()`, `isCurator` folded into it; `RejectedPhotosScope` without `VerifyInterface`; `AlbumConfig` without the edition check; `SearchTokenParser::parse` without `$culling_tokens`; migration `100004` at level 0, `ConfigIntegrity::PRO_FIELDS` without the key.  
+  _Verification commands:_  
+  - the T-129-70 classes, `CullingLinkingTest`, `ConfigIntegrityTest`, `QuerySearch*Test`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-72 – Frontend (FR-129-11, 13).  
+  _Intent:_ `photoFlags.ts` and `PhotoThumbPanelControl.vue` read the values without `is_pro_enabled`; `culling.ts`, `contextMenu.ts`, `KeybindingsHelp.vue` and the grant dialogs keep it. Tests first: `photoFlags.test.ts` shows badges without Pro.  
+  _Verification commands:_  
+  - `vp test photoFlags`, `vp test culling`, `vp check --fix <paths>`, `vp run typecheck`
+
+- [x] T-129-73 – Docs: knowledge map, plan FR-129-15/16 rows and I28.  
+  _Notes:_ I28 verification: `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest`, `CullingCuratorConditionParityTest`, `SearchCullingTokensTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosVisibilitySettingTest` green (one red case each before T-129-71); `CullingLinkingTest`, `ConfigIntegrityTest`, `RejectedPhotosAlbumViewsTest`, `PhotoCullTest`, `PhotoColourLabelTest`, `CoverCullingTest`, `CullingQueryCostTest`, `CullingGrantsSharingTest`, `SearchTokenParserTest`, `CullStatusTest`, `QuerySearchAlbumsTest`, `QuerySearchPhotoDetailsTest`, `QuerySearchPhotosTest`, `SearchPhotoSourceTest`, `SearchSortingTest`, `SearchV3CacheTest`, `AlbumSearchTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp test photoFlags` 3/3 and `vp test PhotoThumbPanelControl` 8/8 (red before), `vp test culling` 25/25, `vp check --fix` on the 4 changed files, `vp run typecheck` clean. Migration `100004` edited in place (level 0, not on master); on the SQLite test DB only its `down()` and `up()` were rerun (batch 29 sits under the merged batch 30, so no `--step` rollback). A database that already ran it keeps level 2 until `UPDATE configs SET level = 0 WHERE key = 'rejected_photos_visibility'`.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

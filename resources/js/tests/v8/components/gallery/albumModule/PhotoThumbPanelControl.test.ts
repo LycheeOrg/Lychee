@@ -110,9 +110,9 @@ describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129
 		setActivePinia(createPinia());
 	});
 
-	function withCulling(hidesRejected: boolean) {
+	function withCulling(hidesRejected: boolean, isPro = true) {
 		setup();
-		useLycheeStateStore().is_pro_enabled = true;
+		useLycheeStateStore().is_pro_enabled = isPro;
 		usePhotosStore().setPhotos(
 			[
 				{ id: "p", rating: null, colour_label: "red", cull_status: CullStatus.PICKED },
@@ -124,7 +124,7 @@ describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129
 		);
 	}
 
-	it("offers the colour toggles and the cull choice to curators on Pro", async () => {
+	it("offers the colour toggles and the cull choice to curators", async () => {
 		withCulling(false);
 		const wrapper = mountControl();
 
@@ -145,20 +145,25 @@ describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129
 		expect(wrapper.find('[aria-label="gallery.filter.colour_red"]').attributes("aria-pressed")).toBe("true");
 	});
 
-	it("hides them without Pro or when no photo carries a value", () => {
-		withCulling(false);
-		useLycheeStateStore().is_pro_enabled = false;
-		expect(mountControl().find('[aria-label="gallery.filter.by_colour"]').exists()).toBe(false);
+	it("offers them without Pro too (Q-129-28)", () => {
+		withCulling(false, false);
+		const wrapper = mountControl();
+		expect(wrapper.find('[aria-label="gallery.filter.by_colour"]').exists()).toBe(true);
+		expect(wrapper.find('[aria-label="gallery.filter.by_cull"]').exists()).toBe(true);
+	});
 
-		setActivePinia(createPinia());
+	it("hides them when no photo carries a value", () => {
 		setup();
-		useLycheeStateStore().is_pro_enabled = true;
 		expect(mountControl().find('[aria-label="gallery.filter.by_cull"]').exists()).toBe(false);
 	});
 
-	it("shows the eye toggle only where rejects are hidden from everyone", async () => {
+	it("shows the eye toggle only where rejects are hidden from everyone, on every edition", async () => {
 		withCulling(false);
 		expect(mountControl().find('[aria-label="gallery.filter.show_rejected"]').exists()).toBe(false);
+
+		setActivePinia(createPinia());
+		withCulling(true, false);
+		expect(mountControl().find('[aria-label="gallery.filter.show_rejected"]').exists()).toBe(true);
 
 		setActivePinia(createPinia());
 		withCulling(true);

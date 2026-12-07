@@ -125,7 +125,7 @@ class PhotoSearch
 			SearchModifier::LOCATION->value => new FieldLikeStrategy('location'),
 			SearchModifier::MODEL->value => new FieldLikeStrategy('model'),
 			SearchModifier::RATING->value => new RatingStrategy(),
-			// Feature 129, FR-129-17: the parser only emits these on Pro.
+			// Feature 129, FR-129-17: on every edition (Q-129-28).
 			SearchModifier::LABEL->value => new CullingValueStrategy('colour_label', ColourLabel::tryFrom(...)),
 			SearchModifier::CULL->value => new CullingValueStrategy('cull_status', CullStatus::fromToken(...)),
 		];

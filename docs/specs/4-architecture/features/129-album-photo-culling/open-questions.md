@@ -19,7 +19,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-11~~ | 129 | High | What replaces `photos_star_visibility`: removed, its value converted into `grants_highlight` on existing permissions, grants allowed on public permissions (A); removed, no conversion (B); kept as an instance-wide extra on top of the grants (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, FR-129-20, S-129-23, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-12~~ | 129 | High | Where hidden rejects are hidden: only in that album's listings and counts (A); A, plus album-less views when every album of the photo hides it (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-21) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-13~~ | 129 | Medium | From whom hidden rejects are hidden: users who cannot see culling values, curators still see them dimmed (A); everyone, curators get a "Show rejected" toggle (B) | Resolved (made a setting: the hide-rejected setting becomes `shown` / `hidden_from_visitors` / `hidden_from_everyone`, owner 2026-12-06, spec FR-129-18, S-129-21, S-129-24) | 2026-12-06 | 2026-12-06 |
-| ~~Q-129-14~~ | 129 | Medium | Without Pro: stored rejects keep hiding and staying off covers, the hide setting stays editable (A); rejects stop having any effect (B) | Resolved (B, owner 2026-12-06, spec FR-129-15, FR-129-16, S-129-25) | 2026-12-06 | 2026-12-06 |
+| ~~Q-129-14~~ | 129 | Medium | Without Pro: stored rejects keep hiding and staying off covers, the hide setting stays editable (A); rejects stop having any effect (B) | Resolved (B, owner 2026-12-06, spec FR-129-15, FR-129-16, S-129-25), superseded by Q-129-26 and Q-129-28 | 2026-12-06 | 2026-12-07 |
 | ~~Q-129-15~~ | 129 | High | Hidden rejects in other album views (download, album map, slideshow, embed, RSS links): hidden there too for visitors through one shared scope (A); only in the listing tiers and the count (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-26, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-16~~ | 129 | Medium | Direct link to a hidden reject inside its album: not opened in that album (A); opened through an extra fetch that skips hiding (B) | Resolved (A, owner 2026-12-06, spec FR-129-18, S-129-27, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-17~~ | 129 | Medium | Copy has no source album: request gains an optional source album to copy values from, none → clean (A); copy always starts clean (B); copy carries only the highlight (C) | Resolved (A, owner 2026-12-06: optional `from_id` as on move, spec FR-129-10, API-129-11, S-129-12) | 2026-12-06 | 2026-12-06 |
@@ -33,6 +33,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-25~~ | 129 | High | After Pro lapses, `grants_cull: true` is refused on the protection policy even when stored (owner 2026-12-06). How does a non-Pro user clear it, the v8 switch being hidden: v8 sends false without Pro, sharing too (A); show the switch while the stored value is true (B); protection policy only sends false (C) | Resolved (A, owner 2026-12-06, spec FR-129-07, FR-129-16, S-129-22, ADR-129-02) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-26~~ | 129 | Medium | The automatic cover skips rejects on every edition (A); on Pro only, as Q-129-14 B (B) | Resolved (A, owner 2026-12-06, spec G7, FR-129-05, FR-129-15, FR-129-16, S-129-25, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-27~~ | 129 | Medium | Automatic cover of X: each `photo_album` row of X and its descendants decides on its own, no subquery (A); X's own row wins for photos in X (B) | Resolved (A, owner 2026-12-07, spec FR-129-05, ADR-129-01) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-28~~ | 129 | High | What Pro gates: only writing cull statuses and colour labels (`Photo::cull`, `Photo::colourLabel`, `can_cull`, `grants_cull`, the culling keys, buttons and menu entries), reading and hiding on every edition (A); every culling part, reading included, as Q-129-14 B (B) | Resolved (A, owner 2026-12-07, spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15 … 18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10, ADR-129-03; supersedes Q-129-14) | 2026-12-07 | 2026-12-07 |
 
 ## Question Details
 
@@ -267,7 +268,7 @@ Owner answer 2026-12-06: "make it a setting". Folded into the hide-rejected sett
 - Pros: simple rule: no Pro, no culling.
 - Cons: hidden photos become visible to visitors, and can become covers, when the licence lapses.
 
-Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25. The cover part is superseded by Q-129-26: stored rejects stay off the automatic cover on every edition.
+Owner selected B on 2026-12-06. Normative outcome: spec FR-129-15, FR-129-16, S-129-25. The cover part is superseded by Q-129-26: stored rejects stay off the automatic cover on every edition. The rest is superseded by Q-129-28: stored rejects keep hiding and the setting stays editable without Pro, as Option A proposed.
 
 ### ~~Q-129-15~~ — Hidden rejects in other album views
 
@@ -492,3 +493,18 @@ Owner selected A on 2026-12-06 ("make this always the case instead of just Pro: 
 - Cons: a correlated subquery per joined row.
 
 Owner selected A on 2026-12-07 ("yes we accept that"). Normative outcome: spec FR-129-05; ADR-129-01 amended.
+
+### ~~Q-129-28~~ — What Pro gates
+
+**Context.** The owner directive of 2026-12-06 made every culling part Pro: writing values, but also reading them (the `cull_status`/`colour_label` fields, `cull_statuses`/`colour_labels`, filters, badges, the `label:`/`cull:` search tokens) and hiding rejects (Q-129-14 B, the setting at level 2). Without Pro no photo can be rejected or labelled, so the read side only ever shows values stored before Pro lapsed or carried by a move or copy.
+
+**Option A (recommended): Pro gates writing only.**
+- Idea: `Photo::cull` and `Photo::colourLabel` (`support:pro`), `can_cull`, `grants_cull` and the culling keys, Dock buttons, context-menu entries and keybindings-help rows stay Pro. Curators read the values, see badges and dimmed rejects, filter and search by them on every edition; the hide-rejected setting is a level 0 config and the scope hides rejects whatever the edition.
+- Pros: one read rule whatever the edition; a lapsed licence no longer exposes rejects the owner hid, nor hides the values from their curators; `canSeeCulling` and the SQL curator condition agree without an edition check.
+- Cons: a non-Pro instance carries values it cannot change (a curator cannot un-reject a photo without Pro); the hide setting is offered on every edition, where it acts only on stored rejects.
+
+**Option B: every culling part needs Pro (Q-129-14 B).**
+- Pros: no trace of culling without Pro.
+- Cons: hidden rejects become visible to visitors when the licence lapses; reading paths each carry an edition check.
+
+Owner selected A on 2026-12-07 ("the visibility of the rejection etc. is not dependent on Pro or not, only the application of the culling and colour status"). Normative outcome: spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15, FR-129-16, FR-129-17, FR-129-18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10; ADR-129-03 amended. Supersedes Q-129-14.

@@ -1,9 +1,9 @@
 # ADR-129-03: Rejected photos are hidden per album, through one album-photos scope
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects)
+- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects; amended 2026-12-07 by Q-129-28: hiding on every edition)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md)
-- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22
+- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22, Q-129-26, Q-129-28
 
 ## Context
 
@@ -13,12 +13,12 @@ Lychee serves "the photos of album X" from several places, each with its own que
 
 ## Decision
 
-1. The setting has three values: `shown` (default), `hidden_from_visitors`, `hidden_from_everyone`. One instance config (Pro level) sets it for every album; albums carry no value of their own (Q-129-22).
+1. The setting has three values: `shown` (default), `hidden_from_visitors`, `hidden_from_everyone`. One instance config (level 0, every edition) sets it for every album; albums carry no value of their own (Q-129-22).
 2. "Visitors" are users who cannot see culling values in the album: not admin, the owner (whatever `may_edit`), `grants_edit` or `grants_cull`; holders of `grants_highlight` only are visitors (Q-129-20 A). Hidden rejects never reach visitors: the server leaves them out. With `hidden_from_everyone`, curators still receive them and the browser hides them (`PhotosState.filteredPhotos`, neighbours linked over the filtered list) until "Show rejected" is on or the Rejected filter is chosen.
 3. One shared query scope, "photos of album X as this viewer sees them", is applied by every source above and by the others the review found: the v2 album listing (`Album::photos`, used by v7 and by v8 with a tag or person filter), Flow (v2 and v3), `FrameController::get`, the v2 `/Map?album_id` (`PositionData`) and adding an album to the shop basket (`BasketService`). Views that include descendants judge each photo by its own album's row. Hiding stops at the album: the photo stays visible in its other albums, smart albums, search, timeline and the global map. Album date range, size, tags, people, RSS categories, `Photo/{id}/albums`, search `album_ids` and an explicit rejected cover or header still reflect the photo (accepted).
 4. `num_photos` counts every photo of the album, rejects included, whatever the setting (Q-129-22). Only the automatic cover skips rejects, so a cull change to or from `rejected` reruns the album's stats job; a change of the setting flushes the photo listings and recomputes nothing.
 5. A direct link to a hidden reject inside its album does not open it, like any photo id not in the album.
-6. Without Pro, nothing is hidden (Q-129-14 B); stored values are kept, and stored rejects stay off the automatic cover (Q-129-26).
+6. Hiding does not depend on the edition (Q-129-28 A, superseding Q-129-14 B): without Pro no photo can be rejected, but stored rejects stay hidden as the setting says, the setting stays editable, and stored rejects stay off the automatic cover (Q-129-26).
 
 ## Consequences
 
@@ -32,7 +32,7 @@ Lychee serves "the photos of album X" from several places, each with its own que
 - Visitors see fewer photos than `num_photos` says while rejects are hidden.
 - One setting for the whole instance: an owner cannot present one album differently.
 - Links shared before a photo was rejected stop working inside that album.
-- A lapsed Pro licence makes hidden rejects visible again.
+- A non-Pro instance hides stored rejects it cannot un-reject; the admin can only turn hiding off.
 
 ## Alternatives Considered
 
@@ -40,7 +40,7 @@ Lychee serves "the photos of album X" from several places, each with its own que
 - **Only the listing tiers and the count** (Q-129-15 B): smaller; visitors could still download, embed or see on the map photos the album page hides.
 - **Open direct links through an extra fetch** (Q-129-16 B): old links keep working; a second loading path and a visible reject inside the album.
 - **Album override of the instance setting** (Q-129-06 as first recorded, Q-129-22 B): per-album control; an extra column, drawer entry and per-album subquery, and a stats recompute fan-out whenever the instance value changes.
-- **Keep hiding without Pro** (Q-129-14 A): no exposure after a lapse; a non-Pro instance would carry a Pro effect it cannot manage.
+- **Nothing hidden without Pro** (Q-129-14 B, superseded by Q-129-28): no trace of culling without Pro; a lapsed licence exposes the rejects the owner hid.
 
 ## Security / Privacy Impact
 

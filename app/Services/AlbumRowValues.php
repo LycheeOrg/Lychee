@@ -87,7 +87,7 @@ class AlbumRowValues
 		$user = Auth::user();
 		$fields = [
 			...(Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $source]) ? ['is_highlighted'] : []),
-			...($this->album_policy->isCurator($user, $source) ? ['cull_status', 'colour_label'] : []),
+			...($this->album_policy->canSeeCulling($user, $source) ? ['cull_status', 'colour_label'] : []),
 		];
 
 		return array_map(

@@ -9,7 +9,7 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 129, FR-129-18: the hide-rejected setting (Pro), instance-wide (Q-129-22).
+ * Feature 129, FR-129-18: the hide-rejected setting, instance-wide (Q-129-22), on every edition (Q-129-28).
  */
 return new class() extends BaseConfigMigration {
 	public const CAT = 'Gallery';
@@ -26,7 +26,7 @@ return new class() extends BaseConfigMigration {
 				'details' => 'Applies to every album. Visitors are users who cannot see pick and reject in an album; curators (owner, editors, users with the cull right) still see rejects, dimmed, unless they are hidden from everyone.',
 				'is_expert' => false,
 				'is_secret' => false,
-				'level' => 2,
+				'level' => 0,
 				'order' => 10,
 			],
 		];

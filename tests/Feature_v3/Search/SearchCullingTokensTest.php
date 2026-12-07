@@ -105,13 +105,16 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 		self::assertSame([$this->photo1->id], array_column($response->json('photos'), 'id'));
 	}
 
-	public function testWithoutProTheTokenIsPlainText(): void
+	/**
+	 * Q-129-28: the tokens search the stored values on every edition.
+	 */
+	public function testWithoutProTheTokenStillSearches(): void
 	{
 		$this->resetPro();
 
-		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red'));
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red'));
 		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
-		$this->assertOk($response);
+		$this->assertUnprocessable($response);
 	}
 
 	/**

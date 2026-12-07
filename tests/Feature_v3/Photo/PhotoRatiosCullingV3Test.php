@@ -32,7 +32,8 @@ use Tests\Traits\RequirePro;
 /**
  * Feature 129, FR-129-01, FR-129-08, FR-129-15, FR-129-16, API-129-04,
  * S-129-11, S-129-17, T-129-18, T-129-22: the v3 ratio tier of a regular
- * album reads its own `photo_album` row; culling values for curators on Pro.
+ * album reads its own `photo_album` row; culling values for curators, on
+ * every edition (Q-129-28).
  */
 class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 {
@@ -73,9 +74,11 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 	{
 		$this->cullPhoto1();
 
+		// Q-129-28: without Pro the curator still reads the stored values.
 		$json = $this->ratios($this->userMayUpload1);
-		self::assertArrayNotHasKey('cull_statuses', $json);
-		self::assertSame(CullStatus::PICKED->value, (int) DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->value('cull_status'));
+		self::assertSame([CullStatus::PICKED->value], $this->valuesOf($json, 'cull_statuses'));
+		self::assertSame(['green'], $this->valuesOf($json, 'colour_labels'));
+		self::assertArrayNotHasKey('cull_statuses', $this->ratios($this->viewerWith([])));
 
 		$this->requirePro();
 		self::assertSame([CullStatus::PICKED->value], $this->valuesOf($this->ratios($this->userMayUpload1), 'cull_statuses'));

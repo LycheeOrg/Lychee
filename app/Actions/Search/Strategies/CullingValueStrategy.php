@@ -22,8 +22,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Handles `label:<colour>` and `cull:<status>` search tokens (Feature 129,
  * FR-129-17): photos with a `photo_album` row carrying that value in an album
- * whose culling values the viewer may see (and may access). Registered on Pro
- * only; elsewhere the parser keeps the token as plain text.
+ * whose culling values the viewer may see (and may access), on every edition
+ * (Q-129-28).
  */
 class CullingValueStrategy implements PhotoSearchTokenStrategy
 {

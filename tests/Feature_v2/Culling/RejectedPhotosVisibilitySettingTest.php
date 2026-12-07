@@ -31,7 +31,7 @@ use Tests\Traits\RequirePro;
 /**
  * Feature 129, FR-129-18, DO-129-06, API-129-09, S-129-21, T-129-24, T-129-40:
  * the hide-rejected setting is one instance config; albums carry no value of
- * their own (Q-129-22).
+ * their own (Q-129-22). It does not depend on the edition (Q-129-28).
  */
 class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 {
@@ -44,12 +44,12 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 		parent::tearDown();
 	}
 
-	public function testConfigIsAProSettingDefaultingToShown(): void
+	public function testConfigIsAnEveryEditionSettingDefaultingToShown(): void
 	{
 		$row = DB::table('configs')->where('key', '=', 'rejected_photos_visibility')->first();
 		self::assertNotNull($row);
 		self::assertSame('shown', $row->value);
-		self::assertSame(2, (int) $row->level);
+		self::assertSame(0, (int) $row->level);
 	}
 
 	public function testAlbumUpdateTakesNoHideRejectedValue(): void
@@ -72,13 +72,13 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 		$response->assertJsonMissingPath('resource.editable.rejected_photos_visibility_default');
 	}
 
-	public function testAlbumConfigSendsTheInstanceSettingOnPro(): void
+	public function testAlbumConfigSendsTheInstanceSettingOnEveryEdition(): void
 	{
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE->value);
 
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
-		$response->assertJsonPath('config.rejected_photos_visibility', 'shown');
+		$response->assertJsonPath('config.rejected_photos_visibility', 'hidden_from_everyone');
 
 		$this->requirePro();
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album1->id]);
@@ -88,11 +88,10 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 
 	/**
 	 * `num_photos` counts rejects (Q-129-22): a change of the setting only
-	 * flushes the photo listings.
+	 * flushes the photo listings. The admin changes it without Pro (Q-129-28).
 	 */
 	public function testInstanceChangeFlushesListingsAndRecomputesNoAlbum(): void
 	{
-		$this->requirePro();
 		Queue::fake([RecomputeAlbumStatsJob::class]);
 		Event::fake([PhotoListingCacheFlushRequested::class]);
 
@@ -103,6 +102,7 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 
 		Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
 		Event::assertDispatched(PhotoListingCacheFlushRequested::class);
+		self::assertSame('hidden_from_visitors', DB::table('configs')->where('key', '=', 'rejected_photos_visibility')->value('value'));
 	}
 
 	/**

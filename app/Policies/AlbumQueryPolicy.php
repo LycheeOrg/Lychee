@@ -25,7 +25,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\DB;
-use LycheeVerify\Contract\VerifyInterface;
 
 /**
  * Class AlbumQueryPolicy.
@@ -678,8 +677,8 @@ class AlbumQueryPolicy
 	 * Restricts a query to the albums whose culling values the user may see
 	 * (Feature 129, FR-129-17, NFR-129-06).
 	 *
-	 * SQL equivalent of {@link AlbumPolicy::canSeeCulling()} for regular albums:
-	 *  - only on a Pro instance;
+	 * SQL equivalent of {@link AlbumPolicy::canSeeCulling()} for regular albums,
+	 * on every edition (Q-129-28):
 	 *  - the user is an admin, or
 	 *  - the user owns the album (whatever `may_edit`), or
 	 *  - their own or a group's permission grants edit or cull, or
@@ -693,12 +692,6 @@ class AlbumQueryPolicy
 	 */
 	public function appendCullingCuratorCondition(AlbumBuilder|BaseBuilder $query, ?User $user, array $unlocked_album_ids, string $album_id_column = 'albums.id'): void
 	{
-		if (!app(VerifyInterface::class)->is_pro()) {
-			$query->whereRaw('1 = 0');
-
-			return;
-		}
-
 		if ($user?->may_administrate === true) {
 			return;
 		}

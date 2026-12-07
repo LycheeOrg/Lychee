@@ -81,7 +81,7 @@ class AlbumPhotoRows
 	}
 
 	/**
-	 * Whether the current user may read the album's culling values (Pro, curator).
+	 * Whether the current user may read the album's culling values (curator, every edition).
 	 */
 	public function isCurator(string $album_id): bool
 	{

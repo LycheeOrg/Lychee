@@ -102,12 +102,15 @@ class CullingCuratorConditionParityTest extends BaseApiWithDataTest
 		$this->assertParity($this->admin, expect_some: true);
 	}
 
-	public function testNonProSelectsNothing(): void
+	/**
+	 * Q-129-28: neither side checks the edition.
+	 */
+	public function testNonProSelectsTheSame(): void
 	{
 		$this->resetPro();
 
-		$this->assertParity($this->admin, expect_some: false);
-		$this->assertParity($this->userMayUpload1, expect_some: false);
+		$this->assertParity($this->admin, expect_some: true);
+		$this->assertParity($this->userMayUpload1, expect_some: true);
 	}
 
 	private function assertParity(?User $user, bool $expect_some): void

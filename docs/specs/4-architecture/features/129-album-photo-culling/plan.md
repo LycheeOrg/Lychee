@@ -8,13 +8,13 @@ _Last updated:_ 2026-12-06
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
 ## Vision & Success Criteria
-Highlighting a photo in one album never changes another album, and Pro instances get a Lightroom-style culling workflow (pick/reject, four colour labels, filters, search tokens, keys, hide rejected) with per-album rights.
+Highlighting a photo in one album never changes another album, and Pro instances get a Lightroom-style culling workflow (pick/reject, four colour labels, filters, search tokens, keys, hide rejected) with per-album rights. Only setting the values needs Pro: every edition reads, filters, searches and hides what is stored (Q-129-28).
 
 Success signals:
 - S-129-01 … 31 covered by green tests (backend) or Vitest/manual checks (frontend).
 - Album listings keep their query count (NFR-129-01, NFR-129-05); no N+1 in `PhotoResource` producers.
 - `photos.is_highlighted` matches "any `photo_album` row highlighted" after every write path (NFR-129-02).
-- Non-Pro instances behave as today for highlight and show no trace of culling (S-129-16, S-129-25).
+- Non-Pro instances behave as today for highlight and cannot set culling values; stored values keep their read effects (S-129-16, S-129-17, S-129-25).
 
 ## Scope Alignment
 - **In scope:** FR-129-01 … 20, NFR-129-01 … 06; v8 UI; v7 highlight toggle and rights source (FR-129-19, FR-129-20).
@@ -58,8 +58,8 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | FR-129-12 | `useCulling()`, `useColourLabelKeys()`, Dock, context menu, `Album.vue` keys, `canInteractPhoto` | `culling.test.ts`, `adaptPhotoTile.test.ts`, `PhotoPanel.test.ts` |
 | FR-129-13 | `photoFlags.ts`, `PhotoThumb.vue`, `PhotoThumbVirtual.vue` | `photoFlags.test.ts` |
 | FR-129-14 | MCP `SetPhotoHighlightedTool` (`album_id`), `CopyPhotosTool` (`from_id`) | `McpPhotoWriteToolsTest` |
-| FR-129-15 | `support:pro` routes, resources, `canCull`, v8 gates | `PhotoCullTest`, `PhotoColourLabelTest`, `PhotoRatiosCullingV3Test`, `SearchCullingTokensTest`, `CoverCullingTest`, Vitest gates |
-| FR-129-16 | values kept, gated on read | `PhotoRatiosCullingV3Test::testValuesSurviveLosingPro`, `photoFlags.test.ts` |
+| FR-129-15 | `support:pro` routes, `canCull`, v8 write gates (I28: reading ungated in `canSeeCulling`, `RejectedPhotosScope`, `AlbumConfig`, `SearchTokenParser`, `photoFlags.ts`, `PhotoThumbPanelControl.vue`) | `PhotoCullTest`, `PhotoColourLabelTest`, `CullingRightsTest`, `PhotoRatiosCullingV3Test`, `PhotoResourceCullingTest`, `SearchCullingTokensTest`, `RejectedPhotosVisibilityV3Test`, `CoverCullingTest`, Vitest gates |
+| FR-129-16 | values kept and read on every edition (I28) | `PhotoRatiosCullingV3Test::testValuesSurviveLosingPro`, `photoFlags.test.ts` |
 | FR-129-17 | `SearchModifier::LABEL`/`CULL`, `CullingValueStrategy` | `SearchCullingTokensTest` |
 | FR-129-18 | migration `100004`, `RejectedPhotosScope`, `AlbumConfig`, `SettingsController`, `PhotosState` (I22 removed migration `100005`, the album override and the drawer select) | `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `PhotosState.culling.test.ts`, `AlbumProperties.test.ts` |
 | FR-129-19 | shared `photoActions.toggleHighlight`, v7 Dock/thumb/list rights | `photoActions.test.ts` |
@@ -135,6 +135,10 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 23. **I23 – Integer cull status** (T-129-44 … T-129-48)
     - _Goal:_ Q-129-23 A: `photo_album.cull_status` tinyint not null default 0 (migration `100001` edited in place); `CullStatus` int-backed (`REJECTED = -1`, `UNFLAGGED = 0`, `PICKED = 1`); no `NULL` handling left (`RejectedPhotosScope`, `AlbumRowSql::excludeRejected`); `Photo::cull` requires `-1`/`0`/`1`; resources send integers; `cull:` tokens map words to values; v8 compares named constants (FR-129-02, FR-129-17, DO-129-01, DO-129-02, API-129-02).
     - _Steps:_ spec, ADR-129-01, open questions first; PHP tests (red); backend; `typescript:transform`, frontend and its tests; docs.
+24. **I24 … I27** – see tasks.md (Q-129-24 … 27).
+25. **I28 – Pro gates writing only** (T-129-69 … T-129-73)
+    - _Goal:_ Q-129-28 A: `AlbumPolicy::canSeeCulling` drops the edition check (and absorbs `isCurator`); `RejectedPhotosScope` hides on every edition; `AlbumConfig` sends the setting for every regular album; migration `100004` creates the config at level 0 and `ConfigIntegrity::PRO_FIELDS` loses it; `SearchTokenParser` always knows `label:`/`cull:`; v8 badges and filters show without Pro. Writing (`support:pro`, `canCull`, `grants_cull`, keys, Dock, context menu, keybindings help) unchanged (FR-129-08, 11, 13, 15 … 18).
+    - _Steps:_ spec, ADR-129-03, open questions first; PHP and Vitest edition tests (red); backend; frontend; docs.
 
 ## Scenario Tracking
 
@@ -206,3 +210,4 @@ The numbered items below record the first run; the dated notes above and below s
 - 2026-12-06 (after I22): owner asked why `appendCullingCuratorCondition` (per-row curator check, SQL twin of `canSeeCulling()`) and wanted the `COALESCE` gone; `RejectedPhotosScope` now keeps a row when `cull_status IS NULL OR <> rejected OR album_id IN (curated)`, no `whereNot`/`whereRaw`. No behaviour change, culling scope tests green.
 - 2026-12-06 (I23): owner proposed `cull_status` picked 1, default 0, rejected -1; logged Q-129-23, owner chose A (integer in the column, enum and API). Migration `100001` edited in place; the SQLite test DB's `photo_album.cull_status` rebuilt by hand (`DROP COLUMN` + `ADD COLUMN integer NOT NULL DEFAULT 0`, table empty) and the leftover `albums.rejected_photos_visibility` column and `100005` migrations row dropped, so it matches a fresh migrate. `CullFilter` became the enum type; the filter words stay in the UI labels only.
 - 2026-12-06 (translations): owner asked for the translations. The 32 strings Feature 129 added were English copies in every locale; translated by key path into the 23 locales, reusing each locale's existing terms (highlight, grants, visibility). The French `all_settings` pair, inserted swapped (fr lists `details` before `documentation`), is fixed by the same key-path replacement. English `rejected_photos_visibility` label and description rewritten for the instance-only setting (no "Default" album entry since I22). `LangTest`, `ConfigTranslationKeysTest` 10/10.
+- 2026-12-07 (I28): fixing CI (`RequestContractsTest`, `ConfigIntegrityTest`), the owner stated that the visibility of rejects is not Pro dependent, only applying cull status and colour labels. Logged Q-129-28 as resolved A (supersedes Q-129-14). The owner had already removed the edition check from `AlbumQueryPolicy::appendCullingCuratorCondition` in the working tree, which turned `CullingCuratorConditionParityTest::testNonProSelectsNothing` red; the parity holds again once `canSeeCulling` drops it too.

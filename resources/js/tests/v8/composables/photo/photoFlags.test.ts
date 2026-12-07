@@ -37,9 +37,9 @@ describe("thumbnail culling badges (Feature 129, FR-129-13)", () => {
 		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual([null, false, false]);
 	});
 
-	it("shows nothing without Pro, though values are stored (FR-129-16)", () => {
+	it("shows the stored values without Pro too (FR-129-16, Q-129-28)", () => {
 		useLycheeStateStore().is_pro_enabled = false;
 		const flags = flagsOf({ colour_label: "blue", cull_status: CullStatus.REJECTED });
-		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual([null, false, false]);
+		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual(["blue", false, true]);
 	});
 });

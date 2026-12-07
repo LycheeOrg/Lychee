@@ -859,7 +859,7 @@ class AlbumPolicy extends BasePolicy
 			return null;
 		}
 
-		// Feature 129: these hold for regular albums only (and culling on Pro
+		// Feature 129: these hold for regular albums only (and cull on Pro
 		// only), admins included, so they decide for admins themselves.
 		if (in_array($ability, [self::CAN_HIGHLIGHT, self::CAN_CULL, self::CAN_SEE_CULLING], true)) {
 			return null;
@@ -1001,7 +1001,8 @@ class AlbumPolicy extends BasePolicy
 	 * Whether the user is a curator of the album: reads its cull statuses and
 	 * colour labels and is not a visitor for hiding rejects (Feature 129,
 	 * FR-129-08, Q-129-20 A): admin, the owner whatever `may_edit`, `grants_edit`
-	 * or `grants_cull`. `grants_highlight` alone does not count. Pro only.
+	 * or `grants_cull`. `grants_highlight` alone does not count. Every edition:
+	 * only setting the values needs Pro (FR-129-15, Q-129-28).
 	 *
 	 * @param User|null          $user
 	 * @param AbstractAlbum|null $album
@@ -1009,21 +1010,6 @@ class AlbumPolicy extends BasePolicy
 	 * @return bool
 	 */
 	public function canSeeCulling(?User $user, ?AbstractAlbum $album): bool
-	{
-		return $this->isPro() && $this->isCurator($user, $album);
-	}
-
-	/**
-	 * The curator rule of {@see self::canSeeCulling()} without the edition
-	 * check: linking photos carries culling values for curators of the source
-	 * album on every edition (Feature 129, FR-129-10, FR-129-16, Q-129-21 B).
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
-	 */
-	public function isCurator(?User $user, ?AbstractAlbum $album): bool
 	{
 		if (!$album instanceof Album) {
 			return false;

@@ -123,12 +123,16 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		}
 	}
 
-	public function testWithoutProNothingIsHidden(): void
+	/**
+	 * Q-129-28: hiding does not depend on the edition.
+	 */
+	public function testWithoutProRejectsAreStillHidden(): void
 	{
 		$this->setMode('hidden_from_visitors');
 		$this->resetPro();
 
-		self::assertContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertNotContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertContains($this->photo1->id, $this->ratioIds($this->userMayUpload1, $this->album1));
 		new RecomputeAlbumStatsJob($this->album1->id, false)->handle();
 		self::assertSame(2, (int) DB::table('albums')->where('id', '=', $this->album1->id)->value('num_photos'));
 	}

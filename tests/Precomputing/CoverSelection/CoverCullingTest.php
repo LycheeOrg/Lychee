@@ -35,7 +35,7 @@ use Tests\Traits\RequirePro;
 /**
  * Feature 129, FR-129-05, FR-129-15, S-129-07, S-129-08, S-129-20, S-129-25,
  * T-129-17, T-129-23: covers and highlight sorting read the album's own row;
- * on Pro the automatic cover skips rejected photos.
+ * the automatic cover skips rejected photos on every edition (Q-129-26).
  */
 class CoverCullingTest extends BasePrecomputingTest
 {

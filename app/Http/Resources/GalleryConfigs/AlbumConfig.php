@@ -62,7 +62,7 @@ class AlbumConfig extends Data
 
 		$this->is_base_album = $album instanceof BaseAlbum;
 		$this->is_model_album = $album instanceof Album;
-		if ($album instanceof Album && request()->verify()->is_pro()) {
+		if ($album instanceof Album) {
 			$this->rejected_photos_visibility = $config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
 		}
 		$this->is_breadcrumb_enabled = $this->is_model_album && $config_manager->getValueAsBool('breadcrumb_enabled');
