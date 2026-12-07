@@ -452,7 +452,24 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - the T-129-75 classes, `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `make phpstan`, `php8.4 vendor/bin/phpstan`
 
 - [x] T-129-77 – Docs: tasks notes.  
-  _Notes:_ I29 verification: `PhotoResourceCullingTest` 9/9 and `PhotoRotateTest` 5/5 (green before and after the refactor, as characterization tests should be); `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `CullingLinkingTest`, `PhotoRatiosCullingV3Test`, `AlbumSearchTest`, `SearchSortingTest`, `MapTest`, `Photo360EditTest`, `PhotoEditTest`, `PhotoKeysWriteTest`, `PhotoTitleSyncTest`, `TitleSplitIntegrityTest` green (`TIMEZONE=UTC` for the edit classes); `make phpstan` and `php8.4 vendor/bin/phpstan` clean. `ResultsResource::fromData()` does not prime `AlbumPhotoRows`, so album-scoped search reads one row per photo (unchanged by I29, follow-up).
+  _Notes:_ I29 verification: `PhotoResourceCullingTest` 9/9 and `PhotoRotateTest` 5/5 (green before and after the refactor, as characterization tests should be); `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `CullingLinkingTest`, `PhotoRatiosCullingV3Test`, `AlbumSearchTest`, `SearchSortingTest`, `MapTest`, `Photo360EditTest`, `PhotoEditTest`, `PhotoKeysWriteTest`, `PhotoTitleSyncTest`, `TitleSplitIntegrityTest` green (`TIMEZONE=UTC` for the edit classes); `make phpstan` and `php8.4 vendor/bin/phpstan` clean. `ResultsResource::fromData()` did not prime `AlbumPhotoRows`, so album-scoped search read one row per photo (fixed by I30).
+
+### I30 – Producers pass the album row (Q-129-30)
+- [x] T-129-78 – Spec API-129-10, Q-129-30, knowledge map, plan.  
+  _Intent:_ Fold Q-129-30 A into the spec and resolve it.
+
+- [x] T-129-79 – Test (NFR-129-05).  
+  _Intent:_ `CullingQueryCostTest`: one album-scoped search reads the album rows of its 13 photos in one query.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingQueryCostTest` (red before T-129-80)
+
+- [x] T-129-80 – Backend (API-129-10).  
+  _Intent:_ `PhotoResource` takes `album_row`; `AlbumRowValues::of()` takes a nullable album id and returns no rows for null or a smart album; `toPhotoResources()` and `ResultsResource::fromData()` read the batch, `PhotoController::update`/`rotate` and `FrameController::random` one row; `app/Services/AlbumPhotoRows.php` and its `scoped` registration deleted (owner approved 2026-12-07).  
+  _Verification commands:_  
+  - `CullingQueryCostTest`, `PhotoResourceCullingTest`, `PhotoRotateTest`, `CullingLinkingTest`, the I29 classes, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-81 – Docs: tasks notes.  
+  _Notes:_ I30 verification: `CullingQueryCostTest` 3/3 (the search case red before: 13 row reads for 13 photos, cold; a warm request hid them, since the test app kept the request-scoped `AlbumPhotoRows`); `PhotoResourceCullingTest`, `PhotoRotateTest`, `CullingLinkingTest`, `PhotoHighlightPerAlbumTest`, `PhotoRatiosCullingV3Test`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `AlbumSearchTest`, `MapTest`, `SearchCullingTokensTest`, `AggregateAuthorizationTest`, `AlbumMatchingAlbumsTest`, `AlbumMergeGrantTest`, `AlbumMergeTest`, `AlbumRecursiveNsfwTest`, `DownloadTest`, `EditRightTest`, `PhotoEditTest`, `TimelineAlbumTest` green (`TIMEZONE=UTC`); `make phpstan` and `php8.4 vendor/bin/phpstan` clean. Seen, not Feature 129: album-scoped v2 search loads one album per result photo with its permissions, owner, groups and statistics (`SortingDecorator::paginate` → `HasAlbumThumb`), about five queries per photo.
 
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

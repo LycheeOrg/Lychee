@@ -66,6 +66,7 @@ use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
 use App\Repositories\ConfigManager;
+use App\Services\AlbumRowValues;
 use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use App\Services\Telemetry\TraceService;
@@ -225,7 +226,7 @@ class PhotoController extends Controller
 	/**
 	 * Update the info of a picture.
 	 */
-	public function update(EditPhotoRequest $request): PhotoResource
+	public function update(EditPhotoRequest $request, AlbumRowValues $row_values): PhotoResource
 	{
 		$photo = $request->photo;
 
@@ -286,6 +287,7 @@ class PhotoController extends Controller
 			photo: $photo,
 			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			album_row: $row_values->of([$photo->id], $request->from_album?->id)[$photo->id] ?? null,
 			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
 	}
@@ -365,7 +367,7 @@ class PhotoController extends Controller
 	/**
 	 * Given a photoID and a direction (+1: 90° clockwise, -1: 90° counterclockwise) rotate an image.
 	 */
-	public function rotate(RotatePhotoRequest $request): PhotoResource
+	public function rotate(RotatePhotoRequest $request, AlbumRowValues $row_values): PhotoResource
 	{
 		if (!$request->configs()->getValueAsBool('editor_enabled')) {
 			throw new ConfigurationException('support for rotation disabled by configuration');
@@ -377,6 +379,7 @@ class PhotoController extends Controller
 			photo: $photo,
 			album_id: $request->from_album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			album_row: $row_values->of([$photo->id], $request->from_album?->id)[$photo->id] ?? null,
 			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
 	}

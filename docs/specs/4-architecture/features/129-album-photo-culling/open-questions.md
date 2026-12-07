@@ -35,6 +35,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-27~~ | 129 | Medium | Automatic cover of X: each `photo_album` row of X and its descendants decides on its own, no subquery (A); X's own row wins for photos in X (B) | Resolved (A, owner 2026-12-07, spec FR-129-05, ADR-129-01) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-28~~ | 129 | High | What Pro gates: only writing cull statuses and colour labels (`Photo::cull`, `Photo::colourLabel`, `can_cull`, `grants_cull`, the culling keys, buttons and menu entries), reading and hiding on every edition (A); every culling part, reading included, as Q-129-14 B (B) | Resolved (A, owner 2026-12-07, spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15 … 18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10, ADR-129-03; supersedes Q-129-14) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-29~~ | 129 | Medium | Where `PhotoResource` learns whether to send culling values: `AlbumPhotoRows` hands out rows already blanked for non-curators (A); each producer passes a flag computed from the album it holds (B); `PhotoResource` drops the culling fields, v8 reads them from the v3 ratio tier only (C) | Resolved (B, owner 2026-12-07, spec API-129-10) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-30~~ | 129 | Medium | `PhotoResource` fetches its album row through `resolve(AlbumPhotoRows::class)`: producers pass the row in (A); producers select the row columns in their photo query (B); keep the lookup (C) | Resolved (A, owner 2026-12-07, spec API-129-10) | 2026-12-07 | 2026-12-07 |
 
 ## Question Details
 
@@ -530,3 +531,23 @@ Owner selected A on 2026-12-07 ("the visibility of the rejection etc. is not dep
 - Cons: v8 loses badges and filters while a tag or person filter is active; edit and rotate responses no longer carry the values, so the front end must keep its own when it merges them; API-129-10 changes.
 
 Owner selected B on 2026-12-07. Normative outcome: spec API-129-10. `PhotoResource` takes `shows_culling` (default false, so a producer that omits it sends no culling values); `AlbumPhotoRows` only reads rows.
+
+### ~~Q-129-30~~ — Who fetches the album row of a `PhotoResource`
+
+**Context.** `PhotoResource::__construct()` calls `resolve(AlbumPhotoRows::class)->row($photo->id, $album_id)` for `is_highlighted`, `cull_status` and `colour_label` (FR-129-01, FR-129-09, API-129-10). Batch producers must call `prime()` first or the resource reads one row per photo: album-scoped search (`ResultsResource::fromData`) does not. The v3 ratio tier reads the same values from the `photo_album` join its query already has (NFR-129-01); the v2 album listing joins `photo_album` but selects `photos.*` only. The owner questions why a resource fetches data.
+
+**Option A (recommended): producers pass the row in.**
+- Idea: `PhotoResource` takes the row (a small readonly DTO, or null) instead of looking it up; batch producers read the rows of the batch once (`AlbumPhotoRows` returns a map, no request-scoped cache) and pass each photo's row; single producers (`PATCH Photo`, `Photo::rotate`, `Photo::random`) read one row. Together with `shows_culling` (Q-129-29), the resource only maps what it is given.
+- Pros: no data access in the resource; the dependency is visible at every producer; a batch producer cannot forget to prime (album-scoped search gets its one query).
+- Cons: every producer with a regular album changes again (the same seven as Q-129-29), plus the batch traits.
+
+**Option B: producers select the row columns in their photo query.**
+- Idea: queries that join `photo_album` for the album add `photo_album.is_highlighted`, `cull_status` and `colour_label` under aliases, as the v3 tier does; `PhotoResource` reads them off the model.
+- Pros: no extra query for the listings that already join.
+- Cons: single producers load the photo by id without the join and would need one; untyped aliased attributes on `Photo`; each query must remember the select.
+
+**Option C: keep the lookup.**
+- Pros: nothing changes.
+- Cons: a resource doing data access; priming stays an unenforced convention.
+
+Owner selected A on 2026-12-07. Normative outcome: spec API-129-10. `AlbumRowValues::of()` already read the same rows for linking, so it is the one reader: `app/Services/AlbumPhotoRows.php` and its `scoped` registration are deleted (owner approved 2026-12-07); `PhotoResource` takes the row as an argument.

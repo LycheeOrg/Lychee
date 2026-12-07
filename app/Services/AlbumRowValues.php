@@ -13,6 +13,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\CullStatus;
+use App\Enum\SmartAlbumType;
 use App\Models\Album;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Gate;
  * value, then to the default.
  *
  * @phpstan-type RowValues array{is_highlighted?:bool,cull_status?:int,colour_label?:string|null}
+ * @phpstan-type Row array{is_highlighted:bool,cull_status:int,colour_label:string|null}
  */
 class AlbumRowValues
 {
@@ -45,16 +47,22 @@ class AlbumRowValues
 	}
 
 	/**
-	 * Every value of the photos' rows in the album.
+	 * Every value of the photos' rows in the album, one query per chunk; none
+	 * without an album or for a smart album, which has no rows. Also what
+	 * `PhotoResource` producers pass in (API-129-10, Q-129-30).
 	 *
 	 * @param string[] $photo_ids
 	 *
-	 * @return array<string,RowValues>
+	 * @return array<string,Row>
 	 */
-	public function of(array $photo_ids, string $album_id): array
+	public function of(array $photo_ids, ?string $album_id): array
 	{
+		if ($album_id === null || SmartAlbumType::tryFrom($album_id) !== null) {
+			return [];
+		}
+
 		$values = [];
-		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
+		foreach (array_chunk(array_values(array_unique($photo_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			$rows = DB::table(PA::PHOTO_ALBUM)
 				->select([PA::PHOTO_ID, PA::IS_HIGHLIGHTED, PA::CULL_STATUS, PA::COLOUR_LABEL])
 				->where(PA::ALBUM_ID, '=', $album_id)

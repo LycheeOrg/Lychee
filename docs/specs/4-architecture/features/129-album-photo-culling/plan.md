@@ -51,7 +51,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | FR-129-05 | `SortingDecorator::orderAlbumPhotosBy()`, `Thumb::createFromQueryable()`, `RecomputeAlbumStatsJob` | `CoverCullingTest`, cover tests, `PhotoCullTest` |
 | FR-129-06 | `BucketKeyWriter` from the row highlight (`SetHighlighted`, `MoveOrDuplicate`, `Merge`, `SetParent`) | `PhotoSortingBucketDispatchTest`, `RecomputePhotoBucketsJobTest`, `RecomputeAllPhotoBucketsJobTest`, `PhotoHighlightPerAlbumTest` |
 | FR-129-07 | migration `100002`, `AlbumPolicy` abilities, sharing and protection-policy requests, `AlbumRightsResource`, v8 `highlightCullGrants.ts` and dialogs | `CullingRightsTest`, `CullingGrantsSharingTest`, `SetAlbumProtectionPolicyRequestTest`, `highlightCullGrants.test.ts` |
-| FR-129-08 | `AlbumPolicy::CAN_SEE_CULLING`, `AlbumPhotoRows`, `PhotoResource` and its producers (`shows_culling`, I29), `QueryPhotoRatios` | `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest` |
+| FR-129-08 | `AlbumPolicy::CAN_SEE_CULLING`, `AlbumRowValues::of()`, `PhotoResource` and its producers (`shows_culling` I29, rows passed in I30), `QueryPhotoRatios` | `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest` |
 | FR-129-09 | `PhotoHighlightSync` in every `photo_album` writer | `PhotoHighlightSyncTest`, `CullingLinkingTest`, `UploadAlbumHydrationTest` |
 | FR-129-10 | `AlbumRowValues`, `MoveOrDuplicate`, `Merge`, `CopyPhotosRequest` `from_id` | `CullingLinkingTest` |
 | FR-129-11 | `PhotosState` filters, `PhotoThumbPanelControl.vue` | `PhotosState.culling.test.ts`, `PhotoThumbPanelControl.test.ts` |
@@ -68,7 +68,7 @@ Run after the last task: map FR-129-01 … 20 and NFR-129-01 … 06 to classes a
 | NFR-129-02 | `PhotoHighlightSync`, `AlbumRowValues` | `PhotoHighlightSyncTest`, `CullingLinkingTest` |
 | NFR-129-03 | chunked, reversible migrations | SQLite up/down done; large MySQL copy pending |
 | NFR-129-04 | `PhotoCullingChanged`, `PhotoHighlightToggled`, `ManagedCachePhotoListingInvalidator` | `PhotoHighlightPerAlbumTest`, `PhotoCullTest`, `PhotoHighlightSyncTest` |
-| NFR-129-05 | `AlbumPhotoRows::prime()`, rights with the album rights | `CullingQueryCostTest` |
+| NFR-129-05 | `AlbumRowValues::of()` once per batch (I30), rights with the album rights | `CullingQueryCostTest` |
 | NFR-129-06 | `AlbumQueryPolicy::appendCullingCuratorCondition()` | `CullingCuratorConditionParityTest`, `SearchCullingTokensTest` |
 
 Divergences found and fixed during the gate (all low impact): no test pinned NFR-129-01, NFR-129-05, FR-129-13 or FR-129-19, so `testListingReadsThePhotoAlbumRowItAlreadyJoins`, `CullingQueryCostTest`, `photoFlags.test.ts` and the `toggleHighlight` cases were added; the knowledge map still said `PhotoController::highlight()` dispatched `RecomputePhotoBucketsJob`; tasks.md named `CullingVisibilityConditionParityTest` for the class `CullingCuratorConditionParityTest`. Added during I19: `EditableBaseAlbumResource.rejected_photos_visibility_default` (spec FR-129-18, DO-129-06). Reruns: feature classes 131 passed, touched classes 124 passed, related classes 251 passed (1 skipped: `SharedFixturesLifecycleTest` dependency outside the filter), new classes green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp check --fix` on changed paths, `vp run typecheck` and the full `vp test` green.
@@ -142,6 +142,9 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 26. **I29 – Producers decide culling visibility** (T-129-74 … T-129-77)
     - _Goal:_ Q-129-29 B: `PhotoResource` takes `shows_culling` (default false); `AlbumPhotoRows` loses `isCurator`; the v2 album listing, album map, Flow, album-scoped search, `PATCH Photo`, `Photo::rotate` and `Photo::random` set it from `CAN_SEE_CULLING` on the album they hold (API-129-10). No behaviour change.
     - _Steps:_ open questions and spec first; a curator test per producer (they pass before and pin the refactor); refactor; docs.
+27. **I30 – Producers pass the album row** (T-129-78 … T-129-81)
+    - _Goal:_ Q-129-30 A: `PhotoResource` takes the album row instead of resolving it; `AlbumRowValues::of()` (null or smart album id → no rows) is the one reader; `app/Services/AlbumPhotoRows.php` and its `scoped` registration go (owner approved); `HasPrepPhotoCollection::toPhotoResources()` and `ResultsResource::fromData()` read the batch once, `PATCH Photo`, `Photo::rotate` and `Photo::random` one row (API-129-10, NFR-129-05).
+    - _Steps:_ open questions and spec first; query-cost test for album-scoped search (red); refactor; docs.
 
 ## Scenario Tracking
 
@@ -215,3 +218,4 @@ The numbered items below record the first run; the dated notes above and below s
 - 2026-12-06 (translations): owner asked for the translations. The 32 strings Feature 129 added were English copies in every locale; translated by key path into the 23 locales, reusing each locale's existing terms (highlight, grants, visibility). The French `all_settings` pair, inserted swapped (fr lists `details` before `documentation`), is fixed by the same key-path replacement. English `rejected_photos_visibility` label and description rewritten for the instance-only setting (no "Default" album entry since I22). `LangTest`, `ConfigTranslationKeysTest` 10/10.
 - 2026-12-07 (I28): fixing CI (`RequestContractsTest`, `ConfigIntegrityTest`), the owner stated that the visibility of rejects is not Pro dependent, only applying cull status and colour labels. Logged Q-129-28 as resolved A (supersedes Q-129-14). The owner had already removed the edition check from `AlbumQueryPolicy::appendCullingCuratorCondition` in the working tree, which turned `CullingCuratorConditionParityTest::testNonProSelectsNothing` red; the parity holds again once `canSeeCulling` drops it too.
 - 2026-12-07 (I29): the owner asked what `AlbumPhotoRows::isCurator` was for (the per-request cached `CAN_SEE_CULLING` check `PhotoResource` ran per album id) and found it too complex inside `PhotoResource`. Logged Q-129-29 (rows blanked by `AlbumPhotoRows` A, flag from each producer B, no culling fields C); the owner chose B.
+- 2026-12-07 (I30): the owner asked why `PhotoResource` fetched its album row (`resolve(AlbumPhotoRows::class)->row()`). Logged Q-129-30 (producers pass the row A, query selects B, keep C); the owner chose A and approved deleting `app/Services/AlbumPhotoRows.php`, a duplicate of `AlbumRowValues::of()` once its cache is gone.

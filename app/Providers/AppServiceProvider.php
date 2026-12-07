@@ -28,7 +28,6 @@ use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Policies\SettingsPolicy;
 use App\Repositories\ConfigManager;
-use App\Services\AlbumPhotoRows;
 use App\Services\Cache\TransactionSafeDatabaseStore;
 use App\Services\MoneyService;
 use App\Services\OwnedPhotoCheck;
@@ -205,7 +204,6 @@ class AppServiceProvider extends ServiceProvider
 		$this->app->scoped(OwnedPhotoCheck::class);
 		// Per-request decisions on album covers (Feature 121, FR-121-08 C2).
 		$this->app->scoped(ThumbProtection::class);
-		$this->app->scoped(AlbumPhotoRows::class);
 	}
 
 	/**

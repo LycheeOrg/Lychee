@@ -79,13 +79,33 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * Q-129-30: album-scoped search reads the album rows of its page in one
+	 * query. Cold on purpose: no earlier request may have read them.
+	 */
+	public function testAlbumScopedSearchReadsTheAlbumRowsOnce(): void
+	{
+		$album = $this->culledAlbum(13);
+		$this->actingAs($this->userMayUpload1);
+
+		DB::flushQueryLog();
+		DB::enableQueryLog();
+		$this->searchIn($album);
+		$log = DB::getQueryLog();
+		DB::flushQueryLog();
+		DB::disableQueryLog();
+
+		$row_reads = array_filter($log, fn (array $q) => preg_match('/from [`"]photo_album[`"] where/', strtolower((string) $q['query'])) === 1);
+		self::assertCount(1, $row_reads);
+	}
+
+	/**
 	 * An album of the owner whose photos all carry culling values, shared
 	 * with `$culler` through `grants_cull` when given.
 	 */
 	private function culledAlbum(int $count, ?User $culler = null): Album
 	{
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
-		Photo::factory()->count($count)->owned_by($this->userMayUpload1)->in($album)->create();
+		Photo::factory()->count($count)->owned_by($this->userMayUpload1)->with_title('culled')->in($album)->create();
 		DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::PICKED->value, 'colour_label' => 'red', 'is_highlighted' => true]);
 		if ($culler !== null) {
 			AccessPermission::factory()->for_user($culler)->for_album($album)->visible()->grants_full_photo()->create(['grants_cull' => true]);
@@ -97,6 +117,13 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 	private function photosOf(Album $album): void
 	{
 		$response = $this->getJsonWithData('Album::photos', ['album_id' => $album->id]);
+		$this->assertOk($response);
+		self::assertSame(CullStatus::PICKED->value, $response->json('photos.0.cull_status'));
+	}
+
+	private function searchIn(Album $album): void
+	{
+		$response = $this->getJsonWithData('Search', ['album_id' => $album->id, 'terms' => base64_encode('culled')]);
 		$this->assertOk($response);
 		self::assertSame(CullStatus::PICKED->value, $response->json('photos.0.cull_status'));
 	}
