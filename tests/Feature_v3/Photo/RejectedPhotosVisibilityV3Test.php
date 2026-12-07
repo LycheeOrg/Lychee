@@ -26,16 +26,20 @@ use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
  * Feature 129, FR-129-18, ADR-129-03, S-129-21, S-129-24, S-129-25, S-129-27,
- * T-129-26, T-129-40: rejected photos hidden from visitors in their album.
+ * S-129-33, T-129-26, T-129-40: rejected photos hidden in their album.
  *
  * The instance setting hides rejects (Q-129-22); photo1 is rejected in album1
- * and also sits, not rejected, in album Y. The viewer sees album1 and Y.
+ * and also sits, not rejected, in album Y. Both albums are public, and the
+ * logged-in viewer may access both without editing them. Visitors are guests
+ * (Q-129-33); `hidden_from_everyone` also hides the rejects from whoever does
+ * not receive the culling values (`culling_visibility`, default `editor`).
  */
 class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 {
@@ -51,46 +55,61 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		$this->viewer = User::factory()->create();
 		$this->y = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$this->photo1->albums()->attach($this->y->id);
-		AccessPermission::factory()->for_user($this->viewer)->for_album($this->album1)->visible()->create();
-		AccessPermission::factory()->for_user($this->viewer)->for_album($this->y)->visible()->create();
+		foreach ([$this->album1, $this->y] as $album) {
+			AccessPermission::factory()->public()->visible()->for_album($album)->create();
+			AccessPermission::factory()->for_user($this->viewer)->for_album($album)->visible()->create();
+		}
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->update(['cull_status' => CullStatus::REJECTED->value]);
 	}
 
 	public function tearDown(): void
 	{
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);
+		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();
 	}
 
-	public function testVisitorDoesNotGetTheRejectInItsAlbum(): void
+	public function testGuestDoesNotGetTheRejectInItsAlbum(): void
 	{
 		$this->setMode('hidden_from_visitors');
 
-		self::assertNotContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
-		self::assertContains($this->photo1b->id, $this->ratioIds($this->viewer, $this->album1));
-		self::assertNotContains($this->photo1->id, $this->v2Ids($this->viewer, $this->album1));
-		self::assertSame(1, array_sum($this->bucketCounts($this->viewer, $this->album1)));
+		self::assertNotContains($this->photo1->id, $this->ratioIds(null, $this->album1));
+		self::assertContains($this->photo1b->id, $this->ratioIds(null, $this->album1));
+		self::assertNotContains($this->photo1->id, $this->v2Ids(null, $this->album1));
+		self::assertSame(1, array_sum($this->bucketCounts(null, $this->album1)));
+	}
+
+	/**
+	 * Q-129-33: visitors are guests, whatever the logged-in user's rights.
+	 */
+	public function testLoggedInViewerGetsTheRejectWhenHiddenFromVisitors(): void
+	{
+		$this->setMode('hidden_from_visitors');
+
+		self::assertContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertContains($this->photo1->id, $this->v2Ids($this->viewer, $this->album1));
 	}
 
 	public function testDirectRequestForTheRejectDoesNotReturnIt(): void
 	{
 		$this->setMode('hidden_from_visitors');
 
-		$response = $this->actingAs($this->viewer)->getJsonV3("Albums/{$this->album1->id}/Photos", ['photo_ids' => [$this->photo1->id]]);
+		Auth::logout();
+		$response = $this->getJsonV3("Albums/{$this->album1->id}/Photos", ['photo_ids' => [$this->photo1->id]]);
 		$this->assertOk($response);
 		self::assertSame([], $response->json('ids'));
 	}
 
-	public function testVisitorStillSeesThePhotoElsewhere(): void
+	public function testGuestStillSeesThePhotoElsewhere(): void
 	{
 		$this->setMode('hidden_from_visitors');
 
-		self::assertContains($this->photo1->id, $this->ratioIds($this->viewer, $this->y));
-		self::assertContains($this->photo1->id, $this->v2Ids($this->viewer, $this->y));
+		self::assertContains($this->photo1->id, $this->ratioIds(null, $this->y));
+		self::assertContains($this->photo1->id, $this->v2Ids(null, $this->y));
 	}
 
-	public function testCuratorGetsTheRejectInBothModes(): void
+	public function testEditorGetsTheRejectInBothModes(): void
 	{
 		foreach (['hidden_from_visitors', 'hidden_from_everyone'] as $mode) {
 			$this->setMode($mode);
@@ -98,17 +117,26 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		}
 	}
 
-	public function testHiddenFromEveryoneHidesFromVisitorsToo(): void
+	/**
+	 * The browser can only hide a reject it can identify: whoever does not
+	 * receive the culling values does not get the reject.
+	 */
+	public function testHiddenFromEveryoneHidesFromWhoeverDoesNotReceiveTheValues(): void
 	{
 		$this->setMode('hidden_from_everyone');
 
+		self::assertNotContains($this->photo1->id, $this->ratioIds(null, $this->album1));
 		self::assertNotContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+
+		Configs::set('culling_visibility', 'authenticated');
+		self::assertContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertNotContains($this->photo1->id, $this->ratioIds(null, $this->album1));
 	}
 
 	public function testShownShowsEverything(): void
 	{
 		$this->setMode('shown');
-		self::assertContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertContains($this->photo1->id, $this->ratioIds(null, $this->album1));
 	}
 
 	/**
@@ -131,7 +159,7 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		$this->setMode('hidden_from_visitors');
 		$this->resetPro();
 
-		self::assertNotContains($this->photo1->id, $this->ratioIds($this->viewer, $this->album1));
+		self::assertNotContains($this->photo1->id, $this->ratioIds(null, $this->album1));
 		self::assertContains($this->photo1->id, $this->ratioIds($this->userMayUpload1, $this->album1));
 		new RecomputeAlbumStatsJob($this->album1->id, false)->handle();
 		self::assertSame(2, (int) DB::table('albums')->where('id', '=', $this->album1->id)->value('num_photos'));
@@ -142,12 +170,23 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		Configs::set('rejected_photos_visibility', $mode);
 	}
 
+	private function as(?User $user): void
+	{
+		if ($user === null) {
+			Auth::logout();
+
+			return;
+		}
+		$this->actingAs($user);
+	}
+
 	/**
 	 * @return string[]
 	 */
-	private function ratioIds(User $user, Album $album): array
+	private function ratioIds(?User $user, Album $album): array
 	{
-		$response = $this->actingAs($user)->getJsonV3("Albums/{$album->id}/Photos");
+		$this->as($user);
+		$response = $this->getJsonV3("Albums/{$album->id}/Photos");
 		$this->assertOk($response);
 
 		return $response->json('ids');
@@ -156,9 +195,10 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 	/**
 	 * @return string[]
 	 */
-	private function v2Ids(User $user, Album|string $album): array
+	private function v2Ids(?User $user, Album|string $album): array
 	{
-		$response = $this->actingAs($user)->getJsonWithData('Album::photos', ['album_id' => is_string($album) ? $album : $album->id]);
+		$this->as($user);
+		$response = $this->getJsonWithData('Album::photos', ['album_id' => is_string($album) ? $album : $album->id]);
 		$this->assertOk($response);
 
 		return array_column($response->json('photos'), 'id');
@@ -167,9 +207,10 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 	/**
 	 * @return int[]
 	 */
-	private function bucketCounts(User $user, Album $album): array
+	private function bucketCounts(?User $user, Album $album): array
 	{
-		$response = $this->actingAs($user)->getJsonV3("Albums/{$album->id}/Photos/buckets");
+		$this->as($user);
+		$response = $this->getJsonV3("Albums/{$album->id}/Photos/buckets");
 		$this->assertOk($response);
 
 		return $response->json('counts');

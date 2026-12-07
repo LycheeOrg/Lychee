@@ -36,6 +36,10 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-28~~ | 129 | High | What Pro gates: only writing cull statuses and colour labels (`Photo::cull`, `Photo::colourLabel`, `can_cull`, `grants_cull`, the culling keys, buttons and menu entries), reading and hiding on every edition (A); every culling part, reading included, as Q-129-14 B (B) | Resolved (A, owner 2026-12-07, spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15 … 18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10, ADR-129-03; supersedes Q-129-14) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-29~~ | 129 | Medium | Where `PhotoResource` learns whether to send culling values: `AlbumPhotoRows` hands out rows already blanked for non-curators (A); each producer passes a flag computed from the album it holds (B); `PhotoResource` drops the culling fields, v8 reads them from the v3 ratio tier only (C) | Resolved (B, owner 2026-12-07, spec API-129-10) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-30~~ | 129 | Medium | `PhotoResource` fetches its album row through `resolve(AlbumPhotoRows::class)`: producers pass the row in (A); producers select the row columns in their photo query (B); keep the lookup (C) | Resolved (A, owner 2026-12-07, spec API-129-10) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-31~~ | 129 | Medium | `label:`/`cull:` search: filter the `photo_album` row the search query already joins (A); keep a correlated `EXISTS` over every row of the photo (B); tokens only in album-scoped search, on the origin album's rows, curator checked once in PHP (C) | Resolved (A, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-32~~ | 129 | High | Who receives cull statuses and colour labels, decided by one instance setting only (owner 2026-12-07): `anonymous` / `authenticated` levels (A); the former `photos_star_visibility` levels, `editor` included (B); everyone who sees the photo, a boolean only switches the badges (C) | Resolved (B, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-33~~ | 129 | High | Who is a visitor for hiding rejects once Q-129-32 drops curators: whoever the setting does not show culling values to (A); keep the curator rule for hiding only (B) | Resolved (owner 2026-12-07: visitors are guests, culling rights do not matter) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-34~~ | 129 | High | "Anything culling related is Pro" (owner 2026-12-07) after Q-129-28 A (reading on every edition): the culling settings (`culling_visibility`, `rejected_photos_visibility`) are Pro, their stored values apply on every edition (A); every culling part is Pro again, reading and hiding included (B) | Resolved (A, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
 
 ## Question Details
 
@@ -551,3 +555,77 @@ Owner selected B on 2026-12-07. Normative outcome: spec API-129-10. `PhotoResour
 - Cons: a resource doing data access; priming stays an unenforced convention.
 
 Owner selected A on 2026-12-07. Normative outcome: spec API-129-10. `AlbumRowValues::of()` already read the same rows for linking, so it is the one reader: `app/Services/AlbumPhotoRows.php` and its `scoped` registration are deleted (owner approved 2026-12-07); `PhotoResource` takes the row as an argument.
+
+### ~~Q-129-31~~ — How `label:` and `cull:` filter the search query
+
+**Context.** `CullingValueStrategy` adds, per token, `WHERE EXISTS (SELECT 1 FROM photo_album AS culling_rows WHERE culling_rows.photo_id = photos.id AND culling_rows.<column> = <value> AND culling_rows.album_id IN (<albums the viewer curates>))` (FR-129-17). The search query already left-joins `photo_album` and `albums` (`PhotoQueryPolicy::applySearchabilityFilter`): one row per membership, limited to the albums the viewer may search, and to the origin's subtree in album-scoped search. Because the `EXISTS` ignores that join, album-scoped search from X matches a photo whose value sits in a curated album outside X's subtree, and `label:red cull:picked` matches a photo red in one album and picked in another. The owner asks why the filter is so complex.
+
+**Option A (recommended): filter the joined row.**
+- Idea: the strategy adds `photo_album.<column> = <value> AND photo_album.album_id IN (<curated albums>)` to the search query; no correlated subquery.
+- Pros: one condition on a row the query already reads; album-scoped search only matches values in its subtree; several culling tokens must hold on the same album row; the curator rule stays the parity-tested `appendCullingCuratorCondition`.
+- Cons: a value is found only through an album the viewer may search the photo in (a curated album outside the searchable set no longer counts); spec FR-129-17 and `SearchCullingTokensTest` change.
+
+**Option B: keep the `EXISTS`.**
+- Pros: no change.
+- Cons: the two side effects above; a correlated subquery per photo per token.
+
+**Update after Q-129-32 B.** The `IN (<curated albums>)` becomes "albums whose culling values the viewer receives": nothing to add under `anonymous`, a logged-in check under `authenticated`, an edit-rights subquery under `editor`. Under `anonymous` and `authenticated`, Option B's `EXISTS` would also need an access condition (a row in an album the viewer cannot open must not match); the joined row of Option A is already limited to albums the viewer may search.
+
+**Option C: only album-scoped search knows the tokens.**
+- Idea: global search treats `label:`/`cull:` as plain text; in album-scoped search the curator right is checked once on the origin in PHP and the tokens filter the origin's own rows.
+- Pros: the simplest SQL, no curator subquery.
+- Cons: no search by value across albums; the origin's descendants are not searched by value.
+
+
+Owner selected A on 2026-12-07: the tokens filter the joined `photo_album` row, restricted to the albums whose culling values the viewer receives (Q-129-32).
+### ~~Q-129-32~~ — Culling value visibility by setting only
+
+**Context.** FR-129-08 sends `cull_status`/`colour_label` (and `cull_statuses`/`colour_labels`, the `label:`/`cull:` matches) only to the album's curators: admin, owner, `grants_edit`, `grants_cull`. The owner wants the visibility decided by one instance setting only, "just like highlight but a different setting". Highlight had `photos_star_visibility` (`anonymous`, `authenticated`, `editor`; removed by FR-129-20); `highlighted_flag_enabled` only switches the ⚑ display. Supersedes Q-129-04 A and Q-129-20 A for culling values; affects Q-129-21 B (linking carries values for curators only) and Q-129-31.
+
+**Option A (recommended): `culling_visibility` with `anonymous` and `authenticated`.**
+- Idea: `anonymous`, anyone who may see the photo receives the values; `authenticated`, logged-in users who may see it. Default `authenticated`, level 0. Resources, the ratio tier, filters, badges and search tokens follow the setting; `canSeeCulling`, `appendCullingCuratorCondition` and the curator subquery go; search filters the joined `photo_album` row (Q-129-31 A without the `IN`); linking carries the values wherever it carries the highlight.
+- Pros: config only, no per-album rule; the simplest SQL; one check per request.
+- Cons: under `authenticated` a guest holding a public `grants_cull` culls without seeing the values; no level keeps the values to the album's own team.
+
+**Option B: the former `photos_star_visibility` levels (`anonymous`, `authenticated`, `editor`).**
+- Idea: as A, plus `editor`: users who may edit the album (`CAN_EDIT`).
+- Pros: familiar levels; `editor` keeps values to the album's team.
+- Cons: `editor` is a per-album right again, so search keeps an edit-rights subquery for that level; holders of `grants_cull` without edit do not see what they set.
+
+**Option C: everyone who sees the photo receives the values; a boolean switches the display.**
+- Idea: like `is_highlighted`: always sent; `culling_flags_enabled` (with `photo_flags_enabled`) shows or hides badges and filters.
+- Pros: exactly how the highlight value travels today.
+- Cons: the values are readable in the API by anyone who sees the photo, whatever the switch.
+
+
+Owner selected B on 2026-12-07: `anonymous`, `authenticated`, `editor` (`CAN_EDIT` on the album: admin, owner with `may_edit`, `grants_edit`), like the former `photos_star_visibility`. Holders of `grants_cull` without edit see the values only under `anonymous` or `authenticated`.
+### ~~Q-129-33~~ — Visitors for hiding rejects
+
+**Context.** FR-129-18 hides rejects from "visitors", the users who are not curators of the row's album (`RejectedPhotosScope`, through `appendCullingCuratorCondition`); `hidden_from_everyone` hides them in the browser for curators too. Q-129-32 removes curators from culling visibility.
+
+**Option A (recommended): visitors are the users the setting shows no culling values to.**
+- Idea: `hidden_from_visitors` hides rejects from whoever Q-129-32's setting leaves out (guests under `authenticated`); the scope needs no curator subquery.
+- Pros: one rule for seeing culling and for seeing rejects; the scope becomes a plain condition.
+- Cons: under `anonymous` nobody is a visitor, so `hidden_from_visitors` hides nothing; the album owner's collaborators and the public are treated alike.
+
+**Option B: keep the curator rule for hiding only.**
+- Pros: hiding behaves as today.
+- Cons: two rules (setting for values, curators for hiding); `appendCullingCuratorCondition` and its parity test stay for the scope.
+
+Owner answered on 2026-12-07: visitors are guests (not logged in), whatever their culling rights. `hidden_from_visitors` therefore hides rejects from guests only. Consequence for `hidden_from_everyone`: the browser can only hide a reject it can identify, so the server also leaves rejects out for logged-in users who do not receive the album's culling values under Q-129-32's setting; those who receive them get them and the Show rejected toggle.
+
+### ~~Q-129-34~~ — Which culling parts are Pro
+
+**Context.** Q-129-28 A (owner, 2026-12-07: "the visibility of the rejection etc. is not dependent on Pro or not, only the application of the culling and colour status") made reading, filtering, searching and hiding work on every edition and moved `rejected_photos_visibility` to level 0. Answering the new `culling_visibility` setting (Q-129-32), the owner wrote "culling_visibility => Pro edition" and "anything culling related is Pro".
+
+**Option A (recommended): the culling settings are Pro; their stored values apply on every edition.**
+- Idea: `culling_visibility` and `rejected_photos_visibility` are level 2 and in `ConfigIntegrity::PRO_FIELDS`: only a Pro instance changes them. Writing stays Pro (Q-129-28). Reading, filters, search tokens and hiding follow the stored settings whatever the edition; a never-Pro instance keeps the defaults (`editor`, `shown`) and has no values to show.
+- Pros: both owner statements hold; a lapsed licence neither exposes hidden rejects nor hides the values; no edition check returns to the read paths.
+- Cons: a non-Pro admin cannot turn hiding off for rejects stored before the licence lapsed.
+
+**Option B: every culling part is Pro again (reverts Q-129-28, as Q-129-14 B).**
+- Idea: without Pro, no culling values in resources or the ratio tier, no filters or badges, `label:`/`cull:` are plain text, nothing is hidden; both settings level 2.
+- Pros: one rule, no Pro, no culling.
+- Cons: a lapsed licence exposes the rejects the owner hid; edition checks return to `canSeeCulling`, `RejectedPhotosScope`, the parser and the v8 badges and filters.
+
+Owner selected A on 2026-12-07. `culling_visibility` and `rejected_photos_visibility` are level 2 and in `ConfigIntegrity::PRO_FIELDS`; their stored values apply on every edition. Amends the setting part of Q-129-28 (level 0 → 2).

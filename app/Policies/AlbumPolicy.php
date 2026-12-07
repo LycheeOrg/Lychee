@@ -11,6 +11,8 @@ namespace App\Policies;
 use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\CullingReach;
+use App\Enum\CullingVisibility;
 use App\Enum\FacePermissionMode;
 use App\Enum\MetricsAccess;
 use App\Enum\SmartAlbumType;
@@ -998,11 +1000,12 @@ class AlbumPolicy extends BasePolicy
 	}
 
 	/**
-	 * Whether the user is a curator of the album: reads its cull statuses and
-	 * colour labels and is not a visitor for hiding rejects (Feature 129,
-	 * FR-129-08, Q-129-20 A): admin, the owner whatever `may_edit`, `grants_edit`
-	 * or `grants_cull`. `grants_highlight` alone does not count. Every edition:
-	 * only setting the values needs Pro (FR-129-15, Q-129-28).
+	 * Whether the user receives the album's cull statuses and colour labels
+	 * (Feature 129, FR-129-08): a regular album they may access, and the
+	 * `culling_visibility` setting names them (Q-129-32 B): anyone, logged-in
+	 * users, or users who may edit the album. Admins always. No grant counts:
+	 * `grants_cull` and `grants_highlight` are write rights only. Every
+	 * edition: only setting the values needs Pro (FR-129-15, Q-129-28).
 	 *
 	 * @param User|null          $user
 	 * @param AbstractAlbum|null $album
@@ -1019,8 +1022,20 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->canAccess($user, $album) &&
-			($this->isOwner($user, $album) || $this->editsOrHolds($user, $album, APC::GRANTS_CULL));
+		if (!$this->canAccess($user, $album)) {
+			return false;
+		}
+
+		return match (CullingReach::of($user, $this->cullingVisibility())) {
+			CullingReach::ALL => true,
+			CullingReach::NONE => false,
+			CullingReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
+		};
+	}
+
+	private function cullingVisibility(): CullingVisibility
+	{
+		return app(ConfigManager::class)->getValueAsEnum('culling_visibility', CullingVisibility::class) ?? CullingVisibility::EDITOR;
 	}
 
 	/**

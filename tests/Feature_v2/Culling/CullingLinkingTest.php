@@ -117,9 +117,10 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 	}
 
-	public function testNonCuratorCopyCarriesTheHighlightOnly(): void
+	public function testCopyByAUserWithoutTheValuesCarriesTheHighlightOnly(): void
 	{
-		// userMayUpload2 owns album2; give them access to album1 with move rights but no curator rights.
+		// userMayUpload2 owns album2; give them access to album1 with move rights but no edit,
+		// so under `editor` they do not receive album1's culling values (Q-129-21 B, Q-129-32).
 		AccessPermission::query()->where('id', '=', $this->perm1->id)->update(['grants_edit' => false]);
 		$z = $this->album2;
 		$this->setRow($this->photo1, $this->album1, self::CULLED);

@@ -50,11 +50,11 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 
 	public function testAlbumPhotosCostDoesNotGrowWithPhotoCount(): void
 	{
-		$culler = User::factory()->create();
-		$small = $this->culledAlbum(3, $culler);
-		$large = $this->culledAlbum(13, $culler);
+		$editor = User::factory()->create();
+		$small = $this->culledAlbum(3, $editor);
+		$large = $this->culledAlbum(13, $editor);
 
-		foreach (['owner' => $this->userMayUpload1, 'cull grant' => $culler, 'admin' => $this->admin] as $who => $user) {
+		foreach (['owner' => $this->userMayUpload1, 'edit grant' => $editor, 'admin' => $this->admin] as $who => $user) {
 			// Both warmed alike, so caches answer the same way for each.
 			$this->actingAs($user);
 			$this->photosOf($small);
@@ -100,15 +100,15 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 
 	/**
 	 * An album of the owner whose photos all carry culling values, shared
-	 * with `$culler` through `grants_cull` when given.
+	 * with `$editor` through `grants_edit` when given (who receives the values under `editor`).
 	 */
-	private function culledAlbum(int $count, ?User $culler = null): Album
+	private function culledAlbum(int $count, ?User $editor = null): Album
 	{
 		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		Photo::factory()->count($count)->owned_by($this->userMayUpload1)->with_title('culled')->in($album)->create();
 		DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::PICKED->value, 'colour_label' => 'red', 'is_highlighted' => true]);
-		if ($culler !== null) {
-			AccessPermission::factory()->for_user($culler)->for_album($album)->visible()->grants_full_photo()->create(['grants_cull' => true]);
+		if ($editor !== null) {
+			AccessPermission::factory()->for_user($editor)->for_album($album)->visible()->grants_full_photo()->create(['grants_edit' => true]);
 		}
 
 		return $album;

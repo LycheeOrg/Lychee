@@ -99,6 +99,8 @@ class SettingsController extends Controller
 		// Feature 129, FR-129-18: changes what every album serves; `num_photos`
 		// counts rejects, so no stats recompute (Q-129-22).
 		'rejected_photos_visibility',
+		// Feature 129, FR-129-08: changes who receives the culling values (Q-129-32).
+		'culling_visibility',
 	];
 
 	/**

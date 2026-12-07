@@ -31,7 +31,9 @@ use Tests\Traits\RequirePro;
 /**
  * Feature 129, FR-129-18, DO-129-06, API-129-09, S-129-21, T-129-24, T-129-40:
  * the hide-rejected setting is one instance config; albums carry no value of
- * their own (Q-129-22). It does not depend on the edition (Q-129-28).
+ * their own (Q-129-22). With `culling_visibility` (DO-129-08), both culling
+ * settings are Pro to change (level 2) and apply on every edition
+ * (Q-129-28, Q-129-34, S-129-34).
  */
 class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 {
@@ -40,16 +42,39 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 	public function tearDown(): void
 	{
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);
+		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();
 	}
 
-	public function testConfigIsAnEveryEditionSettingDefaultingToShown(): void
+	public function testConfigIsAProSettingDefaultingToShown(): void
 	{
 		$row = DB::table('configs')->where('key', '=', 'rejected_photos_visibility')->first();
 		self::assertNotNull($row);
 		self::assertSame('shown', $row->value);
-		self::assertSame(0, (int) $row->level);
+		self::assertSame(2, (int) $row->level);
+	}
+
+	public function testCullingVisibilityIsAProSettingDefaultingToEditor(): void
+	{
+		$row = DB::table('configs')->where('key', '=', 'culling_visibility')->first();
+		self::assertNotNull($row);
+		self::assertSame('editor', $row->value);
+		self::assertSame('anonymous|authenticated|editor', $row->type_range);
+		self::assertSame(2, (int) $row->level);
+	}
+
+	/**
+	 * Q-129-34 A: without Pro the stored values apply but cannot be changed.
+	 */
+	public function testWithoutProTheSettingsCannotBeChanged(): void
+	{
+		foreach (['rejected_photos_visibility' => 'hidden_from_visitors', 'culling_visibility' => 'anonymous'] as $key => $value) {
+			$response = $this->actingAs($this->admin)->postJson('Settings::setConfigs', ['configs' => [['key' => $key, 'value' => $value]]]);
+			$this->assertUnprocessable($response);
+		}
+		self::assertSame('shown', DB::table('configs')->where('key', '=', 'rejected_photos_visibility')->value('value'));
+		self::assertSame('editor', DB::table('configs')->where('key', '=', 'culling_visibility')->value('value'));
 	}
 
 	public function testAlbumUpdateTakesNoHideRejectedValue(): void
@@ -92,17 +117,18 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 	 */
 	public function testInstanceChangeFlushesListingsAndRecomputesNoAlbum(): void
 	{
-		Queue::fake([RecomputeAlbumStatsJob::class]);
-		Event::fake([PhotoListingCacheFlushRequested::class]);
+		$this->requirePro();
+		foreach (['rejected_photos_visibility' => 'hidden_from_visitors', 'culling_visibility' => 'authenticated'] as $key => $value) {
+			Queue::fake([RecomputeAlbumStatsJob::class]);
+			Event::fake([PhotoListingCacheFlushRequested::class]);
 
-		$response = $this->actingAs($this->admin)->postJson('Settings::setConfigs', [
-			'configs' => [['key' => 'rejected_photos_visibility', 'value' => 'hidden_from_visitors']],
-		]);
-		$this->assertOk($response);
+			$response = $this->actingAs($this->admin)->postJson('Settings::setConfigs', ['configs' => [['key' => $key, 'value' => $value]]]);
+			$this->assertOk($response);
 
-		Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
-		Event::assertDispatched(PhotoListingCacheFlushRequested::class);
-		self::assertSame('hidden_from_visitors', DB::table('configs')->where('key', '=', 'rejected_photos_visibility')->value('value'));
+			Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
+			Event::assertDispatched(PhotoListingCacheFlushRequested::class);
+			self::assertSame($value, DB::table('configs')->where('key', '=', $key)->value('value'), $key);
+		}
 	}
 
 	/**

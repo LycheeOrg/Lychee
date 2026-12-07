@@ -94,10 +94,11 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 
 	public function testAlbumMapLeavesTheRejectOut(): void
 	{
-		$this->rejectAndHide($this->photo4, $this->album4);
+		// Maps are not public by default, so a logged-in viewer of the public album,
+		// who is no editor: `hidden_from_everyone` hides it from them (Q-129-33).
+		$this->rejectAndHide($this->photo4, $this->album4, 'hidden_from_everyone');
 		Configs::set('map_display', '1');
 		try {
-			// A logged-in visitor of the public album (maps are not public by default).
 			$response = $this->actingAs($this->userNoUpload)->getJsonWithData('Map', ['album_id' => $this->album4->id]);
 			$this->assertOk($response);
 			self::assertNotContains($this->photo4->id, array_column($response->json('photos'), 'id'));
@@ -131,10 +132,10 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 		self::assertNotContains($this->photo4->id, $ids);
 	}
 
-	private function rejectAndHide(Photo $photo, Album $album): void
+	private function rejectAndHide(Photo $photo, Album $album, string $mode = 'hidden_from_visitors'): void
 	{
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album->id)->update(['cull_status' => CullStatus::REJECTED->value]);
-		Configs::set('rejected_photos_visibility', 'hidden_from_visitors');
+		Configs::set('rejected_photos_visibility', $mode);
 	}
 
 	/**

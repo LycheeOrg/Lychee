@@ -1,9 +1,9 @@
 # ADR-129-03: Rejected photos are hidden per album, through one album-photos scope
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects; amended 2026-12-07 by Q-129-28: hiding on every edition)
+- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects; amended 2026-12-07 by Q-129-28: hiding on every edition; by Q-129-33 and Q-129-34: visitors are guests, the setting is Pro to change)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md)
-- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22, Q-129-26, Q-129-28
+- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22, Q-129-26, Q-129-28, Q-129-33, Q-129-34
 
 ## Context
 
@@ -13,26 +13,26 @@ Lychee serves "the photos of album X" from several places, each with its own que
 
 ## Decision
 
-1. The setting has three values: `shown` (default), `hidden_from_visitors`, `hidden_from_everyone`. One instance config (level 0, every edition) sets it for every album; albums carry no value of their own (Q-129-22).
-2. "Visitors" are users who cannot see culling values in the album: not admin, the owner (whatever `may_edit`), `grants_edit` or `grants_cull`; holders of `grants_highlight` only are visitors (Q-129-20 A). Hidden rejects never reach visitors: the server leaves them out. With `hidden_from_everyone`, curators still receive them and the browser hides them (`PhotosState.filteredPhotos`, neighbours linked over the filtered list) until "Show rejected" is on or the Rejected filter is chosen.
+1. The setting has three values: `shown` (default), `hidden_from_visitors`, `hidden_from_everyone`. One instance config (level 2: Pro to change, applied on every edition, Q-129-34) sets it for every album; albums carry no value of their own (Q-129-22).
+2. "Visitors" are guests: not logged in, whatever their culling rights (Q-129-33). With `hidden_from_visitors` the server leaves rejects out for guests; logged-in viewers receive them. With `hidden_from_everyone` the server leaves them out for everyone who does not receive the album's culling values (`culling_visibility`, Q-129-32), since the browser can only hide a reject it can identify; those who receive the values get the rejects and the browser hides them (`PhotosState.filteredPhotos`, neighbours linked over the filtered list) until "Show rejected" is on or the Rejected filter is chosen.
 3. One shared query scope, "photos of album X as this viewer sees them", is applied by every source above and by the others the review found: the v2 album listing (`Album::photos`, used by v7 and by v8 with a tag or person filter), Flow (v2 and v3), `FrameController::get`, the v2 `/Map?album_id` (`PositionData`) and adding an album to the shop basket (`BasketService`). Views that include descendants judge each photo by its own album's row. Hiding stops at the album: the photo stays visible in its other albums, smart albums, search, timeline and the global map. Album date range, size, tags, people, RSS categories, `Photo/{id}/albums`, search `album_ids` and an explicit rejected cover or header still reflect the photo (accepted).
 4. `num_photos` counts every photo of the album, rejects included, whatever the setting (Q-129-22). Only the automatic cover skips rejects, so a cull change to or from `rejected` reruns the album's stats job; a change of the setting flushes the photo listings and recomputes nothing.
 5. A direct link to a hidden reject inside its album does not open it, like any photo id not in the album.
-6. Hiding does not depend on the edition (Q-129-28 A, superseding Q-129-14 B): without Pro no photo can be rejected, but stored rejects stay hidden as the setting says, the setting stays editable, and stored rejects stay off the automatic cover (Q-129-26).
+6. Hiding does not depend on the edition (Q-129-28 A, superseding Q-129-14 B): without Pro no photo can be rejected and the setting cannot be changed (Q-129-34 A), but stored rejects stay hidden as the stored setting says and off the automatic cover (Q-129-26).
 
 ## Consequences
 
 ### Positive
 - A visitor never gets a hidden reject through the album, whatever the entry point.
 - One scope to test instead of one rule per source.
-- Curators never lose track of a rejected photo.
+- Whoever receives the culling values never loses track of a rejected photo.
 
 ### Negative
 - Every album-scoped photo source must use the scope; a new source added later must too (noted in the knowledge map).
 - Visitors see fewer photos than `num_photos` says while rejects are hidden.
 - One setting for the whole instance: an owner cannot present one album differently.
 - Links shared before a photo was rejected stop working inside that album.
-- A non-Pro instance hides stored rejects it cannot un-reject; the admin can only turn hiding off.
+- A non-Pro instance hides stored rejects it can neither un-reject nor stop hiding (Q-129-34).
 
 ## Alternatives Considered
 

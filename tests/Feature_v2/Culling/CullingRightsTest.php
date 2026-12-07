@@ -21,6 +21,7 @@ namespace Tests\Feature_v2\Culling;
 use App\Contracts\Models\AbstractAlbum;
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\SmartAlbums\RecentAlbum;
@@ -31,8 +32,9 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * Feature 129, FR-129-07, FR-129-08, S-129-06, T-129-07: highlight and cull
- * rights per album, and who reads culling values.
+ * Feature 129, FR-129-07, FR-129-08, S-129-06, S-129-32, T-129-07: highlight
+ * and cull rights per album, and who reads culling values (the
+ * `culling_visibility` setting, default `editor`, Q-129-32).
  */
 class CullingRightsTest extends BaseApiWithDataTest
 {
@@ -46,6 +48,7 @@ class CullingRightsTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -55,9 +58,12 @@ class CullingRightsTest extends BaseApiWithDataTest
 		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: true, see: true);
 	}
 
-	public function testOwnerWithoutEditRightNeedsAGrantButReads(): void
+	/**
+	 * Q-129-32 B: `editor` is `CAN_EDIT`, which an owner without `may_edit` lacks.
+	 */
+	public function testOwnerWithoutEditRightNeedsAGrantAndDoesNotRead(): void
 	{
-		$this->assertRights($this->userNoUpload, $this->album3, highlight: false, cull: false, see: true);
+		$this->assertRights($this->userNoUpload, $this->album3, highlight: false, cull: false, see: false);
 	}
 
 	public function testAdminMayDoEverything(): void
@@ -88,20 +94,47 @@ class CullingRightsTest extends BaseApiWithDataTest
 		$user = User::factory()->create();
 		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_cull' => true]);
 
-		$this->assertRights($user, $this->album2, highlight: false, cull: true, see: true);
+		// Q-129-32 B: the cull right does not show the values.
+		$this->assertRights($user, $this->album2, highlight: false, cull: true, see: false);
 	}
 
 	/**
-	 * Q-129-28: without Pro nobody may cull, but curators still see the values.
+	 * Q-129-28: without Pro nobody may cull, but whoever the setting names
+	 * still sees the values.
 	 */
-	public function testCullGrantWithoutProStillLetsSee(): void
+	public function testWithoutProEditorsStillSee(): void
 	{
-		$user = User::factory()->create();
-		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create(['grants_cull' => true, 'grants_highlight' => true]);
 		$this->resetPro();
 
-		$this->assertRights($user, $this->album2, highlight: true, cull: false, see: true);
+		$this->assertRights($this->userMayUpload2, $this->album1, highlight: true, cull: false, see: true);
 		$this->assertRights($this->userMayUpload1, $this->album1, highlight: true, cull: false, see: true);
+	}
+
+	/**
+	 * Q-129-32 B: `authenticated` shows the values to every logged-in user
+	 * who may access the album, guests not.
+	 */
+	public function testAuthenticatedLevel(): void
+	{
+		Configs::set('culling_visibility', 'authenticated');
+		$user = User::factory()->create();
+		AccessPermission::factory()->for_user($user)->for_album($this->album2)->visible()->create();
+
+		$this->assertRights($user, $this->album2, highlight: false, cull: false, see: true);
+		$this->assertRights($this->userNoUpload, $this->album4, highlight: false, cull: false, see: true);
+		$this->assertRights(null, $this->album4, highlight: false, cull: false, see: false);
+		$this->assertRights($user, $this->album1, highlight: false, cull: false, see: false);
+	}
+
+	/**
+	 * Q-129-32 B: `anonymous` shows them to guests of a public album too.
+	 */
+	public function testAnonymousLevel(): void
+	{
+		Configs::set('culling_visibility', 'anonymous');
+
+		$this->assertRights(null, $this->album4, highlight: false, cull: false, see: true);
+		$this->assertRights(null, $this->album1, highlight: false, cull: false, see: false);
 	}
 
 	public function testNoGrantGivesNothing(): void
@@ -131,7 +164,8 @@ class CullingRightsTest extends BaseApiWithDataTest
 	{
 		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_cull' => true]);
 
-		$this->assertRights(null, $this->album4, highlight: false, cull: true, see: true);
+		// Q-129-32 B: under `editor` the guest culls without seeing the values.
+		$this->assertRights(null, $this->album4, highlight: false, cull: true, see: false);
 	}
 
 	public function testNothingOutsideARegularAlbum(): void

@@ -21,6 +21,8 @@ namespace Tests\Feature_v3\Search;
 use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
 use App\Models\AccessPermission;
+use App\Models\Album;
+use App\Models\Configs;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -29,7 +31,8 @@ use Tests\Traits\RequirePro;
 
 /**
  * Feature 129, FR-129-17, NFR-129-06, S-129-16, S-129-19, T-129-28: the
- * `label:` and `cull:` search tokens.
+ * `label:` and `cull:` search tokens, on the joined `photo_album` row
+ * (Q-129-31 A) of albums whose values the viewer receives (Q-129-32).
  */
 class SearchCullingTokensTest extends BaseApiWithDataTest
 {
@@ -45,11 +48,12 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();
 	}
 
-	public function testCuratorFindsTheLabelledPhoto(): void
+	public function testEditorFindsTheLabelledPhoto(): void
 	{
 		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red'));
 		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'cull:picked'));
@@ -70,16 +74,46 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 		self::assertSame([], $this->v3Ids($viewer, 'label:red'));
 	}
 
-	public function testCullGrantHolderFindsIt(): void
+	/**
+	 * Q-129-32 B: the cull right does not show the values; `authenticated` does.
+	 */
+	public function testCullGrantHolderFindsItOnlyWhenTheLevelShowsIt(): void
 	{
 		$culler = User::factory()->create();
 		AccessPermission::factory()->for_user($culler)->for_album($this->album1)->visible()->grants_full_photo()->create(['grants_cull' => true]);
 
+		self::assertSame([], $this->v3Ids($culler, 'label:red'));
+
+		Configs::set('culling_visibility', 'authenticated');
 		self::assertSame([$this->photo1->id], $this->v3Ids($culler, 'label:red'));
+	}
+
+	/**
+	 * Q-129-31 A: several culling tokens hold on one album row.
+	 */
+	public function testTokensHoldOnTheSameAlbumRow(): void
+	{
+		$y = $this->secondAlbumHoldingPhoto1();
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->update(['cull_status' => CullStatus::UNFLAGGED->value]);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $y->id)->update(['cull_status' => CullStatus::PICKED->value]);
+
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red cull:picked'));
+	}
+
+	/**
+	 * Q-129-31 A: album-scoped search only matches values stored in its subtree.
+	 */
+	public function testAlbumScopedSearchMatchesValuesInItsSubtreeOnly(): void
+	{
+		$y = $this->secondAlbumHoldingPhoto1();
+
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red', $y->id));
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red', $this->album1->id));
 	}
 
 	public function testLockedAlbumNeedsUnlockingFirst(): void
 	{
+		Configs::set('culling_visibility', 'authenticated');
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo4->id)->where(PA::ALBUM_ID, '=', $this->album4->id)->update(['colour_label' => 'red']);
 		AccessPermission::query()->where('id', '=', $this->perm4->id)->update(['grants_cull' => true, 'password' => Hash::make('secret')]);
 
@@ -120,11 +154,22 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 	/**
 	 * @return string[]
 	 */
-	private function v3Ids(User $user, string $terms): array
+	private function v3Ids(User $user, string $terms, ?string $album_id = null): array
 	{
-		$response = $this->actingAs($user)->getJsonV3('Search/Photos', ['terms' => base64_encode($terms)]);
+		$response = $this->actingAs($user)->getJsonV3('Search/Photos', array_filter(['terms' => base64_encode($terms), 'album_id' => $album_id]));
 		$this->assertOk($response);
 
 		return $response->json('ids');
+	}
+
+	/**
+	 * A root album of the owner that also holds photo1, without a label.
+	 */
+	private function secondAlbumHoldingPhoto1(): Album
+	{
+		$y = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$this->photo1->albums()->attach($y->id);
+
+		return $y;
 	}
 }

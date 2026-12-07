@@ -11,9 +11,11 @@ namespace App\Actions\Search\Strategies;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Enum\CullingReach;
+use App\Enum\CullingVisibility;
 use App\Models\User;
-use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
+use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\Auth;
@@ -21,9 +23,11 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Handles `label:<colour>` and `cull:<status>` search tokens (Feature 129,
- * FR-129-17): photos with a `photo_album` row carrying that value in an album
- * whose culling values the viewer may see (and may access), on every edition
- * (Q-129-28).
+ * FR-129-17): filters the `photo_album` row the search query already joins
+ * (an album the viewer may search the photo in, within the origin's subtree
+ * for album-scoped search) on that value, in an album whose culling values
+ * the viewer receives (Q-129-31 A, Q-129-32). Several culling tokens hold on
+ * the same row. On every edition (Q-129-28).
  */
 class CullingValueStrategy implements PhotoSearchTokenStrategy
 {
@@ -47,16 +51,18 @@ class CullingValueStrategy implements PhotoSearchTokenStrategy
 			throw ValidationException::withMessages(['term' => "Unknown value '{$token->value}' for {$token->modifier?->value}:."]);
 		}
 
+		$query->where(PA::PHOTO_ALBUM . '.' . $this->column, '=', $value->value);
+
 		/** @var User|null $user */
 		$user = Auth::user();
-		$query->whereExists(fn (BaseBuilder $rows) => $rows
-			->from(PA::PHOTO_ALBUM, 'culling_rows')
-			->selectRaw('1')
-			->whereColumn('culling_rows.photo_id', 'photos.id')
-			->where('culling_rows.' . $this->column, '=', $value->value)
-			->whereIn('culling_rows.album_id', function (BaseBuilder $albums) use ($user): void {
-				$albums->select('albums.id')->from('albums');
-				resolve(AlbumQueryPolicy::class)->appendCullingCuratorCondition($albums, $user, AlbumPolicy::getUnlockedAlbumIDs());
-			}));
+		$visibility = resolve(ConfigManager::class)->getValueAsEnum('culling_visibility', CullingVisibility::class) ?? CullingVisibility::EDITOR;
+		match (CullingReach::of($user, $visibility)) {
+			CullingReach::ALL => null,
+			CullingReach::NONE => $query->whereRaw('1 = 0'),
+			CullingReach::EDITABLE => $query->whereIn(PA::ALBUM_ID, function (BaseBuilder $editable) use ($user): void {
+				$editable->select('albums.id')->from('albums');
+				resolve(AlbumQueryPolicy::class)->appendEditableCondition($editable, $user);
+			}),
+		};
 	}
 }

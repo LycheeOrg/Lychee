@@ -42,28 +42,30 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 	public function tearDown(): void
 	{
 		Configs::set('rejected_photos_visibility', 'shown');
+		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();
 	}
 
-	public function testCuratorsGetTheCullingValues(): void
+	public function testEditorsGetTheCullingValues(): void
 	{
 		$this->requirePro();
 		$this->cullPhoto1();
 
-		foreach ([$this->userMayUpload1, $this->userMayUpload2, $this->admin, $this->viewerWith(['grants_cull' => true])] as $curator) {
+		foreach ([$this->userMayUpload1, $this->userMayUpload2, $this->admin, $this->viewerWith(['grants_edit' => true])] as $curator) {
 			$json = $this->ratios($curator);
 			self::assertSame([CullStatus::PICKED->value], $this->valuesOf($json, 'cull_statuses'), 'cull for ' . $curator->id);
 			self::assertSame(['green'], $this->valuesOf($json, 'colour_labels'), 'colour for ' . $curator->id);
 		}
 	}
 
-	public function testVisitorsGetNoCullingValues(): void
+	public function testNonEditorsGetNoCullingValuesUnderEditor(): void
 	{
 		$this->requirePro();
 		$this->cullPhoto1();
 
-		foreach ([$this->viewerWith([]), $this->viewerWith(['grants_highlight' => true])] as $visitor) {
+		// Q-129-32 B: the cull right does not show the values.
+		foreach ([$this->viewerWith([]), $this->viewerWith(['grants_highlight' => true]), $this->viewerWith(['grants_cull' => true])] as $visitor) {
 			$json = $this->ratios($visitor);
 			self::assertArrayNotHasKey('cull_statuses', $json);
 			self::assertArrayNotHasKey('colour_labels', $json);
@@ -82,6 +84,17 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 
 		$this->requirePro();
 		self::assertSame([CullStatus::PICKED->value], $this->valuesOf($this->ratios($this->userMayUpload1), 'cull_statuses'));
+	}
+
+	/**
+	 * Q-129-32 B: under `authenticated` any logged-in viewer of the album gets them.
+	 */
+	public function testAuthenticatedLevelShowsThemToEveryViewer(): void
+	{
+		$this->cullPhoto1();
+		Configs::set('culling_visibility', 'authenticated');
+
+		self::assertSame([CullStatus::PICKED->value], $this->valuesOf($this->ratios($this->viewerWith([])), 'cull_statuses'));
 	}
 
 	private function cullPhoto1(): void

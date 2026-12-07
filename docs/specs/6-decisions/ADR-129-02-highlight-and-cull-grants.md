@@ -1,9 +1,9 @@
 # ADR-129-02: Highlight and cull are album permissions; `photos_star_visibility` is removed
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended the same day after Q-129-18 … 21, Q-129-24 and Q-129-25)
+- **Date:** 2026-12-06 (amended the same day after Q-129-18 … 21, Q-129-24 and Q-129-25; amended 2026-12-07 after Q-129-32 and Q-129-34: reading culling values follows an instance setting)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md), Feature 072 (move grant, ADR-0011)
-- **Related open questions:** Q-129-03, Q-129-04, Q-129-11, Q-129-18, Q-129-19, Q-129-20, Q-129-21, Q-129-24, Q-129-25
+- **Related open questions:** Q-129-03, Q-129-04, Q-129-11, Q-129-18, Q-129-19, Q-129-20, Q-129-21, Q-129-24, Q-129-25, Q-129-32, Q-129-34
 
 ## Context
 
@@ -16,7 +16,7 @@ Lychee already has per-album rights as grants on `access_permissions` (user, gro
 1. `access_permissions` gains `grants_highlight` and `grants_cull` (boolean, default false), on user, group and public permissions. User and group grants are set through the sharing endpoints; public grants through the owner-only protection policy. Giving either needs edit rights (`may_edit`), as for `grants_edit`. Both fields are required in every request (Q-129-24): the v8 forms send the values shown, the v7 forms send false.
 2. Order: admin > owner > edit > highlight / cull. Whoever `AlbumPolicy::CAN_EDIT` allows may highlight and cull (an owner only with the `may_edit` user right, as for every other content right; without it the owner needs a grant like anyone else); otherwise a `grants_highlight` or `grants_cull` on the user's, a group's or the public permission of the album gives that right alone. Highlight and cull do not imply each other. Every write also needs access to the album (`CAN_ACCESS`: a locked album must be unlocked).
 3. Culling is Pro: `can_cull` is false and `grants_cull = true` is refused (422, `BooleanRequireSupportRule` with `Status::PRO_EDITION`) on other editions, a stored true included: the grants stay in the database without effect until the next save of their share or visibility dialog, which sends false without Pro (Q-129-25).
-4. Cull status and colour labels are readable by the album's curators: admin, the owner (whatever `may_edit`), `grants_edit`, `grants_cull`. `grants_highlight` gives the highlight right only: its holders neither write nor read cull statuses and colour labels (Q-129-20 A).
+4. Who reads cull statuses and colour labels is no grant's business: one instance setting, `culling_visibility` (level 2, Pro to change, applied on every edition), names `anonymous` (anyone who may access the album), `authenticated` (logged-in users who may access it) or `editor` (default: users who may edit it, `CAN_EDIT`); admins always read them (Q-129-32 B, Q-129-34 A, superseding Q-129-04 A and Q-129-20 A). `grants_cull` and `grants_highlight` are write rights only: a culler outside the setting's audience sets values without seeing them.
 5. `photos_star_visibility` is removed. A migration converts its value once: `anonymous` → `grants_highlight` on every permission, public included; `authenticated` → on every user and group permission, not on public ones (logged-in users lose highlighting in albums they reach only through public access until the owner ticks the guest grant); `editor` → none. The config, `PhotoHighlightVisibilityType`, the global `canHighlight` and `RootAlbumRightsResource::$can_highlight` go; the frontends read the album's `can_highlight`.
 
 ## Consequences
@@ -44,7 +44,7 @@ Lychee already has per-album rights as grants on `access_permissions` (user, gro
 
 - Granting stays bound by the existing rules on who may give which grant; the public permission stays owner-only.
 - Culling values become readable by holders of `grants_cull`, including guests when granted on the public permission.
-- Copying with a source album the caller may not access is refused, and culling values never travel to a caller who is not a curator of the source (Q-129-21 B).
+- Copying with a source album the caller may not access is refused, and culling values never travel to a caller who does not receive the source's culling values (Q-129-21 B).
 - The upgrade may add `grants_highlight` to public permissions (`anonymous`). Guests could already highlight there, and that is all the grant gives them: they do not read culling values or see hidden rejects (Q-129-20 A).
 
 ## Operational Impact

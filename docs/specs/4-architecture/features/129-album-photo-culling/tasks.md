@@ -471,5 +471,28 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-81 – Docs: tasks notes.  
   _Notes:_ I30 verification: `CullingQueryCostTest` 3/3 (the search case red before: 13 row reads for 13 photos, cold; a warm request hid them, since the test app kept the request-scoped `AlbumPhotoRows`); `PhotoResourceCullingTest`, `PhotoRotateTest`, `CullingLinkingTest`, `PhotoHighlightPerAlbumTest`, `PhotoRatiosCullingV3Test`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `AlbumSearchTest`, `MapTest`, `SearchCullingTokensTest`, `AggregateAuthorizationTest`, `AlbumMatchingAlbumsTest`, `AlbumMergeGrantTest`, `AlbumMergeTest`, `AlbumRecursiveNsfwTest`, `DownloadTest`, `EditRightTest`, `PhotoEditTest`, `TimelineAlbumTest` green (`TIMEZONE=UTC`); `make phpstan` and `php8.4 vendor/bin/phpstan` clean. Seen, not Feature 129: album-scoped v2 search loads one album per result photo with its permissions, owner, groups and statistics (`SortingDecorator::paginate` → `HasAlbumThumb`), about five queries per photo.
 
+### I31 – Culling visibility by setting (Q-129-31 … 34)
+- [x] T-129-82 – Spec, ADR-129-01 … 03, Q-129-31 … 34, knowledge map, plan.  
+  _Intent:_ Fold the four answers into FR-129-08, 10, 15 … 18, NFR-129-06, S-129-17, 19, 25, 31 … 34, DO-129-06, DO-129-08, API-129-04, API-129-10, UI-129-07 and the settings mock-up.
+
+- [x] T-129-83 – Tests (FR-129-08, 17, 18, NFR-129-06, S-129-19, 32 … 34).  
+  _Intent:_ `CullingReachTest` (unit); `CullingRightsTest` and `CullingVisibilityParityTest` (renamed from `CullingCuratorConditionParityTest`) over the three levels; `PhotoRatiosCullingV3Test`, `SearchCullingTokensTest` (levels, same row, album scope), `RejectedPhotosVisibilityV3Test` and `RejectedPhotosAlbumViewsTest` (guests as visitors, `hidden_from_everyone` for non-receivers), `RejectedPhotosVisibilitySettingTest` (both configs level 2, Pro to change), `CullingLinkingTest`.  
+  _Verification commands:_  
+  - each class with `php artisan test --filter=<Class>` (red before T-129-84 … 86)
+
+- [x] T-129-84 – Enums and configs (DO-129-06, DO-129-08).  
+  _Intent:_ `CullingVisibility`, `CullingReach`; migration `2026_12_07_000001_add_culling_visibility_config`; migration `100004` back to level 2 (rerun on the SQLite test DB only); `ConfigIntegrity::PRO_FIELDS`; `SettingsController::PHOTO_LISTING_COARSE_FLUSH_CONFIGS`.
+
+- [x] T-129-85 – Policy, scope and search (FR-129-08, 17, 18).  
+  _Intent:_ `AlbumPolicy::canSeeCulling` from the setting; `RejectedPhotosScope` with guests and `CullingReach`; `CullingValueStrategy` on the joined row; `appendCullingCuratorCondition` and `curatorGrantQuery` removed.  
+  _Verification commands:_  
+  - the T-129-83 classes, `EditableConditionParityTest`, `PhotoResourceCullingTest`, `CullingQueryCostTest`, `ConfigIntegrityTest`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-86 – Translations.  
+  _Intent:_ `culling_visibility` description and details, and the new `rejected_photos_visibility` details (visitors are guests), in every locale's `all_settings.php`; the migration texts match the English.
+
+- [x] T-129-87 – Docs: tasks notes.  
+  _Notes:_ I31 verification: red before T-129-85 in `CullingRightsTest` (5), `CullingVisibilityParityTest` (7), `PhotoRatiosCullingV3Test` (2), `SearchCullingTokensTest` (3, the same-row and album-scope cases among them), `RejectedPhotosVisibilityV3Test` (2); then green with `CullingReachTest`, `EditableConditionParityTest`, `RejectedPhotosAlbumViewsTest`, `RejectedPhotosVisibilitySettingTest`, `CullingLinkingTest`, `CullingQueryCostTest`, `PhotoResourceCullingTest`, `ConfigIntegrityTest`, `GetAllSettingsTest`, `ConfigTranslationKeysTest`, `LangTest`, `PhotoSearchTest`, `AlbumSearchTest`, `QuerySearchPhotosTest`, `SearchPhotoSourceTest`, `SearchSortingTest`, `SearchV3CacheTest`, `PhotoCullTest`, `PhotoColourLabelTest`, `CoverCullingTest`, `PhotoHighlightPerAlbumTest`, `FlowTest`, `FrameTest`, `MapTest`, `PhotoBucketsV3Test` (`TIMEZONE=UTC`); `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `php -l` on the 24 `all_settings.php`. Migration `100004` back to level 2 and new details text (rerun down/up on the SQLite test DB only); `2026_12_07_000001` adds `culling_visibility`. Translations written for the 23 other locales, reusing each locale's terms; the values `anonymous`, `authenticated`, `editor` stay raw since `SelectField` shows them raw. `CullingCuratorConditionParityTest` renamed `CullingVisibilityParityTest` (`git mv`).
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.
