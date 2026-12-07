@@ -17,7 +17,6 @@ use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -59,10 +58,7 @@ class CullingValueStrategy implements PhotoSearchTokenStrategy
 		match (CullingReach::of($user, $visibility)) {
 			CullingReach::ALL => null,
 			CullingReach::NONE => $query->whereRaw('1 = 0'),
-			CullingReach::EDITABLE => $query->whereIn(PA::ALBUM_ID, function (BaseBuilder $editable) use ($user): void {
-				$editable->select('albums.id')->from('albums');
-				resolve(AlbumQueryPolicy::class)->appendEditableCondition($editable, $user);
-			}),
+			CullingReach::EDITABLE => resolve(AlbumQueryPolicy::class)->appendEditableCondition($query->getQuery(), $user, PA::ALBUM_ID),
 		};
 	}
 }

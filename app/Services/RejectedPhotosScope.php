@@ -16,7 +16,7 @@ use App\Enum\RejectedPhotosVisibility;
 use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
-use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
@@ -46,18 +46,22 @@ class RejectedPhotosScope
 		$this->culling_visibility = $config_manager->getValueAsEnum('culling_visibility', CullingVisibility::class) ?? CullingVisibility::EDITOR;
 	}
 
-	public function apply(Builder $query, ?User $user): void
+	/**
+	 * Every condition reads `photo_album` columns, so it goes on the base
+	 * query whether the caller holds an Eloquent or a query builder.
+	 *
+	 * @param EloquentBuilder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder $query
+	 */
+	public function apply(EloquentBuilder|QueryBuilder $query, ?User $user): void
 	{
+		$base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
 		match ($this->rejectsKeptIn($user)) {
 			CullingReach::ALL => null,
-			CullingReach::NONE => $query->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value),
+			CullingReach::NONE => $base->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value),
 			// Keep the row unless it is rejected in an album this viewer may not edit.
-			CullingReach::EDITABLE => $query->where(fn ($q) => $q
+			CullingReach::EDITABLE => $base->where(fn (QueryBuilder $q) => $q
 				->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)
-				->orWhereIn(PA::ALBUM_ID, function (QueryBuilder $editable) use ($user): void {
-					$editable->select('albums.id')->from('albums');
-					$this->album_query_policy->appendEditableCondition($editable, $user);
-				})
+				->orWhere(fn (QueryBuilder $editable) => $this->album_query_policy->appendEditableCondition($editable, $user, PA::ALBUM_ID))
 			),
 		};
 	}

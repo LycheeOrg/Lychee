@@ -620,13 +620,16 @@ class AlbumQueryPolicy
 	 *  - the user owns the album and has the edit right (`may_edit`, Feature 118), or
 	 *  - a user, group or public permission on the album grants edit.
 	 *
-	 * Only sub-queries on `albums.id` are used, so the condition does not
-	 * depend on which joins the calling query already carries.
+	 * Only sub-queries on `$album_id_column` are used, so the condition does
+	 * not depend on which joins the calling query already carries: a query
+	 * over `photo_album` rows passes `photo_album.album_id` and needs no pass
+	 * over `albums` (Feature 129, `RejectedPhotosScope`, `CullingValueStrategy`).
 	 *
 	 * @param AlbumBuilder<Album>|BaseBuilder $query
 	 * @param User|null                       $user
+	 * @param string                          $album_id_column column holding the album id
 	 */
-	public function appendEditableCondition(AlbumBuilder|BaseBuilder $query, ?User $user): void
+	public function appendEditableCondition(AlbumBuilder|BaseBuilder $query, ?User $user, string $album_id_column = 'albums.id'): void
 	{
 		if ($user?->may_administrate === true) {
 			return;
@@ -641,9 +644,9 @@ class AlbumQueryPolicy
 		$query->where(fn ($q) => $q
 			->when(
 				$user->may_edit,
-				fn ($q1) => $q1->orWhereIn('albums.id', fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user->id))
+				fn ($q1) => $q1->orWhereIn($album_id_column, fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user->id))
 			)
-			->orWhereExists(fn ($q3) => $this->editGrantQuery($q3, $user, 'albums.id'))
+			->orWhereExists(fn ($q3) => $this->editGrantQuery($q3, $user, $album_id_column))
 		);
 	}
 
