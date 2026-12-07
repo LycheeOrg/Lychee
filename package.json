@@ -12,7 +12,7 @@
 		"vca": "vca -- --dir resources/js"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.65.0",
+		"@playwright/test": "^1.65.2",
 		"@types/dropbox-chooser": "^1.0.8",
 		"@types/jsdom": "^30.0.0",
 		"@types/justified-layout": "^4.1.4",
