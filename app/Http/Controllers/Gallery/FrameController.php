@@ -23,7 +23,6 @@ use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
 use App\Policies\PhotoQueryPolicy;
-use App\Services\AlbumRowValues;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -92,7 +91,7 @@ class FrameController extends Controller
 	 *
 	 * @return PhotoResource
 	 */
-	public function random(FrameRequest $request, AlbumRowValues $row_values): PhotoResource
+	public function random(FrameRequest $request): PhotoResource
 	{
 		$photo = $this->loadPhoto($request->album, null, 5);
 
@@ -100,8 +99,6 @@ class FrameController extends Controller
 			photo: $photo,
 			album_id: $request->album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
-			album_row: $row_values->of([$photo->id], $request->album?->id)[$photo->id] ?? null,
-			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->album]),
 		);
 	}
 

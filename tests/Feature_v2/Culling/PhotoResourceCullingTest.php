@@ -121,8 +121,8 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-129-29 B: every producer holding a regular album decides for its
-	 * photos; these pin the ones besides the album listing and the edit.
+	 * Q-129-29 B: every producer whose photos reach a culling view decides
+	 * for them: the album listing, the edit, rotate and album-scoped search.
 	 */
 	public function testAlbumScopedSearchCarriesTheAlbumRow(): void
 	{
@@ -134,34 +134,38 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		$this->assertCarriesTheAlbumRow($response->json('photos'));
 	}
 
-	public function testAlbumMapCarriesTheAlbumRow(): void
+	/**
+	 * The map, the Frame and Flow show no culling: their photos carry the
+	 * derived highlight and no culling values (API-129-10).
+	 */
+	public function testAlbumMapCarriesNoAlbumRow(): void
 	{
 		DB::table('photos')->where('id', '=', $this->photo1->id)->update(['latitude' => 51.8, 'longitude' => 5.8]);
 		Configs::set('map_display', '1');
 		try {
 			$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Map', ['album_id' => $this->album1->id]);
 			$this->assertOk($response);
-			$this->assertCarriesTheAlbumRow($response->json('photos'));
+			$this->assertCarriesNoAlbumRow($response->json('photos'));
 		} finally {
 			Configs::set('map_display', '0');
 		}
 	}
 
-	public function testFlowCarriesTheAlbumRow(): void
+	public function testFlowCarriesNoAlbumRow(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->getJson('Flow');
 		$this->assertOk($response);
 		$album = collect($response->json('albums'))->firstWhere('id', $this->album1->id);
 		self::assertNotNull($album);
-		$this->assertCarriesTheAlbumRow($album['photos']);
+		$this->assertCarriesNoAlbumRow($album['photos']);
 	}
 
-	public function testRandomPhotoCarriesTheAlbumRow(): void
+	public function testRandomPhotoCarriesNoAlbumRow(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Photo::random', ['album_id' => $this->album1->id]);
 		$this->assertOk($response);
-		// Whichever photo comes, the owner reads its row in album1.
-		self::assertNotNull($response->json('cull_status'));
+		self::assertNull($response->json('cull_status'));
+		self::assertNull($response->json('colour_label'));
 	}
 
 	/**
@@ -173,5 +177,17 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		self::assertNotNull($photo);
 		self::assertSame(CullStatus::PICKED->value, $photo['cull_status']);
 		self::assertSame('green', $photo['colour_label']);
+	}
+
+	/**
+	 * @param array<int,array<string,mixed>> $photos
+	 */
+	private function assertCarriesNoAlbumRow(array $photos): void
+	{
+		$photo = collect($photos)->firstWhere('id', $this->photo1->id);
+		self::assertNotNull($photo);
+		self::assertTrue($photo['is_highlighted'], 'the derived highlight, not album1\'s row');
+		self::assertNull($photo['cull_status']);
+		self::assertNull($photo['colour_label']);
 	}
 }

@@ -40,6 +40,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-32~~ | 129 | High | Who receives cull statuses and colour labels, decided by one instance setting only (owner 2026-12-07): `anonymous` / `authenticated` levels (A); the former `photos_star_visibility` levels, `editor` included (B); everyone who sees the photo, a boolean only switches the badges (C) | Resolved (B, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-33~~ | 129 | High | Who is a visitor for hiding rejects once Q-129-32 drops curators: whoever the setting does not show culling values to (A); keep the curator rule for hiding only (B) | Resolved (owner 2026-12-07: visitors are guests, culling rights do not matter) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-34~~ | 129 | High | "Anything culling related is Pro" (owner 2026-12-07) after Q-129-28 A (reading on every edition): the culling settings (`culling_visibility`, `rejected_photos_visibility`) are Pro, their stored values apply on every edition (A); every culling part is Pro again, reading and hiding included (B) | Resolved (A, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-35~~ | 129 | Medium | Linking carries cull status and colour label only for users who receive the source's values (Q-129-21 B), so a move or merge by one who does not loses them for good: carry everything when the source row goes (move, merge), filter only copy (A); carry everything everywhere (B); keep the filter (C) | Resolved (B plus: an existing destination row is not overwritten, owner 2026-12-08, spec FR-129-10, S-129-12, S-129-31) | 2026-12-08 | 2026-12-08 |
 
 ## Question Details
 
@@ -629,3 +630,22 @@ Owner answered on 2026-12-07: visitors are guests (not logged in), whatever thei
 - Cons: a lapsed licence exposes the rejects the owner hid; edition checks return to `canSeeCulling`, `RejectedPhotosScope`, the parser and the v8 badges and filters.
 
 Owner selected A on 2026-12-07. `culling_visibility` and `rejected_photos_visibility` are level 2 and in `ConfigIntegrity::PRO_FIELDS`; their stored values apply on every edition. Amends the setting part of Q-129-28 (level 0 → 2).
+
+### ~~Q-129-35~~ — Culling values lost by a move or merge
+
+**Context.** `AlbumRowValues::carriedFrom()` carries the highlight always and cull status and colour label only when the user receives the source album's culling values (Q-129-21 B, FR-129-10). It filters values, never photos: album move only reparents, merge reads every `photo_album` row of the origins, photo move and copy take the request's ids. A photo move deletes the source row and a merge deletes the origin albums, so a user who may move a source's content without receiving its culling values (`grants_move` without edit, under `culling_visibility = editor`) wipes them. A copy keeps the source row. The owner: "moving / copying albums should copy all the photos, not a subset of that album". The `CAN_ACCESS` half of the filter is always true for these callers (copy checks it, move and merge need move rights).
+
+**Option A (recommended): carry everything when the source row goes; filter only copy.**
+- Idea: move and merge carry all three values; copy carries cull status and colour label only for a user who receives the source's values; the highlight `CAN_ACCESS` check goes.
+- Pros: no culling work is ever lost; copy, the only operation that duplicates values, still cannot reveal them.
+- Cons: a mover who does not receive the source's values finds them in the destination (they held move rights, and for a merge delete rights, on the source).
+
+**Option B: carry everything in every operation.**
+- Pros: one rule, no filter, `carriedFrom()` becomes `of()`.
+- Cons: a user who may only view the source copies its photos into their own album and reads its rejects and colours there.
+
+**Option C: keep the filter (today).**
+- Pros: no value ever reaches someone `culling_visibility` leaves out.
+- Cons: a move or merge by such a user wipes the values.
+
+Owner answered on 2026-12-08: "carry everything, irrespective of the cull status etc.; however we do not overwrite". Move, copy (with `from_id`) and merge carry all three values whoever runs them, superseding Q-129-21 B for the values (the 403 on an inaccessible `from_id` stays). A destination row that already exists keeps its values: the carried values only fill rows the destination did not have, reversing "the source row wins" of FR-129-10. Among several merge origins, the first listed still wins for a photo the target did not hold. `AlbumRowValues::carriedFrom()` goes.

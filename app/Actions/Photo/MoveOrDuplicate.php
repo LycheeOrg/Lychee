@@ -13,6 +13,7 @@ use App\Actions\User\Notify;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
+use App\DTO\PhotoAlbumRow;
 use App\Events\AlbumSaved;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoMoved;
@@ -45,9 +46,8 @@ class MoveOrDuplicate
 	 *
 	 * Feature 129, FR-129-10: the new rows carry `is_highlighted`, `cull_status`
 	 * and `colour_label` from the source album (the origin of a move, or
-	 * `$copy_source` for a copy) as far as the caller may see them; a
-	 * destination row that already existed keeps its own values for anything
-	 * not carried.
+	 * `$copy_source` for a copy), whoever links (Q-129-35); a destination row
+	 * that already existed keeps its own values.
 	 *
 	 * @param Collection<int,Photo> $photos      the source photos
 	 * @param AbstractAlbum         $from_album  the origin album; `null` means root album
@@ -63,7 +63,7 @@ class MoveOrDuplicate
 
 		// Read the values before any row is deleted.
 		$source = $copy_source ?? ($from_album instanceof Album && $from_album->id !== $to_album?->id ? $from_album : null);
-		$carried = $source === null ? [] : $this->row_values->carriedFrom($photos_ids, $source);
+		$carried = $this->row_values->of($photos_ids, $source?->id);
 		$existing = $to_album === null ? [] : $this->row_values->of($photos_ids, $to_album->id);
 
 		if ($from_album !== null) {
@@ -97,13 +97,14 @@ class MoveOrDuplicate
 
 			// Add the new links.
 			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(function (Photo $photo) use ($to_album, $column, $carried, $existing): array {
-				$values = AlbumRowValues::rowFor($carried[$photo->id] ?? null, $existing[$photo->id] ?? null);
+				// An existing row keeps its values, else the carried ones (Q-129-35).
+				$row = $existing[$photo->id] ?? $carried[$photo->id] ?? new PhotoAlbumRow();
 
 				return [
 					'photo_id' => $photo->id,
 					'album_id' => $to_album->id,
-					'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo, $values['is_highlighted']),
-					...$values,
+					'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo, $row->is_highlighted),
+					...$row->toColumns(),
 				];
 			})->all());
 

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-06 (amended the same day after Q-129-18 … 21, Q-129-24 and Q-129-25; amended 2026-12-07 after Q-129-32 and Q-129-34: reading culling values follows an instance setting)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md), Feature 072 (move grant, ADR-0011)
-- **Related open questions:** Q-129-03, Q-129-04, Q-129-11, Q-129-18, Q-129-19, Q-129-20, Q-129-21, Q-129-24, Q-129-25, Q-129-32, Q-129-34
+- **Related open questions:** Q-129-03, Q-129-04, Q-129-11, Q-129-18, Q-129-19, Q-129-20, Q-129-21, Q-129-24, Q-129-25, Q-129-32, Q-129-34, Q-129-35
 
 ## Context
 
@@ -44,7 +44,7 @@ Lychee already has per-album rights as grants on `access_permissions` (user, gro
 
 - Granting stays bound by the existing rules on who may give which grant; the public permission stays owner-only.
 - Culling values become readable by holders of `grants_cull`, including guests when granted on the public permission.
-- Copying with a source album the caller may not access is refused, and culling values never travel to a caller who does not receive the source's culling values (Q-129-21 B).
+- Copying with a source album the caller may not access is refused, and linking carries the values whoever links (Q-129-35): a user outside `culling_visibility`'s audience who copies photos into an album they edit may read the source's values there (accepted).
 - The upgrade may add `grants_highlight` to public permissions (`anonymous`). Guests could already highlight there, and that is all the grant gives them: they do not read culling values or see hidden rejects (Q-129-20 A).
 
 ## Operational Impact

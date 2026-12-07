@@ -51,17 +51,22 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		self::assertTrue($this->photo1->fresh()->is_highlighted);
 	}
 
-	public function testMoveOverAnExistingRowSourceWins(): void
+	/**
+	 * Q-129-35: an existing destination row is never overwritten.
+	 */
+	public function testMoveOntoAPhotoTheDestinationHoldsKeepsItsRow(): void
 	{
 		$z = $this->album();
 		$this->photo1->albums()->attach($z->id);
-		$this->setRow($this->photo1, $z, ['is_highlighted' => false, 'cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'red']);
+		$own = ['is_highlighted' => false, 'cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'red'];
+		$this->setRow($this->photo1, $z, $own);
 		$this->setRow($this->photo1, $this->album1, self::CULLED);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::move', ['photo_ids' => [$this->photo1->id], 'from_id' => $this->album1->id, 'album_id' => $z->id]);
 		$this->assertNoContent($response);
 
-		self::assertSame(self::CULLED, $this->row($this->photo1, $z));
+		self::assertSame($own, $this->row($this->photo1, $z));
+		self::assertNull($this->row($this->photo1, $this->album1));
 	}
 
 	public function testMoveToRootDropsTheValues(): void
@@ -117,10 +122,14 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 	}
 
-	public function testCopyByAUserWithoutTheValuesCarriesTheHighlightOnly(): void
+	/**
+	 * Q-129-35: the values travel whoever links, even a user who does not
+	 * receive them in the source.
+	 */
+	public function testCopyByAUserWithoutTheValuesCarriesEverything(): void
 	{
 		// userMayUpload2 owns album2; give them access to album1 with move rights but no edit,
-		// so under `editor` they do not receive album1's culling values (Q-129-21 B, Q-129-32).
+		// so under `editor` they do not receive album1's culling values (Q-129-32).
 		AccessPermission::query()->where('id', '=', $this->perm1->id)->update(['grants_edit' => false]);
 		$z = $this->album2;
 		$this->setRow($this->photo1, $this->album1, self::CULLED);
@@ -128,7 +137,7 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Photo::copy', ['photo_ids' => [$this->photo1->id], 'album_id' => $z->id, 'from_id' => $this->album1->id]);
 		$this->assertNoContent($response);
 
-		self::assertSame(['is_highlighted' => true, 'cull_status' => CullStatus::UNFLAGGED->value, 'colour_label' => null], $this->row($this->photo1, $z));
+		self::assertSame(self::CULLED, $this->row($this->photo1, $z));
 	}
 
 	public function testMergeCarriesTheValuesFirstOriginWins(): void
@@ -145,6 +154,25 @@ class CullingLinkingTest extends BaseApiWithDataTest
 		$this->assertNoContent($response);
 
 		self::assertSame(self::CULLED, $this->row($photo, $target));
+	}
+
+	/**
+	 * Q-129-35: a merge does not overwrite the target's own row either.
+	 */
+	public function testMergeOntoAPhotoTheTargetHoldsKeepsItsRow(): void
+	{
+		$target = $this->album();
+		$origin = $this->album();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->create();
+		$photo->albums()->attach([$target->id, $origin->id]);
+		$own = ['is_highlighted' => false, 'cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'blue'];
+		$this->setRow($photo, $target, $own);
+		$this->setRow($photo, $origin, self::CULLED);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::merge', ['album_id' => $target->id, 'album_ids' => [$origin->id]]);
+		$this->assertNoContent($response);
+
+		self::assertSame($own, $this->row($photo, $target));
 	}
 
 	public function testTrashingTheLastHighlightedRowClearsThePhoto(): void

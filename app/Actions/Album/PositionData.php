@@ -12,9 +12,7 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SizeVariantType;
 use App\Http\Resources\Collections\PositionDataResource;
 use App\Models\Album;
-use App\Policies\AlbumPolicy;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Gate;
 
 class PositionData
 {
@@ -49,7 +47,6 @@ class PositionData
 			photos: $photo_relation->get(),
 			track_url: $album instanceof Album ? $album->track_url : null,
 			tracks: $album instanceof Album ? $album->tracks : collect(),
-			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]),
 		);
 	}
 }

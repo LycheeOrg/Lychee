@@ -502,5 +502,26 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Intent:_ `AlbumQueryPolicy::appendEditableCondition()` takes the album id column (default `albums.id`, its renamer and album-list callers unchanged); `RejectedPhotosScope` and `CullingValueStrategy` pass `photo_album.album_id`, so the `editor` case no longer selects through `albums`. `RejectedPhotosScope::apply()` takes an Eloquent or query builder and adds its conditions to the base query.  
   _Notes:_ `EditableConditionParityTest`, `CullingVisibilityParityTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `SearchCullingTokensTest`, `CullingRightsTest`, `PhotoRatiosCullingV3Test`, `PhotoBucketsV3Test`, `RenamerPreviewTest`, `TargetListAlbumsTest`, `AlbumListTest`, `McpAlbumToolsTest`, `ProtectedCoverThumbsTest`, `MetaTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
 
+### I32 – Linking carries everything, never overwrites (Q-129-35)
+- [x] T-129-90 – Spec FR-129-10, S-129-12, S-129-31, ADR-129-01, ADR-129-02, Q-129-35, knowledge map, plan.
+
+- [x] T-129-91 – Tests (FR-129-10, S-129-12, S-129-31).  
+  _Intent:_ `CullingLinkingTest`: a move onto a photo the destination holds keeps the destination's row; a merge onto such a photo too; a copy by a user who does not receive the source's culling values carries all three.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingLinkingTest` (red before T-129-92)
+
+- [x] T-129-92 – Backend (FR-129-10).  
+  _Intent:_ `AlbumRowValues::rowFor()` keeps an existing row, else the carried one, else the defaults; `carriedFrom()` and the `AlbumPolicy` dependency go; `MoveOrDuplicate` and `Merge` read the source rows with `of()`.  
+  _Verification commands:_  
+  - `CullingLinkingTest`, `PhotoMoveTest`-style classes, `AlbumMergeTest`, `McpPhotoWriteToolsTest`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-93 – `App\DTO\PhotoAlbumRow` (FR-129-10, API-129-10, refactor).  
+  _Intent:_ The row is a readonly DTO with typed enums (`fromDb()`, `toColumns()`, defaults of a new row) instead of an array shape; `AlbumRowValues` keeps only `of()`, `rowFor()` and `DEFAULTS` go (move and merge write `$existing ?? $carried ?? new PhotoAlbumRow()`); `PhotoResource` reads the DTO without enum conversions.  
+  _Notes:_ I32 verification: `CullingLinkingTest` 14/14 (three red before T-129-92), `PhotoResourceCullingTest`, `PhotoMoveTest`, `PhotoCopyTest`, `PhotoMoveGrantTest`, `AlbumMergeTest`, `AlbumMergeGrantTest`, `McpPhotoWriteToolsTest`, `CullingQueryCostTest`, `PhotoRotateTest`, `PhotoHighlightPerAlbumTest`, `FlowTest`, `FrameTest`, `MapTest`, `PhotoSearchTest` green (`TIMEZONE=UTC`); `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
+
+- [x] T-129-94 – No album row for the map, Frame and Flow (API-129-10, refactor).  
+  _Intent:_ Their views read neither culling values nor `is_highlighted` (v8 map on v3 points, v7 map coordinates and URLs, slideshow, flow lightbox), so `PositionData`, `FrameController::random` and `FlowItemResource` pass no `album_row` and no `shows_culling`: no row query and no visibility check per request, nor per album in Flow. `toPhotoResources()` takes the rows from its caller (`AlbumPhotosController` reads the page's rows) instead of reading them; `PaginatedPhotosResource` takes `album_rows`; `Merge::moveLinks()` takes origin ids. Decided by the owner on 2026-12-08.  
+  _Notes:_ `PhotoResourceCullingTest` 9/9 (the map, Flow and Frame cases red before), `CullingQueryCostTest`, `FlowTest`, `FrameTest`, `MapTest`, `RejectedPhotosAlbumViewsTest`, `RejectedPhotosVisibilityV3Test`, `AlbumPhotosEndpointTest`, `AlbumPhotosFilterTest`, `AlbumTest`, `AlbumUpdateTest`, `AssetMiddlewareV3Test`, `BestPicturesAlbumTest`, `CoverCullingTest`, `AlbumMergeTest`, `AlbumMergeGrantTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

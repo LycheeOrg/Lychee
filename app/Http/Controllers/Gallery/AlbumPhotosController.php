@@ -20,6 +20,7 @@ use App\Models\TagAlbum;
 use App\Policies\AlbumPolicy;
 use App\Repositories\ConfigManager;
 use App\Repositories\PhotoRepository;
+use App\Services\AlbumRowValues;
 use App\SmartAlbums\BaseSmartAlbum;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,7 @@ class AlbumPhotosController extends Controller
 	public function __construct(
 		private PhotoRepository $photo_repository,
 		private readonly ConfigManager $config_manager,
+		private readonly AlbumRowValues $album_row_values,
 	) {
 	}
 
@@ -99,6 +101,8 @@ class AlbumPhotosController extends Controller
 			paginated_photos: $paginator,
 			album_id: $album->id,
 			photo_timeline: $album->photo_timeline,
+			// Feature 129, Q-129-30: one query for the page's rows in this album.
+			album_rows: $this->album_row_values->of(array_map(fn (Photo $photo) => $photo->id, $paginator->items()), $album->id),
 			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]),
 		);
 	}

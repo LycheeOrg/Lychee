@@ -12,6 +12,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\DTO\AlbumMergeResult;
 use App\DTO\ChildrenMoveResult;
+use App\DTO\PhotoAlbumRow;
 use App\Events\AlbumChildrenChanged;
 use App\Events\AlbumListingCacheFlushRequested;
 use App\Events\PhotoSaved;
@@ -61,7 +62,7 @@ class Merge
 
 		$outcome = DB::transaction(function () use ($target_album, $albums, $origin_ids): AlbumMergeResult {
 			$photo_ids = $this->photoIdsOf($origin_ids);
-			$this->moveLinks($photo_ids, $albums, $target_album->id);
+			$this->moveLinks($photo_ids, $origin_ids, $target_album->id);
 			$children = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
 			new SyncRecursiveNsfw()->do();
@@ -104,17 +105,16 @@ class Merge
 	/**
 	 * Links the photos to the target instead of the origin albums.
 	 *
-	 * @param string[]              $photo_ids
-	 * @param Collection<int,Album> $origins
+	 * @param string[] $photo_ids
+	 * @param string[] $origin_ids in request order
 	 */
-	private function moveLinks(array $photo_ids, Collection $origins, string $target_id): void
+	private function moveLinks(array $photo_ids, array $origin_ids, string $target_id): void
 	{
-		$origin_ids = $origins->pluck('id')->all();
 		foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			// Read the values before any row goes; the first origin wins.
 			$carried = [];
-			foreach ($origins as $origin) {
-				$carried += $this->row_values->carriedFrom($chunk, $origin);
+			foreach ($origin_ids as $origin_id) {
+				$carried += $this->row_values->of($chunk, $origin_id);
 			}
 			$existing = $this->row_values->of($chunk, $target_id);
 
@@ -129,7 +129,8 @@ class Merge
 				->insert(array_map(fn (string $id) => [
 					'photo_id' => $id,
 					'album_id' => $target_id,
-					...AlbumRowValues::rowFor($carried[$id] ?? null, $existing[$id] ?? null),
+					// An existing row keeps its values, else the carried ones (Q-129-35).
+					...($existing[$id] ?? $carried[$id] ?? new PhotoAlbumRow())->toColumns(),
 				], $chunk));
 
 			// Bucket keys of the new rows, from their own highlight (FR-129-06).

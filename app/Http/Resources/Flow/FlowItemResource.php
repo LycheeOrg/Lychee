@@ -106,7 +106,6 @@ class FlowItemResource extends Data
 	 */
 	private function setPhotos(Album $album): void
 	{
-		$shows_culling = Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]);
 		if (request()->configs()->getValueAsBool('flow_include_photos_from_children') && ($album->photos === null || $album->photos->isEmpty())) {
 			// Really NOT recommended!
 			// @codeCoverageIgnoreStart
@@ -114,8 +113,7 @@ class FlowItemResource extends Data
 			$this->photos = $this->toPhotoResources(
 				photos: $album->all_photos,
 				album_id: $album->id,
-				should_downgrade: $this->resolveDowngradeMap($album->all_photos),
-				shows_culling: $shows_culling);
+				should_downgrade: $this->resolveDowngradeMap($album->all_photos));
 
 			return;
 			// @codeCoverageIgnoreEnd
@@ -126,7 +124,6 @@ class FlowItemResource extends Data
 				photos: $album->photos,
 				album_id: $album->id,
 				should_downgrade: $this->resolveDowngradeMap($album->photos),
-				shows_culling: $shows_culling,
 			);
 
 			return;
