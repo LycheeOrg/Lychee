@@ -285,7 +285,8 @@ class PhotoController extends Controller
 		return new PhotoResource(
 			photo: $photo,
 			album_id: $request->from_album?->id,
-			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
+			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
 	}
 
@@ -375,7 +376,8 @@ class PhotoController extends Controller
 		return new PhotoResource(
 			photo: $photo,
 			album_id: $request->from_album?->id,
-			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
+			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
 	}
 

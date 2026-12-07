@@ -69,10 +69,11 @@ class ResultsResource extends Data
 	 * @param Collection<int,Album>           $albums
 	 * @param LengthAwarePaginator<int,Photo> $photos
 	 * @param string|null                     $album_id
+	 * @param bool                            $shows_culling the viewer is a curator of the album (Feature 129, Q-129-29)
 	 *
 	 * @return ResultsResource
 	 */
-	public static function fromData(Collection $albums, LengthAwarePaginator $photos, ?string $album_id): self
+	public static function fromData(Collection $albums, LengthAwarePaginator $photos, ?string $album_id, bool $shows_culling = false): self
 	{
 		// Feature 070 (FR-070-03): one grouped query for the page, then a
 		// per-photo answer. This previously took a single boolean derived from
@@ -93,6 +94,7 @@ class ResultsResource extends Data
 				photo: $p,
 				album_id: $album_id,
 				should_downgrade_size_variants: $should_downgrade[$p->id] ?? true,
+				shows_culling: $shows_culling,
 			)),
 		);
 	}

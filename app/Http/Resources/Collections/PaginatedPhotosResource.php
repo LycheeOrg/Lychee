@@ -38,12 +38,14 @@ class PaginatedPhotosResource extends Data
 	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
 	 * @param string|null                                  $album_id         the album ID for photo resources
 	 * @param TimelinePhotoGranularity|null                $photo_timeline   the timeline granularity setting
+	 * @param bool                                         $shows_culling    the viewer is a curator of the album (Feature 129, Q-129-29)
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,
 		?string $album_id,
 		?TimelinePhotoGranularity $photo_timeline = null,
 		bool $is_smart_album = false,
+		bool $shows_culling = false,
 	) {
 		$photos = collect($paginated_photos?->items() ?? []);
 		$this->photos = $this->toPhotoResources(
@@ -51,6 +53,7 @@ class PaginatedPhotosResource extends Data
 			album_id: $album_id,
 			should_downgrade: $this->resolveDowngradeMap($photos),
 			is_smart_album: $is_smart_album,
+			shows_culling: $shows_culling,
 		);
 		$this->current_page = $paginated_photos?->currentPage() ?? 1;
 		$this->last_page = $paginated_photos?->lastPage() ?? 1;

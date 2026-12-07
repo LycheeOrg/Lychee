@@ -22,6 +22,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -102,7 +103,7 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		self::assertNull($photo['colour_label']);
 	}
 
-	public function testRotateResponseCarriesTheAlbumRow(): void
+	public function testEditResponseCarriesTheAlbumRow(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Photo', [
 			'photo_id' => $this->photo1->id,
@@ -117,5 +118,60 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$response->assertJsonPath('is_highlighted', false);
 		$response->assertJsonPath('cull_status', CullStatus::PICKED->value);
+	}
+
+	/**
+	 * Q-129-29 B: every producer holding a regular album decides for its
+	 * photos; these pin the ones besides the album listing and the edit.
+	 */
+	public function testAlbumScopedSearchCarriesTheAlbumRow(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Search', [
+			'album_id' => $this->album1->id,
+			'terms' => base64_encode($this->photo1->title),
+		]);
+		$this->assertOk($response);
+		$this->assertCarriesTheAlbumRow($response->json('photos'));
+	}
+
+	public function testAlbumMapCarriesTheAlbumRow(): void
+	{
+		DB::table('photos')->where('id', '=', $this->photo1->id)->update(['latitude' => 51.8, 'longitude' => 5.8]);
+		Configs::set('map_display', '1');
+		try {
+			$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Map', ['album_id' => $this->album1->id]);
+			$this->assertOk($response);
+			$this->assertCarriesTheAlbumRow($response->json('photos'));
+		} finally {
+			Configs::set('map_display', '0');
+		}
+	}
+
+	public function testFlowCarriesTheAlbumRow(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Flow');
+		$this->assertOk($response);
+		$album = collect($response->json('albums'))->firstWhere('id', $this->album1->id);
+		self::assertNotNull($album);
+		$this->assertCarriesTheAlbumRow($album['photos']);
+	}
+
+	public function testRandomPhotoCarriesTheAlbumRow(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Photo::random', ['album_id' => $this->album1->id]);
+		$this->assertOk($response);
+		// Whichever photo comes, the owner reads its row in album1.
+		self::assertNotNull($response->json('cull_status'));
+	}
+
+	/**
+	 * @param array<int,array<string,mixed>> $photos
+	 */
+	private function assertCarriesTheAlbumRow(array $photos): void
+	{
+		$photo = collect($photos)->firstWhere('id', $this->photo1->id);
+		self::assertNotNull($photo);
+		self::assertSame(CullStatus::PICKED->value, $photo['cull_status']);
+		self::assertSame('green', $photo['colour_label']);
 	}
 }

@@ -19,6 +19,7 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Enum\CullStatus;
 use App\Enum\SizeVariantType;
 use App\Models\Configs;
 use App\Models\Order;
@@ -179,6 +180,8 @@ class PhotoRotateTest extends BaseApiWithDataTest
 			'from_id' => $new_album_id,
 		]);
 		$this->assertStatus($response, 201);
+		// Feature 129, Q-129-29: the editor is a curator of the album, so reads its row.
+		$response->assertJsonPath('cull_status', CullStatus::UNFLAGGED->value);
 	}
 
 	/**

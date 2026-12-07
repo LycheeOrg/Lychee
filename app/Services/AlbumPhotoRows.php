@@ -11,25 +11,20 @@ namespace App\Services;
 use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
-use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SmartAlbumType;
-use App\Models\Album;
-use App\Policies\AlbumPolicy;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 /**
  * Request-scoped reader of the `photo_album` row a photo resource shows
  * (Feature 129, FR-129-08, API-129-10): batch producers prime it with one
- * query per album, single producers read one row on demand.
+ * query per album, single producers read one row on demand. Who may see the
+ * culling values is the producer's call (`PhotoResource::$shows_culling`,
+ * Q-129-29).
  */
 class AlbumPhotoRows
 {
 	/** @var array<string,array<string,array{is_highlighted:bool,cull_status:int,colour_label:string|null}|null>> album id → photo id → row */
 	private array $rows = [];
-
-	/** @var array<string,bool> album id → the current user is a curator */
-	private array $curators = [];
 
 	/**
 	 * Load the rows of these photos in the album with one query per chunk.
@@ -78,21 +73,6 @@ class AlbumPhotoRows
 		}
 
 		return $this->rows[$album_id][$photo_id] ?? null;
-	}
-
-	/**
-	 * Whether the current user may read the album's culling values (curator, every edition).
-	 */
-	public function isCurator(string $album_id): bool
-	{
-		return $this->curators[$album_id] ??= $this->checkCurator($album_id);
-	}
-
-	private function checkCurator(string $album_id): bool
-	{
-		$album = Album::query()->with(['access_permissions'])->find($album_id);
-
-		return $album !== null && Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]);
 	}
 
 	/**

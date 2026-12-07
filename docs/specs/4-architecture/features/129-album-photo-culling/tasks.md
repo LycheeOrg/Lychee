@@ -437,5 +437,22 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-73 – Docs: knowledge map, plan FR-129-15/16 rows and I28.  
   _Notes:_ I28 verification: `PhotoResourceCullingTest`, `PhotoRatiosCullingV3Test`, `CullingRightsTest`, `CullingCuratorConditionParityTest`, `SearchCullingTokensTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosVisibilitySettingTest` green (one red case each before T-129-71); `CullingLinkingTest`, `ConfigIntegrityTest`, `RejectedPhotosAlbumViewsTest`, `PhotoCullTest`, `PhotoColourLabelTest`, `CoverCullingTest`, `CullingQueryCostTest`, `CullingGrantsSharingTest`, `SearchTokenParserTest`, `CullStatusTest`, `QuerySearchAlbumsTest`, `QuerySearchPhotoDetailsTest`, `QuerySearchPhotosTest`, `SearchPhotoSourceTest`, `SearchSortingTest`, `SearchV3CacheTest`, `AlbumSearchTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `vp test photoFlags` 3/3 and `vp test PhotoThumbPanelControl` 8/8 (red before), `vp test culling` 25/25, `vp check --fix` on the 4 changed files, `vp run typecheck` clean. Migration `100004` edited in place (level 0, not on master); on the SQLite test DB only its `down()` and `up()` were rerun (batch 29 sits under the merged batch 30, so no `--step` rollback). A database that already ran it keeps level 2 until `UPDATE configs SET level = 0 WHERE key = 'rejected_photos_visibility'`.
 
+### I29 – Producers decide culling visibility (Q-129-29)
+- [x] T-129-74 – Spec API-129-10, Q-129-29, knowledge map, plan.  
+  _Intent:_ Fold Q-129-29 B into the spec and resolve it.
+
+- [x] T-129-75 – Tests (FR-129-08, API-129-10).  
+  _Intent:_ `PhotoResourceCullingTest`: a curator gets the album row's culling values from album-scoped search, the album map, Flow and `Photo::random`; `PhotoRotateTest` checks `cull_status` in the rotate response. Behaviour is unchanged, so they pass before T-129-76 and pin the refactor.  
+  _Verification commands:_  
+  - `php artisan test --filter=PhotoResourceCullingTest`, `php artisan test --filter=PhotoRotateTest`
+
+- [x] T-129-76 – Backend (API-129-10).  
+  _Intent:_ `PhotoResource` takes `shows_culling` (default false); `AlbumPhotoRows::isCurator`/`checkCurator` go; `HasPrepPhotoCollection::toPhotoResources`, `PaginatedPhotosResource`, `PositionDataResource` and `ResultsResource::fromData` pass it through; `AlbumPhotosController`, `Album\PositionData`, `FlowItemResource`, `SearchController`, `PhotoController::update`/`rotate` and `FrameController::random` compute it from `CAN_SEE_CULLING`.  
+  _Verification commands:_  
+  - the T-129-75 classes, `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+- [x] T-129-77 – Docs: tasks notes.  
+  _Notes:_ I29 verification: `PhotoResourceCullingTest` 9/9 and `PhotoRotateTest` 5/5 (green before and after the refactor, as characterization tests should be); `CullingQueryCostTest`, `RejectedPhotosAlbumViewsTest`, `FlowTest`, `FrameTest`, `PhotoSearchTest`, `CullingLinkingTest`, `PhotoRatiosCullingV3Test`, `AlbumSearchTest`, `SearchSortingTest`, `MapTest`, `Photo360EditTest`, `PhotoEditTest`, `PhotoKeysWriteTest`, `PhotoTitleSyncTest`, `TitleSplitIntegrityTest` green (`TIMEZONE=UTC` for the edit classes); `make phpstan` and `php8.4 vendor/bin/phpstan` clean. `ResultsResource::fromData()` does not prime `AlbumPhotoRows`, so album-scoped search reads one row per photo (unchanged by I29, follow-up).
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

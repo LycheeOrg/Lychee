@@ -63,10 +63,11 @@ trait HasPrepPhotoCollection
 	 *
 	 * @param Collection<int,\App\Models\Photo> $photos
 	 * @param array<string,bool>                $should_downgrade keyed by photo id
+	 * @param bool                              $shows_culling    the viewer is a curator of the album (Feature 129, Q-129-29)
 	 *
 	 * @return Collection<int,PhotoResource>
 	 */
-	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false): Collection
+	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false, bool $shows_culling = false): Collection
 	{
 		// One query for the album rows of the whole batch (Feature 129, FR-129-08).
 		resolve(AlbumPhotoRows::class)->prime($photos->map(fn ($photo) => $photo->id)->all(), $album_id);
@@ -76,6 +77,7 @@ trait HasPrepPhotoCollection
 			album_id: $album_id,
 			should_downgrade_size_variants: $should_downgrade[$photo->id] ?? true,
 			is_smart_album: $is_smart_album,
+			shows_culling: $shows_culling,
 		));
 	}
 

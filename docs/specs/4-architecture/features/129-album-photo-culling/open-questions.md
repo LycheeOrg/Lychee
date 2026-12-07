@@ -34,6 +34,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-26~~ | 129 | Medium | The automatic cover skips rejects on every edition (A); on Pro only, as Q-129-14 B (B) | Resolved (A, owner 2026-12-06, spec G7, FR-129-05, FR-129-15, FR-129-16, S-129-25, ADR-129-03) | 2026-12-06 | 2026-12-06 |
 | ~~Q-129-27~~ | 129 | Medium | Automatic cover of X: each `photo_album` row of X and its descendants decides on its own, no subquery (A); X's own row wins for photos in X (B) | Resolved (A, owner 2026-12-07, spec FR-129-05, ADR-129-01) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-28~~ | 129 | High | What Pro gates: only writing cull statuses and colour labels (`Photo::cull`, `Photo::colourLabel`, `can_cull`, `grants_cull`, the culling keys, buttons and menu entries), reading and hiding on every edition (A); every culling part, reading included, as Q-129-14 B (B) | Resolved (A, owner 2026-12-07, spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15 … 18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10, ADR-129-03; supersedes Q-129-14) | 2026-12-07 | 2026-12-07 |
+| ~~Q-129-29~~ | 129 | Medium | Where `PhotoResource` learns whether to send culling values: `AlbumPhotoRows` hands out rows already blanked for non-curators (A); each producer passes a flag computed from the album it holds (B); `PhotoResource` drops the culling fields, v8 reads them from the v3 ratio tier only (C) | Resolved (B, owner 2026-12-07, spec API-129-10) | 2026-12-07 | 2026-12-07 |
 
 ## Question Details
 
@@ -508,3 +509,24 @@ Owner selected A on 2026-12-07 ("yes we accept that"). Normative outcome: spec F
 - Cons: hidden rejects become visible to visitors when the licence lapses; reading paths each carry an edition check.
 
 Owner selected A on 2026-12-07 ("the visibility of the rejection etc. is not dependent on Pro or not, only the application of the culling and colour status"). Normative outcome: spec Overview, G7, FR-129-08, FR-129-11, FR-129-13, FR-129-15, FR-129-16, FR-129-17, FR-129-18, S-129-16, S-129-17, S-129-25, DO-129-06, API-129-10; ADR-129-03 amended. Supersedes Q-129-14.
+
+### ~~Q-129-29~~ — Where the curator check for `PhotoResource` lives
+
+**Context.** `PhotoResource` reads the album row through `AlbumPhotoRows::row()`, then asks `AlbumPhotoRows::isCurator($album_id)` (the `CAN_SEE_CULLING` gate, the album loaded once and cached per request) before setting `cull_status` and `colour_label` (FR-129-08, API-129-10). Producers that pass a regular album id: the v2 album listing (`HasPrepPhotoCollection`, used by v8 while a tag or person filter is active), `PATCH Photo` and `Photo::rotate` (`from_album`), the Frame, and album-scoped search. The v8 album view otherwise reads the values from the v3 ratio tier (`QueryPhotoRatios`, one gate check per album). The owner finds the check in `PhotoResource` too complex.
+
+**Option A (recommended): `AlbumPhotoRows` serves rows as the viewer sees them.**
+- Idea: `prime()` blanks `cull_status` and `colour_label` when the viewer is not a curator of the album and stores them as enums; `PhotoResource` copies the row's fields; `isCurator` becomes private to `AlbumPhotoRows`.
+- Pros: `PhotoResource` loses its culling logic; one place decides, as `RejectedPhotosScope` does for hiding; no producer changes; same query count.
+- Cons: the album is still loaded once per request by id, although most producers already hold it.
+
+**Option B: each producer passes the flag.**
+- Idea: `PhotoResource` gains a `bool $shows_culling` (or the row service takes it); each producer computes `Gate::check(CAN_SEE_CULLING, $album)` on the album it already holds.
+- Pros: no album reload; the resource does no lookup.
+- Cons: the read rule is repeated in four producers, and a new producer that forgets it either leaks the values or drops them.
+
+**Option C: no culling fields in `PhotoResource`.**
+- Idea: the v3 ratio tier stays the only source; `AlbumPhotoRows` keeps only the highlight.
+- Pros: the simplest resource.
+- Cons: v8 loses badges and filters while a tag or person filter is active; edit and rotate responses no longer carry the values, so the front end must keep its own when it merges them; API-129-10 changes.
+
+Owner selected B on 2026-12-07. Normative outcome: spec API-129-10. `PhotoResource` takes `shows_culling` (default false, so a producer that omits it sends no culling values); `AlbumPhotoRows` only reads rows.

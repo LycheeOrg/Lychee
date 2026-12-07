@@ -99,6 +99,7 @@ class FrameController extends Controller
 			photo: $photo,
 			album_id: $request->album?->id,
 			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->album]),
 		);
 	}
 
