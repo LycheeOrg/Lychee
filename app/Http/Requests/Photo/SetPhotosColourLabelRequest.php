@@ -13,7 +13,7 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\ColourLabel;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasRegularAlbumHoldingPhotos;
+use App\Http\Requests\Traits\HasRegularAlbumHoldingPhotosTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -30,7 +30,7 @@ use Illuminate\Validation\Rules\Enum;
  */
 class SetPhotosColourLabelRequest extends BaseApiRequest implements HasPhotos
 {
-	use HasRegularAlbumHoldingPhotos;
+	use HasRegularAlbumHoldingPhotosTrait;
 
 	/**
 	 * @var Collection<int,Photo>

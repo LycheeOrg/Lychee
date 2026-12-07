@@ -47,6 +47,7 @@ class RequestContractsTest extends AbstractTestCase
 		'HasHeldGrantsTrait.php',
 		'HasImportRootTrait.php',
 		'HasMapViewportTrait.php',
+		'HasRegularAlbumHoldingPhotosTrait.php',
 		'HasVisitorIdTrait.php',
 		'ResolvesSizeVariantAssetTrait.php',
 	];

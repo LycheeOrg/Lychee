@@ -12,7 +12,7 @@ use App\Contracts\Http\Requests\HasPhotos;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanHighlightPhotosTrait;
-use App\Http\Requests\Traits\HasRegularAlbumHoldingPhotos;
+use App\Http\Requests\Traits\HasRegularAlbumHoldingPhotosTrait;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Rules\RandomIDRule;
@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
 class SetPhotosHighlightedRequest extends BaseApiRequest implements HasPhotos
 {
 	use AuthorizeCanHighlightPhotosTrait;
-	use HasRegularAlbumHoldingPhotos;
+	use HasRegularAlbumHoldingPhotosTrait;
 
 	/**
 	 * @var Collection<int,Photo>

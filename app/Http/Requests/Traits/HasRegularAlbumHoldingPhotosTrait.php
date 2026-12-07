@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  * Feature 129, FR-129-01 … 03: per-album writes name a regular album that
  * holds every given photo.
  */
-trait HasRegularAlbumHoldingPhotos
+trait HasRegularAlbumHoldingPhotosTrait
 {
 	/**
 	 * The regular album named by `$album_id`, provided it contains every photo.
