@@ -18,7 +18,7 @@ export const COLOUR_LABEL_BG: Record<App.Enum.ColourLabel, string> = {
 	blue: "bg-blue-500",
 };
 
-/** Tailwind shadow colour of each colour label: a labelled thumbnail's drop shadow (UI-129-04). */
+/** Tailwind shadow colour of each colour label: the glow around a labelled thumbnail (UI-129-04). */
 export const COLOUR_LABEL_SHADOW: Record<App.Enum.ColourLabel, string> = {
 	red: "shadow-red-500/70",
 	yellow: "shadow-yellow-400/70",

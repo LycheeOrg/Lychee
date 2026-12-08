@@ -560,7 +560,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-104 – Spec FR-129-13, UI-129-04, thumbnail mock-up, knowledge map, plan.
 
 - [x] T-129-105 – Test (FR-129-13).  
-  _Intent:_ `photoFlags.test.ts`: `shadowClass` is `shadow-lg` plus the label's shadow colour, the black `shadow-md` without a label (visitors included).  
+  _Intent:_ `photoFlags.test.ts`: `shadowClass` is the centred `shadow-[0_0_12px_4px]` plus the label's shadow colour, the black `shadow-md` without a label (visitors included).  
   _Verification commands:_  
   - `vp test photoFlags` (red before T-129-106)
 

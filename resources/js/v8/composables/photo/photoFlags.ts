@@ -28,9 +28,9 @@ export function usePhotoFlags(photo: Ref<App.Http.Resources.Models.PhotoResource
 	const colourLabel = computed<App.Enum.ColourLabel | null>(() => photo.value.colour_label ?? null);
 	const isPicked = computed(() => photo.value.cull_status === CullStatus.PICKED);
 	const isRejected = computed(() => photo.value.cull_status === CullStatus.REJECTED);
-	// UI-129-04: the colour label is the thumbnail's drop shadow (owner 2026-12-09).
+	// UI-129-04: the colour label is a glow around the thumbnail, no offset, every side (owner 2026-12-09).
 	const shadowClass = computed(() =>
-		colourLabel.value === null ? "shadow-md shadow-black/25" : `shadow-lg ${COLOUR_LABEL_SHADOW[colourLabel.value]}`,
+		colourLabel.value === null ? "shadow-md shadow-black/25" : `shadow-[0_0_12px_4px] ${COLOUR_LABEL_SHADOW[colourLabel.value]}`,
 	);
 
 	return {

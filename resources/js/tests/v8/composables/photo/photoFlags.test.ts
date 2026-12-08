@@ -38,9 +38,9 @@ describe("thumbnail culling badges (Feature 129, FR-129-13)", () => {
 		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual([null, false, false]);
 	});
 
-	it("puts the colour label in the thumbnail's drop shadow (UI-129-04)", () => {
-		expect(flagsOf({ colour_label: "red" }).shadowClass.value).toBe("shadow-lg shadow-red-500/70");
-		expect(flagsOf({ colour_label: "blue" }).shadowClass.value).toBe("shadow-lg shadow-blue-500/70");
+	it("puts the colour label in a glow around the thumbnail, no offset (UI-129-04)", () => {
+		expect(flagsOf({ colour_label: "red" }).shadowClass.value).toBe("shadow-[0_0_12px_4px] shadow-red-500/70");
+		expect(flagsOf({ colour_label: "blue" }).shadowClass.value).toBe("shadow-[0_0_12px_4px] shadow-blue-500/70");
 	});
 
 	it("keeps the black shadow without a label, visitors included", () => {
