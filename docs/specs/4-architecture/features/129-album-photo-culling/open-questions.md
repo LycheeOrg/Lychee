@@ -44,6 +44,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-36~~ | 129 | High | Bring back a highlight visibility setting (owner 2026-12-08): `highlight_visibility` decides who sees highlights (field, ⚑, filter), like `culling_visibility`, writing stays a grant (A); restore `photos_star_visibility` for seeing and setting (B); no setting, as now (C) | Resolved (A, owner 2026-12-08; enforcement in Q-129-37) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-37~~ | 129 | High | How `highlight_visibility` is enforced: display only, as `photos_star_visibility` was: a `can_see_highlight` right drives ⚑ and the filter, the field still goes to everyone (A); on the server: every `PhotoResource` producer and the ratio tier strip `is_highlighted` for non-receivers (B) | Resolved (A, owner 2026-12-08, spec FR-129-08, FR-129-20, DO-129-08, UI-129-08, S-129-35, ADR-129-02) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-38~~ | 129 | Medium | Merge the feature's migrations (owner 2026-12-08): `100002` + `100003` (grant columns, star conversion that renames `photos_star_visibility` to `highlight_visibility` keeping its value) and `2026_12_07_000001` into `100004` (A); only fold the config migrations, a new migration adds `highlight_visibility` at `editor` (B); no merge (C) | Resolved (A, owner 2026-12-08, spec FR-129-20, DO-129-08) | 2026-12-08 | 2026-12-08 |
+| ~~Q-129-39~~ | 129 | Medium | `VisibilityReach::of()` decides who receives values (admins, guests, editors) in an enum, and four callers repeat its ALL/NONE/EDITABLE match (owner 2026-12-08: should it be a policy?): the rule moves into `AlbumPolicy` and `AlbumQueryPolicy`, with a `canSeeRejected` ability whose SQL twin is `RejectedPhotosScope` (owner 2026-12-08), the enum goes (A); `of()` moves into `AlbumQueryPolicy`, the enum stays a plain value (B); as now (C) | Resolved (A without a shared helper: the enum goes, every caller matches on `VisibilityLevel`, owner 2026-12-08, spec FR-129-08, NFR-129-06, DO-129-08) | 2026-12-08 | 2026-12-08 |
 
 ## Question Details
 
@@ -707,3 +708,27 @@ Owner selected A on 2026-12-08: display only, through the album right `can_see_h
 - Cons: six migrations; same upgrade loss as B.
 
 Owner selected A on 2026-12-08 and approved deleting `database/migrations/2026_12_06_100003_convert_photos_star_visibility_to_grants.php` and `database/migrations/2026_12_07_000001_add_culling_visibility_config.php`.
+
+### ~~Q-129-39~~ — `VisibilityReach` as a policy
+
+**Context.** `App\Enum\VisibilityReach::of(?User, VisibilityLevel)` turns a level into ALL, NONE or EDITABLE for one viewer: admins all, guests none unless `anonymous`, users all or the albums they may edit. That is an authorization rule, kept in an enum. `AlbumPolicy::canSeeCulling()`, `AlbumPolicy::canSeeHighlight()`, `CullingValueStrategy` and `RejectedPhotosScope` each match on it, and `CullingVisibilityParityTest` copies the match to build its expected SQL. `AlbumQueryPolicy::appendEditableCondition()` already handles admins (no condition) and guests (`1 = 0`). `hidden_from_visitors` gives the same reach as the `authenticated` level.
+
+**Option A (recommended): the rule in the two policies, with `canSeeRejected`, the enum deleted.**
+- Idea (owner 2026-12-08: name the reject rule `canSeeRejected`):
+  - `AlbumPolicy`: `canSeeCulling()` and `canSeeHighlight()` each match on their level directly (`anonymous` true, `authenticated` logged in, `editor` `canEdit()`), no shared helper (owner 2026-12-08: a helper for two functions adds complexity); the private `visibilityOf()` goes too, each reads its config inline as `canReadMetrics()` reads `metrics_access`. New ability `CAN_SEE_REJECTED`, `canSeeRejected(?User, ?AbstractAlbum)`: the album is accessible and `shown` → true, `hidden_from_visitors` → logged in, `hidden_from_everyone` → `canSeeCulling()`.
+  - `AlbumQueryPolicy`: `appendCanSeeCullingCondition(BaseBuilder, ?User, string $album_id_column)`, the SQL twin of the level part of `canSeeCulling()` (`anonymous` nothing, `authenticated` `1 = 0` for guests, `editor` `appendEditableCondition()`). Search makes one call to it.
+  - `RejectedPhotosScope` is the SQL twin of `canSeeRejected()`: it returns early when the viewer sees every reject (admins, `shown`, a logged-in user under `hidden_from_visitors`, a `culling_visibility` that reaches them in every album), otherwise keeps `cull_status <> -1`, plus `OR <can see culling>` under `hidden_from_everyone`.
+  - `CullingVisibilityParityTest` runs `appendCanSeeCullingCondition()` against `canSeeCulling()`; a new parity test runs `RejectedPhotosScope` against `canSeeRejected()` at every setting.
+  - Deleted: `app/Enum/VisibilityReach.php`, `tests/Unit/Enum/VisibilityReachTest.php`.
+- Pros: authorization lives only in policies; three see abilities side by side (`canSeeCulling`, `canSeeHighlight`, `canSeeRejected`); the two that filter rows (`canSeeCulling`, `canSeeRejected`) each have their SQL twin and a parity test (`canSeeHighlight` is display only, Q-129-37); the four matches go.
+- Cons: `canSeeRejected()` has no runtime caller (a viewer who may not see rejects never receives them, so no controller and not the front end asks); it is the reference the SQL is tested against. The early return in `RejectedPhotosScope` is needed because Laravel drops an empty where group.
+
+**Option B: `of()` moves into `AlbumQueryPolicy`, the enum stays as a value.**
+- Pros: smallest change; the enum no longer knows about users.
+- Cons: the four matches stay; `AlbumPolicy` asks the SQL policy for a decision that is not SQL.
+
+**Option C: as now.**
+- Pros: nothing to do; `of()` is pure and unit-tested.
+- Cons: an authorization rule outside the policies, repeated as a match at every caller.
+
+Owner on 2026-12-08: no `meetsLevel` and no `visibilityOf()` (a helper for two functions adds complexity), then "get rid of it then and replace the RejectedPhotoScope with the enum match". `app/Enum/VisibilityReach.php` and `tests/Unit/Enum/VisibilityReachTest.php` deleted with the owner's approval. `canSeeCulling()`, `canSeeHighlight()` and `CullingValueStrategy` match on `VisibilityLevel`; `RejectedPhotosScope` reads its setting as a level (`shown` = `anonymous`, `hidden_from_visitors` = `authenticated`, `hidden_from_everyone` = `culling_visibility`) and matches on it, admins first. No `appendCanSeeCullingCondition()` (two callers, which differ: search ANDs, the scope ORs with `cull_status`); `canSeeRejected()` not added, since nothing would call it at runtime. `CullingVisibilityParityTest` now runs the real SQL of both callers against `canSeeCulling()`.

@@ -15,7 +15,6 @@ use App\Enum\FacePermissionMode;
 use App\Enum\MetricsAccess;
 use App\Enum\SmartAlbumType;
 use App\Enum\VisibilityLevel;
-use App\Enum\VisibilityReach;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\QueryBuilderException;
 use App\Models\AccessPermission;
@@ -1027,10 +1026,12 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		return match (VisibilityReach::of($user, $this->visibilityOf('culling_visibility'))) {
-			VisibilityReach::ALL => true,
-			VisibilityReach::NONE => false,
-			VisibilityReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
+		$visibility = app(ConfigManager::class)->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
+
+		return match ($visibility) {
+			VisibilityLevel::ANONYMOUS => true,
+			VisibilityLevel::AUTHENTICATED => $user !== null,
+			VisibilityLevel::EDITOR => $user !== null && $this->canEdit($user, $album),
 		};
 	}
 
@@ -1053,19 +1054,13 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		return match (VisibilityReach::of($user, $this->visibilityOf('highlight_visibility'))) {
-			VisibilityReach::ALL => true,
-			VisibilityReach::NONE => false,
-			VisibilityReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
-		};
-	}
+		$visibility = app(ConfigManager::class)->getValueAsEnum('highlight_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
 
-	/**
-	 * @param 'culling_visibility'|'highlight_visibility' $key
-	 */
-	private function visibilityOf(string $key): VisibilityLevel
-	{
-		return app(ConfigManager::class)->getValueAsEnum($key, VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
+		return match ($visibility) {
+			VisibilityLevel::ANONYMOUS => true,
+			VisibilityLevel::AUTHENTICATED => $user !== null,
+			VisibilityLevel::EDITOR => $user !== null && $this->canEdit($user, $album),
+		};
 	}
 
 	/**

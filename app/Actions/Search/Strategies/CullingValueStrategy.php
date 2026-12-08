@@ -12,7 +12,6 @@ use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
 use App\Enum\VisibilityLevel;
-use App\Enum\VisibilityReach;
 use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
@@ -55,10 +54,11 @@ class CullingValueStrategy implements PhotoSearchTokenStrategy
 		/** @var User|null $user */
 		$user = Auth::user();
 		$visibility = resolve(ConfigManager::class)->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
-		match (VisibilityReach::of($user, $visibility)) {
-			VisibilityReach::ALL => null,
-			VisibilityReach::NONE => $query->whereRaw('1 = 0'),
-			VisibilityReach::EDITABLE => resolve(AlbumQueryPolicy::class)->appendEditableCondition($query->getQuery(), $user, PA::ALBUM_ID),
+		match ($visibility) {
+			VisibilityLevel::ANONYMOUS => null,
+			VisibilityLevel::AUTHENTICATED => $user === null ? $query->whereRaw('1 = 0') : null,
+			// `appendEditableCondition()`: no condition for admins, `1 = 0` for guests.
+			VisibilityLevel::EDITOR => resolve(AlbumQueryPolicy::class)->appendEditableCondition($query->getQuery(), $user, PA::ALBUM_ID),
 		};
 	}
 }

@@ -543,5 +543,18 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 - [x] T-129-100 – Translations and docs notes.  
   _Notes:_ I33 verification: `HighlightVisibilityTest` 7/7 and the Vitest cases in `photoFlags.test.ts` (5/5) and `PhotoThumbPanelControl.test.ts` (9/9) red before T-129-97 … 99; `VisibilityReachTest`, `CullingRightsTest`, `CullingVisibilityParityTest`, `ConfigIntegrityTest`, `ConfigTranslationKeysTest`, `LangTest`, `GetAllSettingsTest`, `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `SearchCullingTokensTest`, `PhotoStarTest`, `MetaTest`, `CullingQueryCostTest`, `AlbumTest`, `AlbumListTest`, `PhotoHighlightPerAlbumTest`, `CullingLinkingTest`, `PhotoResourceCullingTest` green (`TIMEZONE=UTC`); `vp test` culling, photoViewContextMenu, photoActions, highlightCullGrants green; `vp check --fix` on the changed front-end files, `vp run typecheck` clean; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `php -l` on the 24 `all_settings.php`. Q-129-38 A: migrations merged into `100001`, `100002` (grant columns, star conversion, rename to `highlight_visibility` keeping the value) and `100004` (`rejected_photos_visibility`, `culling_visibility`); `100003` and `2026_12_07_000001` deleted (owner approved). On the SQLite test DB only: their `migrations` rows removed, the merged `100002` `up()` and `100004` `down()`/`up()` rerun; `100002` down/up round trip keeps the value.
 
+### I34 – No `VisibilityReach` (Q-129-39)
+- [x] T-129-101 – Spec FR-129-08, NFR-129-06, DO-129-08, knowledge map, Q-129-39, plan.
+
+- [x] T-129-102 – `CullingVisibilityParityTest` on the real SQL (NFR-129-06).  
+  _Intent:_ Every `photo_album` row rejected; per viewer and level, the albums whose rows survive the `cull:rejected` token (`CullingValueStrategy`) and `RejectedPhotosScope` under `hidden_from_everyone`, among the accessible ones, equal the albums `canSeeCulling()` allows. No longer copies the `VisibilityReach` match.
+
+- [x] T-129-103 – Refactor (FR-129-08, DO-129-08).  
+  _Intent:_ `AlbumPolicy::canSeeCulling()`/`canSeeHighlight()` read their config inline and match on `VisibilityLevel`, `visibilityOf()` goes; `CullingValueStrategy` matches on the level; `RejectedPhotosScope` maps its setting to a level in the constructor and matches on it, admins return first. `git rm` `app/Enum/VisibilityReach.php`, `tests/Unit/Enum/VisibilityReachTest.php`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingVisibilityParityTest`, `CullingRightsTest`, `HighlightVisibilityTest`, `SearchCullingTokensTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `RejectedPhotosVisibilitySettingTest`, `PhotoRatiosCullingV3Test`, `MetaTest`
+  - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+  _Notes:_ I34 verification: the nine classes above and `EditableConditionParityTest` green. `CullingVisibilityParityTest` (green before the refactor, as a refactor should be) fails when either caller lets guests through under `authenticated`, and when the scope's admin return goes. phpstan clean on 8.6 and 8.4.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

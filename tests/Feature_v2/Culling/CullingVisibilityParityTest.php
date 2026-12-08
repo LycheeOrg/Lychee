@@ -18,33 +18,49 @@
 
 namespace Tests\Feature_v2\Culling;
 
+use App\Actions\Search\Strategies\CullingValueStrategy;
+use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Models\AbstractAlbum;
+use App\DTO\Search\SearchToken;
+use App\Enum\CullStatus;
+use App\Enum\SearchModifier;
 use App\Enum\VisibilityLevel;
-use App\Enum\VisibilityReach;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
+use App\Models\Photo;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
-use App\Policies\AlbumQueryPolicy;
+use App\Services\RejectedPhotosScope;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * Feature 129, NFR-129-06, Q-129-32: the SQL side of "the viewer receives
- * this album's culling values" ({@see VisibilityReach} plus
- * {@see AlbumQueryPolicy::appendEditableCondition()} for `EDITABLE`) selects,
- * among the albums the viewer may access, exactly the albums
- * {@see AlbumPolicy::canSeeCulling()} allows, at every level.
+ * Feature 129, NFR-129-06, Q-129-32, Q-129-39: the SQL side of "the viewer
+ * receives this album's culling values" keeps, among the albums the viewer
+ * may access, exactly the albums {@see AlbumPolicy::canSeeCulling()} allows,
+ * at every level. Every `photo_album` row is rejected, and both SQL callers
+ * run as they do in production: the `cull:rejected` search token
+ * ({@see CullingValueStrategy}) and {@see RejectedPhotosScope} under
+ * `hidden_from_everyone`.
  */
 class CullingVisibilityParityTest extends BaseApiWithDataTest
 {
+	public function setUp(): void
+	{
+		parent::setUp();
+		DB::table(PA::PHOTO_ALBUM)->update(['cull_status' => CullStatus::REJECTED->value]);
+		Configs::set('rejected_photos_visibility', 'hidden_from_everyone');
+	}
+
 	public function tearDown(): void
 	{
 		Configs::set('culling_visibility', 'editor');
+		Configs::set('rejected_photos_visibility', 'shown');
 		parent::tearDown();
 	}
 
@@ -113,29 +129,51 @@ class CullingVisibilityParityTest extends BaseApiWithDataTest
 			$this->actingAs($user);
 		}
 
-		$albums = Album::query()->get();
+		$albums = Album::query()->whereIn('albums.id', fn ($q) => $q->select('album_id')->from(PA::PHOTO_ALBUM))->get();
 		$accessible = $albums->filter(fn (Album $a) => Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $a]))->pluck('id')->all();
-
-		$sql = match (VisibilityReach::of($user, $visibility)) {
-			VisibilityReach::ALL => $accessible,
-			VisibilityReach::NONE => [],
-			VisibilityReach::EDITABLE => array_values(array_intersect($accessible, $this->editableIds($user))),
-		};
-		sort($sql);
-
 		$gate = $albums->filter(fn (Album $a) => Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $a]))->pluck('id')->sort()->values()->all();
 
-		self::assertSame($gate, array_values($sql), 'SQL culling visibility diverges from AlbumPolicy::canSeeCulling() under ' . $visibility->value);
+		self::assertSame($gate, $this->keptAmong($accessible, $this->searchedAlbumIds()), 'The cull: search token diverges from AlbumPolicy::canSeeCulling() under ' . $visibility->value);
+		self::assertSame($gate, $this->keptAmong($accessible, $this->unhiddenAlbumIds($user)), 'RejectedPhotosScope diverges from AlbumPolicy::canSeeCulling() under ' . $visibility->value);
 	}
 
 	/**
+	 * The albums with a row the `cull:rejected` token keeps, for the logged-in viewer.
+	 *
 	 * @return string[]
 	 */
-	private function editableIds(?User $user): array
+	private function searchedAlbumIds(): array
 	{
-		$query = Album::query()->select('albums.id');
-		resolve(AlbumQueryPolicy::class)->appendEditableCondition($query, $user);
+		$query = Photo::query()->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')->select(PA::ALBUM_ID);
+		(new CullingValueStrategy('cull_status', CullStatus::fromToken(...)))->apply($query, new SearchToken(SearchModifier::CULL, null, null, 'rejected', false));
 
-		return $query->toBase()->pluck('id')->all();
+		return $query->toBase()->distinct()->pluck('album_id')->all();
+	}
+
+	/**
+	 * The albums with a row {@see RejectedPhotosScope} keeps.
+	 *
+	 * @return string[]
+	 */
+	private function unhiddenAlbumIds(?User $user): array
+	{
+		$query = DB::table(PA::PHOTO_ALBUM)->select(PA::ALBUM_ID)->distinct();
+		resolve(RejectedPhotosScope::class)->apply($query, $user);
+
+		return $query->pluck('album_id')->all();
+	}
+
+	/**
+	 * @param string[] $accessible
+	 * @param string[] $kept
+	 *
+	 * @return string[]
+	 */
+	private function keptAmong(array $accessible, array $kept): array
+	{
+		$ids = array_values(array_intersect($accessible, $kept));
+		sort($ids);
+
+		return $ids;
 	}
 }
