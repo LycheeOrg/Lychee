@@ -94,11 +94,7 @@
 		</div>
 		<!-- TODO: make me an option. -->
 		<div class="badges absolute -mt-px ltr:ml-1 rtl:mr-1 top-0 ltr:left-0 rtl:right-0 flex">
-			<ThumbBadge
-				v-if="(albumStore.rights?.can_highlight || albumStore.rights?.can_edit) && props.photo.is_highlighted"
-				class="bg-yellow-500"
-				pi="flag-fill"
-			/>
+			<ThumbBadge v-if="albumStore.rights?.can_see_highlight && props.photo.is_highlighted" class="bg-yellow-500" pi="flag-fill" />
 			<ThumbBadge v-if="userStore.isLoggedIn && props.isCoverId" class="bg-yellow-500" icon="folder-cover" />
 			<ThumbBadge v-if="userStore.isLoggedIn && props.isHeaderId" class="bg-slate-400 hidden sm:block" pi="image" />
 			<ThumbBadge

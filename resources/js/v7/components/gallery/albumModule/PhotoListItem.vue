@@ -86,11 +86,7 @@
 
 		<!-- Badges -->
 		<div class="flex gap-1 items-center">
-			<ListBadge
-				v-if="photo.is_highlighted && (albumStore.rights?.can_highlight || albumStore.rights?.can_edit)"
-				class="fill-yellow-500"
-				pi="flag-fill"
-			/>
+			<ListBadge v-if="photo.is_highlighted && albumStore.rights?.can_see_highlight" class="fill-yellow-500" pi="flag-fill" />
 			<ListBadge v-if="userStore.isLoggedIn && isCoverId" class="fill-yellow-500" icon="folder-cover" />
 			<ListBadge v-if="userStore.isLoggedIn && isHeaderId" class="fill-slate-400" pi="image" />
 		</div>

@@ -40,6 +40,7 @@ class AlbumRightsResource extends Data
 	public bool $can_batch_face_ops = false;
 	public bool $can_highlight = false;
 	public bool $can_cull = false;
+	public bool $can_see_highlight = false;
 
 	/**
 	 * Given an album, returns the access rights associated to it.
@@ -70,6 +71,8 @@ class AlbumRightsResource extends Data
 		// Feature 129, FR-129-07: per-album highlight and cull rights.
 		$this->can_highlight = Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
 		$this->can_cull = Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $abstract_album]);
+		// Feature 129, Q-129-37 A: display only.
+		$this->can_see_highlight = Gate::check(AlbumPolicy::CAN_SEE_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
 
 		if (Features::active('ai-vision')) {
 			$this->can_view_album_people = Gate::check(AlbumPolicy::CAN_VIEW_ALBUM_PEOPLE, [AbstractAlbum::class, $abstract_album]);

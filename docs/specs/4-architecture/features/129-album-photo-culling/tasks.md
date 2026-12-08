@@ -523,5 +523,25 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Intent:_ Their views read neither culling values nor `is_highlighted` (v8 map on v3 points, v7 map coordinates and URLs, slideshow, flow lightbox), so `PositionData`, `FrameController::random` and `FlowItemResource` pass no `album_row` and no `shows_culling`: no row query and no visibility check per request, nor per album in Flow. `toPhotoResources()` takes the rows from its caller (`AlbumPhotosController` reads the page's rows) instead of reading them; `PaginatedPhotosResource` takes `album_rows`; `Merge::moveLinks()` takes origin ids. Decided by the owner on 2026-12-08.  
   _Notes:_ `PhotoResourceCullingTest` 9/9 (the map, Flow and Frame cases red before), `CullingQueryCostTest`, `FlowTest`, `FrameTest`, `MapTest`, `RejectedPhotosAlbumViewsTest`, `RejectedPhotosVisibilityV3Test`, `AlbumPhotosEndpointTest`, `AlbumPhotosFilterTest`, `AlbumTest`, `AlbumUpdateTest`, `AssetMiddlewareV3Test`, `BestPicturesAlbumTest`, `CoverCullingTest`, `AlbumMergeTest`, `AlbumMergeGrantTest` green; `make phpstan` and `php8.4 vendor/bin/phpstan` clean.
 
+### I33 – Highlight visibility, display only (Q-129-36, Q-129-37)
+- [x] T-129-95 – Spec FR-129-08, FR-129-20, DO-129-08, UI-129-08, S-129-34, S-129-35, ADR-129-02, Q-129-36, Q-129-37, knowledge map, plan.
+
+- [x] T-129-96 – Tests (FR-129-08, S-129-35).  
+  _Intent:_ `HighlightVisibilityTest`: `rights.can_see_highlight` in `Album::head` per level and viewer (owner, editor, viewer, `grants_highlight` holder, guest, admin, smart album under `editor`); the config row (level 2, default `editor`); a change flushes the album listings; Vitest: `photoFlags` and `PhotoThumbPanelControl` follow `can_see_highlight`.  
+  _Verification commands:_  
+  - `php artisan test --filter=HighlightVisibilityTest`, `vp test photoFlags`, `vp test PhotoThumbPanelControl` (red before T-129-97 … 99)
+
+- [x] T-129-97 – Enum rename, config (DO-129-08).  
+  _Intent:_ `git mv` `CullingVisibility` → `VisibilityLevel`, `CullingReach` → `VisibilityReach` (and `CullingReachTest`); migration `2026_12_08_000001_add_highlight_visibility_config`; `ConfigIntegrity::PRO_FIELDS`; `SettingsController::ALBUM_LISTING_COARSE_FLUSH_CONFIGS`.
+
+- [x] T-129-98 – Policy and rights (FR-129-08).  
+  _Intent:_ `AlbumPolicy::CAN_SEE_HIGHLIGHT`; `AlbumRightsResource::$can_see_highlight`; `typescript:transform`.
+
+- [x] T-129-99 – Front-end (UI-129-08).  
+  _Intent:_ v8 `photoFlags.ts`, `PhotoThumbPanelControl.vue`; v7 `PhotoThumb.vue`, `PhotoListItem.vue`, `PhotoThumbPanelControl.vue` on `can_see_highlight`; the tile adapters fill it.
+
+- [x] T-129-100 – Translations and docs notes.  
+  _Notes:_ I33 verification: `HighlightVisibilityTest` 7/7 and the Vitest cases in `photoFlags.test.ts` (5/5) and `PhotoThumbPanelControl.test.ts` (9/9) red before T-129-97 … 99; `VisibilityReachTest`, `CullingRightsTest`, `CullingVisibilityParityTest`, `ConfigIntegrityTest`, `ConfigTranslationKeysTest`, `LangTest`, `GetAllSettingsTest`, `RejectedPhotosVisibilitySettingTest`, `RejectedPhotosVisibilityV3Test`, `RejectedPhotosAlbumViewsTest`, `SearchCullingTokensTest`, `PhotoStarTest`, `MetaTest`, `CullingQueryCostTest`, `AlbumTest`, `AlbumListTest`, `PhotoHighlightPerAlbumTest`, `CullingLinkingTest`, `PhotoResourceCullingTest` green (`TIMEZONE=UTC`); `vp test` culling, photoViewContextMenu, photoActions, highlightCullGrants green; `vp check --fix` on the changed front-end files, `vp run typecheck` clean; `make phpstan` and `php8.4 vendor/bin/phpstan` clean; `php -l` on the 24 `all_settings.php`. Q-129-38 A: migrations merged into `100001`, `100002` (grant columns, star conversion, rename to `highlight_visibility` keeping the value) and `100004` (`rejected_photos_visibility`, `culling_visibility`); `100003` and `2026_12_07_000001` deleted (owner approved). On the SQLite test DB only: their `migrations` rows removed, the merged `100002` `up()` and `100004` `down()`/`up()` rerun; `100002` down/up round trip keeps the value.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

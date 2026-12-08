@@ -9,10 +9,10 @@
 namespace App\Services;
 
 use App\Constants\PhotoAlbum as PA;
-use App\Enum\CullingReach;
-use App\Enum\CullingVisibility;
 use App\Enum\CullStatus;
 use App\Enum\RejectedPhotosVisibility;
+use App\Enum\VisibilityLevel;
+use App\Enum\VisibilityReach;
 use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
@@ -36,14 +36,14 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 class RejectedPhotosScope
 {
 	private readonly RejectedPhotosVisibility $setting;
-	private readonly CullingVisibility $culling_visibility;
+	private readonly VisibilityLevel $culling_visibility;
 
 	public function __construct(
 		private readonly AlbumQueryPolicy $album_query_policy,
 		ConfigManager $config_manager,
 	) {
 		$this->setting = $config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN;
-		$this->culling_visibility = $config_manager->getValueAsEnum('culling_visibility', CullingVisibility::class) ?? CullingVisibility::EDITOR;
+		$this->culling_visibility = $config_manager->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
 	}
 
 	/**
@@ -56,10 +56,10 @@ class RejectedPhotosScope
 	{
 		$base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
 		match ($this->rejectsKeptIn($user)) {
-			CullingReach::ALL => null,
-			CullingReach::NONE => $base->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value),
+			VisibilityReach::ALL => null,
+			VisibilityReach::NONE => $base->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value),
 			// Keep the row unless it is rejected in an album this viewer may not edit.
-			CullingReach::EDITABLE => $base->where(fn (QueryBuilder $q) => $q
+			VisibilityReach::EDITABLE => $base->where(fn (QueryBuilder $q) => $q
 				->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)
 				->orWhere(fn (QueryBuilder $editable) => $this->album_query_policy->appendEditableCondition($editable, $user, PA::ALBUM_ID))
 			),
@@ -69,12 +69,12 @@ class RejectedPhotosScope
 	/**
 	 * The albums whose rejects this viewer receives.
 	 */
-	private function rejectsKeptIn(?User $user): CullingReach
+	private function rejectsKeptIn(?User $user): VisibilityReach
 	{
 		return match ($this->setting) {
-			RejectedPhotosVisibility::SHOWN => CullingReach::ALL,
-			RejectedPhotosVisibility::HIDDEN_FROM_VISITORS => $user === null ? CullingReach::NONE : CullingReach::ALL,
-			RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE => CullingReach::of($user, $this->culling_visibility),
+			RejectedPhotosVisibility::SHOWN => VisibilityReach::ALL,
+			RejectedPhotosVisibility::HIDDEN_FROM_VISITORS => $user === null ? VisibilityReach::NONE : VisibilityReach::ALL,
+			RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE => VisibilityReach::of($user, $this->culling_visibility),
 		};
 	}
 }

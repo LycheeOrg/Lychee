@@ -12,10 +12,10 @@ export function usePhotoFlags(photo: Ref<App.Http.Resources.Models.PhotoResource
 
 	const { is_highlighted_flag_enabled, is_cover_id_flag_enabled, is_header_id_flag_enabled, is_validated_flag_enabled } = storeToRefs(lycheeStore);
 
-	// In a regular album its highlight right; elsewhere read-only for editors (Feature 129, FR-129-08).
-	const canHighlight = computed(() => albumStore.rights?.can_highlight || albumStore.rights?.can_edit);
+	// Feature 129, FR-129-08: display only, whoever `highlight_visibility` names (Q-129-36, Q-129-37).
+	const canSeeHighlight = computed(() => albumStore.rights?.can_see_highlight ?? false);
 
-	const showHighlightedFlag = computed(() => is_highlighted_flag_enabled.value && photo.value.is_highlighted && canHighlight.value);
+	const showHighlightedFlag = computed(() => is_highlighted_flag_enabled.value && photo.value.is_highlighted && canSeeHighlight.value);
 
 	const showCoverIdFlag = computed(() => is_cover_id_flag_enabled.value && userStore.isLoggedIn && isCoverId.value);
 

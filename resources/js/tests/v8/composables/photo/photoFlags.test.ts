@@ -9,6 +9,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { ref } from "vue";
 import { usePhotoFlags } from "@/v8/composables/photo/photoFlags";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useAlbumStore } from "@/stores/AlbumState";
 import { CullStatus } from "@/utils/cullStatus";
 
 type Photo = App.Http.Resources.Models.PhotoResource;
@@ -41,5 +42,21 @@ describe("thumbnail culling badges (Feature 129, FR-129-13)", () => {
 		useLycheeStateStore().is_pro_enabled = false;
 		const flags = flagsOf({ colour_label: "blue", cull_status: CullStatus.REJECTED });
 		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual(["blue", false, true]);
+	});
+});
+
+describe("highlight flag (Feature 129, Q-129-37: display only)", () => {
+	function inAlbum(rights: Partial<App.Http.Resources.Rights.AlbumRightsResource>) {
+		useLycheeStateStore().is_highlighted_flag_enabled = true;
+		useAlbumStore().modelAlbum = { id: "a1", rights } as unknown as App.Http.Resources.Models.HeadAlbumResource;
+		return flagsOf({ is_highlighted: true }).showHighlightedFlag.value;
+	}
+
+	it("shows to whoever highlight_visibility names, even without edit or highlight rights", () => {
+		expect(inAlbum({ can_see_highlight: true, can_edit: false, can_highlight: false })).toBe(true);
+	});
+
+	it("hides from the others, even editors and highlighters", () => {
+		expect(inAlbum({ can_see_highlight: false, can_edit: true, can_highlight: true })).toBe(false);
 	});
 });

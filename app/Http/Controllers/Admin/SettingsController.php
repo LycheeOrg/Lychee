@@ -58,6 +58,8 @@ class SettingsController extends Controller
 		'timeline_album_date_format_day',
 		'title_bucket_mode',
 		'title_bucket_prefix_length',
+		// Feature 129: the album rights in the listings carry can_see_highlight (Q-129-36).
+		'highlight_visibility',
 	];
 
 	/**

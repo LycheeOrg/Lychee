@@ -151,6 +151,9 @@ Commands for every PHP increment: `vendor/bin/php-cs-fixer fix --config=.php-cs-
 29. **I32 – Linking carries everything, never overwrites** (T-129-90 … T-129-92)
     - _Goal:_ Q-129-35: move, copy and merge carry all three values whoever links; an existing destination row keeps its values (`rowFor()` puts the destination first); `AlbumRowValues::carriedFrom()` goes (FR-129-10, S-129-12, S-129-31).
     - _Steps:_ open questions, spec, ADRs first; `CullingLinkingTest` (red); backend; docs.
+30. **I33 – Highlight visibility, display only** (T-129-95 … T-129-100)
+    - _Goal:_ Q-129-36 A, Q-129-37 A: config `highlight_visibility` (level 2, default `editor`); `CullingVisibility`/`CullingReach` renamed `VisibilityLevel`/`VisibilityReach`; `AlbumPolicy::CAN_SEE_HIGHLIGHT` and `AlbumRightsResource.can_see_highlight`; v7 and v8 show the ⚑ thumbnail flag and the highlighted filter on it; `ConfigIntegrity::PRO_FIELDS`, album-listing flush, translations (FR-129-08, FR-129-20, DO-129-08, UI-129-08, S-129-34, S-129-35).
+    - _Steps:_ open questions, spec, ADR first; PHP and Vitest tests (red); enum rename, migration, policy, resource; `typescript:transform`; front-end; translations; docs.
 
 ## Scenario Tracking
 
@@ -229,3 +232,4 @@ The numbered items below record the first run; the dated notes above and below s
 - 2026-12-07 (after I31): CI failed `MetaTest` (strict `ConfigManager` mock, the photos relation now reads both culling settings on every edition): mock extended. The owner confirmed the queries got simpler and accepted dropping the pass over `albums` in the remaining edit-rights case (`appendEditableCondition` takes the album id column).
 - 2026-12-08 (I32): the owner asked what `carriedFrom` was for and why it filters, then stated that moving or copying should carry everything. Logged Q-129-35 (values lost by a move or merge from a user outside `culling_visibility`); the owner chose to carry everything, irrespective of who links, without overwriting an existing destination row.
 - 2026-12-08 (after I32): the owner asked why the album map carried culling values; neither the map, the Frame nor Flow reads them (or the album row's highlight). Proposed removing `album_row` and `shows_culling` there; the owner agreed. `toPhotoResources()` no longer reads rows itself.
+- 2026-12-08 (I33): after asking why `PhotoHighlightVisibilityType` went, the owner proposed giving highlight visibility back. Logged Q-129-36 (owner A: `highlight_visibility` like `culling_visibility`) and, since server-side stripping would need a flag through every `PhotoResource` producer, Q-129-37 (owner A: display only, as `photos_star_visibility` was).

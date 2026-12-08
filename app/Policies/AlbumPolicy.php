@@ -11,11 +11,11 @@ namespace App\Policies;
 use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
-use App\Enum\CullingReach;
-use App\Enum\CullingVisibility;
 use App\Enum\FacePermissionMode;
 use App\Enum\MetricsAccess;
 use App\Enum\SmartAlbumType;
+use App\Enum\VisibilityLevel;
+use App\Enum\VisibilityReach;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\QueryBuilderException;
 use App\Models\AccessPermission;
@@ -62,6 +62,7 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_HIGHLIGHT = 'canHighlight';
 	public const CAN_CULL = 'canCull';
 	public const CAN_SEE_CULLING = 'canSeeCulling';
+	public const CAN_SEE_HIGHLIGHT = 'canSeeHighlight';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
 	public const CAN_TRIGGER_SCAN_ON_ALBUM = 'canTriggerScanOnAlbum';
 	public const CAN_ASSIGN_FACE_IN_ALBUM = 'canAssignFaceInAlbum';
@@ -1026,16 +1027,45 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		return match (CullingReach::of($user, $this->cullingVisibility())) {
-			CullingReach::ALL => true,
-			CullingReach::NONE => false,
-			CullingReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
+		return match (VisibilityReach::of($user, $this->visibilityOf('culling_visibility'))) {
+			VisibilityReach::ALL => true,
+			VisibilityReach::NONE => false,
+			VisibilityReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
 		};
 	}
 
-	private function cullingVisibility(): CullingVisibility
+	/**
+	 * Whether the user sees highlights in the album: the ⚑ flag and the
+	 * highlighted filter, display only (Feature 129, FR-129-08, Q-129-37 A).
+	 * The `highlight_visibility` setting names them (Q-129-36 A): anyone who
+	 * may access the album, logged-in users, or users who may edit it
+	 * ({@see self::canEdit()}: `may_edit` for smart albums and the root).
+	 * Admins always, through {@see BasePolicy::before()}.
+	 *
+	 * @param User|null          $user
+	 * @param AbstractAlbum|null $album
+	 *
+	 * @return bool
+	 */
+	public function canSeeHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
-		return app(ConfigManager::class)->getValueAsEnum('culling_visibility', CullingVisibility::class) ?? CullingVisibility::EDITOR;
+		if (!$this->canAccess($user, $album)) {
+			return false;
+		}
+
+		return match (VisibilityReach::of($user, $this->visibilityOf('highlight_visibility'))) {
+			VisibilityReach::ALL => true,
+			VisibilityReach::NONE => false,
+			VisibilityReach::EDITABLE => $user !== null && $this->canEdit($user, $album),
+		};
+	}
+
+	/**
+	 * @param 'culling_visibility'|'highlight_visibility' $key
+	 */
+	private function visibilityOf(string $key): VisibilityLevel
+	{
+		return app(ConfigManager::class)->getValueAsEnum($key, VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
 	}
 
 	/**

@@ -27,7 +27,7 @@ function setup() {
 	useLycheeStateStore().is_se_enabled = true;
 	useAlbumStore().modelAlbum = {
 		id: "a1",
-		rights: { can_edit: true },
+		rights: { can_edit: true, can_see_highlight: true },
 	} as unknown as App.Http.Resources.Models.HeadAlbumResource;
 	usePhotosStore().photos = [{ rating: { rating_user: 4 } }] as App.Http.Resources.Models.PhotoResource[];
 }
@@ -102,6 +102,21 @@ describe("PhotoThumbPanelControl tooltips", () => {
 		expect(tooltipsOf(wrapper, "mini:masonry")).toEqual(["gallery.layout.masonry"]);
 		expect(tooltipsOf(wrapper, "mini:grid")).toEqual(["gallery.layout.grid"]);
 		expect(tooltipsOf(wrapper, "mini:list")).toEqual(["gallery.layout.list"]);
+	});
+});
+
+describe("PhotoThumbPanelControl highlighted filter (Feature 129, Q-129-37)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("follows can_see_highlight, not the edit or highlight right", () => {
+		setup();
+		useAlbumStore().modelAlbum = {
+			id: "a1",
+			rights: { can_edit: true, can_highlight: true, can_see_highlight: false },
+		} as unknown as App.Http.Resources.Models.HeadAlbumResource;
+		expect(mountControl().find('[data-icon="lucide:flag"]').exists()).toBe(false);
 	});
 });
 

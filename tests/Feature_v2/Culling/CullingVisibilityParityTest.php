@@ -19,8 +19,8 @@
 namespace Tests\Feature_v2\Culling;
 
 use App\Contracts\Models\AbstractAlbum;
-use App\Enum\CullingReach;
-use App\Enum\CullingVisibility;
+use App\Enum\VisibilityLevel;
+use App\Enum\VisibilityReach;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
@@ -35,7 +35,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
  * Feature 129, NFR-129-06, Q-129-32: the SQL side of "the viewer receives
- * this album's culling values" ({@see CullingReach} plus
+ * this album's culling values" ({@see VisibilityReach} plus
  * {@see AlbumQueryPolicy::appendEditableCondition()} for `EDITABLE`) selects,
  * among the albums the viewer may access, exactly the albums
  * {@see AlbumPolicy::canSeeCulling()} allows, at every level.
@@ -99,13 +99,13 @@ class CullingVisibilityParityTest extends BaseApiWithDataTest
 
 	private function assertParityAtEveryLevel(?User $user): void
 	{
-		foreach (CullingVisibility::cases() as $visibility) {
+		foreach (VisibilityLevel::cases() as $visibility) {
 			Configs::set('culling_visibility', $visibility->value);
 			$this->assertParity($user, $visibility);
 		}
 	}
 
-	private function assertParity(?User $user, CullingVisibility $visibility): void
+	private function assertParity(?User $user, VisibilityLevel $visibility): void
 	{
 		if ($user === null) {
 			Auth::logout();
@@ -116,10 +116,10 @@ class CullingVisibilityParityTest extends BaseApiWithDataTest
 		$albums = Album::query()->get();
 		$accessible = $albums->filter(fn (Album $a) => Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $a]))->pluck('id')->all();
 
-		$sql = match (CullingReach::of($user, $visibility)) {
-			CullingReach::ALL => $accessible,
-			CullingReach::NONE => [],
-			CullingReach::EDITABLE => array_values(array_intersect($accessible, $this->editableIds($user))),
+		$sql = match (VisibilityReach::of($user, $visibility)) {
+			VisibilityReach::ALL => $accessible,
+			VisibilityReach::NONE => [],
+			VisibilityReach::EDITABLE => array_values(array_intersect($accessible, $this->editableIds($user))),
 		};
 		sort($sql);
 

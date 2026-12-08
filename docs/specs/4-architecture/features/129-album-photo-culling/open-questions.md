@@ -41,6 +41,9 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-33~~ | 129 | High | Who is a visitor for hiding rejects once Q-129-32 drops curators: whoever the setting does not show culling values to (A); keep the curator rule for hiding only (B) | Resolved (owner 2026-12-07: visitors are guests, culling rights do not matter) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-34~~ | 129 | High | "Anything culling related is Pro" (owner 2026-12-07) after Q-129-28 A (reading on every edition): the culling settings (`culling_visibility`, `rejected_photos_visibility`) are Pro, their stored values apply on every edition (A); every culling part is Pro again, reading and hiding included (B) | Resolved (A, owner 2026-12-07) | 2026-12-07 | 2026-12-07 |
 | ~~Q-129-35~~ | 129 | Medium | Linking carries cull status and colour label only for users who receive the source's values (Q-129-21 B), so a move or merge by one who does not loses them for good: carry everything when the source row goes (move, merge), filter only copy (A); carry everything everywhere (B); keep the filter (C) | Resolved (B plus: an existing destination row is not overwritten, owner 2026-12-08, spec FR-129-10, S-129-12, S-129-31) | 2026-12-08 | 2026-12-08 |
+| ~~Q-129-36~~ | 129 | High | Bring back a highlight visibility setting (owner 2026-12-08): `highlight_visibility` decides who sees highlights (field, ⚑, filter), like `culling_visibility`, writing stays a grant (A); restore `photos_star_visibility` for seeing and setting (B); no setting, as now (C) | Resolved (A, owner 2026-12-08; enforcement in Q-129-37) | 2026-12-08 | 2026-12-08 |
+| ~~Q-129-37~~ | 129 | High | How `highlight_visibility` is enforced: display only, as `photos_star_visibility` was: a `can_see_highlight` right drives ⚑ and the filter, the field still goes to everyone (A); on the server: every `PhotoResource` producer and the ratio tier strip `is_highlighted` for non-receivers (B) | Resolved (A, owner 2026-12-08, spec FR-129-08, FR-129-20, DO-129-08, UI-129-08, S-129-35, ADR-129-02) | 2026-12-08 | 2026-12-08 |
+| ~~Q-129-38~~ | 129 | Medium | Merge the feature's migrations (owner 2026-12-08): `100002` + `100003` (grant columns, star conversion that renames `photos_star_visibility` to `highlight_visibility` keeping its value) and `2026_12_07_000001` into `100004` (A); only fold the config migrations, a new migration adds `highlight_visibility` at `editor` (B); no merge (C) | Resolved (A, owner 2026-12-08, spec FR-129-20, DO-129-08) | 2026-12-08 | 2026-12-08 |
 
 ## Question Details
 
@@ -649,3 +652,58 @@ Owner selected A on 2026-12-07. `culling_visibility` and `rejected_photos_visibi
 - Cons: a move or merge by such a user wipes the values.
 
 Owner answered on 2026-12-08: "carry everything, irrespective of the cull status etc.; however we do not overwrite". Move, copy (with `from_id`) and merge carry all three values whoever runs them, superseding Q-129-21 B for the values (the 403 on an inaccessible `from_id` stays). A destination row that already exists keeps its values: the carried values only fill rows the destination did not have, reversing "the source row wins" of FR-129-10. Among several merge origins, the first listed still wins for a photo the target did not hold. `AlbumRowValues::carriedFrom()` goes.
+
+### ~~Q-129-36~~ — A highlight visibility setting again
+
+**Context.** FR-129-20 removed `photos_star_visibility` (`anonymous`, `authenticated`, `editor`; level 2), which decided who sees and sets the highlight; setting it became the `grants_highlight` album right (Q-129-03 D, Q-129-11 A). Today `is_highlighted` reaches anyone who sees the photo (`PhotoResource`, the ratio tier `is_highlighteds[]`), while the ⚑ flag and the highlighted filter show only to users with `can_highlight` or `can_edit` (`photoFlags.ts`, `PhotoThumbPanelControl.vue`). Culling now has `culling_visibility` with the same levels (Q-129-32 B). The owner proposes giving the highlight a visibility setting again.
+
+**Option A (recommended): `highlight_visibility` for reading only, as `culling_visibility`.**
+- Idea: config `highlight_visibility` (`anonymous`, `authenticated`, `editor`; default `editor`, the former default; level 2 like its predecessor, applied on every edition) decides who receives `is_highlighted` (a regular album's row; others get `false`) and sees ⚑ and the highlighted filter; admins always. One enum for both settings (`CullingVisibility` renamed, e.g. `VisibilityLevel`) and the same `CullingReach`-style resolution. Setting the highlight stays `grants_highlight` or edit.
+- Pros: one rule shape for highlight and culling; the owner controls whether visitors see what is highlighted, as before Feature 129.
+- Cons: under `editor`, a `grants_highlight` holder without edit toggles a flag they do not see (as culling accepted); an album sorted by highlight, its flag buckets, its covers and the Highlighted smart album still reveal which photos are highlighted.
+
+**Option B: restore `photos_star_visibility` for seeing and setting.**
+- Pros: exactly the pre-129 behaviour.
+- Cons: two rules decide who may highlight (the setting and `grants_highlight`), and the conversion of migration `100003` would have to be undone or reconciled.
+
+**Option C: no setting (today).**
+- Pros: nothing to build.
+- Cons: the field reaches everyone; only the flag is hidden from non-highlighters.
+
+Owner selected A on 2026-12-08: `highlight_visibility` (`anonymous`, `authenticated`, `editor`; default `editor`; level 2, applied on every edition), one enum shared with `culling_visibility`; setting the highlight stays `grants_highlight` or edit. How it is enforced: Q-129-37.
+
+### ~~Q-129-37~~ — Enforcing `highlight_visibility`
+
+**Context.** Q-129-36 A says the setting decides who receives `is_highlighted`. On master, `photos_star_visibility` was display only: `is_highlighted` went to everyone, `InitConfig` sent the setting, `AlbumPolicy::canHighlight` answered `anonymous`/`authenticated` and left `editor` to the front end's `can_edit` on the current view. Enforcing it on the server means a highlight flag through every `PhotoResource` producer (10 call sites, the batch helper among them: album listing, map and Flow through it; edit, rotate, rate, search, timeline, tag albums, Frame, MCP, moderation) and the ratio tier, the plumbing just removed for culling from the map, Frame and Flow; and sort order, flag buckets, covers and the Highlighted smart album reveal highlights anyway.
+
+**Option A (recommended): display only, as before Feature 129.**
+- Idea: the album rights carry `can_see_highlight` (the level resolved as for culling; `editor` = `CAN_EDIT` on the view, `may_edit` for smart albums; admins always); v8 shows the ⚑ thumbnail flag and the highlighted filter on that right instead of `can_highlight || can_edit`; the Dock and menu toggles stay on `can_highlight`, whose holders see the state they set. `is_highlighted` keeps reaching everyone who sees the photo.
+- Pros: one right, no producer plumbing; highlighters always see what they toggle; honest about what sorting and covers reveal; the behaviour users had before Feature 129.
+- Cons: the value stays readable in the API for anyone who sees the photo.
+
+**Option B: on the server.**
+- Idea: every producer passes a highlight flag like `shows_culling`; non-receivers get `false` in `PhotoResource` and `is_highlighteds[]`.
+- Pros: the value does not reach non-receivers through the photo fields.
+- Cons: a flag through 10 call sites and the ratio tier; sort order, buckets, covers and the Highlighted smart album still reveal highlights; under `editor` a `grants_highlight` holder without edit toggles a flag they cannot see.
+
+Owner selected A on 2026-12-08: display only, through the album right `can_see_highlight`. `CullingVisibility` and `CullingReach` are renamed `VisibilityLevel` and `VisibilityReach`, shared by both settings. On upgrade `highlight_visibility` takes the value of `photos_star_visibility` (Q-129-38).
+
+### ~~Q-129-38~~ — Merging the feature's migrations
+
+**Context.** Feature 129 has five migrations: `100001` (`photo_album` columns), `100002` (`grants_highlight`, `grants_cull` on `access_permissions`), `100003` (converts `photos_star_visibility` into grants, then deletes the row), `100004` (`rejected_photos_visibility`), `2026_12_07_000001` (`culling_visibility`); `highlight_visibility` (Q-129-36) needs a row too. Nothing is released. `photos_star_visibility` has the same values and level as `highlight_visibility`.
+
+**Option A (recommended): three migrations.**
+- Idea: `100002` adds the grant columns, converts `photos_star_visibility` into grants and renames its row to `highlight_visibility` with the new description, keeping the value; `100004` adds `rejected_photos_visibility` and `culling_visibility`; `100001` unchanged. `2026_12_06_100003_convert_photos_star_visibility_to_grants.php` and `2026_12_07_000001_add_culling_visibility_config.php` are deleted.
+- Pros: one migration per concern; an upgraded instance keeps who saw highlights (`anonymous` stays `anonymous`) instead of starting at `editor`.
+- Cons: databases that already ran them (the owner's dev database, the SQLite test database) need the changed migrations rolled back and rerun, or a manual fix.
+
+**Option B: fold the config migrations only.**
+- Idea: `culling_visibility` joins `100004`; a new migration adds `highlight_visibility` at `editor`; `100002`/`100003` stay.
+- Pros: the grant conversion is untouched.
+- Cons: four migrations; upgraded instances start at `editor` whatever `photos_star_visibility` said.
+
+**Option C: no merge; a new migration for `highlight_visibility`.**
+- Pros: nothing that already ran changes.
+- Cons: six migrations; same upgrade loss as B.
+
+Owner selected A on 2026-12-08 and approved deleting `database/migrations/2026_12_06_100003_convert_photos_star_visibility_to_grants.php` and `database/migrations/2026_12_07_000001_add_culling_visibility_config.php`.

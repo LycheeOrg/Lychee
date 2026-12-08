@@ -9,8 +9,9 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 129, FR-129-18: the hide-rejected setting, instance-wide (Q-129-22),
- * Pro to change and applied on every edition (Q-129-28, Q-129-34).
+ * Feature 129: the culling settings, instance-wide and Pro to change, applied
+ * on every edition (Q-129-28, Q-129-34): who rejected photos are hidden from
+ * (FR-129-18, Q-129-22) and who sees culling values (FR-129-08, Q-129-32).
  */
 return new class() extends BaseConfigMigration {
 	public const CAT = 'Gallery';
@@ -29,6 +30,18 @@ return new class() extends BaseConfigMigration {
 				'is_secret' => false,
 				'level' => 2,
 				'order' => 10,
+			],
+			[
+				'key' => 'culling_visibility',
+				'value' => 'editor',
+				'cat' => self::CAT,
+				'type_range' => 'anonymous|authenticated|editor',
+				'description' => 'Who sees pick, reject and colour labels',
+				'details' => 'Applies to every album: anonymous, everyone who can open the album; authenticated, logged-in users who can open it; editor, users who may edit it. Administrators always see them. Users with the cull right can set them without seeing them.',
+				'is_expert' => false,
+				'is_secret' => false,
+				'level' => 2,
+				'order' => 9,
 			],
 		];
 	}

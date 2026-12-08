@@ -21,11 +21,11 @@ namespace Tests\Unit\View\Components;
 use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
-use App\Enum\CullingVisibility;
 use App\Enum\OgImageAlbumSourceType;
 use App\Enum\RejectedPhotosVisibility;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
+use App\Enum\VisibilityLevel;
 use App\Http\Controllers\Gallery\AlbumController;
 use App\Image\Watermarker;
 use App\Models\Album;
@@ -92,8 +92,8 @@ class MetaTest extends AbstractTestCase
 			->with('rejected_photos_visibility', RejectedPhotosVisibility::class)
 			->andReturn(RejectedPhotosVisibility::SHOWN)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsEnum')
-			->with('culling_visibility', CullingVisibility::class)
-			->andReturn(CullingVisibility::EDITOR)->byDefault();
+			->with('culling_visibility', VisibilityLevel::class)
+			->andReturn(VisibilityLevel::EDITOR)->byDefault();
 	}
 
 	private function buildMeta(): Meta

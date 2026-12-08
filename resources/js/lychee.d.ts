@@ -308,6 +308,7 @@ declare namespace App {
 		export type UserUploadTrustLevel = "check" | "monitor" | "trust_but_verify" | "trusted";
 		export type VersionChannelType = "release" | "git" | "tag";
 		export type VideoThumbnailFrameMode = "first" | "middle" | "custom";
+		export type VisibilityLevel = "anonymous" | "authenticated" | "editor";
 		export type VisibilityType = "never" | "always" | "hover";
 		export type WatermarkPosition = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
 		export type WebhookMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -1788,6 +1789,7 @@ declare namespace App {
 					can_batch_face_ops: boolean;
 					can_highlight: boolean;
 					can_cull: boolean;
+					can_see_highlight: boolean;
 				};
 				export type GlobalRightsResource = {
 					root_album: App.Http.Resources.Rights.RootAlbumRightsResource;

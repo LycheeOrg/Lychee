@@ -173,6 +173,7 @@ class ConfigIntegrity
 		'magic_link_lifetime',
 		// Feature 129: culling settings, Pro to change (Q-129-34)
 		'culling_visibility',
+		'highlight_visibility',
 		'rejected_photos_visibility',
 	];
 
