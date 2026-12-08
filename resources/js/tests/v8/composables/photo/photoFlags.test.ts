@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 describe("thumbnail culling badges (Feature 129, FR-129-13)", () => {
-	it("shows the colour dot, ✓ and the dimmed ✕ from the album row", () => {
+	it("shows the colour label, ✓ and the dimmed ✕ from the album row", () => {
 		const picked = flagsOf({ colour_label: "red", cull_status: CullStatus.PICKED });
 		expect([picked.colourLabel.value, picked.isPicked.value, picked.isRejected.value]).toEqual(["red", true, false]);
 
@@ -36,6 +36,16 @@ describe("thumbnail culling badges (Feature 129, FR-129-13)", () => {
 	it("shows nothing when the fields are absent (visitors)", () => {
 		const flags = flagsOf({});
 		expect([flags.colourLabel.value, flags.isPicked.value, flags.isRejected.value]).toEqual([null, false, false]);
+	});
+
+	it("puts the colour label in the thumbnail's drop shadow (UI-129-04)", () => {
+		expect(flagsOf({ colour_label: "red" }).shadowClass.value).toBe("shadow-lg shadow-red-500/70");
+		expect(flagsOf({ colour_label: "blue" }).shadowClass.value).toBe("shadow-lg shadow-blue-500/70");
+	});
+
+	it("keeps the black shadow without a label, visitors included", () => {
+		expect(flagsOf({ colour_label: null }).shadowClass.value).toBe("shadow-md shadow-black/25");
+		expect(flagsOf({}).shadowClass.value).toBe("shadow-md shadow-black/25");
 	});
 
 	it("shows the stored values without Pro too (FR-129-16, Q-129-28)", () => {

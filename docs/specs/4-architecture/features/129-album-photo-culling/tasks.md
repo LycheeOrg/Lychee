@@ -556,5 +556,19 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`
   _Notes:_ I34 verification: the nine classes above and `EditableConditionParityTest` green. `CullingVisibilityParityTest` (green before the refactor, as a refactor should be) fails when either caller lets guests through under `authenticated`, and when the scope's admin return goes. phpstan clean on 8.6 and 8.4.
 
+### I35 – Colour label as the thumbnail's shadow (owner 2026-12-09)
+- [x] T-129-104 – Spec FR-129-13, UI-129-04, thumbnail mock-up, knowledge map, plan.
+
+- [x] T-129-105 – Test (FR-129-13).  
+  _Intent:_ `photoFlags.test.ts`: `shadowClass` is `shadow-lg` plus the label's shadow colour, the black `shadow-md` without a label (visitors included).  
+  _Verification commands:_  
+  - `vp test photoFlags` (red before T-129-106)
+
+- [x] T-129-106 – Thumbnails (UI-129-04).  
+  _Intent:_ `culling.ts` `COLOUR_LABEL_SHADOW`; `usePhotoFlags()` returns `shadowClass`; `PhotoThumb.vue`, `PhotoThumbVirtual.vue` bind it instead of `shadow-md shadow-black/25`, the dot goes, an `sr-only` span keeps the label name.  
+  _Verification commands:_  
+  - `vp test photoFlags`, `vp check --fix <changed files>`, `vp run typecheck`
+  _Notes:_ I35 verification: `photoFlags.test.ts` 7/7 (the two shadow cases red before), `culling` 25/25, `PhotoThumb` 9/9, `adaptPhotoTile` 9/9; `vp check --fix` on the five files, `vp run typecheck` clean. Not looked at in a browser.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

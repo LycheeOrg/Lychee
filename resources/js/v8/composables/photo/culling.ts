@@ -10,12 +10,20 @@ import { computed } from "vue";
 
 export const COLOUR_LABELS: App.Enum.ColourLabel[] = ["red", "yellow", "green", "blue"];
 
-/** Tailwind background of each colour label (thumbnail dots, dock, filters). */
+/** Tailwind background of each colour label (dock, filters). */
 export const COLOUR_LABEL_BG: Record<App.Enum.ColourLabel, string> = {
 	red: "bg-red-500",
 	yellow: "bg-yellow-400",
 	green: "bg-green-500",
 	blue: "bg-blue-500",
+};
+
+/** Tailwind shadow colour of each colour label: a labelled thumbnail's drop shadow (UI-129-04). */
+export const COLOUR_LABEL_SHADOW: Record<App.Enum.ColourLabel, string> = {
+	red: "shadow-red-500/70",
+	yellow: "shadow-yellow-400/70",
+	green: "shadow-green-500/70",
+	blue: "shadow-blue-500/70",
 };
 
 /**

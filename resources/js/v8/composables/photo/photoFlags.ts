@@ -2,6 +2,7 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useUserStore } from "@/stores/UserState";
 import { CullStatus } from "@/utils/cullStatus";
+import { COLOUR_LABEL_SHADOW } from "@/v8/composables/photo/culling";
 import { storeToRefs } from "pinia";
 import { computed, type Ref } from "vue";
 
@@ -27,6 +28,10 @@ export function usePhotoFlags(photo: Ref<App.Http.Resources.Models.PhotoResource
 	const colourLabel = computed<App.Enum.ColourLabel | null>(() => photo.value.colour_label ?? null);
 	const isPicked = computed(() => photo.value.cull_status === CullStatus.PICKED);
 	const isRejected = computed(() => photo.value.cull_status === CullStatus.REJECTED);
+	// UI-129-04: the colour label is the thumbnail's drop shadow (owner 2026-12-09).
+	const shadowClass = computed(() =>
+		colourLabel.value === null ? "shadow-md shadow-black/25" : `shadow-lg ${COLOUR_LABEL_SHADOW[colourLabel.value]}`,
+	);
 
 	return {
 		showHighlightedFlag,
@@ -36,5 +41,6 @@ export function usePhotoFlags(photo: Ref<App.Http.Resources.Models.PhotoResource
 		colourLabel,
 		isPicked,
 		isRejected,
+		shadowClass,
 	};
 }

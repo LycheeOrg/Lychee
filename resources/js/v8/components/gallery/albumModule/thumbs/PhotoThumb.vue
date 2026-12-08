@@ -1,13 +1,16 @@
 <template>
 	<a
-		:class="{
-			'photo group shadow-md shadow-black/25 animate-zoomIn transition-all ease-in duration-200 block absolute cursor-pointer overflow-hidden': true,
-			'outline-2 outline-primary-500': props.isSelected && is_selection_border_enabled,
-			'rounded-lg': is_rounded_corners_enabled,
-			'border-solid border border-accented': is_album_border_enabled,
-			// Feature 129, FR-129-13: rejected photos are dimmed for curators.
-			'opacity-40': isRejected,
-		}"
+		:class="[
+			shadowClass,
+			{
+				'photo group animate-zoomIn transition-all ease-in duration-200 block absolute cursor-pointer overflow-hidden': true,
+				'outline-2 outline-primary-500': props.isSelected && is_selection_border_enabled,
+				'rounded-lg': is_rounded_corners_enabled,
+				'border-solid border border-accented': is_album_border_enabled,
+				// Feature 129, FR-129-13: rejected photos are dimmed for curators.
+				'opacity-40': isRejected,
+			},
+		]"
 		:data-width="props.photo.size_variants.original?.width"
 		:data-height="props.photo.size_variants.original?.height"
 		:data-photo-id="props.photo.id"
@@ -122,12 +125,7 @@
 		</div>
 		<div class="badges absolute -mt-px ltr:ml-1 rtl:mr-1 top-0 ltr:left-0 rtl:right-0 flex">
 			<ThumbBadge v-if="showHighlightedFlag" class="bg-yellow-500" :pi="`lucide:flag ${FILL_OVERRIDE_CLASS}`" />
-			<span
-				v-if="colourLabel !== null"
-				class="inline-block w-3 h-3 m-1 rounded-full ring-1 ring-white"
-				:class="COLOUR_LABEL_BG[colourLabel]"
-				:aria-label="$t(`gallery.filter.colour_${colourLabel}`)"
-			/>
+			<span v-if="colourLabel !== null" class="sr-only">{{ $t(`gallery.filter.colour_${colourLabel}`) }}</span>
 			<ThumbBadge v-if="isPicked" class="bg-green-600" pi="lucide:check" />
 			<ThumbBadge v-if="isRejected" class="bg-red-700" pi="lucide:x" />
 			<ThumbBadge v-if="showCoverIdFlag" class="bg-yellow-500" icon="folder-cover" />
@@ -165,7 +163,6 @@ import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 import { usePhotoFlags } from "@/v8/composables/photo/photoFlags";
-import { COLOUR_LABEL_BG } from "@/v8/composables/photo/culling";
 import { PLACEHOLDER_ICON_CLASS } from "@/v8/utils/placeholderIcon";
 
 const { getNoImageIcon, getPlayIcon } = useImageHelpers();
@@ -207,7 +204,7 @@ const thumbSrc = computed(() => props.photo.size_variants.small?.url ?? props.ph
 const isImageLoaded = ref(false);
 const photoId = ref(props.photo.id);
 
-const { showHighlightedFlag, showCoverIdFlag, showHeaderIdFlag, showValidatedFlag, colourLabel, isPicked, isRejected } = usePhotoFlags(
+const { showHighlightedFlag, showCoverIdFlag, showHeaderIdFlag, showValidatedFlag, colourLabel, isPicked, isRejected, shadowClass } = usePhotoFlags(
 	toRef(props, "photo"),
 	toRef(props, "isCoverId"),
 	toRef(props, "isHeaderId"),
