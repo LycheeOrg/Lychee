@@ -117,7 +117,7 @@ class Thumb
 	public static function createFromQueryable(Relation|Builder $photo_queryable, SortingCriterion $sorting, ?string $album_id = null): ?Thumb
 	{
 		try {
-			$photo_queryable = $photo_queryable->withOnly(['size_variants' => (fn ($r): \Illuminate\Database\Eloquent\Relations\HasMany => self::sizeVariantsFilter($r))]);
+			$photo_queryable = $photo_queryable->withOnly(['size_variants' => (fn ($r): HasMany => self::sizeVariantsFilter($r))]);
 
 			$decorator = new SortingDecorator($photo_queryable);
 			if ($album_id !== null && self::joinsPhotoAlbum($photo_queryable)) {
@@ -166,7 +166,7 @@ class Thumb
 		try {
 			/** @var Photo|null $cover */
 			$cover = $photo_queryable
-				->withOnly(['size_variants' => (fn ($r): \Illuminate\Database\Eloquent\Relations\HasMany => self::sizeVariantsFilter($r))])
+				->withOnly(['size_variants' => (fn ($r): HasMany => self::sizeVariantsFilter($r))])
 				->inRandomOrder()
 				->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])
 				->first();

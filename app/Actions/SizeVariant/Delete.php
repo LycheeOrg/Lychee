@@ -111,7 +111,7 @@ class Delete
 				->join('photos as p', 'p.id', '=', 'sv.photo_id')
 				->where('sv.storage_disk', '=', $disk->value)
 				->whereIn('sv.id', $sv_ids)
-				->whereNotExists(fn (Builder $query): \Illuminate\Database\Query\Builder => self::orderItemOf($query, 'sv.id'))
+				->whereNotExists(fn (Builder $query): Builder => self::orderItemOf($query, 'sv.id'))
 				->toBase()
 				->get();
 			$paths = array_merge(
@@ -123,12 +123,12 @@ class Delete
 
 		DB::table('size_variants')
 			->whereIn('id', $sv_ids)
-			->whereExists(fn (Builder $query): \Illuminate\Database\Query\Builder => self::orderItemOf($query, 'size_variants.id'))
+			->whereExists(fn (Builder $query): Builder => self::orderItemOf($query, 'size_variants.id'))
 			->update(['photo_id' => null]);
 
 		DB::table('size_variants')
 			->whereIn('id', $sv_ids)
-			->whereNotExists(fn (Builder $query): \Illuminate\Database\Query\Builder => self::orderItemOf($query, 'size_variants.id'))
+			->whereNotExists(fn (Builder $query): Builder => self::orderItemOf($query, 'size_variants.id'))
 			->delete();
 
 		return $jobs;

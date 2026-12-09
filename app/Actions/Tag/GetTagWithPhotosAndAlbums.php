@@ -136,7 +136,7 @@ class GetTagWithPhotosAndAlbums
 		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
 		resolve(ThumbProtection::class)->decideForAlbums(Auth::user(), $albums);
 
-		return $albums->map(fn (Album $album): \App\Http\Resources\Models\ThumbAlbumResource => ThumbAlbumResource::fromModel($album));
+		return $albums->map(fn (Album $album): ThumbAlbumResource => ThumbAlbumResource::fromModel($album));
 	}
 
 	/**

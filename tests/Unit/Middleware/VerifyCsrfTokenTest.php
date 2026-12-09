@@ -21,6 +21,7 @@ namespace Tests\Unit\Middleware;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Auth\SessionOrTokenGuard;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Config;
 use Tests\AbstractTestCase;
@@ -55,7 +56,7 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = app(VerifyCsrfToken::class);
-		$response = $middleware->handle($request, fn (): \Illuminate\Http\Response => new \Illuminate\Http\Response('passed-through'));
+		$response = $middleware->handle($request, fn (): Response => new \Illuminate\Http\Response('passed-through'));
 
 		self::assertEquals('passed-through', $response->getContent());
 	}

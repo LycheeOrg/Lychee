@@ -802,7 +802,7 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 		$this->putBytes($this->thumbVariantOf($this->photo1));
 
 		$this->asPreloaded($this->userMayUpload1);
-		[$response, $queries] = $this->withQueryLog(fn (): \Illuminate\Testing\TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
+		[$response, $queries] = $this->withQueryLog(fn (): TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
 
 		$response->assertOk();
 		self::assertLessThanOrEqual(4, count($queries), implode("\n", $queries));
@@ -816,7 +816,7 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 		$this->putBytes($this->thumbVariantOf($this->photo1));
 
 		$this->asPreloaded($this->userMayUpload2);
-		[$response, $queries] = $this->withQueryLog(fn (): \Illuminate\Testing\TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
+		[$response, $queries] = $this->withQueryLog(fn (): TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
 
 		$response->assertOk();
 		self::assertLessThanOrEqual(4, count($queries), implode("\n", $queries));
@@ -830,7 +830,7 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 	{
 		$this->putBytes($this->thumbVariantOf($this->photo4));
 
-		[$response, $queries] = $this->withQueryLog(fn (): \Illuminate\Testing\TestResponse => $this->getV3("Asset/{$this->album4->id}/{$this->photo4->id}/thumb"));
+		[$response, $queries] = $this->withQueryLog(fn (): TestResponse => $this->getV3("Asset/{$this->album4->id}/{$this->photo4->id}/thumb"));
 
 		$response->assertOk();
 		self::assertLessThanOrEqual(4, count($queries), implode("\n", $queries));
@@ -845,7 +845,7 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 		$this->putBytes($this->thumbVariantOf($this->photo1));
 
 		$this->asPreloaded($this->admin);
-		[$response, $queries] = $this->withQueryLog(fn (): \Illuminate\Testing\TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
+		[$response, $queries] = $this->withQueryLog(fn (): TestResponse => $this->getV3("Asset/{$this->album1->id}/{$this->photo1->id}/thumb"));
 
 		$response->assertOk();
 		self::assertLessThanOrEqual(1, count($queries), implode("\n", $queries));

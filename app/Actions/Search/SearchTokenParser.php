@@ -54,7 +54,7 @@ class SearchTokenParser
 		preg_match_all('/"[^"]*"|\S+/', $raw, $matches);
 		$parts = array_map(fn ($t): string => trim($t, '"'), $matches[0]);
 
-		return array_map(fn ($part): \App\DTO\Search\SearchToken => self::parseToken($part), $parts);
+		return array_map(fn ($part): SearchToken => self::parseToken($part), $parts);
 	}
 
 	/**

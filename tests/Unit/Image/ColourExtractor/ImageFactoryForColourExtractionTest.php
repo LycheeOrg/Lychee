@@ -23,6 +23,7 @@ use App\Image\ColourExtractor\ImageFactoryForColourExtraction;
 use App\Image\Files\FlysystemFile;
 use App\Image\Handlers\GdHandler;
 use App\Models\Configs;
+use Farzai\ColorPalette\Contracts\ImageInterface;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Storage;
@@ -110,7 +111,7 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$file = $this->gifHeader(20000, 20000);
 
 		$this->assertThrows(
-			fn (): \Farzai\ColorPalette\Contracts\ImageInterface => ImageFactoryForColourExtraction::createFromFile($file, 'gd'),
+			fn (): ImageInterface => ImageFactoryForColourExtraction::createFromFile($file, 'gd'),
 			MediaFileUnsupportedException::class,
 			self::DIMENSIONS_REJECTED);
 	}

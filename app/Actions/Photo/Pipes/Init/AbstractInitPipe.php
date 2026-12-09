@@ -24,7 +24,7 @@ abstract class AbstractInitPipe implements InitPipe
 	{
 		$trace = app(TraceService::class);
 
-		return $trace->traceMethod($this->getSpanName(), fn (): \App\DTO\PhotoCreate\InitDTO => $this->execute($state, $next));
+		return $trace->traceMethod($this->getSpanName(), fn (): InitDTO => $this->execute($state, $next));
 	}
 
 	abstract protected function getSpanName(): string;

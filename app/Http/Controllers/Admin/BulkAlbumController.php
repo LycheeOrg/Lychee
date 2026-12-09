@@ -72,7 +72,7 @@ class BulkAlbumController extends Controller
 		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,Album> $paginated */
 		$paginated = $query->paginate(perPage: $per_page, page: $page);
 
-		$resource_collection = $paginated->getCollection()->map(fn ($row): \App\Http\Resources\Admin\BulkAlbumResource => $this->rowToResource($row));
+		$resource_collection = $paginated->getCollection()->map(fn ($row): BulkAlbumResource => $this->rowToResource($row));
 		$mapped = new \Illuminate\Pagination\LengthAwarePaginator(
 			$resource_collection,
 			$paginated->total(),

@@ -215,7 +215,7 @@ class Generate
 				type: 'left',
 				user: $user,
 			);
-			$albums_query->where(fn (BaseBuilder $q): \Illuminate\Database\Query\Builder => $this->album_query_policy
+			$albums_query->where(fn (BaseBuilder $q): BaseBuilder => $this->album_query_policy
 				->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
 		}
 

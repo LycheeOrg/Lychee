@@ -17,6 +17,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -127,7 +128,7 @@ class SearchPhotoSource
 			$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 			$query->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID);
 			$this->album_query_policy->joinSubComputedAccessPermissions($query, PA::ALBUM_ID, 'left', '', false, $user);
-			$query->where(fn ($q): \Illuminate\Database\Query\Builder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
+			$query->where(fn ($q): Builder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
 		}
 
 		$rows = $query
@@ -170,7 +171,7 @@ class SearchPhotoSource
 			->whereIn(PA::PHOTO_ID, $photo_ids);
 
 		$this->album_query_policy->joinSubComputedAccessPermissions($query, PA::ALBUM_ID, 'left', '', false, $user);
-		$query->where(fn ($q): \Illuminate\Database\Query\Builder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
+		$query->where(fn ($q): Builder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
 
 		$rows = $query
 			->groupBy(PA::PHOTO_ID)

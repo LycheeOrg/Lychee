@@ -18,6 +18,7 @@ use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -42,7 +43,7 @@ class HasAlbumThumb extends Relation
 		$this->photo_query_policy = resolve(PhotoQueryPolicy::class);
 		parent::__construct(
 			Photo::query()
-				->with(['size_variants' => (fn ($r): \Illuminate\Database\Eloquent\Relations\HasMany => Thumb::sizeVariantsFilter($r))]),
+				->with(['size_variants' => (fn ($r): HasMany => Thumb::sizeVariantsFilter($r))]),
 			$parent
 		);
 	}

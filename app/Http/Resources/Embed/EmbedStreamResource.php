@@ -45,7 +45,7 @@ class EmbedStreamResource extends Data
 		$should_downgrade = resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)
 			->downgradeMap($photos, $user);
 
-		$this->photos = $photos->map(fn ($photo): \App\Http\Resources\Embed\EmbedPhotoResource => EmbedPhotoResource::fromModel(
+		$this->photos = $photos->map(fn ($photo): EmbedPhotoResource => EmbedPhotoResource::fromModel(
 			photo: $photo,
 			should_downgrade: $should_downgrade[$photo->id] ?? true,
 		));

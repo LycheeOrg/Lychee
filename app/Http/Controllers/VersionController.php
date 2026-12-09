@@ -151,7 +151,7 @@ class VersionController extends Controller
 		$minor_versions = preg_split('/\\s### /', $major_version);
 		$minor_version = array_map(fn ($mv): string => trim($mv), $minor_versions);
 		$minor_version = array_filter($minor_version, fn ($mv): bool => $mv !== '');
-		$minor_version = array_map(fn ($mv): \App\Http\Resources\Diagnostics\ChangeLogInfo => $this->map_minor_version_to_changelog($mv), $minor_version);
+		$minor_version = array_map(fn ($mv): ChangeLogInfo => $this->map_minor_version_to_changelog($mv), $minor_version);
 
 		return array_values($minor_version);
 	}
