@@ -23,7 +23,7 @@ class Info
 	 *
 	 * @var array<int,class-string>
 	 */
-	private $pipes = [
+	private array $pipes = [
 		VersionInfo::class,
 		DockerVersionInfo::class,
 		InstallTypeInfo::class,

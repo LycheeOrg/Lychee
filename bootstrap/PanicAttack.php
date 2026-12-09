@@ -13,9 +13,9 @@
  */
 class PanicAttack
 {
-	private $title = '';
-	private $code = 0;
-	private $message = '';
+	private string $title = '';
+	private int $code = 0;
+	private string $message = '';
 
 	/**
 	 * Check if all the elements of the array are in a string.
