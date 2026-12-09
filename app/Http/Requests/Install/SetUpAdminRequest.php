@@ -52,7 +52,7 @@ class SetUpAdminRequest extends FormRequest implements HasUsername, HasPassword
 		return true;
 	}
 
-	public function passedValidation()
+	public function passedValidation(): void
 	{
 		$values = $this->validated();
 		$this->username = $values[RequestAttribute::USERNAME_ATTRIBUTE];
