@@ -26,7 +26,7 @@ class OrderFailedResponse implements ResponseInterface
 			($details['error'] ?? 'Unknown error');
 	}
 
-	public function getRequest()
+	public function getRequest(): never
 	{
 		throw new \Exception('Not implemented');
 	}
@@ -51,17 +51,17 @@ class OrderFailedResponse implements ResponseInterface
 		return $this->message;
 	}
 
-	public function getCode()
+	public function getCode(): never
 	{
 		throw new \Exception('Not implemented');
 	}
 
-	public function getTransactionReference()
+	public function getTransactionReference(): never
 	{
 		throw new \Exception('Not implemented');
 	}
 
-	public function getData()
+	public function getData(): never
 	{
 		throw new \Exception('Not implemented');
 	}

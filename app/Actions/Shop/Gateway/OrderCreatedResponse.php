@@ -17,7 +17,7 @@ class OrderCreatedResponse implements ResponseInterface
 	) {
 	}
 
-	public function getRequest()
+	public function getRequest(): never
 	{
 		throw new \Exception('Not implemented');
 	}
@@ -37,12 +37,12 @@ class OrderCreatedResponse implements ResponseInterface
 		return false;
 	}
 
-	public function getMessage()
+	public function getMessage(): never
 	{
 		throw new \Exception('Not implemented');
 	}
 
-	public function getCode()
+	public function getCode(): never
 	{
 		throw new \Exception('Not implemented');
 	}
@@ -52,7 +52,7 @@ class OrderCreatedResponse implements ResponseInterface
 		return $this->transaction_reference;
 	}
 
-	public function getData()
+	public function getData(): never
 	{
 		throw new \Exception('Not implemented');
 	}
