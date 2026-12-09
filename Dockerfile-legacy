@@ -160,7 +160,7 @@ ENV PGID='1000'
 ENV PHP_TZ=UTC
 
 # The PHP extension installer shipped with the FrankenPHP image used by ./Dockerfile
-COPY --from=dunglas/frankenphp:1.13.6-php8-trixie@sha256:17ff6554ba6de527d17aa5ec37e2a3bc3b182d7dbea9362f9a02eb5b4a1c4b95 /usr/local/bin/install-php-extensions /usr/local/bin/install-php-extensions
+COPY --from=dunglas/frankenphp:1.14.1-php8.5-trixie@sha256:5d79780df5aabf790f6812481b2515a209a5a9a16d6a9515b7e727f3a1dc30f7 /usr/local/bin/install-php-extensions /usr/local/bin/install-php-extensions
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 # ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
