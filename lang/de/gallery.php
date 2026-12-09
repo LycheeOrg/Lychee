@@ -397,6 +397,8 @@ return [
         'label_green' => 'Grün markieren',
         'label_blue' => 'Blau markieren',
         'clear_label' => 'Farbmarkierung entfernen',
+        'cull' => 'Auswählen / Ablehnen',
+        'colour_label' => 'Farbmarkierung',
         'tag' => 'Taggen',
         'tag_all' => 'Auswahl taggen',
         'tag_filter_label' => 'Nach Tags filtern:',

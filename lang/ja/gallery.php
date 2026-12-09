@@ -397,6 +397,8 @@ return [
         'label_green' => '緑ラベル',
         'label_blue' => '青ラベル',
         'clear_label' => 'カラーラベルを解除',
+        'cull' => '採用 / 不採用',
+        'colour_label' => 'カラーラベル',
         'tag' => 'タグ付け',
         'tag_all' => '選択項目にタグ付け',
         'tag_filter_label' => 'タグで絞り込む:',

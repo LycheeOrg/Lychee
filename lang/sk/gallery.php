@@ -397,6 +397,8 @@ return [
         'label_green' => 'Označiť zelenou',
         'label_blue' => 'Označiť modrou',
         'clear_label' => 'Zrušiť farebné označenie',
+        'cull' => 'Vybrať / Odmietnuť',
+        'colour_label' => 'Farebné označenie',
         'tag' => 'Označiť',
         'tag_all' => 'Označiť vybrané',
         'tag_filter_label' => 'Filtrovať podľa značiek:',

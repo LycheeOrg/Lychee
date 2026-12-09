@@ -397,6 +397,8 @@ return [
         'label_green' => 'Yeşil etiket',
         'label_blue' => 'Mavi etiket',
         'clear_label' => 'Renk etiketini kaldır',
+        'cull' => 'Seç / Reddet',
+        'colour_label' => 'Renk etiketi',
         'tag' => 'Etiketle',
         'tag_all' => 'Seçilenleri Etiketle',
         'tag_filter_label' => 'Etiketlere göre filtrele:',

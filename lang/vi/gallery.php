@@ -397,6 +397,8 @@ return [
         'label_green' => 'Nhãn xanh lá',
         'label_blue' => 'Nhãn xanh dương',
         'clear_label' => 'Xóa nhãn màu',
+        'cull' => 'Chọn / Loại',
+        'colour_label' => 'Nhãn màu',
         'tag' => 'Gắn thẻ',
         'tag_all' => 'Gắn thẻ mục đã chọn',
         'tag_filter_label' => 'Lọc theo thẻ:',

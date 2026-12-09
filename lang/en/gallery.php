@@ -398,6 +398,8 @@ return [
         'label_green' => 'Label green',
         'label_blue' => 'Label blue',
         'clear_label' => 'Clear colour label',
+        'cull' => 'Pick / Reject',
+        'colour_label' => 'Colour label',
         'tag' => 'Tag',
         'tag_all' => 'Tag Selected',        'tag_filter_label' => 'Filter by tags:',
         'tag_filter_logic_or' => 'Any tag (OR)',

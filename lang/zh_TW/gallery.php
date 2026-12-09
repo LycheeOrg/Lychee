@@ -397,6 +397,8 @@ return [
         'label_green' => '綠色標籤',
         'label_blue' => '藍色標籤',
         'clear_label' => '清除顏色標籤',
+        'cull' => '選用 / 拒絕',
+        'colour_label' => '顏色標籤',
         'tag' => '標籤',
         'tag_all' => '為所選項目加標籤',
         'tag_filter_label' => '依標籤篩選：',

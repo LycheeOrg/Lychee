@@ -397,6 +397,8 @@ return [
         'label_green' => 'Grön etikett',
         'label_blue' => 'Blå etikett',
         'clear_label' => 'Rensa färgetikett',
+        'cull' => 'Välj / Avvisa',
+        'colour_label' => 'Färgetikett',
         'tag' => 'Tagga',
         'tag_all' => 'Tagga valda',
         'tag_filter_label' => 'Filtrera efter taggar:',

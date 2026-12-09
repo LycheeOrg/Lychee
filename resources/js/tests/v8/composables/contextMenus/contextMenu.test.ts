@@ -13,6 +13,7 @@ const { resolve } = vi.hoisted(() => ({
 	resolve: vi.fn((to: { name: string; params: { albumId: string } }) => ({ href: `/resolved/${to.name}/${to.params.albumId}` })),
 }));
 
+vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => `t:${key}` }));
 vi.mock("vue-router", () => ({
 	useRouter: () => ({ currentRoute: { value: { name: "gallery", params: {} } }, resolve }),
 }));
@@ -22,7 +23,7 @@ vi.mock("@/composables/useGlobalRights", () => ({
 	useGlobalRights: () => ({ rights: { value: undefined } }),
 }));
 
-import { useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/v8/composables/contextMenus/contextMenu";
 
 type ThumbAlbum = App.Http.Resources.Models.ThumbAlbumResource;
 
@@ -123,5 +124,34 @@ describe("photo delete in the context menu (v8)", () => {
 
 		albumStore.$patch({ tagAlbum: undefined, modelAlbum: { id: "album-1", rights: can_delete } as never });
 		expect(photoMenuLabels({ canDeletePhotos: ref(false) })).not.toContain("gallery.menus.delete");
+	});
+});
+
+describe("toMenuSections (Feature 129, UI-129-11)", () => {
+	it("splits on dividers, translates, and maps submenus and the leading icon class", () => {
+		const open = vi.fn();
+		const red = vi.fn();
+
+		expect(
+			toMenuSections([
+				{ label: "a", icon: "lucide:a", callback: open },
+				{ is_divider: true },
+				{ is_divider: true },
+				{
+					label: "parent",
+					icon: "lucide:p",
+					children: [{ label: "child", icon: "lucide:circle", iconClass: "text-red-500", callback: red }],
+				},
+			]),
+		).toEqual([
+			[{ label: "t:a", icon: "lucide:a", onSelect: open }],
+			[
+				{
+					label: "t:parent",
+					icon: "lucide:p",
+					children: [{ label: "t:child", icon: "lucide:circle", onSelect: red, ui: { itemLeadingIcon: "text-red-500" } }],
+				},
+			],
+		]);
 	});
 });

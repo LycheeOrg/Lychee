@@ -18,6 +18,22 @@ export const COLOUR_LABEL_BG: Record<App.Enum.ColourLabel, string> = {
 	blue: "bg-blue-500",
 };
 
+/** Tailwind text colour of each colour label: the dot before each colour in the right-click menu (UI-129-11). */
+export const COLOUR_LABEL_TEXT: Record<App.Enum.ColourLabel, string> = {
+	red: "text-red-500",
+	yellow: "text-yellow-400",
+	green: "text-green-500",
+	blue: "text-blue-500",
+};
+
+/** Tailwind border colour of each colour label: the photo view of a labelled photo (UI-129-09). */
+export const COLOUR_LABEL_BORDER: Record<App.Enum.ColourLabel, string> = {
+	red: "border-red-500",
+	yellow: "border-yellow-400",
+	green: "border-green-500",
+	blue: "border-blue-500",
+};
+
 /** Tailwind shadow colour of each colour label: the glow around a labelled thumbnail (UI-129-04). */
 export const COLOUR_LABEL_SHADOW: Record<App.Enum.ColourLabel, string> = {
 	red: "shadow-red-500/70",

@@ -398,6 +398,8 @@ return [
 		'label_green' => 'Label hijau',
 		'label_blue' => 'Label biru',
 		'clear_label' => 'Hapus label warna',
+		'cull' => 'Pilih / Tolak',
+		'colour_label' => 'Label warna',
 		'tag' => 'Tag',
 		'tag_all' => 'Tag yang Dipilih',
 		'tag_filter_label' => 'Filter berdasarkan tag:',

@@ -1,5 +1,13 @@
 <template>
-	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false" :content="{ onOpenAutoFocus: focusPanelOnOpen }">
+	<UModal
+		v-if="photoStore.photo"
+		:open="true"
+		fullscreen
+		:dismissible="false"
+		:close="false"
+		:content="{ onOpenAutoFocus: focusPanelOnOpen }"
+		:ui="{ content: labelBorderClass }"
+	>
 		<template #content>
 			<PhotoHeader
 				:can-delete="props.canDelete !== false"
@@ -54,7 +62,7 @@
 							:style="photoStore.nextStyle"
 						/>
 						<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
-						<PhotoRatingOverlay />
+						<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
 						<Dock
 							v-if="isDockShown"
 							:can-edit="canEditCurrentPhoto"
@@ -62,7 +70,6 @@
 							:can-highlight="canHighlightCurrentPhoto"
 							:can-cull="canCull"
 							@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
-							@set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)"
 							@toggle-highlight="emits('toggleHighlight')"
 							@set-album-header="emits('setAlbumHeader')"
 							@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
@@ -78,7 +85,7 @@
 	</UModal>
 </template>
 <script setup lang="ts">
-import { useCulling } from "@/v8/composables/photo/culling";
+import { COLOUR_LABEL_BORDER, useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
@@ -140,6 +147,11 @@ const canEditCurrentPhoto = computed(() => {
 // Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
 const { canCull, setCullStatus, setColourLabel } = useCulling();
 const canHighlightCurrentPhoto = computed(() => albumStore.modelAlbum !== undefined && (albumStore.rights?.can_highlight ?? false));
+// UI-129-09: a labelled photo's view is bordered in the label's colour (owner 2026-12-09).
+const labelBorderClass = computed(() => {
+	const label = photoStore.photo?.colour_label ?? null;
+	return label === null ? "" : `box-border border-4 ${COLOUR_LABEL_BORDER[label]}`;
+});
 
 /** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons. */
 const isDockShown = computed(

@@ -397,6 +397,8 @@ return [
         'label_green' => 'Etichetta verde',
         'label_blue' => 'Etichetta blu',
         'clear_label' => 'Rimuovi etichetta colore',
+        'cull' => 'Seleziona / Scarta',
+        'colour_label' => 'Etichetta colore',
         'tag' => 'Tag',
         'tag_all' => 'Aggiungi tag alla selezione',
         'tag_filter_label' => 'Filtra per tag:',

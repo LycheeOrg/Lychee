@@ -65,19 +65,6 @@
 						"
 					/>
 				</UTooltip>
-				<UTooltip v-for="colour in COLOUR_LABELS" :key="colour" :text="$t(`gallery.menus.label_${colour}`)">
-					<button
-						type="button"
-						class="inline-block w-4 h-4 mx-1 align-middle rounded-full pointer-events-auto cursor-pointer"
-						:class="[
-							COLOUR_LABEL_BG[colour],
-							photoStore.photo.colour_label === colour ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100',
-						]"
-						:aria-label="$t(`gallery.menus.label_${colour}`)"
-						:aria-pressed="photoStore.photo.colour_label === colour"
-						@click="emits('setColourLabel', photoStore.photo.colour_label === colour ? null : colour)"
-					/>
-				</UTooltip>
 			</template>
 			<template v-if="props.canEdit">
 				<UTooltip v-if="!isTimeline" :text="$t('gallery.photo.actions.set_album_header')">
@@ -157,7 +144,6 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 import { needSizeVariantsWatermark } from "@/utils/watermarkHelpers";
-import { COLOUR_LABELS, COLOUR_LABEL_BG } from "@/v8/composables/photo/culling";
 
 const toast = useAppToast();
 const lycheeStore = useLycheeStateStore();
@@ -224,7 +210,7 @@ const props = defineProps<{
 	canDelete: boolean;
 	/** Highlight button (Feature 129: the album's `can_highlight`, regular albums only). */
 	canHighlight?: boolean;
-	/** Pick/reject and colour buttons (Feature 129: the album's `can_cull`, Pro). */
+	/** Pick/reject buttons (Feature 129: the album's `can_cull`, Pro); the colours sit by the stars (Q-129-40). */
 	canCull?: boolean;
 }>();
 
@@ -236,7 +222,6 @@ const emits = defineEmits<{
 	toggleMove: [];
 	toggleDelete: [];
 	setCullStatus: [cull_status: App.Enum.CullStatus];
-	setColourLabel: [colour_label: App.Enum.ColourLabel | null];
 }>();
 
 const route = useRoute();

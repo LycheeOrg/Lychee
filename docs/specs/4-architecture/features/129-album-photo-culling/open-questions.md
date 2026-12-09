@@ -45,6 +45,7 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-37~~ | 129 | High | How `highlight_visibility` is enforced: display only, as `photos_star_visibility` was: a `can_see_highlight` right drives ⚑ and the filter, the field still goes to everyone (A); on the server: every `PhotoResource` producer and the ratio tier strip `is_highlighted` for non-receivers (B) | Resolved (A, owner 2026-12-08, spec FR-129-08, FR-129-20, DO-129-08, UI-129-08, S-129-35, ADR-129-02) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-38~~ | 129 | Medium | Merge the feature's migrations (owner 2026-12-08): `100002` + `100003` (grant columns, star conversion that renames `photos_star_visibility` to `highlight_visibility` keeping its value) and `2026_12_07_000001` into `100004` (A); only fold the config migrations, a new migration adds `highlight_visibility` at `editor` (B); no merge (C) | Resolved (A, owner 2026-12-08, spec FR-129-20, DO-129-08) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-39~~ | 129 | Medium | `VisibilityReach::of()` decides who receives values (admins, guests, editors) in an enum, and four callers repeat its ALL/NONE/EDITABLE match (owner 2026-12-08: should it be a policy?): the rule moves into `AlbumPolicy` and `AlbumQueryPolicy`, with a `canSeeRejected` ability whose SQL twin is `RejectedPhotosScope` (owner 2026-12-08), the enum goes (A); `of()` moves into `AlbumQueryPolicy`, the enum stays a plain value (B); as now (C) | Resolved (A without a shared helper: the enum goes, every caller matches on `VisibilityLevel`, owner 2026-12-08, spec FR-129-08, NFR-129-06, DO-129-08) | 2026-12-08 | 2026-12-08 |
+| ~~Q-129-40~~ | 129 | Medium | Colour buttons to the right of the star rating in the photo view (owner 2026-12-09), but the stars only show with `rating_enabled`, a rating, `rating_photo_view_mode` not `never` and not on videos, while the colours follow `can_cull`: next to the stars when they show, in the Dock otherwise (A); always in the bottom zone, alone without stars, Dock for videos only (B); only next to the stars, none otherwise (C) | Resolved (B without the Dock for videos: no colour buttons on videos, owner 2026-12-09, spec FR-129-12, UI-129-10) | 2026-12-09 | 2026-12-09 |
 
 ## Question Details
 
@@ -732,3 +733,22 @@ Owner selected A on 2026-12-08 and approved deleting `database/migrations/2026_1
 - Cons: an authorization rule outside the policies, repeated as a match at every caller.
 
 Owner on 2026-12-08: no `meetsLevel` and no `visibilityOf()` (a helper for two functions adds complexity), then "get rid of it then and replace the RejectedPhotoScope with the enum match". `app/Enum/VisibilityReach.php` and `tests/Unit/Enum/VisibilityReachTest.php` deleted with the owner's approval. `canSeeCulling()`, `canSeeHighlight()` and `CullingValueStrategy` match on `VisibilityLevel`; `RejectedPhotosScope` reads its setting as a level (`shown` = `anonymous`, `hidden_from_visitors` = `authenticated`, `hidden_from_everyone` = `culling_visibility`) and matches on it, admins first. No `appendCanSeeCullingCondition()` (two callers, which differ: search ANDs, the scope ORs with `cull_status`); `canSeeRejected()` not added, since nothing would call it at runtime. `CullingVisibilityParityTest` now runs the real SQL of both callers against `canSeeCulling()`.
+
+### ~~Q-129-40~~ — Colour buttons next to the star rating
+
+**Context.** Owner 2026-12-09: "Move the colour selection on the right of the rating selection on the photo view." The four colour buttons sit in the Dock (top, with highlight, ✓, ✕), shown on `can_cull` (Pro and the album right). The stars are `PhotoRatingOverlay` (bottom centre), shown only when `rating_enabled` gives the photo a rating, `rating_photo_view_mode` is not `never`, the photo is not a video (the zone would swallow the native seek bar), details are closed and the photo is not zoomed; in `hover` mode it fades like the Dock. Keys `6`–`9` set labels in every case.
+
+**Option A (recommended): next to the stars when they show, in the Dock otherwise.**
+- Idea: `PhotoRatingOverlay` renders the colour buttons to the right of the stars (the stars stay centred) on `can_cull`; the Dock shows them only when the overlay does not.
+- Pros: never lost (ratings off, `never`, videos); one rule, the overlay's own visibility; the stars do not move.
+- Cons: the buttons have two homes, so a curator with ratings off still finds them at the top.
+
+**Option B: always in the bottom zone, alone when there are no stars; the Dock for videos only.**
+- Pros: one place for photos whatever the rating settings.
+- Cons: the bottom zone gets its own visibility rules (shown for colours alone, still off on videos), so more logic in the overlay; still two homes because of videos.
+
+**Option C: only next to the stars; no colour buttons in the photo view otherwise.**
+- Pros: simplest, one place.
+- Cons: with ratings off, `never`, or on videos, labels are set only with the keys `6`–`9` (or the album's context menu).
+
+Owner on 2026-12-09: "B but no colouring on the video view". The colour buttons leave the Dock for good: `PhotoRatingOverlay` shows them to the right of the stars (the stars stay centred), alone and centred when the stars do not show, never on videos (keys `6`–`9` only). In the same message the owner asked for a border in the label's colour around the photo view's content (UI-129-09).

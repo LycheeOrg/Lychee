@@ -397,6 +397,8 @@ return [
         'label_green' => 'Label groen',
         'label_blue' => 'Label blauw',
         'clear_label' => 'Kleurlabel wissen',
+        'cull' => 'Kiezen / Afwijzen',
+        'colour_label' => 'Kleurlabel',
         'tag' => 'Taggen',
         'tag_all' => 'Alle tags',
         'tag_filter_label' => 'Filteren op tags:',

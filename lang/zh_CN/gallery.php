@@ -397,6 +397,8 @@ return [
         'label_green' => '绿色标签',
         'label_blue' => '蓝色标签',
         'clear_label' => '清除颜色标签',
+        'cull' => '选用 / 拒绝',
+        'colour_label' => '颜色标签',
         'tag' => '标签',
         'tag_all' => '为所选添加标签',
         'tag_filter_label' => '按标签筛选：',

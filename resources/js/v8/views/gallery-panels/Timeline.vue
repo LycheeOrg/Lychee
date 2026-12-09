@@ -204,7 +204,7 @@ import PhotoLicenseDialog from "@/v8/components/forms/photo/PhotoLicenseDialog.v
 import PhotoCopyDialog from "@/v8/components/forms/photo/PhotoCopyDialog.vue";
 import MoveDialog from "@/v8/components/forms/gallery-dialogs/MoveDialog.vue";
 import DeleteDialog from "@/v8/components/forms/gallery-dialogs/DeleteDialog.vue";
-import { useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
 import PhotoService from "@/services/photo-service";
 import AlbumService from "@/services/album-service";
 import ModerationService from "@/services/moderation-service";
@@ -220,7 +220,6 @@ import { useLayoutStore } from "@/stores/LayoutState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import { useTimelineStore } from "@/stores/TimelineState";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
-import { trans } from "laravel-vue-i18n";
 import type { ContextMenuItem } from "@nuxt/ui";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
 
@@ -455,21 +454,7 @@ function contextMenuPhotoOpen(photoId: string, _e: MouseEvent): void {
 	}
 }
 
-const menuSections = computed<ContextMenuItem[][]>(() => {
-	const sections: ContextMenuItem[][] = [[]];
-	for (const entry of Menu.value) {
-		if (entry.is_divider) {
-			sections.push([]);
-			continue;
-		}
-		sections[sections.length - 1].push({
-			label: trans(entry.label ?? ""),
-			icon: entry.icon,
-			onSelect: entry.callback,
-		});
-	}
-	return sections.filter((s) => s.length > 0);
-});
+const menuSections = computed<ContextMenuItem[][]>(() => toMenuSections(Menu.value));
 
 const can_upload = computed(() => timelineStore.rootRights?.can_upload === true && photoStore.isLoaded === false);
 const timeline_parent_id = ref<string | null>(null);

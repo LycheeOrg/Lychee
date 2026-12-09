@@ -397,6 +397,8 @@ return [
         'label_green' => 'Zöld címke',
         'label_blue' => 'Kék címke',
         'clear_label' => 'Színcímke törlése',
+        'cull' => 'Kiválasztás / Elutasítás',
+        'colour_label' => 'Színcímke',
         'tag' => 'Címkézés',
         'tag_all' => 'Kijelöltek címkézése',
         'tag_filter_label' => 'Szűrés címkék szerint:',

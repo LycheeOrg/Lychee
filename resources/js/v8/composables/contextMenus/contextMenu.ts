@@ -5,8 +5,10 @@ import { useUserStore } from "@/stores/UserState";
 import { computed, Ref, ref } from "vue";
 import { useRouter } from "vue-router";
 import { albumHref, openInNewTab } from "@/composables/album/openAlbumInNewTab";
-import { COLOUR_LABELS } from "@/v8/composables/photo/culling";
+import { COLOUR_LABELS, COLOUR_LABEL_TEXT } from "@/v8/composables/photo/culling";
 import { CullStatus } from "@/utils/cullStatus";
+import { trans } from "laravel-vue-i18n";
+import type { ContextMenuItem } from "@nuxt/ui";
 
 export type Selectors = {
 	config?: Ref<App.Http.Resources.GalleryConfigs.AlbumConfig | undefined>;
@@ -60,36 +62,79 @@ export type AlbumCallbacks = {
 	toggleScanFaces: () => void;
 };
 
-type MenuItem = {
+export type MenuItem = {
 	is_divider?: boolean;
 	label?: string;
 	icon?: string;
+	/** Classes of the leading icon (Feature 129: the colour dots, UI-129-11). */
+	iconClass?: string;
 	access?: boolean;
 	callback?: () => void;
+	/** A submenu (Feature 129, UI-129-11). */
+	children?: MenuItem[];
 };
 
+/** The menu as Nuxt UI context-menu sections: dividers split sections, `children` become submenus. */
+export function toMenuSections(menu: MenuItem[]): ContextMenuItem[][] {
+	const sections: ContextMenuItem[][] = [[]];
+	for (const entry of menu) {
+		if (entry.is_divider) {
+			sections.push([]);
+			continue;
+		}
+		sections[sections.length - 1].push(toContextMenuItem(entry));
+	}
+	return sections.filter((s) => s.length > 0);
+}
+
+function toContextMenuItem(entry: MenuItem): ContextMenuItem {
+	return {
+		label: trans(entry.label ?? ""),
+		icon: entry.icon,
+		onSelect: entry.callback,
+		...(entry.iconClass !== undefined ? { ui: { itemLeadingIcon: entry.iconClass } } : {}),
+		...(entry.children !== undefined ? { children: entry.children.map(toContextMenuItem) } : {}),
+	};
+}
+
 /**
- * Feature 129, FR-129-12: Pick, Reject, Clear and the colour labels, on Pro,
- * where the view wires them and the album grants the cull right.
+ * Feature 129, FR-129-12, UI-129-11: two submenus, Pick / Reject (Pick,
+ * Reject, Clear) and Colour label (the four colours, each behind a filled dot
+ * of its colour, then Clear), on Pro, where the view wires them and the album
+ * grants the cull right.
  */
 function cullingItems(photoCallbacks: PhotoCallbacks, canCull: boolean): MenuItem[] {
 	const access = canCull && photoCallbacks.setCullStatus !== undefined && photoCallbacks.setColourLabel !== undefined;
 	return [
-		{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.(CullStatus.PICKED), access },
-		{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.(CullStatus.REJECTED), access },
 		{
-			label: "gallery.menus.clear_cull",
-			icon: "lucide:circle-off",
-			callback: () => photoCallbacks.setCullStatus?.(CullStatus.UNFLAGGED),
+			label: "gallery.menus.cull",
+			icon: "lucide:list-checks",
 			access,
+			children: [
+				{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.(CullStatus.PICKED) },
+				{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.(CullStatus.REJECTED) },
+				{
+					label: "gallery.menus.clear_cull",
+					icon: "lucide:circle-off",
+					callback: () => photoCallbacks.setCullStatus?.(CullStatus.UNFLAGGED),
+				},
+			],
 		},
-		...COLOUR_LABELS.map((colour) => ({
-			label: `gallery.menus.label_${colour}`,
-			icon: "lucide:circle",
-			callback: () => photoCallbacks.setColourLabel?.(colour),
+		{
+			label: "gallery.menus.colour_label",
+			icon: "lucide:palette",
 			access,
-		})),
-		{ label: "gallery.menus.clear_label", icon: "lucide:circle-dashed", callback: () => photoCallbacks.setColourLabel?.(null), access },
+			children: [
+				...COLOUR_LABELS.map((colour) => ({
+					label: `gallery.filter.colour_${colour}`,
+					icon: "lucide:circle",
+					// lucide draws a <circle>, which FILL_OVERRIDE_CLASS (<path>) does not reach.
+					iconClass: `${COLOUR_LABEL_TEXT[colour]} [&>circle]:fill-current`,
+					callback: () => photoCallbacks.setColourLabel?.(colour),
+				})),
+				{ label: "gallery.menus.clear_label", icon: "lucide:circle-dashed", callback: () => photoCallbacks.setColourLabel?.(null) },
+			],
+		},
 	];
 }
 

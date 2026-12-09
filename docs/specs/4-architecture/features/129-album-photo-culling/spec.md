@@ -54,7 +54,7 @@ Affected layers: migrations (`photo_album`, `photos`, `access_permissions`, `con
 | FR-129-09 | Views without an album. | `photos.is_highlighted` becomes derived: true when at least one `photo_album` row of the photo is highlighted. Only the code that writes `photo_album` updates it, through `PhotoHighlightSync`, which returns the photos whose value changed (FR-129-10, NFR-129-02, NFR-129-04); nothing sets it directly. Unsorted photos, smart, tag and person albums, search, timeline, map, Insights, MCP and the Highlighted smart album keep reading it and only display it: no highlight action outside a regular album, unsorted photos cannot be highlighted, and the Highlighted smart album is no longer an upload target (`InitParentAlbum` loses its highlight branch, the upload button is hidden there). Cull status and colour labels are never shown outside a regular album; search tokens (FR-129-17) only filter. | — | Highlight request without a regular album → 422 (FR-129-01); an upload whose target is the Highlighted smart album → 422. | None. | Q-129-02 A; ADR-129-01. |
 | FR-129-10 | Linking keeps the values. | A move (`MoveOrDuplicate` with a source album) and `Merge` write the source row's `is_highlighted`, `cull_status` and `colour_label` on the destination row; source rows are read before any row is deleted. When the destination already had a row for the photo, that row keeps its values: carried values only fill rows the destination did not have (Q-129-35); when a merged photo is in several origin albums, the origin listed first in the request wins (the request order is kept: `findOrFail($ids)` returns database order). Copy (`Photo::copy`) gains an optional `from_id`, the album the user copies from, as move already has: each photo takes the values of its row in that album when it has one (Q-129-17 A). v7, v8 and MCP `copy_photos` send it when the copy starts from an album view. A destination row that already exists is kept with its values when there is nothing to carry (copy without `from_id` or without a source row, upload or import of a photo already in the album through `SetParent`): only new rows start clean; `SetParent` and copy insert missing rows instead of deleting and re-inserting. A copy whose `from_id` names an album the caller may not access → 403. Copy, move and merge carry all three values whoever runs them, whether or not the caller receives the source's culling values (Q-129-35, superseding Q-129-21 B for the values). Moving to the root (no destination album) drops them with the row. Every writer calls `PhotoHighlightSync` on the photos it touched. | `from_id` the caller may not access → 403. | — | None. | Q-129-07 B; Q-129-17 A; Q-129-21 B (403 part); Q-129-35. |
 | FR-129-11 | Album view filters by colour label and cull status. | In the browser, next to the rating filter (`PhotoThumbPanelControl.vue`, `PhotosState`): five colour toggles (red, yellow, green, blue, no label), any number active, OR'ed; one cull choice (Picked, Rejected, Unflagged). Colour group AND cull group AND the rating/highlighted filter. Data from the ratio resource (API-129-04). | Shown on every edition (FR-129-15) to users who may see the values (FR-129-08), when at least one photo of the album carries a label or status. | — | None. | Owner directive 2026-12-06; Q-129-08 B; Q-129-28 A. |
-| FR-129-12 | Photo view and selection actions set highlight, cull status and colour label. | Dock buttons and context-menu entries on one photo or a selection. Context menu: Pick, Reject, Clear pick/reject, Label ▸ Red, Yellow, Green, Blue, None, each shown only when it applies (`can_cull`, Pro). Keys (Lightroom): `p` sets picked, `x` sets rejected (pressing them again keeps the status), `u` clears the cull status, `6` red, `7` yellow, `8` green, `9` blue. In the photo view they act on the open photo. In the album grid, `p`, `x` and `6`–`9` act on the selected photos; `u` is not a culling key there (it opens the upload dialog), so clearing a selection's cull status goes through the context menu. A colour key clears the label when every target photo already has that colour, otherwise it sets that colour on all of them; a dock button click on the active value clears it. `s` stays highlight. Digit keys are matched on the physical key (`Digit6` … `Digit9`, `Numpad6` … `Numpad9`), so AZERTY layouts work without Shift; letters are matched on the character. Listed in the v8 keybindings help (photo and album sections). Users with `can_highlight` or `can_cull` but neither edit nor download reach these controls: photo selection (`canInteractPhoto`) also accepts `can_highlight` and `can_cull`, and the Dock is shown when either is true, with only the permitted buttons. | Highlight controls need `can_highlight`, culling controls `can_cull` (FR-129-07). Keys do nothing without the right, outside a regular album, or in the grid with no photo selected. | Toast on error, state unchanged. | None. | G2, Q-129-09. The face overlay moved from `p` to `shift f` in #5075. |
+| FR-129-12 | Photo view and selection actions set highlight, cull status and colour label. | Dock buttons (highlight, pick, reject), the colour buttons of the photo view's bottom zone (right of the star rating, alone and centred when the stars do not show, none on videos; Q-129-40, UI-129-10) and context-menu entries on one photo or a selection. Context menu: two submenus (owner 2026-12-09), Pick / Reject ▸ Pick, Reject, Clear pick/reject, and Colour label ▸ Red, Yellow, Green, Blue, each with a filled dot of its colour, then Clear colour label; shown only when they apply (`can_cull`, Pro). Keys (Lightroom): `p` sets picked, `x` sets rejected (pressing them again keeps the status), `u` clears the cull status, `6` red, `7` yellow, `8` green, `9` blue. In the photo view they act on the open photo. In the album grid, `p`, `x` and `6`–`9` act on the selected photos; `u` is not a culling key there (it opens the upload dialog), so clearing a selection's cull status goes through the context menu. A colour key clears the label when every target photo already has that colour, otherwise it sets that colour on all of them; a button click on the active value clears it. `s` stays highlight. Digit keys are matched on the physical key (`Digit6` … `Digit9`, `Numpad6` … `Numpad9`), so AZERTY layouts work without Shift; letters are matched on the character. Listed in the v8 keybindings help (photo and album sections). Users with `can_highlight` or `can_cull` but neither edit nor download reach these controls: photo selection (`canInteractPhoto`) also accepts `can_highlight` and `can_cull`, and the Dock is shown when either is true, with only the permitted buttons. | Highlight controls need `can_highlight`, culling controls `can_cull` (FR-129-07). Keys do nothing without the right, outside a regular album, or in the grid with no photo selected. | Toast on error, state unchanged. | None. | G2, Q-129-09. The face overlay moved from `p` to `shift f` in #5075. |
 | FR-129-13 | Thumbnails show the colour label and cull status to users who may see them (FR-129-08), on every edition (FR-129-15). | A shadow in the label's colour surrounds the thumbnail on every side, no offset (`0 0 12px 4px`, colour at 70 %, instead of the black `shadow-md`; owner 2026-12-09, replacing the top-left dot), screen readers get the label name; ✓ badge for picked; rejected photos dimmed with a ✕ badge. | — | — | None. | G2; Q-129-06; Q-129-28 A. |
 | FR-129-14 | MCP `set_photo_highlighted` takes a required `album_id`. | Highlights in that album only. | As FR-129-01. | Tool error. | None. | N3. |
 | FR-129-15 | Setting culling values is Pro gated. | On a Pro instance, FR-129-02 and 03 (setting a cull status or colour label) and 12 (culling keys and actions) apply, `can_cull` may be true and `grants_cull` can be granted. Reading does not depend on the edition (Q-129-28 A): FR-129-05, 08, 11, 13, 17 and 18 apply on every edition, to whatever values are stored. Requests check `request()->verify()->is_pro()`; queued jobs and other code outside a request resolve `Verify` from the container (`request()->verify()` throws there). | `Photo::cull` and `Photo::colourLabel` carry `support:pro`; `AlbumPolicy::canCull` checks the edition, `canSeeCulling` does not; v8 shows the culling keys, Dock buttons, context-menu entries, keybindings-help rows and the `grants_cull` checkbox only when `lycheeStore.is_pro_enabled`, and badges, filters and the Show rejected toggle whatever the edition. The culling settings (`culling_visibility`, `rejected_photos_visibility`) have level 2 and sit in `ConfigIntegrity::PRO_FIELDS`: only a Pro instance changes them, their stored values apply on every edition (Q-129-34 A). | Non-Pro: the endpoints answer 402 (`SupporterOnlyOperationException`), `can_cull` is false, the culling keys do nothing and no control sets a value; the users `culling_visibility` names still receive and see the stored values, `label:`/`cull:` tokens still search (FR-129-17), and stored rejects stay hidden as the setting says and off the automatic cover. Highlight (FR-129-01, 05, 06, 07 for `grants_highlight`, 09, 14) is unaffected. | None. | Owner directive 2026-12-06; Q-129-26 A; Q-129-28 A; Q-129-34 A. |
@@ -110,15 +110,51 @@ Affected layers: migrations (`photo_album`, `photos`, `access_permissions`, `con
 
 ```
 +------------------------------------------------------------------+
-|  ⚑  |  ✓  ✕  |  ● ● ● ●  |  ⟲  ⟳  |  ✎  |  🗑                    |
-| hl   pick rej   R Y G B     rotate   edit  delete                 |
+|  ⚑  |  ✓  ✕  |  ⟲  ⟳  |  ✎  |  🗑                                |
+| hl   pick rej   rotate   edit  delete                             |
 +------------------------------------------------------------------+
-  Active state: filled icon (✓ picked) / ring around the active colour.
+  Active state: filled icon (✓ picked).
   Clicking the active value again clears it.
-  ⚑ needs can_highlight; pick/reject and colours need can_cull (Pro only).
+  ⚑ needs can_highlight; pick/reject need can_cull (Pro only).
   Shown to users with can_highlight or can_cull even without edit or download rights.
   Opened outside a regular album (smart/tag/person album, search, timeline):
   ⚑ shows the derived highlight read-only; no culling controls.
+```
+
+### Photo view – bottom zone and label border (v8)
+
+```
++==================================================================+  <- border in the label's
+|                                                                  |     colour (4 px, border-box),
+|                                                                  |     on data-slot="content"
+|                           photo                                  |
+|                                                                  |
+|                     ★ ★ ★ ☆ ☆   ● ● ● ●                          |
+|                   stars (centred)  R Y G B                       |
++==================================================================+
+  Colours: can_cull (Pro). Ring around the active colour; clicking it again clears it.
+  No stars (ratings off, rating_photo_view_mode `never`, no rating): ● ● ● ● alone, centred.
+  Videos: no colour buttons (keys 6–9 only); the stars are not shown there either.
+  The zone fades with the stars in `hover` mode, hidden with details open, zoomed or in a slideshow.
+  No label (or a viewer who does not receive it): no border.
+```
+
+### Album grid – right-click menu, culling part (v8)
+
+```
+  ...                          +---------------------+
+  ✓ Pick / Reject        ▸ ──> | ✓ Pick              |
+  🎨 Colour label        ▸ ─┐  | ✕ Reject            |
+  ...                       │  | ⊘ Clear pick/reject |
+                            │  +---------------------+
+                            │  +---------------------+
+                            └> | ● Red     (red dot) |
+                               | ● Yellow            |
+                               | ● Green             |
+                               | ● Blue              |
+                               | ◌ Clear colour label|
+                               +---------------------+
+  Both parents need can_cull (Pro) and a view that wires the callbacks; on one photo or a selection.
 ```
 
 ### Sharing dialog – grants row (v8)
@@ -255,6 +291,9 @@ Affected layers: migrations (`photo_album`, `photos`, `access_permissions`, `con
 | UI-129-04 | Labelled thumbnail | Shadow in the label's colour on every side of the thumbnail, no offset. |
 | UI-129-05 | Read-only highlight | Photo opened outside a regular album → ⚑ shown to users with `can_see_highlight`, not clickable. |
 | UI-129-08 | Highlight visibility | `highlight_visibility` names the viewer (`can_see_highlight`) → ⚑ on thumbnails and the highlighted filter; otherwise neither, though `is_highlighted` is in the data; highlighters always see the toggle state. |
+| UI-129-09 | Labelled photo view | The photo view's content (`data-slot="content"` of the fullscreen modal) has a 4 px border in the label's colour, `box-sizing: border-box`; none without a label (owner 2026-12-09). |
+| UI-129-10 | Colour buttons in the photo view | Right of the star rating, alone and centred without stars, none on videos; no longer in the Dock (Q-129-40). |
+| UI-129-11 | Culling submenus | Right-click on photos → Pick / Reject ▸ (Pick, Reject, Clear) and Colour label ▸ (the four colours with a filled dot of their colour, Clear). |
 | UI-129-06 | Edit implies grants | Edit ticked in the sharing dialog → Highlight and Cull ticked and disabled. |
 | UI-129-07 | Show rejected | Setting `hidden_from_everyone`, viewer who receives the culling values → eye toggle in the filter bar, off on load; on → rejects shown dimmed. |
 
@@ -331,4 +370,7 @@ ui_states:
   - { id: UI-129-05, description: Read-only highlight outside a regular album }
   - { id: UI-129-06, description: Edit implies highlight and cull in the sharing dialog }
   - { id: UI-129-07, description: Show rejected toggle }
+  - { id: UI-129-09, description: Labelled photo view border }
+  - { id: UI-129-10, description: Colour buttons next to the star rating }
+  - { id: UI-129-11, description: Culling submenus in the right-click menu }
 ```

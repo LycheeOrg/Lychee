@@ -171,7 +171,7 @@ import { hourlyLensLabels } from "@/v8/utils/railTicks";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import { useSelection } from "@/composables/selections/selections";
-import { useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
 import PhotoService from "@/services/photo-service";
 import AlbumService from "@/services/album-service";
 import FaceDetectionService from "@/services/face-detection-service";
@@ -668,19 +668,5 @@ function contextMenuAlbumOpen(_e: MouseEvent, albumId: string): void {
 	}
 }
 
-const menuSections = computed<ContextMenuItem[][]>(() => {
-	const sections: ContextMenuItem[][] = [[]];
-	for (const entry of Menu.value) {
-		if (entry.is_divider) {
-			sections.push([]);
-			continue;
-		}
-		sections[sections.length - 1].push({
-			label: trans(entry.label ?? ""),
-			icon: entry.icon,
-			onSelect: entry.callback,
-		});
-	}
-	return sections.filter((s) => s.length > 0);
-});
+const menuSections = computed<ContextMenuItem[][]>(() => toMenuSections(Menu.value));
 </script>

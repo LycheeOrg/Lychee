@@ -570,5 +570,39 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vp test photoFlags`, `vp check --fix <changed files>`, `vp run typecheck`
   _Notes:_ I35 verification: `photoFlags.test.ts` 7/7 (the two shadow cases red before), `culling` 25/25, `PhotoThumb` 9/9, `adaptPhotoTile` 9/9; `vp check --fix` on the five files, `vp run typecheck` clean. Not looked at in a browser.
 
+### I36 – Colour buttons by the stars, label border in the photo view (Q-129-40, owner 2026-12-09)
+- [x] T-129-107 – Q-129-40, spec FR-129-12, UI-129-09, UI-129-10, photo view mock-ups, knowledge map, plan.
+
+- [x] T-129-108 – Tests (FR-129-12, UI-129-09, UI-129-10).  
+  _Intent:_ `PhotoRatingOverlay.test.ts`: colours right of the stars, alone and centred without stars (no rating, `never`), none on videos or without `can_cull`, a click emits the colour or `null` on the active one. `PhotoPanel.test.ts`: the modal's `ui.content` carries `box-border border-4` and the label's border colour, nothing without a label.  
+  _Verification commands:_  
+  - `vp test PhotoRatingOverlay`, `vp test PhotoPanel` (red before T-129-109, T-129-110)
+
+- [x] T-129-109 – Colour buttons (UI-129-10).  
+  _Intent:_ `PhotoRatingOverlay` takes `canCull` and emits `setColourLabel`; the Dock loses its colour buttons and that emit; `PhotoPanel` wires the overlay.
+
+- [x] T-129-110 – Label border (UI-129-09).  
+  _Intent:_ `culling.ts` `COLOUR_LABEL_BORDER`; `PhotoPanel` passes `:ui="{ content }"` to `UModal`.  
+  _Verification commands:_  
+  - `vp test PhotoRatingOverlay`, `vp test PhotoPanel`, `vp test culling`, `vp check --fix <changed files>`, `vp run typecheck`
+  _Notes:_ I36 verification: `PhotoRatingOverlay.test.ts` 6/6 (four red before), `PhotoPanel.test.ts` 26/26 (the border case red before), `culling` 25/25; `vp check --fix` on the six files, `vp run typecheck` clean. Not looked at in a browser.
+
+### I37 – Culling submenus in the right-click menu (owner 2026-12-09)
+- [x] T-129-111 – Spec FR-129-12, UI-129-11, menu mock-up, knowledge map, plan.
+
+- [x] T-129-112 – Tests (FR-129-12, UI-129-11).  
+  _Intent:_ `culling.test.ts`: the menu holds two parents, Pick / Reject (Pick, Reject, Clear) and Colour label (four colours, each with its colour's filled dot, Clear), whose children call the callbacks; none without the right, Pro or callbacks. `contextMenu.test.ts`: `toMenuSections()` splits on dividers, translates labels, maps `children` to submenus and `iconClass` to `ui.itemLeadingIcon`.  
+  _Verification commands:_  
+  - `vp test culling`, `vp test contextMenu` (red before T-129-113)
+
+- [x] T-129-113 – Menu (FR-129-12).  
+  _Intent:_ `MenuItem.children`, `MenuItem.iconClass`; `cullingItems()` returns the two parents; `COLOUR_LABEL_TEXT`; `toMenuSections()` exported from `contextMenu.ts`, used by `AlbumPanel`, `ResultPanel`, `TagPanel`, `Albums`, `Timeline`.
+
+- [x] T-129-114 – Translations.  
+  _Intent:_ `gallery.menus.cull`, `gallery.menus.colour_label` in the 24 locales.  
+  _Verification commands:_  
+  - `vp test culling`, `vp test contextMenu`, `vp check --fix <changed files>`, `vp run typecheck`
+  _Notes:_ I37 verification: `culling.test.ts` 27/27 (three submenu cases red before), `contextMenu` 35/35 (`toMenuSections` red before), `Timeline` 5/5, `Albums` 32/32 (no test files for `AlbumPanel`, `ResultPanel`, `TagPanel`), `LangTest` 2/2; `vp check --fix` on the nine files, `vp run typecheck` clean. `trans` imports dropped from `TagPanel` and `Timeline`. Not looked at in a browser.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

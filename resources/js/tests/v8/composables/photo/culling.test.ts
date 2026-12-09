@@ -118,8 +118,8 @@ describe("colour keys by physical key (FR-129-12)", () => {
 	});
 });
 
-describe("culling entries of the context menu (FR-129-12)", () => {
-	function labels(callbacks: Partial<PhotoCallbacks>, canCull: boolean): string[] {
+describe("culling entries of the context menu (FR-129-12, UI-129-11)", () => {
+	function menu(callbacks: Partial<PhotoCallbacks>, canCull: boolean) {
 		const p = photo("p1");
 		const { Menu } = useContextMenu(
 			{
@@ -131,22 +131,67 @@ describe("culling entries of the context menu (FR-129-12)", () => {
 			callbacks as PhotoCallbacks,
 			{} as AlbumCallbacks,
 		);
-		return Menu.value.map((item) => item.label ?? "divider");
+		return Menu.value;
+	}
+
+	function labels(callbacks: Partial<PhotoCallbacks>, canCull: boolean): string[] {
+		return menu(callbacks, canCull).map((item) => item.label ?? "divider");
+	}
+
+	function submenu(label: string) {
+		return menu(callbacks, true).find((item) => item.label === label)?.children ?? [];
 	}
 
 	const callbacks = { setCullStatus: vi.fn(), setColourLabel: vi.fn() };
 
-	it("offers pick, reject and the colours with the cull right on Pro", () => {
-		expect(labels(callbacks, true)).toEqual(
-			expect.arrayContaining(["gallery.menus.pick", "gallery.menus.reject", "gallery.menus.label_green", "gallery.menus.clear_label"]),
-		);
+	it("groups pick, reject and clear in one submenu, the colours and clear in another", () => {
+		expect(labels(callbacks, true)).toEqual(expect.arrayContaining(["gallery.menus.cull", "gallery.menus.colour_label"]));
+		expect(labels(callbacks, true)).not.toContain("gallery.menus.pick");
+		expect(submenu("gallery.menus.cull").map((item) => item.label)).toEqual([
+			"gallery.menus.pick",
+			"gallery.menus.reject",
+			"gallery.menus.clear_cull",
+		]);
+		expect(submenu("gallery.menus.colour_label").map((item) => item.label)).toEqual([
+			"gallery.filter.colour_red",
+			"gallery.filter.colour_yellow",
+			"gallery.filter.colour_green",
+			"gallery.filter.colour_blue",
+			"gallery.menus.clear_label",
+		]);
+	});
+
+	it("puts a filled dot of its colour in front of each colour", () => {
+		expect(
+			submenu("gallery.menus.colour_label")
+				.slice(0, 4)
+				.map((item) => [item.icon, item.iconClass]),
+		).toEqual([
+			["lucide:circle", "text-red-500 [&>circle]:fill-current"],
+			["lucide:circle", "text-yellow-400 [&>circle]:fill-current"],
+			["lucide:circle", "text-green-500 [&>circle]:fill-current"],
+			["lucide:circle", "text-blue-500 [&>circle]:fill-current"],
+		]);
+	});
+
+	it("calls the callbacks from the submenus", () => {
+		callbacks.setCullStatus.mockClear();
+		callbacks.setColourLabel.mockClear();
+
+		submenu("gallery.menus.cull")[1].callback?.();
+		submenu("gallery.menus.cull")[2].callback?.();
+		submenu("gallery.menus.colour_label")[2].callback?.();
+		submenu("gallery.menus.colour_label")[4].callback?.();
+
+		expect(callbacks.setCullStatus.mock.calls).toEqual([[CullStatus.REJECTED], [CullStatus.UNFLAGGED]]);
+		expect(callbacks.setColourLabel.mock.calls).toEqual([["green"], [null]]);
 	});
 
 	it("offers none without the right, without Pro or where the view wires none", () => {
-		expect(labels(callbacks, false)).not.toContain("gallery.menus.pick");
-		expect(labels({}, true)).not.toContain("gallery.menus.pick");
+		expect(labels(callbacks, false)).not.toContain("gallery.menus.cull");
+		expect(labels({}, true)).not.toContain("gallery.menus.colour_label");
 		useLycheeStateStore().is_pro_enabled = false;
-		expect(labels(callbacks, true)).not.toContain("gallery.menus.pick");
+		expect(labels(callbacks, true)).not.toContain("gallery.menus.cull");
 	});
 });
 

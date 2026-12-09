@@ -40,7 +40,14 @@ const contextMenu = defineComponent({
 	},
 });
 const slot = { template: "<div><slot /></div>" };
-const modal = { template: '<div><slot name="content" /></div>' };
+/** The modal's content element, with the classes the panel gives it through `ui.content`. */
+const modal = defineComponent({
+	name: "ModalStub",
+	props: { ui: { type: Object, default: () => ({}) } },
+	setup(props, { slots }) {
+		return () => h("div", { "data-slot": "content", class: (props.ui as { content?: string }).content }, slots.content?.());
+	},
+});
 
 let wrapper: VueWrapper | undefined;
 
@@ -323,5 +330,30 @@ describe("PhotoPanel right-click menu", () => {
 		wrapper = undefined;
 
 		expect(useTogglablesStateStore().is_photo_context_menu_open).toBe(false);
+	});
+});
+
+describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+	});
+
+	it("borders the content in the label's colour, border-box", () => {
+		setup();
+		usePhotoStore().photo!.colour_label = "green";
+
+		expect(mountPanel().find('[data-slot="content"]').classes()).toEqual(expect.arrayContaining(["box-border", "border-4", "border-green-500"]));
+	});
+
+	it("has no border without a label", () => {
+		setup();
+
+		expect(mountPanel().find('[data-slot="content"]').classes()).not.toContain("border-4");
 	});
 });
