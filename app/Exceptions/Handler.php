@@ -387,7 +387,7 @@ class Handler extends ExceptionHandler
 
 		return [
 			'message' => $e->getMessage(),
-			'exception' => get_class($e),
+			'exception' => $e::class,
 			'file' => $e->getFile(),
 			'line' => $e->getLine(),
 			'trace' => collect($e->getTrace())->map(function ($trace) {
@@ -451,8 +451,8 @@ class Handler extends ExceptionHandler
 
 	public static function getLogSeverity(\Throwable $e): SeverityType
 	{
-		return array_key_exists(get_class($e), self::EXCEPTION2SEVERITY) ?
-			self::EXCEPTION2SEVERITY[get_class($e)] :
+		return array_key_exists($e::class, self::EXCEPTION2SEVERITY) ?
+			self::EXCEPTION2SEVERITY[$e::class] :
 			SeverityType::ERROR;
 	}
 

@@ -203,7 +203,7 @@ class AuthController extends Controller
 			// LDAP server unreachable - log with connection context
 			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- LDAP server unreachable: ' . $e->getMessage(), [
 				'username' => $username,
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			// Rethrow to allow graceful degradation to local auth
@@ -212,7 +212,7 @@ class AuthController extends Controller
 			// Other LDAP errors (configuration, provisioning, etc.) - log and return false
 			Log::channel('login')->warning(__METHOD__ . ':' . __LINE__ . ' -- LDAP authentication failed: ' . $e->getMessage(), [
 				'username' => $username,
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			return false;

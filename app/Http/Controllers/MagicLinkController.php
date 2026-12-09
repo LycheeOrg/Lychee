@@ -92,7 +92,7 @@ class MagicLinkController extends Controller
 			Mail::to((string) $user->email)->send($mail);
 			Log::channel('login')->notice(__METHOD__ . ':' . __LINE__ . ' -- Magic link sent for user (' . $user->id . ') requested from ' . $ip);
 		} catch (\Throwable $e) {
-			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- Magic link mail for user (' . $user->id . ') failed: ' . get_class($e) . ': ' . $e->getMessage());
+			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- Magic link mail for user (' . $user->id . ') failed: ' . $e::class . ': ' . $e->getMessage());
 		}
 	}
 
