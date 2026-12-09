@@ -127,7 +127,7 @@ class HashCheck implements DiagnosticPipe
 	private function normalizePath(string $abs_path): string
 	{
 		$base = rtrim(base_path(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-		if (strncmp($abs_path, $base, strlen($base)) === 0) {
+		if (str_starts_with($abs_path, $base)) {
 			$rel = substr($abs_path, strlen($base));
 		} else {
 			$rel = $abs_path;
