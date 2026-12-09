@@ -38,7 +38,7 @@ class TagFactory extends Factory
 	 */
 	public function with_name(string $name): self
 	{
-		return $this->state(function (array $attributes) use ($name) {
+		return $this->state(function (array $attributes) use ($name): array {
 			return [
 				'name' => $name,
 			];

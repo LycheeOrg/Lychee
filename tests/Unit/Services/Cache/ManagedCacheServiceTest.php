@@ -55,7 +55,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
 
-		$result = $service->remember('mc-test:miss', ['tag:a'], function () use (&$calls) {
+		$result = $service->remember('mc-test:miss', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-value';
@@ -72,7 +72,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		Cache::put('mc-test:hit', 'cached-value', 60);
 		$calls = 0;
 
-		$result = $service->remember('mc-test:hit', ['tag:a'], function () use (&$calls) {
+		$result = $service->remember('mc-test:hit', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'recomputed-value';
@@ -86,7 +86,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: false);
 		$calls = 0;
-		$callback = function () use (&$calls) {
+		$callback = function () use (&$calls): string {
 			$calls++;
 
 			return 'value-' . $calls;
@@ -133,7 +133,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
-		$callback = function () use (&$calls) {
+		$callback = function () use (&$calls): string {
 			$calls++;
 
 			return 'value-' . $calls;
@@ -153,12 +153,12 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
 
-		$first = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls) {
+		$first = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-' . $calls;
 		}, ttl: 60);
-		$second = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls) {
+		$second = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-' . $calls;

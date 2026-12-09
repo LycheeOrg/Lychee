@@ -45,7 +45,7 @@ return new class() extends Migration {
 			->select(['id', 'title'])
 			->orderBy('id')
 			->chunkById(self::CHUNK_SIZE, function ($photos) use ($progress_bar): void {
-				$values = $photos->map(function ($photo) {
+				$values = $photos->map(function ($photo): array {
 					$title_split = TitleSplitter::split($photo->title ?? '');
 
 					return [

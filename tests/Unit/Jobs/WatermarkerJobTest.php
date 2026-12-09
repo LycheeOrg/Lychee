@@ -84,7 +84,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
 		$watermarker = \Mockery::mock(Watermarker::class);
-		$watermarker->shouldReceive('do')->once()->with(\Mockery::on(function (SizeVariant $v) use ($variant) {
+		$watermarker->shouldReceive('do')->once()->with(\Mockery::on(function (SizeVariant $v) use ($variant): bool {
 			// The watermarker is expected to actually apply the mark; we simulate
 			// that side effect here since the mock replaces the real implementation.
 			SizeVariant::where('id', $variant->id)->update(['short_path_watermarked' => 'watermarked/foo.jpg']);

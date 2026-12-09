@@ -39,7 +39,7 @@ class TagCopierTest extends AbstractTestCase
 
 		new TagCopier()->copy($from, $to, new ImageDimension(3240, 2160), self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) use ($from) {
+		Process::assertRan(function (PendingProcess $process) use ($from): bool {
 			$command = $process->command;
 			self::assertIsArray($command);
 			self::assertSame([

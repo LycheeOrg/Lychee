@@ -57,7 +57,7 @@ class UserFactory extends Factory
 	 */
 	public function may_administrate(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'may_administrate' => true,
 			];
@@ -69,7 +69,7 @@ class UserFactory extends Factory
 	 */
 	public function may_upload(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'may_upload' => true,
 				'may_share' => true,
@@ -83,7 +83,7 @@ class UserFactory extends Factory
 	 */
 	public function may_share(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'may_share' => true,
 			];
@@ -95,7 +95,7 @@ class UserFactory extends Factory
 	 */
 	public function may_edit(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'may_edit' => true,
 			];
@@ -107,7 +107,7 @@ class UserFactory extends Factory
 	 */
 	public function locked(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return ['may_edit_own_settings' => false];
 		});
 	}

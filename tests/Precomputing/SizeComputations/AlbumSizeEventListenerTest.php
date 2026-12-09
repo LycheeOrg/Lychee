@@ -48,7 +48,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		\App\Events\PhotoSaved::dispatch([$photo->id]);
 
 		// Assert RecomputeAlbumSizeJob was dispatched for the album
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -72,7 +72,7 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$deleteAction->do([$photo->id], $album->id);
 
 		// Assert job was dispatched for the album
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -99,10 +99,10 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		$moveAction->do(collect([$photo]), $sourceAlbum, $destAlbum);
 
 		// Assert jobs dispatched for both albums
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($sourceAlbum) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($sourceAlbum): bool {
 			return $job->album_id === $sourceAlbum->id;
 		});
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($destAlbum) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($destAlbum): bool {
 			return $job->album_id === $destAlbum->id;
 		});
 	}
@@ -197,10 +197,10 @@ class AlbumSizeEventListenerTest extends BasePrecomputingTest
 		\App\Events\PhotoSaved::dispatch([$photo->id]);
 
 		// Assert jobs dispatched for both albums
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album1) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album1): bool {
 			return $job->album_id === $album1->id;
 		});
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album2) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($album2): bool {
 			return $job->album_id === $album2->id;
 		});
 	}

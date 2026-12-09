@@ -103,7 +103,7 @@ class PhotoFactory extends Factory
 	 */
 	public function with_GPS_coordinates(): self
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'latitude' => '51.81738000',
 				'longitude' => '5.86694306',
@@ -119,7 +119,7 @@ class PhotoFactory extends Factory
 	 */
 	public function with_subGPS_coordinates(): self
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'latitude' => '-51.81738000',
 				'longitude' => '-5.86694306',
@@ -170,7 +170,7 @@ class PhotoFactory extends Factory
 	 */
 	public function with_checksum(string $checksum): self
 	{
-		return $this->state(function (array $attributes) use ($checksum) {
+		return $this->state(function (array $attributes) use ($checksum): array {
 			return [
 				'checksum' => $checksum,
 				'original_checksum' => $checksum,
@@ -185,7 +185,7 @@ class PhotoFactory extends Factory
 	 */
 	public function with_title(string $title): self
 	{
-		return $this->state(function (array $attributes) use ($title) {
+		return $this->state(function (array $attributes) use ($title): array {
 			return [
 				'title' => $title,
 			];

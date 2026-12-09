@@ -49,7 +49,7 @@ class PurchasablePrintSizeFactory extends Factory
 	 */
 	public function withPrice(int $cents): self
 	{
-		return $this->state(function (array $attributes) use ($cents) {
+		return $this->state(function (array $attributes) use ($cents): array {
 			$money_service = resolve(MoneyService::class);
 
 			return [

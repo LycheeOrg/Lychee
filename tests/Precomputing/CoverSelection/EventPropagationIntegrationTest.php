@@ -47,7 +47,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		\App\Events\PhotoSaved::dispatch([$photo->id]);
 
 		// Assert job was dispatched
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -71,7 +71,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$deleteAction->do([$photo->id], $album->id);
 
 		// Assert job was dispatched for the album
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -98,10 +98,10 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$moveAction->do(collect([$photo]), $sourceAlbum, $destAlbum);
 
 		// Assert jobs dispatched for both albums
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($sourceAlbum) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($sourceAlbum): bool {
 			return $job->album_id === $sourceAlbum->id;
 		});
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($destAlbum) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($destAlbum): bool {
 			return $job->album_id === $destAlbum->id;
 		});
 	}
@@ -123,7 +123,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$child = $createAction->create('Child Album', $parent);
 
 		// Assert job was dispatched for the child (from AlbumSaved event)
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($child) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($child): bool {
 			return $job->album_id === $child->id;
 		});
 	}
@@ -147,7 +147,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$deleteAction->do([$child->id]);
 
 		// Assert job was dispatched for parent (from AlbumDeleted event)
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent): bool {
 			return $job->album_id === $parent->id;
 		});
 	}
@@ -228,7 +228,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$action = new \App\Actions\Album\SetProtectionPolicy();
 		$action->do($album, $protectionPolicy, false, null);
 
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -262,7 +262,7 @@ class EventPropagationIntegrationTest extends BasePrecomputingTest
 		$action = new \App\Actions\Album\SetProtectionPolicy();
 		$action->do($album, $protectionPolicy, false, null);
 
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}

@@ -44,7 +44,7 @@ class StatisticsFactory extends Factory
 
 	public function with_album(string $album_id): self
 	{
-		return $this->state(function (array $attributes) use ($album_id) {
+		return $this->state(function (array $attributes) use ($album_id): array {
 			return [
 				'album_id' => $album_id,
 			];
@@ -53,7 +53,7 @@ class StatisticsFactory extends Factory
 
 	public function with_photo(string $photo_id): self
 	{
-		return $this->state(function (array $attributes) use ($photo_id) {
+		return $this->state(function (array $attributes) use ($photo_id): array {
 			return [
 				'photo_id' => $photo_id,
 			];

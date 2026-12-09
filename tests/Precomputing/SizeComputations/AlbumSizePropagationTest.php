@@ -95,7 +95,7 @@ class AlbumSizePropagationTest extends BasePrecomputingTest
 		$job->handle();
 
 		// Assert parent job was dispatched
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($parent) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function ($job) use ($parent): bool {
 			return $job->album_id === $parent->id;
 		});
 	}

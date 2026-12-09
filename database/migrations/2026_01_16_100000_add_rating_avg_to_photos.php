@@ -50,7 +50,7 @@ return new class() extends Migration {
 				->select('photos.id', 'statistics.rating_sum', 'statistics.rating_count')
 				->orderBy('photos.id')
 				->chunkById(100, function ($photos): void {
-					$update = $photos->map(function ($photo) {
+					$update = $photos->map(function ($photo): array {
 						$ratingAvg = round($photo->rating_sum / $photo->rating_count, 4);
 
 						return [
