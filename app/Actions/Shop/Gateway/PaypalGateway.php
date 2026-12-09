@@ -159,7 +159,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 *
 	 * @return $this Fluent interface for method chaining
 	 */
-	public function initialize(array $parameters = [])
+	public function initialize(array $parameters = []): static
 	{
 		if (!isset($parameters['clientId']) || !isset($parameters['secret'])) {
 			return $this;
