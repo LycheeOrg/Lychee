@@ -21,7 +21,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('order_items');
-		Schema::create('order_items', function (Blueprint $table) {
+		Schema::create('order_items', function (Blueprint $table): void {
 			$table->id();
 			$table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
 			$table->foreignId('purchasable_id')->nullable()->constrained()->onDelete('set null');

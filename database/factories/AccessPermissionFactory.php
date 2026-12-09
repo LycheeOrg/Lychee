@@ -79,7 +79,7 @@ class AccessPermissionFactory extends Factory
 				'user_id' => $user->id,
 				'user_group_id' => null,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
@@ -91,7 +91,7 @@ class AccessPermissionFactory extends Factory
 				'user_id' => null,
 				'user_group_id' => $userGroup->id,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
@@ -168,7 +168,7 @@ class AccessPermissionFactory extends Factory
 			return [
 				'base_album_id' => $album->id,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}

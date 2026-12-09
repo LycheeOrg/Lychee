@@ -19,7 +19,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn('tag_albums', self::COND)) {
-			Schema::table('tag_albums', function (Blueprint $table) {
+			Schema::table('tag_albums', function (Blueprint $table): void {
 				$table->boolean(self::COND)->nullable(false)->default(true)->after('id');
 			});
 		}
@@ -31,7 +31,7 @@ return new class() extends Migration {
 	public function down(): void
 	{
 		if (Schema::hasColumn('tag_albums', self::COND)) {
-			Schema::table('tag_albums', function (Blueprint $table) {
+			Schema::table('tag_albums', function (Blueprint $table): void {
 				$table->dropColumn(self::COND);
 			});
 		}

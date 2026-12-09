@@ -29,7 +29,7 @@ return new class() extends Migration {
 		// Any old data is not relevant.
 		Schema::dropIfExists(self::TABLE_NAME);
 
-		Schema::create(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::create(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->bigIncrements('id');
 
 			// User associated with the access capabilities

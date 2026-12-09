@@ -46,11 +46,11 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		// Ensuring idempotency.
-		Schema::table('photo_album', function (Blueprint $table) {
+		Schema::table('photo_album', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photo_album_album_id_bucket_id_index');
 		});
 
-		Schema::table('photo_album', function (Blueprint $table) {
+		Schema::table('photo_album', function (Blueprint $table): void {
 			$table->string('bucket_id')->nullable()->default(null)->after('album_id');
 			$table->index(['album_id', 'bucket_id'], 'photo_album_album_id_bucket_id_index');
 		});
@@ -61,7 +61,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photo_album', function (Blueprint $table) {
+		Schema::table('photo_album', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photo_album_album_id_bucket_id_index');
 			$table->dropColumn('bucket_id');
 		});

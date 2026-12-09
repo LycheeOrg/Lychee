@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			// Drop the existing index
 			if (Schema::hasIndex('photos', 'photos_album_id_is_starred_title_index')) {
 				$table->dropIndex('photos_album_id_is_starred_title_index');
@@ -35,7 +35,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			// Drop the existing index
 			if (Schema::hasIndex('photos', 'photos_is_starred_title_taken_created_index')) {
 				$table->dropIndex('photos_is_starred_title_taken_created_index');

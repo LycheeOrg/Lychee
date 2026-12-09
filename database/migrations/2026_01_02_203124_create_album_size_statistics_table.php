@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('album_size_statistics');
-		Schema::create('album_size_statistics', function (Blueprint $table) {
+		Schema::create('album_size_statistics', function (Blueprint $table): void {
 			// Primary key and foreign key to albums table
 			$table->char('album_id', 24)->primary();
 			$table->foreign('album_id')->references('id')->on('albums')->onDelete('cascade');

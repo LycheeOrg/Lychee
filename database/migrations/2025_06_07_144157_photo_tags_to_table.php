@@ -40,7 +40,7 @@ return new class() extends Migration {
 		DB::table('photos_tags')->delete();
 		DB::table('tags')->delete();
 
-		DB::transaction(function () {
+		DB::transaction(function (): void {
 			$tags_to_create = [];
 			$tag_photo_links = [];
 
@@ -49,7 +49,7 @@ return new class() extends Migration {
 				->whereNotNull('tags')
 				->where('tags', '!=', '')
 				->orderBy('id')
-				->chunk(100, function ($photos) use (&$tags_to_create, &$tag_photo_links, &$tag_idx) {
+				->chunk(100, function ($photos) use (&$tags_to_create, &$tag_photo_links, &$tag_idx): void {
 					foreach ($photos as $photo) {
 						$tags = explode(',', $photo->tags);
 						$seen = [];
@@ -93,7 +93,7 @@ return new class() extends Migration {
 				DB::table('photos_tags')->insert($chunk->all());
 			}
 
-			DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use (&$tags_to_create) {
+			DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use (&$tags_to_create): void {
 				foreach ($tag_albums as $tag_album) {
 					$new_show_tag = '';
 					$tags = explode(',', $tag_album->show_tags);
@@ -125,10 +125,10 @@ return new class() extends Migration {
 	 */
 	private function applyDown(): void
 	{
-		DB::transaction(function () {
+		DB::transaction(function (): void {
 			DB::table('photos_tags')->distinct()->select('photo_id')
 				->orderBy('photo_id')
-				->chunk(100, function ($photo_ids) {
+				->chunk(100, function ($photo_ids): void {
 					foreach ($photo_ids as $photo_id_line) {
 						$tags = DB::table('tags')
 							->select(['tags.name'])
@@ -141,7 +141,7 @@ return new class() extends Migration {
 
 			// Build mapping id => name for the tags.
 			$id_to_tag = DB::table('tags')->select(['id', 'name'])->pluck('name', 'id')->toArray();
-			DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use (&$id_to_tag) {
+			DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use (&$id_to_tag): void {
 				foreach ($tag_albums as $tag_album) {
 					if (str_contains($tag_album->show_tags, ' AND ')) {
 						// We skip, this is not supported.

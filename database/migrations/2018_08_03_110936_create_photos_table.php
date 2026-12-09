@@ -44,7 +44,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('photos');
-		Schema::create('photos', function (Blueprint $table) {
+		Schema::create('photos', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->string('title', 100);
 			$table->text('description')->nullable();

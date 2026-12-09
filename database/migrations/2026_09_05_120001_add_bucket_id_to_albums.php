@@ -46,12 +46,12 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		// Ensuring idem potency.
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'albums_parent_id_index');
 			$this->optimize->dropIndexIfExists($table, 'albums_parent_id_bucket_id_index');
 		});
 
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->string('bucket_id')->nullable()->default(null)->after('parent_id');
 			$table->index('parent_id', 'albums_parent_id_index');
 			$table->index(['parent_id', 'bucket_id'], 'albums_parent_id_bucket_id_index');
@@ -63,7 +63,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			// albums_parent_id_index is intentionally NOT dropped here - it's
 			// the foreign key's permanent fallback index, see the class docblock.
 			$this->optimize->dropIndexIfExists($table, 'albums_parent_id_bucket_id_index');

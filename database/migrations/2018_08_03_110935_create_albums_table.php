@@ -31,7 +31,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('albums');
-		Schema::create('albums', function (Blueprint $table) {
+		Schema::create('albums', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->string('title', 100)->default('');
 			$table->integer('owner_id')->default(0);

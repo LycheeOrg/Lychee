@@ -29,7 +29,7 @@ return new class() extends Migration {
 			return;
 		}
 
-		Schema::create('trashed_photos', function (Blueprint $table) {
+		Schema::create('trashed_photos', function (Blueprint $table): void {
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->dateTime('trashed_at')->nullable(false);
 			$table->primary('photo_id');

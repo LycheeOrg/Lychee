@@ -57,7 +57,7 @@ return new class() extends Migration {
 			return;
 		}
 
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->timestamp(
 				self::PHOTO_TAKESTAMP_COL_NAME
 			)->nullable(true);
@@ -108,7 +108,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn([
 				self::PHOTO_TAKEN_AT_COL_NAME,
 				self::PHOTO_TAKEN_AT_TZ_COL_NAME,

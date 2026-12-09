@@ -357,7 +357,7 @@ return new class() extends Migration {
 	 */
 	private function renameTables(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$this->optimize->dropForeignIfExists($table, 'albums_owner_id_foreign');
 			// We must remove any foreign link from `albums` to `photos` to
 			// break up circular dependencies.
@@ -366,7 +366,7 @@ return new class() extends Migration {
 			$this->optimize->dropIndexIfExists($table, 'albums__lft__rgt_index');
 		});
 		Schema::rename('albums', 'albums_tmp');
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropForeignIfExists($table, 'photos_album_id_foreign');
 			$this->optimize->dropForeignIfExists($table, 'photos_owner_id_foreign');
 			$this->optimize->dropIndexIfExists($table, 'photos_created_at_index');
@@ -391,11 +391,11 @@ return new class() extends Migration {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_type_index');
 		});
 		Schema::rename('photos', 'photos_tmp');
-		Schema::table('web_authn_credentials', function (Blueprint $table) {
+		Schema::table('web_authn_credentials', function (Blueprint $table): void {
 			$this->optimize->dropForeignIfExists($table, 'web_authn_credentials_user_id_foreign');
 		});
 		Schema::rename('web_authn_credentials', 'web_authn_credentials_tmp');
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$this->optimize->dropUniqueIfExists($table, 'users_username_unique');
 			$this->optimize->dropUniqueIfExists($table, 'users_email_unique');
 		});
@@ -470,7 +470,7 @@ return new class() extends Migration {
 	 */
 	private function createUsersTableUp(): void
 	{
-		Schema::create('users', function (Blueprint $table) {
+		Schema::create('users', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->dateTime('created_at', 6)->nullable(false);
 			$table->dateTime('updated_at', 6)->nullable(false);
@@ -488,7 +488,7 @@ return new class() extends Migration {
 	 */
 	private function createUsersTableDown(): void
 	{
-		Schema::create('users', function (Blueprint $table) {
+		Schema::create('users', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->dateTime('created_at')->nullable(false);
 			$table->dateTime('updated_at')->nullable(false);
@@ -509,7 +509,7 @@ return new class() extends Migration {
 	 */
 	private function createBaseAlbumTable(): void
 	{
-		Schema::create('base_albums', function (Blueprint $table) {
+		Schema::create('base_albums', function (Blueprint $table): void {
 			// Column definitions
 			$table->char('id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->unsignedBigInteger('legacy_id')->nullable(false);
@@ -546,7 +546,7 @@ return new class() extends Migration {
 	 */
 	private function createAlbumTableUp(): void
 	{
-		Schema::create('albums', function (Blueprint $table) {
+		Schema::create('albums', function (Blueprint $table): void {
 			// Column definitions
 			$table->char('id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->char('parent_id', self::RANDOM_ID_LENGTH)->nullable()->default(null);
@@ -573,7 +573,7 @@ return new class() extends Migration {
 	 */
 	private function createTagAlbumTable(): void
 	{
-		Schema::create('tag_albums', function (Blueprint $table) {
+		Schema::create('tag_albums', function (Blueprint $table): void {
 			// Column definitions
 			$table->char('id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->text('show_tags')->nullable();
@@ -598,7 +598,7 @@ return new class() extends Migration {
 	 */
 	private function createAlbumTableDown(): void
 	{
-		Schema::create('albums', function (Blueprint $table) {
+		Schema::create('albums', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->unsignedBigInteger('parent_id')->nullable()->default(null);
@@ -635,7 +635,7 @@ return new class() extends Migration {
 	 */
 	private function createUserBaseAlbumTableUp(): void
 	{
-		Schema::create('user_base_album', function (Blueprint $table) {
+		Schema::create('user_base_album', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->unsignedInteger('user_id')->nullable(false);
@@ -657,7 +657,7 @@ return new class() extends Migration {
 	 */
 	private function createUserAlbumTableDown(): void
 	{
-		Schema::create('user_album', function (Blueprint $table) {
+		Schema::create('user_album', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->unsignedInteger('user_id')->nullable(false);
@@ -673,7 +673,7 @@ return new class() extends Migration {
 	 */
 	private function createPhotoTableUp(): void
 	{
-		Schema::create('photos', function (Blueprint $table) {
+		Schema::create('photos', function (Blueprint $table): void {
 			// Column definitions
 			$table->char('id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->unsignedBigInteger('legacy_id')->nullable(false);
@@ -747,7 +747,7 @@ return new class() extends Migration {
 	 */
 	private function createPhotoTableDown(): void
 	{
-		Schema::create('photos', function (Blueprint $table) {
+		Schema::create('photos', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->dateTime('created_at')->nullable(false);
@@ -794,7 +794,7 @@ return new class() extends Migration {
 
 	private function createSizeVariantTableUp(): void
 	{
-		Schema::create('size_variants', function (Blueprint $table) {
+		Schema::create('size_variants', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
@@ -813,7 +813,7 @@ return new class() extends Migration {
 
 	private function createSymLinkTableUp(): void
 	{
-		Schema::create('sym_links', function (Blueprint $table) {
+		Schema::create('sym_links', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->dateTime('created_at', 6)->nullable(false);
@@ -832,7 +832,7 @@ return new class() extends Migration {
 
 	private function createSymLinkTableDown(): void
 	{
-		Schema::create('sym_links', function (Blueprint $table) {
+		Schema::create('sym_links', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->dateTime('created_at')->nullable(false);
@@ -852,7 +852,7 @@ return new class() extends Migration {
 
 	private function createLogTable(int $precision): void
 	{
-		Schema::create('logs', function (Blueprint $table) use ($precision) {
+		Schema::create('logs', function (Blueprint $table) use ($precision): void {
 			$table->bigIncrements('id');
 			$table->dateTime('created_at', $precision)->nullable(false);
 			$table->dateTime('updated_at', $precision)->nullable(false);
@@ -875,7 +875,7 @@ return new class() extends Migration {
 
 	private function createPageTable(int $precision): void
 	{
-		Schema::create('pages', function (Blueprint $table) use ($precision) {
+		Schema::create('pages', function (Blueprint $table) use ($precision): void {
 			$table->increments('id');
 			$table->dateTime('created_at', $precision)->nullable(false);
 			$table->dateTime('updated_at', $precision)->nullable(false);
@@ -900,7 +900,7 @@ return new class() extends Migration {
 
 	private function createPageContentTable(string $tableName, int $precision): void
 	{
-		Schema::create($tableName, function (Blueprint $table) use ($precision) {
+		Schema::create($tableName, function (Blueprint $table) use ($precision): void {
 			$table->increments('id');
 			$table->dateTime('created_at', $precision)->nullable(false);
 			$table->dateTime('updated_at', $precision)->nullable(false);
@@ -985,7 +985,7 @@ return new class() extends Migration {
 
 	private function createWebAuthnTable(int $precision): void
 	{
-		Schema::create('web_authn_credentials', function (Blueprint $table) use ($precision) {
+		Schema::create('web_authn_credentials', function (Blueprint $table) use ($precision): void {
 			$table->string('id', 255);
 			$table->dateTime('created_at', $precision)->nullable(false);
 			$table->dateTime('updated_at', $precision)->nullable(false);
@@ -1026,7 +1026,7 @@ return new class() extends Migration {
 	 */
 	private function createRemainingForeignConstraints(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->foreign('cover_id')
 				->references('id')->on('photos')
 				->onUpdate('CASCADE')
@@ -1925,7 +1925,7 @@ return new class() extends Migration {
 			string $fixMethod = '',
 		): bool {
 			$missing = DB::table($table)
-				->whereNotIn($column, function (Builder $q) use ($foreignTable) {
+				->whereNotIn($column, function (Builder $q) use ($foreignTable): void {
 					$q->from($foreignTable)->select('id');
 				})
 				->select('id', $column)

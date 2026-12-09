@@ -84,7 +84,7 @@ class PhotoFactory extends Factory
 
 	public function with_palette(): static
 	{
-		return $this->afterCreating(function (Photo $photo) {
+		return $this->afterCreating(function (Photo $photo): void {
 			Palette::factory()->with_colour_1(0xFF0000)
 				->with_colour_2(0x00FF00)
 				->with_colour_3(0x0000FF)
@@ -137,7 +137,7 @@ class PhotoFactory extends Factory
 	 */
 	public function with_tags(array $tags): self
 	{
-		return $this->afterCreating(function (Photo $photo) use ($tags) {
+		return $this->afterCreating(function (Photo $photo) use ($tags): void {
 			foreach ($tags as $tag) {
 				if (!$tag instanceof Tag) {
 					throw new \TypeError('Expected Tag instance, got ' . gettype($tag));
@@ -154,7 +154,7 @@ class PhotoFactory extends Factory
 	 */
 	public function in(Album $album): self
 	{
-		return $this->hasAttached([$album])->afterCreating(function (Photo $photo) use ($album) {
+		return $this->hasAttached([$album])->afterCreating(function (Photo $photo) use ($album): void {
 			// Feature 129: a photo created highlighted is highlighted in that album.
 			if ($photo->is_highlighted) {
 				DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $album->id)->update(['is_highlighted' => true]);
@@ -198,13 +198,13 @@ class PhotoFactory extends Factory
 	 */
 	public function configure(): self
 	{
-		return $this->afterMaking(function (Photo $photo) {
+		return $this->afterMaking(function (Photo $photo): void {
 			// Row-intrinsic bucket keys (FR-092-01, FR-092-02) and the On
 			// This Day key (FR-106-01), as every write path assigns them.
 			$photo->taken_key = BucketKeys::takenKey($photo->taken_at);
 			$photo->title_date_key = BucketKeys::titleDateKey($photo->title);
 			$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at ?? now());
-		})->afterCreating(function (Photo $photo) {
+		})->afterCreating(function (Photo $photo): void {
 			Statistics::factory()->with_photo($photo->id)->create();
 			$photo->fresh();
 

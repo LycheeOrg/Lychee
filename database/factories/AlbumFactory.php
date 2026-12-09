@@ -58,7 +58,7 @@ class AlbumFactory extends Factory
 		return $this->afterMaking(
 			fn (Album $album) => $parent->appendNode($album)
 		)
-			->afterCreating(function (Album $album) use ($parent) {
+			->afterCreating(function (Album $album) use ($parent): void {
 				$parent->load('children');
 				$parent->fixOwnershipOfChildren();
 			});
@@ -71,7 +71,7 @@ class AlbumFactory extends Factory
 	 */
 	public function as_root(): self
 	{
-		return $this->afterMaking(function (Album $album) {
+		return $this->afterMaking(function (Album $album): void {
 			$album->makeRoot();
 		});
 	}
@@ -82,7 +82,7 @@ class AlbumFactory extends Factory
 	 */
 	public function configure(): self
 	{
-		return $this->afterCreating(function (Album $album) {
+		return $this->afterCreating(function (Album $album): void {
 			Statistics::factory()->with_album($album->id)->create();
 			new SyncRecursiveNsfw()->do();
 			$album->fresh();

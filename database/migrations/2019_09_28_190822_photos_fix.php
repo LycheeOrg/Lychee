@@ -20,7 +20,7 @@ return new class() extends Migration {
 			->update([
 				'thumb2x' => '0',
 			]);
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->boolean('thumb2x')->default(false)->change();
 		});
 	}
@@ -29,7 +29,7 @@ return new class() extends Migration {
 	{
 		// migration from imageDirection
 		if (!Schema::hasColumn('photos', 'imgDirection')) {
-			Schema::table('photos', function (Blueprint $table) {
+			Schema::table('photos', function (Blueprint $table): void {
 				$table->decimal('imgDirection', 10, 4)->default(null)
 					->after('altitude')->nullable();
 			});

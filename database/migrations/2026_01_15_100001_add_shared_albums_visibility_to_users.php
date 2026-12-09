@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->string('shared_albums_visibility')->default('default');
 		});
 	}
@@ -26,7 +26,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->dropColumn('shared_albums_visibility');
 		});
 	}

@@ -46,7 +46,7 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 1: Drop all indexes that include old_album_id
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_taken_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_created_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_index');
@@ -78,7 +78,7 @@ return new class() extends Migration {
 		// Step 2: Drop the old_album_id column
 		// ----------------------------------------------------------------
 		if (Schema::hasColumn(self::TABLE, self::OLD_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->dropColumn(self::OLD_COL);
 			});
 		}
@@ -89,7 +89,7 @@ return new class() extends Migration {
 		// The pure sort indexes (taken_at, created_at, type) are not recreated
 		// as equivalent single-column indexes already exist.
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_index');
 			$table->index(['is_starred'], 'photos_album_id_is_starred_index');
 
@@ -120,7 +120,7 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 1: Drop the is_starred indexes created in up()
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_created_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_taken_at_index');
@@ -131,14 +131,14 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 2: Re-add old_album_id as a nullable char column
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->char(self::OLD_COL, 24)->nullable()->default(null);
 		});
 
 		// ----------------------------------------------------------------
 		// Step 3: Recreate the original composite indexes with old_album_id
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->index([self::OLD_COL, 'taken_at'], 'photos_album_id_taken_at_index');
 			$table->index([self::OLD_COL, 'created_at'], 'photos_album_id_created_at_index');
 			$table->index([self::OLD_COL, 'is_starred'], 'photos_album_id_is_starred_index');

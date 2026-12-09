@@ -28,7 +28,7 @@ return new class() extends Migration {
 	private function create(): void
 	{
 		if (!Schema::hasTable('configs')) {
-			Schema::create('configs', function (Blueprint $table) {
+			Schema::create('configs', function (Blueprint $table): void {
 				$table->increments('id');
 				$table->string('key', 50);
 				$table->string('value', 200)->nullable();
@@ -74,17 +74,17 @@ return new class() extends Migration {
 	private function missing_columns(): void
 	{
 		if (!Schema::hasColumn('configs', 'cat')) {
-			Schema::table('configs', function (Blueprint $table) {
+			Schema::table('configs', function (Blueprint $table): void {
 				$table->string('cat', 50)->after('value')->default('Config');
 			});
 		}
 		if (!Schema::hasColumn('configs', 'confidentiality')) {
-			Schema::table('configs', function (Blueprint $table) {
+			Schema::table('configs', function (Blueprint $table): void {
 				$table->tinyInteger('confidentiality')->after('cat')->default(0);
 			});
 		}
 		if (!Schema::hasColumn('configs', 'type_range')) {
-			Schema::table('configs', function (Blueprint $table) {
+			Schema::table('configs', function (Blueprint $table): void {
 				$table->string('type_range')->after('cat')->default('0|1');
 				$table->string('description')->after('confidentiality')->default('');
 			});

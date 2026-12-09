@@ -73,7 +73,7 @@ class AdminStatsControllerTest extends BaseApiWithDataTest
 			errors: ['Failed to count photos: some error'],
 		);
 
-		$this->mock(AdminStatsService::class, function ($mock) use ($overview) {
+		$this->mock(AdminStatsService::class, function ($mock) use ($overview): void {
 			$mock->shouldReceive('getOverview')->once()->andReturn($overview);
 		});
 

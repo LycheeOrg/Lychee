@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('sym_links');
-		Schema::create('sym_links', function (Blueprint $table) {
+		Schema::create('sym_links', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->bigInteger('photo_id')->nullable();
 			$table->string('url')->default('');

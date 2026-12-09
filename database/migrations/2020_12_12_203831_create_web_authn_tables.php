@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('web_authn_credentials', function (Blueprint $table) {
+		Schema::create('web_authn_credentials', function (Blueprint $table): void {
 			$table->string('id', 255);
 
 			// Change accordingly for your users table if you need to.

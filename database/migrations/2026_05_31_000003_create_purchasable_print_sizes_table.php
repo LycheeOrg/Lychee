@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('purchasable_print_sizes', function (Blueprint $table) {
+		Schema::create('purchasable_print_sizes', function (Blueprint $table): void {
 			$table->id();
 			$table->foreignId('purchasable_id')->constrained()->onDelete('cascade');
 			$table->foreignId('print_size_id')->constrained()->onDelete('cascade');

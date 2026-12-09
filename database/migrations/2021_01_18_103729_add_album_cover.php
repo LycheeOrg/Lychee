@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->bigInteger(self::COVER)->unsigned()->nullable()->default(null);
 		});
 	}
@@ -29,7 +29,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::COVER);
 		});
 	}

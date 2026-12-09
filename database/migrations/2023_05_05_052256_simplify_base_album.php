@@ -58,24 +58,24 @@ return new class() extends Migration {
 	private function dropColumnsBaseAlbumTable(): void
 	{
 		Schema::disableForeignKeyConstraints();
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$this->optimize->dropIndexIfExists($table, ['requires_link', self::IS_PUBLIC]);
 			$this->optimize->dropIndexIfExists($table, [self::IS_PUBLIC, self::PASSWORD]);
 			$table->dropColumn(self::IS_PUBLIC);
 		});
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$table->dropColumn(self::GRANTS_FULL_PHOTO_ACCESS);
 		});
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$table->dropColumn(self::GRANTS_DOWNLOAD);
 		});
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$table->dropColumn(self::IS_LINK_REQUIRED);
 		});
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$table->dropColumn(self::PASSWORD);
 		});
-		Schema::table(self::TABLE_BASE_ALBUMS, function ($table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function ($table): void {
 			$table->dropColumn(self::IS_SHARE_BUTTON_VISIBLE);
 		});
 		Schema::enableForeignKeyConstraints();
@@ -89,7 +89,7 @@ return new class() extends Migration {
 	 */
 	private function fixBaseAlbumTable(): void
 	{
-		Schema::table(self::TABLE_BASE_ALBUMS, function (Blueprint $table) {
+		Schema::table(self::TABLE_BASE_ALBUMS, function (Blueprint $table): void {
 			// Column definitions
 			$table->boolean(self::IS_PUBLIC)->nullable(false)->default(false);
 			$table->boolean(self::GRANTS_FULL_PHOTO_ACCESS)->nullable(false)->default(true);

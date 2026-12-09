@@ -49,18 +49,18 @@ return new class() extends Migration {
 
 	private function rename(string $table_name, string $leading_column, string $from, string $to): void
 	{
-		Schema::table($table_name, function (Blueprint $table) use ($table_name, $leading_column, $from, $to) {
+		Schema::table($table_name, function (Blueprint $table) use ($table_name, $leading_column, $from, $to): void {
 			$this->optimize->dropIndexIfExists($table, $table_name . '_' . $leading_column . '_' . $from . '_index');
 			$this->optimize->dropIndexIfExists($table, $table_name . '_' . $leading_column . '_' . $to . '_index');
 		});
 
 		if (Schema::hasColumn($table_name, $from)) {
-			Schema::table($table_name, function (Blueprint $table) use ($from, $to) {
+			Schema::table($table_name, function (Blueprint $table) use ($from, $to): void {
 				$table->renameColumn($from, $to);
 			});
 		}
 
-		Schema::table($table_name, function (Blueprint $table) use ($table_name, $leading_column, $to) {
+		Schema::table($table_name, function (Blueprint $table) use ($table_name, $leading_column, $to): void {
 			$table->index([$leading_column, $to], $table_name . '_' . $leading_column . '_' . $to . '_index');
 		});
 	}

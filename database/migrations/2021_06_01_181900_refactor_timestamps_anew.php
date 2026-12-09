@@ -144,14 +144,14 @@ return new class() extends Migration {
 		$nowString = Carbon::now(self::SQL_TIMEZONE_NAME)->format(self::SQL_DATETIME_FORMAT);
 
 		// We must use three single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->renameColumn(self::CREATED_AT_COL_NAME, self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->renameColumn(self::UPDATED_AT_COL_NAME, self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 		// Create the new columns as temporarily nullable
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dateTime(
 				self::CREATED_AT_COL_NAME,
 				self::DATETIME_PRECISION
@@ -197,7 +197,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 		// Make the new columns non-nullable
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dateTime(
 				self::CREATED_AT_COL_NAME,
 				self::DATETIME_PRECISION
@@ -208,10 +208,10 @@ return new class() extends Migration {
 			)->nullable(false)->change();
 		});
 		// We must use two single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dropColumn(self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dropColumn(self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 	}
@@ -236,13 +236,13 @@ return new class() extends Migration {
 	protected function downgradeORMSystemTimesByTable(string $tableName): void
 	{
 		// We must use three single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->renameColumn(self::CREATED_AT_COL_NAME, self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->renameColumn(self::UPDATED_AT_COL_NAME, self::UPDATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->timestamps();
 		});
 		$needsConversion = $this->needsConversion();
@@ -272,10 +272,10 @@ return new class() extends Migration {
 			DB::commit();
 		}
 		// We must use two single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dropColumn(self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table) {
+		Schema::table($tableName, function (Blueprint $table): void {
 			$table->dropColumn(self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 	}
@@ -290,7 +290,7 @@ return new class() extends Migration {
 	 */
 	protected function upgradePhotos(): void
 	{
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dateTime(
 				self::PHOTO_TAKEN_AT_COL_NAME,
 				self::DATETIME_PRECISION
@@ -325,7 +325,7 @@ return new class() extends Migration {
 		if (!App::runningUnitTests()) {
 			DB::commit();
 		}
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn([self::PHOTO_TAKESTAMP_COL_NAME]);
 		});
 	}
@@ -340,7 +340,7 @@ return new class() extends Migration {
 	 */
 	protected function downgradePhotos(): void
 	{
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->timestamp(
 				self::PHOTO_TAKESTAMP_COL_NAME,
 				self::DATETIME_PRECISION
@@ -373,7 +373,7 @@ return new class() extends Migration {
 		if (!App::runningUnitTests()) {
 			DB::commit();
 		}
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn([
 				self::PHOTO_TAKEN_AT_COL_NAME,
 				self::PHOTO_TAKEN_AT_TZ_COL_NAME,

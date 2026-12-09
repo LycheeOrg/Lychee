@@ -39,7 +39,7 @@ return new class() extends Migration {
 		$query = DB::table('size_variants')
 			->where('type', '=', SizeVariantType::ORIGINAL->value);
 
-		$query->where(function ($q) use ($extensions) {
+		$query->where(function ($q) use ($extensions): void {
 			foreach ($extensions as $ext) {
 				$ext = str_starts_with($ext, '.') ? $ext : '.' . $ext;
 				$q->orWhere('short_path', 'LIKE', '%' . $ext);

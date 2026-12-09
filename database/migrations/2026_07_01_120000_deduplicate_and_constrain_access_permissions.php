@@ -54,7 +54,7 @@ return new class() extends Migration {
 			$this->deduplicate();
 		}
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			// MySQL/MariaDB refuses to add a STORED generated column to a table
 			// that still has an active foreign key: doing so requires an
 			// in-place table rebuild, which InnoDB rejects with error 1215
@@ -78,7 +78,7 @@ return new class() extends Migration {
 			}
 		});
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->unique([self::BASE_ALBUM_ID, self::USER_ID_UNIQUE_KEY, self::USER_GROUP_ID_UNIQUE_KEY], self::UNIQUE_INDEX_NAME);
 			// MySQL prohibits CASCADE/SET NULL referential actions on a column
 			// that is a base column of a generated column (user_id_unique_key
@@ -95,13 +95,13 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->dropForeign([self::USER_ID]);
 			$this->optimize->dropUniqueIfExists($table, self::UNIQUE_INDEX_NAME);
 			$table->dropColumn([self::USER_ID_UNIQUE_KEY, self::USER_GROUP_ID_UNIQUE_KEY]);
 		});
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->unique([self::BASE_ALBUM_ID, self::USER_ID]);
 			// The generated columns are already gone at this point, so the
 			// original CASCADE actions are legal again here.

@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('jobs_history', function (Blueprint $table) {
+		Schema::table('jobs_history', function (Blueprint $table): void {
 			$table->index(['owner_id', 'status']);
 		});
 	}

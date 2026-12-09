@@ -38,7 +38,7 @@ return new class() extends Migration {
 		$query
 			->select(['id', 'title', 'taken_at', 'taken_at_orig_tz'])
 			->orderBy('id')
-			->chunkById(BucketKeyBackfill::CHUNK_SIZE, function ($photos) use ($progress_bar) {
+			->chunkById(BucketKeyBackfill::CHUNK_SIZE, function ($photos) use ($progress_bar): void {
 				$values = $photos->map(fn ($photo): array => [
 					'id' => $photo->id,
 					'taken_key' => BucketKeyBackfill::takenKey($photo->taken_at, $photo->taken_at_orig_tz),

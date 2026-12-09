@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->boolean('is_pinned')->nullable(false)->default(false)->after('is_nsfw');
 		});
 	}
@@ -26,7 +26,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->dropColumn('is_pinned');
 		});
 	}

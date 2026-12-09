@@ -25,7 +25,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->string(self::COL)->nullable()->after('is_expert');
 		});
 
@@ -317,7 +317,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn(self::COL);
 		});
 	}

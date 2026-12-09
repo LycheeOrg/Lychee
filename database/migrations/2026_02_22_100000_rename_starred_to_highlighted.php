@@ -46,13 +46,13 @@ return new class() extends Migration {
 		// Skipped if is_starred was already renamed to is_highlighted.
 		// ----------------------------------------------------------------
 		if (Schema::hasColumn(self::TABLE, self::OLD_COL)) {
-			DB::transaction(function () {
+			DB::transaction(function (): void {
 				DB::table('photos')
 					->where(self::OLD_COL, '=', true)
 					->whereNotNull('owner_id')
 					->select(['id', 'owner_id'])
 					->orderBy('id')
-					->chunk(500, function ($photos) {
+					->chunk(500, function ($photos): void {
 						$insert = [];
 						foreach ($photos as $photo) {
 							$exists = DB::table('photo_ratings')
@@ -95,7 +95,7 @@ return new class() extends Migration {
 			->where('statistics.rating_count', '>', 0)
 			->select('photos.id', 'statistics.rating_sum', 'statistics.rating_count')
 			->orderBy('photos.id')
-			->chunk(500, function ($rows) {
+			->chunk(500, function ($rows): void {
 				foreach ($rows as $row) {
 					DB::table('photos')
 						->where('id', '=', $row->id)
@@ -106,7 +106,7 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 3: Drop indexes containing is_starred, rename column, re-add
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_created_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_taken_at_index');
@@ -116,12 +116,12 @@ return new class() extends Migration {
 		});
 
 		if (Schema::hasColumn(self::TABLE, self::OLD_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->renameColumn(self::OLD_COL, self::NEW_COL);
 			});
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_highlighted_index');
 			$table->index([self::NEW_COL], 'photos_album_id_is_highlighted_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_highlighted_created_at_index');
@@ -179,7 +179,7 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 1: Drop is_highlighted indexes
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_highlighted_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_highlighted_created_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_highlighted_taken_at_index');
@@ -191,14 +191,14 @@ return new class() extends Migration {
 		// ----------------------------------------------------------------
 		// Step 2: Rename column back
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->renameColumn(self::NEW_COL, self::OLD_COL);
 		});
 
 		// ----------------------------------------------------------------
 		// Step 3: Recreate original is_starred indexes
 		// ----------------------------------------------------------------
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->index([self::OLD_COL], 'photos_album_id_is_starred_index');
 			$table->index([self::OLD_COL, 'created_at'], 'photos_album_id_is_starred_created_at_index');
 			$table->index([self::OLD_COL, 'taken_at'], 'photos_album_id_is_starred_taken_at_index');

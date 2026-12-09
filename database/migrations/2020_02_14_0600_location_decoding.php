@@ -46,7 +46,7 @@ return new class() extends Migration {
 			'confidentiality' => '0',
 		]);
 
-		Schema::table('photos', function ($table) {
+		Schema::table('photos', function ($table): void {
 			$table->string('location')->default(null)->after('imgDirection')->nullable();
 		});
 	}
@@ -60,7 +60,7 @@ return new class() extends Migration {
 		DB::table('configs')->where('key', '=', 'location_decoding_timeout')->delete();
 		DB::table('configs')->where('key', '=', 'location_show')->delete();
 		DB::table('configs')->where('key', '=', 'location_show_public')->delete();
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn('location');
 		});
 	}

@@ -39,11 +39,11 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		// Ensuring idempotency.
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_latitude_longitude_index');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->index(['latitude', 'longitude'], 'photos_latitude_longitude_index');
 		});
 	}
@@ -53,7 +53,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_latitude_longitude_index');
 		});
 	}

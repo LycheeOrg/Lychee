@@ -18,7 +18,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn(self::TABLE_SV, self::COLUMN)) {
-			Schema::table(self::TABLE_SV, function (Blueprint $table) {
+			Schema::table(self::TABLE_SV, function (Blueprint $table): void {
 				$table->string(self::COLUMN)->default(self::DEFAULT);
 			});
 		}
@@ -26,7 +26,7 @@ return new class() extends Migration {
 
 	public function down(): void
 	{
-		Schema::table(self::TABLE_SV, function (Blueprint $table) {
+		Schema::table(self::TABLE_SV, function (Blueprint $table): void {
 			$table->dropColumn(self::COLUMN);
 		});
 	}

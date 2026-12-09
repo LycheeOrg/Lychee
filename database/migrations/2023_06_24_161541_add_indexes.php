@@ -35,7 +35,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ACCESS_PERMISSIONS, function (Blueprint $table) {
+		Schema::table(self::ACCESS_PERMISSIONS, function (Blueprint $table): void {
 			$table->index([self::IS_LINK_REQUIRED]); // for albums which don't require a direct link and are public
 			$table->index([self::IS_LINK_REQUIRED, self::PASSWORD]); // for albums which are public and how no password
 		});
@@ -48,7 +48,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ACCESS_PERMISSIONS, function (Blueprint $table) {
+		Schema::table(self::ACCESS_PERMISSIONS, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::ACCESS_PERMISSIONS . '_' . self::IS_LINK_REQUIRED . '_index');
 			$this->optimize->dropIndexIfExists($table, self::ACCESS_PERMISSIONS . '_' . self::IS_LINK_REQUIRED . '_' . self::PASSWORD . '_index');
 		});

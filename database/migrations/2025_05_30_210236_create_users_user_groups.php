@@ -20,7 +20,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('users_user_groups', function (Blueprint $table) {
+		Schema::create('users_user_groups', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->unsignedInteger(self::USER_ID)->nullable(false);
 			$table->unsignedInteger(self::USER_GROUP_ID)->nullable(false);

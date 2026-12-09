@@ -26,7 +26,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			// This index is required by \App\Actions\SizeVariant\Delete::do()
 			// for `SizeVariant::query()`
 			$table->float('ratio')->after('height')->default(1);
@@ -43,11 +43,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'size_variants_photo_id_type_ratio_index');
 		});
 
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->dropColumn('ratio');
 		});
 	}

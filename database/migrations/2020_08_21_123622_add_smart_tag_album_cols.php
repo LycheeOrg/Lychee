@@ -20,10 +20,10 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->boolean(self::SMART_COLUMN_NAME)->default(false)->after('license');
 		});
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->text(self::SHOWTAGS_COLUMN_NAME)->after(self::SMART_COLUMN_NAME)->nullable();
 		});
 	}
@@ -33,10 +33,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::SMART_COLUMN_NAME);
 		});
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::SHOWTAGS_COLUMN_NAME);
 		});
 	}

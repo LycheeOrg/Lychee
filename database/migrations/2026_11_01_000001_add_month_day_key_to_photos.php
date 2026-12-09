@@ -32,11 +32,11 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_month_day_key_index');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			if (!Schema::hasColumn('photos', 'month_day_key')) {
 				$table->unsignedSmallInteger('month_day_key')->nullable()->default(null)->after('taken_key');
 			}
@@ -68,7 +68,7 @@ return new class() extends Migration {
 			->whereNull('taken_key')
 			->update(['month_day_key' => DB::raw($from_created_at)]);
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->index('month_day_key', 'photos_month_day_key_index');
 		});
 	}
@@ -78,11 +78,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_month_day_key_index');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn('month_day_key');
 		});
 	}

@@ -22,7 +22,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('tag_albums_tags', function (Blueprint $table) {
+		Schema::create('tag_albums_tags', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->unsignedBigInteger(self::TAG_ID)->nullable(false);
 			$table->char(self::ALBUM_ID, self::RANDOM_ID_LENGTH)->nullable(false);
@@ -37,7 +37,7 @@ return new class() extends Migration {
 
 		/** @var int[] $all_tags */
 		$all_tags = DB::table('tags')->select(['id'])->pluck('id')->all();
-		DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use ($all_tags) {
+		DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) use ($all_tags): void {
 			$to_insert = [];
 			foreach ($tag_albums as $tag_album) {
 				if ($tag_album->show_tags === null) {
@@ -67,7 +67,7 @@ return new class() extends Migration {
 		});
 
 		if (Schema::hasColumn('tag_albums', self::SHOW_TAGS)) {
-			Schema::table('tag_albums', function (Blueprint $table) {
+			Schema::table('tag_albums', function (Blueprint $table): void {
 				$table->dropColumn(self::SHOW_TAGS);
 			});
 		}
@@ -79,12 +79,12 @@ return new class() extends Migration {
 	public function down(): void
 	{
 		if (!Schema::hasColumn('tag_albums', self::SHOW_TAGS)) {
-			Schema::table('tag_albums', function (Blueprint $table) {
+			Schema::table('tag_albums', function (Blueprint $table): void {
 				$table->text(self::SHOW_TAGS)->nullable()->after('id');
 			});
 		}
 
-		DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums) {
+		DB::table('tag_albums')->orderBy('id')->chunk(100, function ($tag_albums): void {
 			foreach ($tag_albums as $tag_album) {
 				$tag_ids = DB::table('tag_albums_tags')->where(self::ALBUM_ID, '=', $tag_album->id)
 					->select(self::TAG_ID)

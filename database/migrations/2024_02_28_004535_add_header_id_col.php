@@ -18,7 +18,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->char('header_id', self::RANDOM_ID_LENGTH)->after('cover_id')->nullable()->default(null);
 		});
 	}
@@ -28,7 +28,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->dropColumn('header_id');
 		});
 	}

@@ -17,7 +17,7 @@ class AddIndexToXHProfTable extends Migration
 			return;
 		}
 
-		Schema::table('details', function (Blueprint $table) {
+		Schema::table('details', function (Blueprint $table): void {
 			$table->dropColumn('idcount');
 			$table->char('id', 64)->primary()->change();
 		});
@@ -34,11 +34,11 @@ class AddIndexToXHProfTable extends Migration
 			return;
 		}
 
-		Schema::table('details', function (Blueprint $table) {
+		Schema::table('details', function (Blueprint $table): void {
 			$table->dropPrimary();
 		});
 
-		Schema::table('details', function (Blueprint $table) {
+		Schema::table('details', function (Blueprint $table): void {
 			$table->id('idcount');
 			$table->char('id', 64)->change();
 		});

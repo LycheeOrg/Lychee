@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('user_album');
-		Schema::create('user_album', function (Blueprint $table) {
+		Schema::create('user_album', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->bigInteger('album_id')->unsigned()->nullable()->default(null)->index();
 			$table->foreign('album_id')->references('id')->on('albums')->onDelete('cascade');

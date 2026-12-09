@@ -21,10 +21,10 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::MIN);
 		});
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::MAX);
 		});
 	}
@@ -34,10 +34,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->timestamp(self::MIN)->nullable()->after('description');
 		});
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->timestamp(self::MAX)->nullable()->after(self::MIN);
 		});
 

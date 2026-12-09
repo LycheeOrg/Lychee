@@ -120,7 +120,7 @@ class UserFactory extends Factory
 	 */
 	public function with_group(UserGroup $group, UserGroupRole $role = UserGroupRole::MEMBER): static
 	{
-		return $this->afterCreating(function (User $user) use ($group, $role) {
+		return $this->afterCreating(function (User $user) use ($group, $role): void {
 			$user->user_groups()->attach($group, ['role' => $role]);
 		});
 	}

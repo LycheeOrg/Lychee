@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->unique('key');
 		});
 	}
@@ -26,7 +26,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropUnique(['key']);
 		});
 	}

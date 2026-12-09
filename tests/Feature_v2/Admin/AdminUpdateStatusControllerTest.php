@@ -137,7 +137,7 @@ class AdminUpdateStatusControllerTest extends BaseApiWithDataTest
 
 	private function mockAvailability(UpdateAvailability $availability): void
 	{
-		$this->mock(CheckUpdateAvailability::class, function ($mock) use ($availability) {
+		$this->mock(CheckUpdateAvailability::class, function ($mock) use ($availability): void {
 			$mock->shouldReceive('get')->once()->andReturn($availability);
 		});
 	}

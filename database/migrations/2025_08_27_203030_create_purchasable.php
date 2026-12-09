@@ -23,7 +23,7 @@ return new class() extends Migration {
 		Schema::dropIfExists('purchasable_prices'); // Reset in case of an error during development
 		Schema::dropIfExists('purchasables'); // Reset in case of an error during development
 
-		Schema::create('purchasables', function (Blueprint $table) {
+		Schema::create('purchasables', function (Blueprint $table): void {
 			$table->id();
 			$table->char(self::ALBUM_ID, self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->char(self::PHOTO_ID, self::RANDOM_ID_LENGTH)->nullable(true);
@@ -40,7 +40,7 @@ return new class() extends Migration {
 		});
 
 		// Create the pricing table to handle the license type × size variant combinations
-		Schema::create('purchasable_prices', function (Blueprint $table) {
+		Schema::create('purchasable_prices', function (Blueprint $table): void {
 			$table->id();
 			$table->foreignId('purchasable_id')->constrained()->onDelete('cascade');
 			$table->string('size_variant', 50)->comment('MEDIUM, FULL, ORIGINAL');

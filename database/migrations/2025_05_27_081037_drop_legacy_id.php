@@ -18,21 +18,21 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		try {
-			Schema::table('photos', function (Blueprint $table) {
+			Schema::table('photos', function (Blueprint $table): void {
 				$table->dropUnique('photos_legacy_id_unique');
 			});
-			Schema::table('base_albums', function (Blueprint $table) {
+			Schema::table('base_albums', function (Blueprint $table): void {
 				$table->dropUnique('base_albums_legacy_id_unique');
 			});
 		} catch (\Throwable $e) {
 			// Do nothing
 		}
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn(self::LEGACY_ID_NAME);
 		});
 
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->unsignedBigInteger(self::LEGACY_ID_NAME)->nullable(true)->change();
 		});
 
@@ -48,12 +48,12 @@ return new class() extends Migration {
 	{
 		// Do not re-add the column... if it already exists.
 		if (!Schema::hasColumn('base_albums', self::LEGACY_ID_NAME)) {
-			Schema::table('base_albums', function (Blueprint $table) {
+			Schema::table('base_albums', function (Blueprint $table): void {
 				$table->unsignedBigInteger('legacy_id')->after('id')->nullable(false);
 			});
 		}
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->unsignedBigInteger('legacy_id')->after('id')->nullable(false);
 		});
 

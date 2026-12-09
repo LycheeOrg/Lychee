@@ -37,7 +37,7 @@ return new class() extends Migration {
 
 	public function up(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_created_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_updated_at_index');
 			$this->optimize->dropIndexIfExists($table, 'photos_taken_at_index');
@@ -45,7 +45,7 @@ return new class() extends Migration {
 			$this->optimize->dropIndexIfExists($table, 'photos_is_starred_index');
 		});
 
-		Schema::table('sym_links', function (Blueprint $table) {
+		Schema::table('sym_links', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'sym_links_updated_at_index');
 		});
 	}

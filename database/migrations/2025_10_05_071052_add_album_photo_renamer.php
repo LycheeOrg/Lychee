@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 return new class() extends Migration {
 	public function up(): void
 	{
-		Schema::table('renamer_rules', function (Blueprint $table) {
+		Schema::table('renamer_rules', function (Blueprint $table): void {
 			$table->boolean('is_photo_rule')->nullable(false)->default(true)->after('is_enabled');
 			$table->boolean('is_album_rule')->nullable(false)->default(true)->after('is_photo_rule');
 		});
@@ -24,7 +24,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('renamer_rules', function (Blueprint $table) {
+		Schema::table('renamer_rules', function (Blueprint $table): void {
 			$table->dropColumn('is_photo_rule');
 			$table->dropColumn('is_album_rule');
 		});

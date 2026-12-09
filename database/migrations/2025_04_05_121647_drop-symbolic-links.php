@@ -64,7 +64,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::create('sym_links', function (Blueprint $table) {
+		Schema::create('sym_links', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->dateTime('created_at', 6)->nullable(false);

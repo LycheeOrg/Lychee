@@ -31,11 +31,11 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_taken_key_index');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			if (!Schema::hasColumn('photos', 'taken_key')) {
 				$table->string('taken_key', 13)->nullable()->default(null)->after('taken_at_orig_tz');
 			}
@@ -44,7 +44,7 @@ return new class() extends Migration {
 			}
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->index('taken_key', 'photos_taken_key_index');
 		});
 	}
@@ -54,11 +54,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_taken_key_index');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn(['taken_key', 'title_date_key']);
 		});
 	}

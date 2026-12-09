@@ -17,7 +17,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('user_groups', function (Blueprint $table) {
+		Schema::create('user_groups', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('name', 100)->nullable(false)->unique();
 			$table->string('description', 255)->nullable(true);

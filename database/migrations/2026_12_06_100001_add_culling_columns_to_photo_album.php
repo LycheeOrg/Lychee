@@ -34,7 +34,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn('photo_album', 'is_highlighted')) {
-			Schema::table('photo_album', function (Blueprint $table) {
+			Schema::table('photo_album', function (Blueprint $table): void {
 				$table->boolean('is_highlighted')->nullable(false)->default(false);
 				$table->tinyInteger('cull_status')->nullable(false)->default(0);
 				$table->string('colour_label', 8)->nullable()->default(null);
@@ -45,7 +45,7 @@ return new class() extends Migration {
 			->select('id')
 			->where('is_highlighted', '=', true)
 			->orderBy('id')
-			->chunk(self::CHUNK, function ($photos) {
+			->chunk(self::CHUNK, function ($photos): void {
 				DB::table('photo_album')
 					->whereIn('photo_id', $photos->pluck('id')->all())
 					->update(['is_highlighted' => true]);
@@ -66,7 +66,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photo_album', function (Blueprint $table) {
+		Schema::table('photo_album', function (Blueprint $table): void {
 			$table->dropColumn(['is_highlighted', 'cull_status', 'colour_label']);
 		});
 	}

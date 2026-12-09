@@ -20,7 +20,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('live_metrics', function (Blueprint $table) {
+		Schema::create('live_metrics', function (Blueprint $table): void {
 			$table->id();
 			$table->dateTime(
 				self::CREATED_AT_COL_NAME,

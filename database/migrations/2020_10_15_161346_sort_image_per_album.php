@@ -20,10 +20,10 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->string(self::SORT_COLUMN_NAME, 30)->default('')->after('license');
 		});
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->string(self::SORT_COLUMN_ORDER, 10)->default('DESC')->after(self::SORT_COLUMN_NAME);
 		});
 	}
@@ -33,10 +33,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::SORT_COLUMN_NAME);
 		});
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::SORT_COLUMN_ORDER);
 		});
 	}

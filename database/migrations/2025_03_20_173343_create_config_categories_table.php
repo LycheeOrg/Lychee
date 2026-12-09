@@ -39,7 +39,7 @@ return new class() extends Migration {
 
 	private function upConfigCategories(): void
 	{
-		Schema::create('config_categories', function (Blueprint $table) {
+		Schema::create('config_categories', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('cat');
 			$table->string('name');
@@ -93,7 +93,7 @@ Get exclusive features and support the development of Lychee. Sponsor LycheeOrg 
 
 	private function downHideForDockerInstall(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn(self::COL_NOT_ON_DOCKER);
 		});
 	}
@@ -109,7 +109,7 @@ Get exclusive features and support the development of Lychee. Sponsor LycheeOrg 
 
 	private function downOrdering(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn(self::COL_ORDER);
 		});
 	}
@@ -123,7 +123,7 @@ Get exclusive features and support the development of Lychee. Sponsor LycheeOrg 
 
 	private function downExpert(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn(self::COL_IS_EXPERT);
 		});
 	}

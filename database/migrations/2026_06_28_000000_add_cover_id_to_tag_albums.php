@@ -15,7 +15,7 @@ return new class() extends Migration {
 
 	public function up(): void
 	{
-		Schema::table('tag_albums', function (Blueprint $table) {
+		Schema::table('tag_albums', function (Blueprint $table): void {
 			$table->char('cover_id', self::RANDOM_ID_LENGTH)->nullable()->default(null)->after('id');
 			$table->foreign('cover_id')->references('id')->on('photos')->nullOnDelete();
 		});
@@ -23,7 +23,7 @@ return new class() extends Migration {
 
 	public function down(): void
 	{
-		Schema::table('tag_albums', function (Blueprint $table) {
+		Schema::table('tag_albums', function (Blueprint $table): void {
 			$table->dropForeign(['cover_id']);
 			$table->dropColumn('cover_id');
 		});

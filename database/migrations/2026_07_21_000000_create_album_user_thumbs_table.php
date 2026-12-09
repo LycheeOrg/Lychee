@@ -33,7 +33,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::create(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->bigIncrements('id');
 
 			// Null means "the public/guest view of this album".

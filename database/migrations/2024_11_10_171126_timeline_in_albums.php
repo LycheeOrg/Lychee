@@ -21,10 +21,10 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->string(self::ALBUM_TIMELINE_COLUMN_NAME, 20)->nullable()->default(null)->after('album_thumb_aspect_ratio');
 		});
-		Schema::table(self::BASE_ALBUMS, function ($table) {
+		Schema::table(self::BASE_ALBUMS, function ($table): void {
 			$table->string(self::PHOTO_TIMELINE_COLUMN_NAME, 20)->nullable()->default(null)->after('photo_layout');
 		});
 	}
@@ -34,10 +34,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::ALBUM_TIMELINE_COLUMN_NAME);
 		});
-		Schema::table(self::BASE_ALBUMS, function (Blueprint $table) {
+		Schema::table(self::BASE_ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::PHOTO_TIMELINE_COLUMN_NAME);
 		});
 	}
