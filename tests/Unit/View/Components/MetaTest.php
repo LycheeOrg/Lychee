@@ -87,7 +87,9 @@ class MetaTest extends AbstractTestCase
 			->andReturn(OgImageAlbumSourceType::HEADER)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsBool')
 			->with('use_album_compact_header')->andReturn(true)->byDefault();
-		// Feature 129: an album's photos relation applies RejectedPhotosScope, which reads both culling settings.
+		// Feature 129: an album's photos relation applies RejectedPhotosScope, which reads the culling switch and both culling settings.
+		$this->config_manager->shouldReceive('getValueAsBool')
+			->with('culling_enabled')->andReturn(true)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsEnum')
 			->with('rejected_photos_visibility', RejectedPhotosVisibility::class)
 			->andReturn(RejectedPhotosVisibility::SHOWN)->byDefault();

@@ -41,6 +41,8 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
 			->update(['colour_label' => 'red', 'cull_status' => CullStatus::PICKED->value]);
@@ -48,6 +50,7 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
 		parent::tearDown();

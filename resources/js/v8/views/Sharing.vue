@@ -75,7 +75,7 @@
 								<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
 								<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
 								<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
-								<UTooltip v-if="lycheeStore.is_pro_enabled" :text="$t('sharing.grants.cull')"
+								<UTooltip v-if="lycheeStore.is_pro_enabled && lycheeStore.is_culling_enabled" :text="$t('sharing.grants.cull')"
 									><UIcon name="lucide:check-check"
 								/></UTooltip>
 								<UTooltip :text="$t('dialogs.button.delete')"><UIcon name="lucide:user-minus" /></UTooltip>

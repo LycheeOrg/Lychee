@@ -104,9 +104,9 @@ function closeCallback() {
 		});
 	}
 }
-/** Feature 129: Lightroom culling keys, Pro only; `u` clears in the photo view only (upload in the grid). */
+/** Feature 129: Lightroom culling keys, Pro with culling on only (FR-129-21); `u` clears in the photo view only (upload in the grid). */
 function cullingRows(isPhotoView: boolean): { action: string; key: string }[] {
-	if (!LycheeState.is_pro_enabled) {
+	if (!LycheeState.is_pro_enabled || !LycheeState.is_culling_enabled) {
 		return [];
 	}
 	return [

@@ -210,6 +210,8 @@ class InitConfig extends Data
 	// Album settings
 	public DefaultAlbumProtectionType $default_album_protection;
 	public bool $expert_album_settings;
+	// Feature 129, FR-129-21: culling and colour labels on; setting them also needs Pro.
+	public bool $is_culling_enabled;
 
 	// Enhanced Album Display
 	public bool $is_album_enhanced_display_enabled;
@@ -392,6 +394,7 @@ class InitConfig extends Data
 		// Album settings
 		$this->default_album_protection = request()->configs()->getValueAsEnum('default_album_protection', DefaultAlbumProtectionType::class);
 		$this->expert_album_settings = request()->configs()->getValueAsBool('expert_album_settings');
+		$this->is_culling_enabled = request()->configs()->getValueAsBool('culling_enabled');
 
 		// Enhanced Album Display
 		$this->is_album_enhanced_display_enabled = request()->configs()->getValueAsBool('album_enhanced_display_enabled');

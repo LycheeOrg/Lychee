@@ -51,9 +51,17 @@ class CullingValueStrategy implements PhotoSearchTokenStrategy
 
 		$query->where(PA::PHOTO_ALBUM . '.' . $this->column, '=', $value->value);
 
+		// FR-129-21: while culling is off nobody receives the values, so the token matches nothing.
+		$config_manager = resolve(ConfigManager::class);
+		if (!$config_manager->getValueAsBool('culling_enabled')) {
+			$query->whereRaw('1 = 0');
+
+			return;
+		}
+
 		/** @var User|null $user */
 		$user = Auth::user();
-		$visibility = resolve(ConfigManager::class)->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
+		$visibility = $config_manager->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR;
 		match ($visibility) {
 			VisibilityLevel::ANONYMOUS => null,
 			VisibilityLevel::AUTHENTICATED => $user === null ? $query->whereRaw('1 = 0') : null,

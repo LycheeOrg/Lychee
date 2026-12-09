@@ -29,7 +29,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  *  - `hidden_from_everyone`: `culling_visibility`, whoever receives the
  *    row's album culling values (Q-129-32), since the browser can only hide
  *    a reject it can identify.
- * Admins see every reject.
+ * Admins see every reject. While `culling_enabled` is off nothing is hidden:
+ * the setting reads as `shown` (FR-129-21, Q-129-41).
  *
  * Each row is judged by its own album, so a view over an album and its
  * descendants judges every photo by the album it is reached through.
@@ -43,7 +44,10 @@ class RejectedPhotosScope
 		private readonly AlbumQueryPolicy $album_query_policy,
 		ConfigManager $config_manager,
 	) {
-		$this->sees_rejects = match ($config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN) {
+		$hiding = $config_manager->getValueAsBool('culling_enabled')
+			? ($config_manager->getValueAsEnum('rejected_photos_visibility', RejectedPhotosVisibility::class) ?? RejectedPhotosVisibility::SHOWN)
+			: RejectedPhotosVisibility::SHOWN;
+		$this->sees_rejects = match ($hiding) {
 			RejectedPhotosVisibility::SHOWN => VisibilityLevel::ANONYMOUS,
 			RejectedPhotosVisibility::HIDDEN_FROM_VISITORS => VisibilityLevel::AUTHENTICATED,
 			RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE => $config_manager->getValueAsEnum('culling_visibility', VisibilityLevel::class) ?? VisibilityLevel::EDITOR,

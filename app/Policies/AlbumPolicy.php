@@ -986,8 +986,9 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Whether the user may set cull statuses and colour labels in the album
-	 * (Feature 129, FR-129-07, FR-129-15): Pro only, regular albums only, the
-	 * user accesses the album and either edits it or holds `grants_cull`.
+	 * (Feature 129, FR-129-07, FR-129-15): Pro and `culling_enabled` only
+	 * (FR-129-21), regular albums only, the user accesses the album and either
+	 * edits it or holds `grants_cull`.
 	 *
 	 * @param User|null          $user
 	 * @param AbstractAlbum|null $album
@@ -996,7 +997,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canCull(?User $user, ?AbstractAlbum $album): bool
 	{
-		return $this->isPro() && $this->mayWritePerAlbumState($user, $album, APC::GRANTS_CULL);
+		return $this->isPro() && app(ConfigManager::class)->getValueAsBool('culling_enabled') && $this->mayWritePerAlbumState($user, $album, APC::GRANTS_CULL);
 	}
 
 	/**
@@ -1005,7 +1006,8 @@ class AlbumPolicy extends BasePolicy
 	 * `culling_visibility` setting names them (Q-129-32 B): anyone, logged-in
 	 * users, or users who may edit the album. Admins always. No grant counts:
 	 * `grants_cull` and `grants_highlight` are write rights only. Every
-	 * edition: only setting the values needs Pro (FR-129-15, Q-129-28).
+	 * edition: only setting the values needs Pro (FR-129-15, Q-129-28). While
+	 * `culling_enabled` is off nobody does, admins included (FR-129-21).
 	 *
 	 * @param User|null          $user
 	 * @param AbstractAlbum|null $album
@@ -1014,7 +1016,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canSeeCulling(?User $user, ?AbstractAlbum $album): bool
 	{
-		if (!$album instanceof Album) {
+		if (!$album instanceof Album || !app(ConfigManager::class)->getValueAsBool('culling_enabled')) {
 			return false;
 		}
 

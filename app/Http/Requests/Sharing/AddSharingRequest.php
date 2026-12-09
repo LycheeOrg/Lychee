@@ -18,6 +18,7 @@ use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\HasHeldGrantsTrait;
 use App\Http\Resources\Models\AccessPermissionResource;
 use App\Policies\AlbumPolicy;
+use App\Rules\BooleanRequireConfigRule;
 use App\Rules\BooleanRequireSupportRule;
 use App\Rules\HeldGrantRule;
 use App\Rules\IntegerIDRule;
@@ -78,7 +79,7 @@ class AddSharingRequest extends BaseApiRequest implements HasAlbumIds, HasUserId
 			RequestAttribute::GRANTS_DELETE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
 			RequestAttribute::GRANTS_MOVE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
 			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants())],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants()), new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION)],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants()), new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new BooleanRequireConfigRule('culling_enabled', $this->configs())],
 		];
 	}
 

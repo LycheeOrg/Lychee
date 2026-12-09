@@ -1,9 +1,9 @@
 # ADR-129-03: Rejected photos are hidden per album, through one album-photos scope
 
 - **Status:** Accepted
-- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects; amended 2026-12-07 by Q-129-28: hiding on every edition; by Q-129-33 and Q-129-34: visitors are guests, the setting is Pro to change)
+- **Date:** 2026-12-06 (amended 2026-12-06 by Q-129-22: instance setting only, counts include rejects; amended 2026-12-07 by Q-129-28: hiding on every edition; by Q-129-33 and Q-129-34: visitors are guests, the setting is Pro to change; amended 2026-12-09 by Q-129-41 … 43: the culling switch turns hiding off with the rest of culling)
 - **Related features/specs:** Feature 129 (docs/specs/4-architecture/features/129-album-photo-culling/spec.md)
-- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22, Q-129-26, Q-129-28, Q-129-33, Q-129-34
+- **Related open questions:** Q-129-06, Q-129-12, Q-129-13, Q-129-14, Q-129-15, Q-129-16, Q-129-20, Q-129-22, Q-129-26, Q-129-28, Q-129-33, Q-129-34, Q-129-41, Q-129-42, Q-129-43
 
 ## Context
 
@@ -19,6 +19,7 @@ Lychee serves "the photos of album X" from several places, each with its own que
 4. `num_photos` counts every photo of the album, rejects included, whatever the setting (Q-129-22). Only the automatic cover skips rejects, so a cull change to or from `rejected` reruns the album's stats job; a change of the setting flushes the photo listings and recomputes nothing.
 5. A direct link to a hidden reject inside its album does not open it, like any photo id not in the album.
 6. Hiding does not depend on the edition (Q-129-28 A, superseding Q-129-14 B): without Pro no photo can be rejected and the setting cannot be changed (Q-129-34 A), but stored rejects stay hidden as the stored setting says and off the automatic cover (Q-129-26).
+7. An instance switch, `culling_enabled` (level 2, category `Mod Pro`, off by default, Q-129-42 A), turns culling off altogether (Q-129-41 A): while it is off nobody sets or receives cull statuses and colour labels, admins included, the search tokens match nothing, and the scope reads the hide setting as `shown`, so nothing is hidden. Stored values are kept and carried by move, copy and merge. The automatic cover keeps skipping stored rejects whatever the switch, so changing it reruns no stats job. `culling_visibility` and `rejected_photos_visibility` move to `Mod Pro` and require the switch; `highlight_visibility` stays in Gallery (Q-129-43 A).
 
 ## Consequences
 
@@ -33,6 +34,7 @@ Lychee serves "the photos of album X" from several places, each with its own que
 - One setting for the whole instance: an owner cannot present one album differently.
 - Links shared before a photo was rejected stop working inside that album.
 - A non-Pro instance hides stored rejects it can neither un-reject nor stop hiding (Q-129-34).
+- Turning the switch off shows hidden rejects to visitors again, and a stored reject still never becomes the automatic cover, with nothing on screen to say why (Q-129-41).
 
 ## Alternatives Considered
 
@@ -41,6 +43,8 @@ Lychee serves "the photos of album X" from several places, each with its own que
 - **Open direct links through an extra fetch** (Q-129-16 B): old links keep working; a second loading path and a visible reject inside the album.
 - **Album override of the instance setting** (Q-129-06 as first recorded, Q-129-22 B): per-album control; an extra column, drawer entry and per-album subquery, and a stats recompute fan-out whenever the instance value changes.
 - **Nothing hidden without Pro** (Q-129-14 B, superseded by Q-129-28): no trace of culling without Pro; a lapsed licence exposes the rejects the owner hid.
+- **A switch that only stops writing** (Q-129-41 B): stored rejects stay hidden whatever the switch; albums with stored values keep their badges and filters, so off is not off.
+- **A switch in v8 only** (Q-129-41 C): no server change; the API, v7 and MCP ignore it.
 
 ## Security / Privacy Impact
 
@@ -49,11 +53,11 @@ Lychee serves "the photos of album X" from several places, each with its own que
 
 ## Operational Impact
 
-- Changing the setting flushes the photo listings only; no stats recompute fans out.
+- Changing the setting flushes the photo listings only; no stats recompute fans out. Changing the switch also flushes the album listings (`can_cull` in the rights), still without a recompute.
 - No new index expected: the hiding condition reads the `photo_album` row the album queries already join.
 
 ## Links
 
-- Related spec sections: `docs/specs/4-architecture/features/129-album-photo-culling/spec.md` FR-129-15, FR-129-16, FR-129-18, S-129-21, S-129-24 … 27
+- Related spec sections: `docs/specs/4-architecture/features/129-album-photo-culling/spec.md` FR-129-15, FR-129-16, FR-129-18, FR-129-21, S-129-21, S-129-24 … 27, S-129-36, S-129-37
 - Related ADRs: ADR-129-01, ADR-129-02
 - Related issues / PRs: —

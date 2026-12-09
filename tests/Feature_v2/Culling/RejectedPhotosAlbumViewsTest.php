@@ -44,11 +44,14 @@ class RejectedPhotosAlbumViewsTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 	}
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', 'shown');
 		$this->resetPro();
 		parent::tearDown();

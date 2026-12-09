@@ -25,6 +25,7 @@ use App\Enum\CullStatus;
 use App\Enum\OrderSortingType;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,7 @@ class CoverCullingTest extends BasePrecomputingTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -52,6 +54,8 @@ class CoverCullingTest extends BasePrecomputingTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->owner = User::factory()->may_upload()->create();
 	}
 

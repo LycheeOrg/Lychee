@@ -20,6 +20,7 @@ namespace Tests\Feature_v2\Culling;
 
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\User;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
@@ -32,8 +33,16 @@ class CullingGrantsSharingTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
+	public function setUp(): void
+	{
+		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
+	}
+
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}

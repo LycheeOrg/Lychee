@@ -58,8 +58,10 @@ class SettingsController extends Controller
 		'timeline_album_date_format_day',
 		'title_bucket_mode',
 		'title_bucket_prefix_length',
-		// Feature 129: the album rights in the listings carry can_see_highlight (Q-129-36).
+		// Feature 129: the album rights in the listings carry can_see_highlight (Q-129-36)
+		// and can_cull (FR-129-21).
 		'highlight_visibility',
+		'culling_enabled',
 	];
 
 	/**
@@ -103,6 +105,9 @@ class SettingsController extends Controller
 		'rejected_photos_visibility',
 		// Feature 129, FR-129-08: changes who receives the culling values (Q-129-32).
 		'culling_visibility',
+		// Feature 129, FR-129-21: turns the culling values and hiding on or off;
+		// the automatic cover does not depend on it, so no stats recompute.
+		'culling_enabled',
 	];
 
 	/**

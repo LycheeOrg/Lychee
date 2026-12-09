@@ -20,6 +20,7 @@ use App\Models\AccessPermission;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
+use App\Rules\BooleanRequireConfigRule;
 use App\Rules\BooleanRequireSupportRule;
 use App\Rules\HeldGrantRule;
 use App\Rules\PasswordRule;
@@ -70,7 +71,7 @@ class SetAlbumProtectionPolicyRequest extends BaseApiRequest implements HasAbstr
 			RequestAttribute::GRANTS_FULL_PHOTO_ACCESS_ATTRIBUTE => 'required|boolean',
 			RequestAttribute::GRANTS_UPLOAD_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify()), new HeldGrantRule($this->holdsUploadGrant(), $this->publicUploadAlreadyGranted())],
 			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($can_edit, $public_grants?->grants_highlight === true)],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new HeldGrantRule($can_edit, $public_grants?->grants_cull === true)],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new BooleanRequireConfigRule('culling_enabled', $this->configs()), new HeldGrantRule($can_edit, $public_grants?->grants_cull === true)],
 		];
 	}
 

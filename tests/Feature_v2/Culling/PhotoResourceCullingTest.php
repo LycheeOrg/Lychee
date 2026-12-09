@@ -39,6 +39,8 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 		$y = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$this->photo1->albums()->attach($y->id);
@@ -52,6 +54,7 @@ class PhotoResourceCullingTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}

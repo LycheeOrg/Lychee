@@ -9,27 +9,31 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 129: the culling settings, instance-wide and Pro to change, applied
- * on every edition (Q-129-28, Q-129-34): who rejected photos are hidden from
- * (FR-129-18, Q-129-22) and who sees culling values (FR-129-08, Q-129-32).
+ * Feature 129: the culling settings, instance-wide, Pro to change and filed
+ * under Pro (Q-129-34, Q-129-43). `culling_enabled`, off by default, turns
+ * cull statuses and colour labels off altogether, reading and hiding included
+ * (FR-129-21, Q-129-41, Q-129-42); its stored value applies on every edition.
+ * The two others need it: who rejected photos are hidden from (FR-129-18,
+ * Q-129-22) and who sees culling values (FR-129-08, Q-129-32).
  */
 return new class() extends BaseConfigMigration {
-	public const CAT = 'Gallery';
+	public const CAT = 'Mod Pro';
 
 	public function getConfigs(): array
 	{
 		return [
 			[
-				'key' => 'rejected_photos_visibility',
-				'value' => 'shown',
+				'key' => 'culling_enabled',
+				'value' => '0',
 				'cat' => self::CAT,
-				'type_range' => 'shown|hidden_from_visitors|hidden_from_everyone',
-				'description' => 'Who rejected photos are hidden from',
-				'details' => 'Applies to every album. Visitors are guests, who are not logged in. Users who see pick and reject in an album see its rejects dimmed, or can show them when they are hidden from everyone; other users do not receive rejects hidden from everyone.',
+				'type_range' => self::BOOL,
+				'description' => 'Enable culling and colour labels',
+				'details' => 'Pick, reject and colour labels for each photo in an album. When off, nobody can set or see them and rejected photos are not hidden; stored values are kept.',
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 2,
-				'order' => 10,
+				'order' => 13,
+				'required_keys' => null,
 			],
 			[
 				'key' => 'culling_visibility',
@@ -41,7 +45,21 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 2,
-				'order' => 9,
+				'order' => 14,
+				'required_keys' => 'culling_enabled',
+			],
+			[
+				'key' => 'rejected_photos_visibility',
+				'value' => 'shown',
+				'cat' => self::CAT,
+				'type_range' => 'shown|hidden_from_visitors|hidden_from_everyone',
+				'description' => 'Who rejected photos are hidden from',
+				'details' => 'Applies to every album. Visitors are guests, who are not logged in. Users who see pick and reject in an album see its rejects dimmed, or can show them when they are hidden from everyone; other users do not receive rejects hidden from everyone.',
+				'is_expert' => false,
+				'is_secret' => false,
+				'level' => 2,
+				'order' => 15,
+				'required_keys' => 'culling_enabled',
 			],
 		];
 	}

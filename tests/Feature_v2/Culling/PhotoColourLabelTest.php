@@ -20,6 +20,7 @@ namespace Tests\Feature_v2\Culling;
 
 use App\Constants\PhotoAlbum as PA;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -36,11 +37,14 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 	}
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}

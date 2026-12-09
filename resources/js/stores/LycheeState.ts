@@ -136,6 +136,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		is_se_enabled: false,
 		is_pro_enabled: false,
 		is_se_preview_enabled: false,
+		// Feature 129, FR-129-21: culling and colour labels on; setting them also needs Pro.
+		is_culling_enabled: false,
 		is_se_info_hidden: false,
 		is_se_expired: false,
 		is_live_metrics_enabled: false,
@@ -256,6 +258,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.album_subtitle_type = data.album_subtitle_type;
 					this.album_decoration = data.album_decoration;
 					this.album_decoration_orientation = data.album_decoration_orientation;
+
+					this.is_culling_enabled = data.is_culling_enabled;
 
 					this.is_album_enhanced_display_enabled = data.is_album_enhanced_display_enabled;
 					this.album_header_size = data.album_header_size;

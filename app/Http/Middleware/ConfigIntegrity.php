@@ -171,7 +171,8 @@ class ConfigIntegrity
 		// Feature 130: sign in with a link sent by email
 		'magic_link_enabled',
 		'magic_link_lifetime',
-		// Feature 129: culling settings, Pro to change (Q-129-34)
+		// Feature 129: culling settings, Pro to change (Q-129-34), and the culling switch (Q-129-41)
+		'culling_enabled',
 		'culling_visibility',
 		'highlight_visibility',
 		'rejected_photos_visibility',

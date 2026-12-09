@@ -59,7 +59,7 @@
 					@change="save"
 				/>
 				<USwitch
-					v-if="is_pro_enabled"
+					v-if="is_pro_enabled && is_culling_enabled"
 					v-model="grants_cull"
 					:disabled="lockEdit(grants_cull)"
 					class="my-4"
@@ -153,7 +153,7 @@ const grants_highlight = ref<boolean>(albumStore.album?.policy.grants_highlight 
 const grants_cull = ref<boolean>(albumStore.album?.policy.grants_cull ?? false);
 
 const lycheeStore = useLycheeStateStore();
-const { is_se_enabled, is_se_preview_enabled, is_pro_enabled } = storeToRefs(lycheeStore);
+const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled } = storeToRefs(lycheeStore);
 
 const publicStateTextClass = computed(() => (is_public.value ? "text-highlighted" : "text-muted"));
 
@@ -167,8 +167,8 @@ function save() {
 		grants_download: grants_download.value,
 		grants_upload: grants_upload.value,
 		grants_highlight: grants_highlight.value,
-		// Feature 129, Q-129-25: without Pro, a guest cull grant left from a lapsed Pro is cleared.
-		grants_cull: is_pro_enabled.value && grants_cull.value,
+		// Feature 129, Q-129-25, FR-129-21: without Pro or with culling off, a stored guest cull grant is cleared.
+		grants_cull: is_pro_enabled.value && is_culling_enabled.value && grants_cull.value,
 		password: is_password_required.value ? password.value : undefined,
 	};
 

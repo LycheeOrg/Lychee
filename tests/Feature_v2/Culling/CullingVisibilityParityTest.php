@@ -53,12 +53,15 @@ class CullingVisibilityParityTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		DB::table(PA::PHOTO_ALBUM)->update(['cull_status' => CullStatus::REJECTED->value]);
 		Configs::set('rejected_photos_visibility', 'hidden_from_everyone');
 	}
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		Configs::set('culling_visibility', 'editor');
 		Configs::set('rejected_photos_visibility', 'shown');
 		parent::tearDown();

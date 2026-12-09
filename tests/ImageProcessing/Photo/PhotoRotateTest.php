@@ -174,11 +174,14 @@ class PhotoRotateTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$id1 = $response->json('photos.0.id');
 
+		// Feature 129, FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Photo::rotate', [
 			'photo_id' => $id1,
 			'direction' => 1,
 			'from_id' => $new_album_id,
 		]);
+		Configs::set('culling_enabled', false);
 		$this->assertStatus($response, 201);
 		// Feature 129, Q-129-29: the editor is a curator of the album, so reads its row.
 		$response->assertJsonPath('cull_status', CullStatus::UNFLAGGED->value);

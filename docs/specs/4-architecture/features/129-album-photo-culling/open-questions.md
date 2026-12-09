@@ -46,6 +46,9 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-38~~ | 129 | Medium | Merge the feature's migrations (owner 2026-12-08): `100002` + `100003` (grant columns, star conversion that renames `photos_star_visibility` to `highlight_visibility` keeping its value) and `2026_12_07_000001` into `100004` (A); only fold the config migrations, a new migration adds `highlight_visibility` at `editor` (B); no merge (C) | Resolved (A, owner 2026-12-08, spec FR-129-20, DO-129-08) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-39~~ | 129 | Medium | `VisibilityReach::of()` decides who receives values (admins, guests, editors) in an enum, and four callers repeat its ALL/NONE/EDITABLE match (owner 2026-12-08: should it be a policy?): the rule moves into `AlbumPolicy` and `AlbumQueryPolicy`, with a `canSeeRejected` ability whose SQL twin is `RejectedPhotosScope` (owner 2026-12-08), the enum goes (A); `of()` moves into `AlbumQueryPolicy`, the enum stays a plain value (B); as now (C) | Resolved (A without a shared helper: the enum goes, every caller matches on `VisibilityLevel`, owner 2026-12-08, spec FR-129-08, NFR-129-06, DO-129-08) | 2026-12-08 | 2026-12-08 |
 | ~~Q-129-40~~ | 129 | Medium | Colour buttons to the right of the star rating in the photo view (owner 2026-12-09), but the stars only show with `rating_enabled`, a rating, `rating_photo_view_mode` not `never` and not on videos, while the colours follow `can_cull`: next to the stars when they show, in the Dock otherwise (A); always in the bottom zone, alone without stars, Dock for videos only (B); only next to the stars, none otherwise (C) | Resolved (B without the Dock for videos: no colour buttons on videos, owner 2026-12-09, spec FR-129-12, UI-129-10) | 2026-12-09 | 2026-12-09 |
+| ~~Q-129-41~~ | 129 | High | What the new on/off setting for culling and colour labels turns off (owner 2026-12-09): everything culling, reading and hiding included, stored values kept (A); only setting values, as a lapsed Pro today (B); only the v8 display, API unchanged (C) | Resolved (A, owner 2026-12-09, spec Overview, G8, FR-129-07, 08, 15, 17, 18, 21, NFR-129-04, DO-129-09, S-129-36, ADR-129-03) | 2026-12-09 | 2026-12-09 |
+| ~~Q-129-42~~ | 129 | Medium | Default of the on/off setting: off, opt-in like the other Pro modules (A); on (B) | Resolved (A, owner 2026-12-09, spec FR-129-21, DO-129-09) | 2026-12-09 | 2026-12-09 |
+| ~~Q-129-43~~ | 129 | Medium | Which settings move to the Pro category (owner 2026-12-09): the switch, `culling_visibility` and `rejected_photos_visibility`, the last two requiring the switch; `highlight_visibility` stays in Gallery (A); the same plus `highlight_visibility` (B) | Resolved (A, owner 2026-12-09, spec FR-129-21, DO-129-06, DO-129-08, DO-129-09, settings mock-up, S-129-37) | 2026-12-09 | 2026-12-09 |
 
 ## Question Details
 
@@ -752,3 +755,53 @@ Owner on 2026-12-08: no `meetsLevel` and no `visibilityOf()` (a helper for two f
 - Cons: with ratings off, `never`, or on videos, labels are set only with the keys `6`–`9` (or the album's context menu).
 
 Owner on 2026-12-09: "B but no colouring on the video view". The colour buttons leave the Dock for good: `PhotoRatingOverlay` shows them to the right of the stars (the stars stay centred), alone and centred when the stars do not show, never on videos (keys `6`–`9` only). In the same message the owner asked for a border in the label's colour around the photo view's content (UI-129-09).
+
+### ~~Q-129-41~~ — What the culling on/off setting turns off
+
+**Context.** Owner 2026-12-09: "an extra setting which enables/disables the culling/colour functionalities", in the Pro category. Today the edition decides alone (Q-129-28 A): without Pro nobody sets values (`Photo::cull` and `Photo::colourLabel` answer 402, `can_cull` false, controls and the `grants_cull` checkbox hidden, `grants_cull: true` refused), while reading runs on every edition: the users `culling_visibility` names receive the stored values, with badges, filters and `label:`/`cull:` tokens, and `rejected_photos_visibility` hides rejects. The automatic cover skips stored rejects on every edition (Q-129-26 A). Highlight is a separate concept (Q-129-05) and stays out of the switch in every option. Working name: `culling_enabled`, boolean, level 2, in `ConfigIntegrity::PRO_FIELDS`; its stored value applies on every edition like the other culling settings (Q-129-34 A), and writing still needs Pro.
+
+**Option A (recommended): off turns the whole culling feature off, reading and hiding included; stored values kept.**
+- Idea: with the switch off, `AlbumPolicy::canCull()` and `canSeeCulling()` are false for everyone, admins included: the write endpoints are refused, `cull_status` and `colour_label` go out as `null`, so no badges, filters or Show rejected toggle; the `label:`/`cull:` tokens match nothing (`CullingValueStrategy`); `RejectedPhotosScope` and `AlbumConfig` read the hide setting as `shown`; v8 hides the Dock buttons, colour buttons, culling keys, context-menu entries, keybindings-help rows and the `grants_cull` checkbox (sent false, `true` refused as without Pro, Q-129-25 A). `InitConfig` carries the switch for v8. Move, copy and merge keep carrying stored values; the automatic cover keeps skipping stored rejects, so no stats recompute when the switch changes (as Q-129-26 A). A change of the switch flushes photo listings and album listings (rights and values change).
+- Pros: off means gone: nothing culling-related is sent or shown on an instance that does not cull; one check in the policy and in the two SQL callers.
+- Cons: a reject stored before the switch went off still never becomes the automatic cover, with nothing on screen to say why; turning the switch off while rejects are hidden shows them to visitors again.
+
+**Option B: off only stops setting values, as a lapsed Pro does today.**
+- Idea: every `isPro()` gate of the write side becomes "Pro and the switch on"; reading, filters, search tokens and hiding keep running on stored values.
+- Pros: smallest change; rejects stay hidden from visitors whatever the switch.
+- Cons: albums with stored values keep their badges and filters, so "disabled" is not off; the only way to stop sending stored values is `culling_visibility = editor`.
+
+**Option C: v8 display only.**
+- Idea: the switch hides the culling controls, badges and filters in v8; the API is unchanged.
+- Pros: no server change.
+- Cons: the API still accepts writes and sends values; v7 and MCP ignore it; a setting that the server does not enforce.
+
+Owner selected A on 2026-12-09 ("A A A" for Q-129-41 … 43). The switch is `culling_enabled`.
+
+### ~~Q-129-42~~ — Default of the culling on/off setting
+
+**Context.** The switch of Q-129-41 is level 2, so only a Pro instance changes it. The other Pro module switches start off (`album_enhanced_display_enabled`, `webshop_enabled`).
+
+**Option A (recommended): off (`0`).**
+- Pros: opt-in like the other Pro modules: an upgraded Pro instance shows no new menu entries, keys or grant checkbox until the admin turns culling on; a non-Pro instance, which cannot change the switch, never has culling on unless it had Pro.
+- Cons: a Pro admin has to find the switch before using the feature.
+
+**Option B: on (`1`).**
+- Pros: Pro instances get the feature on upgrade; on a non-Pro instance nothing changes, since no value can be set there.
+- Cons: every Pro instance gets the new controls without asking; an instance whose Pro lapsed cannot turn the switch off.
+
+Owner selected A on 2026-12-09.
+
+### ~~Q-129-43~~ — Which settings move to the Pro category
+
+**Context.** The feature's three settings are level 2 (in `ConfigIntegrity::PRO_FIELDS`) and sit in category `Gallery`: `culling_visibility` (order 9), `rejected_photos_visibility` (order 10), both added by migration `100004`, and `highlight_visibility` (order 10), the renamed `photos_star_visibility` row of migration `100002`, which lived in `Gallery`. Category `Mod Pro` (shown as "Pro") holds the Pro modules: enhanced album header, webshop, live metrics. A setting's `required_keys` makes the v8 settings page grey it out while the named switch is off (`ConfigGroup.vue`). Nothing is released, so `100004` can be edited in place as in Q-129-38; the dev database then needs its rows moved by hand or the migration rerun.
+
+**Option A (recommended): the switch, `culling_visibility` and `rejected_photos_visibility` in `Mod Pro`; `highlight_visibility` stays in `Gallery`.**
+- Idea: `100004` adds the switch first and files the two settings under `Mod Pro` with `required_keys = culling_enabled`.
+- Pros: the Pro page shows the culling module as one block, its settings greyed out while it is off; highlight, which works on every edition, stays next to the other gallery settings, where `photos_star_visibility` was.
+- Cons: `highlight_visibility` is Pro to change yet not on the Pro page.
+
+**Option B: as A, plus `highlight_visibility` in `Mod Pro` (without `required_keys`: highlight does not depend on the switch).**
+- Pros: every Pro-only setting of the feature on one page.
+- Cons: the setting for an every-edition feature filed under Pro; it moves away from where upgraded users knew `photos_star_visibility`; `100002` changes as well.
+
+Owner selected A on 2026-12-09.

@@ -22,6 +22,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -39,11 +40,14 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 	}
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}

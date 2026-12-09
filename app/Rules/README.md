@@ -54,6 +54,7 @@ Lychee implements comprehensive validation through custom Laravel validation rul
 - **`StringRule.php`** - Basic string validation with custom constraints
 - **`StringRequireSupportRule.php`** - String validation requiring license verification
 - **`BooleanRequireSupportRule.php`** - Boolean validation with support requirements
+- **`BooleanRequireConfigRule.php`** - Boolean that may be true only while a boolean config is on
 - **`IntegerRequireSupportRule.php`** - Integer validation with support requirements
 - **`EnumRequireSupportRule.php`** - Enum validation with support requirements
 - **`ConfigKeyRequireSupportRule.php`** - Configuration key validation with support requirements

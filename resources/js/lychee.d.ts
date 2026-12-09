@@ -844,6 +844,7 @@ declare namespace App {
 					albums_infinite_scroll_threshold: number;
 					default_album_protection: App.Enum.DefaultAlbumProtectionType;
 					expert_album_settings: boolean;
+					is_culling_enabled: boolean;
 					is_album_enhanced_display_enabled: boolean;
 					album_header_size: App.Enum.AlbumHeaderSize;
 					is_album_header_landing_title_enabled: boolean;

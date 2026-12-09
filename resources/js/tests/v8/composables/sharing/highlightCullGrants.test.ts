@@ -20,6 +20,7 @@ beforeEach(() => {
 	setActivePinia(createPinia());
 	canEdit.value = true;
 	useLycheeStateStore().is_pro_enabled = true;
+	useLycheeStateStore().is_culling_enabled = true;
 });
 
 describe("highlight and cull grants of a sharing row (Feature 129, FR-129-07)", () => {
@@ -46,6 +47,15 @@ describe("highlight and cull grants of a sharing row (Feature 129, FR-129-07)", 
 
 	it("sends cull as false without Pro, so a lapsed grant is cleared (S-129-22, Q-129-25)", () => {
 		useLycheeStateStore().is_pro_enabled = false;
+		const grants = useHighlightCullGrants(ref(false));
+		grants.load({ grants_highlight: true, grants_cull: true });
+
+		expect(grants.isCullOffered.value).toBe(false);
+		expect(grants.payload()).toEqual({ grants_highlight: true, grants_cull: false });
+	});
+
+	it("sends cull as false while culling is off, even on Pro (FR-129-21)", () => {
+		useLycheeStateStore().is_culling_enabled = false;
 		const grants = useHighlightCullGrants(ref(false));
 		grants.load({ grants_highlight: true, grants_cull: true });
 

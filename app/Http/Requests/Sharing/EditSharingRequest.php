@@ -20,6 +20,7 @@ use App\Http\Resources\Models\AccessPermissionResource;
 use App\Models\AccessPermission;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
+use App\Rules\BooleanRequireConfigRule;
 use App\Rules\BooleanRequireSupportRule;
 use App\Rules\HeldGrantRule;
 use App\Rules\IntegerIDRule;
@@ -74,7 +75,7 @@ class EditSharingRequest extends BaseApiRequest implements HasAlbumIds, HasAcces
 			RequestAttribute::GRANTS_DELETE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_DELETE))],
 			RequestAttribute::GRANTS_MOVE_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_MOVE))],
 			RequestAttribute::GRANTS_HIGHLIGHT_ATTRIBUTE => ['required', 'boolean', new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_HIGHLIGHT))],
-			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL))],
+			RequestAttribute::GRANTS_CULL_ATTRIBUTE => ['required', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new BooleanRequireConfigRule('culling_enabled', $this->configs()), new HeldGrantRule($this->holdsEditGrants(), $this->alreadyGranted(APC::GRANTS_CULL))],
 		];
 	}
 

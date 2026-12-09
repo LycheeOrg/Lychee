@@ -604,5 +604,43 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `vp test culling`, `vp test contextMenu`, `vp check --fix <changed files>`, `vp run typecheck`
   _Notes:_ I37 verification: `culling.test.ts` 27/27 (three submenu cases red before), `contextMenu` 35/35 (`toMenuSections` red before), `Timeline` 5/5, `Albums` 32/32 (no test files for `AlbumPanel`, `ResultPanel`, `TagPanel`), `LangTest` 2/2; `vp check --fix` on the nine files, `vp run typecheck` clean. `trans` imports dropped from `TagPanel` and `Timeline`. Not looked at in a browser.
 
+### I38 – Culling on/off switch, culling settings under Pro (Q-129-41 … 43, owner 2026-12-09)
+- [x] T-129-115 – Q-129-41 … 43, spec (Overview, G8, FR-129-07, 08, 15, 17, 18, 21, NFR-129-04, DO-129-06, 08, 09, settings mock-up, S-129-36, S-129-37), ADR-129-03, plan.
+
+- [x] T-129-116 – PHP tests (FR-129-21, S-129-36, S-129-37).  
+  _Intent:_ new `CullingSwitchV3Test`: config row (`0`, `0|1`, `Mod Pro`, level 2) and the two settings under `Mod Pro` requiring it, `highlight_visibility` in Gallery; without Pro the switch cannot change; a change flushes photo and album listings, no stats job. Pro with the switch off: `Photo::cull`/`Photo::colourLabel` 403 for owner and admin, `can_cull` false, `cull_status`/`colour_label` null and no `cull_statuses` for the admin, `label:` finds nothing, a guest gets a reject under `hidden_from_visitors`, `AlbumConfig` sends `shown`, `grants_cull: true` 422 on sharing and the protection policy, `InitConfig.is_culling_enabled` false; stored values unchanged and back once on. The existing culling classes turn the switch on in `setUp` and off in `tearDown`; `MetaTest` answers `culling_enabled`.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingSwitchV3Test` (red before T-129-117)
+  _Notes:_ moved to `tests/Feature_v3/Photo/CullingSwitchV3Test.php` for `getJsonV3()`. Red before T-129-117: 7 of 11 (the row, category, level-2 and switched-on cases pass). A first run without the row hung on SQLite locks: `Configs::set()` on a missing key throws in `tearDown()` before `parent::tearDown()`, so the transaction never rolled back; the row is written first (T-129-118).
+
+- [x] T-129-117 – Backend (FR-129-21).  
+  _Intent:_ migration `100004` adds `culling_enabled` and files the two settings under `Mod Pro` with `required_keys`; `ConfigIntegrity::PRO_FIELDS`; `AlbumPolicy::canCull()`/`canSeeCulling()`; `CullingValueStrategy`; `RejectedPhotosScope`; `AlbumConfig`; `BooleanRequireConfigRule` on `grants_cull` in the three requests; `InitConfig::$is_culling_enabled`; `SettingsController` flush lists.  
+  _Verification commands:_  
+  - `php artisan test --filter=CullingSwitchV3Test`, then every culling class listed in T-129-116, `MetaTest`, `PhotoRotateTest`, `CoverCullingTest`, `ConfigIntegrityTest`, `ConfigTranslationKeysTest`, `RequestContractsTest`
+  - `vendor/bin/php-cs-fixer fix <files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+  _Notes:_ `CullingSwitchV3Test` 11/11; the culling classes, `MetaTest`, `PhotoRotateTest`, `CoverCullingTest`, `ConfigIntegrityTest`, `RequestContractsTest`, sharing, protection-policy, init and settings neighbours: 351 passed (1 skip: `SharedFixturesLifecycleTest`, pulled in by the `SharingTest` filter, depends on a test outside it). php-cs-fixer (imports in five tests), `make phpstan` and `php8.4 vendor/bin/phpstan` clean. `storage/logs/daily-2026-12-09.log` was owned by `www-data` (validation logging answered 507), set aside as `daily-2026-12-09.log.www-data-owned` like the earlier ones.
+
+- [x] T-129-118 – Databases that already ran `100004`.  
+  _Intent:_ the dev database and the SQLite test database get the `culling_enabled` row and the two settings' category and `required_keys` by a scratch script, as a fresh migrate writes them (no migration tests).
+  _Notes:_ scratch script (scratchpad `sync_culling_configs.php`) reads `getConfigs()` of the edited migration, inserts `culling_enabled` (`0`) and rewrites the other rows except their value, on MySQL (dev) and `database/database.sqlite`. Both now hold `culling_enabled` 0, `culling_visibility` and `rejected_photos_visibility` under `Mod Pro` (orders 14, 15) requiring it, `highlight_visibility` in Gallery.
+
+- [x] T-129-119 – Vitest (FR-129-21).  
+  _Intent:_ `highlightCullGrants.test.ts`: Cull not offered and sent false with Pro but culling off; `KeybindingsHelp` (or its row helper): no culling rows with culling off.  
+  _Verification commands:_  
+  - `vp test highlightCullGrants`, `vp test KeybindingsHelp` (red before T-129-120)
+  _Notes:_ new `KeybindingsHelp.test.ts` (Nuxt UI stubbed as in `ShareDialog.test.ts`); one red case in each file before T-129-120.
+
+- [x] T-129-120 – v8 (FR-129-21).  
+  _Intent:_ `php artisan typescript:transform`; `LycheeState.is_culling_enabled`; `highlightCullGrants.ts`, `AlbumShare.vue`, `Sharing.vue`, `AlbumVisibility.vue`, `KeybindingsHelp.vue` need Pro and the switch.  
+  _Verification commands:_  
+  - `vp test highlightCullGrants`, `vp test KeybindingsHelp`, `vp check --fix <changed files>`, `vp run typecheck`
+  _Notes:_ `typescript:transform` reformats `lychee.d.ts` wholesale; `vp check --fix` on that file leaves the one new field. `highlightCullGrants`, `KeybindingsHelp`, `ShareLine`, `culling` 35/35; `vp check --fix` on nine files, `vp run typecheck` clean. The Dock, colour buttons and menu entries follow `can_cull` and need no change. Not looked at in a browser.
+
+- [x] T-129-121 – Translations, knowledge map, roadmap.  
+  _Intent:_ `all_settings` description and details of `culling_enabled` in the 24 locales; knowledge map and roadmap row 129.  
+  _Verification commands:_  
+  - `php artisan test --filter=LangTest`, `ConfigTranslationKeysTest`
+  _Notes:_ inserted by section name (the French file lists `details` first); `ConfigTranslationKeysTest`, `LangTest` green. The migration's details text matches English, rows resynced.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

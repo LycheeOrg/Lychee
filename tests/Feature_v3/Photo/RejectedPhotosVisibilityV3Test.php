@@ -51,6 +51,8 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 	public function setUp(): void
 	{
 		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
 		$this->requirePro();
 		$this->viewer = User::factory()->create();
 		$this->y = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
@@ -64,6 +66,7 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);
 		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();

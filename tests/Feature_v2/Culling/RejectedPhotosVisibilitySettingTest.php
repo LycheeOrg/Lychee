@@ -39,8 +39,16 @@ class RejectedPhotosVisibilitySettingTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
+	public function setUp(): void
+	{
+		parent::setUp();
+		// FR-129-21: culling is off by default (Q-129-42).
+		Configs::set('culling_enabled', true);
+	}
+
 	public function tearDown(): void
 	{
+		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);
 		Configs::set('culling_visibility', 'editor');
 		$this->resetPro();
