@@ -33,6 +33,7 @@ class CopyPhotosTool extends BaseTool
 		return [
 			'photo_ids' => $schema->array()->items($schema->string())->min(1)->required()->description('Photo ids.'),
 			'album_id' => $schema->string()->required()->description('Target album.'),
+			'from_id' => $schema->string()->nullable()->description('Album the photos are copied from, when known: highlights, pick/reject and colour labels you may see there come along.'),
 		];
 	}
 
@@ -44,8 +45,9 @@ class CopyPhotosTool extends BaseTool
 		$copy_request = RequestBridge::resolve(CopyPhotosRequest::class, [
 			'photo_ids' => $request->get('photo_ids'),
 			'album_id' => $values['album_id'],
+			...($request->get('from_id') !== null ? ['from_id' => $request->get('from_id')] : []),
 		]);
-		resolve(MoveOrDuplicate::class)->do($copy_request->photos, $copy_request->album, $copy_request->album);
+		resolve(MoveOrDuplicate::class)->do($copy_request->photos, $copy_request->album, $copy_request->album, $copy_request->copy_source);
 
 		return Response::structured([
 			'photo_ids' => $copy_request->photos->map(fn (Photo $photo): string => $photo->id)->values()->all(),

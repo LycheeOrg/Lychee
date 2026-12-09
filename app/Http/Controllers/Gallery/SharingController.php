@@ -104,6 +104,8 @@ class SharingController extends Controller
 			'grants_edit' => $request->perm_resource->grants_edit,
 			'grants_delete' => $request->perm_resource->grants_delete,
 			'grants_move' => $request->perm_resource->grants_move,
+			'grants_highlight' => $request->perm_resource->grants_highlight,
+			'grants_cull' => $request->perm_resource->grants_cull,
 		]);
 
 		AccessPermissionChanged::dispatch($perm->base_album_id);

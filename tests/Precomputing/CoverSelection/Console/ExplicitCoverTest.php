@@ -48,6 +48,7 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$photo2->albums()->attach($album->id);
 
 		// Recompute to get automatic covers
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -90,6 +91,7 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$photo2->albums()->attach($album->id);
 
 		// Recompute
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -126,6 +128,7 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$photo1->albums()->attach($album->id);
 		$photo2->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -167,6 +170,7 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$album->save();
 
 		// Recompute stats
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,

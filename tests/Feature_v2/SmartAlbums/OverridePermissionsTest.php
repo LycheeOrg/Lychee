@@ -35,6 +35,8 @@ class OverridePermissionsTest extends BaseApiWithDataTest
 		$smart_albums = ['highlighted', 'recent', 'on_this_day', 'unsorted'];
 		foreach ($smart_albums as $album_id) {
 			$response = $this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+				'grants_highlight' => false,
+				'grants_cull' => false,
 				'album_id' => $album_id,
 				'is_public' => true,
 				'is_link_required' => false,
@@ -57,6 +59,8 @@ class OverridePermissionsTest extends BaseApiWithDataTest
 
 		foreach ($smart_albums as $album_id) {
 			$response = $this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+				'grants_highlight' => false,
+				'grants_cull' => false,
 				'album_id' => $album_id,
 				'is_public' => false,
 				'is_link_required' => false,

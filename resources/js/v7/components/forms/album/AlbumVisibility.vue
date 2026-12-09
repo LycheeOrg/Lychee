@@ -177,6 +177,9 @@ function save() {
 		grants_full_photo_access: grants_full_photo_access.value,
 		grants_download: grants_download.value,
 		grants_upload: grants_upload.value,
+		// Feature 129, Q-129-24: v7 shows neither grant and sends both false.
+		grants_highlight: false,
+		grants_cull: false,
 		password: is_password_required.value ? password.value : undefined,
 	};
 

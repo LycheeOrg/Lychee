@@ -65,6 +65,8 @@ import { trans } from "laravel-vue-i18n";
 const props = defineProps<{
 	photo?: App.Http.Resources.Models.PhotoResource;
 	photoIds?: string[];
+	/** The regular album copied from: its highlight, pick/reject and colour come along (Feature 129, FR-129-10). */
+	fromId?: string;
 }>();
 
 const visible = defineModel<boolean>("open", { default: false });
@@ -115,7 +117,7 @@ function execute() {
 	} else {
 		photoCopiedIds = props.photoIds as string[];
 	}
-	PhotoService.copy(destination_id.value, photoCopiedIds).then(() => {
+	PhotoService.copy(destination_id.value, photoCopiedIds, props.fromId).then(() => {
 		toast.add({
 			severity: "success",
 			summary: trans("dialogs.photo_copy.copied"),

@@ -23,6 +23,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Services\BucketScheme;
 use App\Services\PhotoBucketComputer;
+use App\Services\RejectedPhotosScope;
 use App\SmartAlbums\BaseSmartAlbum;
 use App\SmartAlbums\TimelineAlbum;
 use Illuminate\Database\Eloquent\Collection;
@@ -66,6 +67,8 @@ trait ResolvesPhotoSource
 			$query = Photo::query()
 				->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
 				->where(PA::ALBUM_ID, '=', $album->id);
+			// Feature 129, FR-129-18: rejects hidden from this viewer.
+			resolve(RejectedPhotosScope::class)->apply($query, $user);
 		} elseif ($album instanceof BaseSmartAlbum) {
 			// `BaseSmartAlbum::photos()` applies its visibility filter
 			// directly on a query that already carries an un-scoped
@@ -203,6 +206,9 @@ trait ResolvesPhotoSource
 		if ($scheme->isBucketable()) {
 			$scheme->orderRows($query, $this->bucketIdSql($album, $scheme), $sorting->order);
 		}
-		new SortingDecorator($query)->orderPhotosBy($sorting->column, $sorting->order)->applyOrdering();
+		// Feature 129, FR-129-05: a regular album's listing joins its own rows.
+		$decorator = new SortingDecorator($query);
+		$album instanceof Album ? $decorator->orderAlbumPhotosBy($sorting->column, $sorting->order) : $decorator->orderPhotosBy($sorting->column, $sorting->order);
+		$decorator->applyOrdering();
 	}
 }

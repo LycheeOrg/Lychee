@@ -1,11 +1,41 @@
 import { defineStore } from "pinia";
 import { toRaw } from "vue";
 import { type SplitData, useSplitter } from "@/composables/album/splitter";
+import { CullStatus } from "@/utils/cullStatus";
 const { spliter, merge } = useSplitter();
 
 export type PhotosStore = ReturnType<typeof usePhotosStore>;
 
 export type PhotoRatingFilter = null | 1 | 2 | 3 | 4 | 5 | "highlighted";
+
+/** A colour toggle of the filter bar; `none` matches unlabelled photos (Feature 129, FR-129-11). */
+export type ColourFilter = App.Enum.ColourLabel | "none";
+
+/** The cull choice of the filter bar: a cull status (Feature 129, FR-129-11). */
+export type CullFilter = App.Enum.CullStatus;
+
+type Photo = App.Http.Resources.Models.PhotoResource;
+
+/** Colour group: any active colour matches (OR), none active matches all. */
+function matchesColour(photo: Photo, colours: ColourFilter[]): boolean {
+	return colours.length === 0 || colours.includes(photo.colour_label ?? "none");
+}
+
+/** Cull group: the chosen status; no value (not a curator) counts as unflagged. */
+function matchesCull(photo: Photo, cull: CullFilter | null): boolean {
+	if (cull === null) {
+		return true;
+	}
+	return (photo.cull_status ?? CullStatus.UNFLAGGED) === cull;
+}
+
+/**
+ * Feature 129, FR-129-18: in an album hiding rejects from everyone, a curator
+ * sees them only with "Show rejected" on or the Rejected cull choice.
+ */
+function passesRejectRule(photo: Photo, hidesRejected: boolean, showRejected: boolean, cull: CullFilter | null): boolean {
+	return !hidesRejected || showRejected || cull === CullStatus.REJECTED || photo.cull_status !== CullStatus.REJECTED;
+}
 
 export const usePhotosStore = defineStore("photos-store", {
 	state: () => ({
@@ -27,6 +57,18 @@ export const usePhotosStore = defineStore("photos-store", {
 		 */
 		sourceV3: undefined as "search" | undefined,
 		photoRatingFilter: null as PhotoRatingFilter,
+		/** Feature 129, FR-129-11: active colour toggles, OR'ed. */
+		colourFilter: [] as ColourFilter[],
+		/** Feature 129, FR-129-11: the cull choice, or none. */
+		cullFilter: null as CullFilter | null,
+		/**
+		 * Feature 129, FR-129-18: the album shown hides rejects from everyone.
+		 * Set only by the album loader (`setPhotos`), so search, tags and the
+		 * timeline never hide anything.
+		 */
+		hidesRejected: false,
+		/** Feature 129, FR-129-18: the "Show rejected" toggle, off on every album load. */
+		showRejected: false,
 		/**
 		 * Maps each loaded photo ID to the page number it was loaded from.
 		 * Used by photoRoute() to include ?page=N in photo URLs so direct links
@@ -39,11 +81,53 @@ export const usePhotosStore = defineStore("photos-store", {
 			this.photos = [];
 			this.photosTimeline = undefined;
 			this.photoRatingFilter = null;
+			this.colourFilter = [];
+			this.cullFilter = null;
+			this.hidesRejected = false;
+			this.showRejected = false;
 			this.photoPageMap = {};
 			this.sourceV3 = undefined;
 		},
 		setPhotoRatingFilter(rating: PhotoRatingFilter) {
 			this.photoRatingFilter = rating;
+			this.relinkNeighbours();
+		},
+		toggleColourFilter(colour: ColourFilter) {
+			this.colourFilter = this.colourFilter.includes(colour) ? this.colourFilter.filter((c) => c !== colour) : [...this.colourFilter, colour];
+			this.relinkNeighbours();
+		},
+		setCullFilter(cull: CullFilter | null) {
+			this.cullFilter = cull;
+			this.relinkNeighbours();
+		},
+		setShowRejected(show: boolean) {
+			this.showRejected = show;
+			this.relinkNeighbours();
+		},
+		/**
+		 * Feature 129, FR-129-18: links every photo to the nearest photo the
+		 * grid shows on each side, so the photo view skips what the grid hides
+		 * and a hidden photo opened anyway leads back into the shown ones.
+		 * Without a filter it links over the whole array, as
+		 * `rebuildNavigationLinks()` does. Call it after a culling value or a
+		 * rating changes in place.
+		 */
+		relinkNeighbours() {
+			if (!this.isFilterActive) {
+				this.rebuildNavigationLinks();
+				return;
+			}
+			const shown = new Set(this.filteredPhotos.map((p) => p.id));
+			let previous: string | null = null;
+			for (const photo of this.photos) {
+				photo.previous_photo_id = previous;
+				previous = shown.has(photo.id) ? photo.id : previous;
+			}
+			let next: string | null = null;
+			for (let i = this.photos.length - 1; i >= 0; i--) {
+				this.photos[i].next_photo_id = next;
+				next = shown.has(this.photos[i].id) ? this.photos[i].id : next;
+			}
 		},
 		/**
 		 * Recompute the `iter` offset on every SplitData chunk so that
@@ -85,10 +169,16 @@ export const usePhotosStore = defineStore("photos-store", {
 			});
 			this.photoPageMap = pages;
 		},
-		setPhotos(photos: App.Http.Resources.Models.PhotoResource[], isTimeline: boolean, page: number = 1) {
+		/**
+		 * `hidesRejected`: the album's effective setting is
+		 * `hidden_from_everyone` (Feature 129, FR-129-18); only the album
+		 * loader passes it.
+		 */
+		setPhotos(photos: App.Http.Resources.Models.PhotoResource[], isTimeline: boolean, page: number = 1, hidesRejected: boolean = false) {
 			// Every non-search writer of `photos` goes through here, so this is
 			// where search's ownership of the array ends.
 			this.sourceV3 = undefined;
+			this.hidesRejected = hidesRejected;
 			if (isTimeline) {
 				this.photosTimeline = spliter(
 					photos,
@@ -104,6 +194,9 @@ export const usePhotosStore = defineStore("photos-store", {
 				this.photosTimeline = undefined;
 			}
 			this.recordPhotoPages(photos, page);
+			if (this.isFilterActive) {
+				this.relinkNeighbours();
+			}
 		},
 		/**
 		 * Append new photos to the existing collection.
@@ -158,6 +251,9 @@ export const usePhotosStore = defineStore("photos-store", {
 				}
 			}
 			this.recordPhotoPages(photos, page);
+			if (this.isFilterActive) {
+				this.relinkNeighbours();
+			}
 		},
 		/**
 		 * Prepend new photos to the beginning of the existing collection.
@@ -225,11 +321,42 @@ export const usePhotosStore = defineStore("photos-store", {
 				}
 			}
 			this.recordPhotoPages(photos, page);
+			if (this.isFilterActive) {
+				this.relinkNeighbours();
+			}
 		},
 	},
 	getters: {
+		/**
+		 * Feature 129: the photo passes the colour, cull and show-rejected
+		 * rules, the groups the ⚑ count and the rating filter sit on.
+		 */
+		passesCulling(): (photo: Photo) => boolean {
+			const colours = this.colourFilter;
+			const cull = this.cullFilter;
+			const hidesRejected = this.hidesRejected;
+			const showRejected = this.showRejected;
+			return (photo) => matchesColour(photo, colours) && matchesCull(photo, cull) && passesRejectRule(photo, hidesRejected, showRejected, cull);
+		},
+		/** The rating or highlighted filter, unchanged from before Feature 129. */
+		passesRating(): (photo: Photo) => boolean {
+			const filter = this.photoRatingFilter;
+			if (filter === null) {
+				return () => true;
+			}
+			if (filter === "highlighted") {
+				return (photo) => photo.is_highlighted;
+			}
+			// No rated and no highlighted photo: the stale star filter is ignored.
+			if (!this.hasRatedPhotos && !this.photos.some((p) => p.is_highlighted)) {
+				return () => true;
+			}
+			return (photo) => photo.rating !== null && photo.rating.rating_user >= filter;
+		},
+		/** Feature 129, FR-129-18: the ⚑ count follows what the grid shows. */
 		highlightedPhotosCount(): number {
-			return this.photos.filter((p) => p.is_highlighted).length;
+			const passes = this.passesCulling;
+			return this.photos.filter((p) => p.is_highlighted && passes(p)).length;
 		},
 		/**
 		 * Check if any photo in the collection has a user rating.
@@ -239,48 +366,65 @@ export const usePhotosStore = defineStore("photos-store", {
 			return this.photos.some((p) => p.rating !== null && p.rating.rating_user > 0);
 		},
 		/**
-		 * Get filtered photos based on the current rating filter or highlighted photos filter.
-		 * Returns all photos if no filter is active or no photos matches the filter.
+		 * Feature 129, FR-129-11: a photo carries a colour label or a cull
+		 * status (only curators receive them), or a culling filter is set, so
+		 * the filter bar offers the colour and cull groups.
 		 */
-		filteredPhotos(): App.Http.Resources.Models.PhotoResource[] {
-			if (this.photoRatingFilter === null) {
-				return this.photos;
-			}
-
-			if (this.photoRatingFilter === "highlighted") {
-				return this.photos.filter((p) => p.is_highlighted);
-			}
-
-			if (!this.hasRatedPhotos && !this.highlightedPhotosCount) {
-				return this.photos;
-			}
-			return this.photos.filter((p) => p.rating !== null && p.rating.rating_user >= (this.photoRatingFilter as number));
+		hasCullingValues(): boolean {
+			return (
+				this.colourFilter.length > 0 ||
+				this.cullFilter !== null ||
+				this.photos.some((p) => (p.colour_label ?? null) !== null || (p.cull_status ?? CullStatus.UNFLAGGED) !== CullStatus.UNFLAGGED)
+			);
+		},
+		/** Feature 129, FR-129-18: the "Show rejected" toggle has something to show. */
+		hasRejectedPhotos(): boolean {
+			return this.photos.some((p) => p.cull_status === CullStatus.REJECTED);
 		},
 		/**
-		 * Get filtered timeline data based on the current rating filter or highlighted photos filter.
-		 * Returns undefined if no timeline data exists.
+		 * Some photos of the array may be left out of the grid: a rating,
+		 * colour or cull filter is set, or rejects are hidden (Feature 129).
+		 * The grid then recomputes bucket counts over `filteredPhotos`.
 		 */
-		filteredPhotosTimeline(): SplitData<App.Http.Resources.Models.PhotoResource>[] | undefined {
+		isFilterActive(): boolean {
+			return (
+				this.photoRatingFilter !== null ||
+				this.colourFilter.length > 0 ||
+				this.cullFilter !== null ||
+				(this.hidesRejected && !this.showRejected && this.hasRejectedPhotos)
+			);
+		},
+		/**
+		 * The photos the grid shows: colour group AND cull group AND the
+		 * rating/highlighted filter, without the rejects an album hides from
+		 * everyone (Feature 129, FR-129-11, FR-129-18). Empty when nothing
+		 * matches.
+		 */
+		filteredPhotos(): Photo[] {
+			if (!this.isFilterActive) {
+				return this.photos;
+			}
+			const culling = this.passesCulling;
+			const rating = this.passesRating;
+			return this.photos.filter((p) => culling(p) && rating(p));
+		},
+		/**
+		 * Get filtered timeline data with the same rules as `filteredPhotos`;
+		 * emptied groups are dropped. Returns undefined if no timeline data exists.
+		 */
+		filteredPhotosTimeline(): SplitData<Photo>[] | undefined {
 			if (this.photosTimeline === undefined) {
 				return undefined;
 			}
-			if (this.photoRatingFilter === "highlighted") {
-				return this.photosTimeline
-					.map((group) => ({
-						...group,
-						data: group.data.filter((p) => p.is_highlighted),
-					}))
-					.filter((group) => group.data.length > 0);
-			}
-
-			if (this.photoRatingFilter === null || (!this.hasRatedPhotos && !this.highlightedPhotosCount)) {
+			if (!this.isFilterActive) {
 				return this.photosTimeline;
 			}
-			const filter = this.photoRatingFilter as number;
+			const culling = this.passesCulling;
+			const rating = this.passesRating;
 			return this.photosTimeline
 				.map((group) => ({
 					...group,
-					data: group.data.filter((p) => p.rating !== null && p.rating.rating_user >= filter),
+					data: group.data.filter((p) => culling(p) && rating(p)),
 				}))
 				.filter((group) => group.data.length > 0);
 		},

@@ -27,7 +27,7 @@ export type PhotoViewMenuState = {
 	can_zoom: boolean;
 	/** Edit right on this very photo (album edit right, plus ownership in a smart album). */
 	can_edit: boolean;
-	/** Global highlight right; editors may highlight regardless. */
+	/** The album's highlight right: regular albums only, edit included (Feature 129, FR-129-07). */
 	can_highlight: boolean;
 	/** Photo editor enabled on this installation. */
 	can_rotate: boolean;
@@ -87,7 +87,7 @@ function albumSection(state: PhotoViewMenuState): PhotoViewMenuEntry[] {
 			{ action: "cover", label: isCover ? "gallery.menus.remove_cover" : "gallery.menus.set_cover", icon: "lucide:id-card" },
 		],
 		[
-			state.can_edit || state.can_highlight,
+			state.can_highlight,
 			{ action: "highlight", label: state.photo.is_highlighted ? "gallery.menus.unhighlight" : "gallery.menus.highlight", icon: "lucide:flag" },
 		],
 	]);

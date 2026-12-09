@@ -39,6 +39,8 @@ return [
         'upload' => 'Concede carregamento',
         'edit' => 'Concede edição',
         'move' => 'Concede mover, copiar e fundir',
+        'highlight' => 'Concede destaque',
+        'cull' => 'Concede escolha, rejeição e etiquetas de cor',
         'delete' => 'Concede eliminação',
     ],
 ];

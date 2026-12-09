@@ -39,6 +39,8 @@ return [
         'upload' => 'Udeľuje nahrávanie',
         'edit' => 'Udeľuje úpravy',
         'move' => 'Udeľuje presúvanie, kopírovanie a zlučovanie',
+        'highlight' => 'Udeľuje zvýrazňovanie',
+        'cull' => 'Udeľuje výber, odmietanie a farebné označenie',
         'delete' => 'Udeľuje odstraňovanie',
     ],
 ];

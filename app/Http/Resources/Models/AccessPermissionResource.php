@@ -29,6 +29,8 @@ class AccessPermissionResource extends Data
 		public bool $grants_edit = false,
 		public bool $grants_delete = false,
 		public bool $grants_move = false,
+		public bool $grants_highlight = false,
+		public bool $grants_cull = false,
 	) {
 	}
 
@@ -48,6 +50,8 @@ class AccessPermissionResource extends Data
 			grants_edit: $access_permission->grants_edit,
 			grants_delete: $access_permission->grants_delete,
 			grants_move: $access_permission->grants_move,
+			grants_highlight: $access_permission->grants_highlight,
+			grants_cull: $access_permission->grants_cull,
 		);
 	}
 }

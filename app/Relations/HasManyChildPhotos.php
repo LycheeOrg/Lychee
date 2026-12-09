@@ -17,6 +17,7 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
+use App\Services\RejectedPhotosScope;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\InvalidCastException;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Auth;
 class HasManyChildPhotos extends BelongsToMany
 {
 	protected PhotoQueryPolicy $photo_query_policy;
+	protected RejectedPhotosScope $rejected_photos_scope;
 
 	public function __construct(Album $owning_album)
 	{
@@ -36,6 +38,7 @@ class HasManyChildPhotos extends BelongsToMany
 		// The parent constructor calls `addConstraints` and thus our own
 		// attributes must be initialized by then
 		$this->photo_query_policy = resolve(PhotoQueryPolicy::class);
+		$this->rejected_photos_scope = resolve(RejectedPhotosScope::class);
 		parent::__construct(
 			query: Photo::query(),
 			parent: $owning_album,
@@ -85,6 +88,7 @@ class HasManyChildPhotos extends BelongsToMany
 			$user = Auth::user();
 			$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 			$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
+			$this->rejected_photos_scope->apply($this->getRelationQuery(), $user);
 		}
 	}
 
@@ -99,9 +103,10 @@ class HasManyChildPhotos extends BelongsToMany
 		$user = Auth::user();
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 		$this->photo_query_policy->applyVisibilityFilter($this->getRelationQuery(), $user, $unlocked_album_ids);
+		$this->rejected_photos_scope->apply($this->getRelationQuery(), $user);
 		$album_sorting = $models[0]->getEffectivePhotoSorting();
 		new SortingDecorator($this->query)
-			->orderPhotosBy($album_sorting->column, $album_sorting->order)
+			->orderAlbumPhotosBy($album_sorting->column, $album_sorting->order)
 			->applyOrdering();
 	}
 
@@ -124,7 +129,7 @@ class HasManyChildPhotos extends BelongsToMany
 		$sorting_decorator = new SortingDecorator($this->query);
 
 		return $sorting_decorator
-			->orderPhotosBy(
+			->orderAlbumPhotosBy(
 				$album_sorting->column,
 				$album_sorting->order
 			)

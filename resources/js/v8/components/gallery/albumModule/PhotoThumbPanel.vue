@@ -15,6 +15,8 @@
 				:key="`tags_list_album${albumStore.modelAlbum.id}`"
 			/>
 		</Collapse>
+		<!-- Feature 129 (S-129-30): a filter matching nothing; the filter bar stays -->
+		<p v-if="isNothingMatching" class="py-8 text-center text-muted">{{ $t("gallery.filter.no_match") }}</p>
 		<PhotoThumbPanelList
 			v-if="isTimeline === false"
 			:photos="props.photos"
@@ -65,6 +67,7 @@ import { vIntersectionObserver } from "@vueuse/components";
 import AlbumTagFilter from "./AlbumTagFilter.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { usePhotosStore } from "@/stores/PhotosState";
 import { Collapse } from "vue-collapsed";
 
 const lycheeStore = useLycheeStateStore();
@@ -83,6 +86,10 @@ const props = defineProps<{
 	withControl: boolean;
 	intersectionAction?: (arg: string | null) => void;
 }>();
+
+const photosStore = usePhotosStore();
+/** Feature 129 (S-129-30): album filter bar on, nothing matches. */
+const isNothingMatching = computed(() => props.withControl === true && photosStore.isFilterActive && props.photos.length === 0);
 
 // We do not show the left border on touch devices (mostly phones) due to limited real estate.
 const isLeftBorderVisible = computed(() => is_timeline_left_border_visible.value && !isTouchDevice());

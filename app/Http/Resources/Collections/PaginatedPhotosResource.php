@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Collections;
 
+use App\DTO\PhotoAlbumRow;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\Utils\TimelineData;
@@ -38,12 +39,16 @@ class PaginatedPhotosResource extends Data
 	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
 	 * @param string|null                                  $album_id         the album ID for photo resources
 	 * @param TimelinePhotoGranularity|null                $photo_timeline   the timeline granularity setting
+	 * @param array<string,PhotoAlbumRow>                  $album_rows       the photos' rows in the album, read by the caller (Feature 129, Q-129-30)
+	 * @param bool                                         $shows_culling    the viewer receives the album's culling values (Q-129-29)
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,
 		?string $album_id,
 		?TimelinePhotoGranularity $photo_timeline = null,
 		bool $is_smart_album = false,
+		array $album_rows = [],
+		bool $shows_culling = false,
 	) {
 		$photos = collect($paginated_photos?->items() ?? []);
 		$this->photos = $this->toPhotoResources(
@@ -51,6 +56,8 @@ class PaginatedPhotosResource extends Data
 			album_id: $album_id,
 			should_downgrade: $this->resolveDowngradeMap($photos),
 			is_smart_album: $is_smart_album,
+			album_rows: $album_rows,
+			shows_culling: $shows_culling,
 		);
 		$this->current_page = $paginated_photos?->currentPage() ?? 1;
 		$this->last_page = $paginated_photos?->lastPage() ?? 1;

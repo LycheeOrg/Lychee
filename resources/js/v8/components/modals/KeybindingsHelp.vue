@@ -104,6 +104,19 @@ function closeCallback() {
 		});
 	}
 }
+/** Feature 129: Lightroom culling keys, Pro with culling on only (FR-129-21); `u` clears in the photo view only (upload in the grid). */
+function cullingRows(isPhotoView: boolean): { action: string; key: string }[] {
+	if (!LycheeState.is_pro_enabled || !LycheeState.is_culling_enabled) {
+		return [];
+	}
+	return [
+		{ action: trans("dialogs.keybindings.pick"), key: "p" },
+		{ action: trans("dialogs.keybindings.reject"), key: "x" },
+		...(isPhotoView ? [{ action: trans("dialogs.keybindings.unflag"), key: "u" }] : []),
+		{ action: trans("dialogs.keybindings.colour_labels"), key: "6 7 8 9" },
+	];
+}
+
 const shortcutsList = ref([
 	{
 		id: "site",
@@ -142,6 +155,8 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.delete_selection"), key: "BckSpace" },
 			{ action: trans("dialogs.keybindings.toggle"), key: "i" },
 			{ action: trans("dialogs.keybindings.toggle_date_scrubber"), key: "d" },
+			// Feature 129, FR-129-12: culling keys on a selection (Pro).
+			...cullingRows(false),
 		],
 	},
 	{
@@ -159,6 +174,10 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.show_hide_meta"), key: "i" },
 			{ action: trans("dialogs.keybindings.toggle_face_overlay"), key: "shift f" },
 			{ action: trans("dialogs.keybindings.toggle_sphere"), key: "v" },
+			// Feature 129, FR-129-12: culling keys on the open photo (Pro).
+			...cullingRows(true),
+			// Feature 129, Q-129-45: rating keys advance too, so on every edition.
+			{ action: trans("dialogs.keybindings.caps_lock_advance"), key: "capslock" },
 		],
 	},
 	{

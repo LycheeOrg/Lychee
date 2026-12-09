@@ -1,6 +1,6 @@
 <template>
 	<div
-		v-if="isRatingEnabled && !are_details_open && !photoStore.is_zoomed"
+		v-if="(isRatingEnabled || showsColours) && !are_details_open && !photoStore.is_zoomed"
 		ref="ratingZone"
 		:class="{
 			'absolute bottom-0 w-full sm:w-1/2 left-1/2 -translate-x-1/2 z-20 sm:h-1/8 h-14 pointer-events-none': true,
@@ -12,15 +12,43 @@
 			hidden: is_slideshow_active,
 		}"
 	>
-		<div v-if="displayedRating > 0" class="absolute left-1/2 -translate-x-1/2 bottom-7 text-shadow" :class="{ 'opacity-0': isHovered }">
+		<div
+			v-if="isRatingEnabled && displayedRating > 0"
+			class="absolute left-1/2 -translate-x-1/2 bottom-7 text-shadow"
+			:class="{ 'opacity-0': isHovered }"
+		>
 			<StarRow :rating="displayedRating" size="large" />
 		</div>
-		<div
-			v-if="userStore.isLoggedIn && photoStore?.photo && photoStore?.photo.rating"
-			class="absolute left-1/2 -translate-x-1/2 bottom-7 text-shadow pointer-events-auto"
-		>
+		<div v-if="showsStars || showsColours" class="absolute left-1/2 -translate-x-1/2 bottom-7 text-shadow pointer-events-auto">
 			<!-- Star rating buttons (1-5) -->
-			<Rating :loading="loading" :selectedRating="photoStore.photo.rating.rating_user" :handleRatingClick="rate" :amber="true" />
+			<Rating
+				v-if="showsStars"
+				:loading="loading"
+				:selectedRating="photoStore.photo?.rating?.rating_user"
+				:handleRatingClick="rate"
+				:amber="true"
+			/>
+			<!-- Feature 129, Q-129-40: the colours right of the stars (which stay centred), alone and centred without them. -->
+			<div
+				v-if="showsColours"
+				data-testid="colour-labels"
+				class="flex items-center w-max h-6"
+				:class="{ 'absolute left-full top-0 ml-3': showsStars }"
+			>
+				<UTooltip v-for="colour in COLOUR_LABELS" :key="colour" :text="$t(`gallery.menus.label_${colour}`)">
+					<button
+						type="button"
+						class="inline-block w-4 h-4 mx-1 rounded-full cursor-pointer"
+						:class="[
+							COLOUR_LABEL_BG[colour],
+							photoStore.photo?.colour_label === colour ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100',
+						]"
+						:aria-label="$t(`gallery.menus.label_${colour}`)"
+						:aria-pressed="photoStore.photo?.colour_label === colour"
+						@click="emits('setColourLabel', photoStore.photo?.colour_label === colour ? null : colour)"
+					/>
+				</UTooltip>
+			</div>
 		</div>
 	</div>
 </template>
@@ -38,6 +66,19 @@ import { useUserStore } from "@/stores/UserState";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useRating } from "@/composables/photo/useRating";
 import Rating from "@/v8/components/forms/basic/rating.vue";
+import { COLOUR_LABELS, COLOUR_LABEL_BG } from "@/v8/composables/photo/culling";
+
+const props = withDefaults(
+	defineProps<{
+		/** Colour buttons (Feature 129: the album's `can_cull`, Pro). */
+		canCull?: boolean;
+	}>(),
+	{ canCull: false },
+);
+
+const emits = defineEmits<{
+	setColourLabel: [colour_label: App.Enum.ColourLabel | null];
+}>();
 
 const photoStore = usePhotoStore();
 const lycheeStore = useLycheeStateStore();
@@ -82,6 +123,12 @@ const isRatingEnabled = computed(() => {
 	}
 	return true;
 });
+
+// The interactive stars, for a logged-in user.
+const showsStars = computed(() => isRatingEnabled.value && userStore.isLoggedIn && (photoStore.photo?.rating ?? null) !== null);
+
+// Feature 129, Q-129-40: never on videos, where the zone would sit on the native controls.
+const showsColours = computed(() => props.canCull && photoStore.photo !== undefined && photoStore.imageViewMode !== ImageViewMode.Video);
 
 const isHoverMode = computed(() => lycheeStore.rating_photo_view_mode === "hover");
 const isFullTransparency = computed(() => {

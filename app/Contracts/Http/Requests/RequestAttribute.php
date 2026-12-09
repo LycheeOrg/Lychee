@@ -95,6 +95,10 @@ class RequestAttribute
 	public const GRANTS_EDIT_ATTRIBUTE = 'grants_edit';
 	public const GRANTS_DELETE_ATTRIBUTE = 'grants_delete';
 	public const GRANTS_MOVE_ATTRIBUTE = 'grants_move';
+	public const GRANTS_HIGHLIGHT_ATTRIBUTE = 'grants_highlight';
+	public const GRANTS_CULL_ATTRIBUTE = 'grants_cull';
+	public const CULL_STATUS_ATTRIBUTE = 'cull_status';
+	public const COLOUR_LABEL_ATTRIBUTE = 'colour_label';
 
 	public const IS_AND_ATTRIBUTE = 'is_and';
 

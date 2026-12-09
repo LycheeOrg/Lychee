@@ -16,6 +16,8 @@ use App\Actions\Photo\Rating;
 use App\Actions\Photo\Rename;
 use App\Actions\Photo\ResolveUploadStatuses;
 use App\Actions\Photo\Rotate;
+use App\Actions\Photo\SetColourLabel;
+use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
 use App\Actions\Photo\SetTags;
 use App\Constants\FileSystem;
@@ -37,6 +39,8 @@ use App\Http\Requests\Photo\MovePhotosRequest;
 use App\Http\Requests\Photo\RenamePhotoRequest;
 use App\Http\Requests\Photo\RotatePhotoRequest;
 use App\Http\Requests\Photo\SetPhotoRatingRequest;
+use App\Http\Requests\Photo\SetPhotosColourLabelRequest;
+use App\Http\Requests\Photo\SetPhotosCullStatusRequest;
 use App\Http\Requests\Photo\SetPhotosHighlightedRequest;
 use App\Http\Requests\Photo\SetPhotosLicenseRequest;
 use App\Http\Requests\Photo\SetPhotosTagsRequest;
@@ -62,6 +66,7 @@ use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
 use App\Repositories\ConfigManager;
+use App\Services\AlbumRowValues;
 use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use App\Services\Telemetry\TraceService;
@@ -221,7 +226,7 @@ class PhotoController extends Controller
 	/**
 	 * Update the info of a picture.
 	 */
-	public function update(EditPhotoRequest $request): PhotoResource
+	public function update(EditPhotoRequest $request, AlbumRowValues $row_values): PhotoResource
 	{
 		$photo = $request->photo;
 
@@ -281,8 +286,26 @@ class PhotoController extends Controller
 		return new PhotoResource(
 			photo: $photo,
 			album_id: $request->from_album?->id,
-			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
+			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			album_row: $row_values->of([$photo->id], $request->from_album?->id)[$photo->id] ?? null,
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
+	}
+
+	/**
+	 * Set or clear the cull status of the given photos in one album (Feature 129, FR-129-02).
+	 */
+	public function cull(SetPhotosCullStatusRequest $request, SetCullStatus $set_cull_status): void
+	{
+		$set_cull_status->do($request->photos, $request->album, $request->cull_status);
+	}
+
+	/**
+	 * Set or clear the colour label of the given photos in one album (Feature 129, FR-129-03).
+	 */
+	public function colourLabel(SetPhotosColourLabelRequest $request, SetColourLabel $set_colour_label): void
+	{
+		$set_colour_label->do($request->photos, $request->album, $request->colour_label);
 	}
 
 	/**
@@ -290,7 +313,7 @@ class PhotoController extends Controller
 	 */
 	public function highlight(SetPhotosHighlightedRequest $request, SetHighlighted $set_highlighted): void
 	{
-		$set_highlighted->do($request->photos, $request->is_highlighted);
+		$set_highlighted->do($request->photos, $request->album, $request->is_highlighted);
 	}
 
 	/**
@@ -344,7 +367,7 @@ class PhotoController extends Controller
 	/**
 	 * Given a photoID and a direction (+1: 90° clockwise, -1: 90° counterclockwise) rotate an image.
 	 */
-	public function rotate(RotatePhotoRequest $request): PhotoResource
+	public function rotate(RotatePhotoRequest $request, AlbumRowValues $row_values): PhotoResource
 	{
 		if (!$request->configs()->getValueAsBool('editor_enabled')) {
 			throw new ConfigurationException('support for rotation disabled by configuration');
@@ -355,7 +378,9 @@ class PhotoController extends Controller
 		return new PhotoResource(
 			photo: $photo,
 			album_id: $request->from_album?->id,
-			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo])
+			should_downgrade_size_variants: !Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $photo]),
+			album_row: $row_values->of([$photo->id], $request->from_album?->id)[$photo->id] ?? null,
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
 	}
 
@@ -383,7 +408,7 @@ class PhotoController extends Controller
 	 */
 	public function copy(CopyPhotosRequest $request, MoveOrDuplicate $duplicate): void
 	{
-		$duplicate->do($request->photos, $request->album, $request->album);
+		$duplicate->do($request->photos, $request->album, $request->album, $request->copy_source);
 	}
 
 	/**

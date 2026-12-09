@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented, in review: PR #5074 (ADR-128-01) |
+| Status | Implemented (#5074; ADR-128-01) |
 | Last updated | 2026-12-06 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |

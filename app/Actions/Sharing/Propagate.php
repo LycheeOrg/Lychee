@@ -70,6 +70,8 @@ final class Propagate
 					APC::GRANTS_EDIT => $permission->grants_edit,
 					APC::GRANTS_DELETE => $permission->grants_delete,
 					APC::GRANTS_MOVE => $permission->grants_move,
+					APC::GRANTS_HIGHLIGHT => $permission->grants_highlight,
+					APC::GRANTS_CULL => $permission->grants_cull,
 				]);
 				$perm->save();
 			});
@@ -154,6 +156,8 @@ final class Propagate
 						APC::GRANTS_EDIT => $permission->grants_edit,
 						APC::GRANTS_DELETE => $permission->grants_delete,
 						APC::GRANTS_MOVE => $permission->grants_move,
+						APC::GRANTS_HIGHLIGHT => $permission->grants_highlight,
+						APC::GRANTS_CULL => $permission->grants_cull,
 					]
 				)->all()
 			)

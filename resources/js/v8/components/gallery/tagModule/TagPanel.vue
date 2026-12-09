@@ -44,7 +44,7 @@
 import AlbumThumbPanel from "@/v8/components/gallery/albumModule/AlbumThumbPanel.vue";
 import PhotoThumbPanel from "@/v8/components/gallery/albumModule/PhotoThumbPanel.vue";
 import { useSelection } from "@/composables/selections/selections";
-import { useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
 import PhotoService from "@/services/photo-service";
 import AlbumService from "@/services/album-service";
 import ModerationService from "@/services/moderation-service";
@@ -59,7 +59,6 @@ import { useTagStore } from "@/stores/TagState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
 import { computed, ref } from "vue";
-import { trans } from "laravel-vue-i18n";
 import type { ContextMenuItem } from "@nuxt/ui";
 
 const router = useRouter();
@@ -88,16 +87,7 @@ function photoClick(photoId: string, _e: MouseEvent) {
 }
 
 const photoCallbacks = {
-	star: () => {
-		PhotoService.highlight(selectedPhotosIds.value, true);
-		AlbumService.clearCache();
-		emits("refresh");
-	},
-	unstar: () => {
-		PhotoService.highlight(selectedPhotosIds.value, false);
-		AlbumService.clearCache();
-		emits("refresh");
-	},
+	// No highlight outside a regular album (Feature 129, FR-129-09).
 	setAsCover: () => {},
 	setAsHeader: () => {},
 	toggleTag: toggleTag,
@@ -159,19 +149,5 @@ function contextMenuPhotoOpen(photoId: string, _e: MouseEvent): void {
 	}
 }
 
-const menuSections = computed<ContextMenuItem[][]>(() => {
-	const sections: ContextMenuItem[][] = [[]];
-	for (const entry of Menu.value) {
-		if (entry.is_divider) {
-			sections.push([]);
-			continue;
-		}
-		sections[sections.length - 1].push({
-			label: trans(entry.label ?? ""),
-			icon: entry.icon,
-			onSelect: entry.callback,
-		});
-	}
-	return sections.filter((s) => s.length > 0);
-});
+const menuSections = computed<ContextMenuItem[][]>(() => toMenuSections(Menu.value));
 </script>

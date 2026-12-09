@@ -12,6 +12,7 @@ import PhotoThumbPanelControl from "@/v8/components/gallery/albumModule/PhotoThu
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { usePhotosStore } from "@/stores/PhotosState";
+import { CullStatus } from "@/utils/cullStatus";
 
 /**
  * Every control of the photo panel toolbar (tag filter, highlight filter,
@@ -26,7 +27,7 @@ function setup() {
 	useLycheeStateStore().is_se_enabled = true;
 	useAlbumStore().modelAlbum = {
 		id: "a1",
-		rights: { can_edit: true },
+		rights: { can_edit: true, can_see_highlight: true },
 	} as unknown as App.Http.Resources.Models.HeadAlbumResource;
 	usePhotosStore().photos = [{ rating: { rating_user: 4 } }] as App.Http.Resources.Models.PhotoResource[];
 }
@@ -101,5 +102,91 @@ describe("PhotoThumbPanelControl tooltips", () => {
 		expect(tooltipsOf(wrapper, "mini:masonry")).toEqual(["gallery.layout.masonry"]);
 		expect(tooltipsOf(wrapper, "mini:grid")).toEqual(["gallery.layout.grid"]);
 		expect(tooltipsOf(wrapper, "mini:list")).toEqual(["gallery.layout.list"]);
+	});
+});
+
+describe("PhotoThumbPanelControl highlighted filter (Feature 129, Q-129-37)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("follows can_see_highlight, not the edit or highlight right", () => {
+		setup();
+		useAlbumStore().modelAlbum = {
+			id: "a1",
+			rights: { can_edit: true, can_highlight: true, can_see_highlight: false },
+		} as unknown as App.Http.Resources.Models.HeadAlbumResource;
+		expect(mountControl().find('[data-icon="lucide:flag"]').exists()).toBe(false);
+	});
+});
+
+describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129-18)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	function withCulling(hidesRejected: boolean, isPro = true) {
+		setup();
+		useLycheeStateStore().is_pro_enabled = isPro;
+		usePhotosStore().setPhotos(
+			[
+				{ id: "p", rating: null, colour_label: "red", cull_status: CullStatus.PICKED },
+				{ id: "x", rating: null, colour_label: null, cull_status: CullStatus.REJECTED },
+			] as unknown as App.Http.Resources.Models.PhotoResource[],
+			false,
+			1,
+			hidesRejected,
+		);
+	}
+
+	it("offers the colour toggles and the cull choice to curators", async () => {
+		withCulling(false);
+		const wrapper = mountControl();
+
+		const colours = wrapper.find('[aria-label="gallery.filter.by_colour"]').findAll("button");
+		expect(colours.map((b) => b.attributes("aria-label"))).toEqual([
+			"gallery.filter.colour_red",
+			"gallery.filter.colour_yellow",
+			"gallery.filter.colour_green",
+			"gallery.filter.colour_blue",
+			"gallery.filter.no_label",
+		]);
+		expect(tooltipsOf(wrapper, "lucide:check")).toEqual(["gallery.filter.picked"]);
+		expect(tooltipsOf(wrapper, "lucide:x")).toEqual(["gallery.filter.rejected"]);
+		expect(tooltipsOf(wrapper, "lucide:minus")).toEqual(["gallery.filter.unflagged"]);
+
+		await colours[0].trigger("click");
+		expect(usePhotosStore().colourFilter).toEqual(["red"]);
+		expect(wrapper.find('[aria-label="gallery.filter.colour_red"]').attributes("aria-pressed")).toBe("true");
+	});
+
+	it("offers them without Pro too (Q-129-28)", () => {
+		withCulling(false, false);
+		const wrapper = mountControl();
+		expect(wrapper.find('[aria-label="gallery.filter.by_colour"]').exists()).toBe(true);
+		expect(wrapper.find('[aria-label="gallery.filter.by_cull"]').exists()).toBe(true);
+	});
+
+	it("hides them when no photo carries a value", () => {
+		setup();
+		expect(mountControl().find('[aria-label="gallery.filter.by_cull"]').exists()).toBe(false);
+	});
+
+	it("shows the eye toggle only where rejects are hidden from everyone, on every edition", async () => {
+		withCulling(false);
+		expect(mountControl().find('[aria-label="gallery.filter.show_rejected"]').exists()).toBe(false);
+
+		setActivePinia(createPinia());
+		withCulling(true, false);
+		expect(mountControl().find('[aria-label="gallery.filter.show_rejected"]').exists()).toBe(true);
+
+		setActivePinia(createPinia());
+		withCulling(true);
+		const wrapper = mountControl();
+		const eye = wrapper.find('[aria-label="gallery.filter.show_rejected"]');
+		expect(eye.attributes("data-icon")).toBe("lucide:eye-off");
+
+		await eye.trigger("click");
+		expect(usePhotosStore().showRejected).toBe(true);
 	});
 });

@@ -14,6 +14,7 @@ use App\Http\Resources\V3\PhotoBucketResource;
 use App\Models\Album;
 use App\Models\User;
 use App\Services\BucketScheme;
+use App\Services\RejectedPhotosScope;
 use App\SmartAlbums\BaseSmartAlbum;
 use App\SmartAlbums\TimelineAlbum;
 use Illuminate\Database\Query\Builder;
@@ -27,6 +28,11 @@ use Illuminate\Support\Facades\DB;
 class QueryPhotoBuckets
 {
 	use ResolvesPhotoSource;
+
+	public function __construct(
+		private readonly RejectedPhotosScope $rejected_photo_scope,
+	) {
+	}
 
 	public function do(AbstractAlbum $album, ?User $user): PhotoBucketResource
 	{
@@ -88,6 +94,8 @@ class QueryPhotoBuckets
 	private function storedKeyQuery(Album $album, ?User $user): Builder
 	{
 		$query = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $album->id);
+		// Feature 129, FR-129-18: rejects hidden from this viewer.
+		$this->rejected_photo_scope->apply($query, $user);
 
 		if ($user?->may_administrate !== true) {
 			$query->whereNotIn(PA::PHOTO_ID, function (Builder $unvalidated) use ($user): void {

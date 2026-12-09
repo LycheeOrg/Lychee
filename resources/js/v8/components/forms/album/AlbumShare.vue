@@ -14,7 +14,12 @@
 						<UTooltip :text="$t('sharing.grants.download')"><UIcon name="lucide:cloud-download" /></UTooltip>
 						<UTooltip :text="$t('sharing.grants.upload')"><UIcon name="lucide:upload" /></UTooltip>
 						<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
+						<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
 						<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
+						<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
+						<UTooltip v-if="lycheeStore.is_pro_enabled && lycheeStore.is_culling_enabled" :text="$t('sharing.grants.cull')"
+							><UIcon name="lucide:check-check"
+						/></UTooltip>
 						<UTooltip :text="$t('dialogs.button.delete')"><UIcon name="lucide:user-minus" /></UTooltip>
 					</div>
 				</div>
@@ -74,6 +79,10 @@ import AlbumCreateShareDialog from "./AlbumCreateShareDialog.vue";
 import ConfirmSharingDialog from "./ConfirmSharingDialog.vue";
 import { type UserOrGroupId } from "@/stores/UsersAndGroupsState";
 import { useAlbumStore } from "@/stores/AlbumState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
+
+// Feature 129 (FR-129-07): the Cull column is Pro only.
+const lycheeStore = useLycheeStateStore();
 
 defineProps<{
 	legendIcon: string;

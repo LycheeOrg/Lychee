@@ -9,19 +9,25 @@
 namespace App\Actions\Photo\StructOfArrays;
 
 use App\Assets\DbBool;
+use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
+use App\Enum\ColourLabel;
+use App\Enum\CullStatus;
 use App\Enum\PhotoThumbInfoType;
 use App\Enum\VisibilityType;
 use App\Http\Resources\V3\PhotoRatioResource;
+use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use App\Repositories\ConfigManager;
 use App\Services\BucketScheme;
 use App\Services\Image\FileExtensionService;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -81,7 +87,8 @@ class QueryPhotoRatios
 			'photos.title_base',
 			'photos.mime_type',
 			'photos.owner_id',
-			'photos.is_highlighted',
+			// Feature 129, FR-129-01: a regular album's listing reads its own row.
+			$album instanceof Album ? PA::IS_HIGHLIGHTED . ' as is_highlighted' : 'photos.is_highlighted',
 			'photos.is_validated',
 			'photos.taken_at',
 			'photos.created_at',
@@ -113,6 +120,13 @@ class QueryPhotoRatios
 			$select[] = 'tag_agg.tag_names';
 		}
 
+		// Feature 129, FR-129-08, FR-129-15: the album rows' culling values, for curators on Pro.
+		$culling_on = $album instanceof Album && Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]);
+		if ($culling_on) {
+			$select[] = PA::CULL_STATUS . ' as cull_status';
+			$select[] = PA::COLOUR_LABEL . ' as colour_label';
+		}
+
 		$this->orderByBucket($query, $album, $scheme, $sorting);
 
 		if ($limit !== null) {
@@ -124,7 +138,7 @@ class QueryPhotoRatios
 		// The live flag follows the live video: full-photo access only (Feature 121, FR-121-02).
 		$live_ids = $this->resolve_photo_grants->liveVideoIds($rows, $user);
 
-		return $this->buildResource($rows, $live_ids, $can_read_ratings, $user !== null, $thumb_infos_on, $tags_on, $blank_titles, $scheme);
+		return $this->buildResource($rows, $live_ids, $can_read_ratings, $user !== null, $thumb_infos_on, $tags_on, $blank_titles, $scheme, $culling_on);
 	}
 
 	/**
@@ -186,6 +200,7 @@ class QueryPhotoRatios
 		bool $tags_on,
 		bool $blank_titles,
 		BucketScheme $scheme,
+		bool $culling_on = false,
 	): PhotoRatioResource {
 		$ids = [];
 		$titles = [];
@@ -206,6 +221,8 @@ class QueryPhotoRatios
 		$rating_users = [];
 		$thumb_infos = [];
 		$tags = [];
+		$cull_statuses = [];
+		$colour_labels = [];
 
 		foreach ($rows as $row) {
 			$mime_type = $row->mime_type ?? '';
@@ -244,6 +261,11 @@ class QueryPhotoRatios
 				$tag_names = $row->tag_names ?? '';
 				$tags[] = $tag_names === '' ? [] : explode(',', $tag_names);
 			}
+
+			if ($culling_on) {
+				$cull_statuses[] = CullStatus::from(intval($row->cull_status));
+				$colour_labels[] = ColourLabel::tryFrom($row->colour_label ?? '');
+			}
 		}
 
 		return new PhotoRatioResource(
@@ -266,6 +288,8 @@ class QueryPhotoRatios
 			rating_users: ($can_read_ratings && $is_authenticated) ? $rating_users : Optional::create(),
 			thumb_infos: $thumb_infos_on ? $thumb_infos : Optional::create(),
 			tags: $tags_on ? $tags : Optional::create(),
+			cull_statuses: $culling_on ? $cull_statuses : Optional::create(),
+			colour_labels: $culling_on ? $colour_labels : Optional::create(),
 		);
 	}
 }

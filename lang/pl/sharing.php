@@ -39,6 +39,8 @@ return [
         'upload' => 'Zapewnia dodawanie zdjęć',
         'edit' => 'Zapewnia edycje',
         'move' => 'Pozwala przenosić, kopiować i scalać',
+        'highlight' => 'Zapewnia wyróżnianie',
+        'cull' => 'Zapewnia wybieranie, odrzucanie i etykiety kolorowe',
         'delete' => 'Zapewnia usuwanie',
     ],
 ];

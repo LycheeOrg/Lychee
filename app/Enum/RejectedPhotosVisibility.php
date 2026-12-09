@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+namespace App\Enum;
+
+/**
+ * Who rejected photos are hidden from in an album (Feature 129, FR-129-18,
+ * ADR-129-03). Instance config `rejected_photos_visibility`, the same for
+ * every album (Q-129-22).
+ */
+enum RejectedPhotosVisibility: string
+{
+	case SHOWN = 'shown';
+	case HIDDEN_FROM_VISITORS = 'hidden_from_visitors';
+	case HIDDEN_FROM_EVERYONE = 'hidden_from_everyone';
+}

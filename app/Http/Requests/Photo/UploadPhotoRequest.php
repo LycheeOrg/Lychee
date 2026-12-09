@@ -12,6 +12,7 @@ use App\Contracts\Http\Requests\HasAbstractAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
+use App\Enum\SmartAlbumType;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
 use App\Http\Resources\Editable\UploadMetaResource;
@@ -26,6 +27,7 @@ use App\Rules\TitleRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 {
@@ -108,6 +110,10 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 	 */
 	protected function processValidatedValues(array $values, array $files): void
 	{
+		// Feature 129, FR-129-09: the Highlighted smart album is no upload target.
+		if ($values[RequestAttribute::ALBUM_ID_ATTRIBUTE] === SmartAlbumType::HIGHLIGHTED->value) {
+			throw ValidationException::withMessages([RequestAttribute::ALBUM_ID_ATTRIBUTE => 'Photos cannot be uploaded into the highlighted album.']);
+		}
 		$this->album = $this->album_factory->findNullalbleAbstractAlbumOrFail($values[RequestAttribute::ALBUM_ID_ATTRIBUTE], false);
 		// Convert the File Last Modified to seconds instead of milliseconds
 		$val = $values[RequestAttribute::FILE_LAST_MODIFIED_TIME] ?? null;

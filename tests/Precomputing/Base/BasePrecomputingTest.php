@@ -9,6 +9,7 @@
 namespace Tests\Precomputing\Base;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiTest;
 use Tests\Traits\RequiresEmptyAlbums;
 use Tests\Traits\RequiresEmptyColourPalettes;
@@ -48,5 +49,14 @@ abstract class BasePrecomputingTest extends BaseApiTest
 		parent::setUp();
 		// This admin user is super important, As without it we cannot compute max access right.
 		$this->admin = User::factory()->may_administrate()->create();
+	}
+
+	/**
+	 * Feature 129: highlights live on album rows. Fixtures that set the photo's
+	 * `is_highlighted` and attach it to albums call this to highlight those rows.
+	 */
+	protected function syncHighlightRows(): void
+	{
+		DB::table('photo_album')->update(['is_highlighted' => DB::raw('(SELECT p.is_highlighted FROM photos p WHERE p.id = photo_album.photo_id)')]);
 	}
 }

@@ -13,6 +13,8 @@
 					<UTooltip :text="$t('sharing.grants.edit')"><UIcon name="lucide:file-edit" /></UTooltip>
 					<UTooltip :text="$t('sharing.grants.move')"><UIcon name="lucide:folder" /></UTooltip>
 					<UTooltip :text="$t('sharing.grants.delete')"><UIcon name="lucide:trash" /></UTooltip>
+					<UTooltip :text="$t('sharing.grants.highlight')"><UIcon name="lucide:flag" /></UTooltip>
+					<UTooltip v-if="isCullOffered" :text="$t('sharing.grants.cull')"><UIcon name="lucide:check-check" /></UTooltip>
 				</div>
 			</div>
 			<div class="flex text-highlighted w-full">
@@ -34,6 +36,8 @@
 					<UCheckbox v-model="grantsEdit" :disabled="lockEdit(grantsEdit)" />
 					<UCheckbox v-model="grantsMove" :disabled="lockEdit(grantsMove)" />
 					<UCheckbox v-model="grantsDelete" :disabled="lockEdit(grantsDelete)" />
+					<UCheckbox v-model="highlightShown" :disabled="isHighlightLocked" />
+					<UCheckbox v-if="isCullOffered" v-model="cullShown" :disabled="isCullLocked" />
 				</div>
 			</div>
 		</template>
@@ -59,6 +63,7 @@
 <script setup lang="ts">
 import { useHeldGrants } from "@/composables/useHeldGrants";
 import SharingService from "@/services/sharing-service";
+import { useHighlightCullGrants } from "@/v8/composables/sharing/highlightCullGrants";
 import { trans } from "laravel-vue-i18n";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { ref } from "vue";
@@ -91,6 +96,8 @@ const grantsEdit = ref(false);
 const grantsMove = ref(false);
 const grantsDelete = ref(false);
 const grantsReadAccess = ref(true);
+const highlightCull = useHighlightCullGrants(grantsEdit);
+const { highlightShown, cullShown, isHighlightLocked, isCullLocked, isCullOffered } = highlightCull;
 
 function selectUser(target: UserOrGroup) {
 	newShareUser.value = target;
@@ -104,6 +111,7 @@ function reset() {
 	grantsEdit.value = false;
 	grantsMove.value = false;
 	grantsDelete.value = false;
+	highlightCull.reset();
 }
 
 function create() {
@@ -120,6 +128,7 @@ function create() {
 		grants_edit: grantsEdit.value,
 		grants_move: grantsMove.value,
 		grants_delete: grantsDelete.value,
+		...highlightCull.payload(),
 	};
 
 	if (newShareUser.value.type === "group") {

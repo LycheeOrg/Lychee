@@ -8,6 +8,9 @@
 
 namespace App\Http\Resources\Models;
 
+use App\DTO\PhotoAlbumRow;
+use App\Enum\ColourLabel;
+use App\Enum\CullStatus;
 use App\Enum\LicenseType;
 use App\Http\Resources\Models\Utils\PreComputedPhotoData;
 use App\Http\Resources\Models\Utils\PreformattedPhotoData;
@@ -61,15 +64,28 @@ class PhotoResource extends Data
 	public int $face_count;
 	public bool $is_validated;
 	public int|Optional $owner_id;
+	// Feature 129, FR-129-08: the album row's values for curators, null otherwise.
+	public ?CullStatus $cull_status;
+	public ?ColourLabel $colour_label;
 
-	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false)
+	/**
+	 * @param PhotoAlbumRow|null $album_row     the photo's row in the regular album `$album_id`, read by
+	 *                                          the producer (`AlbumRowValues::of()`, Feature 129, Q-129-30)
+	 * @param bool               $shows_culling the viewer receives that album's culling values
+	 *                                          (`AlbumPolicy::CAN_SEE_CULLING`), decided by the producer
+	 *                                          (Q-129-29); off by default
+	 */
+	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false, ?PhotoAlbumRow $album_row = null, bool $shows_culling = false)
 	{
 		$this->id = $photo->id;
 		$this->album_id = $album_id;
 		$this->checksum = $photo->checksum;
 		$this->created_at = $photo->created_at->toIso8601String();
 		$this->description = $photo->description ?? '';
-		$this->is_highlighted = $photo->is_highlighted;
+		// Feature 129, FR-129-01/09: the album row's highlight, else the derived value.
+		$this->is_highlighted = $album_row->is_highlighted ?? $photo->is_highlighted;
+		$this->cull_status = $shows_culling ? $album_row?->cull_status : null;
+		$this->colour_label = $shows_culling ? $album_row?->colour_label : null;
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
 		$this->live_photo_checksum = $photo->live_photo_checksum;

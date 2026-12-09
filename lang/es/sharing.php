@@ -39,6 +39,8 @@ return [
         'upload' => 'Subir permisos',
         'edit' => 'Editar permisos',
         'move' => 'Permite mover, copiar y fusionar',
+        'highlight' => 'Permite marcar',
+        'cull' => 'Permite seleccionar, rechazar y etiquetar por color',
         'delete' => 'Eliminar permisos',
     ],
 ];

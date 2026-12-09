@@ -153,6 +153,7 @@
 	</UMain>
 </template>
 <script setup lang="ts">
+import { useCulling } from "@/v8/composables/photo/culling";
 import { computed, ref, ComponentPublicInstance, provide } from "vue";
 import { MOTION_URL_LOADER } from "@/v8/composables/photo/motionUrlLoader";
 import AlbumThumbPanelVirtual from "@/v8/components/gallery/albumModule/Virtualized/AlbumThumbPanelVirtual.vue";
@@ -170,7 +171,7 @@ import { hourlyLensLabels } from "@/v8/utils/railTicks";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import { useSelection } from "@/composables/selections/selections";
-import { useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
 import PhotoService from "@/services/photo-service";
 import AlbumService from "@/services/album-service";
 import FaceDetectionService from "@/services/face-detection-service";
@@ -375,9 +376,12 @@ function toggleDownloadAlbumFromSelection() {
 	is_download_album_visible.value = true;
 }
 
+const { setCullStatus, setColourLabel } = useCulling();
 const photoCallbacks = {
+	setCullStatus: (status: App.Enum.CullStatus) => setCullStatus(selectedPhotosIds.value, status),
+	setColourLabel: (label: App.Enum.ColourLabel | null) => setColourLabel(selectedPhotosIds.value, label),
 	star: () => {
-		PhotoService.highlight(selectedPhotosIds.value, true);
+		PhotoService.highlight(albumStore.album!.id, selectedPhotosIds.value, true);
 		// Update the photos in the store immediately to reflect the change
 		selectedPhotosIds.value.forEach((photoId) => {
 			const photo = photosStore.photos.find((p) => p.id === photoId);
@@ -388,7 +392,7 @@ const photoCallbacks = {
 		AlbumService.clearCache(albumStore.album?.id);
 	},
 	unstar: () => {
-		PhotoService.highlight(selectedPhotosIds.value, false);
+		PhotoService.highlight(albumStore.album!.id, selectedPhotosIds.value, false);
 		// Update the photos in the store immediately to reflect the change
 		selectedPhotosIds.value.forEach((photoId) => {
 			const photo = photosStore.photos.find((p) => p.id === photoId);
@@ -664,19 +668,5 @@ function contextMenuAlbumOpen(_e: MouseEvent, albumId: string): void {
 	}
 }
 
-const menuSections = computed<ContextMenuItem[][]>(() => {
-	const sections: ContextMenuItem[][] = [[]];
-	for (const entry of Menu.value) {
-		if (entry.is_divider) {
-			sections.push([]);
-			continue;
-		}
-		sections[sections.length - 1].push({
-			label: trans(entry.label ?? ""),
-			icon: entry.icon,
-			onSelect: entry.callback,
-		});
-	}
-	return sections.filter((s) => s.length > 0);
-});
+const menuSections = computed<ContextMenuItem[][]>(() => toMenuSections(Menu.value));
 </script>

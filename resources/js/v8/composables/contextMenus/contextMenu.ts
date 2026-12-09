@@ -5,6 +5,10 @@ import { useUserStore } from "@/stores/UserState";
 import { computed, Ref, ref } from "vue";
 import { useRouter } from "vue-router";
 import { albumHref, openInNewTab } from "@/composables/album/openAlbumInNewTab";
+import { COLOUR_LABELS, COLOUR_LABEL_TEXT } from "@/v8/composables/photo/culling";
+import { CullStatus } from "@/utils/cullStatus";
+import { trans } from "laravel-vue-i18n";
+import type { ContextMenuItem } from "@nuxt/ui";
 
 export type Selectors = {
 	config?: Ref<App.Http.Resources.GalleryConfigs.AlbumConfig | undefined>;
@@ -26,8 +30,12 @@ export type Selectors = {
 };
 
 export type PhotoCallbacks = {
-	star: () => void;
-	unstar: () => void;
+	/** Only where the view is a regular album (Feature 129, FR-129-09). */
+	star?: () => void;
+	unstar?: () => void;
+	/** Pick/reject and colour labels of the selection (Feature 129, FR-129-12); only in a regular album. */
+	setCullStatus?: (cull_status: App.Enum.CullStatus) => void;
+	setColourLabel?: (colour_label: App.Enum.ColourLabel | null) => void;
 	setAsCover: () => void;
 	setAsHeader: () => void;
 	toggleTag: () => void;
@@ -54,13 +62,81 @@ export type AlbumCallbacks = {
 	toggleScanFaces: () => void;
 };
 
-type MenuItem = {
+export type MenuItem = {
 	is_divider?: boolean;
 	label?: string;
 	icon?: string;
+	/** Classes of the leading icon (Feature 129: the colour dots, UI-129-11). */
+	iconClass?: string;
 	access?: boolean;
 	callback?: () => void;
+	/** A submenu (Feature 129, UI-129-11). */
+	children?: MenuItem[];
 };
+
+/** The menu as Nuxt UI context-menu sections: dividers split sections, `children` become submenus. */
+export function toMenuSections(menu: MenuItem[]): ContextMenuItem[][] {
+	const sections: ContextMenuItem[][] = [[]];
+	for (const entry of menu) {
+		if (entry.is_divider) {
+			sections.push([]);
+			continue;
+		}
+		sections[sections.length - 1].push(toContextMenuItem(entry));
+	}
+	return sections.filter((s) => s.length > 0);
+}
+
+function toContextMenuItem(entry: MenuItem): ContextMenuItem {
+	return {
+		label: trans(entry.label ?? ""),
+		icon: entry.icon,
+		onSelect: entry.callback,
+		...(entry.iconClass !== undefined ? { ui: { itemLeadingIcon: entry.iconClass } } : {}),
+		...(entry.children !== undefined ? { children: entry.children.map(toContextMenuItem) } : {}),
+	};
+}
+
+/**
+ * Feature 129, FR-129-12, UI-129-11: two submenus, Pick / Reject (Pick,
+ * Reject, Clear) and Colour label (the four colours, each behind a filled dot
+ * of its colour, then Clear), on Pro, where the view wires them and the album
+ * grants the cull right.
+ */
+function cullingItems(photoCallbacks: PhotoCallbacks, canCull: boolean): MenuItem[] {
+	const access = canCull && photoCallbacks.setCullStatus !== undefined && photoCallbacks.setColourLabel !== undefined;
+	return [
+		{
+			label: "gallery.menus.cull",
+			icon: "lucide:list-checks",
+			access,
+			children: [
+				{ label: "gallery.menus.pick", icon: "lucide:check", callback: () => photoCallbacks.setCullStatus?.(CullStatus.PICKED) },
+				{ label: "gallery.menus.reject", icon: "lucide:x", callback: () => photoCallbacks.setCullStatus?.(CullStatus.REJECTED) },
+				{
+					label: "gallery.menus.clear_cull",
+					icon: "lucide:circle-off",
+					callback: () => photoCallbacks.setCullStatus?.(CullStatus.UNFLAGGED),
+				},
+			],
+		},
+		{
+			label: "gallery.menus.colour_label",
+			icon: "lucide:palette",
+			access,
+			children: [
+				...COLOUR_LABELS.map((colour) => ({
+					label: `gallery.filter.colour_${colour}`,
+					icon: "lucide:circle",
+					// lucide draws a <circle>, which FILL_OVERRIDE_CLASS (<path>) does not reach.
+					iconClass: `${COLOUR_LABEL_TEXT[colour]} [&>circle]:fill-current`,
+					callback: () => photoCallbacks.setColourLabel?.(colour),
+				})),
+				{ label: "gallery.menus.clear_label", icon: "lucide:circle-dashed", callback: () => photoCallbacks.setColourLabel?.(null) },
+			],
+		},
+	];
+}
 
 /** Whether at least one entry survives the `access` filter: gates the divider that precedes a group. */
 function hasAccessibleItem(items: MenuItem[]): boolean {
@@ -133,17 +209,19 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 			menuItems.push({
 				label: "gallery.menus.unhighlight",
 				icon: "lucide:flag",
-				callback: photoCallbacks.unstar,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.unstar ?? (() => {}),
+				access: photoCallbacks.unstar !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		} else {
 			menuItems.push({
 				label: "gallery.menus.highlight",
 				icon: "lucide:flag",
-				callback: photoCallbacks.star,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.star ?? (() => {}),
+				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
+
+		menuItems.push(...cullingItems(photoCallbacks, useLycheeStateStore().is_pro_enabled && (selectors.album?.value?.rights.can_cull ?? false)));
 
 		if (
 			selectors.album !== undefined &&
@@ -265,17 +343,19 @@ export function useContextMenu(selectors: Selectors, photoCallbacks: PhotoCallba
 			menuItems.push({
 				label: "gallery.menus.unhighlight_all",
 				icon: "lucide:flag",
-				callback: photoCallbacks.unstar,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.unstar ?? (() => {}),
+				access: photoCallbacks.unstar !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		} else {
 			menuItems.push({
 				label: "gallery.menus.highlight_all",
 				icon: "lucide:flag",
-				callback: photoCallbacks.star,
-				access: rights.value?.root_album?.can_highlight ?? false,
+				callback: photoCallbacks.star ?? (() => {}),
+				access: photoCallbacks.star !== undefined && (selectors.album?.value?.rights.can_highlight ?? false),
 			});
 		}
+
+		menuItems.push(...cullingItems(photoCallbacks, useLycheeStateStore().is_pro_enabled && (selectors.album?.value?.rights.can_cull ?? false)));
 
 		menuItems.push(
 			{

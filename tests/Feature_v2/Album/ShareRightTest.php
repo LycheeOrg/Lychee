@@ -57,6 +57,8 @@ class ShareRightTest extends BaseApiWithDataTest
 	private function sharePayload(string $album_id, int $user_id): array
 	{
 		return [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$user_id],
 			'group_ids' => [],
 			'album_ids' => [$album_id],
@@ -72,6 +74,8 @@ class ShareRightTest extends BaseApiWithDataTest
 	private function protectionPayload(string $album_id): array
 	{
 		return [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $album_id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -95,6 +99,8 @@ class ShareRightTest extends BaseApiWithDataTest
 
 		$perm = AccessPermission::query()->where('base_album_id', '=', $this->sharer_album->id)->where('user_id', '=', $this->userMayUpload2->id)->firstOrFail();
 		$response = $this->actingAs($this->sharer)->patchJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $perm->id,
 			'grants_edit' => false,
 			'grants_delete' => false,
@@ -178,6 +184,8 @@ class ShareRightTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 
 		$response = $this->actingAs($uploader)->patchJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $this->perm1->id,
 			'grants_edit' => false,
 			'grants_delete' => false,

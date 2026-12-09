@@ -15,7 +15,7 @@
 	<!-- Star Rating Filter (visible only when rated photos exist) -->
 	<div
 		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8"
-		v-if="lycheeStore.is_se_enabled && (albumsStore.rootRights?.can_highlight || albumStore.album?.rights?.can_edit)"
+		v-if="lycheeStore.is_se_enabled && albumStore.album?.rights?.can_see_highlight"
 	>
 		<UTooltip :text="$t('gallery.album.show_highlighted')">
 			<UButton
@@ -47,6 +47,58 @@
 			>
 				<UIcon name="lucide:star" :class="starIconClass(star)" />
 			</button>
+		</UTooltip>
+	</div>
+	<!-- Feature 129 (FR-129-11): colour group, OR'ed -->
+	<div
+		v-if="isCullingFilterShown"
+		role="group"
+		:aria-label="$t('gallery.filter.by_colour')"
+		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8"
+	>
+		<UTooltip v-for="colour in COLOUR_FILTERS" :key="colour" :text="$t(COLOUR_FILTER_LABEL[colour])">
+			<button
+				type="button"
+				:aria-label="$t(COLOUR_FILTER_LABEL[colour])"
+				:aria-pressed="photosStore.colourFilter.includes(colour)"
+				class="p-1 cursor-pointer rounded outline-primary/25 focus-visible:outline-3"
+				@click="photosStore.toggleColourFilter(colour)"
+			>
+				<span class="block size-3 rounded-full" :class="colourDotClass(colour)" />
+			</button>
+		</UTooltip>
+	</div>
+	<!-- Feature 129 (FR-129-11): one cull choice -->
+	<div
+		v-if="isCullingFilterShown"
+		role="group"
+		:aria-label="$t('gallery.filter.by_cull')"
+		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-accented h-8"
+	>
+		<UTooltip v-for="choice in CULL_CHOICES" :key="choice.value" :text="$t(choice.label)">
+			<UButton
+				:icon="choice.icon"
+				color="neutral"
+				:variant="photosStore.cullFilter === choice.value ? 'soft' : 'ghost'"
+				class="hover:text-default"
+				:aria-label="$t(choice.label)"
+				:aria-pressed="photosStore.cullFilter === choice.value"
+				@click="photosStore.setCullFilter(photosStore.cullFilter === choice.value ? null : choice.value)"
+			/>
+		</UTooltip>
+	</div>
+	<!-- Feature 129 (FR-129-18, UI-129-07): show rejected, off on every album load -->
+	<div v-if="isShowRejectedShown" class="inline-flex items-center pr-2 mr-2 border-r border-accented h-8">
+		<UTooltip :text="$t('gallery.filter.show_rejected')">
+			<UButton
+				:icon="photosStore.showRejected ? 'lucide:eye' : 'lucide:eye-off'"
+				color="neutral"
+				:variant="photosStore.showRejected ? 'soft' : 'ghost'"
+				class="hover:text-default"
+				:aria-label="$t('gallery.filter.show_rejected')"
+				:aria-pressed="photosStore.showRejected"
+				@click="photosStore.setShowRejected(!photosStore.showRejected)"
+			/>
 		</UTooltip>
 	</div>
 	<!-- Layout buttons -->
@@ -83,10 +135,12 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { useLayoutStore } from "@/stores/LayoutState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
-import { usePhotosStore, type PhotoRatingFilter } from "@/stores/PhotosState";
+import { usePhotosStore, type ColourFilter, type CullFilter, type PhotoRatingFilter } from "@/stores/PhotosState";
+import { CullStatus } from "@/utils/cullStatus";
 import { storeToRefs } from "pinia";
-import { ref, type Ref } from "vue";
+import { computed, ref, type Ref } from "vue";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
+import { COLOUR_LABEL_BG, COLOUR_LABELS } from "@/v8/composables/photo/culling";
 
 const layoutStore = useLayoutStore();
 const photosStore = usePhotosStore();
@@ -96,6 +150,31 @@ const albumStore = useAlbumStore();
 const { layout } = storeToRefs(layoutStore);
 const modalStore = useTogglablesStateStore();
 const starButtons: Ref<HTMLButtonElement[]> = ref([]);
+
+const COLOUR_FILTERS: ColourFilter[] = [...COLOUR_LABELS, "none"];
+const COLOUR_FILTER_LABEL: Record<ColourFilter, string> = {
+	red: "gallery.filter.colour_red",
+	yellow: "gallery.filter.colour_yellow",
+	green: "gallery.filter.colour_green",
+	blue: "gallery.filter.colour_blue",
+	none: "gallery.filter.no_label",
+};
+const CULL_CHOICES: { value: CullFilter; icon: string; label: string }[] = [
+	{ value: CullStatus.PICKED, icon: "lucide:check", label: "gallery.filter.picked" },
+	{ value: CullStatus.REJECTED, icon: "lucide:x", label: "gallery.filter.rejected" },
+	{ value: CullStatus.UNFLAGGED, icon: "lucide:minus", label: "gallery.filter.unflagged" },
+];
+
+/** Every edition (Q-129-28); the values reach curators only, so `hasCullingValues` also gates on FR-129-08. */
+const isCullingFilterShown = computed(() => photosStore.hasCullingValues);
+const isShowRejectedShown = computed(() => photosStore.hidesRejected && photosStore.hasRejectedPhotos);
+
+/** Filled dot for a colour, hollow ring for "no label"; a ring marks the active ones. */
+function colourDotClass(colour: ColourFilter): string {
+	const fill = colour === "none" ? "border border-neutral-400 dark:border-neutral-500" : COLOUR_LABEL_BG[colour];
+	const ring = photosStore.colourFilter.includes(colour) ? "ring-2 ring-offset-1 ring-offset-default ring-primary" : "opacity-70 hover:opacity-100";
+	return `${fill} ${ring}`;
+}
 
 /**
  * Handle star click - toggle filter on/off

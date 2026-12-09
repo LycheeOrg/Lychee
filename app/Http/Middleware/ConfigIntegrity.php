@@ -156,7 +156,6 @@ class ConfigIntegrity
 		'webshop_lycheeorg_disclaimer_enabled',
 		'webshop_auto_fulfill_enabled',
 		'webshop_manual_fulfill_enabled',
-		'photos_star_visibility',
 		'contact_form_custom_consent_text',
 		'contact_form_custom_privacy_url',
 		'contact_form_custom_submit_button_text',
@@ -172,6 +171,11 @@ class ConfigIntegrity
 		// Feature 130: sign in with a link sent by email
 		'magic_link_enabled',
 		'magic_link_lifetime',
+		// Feature 129: culling settings, Pro to change (Q-129-34), and the culling switch (Q-129-41)
+		'culling_enabled',
+		'culling_visibility',
+		'highlight_visibility',
+		'rejected_photos_visibility',
 	];
 
 	/**

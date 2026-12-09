@@ -14,6 +14,7 @@ use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
+use App\Services\RejectedPhotosScope;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -98,6 +99,9 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 				origin: $albums[0],
 				include_nsfw: $this->include_nsfw
 			);
+		// Feature 129, FR-129-18: rejects hidden from this viewer, each photo
+		// judged by the album it is reached through.
+		resolve(RejectedPhotosScope::class)->apply($this->getRelationQuery(), $user);
 
 		$sorting = $albums[0]->getEffectivePhotoSorting();
 		new SortingDecorator($this->getRelationQuery())

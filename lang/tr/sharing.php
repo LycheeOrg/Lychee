@@ -39,6 +39,8 @@ return [
         'upload' => 'Yükleme izni verir',
         'edit' => 'Düzenleme izni verir',
         'move' => 'Taşıma, kopyalama ve birleştirme izni verir',
+        'highlight' => 'Vurgulama izni verir',
+        'cull' => 'Seçme, reddetme ve renk etiketi izni verir',
         'delete' => 'Silme izni verir',
     ],
 ];

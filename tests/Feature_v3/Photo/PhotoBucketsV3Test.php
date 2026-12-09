@@ -731,13 +731,16 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 		Configs::set('managed_cache_enabled', '1');
 		Configs::set('managed_cache_albums_enabled', '1');
 
-		$photo = Photo::factory()->owned_by($this->userMayUpload1)->create();
+		// Feature 129: highlighting needs an album.
+		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create();
 
 		// Warm the cache while the photo is not yet highlighted.
 		$before = $this->actingAs($this->userMayUpload1)->getJsonV3('Albums/highlighted/Photos/buckets')->assertOk()->json('counts');
 		self::assertSame([], $before);
 
 		$this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', [
+			'album_id' => $album->id,
 			'photo_ids' => [$photo->id],
 			'is_highlighted' => true,
 		])->assertNoContent();

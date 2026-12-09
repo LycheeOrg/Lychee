@@ -40,7 +40,14 @@ const contextMenu = defineComponent({
 	},
 });
 const slot = { template: "<div><slot /></div>" };
-const modal = { template: '<div><slot name="content" /></div>' };
+/** The modal's content element, with the classes the panel gives it through `ui.content`. */
+const modal = defineComponent({
+	name: "ModalStub",
+	props: { ui: { type: Object, default: () => ({}) } },
+	setup(props, { slots }) {
+		return () => h("div", { "data-slot": "content", class: (props.ui as { content?: string }).content }, slots.content?.());
+	},
+});
 
 let wrapper: VueWrapper | undefined;
 
@@ -59,7 +66,7 @@ function setup(options: { canEdit?: boolean; is360?: boolean } = {}) {
 		id: "a1",
 		header_id: null,
 		cover_id: "p1",
-		rights: { can_edit: canEdit, can_download: true, can_move_content: canEdit },
+		rights: { can_edit: canEdit, can_highlight: canEdit, can_download: true, can_move_content: canEdit },
 	} as unknown as App.Http.Resources.Models.HeadAlbumResource;
 	const lycheeStore = useLycheeStateStore();
 	lycheeStore.can_rotate = true;
@@ -154,7 +161,8 @@ describe("PhotoPanel right-click menu", () => {
 	it("offers a visitor what the album lets them do", () => {
 		setup({ canEdit: false });
 		zoomControls();
-		globalRights.value = { root_album: { can_highlight: true } };
+		// Feature 129: the highlight right comes from the album (grants_highlight).
+		useAlbumStore().modelAlbum!.rights.can_highlight = true;
 		const panel = mountPanel();
 
 		expect(labels(panel)).toEqual([["gallery.menus.zoom"], ["gallery.menus.download"], ["gallery.menus.highlight"]]);
@@ -180,7 +188,7 @@ describe("PhotoPanel right-click menu", () => {
 	it("only zooms where the view wires no photo action", () => {
 		setup();
 		zoomControls();
-		globalRights.value = { root_album: { can_highlight: true } };
+		useAlbumStore().modelAlbum!.rights.can_highlight = true;
 
 		expect(labels(mountPanel({ noPhotoActions: true }))).toEqual([["gallery.menus.zoom"]]);
 	});
@@ -322,5 +330,46 @@ describe("PhotoPanel right-click menu", () => {
 		wrapper = undefined;
 
 		expect(useTogglablesStateStore().is_photo_context_menu_open).toBe(false);
+	});
+});
+
+describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+	});
+
+	it("frames the content with a soft inner shadow in the label's colour at 50 %, drawn above its children", () => {
+		setup();
+		usePhotoStore().photo!.colour_label = "green";
+		const classes = mountPanel().find('[data-slot="content"]').classes();
+
+		expect(classes).toEqual(
+			expect.arrayContaining([
+				"after:pointer-events-none",
+				"after:absolute",
+				"after:inset-0",
+				"after:z-50",
+				"after:shadow-[inset_0_0_24px_6px]",
+				"after:shadow-green-500/50",
+			]),
+		);
+		expect(classes).not.toContain("border-4");
+	});
+
+	it("has no frame without a label", () => {
+		setup();
+
+		expect(
+			mountPanel()
+				.find('[data-slot="content"]')
+				.classes()
+				.filter((c) => c.startsWith("after:")),
+		).toEqual([]);
 	});
 });

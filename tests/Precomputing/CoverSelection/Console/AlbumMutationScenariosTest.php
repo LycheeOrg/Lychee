@@ -46,6 +46,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$photo->albums()->attach($album->id);
 
 		// Trigger recomputation (in real app, event listener does this)
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -71,6 +72,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		]);
 		$photo->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -82,6 +84,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		// Delete photo
 		$photo->albums()->detach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -107,6 +110,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		]);
 		$photo1->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -122,6 +126,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		]);
 		$photo2->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -147,6 +152,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		]);
 		$photo1->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -162,6 +168,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		]);
 		$photo2->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -188,6 +195,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$child = Album::factory()->owned_by($user)->create();
 		$child->appendToNode($parent)->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent->id,
 			'--sync' => true,
@@ -210,6 +218,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$child = Album::factory()->owned_by($user)->create(['title' => 'Child']);
 		$child->appendToNode($parent1)->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent1->id,
 			'--sync' => true,
@@ -221,10 +230,12 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		// Move child to parent2
 		$child->appendToNode($parent2)->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent1->id,
 			'--sync' => true,
 		]);
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent2->id,
 			'--sync' => true,
@@ -247,6 +258,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$child = Album::factory()->owned_by($user)->create();
 		$child->appendToNode($parent)->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent->id,
 			'--sync' => true,
@@ -258,6 +270,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		// Delete child
 		$child->delete();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $parent->id,
 			'--sync' => true,
@@ -288,6 +301,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$photo1->albums()->attach($album->id);
 		$photo2->albums()->attach($album->id);
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -300,6 +314,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$photo1->is_highlighted = true;
 		$photo1->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $album->id,
 			'--sync' => true,
@@ -326,6 +341,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$grandchild = Album::factory()->owned_by($user)->create(['title' => 'Grandchild']);
 		$grandchild->appendToNode($child)->save();
 
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $grandchild->id,
 			'--sync' => true,
@@ -341,6 +357,7 @@ class AlbumMutationScenariosTest extends BasePrecomputingTest
 		$photo->albums()->attach($grandchild->id);
 
 		// Recompute from grandchild up
+		$this->syncHighlightRows();
 		Artisan::call('lychee:recompute-album-stats', [
 			'album_id' => $grandchild->id,
 			'--sync' => true,

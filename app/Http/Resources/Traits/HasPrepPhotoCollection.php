@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Traits;
 
+use App\DTO\PhotoAlbumRow;
 use App\Http\Resources\Models\PhotoResource;
 use App\Models\Photo;
 use Illuminate\Support\Collection;
@@ -62,16 +63,20 @@ trait HasPrepPhotoCollection
 	 *
 	 * @param Collection<int,\App\Models\Photo> $photos
 	 * @param array<string,bool>                $should_downgrade keyed by photo id
+	 * @param array<string,PhotoAlbumRow>       $album_rows       the photos' rows in the album, read by the producer (Feature 129, Q-129-30)
+	 * @param bool                              $shows_culling    the viewer receives the album's culling values (Q-129-29)
 	 *
 	 * @return Collection<int,PhotoResource>
 	 */
-	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false): Collection
+	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false, array $album_rows = [], bool $shows_culling = false): Collection
 	{
 		return $photos->map(fn ($photo): PhotoResource => new PhotoResource(
 			photo: $photo,
 			album_id: $album_id,
 			should_downgrade_size_variants: $should_downgrade[$photo->id] ?? true,
 			is_smart_album: $is_smart_album,
+			album_row: $album_rows[$photo->id] ?? null,
+			shows_culling: $shows_culling,
 		));
 	}
 

@@ -1,5 +1,13 @@
 <template>
-	<UModal v-if="photoStore.photo" :open="true" fullscreen :dismissible="false" :close="false" :content="{ onOpenAutoFocus: focusPanelOnOpen }">
+	<UModal
+		v-if="photoStore.photo"
+		:open="true"
+		fullscreen
+		:dismissible="false"
+		:close="false"
+		:content="{ onOpenAutoFocus: focusPanelOnOpen }"
+		:ui="{ content: labelFrameClass }"
+	>
 		<template #content>
 			<PhotoHeader
 				:can-delete="props.canDelete !== false"
@@ -54,11 +62,15 @@
 							:style="photoStore.nextStyle"
 						/>
 						<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
-						<PhotoRatingOverlay />
+						<PhotoCullBadge />
+						<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
 						<Dock
 							v-if="isDockShown"
 							:can-edit="canEditCurrentPhoto"
 							:can-delete="props.canDelete !== false"
+							:can-highlight="canHighlightCurrentPhoto"
+							:can-cull="canCull"
+							@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
 							@toggle-highlight="emits('toggleHighlight')"
 							@set-album-header="emits('setAlbumHeader')"
 							@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
@@ -74,6 +86,7 @@
 	</UModal>
 </template>
 <script setup lang="ts">
+import { COLOUR_LABEL_FRAME, useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
@@ -81,6 +94,7 @@ import { computed, onMounted, ref } from "vue";
 import NextPrevious from "./NextPrevious.vue";
 import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
+import PhotoCullBadge from "./PhotoCullBadge.vue";
 import PhotoDetails from "@/v8/components/drawers/PhotoDetails.vue";
 import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import Dock from "./Dock.vue";
@@ -132,10 +146,22 @@ const canEditCurrentPhoto = computed(() => {
 	return true;
 });
 
-/** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06). */
+// Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
+const { canCull, setCullStatus, setColourLabel } = useCulling();
+const canHighlightCurrentPhoto = computed(() => albumStore.modelAlbum !== undefined && (albumStore.rights?.can_highlight ?? false));
+// UI-129-09: a labelled photo's view gets a soft inner shadow in the label's colour at 50 % (owner 2026-12-09).
+// It sits on `::after`, over the children: on the content itself their backgrounds (`dark:bg-black`) would hide it.
+const labelFrameClass = computed(() => {
+	const label = photoStore.photo?.colour_label ?? null;
+	return label === null
+		? ""
+		: `after:pointer-events-none after:absolute after:inset-0 after:z-50 after:shadow-[inset_0_0_24px_6px] ${COLOUR_LABEL_FRAME[label]}`;
+});
+
+/** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons. */
 const isDockShown = computed(
 	() =>
-		(canEditCurrentPhoto.value || photoStore.live_photo_controls !== undefined) &&
+		(canEditCurrentPhoto.value || canHighlightCurrentPhoto.value || canCull.value || photoStore.live_photo_controls !== undefined) &&
 		!is_photo_edit_open.value &&
 		!photoStore.is_zoomed &&
 		photoStore.imageViewMode !== ImageViewMode.Pdf,
@@ -238,7 +264,7 @@ const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
 		photo,
 		can_zoom: photoStore.zoom_controls !== undefined,
 		can_edit: canEditCurrentPhoto.value,
-		can_highlight: rights.value?.root_album?.can_highlight ?? false,
+		can_highlight: canHighlightCurrentPhoto.value,
 		can_rotate: lycheeStore.can_rotate,
 		can_download: albumStore.rights?.can_download ?? false,
 		can_move: albumStore.rights?.can_move_content ?? false,

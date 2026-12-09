@@ -27,9 +27,6 @@ class InitDTO
 	// Pre-resolved upload trust level (set when session context is available at dispatch time).
 	public readonly UserUploadTrustLevel $upload_trust_level;
 
-	// Indicates whether the new photo shall be highlighted.
-	public bool $is_highlighted = false;
-
 	// The extracted EXIF information (populated during init phase).
 	public ?Extractor $exif_info;
 
@@ -74,7 +71,6 @@ class InitDTO
 		$this->import_mode = $parameters->import_mode;
 		$this->intended_owner_id = $parameters->intended_owner_id;
 		$this->upload_trust_level = $parameters->upload_trust_level;
-		$this->is_highlighted = $parameters->is_highlighted;
 		$this->exif_info = $parameters->exif_info;
 		$this->apply_watermark = $parameters->apply_watermark;
 		$this->album = $album;

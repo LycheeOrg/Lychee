@@ -19,6 +19,8 @@
 			<UCheckbox v-model="grantsEdit" :disabled="lockEdit(grantsEdit)" @update:model-value="edit" />
 			<UCheckbox v-model="grantsMove" :disabled="lockEdit(grantsMove)" @update:model-value="edit" />
 			<UCheckbox v-model="grantsDelete" :disabled="lockEdit(grantsDelete)" @update:model-value="edit" />
+			<UCheckbox v-model="highlightShown" :disabled="isHighlightLocked" @update:model-value="edit" />
+			<UCheckbox v-if="isCullOffered" v-model="cullShown" :disabled="isCullLocked" @update:model-value="edit" />
 			<UTooltip :text="$t('dialogs.button.delete')">
 				<UButton color="error" variant="ghost" size="xs" icon="lucide:user-minus" @click="deletePermission" />
 			</UTooltip>
@@ -32,6 +34,7 @@ import { ref, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { trans } from "laravel-vue-i18n";
 import SharingService from "@/services/sharing-service";
+import { useHighlightCullGrants } from "@/v8/composables/sharing/highlightCullGrants";
 
 const { lockUpload, lockEdit } = useHeldGrants();
 
@@ -52,6 +55,8 @@ const grantsEdit = ref(false);
 const grantsMove = ref(false);
 const grantsDelete = ref(false);
 const grantsReadAccess = ref(true);
+const highlightCull = useHighlightCullGrants(grantsEdit);
+const { highlightShown, cullShown, isHighlightLocked, isCullLocked, isCullOffered } = highlightCull;
 
 // Last values the server accepted: restored when a save is refused,
 // so that the checkboxes never show a change that was not saved.
@@ -64,6 +69,7 @@ function load(permisison: App.Http.Resources.Models.AccessPermissionResource) {
 	grantsEdit.value = permisison.grants_edit;
 	grantsMove.value = permisison.grants_move;
 	grantsDelete.value = permisison.grants_delete;
+	highlightCull.load(permisison);
 }
 
 function edit() {
@@ -75,6 +81,7 @@ function edit() {
 		grants_edit: grantsEdit.value,
 		grants_move: grantsMove.value,
 		grants_delete: grantsDelete.value,
+		...highlightCull.payload(),
 	};
 	SharingService.edit(data)
 		.then((response) => {

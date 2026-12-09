@@ -329,7 +329,7 @@ export const useAlbumStore = defineStore("album-store", {
 						this.photos_per_page = data.data.per_page;
 						this.photos_total = data.data.total;
 					} else {
-						photosState.setPhotos(data.data.photos, this.config?.is_photo_timeline_enabled ?? false, page);
+						photosState.setPhotos(data.data.photos, this.config?.is_photo_timeline_enabled ?? false, page, this.hidesRejected);
 						this.photos_current_page = data.data.current_page;
 						this.photos_last_page = data.data.last_page;
 						this.photos_per_page = data.data.per_page;
@@ -412,7 +412,7 @@ export const useAlbumStore = defineStore("album-store", {
 					// backend field — neither tier ever carries one. Set on the
 					// plain tiles before the store holds them (FR-103-03).
 					linkNeighbours(tiles);
-					photosState.setPhotos(tiles, false);
+					photosState.setPhotos(tiles, false, 1, this.hidesRejected);
 
 					this.photos_current_page = 1;
 					this.photos_last_page = 1;
@@ -555,7 +555,7 @@ export const useAlbumStore = defineStore("album-store", {
 					// The first page replaces the collection, the following ones extend it,
 					// so the page window stays exactly the same as before the reload.
 					if (idx === 0) {
-						photosState.setPhotos(response.data.photos, isTimeline, pages[idx]);
+						photosState.setPhotos(response.data.photos, isTimeline, pages[idx], this.hidesRejected);
 					} else {
 						photosState.appendPhotos(response.data.photos, isTimeline, pages[idx]);
 					}
@@ -1040,6 +1040,10 @@ export const useAlbumStore = defineStore("album-store", {
 				return state.smartAlbum.id === "unsorted" && state.smartAlbum.rights.can_delete;
 			}
 			return state.modelAlbum?.rights.can_delete ?? false;
+		},
+		/** Feature 129, FR-129-18: the album's effective setting hides rejects from curators too. */
+		hidesRejected(): boolean {
+			return this.config?.rejected_photos_visibility === "hidden_from_everyone";
 		},
 		isLoaded(): boolean {
 			return this.config !== undefined && this.album !== undefined;

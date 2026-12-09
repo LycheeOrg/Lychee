@@ -17,13 +17,13 @@ function photo(precomputed: Partial<Precomputed> = {}, is_highlighted: boolean =
 	};
 }
 
-/** An editor of a regular album, with every right. */
+/** An editor of a regular album, with every right: edit implies highlight (Feature 129, FR-129-07). */
 function editor(overrides: Partial<PhotoViewMenuState> = {}): PhotoViewMenuState {
 	return {
 		photo: photo(),
 		can_zoom: true,
 		can_edit: true,
-		can_highlight: false,
+		can_highlight: true,
 		can_rotate: true,
 		can_download: true,
 		can_move: true,
@@ -109,8 +109,18 @@ describe("photo view context menu", () => {
 		expect(actions(visitor({ can_download: true }))).toEqual([["zoom"], ["download"]]);
 	});
 
-	it("offers the highlight to non-editors with the global highlight right", () => {
+	it("offers the highlight to non-editors with the album's highlight right", () => {
 		expect(actions(visitor({ can_highlight: true }))).toEqual([["zoom"], ["highlight"]]);
+	});
+
+	it("offers no highlight to an editor outside a regular album", () => {
+		expect(actions(editor({ can_highlight: false }))).toEqual([
+			["zoom"],
+			["download", "copy", "move"],
+			["rotate_cw", "rotate_ccw"],
+			["header", "cover"],
+			["delete"],
+		]);
 	});
 
 	it("turns Highlight into Unhighlight for a highlighted photo", () => {
@@ -119,7 +129,7 @@ describe("photo view context menu", () => {
 	});
 
 	it("needs the edit right on the photo for copy, move, rotate, header, cover and delete", () => {
-		const state = editor({ can_edit: false });
+		const state = editor({ can_edit: false, can_highlight: false });
 		expect(actions(state)).toEqual([["zoom"], ["download"]]);
 	});
 

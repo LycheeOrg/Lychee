@@ -97,6 +97,9 @@ export type UpdateProtectionPolicyData = {
 	grants_download: boolean;
 	grants_full_photo_access: boolean;
 	grants_upload: boolean;
+	// Feature 129 (FR-129-07, Q-129-24): guest grants, required; v7 sends both false.
+	grants_highlight: boolean;
+	grants_cull: boolean;
 };
 
 const AlbumService = {

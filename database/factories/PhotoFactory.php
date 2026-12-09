@@ -18,6 +18,7 @@ use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use Database\Factories\Traits\OwnedBy;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Photo>
@@ -153,7 +154,11 @@ class PhotoFactory extends Factory
 	 */
 	public function in(Album $album): self
 	{
-		return $this->hasAttached([$album])->afterCreating(function (Photo $photo) {
+		return $this->hasAttached([$album])->afterCreating(function (Photo $photo) use ($album) {
+			// Feature 129: a photo created highlighted is highlighted in that album.
+			if ($photo->is_highlighted) {
+				DB::table('photo_album')->where('photo_id', '=', $photo->id)->where('album_id', '=', $album->id)->update(['is_highlighted' => true]);
+			}
 			$photo->load('albums', 'owner');
 		});
 	}

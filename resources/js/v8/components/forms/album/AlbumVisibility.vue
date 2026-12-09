@@ -48,6 +48,26 @@
 					<template #label>{{ $t("dialogs.visibility.upload") }} <SETag v-if="is_se_preview_enabled" class="ml-2" /></template>
 					<template #description><span v-html="$t('dialogs.visibility.upload_expl')"></span></template>
 				</USwitch>
+				<!-- Feature 129 (FR-129-07): guest grants, cull on Pro only -->
+				<USwitch
+					v-model="grants_highlight"
+					:disabled="lockEdit(grants_highlight)"
+					class="my-4"
+					:label="$t('dialogs.visibility.highlight')"
+					:description="$t('dialogs.visibility.highlight_expl')"
+					:ui="{ label: `font-bold` }"
+					@change="save"
+				/>
+				<USwitch
+					v-if="is_pro_enabled && is_culling_enabled"
+					v-model="grants_cull"
+					:disabled="lockEdit(grants_cull)"
+					class="my-4"
+					:label="$t('dialogs.visibility.cull')"
+					:description="$t('dialogs.visibility.cull_expl')"
+					:ui="{ label: `font-bold` }"
+					@change="save"
+				/>
 				<USwitch
 					v-if="!can_pasword_protect && is_password_required"
 					v-model="is_password_required"
@@ -111,8 +131,9 @@ defineProps<{
 	legendLabel: string;
 }>();
 
-// The public upload grant needs the owner's own upload right (Feature 118, FR-118-07).
-const { lockUpload } = useHeldGrants();
+// The public upload grant needs the owner's own upload right (Feature 118, FR-118-07),
+// highlight and cull their edit right (Feature 129, FR-129-07).
+const { lockUpload, lockEdit } = useHeldGrants();
 
 const albumStore = useAlbumStore();
 const albumListStore = useAlbumListStore();
@@ -128,9 +149,11 @@ const is_password_required = ref<boolean>(albumStore.album?.policy.is_password_r
 const password = ref<string>("");
 const can_pasword_protect = ref<boolean>(albumStore.album?.rights.can_pasword_protect ?? false);
 const grants_upload = ref<boolean>(albumStore.album?.policy.grants_upload ?? false);
+const grants_highlight = ref<boolean>(albumStore.album?.policy.grants_highlight ?? false);
+const grants_cull = ref<boolean>(albumStore.album?.policy.grants_cull ?? false);
 
 const lycheeStore = useLycheeStateStore();
-const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
+const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled } = storeToRefs(lycheeStore);
 
 const publicStateTextClass = computed(() => (is_public.value ? "text-highlighted" : "text-muted"));
 
@@ -143,6 +166,9 @@ function save() {
 		grants_full_photo_access: grants_full_photo_access.value,
 		grants_download: grants_download.value,
 		grants_upload: grants_upload.value,
+		grants_highlight: grants_highlight.value,
+		// Feature 129, Q-129-25, FR-129-21: without Pro or with culling off, a stored guest cull grant is cleared.
+		grants_cull: is_pro_enabled.value && is_culling_enabled.value && grants_cull.value,
 		password: is_password_required.value ? password.value : undefined,
 	};
 

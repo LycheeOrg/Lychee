@@ -8,6 +8,7 @@
 
 namespace App\Http\Controllers\Gallery;
 
+use App\Contracts\Models\AbstractAlbum;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Requests\Album\GetAlbumPhotosRequest;
 use App\Http\Resources\Collections\PaginatedPhotosResource;
@@ -16,10 +17,13 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\PersonAlbum;
 use App\Models\Photo;
 use App\Models\TagAlbum;
+use App\Policies\AlbumPolicy;
 use App\Repositories\ConfigManager;
 use App\Repositories\PhotoRepository;
+use App\Services\AlbumRowValues;
 use App\SmartAlbums\BaseSmartAlbum;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Controller for returning paginated photos.
@@ -31,6 +35,7 @@ class AlbumPhotosController extends Controller
 	public function __construct(
 		private PhotoRepository $photo_repository,
 		private readonly ConfigManager $config_manager,
+		private readonly AlbumRowValues $album_row_values,
 	) {
 	}
 
@@ -95,6 +100,10 @@ class AlbumPhotosController extends Controller
 		return new PaginatedPhotosResource(
 			paginated_photos: $paginator,
 			album_id: $album->id,
-			photo_timeline: $album->photo_timeline);
+			photo_timeline: $album->photo_timeline,
+			// Feature 129, Q-129-30: one query for the page's rows in this album.
+			album_rows: $this->album_row_values->of(array_map(fn (Photo $photo) => $photo->id, $paginator->items()), $album->id),
+			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $album]),
+		);
 	}
 }

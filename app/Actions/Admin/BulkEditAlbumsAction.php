@@ -167,6 +167,9 @@ class BulkEditAlbumsAction
 					grants_full_photo_access: $grants_full_photo_access,
 					grants_download: $grants_download,
 					grants_upload: $grants_upload,
+					// Feature 129, N8: bulk edit does not set the guest highlight and cull grants.
+					grants_highlight: $existing?->grants_highlight === true,
+					grants_cull: $existing?->grants_cull === true,
 				);
 
 				$this->set_protection_policy->do($album, $protection_policy, false, null);

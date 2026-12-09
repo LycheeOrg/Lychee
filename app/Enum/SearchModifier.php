@@ -37,4 +37,7 @@ enum SearchModifier: string
 	case FOCAL = 'focal';
 	case MODEL = 'model';
 	case RATING = 'rating';
+	// Feature 129, FR-129-17: culling values, Pro only.
+	case LABEL = 'label';
+	case CULL = 'cull';
 }

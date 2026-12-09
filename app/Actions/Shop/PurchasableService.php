@@ -21,6 +21,8 @@ use App\Models\Purchasable;
 use App\Models\PurchasablePixelSize;
 use App\Models\PurchasablePrice;
 use App\Models\PurchasablePrintSize;
+use App\Services\RejectedPhotosScope;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PurchasableService
@@ -96,9 +98,13 @@ class PurchasableService
 	 */
 	public function getPurchasablePhotosInAlbum(string $album_id)
 	{
-		return Photo::query()
+		$query = Photo::query()
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
-			->where(PA::ALBUM_ID, $album_id)
+			->where(PA::ALBUM_ID, $album_id);
+		// Feature 129, FR-129-18: rejects hidden from this viewer are not added.
+		resolve(RejectedPhotosScope::class)->apply($query, Auth::user());
+
+		return $query
 			->where(function ($q) use ($album_id): void {
 				$q->whereExists(function ($q2) use ($album_id): void {
 					$q2->select(DB::raw(1))

@@ -59,6 +59,8 @@ class AlbumRecursiveNsfwTest extends BaseApiWithDataTest
 	private function setNsfw(Album $album, bool $is_nsfw): void
 	{
 		$this->assertCreated($this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $album->id,
 			'is_public' => false,
 			'is_link_required' => false,

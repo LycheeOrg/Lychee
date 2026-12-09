@@ -625,6 +625,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 	public function testUpdateProtectionPolicyUnauthorizedForbidden(): void
 	{
 		$response = $this->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => false,
 			'is_link_required' => false,
@@ -636,6 +638,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$this->assertUnauthorized($response);
 
 		$response = $this->actingAs($this->userLocked)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => false,
 			'is_link_required' => false,
@@ -647,6 +651,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => 'unsorted',
 			'is_public' => true,
 			'is_link_required' => false,
@@ -662,6 +668,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 	{
 		// Set as public
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -682,6 +690,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		]);
 
 		$response = $this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => 'unsorted',
 			'is_public' => true,
 			'is_link_required' => false,
@@ -693,6 +703,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$this->assertCreated($response);
 
 		$response = $this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => 'unsorted',
 			'is_public' => false,
 			'is_link_required' => false,
@@ -715,6 +727,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 
 		// Set as nsfw
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -757,6 +771,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$response->assertJsonPath("albums.$idx.has_subalbum", true);
 		// Set as hidden
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => true,
 			'is_link_required' => true,
@@ -788,6 +804,8 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 
 		// Set with password
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => true,
 			'is_link_required' => false,

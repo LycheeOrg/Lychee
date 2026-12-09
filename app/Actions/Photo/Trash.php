@@ -16,6 +16,7 @@ use App\Events\TagAlbumSaved;
 use App\Models\Album;
 use App\Models\Scopes\NotTrashedScope;
 use App\Models\TagAlbum;
+use App\Services\PhotoHighlightSync;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -157,6 +158,9 @@ final class Trash
 	 */
 	private function trashUnlinked(array $photo_ids): array
 	{
+		// The rows are gone: photos.is_highlighted follows (Feature 129, FR-129-09).
+		resolve(PhotoHighlightSync::class)->recomputeAndNotify($photo_ids);
+
 		$trashed = [];
 		$now = now();
 		foreach (array_chunk(array_values(array_unique($photo_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {

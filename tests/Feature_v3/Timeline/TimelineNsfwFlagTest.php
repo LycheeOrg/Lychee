@@ -41,6 +41,8 @@ class TimelineNsfwFlagTest extends BaseApiWithDataTest
 		Configs::set('timeline_photos_order', 'created_at');
 
 		$this->assertCreated($this->actingAs($this->admin)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => false,
 			'is_link_required' => false,

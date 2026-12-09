@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool                            $grants_edit
  * @property bool                            $grants_delete
  * @property bool                            $grants_move
+ * @property bool                            $grants_highlight
+ * @property bool                            $grants_cull
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \App\Models\BaseAlbumImpl|null  $album
@@ -84,6 +86,8 @@ class AccessPermission extends Model
 		APC::GRANTS_EDIT => 'boolean',
 		APC::GRANTS_DELETE => 'boolean',
 		APC::GRANTS_MOVE => 'boolean',
+		APC::GRANTS_HIGHLIGHT => 'boolean',
+		APC::GRANTS_CULL => 'boolean',
 	];
 
 	/**
@@ -100,6 +104,8 @@ class AccessPermission extends Model
 		APC::GRANTS_EDIT,
 		APC::GRANTS_DELETE,
 		APC::GRANTS_MOVE,
+		APC::GRANTS_HIGHLIGHT,
+		APC::GRANTS_CULL,
 		APC::PASSWORD,
 	];
 
@@ -173,6 +179,8 @@ class AccessPermission extends Model
 			APC::GRANTS_EDIT => false,
 			APC::GRANTS_DELETE => false,
 			APC::GRANTS_MOVE => false,
+			APC::GRANTS_HIGHLIGHT => false,
+			APC::GRANTS_CULL => false,
 			APC::PASSWORD => null,
 		]);
 	}
@@ -194,6 +202,8 @@ class AccessPermission extends Model
 			APC::GRANTS_EDIT => false,
 			APC::GRANTS_DELETE => false,
 			APC::GRANTS_MOVE => false,
+			APC::GRANTS_HIGHLIGHT => false,
+			APC::GRANTS_CULL => false,
 			APC::PASSWORD => null,
 		]);
 	}
@@ -211,6 +221,8 @@ class AccessPermission extends Model
 			APC::GRANTS_EDIT => true,
 			APC::GRANTS_DELETE => true,
 			APC::GRANTS_MOVE => true,
+			APC::GRANTS_HIGHLIGHT => true,
+			APC::GRANTS_CULL => true,
 		]);
 	}
 }

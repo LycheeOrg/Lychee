@@ -34,8 +34,8 @@ final class BucketKeyWriter
 	/**
 	 * Rewrites the key of every `photo_album` row `$scope` selects.
 	 *
-	 * @param \Closure(Builder):mixed                                                     $scope    restricts `photo_album`
-	 * @param \Closure(Collection<int,object{photo_id:string,album_id:string}>):void|null $on_chunk called after each written chunk
+	 * @param \Closure(Builder):mixed                                                                          $scope    restricts `photo_album`
+	 * @param \Closure(Collection<int,object{photo_id:string,album_id:string,is_highlighted:mixed}>):void|null $on_chunk called after each written chunk
 	 *
 	 * @return int rows processed
 	 */
@@ -126,12 +126,12 @@ final class BucketKeyWriter
 	 * @param \Closure(Builder):mixed       $scope
 	 * @param array{0:string,1:string}|null $cursor
 	 *
-	 * @return Collection<int,object{photo_id:string,album_id:string}>
+	 * @return Collection<int,object{photo_id:string,album_id:string,is_highlighted:mixed}>
 	 */
 	private function photoAlbumKeyPage(\Closure $scope, ?array $cursor, int $chunk_size): Collection
 	{
 		$query = DB::table('photo_album')
-			->select(['photo_id', 'album_id'])
+			->select(['photo_id', 'album_id', 'is_highlighted'])
 			->orderBy('photo_id')
 			->orderBy('album_id')
 			->limit($chunk_size);
@@ -143,7 +143,7 @@ final class BucketKeyWriter
 				->where(fn (Builder $q) => $q->where('photo_id', '>', $photo_id)->orWhere('album_id', '>', $album_id));
 		}
 
-		/** @var Collection<int,object{photo_id:string,album_id:string}> */
+		/** @var Collection<int,object{photo_id:string,album_id:string,is_highlighted:mixed}> */
 		return $query->get();
 	}
 
@@ -151,7 +151,7 @@ final class BucketKeyWriter
 	 * Keys of one page, loading its photos and albums with one primary-key
 	 * lookup each.
 	 *
-	 * @param Collection<int,object{photo_id:string,album_id:string}> $keys
+	 * @param Collection<int,object{photo_id:string,album_id:string,is_highlighted:mixed}> $keys
 	 *
 	 * @return array<int,array{photo_id:string,album_id:string,bucket_key:string|null}>
 	 */
@@ -183,10 +183,13 @@ final class BucketKeyWriter
 				// @codeCoverageIgnoreEnd
 			}
 
+			// Feature 129, FR-129-06: the highlight of this album row, not of the photo.
+			$row = clone $photo;
+			$row->is_highlighted = $key->is_highlighted;
 			$updates[] = [
 				'photo_id' => $key->photo_id,
 				'album_id' => $key->album_id,
-				'bucket_key' => $this->photo_bucket_computer->keyForRow($column, $photo),
+				'bucket_key' => $this->photo_bucket_computer->keyForRow($column, $row),
 			];
 		}
 

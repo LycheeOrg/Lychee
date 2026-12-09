@@ -6,7 +6,7 @@
 	<!-- Star Rating Filter (visible only when rated photos exist) -->
 	<div
 		class="inline-flex items-center gap-0.5 pr-2 mr-2 border-r border-neutral-300 dark:border-neutral-600 h-8"
-		v-if="lycheeStore.is_se_enabled && (albumsStore.rootRights?.can_highlight || albumStore.album?.rights?.can_edit)"
+		v-if="lycheeStore.is_se_enabled && albumStore.album?.rights?.can_see_highlight"
 	>
 		<Button
 			v-tooltip.bottom="$t('gallery.album.show_highlighted')"

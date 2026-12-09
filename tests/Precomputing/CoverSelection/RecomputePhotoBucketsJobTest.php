@@ -127,7 +127,8 @@ class RecomputePhotoBucketsJobTest extends BasePrecomputingTest
 
 		$photo = Photo::factory()->owned_by($user)->create(['created_at' => '2026-07-01 14:05:00', 'is_highlighted' => true]);
 		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album_a->id]);
-		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album_b->id]);
+		// Feature 129, FR-129-06: the key reads the highlight of the album row.
+		DB::table('photo_album')->insert(['photo_id' => $photo->id, 'album_id' => $album_b->id, 'is_highlighted' => true]);
 
 		new RecomputePhotoBucketsJob($photo->id)->handle();
 

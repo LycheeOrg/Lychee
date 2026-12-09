@@ -35,9 +35,6 @@ class DuplicateDTO implements PhotoDTO
 		// Indicates the intended owner of the image.
 		public readonly int $intended_owner_id,
 
-		// Indicates whether the new photo shall be highlighted.
-		public readonly bool $is_highlighted,
-
 		// The extracted EXIF information (populated during init phase).
 		public readonly ?Extractor $exif_info,
 
@@ -58,7 +55,6 @@ class DuplicateDTO implements PhotoDTO
 			shall_scope_to_owner: $init_dto->import_mode->shall_scope_to_owner,
 			is_guest_upload: $init_dto->import_mode->is_guest_upload,
 			intended_owner_id: $init_dto->intended_owner_id,
-			is_highlighted: $init_dto->is_highlighted,
 			exif_info: $init_dto->exif_info,
 			album: $init_dto->album,
 			photo: $init_dto->duplicate,

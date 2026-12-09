@@ -9,6 +9,7 @@
 namespace App\Actions\Search;
 
 use App\Actions\Search\Strategies\ColourStrategy;
+use App\Actions\Search\Strategies\CullingValueStrategy;
 use App\Actions\Search\Strategies\DateStrategy;
 use App\Actions\Search\Strategies\FieldLikeStrategy;
 use App\Actions\Search\Strategies\PlainTextStrategy;
@@ -20,6 +21,8 @@ use App\Contracts\Exceptions\InternalLycheeException;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\PhotoSortingCriterion;
 use App\DTO\Search\SearchToken;
+use App\Enum\ColourLabel;
+use App\Enum\CullStatus;
 use App\Enum\SearchModifier;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
@@ -122,6 +125,9 @@ class PhotoSearch
 			SearchModifier::LOCATION->value => new FieldLikeStrategy('location'),
 			SearchModifier::MODEL->value => new FieldLikeStrategy('model'),
 			SearchModifier::RATING->value => new RatingStrategy(),
+			// Feature 129, FR-129-17: on every edition (Q-129-28).
+			SearchModifier::LABEL->value => new CullingValueStrategy('colour_label', ColourLabel::tryFrom(...)),
+			SearchModifier::CULL->value => new CullingValueStrategy('cull_status', CullStatus::fromToken(...)),
 		];
 	}
 }

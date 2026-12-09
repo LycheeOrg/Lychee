@@ -7,7 +7,10 @@ export function useAlbumActions() {
 
 	function canInteractPhoto(): boolean {
 		const albumStore = useAlbumStore();
-		return albumStore.rights?.can_download || albumStore.rights?.can_edit || false;
+		// Feature 129, FR-129-12: highlight and cull holders select photos too.
+		return (
+			albumStore.rights?.can_download || albumStore.rights?.can_edit || albumStore.rights?.can_highlight || albumStore.rights?.can_cull || false
+		);
 	}
 
 	return {

@@ -61,6 +61,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 	private function addPayload(array $album_ids, array $grants = []): array
 	{
 		return array_merge([
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userMayUpload2->id],
 			'group_ids' => [],
 			'album_ids' => $album_ids,
@@ -81,6 +83,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 	private function editPayload(int $perm_id, array $grants = []): array
 	{
 		return array_merge([
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'perm_id' => $perm_id,
 			'grants_edit' => false,
 			'grants_move' => false,
@@ -159,6 +163,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 		$this->requireSe();
 
 		$uploader_payload = [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->album1->id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -171,6 +177,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 		$this->assertCreated($response);
 
 		$payload = [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->sharer_album->id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -191,6 +199,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 	public function testUploaderGivesEveryGrant(): void
 	{
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'user_ids' => [$this->userNoUpload->id],
 			'group_ids' => [],
 			'album_ids' => [$this->album1->id],
@@ -306,6 +316,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 		$public = AccessPermission::factory()->public()->for_album($this->sharer_album)->grants_upload()->create();
 
 		$payload = [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->sharer_album->id,
 			'is_public' => true,
 			'is_link_required' => false,
@@ -327,6 +339,8 @@ class HeldGrantTest extends BaseApiWithDataTest
 		$other_sharer = User::factory()->may_share()->create();
 
 		$response = $this->actingAs($other_sharer)->postJson('Album::updateProtectionPolicy', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $this->sharer_album->id,
 			'is_public' => true,
 			'is_link_required' => false,

@@ -8,12 +8,13 @@
 
 namespace App\Http\Requests\Traits\Authorize;
 
-use App\Models\Photo;
-use App\Policies\PhotoPolicy;
+use App\Contracts\Models\AbstractAlbum;
+use App\Policies\AlbumPolicy;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Determines if the user is authorized to modify highlight selection of the designated photos.
+ * Determines if the user may highlight photos in the request's album
+ * (Feature 129, FR-129-07: edit or `grants_highlight` on the album).
  */
 trait AuthorizeCanHighlightPhotosTrait
 {
@@ -22,13 +23,6 @@ trait AuthorizeCanHighlightPhotosTrait
 	 */
 	public function authorize(): bool
 	{
-		/** @var Photo $photo */
-		foreach ($this->photos as $photo) {
-			if (!Gate::check(PhotoPolicy::CAN_HIGHLIGHT, $photo)) {
-				return false;
-			}
-		}
-
-		return true;
+		return Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $this->album]);
 	}
 }

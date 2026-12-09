@@ -194,7 +194,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import KeybindingsHelp from "@/v8/components/modals/KeybindingsHelp.vue";
 import { useSelection } from "@/composables/selections/selections";
-import { useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
+import { toMenuSections, useContextMenu } from "@/v8/composables/contextMenus/contextMenu";
 import MoveDialog from "@/v8/components/forms/gallery-dialogs/MoveDialog.vue";
 import AlbumMergeDialog from "@/v8/components/forms/gallery-dialogs/AlbumMergeDialog.vue";
 import DeleteDialog from "@/v8/components/forms/gallery-dialogs/DeleteDialog.vue";
@@ -358,21 +358,7 @@ function contextMenuAlbumOpen(_e: MouseEvent, albumId: string): void {
 	}
 }
 
-const menuSections = computed<ContextMenuItem[][]>(() => {
-	const sections: ContextMenuItem[][] = [[]];
-	for (const entry of Menu.value) {
-		if (entry.is_divider) {
-			sections.push([]);
-			continue;
-		}
-		sections[sections.length - 1].push({
-			label: trans(entry.label ?? ""),
-			icon: entry.icon,
-			onSelect: entry.callback,
-		});
-	}
-	return sections.filter((s) => s.length > 0);
-});
+const menuSections = computed<ContextMenuItem[][]>(() => toMenuSections(Menu.value));
 
 definePanelShortcuts(
 	{

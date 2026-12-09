@@ -40,6 +40,8 @@ class ProtectionPolicyOwnershipTest extends BaseApiWithDataTest
 	private function publishWithOriginals(string $album_id): array
 	{
 		return [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_id' => $album_id,
 			'is_public' => true,
 			'is_link_required' => false,

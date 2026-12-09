@@ -1,7 +1,7 @@
 # Feature Plan 130 – Magic Link Login
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Implemented, not committed  
+_Status:_ Complete (#5077 merged 2026-12-06, owner closed the feature)  
 _Last updated:_ 2026-12-06
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.

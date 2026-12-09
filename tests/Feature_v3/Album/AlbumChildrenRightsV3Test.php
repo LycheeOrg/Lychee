@@ -243,6 +243,8 @@ class AlbumChildrenRightsV3Test extends BaseApiWithDataTest
 		$this->assertForbidden($before);
 
 		$share_response = $this->actingAs($this->userMayUpload1)->postJson('Sharing', [
+			'grants_highlight' => false,
+			'grants_cull' => false,
 			'album_ids' => [$parent->id],
 			'user_ids' => [$this->userMayUpload2->id],
 			'group_ids' => [],

@@ -45,7 +45,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'delete from photo_album') && str_contains($sql, 'album_id in'));
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => new Merge()->do($this->fresh($target), collect([$this->fresh($source)])));
+		$this->assertFails(fn () => resolve(Merge::class)->do($this->fresh($target), collect([$this->fresh($source)])));
 
 		static::assertSame(0, $this->linkCount($target), 'The target must not keep half-merged photo links.');
 		static::assertSame(2, $this->linkCount($source));
@@ -63,7 +63,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		]);
 
 		$this->actingAs($this->userMayUpload1);
-		new Merge()->do($this->fresh($target), collect([$this->fresh($source_a), $this->fresh($source_b)]));
+		resolve(Merge::class)->do($this->fresh($target), collect([$this->fresh($source_a), $this->fresh($source_b)]));
 
 		static::assertSame(1, $this->linkCount($target));
 		static::assertNull(Album::query()->find($source_a->id));
@@ -77,7 +77,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->linkPhotos($source, QueryLimits::ID_CHUNK_SIZE + 1);
 
 		$this->actingAs($this->userMayUpload1);
-		new Merge()->do($this->fresh($target), collect([$this->fresh($source)]));
+		resolve(Merge::class)->do($this->fresh($target), collect([$this->fresh($source)]));
 
 		static::assertSame(QueryLimits::ID_CHUNK_SIZE + 1, $this->linkCount($target));
 		static::assertSame(0, $this->linkCount($source));
@@ -130,7 +130,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->failOnNsfwSync();
 
 		$this->actingAs($this->userMayUpload1);
-		$this->assertFails(fn () => new Merge()->do($this->fresh($target), collect([$this->fresh($source)])));
+		$this->assertFails(fn () => resolve(Merge::class)->do($this->fresh($target), collect([$this->fresh($source)])));
 
 		static::assertSame(0, $this->linkCount($target), 'The merge must not be kept when the NSFW flags cannot follow it.');
 		static::assertSame(2, $this->linkCount($source));

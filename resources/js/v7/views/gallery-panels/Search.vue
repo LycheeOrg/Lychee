@@ -300,6 +300,7 @@ const configForMenu = computed<App.Http.Resources.GalleryConfigs.AlbumConfig>(()
 		is_date_scrubber_enabled: false,
 		photo_date_scrubber_field: null,
 		album_date_scrubber_field: null,
+		rejected_photos_visibility: "shown",
 	};
 });
 
@@ -344,16 +345,7 @@ const { selectedPhoto, selectedAlbum, selectedPhotos, selectedAlbums, selectedPh
 const { toggleHighlight, rotatePhotoCCW, rotatePhotoCW, setAlbumHeader, rotateOverlay } = usePhotoActions(photoStore, albumId, toast, lycheeStore);
 
 const photoCallbacks = {
-	star: () => {
-		PhotoService.highlight(selectedPhotosIds.value, true);
-		AlbumService.clearCache();
-		// refresh();
-	},
-	unstar: () => {
-		PhotoService.highlight(selectedPhotosIds.value, false);
-		AlbumService.clearCache();
-		// refresh();
-	},
+	// No highlight outside a regular album (Feature 129, FR-129-09).
 	setAsCover: () => {
 		if (albumId.value === undefined) {
 			return;
@@ -516,14 +508,7 @@ onKeyStroke(
 	"e",
 	() => !shouldIgnoreKeystroke() && photoStore.isLoaded && albumStore.rights?.can_edit && (is_photo_edit_open.value = !is_photo_edit_open.value),
 );
-onKeyStroke(
-	"s",
-	() =>
-		!shouldIgnoreKeystroke() &&
-		photoStore.isLoaded &&
-		(albumsStore.rootRights?.can_highlight || albumStore.rights?.can_edit) &&
-		toggleHighlight(),
-);
+// No highlight outside a regular album (Feature 129, FR-129-09).
 
 // on key stroke escape:
 // 1. lose focus

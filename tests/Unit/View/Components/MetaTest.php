@@ -22,8 +22,10 @@ use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\OgImageAlbumSourceType;
+use App\Enum\RejectedPhotosVisibility;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
+use App\Enum\VisibilityLevel;
 use App\Http\Controllers\Gallery\AlbumController;
 use App\Image\Watermarker;
 use App\Models\Album;
@@ -85,6 +87,15 @@ class MetaTest extends AbstractTestCase
 			->andReturn(OgImageAlbumSourceType::HEADER)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsBool')
 			->with('use_album_compact_header')->andReturn(true)->byDefault();
+		// Feature 129: an album's photos relation applies RejectedPhotosScope, which reads the culling switch and both culling settings.
+		$this->config_manager->shouldReceive('getValueAsBool')
+			->with('culling_enabled')->andReturn(true)->byDefault();
+		$this->config_manager->shouldReceive('getValueAsEnum')
+			->with('rejected_photos_visibility', RejectedPhotosVisibility::class)
+			->andReturn(RejectedPhotosVisibility::SHOWN)->byDefault();
+		$this->config_manager->shouldReceive('getValueAsEnum')
+			->with('culling_visibility', VisibilityLevel::class)
+			->andReturn(VisibilityLevel::EDITOR)->byDefault();
 	}
 
 	private function buildMeta(): Meta

@@ -184,7 +184,6 @@ class Create
 		}
 		$pipes[] = Duplicate\ThrowSkipDuplicate::class;
 		$pipes[] = Duplicate\ThrowUntrustedDuplicate::class;
-		$pipes[] = Shared\SetHighlighted::class;
 		$pipes[] = Shared\Save::class;
 		$pipes[] = Shared\SetParent::class;
 		$pipes[] = Shared\SaveStatistics::class;
@@ -211,7 +210,6 @@ class Create
 				Standalone\InitNamingStrategy::class,
 				Standalone\ApplyUserProvidedMetadata::class,
 				Shared\HydrateMetadata::class,
-				Shared\SetHighlighted::class,
 				Shared\SetOwnership::class,
 				Standalone\SetOriginalChecksum::class,
 				Standalone\FetchSourceImage::class,
@@ -315,7 +313,6 @@ class Create
 			Standalone\InitNamingStrategy::class,
 			Standalone\ApplyUserProvidedMetadata::class,
 			Shared\HydrateMetadata::class,
-			Shared\SetHighlighted::class,
 			Shared\SetOwnership::class,
 			Standalone\SetOriginalChecksum::class,
 			Standalone\FetchSourceImage::class,

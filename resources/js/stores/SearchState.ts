@@ -288,6 +288,8 @@ export const useSearchStore = defineStore("search-store", {
 			photosStore.photos = this.photoTilesV3;
 			photosStore.photosTimeline = undefined;
 			photosStore.sourceV3 = "search";
+			// Search never hides rejects (Feature 129, N7).
+			photosStore.hidesRejected = false;
 			photosStore.rebuildNavigationLinks();
 		},
 

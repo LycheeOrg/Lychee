@@ -24,6 +24,11 @@ use Illuminate\Support\Facades\DB;
  */
 class SetParent implements SharedPipe
 {
+	public function __construct(
+		private readonly PhotoBucketComputer $photo_bucket_computer,
+	) {
+	}
+
 	public function handle(DuplicateDTO|StandaloneDTO $state, \Closure $next): DuplicateDTO|StandaloneDTO
 	{
 		if ($state->album instanceof Album) {
@@ -31,23 +36,25 @@ class SetParent implements SharedPipe
 				throw new LycheeLogicException('Photo Id is null, cannot set a parent album.');
 			}
 
-			// Avoid duplicates key constraint
-			DB::table(PA::PHOTO_ALBUM)
+			// The new pivot row's key, for $state->album's effective photo
+			// sort column (FR-092-03), with the default (not highlighted) row
+			// highlight (Feature 129, FR-129-06).
+			$bucket_key = $this->photo_bucket_computer->keyForPhoto($state->album->getEffectivePhotoSorting()->column, $state->photo, false);
+
+			// Insert the new link. A photo already in the album (duplicate
+			// re-upload or import) keeps its row and its highlight, cull status
+			// and colour label (Feature 129, FR-129-10).
+			$is_linked = DB::table(PA::PHOTO_ALBUM)
 				->where(PA::PHOTO_ID, '=', $state->photo->id)
 				->where(PA::ALBUM_ID, '=', $state->album->id)
-				->delete();
-
-			// The new pivot row's key, for $state->album's effective photo
-			// sort column (FR-092-03).
-			$bucket_key = resolve(PhotoBucketComputer::class)->keyForPhoto($state->album->getEffectivePhotoSorting()->column, $state->photo);
-
-			// Insert the new link
-			DB::table(PA::PHOTO_ALBUM)
-				->insert([
+				->exists();
+			if (!$is_linked) {
+				DB::table(PA::PHOTO_ALBUM)->insert([
 					'photo_id' => $state->photo->id,
 					'album_id' => $state->album->id,
 					'bucket_key' => $bucket_key,
 				]);
+			}
 
 			// Avoid unnecessary DB request, when we access the album of a
 			// photo later (e.g. when a notification is sent).

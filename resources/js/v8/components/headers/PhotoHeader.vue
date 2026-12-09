@@ -20,7 +20,7 @@
 
 		<template #right>
 			<UTooltip
-				v-if="!albumStore.rights?.can_edit && rights?.root_album?.can_highlight"
+				v-if="!albumStore.rights?.can_edit && albumStore.rights?.can_highlight"
 				:text="photoStore.photo!.is_highlighted ? $t('gallery.photo.actions.unhighlight') : $t('gallery.photo.actions.highlight')"
 			>
 				<UButton

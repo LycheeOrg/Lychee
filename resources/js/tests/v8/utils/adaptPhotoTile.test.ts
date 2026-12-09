@@ -22,6 +22,7 @@ vi.mock("@/v8/utils/phpDateFormat", async (importOriginal) => {
 
 import { adaptPhotoTile, linkNeighbours, type AdaptablePhotoTierTwo, type PhotoTileDateFormats } from "@/v8/utils/adaptPhotoTile";
 import { formatServerDateTime } from "@/v8/utils/phpDateFormat";
+import { CullStatus } from "@/utils/cullStatus";
 
 const FORMATS: PhotoTileDateFormats = {
 	date_format_photo_overlay: "M j, Y",
@@ -133,5 +134,26 @@ describe("linkNeighbours (FR-103-03, S-103-11)", () => {
 			["a", "c"],
 			["b", null],
 		]);
+	});
+});
+
+describe("adaptPhotoTile culling fields (Feature 129, FR-129-12)", () => {
+	it("carries the album row values when the server sends them to curators", () => {
+		const r = {
+			...ratios(),
+			cull_statuses: [CullStatus.PICKED, CullStatus.UNFLAGGED, CullStatus.REJECTED],
+			colour_labels: [null, "blue", null],
+		} as AdaptablePhotoTierTwo;
+
+		expect(adaptPhotoTile(0, r, "album", FORMATS)).toMatchObject({ cull_status: CullStatus.PICKED, colour_label: null });
+		expect(adaptPhotoTile(1, r, "album", FORMATS)).toMatchObject({ cull_status: CullStatus.UNFLAGGED, colour_label: "blue" });
+		expect(adaptPhotoTile(2, r, "album", FORMATS)).toMatchObject({ cull_status: CullStatus.REJECTED, colour_label: null });
+	});
+
+	it("sets the fields to null for everyone else", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+
+		expect(tile.cull_status).toBeNull();
+		expect(tile.colour_label).toBeNull();
 	});
 });

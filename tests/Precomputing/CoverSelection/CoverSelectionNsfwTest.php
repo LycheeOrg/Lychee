@@ -68,6 +68,7 @@ class CoverSelectionNsfwTest extends BasePrecomputingTest
 
 		// Recompute stats for parent (covers descendants)
 		$job = new RecomputeAlbumStatsJob($safeParent->id);
+		$this->syncHighlightRows();
 		$job->handle();
 
 		$safeParent->refresh();
@@ -118,6 +119,7 @@ class CoverSelectionNsfwTest extends BasePrecomputingTest
 
 		// Recompute stats
 		$job = new RecomputeAlbumStatsJob($nsfwParent->id);
+		$this->syncHighlightRows();
 		$job->handle();
 
 		$nsfwParent->refresh();
@@ -183,6 +185,7 @@ class CoverSelectionNsfwTest extends BasePrecomputingTest
 
 		// Recompute stats for safe parent (should inherit NSFW context from grandparent)
 		$job = new RecomputeAlbumStatsJob($safeParent->id);
+		$this->syncHighlightRows();
 		$job->handle();
 
 		$safeParent->refresh();
@@ -242,6 +245,7 @@ class CoverSelectionNsfwTest extends BasePrecomputingTest
 
 		// Recompute root
 		$job = new RecomputeAlbumStatsJob($root->id);
+		$this->syncHighlightRows();
 		$job->handle();
 
 		$root->refresh();
@@ -293,6 +297,7 @@ class CoverSelectionNsfwTest extends BasePrecomputingTest
 
 		// Recompute parent album
 		$job = new RecomputeAlbumStatsJob($album->id);
+		$this->syncHighlightRows();
 		$job->handle();
 
 		$album->refresh();

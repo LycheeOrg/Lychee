@@ -113,5 +113,8 @@ export function combineTagAlbumRights(
 		can_trigger_scan: false,
 		can_assign_face: false,
 		can_batch_face_ops: false,
+		can_highlight: false,
+		can_cull: false,
+		can_see_highlight: false,
 	};
 }

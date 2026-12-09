@@ -259,7 +259,9 @@ const targetAndGap = computed<{ target: number; gap: number }>(() => {
 // this to a partially-loaded, hole-having `tilesV3` would add real
 // complexity for a control that can't currently be triggered from this
 // route.
-const ratingFilterActive = computed(() => source.value === "album" && photosStore.photoRatingFilter !== null);
+// Feature 129 (FR-129-11, FR-129-18): colour and cull filters and hidden
+// rejects drop photos the same way, so bucket counts follow them too.
+const ratingFilterActive = computed(() => source.value === "album" && photosStore.isFilterActive);
 const filteredPhotoIds = computed(() => (ratingFilterActive.value ? new Set(photosStore.filteredPhotos.map((p) => p.id)) : null));
 
 // `photosStore.photos` is whichever v3 store last compacted into it, so the

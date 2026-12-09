@@ -25,7 +25,8 @@
 					@click="photoStore.live_photo_controls?.toggle()"
 				/>
 			</UTooltip>
-			<template v-if="props.canEdit">
+			<!-- Feature 129, FR-129-12: highlight and culling for whoever holds the right, editor or not. -->
+			<template v-if="props.canHighlight">
 				<UTooltip v-if="photoStore.photo.is_highlighted" :text="$t('gallery.photo.actions.unhighlight')">
 					<DockButton
 						:pi="`lucide:flag ${FILL_OVERRIDE_CLASS}`"
@@ -42,6 +43,30 @@
 						@click="emits('toggleHighlight')"
 					/>
 				</UTooltip>
+			</template>
+			<template v-if="props.canCull">
+				<UTooltip :text="$t('gallery.menus.pick')">
+					<DockButton
+						pi="lucide:check"
+						:aria-label="$t('gallery.menus.pick')"
+						:aria-pressed="photoStore.photo.cull_status === CullStatus.PICKED"
+						:class="photoStore.photo.cull_status === CullStatus.PICKED ? 'text-green-500' : 'text-white lg:hover:text-green-500'"
+						@click="emits('setCullStatus', photoStore.photo.cull_status === CullStatus.PICKED ? CullStatus.UNFLAGGED : CullStatus.PICKED)"
+					/>
+				</UTooltip>
+				<UTooltip :text="$t('gallery.menus.reject')">
+					<DockButton
+						pi="lucide:x"
+						:aria-label="$t('gallery.menus.reject')"
+						:aria-pressed="photoStore.photo.cull_status === CullStatus.REJECTED"
+						:class="photoStore.photo.cull_status === CullStatus.REJECTED ? 'text-red-500' : 'text-white lg:hover:text-red-500'"
+						@click="
+							emits('setCullStatus', photoStore.photo.cull_status === CullStatus.REJECTED ? CullStatus.UNFLAGGED : CullStatus.REJECTED)
+						"
+					/>
+				</UTooltip>
+			</template>
+			<template v-if="props.canEdit">
 				<UTooltip v-if="!isTimeline" :text="$t('gallery.photo.actions.set_album_header')">
 					<DockButton
 						pi="lucide:image"
@@ -104,6 +129,7 @@
 import PhotoService from "@/services/photo-service";
 import FaceDetectionService from "@/services/face-detection-service";
 import DockButton from "./DockButton.vue";
+import { CullStatus } from "@/utils/cullStatus";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { isTouchDevice } from "@/utils/keybindings-utils";
@@ -182,6 +208,10 @@ const props = defineProps<{
 	canEdit: boolean;
 	/** Delete button shown (Feature 119: hidden where the server would refuse a photo delete). */
 	canDelete: boolean;
+	/** Highlight button (Feature 129: the album's `can_highlight`, regular albums only). */
+	canHighlight?: boolean;
+	/** Pick/reject buttons (Feature 129: the album's `can_cull`, Pro); the colours sit by the stars (Q-129-40). */
+	canCull?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -191,6 +221,7 @@ const emits = defineEmits<{
 	rotatePhotoCW: [];
 	toggleMove: [];
 	toggleDelete: [];
+	setCullStatus: [cull_status: App.Enum.CullStatus];
 }>();
 
 const route = useRoute();

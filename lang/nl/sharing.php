@@ -39,6 +39,8 @@ return [
         'upload' => 'Geeft uploadrechten',
         'edit' => 'Geeft bewerkingsrechten',
         'move' => 'Verleent verplaatsen, kopiëren en samenvoegen',
+        'highlight' => 'Geeft sterrechten',
+        'cull' => 'Geeft kiezen, afwijzen en kleurlabels',
         'delete' => 'Geeft verwijderrechten',
     ],
 ];

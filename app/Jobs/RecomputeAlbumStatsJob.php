@@ -13,6 +13,7 @@ use App\Constants\JobQueue;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\AlbumSortingCriterion;
 use App\Enum\ColumnSortingType;
+use App\Enum\CullStatus;
 use App\Enum\OrderSortingType;
 use App\Events\AlbumComputedDataUpdated;
 use App\Jobs\Traits\HasSharedUniqueLockTrait;
@@ -175,6 +176,7 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 	 */
 	private function computeNumPhotos(Album $album): int
 	{
+		// Feature 129, Q-129-22: rejects are counted, whatever the hide-rejected setting.
 		return DB::table('photos')
 			->join(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)
 			->where(PA::ALBUM_ID, '=', $album->id)
@@ -263,9 +265,13 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				origin: $album,
 				include_nsfw: $is_nsfw_context);
 
+		// Feature 129, FR-129-05: rejected photos are never the automatic cover, whatever the edition (Q-129-26).
+		$query->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value);
+
+		// Feature 129, FR-129-05: each joined row ranks on its own highlight (Q-129-27).
 		new SortingDecorator($query)
-			->orderPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
-			->orderPhotosBy($sorting->column, $sorting->order)
+			->orderAlbumPhotosBy(ColumnSortingType::IS_HIGHLIGHTED, OrderSortingType::DESC)
+			->orderAlbumPhotosBy($sorting->column, $sorting->order)
 			->applyOrdering();
 
 		return $query->select('photos.id')->toBase()->first()?->id;

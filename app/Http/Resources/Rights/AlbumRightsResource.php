@@ -12,6 +12,7 @@ use App\Assets\Features;
 use App\Contracts\Models\AbstractAlbum;
 use App\Models\Album;
 use App\Policies\AlbumPolicy;
+use App\SmartAlbums\HighlightedAlbum;
 use Illuminate\Support\Facades\Gate;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -37,6 +38,9 @@ class AlbumRightsResource extends Data
 	public bool $can_trigger_scan = false;
 	public bool $can_assign_face = false;
 	public bool $can_batch_face_ops = false;
+	public bool $can_highlight = false;
+	public bool $can_cull = false;
+	public bool $can_see_highlight = false;
 
 	/**
 	 * Given an album, returns the access rights associated to it.
@@ -48,7 +52,8 @@ class AlbumRightsResource extends Data
 		$this->can_share = Gate::check(AlbumPolicy::CAN_SHARE, [AbstractAlbum::class, $abstract_album]);
 		$this->can_share_with_users = Gate::check(AlbumPolicy::CAN_SHARE_WITH_USERS, [AbstractAlbum::class, $abstract_album]);
 		$this->can_download = Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $abstract_album]);
-		$this->can_upload = Gate::check(AlbumPolicy::CAN_UPLOAD, [AbstractAlbum::class, $abstract_album]);
+		// Feature 129, FR-129-09: no upload into the Highlighted smart album, admins included.
+		$this->can_upload = !$abstract_album instanceof HighlightedAlbum && Gate::check(AlbumPolicy::CAN_UPLOAD, [AbstractAlbum::class, $abstract_album]);
 		$this->can_delete = Gate::check(AlbumPolicy::CAN_DELETE, [AbstractAlbum::class, $abstract_album]);
 		// The move grant on an album covers its content.
 		// can_move: this album may be moved (grant on its parent).
@@ -63,6 +68,11 @@ class AlbumRightsResource extends Data
 		$this->can_pasword_protect = !request()->configs()->getValueAsBool('cache_enabled');
 		$this->can_import_from_server = Gate::check(AlbumPolicy::CAN_IMPORT_FROM_SERVER, [AbstractAlbum::class]);
 		$this->can_make_purchasable = $this->canMakePurchasable($abstract_album);
+		// Feature 129, FR-129-07: per-album highlight and cull rights.
+		$this->can_highlight = Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
+		$this->can_cull = Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $abstract_album]);
+		// Feature 129, Q-129-37 A: display only.
+		$this->can_see_highlight = Gate::check(AlbumPolicy::CAN_SEE_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
 
 		if (Features::active('ai-vision')) {
 			$this->can_view_album_people = Gate::check(AlbumPolicy::CAN_VIEW_ALBUM_PEOPLE, [AbstractAlbum::class, $abstract_album]);
