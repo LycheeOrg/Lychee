@@ -41,7 +41,7 @@ class PanicAttack
 	 *
 	 * This function is an EXIT.
 	 */
-	private function displaySimpleError()
+	private function displaySimpleError(): never
 	{
 		$error_display = file_get_contents(__DIR__ . '/../simple_error_template.html');
 		$replacing = [
