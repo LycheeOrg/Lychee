@@ -173,6 +173,7 @@ RUN apt-get update \
     curl \
     bash \
     gosu \
+    libc6=2.41-12+deb13u6 \
 	ghostscript \
     # Update with respect to vulnerabilities detected with Trivy
     gzip \
