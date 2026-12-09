@@ -32,7 +32,7 @@ return new class() extends Migration {
 		DB::table('configs')->where('key', 'version')->update(['value' => '070401']);
 		try {
 			Artisan::call('cache:clear');
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			$this->msg_section->writeln('<error>Warning:</error> Failed to clear cache for version 7.4.1');
 
 			return;

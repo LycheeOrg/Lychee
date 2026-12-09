@@ -61,7 +61,7 @@ class GenSizeVariants extends Controller
 				} else {
 					Log::error('Did not create ' . $request->kind->value . ' for ' . $photo->title . '.');
 				}
-			} catch (MediaFileOperationException $e) {
+			} catch (MediaFileOperationException) {
 				Log::error('Failed to create ' . $request->kind->value . ' for photo id ' . $photo->id . '');
 			}
 			$processed_photo_ids[] = $photo->id;

@@ -1425,7 +1425,7 @@ return new class() extends Migration {
 				if ($sizeVariant->short_path !== $expectedShortPath) {
 					try {
 						Storage::move($sizeVariant->short_path, $expectedShortPath);
-					} catch (\Throwable $e) {
+					} catch (\Throwable) {
 						// sic! just ignore
 						// This exception is thrown if there are duplicate
 						// photos which point to the same physical file.

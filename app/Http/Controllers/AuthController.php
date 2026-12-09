@@ -54,7 +54,7 @@ class AuthController extends Controller
 
 				return;
 			}
-		} catch (LdapConnectionException $e) {
+		} catch (LdapConnectionException) {
 			// LDAP server unreachable - fall through to local auth if enabled
 			Log::channel('login')->warning(__METHOD__ . ':' . __LINE__ . ' -- LDAP server unreachable, falling back to local auth for user (' . $username . ') from ' . $ip);
 		}

@@ -84,7 +84,7 @@ class SystemInfo implements DiagnosticStringPipe
 			} else {
 				$dbver = 'unknown';
 			}
-		} catch (QueryException $e) {
+		} catch (QueryException) {
 			$dbtype = 'Unknown SQL';
 			$dbver = 'unknown';
 		}

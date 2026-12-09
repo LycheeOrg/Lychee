@@ -454,7 +454,7 @@ class AppServiceProvider extends ServiceProvider
 		foreach (array_keys($connections) as $name) {
 			try {
 				DB::connection($name)->getPdo();
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				DB::purge($name);
 				DB::reconnect($name);
 			}

@@ -61,7 +61,7 @@ class OpCacheCheck implements DiagnosticPipe
 
 			return function_exists('opcache_get_configuration') && !in_array('opcache_get_configuration', $disabled_functions, true);
 			// @codeCoverageIgnoreStart
-		} catch (InfoException $e) {
+		} catch (InfoException) {
 			return false;
 		}
 		// @codeCoverageIgnoreEnd

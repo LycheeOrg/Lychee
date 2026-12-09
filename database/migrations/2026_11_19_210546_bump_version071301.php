@@ -33,7 +33,7 @@ return new class() extends Migration {
 		try {
 			Artisan::call('cache:clear');
 			Artisan::call('view:clear');
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			$this->msg_section->writeln('<error>Warning:</error> Failed to clear cache/view for version 7.13.1');
 
 			return;

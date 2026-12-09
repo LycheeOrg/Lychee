@@ -32,7 +32,7 @@ return new class() extends Migration {
 			Schema::table('size_variants', function (Blueprint $table) {
 				$table->dropForeign(['photo_id']);
 			});
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			// If the foreign key does not exist, we can safely ignore the error
 		}
 

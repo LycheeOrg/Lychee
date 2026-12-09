@@ -146,7 +146,7 @@ class Helpers
 
 			return function_exists('exec') && !in_array('exec', $disabled_functions, true);
 			// @codeCoverageIgnoreStart
-		} catch (InfoException $e) {
+		} catch (InfoException) {
 			return false;
 		}
 		// @codeCoverageIgnoreEnd

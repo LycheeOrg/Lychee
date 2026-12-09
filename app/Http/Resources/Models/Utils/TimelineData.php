@@ -84,7 +84,7 @@ class TimelineData extends Data
 			}
 
 			return null;
-		} catch (PcreException|InvalidFormatException $e) {
+		} catch (PcreException|InvalidFormatException) {
 			// fail silently.
 			return null;
 		}

@@ -110,7 +110,7 @@ class HashCheck implements DiagnosticPipe
 				// Update with file content; ignore errors silently (e.g., permission changes)
 				try {
 					hash_update_file($ctx, $file_path);
-				} catch (\Exception $e) {
+				} catch (\Exception) {
 					hash_update($ctx, "UNREADABLE\n");
 				}
 			} else {
