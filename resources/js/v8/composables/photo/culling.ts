@@ -26,12 +26,12 @@ export const COLOUR_LABEL_TEXT: Record<App.Enum.ColourLabel, string> = {
 	blue: "text-blue-500",
 };
 
-/** Tailwind border colour of each colour label: the photo view of a labelled photo (UI-129-09). */
-export const COLOUR_LABEL_BORDER: Record<App.Enum.ColourLabel, string> = {
-	red: "border-red-500",
-	yellow: "border-yellow-400",
-	green: "border-green-500",
-	blue: "border-blue-500",
+/** `box-shadow: inset 0 0 0 4px <colour>` of each colour label, on `::after`: the photo view's frame (UI-129-09). */
+export const COLOUR_LABEL_FRAME: Record<App.Enum.ColourLabel, string> = {
+	red: "after:shadow-[inset_0_0_0_4px_var(--color-red-500)]",
+	yellow: "after:shadow-[inset_0_0_0_4px_var(--color-yellow-400)]",
+	green: "after:shadow-[inset_0_0_0_4px_var(--color-green-500)]",
+	blue: "after:shadow-[inset_0_0_0_4px_var(--color-blue-500)]",
 };
 
 /** Tailwind shadow colour of each colour label: the glow around a labelled thumbnail (UI-129-04). */

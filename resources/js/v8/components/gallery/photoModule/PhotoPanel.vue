@@ -6,7 +6,7 @@
 		:dismissible="false"
 		:close="false"
 		:content="{ onOpenAutoFocus: focusPanelOnOpen }"
-		:ui="{ content: labelBorderClass }"
+		:ui="{ content: labelFrameClass }"
 	>
 		<template #content>
 			<PhotoHeader
@@ -85,7 +85,7 @@
 	</UModal>
 </template>
 <script setup lang="ts">
-import { COLOUR_LABEL_BORDER, useCulling } from "@/v8/composables/photo/culling";
+import { COLOUR_LABEL_FRAME, useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
@@ -147,10 +147,11 @@ const canEditCurrentPhoto = computed(() => {
 // Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
 const { canCull, setCullStatus, setColourLabel } = useCulling();
 const canHighlightCurrentPhoto = computed(() => albumStore.modelAlbum !== undefined && (albumStore.rights?.can_highlight ?? false));
-// UI-129-09: a labelled photo's view is bordered in the label's colour (owner 2026-12-09).
-const labelBorderClass = computed(() => {
+// UI-129-09: a labelled photo's view is framed in the label's colour by an inset shadow (owner 2026-12-09).
+// It sits on `::after`, over the children: on the content itself their backgrounds (`dark:bg-black`) would hide it.
+const labelFrameClass = computed(() => {
 	const label = photoStore.photo?.colour_label ?? null;
-	return label === null ? "" : `box-border border-4 ${COLOUR_LABEL_BORDER[label]}`;
+	return label === null ? "" : `after:pointer-events-none after:absolute after:inset-0 after:z-50 ${COLOUR_LABEL_FRAME[label]}`;
 });
 
 /** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons. */

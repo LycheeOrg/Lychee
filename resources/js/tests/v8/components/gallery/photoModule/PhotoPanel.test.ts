@@ -344,16 +344,31 @@ describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
 		wrapper = undefined;
 	});
 
-	it("borders the content in the label's colour, border-box", () => {
+	it("frames the content with an inset shadow in the label's colour, drawn above its children", () => {
 		setup();
 		usePhotoStore().photo!.colour_label = "green";
+		const classes = mountPanel().find('[data-slot="content"]').classes();
 
-		expect(mountPanel().find('[data-slot="content"]').classes()).toEqual(expect.arrayContaining(["box-border", "border-4", "border-green-500"]));
+		expect(classes).toEqual(
+			expect.arrayContaining([
+				"after:pointer-events-none",
+				"after:absolute",
+				"after:inset-0",
+				"after:z-50",
+				"after:shadow-[inset_0_0_0_4px_var(--color-green-500)]",
+			]),
+		);
+		expect(classes).not.toContain("border-4");
 	});
 
-	it("has no border without a label", () => {
+	it("has no frame without a label", () => {
 		setup();
 
-		expect(mountPanel().find('[data-slot="content"]').classes()).not.toContain("border-4");
+		expect(
+			mountPanel()
+				.find('[data-slot="content"]')
+				.classes()
+				.filter((c) => c.startsWith("after:")),
+		).toEqual([]);
 	});
 });

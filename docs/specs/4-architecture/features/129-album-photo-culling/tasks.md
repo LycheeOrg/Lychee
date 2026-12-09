@@ -582,7 +582,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   _Intent:_ `PhotoRatingOverlay` takes `canCull` and emits `setColourLabel`; the Dock loses its colour buttons and that emit; `PhotoPanel` wires the overlay.
 
 - [x] T-129-110 – Label border (UI-129-09).  
-  _Intent:_ `culling.ts` `COLOUR_LABEL_BORDER`; `PhotoPanel` passes `:ui="{ content }"` to `UModal`.  
+  _Intent:_ `culling.ts` `COLOUR_LABEL_FRAME` (`after:shadow-[inset_0_0_0_4px_var(--color-…)]`, replacing the first `COLOUR_LABEL_BORDER` border, owner 2026-12-09); `PhotoPanel` passes `:ui="{ content }"` to `UModal` with `after:pointer-events-none after:absolute after:inset-0 after:z-50`.  
   _Verification commands:_  
   - `vp test PhotoRatingOverlay`, `vp test PhotoPanel`, `vp test culling`, `vp check --fix <changed files>`, `vp run typecheck`
   _Notes:_ I36 verification: `PhotoRatingOverlay.test.ts` 6/6 (four red before), `PhotoPanel.test.ts` 26/26 (the border case red before), `culling` 25/25; `vp check --fix` on the six files, `vp run typecheck` clean. Not looked at in a browser.
