@@ -85,7 +85,7 @@ class QueryPhotoUrls
 		$thumb_urls = [];
 		foreach ($ids as $id) {
 			$by_type = ($variants_by_photo->get($id) ?? collect())->keyBy(fn (SizeVariant $variant) => $variant->type->value);
-			$grid = collect($grid_chain)->map(fn (SizeVariantType $type) => $by_type->get($type->value))->first(fn (?SizeVariant $variant) => $variant !== null);
+			$grid = collect($grid_chain)->map(fn (SizeVariantType $type) => $by_type->get($type->value))->first(fn (?SizeVariant $variant): bool => $variant !== null);
 			$is_protected = ProtectedPhoto::isProtected(
 				$should_downgrade[$id] ?? true,
 				$this->file_extension_service->isSupportedVideoMimeType((string) $visible->get($id)?->mime_type),

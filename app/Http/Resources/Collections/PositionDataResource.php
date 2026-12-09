@@ -52,7 +52,7 @@ class PositionDataResource extends Data
 		$this->id = $album_id;
 		$this->title = $title;
 		$this->track_url = $track_url;
-		$this->tracks = $tracks->map(fn (Track $track) => new TrackResource($track))->all();
+		$this->tracks = $tracks->map(fn (Track $track): TrackResource => new TrackResource($track))->all();
 		$this->photos = $this->toPhotoResources(
 			photos: $photos,
 			album_id: $album_id,

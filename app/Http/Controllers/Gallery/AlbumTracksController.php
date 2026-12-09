@@ -51,7 +51,7 @@ class AlbumTracksController extends Controller
 			}
 		}
 
-		return $album->tracks()->get()->map(fn (Track $track) => new TrackResource($track))->all();
+		return $album->tracks()->get()->map(fn (Track $track): TrackResource => new TrackResource($track))->all();
 	}
 
 	/**

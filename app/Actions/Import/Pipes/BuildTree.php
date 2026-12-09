@@ -266,7 +266,7 @@ class BuildTree implements ImportPipe
 			}
 
 			$result = array_map('trim', $result);
-			$result = array_filter($result, fn ($v) => $v === '' || !str_starts_with($v, '#'));
+			$result = array_filter($result, fn ($v): bool => $v === '' || !str_starts_with($v, '#'));
 
 			return array_values($result);
 		}

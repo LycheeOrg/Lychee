@@ -34,7 +34,7 @@ class PaginatedWebhookResource extends Data
 		?LengthAwarePaginator $paginated_webhooks,
 	) {
 		$items = collect($paginated_webhooks?->items() ?? []);
-		$this->webhooks = $items->map(fn ($webhook) => new WebhookResource($webhook));
+		$this->webhooks = $items->map(fn ($webhook): WebhookResource => new WebhookResource($webhook));
 		$this->current_page = $paginated_webhooks?->currentPage() ?? 1;
 		$this->last_page = $paginated_webhooks?->lastPage() ?? 1;
 		$this->per_page = $paginated_webhooks?->perPage() ?? 0;

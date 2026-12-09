@@ -93,7 +93,7 @@ class GetTagWithPhotosAndAlbums
 		/** @var Collection<int,Photo> $photos */
 		$photos = $photos_query->get();
 
-		return $photos->map(fn ($photo) => new PhotoResource(
+		return $photos->map(fn ($photo): PhotoResource => new PhotoResource(
 			photo: $photo,
 			album_id: null,
 			should_downgrade_size_variants: $user->may_administrate !== true && $user->id !== $photo->owner_id

@@ -54,7 +54,7 @@ class HeadPersonAlbumResource extends Data
 		$this->copyright = $person_album->copyright;
 
 		$this->show_persons = $person_album->visiblePersons
-			->map(fn ($p) => new PersonNameResource($p))
+			->map(fn ($p): PersonNameResource => new PersonNameResource($p))
 			->values()
 			->all();
 

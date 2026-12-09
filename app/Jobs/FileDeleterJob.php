@@ -64,7 +64,7 @@ class FileDeleterJob implements ShouldQueue
 	public static function batches(StorageDiskType $storage_type, array $file_list): array
 	{
 		return array_map(
-			fn (array $chunk) => new self($storage_type, $chunk),
+			fn (array $chunk): self => new self($storage_type, $chunk),
 			array_chunk(array_values($file_list), self::BATCH_SIZE)
 		);
 	}

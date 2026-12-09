@@ -102,7 +102,7 @@ class Merge
 
 			// Insert the new links
 			DB::table(PA::PHOTO_ALBUM)
-				->insert(array_map(fn (string $id) => ['photo_id' => $id, 'album_id' => $target_id], $chunk));
+				->insert(array_map(fn (string $id): array => ['photo_id' => $id, 'album_id' => $target_id], $chunk));
 
 			// Delete the existing links from the origins
 			foreach (array_chunk($origin_ids, QueryLimits::ID_CHUNK_SIZE) as $origin_chunk) {

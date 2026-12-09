@@ -95,7 +95,7 @@ class EditableBaseAlbumResource extends Data
 
 		if ($album instanceof PersonAlbum) {
 			$this->persons = $album->persons
-				->map(fn ($p) => new PersonNameResource($p))
+				->map(fn ($p): PersonNameResource => new PersonNameResource($p))
 				->values()
 				->all();
 			$this->is_and = $album->is_and;

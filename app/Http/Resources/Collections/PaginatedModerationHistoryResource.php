@@ -36,7 +36,7 @@ class PaginatedModerationHistoryResource extends Data
 	 */
 	public function __construct(LengthAwarePaginator $paginated_events)
 	{
-		$this->events = collect($paginated_events->items())->map(fn (PhotoModerationEvent $event) => new ModerationEventResource($event));
+		$this->events = collect($paginated_events->items())->map(fn (PhotoModerationEvent $event): ModerationEventResource => new ModerationEventResource($event));
 		$this->current_page = $paginated_events->currentPage();
 		$this->last_page = $paginated_events->lastPage();
 		$this->per_page = $paginated_events->perPage();

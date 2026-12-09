@@ -45,7 +45,7 @@ class UserManagementController extends Controller
 		$spaces_per_user = $spaces->getFullSpacePerUser();
 		$zipped = $users->zip($spaces_per_user);
 
-		return $zipped->map(fn ($item) => new UserManagementResource($item[0], $item[1], $request->verify()->is_supporter()));
+		return $zipped->map(fn ($item): UserManagementResource => new UserManagementResource($item[0], $item[1], $request->verify()->is_supporter()));
 	}
 
 	/**

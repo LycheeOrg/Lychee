@@ -78,7 +78,7 @@ final class DeviceAccumulator
 	private function focalLengths(): array
 	{
 		$list = array_map(fn (DeviceFocalTally $tally) => $tally->toData(), array_values($this->focal_lengths));
-		usort($list, fn (DeviceFocalData $a, DeviceFocalData $b) => [array_sum($b->counts), $a->name === null, $a->name ?? ''] <=> [array_sum($a->counts), $b->name === null, $b->name ?? '']);
+		usort($list, fn (DeviceFocalData $a, DeviceFocalData $b): int => [array_sum($b->counts), $a->name === null, $a->name ?? ''] <=> [array_sum($a->counts), $b->name === null, $b->name ?? '']);
 
 		return $list;
 	}
@@ -103,7 +103,7 @@ final class DeviceAccumulator
 	private static function entries(array $entries): array
 	{
 		$list = array_map(fn (DeviceEntryTally $tally) => $tally->toData(), array_values($entries));
-		usort($list, fn (DeviceEntryData $a, DeviceEntryData $b) => [$b->all, $a->name === null, $a->name ?? ''] <=> [$a->all, $b->name === null, $b->name ?? '']);
+		usort($list, fn (DeviceEntryData $a, DeviceEntryData $b): int => [$b->all, $a->name === null, $a->name ?? ''] <=> [$a->all, $b->name === null, $b->name ?? '']);
 
 		return $list;
 	}

@@ -86,7 +86,7 @@ class TimelineResource extends Data
 		/** @disregard Undefined method withQueryString() (stupid intelephense) */
 		return new self(
 			/** @phpstan-ignore method.notFound (this methods exists, it's in the doc...) */
-			photos: $photos->through(fn ($p) => new PhotoResource($p, null, $should_downgrade[$p->id] ?? true)),
+			photos: $photos->through(fn ($p): PhotoResource => new PhotoResource($p, null, $should_downgrade[$p->id] ?? true)),
 		);
 	}
 }

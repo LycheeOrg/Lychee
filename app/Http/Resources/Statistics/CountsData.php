@@ -30,7 +30,7 @@ class CountsData extends Data
 	 */
 	public function __construct(Collection $rows, string $min_taken_at, string $min_created_at)
 	{
-		$this->data = $rows->map(fn ($v) => new DayCount($v->date, $v->uploads))->all();
+		$this->data = $rows->map(fn ($v): DayCount => new DayCount($v->date, $v->uploads))->all();
 		$this->low_number_of_shoots_per_day = request()->configs()->getValueAsInt('low_number_of_shoots_per_day');
 		$this->medium_number_of_shoots_per_day = request()->configs()->getValueAsInt('medium_number_of_shoots_per_day');
 		$this->high_number_of_shoots_per_day = request()->configs()->getValueAsInt('high_number_of_shoots_per_day');

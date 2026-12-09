@@ -57,7 +57,7 @@ class NsfwFindingsController extends Controller
 
 		$entries = collect($photo_ids)
 			->filter(fn (string $photo_id) => $photos->has($photo_id))
-			->map(fn (string $photo_id) => new NsfwFindingResource($photos->get($photo_id), $detections->get($photo_id, collect())))
+			->map(fn (string $photo_id): NsfwFindingResource => new NsfwFindingResource($photos->get($photo_id), $detections->get($photo_id, collect())))
 			->values();
 
 		return new PaginatedNsfwFindingsResource($page, $entries);

@@ -177,13 +177,13 @@ class PhotoPolicy extends BasePolicy
 		$photo_ids = array_values(array_unique($photo_ids));
 		$rows = Photo::query()->whereIn('id', $photo_ids)->toBase()->get(['id', 'owner_id', 'is_validated']);
 
-		if ($rows->count() !== count($photo_ids) || $rows->contains(fn ($row) => !DbBool::parse($row->is_validated))) {
+		if ($rows->count() !== count($photo_ids) || $rows->contains(fn ($row): bool => !DbBool::parse($row->is_validated))) {
 			return false;
 		}
 
 		/** @var string[] $foreign_ids */
 		$foreign_ids = $rows
-			->filter(fn ($row) => !($user->may_edit && (int) $row->owner_id === $user->id))
+			->filter(fn ($row): bool => !($user->may_edit && (int) $row->owner_id === $user->id))
 			->pluck('id')->all();
 
 		return $foreign_ids === [] ||
@@ -518,7 +518,7 @@ class PhotoPolicy extends BasePolicy
 	private function reduction(Collection $albums, \Closure $reducer): bool
 	{
 		return $albums->reduce(
-			fn (bool $carry, Album $album) => $carry || $reducer($album),
+			fn (bool $carry, Album $album): bool => $carry || $reducer($album),
 			false
 		);
 	}

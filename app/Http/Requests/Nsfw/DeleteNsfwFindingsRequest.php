@@ -40,6 +40,6 @@ class DeleteNsfwFindingsRequest extends BaseApiRequest
 
 	protected function processValidatedValues(array $values, array $files): void
 	{
-		$this->detection_ids = array_map(fn ($id) => (int) $id, $values['detection_ids']);
+		$this->detection_ids = array_map(fn ($id): int => (int) $id, $values['detection_ids']);
 	}
 }

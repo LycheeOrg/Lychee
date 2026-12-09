@@ -134,7 +134,7 @@ class Notify
 		}
 
 		return $users
-			->reject(fn (User $user) => $user->id === $current_user_id)
+			->reject(fn (User $user): bool => $user->id === $current_user_id)
 			->keyBy('id');
 	}
 }

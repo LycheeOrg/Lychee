@@ -162,7 +162,7 @@ class FaceDetectionController extends Controller
 
 			if ($affected_person_ids !== []) {
 				/** @var string[] $distinct_person_ids */
-				$distinct_person_ids = array_values(array_unique(array_filter($affected_person_ids, static fn ($person_id) => $person_id !== null)));
+				$distinct_person_ids = array_values(array_unique(array_filter($affected_person_ids, static fn ($person_id): bool => $person_id !== null)));
 				if ($distinct_person_ids !== []) {
 					/** @var \Illuminate\Support\Collection<string,object{person_id:string,face_count:int,photo_count:int}> $stats_by_person */
 					$stats_by_person = DB::table('faces')

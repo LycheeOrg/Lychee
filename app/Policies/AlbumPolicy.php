@@ -669,12 +669,12 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		$foreign = $rows->filter(fn ($row) => (int) $row->owner_id !== $user->id);
+		$foreign = $rows->filter(fn ($row): bool => (int) $row->owner_id !== $user->id);
 		if ($foreign->count() < $rows->count() && !$user->may_edit) {
 			return false;
 		}
 
-		if ($foreign->contains(fn ($row) => $row->parent_id === null)) {
+		if ($foreign->contains(fn ($row): bool => $row->parent_id === null)) {
 			return false;
 		}
 

@@ -49,7 +49,7 @@ class ApplyWatermark extends AbstractStandalonePipe
 		// Create remaining size variants if we were able to successfully
 		// extract a reference image
 		if ($state->source_image?->isLoaded()) {
-			$size_variants = $state->getPhoto()->size_variants->toCollection()->filter(fn ($v) => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER);
+			$size_variants = $state->getPhoto()->size_variants->toCollection()->filter(fn ($v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER);
 			foreach ($size_variants as $variant) {
 				try {
 					$this->watermarker->do($variant);

@@ -39,7 +39,7 @@ class PaginatedModerationResource extends Data
 		bool $is_delete_confirmation_skipped,
 	) {
 		$items = collect($paginated_photos?->items() ?? []);
-		$this->photos = $items->map(fn ($photo) => new ModerationResource($photo));
+		$this->photos = $items->map(fn ($photo): ModerationResource => new ModerationResource($photo));
 		$this->current_page = $paginated_photos?->currentPage() ?? 1;
 		$this->last_page = $paginated_photos?->lastPage() ?? 1;
 		$this->per_page = $paginated_photos?->perPage() ?? 0;

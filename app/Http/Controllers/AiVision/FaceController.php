@@ -54,7 +54,7 @@ class FaceController extends Controller
 			$face->person_id = $person->id;
 		}
 		$face->save();
-		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id) => $id !== null)));
+		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id): bool => $id !== null)));
 		$this->recount->forPersons($affected_person_ids);
 		PhotoPersonsChanged::dispatch([$face->photo_id], $affected_person_ids);
 
@@ -79,7 +79,7 @@ class FaceController extends Controller
 		}
 		$face->save();
 		$this->recount->forPhotos([$face->photo_id]);
-		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id) => $id !== null)));
+		$affected_person_ids = array_values(array_unique(array_filter([$old_person_id, $face->person_id], fn ($id): bool => $id !== null)));
 		PhotoPersonsChanged::dispatch([$face->photo_id], $affected_person_ids);
 
 		if ($old_person_id !== null) {

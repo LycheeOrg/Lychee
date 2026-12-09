@@ -80,7 +80,7 @@ class MoveOrDuplicate
 			$column = $to_album->getEffectivePhotoSorting()->column;
 
 			// Add the new links.
-			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(fn (Photo $photo) => [
+			DB::table(PA::PHOTO_ALBUM)->insert($photos->map(fn (Photo $photo): array => [
 				'photo_id' => $photo->id,
 				'album_id' => $to_album->id,
 				'bucket_key' => $this->bucket_computer->keyForPhoto($column, $photo),

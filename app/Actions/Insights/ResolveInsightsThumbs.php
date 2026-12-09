@@ -24,7 +24,7 @@ class ResolveInsightsThumbs
 			$time_span->first?->photo_id,
 			$time_span->last?->photo_id,
 			$time_span->busiest_day?->photo_id,
-		], fn (?string $id) => $id !== null));
+		], fn (?string $id): bool => $id !== null));
 
 		if ($ids === []) {
 			return;
@@ -34,7 +34,7 @@ class ResolveInsightsThumbs
 			->with('size_variants')
 			->whereIn('id', $ids)
 			->get()
-			->mapWithKeys(fn (Photo $photo) => [$photo->id => $photo->size_variants->getThumb()?->url])
+			->mapWithKeys(fn (Photo $photo): array => [$photo->id => $photo->size_variants->getThumb()?->url])
 			->all();
 
 		if ($time_span->first !== null) {

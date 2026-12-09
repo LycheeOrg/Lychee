@@ -23,7 +23,7 @@ class DeleteItemRequest extends BaseBasketRequest
 	public function authorize(): bool
 	{
 		// Anyone can delete items from their own basket (session-verified)
-		return $this->basket?->items?->contains(fn ($item) => $item->id === $this->item_id) ?? false;
+		return $this->basket?->items?->contains(fn ($item): bool => $item->id === $this->item_id) ?? false;
 	}
 
 	/**

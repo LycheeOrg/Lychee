@@ -27,6 +27,6 @@ class LandingLinkCollection extends Data
 	 */
 	public function __construct(Collection $landing_links)
 	{
-		$this->landing_links = $landing_links->map(fn (LandingLink $landing_link) => new LandingLinkResource($landing_link));
+		$this->landing_links = $landing_links->map(fn (LandingLink $landing_link): LandingLinkResource => new LandingLinkResource($landing_link));
 	}
 }

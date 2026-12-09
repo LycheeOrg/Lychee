@@ -77,7 +77,7 @@ class ListTags
 			->orderBy('tags.name')
 			->get();
 
-		return new TagsResource($tags->map(fn ($tag) => new TagResource(
+		return new TagsResource($tags->map(fn ($tag): TagResource => new TagResource(
 			id: $tag->id,
 			name: $tag->name,
 			num_photos: $tag->num_photos,

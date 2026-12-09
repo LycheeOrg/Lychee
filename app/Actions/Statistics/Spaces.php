@@ -64,7 +64,7 @@ final class Spaces
 			->groupBy('users.id', 'username')
 			->orderBy('users.id', 'asc')
 			->get()
-			->map(fn ($item) => new UserSpaceUsage(
+			->map(fn ($item): UserSpaceUsage => new UserSpaceUsage(
 				id: intval($item->id),
 				username: strval($item->username),
 				size: intval($item->size),
@@ -179,8 +179,8 @@ final class Spaces
 
 		// Convert to collection and filter out zero sizes
 		return collect($combined)
-			->filter(fn ($size) => $size > 0)
-			->map(fn ($size, $type) => new SizeVariantSpace(SizeVariantType::from($type), $size))
+			->filter(fn ($size): bool => $size > 0)
+			->map(fn ($size, $type): SizeVariantSpace => new SizeVariantSpace(SizeVariantType::from($type), $size))
 			->values();
 	}
 
@@ -301,7 +301,7 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => new AlbumSpace(
+			->map(fn ($item): AlbumSpace => new AlbumSpace(
 				id: strval($item->id),
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
@@ -358,7 +358,7 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => new AlbumSpace(
+			->map(fn ($item): AlbumSpace => new AlbumSpace(
 				id: strval($item->id),
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
@@ -419,7 +419,7 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => new AlbumPhotoCount(
+			->map(fn ($item): AlbumPhotoCount => new AlbumPhotoCount(
 				id: strval($item->id),
 				username: strval($item->username),
 				title: strval($item->title),
@@ -489,7 +489,7 @@ final class Spaces
 
 		return $query
 			->get()
-			->map(fn ($item) => new AlbumPhotoCount(
+			->map(fn ($item): AlbumPhotoCount => new AlbumPhotoCount(
 				id: strval($item->id),
 				username: strval($item->username),
 				title: strval($item->title),
