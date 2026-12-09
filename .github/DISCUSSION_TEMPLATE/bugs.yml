@@ -4,7 +4,7 @@ body:
       value: |
         Create a bug report to help us improve, do not ignore the [REQUIRED] sections.
         We understand this can be frustrating, take your time and relax. We are usually
-        pretty quick to answer. :)  
+        pretty quick to answer. :)
         Valid bug report will be converted into proper issues to track their advancement.
   - type: input
     id: lychee-version
@@ -31,8 +31,9 @@ body:
     attributes:
       label: Which PHP version are you using?
       options:
+        - PHP 8.6
         - PHP 8.5
-        - PHP 8.4
+        - PHP 8.4 (Please update to 8.5 or 8.6 !!)
     validations:
       required: true
 
@@ -46,7 +47,7 @@ body:
   - type: textarea
     attributes:
       label: Steps to reproduce the issue
-      description: | 
+      description: |
         Which steps do we need to take to reproduce the problem you are having?
       placeholder: |
         1. Go to '...'
@@ -57,8 +58,8 @@ body:
   - type: textarea
     attributes:
       label: Diagnostics [REQUIRED]
-      description: | 
-        Paste here is the content of your diagnostics.  
+      description: |
+        Paste here is the content of your diagnostics.
         *(Settings => Diagnostics or https://example.com/Diagnostics or `php artisan lychee:diagnostics`)*
       placeholder: |
         ```

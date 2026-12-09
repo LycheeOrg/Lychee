@@ -41,7 +41,7 @@
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": "^8.4",
+        "php": "^8.5.13 || ^8.6",
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-exif": "*",
@@ -168,7 +168,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.4.24"
+            "php": "8.5.13"
         },
         "preferred-install": "dist",
         "sort-packages": true,

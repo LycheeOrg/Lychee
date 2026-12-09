@@ -80,7 +80,7 @@ RUN npm run build
 # Debian's ImageMagick is built without JPEG XL, so we build our own (ADR-101-01).
 # Same build as ./Dockerfile, but imagick is compiled for the non-thread-safe PHP of PHP-FPM.
 # Bump IMAGEMAGICK_VERSION/IMAGEMAGICK_SHA256 on ImageMagick security releases, in both Dockerfiles.
-FROM php:8.5-fpm-trixie@sha256:7fd2766bd3bb6efcfb49591e4bf014e123c18f01149093bd508525c6bdf0cf9f AS imagemagick
+FROM php:8.6-fpm-trixie@sha256:df9ead21fc3a43c80587a5461db3b859b0f6e3effe5da33a22fc762d5d8a4364 AS imagemagick
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
@@ -141,7 +141,7 @@ RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK
 # Stage 4: Production nginx + PHP-FPM Image
 # ============================================================================
 # Official PHP image: Sury does not publish every PHP patch release for arm64.
-FROM php:8.5-fpm-trixie@sha256:7fd2766bd3bb6efcfb49591e4bf014e123c18f01149093bd508525c6bdf0cf9f AS base
+FROM php:8.6-fpm-trixie@sha256:df9ead21fc3a43c80587a5461db3b859b0f6e3effe5da33a22fc762d5d8a4364 AS base
 
 LABEL maintainer="lycheeorg"
 LABEL org.opencontainers.image.title="Lychee"
@@ -152,7 +152,7 @@ LABEL org.opencontainers.image.source="https://github.com/LycheeOrg/Lychee"
 LABEL org.opencontainers.image.url="https://lycheeorg.github.io"
 LABEL org.opencontainers.image.documentation="https://lycheeorg.dev/docs"
 LABEL org.opencontainers.image.licenses="MIT"
-LABEL org.opencontainers.image.base.name="php:8.5-fpm-trixie"
+LABEL org.opencontainers.image.base.name="php:8.6-fpm-trixie"
 
 # Environment variables
 ENV PUID='1000'
@@ -160,7 +160,7 @@ ENV PGID='1000'
 ENV PHP_TZ=UTC
 
 # The PHP extension installer shipped with the FrankenPHP image used by ./Dockerfile
-COPY --from=dunglas/frankenphp:1.13.6-php8-trixie@sha256:17ff6554ba6de527d17aa5ec37e2a3bc3b182d7dbea9362f9a02eb5b4a1c4b95 /usr/local/bin/install-php-extensions /usr/local/bin/install-php-extensions
+COPY --from=dunglas/frankenphp:1.14.0-php8.6-trixie@sha256:36b5ff13ee2be31da01b095c2bdcd348040aed1b638148f4ca1ca97ff1ab927b /usr/local/bin/install-php-extensions /usr/local/bin/install-php-extensions
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 # ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
@@ -233,7 +233,6 @@ RUN \
 	usermod -o -u "$PUID" "www-data" && \
 	groupmod -o -g "$PGID" "www-data" && \
 	echo "* * * * * www-data cd /app && php artisan schedule:run >> /dev/null 2>&1" >> /etc/crontab && \
-	php -r 'exit(version_compare(PHP_VERSION, "8.5.12", ">=") ? 0 : 1);' && \
 	apt-get clean -qy && \
 	rm -rf /var/lib/apt/lists/*
 

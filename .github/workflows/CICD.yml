@@ -111,7 +111,7 @@ jobs:
           echo "Tag ${TAG} matches version.md (${file_version})."
 
   php_syntax_errors:
-    name: 0️⃣ PHP 8.4 - Syntax errors
+    name: 0️⃣ PHP 8.5 - Syntax errors
     runs-on: ubuntu-latest
     needs: changes
     if: github.event_name != 'pull_request' || needs.changes.outputs.php == 'true' || needs.changes.outputs.lang == 'true'
@@ -124,7 +124,7 @@ jobs:
       - name: Setup PHP Action
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,7 +142,7 @@ jobs:
     uses: ./.github/workflows/js_check.yml
 
   code_style_errors:
-    name: 1️⃣ PHP 8.4 - Code Style errors
+    name: 1️⃣ PHP 8.5 - Code Style errors
     runs-on: ubuntu-latest
     needs:
       - php_syntax_errors
@@ -155,7 +155,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -167,7 +167,7 @@ jobs:
         run: vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --verbose --diff --dry-run
 
   phpstan:
-    name: 1️⃣ PHP 8.4 - PHPStan
+    name: 1️⃣ PHP 8.5 - PHPStan
     runs-on: ubuntu-latest
     needs:
       - php_syntax_errors
@@ -183,7 +183,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
           coverage: none
 
       - name: Install Composer dependencies
@@ -193,7 +193,7 @@ jobs:
         run: vendor/bin/phpstan analyze
 
   license:
-    name: 1️⃣ PHP 8.4 - License Check
+    name: 1️⃣ PHP 8.5 - License Check
     runs-on: ubuntu-latest
     needs:
       - php_syntax_errors
@@ -209,7 +209,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
           coverage: none
 
       - name: Install Composer dependencies
@@ -291,7 +291,7 @@ jobs:
       - name: Setup PHP Action
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
           extensions: bcmath, curl, dom, gd, imagick, json, libxml, mbstring, pcntl, pdo, pdo_sqlite, sqlite3, zip
           # Same coverage driver as the PHP test jobs (ADR-120-01).
           coverage: pcov
@@ -503,7 +503,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: 8.4
+          php-version: 8.5
           extensions: ${{ env.extensions }}
           coverage: none
 

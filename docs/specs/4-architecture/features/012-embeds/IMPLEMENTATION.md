@@ -67,8 +67,8 @@
 ### Technology Stack
 
 **Backend**:
-- Laravel 12.x (existing)
-- PHP 8.4+
+- Laravel 13.x (existing)
+- PHP 8.5+
 - Existing Lychee models and services
 
 **Widget**:
