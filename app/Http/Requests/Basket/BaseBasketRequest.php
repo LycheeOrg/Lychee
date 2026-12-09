@@ -23,8 +23,6 @@ abstract class BaseBasketRequest extends BaseApiRequest implements HasBasket
 
 	/**
 	 * Prepare the data for validation.
-	 *
-	 * @return void
 	 */
 	protected function prepareForValidation(): void
 	{
@@ -33,10 +31,6 @@ abstract class BaseBasketRequest extends BaseApiRequest implements HasBasket
 
 	/**
 	 * Whether the current user may access the given album.
-	 *
-	 * @param Album|null $album
-	 *
-	 * @return bool
 	 */
 	protected function canAccessAlbum(?Album $album): bool
 	{
@@ -45,11 +39,6 @@ abstract class BaseBasketRequest extends BaseApiRequest implements HasBasket
 
 	/**
 	 * Whether the photo belongs to the album and the current user may access that album.
-	 *
-	 * @param Photo  $photo
-	 * @param string $album_id
-	 *
-	 * @return bool
 	 */
 	protected function canAccessPhotoInAlbum(Photo $photo, string $album_id): bool
 	{

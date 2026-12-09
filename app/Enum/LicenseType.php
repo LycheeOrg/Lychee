@@ -97,8 +97,6 @@ enum LicenseType: string
 
 	/**
 	 * Return the localization string of current.
-	 *
-	 * @return string
 	 */
 	public function localization(): string
 	{

@@ -39,8 +39,6 @@ class TargetAlbumResource extends Data
 
 	/**
 	 * @param TAlbumSaved $a
-	 *
-	 * @return TargetAlbumResource
 	 */
 	public static function fromArray(array $a): TargetAlbumResource
 	{

@@ -27,8 +27,6 @@ class AlbumPeopleController extends Controller
 {
 	/**
 	 * Return paginated list of distinct persons found in the given album's direct photos.
-	 *
-	 * @return PaginatedPersonsResource
 	 */
 	public function index(GetAlbumPersonsRequest $request): PaginatedPersonsResource
 	{

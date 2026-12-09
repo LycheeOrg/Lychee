@@ -68,8 +68,6 @@ class FacialRecognitionService
 	 * @param string $photo_id   The photo ID
 	 * @param string $photo_path The path to the photo
 	 *
-	 * @return Response
-	 *
 	 * @throws \Exception When the HTTP request fails
 	 */
 	public function detectFaces(string $photo_id, string $photo_path): Response
@@ -91,8 +89,6 @@ class FacialRecognitionService
 	 * Delete face embeddings from the AI Vision service.
 	 *
 	 * @param list<string> $face_ids The face IDs to delete
-	 *
-	 * @return Response
 	 *
 	 * @throws \Exception When the HTTP request fails
 	 */

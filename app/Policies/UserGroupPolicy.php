@@ -35,10 +35,6 @@ class UserGroupPolicy extends BasePolicy
 
 	/**
 	 * This defines if a user can list the users of a groups.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canRead(User $user, UserGroup $user_group): bool
 	{
@@ -48,10 +44,6 @@ class UserGroupPolicy extends BasePolicy
 
 	/**
 	 * This defines if the user can list the user-groups.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canList(User $user): bool
 	{
@@ -63,11 +55,6 @@ class UserGroupPolicy extends BasePolicy
 
 	/**
 	 * This defines if a user can edit the user group.
-	 *
-	 * @param User       $user
-	 * @param ?UserGroup $user_group
-	 *
-	 * @return bool
 	 */
 	public function canEdit(User $user, ?UserGroup $user_group = null): bool
 	{
@@ -81,11 +68,6 @@ class UserGroupPolicy extends BasePolicy
 
 	/**
 	 * This defines if a user can add another user to the group.
-	 *
-	 * @param User      $user
-	 * @param UserGroup $user_group
-	 *
-	 * @return bool
 	 */
 	public function canAddOrRemoveUser(User $user, UserGroup $user_group): bool
 	{

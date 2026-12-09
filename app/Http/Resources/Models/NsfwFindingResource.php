@@ -39,7 +39,6 @@ class NsfwFindingResource extends Data
 	public ?string $scanned_at;
 
 	/**
-	 * @param Photo                         $photo
 	 * @param Collection<int,NsfwDetection> $detections the photo's detections, highest confidence first
 	 */
 	public function __construct(Photo $photo, Collection $detections)

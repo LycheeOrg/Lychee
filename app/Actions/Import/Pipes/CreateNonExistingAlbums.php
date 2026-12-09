@@ -23,10 +23,7 @@ class CreateNonExistingAlbums implements ImportPipe
 	/**
 	 * Create non-existing albums in the import state.
 	 *
-	 * @param ImportDTO                             $state
 	 * @param \Closure(ImportDTO $state): ImportDTO $next
-	 *
-	 * @return ImportDTO
 	 */
 	public function handle(ImportDTO $state, \Closure $next): ImportDTO
 	{
@@ -47,8 +44,6 @@ class CreateNonExistingAlbums implements ImportPipe
 	 *
 	 * @param FolderNode $node   root node of the tree
 	 * @param Album|null $target selected album, `null` for the gallery root (images then go to Unsorted)
-	 *
-	 * @return void
 	 */
 	private function processRootAsTarget(FolderNode $node, ?Album $target): void
 	{
@@ -63,8 +58,6 @@ class CreateNonExistingAlbums implements ImportPipe
 	 *
 	 * @param FolderNode $node         Current node to process
 	 * @param Album|null $parent_album Parent album (for nesting)
-	 *
-	 * @return void
 	 */
 	private function processNode(FolderNode $node, ?Album $parent_album = null): void
 	{

@@ -60,26 +60,8 @@ class BulkAlbumPatchData
 	public ?bool $grants_upload;
 
 	/**
-	 * @param string[]                  $album_ids
-	 * @param string[]                  $present_fields           names of optional fields that were included in the request
-	 * @param ?string                   $description
-	 * @param ?string                   $copyright
-	 * @param ?LicenseType              $license
-	 * @param ?PhotoLayoutType          $photo_layout
-	 * @param ?ColumnSortingPhotoType   $photo_sorting_col
-	 * @param ?OrderSortingType         $photo_sorting_order
-	 * @param ?ColumnSortingAlbumType   $album_sorting_col
-	 * @param ?OrderSortingType         $album_sorting_order
-	 * @param ?AspectRatioType          $album_thumb_aspect_ratio
-	 * @param ?TimelineAlbumGranularity $album_timeline
-	 * @param ?TimelinePhotoGranularity $photo_timeline
-	 * @param ?Carbon                   $published_at
-	 * @param ?bool                     $is_nsfw
-	 * @param ?bool                     $is_public
-	 * @param ?bool                     $is_link_required
-	 * @param ?bool                     $grants_full_photo_access
-	 * @param ?bool                     $grants_download
-	 * @param ?bool                     $grants_upload
+	 * @param string[] $album_ids
+	 * @param string[] $present_fields names of optional fields that were included in the request
 	 */
 	public function __construct(
 		array $album_ids,

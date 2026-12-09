@@ -43,11 +43,6 @@ class Create
 	}
 
 	/**
-	 * @param string     $title
-	 * @param Album|null $parent_album
-	 *
-	 * @return Album
-	 *
 	 * @throws ModelDBException
 	 * @throws UnauthenticatedException
 	 * @throws ConflictingPropertyException
@@ -118,9 +113,6 @@ class Create
 	/**
 	 * Setups parent album on album structure.
 	 *
-	 * @param Album      $album
-	 * @param Album|null $parent_album
-	 *
 	 * @throws UnauthenticatedException
 	 */
 	private function set_parent(Album $album, ?Album $parent_album): void
@@ -140,11 +132,6 @@ class Create
 
 	/**
 	 * Set up the permissions.
-	 *
-	 * @param Album      $album
-	 * @param Album|null $parent_album
-	 *
-	 * @return void
 	 *
 	 * @throws UnexpectedException
 	 * @throws ConfigurationKeyMissingException
@@ -172,8 +159,6 @@ class Create
 	/**
 	 * Given a parent album, retrieve its access permission and return an array containing copies of them.
 	 *
-	 * @param Album|null $parent_album
-	 *
 	 * @return array<int,AccessPermission> array of access permissions
 	 */
 	private function copyPermission(?Album $parent_album): array
@@ -190,8 +175,6 @@ class Create
 	/**
 	 * If album is created by someone who has the album shared with.
 	 * We need to give access all to that person.
-	 *
-	 * @param Album $album
 	 *
 	 * @return void
 	 */

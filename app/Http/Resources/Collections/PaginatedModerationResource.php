@@ -32,7 +32,6 @@ class PaginatedModerationResource extends Data
 
 	/**
 	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
-	 * @param bool                                         $is_delete_confirmation_skipped
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,

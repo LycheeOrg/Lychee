@@ -29,8 +29,7 @@ class UserPolicy extends BasePolicy
 	 * Admins skip every ability except {@link UserPolicy::CAN_EDIT_SERVER_PATH},
 	 * which is reserved to the server owner (Feature 115, FR-115-19).
 	 *
-	 * @param User|null $user
-	 * @param string    $ability
+	 * @param string $ability
 	 *
 	 * @return void|bool
 	 */
@@ -77,10 +76,6 @@ class UserPolicy extends BasePolicy
 
 	/**
 	 * This defines if user can edit their settings.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canEdit(User $user): bool
 	{

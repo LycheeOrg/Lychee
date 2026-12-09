@@ -28,8 +28,6 @@ class VersionController extends Controller
 
 	/**
 	 * Retrieve the data about updates (so that it is not fully blocking).
-	 *
-	 * @return VersionResource
 	 */
 	public function get(): VersionResource
 	{
@@ -121,8 +119,6 @@ class VersionController extends Controller
 	/**
 	 * Given a changelog, returns an array of arrays of ChangeLogsInfo.
 	 * This needs to be flatten.
-	 *
-	 * @param string $changelog
 	 *
 	 * @return array<int,ChangeLogInfo[]> list of major version changelogs
 	 *

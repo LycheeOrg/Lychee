@@ -102,11 +102,8 @@ class AlbumQueryPolicy
 	 *
 	 * Note this makes use of the fact that when an album is NOT shared nor public, the value of is_link_required is NULL.
 	 *
-	 * @param BaseBuilder $query
-	 * @param User|null   $user               the current user, or null if not authenticated
-	 * @param string[]    $unlocked_album_ids array of unlocked album IDs
-	 *
-	 * @return BaseBuilder
+	 * @param User|null $user               the current user, or null if not authenticated
+	 * @param string[]  $unlocked_album_ids array of unlocked album IDs
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -339,8 +336,6 @@ class AlbumQueryPolicy
 	 * @param User|null       $user               the current user, or null if not authenticated
 	 * @param string[]        $unlocked_album_ids array of unlocked album IDs
 	 *
-	 * @return BaseBuilder
-	 *
 	 * @throws InternalLycheeException
 	 */
 	public function appendUnreachableAlbumsCondition(BaseBuilder $builder, int|string|null $origin_left, int|string|null $origin_right, ?User $user, array $unlocked_album_ids): BaseBuilder
@@ -438,8 +433,6 @@ class AlbumQueryPolicy
 	 *                                      an integer value is interpreted a raw left bound of the search base;
 	 *                                      a string value is interpreted as a reference to a column which shall be used as a left bound
 	 * @param int|string|null $origin_right like `$origin_left` but for the right bound
-	 *
-	 * @return BaseBuilder
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -546,8 +539,6 @@ class AlbumQueryPolicy
 	 *
 	 * @param bool      $full whether to select full columns
 	 * @param User|null $user the current user, or null if not authenticated
-	 *
-	 * @return BaseBuilder
 	 */
 	private function getComputedAccessPermissionSubQuery(bool $full = false, ?User $user = null): BaseBuilder
 	{
@@ -626,7 +617,6 @@ class AlbumQueryPolicy
 	 * over `albums` (Feature 129, `RejectedPhotosScope`, `CullingValueStrategy`).
 	 *
 	 * @param AlbumBuilder<Album>|BaseBuilder $query
-	 * @param User|null                       $user
 	 * @param string                          $album_id_column column holding the album id
 	 */
 	public function appendEditableCondition(AlbumBuilder|BaseBuilder $query, ?User $user, string $album_id_column = 'albums.id'): void
@@ -654,10 +644,6 @@ class AlbumQueryPolicy
 	 * Fills $query with the `access_permissions` rows granting edit on the
 	 * album in column $album_id_column to $user: their own rows, their
 	 * groups' rows, and the public row.
-	 *
-	 * @param BaseBuilder $query
-	 * @param User        $user
-	 * @param string      $album_id_column
 	 */
 	public function editGrantQuery(BaseBuilder $query, User $user, string $album_id_column): BaseBuilder
 	{
@@ -686,8 +672,6 @@ class AlbumQueryPolicy
 	 * @param bool                                                                                                                      $full   Select most columns instead of just restricted
 	 * @param User|null                                                                                                                 $user   the current user, or null if not authenticated
 	 *
-	 * @return void
-	 *
 	 * @throws \InvalidArgumentException
 	 */
 	public function joinSubComputedAccessPermissions(
@@ -713,11 +697,6 @@ class AlbumQueryPolicy
 	 * This aim to give lighter sub selection to make the queries run faster.
 	 *
 	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                               $second
-	 * @param string                                                                               $prefix
-	 * @param bool                                                                                 $full
-	 *
-	 * @return void
 	 *
 	 * @throws \InvalidArgumentException
 	 */
@@ -776,10 +755,6 @@ class AlbumQueryPolicy
 	 * {@see self::applyVisibilityFilter()} always adds.
 	 *
 	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                               $second
-	 * @param string                                                                               $prefix
-	 *
-	 * @return void
 	 *
 	 * @throws \InvalidArgumentException
 	 */
@@ -813,10 +788,6 @@ class AlbumQueryPolicy
 	 * This aim to give lighter sub selection to make the queries run faster.
 	 *
 	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query
-	 * @param string                                                                               $second
-	 * @param string                                                                               $prefix
-	 *
-	 * @return void
 	 *
 	 * @throws \InvalidArgumentException
 	 */

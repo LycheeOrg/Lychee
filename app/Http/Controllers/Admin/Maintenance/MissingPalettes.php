@@ -21,8 +21,6 @@ class MissingPalettes extends Controller
 {
 	/**
 	 * Count photos without a palette.
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{
@@ -38,8 +36,6 @@ class MissingPalettes extends Controller
 
 	/**
 	 * Generate missing palettes for photos in chunks.
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{

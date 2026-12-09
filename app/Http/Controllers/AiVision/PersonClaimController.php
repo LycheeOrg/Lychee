@@ -32,8 +32,6 @@ class PersonClaimController extends Controller
 	 * Admin can force-claim (overriding existing link).
 	 * Non-admin cannot claim if ai_vision_face_allow_user_claim is false.
 	 *
-	 * @return PersonResource
-	 *
 	 * @throws PersonAlreadyClaimedException
 	 * @throws DifferentPersonAlreadyClaimedException
 	 */
@@ -83,8 +81,6 @@ class PersonClaimController extends Controller
 	 *
 	 * URL: POST /Person/{id}/merge where {id} is the TARGET person (kept).
 	 * Body: source_person_id = the person to be destroyed.
-	 *
-	 * @return PersonResource
 	 */
 	public function merge(MergePersonRequest $request, string $id): PersonResource
 	{

@@ -31,8 +31,6 @@ class Version implements \Stringable
 	 *
 	 * @param int $version the version represented as a single integer
 	 *
-	 * @return self
-	 *
 	 * @throws LycheeInvalidArgumentException
 	 */
 	public static function createFromInt(int $version): self
@@ -54,10 +52,6 @@ class Version implements \Stringable
 	 * Otherwise, the string must have exactly 6 characters.
 	 * The string is split into three components with 2 characters each.
 	 * Other formats are not supported.
-	 *
-	 * @param string $version
-	 *
-	 * @return self
 	 *
 	 * @throws LycheeInvalidArgumentException
 	 */
@@ -84,8 +78,6 @@ class Version implements \Stringable
 	 *
 	 * The minor and patch level always have two digits, i.e. the version
 	 * "4.3.1" is returned as 40301.
-	 *
-	 * @return int
 	 */
 	public function toInteger(): int
 	{

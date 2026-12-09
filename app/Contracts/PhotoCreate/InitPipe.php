@@ -16,10 +16,7 @@ use App\DTO\PhotoCreate\InitDTO;
 interface InitPipe
 {
 	/**
-	 * @param InitDTO                           $state
 	 * @param \Closure(InitDTO $state): InitDTO $next
-	 *
-	 * @return InitDTO
 	 */
 	public function handle(InitDTO $state, \Closure $next): InitDTO;
 }

@@ -41,8 +41,6 @@ class OauthController extends Controller
 	/**
 	 * Function callback from the Oauth server.
 	 *
-	 * @param string $provider
-	 *
 	 * @return Redirector|RedirectResponse
 	 *
 	 * @codeCoverageIgnore
@@ -67,8 +65,6 @@ class OauthController extends Controller
 	/**
 	 * Function called to authenticate a user to an Oauth server.
 	 *
-	 * @param string $provider
-	 *
 	 * @return HttpFoundationRedirectResponse
 	 *
 	 * @codeCoverageIgnore
@@ -86,8 +82,6 @@ class OauthController extends Controller
 
 	/**
 	 * Add some security on registration.
-	 *
-	 * @param string $provider
 	 *
 	 * @return HttpFoundationRedirectResponse
 	 *
@@ -110,10 +104,6 @@ class OauthController extends Controller
 
 	/**
 	 * Delete the Oauth registration for a user.
-	 *
-	 * @param ClearOauthRequest $request
-	 *
-	 * @return void
 	 */
 	public function clear(ClearOauthRequest $request): void
 	{

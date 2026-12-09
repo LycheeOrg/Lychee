@@ -116,8 +116,6 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 	 * Process albums. Set to empty collection if no albums are requested.
 	 *
 	 * @param string[] $album_ids
-	 *
-	 * @return void
 	 */
 	private function processAlbums(array $album_ids): void
 	{
@@ -136,8 +134,6 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 	 * Process photos. Set to empty collection if no photos are requested.
 	 *
 	 * @param string[] $photo_ids
-	 *
-	 * @return void
 	 */
 	private function processPhotos(array $photo_ids): void
 	{
@@ -172,8 +168,6 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 	 *
 	 * Returns null when no chunk parameter is present (non-chunked download).
 	 * Throws a ValidationException when the chunk number exceeds total chunks.
-	 *
-	 * @return ChunkSlice|null
 	 */
 	private function processChunkSlice(): ?ChunkSlice
 	{

@@ -38,8 +38,6 @@ class FaceController extends Controller
 	 * If both person_id and new_person_name are absent/null, unassign the face (set person_id = NULL).
 	 *
 	 * POST /Face/{id}/assign
-	 *
-	 * @return FaceResource
 	 */
 	public function assign(AssignFaceRequest $request, string $id): FaceResource
 	{
@@ -66,8 +64,6 @@ class FaceController extends Controller
 	 * Only the photo owner or admin can dismiss/undismiss.
 	 *
 	 * PATCH /Face/{id}
-	 *
-	 * @return FaceResource
 	 */
 	public function toggleDismissed(ToggleDismissedRequest $request, string $id): FaceResource
 	{

@@ -19,8 +19,6 @@ class FlowController extends Controller
 {
 	/**
 	 * Handle the incoming request.
-	 *
-	 * @param FlowRequest $request
 	 */
 	public function __invoke(FlowRequest $request, Flow $flow): FlowResource
 	{

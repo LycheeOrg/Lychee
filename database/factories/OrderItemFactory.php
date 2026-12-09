@@ -52,10 +52,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item for a specific order.
-	 *
-	 * @param Order|int $order
-	 *
-	 * @return self
 	 */
 	public function forOrder(Order|int $order): self
 	{
@@ -68,10 +64,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item for a specific purchasable.
-	 *
-	 * @param Purchasable|int $purchasable
-	 *
-	 * @return self
 	 */
 	public function forPurchasable(Purchasable|int $purchasable): self
 	{
@@ -84,10 +76,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item for a photo.
-	 *
-	 * @param Photo|string|null $photo
-	 *
-	 * @return self
 	 */
 	public function forPhoto(Photo|string|null $photo = null): self
 	{
@@ -107,10 +95,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item for an album.
-	 *
-	 * @param Album|string|null $album
-	 *
-	 * @return self
 	 */
 	public function forAlbum(Album|string|null $album = null): self
 	{
@@ -130,10 +114,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with a specific license type.
-	 *
-	 * @param PurchasableLicenseType $licenseType
-	 *
-	 * @return self
 	 */
 	public function withLicenseType(PurchasableLicenseType $licenseType): self
 	{
@@ -144,10 +124,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with a specific size variant.
-	 *
-	 * @param PurchasableSizeVariantType $sizeVariant
-	 *
-	 * @return self
 	 */
 	public function withSizeVariant(PurchasableSizeVariantType $sizeVariant): self
 	{
@@ -158,8 +134,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with personal license.
-	 *
-	 * @return self
 	 */
 	public function personalLicense(): self
 	{
@@ -168,8 +142,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with commercial license.
-	 *
-	 * @return self
 	 */
 	public function commercialLicense(): self
 	{
@@ -178,8 +150,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with extended license.
-	 *
-	 * @return self
 	 */
 	public function extendedLicense(): self
 	{
@@ -188,8 +158,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with medium size variant.
-	 *
-	 * @return self
 	 */
 	public function mediumSize(): self
 	{
@@ -198,8 +166,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with medium2x size variant.
-	 *
-	 * @return self
 	 */
 	public function medium2xSize(): self
 	{
@@ -208,8 +174,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with original size variant.
-	 *
-	 * @return self
 	 */
 	public function originalSize(): self
 	{
@@ -218,8 +182,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with full size variant.
-	 *
-	 * @return self
 	 */
 	public function fullSize(): self
 	{
@@ -228,10 +190,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with a specific price in cents.
-	 *
-	 * @param int $cents
-	 *
-	 * @return self
 	 */
 	public function withPriceCents(int $cents): self
 	{
@@ -242,10 +200,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with a specific price in dollars.
-	 *
-	 * @param float $dollars
-	 *
-	 * @return self
 	 */
 	public function withPriceDollars(float $dollars): self
 	{
@@ -254,10 +208,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with a specific title.
-	 *
-	 * @param string $title
-	 *
-	 * @return self
 	 */
 	public function withTitle(string $title): self
 	{
@@ -268,10 +218,6 @@ class OrderItemFactory extends Factory
 
 	/**
 	 * Create an order item with notes.
-	 *
-	 * @param string|null $notes
-	 *
-	 * @return self
 	 */
 	public function withNotes(string|null $notes = null): self
 	{

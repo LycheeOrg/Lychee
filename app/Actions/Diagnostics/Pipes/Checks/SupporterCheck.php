@@ -18,9 +18,6 @@ use LycheeVerify\Verify;
  */
 class SupporterCheck implements DiagnosticPipe
 {
-	/**
-	 * @param Verify $verify
-	 */
 	public function __construct(
 		private Verify $verify,
 		private readonly ConfigManager $config_manager,

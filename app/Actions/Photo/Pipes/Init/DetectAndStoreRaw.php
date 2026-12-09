@@ -36,10 +36,7 @@ class DetectAndStoreRaw extends AbstractInitPipe
 	}
 
 	/**
-	 * @param InitDTO                           $state
 	 * @param \Closure(InitDTO $state): InitDTO $next
-	 *
-	 * @return InitDTO
 	 */
 	protected function execute(InitDTO $state, \Closure $next): InitDTO
 	{

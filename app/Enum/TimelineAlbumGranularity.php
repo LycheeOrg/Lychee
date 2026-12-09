@@ -23,8 +23,6 @@ enum TimelineAlbumGranularity: string
 
 	/**
 	 * Return the ISO date format for the associated granularity.
-	 *
-	 * @return string
 	 */
 	public function format(): string
 	{

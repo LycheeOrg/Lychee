@@ -498,8 +498,6 @@ class InitConfig extends Data
 	/**
 	 * For clockwork we need to check that it is enabled or that we are in debug mode.
 	 * Furthermore we need to check if the web interface is enabled.
-	 *
-	 * @return void
 	 */
 	private function has_clockwork_in_menu(): void
 	{

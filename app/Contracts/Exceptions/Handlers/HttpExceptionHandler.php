@@ -31,8 +31,6 @@ interface HttpExceptionHandler
 	 * @param SymfonyResponse $default_response the default response as it would be rendered by
 	 *                                          {@link \Illuminate\Foundation\Exceptions\Handler::renderHttpException()}
 	 * @param HttpException   $e                the exception to render to the client
-	 *
-	 * @return SymfonyResponse
 	 */
 	public function renderHttpException(SymfonyResponse $default_response, HttpException $e): SymfonyResponse;
 }

@@ -19,10 +19,7 @@ use App\DTO\PhotoCreate\StandaloneDTO;
 interface SharedPipe
 {
 	/**
-	 * @param StandaloneDTO|DuplicateDTO                                                $state
 	 * @param \Closure(StandaloneDTO|DuplicateDTO $state): (StandaloneDTO|DuplicateDTO) $next
-	 *
-	 * @return StandaloneDTO|DuplicateDTO
 	 */
 	public function handle(StandaloneDTO|DuplicateDTO $state, \Closure $next): StandaloneDTO|DuplicateDTO;
 }

@@ -25,8 +25,6 @@ abstract class AbstractUpdateInstallerPipe
 	 *
 	 * @param string   $string message text which each message separated by newline
 	 * @param string[] $output list of messages
-	 *
-	 * @return void
 	 */
 	protected function strToArray(string $string, array &$output): void
 	{

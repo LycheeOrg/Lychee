@@ -20,8 +20,6 @@ trait HasBasketTrait
 
 	/**
 	 * Resolve the basket from the cookie and prepare it for validation.
-	 *
-	 * @return void
 	 */
 	protected function prepareBasket(): void
 	{

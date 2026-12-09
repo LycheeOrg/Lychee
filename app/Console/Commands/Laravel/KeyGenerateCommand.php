@@ -34,8 +34,6 @@ class KeyGenerateCommand extends \Illuminate\Foundation\Console\KeyGenerateComma
 	 * Set the application key in the environment file.
 	 *
 	 * @param string $key
-	 *
-	 * @return bool
 	 */
 	protected function setKeyInEnvironmentFile($key): bool
 	{

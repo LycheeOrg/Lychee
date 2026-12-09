@@ -34,10 +34,6 @@ class RecomputeAlbumSizeOnPhotoMutation
 	 * - Photo moved between albums: affects both source and target albums
 	 *
 	 * We dispatch a job for each distinct album the photos belong to.
-	 *
-	 * @param PhotoSaved $event
-	 *
-	 * @return void
 	 */
 	public function handlePhotoSaved(PhotoSaved $event): void
 	{
@@ -62,10 +58,6 @@ class RecomputeAlbumSizeOnPhotoMutation
 	 *
 	 * When a photo is deleted, the event contains the album_id that the photo belonged to.
 	 * Dispatch a recomputation job for that album.
-	 *
-	 * @param PhotoDeleted $event
-	 *
-	 * @return void
 	 */
 	public function handlePhotoDeleted(PhotoDeleted $event): void
 	{

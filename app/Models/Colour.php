@@ -39,8 +39,6 @@ class Colour extends Model
 
 	/**
 	 * Convert the colour to a hexadecimal string.
-	 *
-	 * @return string
 	 */
 	public function toHex(): string
 	{
@@ -49,8 +47,6 @@ class Colour extends Model
 
 	/**
 	 * Create or update a Colour instance from a hexadecimal string.
-	 *
-	 * @param string $hex
 	 *
 	 * @return Colour
 	 *

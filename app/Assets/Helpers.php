@@ -333,10 +333,6 @@ class Helpers
 	/**
 	 * Actually remove the directory recursively.
 	 *
-	 * @param string $dir
-	 *
-	 * @return void
-	 *
 	 * @throws FilesystemException
 	 */
 	public function remove_dir(string $dir): void

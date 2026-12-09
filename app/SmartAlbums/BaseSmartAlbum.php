@@ -140,8 +140,6 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	 * Pass `null` to compute "as seen by a guest" (as opposed to not calling
 	 * this method at all, which keeps using the currently authenticated user).
 	 *
-	 * @param ?User $user
-	 *
 	 * @return $this
 	 */
 	public function forUser(?User $user): static

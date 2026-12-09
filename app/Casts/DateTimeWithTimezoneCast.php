@@ -132,13 +132,6 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 	 * spuriously detected as a change on PostgreSQL only. Comparing the
 	 * parsed instants instead of the raw strings fixes this regardless of
 	 * which DB engine's serialization quirk would otherwise trigger it.
-	 *
-	 * @param Model  $model
-	 * @param string $key
-	 * @param mixed  $first_value
-	 * @param mixed  $second_value
-	 *
-	 * @return bool
 	 */
 	public function compare(Model $model, string $key, mixed $first_value, mixed $second_value): bool
 	{

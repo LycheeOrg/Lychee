@@ -36,7 +36,6 @@ class ManagedCacheService
 	 *
 	 * @template TCacheValue
 	 *
-	 * @param string                                    $key
 	 * @param string[]                                  $tags
 	 * @param \Closure(): TCacheValue                   $callback
 	 * @param \Closure(TCacheValue): string[]|null      $extra_tags computes additional tags from the freshly computed
@@ -104,8 +103,6 @@ class ManagedCacheService
 	 *
 	 * @template TCacheValue
 	 *
-	 * @param bool                                      $condition
-	 * @param string                                    $key
 	 * @param string[]                                  $tags
 	 * @param \Closure(): TCacheValue                   $callback
 	 * @param \Closure(TCacheValue): string[]|null      $extra_tags see {@see self::remember()}
@@ -139,10 +136,7 @@ class ManagedCacheService
 	 * not currently cached (e.g. the managed cache is disabled, or the entry
 	 * has already expired).
 	 *
-	 * @param string   $key
 	 * @param string[] $tags
-	 *
-	 * @return void
 	 */
 	public function addTags(string $key, array $tags): void
 	{
@@ -159,10 +153,6 @@ class ManagedCacheService
 
 	/**
 	 * Forget all the keys related to the given tag.
-	 *
-	 * @param string $tag
-	 *
-	 * @return void
 	 */
 	public function forgetTag(string $tag): void
 	{
@@ -177,8 +167,6 @@ class ManagedCacheService
 	 * the tags themselves are forgotten.
 	 *
 	 * @param string[] $tags
-	 *
-	 * @return void
 	 */
 	public function forgetTags(array $tags): void
 	{
@@ -215,9 +203,6 @@ class ManagedCacheService
 	 * This allows to later erase all the keys related to a tag (e.g. an album id).
 	 *
 	 * @param string[] $tags
-	 * @param string   $key
-	 *
-	 * @return void
 	 */
 	private function rememberTags(array $tags, string $key): void
 	{

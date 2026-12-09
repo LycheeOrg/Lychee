@@ -25,10 +25,6 @@ class TagPolicy extends BasePolicy
 
 	/**
 	 * Users with the edit right are allowed to delete, edit, merge their own tags (Feature 118, FR-118-12).
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canEdit(User $user): bool
 	{

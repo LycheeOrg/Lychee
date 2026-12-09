@@ -15,8 +15,6 @@ class DiagnosticData
 	/**
 	 * Create a Diagnostic Info.
 	 *
-	 * @param MessageType  $type
-	 * @param string       $message
 	 * @param class-string $from
 	 * @param string[]     $details
 	 */
@@ -31,11 +29,8 @@ class DiagnosticData
 	/**
 	 * Quick static builder.
 	 *
-	 * @param string       $message
 	 * @param class-string $from
 	 * @param string[]     $details
-	 *
-	 * @return DiagnosticData
 	 */
 	public static function error(string $message, string $from, array $details = []): DiagnosticData
 	{
@@ -45,11 +40,8 @@ class DiagnosticData
 	/**
 	 * Quick static builder.
 	 *
-	 * @param string       $message
 	 * @param class-string $from
 	 * @param string[]     $details
-	 *
-	 * @return DiagnosticData
 	 */
 	public static function warn(string $message, string $from, array $details = []): DiagnosticData
 	{
@@ -59,11 +51,8 @@ class DiagnosticData
 	/**
 	 * Quick static builder.
 	 *
-	 * @param string       $message
 	 * @param class-string $from
 	 * @param string[]     $details
-	 *
-	 * @return DiagnosticData
 	 */
 	public static function info(string $message, string $from, array $details = []): DiagnosticData
 	{

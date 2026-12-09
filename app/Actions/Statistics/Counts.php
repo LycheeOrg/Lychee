@@ -23,9 +23,8 @@ final class Counts
 	/**
 	 * Return the number of photos uploaded per day over a period of time.
 	 *
-	 * @param int|null $owner_id
-	 * @param int      $min_date number of days in the past to start counting from today
-	 * @param int      $max_date number of days in the past to stop counting from today
+	 * @param int $min_date number of days in the past to start counting from today
+	 * @param int $max_date number of days in the past to stop counting from today
 	 *
 	 * @return Collection<int,object{date:string,uploads:int}>
 	 */
@@ -49,9 +48,8 @@ final class Counts
 	/**
 	 * Return the number of photos taken per day over a period of time.
 	 *
-	 * @param int|null $owner_id
-	 * @param int      $min_date number of days in the past to start counting from today
-	 * @param int      $max_date number of days in the past to stop counting from today
+	 * @param int $min_date number of days in the past to start counting from today
+	 * @param int $max_date number of days in the past to stop counting from today
 	 *
 	 * @return Collection<int,object{date:string,uploads:int}>
 	 */
@@ -74,10 +72,6 @@ final class Counts
 
 	/**
 	 * Return the minimum created_at date of all photos for a user.
-	 *
-	 * @param int|null $owner_id
-	 *
-	 * @return string
 	 */
 	public function getMinCreatedAt(?int $owner_id = null): string
 	{
@@ -91,10 +85,6 @@ final class Counts
 
 	/**
 	 * Return the minimum taken_at date of all photos for a user.
-	 *
-	 * @param int|null $owner_id
-	 *
-	 * @return string
 	 */
 	public function getMinTakenAt(?int $owner_id = null): string
 	{

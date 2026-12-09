@@ -149,8 +149,6 @@ class PhotoFactory extends Factory
 
 	/**
 	 * Set a bunch of GPS coordinates (in Netherlands).
-	 *
-	 * @return self
 	 */
 	public function in(Album $album): self
 	{
@@ -165,8 +163,6 @@ class PhotoFactory extends Factory
 
 	/**
 	 * define checksum for that picture.
-	 *
-	 * @return self
 	 */
 	public function with_checksum(string $checksum): self
 	{
@@ -180,8 +176,6 @@ class PhotoFactory extends Factory
 
 	/**
 	 * define title for that picture.
-	 *
-	 * @return self
 	 */
 	public function with_title(string $title): self
 	{

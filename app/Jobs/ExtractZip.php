@@ -173,8 +173,6 @@ class ExtractZip implements ShouldQueue
 	 *
 	 * @param string $base_extract_dir The base directory where the ZIP file will be extracted.
 	 *                                 This is used to prevent path traversal attacks (zip slip).
-	 *
-	 * @return SafeZipExtractor
 	 */
 	private function makeSafeZipExtractor(?string $base_extract_dir): SafeZipExtractor
 	{
@@ -196,8 +194,6 @@ class ExtractZip implements ShouldQueue
 	/**
 	 * Deletes the uploaded zip file, if configured to do so, once it has been
 	 * detected as a zip bomb.
-	 *
-	 * @return void
 	 */
 	private function deleteRejectedFileIfConfigured(): void
 	{
@@ -223,8 +219,6 @@ class ExtractZip implements ShouldQueue
 	 * and pre-flight checks the archive's declared sizes against the configured zip-bomb limits.
 	 * If any unsafe entries are found, the job is marked as failed, the issue is logged as critical,
 	 * and a ZipInvalidException is thrown.
-	 *
-	 * @return void
 	 *
 	 * @throws ZipExtractionException If the ZIP file cannot be opened
 	 * @throws ZipInvalidException    If the archive contains unsafe entries or exceeds the zip-bomb limits
@@ -296,8 +290,6 @@ class ExtractZip implements ShouldQueue
 	 *
 	 * @param string $path_extracted The absolute path where the ZIP contents should be extracted
 	 *
-	 * @return void
-	 *
 	 * @throws ZipExtractionException If the ZIP file cannot be opened or extraction fails
 	 * @throws ZipInvalidException    If the archive exceeds the zip-bomb limits during streaming
 	 */
@@ -343,8 +335,6 @@ class ExtractZip implements ShouldQueue
 	 * extracted files behind to fill up the extraction disk.
 	 *
 	 * @param string $path_extracted The absolute path where the ZIP contents were being extracted
-	 *
-	 * @return void
 	 */
 	private function cleanUpExtractedFolder(string $path_extracted): void
 	{
@@ -362,8 +352,6 @@ class ExtractZip implements ShouldQueue
 	/**
 	 * Returns a folder name where if folder already exists (with date prefix)
 	 * then we pad with ` (xx)` where xx is the next available number.
-	 *
-	 * @return string
 	 */
 	private function getExtractFolderName(): string
 	{

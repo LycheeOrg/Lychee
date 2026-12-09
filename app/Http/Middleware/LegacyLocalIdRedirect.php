@@ -19,9 +19,6 @@ class LegacyLocalIdRedirect
 	/**
 	 * Handles redirection from old albums (Lychee v3 format).
 	 *
-	 * @param \Illuminate\Http\Request $request
-	 * @param \Closure                 $next
-	 *
 	 * @return mixed
 	 */
 	public function handle(Request $request, \Closure $next)

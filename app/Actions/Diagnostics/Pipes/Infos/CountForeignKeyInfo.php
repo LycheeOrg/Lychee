@@ -36,8 +36,6 @@ class CountForeignKeyInfo implements DiagnosticStringPipe
 
 	/**
 	 * @param array<int,string> $data
-	 *
-	 * @return void
 	 */
 	private function sqlite(array &$data): void
 	{
@@ -47,8 +45,6 @@ class CountForeignKeyInfo implements DiagnosticStringPipe
 
 	/**
 	 * @param array<int,string> $data
-	 *
-	 * @return void
 	 */
 	private function mysql(array &$data): void
 	{
@@ -66,8 +62,6 @@ join information_schema.key_column_usage kcu on fks.constraint_schema = kcu.tabl
 
 	/**
 	 * @param array<int,string> $data
-	 *
-	 * @return void
 	 */
 	private function pgsql(array &$data): void
 	{

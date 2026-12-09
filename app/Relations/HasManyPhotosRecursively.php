@@ -29,8 +29,7 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 	protected AlbumQueryPolicy $album_query_policy;
 
 	/**
-	 * @param Album $owning_album
-	 * @param bool  $include_nsfw if false, photos in sensitive albums below the owning album are left out
+	 * @param bool $include_nsfw if false, photos in sensitive albums below the owning album are left out
 	 */
 	public function __construct(Album $owning_album, protected bool $include_nsfw = true)
 	{
@@ -77,8 +76,6 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 	 * by {@link HasManyPhotosRecursively::match()}.
 	 *
 	 * @param Album[] $albums an array of {@link \App\Models\Album} whose photos are loaded
-	 *
-	 * @return void
 	 *
 	 * @throws InternalLycheeException
 	 */

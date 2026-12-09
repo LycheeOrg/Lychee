@@ -76,8 +76,6 @@ class RecomputeAlbumSizeJob implements ShouldQueue, ShouldBeUniqueUntilProcessin
 
 	/**
 	 * Execute the job.
-	 *
-	 * @return void
 	 */
 	public function handle(): void
 	{
@@ -131,8 +129,6 @@ class RecomputeAlbumSizeJob implements ShouldQueue, ShouldBeUniqueUntilProcessin
 	 * Queries size_variants for photos directly in this album (NOT descendants),
 	 * groups by variant type, sums filesize. Excludes PLACEHOLDER (type 7).
 	 *
-	 * @param Album $album
-	 *
 	 * @return array<string,int> Array with keys: size_raw, size_thumb, size_thumb2x, size_small, size_small2x, size_medium, size_medium2x, size_original
 	 */
 	private function computeSizes(Album $album): array
@@ -176,10 +172,6 @@ class RecomputeAlbumSizeJob implements ShouldQueue, ShouldBeUniqueUntilProcessin
 
 	/**
 	 * Handle job failure after all retries exhausted.
-	 *
-	 * @param \Throwable $exception
-	 *
-	 * @return void
 	 */
 	public function failed(\Throwable $exception): void
 	{

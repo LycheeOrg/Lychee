@@ -60,8 +60,7 @@ class AiVisionPolicy extends BasePolicy
 	 * If AI Vision feature is disabled, deny all access.
 	 * Admins always pass if the feature is enabled.
 	 *
-	 * @param User|null $user
-	 * @param string    $ability
+	 * @param string $ability
 	 *
 	 * @return void|bool
 	 */

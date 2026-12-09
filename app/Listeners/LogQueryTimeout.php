@@ -21,10 +21,6 @@ class LogQueryTimeout
 {
 	/**
 	 * Handle the event when a query is executed.
-	 *
-	 * @param QueryExecuted $event
-	 *
-	 * @return void
 	 */
 	public function handle(QueryExecuted $event): void
 	{

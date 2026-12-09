@@ -159,10 +159,6 @@ class NsfwActionService
 	/**
 	 * Apply sensitive actions based on the trust-tier × finding-tier matrix.
 	 *
-	 * @param Photo                $photo
-	 * @param UserUploadTrustLevel $trust_level
-	 * @param bool                 $was_moderated
-	 *
 	 * @return bool true if this action moderated the photo
 	 */
 	private function applySensitiveAction(Photo $photo, UserUploadTrustLevel $trust_level, bool $was_moderated): bool
@@ -222,7 +218,6 @@ class NsfwActionService
 	 * Log detection results to the nsfw_detections table.
 	 * Deduplicated by photo_id+label+bbox.
 	 *
-	 * @param string                  $photo_id
 	 * @param NsfwDetectionItemData[] $block_detected
 	 * @param NsfwDetectionItemData[] $review_detected
 	 * @param NsfwDetectionItemData[] $sensitive_detected
@@ -268,9 +263,6 @@ class NsfwActionService
 	}
 
 	/**
-	 * @param string                $photo_id
-	 * @param NsfwDetectionItemData $detection
-	 *
 	 * @return array{photo_id:string,label:NsfwDetectionLabel,confidence:float,bbox_x:int,bbox_y:int,bbox_width:int,bbox_height:int,area_pixels:int,area_ratio:float,is_block:bool,is_review:bool,is_sensitive:bool}
 	 */
 	private function initDetection(string $photo_id, NsfwDetectionItemData $detection): array

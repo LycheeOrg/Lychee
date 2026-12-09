@@ -55,8 +55,6 @@ class JobHistory extends Model
 	protected $hidden = [];
 
 	/**
-	 * @param $query
-	 *
 	 * @return JobHistoryBuilder<JobHistory>
 	 */
 	public function newEloquentBuilder($query): JobHistoryBuilder

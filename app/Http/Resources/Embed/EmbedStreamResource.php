@@ -56,8 +56,6 @@ class EmbedStreamResource extends Data
 	 *
 	 * @param string                $site_title The site title to display
 	 * @param Collection<int,Photo> $photos     Collection of Photo models
-	 *
-	 * @return self
 	 */
 	public static function fromPhotos(string $site_title, Collection $photos): self
 	{

@@ -43,8 +43,6 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUnique
 	 * We use the size variant ID as the unique identifier
 	 * This ensures that only one job per size variant is processed at a time
 	 * The unique ID is prefixed with 'watermark:' to avoid collisions with other jobs
-	 *
-	 * @return string
 	 */
 	public function uniqueId(): string
 	{

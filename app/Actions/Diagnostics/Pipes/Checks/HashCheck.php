@@ -93,7 +93,6 @@ class HashCheck implements DiagnosticPipe
 	 * where different files contain identical data.
 	 *
 	 * @param string[] $files
-	 * @param string   $algo
 	 *
 	 * @return string hex-encoded hash
 	 */

@@ -25,9 +25,6 @@ trait AuthorizePhotosBelongToAlbumTrait
 	 * Check that every given photo is linked to the given album.
 	 *
 	 * @param Collection<int,Photo> $photos
-	 * @param string                $album_id
-	 *
-	 * @return bool
 	 */
 	protected function allPhotosBelongToAlbum(Collection $photos, string $album_id): bool
 	{

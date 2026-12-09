@@ -55,8 +55,6 @@ class FaceDetectionController extends Controller
 	 * Trigger face detection for specific photos or all photos in an album.
 	 *
 	 * POST /FaceDetection/scan
-	 *
-	 * @return Response
 	 */
 	public function scan(ScanPhotosRequest $request): Response
 	{
@@ -100,8 +98,6 @@ class FaceDetectionController extends Controller
 	 * Admin: enqueue all photos with face_scan_status IS NULL for face detection.
 	 *
 	 * POST /FaceDetection/bulk-scan
-	 *
-	 * @return Response
 	 */
 	public function bulkScan(BulkScanRequest $request): Response
 	{
@@ -117,8 +113,6 @@ class FaceDetectionController extends Controller
 	 * Authentication is exclusively via X-API-Key header; no user session required.
 	 *
 	 * POST /FaceDetection/cluster-results
-	 *
-	 * @return Response
 	 */
 	public function clusterResults(ClusterResultsRequest $request): Response
 	{
@@ -201,7 +195,6 @@ class FaceDetectionController extends Controller
 	 * Process incoming face detection results for a photo.
 	 * IoU-matches new faces against old faces to preserve person assignments.
 	 *
-	 * @param string                                                                                                                                                                                              $photo_id
 	 * @param array<array{x:float,y:float,width:float,height:float,confidence:float,laplacian_variance:float,embedding_id:string,crop?:string,suggestions?:array<array{lychee_face_id:string,confidence:float}>}> $incoming_faces
 	 *
 	 * @return array<array{embedding_id:string,lychee_face_id:string}>

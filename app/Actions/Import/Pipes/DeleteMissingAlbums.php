@@ -25,10 +25,7 @@ class DeleteMissingAlbums implements ImportPipe
 	/**
 	 * Delete albums that exist in the database but not in the file system.
 	 *
-	 * @param ImportDTO                             $state
 	 * @param \Closure(ImportDTO $state): ImportDTO $next
-	 *
-	 * @return ImportDTO
 	 */
 	public function handle(ImportDTO $state, \Closure $next): ImportDTO
 	{
@@ -58,8 +55,6 @@ class DeleteMissingAlbums implements ImportPipe
 	 * Handle the process of finding and possibly deleting missing albums.
 	 *
 	 * @param FolderNode $node Node containing album with subdirectories
-	 *
-	 * @return void
 	 */
 	private function deleteMissingAlbums(FolderNode $node): void
 	{
@@ -126,8 +121,6 @@ class DeleteMissingAlbums implements ImportPipe
 	 *
 	 * @param Collection<int,covariant object{id:string,title:string}> $albums_to_delete Albums that would be deleted
 	 * @param FolderNode                                               $node             Current folder node
-	 *
-	 * @return void
 	 */
 	private function handleDryRun(Collection $albums_to_delete, FolderNode $node): void
 	{
@@ -145,8 +138,6 @@ class DeleteMissingAlbums implements ImportPipe
 	 *
 	 * @param Collection<int,covariant object{id:string,title:string}> $albums_to_delete Albums to delete
 	 * @param FolderNode                                               $node             Current folder node
-	 *
-	 * @return void
 	 */
 	private function performDeletion(Collection $albums_to_delete, FolderNode $node): void
 	{

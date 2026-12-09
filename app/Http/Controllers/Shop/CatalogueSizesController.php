@@ -23,10 +23,6 @@ class CatalogueSizesController extends Controller
 {
 	/**
 	 * Return active print/pixel sizes (with prices) assigned to a purchasable.
-	 *
-	 * @param GetCatalogueSizesRequest $request
-	 *
-	 * @return CatalogueSizesResource
 	 */
 	public function sizes(GetCatalogueSizesRequest $request): CatalogueSizesResource
 	{

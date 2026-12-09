@@ -41,9 +41,6 @@ class CheckoutService
 
 	/**
 	 * CheckoutService constructor.
-	 *
-	 * @param OmnipayFactory $omnipay_factory
-	 * @param MoneyService   $money_service
 	 */
 	public function __construct(
 		private OmnipayFactory $omnipay_factory,
@@ -58,8 +55,6 @@ class CheckoutService
 	 * @param string              $return_url      The URL to return to after successful payment
 	 * @param string              $cancel_url      The URL to return to after canceled payment
 	 * @param array<string,mixed> $additional_data Additional data for the payment gateway
-	 *
-	 * @return CheckoutDTO
 	 */
 	public function processPayment(Order $order, string $return_url, string $cancel_url, array $additional_data = []): CheckoutDTO
 	{

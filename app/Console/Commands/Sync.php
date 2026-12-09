@@ -89,8 +89,6 @@ class Sync extends Command
 	/**
 	 * Execute the console command.
 	 *
-	 * @return int
-	 *
 	 * @throws ExternalLycheeException
 	 */
 	public function handle(): int
@@ -278,8 +276,6 @@ class Sync extends Command
 
 	/**
 	 * Validate the delete missing photos option.
-	 *
-	 * @return bool
 	 */
 	private function validateDeleteMissingPhotos(bool $dry_run): bool
 	{

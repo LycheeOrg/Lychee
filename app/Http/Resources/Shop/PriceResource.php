@@ -31,9 +31,6 @@ class PriceResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PriceResource
-	 */
 	public static function fromModel(PurchasablePrice $price): PriceResource
 	{
 		$money_service = resolve(MoneyService::class);

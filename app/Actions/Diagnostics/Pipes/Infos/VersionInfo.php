@@ -94,8 +94,6 @@ class VersionInfo implements DiagnosticStringPipe
 	 * SE for supporter edition
 	 * Plus for premium edition
 	 * The star marks a tampered installation
-	 *
-	 * @return string
 	 */
 	private function getVersionString(): string
 	{

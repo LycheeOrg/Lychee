@@ -36,8 +36,6 @@ class PHPVersionCheck implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function checkPhpVersion(array &$data): void
 	{
@@ -58,8 +56,6 @@ class PHPVersionCheck implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function check32Bits(array &$data): void
 	{
@@ -73,8 +69,6 @@ class PHPVersionCheck implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function checkExtensions(array &$data): void
 	{

@@ -21,9 +21,8 @@ class CacheControl
 	 * login/logout in the same browser (CWE-524). An explicit age is only for
 	 * identity-independent routes (e.g. the session-less embed API).
 	 *
-	 * @param \Illuminate\Http\Request                                                                          $request
 	 * @param \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse) $next
-	 * @param string|null                                                                                       $age     Duration in seconds the response may be reused without revalidation
+	 * @param string|null                                                                                       $age  Duration in seconds the response may be reused without revalidation
 	 *
 	 * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
 	 */

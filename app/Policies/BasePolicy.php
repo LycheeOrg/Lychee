@@ -18,8 +18,7 @@ class BasePolicy
 	/**
 	 * Perform pre-authorization checks.
 	 *
-	 * @param User|null $user
-	 * @param string    $ability
+	 * @param string $ability
 	 *
 	 * @return void|bool
 	 */

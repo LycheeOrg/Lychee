@@ -40,8 +40,6 @@ class FromUrl
 	 * TODO: Instead of returning a collection of photos and throwing a potential {@link MassImportException}, we should use a streamed response like in {@link FromServer}
 	 *
 	 * @param UrlValidatedDTO[] $urls
-	 * @param Album|null        $album
-	 * @param int               $intended_owner_id
 	 *
 	 * @return Collection<int,Photo> the collection of imported photos
 	 *

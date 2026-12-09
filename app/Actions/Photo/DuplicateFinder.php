@@ -28,8 +28,6 @@ class DuplicateFinder
 	 * @param bool $must_be_within_same_album Requires the duplicates to be in the same album
 	 * @param bool $must_have_same_checksum   Requires the duplicates to have the same checksum
 	 * @param bool $must_have_same_title      Requires the duplicates to have the same title
-	 *
-	 * @return int
 	 */
 	public function checkCount(
 		bool $must_be_within_same_album,
@@ -63,8 +61,6 @@ class DuplicateFinder
 	 * @param bool $must_be_within_same_album Requires the duplicates to be in the same album
 	 * @param bool $must_have_same_checksum   Requires the duplicates to have the same checksum
 	 * @param bool $must_have_same_title      Requires the duplicates to have the same title
-	 *
-	 * @return Builder
 	 *
 	 * @throws LycheeLogicException
 	 * @throws QueryBuilderException

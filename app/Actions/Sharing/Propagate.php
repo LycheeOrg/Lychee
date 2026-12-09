@@ -19,10 +19,6 @@ final class Propagate
 	/**
 	 * Update all descendants with the current album access permissions.
 	 * This is run in a DB transaction for safety.
-	 *
-	 * @param Album $album
-	 *
-	 * @return void
 	 */
 	public function update(Album $album): void
 	{
@@ -39,10 +35,6 @@ final class Propagate
 
 	/**
 	 * Apply the current album access permissions to all descendants.
-	 *
-	 * @param Album $album
-	 *
-	 * @return void
 	 */
 	private function applyUpdate(Album $album): void
 	{
@@ -80,10 +72,6 @@ final class Propagate
 
 	/**
 	 * Overwrite all descendants with the current album access permissions.
-	 *
-	 * @param Album $album
-	 *
-	 * @return void
 	 */
 	public function overwrite(Album $album): void
 	{
@@ -100,10 +88,6 @@ final class Propagate
 
 	/**
 	 * Apply the overwrite of all descendants with the current album access permissions.
-	 *
-	 * @param Album $album
-	 *
-	 * @return void
 	 */
 	private function applyOverwrite(Album $album): void
 	{

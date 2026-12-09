@@ -185,8 +185,6 @@ class FlysystemFile extends BaseMediaFile
 
 	/**
 	 * Determines if this file is a local file.
-	 *
-	 * @return bool
 	 */
 	public function isLocalFile(): bool
 	{

@@ -32,10 +32,6 @@ class DiagnosticsController extends Controller
 {
 	/**
 	 * Display the errors detected in Lychee.
-	 *
-	 * @param Errors $errors
-	 *
-	 * @return JsonResponse
 	 */
 	public function errors(Request $request, Errors $errors): JsonResponse
 	{
@@ -52,9 +48,6 @@ class DiagnosticsController extends Controller
 	 * Get the space usage.
 	 * ! This is slow.
 	 *
-	 * @param DiagnosticsRequest $_request
-	 * @param Space              $space
-	 *
 	 * @return string[]
 	 */
 	public function space(DiagnosticsRequest $_request, Space $space)
@@ -65,9 +58,6 @@ class DiagnosticsController extends Controller
 	/**
 	 * Get info of the installation.
 	 *
-	 * @param DiagnosticsRequest $request
-	 * @param Info               $info
-	 *
 	 * @return string[]
 	 */
 	public function info(DiagnosticsRequest $request, Info $info): array
@@ -77,9 +67,6 @@ class DiagnosticsController extends Controller
 
 	/**
 	 * Get the configuration of the installation.
-	 *
-	 * @param DiagnosticsRequest $_request
-	 * @param Configuration      $config
 	 *
 	 * @return string[]
 	 */
@@ -92,10 +79,6 @@ class DiagnosticsController extends Controller
 	 * Just call the phpinfo function.
 	 * Cannot be tested.
 	 *
-	 * @param DiagnosticsRequest $_request
-	 *
-	 * @return void
-	 *
 	 * @codeCoverageIgnore
 	 */
 	public function phpinfo(DiagnosticsRequest $_request): void
@@ -105,8 +88,6 @@ class DiagnosticsController extends Controller
 
 	/**
 	 * Return the table of access permissions currently available on the server.
-	 *
-	 * @return Permissions
 	 */
 	public function getFullAccessPermissions(DiagnosticsRequest $_request, AlbumQueryPolicy $album_query_policy): Permissions
 	{

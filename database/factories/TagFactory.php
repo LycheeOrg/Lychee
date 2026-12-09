@@ -33,8 +33,6 @@ class TagFactory extends Factory
 
 	/**
 	 * define name for that tag.
-	 *
-	 * @return self
 	 */
 	public function with_name(string $name): self
 	{

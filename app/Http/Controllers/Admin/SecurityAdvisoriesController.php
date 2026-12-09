@@ -32,8 +32,6 @@ class SecurityAdvisoriesController extends Controller
 	/**
 	 * Return the list of advisories that affect the running Lychee version.
 	 *
-	 * @param IndexSecurityAdvisoriesRequest $_request
-	 *
 	 * @return SecurityAdvisoryResource[]
 	 */
 	public function index(IndexSecurityAdvisoriesRequest $_request): array

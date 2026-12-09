@@ -56,8 +56,6 @@ interface MediaFile extends BinaryBlob
 	 *
 	 * In case the file does not exist, the method is a silent no-op.
 	 *
-	 * @return void
-	 *
 	 * @throws MediaFileOperationException
 	 */
 	public function delete(): void;
@@ -69,10 +67,6 @@ interface MediaFile extends BinaryBlob
 	 * may change the path of the file.
 	 * Note, that the path is interpreted relative to the "mount" point of
 	 * the underlying filesystem implementation.
-	 *
-	 * @param string $new_path
-	 *
-	 * @return void
 	 *
 	 * @throws MediaFileOperationException
 	 */
@@ -104,8 +98,6 @@ interface MediaFile extends BinaryBlob
 
 	/**
 	 * Returns the extension of the file incl. a preceding dot.
-	 *
-	 * @return string
 	 */
 	public function getExtension(): string;
 
@@ -116,8 +108,6 @@ interface MediaFile extends BinaryBlob
 	 * However, for temporary copies of downloaded or uploaded files the
 	 * original extension is the extension as used by the source while the
 	 * actual, physical extension is typically random.
-	 *
-	 * @return string
 	 */
 	public function getOriginalExtension(): string;
 
@@ -130,8 +120,6 @@ interface MediaFile extends BinaryBlob
 	 * `my-image`.
 	 * Note, this terminology conflicts how the term "basename" is used in
 	 * the PHP documentation.
-	 *
-	 * @return string
 	 */
 	public function getBasename(): string;
 
@@ -142,8 +130,6 @@ interface MediaFile extends BinaryBlob
 	 * However, for temporary copies of downloaded or uploaded files the
 	 * original basename is the basename as used by the source while the
 	 * actual, physical basename is typically random.
-	 *
-	 * @return string
 	 */
 	public function getOriginalBasename(): string;
 }

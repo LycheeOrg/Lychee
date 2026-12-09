@@ -40,8 +40,6 @@ class RunFaceClustering extends Controller
 
 	/**
 	 * Trigger face clustering in the AI Vision Python service.
-	 *
-	 * @return JsonResponse
 	 */
 	public function do(MaintenanceRequest $request): JsonResponse
 	{

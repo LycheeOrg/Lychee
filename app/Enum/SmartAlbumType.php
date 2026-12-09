@@ -38,8 +38,6 @@ enum SmartAlbumType: string
 
 	/**
 	 * Return whether the smart album is enabled.
-	 *
-	 * @return bool
 	 */
 	public function is_enabled(ConfigManager $config_manager): bool
 	{
@@ -89,8 +87,6 @@ enum SmartAlbumType: string
 
 	/**
 	 * Whether the album requires the user to have upload rights.
-	 *
-	 * @return bool
 	 */
 	public function require_upload_rights(): bool
 	{

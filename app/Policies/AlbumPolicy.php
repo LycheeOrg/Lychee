@@ -69,11 +69,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * This ensures that current album is owned by current user.
-	 *
-	 * @param User|null               $user
-	 * @param BaseAlbum|BaseAlbumImpl $album
-	 *
-	 * @return bool
 	 */
 	public function isOwner(?User $user, BaseAlbum|BaseAlbumImpl $album): bool
 	{
@@ -89,9 +84,6 @@ class AlbumPolicy extends BasePolicy
 	 *
 	 * Smart albums that require upload rights are also shown to users who
 	 * own at least one photo (Feature 118, FR-118-16).
-	 *
-	 * @param User|null      $user
-	 * @param BaseSmartAlbum $smart_album
 	 *
 	 * @return bool true, if the album is visible
 	 */
@@ -132,11 +124,6 @@ class AlbumPolicy extends BasePolicy
 	 *  - the built-in smart albums are accessible, if
 	 *     - the user is authenticated and is granted the right of uploading, or
 	 *     - the album is public
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canAccess(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -180,10 +167,6 @@ class AlbumPolicy extends BasePolicy
 	 * built-in smart album goes through: an authenticated user always may,
 	 * a guest only if `timeline_photos_public` is on - either way gated by
 	 * the instance-wide `timeline_page_enabled` switch.
-	 *
-	 * @param User|null $user
-	 *
-	 * @return bool
 	 */
 	private function canAccessTimeline(?User $user): bool
 	{
@@ -201,11 +184,6 @@ class AlbumPolicy extends BasePolicy
 	 * Note that this is not used to determine the visibility of the header button because
 	 * 1. Admin will always return true.
 	 * 2. We also check if there are pictures with location data to be display in the album.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canAccessMap(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -223,11 +201,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check if current user can download the album.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -262,10 +235,7 @@ class AlbumPolicy extends BasePolicy
 	 * The owner needs the upload right too (Feature 118, FR-118-13);
 	 * an upload grant works for its recipient whatever their own rights.
 	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
+	 * @param User $user
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -291,11 +261,6 @@ class AlbumPolicy extends BasePolicy
 	 * grant. The root is allowed: the albums created are the user's.
 	 * Unlike {@see self::canUpload()}, the owner needs no upload right:
 	 * the server path is the grant (FR-118-14).
-	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canImportInto(User $user, ?AbstractAlbum $abstract_album = null): bool
 	{
@@ -334,10 +299,7 @@ class AlbumPolicy extends BasePolicy
 	 * In order to silently ignore/skip this condition for smart albums,
 	 * this method always returns `true` for a smart album.
 	 *
-	 * @param User               $user
 	 * @param AbstractAlbum|null $album the album; `null` designates the root album
-	 *
-	 * @return bool
 	 */
 	public function canEdit(User $user, AbstractAlbum|null $album): bool
 	{
@@ -367,10 +329,7 @@ class AlbumPolicy extends BasePolicy
 	 * Public permissions never grant move.
 	 * The root album and smart albums follow the edit right, like canEdit.
 	 *
-	 * @param User               $user
 	 * @param AbstractAlbum|null $album the album; `null` designates the root album
-	 *
-	 * @return bool
 	 */
 	public function canMove(User $user, AbstractAlbum|null $album): bool
 	{
@@ -395,11 +354,6 @@ class AlbumPolicy extends BasePolicy
 	 *  - a user or group permission on the parent granting move.
 	 *
 	 * A root album has no parent: only its owner may move it.
-	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canMoveAlbum(User $user, ?AbstractAlbum $abstract_album = null): bool
 	{
@@ -426,11 +380,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check if user is allowed to USE delete in current albumn.
-	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -469,11 +418,6 @@ class AlbumPolicy extends BasePolicy
 	 * Handing an album over gives another user access to it:
 	 * owner with the share right (Feature 118, FR-118-04).
 	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $base_album
-	 *
-	 * @return bool
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function canTransfer(User $user, ?AbstractAlbum $base_album = null): bool
@@ -493,11 +437,6 @@ class AlbumPolicy extends BasePolicy
 	 * This is a sharing decision, so it is reserved to the owner with the
 	 * share right, like sharing with users (Feature 118, FR-118-03).
 	 * Smart albums have no owner: only admins (via `before()`).
-	 *
-	 * @param User               $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canChangeProtectionPolicy(User $user, ?AbstractAlbum $abstract_album = null): bool
 	{
@@ -510,11 +449,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Checks whether the album-user has the full photo access.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canAccessFullPhoto(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
@@ -546,10 +480,7 @@ class AlbumPolicy extends BasePolicy
 	 * {@link AlbumQueryPolicy::isEditable()}
 	 * instead in order to avoid several DB requests.
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws QueryBuilderException
 	 */
@@ -589,10 +520,7 @@ class AlbumPolicy extends BasePolicy
 	 * An album without parent (root, tag, person album) can only be deleted
 	 * by its owner.
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws QueryBuilderException
 	 */
@@ -606,10 +534,7 @@ class AlbumPolicy extends BasePolicy
 	 * aggregate counterpart of {@link AlbumPolicy::canMoveAlbum()}, the move
 	 * grant on each parent.
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 */
 	public function canMoveAlbumsById(User $user, array $album_ids): bool
 	{
@@ -621,10 +546,7 @@ class AlbumPolicy extends BasePolicy
 	 * designated album. Used for deleting photos, with the albums containing
 	 * them.
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws QueryBuilderException
 	 */
@@ -638,10 +560,7 @@ class AlbumPolicy extends BasePolicy
 	 * every designated album: aggregate counterpart of
 	 * {@link AlbumPolicy::canMove()} for regular, tag and person albums.
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 */
 	public function canMoveContentById(User $user, array $album_ids): bool
 	{
@@ -760,8 +679,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check if user can share selected album with to public.
-	 *
-	 * @return bool
 	 */
 	public function canShare(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
@@ -784,11 +701,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check if user can share selected album with another user.
-	 *
-	 * @param User                             $user
-	 * @param AbstractAlbum|BaseAlbumImpl|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canShareWithUsers(User $user, AbstractAlbum|BaseAlbumImpl|null $abstract_album): bool
 	{
@@ -814,10 +726,7 @@ class AlbumPolicy extends BasePolicy
 	 * Check if user can share selected albums with other users.
 	 * Only an owner with the share right can share (Feature 118, FR-118-02).
 	 *
-	 * @param User              $user
 	 * @param array<int,string> $album_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -850,8 +759,7 @@ class AlbumPolicy extends BasePolicy
 	 * Admins skip every check except import from server,
 	 * which also needs a server path (Feature 115, FR-115-03).
 	 *
-	 * @param User|null $user
-	 * @param string    $ability
+	 * @param string $ability
 	 *
 	 * @return void|bool
 	 */
@@ -876,10 +784,6 @@ class AlbumPolicy extends BasePolicy
 	 *
 	 * The feature must not be disabled in the .env config and the user must
 	 * have a server path: set by the server owner only, it is the grant.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canImportFromServer(User $user): bool
 	{
@@ -891,8 +795,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Pushes an album onto the stack of unlocked albums.
-	 *
-	 * @param BaseAlbum|BaseAlbumImpl $album
 	 */
 	public function unlock(BaseAlbum|BaseAlbumImpl $album): void
 	{
@@ -901,10 +803,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check whether the given album has previously been unlocked.
-	 *
-	 * @param BaseAlbum|BaseAlbumImpl $album
-	 *
-	 * @return bool
 	 */
 	public function isUnlocked(BaseAlbum|BaseAlbumImpl $album): bool
 	{
@@ -943,11 +841,6 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Check whether the user can read the metrics of the album.
-	 *
-	 * @param User|null     $user
-	 * @param AbstractAlbum $album
-	 *
-	 * @return bool
 	 */
 	public function canReadMetrics(?User $user, AbstractAlbum $album): bool
 	{
@@ -973,11 +866,6 @@ class AlbumPolicy extends BasePolicy
 	 * Regular albums only. The user must access the album (a locked album must be
 	 * unlocked) and either edit it (admin, owner with `may_edit`, `grants_edit`)
 	 * or hold `grants_highlight` through their own, a group's or the public permission.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -989,11 +877,6 @@ class AlbumPolicy extends BasePolicy
 	 * (Feature 129, FR-129-07, FR-129-15): Pro and `culling_enabled` only
 	 * (FR-129-21), regular albums only, the user accesses the album and either
 	 * edits it or holds `grants_cull`.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canCull(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -1008,11 +891,6 @@ class AlbumPolicy extends BasePolicy
 	 * `grants_cull` and `grants_highlight` are write rights only. Every
 	 * edition: only setting the values needs Pro (FR-129-15, Q-129-28). While
 	 * `culling_enabled` is off nobody does, admins included (FR-129-21).
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canSeeCulling(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -1044,11 +922,6 @@ class AlbumPolicy extends BasePolicy
 	 * may access the album, logged-in users, or users who may edit it
 	 * ({@see self::canEdit()}: `may_edit` for smart albums and the root).
 	 * Admins always, through {@see BasePolicy::before()}.
-	 *
-	 * @param User|null          $user
-	 * @param AbstractAlbum|null $album
-	 *
-	 * @return bool
 	 */
 	public function canSeeHighlight(?User $user, ?AbstractAlbum $album): bool
 	{
@@ -1115,10 +988,6 @@ class AlbumPolicy extends BasePolicy
 	 * Check whether the user can make the album purchasable.
 	 * Only admins can do that, so we return false here.
 	 * Admin case is handled by the before() method in BasePolicy.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canMakePurchasable(User $user): bool
 	{

@@ -41,8 +41,6 @@ class DeleteItemRequest extends BaseBasketRequest
 	 *
 	 * @param array<string,mixed>        $values
 	 * @param array<string,UploadedFile> $files
-	 *
-	 * @return void
 	 */
 	protected function processValidatedValues(array $values, array $files): void
 	{

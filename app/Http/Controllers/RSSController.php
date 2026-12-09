@@ -21,9 +21,6 @@ class RSSController extends Controller
 	/**
 	 * Get the RSS Feed.
 	 *
-	 * @param Generate         $generate
-	 * @param GalleryLockState $gallery_lock
-	 *
 	 * @return Collection<int,FeedItem>
 	 *
 	 * @throws LycheeException

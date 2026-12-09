@@ -20,10 +20,6 @@ class OmnipayFactory
 	/**
 	 * Create a payment gateway instance.
 	 *
-	 * @param OmnipayProviderType $provider
-	 *
-	 * @return GatewayInterface
-	 *
 	 * @throws \InvalidArgumentException
 	 */
 	public function create_gateway(OmnipayProviderType $provider): GatewayInterface
@@ -39,11 +35,6 @@ class OmnipayFactory
 	}
 
 	/**
-	 * @param GatewayInterface    $gateway
-	 * @param OmnipayProviderType $provider
-	 *
-	 * @return GatewayInterface
-	 *
 	 * @throws \InvalidArgumentException
 	 */
 	private function initialize_gateway(GatewayInterface $gateway, OmnipayProviderType $provider): GatewayInterface
@@ -92,10 +83,7 @@ class OmnipayFactory
 	/**
 	 * At least one of the required parameters is set.
 	 *
-	 * @param OmnipayProviderType $provider
-	 * @param string[]            $params
-	 *
-	 * @return bool
+	 * @param string[] $params
 	 */
 	private function isValidateProvider(OmnipayProviderType $provider, array $params): bool
 	{

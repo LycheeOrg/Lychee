@@ -18,8 +18,6 @@ class DiagnosticsRequest extends AbstractEmptyRequest
 	/**
 	 * This Request is only available if the application is not installed yet.
 	 * Thus, there's no authorization check here.
-	 *
-	 * @return bool
 	 */
 	public function authorize(): bool
 	{

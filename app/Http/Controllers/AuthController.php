@@ -33,10 +33,6 @@ class AuthController extends Controller
 	/**
 	 * Login tentative.
 	 *
-	 * @param LoginRequest $request
-	 *
-	 * @return void
-	 *
 	 * @throws UnauthenticatedException
 	 * @throws ModelDBException
 	 */
@@ -116,8 +112,6 @@ class AuthController extends Controller
 
 	/**
 	 * Unsets the session values.
-	 *
-	 * @return void
 	 */
 	public function logout(): void
 	{
@@ -135,8 +129,6 @@ class AuthController extends Controller
 
 	/**
 	 * First function being called via AJAX.
-	 *
-	 * @return UserResource
 	 */
 	public function getCurrentUser(): UserResource
 	{
@@ -148,8 +140,6 @@ class AuthController extends Controller
 
 	/**
 	 * Return the configuration for the authentication.
-	 *
-	 * @return AuthConfig
 	 */
 	public function getConfig(): AuthConfig
 	{
@@ -158,8 +148,6 @@ class AuthController extends Controller
 
 	/**
 	 * Check if LDAP authentication is enabled.
-	 *
-	 * @return bool
 	 */
 	protected function isLdapEnabled(Request $request): bool
 	{
@@ -221,8 +209,6 @@ class AuthController extends Controller
 
 	/**
 	 * Return the LDAP service to allow for testing.
-	 *
-	 * @return LdapService
 	 */
 	protected function getLdapService(): LdapService
 	{

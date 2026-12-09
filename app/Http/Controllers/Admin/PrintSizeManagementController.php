@@ -33,10 +33,6 @@ class PrintSizeManagementController extends Controller
 
 	/**
 	 * Create a new print size in the global catalogue.
-	 *
-	 * @param CreatePrintSizeRequest $request
-	 *
-	 * @return PrintSizeResource
 	 */
 	public function store(CreatePrintSizeRequest $request): PrintSizeResource
 	{
@@ -54,10 +50,6 @@ class PrintSizeManagementController extends Controller
 
 	/**
 	 * Update a print size in the global catalogue.
-	 *
-	 * @param UpdatePrintSizeRequest $request
-	 *
-	 * @return PrintSizeResource
 	 */
 	public function update(UpdatePrintSizeRequest $request): PrintSizeResource
 	{
@@ -76,10 +68,6 @@ class PrintSizeManagementController extends Controller
 	/**
 	 * Delete a print size from the global catalogue.
 	 * Blocked when any purchasable_print_sizes assignments still reference this size.
-	 *
-	 * @param DeletePrintSizeRequest $request
-	 *
-	 * @return void
 	 */
 	public function destroy(DeletePrintSizeRequest $request): void
 	{

@@ -18,9 +18,7 @@ final class ImportParam
 	public UserUploadTrustLevel $upload_trust_level;
 
 	/**
-	 * @param ImportMode     $import_mode
 	 * @param int            $intended_owner_id indicates the intended owner of the image
-	 * @param Album|null     $album
 	 * @param Extractor|null $exif_info         the extracted EXIF information
 	 * @param bool|null      $apply_watermark   whether to apply watermark (null = use global setting)
 	 * @param string|null    $title             user-supplied title override (takes precedence over EXIF-extracted title when non-null)

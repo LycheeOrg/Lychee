@@ -38,10 +38,6 @@ class Oauth
 	/**
 	 * Provide a valid provider Enum from string.
 	 *
-	 * @param string $provider
-	 *
-	 * @return OauthProvidersType
-	 *
 	 * @throws LycheeInvalidArgumentException
 	 */
 	public function validateProviderOrDie(string $provider): OauthProvidersType
@@ -56,10 +52,6 @@ class Oauth
 
 	/**
 	 * Authenticate and redirect.
-	 *
-	 * @param OauthProvidersType $provider
-	 *
-	 * @return bool
 	 */
 	public function authenticateOrDie(OauthProvidersType $provider): bool
 	{
@@ -108,10 +100,6 @@ class Oauth
 	/**
 	 * Determines the username of an OAuth-authenticated user.
 	 * In priority order, prefers: nickname, name, email, ID.
-	 *
-	 * @param ContractsUser $user
-	 *
-	 * @return string
 	 */
 	private function determineUsername(ContractsUser $user): string
 	{
@@ -126,10 +114,6 @@ class Oauth
 
 	/**
 	 * Get the user from the driver.
-	 *
-	 * @param OauthProvidersType $provider
-	 *
-	 * @return ContractsUser
 	 */
 	private function getUserFromOauth(OauthProvidersType $provider): ContractsUser
 	{
@@ -155,10 +139,6 @@ class Oauth
 
 	/**
 	 * Authenticate and redirect.
-	 *
-	 * @param OauthProvidersType $provider
-	 *
-	 * @return true
 	 */
 	public function registerOrDie(OauthProvidersType $provider): true
 	{
@@ -193,8 +173,6 @@ class Oauth
 	 * @param OauthProvidersType $provider       of credential
 	 * @param int                $authed_user_id user ID already existing in the database
 	 * @param string             $oauth_id       oauth id on the Oauth server side
-	 *
-	 * @return void
 	 */
 	private function saveOauth(OauthProvidersType $provider, int $authed_user_id, #[\SensitiveParameter] string $oauth_id): void
 	{

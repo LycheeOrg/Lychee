@@ -101,9 +101,6 @@ final class Flow
 	/**
 	 * Create the query for the flow.
 	 *
-	 * @param Album|null $base
-	 * @param bool       $with_relations
-	 *
 	 * @return AlbumBuilder<Album>
 	 *
 	 * @throws ConfigurationKeyMissingException

@@ -53,8 +53,6 @@ class AddPixelItemRequest extends BaseBasketRequest
 	 * @param array<string,mixed>        $values
 	 * @param array<string,UploadedFile> $files
 	 *
-	 * @return void
-	 *
 	 * @throws ModelNotFoundException
 	 */
 	protected function processValidatedValues(array $values, array $files): void

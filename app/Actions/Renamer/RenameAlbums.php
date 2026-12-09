@@ -25,8 +25,6 @@ class RenameAlbums
 	 * @param int             $user_id   The user ID
 	 * @param array<string>   $album_ids Album IDs to rename
 	 * @param array<int>|null $rule_ids  The rule IDs to apply (null = all enabled rules)
-	 *
-	 * @return void
 	 */
 	public function execute(
 		int $user_id,
@@ -60,9 +58,6 @@ class RenameAlbums
 
 	/**
 	 * Build the update values for a single album, applying the renamer rules and re-splitting the title.
-	 *
-	 * @param Album        $album
-	 * @param AlbumRenamer $album_renamer
 	 *
 	 * @return array{id:string,title:string,title_base:string,title_index:int}
 	 */

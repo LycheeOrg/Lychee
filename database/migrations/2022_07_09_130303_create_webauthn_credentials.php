@@ -38,8 +38,6 @@ return new class() extends Migration {
 
 	/**
 	 * Generate the default blueprint for the WebAuthn credentials table.
-	 *
-	 * @param \Illuminate\Database\Schema\Blueprint $table
 	 */
 	protected static function defaultBlueprint(Blueprint $table): void
 	{
@@ -80,8 +78,6 @@ return new class() extends Migration {
 
 	/**
 	 * Generate the default blueprint for the WebAuthn credentials table.
-	 *
-	 * @param \Illuminate\Database\Schema\Blueprint $table
 	 */
 	protected static function oldTable(Blueprint $table): void
 	{

@@ -41,8 +41,6 @@ class DockerVersionInfo implements DiagnosticStringPipe
 
 	/**
 	 * Check if we are running in Docker.
-	 *
-	 * @return bool
 	 */
 	public function isDocker(): bool
 	{
@@ -58,8 +56,6 @@ class DockerVersionInfo implements DiagnosticStringPipe
 
 	/**
 	 * Check if we are running a LinuxServer.io Docker image.
-	 *
-	 * @return bool
 	 */
 	public function isLinuxServer(): bool
 	{
@@ -69,8 +65,6 @@ class DockerVersionInfo implements DiagnosticStringPipe
 	/**
 	 * Check if we are running one of the LycheeOrg images, whose worker runs
 	 * in its own container (docker/scripts/entrypoint.sh).
-	 *
-	 * @return bool
 	 */
 	public function isLycheeOrgImage(): bool
 	{
@@ -79,8 +73,6 @@ class DockerVersionInfo implements DiagnosticStringPipe
 
 	/**
 	 * Check if we are running a LycheeOrg Lychee-Docker image.
-	 *
-	 * @return bool
 	 */
 	public function isLycheeOrg(): bool
 	{
@@ -89,8 +81,6 @@ class DockerVersionInfo implements DiagnosticStringPipe
 
 	/**
 	 * Check if we are running a LycheeOrg Lychee image (frankenphp).
-	 *
-	 * @return bool
 	 */
 	public function isLycheeFrankenPHP(): bool
 	{

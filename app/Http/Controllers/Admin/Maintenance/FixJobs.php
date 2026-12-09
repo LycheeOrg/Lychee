@@ -27,8 +27,6 @@ class FixJobs extends Controller
 
 	/**
 	 * Fix alls jobs that are in waiting states and mark them as failures.
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $_request): void
 	{
@@ -44,8 +42,6 @@ class FixJobs extends Controller
 	/**
 	 * Check if there are any waiting jobs.
 	 * If not, we will not display the module to reduce complexity.
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $_request): int
 	{

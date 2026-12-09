@@ -18,10 +18,6 @@ use function Safe\file_put_contents;
 class EnvController extends Controller
 {
 	/**
-	 * @param Request $request
-	 *
-	 * @return View
-	 *
 	 * @throws InstallationFailedException
 	 */
 	public function view(Request $request): View

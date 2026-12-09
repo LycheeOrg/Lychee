@@ -54,7 +54,6 @@ class Diagnostics extends Command
 	/**
 	 * Format the block.
 	 *
-	 * @param string        $str
 	 * @param array<string> $array
 	 */
 	private function block(string $str, array $array): void
@@ -72,7 +71,6 @@ class Diagnostics extends Command
 	/**
 	 * Format the block.
 	 *
-	 * @param string           $str
 	 * @param DiagnosticData[] $array
 	 */
 	private function blockDiagnostic(string $str, array $array): void
@@ -95,8 +93,6 @@ class Diagnostics extends Command
 
 	/**
 	 * Execute the console command.
-	 *
-	 * @return int
 	 *
 	 * @throws ExternalLycheeException
 	 */

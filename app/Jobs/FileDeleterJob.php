@@ -43,7 +43,6 @@ class FileDeleterJob implements ShouldQueue
 	/**
 	 * Create a new job instance.
 	 *
-	 * @param StorageDiskType   $storage_type
 	 * @param array<int,string> $file_list
 	 */
 	public function __construct(
@@ -56,7 +55,6 @@ class FileDeleterJob implements ShouldQueue
 	 * Split the paths of one disk into jobs of at most {@link self::BATCH_SIZE} paths.
 	 * An empty list produces no job.
 	 *
-	 * @param StorageDiskType   $storage_type
 	 * @param array<int,string> $file_list
 	 *
 	 * @return list<FileDeleterJob>

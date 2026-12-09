@@ -26,10 +26,6 @@ class SettingsPolicy extends BasePolicy
 	/**
 	 * This function returns false as it is bypassed by the before()
 	 * which directly checks for admin rights.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canEdit(User $user): bool
 	{
@@ -38,10 +34,6 @@ class SettingsPolicy extends BasePolicy
 
 	/**
 	 * We are allowed to see the logs if we are not logged in and if there are no Admins.
-	 *
-	 * @param ?User $user
-	 *
-	 * @return bool
 	 */
 	public function canSeeLogs(?User $user): bool
 	{
@@ -51,10 +43,6 @@ class SettingsPolicy extends BasePolicy
 	/**
 	 * This function returns false as it is bypassed by the before()
 	 * which directly checks for admin rights.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canSeeDiagnostics(User $user): bool
 	{
@@ -64,10 +52,6 @@ class SettingsPolicy extends BasePolicy
 	/**
 	 * This function returns false as it is bypassed by the before()
 	 * which directly checks for admin rights.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canSeeStatistics(User $user): bool
 	{
@@ -77,10 +61,6 @@ class SettingsPolicy extends BasePolicy
 	/**
 	 * This function returns false as it is bypassed by the before()
 	 * which directly checks for admin rights.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canUpdate(User $user): bool
 	{
@@ -90,10 +70,6 @@ class SettingsPolicy extends BasePolicy
 	/**
 	 * This function returns false as it is bypassed by the before()
 	 * which directly checks for admin rights.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	public function canAccessDevTools(User $user): bool
 	{

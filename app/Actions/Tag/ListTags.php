@@ -26,8 +26,6 @@ class ListTags
 {
 	/**
 	 * Returns the list of all tags with their photo and album counts.
-	 *
-	 * @return TagsResource
 	 */
 	public function do(): TagsResource
 	{

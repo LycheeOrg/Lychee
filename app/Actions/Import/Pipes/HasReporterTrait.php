@@ -23,8 +23,6 @@ trait HasReporterTrait
 	 *
 	 * @param ImportEventReport $report the report
 	 *
-	 * @return void
-	 *
 	 * @codeCoverageIgnore
 	 */
 	final protected function report(ImportEventReport $report): void

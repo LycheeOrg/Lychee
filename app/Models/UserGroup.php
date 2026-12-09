@@ -65,8 +65,6 @@ class UserGroup extends Model
 	 * Create a new Eloquent query builder for the model.
 	 *
 	 * @param BaseBuilder $query
-	 *
-	 * @return UserGroupBuilder
 	 */
 	public function newEloquentBuilder($query): UserGroupBuilder
 	{

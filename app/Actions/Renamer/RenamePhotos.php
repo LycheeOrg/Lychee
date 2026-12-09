@@ -25,8 +25,6 @@ class RenamePhotos
 	 * @param int             $user_id   The user ID
 	 * @param array<string>   $photo_ids Photo IDs to rename
 	 * @param array<int>|null $rule_ids  The rule IDs to apply (null = all enabled rules)
-	 *
-	 * @return void
 	 */
 	public function execute(
 		int $user_id,
@@ -55,9 +53,6 @@ class RenamePhotos
 
 	/**
 	 * Build the update values for a single photo, applying the renamer rules and re-splitting the title.
-	 *
-	 * @param Photo        $photo
-	 * @param PhotoRenamer $photo_renamer
 	 *
 	 * @return array{id:string,title:string,title_base:string,title_index:int,title_date_key:string|null}
 	 */

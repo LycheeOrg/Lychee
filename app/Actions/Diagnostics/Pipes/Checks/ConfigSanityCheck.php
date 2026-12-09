@@ -46,8 +46,6 @@ class ConfigSanityCheck implements DiagnosticPipe
 	 * Warning if the Dropbox key does not exists.
 	 *
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function checkDropBoxKeyWarning(array &$data): void
 	{

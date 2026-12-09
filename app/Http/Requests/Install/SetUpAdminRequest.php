@@ -39,8 +39,6 @@ class SetUpAdminRequest extends FormRequest implements HasUsername, HasPassword
 	/**
 	 * This Request is only available if the application is not installed yet.
 	 *
-	 * @return bool
-	 *
 	 * @throws AdminUserAlreadySetException if an admin user already exists
 	 */
 	public function authorize(HasAdminUser $has_admin_user): bool

@@ -22,8 +22,6 @@ class ConfigController extends Controller
 {
 	/**
 	 * Return global gallery config.
-	 *
-	 * @return InitConfig
 	 */
 	public function getInit(): InitConfig
 	{
@@ -40,8 +38,6 @@ class ConfigController extends Controller
 
 	/**
 	 * Return the configuration of the uploader.
-	 *
-	 * @return UploadConfig
 	 */
 	public function getUploadCOnfig(): UploadConfig
 	{
@@ -50,8 +46,6 @@ class ConfigController extends Controller
 
 	/**
 	 * Return the Footer data.
-	 *
-	 * @return FooterConfig
 	 */
 	public function getFooter(): FooterConfig
 	{

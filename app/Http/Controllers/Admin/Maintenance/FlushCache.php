@@ -23,10 +23,6 @@ class FlushCache extends Controller
 {
 	/**
 	 * Flush all the caches.
-	 *
-	 * @param MaintenanceRequest $_request
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $_request): void
 	{

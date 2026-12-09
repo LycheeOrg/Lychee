@@ -210,8 +210,6 @@ class User extends Authenticatable
 
 	/**
 	 * Used by Larapass.
-	 *
-	 * @return string
 	 */
 	public function username(): string
 	{
@@ -220,8 +218,6 @@ class User extends Authenticatable
 
 	/**
 	 * Used by Larapass since 2022-09-21.
-	 *
-	 * @return string
 	 */
 	public function getNameAttribute(): string
 	{

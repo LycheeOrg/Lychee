@@ -163,8 +163,6 @@ class BulkAlbumController extends Controller
 
 	/**
 	 * Map a raw DB row object to a BulkAlbumResource.
-	 *
-	 * @param Album $row
 	 */
 	private function rowToResource(Album $row): BulkAlbumResource
 	{

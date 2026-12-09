@@ -53,8 +53,6 @@ class MustNotSetCast implements CastsInboundAttributes
 	 *                                        to the attribute
 	 * @param array<string,mixed> $attributes all attributes of the model
 	 *
-	 * @return void
-	 *
 	 * @throws IllegalOrderOfOperationException
 	 */
 	public function set(Model $model, string $key, mixed $value, array $attributes): void

@@ -16,10 +16,6 @@ trait OwnedBy
 
 	/**
 	 * Defines the owner of the create albums.
-	 *
-	 * @param User $user
-	 *
-	 * @return self
 	 */
 	public function owned_by(User $user): self
 	{

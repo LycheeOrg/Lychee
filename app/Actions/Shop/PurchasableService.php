@@ -272,8 +272,6 @@ class PurchasableService
 	 *
 	 * @param string[] $photo_ids
 	 * @param string[] $album_ids
-	 *
-	 * @return void
 	 */
 	public function deleteMulitplePhotoPurchasables(array $photo_ids, array $album_ids): void
 	{
@@ -298,8 +296,6 @@ class PurchasableService
 	 * Delete multiple purchasable albums.
 	 *
 	 * @param string[] $album_ids
-	 *
-	 * @return void
 	 */
 	public function deleteMultipleAlbumPurchasables(array $album_ids): void
 	{
