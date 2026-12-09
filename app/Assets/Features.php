@@ -54,7 +54,7 @@ final class Features
 	{
 		return array_reduce(
 			$feature_names,
-			fn ($bool, $feature_name): bool => $bool && self::active($feature_name),
+			fn (bool $bool, string $feature_name): bool => $bool && self::active($feature_name),
 			true);
 	}
 
