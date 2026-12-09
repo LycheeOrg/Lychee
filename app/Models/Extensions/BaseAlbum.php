@@ -138,7 +138,7 @@ abstract class BaseAlbum extends Model implements AbstractAlbum, HasRandomID
 	 *
 	 * @return list<string>
 	 */
-	public function __sleep()
+	public function __sleep(): array
 	{
 		$this->mergeAttributesFromCachedCasts();
 
