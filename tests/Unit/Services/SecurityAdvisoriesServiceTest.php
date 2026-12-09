@@ -275,6 +275,6 @@ class SecurityAdvisoriesServiceTest extends AbstractTestCase
 		$this->assertCount(1, $result);
 		$this->assertSame('CVE-2024-00004', $result[0]->cve_id);
 		$this->assertSame('GHSA-dddd-eeee-ffff', $result[0]->ghsa_id);
-		$this->assertSame(7.3, $result[0]->cvss_score);
+		$this->assertEqualsWithDelta(7.3, $result[0]->cvss_score, PHP_FLOAT_EPSILON);
 	}
 }

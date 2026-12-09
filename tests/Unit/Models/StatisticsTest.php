@@ -32,6 +32,6 @@ class StatisticsTest extends AbstractTestCase
 	public function testRatingAvgIsRoundedToTwoDecimals(): void
 	{
 		$stats = new Statistics(['rating_sum' => 10, 'rating_count' => 3]);
-		self::assertEquals(3.33, $stats->rating_avg);
+		self::assertEqualsWithDelta(3.33, $stats->rating_avg, PHP_FLOAT_EPSILON);
 	}
 }
