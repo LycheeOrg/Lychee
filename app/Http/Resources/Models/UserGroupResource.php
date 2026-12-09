@@ -40,8 +40,8 @@ class UserGroupResource extends Data
 		// We only show the members if the user is authenticated
 		// and either has administrative rights or is a member of the group.
 		$user = Auth::user() ?? throw new UnauthorizedException();
-		if ($user->may_administrate || $group->users->some(fn ($u) => $u->id === $user->id)) {
-			$this->members = $group->users->map(function ($user) {
+		if ($user->may_administrate || $group->users->some(fn ($u): bool => $u->id === $user->id)) {
+			$this->members = $group->users->map(function ($user): UserMemberGroupResource {
 				return new UserMemberGroupResource(
 					id: $user->id,
 					username: $user->username,

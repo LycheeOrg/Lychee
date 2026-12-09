@@ -59,7 +59,7 @@ class FlowResource extends Data
 		/** @disregard Undefined method withQueryString() (stupid intelephense) */
 		return new self(
 			/** @phpstan-ignore method.notFound (this methods exists, it's in the doc...) */
-			albums: $albums->through(fn ($p) => new FlowItemResource($p)),
+			albums: $albums->through(fn ($p): FlowItemResource => new FlowItemResource($p)),
 		);
 	}
 }

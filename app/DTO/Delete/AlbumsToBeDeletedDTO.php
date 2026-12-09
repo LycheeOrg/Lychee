@@ -53,7 +53,7 @@ final class AlbumsToBeDeletedDTO
 			// Safety check: ensure no photos are still linked to any of the albums.
 			// Chunk album_ids to avoid hitting the database placeholder limit (MySQL error 1390).
 			$has_linked_photos = collect($this->album_ids)->chunk(QueryLimits::ID_CHUNK_SIZE)->contains(
-				fn ($chunk) => DB::table('photo_album')->whereIn('album_id', $chunk->all())->count() > 0
+				fn ($chunk): bool => DB::table('photo_album')->whereIn('album_id', $chunk->all())->count() > 0
 			);
 			if ($has_linked_photos) {
 				throw new LycheeLogicException('There are still photos linked to the albums to be deleted.');
@@ -127,7 +127,7 @@ final class AlbumsToBeDeletedDTO
 		// Note, the gaps must be removed beginning with the highest
 		// values first otherwise the later indices won't be correct.
 		// To save some DB queries, we could implement a "makeMultiGap".
-		usort($this->gaps, fn (NestedSetRange $a, NestedSetRange $b) => $b->lft <=> $a->lft);
+		usort($this->gaps, fn (NestedSetRange $a, NestedSetRange $b): int => $b->lft <=> $a->lft);
 		foreach ($this->gaps as $pending_gap) {
 			$height = $pending_gap->rgt - $pending_gap->lft + 1;
 			new Album()->newNestedSetQuery()->makeGap($pending_gap->rgt + 1, -$height);

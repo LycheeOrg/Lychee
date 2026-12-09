@@ -97,7 +97,7 @@ class GetAlbumPhotosRequest extends BaseApiRequest implements HasAbstractAlbum
 
 		// Process tag filter parameters
 		$tag_ids = array_map(fn ($id) => intval($id), $values['tag_ids'] ?? []);
-		$this->tag_ids = array_filter($tag_ids, fn ($id) => $id > 0);
+		$this->tag_ids = array_filter($tag_ids, fn ($id): bool => $id > 0);
 		$this->tag_logic = $values['tag_logic'] ?? 'OR';
 		$this->person_id = $values['person_id'] ?? null;
 

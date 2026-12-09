@@ -136,7 +136,7 @@ class LandingPageResource extends Data
 		$this->login_position = request()->configs()->getValueAsEnum('landing_login_position', LandingLoginPosition::class) ?? LandingLoginPosition::SIDE;
 
 		$this->links = LandingLink::query()->enabled()->orderBy('sort_order')->get()
-			->map(fn (LandingLink $landing_link) => new LandingLinkEmbedResource($landing_link))
+			->map(fn (LandingLink $landing_link): LandingLinkEmbedResource => new LandingLinkEmbedResource($landing_link))
 			->all();
 
 		// Featured content is SE-gated in its entirety (Goal 6 / FR-054-09).

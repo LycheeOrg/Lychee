@@ -73,7 +73,7 @@ class AlbumUserThumbTargets
 	 */
 	public function jobs(array $targets): array
 	{
-		return array_values(array_map(fn (AlbumUserThumbTarget $target) => new RecomputeAlbumUserThumbsJob($target->kind, $target->album_id), $targets));
+		return array_values(array_map(fn (AlbumUserThumbTarget $target): RecomputeAlbumUserThumbsJob => new RecomputeAlbumUserThumbsJob($target->kind, $target->album_id), $targets));
 	}
 
 	/**

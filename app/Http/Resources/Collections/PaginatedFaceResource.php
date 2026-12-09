@@ -33,7 +33,7 @@ class PaginatedFaceResource extends Data
 	 */
 	public function __construct(LengthAwarePaginator $paginated_faces)
 	{
-		$this->data = collect($paginated_faces->items())->map(fn ($face) => new FaceResource($face))->values();
+		$this->data = collect($paginated_faces->items())->map(fn ($face): FaceResource => new FaceResource($face))->values();
 		$this->current_page = $paginated_faces->currentPage();
 		$this->last_page = $paginated_faces->lastPage();
 		$this->per_page = $paginated_faces->perPage();

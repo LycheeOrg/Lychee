@@ -89,7 +89,7 @@ class ResultsResource extends Data
 		/** @disregard Undefined method through() (stupid intelephense) */ return new self(
 			albums: ThumbAlbumResource::collect($albums),
 			/** @phpstan-ignore method.notFound (this methods exists, it's in the doc...) */
-			photos: $photos->through(fn ($p) => new PhotoResource(
+			photos: $photos->through(fn ($p): PhotoResource => new PhotoResource(
 				photo: $p,
 				album_id: $album_id,
 				should_downgrade_size_variants: $should_downgrade[$p->id] ?? true,

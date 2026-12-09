@@ -95,7 +95,7 @@ trait ResolvesSizeVariantAssetTrait
 
 		$rows = $query->get();
 		foreach ($chain as $candidate) {
-			$size_variant = $rows->first(fn (SizeVariant $row) => $row->type === $candidate);
+			$size_variant = $rows->first(fn (SizeVariant $row): bool => $row->type === $candidate);
 			if ($size_variant !== null) {
 				return $size_variant;
 			}

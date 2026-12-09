@@ -73,7 +73,7 @@ class ModerationHistory
 		}
 
 		$now = date('Y-m-d H:i:s');
-		$rows = array_map(fn (string $photo_id) => [
+		$rows = array_map(fn (string $photo_id): array => [
 			'photo_id' => $photo_id,
 			'event' => $event->value,
 			'source' => $source->value,

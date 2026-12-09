@@ -166,7 +166,7 @@ final class Trash
 			if ($ids === []) {
 				continue;
 			}
-			DB::table(NotTrashedScope::TABLE)->insert(array_map(fn (string $id) => ['photo_id' => $id, 'trashed_at' => $now], $ids));
+			DB::table(NotTrashedScope::TABLE)->insert(array_map(fn (string $id): array => ['photo_id' => $id, 'trashed_at' => $now], $ids));
 			$trashed = array_merge($trashed, $ids);
 		}
 

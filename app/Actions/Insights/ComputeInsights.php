@@ -131,7 +131,7 @@ class ComputeInsights
 			}
 		}
 
-		usort($events, fn (TimelineEventData $a, TimelineEventData $b) => [$a->date, $a->kind->order(), $a->subject ?? ''] <=> [$b->date, $b->kind->order(), $b->subject ?? '']);
+		usort($events, fn (TimelineEventData $a, TimelineEventData $b): int => [$a->date, $a->kind->order(), $a->subject ?? ''] <=> [$b->date, $b->kind->order(), $b->subject ?? '']);
 
 		return $events;
 	}

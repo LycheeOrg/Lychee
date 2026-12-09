@@ -76,7 +76,7 @@ class HasManyChildPhotos extends BelongsToMany
 	/**
 	 * @throws InternalLycheeException
 	 */
-	public function addConstraints()
+	public function addConstraints(): void
 	{
 		$this->performJoin();
 
@@ -93,7 +93,7 @@ class HasManyChildPhotos extends BelongsToMany
 	 *
 	 * @throws InternalLycheeException
 	 */
-	public function addEagerConstraints(array $models)
+	public function addEagerConstraints(array $models): void
 	{
 		parent::addEagerConstraints($models);
 		$user = Auth::user();

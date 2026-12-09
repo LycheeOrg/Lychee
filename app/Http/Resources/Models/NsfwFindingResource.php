@@ -50,10 +50,10 @@ class NsfwFindingResource extends Data
 		$this->owner_username = $photo->owner->username ?? '';
 		$this->nsfw_status = $photo->nsfw_status?->value;
 		$this->is_validated = $photo->is_validated;
-		$this->detections = $detections->map(fn (NsfwDetection $detection) => new NsfwDetectionResource($detection))->values();
+		$this->detections = $detections->map(fn (NsfwDetection $detection): NsfwDetectionResource => new NsfwDetectionResource($detection))->values();
 		$this->albums = $photo->albums
 			->sortBy(fn (Album $album) => $album->title, SORT_NATURAL | SORT_FLAG_CASE)
-			->map(fn (Album $album) => new PhotoAlbumResource($album))
+			->map(fn (Album $album): PhotoAlbumResource => new PhotoAlbumResource($album))
 			->values();
 		$this->scanned_at = $detections->max('created_at')?->toIso8601String();
 	}

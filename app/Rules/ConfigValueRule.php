@@ -58,7 +58,7 @@ final class ConfigValueRule implements DataAwareRule, ValidationRule
 		$template = 'Error: Expected %s, got ' . ($value ?? 'NULL') . '.';
 		$array_key = $this->data[$path[0]][intval($path[1])]['key'];
 
-		return '' === $this->configs->first(fn (Configs $c) => $c->key === $array_key)->sanity($value, $template);
+		return '' === $this->configs->first(fn (Configs $c): bool => $c->key === $array_key)->sanity($value, $template);
 	}
 
 	/**

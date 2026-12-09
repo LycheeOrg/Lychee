@@ -23,7 +23,7 @@ final class ExtensionRule implements DataAwareRule, ValidationRule
 	 *
 	 * @var array<mixed>
 	 */
-	private $data = [];
+	private array $data = [];
 
 	/**
 	 * Set the data under validation.

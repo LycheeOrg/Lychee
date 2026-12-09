@@ -40,7 +40,7 @@ class RecountFaceCounters
 	 */
 	public function forPersons(array $person_ids): void
 	{
-		foreach (array_unique(array_filter($person_ids, fn ($id) => $id !== null)) as $person_id) {
+		foreach (array_unique(array_filter($person_ids, fn (?string $id): bool => $id !== null)) as $person_id) {
 			$active_faces = Face::where('person_id', '=', $person_id)->where('is_dismissed', '=', false);
 			Person::where('id', '=', $person_id)->update([
 				'face_count' => (clone $active_faces)->count(),

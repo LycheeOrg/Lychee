@@ -80,7 +80,7 @@ class AlbumTagsController extends Controller
 			->distinct()
 			->orderBy('lower_name')
 			->get()
-			->map(fn ($tag) => [
+			->map(fn ($tag): array => [
 				'id' => $tag->id,
 				'name' => $tag->name,
 				'description' => $tag->description,
@@ -114,7 +114,7 @@ class AlbumTagsController extends Controller
 			->distinct()
 			->orderBy('lower_name')
 			->get()
-			->map(fn ($tag) => [
+			->map(fn ($tag): array => [
 				'id' => $tag->id,
 				'name' => $tag->name,
 				'description' => $tag->description,
@@ -147,7 +147,7 @@ class AlbumTagsController extends Controller
 			->distinct()
 			->orderBy('lower_name')
 			->get()
-			->map(fn ($tag) => [
+			->map(fn ($tag): array => [
 				'id' => $tag->id,
 				'name' => $tag->name,
 				'description' => $tag->description,

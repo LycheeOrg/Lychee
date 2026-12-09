@@ -82,7 +82,7 @@ class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 		// Parse author filter (supports comma-separated usernames)
 		$author = $this->query('author', null);
 		if ($author !== null && is_string($author) && $author !== '') {
-			$authors = array_filter(array_map('trim', explode(',', $author)), fn ($v) => $v !== '');
+			$authors = array_filter(array_map('trim', explode(',', $author)), fn ($v): bool => $v !== '');
 			if (count($authors) > 0) {
 				$this->authors = array_values($authors);
 			}

@@ -170,6 +170,6 @@ class MapListingController extends Controller
 	{
 		$tracks = $album instanceof Album ? $album->tracks : collect();
 
-		return $tracks->map(fn (Track $track) => new TrackResource($track))->all();
+		return $tracks->map(fn (Track $track): TrackResource => new TrackResource($track))->all();
 	}
 }

@@ -36,7 +36,7 @@ class Move
 		/** @var Collection<int,string|null> $old_parent_ids */
 		$old_parent_ids = $albums->map(fn (Album $album) => $album->parent_id)->unique();
 		$moved_album_ids = $albums->pluck('id')->all();
-		$moved_descendants = $albums->contains(fn (Album $album) => !$album->isLeaf());
+		$moved_descendants = $albums->contains(fn (Album $album): bool => !$album->isLeaf());
 
 		DB::transaction(function () use ($target_album, $albums): void {
 			/** @var Album $album */

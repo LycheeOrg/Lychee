@@ -56,7 +56,7 @@ class ResolveUploadStatuses
 	 */
 	private function existingPhotoIds(array $entries): array
 	{
-		$photo_ids = array_values(array_unique(array_filter(array_map(fn (?UploadStatusEntry $entry) => $entry?->photo_id, $entries), fn (?string $id) => $id !== null)));
+		$photo_ids = array_values(array_unique(array_filter(array_map(fn (?UploadStatusEntry $entry) => $entry?->photo_id, $entries), fn (?string $id): bool => $id !== null)));
 		if (count($photo_ids) === 0) {
 			return [];
 		}
@@ -66,7 +66,7 @@ class ResolveUploadStatuses
 			->toBase()
 			->whereIn('id', $photo_ids)
 			->pluck('id')
-			->mapWithKeys(fn (string $id) => [$id => true])
+			->mapWithKeys(fn (string $id): array => [$id => true])
 			->all();
 
 		return $existing;

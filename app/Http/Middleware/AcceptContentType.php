@@ -86,7 +86,7 @@ class AcceptContentType
 	 *
 	 * @return bool
 	 */
-	protected function inExceptArray($request)
+	protected function inExceptArray($request): bool
 	{
 		foreach ($this->except as $except) {
 			if ($except !== '/') {

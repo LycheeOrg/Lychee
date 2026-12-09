@@ -105,7 +105,7 @@ class ContactController extends Controller
 		$messages = $query->offset(($page - 1) * $per_page)->limit($per_page)->get();
 
 		return new ContactMessageCollectionResource(
-			$messages->map(fn (ContactMessage $m) => new ContactMessageResource($m)),
+			$messages->map(fn (ContactMessage $m): ContactMessageResource => new ContactMessageResource($m)),
 			$total,
 			$per_page,
 			$page,

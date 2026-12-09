@@ -89,7 +89,7 @@ class FaceClusterController extends Controller
 			->get()
 			->groupBy('cluster_label')
 			->map(fn ($faces) => $faces->take(self::SAMPLE_SIZE)->pluck('crop_token')->map(
-				static fn ($tok) => 'uploads/faces/' . substr($tok, 0, 2) . '/' . substr($tok, 2, 2) . '/' . $tok . '.jpg'
+				static fn ($tok): string => 'uploads/faces/' . substr($tok, 0, 2) . '/' . substr($tok, 2, 2) . '/' . $tok . '.jpg'
 			)->all());
 
 		$items = $paginated->map(function (Face $row) use ($samples_by_cluster): ClusterPreviewResource {

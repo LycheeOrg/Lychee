@@ -111,7 +111,7 @@ abstract class BaseApiRequest extends FormRequest
 	 * @throws InvalidSmartIdException
 	 * @throws QueryBuilderException
 	 */
-	protected function passedValidation()
+	protected function passedValidation(): void
 	{
 		/** @disregard P1013 */
 		$this->processValidatedValues($this->validated(), $this->allFiles());

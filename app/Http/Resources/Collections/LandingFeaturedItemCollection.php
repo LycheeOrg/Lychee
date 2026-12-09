@@ -27,6 +27,6 @@ class LandingFeaturedItemCollection extends Data
 	 */
 	public function __construct(Collection $landing_featured_items)
 	{
-		$this->landing_featured_items = $landing_featured_items->map(fn (LandingFeaturedItem $item) => new LandingFeaturedItemResource($item));
+		$this->landing_featured_items = $landing_featured_items->map(fn (LandingFeaturedItem $item): LandingFeaturedItemResource => new LandingFeaturedItemResource($item));
 	}
 }

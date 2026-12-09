@@ -293,7 +293,7 @@ class SettingsController extends Controller
 		// Then we handle the write-only configurations
 		// We clear the ones that needs clearing and hash the non-empty ones.
 		// An empty value reaches us as null (ConvertEmptyStringsToNull).
-		[$empty_write_only_configs, $non_empty_write_only_configs] = $write_only_configs->partition(fn ($config) => ($config->value ?? '') === '');
+		[$empty_write_only_configs, $non_empty_write_only_configs] = $write_only_configs->partition(fn ($config): bool => ($config->value ?? '') === '');
 		$empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => '']));
 		$non_empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => Hash::make($config->value)]));
 
@@ -320,7 +320,7 @@ class SettingsController extends Controller
 	 */
 	public function getLanguages(GetAllConfigsRequest $request): array
 	{
-		return collect(config()->array('app.supported_locale'))->filter(function ($value, $key) {
+		return collect(config()->array('app.supported_locale'))->filter(function ($value, $key): bool {
 			return !str_contains($value, 'json');
 		})->values()->toArray();
 	}
