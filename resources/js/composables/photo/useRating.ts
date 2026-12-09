@@ -10,15 +10,16 @@ export function useRating(photoStore: PhotoStore, toast: ToastLike, userStore: U
 	const photosStore = usePhotosStore();
 	const loading = ref(false);
 
-	function handleRatingClick(photoId: string, rating: 0 | 1 | 2 | 3 | 4 | 5) {
+	/** Resolves whether the rating was saved (Feature 129: the Caps Lock advance waits for it). */
+	function handleRatingClick(photoId: string, rating: 0 | 1 | 2 | 3 | 4 | 5): Promise<boolean> {
 		if (loading.value) {
-			return;
+			return Promise.resolve(false);
 		}
 		if (!userStore.user?.id) {
-			return;
+			return Promise.resolve(false);
 		}
 		if (!photoStore.photo?.rating) {
-			return;
+			return Promise.resolve(false);
 		}
 
 		loading.value = true;
@@ -28,7 +29,7 @@ export function useRating(photoStore: PhotoStore, toast: ToastLike, userStore: U
 			rating = 0;
 		}
 
-		PhotoService.setRating(photoId, rating)
+		return PhotoService.setRating(photoId, rating)
 			.then((response) => {
 				// Update only the rating field in the current photo store
 				if (photoStore.photo !== null && photoStore.photo !== undefined) {
@@ -49,6 +50,7 @@ export function useRating(photoStore: PhotoStore, toast: ToastLike, userStore: U
 					detail: trans(message),
 					life: 1000,
 				});
+				return true;
 			})
 			.catch((error) => {
 				console.error("Failed to save rating:", error);
@@ -70,6 +72,7 @@ export function useRating(photoStore: PhotoStore, toast: ToastLike, userStore: U
 					detail: trans(errorMessage),
 					life: 5000,
 				});
+				return false;
 			})
 			.finally(() => {
 				loading.value = false;

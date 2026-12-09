@@ -19,11 +19,12 @@ vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } })
 vi.mock("vue-router", () => ({ useRouter: () => ({ currentRoute: { value: { name: "gallery", params: {} } }, resolve: vi.fn() }) }));
 vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: { value: undefined } }) }));
 
-import { useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
+import { useCapsLockAdvance, useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
 import { useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/v8/composables/contextMenus/contextMenu";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { usePhotosStore } from "@/stores/PhotosState";
+import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumActions } from "@/composables/album/albumActions";
 import { CullStatus } from "@/utils/cullStatus";
 
@@ -83,12 +84,91 @@ describe("useCulling (Feature 129, FR-129-12)", () => {
 	});
 });
 
+describe("writes resolve whether they were written (FR-129-12, Q-129-45)", () => {
+	it("resolves true once the server accepts", async () => {
+		regularAlbum({ can_cull: true });
+		const { setCullStatus, setColourLabel } = useCulling();
+
+		await expect(setCullStatus(["p1"], CullStatus.PICKED)).resolves.toBe(true);
+		await expect(setColourLabel(["p1"], "red")).resolves.toBe(true);
+	});
+
+	it("resolves false without the right or when the server refuses", async () => {
+		regularAlbum({ can_cull: false });
+		await expect(useCulling().setCullStatus(["p1"], CullStatus.PICKED)).resolves.toBe(false);
+
+		regularAlbum({ can_cull: true });
+		cull.mockImplementationOnce(() => Promise.reject(new Error("refused")));
+		await expect(useCulling().setCullStatus(["p1"], CullStatus.PICKED)).resolves.toBe(false);
+		colourLabel.mockImplementationOnce(() => Promise.reject(new Error("refused")));
+		await expect(useCulling().setColourLabel(["p1"], "red")).resolves.toBe(false);
+	});
+});
+
+describe("Caps Lock advance in the photo view (FR-129-12, Q-129-45, S-129-38)", () => {
+	function key(capsLock: boolean): KeyboardEvent {
+		return { getModifierState: (name: string) => name === "CapsLock" && capsLock } as KeyboardEvent;
+	}
+
+	function openPhoto(id: string, next: string | null) {
+		usePhotoStore().photo = { ...photo(id), next_photo_id: next } as unknown as Photo;
+	}
+
+	it("opens the next photo once the write succeeds", async () => {
+		openPhoto("p1", "p2");
+		const next = vi.fn();
+
+		useCapsLockAdvance(next).advanceAfter(key(true), Promise.resolve(true));
+		await flush();
+
+		expect(next).toHaveBeenCalledOnce();
+	});
+
+	it("stays without Caps Lock, after a failed write and at the last photo", async () => {
+		const next = vi.fn();
+		const { advanceAfter } = useCapsLockAdvance(next);
+
+		openPhoto("p1", "p2");
+		advanceAfter(key(false), Promise.resolve(true));
+		advanceAfter(key(true), Promise.resolve(false));
+		advanceAfter(undefined, Promise.resolve(true));
+		openPhoto("p9", null);
+		advanceAfter(key(true), Promise.resolve(true));
+		await flush();
+
+		expect(next).not.toHaveBeenCalled();
+	});
+
+	it("stays in the grid", async () => {
+		const next = vi.fn();
+
+		useCapsLockAdvance(next).advanceAfter(key(true), Promise.resolve(true));
+		await flush();
+
+		expect(next).not.toHaveBeenCalled();
+	});
+
+	it("stays when another photo is open by the time the server answers", async () => {
+		openPhoto("p1", "p2");
+		const next = vi.fn();
+		let answer: (written: boolean) => void = () => {};
+		const write = new Promise<boolean>((resolve) => (answer = resolve));
+
+		useCapsLockAdvance(next).advanceAfter(key(true), write);
+		openPhoto("p3", "p4");
+		answer(true);
+		await flush();
+
+		expect(next).not.toHaveBeenCalled();
+	});
+});
+
 describe("colour keys by physical key (FR-129-12)", () => {
-	function mountKeys(targets: Photo[]) {
+	function mountKeys(targets: Photo[], after?: (event: KeyboardEvent, write: Promise<boolean>) => void) {
 		return mount(
 			defineComponent({
 				setup() {
-					useColourLabelKeys(() => targets);
+					useColourLabelKeys(() => targets, after);
 					return () => h("div", [h("input", { id: "field" })]);
 				},
 			}),
@@ -103,6 +183,20 @@ describe("colour keys by physical key (FR-129-12)", () => {
 		window.dispatchEvent(new KeyboardEvent("keydown", { code: "Digit8", key: "_" }));
 
 		expect(colourLabel).toHaveBeenCalledWith("a1", ["p1"], "green");
+		wrapper.unmount();
+	});
+
+	it("hands the key and the write to the caller, for the Caps Lock advance", async () => {
+		regularAlbum({ can_cull: true });
+		const after = vi.fn();
+		const wrapper = mountKeys([photo("p1")], after);
+
+		const event = new KeyboardEvent("keydown", { code: "Digit6", key: "6" });
+		window.dispatchEvent(event);
+
+		expect(after).toHaveBeenCalledOnce();
+		expect(after.mock.calls[0][0]).toBe(event);
+		await expect(after.mock.calls[0][1]).resolves.toBe(true);
 		wrapper.unmount();
 	});
 

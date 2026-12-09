@@ -136,7 +136,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useDebounceFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
+import { useCapsLockAdvance, useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
 import { useSelection } from "@/composables/selections/selections";
 import RenameDialog from "@/v8/components/forms/gallery-dialogs/RenameDialog.vue";
 import AlbumMergeDialog from "@/v8/components/forms/gallery-dialogs/AlbumMergeDialog.vue";
@@ -412,9 +412,11 @@ function openSearch() {
 	router.push({ name: "search", params: { albumId: albumStore.album.id } });
 }
 
-// Feature 129, FR-129-12: culling keys; `6`–`9` by physical key.
+// Feature 129, FR-129-12: culling keys; `6`–`9` by physical key. With Caps Lock on, culling and
+// rating keys in the photo view open the next photo once the server accepts (Q-129-45).
 const { setCullStatus } = useCulling();
-useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined ? [photoStore.photo] : selectedPhotos.value));
+const { advanceAfter } = useCapsLockAdvance(() => next(true));
+useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined ? [photoStore.photo] : selectedPhotos.value), advanceAfter);
 
 // Feature 071 (FR-071-07): keyboard counterpart of the header's date scrubber toggle.
 const { isAvailable: isDateScrubberAvailable, toggleHidden: toggleDateScrubberHidden } = useAlbumDateScrubberState();
@@ -431,14 +433,15 @@ definePanelShortcuts({
 	" ": () => (photoStore.isLoaded ? is_slideshow_enabled.value && slideshow() : unselect()),
 	n: () => !photoStore.isLoaded && (is_create_album_visible.value = true),
 	// Feature 129, FR-129-12: in the photo view `u` clears pick/reject; in the grid it stays upload.
-	u: () => (photoStore.isLoaded ? setCullStatus([photoStore.photo!.id], CullStatus.UNFLAGGED) : (is_upload_visible.value = true)),
-	p: () =>
+	u: (e?: KeyboardEvent) =>
+		photoStore.isLoaded ? advanceAfter(e, setCullStatus([photoStore.photo!.id], CullStatus.UNFLAGGED)) : (is_upload_visible.value = true),
+	p: (e?: KeyboardEvent) =>
 		photoStore.isLoaded
-			? setCullStatus([photoStore.photo!.id], CullStatus.PICKED)
+			? advanceAfter(e, setCullStatus([photoStore.photo!.id], CullStatus.PICKED))
 			: hasSelection() && setCullStatus(selectedPhotosIds.value, CullStatus.PICKED),
-	x: () =>
+	x: (e?: KeyboardEvent) =>
 		photoStore.isLoaded
-			? setCullStatus([photoStore.photo!.id], CullStatus.REJECTED)
+			? advanceAfter(e, setCullStatus([photoStore.photo!.id], CullStatus.REJECTED))
 			: hasSelection() && setCullStatus(selectedPhotosIds.value, CullStatus.REJECTED),
 	i: () => (photoStore.isLoaded ? toggleDetails() : toggleEdit()),
 	l: () => !photoStore.isLoaded && !userStore.isLoggedIn && (is_login_open.value = true),
@@ -500,12 +503,12 @@ definePanelShortcuts({
 	backspace: () => albumStore.canDeletePhotos && (photoStore.isLoaded ? toggleDelete() : hasSelection() && toggleDelete()),
 	e: () => photoStore.isLoaded && albumStore.rights?.can_edit && toggleEdit(),
 	s: () => photoStore.isLoaded && albumStore.rights?.can_highlight && toggleHighlight(),
-	"0": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 0),
-	"1": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 1),
-	"2": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 2),
-	"3": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 3),
-	"4": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 4),
-	"5": () => photoStore.isLoaded && handleRatingClick(photoStore.photo!.id, 5),
+	"0": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 0)),
+	"1": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 1)),
+	"2": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 2)),
+	"3": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 3)),
+	"4": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 4)),
+	"5": (e?: KeyboardEvent) => photoStore.isLoaded && advanceAfter(e, handleRatingClick(photoStore.photo!.id, 5)),
 });
 
 // We prevent the drag mechanism when a photo is loaded.

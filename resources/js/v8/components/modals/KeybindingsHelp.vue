@@ -176,6 +176,8 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.toggle_sphere"), key: "v" },
 			// Feature 129, FR-129-12: culling keys on the open photo (Pro).
 			...cullingRows(true),
+			// Feature 129, Q-129-45: rating keys advance too, so on every edition.
+			{ action: trans("dialogs.keybindings.caps_lock_advance"), key: "capslock" },
 		],
 	},
 	{

@@ -67,24 +67,38 @@ export function useCulling() {
 		AlbumService.clearCache(albumId.value);
 	}
 
-	function setCullStatus(photoIds: string[], cull_status: App.Enum.CullStatus) {
+	/** Resolves whether the server accepted the change; a refusal is reported by the global error handler. */
+	function setCullStatus(photoIds: string[], cull_status: App.Enum.CullStatus): Promise<boolean> {
 		if (!canCull.value || albumId.value === undefined || photoIds.length === 0) {
-			return;
+			return Promise.resolve(false);
 		}
-		PhotoService.cull(albumId.value, photoIds, cull_status).then(() => patch(photoIds, { cull_status }));
+		return PhotoService.cull(albumId.value, photoIds, cull_status).then(
+			() => {
+				patch(photoIds, { cull_status });
+				return true;
+			},
+			() => false,
+		);
 	}
 
-	function setColourLabel(photoIds: string[], colour_label: App.Enum.ColourLabel | null) {
+	/** Resolves whether the server accepted the change, as {@link setCullStatus}. */
+	function setColourLabel(photoIds: string[], colour_label: App.Enum.ColourLabel | null): Promise<boolean> {
 		if (!canCull.value || albumId.value === undefined || photoIds.length === 0) {
-			return;
+			return Promise.resolve(false);
 		}
-		PhotoService.colourLabel(albumId.value, photoIds, colour_label).then(() => patch(photoIds, { colour_label }));
+		return PhotoService.colourLabel(albumId.value, photoIds, colour_label).then(
+			() => {
+				patch(photoIds, { colour_label });
+				return true;
+			},
+			() => false,
+		);
 	}
 
 	/** A colour key clears the label when every target already has it, otherwise sets it on all (FR-129-12). */
-	function toggleColourLabel(photos: App.Http.Resources.Models.PhotoResource[], colour_label: App.Enum.ColourLabel) {
+	function toggleColourLabel(photos: App.Http.Resources.Models.PhotoResource[], colour_label: App.Enum.ColourLabel): Promise<boolean> {
 		const all = photos.length > 0 && photos.every((p) => p.colour_label === colour_label);
-		setColourLabel(
+		return setColourLabel(
 			photos.map((p) => p.id),
 			all ? null : colour_label,
 		);
@@ -112,8 +126,12 @@ function isEditable(target: EventTarget | null): boolean {
 /**
  * `6`–`9` toggle the colour label of `targets()` (the open photo, or the
  * grid selection), outside inputs and modals (Feature 129, FR-129-12).
+ * `after` receives the key and the write, for the Caps Lock advance.
  */
-export function useColourLabelKeys(targets: () => App.Http.Resources.Models.PhotoResource[]) {
+export function useColourLabelKeys(
+	targets: () => App.Http.Resources.Models.PhotoResource[],
+	after?: (event: KeyboardEvent, write: Promise<boolean>) => void,
+) {
 	const { canCull, toggleColourLabel } = useCulling();
 	const togglableStore = useTogglablesStateStore();
 
@@ -135,6 +153,31 @@ export function useColourLabelKeys(targets: () => App.Http.Resources.Models.Phot
 			return;
 		}
 		event.preventDefault();
-		toggleColourLabel(photos, colour);
+		const write = toggleColourLabel(photos, colour);
+		after?.(event, write);
 	});
+}
+
+/**
+ * With Caps Lock on, a culling or rating key in the photo view opens the next
+ * photo once the server accepts the change (Feature 129, FR-129-12,
+ * Q-129-45): not after a failed write, not at the last photo, not in the
+ * grid, and not when another photo is open by the time the server answers.
+ */
+export function useCapsLockAdvance(next: () => void) {
+	const photoStore = usePhotoStore();
+
+	function advanceAfter(event: KeyboardEvent | undefined, write: Promise<boolean>) {
+		const photoId = photoStore.photo?.id;
+		if (event?.getModifierState("CapsLock") !== true || photoId === undefined) {
+			return;
+		}
+		write.then((written) => {
+			if (written && photoStore.photo?.id === photoId && photoStore.hasNext) {
+				next();
+			}
+		});
+	}
+
+	return { advanceAfter };
 }

@@ -65,6 +65,7 @@ return [
         'reject' => 'Odmítnout',
         'unflag' => 'Zrušit výběr nebo odmítnutí (zobrazení fotky)',
         'colour_labels' => 'Barevné označení červená, žlutá, zelená, modrá (znovu pro zrušení)',
+        'caps_lock_advance' => 'Při zapnutém Caps Lock: další foto po klávese hodnocení, výběru, odmítnutí nebo barevného označení',
         'toggle_sphere' => 'Přepnout 360° fotografii mezi sférickým a plochým zobrazením',
         'keep_hidden' => 'Zůstane to skryté.',
         'button_hidden' => 'Skrýt tlačítko v hlavičče.',

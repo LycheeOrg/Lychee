@@ -65,6 +65,7 @@ return [
         'reject' => 'Ablehnen',
         'unflag' => 'Auswahl oder Ablehnung aufheben (Fotoansicht)',
         'colour_labels' => 'Farbmarkierung Rot, Gelb, Grün, Blau (erneut zum Entfernen)',
+        'caps_lock_advance' => 'Bei aktiver Feststelltaste: nächstes Foto nach einer Bewertungs-, Auswahl-, Ablehnungs- oder Farbtaste',
         'toggle_sphere' => '360°-Foto zwischen Kugel und flach umschalten',
         'keep_hidden' => 'Es wird verborgen bleiben.',
         'button_hidden' => 'Schaltfläche im Header wird ausgeblendet.',

@@ -66,6 +66,7 @@ return [
         'reject' => 'Avvisa',
         'unflag' => 'Rensa val eller avvisning (fotovy)',
         'colour_labels' => 'Färgetikett röd, gul, grön, blå (igen för att rensa)',
+        'caps_lock_advance' => 'Caps Lock på: nästa foto efter en betygs-, val-, avvisnings- eller färgetikettangent',
         'toggle_sphere' => 'Växla 360°-foto mellan sfärisk och platt vy',
         'keep_hidden' => 'Vi håller den dold.',
         'button_hidden' => 'Vi döljer knappen i sidhuvudet.',

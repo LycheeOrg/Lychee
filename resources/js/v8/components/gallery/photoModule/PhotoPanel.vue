@@ -62,6 +62,7 @@
 							:style="photoStore.nextStyle"
 						/>
 						<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
+						<PhotoCullBadge />
 						<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
 						<Dock
 							v-if="isDockShown"
@@ -93,6 +94,7 @@ import { computed, onMounted, ref } from "vue";
 import NextPrevious from "./NextPrevious.vue";
 import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
+import PhotoCullBadge from "./PhotoCullBadge.vue";
 import PhotoDetails from "@/v8/components/drawers/PhotoDetails.vue";
 import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import Dock from "./Dock.vue";

@@ -66,6 +66,7 @@ return [
         'reject' => 'Reject',
         'unflag' => 'Clear pick or reject (photo view)',
         'colour_labels' => 'Colour label red, yellow, green, blue (again to clear)',
+        'caps_lock_advance' => 'Caps Lock on: next photo after a rating, pick, reject or colour key',
         'toggle_sphere' => 'Switch 360° photo between sphere and flat',
         'keep_hidden' => 'We will keep it hidden.',
         'button_hidden' => 'We will hide the button in the header.',

@@ -60,4 +60,12 @@ describe("KeybindingsHelp culling rows (Feature 129, FR-129-12, FR-129-21)", () 
 
 		expect(actions()).not.toContain("dialogs.keybindings.pick");
 	});
+
+	it("lists the Caps Lock advance, which rating keys use too, Pro or not", () => {
+		const store = useLycheeStateStore();
+		store.is_pro_enabled = false;
+		store.is_culling_enabled = false;
+
+		expect(actions()).toContain("dialogs.keybindings.caps_lock_advance");
+	});
 });

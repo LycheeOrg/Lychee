@@ -66,6 +66,7 @@ return [
         'reject' => 'Elutasítás',
         'unflag' => 'Kiválasztás vagy elutasítás törlése (fényképnézet)',
         'colour_labels' => 'Színcímke piros, sárga, zöld, kék (ismét a törléshez)',
+        'caps_lock_advance' => 'Bekapcsolt Caps Lock mellett: következő fénykép értékelés, kiválasztás, elutasítás vagy színcímke billentyű után',
         'toggle_sphere' => '360°-os fénykép váltása gömb és sík nézet között',
         'keep_hidden' => 'Rejtve tartjuk.',
         'button_hidden' => 'Elrejtjük a gombot a fejlécben.',

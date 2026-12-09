@@ -66,6 +66,7 @@ return [
         'reject' => '不採用',
         'unflag' => '採用・不採用を解除（写真表示）',
         'colour_labels' => 'カラーラベル 赤、黄、緑、青（もう一度押すと解除）',
+        'caps_lock_advance' => 'Caps Lock がオンのとき：評価・採用・不採用・カラーラベルのキーの後に次の写真へ',
         'toggle_sphere' => '360°写真を球面表示と平面表示で切り替え',
         'keep_hidden' => '非表示のままにします。',
         'button_hidden' => 'ヘッダーのボタンを非表示にします。',

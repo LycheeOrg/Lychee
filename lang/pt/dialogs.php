@@ -66,6 +66,7 @@ return [
         'reject' => 'Rejeitar',
         'unflag' => 'Limpar escolha ou rejeição (vista de foto)',
         'colour_labels' => 'Etiqueta de cor vermelha, amarela, verde, azul (novamente para limpar)',
+        'caps_lock_advance' => 'Com Caps Lock ativo: foto seguinte após uma tecla de classificação, escolha, rejeição ou etiqueta de cor',
         'toggle_sphere' => 'Alternar foto 360° entre esfera e plano',
         'keep_hidden' => 'Vamos mantê-la oculta.',
         'button_hidden' => 'Vamos ocultar o botão no cabeçalho.',

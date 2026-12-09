@@ -66,6 +66,7 @@ return [
         'reject' => 'Rejeter',
         'unflag' => 'Effacer le choix ou le rejet (vue photo)',
         'colour_labels' => 'Étiquette de couleur rouge, jaune, verte, bleue (à nouveau pour effacer)',
+        'caps_lock_advance' => 'Verrouillage majuscules actif : photo suivante après une touche de note, de choix, de rejet ou d’étiquette de couleur',
         'toggle_sphere' => 'Basculer la photo 360° entre sphère et à plat',
         'keep_hidden' => 'Nous la garderons cachée.',
         'button_hidden' => 'Nous allons cacher ce bouton dans la barre de menu.',

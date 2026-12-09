@@ -65,6 +65,7 @@ return [
         'reject' => '拒絕',
         'unflag' => '清除選用或拒絕（相片檢視）',
         'colour_labels' => '顏色標籤：紅、黃、綠、藍（再按一次以清除）',
+        'caps_lock_advance' => '開啟大寫鎖定時：按評分、選用、拒絕或顏色標籤鍵後切換到下一張照片',
         'toggle_sphere' => '切換 360° 照片的球面與平面顯示',
         'keep_hidden' => '我們將使其隱藏。',
         'button_hidden' => '我們將在標題中隱藏按鈕。',

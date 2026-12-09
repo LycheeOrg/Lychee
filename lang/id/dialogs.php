@@ -66,6 +66,7 @@ return [
 		'reject' => 'Tolak',
 		'unflag' => 'Hapus pilihan atau penolakan (tampilan foto)',
 		'colour_labels' => 'Label warna merah, kuning, hijau, biru (tekan lagi untuk menghapus)',
+		'caps_lock_advance' => 'Caps Lock aktif: foto berikutnya setelah tombol rating, pilihan, penolakan, atau label warna',
 		'toggle_sphere' => 'Alihkan foto 360° antara bola dan datar',
 		'keep_hidden' => 'Kami akan tetap menyembunyikannya.',
 		'button_hidden' => 'Kami akan menyembunyikan tombol di tajuk.',

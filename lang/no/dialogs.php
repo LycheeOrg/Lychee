@@ -65,6 +65,7 @@ return [
         'reject' => 'Avvis',
         'unflag' => 'Fjern valg eller avvisning (bildevisning)',
         'colour_labels' => 'Fargeetikett rød, gul, grønn, blå (igjen for å fjerne)',
+        'caps_lock_advance' => 'Caps Lock på: neste bilde etter en vurderings-, valg-, avvisnings- eller fargeetikettast',
         'toggle_sphere' => 'Bytt 360°-bilde mellom sfære og flat visning',
         'keep_hidden' => 'Vi vil holde det skjult.',
         'button_hidden' => 'Vi gjemmer knappen i øverste felt.',

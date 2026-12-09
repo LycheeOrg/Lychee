@@ -49,6 +49,8 @@ Open questions for [Feature 129](spec.md). Log every high- and medium-impact que
 | ~~Q-129-41~~ | 129 | High | What the new on/off setting for culling and colour labels turns off (owner 2026-12-09): everything culling, reading and hiding included, stored values kept (A); only setting values, as a lapsed Pro today (B); only the v8 display, API unchanged (C) | Resolved (A, owner 2026-12-09, spec Overview, G8, FR-129-07, 08, 15, 17, 18, 21, NFR-129-04, DO-129-09, S-129-36, ADR-129-03) | 2026-12-09 | 2026-12-09 |
 | ~~Q-129-42~~ | 129 | Medium | Default of the on/off setting: off, opt-in like the other Pro modules (A); on (B) | Resolved (A, owner 2026-12-09, spec FR-129-21, DO-129-09) | 2026-12-09 | 2026-12-09 |
 | ~~Q-129-43~~ | 129 | Medium | Which settings move to the Pro category (owner 2026-12-09): the switch, `culling_visibility` and `rejected_photos_visibility`, the last two requiring the switch; `highlight_visibility` stays in Gallery (A); the same plus `highlight_visibility` (B) | Resolved (A, owner 2026-12-09, spec FR-129-21, DO-129-06, DO-129-08, DO-129-09, settings mock-up, S-129-37) | 2026-12-09 | 2026-12-09 |
+| ~~Q-129-44~~ | 129 | Medium | Visual effect when a photo is picked or rejected in the photo view (owner 2026-12-09): a short centred ✓ / ✕ / ⊘ that fades and survives the advance (A); a lasting ✓ / ✕ badge on the photo while it is picked or rejected (B); both (C) | Resolved (B, owner 2026-12-09, spec FR-129-12, UI-129-12, S-129-39) | 2026-12-09 | 2026-12-09 |
+| ~~Q-129-45~~ | 129 | Medium | What advances with Caps Lock on (owner 2026-12-09: `x`, `u`, `p`): those three keys in the photo view only, after the server accepts (A); A plus the colour keys `6`–`9` (B); A plus the Dock's pick and reject buttons (C) | Resolved (B plus the rating keys `0`–`5`, owner 2026-12-09, spec FR-129-12, S-129-38) | 2026-12-09 | 2026-12-09 |
 
 ## Question Details
 
@@ -805,3 +807,43 @@ Owner selected A on 2026-12-09.
 - Cons: the setting for an every-edition feature filed under Pro; it moves away from where upgraded users knew `photos_star_visibility`; `100002` changes as well.
 
 Owner selected A on 2026-12-09.
+
+### ~~Q-129-44~~ — Visual effect for pick and reject in the photo view
+
+**Context.** Owner 2026-12-09: "When Caps Lock is active, when flagging a photo with X U or P, we should switch to the next one automatically. Similarly we should have a visual effect that tells us that the photo has been Rejected or picked." Today the photo view shows the cull status only in the Dock (filled ✓ or ✕ button), which fades in `hover` mode and is not shown to users without `can_highlight`/`can_cull`; thumbnails carry the ✓ badge and the dimmed ✕. With the advance (Q-129-45) the flagged photo leaves the screen at once, so its new status is never seen there.
+
+**Option A (recommended): a short confirmation over the photo.**
+- Idea: each time a cull status is set in the photo view (key or Dock button), a large icon appears in the centre and fades in about 0.8 s: green ✓ for picked, red ✕ for rejected, grey ⊘ for cleared (`u`). It belongs to the action, not the photo, so it keeps fading over the next photo after an advance. No effect in the grid, whose thumbnails already change.
+- Pros: confirms the key press even when the photo changes; nothing lasting on the photo; small (one overlay component fed by `useCulling()`).
+- Cons: once it has faded, the status of the photo on screen is again only in the Dock.
+
+**Option B: a lasting badge.**
+- Idea: while the open photo is picked or rejected, a ✓ or ✕ badge sits in a corner of the photo (as on thumbnails), shown to whoever receives the culling values; no animation.
+- Pros: the status of the photo on screen is always visible.
+- Cons: with the advance the flagged photo is gone at once, so the badge never confirms the press; one more element over the photo.
+
+**Option C: both.**
+- Pros: confirmation of the press and the lasting status.
+- Cons: two elements to build and place (corner badge next to the overlay controls, which already hold the Dock, the stars and the colour buttons).
+
+Owner selected B on 2026-12-09 ("B B + rating numbers"). The badge sits top-left of the photo area (top-right in RTL), where the thumbnails carry theirs; the other corners hold the title overlay and the Dock and stars are centred (placement chosen locally). Hidden in a slideshow.
+
+### ~~Q-129-45~~ — What advances with Caps Lock on
+
+**Context.** Same request. In the photo view `p` picks, `x` rejects, `u` clears (FR-129-12); the colour keys `6`–`9` toggle a label; the Dock has pick and reject buttons. Nuxt UI matches the letters case-insensitively, so the keys already work with Caps Lock on; the handler receives the event, whose `getModifierState("CapsLock")` tells whether Caps Lock is on. Writes go to the server first, then the stores are patched and the neighbours relinked, so the next photo after a hidden reject is the next one shown (FR-129-18). Lightroom's auto-advance (Caps Lock) also covers ratings and colour labels.
+
+**Option A (recommended): `p`, `x`, `u` in the photo view, once the server accepts.**
+- Idea: with Caps Lock on, after a successful `p`, `x` or `u` in the photo view, open the next photo (the same as the right arrow); at the last photo stay. On error the toast shows and the view stays. Colour keys, Dock clicks and the grid do not advance. The keybindings help gains a "Caps Lock: next photo after p, x, u" row.
+- Pros: exactly what was asked; a failed write never skips a photo silently.
+- Cons: colour labelling still needs the arrow key after each photo.
+
+**Option B: A, plus the colour keys `6`–`9`.**
+- Pros: the Lightroom habit for labels too.
+- Cons: a colour key on a photo that already has that colour clears it and still advances.
+
+**Option C: A, plus the Dock's pick and reject buttons.**
+- Pros: mouse users get the same flow.
+- Cons: Caps Lock is a keyboard state; a click that moves on can surprise.
+
+Owner selected B on 2026-12-09, plus the rating keys `0`–`5`: they advance too, on every edition and whatever `culling_enabled`, since rating is not culling. The keybindings help shows the Caps Lock row in the photo section always.
+

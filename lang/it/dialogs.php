@@ -66,6 +66,7 @@ return [
         'reject' => 'Scarta',
         'unflag' => 'Annulla selezione o scarto (vista foto)',
         'colour_labels' => 'Etichetta colore rosso, giallo, verde, blu (di nuovo per rimuovere)',
+        'caps_lock_advance' => 'Con Bloc Maiusc attivo: foto successiva dopo un tasto di valutazione, selezione, scarto o etichetta colore',
         'toggle_sphere' => 'Alterna foto 360° tra sfera e piano',
         'keep_hidden' => 'La terremo nascosta.',
         'button_hidden' => 'Nasconderemo il pulsante nell\'intestazione.',

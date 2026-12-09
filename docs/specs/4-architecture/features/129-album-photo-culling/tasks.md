@@ -642,5 +642,29 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
   - `php artisan test --filter=LangTest`, `ConfigTranslationKeysTest`
   _Notes:_ inserted by section name (the French file lists `details` first); `ConfigTranslationKeysTest`, `LangTest` green. The migration's details text matches English, rows resynced.
 
+### I39 – Caps Lock advance and the cull badge in the photo view (Q-129-44, Q-129-45, owner 2026-12-09)
+- [x] T-129-122 – Q-129-44, Q-129-45, spec FR-129-12, UI-129-12, photo view mock-up, S-129-38, S-129-39, plan.
+
+- [x] T-129-123 – Vitest (FR-129-12, UI-129-12).  
+  _Intent:_ `culling.test.ts`: `setCullStatus`/`setColourLabel` resolve true once written, false without the right or on error; `useCapsLockAdvance()` opens the next photo after a successful write with Caps Lock on, not without it, not on false, not at the last photo, not in the grid, not when another photo is open by then. `useRating.test.ts`: `handleRatingClick` resolves true once saved, false when skipped or refused. `PhotoCullBadge.test.ts`: ✓ picked, ✕ rejected, nothing unflagged or `null`, nothing in a slideshow. `KeybindingsHelp.test.ts`: the Caps Lock row in the photo section.  
+  _Verification commands:_  
+  - `vp test culling useRating PhotoCullBadge KeybindingsHelp` (red before T-129-124 … 125)
+  _Notes:_ 12 red before (`useRating` and the writers returned nothing, no `useCapsLockAdvance`, no badge component, no Caps Lock row).
+
+- [x] T-129-124 – Caps Lock advance (FR-129-12).  
+  _Intent:_ `useCulling()` writers and `useRating().handleRatingClick` return `Promise<boolean>`; `useCapsLockAdvance(next)` in `culling.ts`; `useColourLabelKeys(targets, after?)`; `Album.vue` passes the key event of `p`, `x`, `u`, `0`–`5` and the colour keys to it; keybindings help row.
+
+- [x] T-129-125 – Cull badge (UI-129-12).  
+  _Intent:_ `PhotoCullBadge.vue` in `photoModule`, mounted by `PhotoPanel.vue`.  
+  _Verification commands:_  
+  - `vp test culling useRating PhotoCullBadge KeybindingsHelp PhotoPanel PhotoRatingOverlay`, `vp check --fix <changed files>`, `vp run typecheck`
+  _Notes:_ I39 verification: the six files 76/76; `vp check --fix` on ten files, `vp run typecheck` clean (v7 callers of `useRating` ignore the new return value). `0` (clear rating) advances too, as `u` does for the cull status. Writers resolve false on a refusal after the global handler has shown it. Not looked at in a browser.
+
+- [x] T-129-126 – Translations, knowledge map.  
+  _Intent:_ `dialogs.keybindings.caps_lock_advance` in the 24 locales; knowledge map.  
+  _Verification commands:_  
+  - `php artisan test --filter=LangTest`
+  _Notes:_ `dialogs.keybindings.caps_lock_advance` inserted after `colour_labels` in each locale; `LangTest` green.
+
 ## Notes / TODOs
 - The face overlay is on `shift f` since #5075, so `p` is free for I17.

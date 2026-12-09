@@ -65,6 +65,7 @@ return [
         'reject' => '拒绝',
         'unflag' => '清除选用或拒绝（照片视图）',
         'colour_labels' => '颜色标签：红、黄、绿、蓝（再次按下以清除）',
+        'caps_lock_advance' => '开启大写锁定时：按评分、选用、拒绝或颜色标签键后切换到下一张',
         'toggle_sphere' => '在球面与平面之间切换 360° 照片',
         'keep_hidden' => '我们会保持隐藏。',
         'button_hidden' => '我们将隐藏顶栏中的按钮。',

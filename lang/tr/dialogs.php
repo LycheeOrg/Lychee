@@ -66,6 +66,7 @@ return [
         'reject' => 'Reddet',
         'unflag' => 'Seçimi veya reddi kaldır (fotoğraf görünümü)',
         'colour_labels' => 'Renk etiketi kırmızı, sarı, yeşil, mavi (kaldırmak için tekrar)',
+        'caps_lock_advance' => 'Caps Lock açıkken: puan, seçme, reddetme veya renk etiketi tuşundan sonra sonraki fotoğraf',
         'toggle_sphere' => '360° fotoğrafı küre ve düz görünüm arasında değiştir',
         'keep_hidden' => 'Gizli tutacağız.',
         'button_hidden' => 'Başlıktaki düğmeyi gizleyeceğiz.',
