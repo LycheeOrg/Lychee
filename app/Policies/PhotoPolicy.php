@@ -121,10 +121,8 @@ class PhotoPolicy extends BasePolicy
 	 *  - an album containing the photo is editable
 	 *
 	 * @param Photo $photo
-	 *
-	 * @return bool
 	 */
-	public function canEdit(User $user, Photo $photo)
+	public function canEdit(User $user, Photo $photo): bool
 	{
 		if ($photo->is_validated !== true) {
 			return false;

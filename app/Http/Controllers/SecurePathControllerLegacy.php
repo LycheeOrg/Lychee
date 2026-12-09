@@ -89,10 +89,8 @@ class SecurePathControllerLegacy extends Controller
 	 * Determine if the expires timestamp from the given request is not from the past.
 	 *
 	 * @param \Illuminate\Http\Request $request
-	 *
-	 * @return bool
 	 */
-	private function signatureHasNotExpired(Request $request)
+	private function signatureHasNotExpired(Request $request): bool
 	{
 		/** @var int|null $expires */
 		$expires = $request->query('expires') !== null ? intval($request->query('expires'), 10) : null;
