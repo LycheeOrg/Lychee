@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
+use Rector\Php80\Rector\Switch_\SwitchToMatchRector;
 use Scripts\Rector\VariableCasingRector;
 
 $rectorConfig = RectorConfig::configure()
@@ -17,8 +19,7 @@ $rectorConfig = RectorConfig::configure()
         __DIR__ . '/scripts',
         __DIR__ . '/tests',
     ])
-    // uncomment to reach your current PHP version
-    // ->withPhpSets()
+    ->withPhpSets(php80: true)
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)
     ->withCodeQualityLevel(0);
@@ -30,6 +31,9 @@ $rectorConfig->withRules([
         __DIR__ . '/app/Assets/ArrayToTextTable.php',
     ],
     __DIR__ . '/app/Metadata/Laminas/Unicode.php',
+    // may be done in another PR
+    ClassPropertyAssignToConstructorPromotionRector::class,
+    SwitchToMatchRector::class,
 
     // Ignore all the test directory for now...
     __DIR__ . '/tests/*',
