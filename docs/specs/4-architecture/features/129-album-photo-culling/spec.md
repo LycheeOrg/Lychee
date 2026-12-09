@@ -124,8 +124,8 @@ Affected layers: migrations (`photo_album`, `photos`, `access_permissions`, `con
 ### Photo view – bottom zone and label border (v8)
 
 ```
-+==================================================================+  <- inset 0 0 0 4px shadow in the
-|                                                                  |     label's colour, on the ::after
++==================================================================+  <- soft inner shadow, inset 0 0 24px
+|                                                                  |     6px, label colour at 50 %, ::after
 |                                                                  |     of data-slot="content"
 |                           photo                                  |
 |                                                                  |
@@ -291,7 +291,7 @@ Affected layers: migrations (`photo_album`, `photos`, `access_permissions`, `con
 | UI-129-04 | Labelled thumbnail | Shadow in the label's colour on every side of the thumbnail, no offset. |
 | UI-129-05 | Read-only highlight | Photo opened outside a regular album → ⚑ shown to users with `can_see_highlight`, not clickable. |
 | UI-129-08 | Highlight visibility | `highlight_visibility` names the viewer (`can_see_highlight`) → ⚑ on thumbnails and the highlighted filter; otherwise neither, though `is_highlighted` is in the data; highlighters always see the toggle state. |
-| UI-129-09 | Labelled photo view | The photo view's content (`data-slot="content"` of the fullscreen modal) is framed by `box-shadow: inset 0 0 0 4px` in the label's colour (owner 2026-12-09, instead of a border), on its `::after` stretched over it (`absolute inset-0`, `z-50`, no pointer events) so the children's backgrounds do not hide it and the layout does not change; none without a label. |
+| UI-129-09 | Labelled photo view | The photo view's content (`data-slot="content"` of the fullscreen modal) gets a soft inner shadow in the label's colour at 50 %, `box-shadow: inset 0 0 24px 6px` (owner 2026-12-09, instead of a border, then softened), on its `::after` stretched over it (`absolute inset-0`, `z-50`, no pointer events) so the children's backgrounds do not hide it and the layout does not change; none without a label. |
 | UI-129-10 | Colour buttons in the photo view | Right of the star rating, alone and centred without stars, none on videos; no longer in the Dock (Q-129-40). |
 | UI-129-11 | Culling submenus | Right-click on photos → Pick / Reject ▸ (Pick, Reject, Clear) and Colour label ▸ (the four colours with a filled dot of their colour, Clear). |
 | UI-129-06 | Edit implies grants | Edit ticked in the sharing dialog → Highlight and Cull ticked and disabled. |

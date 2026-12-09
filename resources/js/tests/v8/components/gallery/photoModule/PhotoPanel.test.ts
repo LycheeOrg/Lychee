@@ -344,7 +344,7 @@ describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
 		wrapper = undefined;
 	});
 
-	it("frames the content with an inset shadow in the label's colour, drawn above its children", () => {
+	it("frames the content with a soft inner shadow in the label's colour at 50 %, drawn above its children", () => {
 		setup();
 		usePhotoStore().photo!.colour_label = "green";
 		const classes = mountPanel().find('[data-slot="content"]').classes();
@@ -355,7 +355,8 @@ describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
 				"after:absolute",
 				"after:inset-0",
 				"after:z-50",
-				"after:shadow-[inset_0_0_0_4px_var(--color-green-500)]",
+				"after:shadow-[inset_0_0_24px_6px]",
+				"after:shadow-green-500/50",
 			]),
 		);
 		expect(classes).not.toContain("border-4");
