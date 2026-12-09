@@ -320,7 +320,7 @@ class SettingsController extends Controller
 	 */
 	public function getLanguages(GetAllConfigsRequest $request): array
 	{
-		return collect(config()->array('app.supported_locale'))->filter(function ($value, $key) {
+		return collect(config()->array('app.supported_locale'))->filter(function ($value, $key): bool {
 			return !str_contains($value, 'json');
 		})->values()->toArray();
 	}

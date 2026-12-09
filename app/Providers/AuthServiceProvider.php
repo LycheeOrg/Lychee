@@ -74,7 +74,7 @@ class AuthServiceProvider extends ServiceProvider
 	{
 		$this->registerPolicies();
 		// The identifier "session-or-token" is used in config/auth.php.
-		Auth::extend('session-or-token', function (Application $app, string $name, array $config) {
+		Auth::extend('session-or-token', function (Application $app, string $name, array $config): SessionOrTokenGuard {
 			return SessionOrTokenGuard::createGuard($app, $name, $config);
 		});
 	}
