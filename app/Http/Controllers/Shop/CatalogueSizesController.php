@@ -36,7 +36,7 @@ class CatalogueSizesController extends Controller
 			->where('purchasable_id', $purchasable->id)
 			->whereHas('printSize', fn ($q) => $q->where('is_active', true))
 			->get()
-			->map(fn (PurchasablePrintSize $pps) => PurchasablePrintSizeResource::fromModel($pps))
+			->map(fn (PurchasablePrintSize $pps): \App\Http\Resources\Shop\PurchasablePrintSizeResource => PurchasablePrintSizeResource::fromModel($pps))
 			->values()
 			->all();
 
@@ -44,7 +44,7 @@ class CatalogueSizesController extends Controller
 			->where('purchasable_id', $purchasable->id)
 			->whereHas('pixelSize', fn ($q) => $q->where('is_active', true))
 			->get()
-			->map(fn (PurchasablePixelSize $pps) => PurchasablePixelSizeResource::fromModel($pps))
+			->map(fn (PurchasablePixelSize $pps): \App\Http\Resources\Shop\PurchasablePixelSizeResource => PurchasablePixelSizeResource::fromModel($pps))
 			->values()
 			->all();
 

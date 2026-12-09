@@ -64,7 +64,7 @@ class ProcessImageJobTest extends AbstractTestCase
 		$this->mockConfigManager();
 
 		$this->assertThrows(
-			fn () => new ProcessImageJob($this->makeFile(), null, null),
+			fn (): ProcessImageJob => new ProcessImageJob($this->makeFile(), null, null),
 			OwnerRequiredException::class
 		);
 	}

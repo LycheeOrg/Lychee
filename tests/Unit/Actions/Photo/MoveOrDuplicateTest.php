@@ -68,7 +68,7 @@ class MoveOrDuplicateTest extends AbstractTestCase
 		$move_action = resolve(MoveOrDuplicate::class);
 		$move_action->do(collect([$photo]), $album, null);
 
-		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$photo->id]);
 		// A move to root is not a cross-album move: PhotoMoved must not fire.
 		Event::assertNotDispatched(PhotoMoved::class);
 	}
@@ -91,8 +91,8 @@ class MoveOrDuplicateTest extends AbstractTestCase
 		$move_action = resolve(MoveOrDuplicate::class);
 		$move_action->do(collect([$photo]), $source_album, $dest_album);
 
-		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
-		Event::assertDispatched(PhotoMoved::class, fn (PhotoMoved $event) => $event->photo_ids === [$photo->id] &&
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$photo->id]);
+		Event::assertDispatched(PhotoMoved::class, fn (PhotoMoved $event): bool => $event->photo_ids === [$photo->id] &&
 			$event->from_album_id === $source_album->id &&
 			$event->to_album_id === $dest_album->id);
 	}
@@ -127,7 +127,7 @@ class MoveOrDuplicateTest extends AbstractTestCase
 		foreach ([$admin, $dest_owner, $shared_user] as $recipient) {
 			Notification::assertSentToTimes($recipient, PhotoAdded::class, 2);
 			foreach ($photos as $photo) {
-				Notification::assertSentTo($recipient, PhotoAdded::class, fn (PhotoAdded $notification) => $notification->toArray($recipient)['id'] === $photo->id);
+				Notification::assertSentTo($recipient, PhotoAdded::class, fn (PhotoAdded $notification): bool => $notification->toArray($recipient)['id'] === $photo->id);
 			}
 		}
 		Notification::assertNotSentTo($actor, PhotoAdded::class);

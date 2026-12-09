@@ -97,7 +97,7 @@ trait CatchFailures
 		}
 
 		if (isset($exception['trace'])) {
-			$exception['trace'] = array_values(array_filter($exception['trace'], fn ($t) => !in_array($t['class'] ?? '', $this->exception_noise, true)));
+			$exception['trace'] = array_values(array_filter($exception['trace'], fn ($t): bool => !in_array($t['class'] ?? '', $this->exception_noise, true)));
 			$exception['trace'] = array_slice($exception['trace'], 0, 3);
 		}
 

@@ -61,7 +61,7 @@ class ResizeOriginalVariantsTest extends BaseApiWithDataTest
 		// 1000 × 667: below the medium2x, medium and small2x boxes, above small and thumb2x.
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo, 1000, 0));
 
-		$expected = array_values(array_filter($before, fn (SizeVariantType $t) => !in_array($t, [SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM, SizeVariantType::SMALL2X], true)));
+		$expected = array_values(array_filter($before, fn (SizeVariantType $t): bool => !in_array($t, [SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM, SizeVariantType::SMALL2X], true)));
 		self::assertEqualsCanonicalizing($expected, self::types($photo));
 		Bus::assertDispatchedAfterResponse(FileDeleterJob::class);
 		self::assertNull($photo->size_variants->getMedium2x());
@@ -85,7 +85,7 @@ class ResizeOriginalVariantsTest extends BaseApiWithDataTest
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo, 200, 0));
 
-		Bus::assertDispatched(RecomputeAlbumSizeJob::class, fn (RecomputeAlbumSizeJob $job) => $job->album_id === $this->album5->id);
+		Bus::assertDispatched(RecomputeAlbumSizeJob::class, fn (RecomputeAlbumSizeJob $job): bool => $job->album_id === $this->album5->id);
 	}
 
 	public function testSkippedResizeTouchesNothing(): void

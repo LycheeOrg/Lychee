@@ -38,7 +38,7 @@ class ResolveVerifyTest extends AbstractTestCase
 		$request = Request::create('/');
 		$middleware = new ResolveVerify();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse($request->attributes->has('verify'));
 	}
 
@@ -51,7 +51,7 @@ class ResolveVerifyTest extends AbstractTestCase
 		$request->attributes->set('configs', $this->mock(ConfigManager::class));
 		$middleware = new ResolveVerify();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertInstanceOf(Verify::class, $request->attributes->get('verify'));
 	}
 }

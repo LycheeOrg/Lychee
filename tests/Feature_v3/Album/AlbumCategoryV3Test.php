@@ -87,7 +87,7 @@ class AlbumCategoryV3Test extends BaseApiWithDataTest
 
 		// AlbumFactory::getAllBuiltInSmartAlbums(false) still runs one cheap
 		// AccessPermission lookup per smart album type; only photos queries count.
-		$photo_queries = array_filter($log, fn (array $q) => preg_match('/\bphotos\b/i', $q['query']) === 1);
+		$photo_queries = array_filter($log, fn (array $q): bool => preg_match('/\bphotos\b/i', $q['query']) === 1);
 		self::assertCount(2, $photo_queries, 'Cached covers must not trigger a photos query beyond the on_this_day and recent validity checks.');
 		self::assertSame(array_fill(0, count($ids), $this->photoUnsorted->id), $json['cover_ids']);
 	}
@@ -213,7 +213,7 @@ class AlbumCategoryV3Test extends BaseApiWithDataTest
 		// `owner`, `userThumbRow.photo.size_variants`) are deliberately
 		// dropped for this toBase()-queried endpoint (FR-062-09) — assert
 		// their absence directly rather than an easily-miscounted total.
-		$eager_load_queries = array_filter($log, fn (array $q) => preg_match('/\bphotos\b|album_user_thumbs|size_variants/i', $q['query']) === 1);
+		$eager_load_queries = array_filter($log, fn (array $q): bool => preg_match('/\bphotos\b|album_user_thumbs|size_variants/i', $q['query']) === 1);
 		self::assertCount(0, $eager_load_queries, 'Tags listing must not run any of the eager-load queries Top::queryTagAlbums() carries.');
 	}
 
@@ -243,7 +243,7 @@ class AlbumCategoryV3Test extends BaseApiWithDataTest
 		self::assertTrue($admin['grants_download'][$admin_idx]);
 		self::assertTrue($admin['grants_delete'][$admin_idx]);
 
-		$join_queries = array_filter($log, fn (array $q) => preg_match('/grants_computed_access_permissions/i', $q['query']) === 1);
+		$join_queries = array_filter($log, fn (array $q): bool => preg_match('/grants_computed_access_permissions/i', $q['query']) === 1);
 		self::assertCount(0, $join_queries, 'Admin must never run the grants-join query.');
 	}
 
@@ -284,7 +284,7 @@ class AlbumCategoryV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$persons_join_queries = array_filter($persons_log, fn (array $q) => preg_match('/person_albums/i', $q['query']) === 1);
+		$persons_join_queries = array_filter($persons_log, fn (array $q): bool => preg_match('/person_albums/i', $q['query']) === 1);
 		self::assertCount(0, $persons_join_queries, 'Persons cache must still be warm — tag rename must not have evicted it.');
 
 		$tags_json = $this->actingAs($this->userMayUpload1)->getJsonV3('Albums/tags')->assertOk()->json();

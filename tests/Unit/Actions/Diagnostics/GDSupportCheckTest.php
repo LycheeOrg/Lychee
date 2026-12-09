@@ -57,7 +57,7 @@ class GDSupportCheckTest extends AbstractTestCase
 	{
 		$data = [];
 
-		return array_map(fn (DiagnosticData $d) => $d->message, $check->handle($data, fn (array $d) => $d));
+		return array_map(fn (DiagnosticData $d): string => $d->message, $check->handle($data, fn (array $d): array => $d));
 	}
 
 	private function configure(string $format, int $quality): void

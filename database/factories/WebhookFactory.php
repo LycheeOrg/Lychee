@@ -55,7 +55,7 @@ class WebhookFactory extends Factory
 	 */
 	public function disabled(): static
 	{
-		return $this->state(fn (array $attributes) => ['enabled' => false]);
+		return $this->state(fn (array $attributes): array => ['enabled' => false]);
 	}
 
 	/**
@@ -63,7 +63,7 @@ class WebhookFactory extends Factory
 	 */
 	public function withSecret(#[\SensitiveParameter] string $secret = 'test-secret', string $header = 'X-Webhook-Secret'): static
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'secret' => $secret,
 			'secret_header' => $header,
 		]);
@@ -74,7 +74,7 @@ class WebhookFactory extends Factory
 	 */
 	public function jsonFormat(): static
 	{
-		return $this->state(fn (array $attributes) => ['payload_format' => WebhookPayloadFormat::JSON]);
+		return $this->state(fn (array $attributes): array => ['payload_format' => WebhookPayloadFormat::JSON]);
 	}
 
 	/**
@@ -82,7 +82,7 @@ class WebhookFactory extends Factory
 	 */
 	public function queryStringFormat(): static
 	{
-		return $this->state(fn (array $attributes) => ['payload_format' => WebhookPayloadFormat::QUERY_STRING]);
+		return $this->state(fn (array $attributes): array => ['payload_format' => WebhookPayloadFormat::QUERY_STRING]);
 	}
 
 	/**
@@ -90,7 +90,7 @@ class WebhookFactory extends Factory
 	 */
 	public function onPhotoAdd(): static
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'event' => PhotoWebhookEvent::ADD,
 			'method' => WebhookMethod::POST,
 		]);
@@ -101,7 +101,7 @@ class WebhookFactory extends Factory
 	 */
 	public function onPhotoMove(): static
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'event' => PhotoWebhookEvent::MOVE,
 			'method' => WebhookMethod::POST,
 		]);
@@ -112,7 +112,7 @@ class WebhookFactory extends Factory
 	 */
 	public function onPhotoDelete(): static
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'event' => PhotoWebhookEvent::DELETE,
 			'method' => WebhookMethod::POST,
 		]);

@@ -43,7 +43,7 @@ class ConfigIntegrityMiddlewareTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new ConfigIntegrity();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testFailsSilentlyWhenDatabaseIsNotReady(): void
@@ -53,6 +53,6 @@ class ConfigIntegrityMiddlewareTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new ConfigIntegrity();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 }

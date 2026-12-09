@@ -128,7 +128,7 @@ class FrameOverlaySettingsTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->admin)->getJson('Settings');
 		$this->assertOk($response);
 
-		return collect($response->json())->flatMap(fn ($category) => array_column($category['configs'], 'key'))->all();
+		return collect($response->json())->flatMap(fn ($category): array => array_column($category['configs'], 'key'))->all();
 	}
 
 	public function testOverlaySettingsHiddenWithoutV8(): void

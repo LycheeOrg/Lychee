@@ -163,7 +163,7 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(PhotoBucketsRecomputed::class, fn (PhotoBucketsRecomputed $event) => $event->album_ids === ['timeline']);
+		Event::assertDispatched(PhotoBucketsRecomputed::class, fn (PhotoBucketsRecomputed $event): bool => $event->album_ids === ['timeline']);
 	}
 
 	/**
@@ -186,7 +186,7 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(PhotoBucketsRecomputed::class, fn (PhotoBucketsRecomputed $event) => $event->album_ids === ['timeline']);
+		Event::assertDispatched(PhotoBucketsRecomputed::class, fn (PhotoBucketsRecomputed $event): bool => $event->album_ids === ['timeline']);
 	}
 
 	public function testChangingUnrelatedConfigDoesNotDispatchTimelinePhotoListingCoarseFlush(): void

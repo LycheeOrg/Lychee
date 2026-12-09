@@ -34,7 +34,7 @@ final class StreakCalculator
 
 		$days = array_map(self::dayIndex(...), $dates);
 		// Floor division: days before 1970 are negative and intdiv() would round them towards zero.
-		$weeks = array_values(array_unique(array_map(fn (int $day) => intval(floor(($day + self::THURSDAY_OFFSET) / 7)), $days)));
+		$weeks = array_values(array_unique(array_map(fn (int $day): int => intval(floor(($day + self::THURSDAY_OFFSET) / 7)), $days)));
 
 		return new StreakSummary(
 			days_with_photos: count($days),

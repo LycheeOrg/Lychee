@@ -54,7 +54,7 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e) => in_array($this->album1->id, $e->album_ids));
+		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e): bool => in_array($this->album1->id, $e->album_ids));
 		Event::assertNotDispatched(AlbumTagsChanged::class);
 	}
 
@@ -86,7 +86,7 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$new_tag_ids = Tag::whereIn('name', ['vacation', 'greece'])->pluck('id')->all();
 
-		Event::assertDispatched(AlbumTagsChanged::class, fn (AlbumTagsChanged $e) => count(array_diff($new_tag_ids, $e->tag_ids)) === 0 && count($e->tag_ids) === 2);
+		Event::assertDispatched(AlbumTagsChanged::class, fn (AlbumTagsChanged $e): bool => count(array_diff($new_tag_ids, $e->tag_ids)) === 0 && count($e->tag_ids) === 2);
 	}
 
 	public function testUpdateAlbumUnauthorizedForbidden(): void

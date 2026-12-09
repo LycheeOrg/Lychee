@@ -35,7 +35,7 @@ class EmbedAlbumResource extends Data
 	{
 		$this->album = EmbedAlbumInfo::fromModel($album);
 		$this->photos = $album->photos->map(
-			fn ($photo) => EmbedPhotoResource::fromModel(
+			fn ($photo): \App\Http\Resources\Embed\EmbedPhotoResource => EmbedPhotoResource::fromModel(
 				photo: $photo,
 				should_downgrade: !Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $album]),
 			));

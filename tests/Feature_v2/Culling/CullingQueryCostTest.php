@@ -98,7 +98,7 @@ class CullingQueryCostTest extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$row_reads = array_filter($log, fn (array $q) => preg_match('/from [`"]photo_album[`"] where/', strtolower((string) $q['query'])) === 1);
+		$row_reads = array_filter($log, fn (array $q): bool => preg_match('/from [`"]photo_album[`"] where/', strtolower((string) $q['query'])) === 1);
 		self::assertCount(1, $row_reads);
 	}
 

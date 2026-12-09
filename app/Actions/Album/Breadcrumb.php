@@ -82,7 +82,7 @@ class Breadcrumb
 			$query, 'base_albums.id', 'left', '', false, $user
 		);
 
-		$query->where(fn (BaseBuilder $q) => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
+		$query->where(fn (BaseBuilder $q): \Illuminate\Database\Query\Builder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));
 
 		return $query->pluck('id')->all();
 	}

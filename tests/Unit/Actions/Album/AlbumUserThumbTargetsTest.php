@@ -118,7 +118,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id), $targets);
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_PERSON, $person_album), $targets);
-		self::assertSame(count($targets), count(array_unique(array_map(fn (AlbumUserThumbTarget $t) => $t->key(), $targets))));
+		self::assertSame(count($targets), count(array_unique(array_map(fn (AlbumUserThumbTarget $t): string => $t->key(), $targets))));
 	}
 
 	public function testTargetsAreDeduplicated(): void
@@ -131,9 +131,9 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 
 		$targets = new AlbumUserThumbTargets()->resolve([$photo_a->id, $photo_b->id, $photo_a->id]);
 
-		$tag_targets = array_filter($targets, fn (AlbumUserThumbTarget $t) => $t->kind === RecomputeAlbumUserThumbsJob::KIND_TAG && $t->album_id === $tag_album->id);
+		$tag_targets = array_filter($targets, fn (AlbumUserThumbTarget $t): bool => $t->kind === RecomputeAlbumUserThumbsJob::KIND_TAG && $t->album_id === $tag_album->id);
 		self::assertCount(1, $tag_targets);
-		self::assertCount(count(SmartAlbumType::cases()), array_filter($targets, fn (AlbumUserThumbTarget $t) => $t->kind === RecomputeAlbumUserThumbsJob::KIND_SMART));
+		self::assertCount(count(SmartAlbumType::cases()), array_filter($targets, fn (AlbumUserThumbTarget $t): bool => $t->kind === RecomputeAlbumUserThumbsJob::KIND_SMART));
 	}
 
 	public function testJobsAndDispatchCoverEveryTarget(): void
@@ -146,11 +146,11 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$resolver = new AlbumUserThumbTargets();
 
 		$jobs = $resolver->jobs($targets);
-		self::assertEquals($targets, array_map(fn (RecomputeAlbumUserThumbsJob $job) => new AlbumUserThumbTarget($job->album_kind, $job->album_id), $jobs));
+		self::assertEquals($targets, array_map(fn (RecomputeAlbumUserThumbsJob $job): AlbumUserThumbTarget => new AlbumUserThumbTarget($job->album_kind, $job->album_id), $jobs));
 
 		$resolver->dispatch($targets);
 		Bus::assertDispatchedTimes(RecomputeAlbumUserThumbsJob::class, 2);
-		Bus::assertDispatched(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job) => $job->album_id === 'tag-album-id-000000000000');
+		Bus::assertDispatched(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job): bool => $job->album_id === 'tag-album-id-000000000000');
 	}
 
 	/**
@@ -167,7 +167,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 		$cached_tag_album = TagAlbum::factory()->owned_by($this->user)->of_tags([Tag::factory()->with_name('unused')->create()])->create();
 		$this->cacheThumb($cached_tag_album->id, $photo);
 
-		$photo_ids = array_map(fn (int $i) => sprintf('missing-photo-%011d', $i), range(1, 1199));
+		$photo_ids = array_map(fn (int $i): string => sprintf('missing-photo-%011d', $i), range(1, 1199));
 		$photo_ids[] = $photo->id;
 
 		$max_bindings = 0;

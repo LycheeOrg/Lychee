@@ -281,7 +281,7 @@ class AlbumBucketsV3Test extends BaseApiWithDataTest
 		$pattern = '/\b(' . implode('|', $tables) . ')\b/';
 		$count = count(array_filter(
 			DB::getQueryLog(),
-			fn (array $q) => preg_match($pattern, str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match($pattern, str_replace(['"', '`'], '', $q['query'])) === 1
 		));
 		DB::flushQueryLog();
 		DB::disableQueryLog();
@@ -319,7 +319,7 @@ class AlbumBucketsV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$aggregation_queries = array_filter($log, fn (array $q) => preg_match('/group by/i', $q['query']) === 1);
+		$aggregation_queries = array_filter($log, fn (array $q): bool => preg_match('/group by/i', $q['query']) === 1);
 		self::assertCount(0, $aggregation_queries, 'A cache hit must not re-run the GROUP BY aggregation query.');
 	}
 

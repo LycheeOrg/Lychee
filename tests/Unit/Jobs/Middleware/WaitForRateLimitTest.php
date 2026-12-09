@@ -48,7 +48,7 @@ class WaitForRateLimitTest extends AbstractTestCase
 		Sleep::fake();
 		$job = $this->makeJob();
 
-		$result = (new WaitForRateLimit(self::LIMITER))->handle($job, fn () => 'ran');
+		$result = (new WaitForRateLimit(self::LIMITER))->handle($job, fn (): string => 'ran');
 
 		$this->assertSame('ran', $result);
 		$this->assertFalse($job->released);
@@ -59,10 +59,10 @@ class WaitForRateLimitTest extends AbstractTestCase
 	{
 		Sleep::fake(syncWithCarbon: true);
 		$middleware = new WaitForRateLimit(self::LIMITER);
-		$middleware->handle($this->makeJob(), fn () => 'ran');
+		$middleware->handle($this->makeJob(), fn (): string => 'ran');
 		$job = $this->makeJob();
 
-		$result = $middleware->handle($job, fn () => 'ran');
+		$result = $middleware->handle($job, fn (): string => 'ran');
 
 		$this->assertSame('ran', $result);
 		$this->assertFalse($job->released);

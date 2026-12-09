@@ -126,7 +126,7 @@ class PhotoQueryPolicy
 		}
 
 		if (!$include_nsfw) {
-			$query->where(fn (Builder $query) => $this->appendSensitivityConditions($query->getQuery(), $user, $origin?->_lft, $origin?->_rgt));
+			$query->where(fn (Builder $query): \Illuminate\Database\Query\Builder => $this->appendSensitivityConditions($query->getQuery(), $user, $origin?->_lft, $origin?->_rgt));
 		}
 
 		if ($user?->may_administrate === true) {
@@ -173,7 +173,7 @@ class PhotoQueryPolicy
 				->where('albums._rgt', '<=', $origin->_rgt);
 		}
 
-		return $query->where(fn (Builder $query) => $this->appendSensitivityConditions($query->getQuery(), $user, $origin?->_lft, $origin?->_rgt));
+		return $query->where(fn (Builder $query): \Illuminate\Database\Query\Builder => $this->appendSensitivityConditions($query->getQuery(), $user, $origin?->_lft, $origin?->_rgt));
 	}
 
 	/**

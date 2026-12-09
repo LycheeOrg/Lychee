@@ -105,7 +105,7 @@ class VersionInfoTest extends AbstractTestCase
 		$this->installed_version->shouldReceive('getVersion')->andReturn(Version::createFromString('7.10.0'));
 
 		$data = [];
-		$data = $this->versionInfo()->handle($data, fn (array $data) => $data);
+		$data = $this->versionInfo()->handle($data, fn (array $data): array => $data);
 
 		self::assertStringContainsString('(tag):', $data[0]);
 		self::assertStringEndsWith('7.10.0 (a1b2c3d)', $data[0]);

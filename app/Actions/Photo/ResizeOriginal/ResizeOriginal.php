@@ -76,7 +76,7 @@ class ResizeOriginal
 	public function do(Photo $photo, ResizeSettings $settings): ResizeOutcome
 	{
 		try {
-			return $this->file_lock->hold($photo->id, fn () => $this->resizeLocked($photo, $settings));
+			return $this->file_lock->hold($photo->id, fn (): \App\Actions\Photo\ResizeOriginal\ResizeOutcome => $this->resizeLocked($photo, $settings));
 		} catch (LockTimeoutException) {
 			return ResizeOutcome::skipped(ResizeSkipReason::BUSY);
 		}

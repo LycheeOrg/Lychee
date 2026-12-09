@@ -50,7 +50,7 @@ class FacialRecognitionServiceTest extends AbstractTestCase
 		$response = $service->detectFaces('photo-123', 'uploads/original/photo.jpg');
 
 		self::assertTrue($response->successful());
-		Http::assertSent(fn ($request) => $request->url() === 'http://ai-vision:8000/detect' &&
+		Http::assertSent(fn ($request): bool => $request->url() === 'http://ai-vision:8000/detect' &&
 			$request['photo_id'] === 'photo-123' &&
 			$request['photo_path'] === 'uploads/original/photo.jpg' &&
 			$request->hasHeader('X-API-Key', 'test-key'));
@@ -76,7 +76,7 @@ class FacialRecognitionServiceTest extends AbstractTestCase
 		$response = $service->deleteEmbeddings(['face-1', 'face-2']);
 
 		self::assertTrue($response->successful());
-		Http::assertSent(fn ($request) => $request->method() === 'DELETE' &&
+		Http::assertSent(fn ($request): bool => $request->method() === 'DELETE' &&
 			$request->url() === 'http://ai-vision:8000/embeddings' &&
 			$request['face_ids'] === ['face-1', 'face-2'] &&
 			$request->hasHeader('X-API-Key', 'test-key'));
@@ -249,7 +249,7 @@ class FacialRecognitionServiceTest extends AbstractTestCase
 		$result = $service->syncEmbeddingsBatch(['face-1', 'face-2'], 0);
 
 		self::assertEquals(['marked' => 2], $result);
-		Http::assertSent(fn ($request) => $request->method() === 'DELETE' &&
+		Http::assertSent(fn ($request): bool => $request->method() === 'DELETE' &&
 			$request->url() === 'http://ai-vision:8000/embeddings/sync' &&
 			$request['face_ids'] === ['face-1', 'face-2'] &&
 			$request['batch'] === 0 &&
@@ -286,7 +286,7 @@ class FacialRecognitionServiceTest extends AbstractTestCase
 		$result = $service->purgeAbsentEmbeddings();
 
 		self::assertEquals(['deleted' => 3], $result);
-		Http::assertSent(fn ($request) => $request->method() === 'DELETE' &&
+		Http::assertSent(fn ($request): bool => $request->method() === 'DELETE' &&
 			$request->url() === 'http://ai-vision:8000/embeddings/purge' &&
 			$request->hasHeader('X-API-Key', 'test-key'));
 	}

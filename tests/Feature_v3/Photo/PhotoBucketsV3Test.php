@@ -148,7 +148,7 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$response->assertExactJson(['bucket_ids' => [], 'counts' => [], 'labels' => [], 'bucketable' => false]);
 
-		$group_by_queries = array_filter($log, fn (array $q) => preg_match('/group by/i', $q['query']) === 1);
+		$group_by_queries = array_filter($log, fn (array $q): bool => preg_match('/group by/i', $q['query']) === 1);
 		$this->assertCount(0, $group_by_queries, 'OWNER_ID must short-circuit before any GROUP BY runs.');
 	}
 
@@ -555,7 +555,7 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$aggregation_queries = array_filter($log, fn (array $q) => preg_match('/group by/i', (string) $q['query']) === 1);
+		$aggregation_queries = array_filter($log, fn (array $q): bool => preg_match('/group by/i', (string) $q['query']) === 1);
 		self::assertCount(0, $aggregation_queries, 'A cache hit must not re-run the GROUP BY aggregation query.');
 	}
 
@@ -600,7 +600,7 @@ class PhotoBucketsV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$photo_album_queries = array_filter($log, fn (array $q) => str_contains(strtolower((string) $q['query']), 'photo_album'));
+		$photo_album_queries = array_filter($log, fn (array $q): bool => str_contains(strtolower((string) $q['query']), 'photo_album'));
 		self::assertGreaterThan(0, count($photo_album_queries), 'A different caller must not be served from another identity\'s cached entry.');
 	}
 

@@ -29,7 +29,7 @@ return new class() extends Migration {
 		}
 
 		$extensions = explode('|', strtolower($raw_formats_value));
-		$extensions = array_filter($extensions, fn (string $ext) => $ext !== '' && $ext !== '.pdf');
+		$extensions = array_filter($extensions, fn (string $ext): bool => $ext !== '' && $ext !== '.pdf');
 
 		if (count($extensions) === 0) {
 			return;

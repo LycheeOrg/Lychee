@@ -134,7 +134,7 @@ class AggregateAuthorizationTest extends BaseApiWithDataTest
 		$callback();
 		$count = count(array_filter(
 			DB::getQueryLog(),
-			fn (array $q) => preg_match('/\bgrants_(move|delete|edit|download|full_photo_access)\b\s*=/', str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match('/\bgrants_(move|delete|edit|download|full_photo_access)\b\s*=/', str_replace(['"', '`'], '', $q['query'])) === 1
 		));
 		DB::flushQueryLog();
 		DB::disableQueryLog();

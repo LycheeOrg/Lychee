@@ -35,7 +35,7 @@ class RestrictApiDocsAccessTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new RestrictApiDocsAccess();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1), NotFoundHttpException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1), NotFoundHttpException::class);
 	}
 
 	public function testSkipsCacheWarmingWhenStoreNotConfigured(): void
@@ -47,7 +47,7 @@ class RestrictApiDocsAccessTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new RestrictApiDocsAccess();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testSkipsCacheWarmingWhenKeyNotConfigured(): void
@@ -59,7 +59,7 @@ class RestrictApiDocsAccessTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new RestrictApiDocsAccess();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testSkipsGenerationWhenAlreadyCached(): void
@@ -73,6 +73,6 @@ class RestrictApiDocsAccessTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new RestrictApiDocsAccess();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 }

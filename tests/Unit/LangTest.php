@@ -42,10 +42,10 @@ class LangTest extends AbstractTestCase
 		$this->msgSection = new ConsoleOutput()->section();
 
 		/** @var array<int,string> $englishDictionaries */
-		$englishDictionaries = collect(array_diff(scandir(base_path('lang/en')), ['..', '.']))->filter(fn ($v) => str_ends_with($v, '.php'))->all();
+		$englishDictionaries = collect(array_diff(scandir(base_path('lang/en')), ['..', '.']))->filter(fn ($v): bool => str_ends_with($v, '.php'))->all();
 		foreach ($englishDictionaries as $dictionaryFile) {
 			$englishDictionary = include base_path('lang/en/' . $dictionaryFile);
-			$availableDictionaries = collect(array_diff(config('app.supported_locale'), ['en']))->filter(fn ($v) => is_dir(base_path('lang/' . $v)))->all();
+			$availableDictionaries = collect(array_diff(config('app.supported_locale'), ['en']))->filter(fn ($v): bool => is_dir(base_path('lang/' . $v)))->all();
 
 			foreach ($availableDictionaries as $locale) {
 				try {
@@ -84,8 +84,8 @@ class LangTest extends AbstractTestCase
 			$this->failed = true;
 		}
 
-		$expected_arrays = array_filter($expected, fn ($v) => is_array($v));
-		$candidate_arrays = array_filter($candidate, fn ($v) => is_array($v));
+		$expected_arrays = array_filter($expected, fn ($v): bool => is_array($v));
+		$candidate_arrays = array_filter($candidate, fn ($v): bool => is_array($v));
 		foreach ($expected_arrays as $key => $sub_expected) {
 			$sub_candidate = $candidate_arrays[$key] ?? [];
 			$this->recursiveCheck($sub_expected, $sub_candidate, $locale, $file, $key . '.');

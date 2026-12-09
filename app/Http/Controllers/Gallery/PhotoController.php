@@ -499,7 +499,7 @@ class PhotoController extends Controller
 			->whereIn('photo_id', $request->photo_ids)
 			->whereNot('type', SizeVariantType::PLACEHOLDER)
 			->get()
-			->filter(fn (SizeVariant $v) => $this->shouldWatermark($v))
+			->filter(fn (SizeVariant $v): bool => $this->shouldWatermark($v))
 			->each(fn (SizeVariant $v) => WatermarkerJob::dispatch($v, $user_id));
 	}
 

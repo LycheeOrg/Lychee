@@ -48,7 +48,7 @@ class SetRssFeedMetaTest extends AbstractTestCase
 		$request = $this->requestWithConfigs($config_manager);
 		$middleware = new SetRssFeedMeta();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals('My Gallery', config('feed.feeds.main.title'));
 		self::assertEquals('My Description', config('feed.feeds.main.description'));
 	}
@@ -67,7 +67,7 @@ class SetRssFeedMetaTest extends AbstractTestCase
 		$request = $this->requestWithConfigs($config_manager);
 		$middleware = new SetRssFeedMeta();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals('Default title', config('feed.feeds.main.title'));
 		self::assertEquals('Default description', config('feed.feeds.main.description'));
 	}
@@ -84,7 +84,7 @@ class SetRssFeedMetaTest extends AbstractTestCase
 		$request = $this->requestWithConfigs($config_manager);
 		$middleware = new SetRssFeedMeta();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals('Default title', config('feed.feeds.main.title'));
 		self::assertEquals('Default description', config('feed.feeds.main.description'));
 	}

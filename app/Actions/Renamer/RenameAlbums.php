@@ -39,7 +39,7 @@ class RenameAlbums
 			->whereIn('id', $album_ids)
 			// Process by chunks of self::CHUNK_SIZE to avoid memory issues
 			->chunkById(self::CHUNK_SIZE, function (Collection $albums) use ($album_renamer): void {
-				$values = $albums->map(fn (Album $album) => $this->buildUpdateValues($album, $album_renamer))->all();
+				$values = $albums->map(fn (Album $album): array => $this->buildUpdateValues($album, $album_renamer))->all();
 
 				// Make a batch update to update all photo titles at once
 				$album_instance = new BaseAlbumImpl();

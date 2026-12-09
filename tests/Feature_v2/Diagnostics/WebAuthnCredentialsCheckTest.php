@@ -84,7 +84,7 @@ class WebAuthnCredentialsCheckTest extends BaseApiWithDataTest
 	{
 		$data = [];
 
-		return new WebAuthnCredentialsCheck()->handle($data, fn (array $data) => $data);
+		return new WebAuthnCredentialsCheck()->handle($data, fn (array $data): array => $data);
 	}
 
 	private function insertRow(string $id, string $public_key): void

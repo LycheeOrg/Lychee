@@ -54,7 +54,7 @@ return new class() extends Migration {
 		$progress_bar = $this->progressBar("Backfilling 'albums' bucket keys", DB::table('albums')->count());
 
 		$query->orderBy('a.id')->chunkById(BucketKeyBackfill::CHUNK_SIZE, function (Collection $albums) use ($default_column, $title_mode, $progress_bar) {
-			$values = $albums->map(fn ($album) => [
+			$values = $albums->map(fn ($album): array => [
 				'id' => $album->id,
 				'bucket_key' => BucketKeyBackfill::albumKey(
 					BucketKeyBackfill::effectiveColumn($album->album_sorting_col, $album->album_sorting_order, $default_column),

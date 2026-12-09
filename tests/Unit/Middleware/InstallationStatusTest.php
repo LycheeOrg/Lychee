@@ -37,7 +37,7 @@ class InstallationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new InstallationStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'complete'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'complete'));
 	}
 
 	public function testCompleteButNotInstalled(): void
@@ -48,7 +48,7 @@ class InstallationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new InstallationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'complete'), InstallationRequiredException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'complete'), InstallationRequiredException::class);
 	}
 
 	public function testIncompleteAndNotInstalled(): void
@@ -59,7 +59,7 @@ class InstallationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new InstallationStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'incomplete'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'incomplete'));
 	}
 
 	public function testIncompleteButInstalled(): void
@@ -70,7 +70,7 @@ class InstallationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new InstallationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'incomplete'), InstallationAlreadyCompletedException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'incomplete'), InstallationAlreadyCompletedException::class);
 	}
 
 	public function testExceptionWrongParam(): void
@@ -79,6 +79,6 @@ class InstallationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new InstallationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'nope'), LycheeInvalidArgumentException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'nope'), LycheeInvalidArgumentException::class);
 	}
 }

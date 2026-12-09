@@ -78,7 +78,7 @@ class SmartAlbumOwnerVisibilityTest extends BaseApiWithDataTest
 		}
 		$ownership_queries = array_filter(
 			DB::getQueryLog(),
-			fn (array $q) => preg_match('/from\s+photos\b.*owner_id/i', str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match('/from\s+photos\b.*owner_id/i', str_replace(['"', '`'], '', $q['query'])) === 1
 		);
 		DB::disableQueryLog();
 

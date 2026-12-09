@@ -89,7 +89,7 @@ class TopTest extends AbstractTestCase
 		self::assertCount(1, $dto->person_albums);
 		self::assertSame($person_album->id, $dto->person_albums->first()->id);
 
-		$this->assertTrue($dto->albums->concat($dto->shared_albums ?? collect())->contains(fn (Album $a) => $a->id === $root_album->id));
+		$this->assertTrue($dto->albums->concat($dto->shared_albums ?? collect())->contains(fn (Album $a): bool => $a->id === $root_album->id));
 	}
 
 	public function testCacheHitPerformsNoQueriesAgainstAnyListingTable(): void

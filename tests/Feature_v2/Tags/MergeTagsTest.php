@@ -38,7 +38,7 @@ class MergeTagsTest extends BaseApiWithDataTest
 
 		Event::assertDispatched(
 			AlbumTagsChanged::class,
-			fn (AlbumTagsChanged $e) => count(array_diff([$this->source_tag->id, $this->destination_tag->id], $e->tag_ids)) === 0
+			fn (AlbumTagsChanged $e): bool => count(array_diff([$this->source_tag->id, $this->destination_tag->id], $e->tag_ids)) === 0
 		);
 	}
 

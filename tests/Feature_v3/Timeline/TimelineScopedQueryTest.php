@@ -99,7 +99,7 @@ class TimelineScopedQueryTest extends BaseApiWithDataTest
 	 */
 	private static function idSubqueriesOf(callable $request): array
 	{
-		return array_values(array_filter(array_map(fn (string $sql) => self::idSubquery($sql), self::queriesOf($request))));
+		return array_values(array_filter(array_map(fn (string $sql): ?string => self::idSubquery($sql), self::queriesOf($request))));
 	}
 
 	// ── Results (S-103-20) ──────────────────────────────────────────

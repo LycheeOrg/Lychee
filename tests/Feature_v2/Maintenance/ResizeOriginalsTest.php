@@ -132,7 +132,7 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
 
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->then_upload_to_s3 === false);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->then_upload_to_s3 === false);
 	}
 
 	public function testRecordedOriginalsAreNotCounted(): void
@@ -160,7 +160,7 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
 
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->uniqueId() === 'resize-original:' . $photo->id);
 	}
 
 	/**
@@ -182,7 +182,7 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
 
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->uniqueId() === 'resize-original:' . $photo->id);
 	}
 
 	public function testBatchPassesOverRecordedOriginals(): void
@@ -190,14 +190,14 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		Configs::set('maintenance_processing_limit', 1);
 		$photos = [$this->photo('image/jpeg', 8000, 6000), $this->photo('image/jpeg', 8000, 6000)];
 		// Batches go by photo id: record the one the batch would take first.
-		usort($photos, fn (Photo $a, Photo $b) => strcmp($a->id, $b->id));
+		usort($photos, fn (Photo $a, Photo $b): int => strcmp($a->id, $b->id));
 		self::recordSkip($photos[0]);
 		Bus::fake([ResizeOriginalJob::class]);
 
 		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::resizeOriginals'));
 
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photos[1]->id);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->uniqueId() === 'resize-original:' . $photos[1]->id);
 	}
 
 	/**

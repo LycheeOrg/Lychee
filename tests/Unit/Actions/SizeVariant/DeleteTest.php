@@ -128,7 +128,7 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('order_items', ['size_variant_id' => $purchased_size_variant->id]);
 
 		// Verify other size variants are deleted
-		$other_size_variant_ids = $size_variants->pluck('id')->reject(fn ($id) => $id === $purchased_size_variant->id);
+		$other_size_variant_ids = $size_variants->pluck('id')->reject(fn ($id): bool => $id === $purchased_size_variant->id);
 		foreach ($other_size_variant_ids as $sv_id) {
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv_id]);
 		}
@@ -196,7 +196,7 @@ class DeleteTest extends AbstractTestCase
 
 		// Verify other size variants are deleted
 		$other_size_variant_ids = $size_variants->pluck('id')
-			->reject(fn ($id) => $id === $purchased_sv_1->id || $id === $purchased_sv_2->id);
+			->reject(fn ($id): bool => $id === $purchased_sv_1->id || $id === $purchased_sv_2->id);
 		foreach ($other_size_variant_ids as $sv_id) {
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv_id]);
 		}
@@ -259,7 +259,7 @@ class DeleteTest extends AbstractTestCase
 
 		// Verify other size variants from photo A are deleted
 		$other_size_variant_ids_a = $size_variants_a->pluck('id')
-			->reject(fn ($id) => $id === $purchased_size_variant->id);
+			->reject(fn ($id): bool => $id === $purchased_size_variant->id);
 		foreach ($other_size_variant_ids_a as $sv_id) {
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv_id]);
 		}
@@ -285,7 +285,7 @@ class DeleteTest extends AbstractTestCase
 		$size_variants = SizeVariant::where('photo_id', $photo->id)->get();
 		self::assertGreaterThanOrEqual(2, $size_variants->count());
 		$sold = $size_variants->first();
-		$unsold = $size_variants->reject(fn (SizeVariant $sv) => $sv->id === $sold->id);
+		$unsold = $size_variants->reject(fn (SizeVariant $sv): bool => $sv->id === $sold->id);
 
 		$order = Order::factory()->create(['user_id' => $user->id]);
 		OrderItem::factory()->create([
@@ -307,7 +307,7 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('size_variants', ['id' => $sold->id, 'photo_id' => null]);
 		$queued = Bus::dispatched(FileDeleterJob::class)
 			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
-			->flatMap(fn (FileDeleterJob $job) => $job->file_list)
+			->flatMap(fn (FileDeleterJob $job): array => $job->file_list)
 			->all();
 		self::assertNotContains($sold->short_path, $queued);
 		foreach ($unsold as $sv) {

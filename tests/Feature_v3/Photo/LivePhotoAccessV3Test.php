@@ -73,7 +73,7 @@ class LivePhotoAccessV3Test extends BaseApiWithDataTest
 
 	public function testDetailsHideTheUrlWithoutFullPhotoAccess(): void
 	{
-		$details = fn () => $this->getJsonV3("Albums/{$this->subAlbum4->id}/Photos/details", ['photo_ids' => [$this->subPhoto4->id]]);
+		$details = fn (): \Illuminate\Testing\TestResponse => $this->getJsonV3("Albums/{$this->subAlbum4->id}/Photos/details", ['photo_ids' => [$this->subPhoto4->id]]);
 
 		$this->setAlbumGrant(false);
 		self::assertNull($this->urlIn($details()));

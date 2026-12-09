@@ -41,7 +41,7 @@ class CheckTreeState implements ShouldQueue
 	 */
 	public function handle(): array
 	{
-		return Cache::remember('tree_state', 24 * 3600, fn () => $this->countErrors()); // 1 day cache
+		return Cache::remember('tree_state', 24 * 3600, fn (): array => $this->countErrors()); // 1 day cache
 	}
 
 	/**

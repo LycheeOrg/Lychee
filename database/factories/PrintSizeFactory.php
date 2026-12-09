@@ -51,6 +51,6 @@ class PrintSizeFactory extends Factory
 	 */
 	public function inactive(): self
 	{
-		return $this->state(fn (array $attributes) => ['is_active' => false]);
+		return $this->state(fn (array $attributes): array => ['is_active' => false]);
 	}
 }

@@ -65,7 +65,7 @@ class Eligibility
 	{
 		return DB::table('photos')
 			->where('photos.id', '=', $photo->id)
-			->whereExists(fn (Builder $offer) => self::shopOfferOf($offer, 'photos.id'))
+			->whereExists(fn (Builder $offer): \Illuminate\Database\Query\Builder => self::shopOfferOf($offer, 'photos.id'))
 			->exists();
 	}
 

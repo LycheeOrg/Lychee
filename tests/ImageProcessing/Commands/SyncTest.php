@@ -299,10 +299,10 @@ class SyncTest extends BaseApiWithDataTest
 			'paths' => [$this->import_root],
 		])->assertSuccessful();
 
-		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job) => basename($job->file_path))->all();
+		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job): string => basename($job->file_path))->all();
 		sort($files);
 		self::assertSame(['a.jpg', 'b.jpg', 'c.jpg'], $files);
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_root !== null);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_root !== null);
 	}
 
 	/** Feature 115 (S-115-45): a `.lycheeignore` that is a link is not read, so its patterns do not apply. */
@@ -319,7 +319,7 @@ class SyncTest extends BaseApiWithDataTest
 			'paths' => [$this->import_root],
 		])->assertSuccessful();
 
-		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job) => basename($job->file_path))->all();
+		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job): string => basename($job->file_path))->all();
 		sort($files);
 		self::assertSame(['a.jpg', 'b.jpg', 'c.jpg'], $files);
 	}
@@ -367,7 +367,7 @@ class SyncTest extends BaseApiWithDataTest
 	 */
 	private function queuedAlbumOf(string $basename): ?string
 	{
-		$job = Queue::pushed(ImportImageJob::class)->first(fn (ImportImageJob $job) => basename($job->file_path) === $basename);
+		$job = Queue::pushed(ImportImageJob::class)->first(fn (ImportImageJob $job): bool => basename($job->file_path) === $basename);
 		self::assertInstanceOf(ImportImageJob::class, $job, $basename . ' was not queued');
 
 		return $job->album_id;
@@ -483,8 +483,8 @@ class SyncTest extends BaseApiWithDataTest
 		sort($owners);
 		self::assertSame([$this->admin->id, $this->userMayUpload2->id], $owners);
 		// S-115-43: the jobs carry the scope, for the duplicate check.
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_mode->shall_scope_to_owner);
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => !$job->import_mode->shall_scope_to_owner);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_mode->shall_scope_to_owner);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => !$job->import_mode->shall_scope_to_owner);
 	}
 
 	/** Feature 115 (S-115-44): below another user's target album, the child albums of a first import are reused. */
@@ -540,7 +540,7 @@ class SyncTest extends BaseApiWithDataTest
 
 		self::assertSame(1, DB::table('base_albums')->where('title', '=', 'Example')->count());
 		self::assertSame($bob_example->id, $this->queuedAlbumOf('a.jpg'));
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_mode->shall_scope_to_owner);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_mode->shall_scope_to_owner);
 		self::assertNull(Photo::query()->find($bob_photo->id));
 		Configs::set('import_scope_to_owner', '1');
 	}
@@ -604,7 +604,7 @@ class SyncTest extends BaseApiWithDataTest
 		self::assertSame([$alice->id, $bob->id], array_keys($per_owner));
 		self::assertSame(['a.jpg', 'b.jpg', 'c.jpg'], $per_owner[$alice->id]);
 		self::assertSame(['e.jpg'], $per_owner[$bob->id]);
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->intended_owner_id === $alice->id && $job->import_root !== $this->import_root);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->intended_owner_id === $alice->id && $job->import_root !== $this->import_root);
 		self::assertNotNull($this->albumId('alice', null));
 		Configs::set('sync_users_server_paths', '0');
 	}
@@ -619,7 +619,7 @@ class SyncTest extends BaseApiWithDataTest
 		$this->artisan(self::COMMAND, ['--import_via_symlink' => '1'])->assertExitCode(0);
 
 		Queue::assertPushed(ImportImageJob::class);
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => !$job->import_mode->shall_import_via_symlink);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => !$job->import_mode->shall_import_via_symlink);
 		Configs::set('sync_users_server_paths', '0');
 	}
 

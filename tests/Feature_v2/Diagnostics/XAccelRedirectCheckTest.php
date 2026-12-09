@@ -114,7 +114,7 @@ class XAccelRedirectCheckTest extends BaseApiWithDataTest
 
 		$this->runCheck(is_lychee_org_image: true);
 
-		Http::assertSent(fn (ClientRequest $request) => str_starts_with($request->url(), 'http://127.0.0.1:8000/x-accel-probe?'));
+		Http::assertSent(fn (ClientRequest $request): bool => str_starts_with($request->url(), 'http://127.0.0.1:8000/x-accel-probe?'));
 	}
 
 	public function testOtherInstallsCallAppUrl(): void
@@ -125,7 +125,7 @@ class XAccelRedirectCheckTest extends BaseApiWithDataTest
 
 		$this->runCheck(is_lychee_org_image: false);
 
-		Http::assertSent(fn (ClientRequest $request) => str_starts_with($request->url(), 'https://photos.example.com/lychee/x-accel-probe?'));
+		Http::assertSent(fn (ClientRequest $request): bool => str_starts_with($request->url(), 'https://photos.example.com/lychee/x-accel-probe?'));
 	}
 
 	public function testRequestedUrlIsAValidProbeUrl(): void
@@ -195,6 +195,6 @@ class XAccelRedirectCheckTest extends BaseApiWithDataTest
 		};
 		$data = [];
 
-		return $check->handle($data, fn (array $data) => $data);
+		return $check->handle($data, fn (array $data): array => $data);
 	}
 }

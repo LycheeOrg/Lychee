@@ -127,7 +127,7 @@ class GetTagWithPhotosAndAlbums
 				$this->cache_key_provider->userTag($user_id),
 				$this->cache_key_provider->albumListingGlobalTag(),
 			],
-			fn () => $this->queryAccessibleAlbums($tag, $user, $unlocked_album_ids),
+			fn (): \Illuminate\Database\Eloquent\Collection => $this->queryAccessibleAlbums($tag, $user, $unlocked_album_ids),
 			fn (\Illuminate\Database\Eloquent\Collection $albums): array => $this->cache_key_provider->albumTags(
 				$albums->map(fn (Album $album) => $album->id)->all()
 			),
@@ -136,7 +136,7 @@ class GetTagWithPhotosAndAlbums
 		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
 		resolve(ThumbProtection::class)->decideForAlbums(Auth::user(), $albums);
 
-		return $albums->map(fn (Album $album) => ThumbAlbumResource::fromModel($album));
+		return $albums->map(fn (Album $album): \App\Http\Resources\Models\ThumbAlbumResource => ThumbAlbumResource::fromModel($album));
 	}
 
 	/**

@@ -76,7 +76,7 @@ class Detect360Test extends BaseApiWithDataTest
 		self::assertFalse($plain->fresh()->is_360);
 		self::assertTrue($manual->fresh()->is_360);
 		self::assertNull($video->fresh()->is_360);
-		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$full->id, $partial->id] || $event->photo_ids === [$partial->id, $full->id]);
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$full->id, $partial->id] || $event->photo_ids === [$partial->id, $full->id]);
 
 		$this->artisan('lychee:detect_360')
 			->expectsOutput('No photos require 360° detection.')

@@ -191,7 +191,7 @@ class TagAlbum extends BaseAlbum
 		// user
 		return $this->getCachedOrLiveThumb(
 			$this->id,
-			fn () => Thumb::createFromQueryable(
+			fn (): ?\App\Models\Extensions\Thumb => Thumb::createFromQueryable(
 				$this->photos(),
 				$this->getEffectivePhotoSorting(),
 			),

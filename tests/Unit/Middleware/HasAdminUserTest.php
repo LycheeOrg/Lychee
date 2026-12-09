@@ -40,7 +40,7 @@ class HasAdminUserTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new AdminUserStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'set'), AdminUserRequiredException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'set'), AdminUserRequiredException::class);
 	}
 
 	public function testExceptionWrongParam(): void
@@ -49,7 +49,7 @@ class HasAdminUserTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new AdminUserStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'nope'), LycheeInvalidArgumentException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'nope'), LycheeInvalidArgumentException::class);
 	}
 
 	public function testProceedsWhenAdminSetAndRequired(): void
@@ -60,7 +60,7 @@ class HasAdminUserTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new AdminUserStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'set'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'set'));
 	}
 
 	public function testExceptionAdminAlreadySet(): void
@@ -71,7 +71,7 @@ class HasAdminUserTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new AdminUserStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'unset'), AdminUserAlreadySetException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'unset'), AdminUserAlreadySetException::class);
 	}
 
 	public function testProceedsWhenAdminUnsetAndNotRequired(): void
@@ -82,6 +82,6 @@ class HasAdminUserTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new AdminUserStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'unset'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'unset'));
 	}
 }

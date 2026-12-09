@@ -65,7 +65,7 @@ class InsightsTimelineTest extends BaseApiWithDataTest
 		$this->assertEvent('device_first', 'device', '2025-01-02', $this->p3->id, 'Apple iPhone 13 Pro');
 		$this->assertEvent('device_last', 'device', '2025-03-10', $this->p4->id, 'Apple iPhone 13 Pro');
 		// No event for unknown devices.
-		self::assertCount(4, array_filter($this->events, fn (array $e) => $e['category'] === 'device'));
+		self::assertCount(4, array_filter($this->events, fn (array $e): bool => $e['category'] === 'device'));
 	}
 
 	public function testRecordsOfDatedItems(): void
@@ -89,7 +89,7 @@ class InsightsTimelineTest extends BaseApiWithDataTest
 
 	public function testNoMilestoneBelowOneHundred(): void
 	{
-		self::assertSame([], array_values(array_filter($this->events, fn (array $e) => $e['category'] === 'milestone')));
+		self::assertSame([], array_values(array_filter($this->events, fn (array $e): bool => $e['category'] === 'milestone')));
 	}
 
 	public function testEventsAreInDateOrder(): void
@@ -102,7 +102,7 @@ class InsightsTimelineTest extends BaseApiWithDataTest
 
 	private function assertEvent(string $kind, string $category, string $date, ?string $photo_id = null, ?string $subject = null, int|float|null $value = null): void
 	{
-		$matches = array_values(array_filter($this->events, fn (array $e) => $e['kind'] === $kind && ($subject === null || $e['subject'] === $subject)));
+		$matches = array_values(array_filter($this->events, fn (array $e): bool => $e['kind'] === $kind && ($subject === null || $e['subject'] === $subject)));
 		self::assertCount(1, $matches, $kind . ' ' . ($subject ?? ''));
 		self::assertSame($category, $matches[0]['category']);
 		self::assertSame($date, $matches[0]['date']);

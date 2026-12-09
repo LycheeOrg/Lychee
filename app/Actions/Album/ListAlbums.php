@@ -155,7 +155,7 @@ class ListAlbums
 		}
 
 		$title_split = $title_split->take($num_chunks);
-		$title_lengths = $title_split->map(fn ($v) => strlen($v));
+		$title_lengths = $title_split->map(fn ($v): int => strlen($v));
 
 		// find best target length.
 

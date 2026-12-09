@@ -152,8 +152,8 @@ class ImportPhotos implements ImportPipe
 	 */
 	private function findPhotoByFilenameInAlbum(array $image_paths, string $album_id): array
 	{
-		$base_names = array_map(fn (string $i) => basename($i), $image_paths);
-		$file_names = array_map(fn (string $i) => pathinfo($i, PATHINFO_FILENAME), $image_paths);
+		$base_names = array_map(fn (string $i): string => basename($i), $image_paths);
+		$file_names = array_map(fn (string $i): string|array => pathinfo($i, PATHINFO_FILENAME), $image_paths);
 		$candidates = array_merge($base_names, $file_names);
 
 		if ($this->state->import_mode->shall_rename_photo_title) {

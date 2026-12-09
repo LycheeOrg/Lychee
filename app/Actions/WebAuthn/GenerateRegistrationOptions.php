@@ -55,7 +55,7 @@ final class GenerateRegistrationOptions
 				residentKey: AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_PREFERRED,
 			),
 			attestation: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
-			excludeCredentials: $credentials->map(fn (WebAuthnCredential $credential) => $credential->toDescriptor())->values()->all(),
+			excludeCredentials: $credentials->map(fn (WebAuthnCredential $credential): \Webauthn\PublicKeyCredentialDescriptor => $credential->toDescriptor())->values()->all(),
 			timeout: $this->factory->timeoutMilliseconds(),
 		);
 

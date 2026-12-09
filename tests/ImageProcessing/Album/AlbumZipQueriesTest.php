@@ -333,7 +333,7 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 
 	private function assertHasEntryEndingWith(AssertableZipArchive $zip, string $suffix): void
 	{
-		$matches = array_filter($zip->fileNames(), fn (string $name) => str_ends_with($name, $suffix));
+		$matches = array_filter($zip->fileNames(), fn (string $name): bool => str_ends_with($name, $suffix));
 		static::assertCount(1, $matches, 'Expected one entry ending with ' . $suffix . ' in: ' . implode(', ', $zip->fileNames()));
 	}
 
@@ -358,7 +358,7 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 		$queries = array_map(fn (array $query) => str_replace(['"', '`'], '', $query['query']), DB::getQueryLog());
 		DB::disableQueryLog();
 
-		return array_values(array_filter($queries, fn (string $sql) => str_starts_with($sql, 'select photos.*') || str_starts_with($sql, 'select * from photos ')));
+		return array_values(array_filter($queries, fn (string $sql): bool => str_starts_with($sql, 'select photos.*') || str_starts_with($sql, 'select * from photos ')));
 	}
 
 	/**

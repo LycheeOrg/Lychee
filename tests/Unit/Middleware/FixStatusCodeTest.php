@@ -32,7 +32,7 @@ class FixStatusCodeTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new FixStatusCode();
 
-		$response = $middleware->handle($request, fn () => new Response(''));
+		$response = $middleware->handle($request, fn (): Response => new Response(''));
 
 		self::assertEquals(Response::HTTP_NO_CONTENT, $response->getStatusCode());
 	}
@@ -42,7 +42,7 @@ class FixStatusCodeTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new FixStatusCode();
 
-		$response = $middleware->handle($request, fn () => new Response('some content', Response::HTTP_OK));
+		$response = $middleware->handle($request, fn (): Response => new Response('some content', Response::HTTP_OK));
 
 		self::assertEquals(Response::HTTP_OK, $response->getStatusCode());
 	}
@@ -52,7 +52,7 @@ class FixStatusCodeTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new FixStatusCode();
 
-		$response = $middleware->handle($request, fn () => new BinaryFileResponse(base_path('composer.json')));
+		$response = $middleware->handle($request, fn (): BinaryFileResponse => new BinaryFileResponse(base_path('composer.json')));
 
 		self::assertEquals(Response::HTTP_OK, $response->getStatusCode());
 	}
@@ -62,7 +62,7 @@ class FixStatusCodeTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new FixStatusCode();
 
-		$response = $middleware->handle($request, fn () => new StreamedResponse(function (): void {}, Response::HTTP_OK));
+		$response = $middleware->handle($request, fn (): StreamedResponse => new StreamedResponse(function (): void {}, Response::HTTP_OK));
 
 		self::assertEquals(Response::HTTP_OK, $response->getStatusCode());
 	}

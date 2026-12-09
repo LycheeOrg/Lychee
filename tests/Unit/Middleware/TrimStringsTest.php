@@ -35,7 +35,7 @@ class TrimStringsTest extends AbstractTestCase
 		]);
 		$middleware = new TrimStrings();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 
 		self::assertEquals('My Title', $request->input('title'));
 		self::assertEquals('  secret  ', $request->input('password'));

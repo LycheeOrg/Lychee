@@ -340,14 +340,14 @@ class SkippedDuplicateJobTest extends BaseApiWithDataTest
 	{
 		$matches = array_filter(
 			$this->logged,
-			fn (MessageLogged $e) => $e->level === 'info' && str_contains($e->message, 'Skipped: ' . $file_name) && str_contains($e->message, $reason)
+			fn (MessageLogged $e): bool => $e->level === 'info' && str_contains($e->message, 'Skipped: ' . $file_name) && str_contains($e->message, $reason)
 		);
 		self::assertCount(1, $matches, 'Expected one info line "Skipped: ' . $file_name . ' (…' . $reason . '…)".');
 	}
 
 	private function assertNoErrorLogged(): void
 	{
-		$errors = array_filter($this->logged, fn (MessageLogged $e) => $e->level === 'error');
+		$errors = array_filter($this->logged, fn (MessageLogged $e): bool => $e->level === 'error');
 		self::assertCount(0, $errors, 'Unexpected error log: ' . implode(' | ', array_map(fn (MessageLogged $e) => $e->message, $errors)));
 	}
 }

@@ -33,7 +33,7 @@ class PaginatedPersonsResource extends Data
 	public function __construct(?LengthAwarePaginator $paginated_persons)
 	{
 		$this->data = collect($paginated_persons?->items() ?? [])
-			->map(fn ($person) => PersonResource::fromModel($person));
+			->map(fn ($person): \App\Http\Resources\Models\PersonResource => PersonResource::fromModel($person));
 
 		$this->current_page = $paginated_persons?->currentPage() ?? 1;
 		$this->last_page = $paginated_persons?->lastPage() ?? 1;

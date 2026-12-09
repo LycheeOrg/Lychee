@@ -37,7 +37,7 @@ class RecomputeAlbumSizeJobTest extends BasePrecomputingTest
 		$job = new RecomputeAlbumSizeJob($album->id, propagate_to_parent: false);
 		$job->handle();
 
-		Event::assertDispatched(AlbumComputedDataUpdated::class, fn (AlbumComputedDataUpdated $e) => $e->album_id === $album->id);
+		Event::assertDispatched(AlbumComputedDataUpdated::class, fn (AlbumComputedDataUpdated $e): bool => $e->album_id === $album->id);
 	}
 
 	/**

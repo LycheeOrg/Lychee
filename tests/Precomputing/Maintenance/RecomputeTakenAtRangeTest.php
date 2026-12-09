@@ -133,7 +133,7 @@ class RecomputeTakenAtRangeTest extends BasePrecomputingTest
 		$this->assertNoContent($response);
 
 		Queue::assertPushed(RecomputeAlbumStatsJob::class, 1);
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $parent->id && $job->propagate_to_parent === false);
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job): bool => $job->album_id === $parent->id && $job->propagate_to_parent === false);
 	}
 
 	public function testDoRecomputesTheStaleRanges(): void

@@ -66,7 +66,7 @@ class TagCopierTest extends AbstractTestCase
 
 		new TagCopier()->copy($file, $file, new ImageDimension(10, 10), '');
 
-		Process::assertRan(fn (PendingProcess $process) => is_array($process->command) && $process->command[0] === 'exiftool');
+		Process::assertRan(fn (PendingProcess $process): bool => is_array($process->command) && $process->command[0] === 'exiftool');
 	}
 
 	public function testFailureThrows(): void

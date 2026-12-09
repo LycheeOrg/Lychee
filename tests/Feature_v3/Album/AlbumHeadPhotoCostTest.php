@@ -138,7 +138,7 @@ class AlbumHeadPhotoCostTest extends BaseApiWithDataTest
 
 		return [
 			'queries' => count($log),
-			'max_bindings' => max(array_map(fn (array $q) => count($q['bindings']), $log)),
+			'max_bindings' => max(array_map(fn (array $q): int => count($q['bindings']), $log)),
 			'photos' => $this->photos_retrieved,
 		];
 	}
@@ -264,8 +264,8 @@ class AlbumHeadPhotoCostTest extends BaseApiWithDataTest
 		$large = $this->albumWithPhotos(24);
 		$this->actingAs($this->userMayUpload1)->headUrl($small->id);
 
-		$cost_small = $this->measure(fn () => $this->headUrl($small->id));
-		$cost_large = $this->measure(fn () => $this->headUrl($large->id));
+		$cost_small = $this->measure(fn (): ?string => $this->headUrl($small->id));
+		$cost_large = $this->measure(fn (): ?string => $this->headUrl($large->id));
 
 		self::assertSame($cost_small, $cost_large);
 		self::assertLessThan(24, $cost_large['max_bindings']);

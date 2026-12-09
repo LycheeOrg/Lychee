@@ -80,7 +80,7 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 	/** @param string[] $tags */
 	private function seedCache(string $key, array $tags): void
 	{
-		$this->cache_service->remember($key, $tags, fn () => 'value', ttl: 60);
+		$this->cache_service->remember($key, $tags, fn (): string => 'value', ttl: 60);
 	}
 
 	private function assertEvicted(string $key): void
@@ -107,7 +107,7 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 		Face::factory()->for_photo($photo)->for_person($person)->create();
 
 		$this->seedCache('k:person', [$this->cache_key_provider->albumPersonTag($person->id)]);
-		$photo_ids = array_map(fn (int $i) => sprintf('missing-photo-%011d', $i), range(1, 1199));
+		$photo_ids = array_map(fn (int $i): string => sprintf('missing-photo-%011d', $i), range(1, 1199));
 		$photo_ids[] = $photo->id;
 
 		$max_bindings = 0;

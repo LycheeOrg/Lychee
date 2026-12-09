@@ -293,7 +293,7 @@ class FaceDetectionController extends Controller
 			$suggestions = $face_data['suggestions'] ?? [];
 			$suggestion_ids = collect($suggestions)->map(fn ($sug) => $sug['lychee_face_id']);
 			$existing_ids = Face::whereIn('id', $suggestion_ids)->pluck('id')->all();
-			$valid_suggestions = collect($suggestions)->filter(fn ($sug) => in_array($sug['lychee_face_id'], $existing_ids, true));
+			$valid_suggestions = collect($suggestions)->filter(fn ($sug): bool => in_array($sug['lychee_face_id'], $existing_ids, true));
 
 			// Create suggestion records
 			foreach ($valid_suggestions as $suggestion) {

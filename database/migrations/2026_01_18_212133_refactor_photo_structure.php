@@ -30,7 +30,7 @@ return new class() extends Migration {
 			DB::table('photos')->select('id', 'aperture', 'focal')
 				->where('type', 'LIKE', 'video/%')
 				->chunkById(100, function ($photos) {
-					$update = $photos->map(fn ($photo) => [
+					$update = $photos->map(fn ($photo): array => [
 						'id' => $photo->id,
 						'duration' => $photo->aperture === null ? null : (string) $photo->aperture,
 						'fps' => $photo->focal === null ? null : (string) $photo->focal,
@@ -55,7 +55,7 @@ return new class() extends Migration {
 			DB::table('photos')->select('id', 'duration', 'fps')
 				->where('type', 'LIKE', 'video/%')
 				->chunkById(100, function ($photos) {
-					$update = $photos->map(fn ($photo) => [
+					$update = $photos->map(fn ($photo): array => [
 						'id' => $photo->id,
 						'aperture' => $photo->duration === null ? null : (string) $photo->duration,
 						'focal' => $photo->fps === null ? null : (string) $photo->fps,

@@ -49,7 +49,7 @@ class PhotoDeleteTest extends BaseApiWithDataTest
 
 		$this->album2->refresh();
 		$this->assertNull($this->album2->cover_id);
-		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e) => in_array($this->album2->id, $e->album_ids));
+		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e): bool => in_array($this->album2->id, $e->album_ids));
 	}
 
 	public function testForceDeletingPhotoNullifiesCrossAlbumTagAlbumCoverAndDispatchesTagAlbumSaved(): void
@@ -68,7 +68,7 @@ class PhotoDeleteTest extends BaseApiWithDataTest
 
 		$tag_album->refresh();
 		$this->assertNull($tag_album->cover_id);
-		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => in_array($tag_album->id, $e->tag_album_ids, true));
+		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e): bool => in_array($tag_album->id, $e->tag_album_ids, true));
 	}
 
 	public function testDeletePhotoUnauthorizedForbidden(): void

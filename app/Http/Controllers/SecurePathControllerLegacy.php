@@ -79,7 +79,7 @@ class SecurePathControllerLegacy extends Controller
 
 		$query_string = '';
 		$query_string = new Collection(explode('&', (string) $request->server->get('QUERY_STRING')))
-			->reject(fn ($parameter) => in_array(Str::before($parameter, '='), $ignore_query, true))
+			->reject(fn ($parameter): bool => in_array(Str::before($parameter, '='), $ignore_query, true))
 			->join('&');
 
 		return rtrim($request->url() . '?' . $query_string, '?');

@@ -74,7 +74,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 
 		$this->assertVideoNextToOriginal($motion->fresh());
 		self::assertNull($plain->fresh()->live_photo_short_path);
-		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$motion->id]);
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$motion->id]);
 
 		$this->artisan('lychee:extract_motion_photos')
 			->expectsOutput('Checked 1 photos: 0 motion photos extracted, 0 failed.')

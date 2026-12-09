@@ -36,7 +36,7 @@ class LegacyLocalIdRedirectTest extends AbstractTestCase
 		});
 		$middleware = new LegacyLocalIdRedirect();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testPassesThroughWhenAlbumIdDoesNotMatchLegacyFormat(): void
@@ -46,7 +46,7 @@ class LegacyLocalIdRedirectTest extends AbstractTestCase
 		});
 		$middleware = new LegacyLocalIdRedirect();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testPassesThroughWhenLegacyColumnMissing(): void
@@ -57,7 +57,7 @@ class LegacyLocalIdRedirectTest extends AbstractTestCase
 		Schema::shouldReceive('hasColumn')->once()->with('base_albums', 'legacy_id')->andReturn(false);
 		$middleware = new LegacyLocalIdRedirect();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testThrowsNotFoundWhenLegacyIdUnknown(): void
@@ -74,7 +74,7 @@ class LegacyLocalIdRedirectTest extends AbstractTestCase
 
 		$middleware = new LegacyLocalIdRedirect();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1), NotFoundHttpException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1), NotFoundHttpException::class);
 	}
 
 	public function testRedirectsWhenLegacyIdResolved(): void
@@ -90,7 +90,7 @@ class LegacyLocalIdRedirectTest extends AbstractTestCase
 		DB::shouldReceive('table')->once()->with('base_albums')->andReturn($builder);
 
 		$middleware = new LegacyLocalIdRedirect();
-		$response = $middleware->handle($request, fn () => 1);
+		$response = $middleware->handle($request, fn (): int => 1);
 
 		self::assertEquals(301, $response->getStatusCode());
 		self::assertStringContainsString('abc123456789012345678901', $response->headers->get('Location'));

@@ -186,7 +186,7 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 			DB::disableQueryLog();
 
 			// The listing query is the one joining the size variants for the ratio (see PhotoRatiosV3Test).
-			$listing = array_values(array_filter($log, fn (array $q) => str_contains(strtolower((string) $q['query']), 'sv_original')));
+			$listing = array_values(array_filter($log, fn (array $q): bool => str_contains(strtolower((string) $q['query']), 'sv_original')));
 			self::assertCount(1, $listing, $who);
 			$sql = strtolower((string) $listing[0]['query']);
 			$joins = substr_count($sql, 'join "photo_album"') + substr_count($sql, 'join `photo_album`');

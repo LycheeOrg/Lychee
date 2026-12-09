@@ -55,7 +55,7 @@ class EnumRequireSupportRuleTest extends AbstractTestCase
 			verify: $verify,
 		);
 
-		$rule->validate('something', 'year', fn ($_msg) => throw new \Exception('Should not be called'));
+		$rule->validate('something', 'year', fn ($_msg): never => throw new \Exception('Should not be called'));
 	}
 
 	public function testHappy2(): void
@@ -70,7 +70,7 @@ class EnumRequireSupportRuleTest extends AbstractTestCase
 			verify: $verify,
 		);
 
-		$rule->validate('something', 'year', fn ($_msg) => throw new \Exception('Should not be called'));
+		$rule->validate('something', 'year', fn ($_msg): never => throw new \Exception('Should not be called'));
 		self::assertTrue(true);
 	}
 
@@ -86,7 +86,7 @@ class EnumRequireSupportRuleTest extends AbstractTestCase
 			verify: $verify,
 		);
 
-		$rule->validate('something', null, fn ($_msg) => throw new \Exception('Should not be called'));
+		$rule->validate('something', null, fn ($_msg): never => throw new \Exception('Should not be called'));
 		self::assertTrue(true);
 	}
 
@@ -103,7 +103,7 @@ class EnumRequireSupportRuleTest extends AbstractTestCase
 		);
 
 		// Type error...
-		$rule->validate('something', $this, fn ($_msg) => throw new \Exception('Should not be called'));
+		$rule->validate('something', $this, fn ($_msg): never => throw new \Exception('Should not be called'));
 		self::assertTrue(true);
 	}
 }

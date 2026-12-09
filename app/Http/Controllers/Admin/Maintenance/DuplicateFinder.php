@@ -49,6 +49,6 @@ class DuplicateFinder extends Controller
 			must_be_within_same_album: $request->with_album_constraint, // false,
 			must_have_same_checksum: $request->with_checksum_constraint, // true,
 			must_have_same_title: $request->with_title_constraint, // false
-		)->map(fn (object $model) => Duplicate::fromModel($model));
+		)->map(fn (object $model): \App\Http\Resources\Models\Duplicates\Duplicate => Duplicate::fromModel($model));
 	}
 }

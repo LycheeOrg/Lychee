@@ -184,9 +184,9 @@ class AlbumChildrenRightsV3Test extends BaseApiWithDataTest
 		self::assertTrue($json['grants_edit'][0]);
 		self::assertTrue($json['grants_download'][0]);
 
-		$grants_join_queries = array_filter($log, fn (array $q) => preg_match('/grants_computed_access_permissions/i', $q['query']) === 1);
+		$grants_join_queries = array_filter($log, fn (array $q): bool => preg_match('/grants_computed_access_permissions/i', $q['query']) === 1);
 		self::assertCount(0, $grants_join_queries, 'Admin must never run the grants-join query.');
-		$exists_queries = array_filter($log, fn (array $q) => preg_match('/grants_delete/i', $q['query']) === 1);
+		$exists_queries = array_filter($log, fn (array $q): bool => preg_match('/grants_delete/i', $q['query']) === 1);
 		self::assertCount(0, $exists_queries, 'Admin must never run the can_delete_children exists() query.');
 	}
 
@@ -220,7 +220,7 @@ class AlbumChildrenRightsV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$relevant = array_filter($log, fn (array $q) => preg_match('/group by "albums"."id"/i', $q['query']) === 1);
+		$relevant = array_filter($log, fn (array $q): bool => preg_match('/group by "albums"."id"/i', $q['query']) === 1);
 		self::assertCount(0, $relevant, 'A cache hit must not re-run the rights aggregation query.');
 	}
 

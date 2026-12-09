@@ -209,7 +209,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 
 		new EmbedMetadataJob($photo)->handle();
 
-		Process::assertRanTimes(fn (PendingProcess $process) => true, 2);
+		Process::assertRanTimes(fn (PendingProcess $process): bool => true, 2);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::SUCCESS, $history->status);
 	}

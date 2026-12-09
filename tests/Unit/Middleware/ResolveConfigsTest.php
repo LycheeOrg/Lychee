@@ -43,7 +43,7 @@ class ResolveConfigsTest extends AbstractTestCase
 		$request = Request::create('/');
 		$middleware = new ResolveConfigs();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse($request->attributes->has('configs'));
 	}
 
@@ -58,7 +58,7 @@ class ResolveConfigsTest extends AbstractTestCase
 		$request = Request::create('/');
 		$middleware = new ResolveConfigs();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertInstanceOf(ConfigManager::class, $request->attributes->get('configs'));
 	}
 }

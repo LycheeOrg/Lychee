@@ -45,7 +45,7 @@ class AlbumTakenAtRangeCheckTest extends BasePrecomputingTest
 	{
 		$data = [];
 
-		return new AlbumTakenAtRangeCheck()->handle($data, fn (array $data) => $data);
+		return new AlbumTakenAtRangeCheck()->handle($data, fn (array $data): array => $data);
 	}
 
 	private function addPhoto(Album $album, ?string $taken_at): void

@@ -34,17 +34,17 @@ class PersonFactory extends Factory
 
 	public function not_searchable(): self
 	{
-		return $this->state(fn () => ['is_searchable' => false]);
+		return $this->state(fn (): array => ['is_searchable' => false]);
 	}
 
 	public function linked_to(User $user): self
 	{
-		return $this->state(fn () => ['user_id' => $user->id]);
+		return $this->state(fn (): array => ['user_id' => $user->id]);
 	}
 
 	public function with_name(string $name): self
 	{
-		return $this->state(fn () => ['name' => $name]);
+		return $this->state(fn (): array => ['name' => $name]);
 	}
 
 	/**
@@ -54,7 +54,7 @@ class PersonFactory extends Factory
 	{
 		$is_year_only = strlen($birthdate) === 4;
 
-		return $this->state(fn () => [
+		return $this->state(fn (): array => [
 			'birthdate' => $is_year_only ? $birthdate . '-01-01' : $birthdate,
 			'is_birthdate_year_only' => $is_year_only,
 		]);
@@ -62,11 +62,11 @@ class PersonFactory extends Factory
 
 	public function birthdate_hidden(): self
 	{
-		return $this->state(fn () => ['is_birthdate_hidden' => true]);
+		return $this->state(fn (): array => ['is_birthdate_hidden' => true]);
 	}
 
 	public function age_hidden(): self
 	{
-		return $this->state(fn () => ['is_age_hidden' => true]);
+		return $this->state(fn (): array => ['is_age_hidden' => true]);
 	}
 }

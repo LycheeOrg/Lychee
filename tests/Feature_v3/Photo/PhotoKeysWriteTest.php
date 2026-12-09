@@ -215,7 +215,7 @@ class PhotoKeysWriteTest extends BaseApiWithDataTest
 		$photo->refresh();
 		$this->assertSame('2022-05 Trip', $photo->title);
 		$this->assertSame('2022-05-01', $photo->title_date_key);
-		Bus::assertDispatched(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $photo->id);
+		Bus::assertDispatched(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $photo->id);
 
 		\Configs::set('renamer_enabled', false);
 		$this->resetSe();
@@ -242,6 +242,6 @@ class PhotoKeysWriteTest extends BaseApiWithDataTest
 		$photo->refresh();
 		$this->assertSame($expected_key, $photo->taken_key);
 		$this->assertSame($expected_month_day_key, $photo->month_day_key);
-		Bus::assertDispatched(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $photo->id);
+		Bus::assertDispatched(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $photo->id);
 	}
 }

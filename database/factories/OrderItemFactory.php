@@ -61,7 +61,7 @@ class OrderItemFactory extends Factory
 	{
 		$order_id = $order instanceof Order ? $order->id : $order;
 
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'order_id' => $order_id,
 		]);
 	}
@@ -77,7 +77,7 @@ class OrderItemFactory extends Factory
 	{
 		$purchasable_id = $purchasable instanceof Purchasable ? $purchasable->id : $purchasable;
 
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'purchasable_id' => $purchasable_id,
 		]);
 	}
@@ -99,7 +99,7 @@ class OrderItemFactory extends Factory
 			$photo_title = $photo->title ?? $photo_title;
 		}
 
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'photo_id' => $photo_id,
 			'title' => $photo_title,
 		]);
@@ -122,7 +122,7 @@ class OrderItemFactory extends Factory
 			$album_title = $album->title;
 		}
 
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'album_id' => $album_id,
 			'title' => $album_title,
 		]);
@@ -137,7 +137,7 @@ class OrderItemFactory extends Factory
 	 */
 	public function withLicenseType(PurchasableLicenseType $licenseType): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'license_type' => $licenseType,
 		]);
 	}
@@ -151,7 +151,7 @@ class OrderItemFactory extends Factory
 	 */
 	public function withSizeVariant(PurchasableSizeVariantType $sizeVariant): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'size_variant_type' => $sizeVariant,
 		]);
 	}
@@ -235,7 +235,7 @@ class OrderItemFactory extends Factory
 	 */
 	public function withPriceCents(int $cents): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'price_cents' => resolve(MoneyService::class)->createFromCents($cents),
 		]);
 	}
@@ -261,7 +261,7 @@ class OrderItemFactory extends Factory
 	 */
 	public function withTitle(string $title): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'title' => $title,
 		]);
 	}
@@ -275,7 +275,7 @@ class OrderItemFactory extends Factory
 	 */
 	public function withNotes(string|null $notes = null): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'item_notes' => $notes ?? fake()->paragraph(),
 		]);
 	}

@@ -54,7 +54,7 @@ class RecomputeAllPhotoBucketsJobTest extends BasePrecomputingTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$write_queries = array_filter($log, fn (array $q) => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
+		$write_queries = array_filter($log, fn (array $q): bool => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
 		$this->assertCount(2, $write_queries);
 		$this->assertSame(0, DB::table('photo_album')->where('bucket_key', '=', 'stale')->count());
 		$this->assertSame('1', DB::table('photo_album')->where('photo_id', '=', sprintf('every%019d', 0))->value('bucket_key'));

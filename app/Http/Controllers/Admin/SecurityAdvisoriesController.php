@@ -43,7 +43,7 @@ class SecurityAdvisoriesController extends Controller
 		}
 
 		return array_map(
-			fn ($advisory) => SecurityAdvisoryResource::fromAdvisory($advisory),
+			fn ($advisory): \App\Http\Resources\Models\SecurityAdvisoryResource => SecurityAdvisoryResource::fromAdvisory($advisory),
 			$this->service->getMatchingAdvisories(),
 		);
 	}

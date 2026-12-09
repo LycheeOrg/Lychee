@@ -74,9 +74,9 @@ class ImageHeaderTest extends AbstractTestCase
 		$idat = self::chunk('IDAT', 'x');
 		$iend = self::chunk('IEND');
 		// VP8L: signature 0x2f, then 14 bits width-1, 14 bits height-1, 1 bit alpha, 3 bits version.
-		$vp8l = fn (bool $alpha) => "\x2f" . pack('V', 399 | (299 << 14) | ($alpha ? 1 << 28 : 0));
+		$vp8l = fn (bool $alpha): string => "\x2f" . pack('V', 399 | (299 << 14) | ($alpha ? 1 << 28 : 0));
 		// VP8X: flags byte, 3 reserved bytes, 24-bit canvas width-1 and height-1.
-		$vp8x = fn (int $flags) => chr($flags) . "\0\0\0\x8f\x01\0\x2b\x01\0";
+		$vp8x = fn (int $flags): string => chr($flags) . "\0\0\0\x8f\x01\0\x2b\x01\0";
 
 		return [
 			'still RGB PNG' => [self::png(self::ihdr(2), $idat, $iend), false, false],

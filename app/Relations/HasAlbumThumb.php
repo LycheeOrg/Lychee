@@ -42,7 +42,7 @@ class HasAlbumThumb extends Relation
 		$this->photo_query_policy = resolve(PhotoQueryPolicy::class);
 		parent::__construct(
 			Photo::query()
-				->with(['size_variants' => (fn ($r) => Thumb::sizeVariantsFilter($r))]),
+				->with(['size_variants' => (fn ($r): \Illuminate\Database\Eloquent\Relations\HasMany => Thumb::sizeVariantsFilter($r))]),
 			$parent
 		);
 	}

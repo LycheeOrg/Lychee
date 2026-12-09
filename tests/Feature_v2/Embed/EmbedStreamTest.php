@@ -74,7 +74,7 @@ class EmbedStreamTest extends BaseApiWithDataTest
 		]);
 
 		// Verify site_title is present
-		$response->assertJsonPath('site_title', fn ($title) => is_string($title) && strlen($title) > 0);
+		$response->assertJsonPath('site_title', fn ($title): bool => is_string($title) && strlen($title) > 0);
 	}
 
 	/**

@@ -78,6 +78,6 @@ class LogViewerAccessTest extends BaseApiWithDataTest
 
 	private function authorizeLogViewer(): mixed
 	{
-		return (new AuthorizeLogViewer())->handle(request(), fn () => 'passed');
+		return (new AuthorizeLogViewer())->handle(request(), fn (): string => 'passed');
 	}
 }

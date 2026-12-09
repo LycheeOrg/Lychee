@@ -148,7 +148,7 @@ class PhotoHighlightPerAlbumTest extends BaseApiWithDataTest
 
 		$this->actingAs($this->userMayUpload1)->postJson('Photo::highlight', $this->payload($this->album1, [$this->photo1]));
 
-		Event::assertDispatched(PhotoHighlightToggled::class, fn (PhotoHighlightToggled $e) => $e->album_id === $this->album1->id && $e->photo_ids === [$this->photo1->id]);
+		Event::assertDispatched(PhotoHighlightToggled::class, fn (PhotoHighlightToggled $e): bool => $e->album_id === $this->album1->id && $e->photo_ids === [$this->photo1->id]);
 	}
 
 	/**

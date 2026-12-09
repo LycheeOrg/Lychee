@@ -86,7 +86,7 @@ class AlbumSortingBucketDispatchTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $payload);
 		$this->assertOk($response);
 
-		Queue::assertPushed(RecomputeChildAlbumBucketsJob::class, fn (RecomputeChildAlbumBucketsJob $job) => $job->parent_album_id === $this->album1->id);
+		Queue::assertPushed(RecomputeChildAlbumBucketsJob::class, fn (RecomputeChildAlbumBucketsJob $job): bool => $job->parent_album_id === $this->album1->id);
 	}
 
 	/**
@@ -106,7 +106,7 @@ class AlbumSortingBucketDispatchTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		Queue::assertNotPushed(RecomputeChildAlbumBucketsJob::class);
-		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event) => $event->parent_ids === [$this->album1->id]);
+		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event): bool => $event->parent_ids === [$this->album1->id]);
 	}
 
 	/**
@@ -126,7 +126,7 @@ class AlbumSortingBucketDispatchTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		Queue::assertNotPushed(RecomputeChildAlbumBucketsJob::class);
-		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event) => $event->parent_ids === [$this->album1->id]);
+		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event): bool => $event->parent_ids === [$this->album1->id]);
 	}
 
 	/**
@@ -147,7 +147,7 @@ class AlbumSortingBucketDispatchTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $payload);
 		$this->assertOk($response);
 
-		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event) => $event->parent_ids === [$this->album1->id]);
+		Event::assertDispatched(AlbumChildrenChanged::class, fn (AlbumChildrenChanged $event): bool => $event->parent_ids === [$this->album1->id]);
 	}
 
 	public function testUnrelatedAttributeChangeDoesNotDispatchChildrenChanged(): void

@@ -52,7 +52,7 @@ class RecomputeQueueCheckTest extends AbstractTestCase
 	{
 		$data = [];
 
-		return $this->makeCheck($is_lychee_org_image)->handle($data, fn (array $data) => $data);
+		return $this->makeCheck($is_lychee_org_image)->handle($data, fn (array $data): array => $data);
 	}
 
 	public function testSyncConnectionAddsNothing(): void

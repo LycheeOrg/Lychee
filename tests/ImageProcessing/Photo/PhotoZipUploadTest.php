@@ -191,7 +191,7 @@ class PhotoZipUploadTest extends BaseApiWithDataTest
 	{
 		return array_values(array_filter(
 			Storage::disk('image-jobs')->allFiles(),
-			fn (string $path) => str_ends_with(strtolower($path), '.zip')
+			fn (string $path): bool => str_ends_with(strtolower($path), '.zip')
 		));
 	}
 

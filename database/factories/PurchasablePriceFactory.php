@@ -71,7 +71,7 @@ class PurchasablePriceFactory extends Factory
 	 */
 	public function withVariant(PurchasableSizeVariantType $size_variant, PurchasableLicenseType $license_type): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'size_variant' => $size_variant,
 			'license_type' => $license_type,
 		]);

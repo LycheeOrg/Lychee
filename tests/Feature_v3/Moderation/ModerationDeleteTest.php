@@ -56,7 +56,7 @@ class ModerationDeleteTest extends BaseApiWithDataTest
 
 	public function testMoreThan500IdsAreRefused(): void
 	{
-		$photo_ids = array_map(fn (int $i) => str_pad('x' . $i, 24, 'a'), range(1, 501));
+		$photo_ids = array_map(fn (int $i): string => str_pad('x' . $i, 24, 'a'), range(1, 501));
 
 		$response = $this->actingAs($this->admin)->deleteJson('Moderation', ['photo_ids' => $photo_ids]);
 

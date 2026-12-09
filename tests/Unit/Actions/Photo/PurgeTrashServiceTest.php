@@ -113,7 +113,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		self::assertFalse($result->budget_exhausted);
 		$this->assertDatabaseHas('trashed_photos', ['photo_id' => $second_batch[0]]);
 		$this->assertDatabaseHas('photos', ['id' => $second_batch[0]]);
-		Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'second batch fails');
+		Exceptions::assertReported(fn (\RuntimeException $e): bool => $e->getMessage() === 'second batch fails');
 	}
 
 	/**

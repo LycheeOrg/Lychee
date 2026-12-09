@@ -27,8 +27,8 @@ final class LoadedSubscriber implements LoadedSubscriberInterface
 		$this->createApplication();
 		$this->migrateApplication();
 
-		app()->singleton(VerifyInterface::class, fn () => new Verify());
-		app()->singleton(ConfigManager::class, fn () => new ConfigManager());
+		app()->singleton(VerifyInterface::class, fn (): Verify => new Verify());
+		app()->singleton(ConfigManager::class, fn (): ConfigManager => new ConfigManager());
 
 		// If there are any users in the DB, this tends to crash some tests (because we check exact count of users).
 		// Disable FK checks and clean all related tables to avoid constraint violations.

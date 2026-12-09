@@ -36,7 +36,7 @@ class FeatureEnabledTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new FeatureEnabled();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'some_feature'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'some_feature'));
 	}
 
 	public function testFeatureDisabled(): void
@@ -47,7 +47,7 @@ class FeatureEnabledTest extends AbstractTestCase
 		$middleware = new FeatureEnabled();
 
 		$this->assertThrows(
-			fn () => $middleware->handle($request, fn () => 1, 'some_feature'),
+			fn () => $middleware->handle($request, fn (): int => 1, 'some_feature'),
 			FeatureDisabledException::class
 		);
 	}
@@ -58,7 +58,7 @@ class FeatureEnabledTest extends AbstractTestCase
 		$middleware = new FeatureEnabled();
 
 		$this->assertThrows(
-			fn () => $middleware->handle($request, fn () => 1, 'undefined_feature'),
+			fn () => $middleware->handle($request, fn (): int => 1, 'undefined_feature'),
 			ConfigurationKeyMissingException::class
 		);
 	}

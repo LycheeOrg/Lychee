@@ -35,7 +35,7 @@ class AlbumSizeStatisticsCheckTest extends BasePrecomputingTest
 	{
 		$data = [];
 
-		return new AlbumSizeStatisticsCheck()->handle($data, fn (array $data) => $data);
+		return new AlbumSizeStatisticsCheck()->handle($data, fn (array $data): array => $data);
 	}
 
 	public function testAlbumsWithSizeStatisticsAddNothing(): void

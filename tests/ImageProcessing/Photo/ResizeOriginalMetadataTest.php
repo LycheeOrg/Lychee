@@ -130,7 +130,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
 
-		Log::shouldHaveReceived('warning')->withArgs(fn (string $message) => str_contains($message, 'dropped the metadata'))->once();
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => str_contains($message, 'dropped the metadata'))->once();
 		self::assertArrayNotHasKey('exif:Make', $this->exifOfOriginal($photo));
 	}
 
@@ -144,7 +144,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
 
-		Log::shouldHaveReceived('warning')->withArgs(fn (string $message) => str_contains($message, 'exiftool could not copy'))->once();
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => str_contains($message, 'exiftool could not copy'))->once();
 
 		self::assertSame(200, $photo->fresh('size_variants')->size_variants->getOriginal()->width);
 	}
