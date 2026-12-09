@@ -106,7 +106,7 @@ class ListAlbums
 	 *
 	 * @return TAlbumSaved[]
 	 */
-	private function flatten($collection, $prefix = ''): array
+	private function flatten($collection, string $prefix = ''): array
 	{
 		/** @var TAlbumSaved[] $flat_array */
 		$flat_array = [];

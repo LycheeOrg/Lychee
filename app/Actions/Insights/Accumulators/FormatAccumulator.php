@@ -71,7 +71,7 @@ final class FormatAccumulator
 			all: self::orientationData($this->orientations[self::ALL]),
 			photos: self::orientationData($this->orientations[self::PHOTOS]),
 			videos: self::orientationData($this->orientations[self::VIDEOS]),
-			aspect_ratios: array_map(fn (AspectRatioGroup $g) => new AspectRatioData($g, $this->groups[$g->value]), AspectRatioGroup::cases()),
+			aspect_ratios: array_map(fn (AspectRatioGroup $g): AspectRatioData => new AspectRatioData($g, $this->groups[$g->value]), AspectRatioGroup::cases()),
 			dimensions: $this->dimensionsData(),
 		);
 	}
@@ -99,7 +99,7 @@ final class FormatAccumulator
 
 			return [$width, $height, $count];
 		}, array_keys($this->dimensions), array_values($this->dimensions));
-		usort($entries, fn (array $a, array $b) => [$b[2], $b[0] * $b[1], $b[0]] <=> [$a[2], $a[0] * $a[1], $a[0]]);
+		usort($entries, fn (array $a, array $b): int => [$b[2], $b[0] * $b[1], $b[0]] <=> [$a[2], $a[0] * $a[1], $a[0]]);
 		$top = array_slice($entries, 0, self::TOP_DIMENSIONS);
 
 		return new DimensionsData(

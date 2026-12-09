@@ -70,7 +70,7 @@ trait HasPrepPhotoCollection
 	 */
 	private function toPhotoResources(Collection $photos, ?string $album_id, array $should_downgrade, bool $is_smart_album = false, array $album_rows = [], bool $shows_culling = false): Collection
 	{
-		return $photos->map(fn ($photo) => new PhotoResource(
+		return $photos->map(fn ($photo): PhotoResource => new PhotoResource(
 			photo: $photo,
 			album_id: $album_id,
 			should_downgrade_size_variants: $should_downgrade[$photo->id] ?? true,

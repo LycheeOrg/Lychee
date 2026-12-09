@@ -264,7 +264,7 @@ class AppServiceProvider extends ServiceProvider
 		/**
 		 * Set up the Authorization layer for accessing Logs in LogViewer.
 		 */
-		LogViewer::auth(function ($request) {
+		LogViewer::auth(function ($request): bool {
 			// Allow to bypass when debug is ON and when env is dev
 			// At this point, it is no longer our fault if the Lychee admin have their logs publically accessible.
 			if (config('app.debug', false) === true && config('app.env', 'production') === 'dev') {

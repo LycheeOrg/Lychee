@@ -103,7 +103,7 @@ $files_to_check = ['gallery.php', 'profile.php'];
 
 echo "Translation Validation Report\n";
 echo 'Generated: ' . date('Y-m-d H:i:s') . "\n";
-echo 'Languages checked: ' . implode(', ', array_filter($languages, fn ($l) => $l !== 'en')) . "\n";
+echo 'Languages checked: ' . implode(', ', array_filter($languages, fn ($l): bool => $l !== 'en')) . "\n";
 
 $all_reports = [];
 foreach ($files_to_check as $file) {

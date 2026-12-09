@@ -32,7 +32,7 @@ class SyncRecursiveNsfw
 			->join('base_albums', 'base_albums.id', '=', 'albums.id')
 			->where('base_albums.is_nsfw', '=', true)
 			->get(['albums._lft', 'albums._rgt'])
-			->map(fn (object $row) => new NestedSetRange((int) $row->_lft, (int) $row->_rgt))
+			->map(fn (object $row): NestedSetRange => new NestedSetRange((int) $row->_lft, (int) $row->_rgt))
 			->all());
 
 		DB::transaction(function () use ($ranges): void {
@@ -74,7 +74,7 @@ class SyncRecursiveNsfw
 	 */
 	public static function outermostRanges(array $ranges): array
 	{
-		usort($ranges, fn (NestedSetRange $a, NestedSetRange $b) => $a->lft <=> $b->lft);
+		usort($ranges, fn (NestedSetRange $a, NestedSetRange $b): int => $a->lft <=> $b->lft);
 
 		$outermost = [];
 		$right = 0;

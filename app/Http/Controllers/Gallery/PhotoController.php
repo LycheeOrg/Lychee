@@ -480,7 +480,7 @@ class PhotoController extends Controller
 					($public_perm->password === null || $album_policy->isUnlocked($album));
 			})
 			->values()
-			->map(fn ($album) => new PhotoAlbumResource($album));
+			->map(fn ($album): PhotoAlbumResource => new PhotoAlbumResource($album));
 	}
 
 	/**

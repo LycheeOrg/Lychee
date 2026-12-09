@@ -32,7 +32,7 @@ if (function_exists('apache_get_modules') && !in_array('mod_rewrite', apache_get
  | register_shutdown_function to handle such errors.
  |
  */
-function panicHelp()
+function panicHelp(): void
 {
 	$last_error = error_get_last();
 	if ($last_error && ($last_error['type'] === E_ERROR || $last_error['type'] === E_COMPILE_ERROR)) {

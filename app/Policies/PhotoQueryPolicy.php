@@ -335,7 +335,7 @@ class PhotoQueryPolicy
 		$joins = $base_query->joins ?? [];
 
 		// Check if the photo album is already joined
-		$is_photo_album_joined = array_reduce($joins, fn (bool $is_photo_album_joined, JoinClause $join) => $is_photo_album_joined || PA::isJoinedToPhoto($join), false);
+		$is_photo_album_joined = array_reduce($joins, fn (bool $is_photo_album_joined, JoinClause $join): bool => $is_photo_album_joined || PA::isJoinedToPhoto($join), false);
 
 		if (!$is_photo_album_joined) {
 			$query->leftJoin(

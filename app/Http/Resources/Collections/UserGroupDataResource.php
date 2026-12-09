@@ -40,7 +40,7 @@ class UserGroupDataResource extends Data
 	 */
 	public function __construct(Collection $user_groups)
 	{
-		$this->user_groups = $user_groups->map(fn (UserGroup $ug) => new UserGroupResource($ug));
+		$this->user_groups = $user_groups->map(fn (UserGroup $ug): UserGroupResource => new UserGroupResource($ug));
 		$this->can_create_delete_user_groups = Gate::check(UserGroupPolicy::CAN_CREATE, [UserGroup::class]);
 	}
 }

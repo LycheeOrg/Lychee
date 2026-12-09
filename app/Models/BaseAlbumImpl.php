@@ -290,7 +290,7 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 		$group_ids = $user->user_groups->map(fn ($g) => $g->id)->all();
 
 		$matching = $this->access_permissions->filter(
-			fn (AccessPermission $p) => $p->user_id === $user->id || in_array($p->user_group_id, $group_ids, true)
+			fn (AccessPermission $p): bool => $p->user_id === $user->id || in_array($p->user_group_id, $group_ids, true)
 		);
 
 		return $matching->isEmpty() ? null : EffectiveAccessPermission::merge($matching);
@@ -301,7 +301,7 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 	 */
 	public function public_permissions(): AccessPermission|null
 	{
-		return $this->access_permissions->first(fn (AccessPermission $p) => $p->user_id === null && $p->user_group_id === null);
+		return $this->access_permissions->first(fn (AccessPermission $p): bool => $p->user_id === null && $p->user_group_id === null);
 	}
 
 	/**

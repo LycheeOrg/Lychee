@@ -309,7 +309,7 @@ class Helpers
 	{
 		$renderer = new ArrayToTextTable();
 
-		return $renderer->getTable(collect($e->getTrace())->map(fn (array $err) => [
+		return $renderer->getTable(collect($e->getTrace())->map(fn (array $err): array => [
 			'class' => $err['class'] ?? $err['file'] ?? '?',
 			'line' => $err['line'] ?? '?',
 			'function' => $err['function']])->all());

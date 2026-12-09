@@ -72,7 +72,7 @@ final class PanoramaDetector
 	 */
 	private static function isCropAbsent(array $crop): bool
 	{
-		return array_filter($crop, fn (int|false $value) => $value !== false) === [];
+		return array_filter($crop, fn (int|false $value): bool => $value !== false) === [];
 	}
 
 	/**

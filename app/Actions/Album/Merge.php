@@ -126,7 +126,7 @@ class Merge
 
 			// Insert the new links
 			DB::table(PA::PHOTO_ALBUM)
-				->insert(array_map(fn (string $id) => [
+				->insert(array_map(fn (string $id): array => [
 					'photo_id' => $id,
 					'album_id' => $target_id,
 					// An existing row keeps its values, else the carried ones (Q-129-35).

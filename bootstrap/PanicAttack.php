@@ -13,9 +13,9 @@
  */
 class PanicAttack
 {
-	private $title = '';
-	private $code = 0;
-	private $message = '';
+	private string $title = '';
+	private int $code = 0;
+	private string $message = '';
 
 	/**
 	 * Check if all the elements of the array are in a string.
@@ -25,7 +25,7 @@ class PanicAttack
 	 *
 	 * @return bool
 	 */
-	private function contains(string $haystack, array $needles)
+	private function contains(string $haystack, array $needles): bool
 	{
 		foreach ($needles as $needle) {
 			if (strpos($haystack, $needle) === false) {
@@ -41,7 +41,7 @@ class PanicAttack
 	 *
 	 * This function is an EXIT.
 	 */
-	private function displaySimpleError()
+	private function displaySimpleError(): never
 	{
 		$error_display = file_get_contents(__DIR__ . '/../simple_error_template.html');
 		$replacing = [
@@ -57,7 +57,7 @@ class PanicAttack
 	/**
 	 * Called from ../index.php.
 	 */
-	public function root()
+	public function root(): void
 	{
 		$this->title = 'ROOT';
 		$this->code = 403;
@@ -69,7 +69,7 @@ class PanicAttack
 	/**
 	 * Called from bootstrap/initialize.php if apache rewrite is not enabled.
 	 */
-	public function apacheRewrite()
+	public function apacheRewrite(): void
 	{
 		$this->title = 'mod_rewrite is not enabled';
 		$this->code = 503;
@@ -86,7 +86,7 @@ class PanicAttack
 	 | not exists. We check if the error message contains 'require' and
 	 | 'vendor/autoload', in such case we display a nice error.
 	 */
-	public function composerVendorNotFound()
+	public function composerVendorNotFound(): void
 	{
 		$this->title = 'vendor/autoload.php not found';
 		$this->code = 503;
@@ -100,7 +100,7 @@ class PanicAttack
 	 | Catch error on missing access rights.
 	 |--------------------------------------------------------------------------
 	 */
-	public function checkAccessRightsViews()
+	public function checkAccessRightsViews(): void
 	{
 		$this->title = 'Invalid access rights';
 		$this->code = 503;
@@ -114,7 +114,7 @@ class PanicAttack
 	 | Catch error on missing access rights.
 	 |--------------------------------------------------------------------------
 	 */
-	public function checkAccessRightsEnv()
+	public function checkAccessRightsEnv(): void
 	{
 		$this->title = 'Invalid access rights';
 		$this->code = 503;
@@ -130,7 +130,7 @@ class PanicAttack
 	 | When the ldap extension is not loaded, we display a nice error.
 	 | This is a sanity check to prevent the user from seeing a blank page with an error in the top left
 	*/
-	public function ldap() {
+	public function ldap(): void {
 		$this->title = 'Missing PHP Extension';
 		$this->code = 500;
 		$this->message = 'The PHP extension "ldap" is required but not loaded. Please install and enable it to run Lychee.';
@@ -141,7 +141,7 @@ class PanicAttack
 	/**
 	 *  dispatcher.
 	 */
-	public function handle(string $error_message)
+	public function handle(string $error_message): void
 	{
 		$handling = [
 			'composerVendorNotFound' => ['require', 'Failed opening required', 'vendor/autoload.php'],

@@ -146,7 +146,7 @@ final class Propagate
 			fn (?array $acc, AccessPermission $permission) => array_merge(
 				$acc ?? [],
 				$descendant_ids->map(
-					fn ($descendant_id) => [
+					fn ($descendant_id): array => [
 						APC::BASE_ALBUM_ID => $descendant_id,
 						APC::USER_ID => $permission->user_id,
 						APC::USER_GROUP_ID => $permission->user_group_id,

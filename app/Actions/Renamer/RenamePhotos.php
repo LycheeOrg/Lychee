@@ -48,7 +48,7 @@ class RenamePhotos
 
 				// FR-092-10: the bulk write bypasses Eloquent, so every renamed
 				// photo's `photo_album` keys are recomputed explicitly.
-				$photos->filter(fn (Photo $photo, int $index) => $values[$index]['title'] !== $photo->title)
+				$photos->filter(fn (Photo $photo, int $index): bool => $values[$index]['title'] !== $photo->title)
 					->each(fn (Photo $photo) => RecomputePhotoBucketsJob::dispatch($photo->id));
 			});
 	}

@@ -148,7 +148,7 @@ class OauthController extends Controller
 
 			$oauth_data[] = new OauthRegistrationData(
 				provider_type: $provider,
-				is_enabled: $credentials->search(fn (OauthCredential $c) => $c->provider === $provider) !== false,
+				is_enabled: $credentials->search(fn (OauthCredential $c): bool => $c->provider === $provider) !== false,
 				registration_route: $route,
 			);
 		}

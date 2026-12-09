@@ -130,7 +130,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 *
 	 * @return array<string,mixed> Default parameter values (empty strings/false)
 	 */
-	public function getDefaultParameters()
+	public function getDefaultParameters(): array
 	{
 		return [
 			'clientId' => '',
@@ -159,7 +159,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 *
 	 * @return $this Fluent interface for method chaining
 	 */
-	public function initialize(array $parameters = [])
+	public function initialize(array $parameters = []): static
 	{
 		if (!isset($parameters['clientId']) || !isset($parameters['secret'])) {
 			return $this;
@@ -207,7 +207,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 *
 	 * @return array{body: \PaypalServerSdkLib\Models\OrderRequest} PayPal order request structure
 	 */
-	public function getOrderDetails(Order $order)
+	public function getOrderDetails(Order $order): array
 	{
 		if ($this->client === null) {
 			throw new LycheeLogicException('PayPal client not initialized');

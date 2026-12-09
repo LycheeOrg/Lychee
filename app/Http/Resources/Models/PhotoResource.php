@@ -94,7 +94,7 @@ class PhotoResource extends Data
 		$this->live_photo_url = $should_downgrade_size_variants ? null : $photo->live_photo_url;
 		$this->original_checksum = $photo->original_checksum;
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade_size_variants);
-		$this->tags = $photo->tags->map(fn ($tag) => new PhotoTagResource($tag->id, $tag->name))->all();
+		$this->tags = $photo->tags->map(fn ($tag): PhotoTagResource => new PhotoTagResource($tag->id, $tag->name))->all();
 		$this->taken_at = $photo->taken_at?->toIso8601String();
 		$this->taken_at_orig_tz = $photo->taken_at_orig_tz;
 		$this->title = (request()->configs()->getValueAsBool('file_name_hidden') && Auth::guest()) ? '' : $photo->title;

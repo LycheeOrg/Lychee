@@ -160,7 +160,7 @@ final class PhotosToBeDeletedDTO
 
 		return [
 			'person_ids' => $faces
-				->filter(fn (object $face) => $face->person_id !== null && !DbBool::parse($face->is_dismissed))
+				->filter(fn (object $face): bool => $face->person_id !== null && !DbBool::parse($face->is_dismissed))
 				->pluck('person_id')
 				->unique()
 				->values()

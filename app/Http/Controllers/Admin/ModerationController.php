@@ -123,7 +123,7 @@ class ModerationController extends Controller
 			->with('user')
 			->orderBy('id', 'desc')
 			->get()
-			->map(function (PhotoModerationEvent $event) use ($photo) {
+			->map(function (PhotoModerationEvent $event) use ($photo): ModerationEventResource {
 				$event->setRelation('photo', $photo);
 
 				return new ModerationEventResource($event);

@@ -95,7 +95,7 @@ class StatisticsController extends Controller
 	{
 		$sizes = $space_data->keyBy(fn (AlbumSpace $space) => $space->id);
 
-		return $count_data->map(fn (AlbumPhotoCount $count) => new Album($count, $sizes->get($count->id)->size ?? 0));
+		return $count_data->map(fn (AlbumPhotoCount $count): Album => new Album($count, $sizes->get($count->id)->size ?? 0));
 	}
 
 	/**

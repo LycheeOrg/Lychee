@@ -72,10 +72,8 @@ final class EnumRequireSupportRule implements ValidationRule
 	 * Determine if the given case is a valid case based on the only / except values.
 	 *
 	 * @param mixed $value
-	 *
-	 * @return bool
 	 */
-	private function isDesirable($value)
+	private function isDesirable($value): bool
 	{
 		return in_array(needle: $value, haystack: $this->expected, strict: true);
 	}

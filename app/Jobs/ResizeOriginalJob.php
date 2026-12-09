@@ -160,7 +160,7 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 		try {
 			$this->photo->load('size_variants');
 			$this->photo->size_variants->toCollection()
-				->filter(fn (?SizeVariant $v) => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER && ($v->storage_disk ?? StorageDiskType::LOCAL) === StorageDiskType::LOCAL)
+				->filter(fn (?SizeVariant $v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER && ($v->storage_disk ?? StorageDiskType::LOCAL) === StorageDiskType::LOCAL)
 				->each(fn (SizeVariant $v) => UploadSizeVariantToS3Job::dispatch($v, $this->photo->owner_id));
 		} catch (\Throwable $e) {
 			// The variants stay local; `lychee:s3_migrate` moves them later.

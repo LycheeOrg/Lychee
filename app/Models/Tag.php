@@ -103,7 +103,7 @@ class Tag extends Model
 		// Trim whitespace from each tag
 		$tags = array_map(fn ($tag) => trim($tag), $tags);
 		// Filter out empty tags
-		$tags = array_filter($tags, fn ($tag) => $tag !== '');
+		$tags = array_filter($tags, fn ($tag): bool => $tag !== '');
 
 		// Fetch existing tags
 		$existing_tags = self::whereIn('name', $tags)->get();
@@ -115,11 +115,11 @@ class Tag extends Model
 		$normalized_tags = array_map(fn ($t) => strtolower($t), $normalized_tags);
 
 		// we cannot use array_diff here because of the insensitivity case.
-		$missing_tags = array_filter($tags, fn ($t) => !in_array(strtolower($t), $normalized_tags, true));
+		$missing_tags = array_filter($tags, fn ($t): bool => !in_array(strtolower($t), $normalized_tags, true));
 
 		if (count($missing_tags) > 0) {
 			// Create missing tags
-			self::insertOrIgnore(array_map(fn ($name) => ['name' => $name], $missing_tags));
+			self::insertOrIgnore(array_map(fn ($name): array => ['name' => $name], $missing_tags));
 			$existing_tags = $existing_tags->merge(self::whereIn('name', $missing_tags)->get());
 		}
 
