@@ -25,7 +25,7 @@ class PanicAttack
 	 *
 	 * @return bool
 	 */
-	private function contains(string $haystack, array $needles)
+	private function contains(string $haystack, array $needles): bool
 	{
 		foreach ($needles as $needle) {
 			if (strpos($haystack, $needle) === false) {
