@@ -38,6 +38,17 @@ describe("PhotoCullBadge", () => {
 		expect(badge(CullStatus.REJECTED)).toBe("lucide:x");
 	});
 
+	it("is the icon in a circle at half opacity, top left (owner 2026-12-09)", () => {
+		usePhotoStore().photo = { id: "p1", cull_status: CullStatus.PICKED } as unknown as App.Http.Resources.Models.PhotoResource;
+		const wrapper = mount(PhotoCullBadge, {
+			global: { mocks: { $t: (key: string) => key }, stubs: { UIcon: iconStub, Icon: iconStub } },
+		});
+		const classes = wrapper.find('[role="img"]').classes();
+
+		expect(classes).toEqual(expect.arrayContaining(["rounded-full", "opacity-50", "top-4", "ltr:left-4", "bg-green-600"]));
+		expect(classes).not.toContain("rounded-t-none");
+	});
+
 	it("shows nothing on an unflagged photo or for a viewer without the values", () => {
 		expect(badge(CullStatus.UNFLAGGED)).toBeUndefined();
 		expect(badge(null)).toBeUndefined();

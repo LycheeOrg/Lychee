@@ -656,6 +656,7 @@ Every PHP task also runs: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.ph
 
 - [x] T-129-125 – Cull badge (UI-129-12).  
   _Intent:_ `PhotoCullBadge.vue` in `photoModule`, mounted by `PhotoPanel.vue`.  
+  _Follow-up (owner 2026-12-09):_ a circle (`size-10 rounded-full`) at `opacity-50`, `top-4 ltr:left-4`, instead of the hanging tab; `PhotoCullBadge.test.ts` pins it (red first).  
   _Verification commands:_  
   - `vp test culling useRating PhotoCullBadge KeybindingsHelp PhotoPanel PhotoRatingOverlay`, `vp check --fix <changed files>`, `vp run typecheck`
   _Notes:_ I39 verification: the six files 76/76; `vp check --fix` on ten files, `vp run typecheck` clean (v7 callers of `useRating` ignore the new return value). `0` (clear rating) advances too, as `u` does for the cull status. Writers resolve false on a refusal after the global handler has shown it. Not looked at in a browser.

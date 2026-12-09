@@ -1,8 +1,8 @@
 <template>
-	<!-- Feature 129, Q-129-44 B, UI-129-12: the open photo's pick or reject, where thumbnails carry theirs. -->
+	<!-- Feature 129, Q-129-44 B, UI-129-12: the open photo's pick or reject, top left, a half-transparent circle. -->
 	<span
 		v-if="badge !== undefined"
-		class="absolute top-0 ltr:left-6 rtl:right-6 z-20 pointer-events-none px-3 pt-3 pb-2 rounded-md rounded-t-none border border-t-0 border-white text-white shadow-md"
+		class="absolute top-4 ltr:left-4 rtl:right-4 z-20 pointer-events-none flex items-center justify-center size-10 rounded-full text-white opacity-50"
 		:class="badge.class"
 		:title="$t(badge.label)"
 		:aria-label="$t(badge.label)"
