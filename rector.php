@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
-use Rector\Php80\Rector\Switch_\SwitchToMatchRector;
 use Scripts\Rector\VariableCasingRector;
 
 $rectorConfig = RectorConfig::configure()
@@ -33,7 +33,7 @@ $rectorConfig->withRules([
     __DIR__ . '/app/Metadata/Laminas/Unicode.php',
     // may be done in another PR
     ClassPropertyAssignToConstructorPromotionRector::class,
-    SwitchToMatchRector::class,
+    ChangeSwitchToMatchRector::class,
 
     // Ignore all the test directory for now...
     __DIR__ . '/tests/*',
