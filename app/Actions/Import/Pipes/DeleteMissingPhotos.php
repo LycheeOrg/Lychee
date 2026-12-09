@@ -106,7 +106,7 @@ class DeleteMissingPhotos implements ImportPipe
 	{
 		// Get all photo filenames in the directory
 		$existing_filenames = array_map(fn ($path): string => basename($path), $node->images);
-		$existing_filenames_no_ext = array_map(fn ($path): string|array => pathinfo($path, PATHINFO_FILENAME), $node->images);
+		$existing_filenames_no_ext = array_map(fn ($path): string => pathinfo($path, PATHINFO_FILENAME), $node->images);
 		$existing_files = array_merge($existing_filenames, $existing_filenames_no_ext);
 
 		if ($this->state->import_mode->shall_rename_photo_title) {
