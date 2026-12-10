@@ -21,8 +21,8 @@ class MapViewportTest extends AbstractTestCase
 	public function testCellSizeForZoomMatchesPinnedFormula(): void
 	{
 		// Q-067-13 (amended): a 1/64th-tile at `$zoom`, i.e. one tile at `$zoom + 6`.
-		self::assertSame(5.625, MapViewport::cellSizeForZoom(0));
-		self::assertSame(2.8125, MapViewport::cellSizeForZoom(1));
+		self::assertEqualsWithDelta(5.625, MapViewport::cellSizeForZoom(0), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(2.8125, MapViewport::cellSizeForZoom(1), PHP_FLOAT_EPSILON);
 		self::assertEqualsWithDelta(0.0054931640625, MapViewport::cellSizeForZoom(10), 1e-9);
 	}
 
