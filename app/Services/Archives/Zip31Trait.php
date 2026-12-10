@@ -20,8 +20,6 @@ use ZipStream\ZipStream;
 trait Zip31Trait
 {
 	/**
-	 * @return ZipStream
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	protected function createZip(): ZipStream

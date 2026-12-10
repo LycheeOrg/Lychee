@@ -17,9 +17,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript()]
 class PhotoSortingCriterion extends SortingCriterion
 {
-	/**
-	 * @return self
-	 */
 	public static function createDefault(): self
 	{
 		$config_manager = app(ConfigManager::class);

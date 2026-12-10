@@ -22,8 +22,6 @@ class PanicAttack
 	 *
 	 * @param string $haystack string to check against
 	 * @param array  $needles  array of needles to check
-	 *
-	 * @return bool
 	 */
 	private function contains(string $haystack, array $needles): bool
 	{

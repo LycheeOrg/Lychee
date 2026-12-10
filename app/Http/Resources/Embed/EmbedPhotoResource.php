@@ -65,8 +65,6 @@ class EmbedPhotoResource extends Data
 	 *
 	 * @param Photo $photo            The photo model
 	 * @param bool  $should_downgrade Whether to downgrade image quality for size variants
-	 *
-	 * @return self
 	 */
 	public static function fromModel(Photo $photo, bool $should_downgrade): self
 	{

@@ -142,8 +142,6 @@ class BacktraceRecord
 	 *
 	 * Note that the fourth option `bar::<unknown>` is impossible, because
 	 * no code can exist inside a class, but outside a method.
-	 *
-	 * @return string
 	 */
 	public function getMethodBeautified(): string
 	{

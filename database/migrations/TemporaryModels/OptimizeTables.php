@@ -62,7 +62,6 @@ class OptimizeTables
 	/**
 	 * A helper function that allows to drop an index if exists.
 	 *
-	 * @param Blueprint       $table
 	 * @param string|string[] $indexName
 	 */
 	public function dropIndexIfExists(Blueprint $table, string|array $indexName): void
@@ -76,9 +75,6 @@ class OptimizeTables
 
 	/**
 	 * A helper function that allows to drop an unique constraint if exists.
-	 *
-	 * @param Blueprint $table
-	 * @param string    $indexName
 	 */
 	public function dropUniqueIfExists(Blueprint $table, string $indexName): void
 	{
@@ -90,9 +86,6 @@ class OptimizeTables
 
 	/**
 	 * A helper function that allows to drop an foreign key if exists.
-	 *
-	 * @param Blueprint $table
-	 * @param string    $indexName
 	 */
 	public function dropForeignIfExists(Blueprint $table, string $indexName): void
 	{

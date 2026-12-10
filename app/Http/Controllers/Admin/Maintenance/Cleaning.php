@@ -58,8 +58,6 @@ class Cleaning extends Controller
 	/**
 	 * Check whether there are files to be removed.
 	 * If not, we will not display the module to reduce complexity.
-	 *
-	 * @return CleaningState
 	 */
 	public function check(CleaningRequest $request): CleaningState
 	{

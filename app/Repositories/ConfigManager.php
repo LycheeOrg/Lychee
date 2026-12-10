@@ -26,10 +26,6 @@ class ConfigManager
 
 	/**
 	 * Validate if a key exists in the configuration.
-	 *
-	 * @param string $key
-	 *
-	 * @return bool
 	 */
 	public function hasKey(string $key): bool
 	{
@@ -42,10 +38,6 @@ class ConfigManager
 
 	/**
 	 * Fetch a configuration value by key.
-	 *
-	 * @param string $key
-	 *
-	 * @return int|bool|string|null
 	 */
 	public function getValue(string $key): int|bool|string|null
 	{
@@ -71,10 +63,6 @@ class ConfigManager
 	/**
 	 * Get string configuration value.
 	 *
-	 * @param string $key
-	 *
-	 * @return string
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function getValueAsString(string $key): string
@@ -84,10 +72,6 @@ class ConfigManager
 
 	/**
 	 * Get int configuration value.
-	 *
-	 * @param string $key
-	 *
-	 * @return int
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -99,10 +83,6 @@ class ConfigManager
 	/**
 	 * Get bool configuration value.
 	 *
-	 * @param string $key
-	 *
-	 * @return bool
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function getValueAsBool(string $key): bool
@@ -112,10 +92,6 @@ class ConfigManager
 
 	/**
 	 * Get a human-readable file size configuration value (e.g. "512MB") as bytes.
-	 *
-	 * @param string $key
-	 *
-	 * @return int
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
@@ -127,7 +103,6 @@ class ConfigManager
 	/**
 	 * @template T of \BackedEnum
 	 *
-	 * @param string          $key
 	 * @param class-string<T> $type
 	 *
 	 * @return T|null

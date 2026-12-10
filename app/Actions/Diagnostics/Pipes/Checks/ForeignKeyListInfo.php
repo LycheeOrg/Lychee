@@ -39,8 +39,6 @@ class ForeignKeyListInfo implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function sqlite(array &$data): void
 	{
@@ -56,8 +54,6 @@ class ForeignKeyListInfo implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function mysql(array &$data): void
 	{
@@ -79,8 +75,6 @@ order by fks.constraint_schema, fks.table_name;
 
 	/**
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	private function pgsql(array &$data): void
 	{

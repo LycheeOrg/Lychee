@@ -63,10 +63,6 @@ class HasAlbumThumb extends Relation
 
 	/**
 	 * Determine the cover type to use for the album.
-	 *
-	 * @param Album $album
-	 *
-	 * @return string
 	 */
 	protected function getCoverTypeForAlbum(Album $album): string
 	{
@@ -93,10 +89,6 @@ class HasAlbumThumb extends Relation
 	 * 1. Explicit cover_id (if set)
 	 * 2. auto_cover_id_max_privilege (if admin or owns album/ancestor)
 	 * 3. auto_cover_id_least_privilege (public view)
-	 *
-	 * @param Album $album
-	 *
-	 * @return string|null
 	 */
 	protected function selectCoverIdForAlbum(Album $album): ?string
 	{

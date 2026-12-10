@@ -137,8 +137,6 @@ class PlacePhoto extends AbstractStandalonePipe
 	/**
 	 * When rotating, we backup the original file to prevent data loss.
 	 *
-	 * @param StandaloneDTO $state
-	 *
 	 * @return void
 	 */
 	private function backupOriginal(StandaloneDTO $state)

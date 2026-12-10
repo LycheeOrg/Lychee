@@ -126,8 +126,6 @@ function new_version(array $current_version, string $kind): array
  * encode $version into a string of 6 digits.
  *
  * @param array<int,int> $version
- *
- * @return string
  */
 function str_version(array $version): string
 {

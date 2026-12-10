@@ -96,8 +96,6 @@ class WebAuthnLoginController extends Controller
 	 * Validate whether the WebAuthn is enabled in the configuration.
 	 * If not throw an exception with status code 403 (Forbidden).
 	 *
-	 * @return void
-	 *
 	 * @throws WebAuthnDisabledExecption
 	 */
 	private function checkEnabled(): void

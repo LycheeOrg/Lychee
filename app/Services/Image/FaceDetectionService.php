@@ -27,8 +27,6 @@ class FaceDetectionService
 	 * Count photos that need face scanning (null or failed status).
 	 *
 	 * @param string|null $album_id optional album to scope the query to
-	 *
-	 * @return int
 	 */
 	public function countUnscanedPhotos(?string $album_id = null): int
 	{

@@ -33,10 +33,6 @@ class PixelSizeManagementController extends Controller
 
 	/**
 	 * Create a new pixel size in the global catalogue.
-	 *
-	 * @param CreatePixelSizeRequest $request
-	 *
-	 * @return PixelSizeResource
 	 */
 	public function store(CreatePixelSizeRequest $request): PixelSizeResource
 	{
@@ -52,10 +48,6 @@ class PixelSizeManagementController extends Controller
 
 	/**
 	 * Update a pixel size in the global catalogue.
-	 *
-	 * @param UpdatePixelSizeRequest $request
-	 *
-	 * @return PixelSizeResource
 	 */
 	public function update(UpdatePixelSizeRequest $request): PixelSizeResource
 	{
@@ -72,10 +64,6 @@ class PixelSizeManagementController extends Controller
 	/**
 	 * Delete a pixel size from the global catalogue.
 	 * Blocked when any purchasable_pixel_sizes assignments still reference this size.
-	 *
-	 * @param DeletePixelSizeRequest $request
-	 *
-	 * @return void
 	 */
 	public function destroy(DeletePixelSizeRequest $request): void
 	{

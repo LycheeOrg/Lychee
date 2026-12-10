@@ -22,8 +22,6 @@ abstract class BasePipe
 	 * @param string                        $path called by the query
 	 * @param \Closure(string $path): never $next
 	 *
-	 * @return never
-	 *
 	 * @throws HttpHoneyPotException
 	 * @throws NotFoundHttpException
 	 */
@@ -39,8 +37,6 @@ abstract class BasePipe
 	 *
 	 * @param string $path called
 	 *
-	 * @return never
-	 *
 	 * @throws NotFoundHttpException
 	 */
 	final protected function throwNotFound(string $path): never
@@ -54,8 +50,6 @@ abstract class BasePipe
 	 * By having a proper exception we are also able to decrease the severity to NOTICE.
 	 *
 	 * @param string $path called
-	 *
-	 * @return never
 	 *
 	 * @throws HttpHoneyPotException
 	 */

@@ -142,13 +142,6 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 
 	/**
 	 * Write the size variant data.
-	 *
-	 * @param SizeVariant|null     $variant
-	 * @param MetadataWritePayload $payload
-	 * @param string               $exiftool_path
-	 * @param bool                 $update_checksum
-	 *
-	 * @return bool
 	 */
 	private function writeSizeVariant(?SizeVariant $variant, MetadataWritePayload $payload, string $exiftool_path, bool $update_checksum): bool
 	{
@@ -188,8 +181,6 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 
 	/**
 	 * Payload from the Photo data.
-	 *
-	 * @return MetadataWritePayload
 	 */
 	private function buildPayload(): MetadataWritePayload
 	{

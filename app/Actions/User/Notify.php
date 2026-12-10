@@ -31,10 +31,6 @@ class Notify
 	/**
 	 * Notify users that a new photo has been uploaded.
 	 *
-	 * @param Photo $photo
-	 *
-	 * @return void
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function do(Photo $photo): void
@@ -50,8 +46,6 @@ class Notify
 	 * The recipients are looked up once for all photos.
 	 *
 	 * @param Collection<int,Photo> $photos
-	 *
-	 * @return void
 	 *
 	 * @throws ConfigurationKeyMissingException
 	 */

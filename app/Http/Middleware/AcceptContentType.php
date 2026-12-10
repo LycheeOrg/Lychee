@@ -42,8 +42,6 @@ class AcceptContentType
 	 * @param string   $content_type the content type which must be acceptable by the client;
 	 *                               either {@link self::JSON}, {@link self::HTML}, or {@link self::ANY}
 	 *
-	 * @return mixed
-	 *
 	 * @throws UnexpectedContentType
 	 * @throws LycheeInvalidArgumentException
 	 */
@@ -83,8 +81,6 @@ class AcceptContentType
 	 * Determine if the request has a URI that should pass through CSRF verification.
 	 *
 	 * @param \Illuminate\Http\Request $request
-	 *
-	 * @return bool
 	 */
 	protected function inExceptArray($request): bool
 	{

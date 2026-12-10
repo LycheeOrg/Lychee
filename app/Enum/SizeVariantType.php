@@ -27,8 +27,6 @@ enum SizeVariantType: int
 
 	/**
 	 * Given a sizeVariantType return the associated name.
-	 *
-	 * @return string
 	 */
 	public function name(): string
 	{
@@ -47,8 +45,6 @@ enum SizeVariantType: int
 
 	/**
 	 * Given a sizeVariantType return the localized name.
-	 *
-	 * @return string
 	 */
 	public function localization(): string
 	{

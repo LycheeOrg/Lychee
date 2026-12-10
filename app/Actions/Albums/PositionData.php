@@ -28,8 +28,6 @@ class PositionData
 	/**
 	 * Given a list of albums, generate an array to be returned.
 	 *
-	 * @return PositionDataResource
-	 *
 	 * @throws InternalLycheeException
 	 */
 	public function do(): PositionDataResource

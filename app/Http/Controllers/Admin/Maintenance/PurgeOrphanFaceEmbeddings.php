@@ -30,8 +30,6 @@ class PurgeOrphanFaceEmbeddings extends Controller
 	 *
 	 * Returns the number of embeddings potentially orphaned in the AI Vision
 	 * service (0 if AI Vision does not hold more embeddings than Lychee).
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

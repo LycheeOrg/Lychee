@@ -14,9 +14,6 @@ trait HasVisitorIdTrait
 {
 	protected ?string $visitor_id = null;
 
-	/**
-	 * @return string
-	 */
 	public function visitorId(): string
 	{
 		if ($this->visitor_id === null) {

@@ -25,8 +25,6 @@ class MapController extends Controller
 
 	/**
 	 * Return the configuration data for the Map.
-	 *
-	 * @return MapProviderData
 	 */
 	public function getProvider(): MapProviderData
 	{
@@ -35,10 +33,6 @@ class MapController extends Controller
 
 	/**
 	 * Return the Map data for an album or root.
-	 *
-	 * @param MapDataRequest $request
-	 *
-	 * @return PositionDataResource
 	 */
 	public function getData(MapDataRequest $request): PositionDataResource
 	{

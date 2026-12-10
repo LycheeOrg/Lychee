@@ -23,11 +23,6 @@ class FixStatusCode
 	/**
 	 * Handle an incoming request.
 	 *
-	 * @param Request  $request
-	 * @param \Closure $next
-	 *
-	 * @return Response
-	 *
 	 * @throws \InvalidArgumentException
 	 */
 	public function handle(Request $request, \Closure $next): Response

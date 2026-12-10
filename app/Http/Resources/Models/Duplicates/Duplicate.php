@@ -28,8 +28,6 @@ class Duplicate extends Data
 
 	/**
 	 * @param object{album_id:string,album_title:string,photo_id:string,photo_title:string,checksum:string,short_path:string|null,storage_disk:string|null} $model
-	 *
-	 * @return Duplicate
 	 */
 	public static function fromModel(object $model): Duplicate
 	{

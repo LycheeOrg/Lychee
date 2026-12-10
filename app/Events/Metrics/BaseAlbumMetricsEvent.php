@@ -16,8 +16,6 @@ abstract class BaseAlbumMetricsEvent extends BaseMetricsEvent
 	/**
 	 * Return the type of key : photo_id or album_id.
 	 *
-	 * @return string
-	 *
 	 * @codeCoverageIgnore, abstract method can't be covered
 	 */
 	final public function key(): string

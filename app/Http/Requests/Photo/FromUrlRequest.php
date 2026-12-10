@@ -40,8 +40,6 @@ class FromUrlRequest extends BaseApiRequest implements HasAlbum
 
 	/**
 	 * Prepare the data for validation.
-	 *
-	 * @return void
 	 */
 	protected function prepareForValidation(): void
 	{

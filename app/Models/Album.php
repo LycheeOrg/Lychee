@@ -530,8 +530,6 @@ class Album extends BaseAlbum implements Node
 
 	/**
 	 * Return the title color for the current album palette.
-	 *
-	 * @return string
 	 */
 	private function getPaletteColor(): string
 	{

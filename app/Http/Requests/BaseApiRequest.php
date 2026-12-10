@@ -75,8 +75,6 @@ abstract class BaseApiRequest extends FormRequest
 	 * then validate the request
 	 * (see {@link \Illuminate\Validation\ValidatesWhenResolvedTrait::validateResolved()}).
 	 *
-	 * @return void
-	 *
 	 * @throws BindingResolutionException
 	 * @throws ValidationException
 	 * @throws UnauthorizedException
@@ -123,8 +121,6 @@ abstract class BaseApiRequest extends FormRequest
 	 * Always throws either {@link UnauthorizedException} or
 	 * {@link UnauthenticatedException}.
 	 *
-	 * @return void
-	 *
 	 * @throws UnauthorizedException
 	 * @throws UnauthenticatedException
 	 */
@@ -138,10 +134,6 @@ abstract class BaseApiRequest extends FormRequest
 	 *
 	 * Opposed to trivial type-casting the conversion also correctly recognizes
 	 * the inputs `0`, `1`, `'0'`, `'1'`, `'true'` and `'false'`.
-	 *
-	 * @param mixed $value
-	 *
-	 * @return bool
 	 */
 	protected static function toBoolean(mixed $value): bool
 	{
@@ -150,8 +142,6 @@ abstract class BaseApiRequest extends FormRequest
 
 	/**
 	 * Determines if the user is authorized to make this request.
-	 *
-	 * @return bool
 	 *
 	 * @throws LycheeException
 	 */
@@ -169,8 +159,6 @@ abstract class BaseApiRequest extends FormRequest
 	 *
 	 * @param array<string,mixed>        $values
 	 * @param array<string,UploadedFile> $files
-	 *
-	 * @return void
 	 *
 	 * @throws ModelNotFoundException
 	 * @throws InvalidSmartIdException

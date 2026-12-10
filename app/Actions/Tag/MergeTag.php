@@ -58,12 +58,6 @@ class MergeTag
 	/**
 	 * Given a source tag and a destination tag, this method will transfer all photos
 	 * from the source tag to the destination tag.
-	 *
-	 * @param Tag  $source
-	 * @param Tag  $into
-	 * @param User $user
-	 *
-	 * @return void
 	 */
 	private function handlePhotos(Tag $source, Tag $into, User $user): void
 	{

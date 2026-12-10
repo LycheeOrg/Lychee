@@ -29,8 +29,6 @@ enum ColumnSortingPhotoType: string
 
 	/**
 	 * Convert into Column Sorting type.
-	 *
-	 * @return ColumnSortingType
 	 */
 	public function toColumnSortingType(): ColumnSortingType
 	{

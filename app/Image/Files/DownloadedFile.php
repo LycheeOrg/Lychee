@@ -92,10 +92,6 @@ final class DownloadedFile extends TemporaryLocalFile
 	 * The request goes to the IP address that passed validation, not to a fresh
 	 * lookup of the host by the system resolver.
 	 *
-	 * @param UrlValidatedDTO $url
-	 *
-	 * @return void
-	 *
 	 * @throws MediaFileOperationException
 	 * @throws MediaFileUnsupportedException
 	 */
@@ -228,9 +224,8 @@ final class DownloadedFile extends TemporaryLocalFile
 	/**
 	 * Fetch a single URL with curl, pinned to its validated address, without following redirects.
 	 *
-	 * @param UrlValidatedDTO $url
-	 * @param resource        $temp     receives the response body, replacing any earlier content
-	 * @param int             $max_size maximum number of bytes to download
+	 * @param resource $temp     receives the response body, replacing any earlier content
+	 * @param int      $max_size maximum number of bytes to download
 	 *
 	 * @return array{0:string|null,1:string|null} the redirect target, if the response is a redirect, and the server-side MIME type
 	 *

@@ -82,8 +82,6 @@ class FulfillOrders extends Controller
 	 * Verify results by checking count before and after with check() method.
 	 *
 	 * @param MaintenanceRequest $request Authenticated maintenance request (admin only)
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{

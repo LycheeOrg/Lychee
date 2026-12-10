@@ -32,8 +32,6 @@ class DeleteTag
 
 	/**
 	 * @param int[] $tag_ids
-	 *
-	 * @return void
 	 */
 	public function do(array $tag_ids): void
 	{

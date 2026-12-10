@@ -40,9 +40,6 @@ class SharingController extends Controller
 	/**
 	 * Create a new Sharing link between a user and an album.
 	 *
-	 * @param AddSharingRequest $request
-	 * @param Share             $share
-	 *
 	 * @return array<string|int,AccessPermissionResource>
 	 */
 	public function create(AddSharingRequest $request, Share $share): array
@@ -89,10 +86,6 @@ class SharingController extends Controller
 
 	/**
 	 * Edit sharing permissions.
-	 *
-	 * @param EditSharingRequest $request
-	 *
-	 * @return AccessPermissionResource
 	 */
 	public function edit(EditSharingRequest $request): AccessPermissionResource
 	{
@@ -116,8 +109,6 @@ class SharingController extends Controller
 	/**
 	 * List sharing permissions.
 	 *
-	 * @param ListSharingRequest $request
-	 *
 	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
 	 */
 	public function list(ListSharingRequest $request): Collection
@@ -132,8 +123,6 @@ class SharingController extends Controller
 
 	/**
 	 * List all sharing permissions.
-	 *
-	 * @param ListAllSharingRequest $request
 	 *
 	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
 	 */
@@ -178,10 +167,6 @@ class SharingController extends Controller
 
 	/**
 	 * Delete sharing permissions.
-	 *
-	 * @param DeleteSharingRequest $request
-	 *
-	 * @return void
 	 */
 	public function delete(DeleteSharingRequest $request, PurgeAlbumUserThumbs $purge_thumbs): void
 	{
@@ -196,10 +181,6 @@ class SharingController extends Controller
 
 	/**
 	 * Propagate sharing permissions.
-	 *
-	 * @param PropagateSharingRequest $request
-	 *
-	 * @return void
 	 */
 	public function propagate(PropagateSharingRequest $request, Propagate $propagate): void
 	{

@@ -24,8 +24,6 @@ interface ImageHandlerInterface
 	 *
 	 * @param MediaFile $file the file to read from
 	 *
-	 * @return void
-	 *
 	 * @throws MediaFileUnsupportedException
 	 * @throws MediaFileOperationException
 	 * @throws ImageProcessingException
@@ -59,8 +57,6 @@ interface ImageHandlerInterface
 	 * closes all streams.
 	 * Any work which has not been saved by a prior call to
 	 * {@link ImageHandlerInterface::save()} will be lost.
-	 *
-	 * @return void
 	 */
 	public function reset(): void;
 
@@ -108,8 +104,6 @@ interface ImageHandlerInterface
 
 	/**
 	 * Rotates the imaged based on the given angle.
-	 *
-	 * @param int $angle
 	 *
 	 * @return ImageDimension the resulting dimension
 	 *

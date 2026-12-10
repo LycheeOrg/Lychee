@@ -75,8 +75,6 @@ class OrderCompletedListener
 	 * - Skips items that are already processed (have content_url or size_variant_id)
 	 *
 	 * @param OrderCompleted $event Event containing the order ID to process
-	 *
-	 * @return void
 	 */
 	public function handle(OrderCompleted $event): void
 	{
@@ -147,8 +145,6 @@ class OrderCompletedListener
 	 * - Does not fail the entire order if one item cannot be fulfilled
 	 *
 	 * @param Order $order The order to fulfill (must have items relationship loaded)
-	 *
-	 * @return void
 	 */
 	public function fullfillOrder(Order $order): void
 	{

@@ -144,8 +144,6 @@ class SessionOrTokenGuard extends SessionGuard
 	 * This method is the main "working horse" and behaves as described in
 	 * the class comment.
 	 *
-	 * @return ?Authenticatable
-	 *
 	 * @throws BadRequestHeaderException
 	 * @throws \RuntimeException
 	 */
@@ -219,8 +217,6 @@ class SessionOrTokenGuard extends SessionGuard
 	 * {@link SessionOrTokenGuard::$loggedOut} and
 	 * {@link SessionOrTokenGuard::$user} are always consistent.
 	 *
-	 * @return int|string|null
-	 *
 	 * @throws BadRequestHeaderException
 	 * @throws \RuntimeException
 	 */
@@ -263,10 +259,7 @@ class SessionOrTokenGuard extends SessionGuard
 	 * If the method succeeds, {@link SessionOrTokenGuard::$authState} equals
 	 * {@link SessionOrTokenGuard::AUTH_STATE_STATEFUL} afterwards.
 	 *
-	 * @param AuthenticatableContract $user
-	 * @param bool                    $remember
-	 *
-	 * @return void
+	 * @param bool $remember
 	 *
 	 * @throws BadRequestHeaderException
 	 * @throws \RuntimeException
@@ -284,8 +277,6 @@ class SessionOrTokenGuard extends SessionGuard
 	 * {@link SessionOrTokenGuard::AUTH_STATE_STATELESS} or
 	 * {@link SessionOrTokenGuard::AUTH_STATE_UNAUTHENTICATED} afterwards,
 	 * depending on whether a token is given in the request or not.
-	 *
-	 * @return void
 	 *
 	 * @throws BadRequestHeaderException
 	 * @throws \RuntimeException

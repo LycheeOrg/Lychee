@@ -49,8 +49,6 @@ class LiveMetrics extends Model
 	use ThrowsConsistentExceptions;
 
 	/**
-	 * @param $query
-	 *
 	 * @return LiveMetricsBuilder<LiveMetrics>
 	 */
 	public function newEloquentBuilder($query): LiveMetricsBuilder

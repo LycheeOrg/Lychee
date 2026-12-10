@@ -99,10 +99,6 @@ class FlowItemResource extends Data
 	/**
 	 * Set the photo resources for the album.
 	 * This also validates a possible case where an album is present without photos to be displayed in the flow.
-	 *
-	 * @param Album $album
-	 *
-	 * @return void
 	 */
 	private function setPhotos(Album $album): void
 	{

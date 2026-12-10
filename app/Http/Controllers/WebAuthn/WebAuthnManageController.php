@@ -24,8 +24,6 @@ class WebAuthnManageController extends Controller
 	/**
 	 * List all the WebAuthn users credentials.
 	 *
-	 * @param ListCredentialsRequest $request
-	 *
 	 * @return Collection<string|int, WebAuthnResource>
 	 *
 	 * @throws UnauthenticatedException
@@ -55,10 +53,6 @@ class WebAuthnManageController extends Controller
 
 	/**
 	 * Edit credential.
-	 *
-	 * @param EditCredentialRequest $request
-	 *
-	 * @return void
 	 */
 	public function edit(EditCredentialRequest $request): void
 	{

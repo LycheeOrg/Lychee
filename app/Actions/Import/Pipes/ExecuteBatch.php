@@ -22,10 +22,7 @@ class ExecuteBatch implements ImportPipe
 	/**
 	 * Import photos from the import state.
 	 *
-	 * @param ImportDTO                             $state
 	 * @param \Closure(ImportDTO $state): ImportDTO $next
-	 *
-	 * @return ImportDTO
 	 */
 	public function handle(ImportDTO $state, \Closure $next): ImportDTO
 	{

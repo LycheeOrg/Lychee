@@ -72,8 +72,6 @@ class Takedate extends Command
 	 * Outputs an warning.
 	 *
 	 * @param string $msg the message
-	 *
-	 * @return void
 	 */
 	private function printWarning(Photo $photo, string $msg): void
 	{
@@ -90,8 +88,6 @@ class Takedate extends Command
 	 * Outputs an informational message.
 	 *
 	 * @param string $msg the message
-	 *
-	 * @return void
 	 */
 	private function printInfo(Photo $photo, string $msg): void
 	{
@@ -110,8 +106,6 @@ class Takedate extends Command
 	 * @param string          $string
 	 * @param string|null     $style
 	 * @param int|string|null $verbosity
-	 *
-	 * @return void
 	 */
 	public function line($string, $style = null, $verbosity = null): void
 	{
@@ -140,8 +134,6 @@ class Takedate extends Command
 
 	/**
 	 * Execute the console command.
-	 *
-	 * @return int
 	 *
 	 * @throws ExternalLycheeException
 	 */

@@ -70,10 +70,6 @@ trait ResolvesLocalImagePathTrait
 	/**
 	 * Validate the path.
 	 *
-	 * @param string|null $path
-	 *
-	 * @return void
-	 *
 	 * @throws WrongPathException
 	 */
 	private function prevalidation_path(?string $path): void

@@ -32,10 +32,6 @@ class WatermarkGroupedWithRandomSuffixNamingStrategy extends SizeVariantGroupedW
 
 	/**
 	 * Get the middle path from the size variant.
-	 *
-	 * @param SizeVariant $size_variant
-	 *
-	 * @return void
 	 */
 	public function setFromSizeVariant(SizeVariant $size_variant): void
 	{

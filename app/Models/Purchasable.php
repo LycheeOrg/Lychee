@@ -156,8 +156,6 @@ class Purchasable extends Model
 
 	/**
 	 * Check if this is an album-level purchasable.
-	 *
-	 * @return bool
 	 */
 	public function isAlbumLevel(): bool
 	{

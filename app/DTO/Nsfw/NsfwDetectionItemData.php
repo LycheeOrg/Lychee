@@ -26,8 +26,6 @@ class NsfwDetectionItemData extends Data
 
 	/**
 	 * Generate a unique key for a detection item based on its label and bounding box.
-	 *
-	 * @return string
 	 */
 	public function detectionKey(): string
 	{

@@ -39,8 +39,6 @@ class ExifLens extends Command
 	/**
 	 * Execute the console command.
 	 *
-	 * @return int
-	 *
 	 * @throws ExternalLycheeException
 	 */
 	public function handle(): int

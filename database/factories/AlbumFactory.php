@@ -50,8 +50,6 @@ class AlbumFactory extends Factory
 
 	/**
 	 * Defines the parent of the create album.
-	 *
-	 * @param Album $parent
 	 */
 	public function children_of(Album $parent): static
 	{
@@ -66,8 +64,6 @@ class AlbumFactory extends Factory
 
 	/**
 	 * Make the album root.
-	 *
-	 * @return self
 	 */
 	public function as_root(): self
 	{

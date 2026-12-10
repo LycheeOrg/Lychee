@@ -27,10 +27,7 @@ class ErrorLine extends Data
 	/**
 	 * Create a Diagnostic Info.
 	 *
-	 * @param MessageType $type
-	 * @param string      $message
-	 * @param string      $from
-	 * @param string[]    $details
+	 * @param string[] $details
 	 */
 	public function __construct(
 		MessageType $type,

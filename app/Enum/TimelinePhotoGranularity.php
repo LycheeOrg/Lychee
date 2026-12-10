@@ -24,8 +24,6 @@ enum TimelinePhotoGranularity: string
 
 	/**
 	 * Return whether the smart album is enabled.
-	 *
-	 * @return string
 	 */
 	public function format(): string
 	{

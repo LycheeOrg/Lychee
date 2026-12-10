@@ -53,8 +53,6 @@ class ImportFromServerController extends Controller
 	/**
 	 * Given a path, return the list of directories inside that path.
 	 *
-	 * @param ImportFromServerBrowseRequest $request
-	 *
 	 * @return string[]
 	 *
 	 * @throws InvalidDirectoryException
@@ -99,8 +97,6 @@ class ImportFromServerController extends Controller
 	 * Import photos from server directory into Lychee.
 	 *
 	 * @param ImportFromServerRequest $request Request containing import parameters
-	 *
-	 * @return ImportFromServerResource
 	 *
 	 * @throws ExternalLycheeException
 	 */

@@ -22,8 +22,7 @@ use function Safe\preg_match;
 class UrlValidation
 {
 	/**
-	 * @param ConfigManager $config_manager
-	 * @param \Closure      $dns_get_record defaulted to dns_get_record(string $hostname, int $type = ?, array &$authoritative_name_servers = ?, array &$additional_records = ?, bool $raw = ?): array|false
+	 * @param \Closure $dns_get_record defaulted to dns_get_record(string $hostname, int $type = ?, array &$authoritative_name_servers = ?, array &$additional_records = ?, bool $raw = ?): array|false
 	 *
 	 * @return void
 	 */
@@ -140,8 +139,6 @@ class UrlValidation
 	 *
 	 * If the host is already an IP address, return it directly.
 	 *
-	 * @param string $host
-	 *
 	 * @return string[]
 	 */
 	private function resolveHostToIPs(string $host): array
@@ -225,10 +222,6 @@ class UrlValidation
 	/**
 	 * Validate that this is a correct hex number.
 	 *
-	 * @param string $ip_part
-	 *
-	 * @return bool
-	 *
 	 * @throws LycheeInvalidArgumentException
 	 */
 	private function validateHex(string $ip_part): bool
@@ -244,10 +237,6 @@ class UrlValidation
 
 	/**
 	 * Validate that this is a correct octal number.
-	 *
-	 * @param string $ip_part
-	 *
-	 * @return bool
 	 *
 	 * @throws LycheeInvalidArgumentException
 	 */
@@ -267,8 +256,6 @@ class UrlValidation
 
 	/**
 	 * Convert a string full of numbers into it's IP equivalent.
-	 *
-	 * @param string $ip_number
 	 *
 	 * @return string|null null when the host is not a single IP number
 	 *
@@ -331,8 +318,6 @@ class UrlValidation
 	 * Check if any of the resolved IPs are private or reserved.
 	 *
 	 * @param string[] $ips
-	 *
-	 * @return bool
 	 */
 	private function hasPrivateOrReservedIP(array $ips): bool
 	{
@@ -363,10 +348,6 @@ class UrlValidation
 	 * is independent of how the address was written, so equivalent spellings of the
 	 * same address (e.g. "64:ff9b::7f00:1", "64:ff9b:0:0:0:0:7f00:1", "64:FF9B::7F00:1")
 	 * are all caught.
-	 *
-	 * @param string $ip
-	 *
-	 * @return bool
 	 */
 	private function embedsPrivateOrReservedIPv4(string $ip): bool
 	{
@@ -413,10 +394,7 @@ class UrlValidation
 	/**
 	 * Check if the host or any resolved IP is localhost.
 	 *
-	 * @param string   $host
 	 * @param string[] $ips
-	 *
-	 * @return bool
 	 */
 	private function hasLocalhostIP(string $host, array $ips): bool
 	{

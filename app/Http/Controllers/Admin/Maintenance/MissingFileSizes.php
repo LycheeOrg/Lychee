@@ -27,8 +27,6 @@ class MissingFileSizes extends Controller
 	/**
 	 * Fetch the file size of existing size variants when the data is not in the DB
 	 * Process by chunks of 500.
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{
@@ -69,8 +67,6 @@ class MissingFileSizes extends Controller
 
 	/**
 	 * Check how many images have missing file sizes..
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

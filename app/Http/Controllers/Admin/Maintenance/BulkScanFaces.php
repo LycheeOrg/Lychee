@@ -36,8 +36,6 @@ class BulkScanFaces extends Controller
 
 	/**
 	 * Enqueue all unscanned photos for face detection.
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request, FaceDetectionService $service): void
 	{

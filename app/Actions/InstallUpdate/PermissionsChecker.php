@@ -45,9 +45,6 @@ class PermissionsChecker
 	/**
 	 * Get a folder permission.
 	 *
-	 * @param string $folder
-	 * @param string $permissions
-	 *
 	 * @return int the position of 1 determines the errors
 	 */
 	private function getPermission(string $folder, string $permissions): int
@@ -65,10 +62,6 @@ class PermissionsChecker
 
 	/**
 	 * Add the file to the list of results.
-	 *
-	 * @param string $folder
-	 * @param string $permission
-	 * @param int    $is_set
 	 */
 	private function addFile(string $folder, string $permission, int $is_set): void
 	{
@@ -88,9 +81,6 @@ class PermissionsChecker
 
 	/**
 	 *  map.
-	 *
-	 * @param string $permissions
-	 * @param int    $are_set
 	 *
 	 * @return (string|int)[][]
 	 */

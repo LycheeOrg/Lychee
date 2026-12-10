@@ -33,8 +33,6 @@ final class Spaces
 	 * Uses pre-computed album_size_statistics table for <100ms performance.
 	 * Joins user's owned albums and sums their statistics.
 	 *
-	 * @param int|null $owner_id
-	 *
 	 * @return Collection<int,UserSpaceUsage>
 	 */
 	public function getFullSpacePerUser(?int $owner_id = null): Collection
@@ -76,8 +74,6 @@ final class Spaces
 	 *
 	 * Uses pre-computed album_size_statistics for photos in albums,
 	 * plus direct size_variants query for photos not in any album.
-	 *
-	 * @param int|null $owner_id
 	 *
 	 * @return Collection<int,SizeVariantSpace>
 	 */
@@ -189,8 +185,6 @@ final class Spaces
 	 *
 	 * Uses pre-computed album_size_statistics table for performance.
 	 *
-	 * @param string $album_id
-	 *
 	 * @return Collection<int,SizeVariantSpace>
 	 */
 	public function getSpacePerSizeVariantTypePerAlbum(string $album_id): Collection
@@ -255,9 +249,6 @@ final class Spaces
 	 * Uses pre-computed album_size_statistics table for performance.
 	 * Albums without statistics will report size as 0.
 	 *
-	 * @param string|null $album_id
-	 * @param int|null    $owner_id
-	 *
 	 * @return Collection<int,AlbumSpace>
 	 */
 	public function getSpacePerAlbum(?string $album_id = null, ?int $owner_id = null)
@@ -315,9 +306,6 @@ final class Spaces
 	 * Uses pre-computed album_size_statistics table with nested set query
 	 * to find descendants and sum their statistics.
 	 *
-	 * @param string|null $album_id
-	 * @param int|null    $owner_id
-	 *
 	 * @return Collection<int,AlbumSpace>
 	 */
 	public function getTotalSpacePerAlbum(?string $album_id = null, ?int $owner_id = null)
@@ -370,9 +358,6 @@ final class Spaces
 	 * Return size statistics (number of photos rather than bytes) per album.
 	 *
 	 * Uses the pre-computed num_photos column from the albums table for performance.
-	 *
-	 * @param string|null $album_id
-	 * @param int|null    $owner_id
 	 *
 	 * @return Collection<int,AlbumPhotoCount>
 	 */
@@ -436,9 +421,6 @@ final class Spaces
 	 *
 	 * Uses the pre-computed num_photos column from the albums table,
 	 * summed across all descendants for performance.
-	 *
-	 * @param string|null $album_id
-	 * @param int|null    $owner_id
 	 *
 	 * @return Collection<int,AlbumPhotoCount>
 	 */

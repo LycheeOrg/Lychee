@@ -74,10 +74,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order with a specific provider.
-	 *
-	 * @param OmnipayProviderType $provider
-	 *
-	 * @return self
 	 */
 	public function withProvider(OmnipayProviderType $provider): self
 	{
@@ -88,10 +84,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order with a specific status.
-	 *
-	 * @param PaymentStatusType $status
-	 *
-	 * @return self
 	 */
 	public function withStatus(PaymentStatusType $status): self
 	{
@@ -102,10 +94,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order for a specific user.
-	 *
-	 * @param User|int|null $user
-	 *
-	 * @return self
 	 */
 	public function forUser(User|int|null $user = null): self
 	{
@@ -119,10 +107,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order with a specific email.
-	 *
-	 * @param string|null $email
-	 *
-	 * @return self
 	 */
 	public function withEmail(string|null $email = null): self
 	{
@@ -133,8 +117,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a pending order (default state).
-	 *
-	 * @return self
 	 */
 	public function pending(): self
 	{
@@ -143,8 +125,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a processing order.
-	 *
-	 * @return self
 	 */
 	public function processing(): self
 	{
@@ -154,8 +134,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an offline order.
-	 *
-	 * @return self
 	 */
 	public function offline(): self
 	{
@@ -164,8 +142,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a completed order.
-	 *
-	 * @return self
 	 */
 	public function completed(): self
 	{
@@ -178,8 +154,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a closed order.
-	 *
-	 * @return self
 	 */
 	public function closed(): self
 	{
@@ -191,8 +165,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a failed order.
-	 *
-	 * @return self
 	 */
 	public function failed(): self
 	{
@@ -202,8 +174,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create a cancelled order.
-	 *
-	 * @return self
 	 */
 	public function cancelled(): self
 	{
@@ -213,8 +183,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order that can checkout (has email or user).
-	 *
-	 * @return self
 	 */
 	public function canCheckout(): self
 	{
@@ -223,8 +191,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order that can process payment (can checkout + has provider).
-	 *
-	 * @return self
 	 */
 	public function canProcessPayment(): self
 	{
@@ -233,10 +199,6 @@ class OrderFactory extends Factory
 
 	/**
 	 * Create an order with a specific amount in cents.
-	 *
-	 * @param int $cents
-	 *
-	 * @return self
 	 */
 	public function withAmountCents(int $cents): self
 	{

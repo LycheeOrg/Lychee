@@ -21,8 +21,6 @@ class FixTree extends Controller
 {
 	/**
 	 * Check whether the Album tree is correct.
-	 *
-	 * @return TreeState
 	 */
 	public function check(MaintenanceRequest $request): TreeState
 	{

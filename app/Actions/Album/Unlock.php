@@ -29,9 +29,6 @@ class Unlock
 	 * If the password is correct, then all albums which can be unlocked with
 	 * the same password are unlocked, too.
 	 *
-	 * @param BaseAlbum $album
-	 * @param string    $password
-	 *
 	 * @throws UnauthorizedException
 	 */
 	public function do(BaseAlbum $album, #[\SensitiveParameter] string $password): void

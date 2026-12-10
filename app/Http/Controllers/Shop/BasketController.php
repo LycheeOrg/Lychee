@@ -34,10 +34,6 @@ class BasketController extends Controller
 
 	/**
 	 * Add a photo to the basket.
-	 *
-	 * @param AddPhotoToBasketRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function addPhoto(AddPhotoToBasketRequest $request): OrderResource
 	{
@@ -57,10 +53,6 @@ class BasketController extends Controller
 
 	/**
 	 * Add all purchasable photos from an album to the basket.
-	 *
-	 * @param AddAlbumToBasketRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function addAlbum(AddAlbumToBasketRequest $request): OrderResource
 	{
@@ -80,10 +72,6 @@ class BasketController extends Controller
 
 	/**
 	 * Add a photo to the basket as a physical print item.
-	 *
-	 * @param AddPrintItemRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function addPrintItem(AddPrintItemRequest $request): OrderResource
 	{
@@ -102,10 +90,6 @@ class BasketController extends Controller
 
 	/**
 	 * Add a photo to the basket as a custom pixel-size digital download.
-	 *
-	 * @param AddPixelItemRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function addPixelItem(AddPixelItemRequest $request): OrderResource
 	{
@@ -125,10 +109,6 @@ class BasketController extends Controller
 
 	/**
 	 * Remove an item from the basket.
-	 *
-	 * @param DeleteItemRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function removeItem(DeleteItemRequest $request): OrderResource
 	{
@@ -141,10 +121,6 @@ class BasketController extends Controller
 
 	/**
 	 * Delete the entire basket.
-	 *
-	 * @param DeleteBasketRequest $request
-	 *
-	 * @return void
 	 *
 	 * @throws OrderIsNotPendingException    If the basket is not in pending state
 	 * @throws BasketDeletionFailedException If deletion fails
@@ -167,10 +143,6 @@ class BasketController extends Controller
 
 	/**
 	 * Get the current basket.
-	 *
-	 * @param GetBasketRequest $request
-	 *
-	 * @return OrderResource
 	 */
 	public function get(GetBasketRequest $request): OrderResource
 	{

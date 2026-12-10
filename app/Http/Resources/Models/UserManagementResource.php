@@ -36,10 +36,6 @@ class UserManagementResource extends Data
 	public ?int $space = null;
 
 	/**
-	 * @param User           $user
-	 * @param UserSpaceUsage $space_usage
-	 * @param bool           $is_se
-	 *
 	 * @return void
 	 */
 	public function __construct(User $user, UserSpaceUsage $space_usage, bool $is_se)

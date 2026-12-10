@@ -10,8 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasVisitorId
 {
-	/**
-	 * @return string
-	 */
 	public function visitorId(): string;
 }

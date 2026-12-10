@@ -31,8 +31,6 @@ abstract class AbstractSizeVariantNamingStrategy
 	 * photos, if no size variant already exist.
 	 *
 	 * @param string $extension the extension
-	 *
-	 * @return void
 	 */
 	public function setExtension(string $extension): void
 	{
@@ -53,8 +51,6 @@ abstract class AbstractSizeVariantNamingStrategy
 	 * Sets the photo for which names of size variants shall be generated.
 	 *
 	 * @param Photo|null $photo the photo whose size variants shall be named
-	 *
-	 * @return void
 	 */
 	public function setPhoto(?Photo $photo): void
 	{

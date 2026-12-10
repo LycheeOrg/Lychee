@@ -37,8 +37,6 @@ class FlushQueue extends Controller
 	 * CAUTION: This permanently deletes all pending jobs.
 	 *
 	 * @param MaintenanceRequest $request Authenticated maintenance request (admin only)
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{

@@ -31,8 +31,6 @@ class PeopleController extends Controller
 	/**
 	 * List persons (paginated).
 	 * Filters non-searchable persons for non-admin users who are not linked to the person.
-	 *
-	 * @return PaginatedPersonsResource
 	 */
 	public function index(ListPersonsRequest $_request): PaginatedPersonsResource
 	{
@@ -48,8 +46,6 @@ class PeopleController extends Controller
 
 	/**
 	 * Show a single person.
-	 *
-	 * @return PersonResource
 	 */
 	public function show(ShowPersonRequest $request): PersonResource
 	{
@@ -58,8 +54,6 @@ class PeopleController extends Controller
 
 	/**
 	 * Create a new Person.
-	 *
-	 * @return PersonResource
 	 */
 	public function store(StorePersonRequest $request): PersonResource
 	{
@@ -76,8 +70,6 @@ class PeopleController extends Controller
 
 	/**
 	 * Update a Person (name, searchability, linked user, birthdate and its switches).
-	 *
-	 * @return PersonResource
 	 */
 	public function update(UpdatePersonRequest $request): PersonResource
 	{

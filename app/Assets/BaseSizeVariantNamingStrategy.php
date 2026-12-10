@@ -67,10 +67,6 @@ abstract class BaseSizeVariantNamingStrategy extends AbstractSizeVariantNamingSt
 
 	/**
 	 * Get extention for size variant if not forced.
-	 *
-	 * @param SizeVariantType $size_variant
-	 *
-	 * @return string
 	 */
 	private function getExtensionForSizeVariant(SizeVariantType $size_variant): string
 	{

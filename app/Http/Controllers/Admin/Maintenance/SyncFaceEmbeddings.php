@@ -26,8 +26,6 @@ class SyncFaceEmbeddings extends Controller
 	 * Check: compare face counts between Lychee and AI Vision service.
 	 *
 	 * Returns the absolute difference (0 if in sync).
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

@@ -130,8 +130,6 @@ final class Features
 	 *
 	 * @param string $feature_name name of the feature to check
 	 *
-	 * @return void
-	 *
 	 * @throws FeaturesDoesNotExistsException
 	 */
 	private static function exists(string $feature_name): void

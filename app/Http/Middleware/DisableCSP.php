@@ -29,8 +29,6 @@ class DisableCSP
 	 * @param \Closure $next    the next operation to be applied to the
 	 *                          request
 	 *
-	 * @return mixed
-	 *
 	 * @throws LycheeException
 	 */
 	public function handle(Request $request, \Closure $next): mixed

@@ -34,8 +34,6 @@ class PersonPhotosController extends Controller
 	 * The photos are then restricted to those the current user may search,
 	 * exactly like any other cross-album photo listing.
 	 * Each dated photo carries the person's age on it, when the viewer may see it (Feature 128, FR-128-09).
-	 *
-	 * @return PaginatedPersonPhotosResource
 	 */
 	public function index(ShowPersonRequest $request, PhotoQueryPolicy $photo_query_policy, PersonalDataVisibility $visibility): PaginatedPersonPhotosResource
 	{

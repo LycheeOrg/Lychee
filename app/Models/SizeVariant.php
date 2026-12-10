@@ -130,8 +130,6 @@ class SizeVariant extends Model
 	protected $fillable = ['photo_id', 'storage_disk', 'type', 'short_path', 'width', 'height', 'filesize', 'ratio'];
 
 	/**
-	 * @param $query
-	 *
 	 * @return SizeVariantBuilder<SizeVariant>
 	 */
 	public function newEloquentBuilder($query): SizeVariantBuilder
@@ -197,8 +195,6 @@ class SizeVariant extends Model
 	/**
 	 * Return the downloadable URL for this size variant.
 	 * This is not watermark aware.
-	 *
-	 * @return string
 	 */
 	public function getDownloadUrlAttribute(): string
 	{
@@ -213,8 +209,6 @@ class SizeVariant extends Model
 
 	/**
 	 * Return the file associated to the size variant.
-	 *
-	 * @return FlysystemFile
 	 */
 	public function getFile(): FlysystemFile
 	{
@@ -246,8 +240,6 @@ class SizeVariant extends Model
 
 	/**
 	 * Accessor for the is_watermarked attribute.
-	 *
-	 * @return bool
 	 */
 	public function getIsWatermarkedAttribute(): bool
 	{

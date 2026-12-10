@@ -69,8 +69,6 @@ interface BinaryBlob
 	 * {@link BinaryBlob::write()} again after this method.
 	 * A new buffer will be created, if needed.
 	 *
-	 * @return void
-	 *
 	 * @throws MediaFileOperationException
 	 */
 	public function close(): void;

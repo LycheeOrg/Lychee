@@ -24,9 +24,6 @@ use Illuminate\Validation\ValidationException;
  */
 class UserGroupsController extends Controller
 {
-	/**
-	 * @return UserGroupDataResource
-	 */
 	public function list(ListUserGroupRequest $request): UserGroupDataResource
 	{
 		return new UserGroupDataResource(UserGroup::with('users')->get());

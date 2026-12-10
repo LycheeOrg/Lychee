@@ -13,9 +13,6 @@ use Illuminate\Routing\Controller;
 
 final class WelcomeController extends Controller
 {
-	/**
-	 * @return View
-	 */
 	public function view(): View
 	{
 		// Show separator

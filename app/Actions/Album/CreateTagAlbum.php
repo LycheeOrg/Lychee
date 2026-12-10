@@ -21,11 +21,7 @@ class CreateTagAlbum
 	/**
 	 * Create a new smart album based on tags.
 	 *
-	 * @param string   $title
 	 * @param string[] $tags
-	 * @param bool     $is_and
-	 *
-	 * @return TagAlbum
 	 *
 	 * @throws ModelDBException
 	 * @throws UnauthenticatedException

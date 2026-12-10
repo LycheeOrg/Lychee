@@ -16,10 +16,7 @@ use App\DTO\PhotoCreate\VideoPartnerDTO;
 interface VideoPartnerPipe
 {
 	/**
-	 * @param VideoPartnerDTO                                   $state
 	 * @param \Closure(VideoPartnerDTO $state): VideoPartnerDTO $next
-	 *
-	 * @return VideoPartnerDTO
 	 */
 	public function handle(VideoPartnerDTO $state, \Closure $next): VideoPartnerDTO;
 }

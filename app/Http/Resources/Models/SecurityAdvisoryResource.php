@@ -30,10 +30,6 @@ class SecurityAdvisoryResource extends Data
 
 	/**
 	 * Build a resource from a SecurityAdvisory DTO.
-	 *
-	 * @param SecurityAdvisory $advisory
-	 *
-	 * @return self
 	 */
 	public static function fromAdvisory(SecurityAdvisory $advisory): self
 	{

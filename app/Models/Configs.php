@@ -78,8 +78,6 @@ class Configs extends Model
 	public $timestamps = false;
 
 	/**
-	 * @param $query
-	 *
 	 * @return ConfigsBuilder<Configs>
 	 */
 	public function newEloquentBuilder($query): ConfigsBuilder
@@ -89,11 +87,6 @@ class Configs extends Model
 
 	/**
 	 * Sanity check.
-	 *
-	 * @param string|null $candidate_value
-	 * @param string|null $message_template
-	 *
-	 * @return string
 	 */
 	public function sanity(?string $candidate_value, ?string $message_template = null): string
 	{
@@ -224,10 +217,7 @@ class Configs extends Model
 	 * Update Lychee configuration
 	 * Note that we must invalidate the cache now.
 	 *
-	 * @param string          $key
 	 * @param string|int|bool $value
-	 *
-	 * @return void
 	 *
 	 * @throws InvalidConfigOption
 	 * @throws QueryBuilderException

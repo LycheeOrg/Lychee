@@ -28,8 +28,6 @@ enum DownloadVariantType: string
 
 	/**
 	 * Given a DownloadVariantType return the associated SizeVariantType.
-	 *
-	 * @return SizeVariantType|null
 	 */
 	public function getSizeVariantType(): SizeVariantType|null
 	{

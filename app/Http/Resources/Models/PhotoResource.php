@@ -133,8 +133,6 @@ class PhotoResource extends Data
 
 	/**
 	 * Accessors to the Carbon instances.
-	 *
-	 * @return Carbon
 	 */
 	public function timeline_date_carbon(): Carbon
 	{

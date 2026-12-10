@@ -86,8 +86,6 @@ class BasicPermissionCheck implements DiagnosticPipe
 	 * Check all the folders with the correct permissions.
 	 *
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	public function folders(array &$data): void
 	{
@@ -170,8 +168,6 @@ class BasicPermissionCheck implements DiagnosticPipe
 	 * Check if user.css has the correct permissions.
 	 *
 	 * @param DiagnosticData[] $data
-	 *
-	 * @return void
 	 */
 	public function userCSS(array &$data): void
 	{
@@ -326,8 +322,6 @@ class BasicPermissionCheck implements DiagnosticPipe
 	 * @param string $type either 'dir' or 'file'
 	 *
 	 * @phpstan-param 'dir'|'file' $type
-	 *
-	 * @return int
 	 *
 	 * @throws InvalidConfigOption
 	 */

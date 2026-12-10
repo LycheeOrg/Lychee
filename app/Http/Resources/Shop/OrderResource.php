@@ -52,9 +52,6 @@ class OrderResource extends Data
 	) {
 	}
 
-	/**
-	 * @return OrderResource
-	 */
 	public static function fromModel(Order $order): OrderResource
 	{
 		$money_service = resolve(MoneyService::class);

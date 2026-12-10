@@ -160,8 +160,6 @@ class ThumbAlbumResource extends Data
 
 	/**
 	 * Accessors to the Carbon instances.
-	 *
-	 * @return Carbon
 	 */
 	public function created_at_carbon(): Carbon
 	{

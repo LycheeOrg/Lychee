@@ -18,13 +18,7 @@ class SetHeader
 	/**
 	 * Set the header image of the album.
 	 *
-	 * @param Album  $album
-	 * @param bool   $is_compact
-	 * @param ?Photo $photo
-	 * @param bool   $shall_override
-	 * @param bool   $is_map         use the map of the album's photos as header (Feature 086)
-	 *
-	 * @return Album
+	 * @param bool $is_map use the map of the album's photos as header (Feature 086)
 	 */
 	public function do(Album $album, bool $is_compact, ?Photo $photo, bool $shall_override = false, bool $is_map = false): Album
 	{

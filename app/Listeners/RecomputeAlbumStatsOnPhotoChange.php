@@ -19,10 +19,6 @@ class RecomputeAlbumStatsOnPhotoChange
 {
 	/**
 	 * Handle PhotoSaved event.
-	 *
-	 * @param PhotoSaved $event
-	 *
-	 * @return void
 	 */
 	public function handlePhotoSaved(PhotoSaved $event): void
 	{
@@ -50,10 +46,6 @@ class RecomputeAlbumStatsOnPhotoChange
 
 	/**
 	 * Handle PhotoDeleted event.
-	 *
-	 * @param PhotoDeleted $event
-	 *
-	 * @return void
 	 */
 	public function handlePhotoDeleted(PhotoDeleted $event): void
 	{

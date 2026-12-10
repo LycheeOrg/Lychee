@@ -44,10 +44,6 @@ class TrackFactory extends Factory
 
 	/**
 	 * Set the album for this track.
-	 *
-	 * @param Album $album
-	 *
-	 * @return self
 	 */
 	public function for_album(Album $album): self
 	{
@@ -58,8 +54,6 @@ class TrackFactory extends Factory
 
 	/**
 	 * Mark this track as the album's primary track.
-	 *
-	 * @return self
 	 */
 	public function primary(): self
 	{

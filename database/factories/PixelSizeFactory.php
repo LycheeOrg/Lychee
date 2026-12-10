@@ -43,8 +43,6 @@ class PixelSizeFactory extends Factory
 
 	/**
 	 * Mark the pixel size as inactive.
-	 *
-	 * @return self
 	 */
 	public function inactive(): self
 	{

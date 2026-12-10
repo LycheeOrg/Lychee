@@ -118,12 +118,6 @@ class WebhookDispatchJob implements ShouldQueue
 
 	/**
 	 * Send an HTTP request using the configured method, avoiding dynamic method calls.
-	 *
-	 * @param PendingRequest $client
-	 * @param WebhookMethod  $method
-	 * @param string         $url
-	 *
-	 * @return \Illuminate\Http\Client\Response
 	 */
 	private function sendRequest(PendingRequest $client, WebhookMethod $method, string $url): \Illuminate\Http\Client\Response
 	{

@@ -27,8 +27,6 @@ class StatisticsCheck extends Controller
 
 	/**
 	 * Create th emissing statistics.
-	 *
-	 * @return StatisticsCheckResource
 	 */
 	public function do(MaintenanceRequest $request): StatisticsCheckResource
 	{
@@ -45,8 +43,6 @@ class StatisticsCheck extends Controller
 
 	/**
 	 * Check how many statistics are missing for photos and albums.
-	 *
-	 * @return StatisticsCheckResource
 	 */
 	public function check(MaintenanceRequest $request): StatisticsCheckResource
 	{

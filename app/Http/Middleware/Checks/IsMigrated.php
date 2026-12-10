@@ -15,8 +15,6 @@ class IsMigrated implements MiddlewareCheck
 {
 	/**
 	 * Returns true if the DB version is up to date.
-	 *
-	 * @return bool
 	 */
 	public function assert(): bool
 	{

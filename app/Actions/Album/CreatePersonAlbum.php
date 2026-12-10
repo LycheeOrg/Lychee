@@ -20,11 +20,7 @@ class CreatePersonAlbum
 	/**
 	 * Create a new smart album based on persons.
 	 *
-	 * @param string   $title
 	 * @param string[] $person_ids
-	 * @param bool     $is_and
-	 *
-	 * @return PersonAlbum
 	 *
 	 * @throws ModelDBException
 	 * @throws UnauthenticatedException

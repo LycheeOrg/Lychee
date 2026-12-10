@@ -30,9 +30,6 @@ class PurchasableResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PurchasableResource
-	 */
 	public static function fromModel(Purchasable $item): PurchasableResource
 	{
 		return new self(

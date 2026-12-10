@@ -43,8 +43,6 @@ class BackfillAlbumSizes extends Controller
 	 * - Async queue: Dispatches all jobs immediately
 	 *
 	 * @param MaintenanceRequest $request Authenticated maintenance request (admin only)
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{

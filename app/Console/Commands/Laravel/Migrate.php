@@ -38,8 +38,6 @@ class Migrate extends MigrateCommand
 	/**
 	 * Execute the console command.
 	 *
-	 * @return int
-	 *
 	 * @throws ConsoleException
 	 * @throws BindingResolutionException
 	 * @throws NotFoundExceptionInterface

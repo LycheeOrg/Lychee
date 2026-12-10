@@ -56,8 +56,6 @@ class HasManySizeVariants extends HasMany
 	 *
 	 * In this specific case we are voluntarily breaking the Liskov Substitution Principle.
 	 *
-	 * @return SizeVariants
-	 *
 	 * @phpstan-ignore method.childReturnType
 	 */
 	public function getResults(): SizeVariants
@@ -128,8 +126,6 @@ class HasManySizeVariants extends HasMany
 
 	/**
 	 * Set the foreign ID for creating a related model.
-	 *
-	 * @param Model $model
 	 *
 	 * @return void
 	 *

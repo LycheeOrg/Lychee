@@ -51,8 +51,6 @@ class GetTagWithPhotosAndAlbums
 
 	/**
 	 * Returns a tag with its associated photos and accessible albums.
-	 *
-	 * @return TagWithPhotosAndAlbumsResource
 	 */
 	public function do(Tag $tag): TagWithPhotosAndAlbumsResource
 	{

@@ -15,10 +15,7 @@ use App\Services\Telemetry\TraceService;
 abstract class AbstractStandalonePipe implements StandalonePipe
 {
 	/**
-	 * @param StandaloneDTO                                 $state
 	 * @param \Closure(StandaloneDTO $state): StandaloneDTO $next
-	 *
-	 * @return StandaloneDTO
 	 */
 	public function handle(StandaloneDTO $state, \Closure $next): StandaloneDTO
 	{

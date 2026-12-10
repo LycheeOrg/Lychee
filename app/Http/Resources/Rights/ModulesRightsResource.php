@@ -79,8 +79,6 @@ class ModulesRightsResource extends Data
 	/**
 	 * Check if the map module is enabled and accessible to the current user.
 	 *
-	 * @param bool $is_logged_in
-	 *
 	 * @return bool true if the map module is enabled and accessible, false otherwise
 	 */
 	private function isMapEnabled(bool $is_logged_in): bool
@@ -124,10 +122,6 @@ class ModulesRightsResource extends Data
 	/**
 	 * Check if the flow module is enabled and accessible to the current user.
 	 * The flow module provides a dynamic and visually appealing way to browse through photos.
-	 *
-	 * @param bool $is_logged_in
-	 *
-	 * @return bool
 	 */
 	private function isModFlowEnabled(bool $is_logged_in): bool
 	{
@@ -140,10 +134,6 @@ class ModulesRightsResource extends Data
 
 	/**
 	 * Check if the timeline photos module is enabled and accessible to the current user.
-	 *
-	 * @param bool $is_logged_in
-	 *
-	 * @return bool
 	 */
 	private function isTimelinePhotosEnabled(bool $is_logged_in): bool
 	{
@@ -262,10 +252,6 @@ class ModulesRightsResource extends Data
 	 *
 	 * Requires the AI Vision feature flag, user login, and both
 	 * ai_vision_enabled and ai_vision_nsfw_enabled config settings.
-	 *
-	 * @param bool $is_logged_in
-	 *
-	 * @return bool
 	 */
 	private function isNsfwClassifierEnabled(bool $is_logged_in): bool
 	{
@@ -287,8 +273,6 @@ class ModulesRightsResource extends Data
 
 	/**
 	 * Check if contact is enabled and set the messages count.
-	 *
-	 * @return void
 	 */
 	private function isContactEnabled(): void
 	{

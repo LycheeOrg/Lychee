@@ -144,8 +144,6 @@ class Delete
 	 * Delete tag albums and dependencies.
 	 *
 	 * @param string[] $tag_album_ids
-	 *
-	 * @return void
 	 */
 	private function deleteTagAlbums(array $tag_album_ids): void
 	{
@@ -172,8 +170,6 @@ class Delete
 	 * Delete person albums and dependencies.
 	 *
 	 * @param string[] $person_album_ids
-	 *
-	 * @return void
 	 */
 	private function deletePersonAlbums(array $person_album_ids): void
 	{
@@ -233,8 +229,6 @@ class Delete
 	 * Find all albums we want to delete (sub trees).
 	 *
 	 * @param string[] $album_ids
-	 *
-	 * @return AlbumsToBeDeletedDTO
 	 */
 	private function findAllAlbumsToDelete(array $album_ids): AlbumsToBeDeletedDTO
 	{
@@ -294,8 +288,6 @@ class Delete
 	/**
 	 * Validates that the album tree is correct before deleting albums.
 	 * This will avoid issues later.
-	 *
-	 * @return void
 	 *
 	 * @throws CorruptedTreeException if the album tree is corrupted
 	 */

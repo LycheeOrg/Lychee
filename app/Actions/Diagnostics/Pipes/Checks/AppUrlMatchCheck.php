@@ -109,8 +109,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 	/**
 	 * Split url into 3 parts: http(s), host, path.
 	 *
-	 * @param string $url
-	 *
 	 * @return array<int,string>
 	 *
 	 * @throws PcreException
@@ -127,8 +125,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 
 	/**
 	 * Get the censored version of the current URL.
-	 *
-	 * @return string
 	 */
 	private function getCensorCurrentUrl(): string
 	{
@@ -140,8 +136,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 
 	/**
 	 * Retrieve censored version of app.url (APP_URL).
-	 *
-	 * @return string
 	 */
 	private function getCensorAppUrl(): string
 	{

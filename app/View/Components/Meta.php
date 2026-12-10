@@ -176,10 +176,6 @@ class Meta extends Component
 
 	/**
 	 * Returns the image used for integration in social medias.
-	 *
-	 * @param AbstractAlbum $album
-	 *
-	 * @return SizeVariant|null
 	 */
 	private function getAlbumOgImageUrl(AbstractAlbum $album): ?SizeVariant
 	{
@@ -194,10 +190,6 @@ class Meta extends Component
 
 	/**
 	 * Return cover url if exists.
-	 *
-	 * @param AbstractAlbum $album
-	 *
-	 * @return SizeVariant|null
 	 */
 	private function getCoverUrl(AbstractAlbum $album): ?SizeVariant
 	{
@@ -219,10 +211,6 @@ class Meta extends Component
 
 	/**
 	 * Return the image url if exists.
-	 *
-	 * @param string $value
-	 *
-	 * @return string
 	 */
 	private function resolveSmCardImageUrl(string $value): string
 	{

@@ -31,8 +31,6 @@ class FlushOldOrders extends Controller
 
 	/**
 	 * Count the number of old orders.
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{
