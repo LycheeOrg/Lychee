@@ -64,8 +64,6 @@ abstract class BaseArchive
 
 	/**
 	 * Resolve which version of the archive to use.
-	 *
-	 * @return BaseArchive
 	 */
 	public static function resolve(): self
 	{

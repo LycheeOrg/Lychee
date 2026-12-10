@@ -70,8 +70,6 @@ class TimelineResource extends Data
 
 	/**
 	 * @param LengthAwarePaginator<int,Photo> $photos
-	 *
-	 * @return TimelineResource
 	 */
 	public static function fromData(LengthAwarePaginator $photos): self
 	{

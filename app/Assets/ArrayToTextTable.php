@@ -204,8 +204,6 @@ class ArrayToTextTable implements \Stringable
 
 	/**
 	 * @param array<int,string> $ignoredKeys
-	 *
-	 * @return ArrayToTextTable
 	 */
 	public function setIgnoredKeys(array $ignoredKeys): self
 	{

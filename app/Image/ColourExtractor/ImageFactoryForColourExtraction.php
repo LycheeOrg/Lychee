@@ -17,7 +17,6 @@ use App\Services\Image\FileExtensionService;
 use Farzai\ColorPalette\Contracts\ImageInterface;
 use Farzai\ColorPalette\Images\GdImage;
 use Farzai\ColorPalette\Images\ImagickImage;
-use GdImage as GlobalGdImage;
 use Safe\Exceptions\ImageException;
 use function Safe\getimagesizefromstring;
 use function Safe\imagecreatefromstring;
@@ -41,8 +40,6 @@ class ImageFactoryForColourExtraction
 	/**
 	 * Create a GD image resource from a FlysystemFile.
 	 * This is used by the LeagueExtractor.
-	 *
-	 * @return GlobalGdImage
 	 */
 	public static function createGdResourceFromFile(FlysystemFile $file): \GdImage
 	{

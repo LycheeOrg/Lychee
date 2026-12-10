@@ -360,9 +360,6 @@ class UrlValidation
 	/**
 	 * Whether an IPv4 or IPv6 address is private or reserved: the ranges of
 	 * filter_var(), and for IPv4 also NOT_GLOBAL_IPV4_RANGES.
-	 *
-	 *
-	 * @return bool
 	 */
 	private function isPrivateOrReservedAddress(string $ip): bool
 	{
@@ -457,9 +454,6 @@ class UrlValidation
 
 	/**
 	 * Whether a 4-byte IPv4 address is private or reserved.
-	 *
-	 *
-	 * @return bool
 	 */
 	private function isPrivateOrReservedIPv4(string $bin): bool
 	{
