@@ -32,9 +32,6 @@ class PurchasablePixelSizeResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PurchasablePixelSizeResource
-	 */
 	public static function fromModel(PurchasablePixelSize $purchasable_pixel_size): self
 	{
 		$money_service = resolve(MoneyService::class);

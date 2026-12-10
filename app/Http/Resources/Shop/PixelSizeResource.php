@@ -28,9 +28,6 @@ class PixelSizeResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PixelSizeResource
-	 */
 	public static function fromModel(PixelSize $pixel_size): self
 	{
 		return new self(

@@ -51,8 +51,6 @@ class FlowResource extends Data
 
 	/**
 	 * @param LengthAwarePaginator<int,Album> $albums
-	 *
-	 * @return FlowResource
 	 */
 	public static function fromData(LengthAwarePaginator $albums): self
 	{

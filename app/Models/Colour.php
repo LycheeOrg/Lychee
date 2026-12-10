@@ -48,8 +48,6 @@ class Colour extends Model
 	/**
 	 * Create or update a Colour instance from a hexadecimal string.
 	 *
-	 * @return Colour
-	 *
 	 * @throws \InvalidArgumentException
 	 */
 	public static function fromHex(string $hex): self

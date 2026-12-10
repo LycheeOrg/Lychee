@@ -360,10 +360,6 @@ class UrlValidation
 	/**
 	 * Whether an IPv4 or IPv6 address is private or reserved: the ranges of
 	 * filter_var(), and for IPv4 also NOT_GLOBAL_IPV4_RANGES.
-	 *
-	 * @param string $ip
-	 *
-	 * @return bool
 	 */
 	private function isPrivateOrReservedAddress(string $ip): bool
 	{
@@ -420,8 +416,6 @@ class UrlValidation
 	 * (e.g. an ISATAP interface identifier under a 6to4 or Teredo prefix), and
 	 * each IPv4 it carries is a destination.
 	 *
-	 * @param string $bin
-	 *
 	 * @return string[]
 	 */
 	private function embeddedIPv4s(string $bin): array
@@ -460,10 +454,6 @@ class UrlValidation
 
 	/**
 	 * Whether a 4-byte IPv4 address is private or reserved.
-	 *
-	 * @param string $bin
-	 *
-	 * @return bool
 	 */
 	private function isPrivateOrReservedIPv4(string $bin): bool
 	{

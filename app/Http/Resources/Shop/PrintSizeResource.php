@@ -30,9 +30,6 @@ class PrintSizeResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PrintSizeResource
-	 */
 	public static function fromModel(PrintSize $print_size): self
 	{
 		return new self(

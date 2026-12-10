@@ -46,8 +46,6 @@ class AlbumProtectionPolicy extends Data
 
 	/**
 	 * Given a {@link BaseAlbum}, returns the Protection Policy associated to it.
-	 *
-	 * @return AlbumProtectionPolicy
 	 */
 	public static function ofBaseAlbum(BaseAlbum $base_album): self
 	{
@@ -66,8 +64,6 @@ class AlbumProtectionPolicy extends Data
 
 	/**
 	 * Given a smart album, returns the Protection Policy associated to it.
-	 *
-	 * @return AlbumProtectionPolicy
 	 */
 	public static function ofSmartAlbum(BaseSmartAlbum $base_smart_album): self
 	{

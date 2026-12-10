@@ -32,9 +32,6 @@ class PurchasablePrintSizeResource extends Data
 	) {
 	}
 
-	/**
-	 * @return PurchasablePrintSizeResource
-	 */
 	public static function fromModel(PurchasablePrintSize $purchasable_print_size): self
 	{
 		$money_service = resolve(MoneyService::class);

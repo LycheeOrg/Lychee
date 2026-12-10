@@ -70,8 +70,6 @@ class ResultsResource extends Data
 	 * @param Collection<int,Album>           $albums
 	 * @param LengthAwarePaginator<int,Photo> $photos
 	 * @param bool                            $shows_culling the viewer is a curator of the album (Feature 129, Q-129-29)
-	 *
-	 * @return ResultsResource
 	 */
 	public static function fromData(Collection $albums, LengthAwarePaginator $photos, ?string $album_id, bool $shows_culling = false): self
 	{
