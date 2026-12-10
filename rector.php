@@ -3,6 +3,21 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Scripts\Rector\VariableCasingRector;
@@ -26,6 +41,21 @@ $rectorConfig = RectorConfig::configure()
 
 $rectorConfig->withRules([
 	VariableCasingRector::class,
+	RemoveUselessParamTagRector::class,
+	RemoveUselessReturnTagRector::class,
+	AddArrowFunctionReturnTypeRector::class,
+	AddVoidReturnTypeWhereNoReturnRector::class,
+	BoolReturnTypeFromBooleanConstReturnsRector::class,
+	BoolReturnTypeFromBooleanStrictReturnsRector::class,
+	PrivateMethodReturnTypeFromStrictNewArrayRector::class,
+	ReturnNeverTypeRector::class,
+	ReturnTypeFromReturnDirectArrayRector::class,
+	ReturnTypeFromReturnNewRector::class,
+	ReturnTypeFromStrictFluentReturnRector::class,
+	ReturnTypeFromStrictNewArrayRector::class,
+	ClosureReturnTypeRector::class,
+	AddFunctionVoidReturnTypeWhereNoReturnRector::class,
+	TypedPropertyFromAssignsRector::class,
 ])->withSkip([
     VariableCasingRector::class => [
         __DIR__ . '/app/Assets/ArrayToTextTable.php',
