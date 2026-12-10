@@ -89,7 +89,7 @@ class SecurePathControllerLegacyTest extends AbstractTestCase
 			public function __get($name)
 			{
 				if ($name === 'server') {
-					return (object) ['get' => fn () => 'test=1'];
+					return (object) ['get' => fn (): string => 'test=1'];
 				}
 
 				return null;

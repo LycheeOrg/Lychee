@@ -62,12 +62,12 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 	public static function keyedJobProvider(): array
 	{
 		return [
-			'album stats' => [RecomputeAlbumStatsJob::class, fn (string $id) => new RecomputeAlbumStatsJob($id)],
-			'album size' => [RecomputeAlbumSizeJob::class, fn (string $id) => new RecomputeAlbumSizeJob($id)],
-			'album user thumbs' => [RecomputeAlbumUserThumbsJob::class, fn (string $id) => new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, $id)],
-			'photo buckets' => [RecomputePhotoBucketsJob::class, fn (string $id) => new RecomputePhotoBucketsJob($id)],
-			'album photo buckets' => [RecomputeAlbumPhotoBucketsJob::class, fn (string $id) => new RecomputeAlbumPhotoBucketsJob($id)],
-			'child album buckets' => [RecomputeChildAlbumBucketsJob::class, fn (string $id) => new RecomputeChildAlbumBucketsJob($id)],
+			'album stats' => [RecomputeAlbumStatsJob::class, fn (string $id): RecomputeAlbumStatsJob => new RecomputeAlbumStatsJob($id)],
+			'album size' => [RecomputeAlbumSizeJob::class, fn (string $id): RecomputeAlbumSizeJob => new RecomputeAlbumSizeJob($id)],
+			'album user thumbs' => [RecomputeAlbumUserThumbsJob::class, fn (string $id): RecomputeAlbumUserThumbsJob => new RecomputeAlbumUserThumbsJob(RecomputeAlbumUserThumbsJob::KIND_TAG, $id)],
+			'photo buckets' => [RecomputePhotoBucketsJob::class, fn (string $id): RecomputePhotoBucketsJob => new RecomputePhotoBucketsJob($id)],
+			'album photo buckets' => [RecomputeAlbumPhotoBucketsJob::class, fn (string $id): RecomputeAlbumPhotoBucketsJob => new RecomputeAlbumPhotoBucketsJob($id)],
+			'child album buckets' => [RecomputeChildAlbumBucketsJob::class, fn (string $id): RecomputeChildAlbumBucketsJob => new RecomputeChildAlbumBucketsJob($id)],
 		];
 	}
 
@@ -79,8 +79,8 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 	public static function jobProvider(): array
 	{
 		return array_merge(self::keyedJobProvider(), [
-			'all album buckets' => [RecomputeAllAlbumBucketsJob::class, fn (string $id) => new RecomputeAllAlbumBucketsJob()],
-			'all photo buckets' => [RecomputeAllPhotoBucketsJob::class, fn (string $id) => new RecomputeAllPhotoBucketsJob()],
+			'all album buckets' => [RecomputeAllAlbumBucketsJob::class, fn (string $id): RecomputeAllAlbumBucketsJob => new RecomputeAllAlbumBucketsJob()],
+			'all photo buckets' => [RecomputeAllPhotoBucketsJob::class, fn (string $id): RecomputeAllPhotoBucketsJob => new RecomputeAllPhotoBucketsJob()],
 		]);
 	}
 
@@ -175,8 +175,8 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 		dispatch(new $class('target-a', false));
 
 		Queue::assertPushed($class, 2);
-		Queue::assertPushed($class, fn ($job) => $job->propagate_to_parent === true);
-		Queue::assertPushed($class, fn ($job) => $job->propagate_to_parent === false);
+		Queue::assertPushed($class, fn ($job): bool => $job->propagate_to_parent === true);
+		Queue::assertPushed($class, fn ($job): bool => $job->propagate_to_parent === false);
 	}
 
 	#[DataProvider('jobProvider')]
@@ -225,7 +225,7 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 		new $class($child2->id)->handle();
 
 		Queue::assertPushed($class, 1);
-		Queue::assertPushed($class, fn ($job) => $job->album_id === $parent->id);
+		Queue::assertPushed($class, fn ($job): bool => $job->album_id === $parent->id);
 	}
 
 	/**
@@ -314,6 +314,6 @@ class RecomputeJobDispatchDedupTest extends BasePrecomputingTest
 
 		Queue::assertPushedOn('low', RecomputeAlbumStatsJob::class);
 		Queue::assertPushedOn('low', RecomputeAlbumSizeJob::class);
-		Queue::assertNotPushed(RecomputeAlbumUserThumbsJob::class, fn ($job, $queue) => $queue !== 'low');
+		Queue::assertNotPushed(RecomputeAlbumUserThumbsJob::class, fn ($job, $queue): bool => $queue !== 'low');
 	}
 }

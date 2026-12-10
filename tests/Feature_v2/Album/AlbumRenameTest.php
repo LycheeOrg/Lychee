@@ -35,7 +35,7 @@ class AlbumRenameTest extends BaseApiWithDataTest
 		]);
 		$this->assertNoContent($response);
 
-		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e) => in_array($this->album1->id, $e->album_ids));
+		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e): bool => in_array($this->album1->id, $e->album_ids));
 	}
 
 	public function testRenameTagAlbumDispatchesTagAlbumSavedEventNotAlbumSaved(): void
@@ -48,7 +48,7 @@ class AlbumRenameTest extends BaseApiWithDataTest
 		]);
 		$this->assertNoContent($response);
 
-		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => $e->tag_album_ids === [$this->tagAlbum1->id]);
+		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e): bool => $e->tag_album_ids === [$this->tagAlbum1->id]);
 		Event::assertNotDispatched(AlbumSaved::class);
 	}
 

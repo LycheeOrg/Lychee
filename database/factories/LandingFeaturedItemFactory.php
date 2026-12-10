@@ -32,16 +32,16 @@ class LandingFeaturedItemFactory extends Factory
 
 	public function disabled(): static
 	{
-		return $this->state(fn (array $attributes) => ['enabled' => false]);
+		return $this->state(fn (array $attributes): array => ['enabled' => false]);
 	}
 
 	public function photo(string $photo_id): static
 	{
-		return $this->state(fn (array $attributes) => ['item_type' => LandingFeaturedItemType::PHOTO, 'item_id' => $photo_id]);
+		return $this->state(fn (array $attributes): array => ['item_type' => LandingFeaturedItemType::PHOTO, 'item_id' => $photo_id]);
 	}
 
 	public function album(string $album_id): static
 	{
-		return $this->state(fn (array $attributes) => ['item_type' => LandingFeaturedItemType::ALBUM, 'item_id' => $album_id]);
+		return $this->state(fn (array $attributes): array => ['item_type' => LandingFeaturedItemType::ALBUM, 'item_id' => $album_id]);
 	}
 }

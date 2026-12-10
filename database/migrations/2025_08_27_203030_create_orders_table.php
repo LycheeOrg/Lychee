@@ -19,7 +19,7 @@ return new class() extends Migration {
 		Schema::dropIfExists('order_items'); // Reset in case of an error during development
 		Schema::dropIfExists('orders'); // Reset in case of an error during development
 
-		Schema::create('orders', function (Blueprint $table) {
+		Schema::create('orders', function (Blueprint $table): void {
 			$table->id();
 			$table->string('transaction_id', 191)->nullable(false)->unique();
 			$table->string('provider', 50)->nullable(true)->comment('Payment provider (PayPal, Stripe, etc.)');

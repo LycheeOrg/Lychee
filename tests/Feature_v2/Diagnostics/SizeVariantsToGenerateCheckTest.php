@@ -93,7 +93,7 @@ class SizeVariantsToGenerateCheckTest extends BaseApiWithDataTest
 	{
 		$data = [];
 		/** @var DiagnosticData[] $result */
-		$result = resolve($pipe)->handle($data, fn (array $data) => $data);
+		$result = resolve($pipe)->handle($data, fn (array $data): array => $data);
 
 		$pattern = '/^' . str_replace('%d', '(\\d+)', preg_quote($format, '/')) . '$/';
 		foreach ($result as $entry) {

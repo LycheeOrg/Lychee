@@ -56,31 +56,31 @@ class FaceFactory extends Factory
 
 	public function for_photo(Photo $photo): self
 	{
-		return $this->state(fn () => ['photo_id' => $photo->id]);
+		return $this->state(fn (): array => ['photo_id' => $photo->id]);
 	}
 
 	public function for_person(Person $person): self
 	{
-		return $this->state(fn () => ['person_id' => $person->id]);
+		return $this->state(fn (): array => ['person_id' => $person->id]);
 	}
 
 	public function dismissed(): self
 	{
-		return $this->state(fn () => ['is_dismissed' => true]);
+		return $this->state(fn (): array => ['is_dismissed' => true]);
 	}
 
 	public function without_crop(): self
 	{
-		return $this->state(fn () => ['crop_token' => null]);
+		return $this->state(fn (): array => ['crop_token' => null]);
 	}
 
 	public function with_cluster(int $label): self
 	{
-		return $this->state(fn () => ['cluster_label' => $label]);
+		return $this->state(fn (): array => ['cluster_label' => $label]);
 	}
 
 	public function with_confidence(float $confidence): self
 	{
-		return $this->state(fn () => ['confidence' => $confidence]);
+		return $this->state(fn (): array => ['confidence' => $confidence]);
 	}
 }

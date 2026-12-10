@@ -175,7 +175,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::enableQueryLog();
 		new ComputeInsights(chunk: 1)->do(InsightsScope::wholeInstance(), $period, [2025]);
-		$edge_reads = array_filter(DB::getQueryLog(), fn (array $query) => str_contains(str_replace(['`', '"'], '', $query['query']), ' as value'));
+		$edge_reads = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains(str_replace(['`', '"'], '', $query['query']), ' as value'));
 		DB::disableQueryLog();
 
 		// Albums and people: one edge read per photo of the edge strips each.
@@ -215,7 +215,7 @@ class InsightsScalingTest extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::enableQueryLog();
 		new ComputeInsights(chunk: 1)->do($scope, InsightsPeriod::year(2025));
-		$bindings = array_map(fn (array $query) => count($query['bindings']), DB::getQueryLog());
+		$bindings = array_map(fn (array $query): int => count($query['bindings']), DB::getQueryLog());
 		DB::disableQueryLog();
 
 		return max($bindings);

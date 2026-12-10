@@ -29,7 +29,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('logs');
-		Schema::create('logs', function (Blueprint $table) {
+		Schema::create('logs', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->string('type', 11);
 			$table->string('function', 100);

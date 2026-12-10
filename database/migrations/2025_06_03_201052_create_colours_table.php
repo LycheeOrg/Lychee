@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('colours', function (Blueprint $table) {
+		Schema::create('colours', function (Blueprint $table): void {
 			$table->unsignedMediumInteger('id')->primary();
 			$table->unsignedTinyInteger('R')->default(0);
 			$table->unsignedTinyInteger('G')->default(0);

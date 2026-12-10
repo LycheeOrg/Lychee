@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('orders', function (Blueprint $table) {
+		Schema::table('orders', function (Blueprint $table): void {
 			$table->string('shipping_street_name')->nullable()->after('comment');
 			$table->string('shipping_street_number')->nullable()->after('shipping_street_name');
 			$table->string('shipping_additional_info')->nullable()->after('shipping_street_number');
@@ -31,7 +31,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('orders', function (Blueprint $table) {
+		Schema::table('orders', function (Blueprint $table): void {
 			$table->dropColumn([
 				'shipping_street_name',
 				'shipping_street_number',

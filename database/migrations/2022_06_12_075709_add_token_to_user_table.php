@@ -22,7 +22,7 @@ return new class() extends Migration {
 		DB::table('configs')->where('key', '=', 'api_key')->delete();
 
 		if (!Schema::hasColumn('users', 'token')) {
-			Schema::table('users', function (Blueprint $table) {
+			Schema::table('users', function (Blueprint $table): void {
 				$table->char('token', 128)->after('email')->unique()->nullable()->default(null);
 			});
 		}

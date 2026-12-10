@@ -55,7 +55,7 @@ class UrlValidationTest extends AbstractTestCase
 	{
 		return new UrlValidation(
 			resolve(ConfigManager::class),
-			$dns_get_record ?? fn (string $hostname, int $type = DNS_A) => [],
+			$dns_get_record ?? fn (string $hostname, int $type = DNS_A): array => [],
 		);
 	}
 

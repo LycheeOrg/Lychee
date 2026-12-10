@@ -28,7 +28,7 @@ return new class() extends Migration {
 			return;
 		}
 
-		Schema::create('original_resize_skips', function (Blueprint $table) {
+		Schema::create('original_resize_skips', function (Blueprint $table): void {
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->string('reason', 20)->nullable(false);
 			$table->dateTime('created_at')->nullable(false);

@@ -21,7 +21,7 @@ return new class() extends Migration {
 			return;
 		}
 
-		DB::table('statistics')->insert($ids->map(fn ($id) => ['photo_id' => $id])->all());
+		DB::table('statistics')->insert($ids->map(fn ($id): array => ['photo_id' => $id])->all());
 	}
 
 	/**

@@ -19,7 +19,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('photo_album');
-		Schema::create('photo_album', function (Blueprint $table) {
+		Schema::create('photo_album', function (Blueprint $table): void {
 			$table->char('album_id', self::RANDOM_ID_LENGTH)->index()->nullable(false);
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->index()->nullable(false);
 			$table->primary(['photo_id', 'album_id']);
@@ -30,8 +30,8 @@ return new class() extends Migration {
 
 		DB::statement('INSERT INTO photo_album (photo_id, album_id) SELECT id, album_id FROM photos WHERE album_id IS NOT NULL');
 
-		Schema::table('photos', function (Blueprint $table) { $table->dropForeign(['album_id']); });
-		Schema::table('photos', function (Blueprint $table) { $table->renameColumn('album_id', 'old_album_id'); });
+		Schema::table('photos', function (Blueprint $table): void { $table->dropForeign(['album_id']); });
+		Schema::table('photos', function (Blueprint $table): void { $table->renameColumn('album_id', 'old_album_id'); });
 	}
 
 	/**
@@ -41,7 +41,7 @@ return new class() extends Migration {
 	{
 		Schema::dropIfExists('photo_album');
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->renameColumn('old_album_id', 'album_id');
 			$table->foreign('album_id')->references('id')->on('albums');
 		});

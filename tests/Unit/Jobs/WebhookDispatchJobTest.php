@@ -272,7 +272,7 @@ class WebhookDispatchJobTest extends AbstractTestCase
 
 	public function testExceptionDuringRequestLogsError(): void
 	{
-		Http::fake(['*' => fn () => throw new \RuntimeException('Connection refused')]);
+		Http::fake(['*' => fn (): never => throw new \RuntimeException('Connection refused')]);
 		Log::shouldReceive('error')
 			->once()
 			->with('webhook.dispatch.failure', \Mockery::type('array'));

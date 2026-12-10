@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn('albums', 'title_color')) {
-			Schema::table('albums', function (Blueprint $table) {
+			Schema::table('albums', function (Blueprint $table): void {
 				$table->string('title_color', 20)->default('white')->after('album_thumb_aspect_ratio')->nullable(false);
 				$table->string('title_position', 20)->default('top_left')->after('title_color')->nullable(false);
 			});
@@ -29,7 +29,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->dropColumn(['title_color', 'title_position']);
 		});
 	}

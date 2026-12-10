@@ -55,7 +55,7 @@ class InsightsFormatsTest extends BaseApiWithDataTest
 	{
 		$response = $this->insights(['period' => 'library']);
 
-		$groups = collect($response->json('formats.aspect_ratios'))->mapWithKeys(fn (array $group) => [$group['group'] => $group['count']])->all();
+		$groups = collect($response->json('formats.aspect_ratios'))->mapWithKeys(fn (array $group): array => [$group['group'] => $group['count']])->all();
 		self::assertSame(['1:1' => 1, '5:4' => 0, '4:3' => 1, '3:2' => 2, '16:9' => 1, '2:1' => 0, 'panorama' => 0, 'other' => 0], $groups);
 	}
 

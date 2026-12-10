@@ -116,11 +116,11 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 	{
 		$jobs = collect($this->dto()->executeDelete());
 
-		$person_jobs = $jobs->filter(fn ($job) => $job instanceof RecomputePersonStatsJob)->values();
+		$person_jobs = $jobs->filter(fn ($job): bool => $job instanceof RecomputePersonStatsJob)->values();
 		self::assertCount(1, $person_jobs);
 		self::assertSame([$this->counted_person_id], array_values($person_jobs[0]->person_ids));
 
-		$embedding_jobs = $jobs->filter(fn ($job) => $job instanceof DeleteFaceEmbeddingsJob)->values();
+		$embedding_jobs = $jobs->filter(fn ($job): bool => $job instanceof DeleteFaceEmbeddingsJob)->values();
 		self::assertCount(1, $embedding_jobs);
 		self::assertEqualsCanonicalizing($this->face_ids, $embedding_jobs[0]->face_ids);
 	}
@@ -145,9 +145,9 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 
 		$this->dto()->executeDelete();
 
-		$selects = array_filter($queries, fn (QueryExecuted $q) => str_starts_with(strtolower(ltrim($q->sql)), 'select'));
-		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q) => self::mentions($q->sql, 'size_variants')), 'SELECTs reading size_variants');
-		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q) => self::mentions($q->sql, 'faces')), 'SELECTs reading faces');
+		$selects = array_filter($queries, fn (QueryExecuted $q): bool => str_starts_with(strtolower(ltrim($q->sql)), 'select'));
+		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'size_variants')), 'SELECTs reading size_variants');
+		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'faces')), 'SELECTs reading faces');
 
 		$last_of_first = -1;
 		$first_of_second = PHP_INT_MAX;

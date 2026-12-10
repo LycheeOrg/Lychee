@@ -22,7 +22,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('statistics', function (Blueprint $table) {
+		Schema::create('statistics', function (Blueprint $table): void {
 			$table->id();
 			$table->char('album_id', self::RANDOM_ID_LENGTH)->index()->unique()->nullable(true);
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->index()->unique()->nullable(true);

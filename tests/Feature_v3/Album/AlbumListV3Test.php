@@ -67,7 +67,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 			// "double quotes", MySQL/MariaDB use `backticks`) — strip both
 			// before matching, per Feature 053's documented
 			// Illuminate\Cache\Events\* noise caveat.
-			fn (array $q) => preg_match($pattern, str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match($pattern, str_replace(['"', '`'], '', $q['query'])) === 1
 		));
 		DB::flushQueryLog();
 		DB::disableQueryLog();
@@ -605,7 +605,7 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$range_queries = array_values(array_filter($queries, fn (string $sql) => str_contains($sql, 'min_taken_at')));
+		$range_queries = array_values(array_filter($queries, fn (string $sql): bool => str_contains($sql, 'min_taken_at')));
 		self::assertCount(1, $range_queries);
 		self::assertStringContainsString('albums._lft', $range_queries[0]);
 	}

@@ -42,10 +42,10 @@ class AlbumRecursiveNsfwTest extends BaseApiWithDataTest
 			->join('base_albums', 'base_albums.id', '=', 'albums.id')
 			->select(['albums.id', 'albums._lft', 'albums._rgt', 'base_albums.is_nsfw', 'albums.is_recursive_nsfw'])
 			->get();
-		$nsfw = $rows->filter(fn (object $row) => (bool) $row->is_nsfw);
+		$nsfw = $rows->filter(fn (object $row): bool => (bool) $row->is_nsfw);
 
 		return $rows
-			->filter(fn (object $row) => (bool) $row->is_recursive_nsfw !== $nsfw->contains(fn (object $n) => $n->_lft <= $row->_lft && $n->_rgt >= $row->_rgt))
+			->filter(fn (object $row): bool => (bool) $row->is_recursive_nsfw !== $nsfw->contains(fn (object $n): bool => $n->_lft <= $row->_lft && $n->_rgt >= $row->_rgt))
 			->pluck('id')
 			->values()
 			->all();
@@ -222,7 +222,7 @@ class AlbumRecursiveNsfwTest extends BaseApiWithDataTest
 		$this->setNsfw($this->album1, true);
 		$this->staleAllFlags(true);
 		$albums = DB::table('albums')->select(['id', '_lft', '_rgt', 'parent_id'])->get()
-			->map(fn (object $row) => ['id' => $row->id, '_lft' => $row->_lft, '_rgt' => $row->_rgt, 'parent_id' => $row->parent_id])
+			->map(fn (object $row): array => ['id' => $row->id, '_lft' => $row->_lft, '_rgt' => $row->_rgt, 'parent_id' => $row->parent_id])
 			->all();
 
 		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::fullTree', ['albums' => $albums]));

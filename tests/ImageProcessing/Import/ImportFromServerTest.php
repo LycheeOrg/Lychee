@@ -131,8 +131,8 @@ class ImportFromServerTest extends BaseApiWithDataTest
 			->where('base_albums.title', '=', '2026')->where('albums.parent_id', '=', $this->album1->id)->first();
 		self::assertNotNull($album);
 		self::assertSame($alice->id, $album->owner_id);
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->intended_owner_id === $alice->id);
-		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->intended_owner_id !== $alice->id);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->intended_owner_id === $alice->id);
+		Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->intended_owner_id !== $alice->id);
 	}
 
 	/** S-115-09: an admin with full access imports as themselves, not as the `owner_id` user. */
@@ -141,7 +141,7 @@ class ImportFromServerTest extends BaseApiWithDataTest
 		Queue::fake();
 		$response = $this->actingAs($this->admin)->postJson('/Import', $this->getDefaultPayload($this->import_root . '/2026', null));
 		$this->assertCreated($response);
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->intended_owner_id === $this->admin->id);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->intended_owner_id === $this->admin->id);
 	}
 
 	/** S-115-43: web import jobs carry the owner scope of `import_scope_to_owner`, for the duplicate check. */
@@ -153,8 +153,8 @@ class ImportFromServerTest extends BaseApiWithDataTest
 
 			$this->assertCreated($this->actingAs($this->admin)->postJson('/Import', $this->getDefaultPayload($this->import_root . '/2026', null)));
 
-			Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_mode->shall_scope_to_owner === $expected);
-			Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_mode->shall_scope_to_owner !== $expected);
+			Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_mode->shall_scope_to_owner === $expected);
+			Queue::assertNotPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_mode->shall_scope_to_owner !== $expected);
 		}
 		Configs::set('import_scope_to_owner', '1');
 	}
@@ -216,7 +216,7 @@ class ImportFromServerTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($bob)->postJson('/Import', $this->getDefaultPayload($this->import_root . '/2026', null));
 		$this->assertCreated($response);
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->intended_owner_id === $bob->id);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->intended_owner_id === $bob->id);
 	}
 
 	/** S-118-09: the target must be owned or carry an upload grant (FR-118-15). */
@@ -243,7 +243,7 @@ class ImportFromServerTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($alice)->postJson('/Import', $payload);
 		$this->assertCreated($response);
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->import_mode->shall_import_via_symlink);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->import_mode->shall_import_via_symlink);
 	}
 
 	/** Feature 115 (S-115-12, web): a `check` user's imported photos need validation. */
@@ -256,7 +256,7 @@ class ImportFromServerTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($alice->fresh())->postJson('/Import', $this->getDefaultPayload($this->import_root . '/2026', $this->album1->id));
 		$this->assertCreated($response);
-		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job) => $job->upload_trust_level === UserUploadTrustLevel::CHECK && $job->import_root === $this->import_root);
+		Queue::assertPushed(ImportImageJob::class, fn (ImportImageJob $job): bool => $job->upload_trust_level === UserUploadTrustLevel::CHECK && $job->import_root === $this->import_root);
 	}
 
 	/**
@@ -264,7 +264,7 @@ class ImportFromServerTest extends BaseApiWithDataTest
 	 */
 	private function queuedFiles(): array
 	{
-		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job) => basename($job->file_path))->all();
+		$files = Queue::pushed(ImportImageJob::class)->map(fn (ImportImageJob $job): string => basename($job->file_path))->all();
 		sort($files);
 
 		return $files;

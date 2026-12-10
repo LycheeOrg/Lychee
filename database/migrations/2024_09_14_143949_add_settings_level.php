@@ -27,10 +27,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn('details');
 		});
-		Schema::table('configs', function (Blueprint $table) {
+		Schema::table('configs', function (Blueprint $table): void {
 			$table->dropColumn('level');
 		});
 	}

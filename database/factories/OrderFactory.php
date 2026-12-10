@@ -67,7 +67,7 @@ class OrderFactory extends Factory
 
 	public function withTransactionId(string $transaction_id): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'transaction_id' => $transaction_id,
 		]);
 	}
@@ -77,7 +77,7 @@ class OrderFactory extends Factory
 	 */
 	public function withProvider(OmnipayProviderType $provider): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'provider' => $provider,
 		]);
 	}
@@ -87,7 +87,7 @@ class OrderFactory extends Factory
 	 */
 	public function withStatus(PaymentStatusType $status): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'status' => $status,
 		]);
 	}
@@ -100,7 +100,7 @@ class OrderFactory extends Factory
 		$user_id = $user instanceof User ? $user->id : $user;
 		$user_id = $user_id ?? User::factory()->create()->id;
 
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'user_id' => $user_id,
 		]);
 	}
@@ -110,7 +110,7 @@ class OrderFactory extends Factory
 	 */
 	public function withEmail(string|null $email = null): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'email' => $email ?? fake()->email(),
 		]);
 	}
@@ -147,7 +147,7 @@ class OrderFactory extends Factory
 	{
 		return $this->withStatus(PaymentStatusType::COMPLETED)
 			->withProvider(OmnipayProviderType::DUMMY)
-			->state(fn (array $attributes) => [
+			->state(fn (array $attributes): array => [
 				'paid_at' => fake()->dateTimeBetween('-1 month', 'now'),
 			]);
 	}
@@ -158,7 +158,7 @@ class OrderFactory extends Factory
 	public function closed(): self
 	{
 		return $this->withStatus(PaymentStatusType::CLOSED)
-			->state(fn (array $attributes) => [
+			->state(fn (array $attributes): array => [
 				'paid_at' => fake()->dateTimeBetween('-1 month', 'now'),
 			]);
 	}
@@ -202,7 +202,7 @@ class OrderFactory extends Factory
 	 */
 	public function withAmountCents(int $cents): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'amount_cents' => resolve(MoneyService::class)->createFromCents($cents),
 		]);
 	}

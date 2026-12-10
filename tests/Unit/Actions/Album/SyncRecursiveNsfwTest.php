@@ -54,6 +54,6 @@ class SyncRecursiveNsfwTest extends AbstractTestCase
 	 */
 	private static function ranges(array ...$pairs): array
 	{
-		return array_map(fn (array $pair) => new NestedSetRange($pair[0], $pair[1]), $pairs);
+		return array_map(fn (array $pair): NestedSetRange => new NestedSetRange($pair[0], $pair[1]), $pairs);
 	}
 }

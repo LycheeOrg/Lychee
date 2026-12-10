@@ -71,7 +71,7 @@ class ResizeOriginals extends Command
 			return self::SUCCESS;
 		}
 
-		$queued = $photos->filter(fn (Photo $photo) => $this->queue($photo, $settings))->count();
+		$queued = $photos->filter(fn (Photo $photo): bool => $this->queue($photo, $settings))->count();
 		$this->info(sprintf('%d original(s) queued for resizing.', $queued));
 
 		return self::SUCCESS;

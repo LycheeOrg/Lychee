@@ -33,26 +33,26 @@ class LandingLinkFactory extends Factory
 
 	public function disabled(): static
 	{
-		return $this->state(fn (array $attributes) => ['enabled' => false]);
+		return $this->state(fn (array $attributes): array => ['enabled' => false]);
 	}
 
 	public function nav(): static
 	{
-		return $this->state(fn (array $attributes) => ['placement' => LandingLinkPlacement::NAV]);
+		return $this->state(fn (array $attributes): array => ['placement' => LandingLinkPlacement::NAV]);
 	}
 
 	public function footer(): static
 	{
-		return $this->state(fn (array $attributes) => ['placement' => LandingLinkPlacement::FOOTER]);
+		return $this->state(fn (array $attributes): array => ['placement' => LandingLinkPlacement::FOOTER]);
 	}
 
 	public function both(): static
 	{
-		return $this->state(fn (array $attributes) => ['placement' => LandingLinkPlacement::BOTH]);
+		return $this->state(fn (array $attributes): array => ['placement' => LandingLinkPlacement::BOTH]);
 	}
 
 	public function builtIn(): static
 	{
-		return $this->state(fn (array $attributes) => ['is_built_in' => true]);
+		return $this->state(fn (array $attributes): array => ['is_built_in' => true]);
 	}
 }

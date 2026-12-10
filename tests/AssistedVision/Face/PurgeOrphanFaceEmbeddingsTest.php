@@ -141,7 +141,7 @@ class PurgeOrphanFaceEmbeddingsTest extends BaseApiWithDataTest
 		$mock = $this->createMock(FacialRecognitionService::class);
 		$mock->expects(self::atLeastOnce())
 			->method('syncEmbeddingsBatch')
-			->with(self::callback(fn ($face_ids) => is_array($face_ids)), self::callback(fn ($batch) => is_int($batch)))
+			->with(self::callback(fn ($face_ids): bool => is_array($face_ids)), self::callback(fn ($batch): bool => is_int($batch)))
 			->willReturn(['marked' => 3]);
 		$mock->method('purgeAbsentEmbeddings')->willReturn(['deleted' => 4]);
 		$this->app->instance(FacialRecognitionService::class, $mock);

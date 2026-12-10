@@ -154,10 +154,10 @@ class FulfillPreComputeTest extends BasePrecomputingTest
 		$this->assertNoContent($response);
 
 		// Assert jobs were dispatched for at least our 2 albums
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album1) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album1): bool {
 			return $job->album_id === $album1->id;
 		});
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album2) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album2): bool {
 			return $job->album_id === $album2->id;
 		});
 	}
@@ -190,7 +190,7 @@ class FulfillPreComputeTest extends BasePrecomputingTest
 		$this->assertNoContent($response);
 
 		// Assert no job dispatched for our specific album (it already has computed fields)
-		Queue::assertNotPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertNotPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}

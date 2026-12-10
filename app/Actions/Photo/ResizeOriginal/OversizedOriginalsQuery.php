@@ -54,9 +54,9 @@ class OversizedOriginalsQuery
 				->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)
 				->where(fn (BaseBuilder $limits) => self::aboveLimits($limits, $settings))
 				// Sold originals are never resized (Q-126-13 A).
-				->whereNotExists(fn (BaseBuilder $sold) => DeleteSizeVariants::orderItemOf($sold, 'size_variants.id')))
+				->whereNotExists(fn (BaseBuilder $sold): BaseBuilder => DeleteSizeVariants::orderItemOf($sold, 'size_variants.id')))
 			// Neither are photos the shop offers (Q-126-15 A).
-			->whereNotExists(fn (BaseBuilder $offer) => Eligibility::shopOfferOf($offer, 'photos.id'))
+			->whereNotExists(fn (BaseBuilder $offer): BaseBuilder => Eligibility::shopOfferOf($offer, 'photos.id'))
 			->whereNotExists(fn (BaseBuilder $q) => $q
 				->select(DB::raw(1))
 				->from(ResizeSkips::TABLE)

@@ -54,7 +54,7 @@ return new class() extends Migration {
 
 	private function createUserBaseAlbumTable(): void
 	{
-		Schema::create('user_base_album', function (Blueprint $table) {
+		Schema::create('user_base_album', function (Blueprint $table): void {
 			// Column definitions
 			$table->bigIncrements('id')->nullable(false);
 			$table->unsignedInteger(self::USER_ID)->nullable(false);

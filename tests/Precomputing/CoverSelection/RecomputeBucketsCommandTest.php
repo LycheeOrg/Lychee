@@ -90,7 +90,7 @@ class RecomputeBucketsCommandTest extends BasePrecomputingTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$forbidden_queries = array_filter($log, fn (array $q) => preg_match('/\b(size_variants|tags|photos_tags)\b/i', str_replace(['"', '`'], '', $q['query'])) === 1);
+		$forbidden_queries = array_filter($log, fn (array $q): bool => preg_match('/\b(size_variants|tags|photos_tags)\b/i', str_replace(['"', '`'], '', $q['query'])) === 1);
 		$this->assertCount(0, $forbidden_queries, 'Expected zero size_variants/tags queries, got: ' . implode(' | ', array_column($forbidden_queries, 'query')));
 	}
 

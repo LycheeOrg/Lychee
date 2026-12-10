@@ -302,7 +302,7 @@ class SearchTokenParserTest extends AbstractTestCase
 	{
 		$tokens = SearchTokenParser::parse('sunset tag:beach date:>=2023-01-01');
 		$this->assertCount(3, $tokens);
-		$modifiers = array_map(fn (SearchToken $t) => $t->modifier, $tokens);
+		$modifiers = array_map(fn (SearchToken $t): ?SearchModifier => $t->modifier, $tokens);
 		$this->assertContains(null, $modifiers);
 		$this->assertContains(SearchModifier::TAG, $modifiers);
 		$this->assertContains(SearchModifier::DATE, $modifiers);

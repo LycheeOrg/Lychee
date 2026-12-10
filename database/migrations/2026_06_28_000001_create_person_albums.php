@@ -21,14 +21,14 @@ return new class() extends Migration {
 			return;
 		}
 
-		Schema::create('person_albums', function (Blueprint $table) {
+		Schema::create('person_albums', function (Blueprint $table): void {
 			$table->char('id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->boolean('is_and')->nullable(false)->default(false);
 			$table->primary('id');
 			$table->foreign('id')->references('id')->on('base_albums')->cascadeOnUpdate()->cascadeOnDelete();
 		});
 
-		Schema::create('person_albums_persons', function (Blueprint $table) {
+		Schema::create('person_albums_persons', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->char(self::PERSON_ID, self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->char(self::ALBUM_ID, self::RANDOM_ID_LENGTH)->nullable(false);

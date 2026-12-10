@@ -157,7 +157,7 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 
 		$this->artisan(self::COMMAND)->assertExitCode(0);
 		Bus::assertDispatchedTimes(ResizeOriginalJob::class, 1);
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->uniqueId() === 'resize-original:' . $photo->id);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->uniqueId() === 'resize-original:' . $photo->id);
 	}
 
 	public function testPhotosOfferedInTheShopAreLeftOut(): void

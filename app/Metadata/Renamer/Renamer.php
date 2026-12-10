@@ -123,7 +123,7 @@ class Renamer
 
 		// Filter rules by explicit IDs when provided
 		if ($rule_ids !== null) {
-			$this->rules = $this->rules->filter(fn (RenamerRule $rule) => in_array($rule->id, $rule_ids, true));
+			$this->rules = $this->rules->filter(fn (RenamerRule $rule): bool => in_array($rule->id, $rule_ids, true));
 		}
 	}
 
@@ -188,7 +188,7 @@ class Renamer
 			return $inputs;
 		}
 
-		return array_map(fn (string $input) => $this->handle($input), $inputs);
+		return array_map(fn (string $input): string => $this->handle($input), $inputs);
 	}
 
 	/**

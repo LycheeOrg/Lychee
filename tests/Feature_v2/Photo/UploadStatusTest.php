@@ -160,7 +160,7 @@ class UploadStatusTest extends BaseApiWithDataTest
 
 		DB::enableQueryLog();
 		$response = $this->getJsonWithData('Photo::uploadStatus', ['photo_ids' => [self::ID_B, 'UploadStatusTestIdNoneXX', self::ID_A, self::ID_C, self::ID_A]]);
-		$photo_queries = array_filter(DB::getQueryLog(), fn (array $q) => preg_match('/from\s+["`]?photos["`]?\s/i', $q['query']) === 1);
+		$photo_queries = array_filter(DB::getQueryLog(), fn (array $q): bool => preg_match('/from\s+["`]?photos["`]?\s/i', $q['query']) === 1);
 		DB::disableQueryLog();
 
 		$this->assertOk($response);
@@ -240,7 +240,7 @@ class UploadStatusTest extends BaseApiWithDataTest
 
 	public function testMoreThanOneHundredIdsAreRejected(): void
 	{
-		$ids = array_map(fn (int $i) => sprintf('UploadStatusTestId%06d', $i), range(1, 101));
+		$ids = array_map(fn (int $i): string => sprintf('UploadStatusTestId%06d', $i), range(1, 101));
 
 		$this->assertUnprocessable($this->getJsonWithData('Photo::uploadStatus', ['photo_ids' => $ids]));
 		$this->assertOk($this->getJsonWithData('Photo::uploadStatus', ['photo_ids' => array_slice($ids, 0, 100)]));

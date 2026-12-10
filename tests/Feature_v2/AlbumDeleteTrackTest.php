@@ -53,13 +53,13 @@ class AlbumDeleteTrackTest extends BaseApiWithDataTest
 
 		Bus::assertDispatched(
 			FileDeleterJob::class,
-			fn (FileDeleterJob $job) => $job->storage_type === StorageDiskType::LOCAL &&
+			fn (FileDeleterJob $job): bool => $job->storage_type === StorageDiskType::LOCAL &&
 				$job->file_list === [$localTrack->file_name]
 		);
 
 		Bus::assertDispatched(
 			FileDeleterJob::class,
-			fn (FileDeleterJob $job) => $job->storage_type === StorageDiskType::S3 &&
+			fn (FileDeleterJob $job): bool => $job->storage_type === StorageDiskType::S3 &&
 				count($job->file_list) === 2 &&
 				in_array($s3Track->file_name, $job->file_list, true) &&
 				in_array($s3TrackDescendant->file_name, $job->file_list, true)

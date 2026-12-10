@@ -127,7 +127,7 @@ final class Propagate
 		)->get();
 
 		$new_perm = $access_permissions->reduce(
-			fn (?array $acc, AccessPermission $permission) => array_merge(
+			fn (?array $acc, AccessPermission $permission): array => array_merge(
 				$acc ?? [],
 				$descendant_ids->map(
 					fn ($descendant_id): array => [

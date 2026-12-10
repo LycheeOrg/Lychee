@@ -49,7 +49,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			$command = $process->command;
 			self::assertIsArray($command);
 			self::assertSame(self::EXIFTOOL_PATH, $command[0]);
@@ -86,7 +86,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			$command = $process->command;
 			self::assertContains('-IPTC:Keywords=', $command);
 			self::assertContains('-XMP-dc:Subject=', $command);
@@ -106,7 +106,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			$command = $process->command;
 			self::assertContains('-XMP-dc:Title=', $command);
 			self::assertContains('-IPTC:ObjectName=', $command);
@@ -128,7 +128,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			$command = $process->command;
 			self::assertContains('-XMP-xmp:Rating=', $command);
 			self::assertContains('-EXIF:Rating=', $command);
@@ -157,7 +157,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, self::EXIFTOOL_PATH);
 
-		Process::assertRan(function (PendingProcess $process) use ($dangerous) {
+		Process::assertRan(function (PendingProcess $process) use ($dangerous): bool {
 			$command = $process->command;
 			self::assertIsArray($command);
 			self::assertContains('-XMP-dc:Title=' . $dangerous, $command);
@@ -186,7 +186,7 @@ class WriterTest extends AbstractTestCase
 
 		new Writer()->embed($file, $payload, '');
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			self::assertSame('exiftool', $process->command[0]);
 
 			return true;

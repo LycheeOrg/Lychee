@@ -22,10 +22,10 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->boolean(self::NSFW_COLUMN_NAME)->default(false)->after(self::VISIBLE_HIDDEN);
 		});
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->renameColumn(self::VISIBLE_HIDDEN, self::VIEWABLE);
 		});
 
@@ -43,10 +43,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::NSFW_COLUMN_NAME);
 		});
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->renameColumn(self::VIEWABLE, self::VISIBLE_HIDDEN);
 		});
 

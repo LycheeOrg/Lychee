@@ -18,7 +18,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('pages');
-		Schema::create('pages', function (Blueprint $table) {
+		Schema::create('pages', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('title', 150)->default('');
 			$table->string('menu_title', 100)->default('');

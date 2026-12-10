@@ -36,7 +36,7 @@ class UserGroupsManagementTest extends BaseApiWithDataTest
 		]);
 		$this->assertCreated($response);
 
-		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e) => $e->user_id === $this->userMayUpload1->id);
+		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e): bool => $e->user_id === $this->userMayUpload1->id);
 	}
 
 	public function testRemoveUserDispatchesUserGroupMembershipChanged(): void
@@ -49,7 +49,7 @@ class UserGroupsManagementTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e) => $e->user_id === $this->userWithGroup1->id);
+		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e): bool => $e->user_id === $this->userWithGroup1->id);
 	}
 
 	public function testUpdateUserRoleDispatchesUserGroupMembershipChanged(): void
@@ -63,6 +63,6 @@ class UserGroupsManagementTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e) => $e->user_id === $this->userWithGroup1->id);
+		Event::assertDispatched(UserGroupMembershipChanged::class, fn (UserGroupMembershipChanged $e): bool => $e->user_id === $this->userWithGroup1->id);
 	}
 }

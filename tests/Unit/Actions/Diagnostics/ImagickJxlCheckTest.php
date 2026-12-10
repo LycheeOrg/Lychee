@@ -58,7 +58,7 @@ class ImagickJxlCheckTest extends AbstractTestCase
 	{
 		$data = [];
 
-		return $check->handle($data, fn (array $d) => $d);
+		return $check->handle($data, fn (array $d): array => $d);
 	}
 
 	public function testInfoWhenUnsupported(): void

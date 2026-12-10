@@ -51,7 +51,7 @@ class TagAlbumFactory extends Factory
 	 */
 	public function of_tags(array $tags): self
 	{
-		return $this->afterCreating(function (TagAlbum $tag_album) use ($tags) {
+		return $this->afterCreating(function (TagAlbum $tag_album) use ($tags): void {
 			foreach ($tags as $tag) {
 				if (!$tag instanceof Tag) {
 					throw new \TypeError('Expected Tag instance, got ' . gettype($tag));
@@ -67,7 +67,7 @@ class TagAlbumFactory extends Factory
 	 */
 	public function configure(): self
 	{
-		return $this->afterCreating(function (TagAlbum $album) {
+		return $this->afterCreating(function (TagAlbum $album): void {
 			Statistics::factory()->with_album($album->id)->create();
 			$album->fresh();
 			$album->load('statistics');

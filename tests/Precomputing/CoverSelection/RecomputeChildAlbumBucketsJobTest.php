@@ -126,7 +126,7 @@ class RecomputeChildAlbumBucketsJobTest extends BasePrecomputingTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$write_queries = array_filter($log, fn (array $q) => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
+		$write_queries = array_filter($log, fn (array $q): bool => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
 		$this->assertCount(1, $write_queries, 'Expected exactly one bulk write query, got: ' . implode(' | ', array_column($write_queries, 'query')));
 	}
 }

@@ -21,7 +21,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->boolean('is_recursive_nsfw')->nullable(false)->default(false)->after('_rgt');
 		});
 
@@ -49,7 +49,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->dropColumn('is_recursive_nsfw');
 		});
 	}

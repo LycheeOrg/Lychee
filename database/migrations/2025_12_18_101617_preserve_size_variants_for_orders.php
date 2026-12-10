@@ -29,7 +29,7 @@ return new class() extends Migration {
 	{
 		// Step 1: Drop the existing foreign key constraint on size_variants.photo_id
 		try {
-			Schema::table('size_variants', function (Blueprint $table) {
+			Schema::table('size_variants', function (Blueprint $table): void {
 				$table->dropForeign(['photo_id']);
 			});
 		} catch (\Exception) {
@@ -37,12 +37,12 @@ return new class() extends Migration {
 		}
 
 		// Step 2: Make photo_id nullable in size_variants
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->char(self::PHOTO_ID, self::RANDOM_ID_LENGTH)->nullable(true)->change();
 		});
 
 		// Step 3: Re-add the foreign key with onDelete('set null')
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->foreign(self::PHOTO_ID)
 				->references('id')
 				->on('photos')
@@ -59,17 +59,17 @@ return new class() extends Migration {
 	public function down(): void
 	{
 		// Reverse size_variants foreign key changes
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->dropForeign(['photo_id']);
 		});
 
 		// Make photo_id non-nullable again
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->char(self::PHOTO_ID, self::RANDOM_ID_LENGTH)->nullable(false)->change();
 		});
 
 		// Re-add original foreign key without onDelete
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->foreign(self::PHOTO_ID)
 				->references('id')
 				->on('photos');

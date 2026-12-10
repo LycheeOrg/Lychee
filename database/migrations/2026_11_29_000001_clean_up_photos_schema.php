@@ -46,22 +46,22 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (Schema::hasColumn(self::TABLE, self::FILESIZE_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->dropColumn(self::FILESIZE_COL);
 			});
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::OLD_INDEX);
 		});
 
 		if (Schema::hasColumn(self::TABLE, self::OLD_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->renameColumn(self::OLD_COL, self::NEW_COL);
 			});
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::NEW_INDEX);
 			$table->index(['is_highlighted', self::NEW_COL], self::NEW_INDEX);
 		});
@@ -76,24 +76,24 @@ return new class() extends Migration {
 	{
 		$this->renameSortingValue(self::NEW_COL, self::OLD_COL);
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::NEW_INDEX);
 		});
 
 		if (Schema::hasColumn(self::TABLE, self::NEW_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->renameColumn(self::NEW_COL, self::OLD_COL);
 			});
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::OLD_INDEX);
 			$table->index(['is_highlighted', self::OLD_COL], self::OLD_INDEX);
 		});
 
 		// The column only ever held 0 since the sizes moved to the size variants.
 		if (!Schema::hasColumn(self::TABLE, self::FILESIZE_COL)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				$table->unsignedBigInteger(self::FILESIZE_COL)->nullable(false)->default(0);
 			});
 		}

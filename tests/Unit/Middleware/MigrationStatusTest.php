@@ -40,7 +40,7 @@ class MigrationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new MigrationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'complete'), MigrationRequiredException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'complete'), MigrationRequiredException::class);
 	}
 
 	public function testProceedsWhenMigrationCompleteAndRequired(): void
@@ -51,7 +51,7 @@ class MigrationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new MigrationStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'complete'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'complete'));
 	}
 
 	public function testExceptionMigrationIncomplete(): void
@@ -62,7 +62,7 @@ class MigrationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new MigrationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'incomplete'), MigrationAlreadyCompletedException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'incomplete'), MigrationAlreadyCompletedException::class);
 
 		$mock = $this->mock(IsMigrated::class, function (MockInterface $mock): void {
 			$mock->shouldReceive('assert')->once()->andReturn(false);
@@ -70,7 +70,7 @@ class MigrationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new MigrationStatus($mock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'incomplete'), MigrationAlreadyCompletedException::class);
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'incomplete'), MigrationAlreadyCompletedException::class);
 	}
 
 	public function testExceptionWrongParam(): void
@@ -79,6 +79,6 @@ class MigrationStatusTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new MigrationStatus($mock);
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'nope'), LycheeInvalidArgumentException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'nope'), LycheeInvalidArgumentException::class);
 	}
 }

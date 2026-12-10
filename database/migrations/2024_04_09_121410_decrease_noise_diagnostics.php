@@ -179,11 +179,11 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->boolean(self::NEW_COL_NAME)->after(self::OLD_COL_NAME)->default(false);
 		});
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn(self::OLD_COL_NAME);
 		});
 
@@ -195,11 +195,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->tinyInteger(self::OLD_COL_NAME)->after(self::NEW_COL_NAME)->default(0);
 		});
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn(self::NEW_COL_NAME);
 		});
 

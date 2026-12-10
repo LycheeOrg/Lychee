@@ -153,7 +153,7 @@ class RunFaceClusteringTest extends BaseApiWithDataTest
 	public function testDoReturns503WhenConnectionFails(): void
 	{
 		Http::fake([
-			'fake-vision-service:8000/cluster' => fn () => throw new \RuntimeException('Connection refused'),
+			'fake-vision-service:8000/cluster' => fn (): never => throw new \RuntimeException('Connection refused'),
 		]);
 
 		$response = $this->actingAs($this->admin)->postJson('Maintenance::runFaceClustering');
@@ -171,7 +171,7 @@ class RunFaceClusteringTest extends BaseApiWithDataTest
 
 		$this->actingAs($this->admin)->postJson('Maintenance::runFaceClustering');
 
-		Http::assertSent(fn ($request) => $request->hasHeader('X-API-Key', 'test-api-key') &&
+		Http::assertSent(fn ($request): bool => $request->hasHeader('X-API-Key', 'test-api-key') &&
 			$request->url() === 'http://fake-vision-service:8000/cluster');
 	}
 }

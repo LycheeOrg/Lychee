@@ -19,6 +19,7 @@ use App\Models\Builders\AlbumBuilder;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -60,7 +61,7 @@ final class Flow
 		$hide_nsfw = $this->config_manager->getValueAsBool('hide_nsfw_in_flow');
 		$base_query
 			->when($hide_nsfw && $base === null, fn ($q) => $q->where('albums.is_recursive_nsfw', '=', false))
-			->when($hide_nsfw && $base !== null, fn ($q) => $q->whereNotExists(fn ($q) => $this->album_query_policy->appendRecursiveSensitiveAlbumsCondition($q, $base->_lft, $base->_rgt)));
+			->when($hide_nsfw && $base !== null, fn ($q) => $q->whereNotExists(fn ($q): Builder => $this->album_query_policy->appendRecursiveSensitiveAlbumsCondition($q, $base->_lft, $base->_rgt)));
 
 		// Apply the security policy to the query.
 		$include_sub_albums = $this->config_manager->getValueAsBool('flow_include_sub_albums');

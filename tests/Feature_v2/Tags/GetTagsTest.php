@@ -54,7 +54,7 @@ class GetTagsTest extends BaseApiWithDataTest
 		// both before matching so this works under any test DB driver.
 		$album_query_count = count(array_filter(
 			DB::getQueryLog(),
-			fn (array $q) => str_contains(str_replace(['"', '`'], '', $q['query']), 'inner join base_albums on base_albums.id = albums.id')
+			fn (array $q): bool => str_contains(str_replace(['"', '`'], '', $q['query']), 'inner join base_albums on base_albums.id = albums.id')
 		));
 		DB::flushQueryLog();
 		DB::disableQueryLog();

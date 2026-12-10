@@ -36,7 +36,7 @@ class SetLocaleTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new SetLocale();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals('fr', app()->getLocale());
 	}
 
@@ -51,7 +51,7 @@ class SetLocaleTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new SetLocale();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals('de', app()->getLocale());
 	}
 }

@@ -65,6 +65,6 @@ class TimelineController extends Controller
 	 */
 	public function dates(GetTimelineRequest $request, Timeline $timeline): array
 	{
-		return $timeline->dates()->map(fn (string $date) => TimelineData::fromDate($date))->toArray();
+		return $timeline->dates()->map(fn (string $date): TimelineData => TimelineData::fromDate($date))->toArray();
 	}
 }

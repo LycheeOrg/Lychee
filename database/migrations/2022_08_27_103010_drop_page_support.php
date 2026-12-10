@@ -38,7 +38,7 @@ return new class() extends Migration {
 		)->format(self::SQL_DATETIME_FORMAT);
 
 		Schema::dropIfExists('pages');
-		Schema::create('pages', function (Blueprint $table) {
+		Schema::create('pages', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('title', 150)->default('');
 			$table->string('menu_title', 100)->default('');
@@ -64,7 +64,7 @@ return new class() extends Migration {
 		]);
 
 		Schema::dropIfExists('page_contents');
-		Schema::create('page_contents', function (Blueprint $table) {
+		Schema::create('page_contents', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->integer('page_id')->unsigned();
 			$table->foreign('page_id')->references('id')->on('pages')->onDelete('cascade');

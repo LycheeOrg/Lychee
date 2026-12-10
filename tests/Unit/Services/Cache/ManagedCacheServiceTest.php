@@ -55,7 +55,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
 
-		$result = $service->remember('mc-test:miss', ['tag:a'], function () use (&$calls) {
+		$result = $service->remember('mc-test:miss', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-value';
@@ -72,7 +72,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		Cache::put('mc-test:hit', 'cached-value', 60);
 		$calls = 0;
 
-		$result = $service->remember('mc-test:hit', ['tag:a'], function () use (&$calls) {
+		$result = $service->remember('mc-test:hit', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'recomputed-value';
@@ -86,7 +86,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: false);
 		$calls = 0;
-		$callback = function () use (&$calls) {
+		$callback = function () use (&$calls): string {
 			$calls++;
 
 			return 'value-' . $calls;
@@ -106,7 +106,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: true);
 
-		$result = $service->remember('mc-test:no-tags', [], fn () => 'untagged-value', ttl: 60);
+		$result = $service->remember('mc-test:no-tags', [], fn (): string => 'untagged-value', ttl: 60);
 
 		self::assertSame('untagged-value', $result);
 		self::assertSame('untagged-value', Cache::get('mc-test:no-tags'));
@@ -116,13 +116,13 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: true);
 
-		$service->remember('mc-test:multi-tag', ['tag:x', 'tag:y'], fn () => 'value', ttl: 60);
+		$service->remember('mc-test:multi-tag', ['tag:x', 'tag:y'], fn (): string => 'value', ttl: 60);
 
 		// Either tag independently evicts the same key.
 		$service->forgetTag('tag:x');
 		self::assertNull(Cache::get('mc-test:multi-tag'), 'evicting the first tag should evict the key');
 
-		$service->remember('mc-test:multi-tag', ['tag:x', 'tag:y'], fn () => 'value-again', ttl: 60);
+		$service->remember('mc-test:multi-tag', ['tag:x', 'tag:y'], fn (): string => 'value-again', ttl: 60);
 		$service->forgetTag('tag:y');
 		self::assertNull(Cache::get('mc-test:multi-tag'), 'evicting the second tag should also evict the key');
 	}
@@ -133,7 +133,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	{
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
-		$callback = function () use (&$calls) {
+		$callback = function () use (&$calls): string {
 			$calls++;
 
 			return 'value-' . $calls;
@@ -153,12 +153,12 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$service = $this->makeService(enabled: true);
 		$calls = 0;
 
-		$first = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls) {
+		$first = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-' . $calls;
 		}, ttl: 60);
-		$second = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls) {
+		$second = $service->rememberIf(true, 'mc-test:rememberif-true', ['tag:a'], function () use (&$calls): string {
 			$calls++;
 
 			return 'computed-' . $calls;
@@ -174,7 +174,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	public function testAddTagsAssociatesAdditionalTagsWithAnAlreadyCachedKey(): void
 	{
 		$service = $this->makeService(enabled: true);
-		$service->remember('mc-test:add-tags', ['tag:known'], fn () => 'value', ttl: 60);
+		$service->remember('mc-test:add-tags', ['tag:known'], fn (): string => 'value', ttl: 60);
 
 		$service->addTags('mc-test:add-tags', ['tag:late']);
 
@@ -207,8 +207,8 @@ class ManagedCacheServiceTest extends AbstractTestCase
 	public function testForgetTagEvictsEveryMemberKeyAndTheTagItself(): void
 	{
 		$service = $this->makeService(enabled: true);
-		$service->remember('mc-test:shared-1', ['tag:shared'], fn () => 'value-1', ttl: 60);
-		$service->remember('mc-test:shared-2', ['tag:shared'], fn () => 'value-2', ttl: 60);
+		$service->remember('mc-test:shared-1', ['tag:shared'], fn (): string => 'value-1', ttl: 60);
+		$service->remember('mc-test:shared-2', ['tag:shared'], fn (): string => 'value-2', ttl: 60);
 
 		$service->forgetTag('tag:shared');
 
@@ -231,7 +231,7 @@ class ManagedCacheServiceTest extends AbstractTestCase
 		$service = $this->makeService(enabled: true);
 		// A purely-numeric key is coerced to an int array key by PHP, so the
 		// stored member set no longer satisfies `is_string($key)`.
-		$service->remember('12345', ['tag:numeric-key'], fn () => 'value', ttl: 60);
+		$service->remember('12345', ['tag:numeric-key'], fn (): string => 'value', ttl: 60);
 
 		$this->expectException(LycheeLogicException::class);
 

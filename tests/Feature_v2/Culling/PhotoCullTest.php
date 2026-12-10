@@ -128,11 +128,11 @@ class PhotoCullTest extends BaseApiWithDataTest
 		Queue::fake([RecomputeAlbumStatsJob::class]);
 
 		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::PICKED->value));
-		Event::assertDispatched(PhotoCullingChanged::class, fn (PhotoCullingChanged $e) => $e->album_id === $this->album1->id && $e->photo_ids === [$this->photo1->id]);
+		Event::assertDispatched(PhotoCullingChanged::class, fn (PhotoCullingChanged $e): bool => $e->album_id === $this->album1->id && $e->photo_ids === [$this->photo1->id]);
 		Queue::assertNotPushed(RecomputeAlbumStatsJob::class);
 
 		$this->actingAs($this->userMayUpload1)->postJson('Photo::cull', $this->payload($this->album1, [$this->photo1], CullStatus::REJECTED->value));
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job) => $job->album_id === $this->album1->id);
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, fn (RecomputeAlbumStatsJob $job): bool => $job->album_id === $this->album1->id);
 	}
 
 	/**

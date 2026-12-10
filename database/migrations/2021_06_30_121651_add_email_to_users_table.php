@@ -25,7 +25,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->char('email', 100)->after('password')->nullable();
 		});
 	}
@@ -35,8 +35,8 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
-			Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
+			Schema::table('users', function (Blueprint $table): void {
 				$this->optimize->dropUniqueIfExists($table, 'users_email_unique');
 			});
 

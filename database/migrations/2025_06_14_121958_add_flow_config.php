@@ -31,7 +31,7 @@ return new class() extends AbstractBaseConfigMigration {
 
 		DB::table('configs')->insert($this->getConfigs());
 
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->dateTime('published_at', 0)->nullable(true)->after('updated_at')->index();
 		});
 	}
@@ -41,10 +41,10 @@ return new class() extends AbstractBaseConfigMigration {
 	 */
 	public function down(): void
 	{
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->dropIndex('base_albums_published_at_index');
 		});
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->dropColumn('published_at');
 		});
 

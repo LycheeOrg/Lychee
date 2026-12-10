@@ -20,17 +20,17 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn('photos', 'duration')) {
-			Schema::table('photos', function (Blueprint $table) {
+			Schema::table('photos', function (Blueprint $table): void {
 				$table->string('duration')->nullable()->after('focal');
 				$table->string('fps')->nullable()->after('duration');
 			});
 		}
 
-		DB::transaction(function () {
+		DB::transaction(function (): void {
 			DB::table('photos')->select('id', 'aperture', 'focal')
 				->where('type', 'LIKE', 'video/%')
-				->chunkById(100, function ($photos) {
-					$update = $photos->map(fn ($photo) => [
+				->chunkById(100, function ($photos): void {
+					$update = $photos->map(fn ($photo): array => [
 						'id' => $photo->id,
 						'duration' => $photo->aperture === null ? null : (string) $photo->aperture,
 						'fps' => $photo->focal === null ? null : (string) $photo->focal,
@@ -51,11 +51,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		DB::transaction(function () {
+		DB::transaction(function (): void {
 			DB::table('photos')->select('id', 'duration', 'fps')
 				->where('type', 'LIKE', 'video/%')
-				->chunkById(100, function ($photos) {
-					$update = $photos->map(fn ($photo) => [
+				->chunkById(100, function ($photos): void {
+					$update = $photos->map(fn ($photo): array => [
 						'id' => $photo->id,
 						'aperture' => $photo->duration === null ? null : (string) $photo->duration,
 						'focal' => $photo->fps === null ? null : (string) $photo->fps,
@@ -66,7 +66,7 @@ return new class() extends Migration {
 				}, 'id');
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn(['duration', 'fps']);
 		});
 	}

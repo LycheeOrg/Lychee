@@ -168,7 +168,7 @@ class AlbumChildrenDataV3Test extends BaseApiWithDataTest
 		$this->assertOk($response);
 		self::assertSame(str_repeat('a', 100), $response->json('descriptions')[0]);
 
-		$truncating_queries = array_filter($log, fn (array $q) => preg_match('/substr/i', $q['query']) === 1);
+		$truncating_queries = array_filter($log, fn (array $q): bool => preg_match('/substr/i', $q['query']) === 1);
 		self::assertGreaterThan(0, count($truncating_queries), 'Expected the description truncation to happen via a SQL SUBSTR, not PHP.');
 	}
 
@@ -452,7 +452,7 @@ class AlbumChildrenDataV3Test extends BaseApiWithDataTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$relevant = array_filter($log, fn (array $q) => preg_match('/\bwhere\b.*parent_id/i', $q['query']) === 1);
+		$relevant = array_filter($log, fn (array $q): bool => preg_match('/\bwhere\b.*parent_id/i', $q['query']) === 1);
 		self::assertCount(0, $relevant, 'A cache hit must not re-run the children query.');
 	}
 

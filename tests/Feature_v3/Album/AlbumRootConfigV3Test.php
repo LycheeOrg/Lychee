@@ -90,7 +90,7 @@ class AlbumRootConfigV3Test extends BaseApiWithDataTest
 		$album_or_photo_queries = array_filter(
 			$queries,
 			// Identifier quoting is driver-specific; strip both styles before matching.
-			fn (array $q) => preg_match('/\b(albums|base_albums|photos)\b/', str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match('/\b(albums|base_albums|photos)\b/', str_replace(['"', '`'], '', $q['query'])) === 1
 		);
 		self::assertSame([], array_values($album_or_photo_queries));
 	}

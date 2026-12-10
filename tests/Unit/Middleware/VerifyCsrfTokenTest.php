@@ -21,6 +21,7 @@ namespace Tests\Unit\Middleware;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Auth\SessionOrTokenGuard;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Config;
 use Tests\AbstractTestCase;
@@ -41,7 +42,7 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		]);
 
 		$middleware = app(VerifyCsrfToken::class);
-		$response = $middleware->handle($request, fn () => 'passed-through');
+		$response = $middleware->handle($request, fn (): string => 'passed-through');
 
 		self::assertEquals('passed-through', $response);
 	}
@@ -51,11 +52,11 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		$request = Request::create('/web/foo', 'GET');
 		$session = app('session')->driver('array');
 		$request->setLaravelSession($session);
-		$route = new Route(['GET'], '/web/foo', fn () => null);
+		$route = new Route(['GET'], '/web/foo', fn (): null => null);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = app(VerifyCsrfToken::class);
-		$response = $middleware->handle($request, fn () => new \Illuminate\Http\Response('passed-through'));
+		$response = $middleware->handle($request, fn (): Response => new \Illuminate\Http\Response('passed-through'));
 
 		self::assertEquals('passed-through', $response->getContent());
 	}
@@ -65,7 +66,7 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		Config::set('features.vite-http-proxy', false);
 
 		$request = Request::create('/api/v2/Foo', 'POST');
-		$route = new Route(['POST'], 'api/v2/Foo', fn () => null);
+		$route = new Route(['POST'], 'api/v2/Foo', fn (): null => null);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = app(VerifyCsrfToken::class);
@@ -77,7 +78,7 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		Config::set('features.vite-http-proxy', false);
 
 		$request = Request::create('/web/foo', 'GET');
-		$route = new Route(['GET'], 'web/foo', fn () => null);
+		$route = new Route(['GET'], 'web/foo', fn (): null => null);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = app(VerifyCsrfToken::class);
@@ -89,7 +90,7 @@ class VerifyCsrfTokenTest extends AbstractTestCase
 		Config::set('features.vite-http-proxy', true);
 
 		$request = Request::create('/api/v2/Foo', 'POST');
-		$route = new Route(['POST'], 'api/v2/Foo', fn () => null);
+		$route = new Route(['POST'], 'api/v2/Foo', fn (): null => null);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = app(VerifyCsrfToken::class);

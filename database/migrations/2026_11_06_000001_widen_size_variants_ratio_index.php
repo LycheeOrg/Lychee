@@ -34,12 +34,12 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::NARROW);
 			$this->optimize->dropIndexIfExists($table, self::WIDE);
 		});
 
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->index(['photo_id', 'type', 'ratio', 'filesize', 'width', 'height'], self::WIDE);
 		});
 	}
@@ -49,12 +49,12 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, self::WIDE);
 			$this->optimize->dropIndexIfExists($table, self::NARROW);
 		});
 
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->index(['photo_id', 'type', 'ratio'], self::NARROW);
 		});
 	}

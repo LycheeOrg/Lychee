@@ -472,7 +472,7 @@ class AlbumController extends Controller
 		// Get all photos in the album and process their size variants
 		// Filter variants that need watermarking and dispatch jobs
 		$album->photos->each(fn (Photo $photo) => $photo->size_variants->toCollection()
-			->filter(fn (?SizeVariant $v) => $this->shouldWatermark($v))
+			->filter(fn (?SizeVariant $v): bool => $this->shouldWatermark($v))
 			->each(fn (?SizeVariant $v) => WatermarkerJob::dispatch($v, $photo->owner_id)));
 	}
 

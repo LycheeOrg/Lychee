@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->json('header_photo_focus')->nullable()->after('header_id');
 		});
 	}
@@ -26,7 +26,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->dropColumn('header_photo_focus');
 		});
 	}

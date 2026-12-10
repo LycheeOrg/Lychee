@@ -45,7 +45,7 @@ class DispatchFaceScanJobTest extends AbstractTestCase
 
 		Log::shouldReceive('warning')
 			->once()
-			->withArgs(fn (string $msg) => str_contains($msg, 'not found'));
+			->withArgs(fn (string $msg): bool => str_contains($msg, 'not found'));
 
 		$job = new DispatchFaceScanJob('nonexistent-photo-id');
 		$job->handle($service);

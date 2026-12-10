@@ -18,7 +18,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('photo_moderation_events', function (Blueprint $table) {
+		Schema::create('photo_moderation_events', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->string('event', 16)->nullable(false);

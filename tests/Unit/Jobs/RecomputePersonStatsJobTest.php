@@ -73,6 +73,6 @@ class RecomputePersonStatsJobTest extends AbstractTestCase
 
 		self::assertNull(Person::find($person->id));
 		self::assertNull(Face::find($dismissed->id));
-		Bus::assertDispatched(DeleteFaceEmbeddingsJob::class, fn ($job) => $job->face_ids === [$dismissed->id]);
+		Bus::assertDispatched(DeleteFaceEmbeddingsJob::class, fn ($job): bool => $job->face_ids === [$dismissed->id]);
 	}
 }

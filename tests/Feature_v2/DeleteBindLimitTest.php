@@ -192,11 +192,11 @@ class DeleteBindLimitTest extends BaseApiWithDataTest
 	private function bulkPurchasables(string $album_id, array $photo_ids): void
 	{
 		foreach (array_chunk($photo_ids, 100) as $chunk) {
-			DB::table('purchasables')->insert(array_map(fn (string $photo_id) => ['album_id' => $album_id, 'photo_id' => $photo_id, 'is_active' => true], $chunk));
+			DB::table('purchasables')->insert(array_map(fn (string $photo_id): array => ['album_id' => $album_id, 'photo_id' => $photo_id, 'is_active' => true], $chunk));
 		}
 		$purchasable_ids = DB::table('purchasables')->where('album_id', '=', $album_id)->pluck('id')->all();
 		foreach (array_chunk($purchasable_ids, 100) as $chunk) {
-			DB::table('purchasable_prices')->insert(array_map(fn (int $id) => [
+			DB::table('purchasable_prices')->insert(array_map(fn (int $id): array => [
 				'purchasable_id' => $id,
 				'size_variant' => PurchasableSizeVariantType::ORIGINAL->value,
 				'license_type' => PurchasableLicenseType::PERSONAL->value,

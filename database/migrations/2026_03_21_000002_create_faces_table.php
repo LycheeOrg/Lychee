@@ -18,7 +18,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('faces', function (Blueprint $table) {
+		Schema::create('faces', function (Blueprint $table): void {
 			$table->char('id', self::RANDOM_ID_LENGTH)->primary();
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->char('person_id', self::RANDOM_ID_LENGTH)->nullable(true);
@@ -38,7 +38,7 @@ return new class() extends Migration {
 			$table->foreign('person_id')->references('id')->on('persons')->nullOnDelete();
 		});
 
-		Schema::create('face_suggestions', function (Blueprint $table) {
+		Schema::create('face_suggestions', function (Blueprint $table): void {
 			$table->char('face_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->char('suggested_face_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->float('confidence')->nullable(false);
@@ -48,7 +48,7 @@ return new class() extends Migration {
 			$table->foreign('suggested_face_id')->references('id')->on('faces')->cascadeOnDelete();
 		});
 
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->string('face_scan_status', 16)->nullable(true)->after('is_highlighted');
 			$table->unsignedInteger('face_count')->default(0)->after('face_scan_status');
 		});
@@ -59,7 +59,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('photos', function (Blueprint $table) {
+		Schema::table('photos', function (Blueprint $table): void {
 			$table->dropColumn(['face_scan_status', 'face_count']);
 		});
 

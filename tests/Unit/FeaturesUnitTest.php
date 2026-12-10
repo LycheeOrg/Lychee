@@ -50,7 +50,7 @@ class FeaturesUnitTest extends AbstractTestCase
 
 	public function testWhenArray(): void
 	{
-		self::assertTrue(Features::when(['require-content-type'], fn () => true, fn () => false));
+		self::assertTrue(Features::when(['require-content-type'], fn (): bool => true, fn (): bool => false));
 	}
 
 	public function testThrow(): void

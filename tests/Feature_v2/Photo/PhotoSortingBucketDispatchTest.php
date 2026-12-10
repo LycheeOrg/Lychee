@@ -53,7 +53,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $this->photo1->id);
+		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $this->photo1->id);
 	}
 
 	public function testUpdateCreatedAtChangeDispatches(): void
@@ -78,7 +78,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $this->photo1->id);
+		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $this->photo1->id);
 	}
 
 	public function testUpdateUnrelatedAttributeChangeDoesNotDispatch(): void
@@ -126,7 +126,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		]);
 		$this->assertNoContent($response);
 
-		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $this->photo1->id);
+		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $this->photo1->id);
 	}
 
 	// ── PhotoController::highlight() ────────────────────────────────
@@ -179,7 +179,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		]);
 		$this->assertCreated($response);
 
-		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job) => $job->photo_id === $this->photo1->id);
+		Queue::assertPushed(RecomputePhotoBucketsJob::class, fn (RecomputePhotoBucketsJob $job): bool => $job->photo_id === $this->photo1->id);
 	}
 
 	// ── AlbumController::updateAlbum() ──────────────────────────────
@@ -221,7 +221,7 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $payload);
 		$this->assertOk($response);
 
-		Queue::assertPushed(RecomputeAlbumPhotoBucketsJob::class, fn (RecomputeAlbumPhotoBucketsJob $job) => $job->album_id === $this->album1->id);
+		Queue::assertPushed(RecomputeAlbumPhotoBucketsJob::class, fn (RecomputeAlbumPhotoBucketsJob $job): bool => $job->album_id === $this->album1->id);
 	}
 
 	public function testAlbumUnrelatedAttributeChangeDoesNotDispatchAlbumPhotoBucketsJob(): void
@@ -255,6 +255,6 @@ class PhotoSortingBucketDispatchTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		Queue::assertNotPushed(RecomputeAlbumPhotoBucketsJob::class);
-		Event::assertDispatched(AlbumPhotoSortingChanged::class, fn (AlbumPhotoSortingChanged $event) => $event->album_ids === [$this->album1->id]);
+		Event::assertDispatched(AlbumPhotoSortingChanged::class, fn (AlbumPhotoSortingChanged $event): bool => $event->album_ids === [$this->album1->id]);
 	}
 }

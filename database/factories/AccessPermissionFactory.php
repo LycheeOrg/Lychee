@@ -55,7 +55,7 @@ class AccessPermissionFactory extends Factory
 	 */
 	public function public(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'user_id' => null,
 				'user_group_id' => null,
@@ -65,7 +65,7 @@ class AccessPermissionFactory extends Factory
 
 	public function locked(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'password' => Hash::make('password'),
 			];
@@ -74,31 +74,31 @@ class AccessPermissionFactory extends Factory
 
 	public function for_user(User $user): static
 	{
-		return $this->state(function (array $attributes) use ($user) {
+		return $this->state(function (array $attributes) use ($user): array {
 			return [
 				'user_id' => $user->id,
 				'user_group_id' => null,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
 
 	public function for_user_group(UserGroup $userGroup): static
 	{
-		return $this->state(function (array $attributes) use ($userGroup) {
+		return $this->state(function (array $attributes) use ($userGroup): array {
 			return [
 				'user_id' => null,
 				'user_group_id' => $userGroup->id,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
 
 	public function grants_edit(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_edit' => true,
 			];
@@ -107,7 +107,7 @@ class AccessPermissionFactory extends Factory
 
 	public function grants_delete(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_delete' => true,
 			];
@@ -116,7 +116,7 @@ class AccessPermissionFactory extends Factory
 
 	public function grants_move(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_move' => true,
 			];
@@ -125,7 +125,7 @@ class AccessPermissionFactory extends Factory
 
 	public function grants_upload(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_upload' => true,
 			];
@@ -134,7 +134,7 @@ class AccessPermissionFactory extends Factory
 
 	public function grants_download(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_download' => true,
 			];
@@ -143,7 +143,7 @@ class AccessPermissionFactory extends Factory
 
 	public function grants_full_photo(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'grants_full_photo_access' => true,
 			];
@@ -155,7 +155,7 @@ class AccessPermissionFactory extends Factory
 	 */
 	public function visible(): static
 	{
-		return $this->state(function (array $attributes) {
+		return $this->state(function (array $attributes): array {
 			return [
 				'is_link_required' => false,
 			];
@@ -164,11 +164,11 @@ class AccessPermissionFactory extends Factory
 
 	public function for_album(Album $album): static
 	{
-		return $this->state(function (array $attributes) use ($album) {
+		return $this->state(function (array $attributes) use ($album): array {
 			return [
 				'base_album_id' => $album->id,
 			];
-		})->afterCreating(function (AccessPermission $perm) {
+		})->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}

@@ -44,12 +44,12 @@ class ResolveAlbumSlugMiddlewareTest extends AbstractTestCase
 		DB::shouldReceive('table')->once()->with('base_albums')->andReturn($builder);
 
 		$request = Request::create('/gallery/my-slug', 'GET');
-		$route = new Route(['GET'], 'gallery/{albumId?}', fn () => null);
+		$route = new Route(['GET'], 'gallery/{albumId?}', fn (): null => null);
 		$route->bind($request);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = new ResolveAlbumSlug();
-		$middleware->handle($request, fn () => new Response('ok'));
+		$middleware->handle($request, fn (): Response => new Response('ok'));
 
 		self::assertEquals('resolvedid123456789012345', $route->parameter('albumId'));
 	}
@@ -69,12 +69,12 @@ class ResolveAlbumSlugMiddlewareTest extends AbstractTestCase
 		DB::shouldReceive('table')->once()->with('base_albums')->andReturn($builder);
 
 		$request = Request::create('/api/v3/Albums/my-slug/buckets', 'GET');
-		$route = new Route(['GET'], 'api/v3/Albums/{album_id}/buckets', fn () => null);
+		$route = new Route(['GET'], 'api/v3/Albums/{album_id}/buckets', fn (): null => null);
 		$route->bind($request);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = new ResolveAlbumSlug();
-		$middleware->handle($request, fn () => new Response('ok'));
+		$middleware->handle($request, fn (): Response => new Response('ok'));
 
 		self::assertEquals('resolvedid123456789012345', $route->parameter(RequestAttribute::ALBUM_ID_ATTRIBUTE));
 	}
@@ -90,12 +90,12 @@ class ResolveAlbumSlugMiddlewareTest extends AbstractTestCase
 
 		$real_id = str_repeat('a', RandomID::ID_LENGTH);
 		$request = Request::create('/api/v3/Albums/' . $real_id, 'GET');
-		$route = new Route(['GET'], 'api/v3/Albums/{album_id}', fn () => null);
+		$route = new Route(['GET'], 'api/v3/Albums/{album_id}', fn (): null => null);
 		$route->bind($request);
 		$request->setRouteResolver(fn () => $route);
 
 		$middleware = new ResolveAlbumSlug();
-		$middleware->handle($request, fn () => new Response('ok'));
+		$middleware->handle($request, fn (): Response => new Response('ok'));
 
 		self::assertEquals($real_id, $route->parameter(RequestAttribute::ALBUM_ID_ATTRIBUTE));
 	}
@@ -113,7 +113,7 @@ class ResolveAlbumSlugMiddlewareTest extends AbstractTestCase
 		]);
 
 		$middleware = new ResolveAlbumSlug();
-		$middleware->handle($request, fn () => new Response('ok'));
+		$middleware->handle($request, fn (): Response => new Response('ok'));
 
 		self::assertEquals('', $request->input(RequestAttribute::ALBUM_ID_ATTRIBUTE));
 		self::assertEquals(['', 'resolvedid123456789012345'], $request->input(RequestAttribute::ALBUM_IDS_ATTRIBUTE));

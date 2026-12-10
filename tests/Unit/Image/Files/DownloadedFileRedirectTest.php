@@ -98,7 +98,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 	{
 		// The system resolver cannot find "pinned.invalid" (RFC 2606): the download only
 		// succeeds if curl connects to the address that the redirect validation returned.
-		$this->fakeDns(fn (string $hostname, int $type) => $hostname === 'pinned.invalid' && $type === DNS_A ? [['ip' => '127.0.0.1']] : []);
+		$this->fakeDns(fn (string $hostname, int $type): array => $hostname === 'pinned.invalid' && $type === DNS_A ? [['ip' => '127.0.0.1']] : []);
 
 		$file = new DownloadedFile($this->firstHop('/redirect?to=' . urlencode('http://pinned.invalid:' . $this->port . '/photo')));
 
@@ -107,7 +107,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 
 	public function testRedirectToUnresolvedHostIsRefused(): void
 	{
-		$this->fakeDns(fn (string $hostname, int $type) => []);
+		$this->fakeDns(fn (string $hostname, int $type): array => []);
 
 		$this->expectException(MediaFileOperationException::class);
 		$this->expectExceptionMessage('did not resolve to a valid IP address.');
@@ -159,7 +159,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		Configs::set('import_via_url_max_size', '1MB');
 
 		$this->assertThrows(
-			fn () => new DownloadedFile($this->firstHop('/photo')),
+			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
 			'Exceeded the maximum allowed file size (1048576)');
 	}
@@ -170,7 +170,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		Configs::set('import_via_url_max_size', '1MB');
 
 		$this->assertThrows(
-			fn () => new DownloadedFile($this->firstHop('/photo')),
+			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
 			'The remote file is too large (> 1.00 MB).');
 	}

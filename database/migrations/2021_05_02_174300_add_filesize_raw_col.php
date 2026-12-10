@@ -24,7 +24,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->unsignedBigInteger(self::NEW_COL_NAME)->default(0)->after(self::OLD_COL_NAME);
 		});
 
@@ -64,7 +64,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn(self::OLD_COL_NAME);
 		});
 	}
@@ -74,7 +74,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->string(self::OLD_COL_NAME, 20)->default('')->after(self::NEW_COL_NAME);
 		});
 
@@ -105,7 +105,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn(self::NEW_COL_NAME);
 		});
 	}

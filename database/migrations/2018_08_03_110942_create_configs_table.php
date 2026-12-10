@@ -28,7 +28,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('configs');
-		Schema::create('configs', function (Blueprint $table) {
+		Schema::create('configs', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('key', 50);
 			$table->string('value', 200)->nullable();

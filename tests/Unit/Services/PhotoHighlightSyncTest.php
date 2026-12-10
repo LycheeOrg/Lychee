@@ -116,7 +116,7 @@ class PhotoHighlightSyncTest extends AbstractTestCase
 		$x = $this->album();
 		$photo = $this->photoIn($x);
 		$this->setRow($photo, $x, true);
-		$ids = array_map(fn (int $i) => 'missing' . str_pad((string) $i, 17, '0', STR_PAD_LEFT), range(1, QueryLimits::ID_CHUNK_SIZE));
+		$ids = array_map(fn (int $i): string => 'missing' . str_pad((string) $i, 17, '0', STR_PAD_LEFT), range(1, QueryLimits::ID_CHUNK_SIZE));
 		$ids[] = $photo->id;
 
 		$changed = $this->sync->recompute($ids);
@@ -135,7 +135,7 @@ class PhotoHighlightSyncTest extends AbstractTestCase
 
 		$this->sync->recomputeAndNotify([$unchanged->id, $changed_photo->id]);
 
-		Event::assertDispatched(PhotoHighlightToggled::class, fn (PhotoHighlightToggled $e) => $e->photo_ids === [$changed_photo->id]);
+		Event::assertDispatched(PhotoHighlightToggled::class, fn (PhotoHighlightToggled $e): bool => $e->photo_ids === [$changed_photo->id]);
 	}
 
 	public function testRecomputeAndNotifyStaysSilentWithoutChange(): void

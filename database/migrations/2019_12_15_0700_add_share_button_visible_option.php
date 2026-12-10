@@ -17,7 +17,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('albums', function (Blueprint $table) {
+		Schema::table('albums', function (Blueprint $table): void {
 			$table->boolean('share_button_visible')->after('downloadable')->default(false);
 		});
 

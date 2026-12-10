@@ -146,7 +146,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 
 		new EmbedMetadataJob($photo)->handle();
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			self::assertContains('-XMP-dc:Title=New Title', $process->command);
 			self::assertContains('-IPTC:Keywords+=sunset', $process->command);
 			self::assertContains('-EXIF:Rating=4', $process->command);
@@ -190,7 +190,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 
 		new EmbedMetadataJob($photo)->handle();
 
-		Process::assertRan(function (PendingProcess $process) {
+		Process::assertRan(function (PendingProcess $process): bool {
 			self::assertContains('-EXIF:Rating=', $process->command);
 			self::assertNotContains('-EXIF:Rating=0', $process->command);
 
@@ -209,7 +209,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 
 		new EmbedMetadataJob($photo)->handle();
 
-		Process::assertRanTimes(fn (PendingProcess $process) => true, 2);
+		Process::assertRanTimes(fn (PendingProcess $process): bool => true, 2);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::SUCCESS, $history->status);
 	}

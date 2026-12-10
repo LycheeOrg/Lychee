@@ -61,6 +61,6 @@ class StatisticsRemovedTest extends BaseApiWithDataTest
 
 	private function isRegistered(string $uri): bool
 	{
-		return collect(Route::getRoutes()->getRoutes())->contains(fn (\Illuminate\Routing\Route $route) => $route->uri() === $uri);
+		return collect(Route::getRoutes()->getRoutes())->contains(fn (\Illuminate\Routing\Route $route): bool => $route->uri() === $uri);
 	}
 }

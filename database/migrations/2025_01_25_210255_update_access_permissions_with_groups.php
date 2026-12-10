@@ -18,7 +18,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('access_permissions', function ($table) {
+		Schema::table('access_permissions', function ($table): void {
 			$table->unsignedInteger(self::USER_GROUP_ID)->nullable()->default(null)->after('user_id');
 		});
 	}
@@ -28,7 +28,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('access_permissions', function (Blueprint $table) {
+		Schema::table('access_permissions', function (Blueprint $table): void {
 			$table->dropColumn(self::USER_GROUP_ID);
 		});
 	}

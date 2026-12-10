@@ -102,7 +102,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 	 */
 	public function testAlbumBucketsKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->albumBucketsKey($album_id, $user_id));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->albumBucketsKey($album_id, $user_id));
 	}
 
 	/**
@@ -110,7 +110,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 	 */
 	public function testAlbumChildrenDataKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->albumChildrenDataKey($album_id, $user_id));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->albumChildrenDataKey($album_id, $user_id));
 	}
 
 	/**
@@ -118,7 +118,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 	 */
 	public function testAlbumChildrenRightsKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->albumChildrenRightsKey($album_id, $user_id));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->albumChildrenRightsKey($album_id, $user_id));
 	}
 
 	/**
@@ -181,21 +181,21 @@ class CacheKeyProviderTest extends AbstractTestCase
 	public function testRootAlbumBucketsKeyIsUniqueAcrossScopeAndIdentityMatrix(): void
 	{
 		$this->assertUniqueAcrossScopeAndIdentityMatrix(
-			fn (AlbumListingScope $scope, int|string|null $user_id) => $this->provider->rootAlbumBucketsKey($scope, $user_id)
+			fn (AlbumListingScope $scope, int|string|null $user_id): string => $this->provider->rootAlbumBucketsKey($scope, $user_id)
 		);
 	}
 
 	public function testRootAlbumChildrenDataKeyIsUniqueAcrossScopeAndIdentityMatrix(): void
 	{
 		$this->assertUniqueAcrossScopeAndIdentityMatrix(
-			fn (AlbumListingScope $scope, int|string|null $user_id) => $this->provider->rootAlbumChildrenDataKey($scope, $user_id)
+			fn (AlbumListingScope $scope, int|string|null $user_id): string => $this->provider->rootAlbumChildrenDataKey($scope, $user_id)
 		);
 	}
 
 	public function testRootAlbumChildrenRightsKeyIsUniqueAcrossScopeAndIdentityMatrix(): void
 	{
 		$this->assertUniqueAcrossScopeAndIdentityMatrix(
-			fn (AlbumListingScope $scope, int|string|null $user_id) => $this->provider->rootAlbumChildrenRightsKey($scope, $user_id)
+			fn (AlbumListingScope $scope, int|string|null $user_id): string => $this->provider->rootAlbumChildrenRightsKey($scope, $user_id)
 		);
 	}
 
@@ -203,7 +203,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 	{
 		$sorting = AlbumSortingCriterion::createDefault();
 		$this->assertUniqueAcrossScopeAndIdentityMatrix(
-			fn (AlbumListingScope $scope, int|string|null $user_id) => $this->provider->personAlbumsListingKey($user_id, $sorting, $scope)
+			fn (AlbumListingScope $scope, int|string|null $user_id): string => $this->provider->personAlbumsListingKey($user_id, $sorting, $scope)
 		);
 
 		// v2's own Top::get() call (scope omitted) must produce the exact
@@ -215,7 +215,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 	public function testPinnedAlbumsListingKeyIsUniqueAcrossScopeAndIdentityMatrixAndOmitsSuffixWhenScopeIsNull(): void
 	{
 		$this->assertUniqueAcrossScopeAndIdentityMatrix(
-			fn (AlbumListingScope $scope, int|string|null $user_id) => $this->provider->pinnedAlbumsListingKey($user_id, null, null, $scope)
+			fn (AlbumListingScope $scope, int|string|null $user_id): string => $this->provider->pinnedAlbumsListingKey($user_id, null, null, $scope)
 		);
 
 		$without_scope = $this->provider->pinnedAlbumsListingKey(null, null, null);
@@ -233,12 +233,12 @@ class CacheKeyProviderTest extends AbstractTestCase
 	 */
 	public function testPhotoBucketsKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->photoBucketsKey($album_id, $user_id, 'digest'));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->photoBucketsKey($album_id, $user_id, 'digest'));
 	}
 
 	public function testPhotoRatiosKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->photoRatiosKey($album_id, 'all', $user_id, 'digest'));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->photoRatiosKey($album_id, 'all', $user_id, 'digest'));
 	}
 
 	/**
@@ -404,7 +404,7 @@ class CacheKeyProviderTest extends AbstractTestCase
 
 	public function testMapTracksKeyIsUniqueAcrossIdentityAndAlbumMatrix(): void
 	{
-		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id) => $this->provider->mapTracksKey($album_id, $user_id, 'digest'));
+		$this->assertUniqueAcrossIdentityAndAlbumMatrix(fn (string $album_id, int|string|null $user_id): string => $this->provider->mapTracksKey($album_id, $user_id, 'digest'));
 	}
 
 	public function testMapListingTagIsDistinctPerScope(): void

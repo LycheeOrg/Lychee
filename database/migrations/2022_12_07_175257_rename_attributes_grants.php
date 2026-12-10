@@ -20,13 +20,13 @@ return new class() extends Migration {
 		if (DB::getDriverName() === 'sqlite') {
 			Schema::disableForeignKeyConstraints();
 		}
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('requires_link', 'is_link_required');
 		});
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('is_downloadable', 'grants_download');
 		});
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('grants_full_photo', 'grants_full_photo_access');
 		});
 		if (DB::getDriverName() === 'sqlite') {
@@ -42,13 +42,13 @@ return new class() extends Migration {
 		if (DB::getDriverName() === 'sqlite') {
 			Schema::disableForeignKeyConstraints();
 		}
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('is_link_required', 'requires_link');
 		});
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('grants_download', 'is_downloadable');
 		});
-		Schema::table('base_albums', function (Blueprint $table) {
+		Schema::table('base_albums', function (Blueprint $table): void {
 			$table->renameColumn('grants_full_photo_access', 'grants_full_photo');
 		});
 		if (DB::getDriverName() === 'sqlite') {

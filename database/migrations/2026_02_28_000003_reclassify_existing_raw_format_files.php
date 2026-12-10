@@ -29,7 +29,7 @@ return new class() extends Migration {
 		}
 
 		$extensions = explode('|', strtolower($raw_formats_value));
-		$extensions = array_filter($extensions, fn (string $ext) => $ext !== '' && $ext !== '.pdf');
+		$extensions = array_filter($extensions, fn (string $ext): bool => $ext !== '' && $ext !== '.pdf');
 
 		if (count($extensions) === 0) {
 			return;
@@ -39,7 +39,7 @@ return new class() extends Migration {
 		$query = DB::table('size_variants')
 			->where('type', '=', SizeVariantType::ORIGINAL->value);
 
-		$query->where(function ($q) use ($extensions) {
+		$query->where(function ($q) use ($extensions): void {
 			foreach ($extensions as $ext) {
 				$ext = str_starts_with($ext, '.') ? $ext : '.' . $ext;
 				$q->orWhere('short_path', 'LIKE', '%' . $ext);

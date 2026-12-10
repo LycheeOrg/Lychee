@@ -21,7 +21,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::disableForeignKeyConstraints();
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->dropColumn(self::COLUMN);
 		});
 		Schema::enableForeignKeyConstraints();
@@ -32,7 +32,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->char(self::COLUMN, self::RANDOM_ID_LENGTH)->nullable(true); // parentId = album ID
 		});
 	}

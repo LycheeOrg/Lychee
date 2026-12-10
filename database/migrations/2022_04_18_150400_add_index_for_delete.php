@@ -29,7 +29,7 @@ return new class() extends Migration {
 
 	public function up(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			// This index is required by \App\Actions\SizeVariant\Delete::do()
 			// for `SizeVariant::query()`
 			$table->index(['short_path']);
@@ -38,7 +38,7 @@ return new class() extends Migration {
 
 	public function down(): void
 	{
-		Schema::table('size_variants', function (Blueprint $table) {
+		Schema::table('size_variants', function (Blueprint $table): void {
 			$this->optimize->dropIndexIfExists($table, 'size_variants_short_path_index');
 		});
 	}

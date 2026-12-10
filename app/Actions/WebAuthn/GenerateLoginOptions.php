@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\WebAuthnCredential;
 use App\Services\WebAuthn\CeremonyStore;
 use App\Services\WebAuthn\WebAuthnFactory;
+use Webauthn\PublicKeyCredentialDescriptor;
 use Webauthn\PublicKeyCredentialRequestOptions;
 
 /**
@@ -39,7 +40,7 @@ final class GenerateLoginOptions
 		$options = PublicKeyCredentialRequestOptions::create(
 			challenge: random_bytes($this->factory->challengeBytes()),
 			rpId: $this->factory->relyingPartyId(),
-			allowCredentials: $credentials->map(fn (WebAuthnCredential $credential) => $credential->toDescriptor())->values()->all(),
+			allowCredentials: $credentials->map(fn (WebAuthnCredential $credential): PublicKeyCredentialDescriptor => $credential->toDescriptor())->values()->all(),
 			userVerification: PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_PREFERRED,
 			timeout: $this->factory->timeoutMilliseconds(),
 		);

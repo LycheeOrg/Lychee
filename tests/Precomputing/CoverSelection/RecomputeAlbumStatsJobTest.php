@@ -36,7 +36,7 @@ class RecomputeAlbumStatsJobTest extends BasePrecomputingTest
 		$job = new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false);
 		$job->handle();
 
-		Event::assertDispatched(AlbumComputedDataUpdated::class, fn (AlbumComputedDataUpdated $e) => $e->album_id === $album->id);
+		Event::assertDispatched(AlbumComputedDataUpdated::class, fn (AlbumComputedDataUpdated $e): bool => $e->album_id === $album->id);
 	}
 
 	/**
@@ -234,7 +234,7 @@ class RecomputeAlbumStatsJobTest extends BasePrecomputingTest
 		$job->handle();
 
 		// Assert parent job was dispatched
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent): bool {
 			return $job->album_id === $parent->id;
 		});
 	}

@@ -22,7 +22,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!Schema::hasColumn(self::TABLE, self::COL_RATING_AVG)) {
-			Schema::table(self::TABLE, function (Blueprint $table) {
+			Schema::table(self::TABLE, function (Blueprint $table): void {
 				// Add rating_avg column with 4 decimal places for fine granularity (Q-009-05)
 				// DECIMAL(5,4) allows values 0.0000-9.9999, sufficient for 1.0-5.0 rating averages
 				$table->decimal(self::COL_RATING_AVG, 5, 4)->nullable()->after('is_starred');
@@ -32,7 +32,7 @@ return new class() extends Migration {
 			});
 		}
 
-		DB::transaction(function () {
+		DB::transaction(function (): void {
 			// Count photos that need updating
 			$photosToUpdate = DB::table('photos')
 				->join('statistics', 'photos.id', '=', 'statistics.photo_id')
@@ -49,8 +49,8 @@ return new class() extends Migration {
 				->where('statistics.rating_count', '>', 0)
 				->select('photos.id', 'statistics.rating_sum', 'statistics.rating_count')
 				->orderBy('photos.id')
-				->chunkById(100, function ($photos) {
-					$update = $photos->map(function ($photo) {
+				->chunkById(100, function ($photos): void {
+					$update = $photos->map(function ($photo): array {
 						$ratingAvg = round($photo->rating_sum / $photo->rating_count, 4);
 
 						return [
@@ -71,7 +71,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->dropIndex([self::COL_RATING_AVG]);
 			$table->dropColumn(self::COL_RATING_AVG);
 		});

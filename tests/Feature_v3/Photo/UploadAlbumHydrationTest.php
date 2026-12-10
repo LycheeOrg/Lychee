@@ -151,7 +151,7 @@ class UploadAlbumHydrationTest extends BaseApiWithDataTest
 
 		return array_values(array_filter(
 			[$album->cover_id, $album->auto_cover_id_max_privilege, $album->auto_cover_id_least_privilege],
-			fn (?string $id) => $id !== null
+			fn (?string $id): bool => $id !== null
 		));
 	}
 

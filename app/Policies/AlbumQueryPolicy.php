@@ -271,7 +271,7 @@ class AlbumQueryPolicy
 		// Ensures that only those albums of the original query are
 		// returned for which a path from the origin to the album exist
 		// such that there are no blocked albums on the path to the album.
-		return $query->whereNotExists(fn (BaseBuilder $q) => $this->appendUnreachableAlbumsCondition($q, $origin_left, $origin_right, $user, $unlocked_album_ids));
+		return $query->whereNotExists(fn (BaseBuilder $q): BaseBuilder => $this->appendUnreachableAlbumsCondition($q, $origin_left, $origin_right, $user, $unlocked_album_ids));
 	}
 
 	/**
@@ -636,7 +636,7 @@ class AlbumQueryPolicy
 				$user->may_edit,
 				fn ($q1) => $q1->orWhereIn($album_id_column, fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user->id))
 			)
-			->orWhereExists(fn ($q3) => $this->editGrantQuery($q3, $user, $album_id_column))
+			->orWhereExists(fn ($q3): BaseBuilder => $this->editGrantQuery($q3, $user, $album_id_column))
 		);
 	}
 

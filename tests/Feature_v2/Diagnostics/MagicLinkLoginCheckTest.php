@@ -106,6 +106,6 @@ class MagicLinkLoginCheckTest extends BaseApiWithDataTest
 	{
 		$data = [];
 
-		return resolve(MagicLinkLoginCheck::class)->handle($data, fn (array $data) => $data);
+		return resolve(MagicLinkLoginCheck::class)->handle($data, fn (array $data): array => $data);
 	}
 }

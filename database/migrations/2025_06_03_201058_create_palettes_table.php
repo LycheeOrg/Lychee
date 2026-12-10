@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('palettes', function (Blueprint $table) {
+		Schema::create('palettes', function (Blueprint $table): void {
 			$table->id();
 			$table->char(self::PHOTO_ID, self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->unsignedMediumInteger('colour_1')->nullable(false);

@@ -260,7 +260,7 @@ class LiveMetricsListTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$selects = array_filter(
 			$queries,
-			fn (array $q) => str_starts_with(strtolower(ltrim($q['query'])), 'select') && str_contains($q['query'], 'live_metrics')
+			fn (array $q): bool => str_starts_with(strtolower(ltrim($q['query'])), 'select') && str_contains($q['query'], 'live_metrics')
 		);
 		$this->assertCount(1, $selects);
 	}

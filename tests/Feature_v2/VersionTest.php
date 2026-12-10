@@ -48,7 +48,7 @@ class VersionTest extends BaseApiWithDataTest
 	public function testGetReportsSharedUpdateAvailability(): void
 	{
 		Configs::set('hide_version_number', '1');
-		$this->mock(CheckUpdateAvailability::class, function ($mock) {
+		$this->mock(CheckUpdateAvailability::class, function ($mock): void {
 			$mock->shouldReceive('get')->once()->andReturn(new UpdateAvailability(
 				enabled: true,
 				is_new_release_available: false,

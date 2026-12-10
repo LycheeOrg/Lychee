@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->bigInteger('quota_kb')->nullable(true)->default(null);
 			$table->text('description')->nullable(true)->default(null);
 			$table->text('note')->nullable(true)->default(null);
@@ -28,14 +28,14 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->dropColumn('quota_kb');
 		});
 
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->dropColumn('description');
 		});
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->dropColumn('note');
 		});
 	}

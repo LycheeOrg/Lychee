@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('users');
-		Schema::create('users', function (Blueprint $table) {
+		Schema::create('users', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->string('username', 100)->unique();
 			$table->string('password', 100);

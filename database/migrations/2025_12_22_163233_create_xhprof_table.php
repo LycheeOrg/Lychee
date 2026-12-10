@@ -19,7 +19,7 @@ class CreateXHProfTable extends Migration
 		}
 
 		Schema::dropIfExists('details');
-		Schema::create('details', function (Blueprint $table) {
+		Schema::create('details', function (Blueprint $table): void {
 			$table->id('idcount');
 			$table->char('id', 64);
 			$table->char('url', 255)->nullable();

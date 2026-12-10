@@ -488,7 +488,7 @@ class CheckoutServiceTest extends AbstractTestCase
 
 		// Mock gateway with specific parameter expectations
 		$this->gateway_mock->shouldReceive('purchase')
-			->with(\Mockery::on(function ($params) {
+			->with(\Mockery::on(function ($params): bool {
 				return isset($params['card']) &&
 					   $params['card']['number'] === '4111111111111111' &&
 					   $params['currency'] === 'EUR' &&
@@ -552,7 +552,7 @@ class CheckoutServiceTest extends AbstractTestCase
 
 		// Mock gateway with specific parameter expectations
 		$this->gateway_mock->shouldReceive('purchase')
-			->with(\Mockery::on(function ($params) {
+			->with(\Mockery::on(function ($params): bool {
 				return $params['name'] === 'John Doe' &&
 					   $params['email'] === 'test@example.com';
 			}))

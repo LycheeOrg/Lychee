@@ -46,7 +46,7 @@ return new class() extends Migration {
 			DB::table(self::TABLE)->where('id', '=', $row->id)->update(['user_handle' => $this->toUserHandle(strval($row->user_id))]);
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->string('user_handle', 128)->nullable(false)->change();
 			$table->dropColumn('user_id');
 		});
@@ -69,7 +69,7 @@ return new class() extends Migration {
 			DB::table(self::TABLE)->where('id', '=', $row->id)->update(['user_id' => $this->toUserId(strval($row->user_handle))]);
 		}
 
-		Schema::table(self::TABLE, function (Blueprint $table) {
+		Schema::table(self::TABLE, function (Blueprint $table): void {
 			$table->uuid('user_id')->nullable(false)->change();
 			$table->dropColumn(['user_handle', 'backup_eligible', 'backup_status', 'uv_initialized']);
 		});

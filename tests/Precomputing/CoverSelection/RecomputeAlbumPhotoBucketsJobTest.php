@@ -98,7 +98,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$write_queries = array_filter($log, fn (array $q) => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
+		$write_queries = array_filter($log, fn (array $q): bool => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
 		$this->assertCount(2, $write_queries);
 		$this->assertSame(1001, DB::table('photo_album')->where('album_id', '=', $album->id)->whereNotNull('bucket_key')->count());
 		$this->assertSame('2020-01-05-04', DB::table('photo_album')->where('photo_id', '=', sprintf('chunk%019d', 4))->value('bucket_key'));
@@ -167,7 +167,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 
 		new RecomputeAlbumPhotoBucketsJob($album->id)->handle();
 
-		Event::assertDispatched(AlbumPhotoSortingChanged::class, fn (AlbumPhotoSortingChanged $event) => $event->album_ids === [$album->id]);
+		Event::assertDispatched(AlbumPhotoSortingChanged::class, fn (AlbumPhotoSortingChanged $event): bool => $event->album_ids === [$album->id]);
 	}
 
 	public function testRecomputesInOneBulkUpdateNotOnePerPhoto(): void
@@ -184,7 +184,7 @@ class RecomputeAlbumPhotoBucketsJobTest extends BasePrecomputingTest
 		DB::flushQueryLog();
 		DB::disableQueryLog();
 
-		$write_queries = array_filter($log, fn (array $q) => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
+		$write_queries = array_filter($log, fn (array $q): bool => preg_match('/^(update|insert)/i', trim($q['query'])) === 1);
 		$this->assertCount(1, $write_queries, 'Expected exactly one bulk write query, got: ' . implode(' | ', array_column($write_queries, 'query')));
 	}
 }

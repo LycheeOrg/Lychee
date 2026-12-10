@@ -101,7 +101,7 @@ class AlbumKeysWriteTest extends BaseApiWithDataTest
 		]);
 		$this->assertNoContent($response);
 
-		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $event) => $event->album_ids === [$renamed->id] &&
+		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $event): bool => $event->album_ids === [$renamed->id] &&
 			$event->parent_ids === [$renamed->parent_id]);
 		Event::assertDispatchedTimes(AlbumSaved::class, 1);
 	}

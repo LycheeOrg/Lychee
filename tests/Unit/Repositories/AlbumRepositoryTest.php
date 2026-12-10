@@ -262,7 +262,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 			// "albums" as a whole word: some matching-album queries also hit
 			// person_albums_persons, whose name contains "albums" as a
 			// substring but must not be mistaken for a hit on the albums table.
-			fn (array $q) => preg_match('/\balbums\b/', str_replace(['"', '`'], '', $q['query'])) === 1
+			fn (array $q): bool => preg_match('/\balbums\b/', str_replace(['"', '`'], '', $q['query'])) === 1
 		));
 		DB::flushQueryLog();
 		DB::disableQueryLog();
@@ -279,7 +279,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		$this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
+			fn (): LengthAwarePaginator => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
 		);
 
 		$this->assertSame(0, $second_call_count, 'A cache hit must not run any query against albums/base_albums.');
@@ -295,7 +295,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		$this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
+			fn (): LengthAwarePaginator => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
 		);
 
 		$this->assertGreaterThan(0, $second_call_count, 'managed_cache_albums_enabled=false must disable caching for this consumer.');
@@ -311,7 +311,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		$this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
+			fn (): LengthAwarePaginator => $this->repository->getChildrenPaginated($this->parentAlbum->id, $sorting, 10)
 		);
 
 		$this->assertGreaterThan(0, $second_call_count, 'The master managed_cache_enabled switch must win regardless of the per-part toggle.');
@@ -354,7 +354,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		$this->repository->getMatchingAlbumsForTagPaginated($tagAlbum, 10);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getMatchingAlbumsForTagPaginated($tagAlbum, 10)
+			fn (): LengthAwarePaginator => $this->repository->getMatchingAlbumsForTagPaginated($tagAlbum, 10)
 		);
 
 		$this->assertSame(0, $second_call_count, 'A cache hit must not run any query against albums/base_albums.');
@@ -380,7 +380,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		TagAlbumSaved::dispatch([$tagAlbum->id]);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getMatchingAlbumsForTagPaginated($tagAlbum, 10)
+			fn (): LengthAwarePaginator => $this->repository->getMatchingAlbumsForTagPaginated($tagAlbum, 10)
 		);
 
 		$this->assertGreaterThan(0, $second_call_count, 'A TagAlbumSaved event must evict this TagAlbum\'s cached matching-albums page.');
@@ -437,7 +437,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		PersonAlbumSaved::dispatch($personAlbum);
 
 		$second_call_count = $this->countAlbumTableQueries(
-			fn () => $this->repository->getMatchingAlbumsForPersonPaginated($personAlbum, 10)
+			fn (): LengthAwarePaginator => $this->repository->getMatchingAlbumsForPersonPaginated($personAlbum, 10)
 		);
 
 		$this->assertGreaterThan(0, $second_call_count, 'A PersonAlbumSaved event must evict this PersonAlbum\'s cached matching-albums page.');

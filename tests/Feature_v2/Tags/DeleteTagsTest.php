@@ -31,7 +31,7 @@ class DeleteTagsTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->deleteJson('Tag', ['tags' => [$this->tag_test->id]]);
 		$this->assertNoContent($response);
 
-		Event::assertDispatched(AlbumTagsChanged::class, fn (AlbumTagsChanged $e) => $e->tag_ids === [$this->tag_test->id]);
+		Event::assertDispatched(AlbumTagsChanged::class, fn (AlbumTagsChanged $e): bool => $e->tag_ids === [$this->tag_test->id]);
 	}
 
 	public function testDeleteTagGuest(): void

@@ -24,12 +24,12 @@ return new class() extends Migration {
 		DB::table('users')->update(['is_locked' => DB::raw('NOT is_locked')]);
 
 		// rename the column
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->renameColumn('is_locked', 'may_edit_own_settings');
 		});
 
 		// create administration variable
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->boolean('may_administrate')->after('email')->default(false);
 		});
 		DB::table('users')->where('id', '=', '0')->update(['may_administrate' => true]);
@@ -46,12 +46,12 @@ return new class() extends Migration {
 		if (DB::getDriverName() === 'sqlite') {
 			Schema::disableForeignKeyConstraints();
 		}
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->dropColumn('may_administrate');
 		});
 
 		// rename and flip.
-		Schema::table('users', function (Blueprint $table) {
+		Schema::table('users', function (Blueprint $table): void {
 			$table->renameColumn('may_edit_own_settings', 'is_locked');
 		});
 		// flip the locked value

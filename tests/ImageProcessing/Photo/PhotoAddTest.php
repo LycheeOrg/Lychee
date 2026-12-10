@@ -211,12 +211,12 @@ class PhotoAddTest extends BaseApiWithDataTest
 		$this->assertCreated($response);
 
 		// Assert that RecomputeAlbumStatsJob was dispatched for the album
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function (RecomputeAlbumStatsJob $job) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function (RecomputeAlbumStatsJob $job): bool {
 			return $job->album_id === $this->album1->id;
 		});
 
 		// Assert that RecomputeAlbumSizeJob was dispatched for the album
-		Queue::assertPushed(RecomputeAlbumSizeJob::class, function (RecomputeAlbumSizeJob $job) {
+		Queue::assertPushed(RecomputeAlbumSizeJob::class, function (RecomputeAlbumSizeJob $job): bool {
 			return $job->album_id === $this->album1->id;
 		});
 

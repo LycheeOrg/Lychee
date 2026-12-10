@@ -43,7 +43,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/any-page');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse(config('secure-headers.csp.enable'));
 	}
 
@@ -53,7 +53,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/docs/api');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse(config('secure-headers.csp.enable'));
 	}
 
@@ -63,7 +63,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/request-docs');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse(config('secure-headers.csp.enable'));
 	}
 
@@ -73,7 +73,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/some/other/route');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertTrue(config('secure-headers.csp.enable'));
 	}
 
@@ -83,7 +83,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/Logs');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertTrue(config('secure-headers.csp.script-src.unsafe-eval'));
 		self::assertTrue(config('secure-headers.csp.script-src.unsafe-inline'));
 		self::assertEquals([], config('secure-headers.csp.script-src.hashes.sha256'));
@@ -96,7 +96,7 @@ class DisableCSPTest extends AbstractTestCase
 		$request = Request::create('/any-page');
 		$middleware = new DisableCSP();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertFalse(config('secure-headers.csp.enable'));
 	}
 }

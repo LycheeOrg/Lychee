@@ -129,7 +129,7 @@ class PhotoRatiosV3Test extends BaseApiWithDataTest
 		// resolution layer separately issues its own unrelated `photos`
 		// queries (e.g. AlbumPolicy::CAN_ACCESS gate resolution), which are
 		// out of scope for this assertion.
-		$listing_queries = array_values(array_filter($log, fn (array $q) => str_contains(strtolower((string) $q['query']), 'size_variants')));
+		$listing_queries = array_values(array_filter($log, fn (array $q): bool => str_contains(strtolower((string) $q['query']), 'size_variants')));
 		$this->assertCount(1, $listing_queries, 'Expected exactly one photos-listing query regardless of album photo count.');
 		$join_count = substr_count(strtolower((string) $listing_queries[0]['query']), 'left join "size_variants"') + substr_count(strtolower((string) $listing_queries[0]['query']), 'left join `size_variants`');
 		$this->assertSame(3, $join_count, 'Expected exactly 3 fixed size_variants joins, never N+1.');

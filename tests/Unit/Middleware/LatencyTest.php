@@ -34,7 +34,7 @@ class LatencyTest extends AbstractTestCase
 		$middleware = new Latency();
 
 		$start = microtime(true);
-		$middleware->handle($request, fn () => 1);
+		$middleware->handle($request, fn (): int => 1);
 		$end = microtime(true);
 		self::assertGreaterThan(1, $end - $start);
 	}
@@ -46,7 +46,7 @@ class LatencyTest extends AbstractTestCase
 		$middleware = new Latency();
 
 		$start = microtime(true);
-		$middleware->handle($request, fn () => 1);
+		$middleware->handle($request, fn (): int => 1);
 		$end = microtime(true);
 		self::assertLessThan(1, $end - $start);
 	}

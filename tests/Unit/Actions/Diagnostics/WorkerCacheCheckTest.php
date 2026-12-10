@@ -47,7 +47,7 @@ class WorkerCacheCheckTest extends AbstractTestCase
 		};
 		$data = [];
 
-		return $check->handle($data, fn (array $data) => $data);
+		return $check->handle($data, fn (array $data): array => $data);
 	}
 
 	public function testFileCacheWithAsynchronousQueueInLycheeOrgImageWarns(): void

@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('print_sizes', function (Blueprint $table) {
+		Schema::create('print_sizes', function (Blueprint $table): void {
 			$table->id();
 			$table->string('label', 100)->nullable(false)->comment('Display label, e.g. "20×30 cm – Glossy"');
 			$table->unsignedInteger('width')->nullable(false)->comment('Width dimension');

@@ -16,14 +16,14 @@ use Illuminate\Support\Facades\Schema;
 return new class() extends Migration {
 	public function up(): void
 	{
-		Schema::table('album_size_statistics', function (Blueprint $table) {
+		Schema::table('album_size_statistics', function (Blueprint $table): void {
 			$table->unsignedBigInteger('size_raw')->default(0)->after('album_id');
 		});
 	}
 
 	public function down(): void
 	{
-		Schema::table('album_size_statistics', function (Blueprint $table) {
+		Schema::table('album_size_statistics', function (Blueprint $table): void {
 			$table->dropColumn('size_raw');
 		});
 	}

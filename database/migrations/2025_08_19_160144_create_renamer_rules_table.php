@@ -119,7 +119,7 @@ return new class() extends Migration {
 			],
 		]);
 
-		Schema::create('renamer_rules', function (Blueprint $table) {
+		Schema::create('renamer_rules', function (Blueprint $table): void {
 			$table->id();
 			$table->unsignedInteger('order')->nullable(false);
 			$table->unsignedInteger('owner_id');

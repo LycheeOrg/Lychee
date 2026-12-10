@@ -19,7 +19,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('photo_ratings');
-		Schema::create('photo_ratings', function (Blueprint $table) {
+		Schema::create('photo_ratings', function (Blueprint $table): void {
 			$table->id();
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->index();
 			$table->unsignedInteger('user_id')->index();

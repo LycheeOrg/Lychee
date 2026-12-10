@@ -60,7 +60,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 		}
 		unset($body['trace']);
 
-		return array_map(fn (mixed $value) => $this->withoutTrace($value), $body);
+		return array_map(fn (mixed $value): mixed => $this->withoutTrace($value), $body);
 	}
 
 	public function testBrowseEndpointAsGuest(): void

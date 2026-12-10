@@ -238,7 +238,7 @@ class AutoScanNsfwOnUploadTest extends AbstractTestCase
 		$photo = \Mockery::mock(Photo::class)->makePartial();
 		$photo->shouldReceive('isPhoto')->andReturn($is_photo);
 		$photo->shouldReceive('save')->andReturn(true);
-		$photo->shouldReceive('setAttribute')->andReturnUsing(function ($key, $value) use (&$attrs) {
+		$photo->shouldReceive('setAttribute')->andReturnUsing(function ($key, $value) use (&$attrs): void {
 			$attrs[$key] = $value;
 		});
 		$photo->shouldReceive('getAttribute')->andReturnUsing(function ($key) use (&$attrs) {
@@ -247,7 +247,7 @@ class AutoScanNsfwOnUploadTest extends AbstractTestCase
 		$photo->shouldReceive('__get')->andReturnUsing(function ($key) use (&$attrs) {
 			return $attrs[$key] ?? null;
 		});
-		$photo->shouldReceive('__set')->andReturnUsing(function ($key, $value) use (&$attrs) {
+		$photo->shouldReceive('__set')->andReturnUsing(function ($key, $value) use (&$attrs): void {
 			$attrs[$key] = $value;
 		});
 

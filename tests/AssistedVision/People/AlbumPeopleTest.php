@@ -92,7 +92,7 @@ class AlbumPeopleTest extends BaseApiWithDataTest
 		$this->assertStatus($response, 200);
 
 		$people = $response->json('data');
-		$alice_count = count(array_filter($people, fn ($p) => $p['name'] === 'Alice'));
+		$alice_count = count(array_filter($people, fn ($p): bool => $p['name'] === 'Alice'));
 		self::assertEquals(1, $alice_count);
 	}
 

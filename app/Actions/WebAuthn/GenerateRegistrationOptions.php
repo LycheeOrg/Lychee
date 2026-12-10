@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 use ParagonIE\ConstantTime\Base64UrlSafe;
 use Webauthn\AuthenticatorSelectionCriteria;
 use Webauthn\PublicKeyCredentialCreationOptions;
+use Webauthn\PublicKeyCredentialDescriptor;
 use Webauthn\PublicKeyCredentialParameters;
 use Webauthn\PublicKeyCredentialRpEntity;
 use Webauthn\PublicKeyCredentialUserEntity;
@@ -55,7 +56,7 @@ final class GenerateRegistrationOptions
 				residentKey: AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_PREFERRED,
 			),
 			attestation: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
-			excludeCredentials: $credentials->map(fn (WebAuthnCredential $credential) => $credential->toDescriptor())->values()->all(),
+			excludeCredentials: $credentials->map(fn (WebAuthnCredential $credential): PublicKeyCredentialDescriptor => $credential->toDescriptor())->values()->all(),
 			timeout: $this->factory->timeoutMilliseconds(),
 		);
 

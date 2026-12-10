@@ -194,7 +194,7 @@ class PhotoAutoResizeTest extends BaseApiWithDataTest
 			Config::set('features.use-s3', false);
 		}
 
-		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job) => $job->then_upload_to_s3);
+		Bus::assertDispatched(ResizeOriginalJob::class, fn (ResizeOriginalJob $job): bool => $job->then_upload_to_s3);
 		Bus::assertNotDispatched(UploadSizeVariantToS3Job::class);
 	}
 

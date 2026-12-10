@@ -58,7 +58,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 
 		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
-		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e) => in_array($album->id, $e->album_ids));
+		Event::assertDispatched(AlbumSaved::class, fn (AlbumSaved $e): bool => in_array($album->id, $e->album_ids));
 		Event::assertNotDispatched(TagAlbumSaved::class);
 		Event::assertNotDispatched(PersonAlbumSaved::class);
 	}
@@ -74,7 +74,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 		// constructor is typed `Album`.
 		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
-		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => $e->tag_album_ids === [$album->id]);
+		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e): bool => $e->tag_album_ids === [$album->id]);
 		Event::assertNotDispatched(AlbumSaved::class);
 		Event::assertNotDispatched(PersonAlbumSaved::class);
 	}
@@ -88,7 +88,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 
 		new SetProtectionPolicy()->do($album, $this->policy(false), false, null);
 
-		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e) => $e->tag_album_ids === [$album->id]);
+		Event::assertDispatched(TagAlbumSaved::class, fn (TagAlbumSaved $e): bool => $e->tag_album_ids === [$album->id]);
 		Event::assertNotDispatched(AlbumSaved::class);
 	}
 
@@ -107,7 +107,7 @@ class SetProtectionPolicyTest extends AbstractTestCase
 
 		new SetProtectionPolicy()->do($album, $this->policy(true), false, null);
 
-		Event::assertDispatched(PersonAlbumSaved::class, fn (PersonAlbumSaved $e) => $e->person_album->id === $album->id);
+		Event::assertDispatched(PersonAlbumSaved::class, fn (PersonAlbumSaved $e): bool => $e->person_album->id === $album->id);
 		Event::assertNotDispatched(AlbumSaved::class);
 		Event::assertNotDispatched(TagAlbumSaved::class);
 	}

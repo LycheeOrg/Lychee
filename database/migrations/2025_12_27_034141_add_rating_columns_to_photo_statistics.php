@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('statistics', function (Blueprint $table) {
+		Schema::table('statistics', function (Blueprint $table): void {
 			$table->unsignedBigInteger(self::COL_RATING_SUM)->default(0)->comment('Sum of all rating values for this photo');
 			$table->unsignedInteger(self::COL_RATING_COUNT)->default(0)->comment('Number of ratings for this photo');
 		});
@@ -30,7 +30,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('statistics', function (Blueprint $table) {
+		Schema::table('statistics', function (Blueprint $table): void {
 			$table->dropColumn([self::COL_RATING_SUM, self::COL_RATING_COUNT]);
 		});
 	}

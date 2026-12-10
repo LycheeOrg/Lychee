@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table('order_items', function (Blueprint $table) {
+		Schema::table('order_items', function (Blueprint $table): void {
 			$table->boolean('is_print')->nullable(false)->default(false)->after('download_link')
 				->comment('True when this item requires physical print fulfilment');
 			$table->foreignId('print_size_id')->nullable()->constrained()->nullOnDelete()->after('is_print');
@@ -35,7 +35,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table('order_items', function (Blueprint $table) {
+		Schema::table('order_items', function (Blueprint $table): void {
 			$table->dropConstrainedForeignId('print_size_id');
 			$table->dropConstrainedForeignId('pixel_size_id');
 			$table->dropColumn([

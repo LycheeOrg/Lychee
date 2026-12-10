@@ -62,8 +62,8 @@ class PhotoDeleteFanOutTest extends BaseApiWithDataTest
 		$this->deleteBothAlbum1Photos();
 
 		Event::assertDispatchedTimes(PhotoWillBeDeleted::class, 2);
-		Event::assertDispatched(PhotoWillBeDeleted::class, fn (PhotoWillBeDeleted $e) => $e->photo_id === $this->photo1->id && $e->album_id === $this->album1->id);
-		Event::assertDispatched(PhotoWillBeDeleted::class, fn (PhotoWillBeDeleted $e) => $e->photo_id === $this->photo1b->id && $e->album_id === $this->album1->id);
+		Event::assertDispatched(PhotoWillBeDeleted::class, fn (PhotoWillBeDeleted $e): bool => $e->photo_id === $this->photo1->id && $e->album_id === $this->album1->id);
+		Event::assertDispatched(PhotoWillBeDeleted::class, fn (PhotoWillBeDeleted $e): bool => $e->photo_id === $this->photo1b->id && $e->album_id === $this->album1->id);
 	}
 
 	/**
@@ -95,7 +95,7 @@ class PhotoDeleteFanOutTest extends BaseApiWithDataTest
 
 		$this->deleteBothAlbum1Photos();
 
-		$keys = array_map(fn (array $run) => $run[0] . '|' . $run[1], $runs);
+		$keys = array_map(fn (array $run): string => $run[0] . '|' . $run[1], $runs);
 		self::assertSame(array_values(array_unique($keys)), $keys, 'A thumb job ran more than once.');
 		foreach (SmartAlbumType::cases() as $smart_album_type) {
 			self::assertContains(RecomputeAlbumUserThumbsJob::KIND_SMART . '|' . $smart_album_type->value, $keys);
@@ -138,7 +138,7 @@ class PhotoDeleteFanOutTest extends BaseApiWithDataTest
 
 		$this->deleteBothAlbum1Photos();
 
-		Bus::assertDispatchedAfterResponse(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job) => $job->album_id === $this->tagAlbum1->id);
+		Bus::assertDispatchedAfterResponse(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job): bool => $job->album_id === $this->tagAlbum1->id);
 		self::assertCount(0, Bus::dispatched(RecomputeAlbumUserThumbsJob::class));
 	}
 
@@ -150,7 +150,7 @@ class PhotoDeleteFanOutTest extends BaseApiWithDataTest
 
 		$this->deleteBothAlbum1Photos();
 
-		Bus::assertDispatched(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job) => $job->album_id === $this->tagAlbum1->id);
+		Bus::assertDispatched(RecomputeAlbumUserThumbsJob::class, fn (RecomputeAlbumUserThumbsJob $job): bool => $job->album_id === $this->tagAlbum1->id);
 		Bus::assertNotDispatchedAfterResponse(RecomputeAlbumUserThumbsJob::class);
 	}
 
@@ -168,7 +168,7 @@ class PhotoDeleteFanOutTest extends BaseApiWithDataTest
 		foreach ([$this->photo1, $this->photo1b] as $photo) {
 			Bus::assertDispatchedAfterResponse(
 				WebhookDispatchJob::class,
-				fn (WebhookDispatchJob $job) => $job->payload->photo_id === $photo->id &&
+				fn (WebhookDispatchJob $job): bool => $job->payload->photo_id === $photo->id &&
 					$job->payload->album_id === $this->album1->id &&
 					$job->payload->title === $photo->title
 			);

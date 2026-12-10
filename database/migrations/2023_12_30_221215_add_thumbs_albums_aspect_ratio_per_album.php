@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUM, function ($table) {
+		Schema::table(self::ALBUM, function ($table): void {
 			$table->string(self::ASPECT_RATIO_COLUMN_NAME, 6)->nullable()->default(null)->after('license');
 		});
 	}
@@ -29,7 +29,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUM, function (Blueprint $table) {
+		Schema::table(self::ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::ASPECT_RATIO_COLUMN_NAME);
 		});
 	}

@@ -34,7 +34,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::JSON));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::JSON));
 	}
 
 	public function testExceptArrayCheckedViaIs(): void
@@ -45,7 +45,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::JSON));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::JSON));
 	}
 
 	public function testJsonAccepted(): void
@@ -57,7 +57,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::JSON));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::JSON));
 	}
 
 	public function testJsonRejected(): void
@@ -69,7 +69,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, AcceptContentType::JSON), UnexpectedContentType::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, AcceptContentType::JSON), UnexpectedContentType::class);
 	}
 
 	public function testHtmlAccepted(): void
@@ -81,7 +81,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::HTML));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::HTML));
 	}
 
 	public function testHtmlRejected(): void
@@ -93,7 +93,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, AcceptContentType::HTML), UnexpectedContentType::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, AcceptContentType::HTML), UnexpectedContentType::class);
 	}
 
 	public function testAnyAcceptedEmpty(): void
@@ -105,7 +105,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::ANY));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::ANY));
 	}
 
 	public function testAnyAcceptedWildcard(): void
@@ -117,7 +117,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::ANY));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::ANY));
 	}
 
 	public function testAnyAcceptedDoubleWildcard(): void
@@ -129,7 +129,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, AcceptContentType::ANY));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, AcceptContentType::ANY));
 	}
 
 	public function testAnyRejected(): void
@@ -141,7 +141,7 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, AcceptContentType::ANY), UnexpectedContentType::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, AcceptContentType::ANY), UnexpectedContentType::class);
 	}
 
 	public function testInvalidContentType(): void
@@ -152,6 +152,6 @@ class AcceptContentTypeTest extends AbstractTestCase
 		});
 		$middleware = new AcceptContentType();
 
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'bogus'), LycheeInvalidArgumentException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'bogus'), LycheeInvalidArgumentException::class);
 	}
 }

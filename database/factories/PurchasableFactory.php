@@ -80,7 +80,7 @@ class PurchasableFactory extends Factory
 	 */
 	public function forAlbum(string $album_id): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'album_id' => $album_id,
 			'photo_id' => null,
 		]);
@@ -91,7 +91,7 @@ class PurchasableFactory extends Factory
 	 */
 	public function forPhoto(string $photo_id, string $album_id): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'album_id' => $album_id,
 			'photo_id' => $photo_id,
 		]);
@@ -102,7 +102,7 @@ class PurchasableFactory extends Factory
 	 */
 	public function inactive(): self
 	{
-		return $this->state(fn (array $attributes) => [
+		return $this->state(fn (array $attributes): array => [
 			'is_active' => false,
 		]);
 	}

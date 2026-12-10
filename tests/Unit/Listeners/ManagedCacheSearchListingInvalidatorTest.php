@@ -125,9 +125,9 @@ class ManagedCacheSearchListingInvalidatorTest extends AbstractTestCase
 	public function testHandleEvictsEverySearchEntryRegardlessOfTier(): void
 	{
 		$tag = $this->cache_key_provider->searchListingTag();
-		$this->cache_service->remember('k:photos', [$tag], fn () => 'value', ttl: 60);
-		$this->cache_service->remember('k:albums', [$tag], fn () => 'value', ttl: 60);
-		$this->cache_service->remember('k:untagged', ['some-other-tag'], fn () => 'value', ttl: 60);
+		$this->cache_service->remember('k:photos', [$tag], fn (): string => 'value', ttl: 60);
+		$this->cache_service->remember('k:albums', [$tag], fn (): string => 'value', ttl: 60);
+		$this->cache_service->remember('k:untagged', ['some-other-tag'], fn (): string => 'value', ttl: 60);
 
 		$this->listener->handle(new AccessPermissionChanged('some-album-id'));
 

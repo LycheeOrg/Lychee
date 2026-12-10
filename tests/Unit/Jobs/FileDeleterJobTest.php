@@ -102,13 +102,13 @@ class FileDeleterJobTest extends AbstractTestCase
 	 */
 	public function testBatchesSplitsPathsIntoJobsOfAtMost500(): void
 	{
-		$paths = array_map(fn (int $i) => 'p/' . $i . '.jpg', range(1, 1201));
+		$paths = array_map(fn (int $i): string => 'p/' . $i . '.jpg', range(1, 1201));
 
 		$jobs = FileDeleterJob::batches(StorageDiskType::S3, $paths);
 
 		self::assertCount(3, $jobs);
-		self::assertSame([500, 500, 201], array_map(fn (FileDeleterJob $job) => count($job->file_list), $jobs));
-		self::assertSame($paths, array_merge(...array_map(fn (FileDeleterJob $job) => $job->file_list, $jobs)));
+		self::assertSame([500, 500, 201], array_map(fn (FileDeleterJob $job): int => count($job->file_list), $jobs));
+		self::assertSame($paths, array_merge(...array_map(fn (FileDeleterJob $job): array => $job->file_list, $jobs)));
 		foreach ($jobs as $job) {
 			self::assertSame(StorageDiskType::S3, $job->storage_type);
 		}

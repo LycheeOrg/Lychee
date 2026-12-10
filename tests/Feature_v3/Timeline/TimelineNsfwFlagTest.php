@@ -119,7 +119,7 @@ class TimelineNsfwFlagTest extends BaseApiWithDataTest
 			$this->assertOk($this->getJsonV3('Albums/timeline/Photos/buckets'));
 			$this->assertOk($this->getJsonV3('Albums/timeline/Photos'));
 		});
-		$photo_queries = array_values(array_filter($queries, fn (string $sql) => str_contains($sql, 'from photos')));
+		$photo_queries = array_values(array_filter($queries, fn (string $sql): bool => str_contains($sql, 'from photos')));
 
 		self::assertNotEmpty($photo_queries);
 		foreach ($photo_queries as $sql) {

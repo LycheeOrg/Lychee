@@ -103,8 +103,8 @@ class PhotoPlaceholdersV3Test extends BaseApiWithDataTest
 		DB::disableQueryLog();
 
 		return array_values(array_map(
-			fn (array $q) => strtolower((string) $q['query']),
-			array_filter($log, fn (array $q) => str_contains(strtolower((string) $q['query']), 'size_variants')),
+			fn (array $q): string => strtolower((string) $q['query']),
+			array_filter($log, fn (array $q): bool => str_contains(strtolower((string) $q['query']), 'size_variants')),
 		));
 	}
 
@@ -214,7 +214,7 @@ class PhotoPlaceholdersV3Test extends BaseApiWithDataTest
 		});
 		$this->assertOk($response);
 		$response->assertExactJson(['ids' => [], 'placeholders' => []]);
-		self::assertSame([], array_values(array_filter($queries, fn (string $q) => str_contains($q, 'sv_placeholder'))));
+		self::assertSame([], array_values(array_filter($queries, fn (string $q): bool => str_contains($q, 'sv_placeholder'))));
 	}
 
 	public function testSettingOffStillChecksAccess(): void
@@ -318,7 +318,7 @@ class PhotoPlaceholdersV3Test extends BaseApiWithDataTest
 
 	public function testMoreThan300BucketIdsReturns422(): void
 	{
-		$bucket_ids = array_map(fn (int $i) => (string) (1000 + $i), range(1, 301));
+		$bucket_ids = array_map(fn (int $i): string => (string) (1000 + $i), range(1, 301));
 		$this->assertUnprocessable($this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$this->album1->id}/Photos/placeholders", ['bucket_ids' => $bucket_ids]));
 	}
 

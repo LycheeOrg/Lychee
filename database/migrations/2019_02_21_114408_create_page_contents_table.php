@@ -17,7 +17,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		Schema::dropIfExists('page_contents');
-		Schema::create('page_contents', function (Blueprint $table) {
+		Schema::create('page_contents', function (Blueprint $table): void {
 			$table->increments('id');
 			$table->integer('page_id')->unsigned();
 			$table->foreign('page_id')->references('id')->on('pages')->onDelete('cascade');

@@ -47,7 +47,7 @@ class SharingTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e) => $e->base_album_id === $this->album2->id);
+		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e): bool => $e->base_album_id === $this->album2->id);
 	}
 
 	public function testCreateWithoutUsersOrGroupsIsUnprocessable(): void
@@ -86,7 +86,7 @@ class SharingTest extends BaseApiWithDataTest
 		]);
 		$this->assertOk($response);
 
-		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e) => $e->base_album_id === $this->album1->id);
+		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e): bool => $e->base_album_id === $this->album1->id);
 	}
 
 	public function testDeleteDispatchesAccessPermissionChanged(): void
@@ -96,7 +96,7 @@ class SharingTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->deleteJson('Sharing', ['perm_id' => $this->perm1->id]);
 		$this->assertNoContent($response);
 
-		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e) => $e->base_album_id === $this->album1->id);
+		Event::assertDispatched(AccessPermissionChanged::class, fn (AccessPermissionChanged $e): bool => $e->base_album_id === $this->album1->id);
 	}
 
 	/**

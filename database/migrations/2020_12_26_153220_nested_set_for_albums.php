@@ -22,13 +22,13 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->unsignedBigInteger(self::LEFT)->nullable()->default(null)->after('parent_id');
 		});
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->unsignedBigInteger(self::RIGHT)->nullable()->default(null)->after(self::LEFT);
 		});
-		Schema::table(self::ALBUMS, function ($table) {
+		Schema::table(self::ALBUMS, function ($table): void {
 			$table->index([self::LEFT, self::RIGHT]);
 		});
 
@@ -40,10 +40,10 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::LEFT);
 		});
-		Schema::table(self::ALBUMS, function (Blueprint $table) {
+		Schema::table(self::ALBUMS, function (Blueprint $table): void {
 			$table->dropColumn(self::RIGHT);
 		});
 	}

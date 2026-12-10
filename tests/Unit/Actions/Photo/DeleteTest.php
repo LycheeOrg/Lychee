@@ -70,8 +70,8 @@ class DeleteTest extends AbstractTestCase
 
 		resolve(Delete::class)->deleteEverywhere([$photo->id]);
 
-		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_x->id);
-		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e) => $e->album_id === $album_y->id);
+		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e): bool => $e->album_id === $album_x->id);
+		Event::assertDispatched(PhotoDeleted::class, fn (PhotoDeleted $e): bool => $e->album_id === $album_y->id);
 	}
 
 	public function testDeletePhotosWithSharedPhotos(): void
@@ -210,7 +210,7 @@ class DeleteTest extends AbstractTestCase
 		]);
 
 		// Verify other size variants are deleted
-		$other_size_variant_ids = $size_variants->pluck('id')->reject(fn ($id) => $id === $purchased_size_variant->id);
+		$other_size_variant_ids = $size_variants->pluck('id')->reject(fn ($id): bool => $id === $purchased_size_variant->id);
 		foreach ($other_size_variant_ids as $sv_id) {
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv_id]);
 		}
@@ -294,7 +294,7 @@ class DeleteTest extends AbstractTestCase
 
 		// Verify other size variants are deleted
 		$other_size_variant_ids = $size_variants->pluck('id')
-			->reject(fn ($id) => $id === $purchased_sv_1->id || $id === $purchased_sv_2->id);
+			->reject(fn ($id): bool => $id === $purchased_sv_1->id || $id === $purchased_sv_2->id);
 		foreach ($other_size_variant_ids as $sv_id) {
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv_id]);
 		}
@@ -384,7 +384,7 @@ class DeleteTest extends AbstractTestCase
 	{
 		return Bus::dispatched(FileDeleterJob::class)
 			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
-			->flatMap(fn (FileDeleterJob $job) => $job->file_list)
+			->flatMap(fn (FileDeleterJob $job): array => $job->file_list)
 			->all();
 	}
 }

@@ -44,7 +44,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock = \Mockery::mock(Unlock::class);
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	/**
@@ -69,7 +69,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock = \Mockery::mock(Unlock::class);
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testPassesThroughWhenNoPasswordProvided(): void
@@ -82,7 +82,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock = \Mockery::mock(Unlock::class);
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testPassesThroughWhenUrlParamUnlockDisabled(): void
@@ -101,7 +101,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		Log::shouldReceive('warning')->once()->with(\Mockery::type('string'));
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 	}
 
 	public function testAttemptsUnlockOnSuccess(): void
@@ -128,7 +128,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		RateLimiter::hit(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals(0, RateLimiter::attempts(self::THROTTLE_KEY), 'A successful unlock clears the counter.');
 	}
 
@@ -150,7 +150,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock->shouldNotReceive('do');
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
-		self::assertEquals(1, $middleware->handle($request, fn () => 1));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertEquals(0, RateLimiter::attempts(self::THROTTLE_KEY), 'Unknown albums must not create limiter entries.');
 	}
 
@@ -161,7 +161,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock->shouldReceive('do')->once()->with($album, 'wrong-password')->andThrow(new UnauthorizedException('Password is invalid'));
 
 		$middleware = new UnlockWithPassword($this->mockFactoryReturning($album), $unlock);
-		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(), fn () => 1));
+		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(), fn (): int => 1));
 		self::assertEquals(1, RateLimiter::attempts(self::THROTTLE_KEY));
 	}
 
@@ -178,7 +178,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		Log::shouldReceive('warning')->once()->with(\Mockery::type('string'), \Mockery::type('array'));
 
 		$middleware = new UnlockWithPassword($this->mockFactoryReturning($album), $unlock);
-		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(read_password: false), fn () => 1));
+		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(read_password: false), fn (): int => 1));
 	}
 
 	public function testAllowsUnlockAgainAfterDecayWindow(): void
@@ -194,7 +194,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock->shouldReceive('do')->once()->with($album, 'wrong-password')->andThrow(new UnauthorizedException('Password is invalid'));
 
 		$middleware = new UnlockWithPassword($this->mockFactoryReturning($album), $unlock);
-		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(), fn () => 1));
+		self::assertEquals(1, $middleware->handle($this->mockPasswordRequest(), fn (): int => 1));
 		self::assertEquals(1, RateLimiter::attempts(self::THROTTLE_KEY));
 	}
 

@@ -33,7 +33,7 @@ return new class() extends Migration {
 	{
 		// Sadly we need to delete all the files associated with the path
 		if (!Schema::hasColumn('size_variants', self::SHORT_PATH_WATERMARKED)) {
-			Schema::table('size_variants', function (Blueprint $table) {
+			Schema::table('size_variants', function (Blueprint $table): void {
 				$table->string(self::SHORT_PATH_WATERMARKED, 255)->nullable()->default(null)->after('short_path');
 			});
 		}
@@ -73,7 +73,7 @@ return new class() extends Migration {
 		}
 
 		if (Schema::hasColumn('size_variants', self::SHORT_PATH_WATERMARKED)) {
-			Schema::table('size_variants', function (Blueprint $table) {
+			Schema::table('size_variants', function (Blueprint $table): void {
 				$table->dropColumn(self::SHORT_PATH_WATERMARKED);
 			});
 		}

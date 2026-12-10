@@ -19,7 +19,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::BASE_ALBUM, function ($table) {
+		Schema::table(self::BASE_ALBUM, function ($table): void {
 			$table->string(self::PHOTO_LAYOUT_COLUMN_NAME, 20)->nullable()->default(null)->after('copyright');
 		});
 	}
@@ -29,7 +29,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::BASE_ALBUM, function (Blueprint $table) {
+		Schema::table(self::BASE_ALBUM, function (Blueprint $table): void {
 			$table->dropColumn(self::PHOTO_LAYOUT_COLUMN_NAME);
 		});
 	}

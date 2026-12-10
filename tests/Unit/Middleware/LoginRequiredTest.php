@@ -38,7 +38,7 @@ class LoginRequiredTest extends AbstractTestCase
 
 		$request = $this->mock(Request::class);
 		$middleware = new LoginRequired();
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'root'), UnauthenticatedException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'root'), UnauthenticatedException::class);
 	}
 
 	public function testExceptionLoginNotRequired(): void
@@ -49,7 +49,7 @@ class LoginRequiredTest extends AbstractTestCase
 
 		$request = $this->mock(Request::class);
 		$middleware = new LoginRequired();
-		self::assertEquals(1, $middleware->handle($request, fn () => 1, 'album'));
+		self::assertEquals(1, $middleware->handle($request, fn (): int => 1, 'album'));
 	}
 
 	public function testExceptionWrongParam(): void
@@ -60,7 +60,7 @@ class LoginRequiredTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 
 		$middleware = new LoginRequired();
-		$this->assertThrows(fn () => $middleware->handle($request, fn () => 1, 'nope'), LycheeInvalidArgumentException::class);
+		$this->assertThrows(fn () => $middleware->handle($request, fn (): int => 1, 'nope'), LycheeInvalidArgumentException::class);
 	}
 
 	public function testAlwaysRedirectsAnonymousUsers(): void
@@ -68,7 +68,7 @@ class LoginRequiredTest extends AbstractTestCase
 		$request = Request::create('/some/protected/route');
 		$middleware = new LoginRequired();
 
-		$response = $middleware->handle($request, fn () => 1, 'always');
+		$response = $middleware->handle($request, fn (): int => 1, 'always');
 
 		self::assertEquals(302, $response->getStatusCode());
 	}

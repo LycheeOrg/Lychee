@@ -35,13 +35,13 @@ class ResolveUploadStatuses
 	public function do(array $provisional_ids, ?int $user_id): Collection
 	{
 		$entries = array_map(
-			fn (?UploadStatusEntry $entry) => $entry?->isReadableBy($user_id) === true ? $entry : null,
+			fn (?UploadStatusEntry $entry): ?UploadStatusEntry => $entry?->isReadableBy($user_id) === true ? $entry : null,
 			$this->store->many($provisional_ids)
 		);
 		$existing_photo_ids = $this->existingPhotoIds($entries);
 
 		return collect(array_values($provisional_ids))
-			->map(fn (string $id, int $index) => UploadStatusResource::of($id, $entries[$index], $existing_photo_ids));
+			->map(fn (string $id, int $index): UploadStatusResource => UploadStatusResource::of($id, $entries[$index], $existing_photo_ids));
 	}
 
 	/**

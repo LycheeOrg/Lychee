@@ -42,7 +42,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$this->linkPhotos($source, 2);
 
 		// Fail on the last pivot write: removing the links from the source albums.
-		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'delete from photo_album') && str_contains($sql, 'album_id in'));
+		$this->failOnFirstQuery(fn (string $sql): bool => str_starts_with($sql, 'delete from photo_album') && str_contains($sql, 'album_id in'));
 
 		$this->actingAs($this->userMayUpload1);
 		$this->assertFails(fn () => resolve(Merge::class)->do($this->fresh($target), collect([$this->fresh($source)])));
@@ -90,7 +90,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		$second = $this->rootAlbum();
 
 		// Fail while saving the second album, after the first one moved.
-		$this->failOnFirstQuery(fn (string $sql, array $bindings) => str_starts_with($sql, 'update') && in_array($second->id, $bindings, true));
+		$this->failOnFirstQuery(fn (string $sql, array $bindings): bool => str_starts_with($sql, 'update') && in_array($second->id, $bindings, true));
 
 		$this->actingAs($this->userMayUpload1);
 		$this->assertFails(fn () => new Move()->do($this->fresh($target), collect([$this->fresh($first), $this->fresh($second)])));
@@ -108,7 +108,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 		AccessPermission::factory()->for_user($this->userMayUpload2)->for_album($album)->visible()->create();
 
 		// Fail on the last step: handing the sub-albums to the new owner.
-		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update base_albums') && str_contains($sql, 'exists'));
+		$this->failOnFirstQuery(fn (string $sql): bool => str_starts_with($sql, 'update base_albums') && str_contains($sql, 'exists'));
 
 		$this->actingAs($this->admin);
 		$this->assertFails(fn () => new Transfer()->do($this->fresh($album), $this->userMayUpload2->id));
@@ -186,7 +186,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 	{
 		$photos = Photo::factory()->count($count)->owned_by($this->userMayUpload1)->without_size_variants()->create();
 		foreach ($photos->chunk(QueryLimits::ID_CHUNK_SIZE) as $chunk) {
-			DB::table(PA::PHOTO_ALBUM)->insert($chunk->map(fn (Photo $photo) => ['photo_id' => $photo->id, 'album_id' => $album->id])->values()->all());
+			DB::table(PA::PHOTO_ALBUM)->insert($chunk->map(fn (Photo $photo): array => ['photo_id' => $photo->id, 'album_id' => $album->id])->values()->all());
 		}
 	}
 
@@ -220,7 +220,7 @@ class AlbumRestructureAtomicityTest extends BaseApiWithDataTest
 	 */
 	private function failOnNsfwSync(): void
 	{
-		$this->failOnFirstQuery(fn (string $sql) => str_starts_with($sql, 'update albums set is_recursive_nsfw'));
+		$this->failOnFirstQuery(fn (string $sql): bool => str_starts_with($sql, 'update albums set is_recursive_nsfw'));
 	}
 
 	/**

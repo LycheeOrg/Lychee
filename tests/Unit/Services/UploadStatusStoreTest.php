@@ -108,7 +108,7 @@ class UploadStatusStoreTest extends AbstractTestCase
 		Cache::shouldReceive('store')->andThrow(new \RuntimeException('cache down'));
 		Log::shouldReceive('warning')
 			->once()
-			->withArgs(fn (string $message) => str_contains($message, self::ID_A) && str_contains($message, 'cache down'));
+			->withArgs(fn (string $message): bool => str_contains($message, self::ID_A) && str_contains($message, 'cache down'));
 
 		$this->store->record(self::ID_A, UploadStatusEntry::processing(7));
 	}

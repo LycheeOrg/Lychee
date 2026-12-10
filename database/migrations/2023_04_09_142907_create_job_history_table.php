@@ -21,7 +21,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('jobs_history', function (Blueprint $table) {
+		Schema::create('jobs_history', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->unsignedInteger('owner_id');
 			$table->string('job', 200); // brief description of the job

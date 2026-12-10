@@ -34,7 +34,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->integer(self::SMALL_WIDTH_COL_NAME)->unsigned()->nullable()->default(null);
 			$table->integer(self::SMALL_HEIGHT_COL_NAME)->unsigned()->nullable()->default(null);
 			$table->integer(self::SMALL2X_WIDTH_COL_NAME)->unsigned()->nullable()->default(null);
@@ -79,7 +79,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn([
 				self::SMALL_COL_NAME,
 				self::SMALL2X_COL_NAME,
@@ -101,7 +101,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->string(self::SMALL_COL_NAME)->default('');
 			$table->string(self::SMALL2X_COL_NAME)->default('');
 			$table->string(self::MEDIUM_COL_NAME)->default('');
@@ -143,7 +143,7 @@ return new class() extends Migration {
 			DB::commit();
 		}
 
-		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::PHOTOS_TABLE_NAME, function (Blueprint $table): void {
 			$table->dropColumn([
 				self::SMALL_WIDTH_COL_NAME,
 				self::SMALL_HEIGHT_COL_NAME,

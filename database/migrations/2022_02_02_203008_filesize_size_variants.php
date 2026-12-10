@@ -41,7 +41,7 @@ return new class() extends Migration {
 		// The real calculation can be done by calling `artisan lychee:variant_filesize` from the CLI.
 		// This will replace the default value by the actual filesize but takes time.
 		if (!Schema::hasColumn(self::VAR_TAB, self::SIZE_COL)) {
-			Schema::table(self::VAR_TAB, function (Blueprint $table) {
+			Schema::table(self::VAR_TAB, function (Blueprint $table): void {
 				$table->unsignedBigInteger(self::SIZE_COL)->nullable(false)->default(0);
 			});
 		}

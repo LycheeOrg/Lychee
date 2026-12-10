@@ -20,14 +20,14 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('tags', function (Blueprint $table) {
+		Schema::create('tags', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->string('name', 100)->nullable(false)->unique();
 			$table->string('description', 255)->nullable(true);
 			$table->index('name');
 		});
 
-		Schema::create('photos_tags', function (Blueprint $table) {
+		Schema::create('photos_tags', function (Blueprint $table): void {
 			$table->bigIncrements('id');
 			$table->unsignedBigInteger(self::TAG_ID)->nullable(false);
 			$table->char(self::PHOTO_ID, self::RANDOM_ID_LENGTH)->nullable(false);

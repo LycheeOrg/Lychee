@@ -151,7 +151,7 @@ trait CreatesBulkFixtures
 	 */
 	protected function bulkGrantDelete(array $album_ids, ?int $user_id, ?int $user_group_id = null): void
 	{
-		$this->bulkInsert('access_permissions', array_map(fn (string $album_id) => [
+		$this->bulkInsert('access_permissions', array_map(fn (string $album_id): array => [
 			'base_album_id' => $album_id,
 			'user_id' => $user_id,
 			'user_group_id' => $user_group_id,
@@ -242,7 +242,7 @@ trait CreatesBulkFixtures
 		$this->bulkInsert('user_groups', $groups);
 		$ids = DB::table('user_groups')->where('name', 'like', $prefix . '%')->orderBy('id')->pluck('id')->all();
 
-		$this->bulkInsert('users_user_groups', array_map(fn (int $id) => ['user_id' => $user->id, 'user_group_id' => $id, 'role' => 'member'], $ids));
+		$this->bulkInsert('users_user_groups', array_map(fn (int $id): array => ['user_id' => $user->id, 'user_group_id' => $id, 'role' => 'member'], $ids));
 
 		return $ids;
 	}

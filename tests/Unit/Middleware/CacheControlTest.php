@@ -34,7 +34,7 @@ class CacheControlTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new CacheControl();
 
-		$response = $middleware->handle($request, fn () => new Response('ok'));
+		$response = $middleware->handle($request, fn (): Response => new Response('ok'));
 
 		self::assertTrue($response->headers->hasCacheControlDirective('private'));
 		self::assertTrue($response->headers->hasCacheControlDirective('no-cache'));
@@ -50,7 +50,7 @@ class CacheControlTest extends AbstractTestCase
 		$request = $this->mock(Request::class);
 		$middleware = new CacheControl();
 
-		$response = $middleware->handle($request, fn () => new Response('ok'), '120');
+		$response = $middleware->handle($request, fn (): Response => new Response('ok'), '120');
 
 		self::assertTrue($response->headers->hasCacheControlDirective('private'));
 		self::assertSame('120', $response->headers->getCacheControlDirective('max-age'));

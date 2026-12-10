@@ -16,7 +16,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('pixel_sizes', function (Blueprint $table) {
+		Schema::create('pixel_sizes', function (Blueprint $table): void {
 			$table->id();
 			$table->string('label', 100)->nullable(false)->comment('Display label, e.g. "3000×2000 px"');
 			$table->unsignedInteger('width')->nullable(false)->comment('Width in pixels');

@@ -49,10 +49,10 @@ class EventListenersTest extends BasePrecomputingTest
 
 		// Assert jobs dispatched for both albums
 		Queue::assertPushed(RecomputeAlbumStatsJob::class, 2);
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album1) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album1): bool {
 			return $job->album_id === $album1->id;
 		});
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album2) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album2): bool {
 			return $job->album_id === $album2->id;
 		});
 	}
@@ -97,7 +97,7 @@ class EventListenersTest extends BasePrecomputingTest
 		$listener->handlePhotoDeleted($event);
 
 		// Assert job dispatched
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -120,7 +120,7 @@ class EventListenersTest extends BasePrecomputingTest
 		$listener->handleAlbumSaved($event);
 
 		// Assert job dispatched
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($album): bool {
 			return $job->album_id === $album->id;
 		});
 	}
@@ -143,7 +143,7 @@ class EventListenersTest extends BasePrecomputingTest
 		$listener->handleAlbumDeleted($event);
 
 		// Assert job dispatched for parent
-		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent) {
+		Queue::assertPushed(RecomputeAlbumStatsJob::class, function ($job) use ($parent): bool {
 			return $job->album_id === $parent->id;
 		});
 	}

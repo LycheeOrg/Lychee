@@ -46,7 +46,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$this->optimize->dropUniqueIfExists($table, self::USER_ID_UNIQUE_KEY_NAME);
 			$this->optimize->dropIndexIfExists($table, self::ALBUM_ID_INDEX_NAME);
 
@@ -62,7 +62,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Schema::table(self::TABLE_NAME, function (Blueprint $table) {
+		Schema::table(self::TABLE_NAME, function (Blueprint $table): void {
 			$this->optimize->dropUniqueIfExists($table, self::USER_ID_UNIQUE_KEY_NAME);
 			$this->optimize->dropIndexIfExists($table, self::ALBUM_ID_INDEX_NAME);
 

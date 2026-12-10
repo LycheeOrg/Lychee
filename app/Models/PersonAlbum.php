@@ -130,7 +130,7 @@ class PersonAlbum extends BaseAlbum
 
 		return $this->getCachedOrLiveThumb(
 			$this->id,
-			fn () => Thumb::createFromQueryable(
+			fn (): ?Thumb => Thumb::createFromQueryable(
 				$this->photos(),
 				$this->getEffectivePhotoSorting(),
 			),

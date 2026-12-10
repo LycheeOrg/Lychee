@@ -18,7 +18,7 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		Schema::create('persons', function (Blueprint $table) {
+		Schema::create('persons', function (Blueprint $table): void {
 			$table->char('id', self::RANDOM_ID_LENGTH)->primary();
 			$table->string('name', 255)->nullable(false);
 			$table->unsignedInteger('user_id')->nullable(true)->unique();

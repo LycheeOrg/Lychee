@@ -98,7 +98,7 @@ class WebAuthnCredentialMigrationTest extends BaseApiWithDataTest
 	{
 		$this->handleMigration()->down();
 		$this->insertLegacyRow('resumed-row', 'dfe5446b-fd66-4e59-9b61-40fafd426489');
-		Schema::table('webauthn_credentials', function (Blueprint $table) {
+		Schema::table('webauthn_credentials', function (Blueprint $table): void {
 			$table->string('user_handle', 128)->nullable()->after('authenticatable_id');
 		});
 

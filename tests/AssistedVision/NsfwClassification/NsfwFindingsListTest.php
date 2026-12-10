@@ -168,7 +168,7 @@ class NsfwFindingsListTest extends BaseApiWithDataTest
 	private function link(Album $album, Photo ...$photos): void
 	{
 		DB::table(PhotoAlbum::PHOTO_ALBUM)->insert(array_map(
-			fn (Photo $photo) => ['album_id' => $album->id, 'photo_id' => $photo->id],
+			fn (Photo $photo): array => ['album_id' => $album->id, 'photo_id' => $photo->id],
 			$photos));
 	}
 
