@@ -63,7 +63,7 @@ return new class() extends Migration {
 
 		try {
 			DB::table('configs')->whereNotIn('key', $keys)->delete();
-		} catch (Exception $e) {
+		} catch (Exception) {
 			Log::warning(__FUNCTION__ . ':' . __LINE__ . ' Something weird happened.');
 		}
 	}

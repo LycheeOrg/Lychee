@@ -119,7 +119,7 @@ trait ThrowsConsistentExceptions
 		try {
 			return $this->toArray();
 		} catch (\Exception $e) {
-			throw new \JsonException(get_class($this) . '::toArray() failed', 0, $e);
+			throw new \JsonException($this::class . '::toArray() failed', 0, $e);
 		}
 	}
 }

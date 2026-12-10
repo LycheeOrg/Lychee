@@ -113,7 +113,7 @@ class PlaceVideo implements VideoPartnerPipe
 				$state->video_file->move($video_target_file->getRelativePath());
 				$stream_stat = null;
 			} else {
-				throw new LycheeAssertionError('Unexpected type of $video_file: ' . get_class($state->video_file));
+				throw new LycheeAssertionError('Unexpected type of $video_file: ' . $state->video_file::class);
 			}
 
 			$state->stream_stat = $stream_stat;

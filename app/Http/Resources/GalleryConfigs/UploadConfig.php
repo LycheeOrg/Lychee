@@ -55,7 +55,7 @@ class UploadConfig extends Data
 					Helpers::convertSize(ini_get('post_max_size')),
 					$memory_size
 				);
-			} catch (InfoException $e) {
+			} catch (InfoException) {
 				return 1024 * 1024;
 			}
 		}

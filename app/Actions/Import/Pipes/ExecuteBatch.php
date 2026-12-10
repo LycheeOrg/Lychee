@@ -38,12 +38,12 @@ class ExecuteBatch implements ImportPipe
 		foreach ($state->job_bus as $idx => $job) {
 			try {
 				$progress = (int) (($idx + 1) * 100 / $total);
-				$path = ($job instanceof ImportImageJob) ? $job->file_path : get_class($job);
+				$path = ($job instanceof ImportImageJob) ? $job->file_path : $job::class;
 				$this->report(ImportEventReport::createDebug('imported', $path, 'Processing... ' . $progress . '%'));
 				dispatch($job);
 				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
-				$path = ($job instanceof ImportImageJob) ? $job->file_path : get_class($job);
+				$path = ($job instanceof ImportImageJob) ? $job->file_path : $job::class;
 				$this->report(ImportEventReport::createFromException($e, $path));
 			}
 			// @codeCoverageIgnoreEnd

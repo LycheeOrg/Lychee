@@ -28,7 +28,7 @@ class PanicAttack
 	private function contains(string $haystack, array $needles): bool
 	{
 		foreach ($needles as $needle) {
-			if (strpos($haystack, $needle) === false) {
+			if (!str_contains($haystack, $needle)) {
 				return false;
 			}
 		}

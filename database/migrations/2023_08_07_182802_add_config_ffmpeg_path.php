@@ -27,7 +27,7 @@ return new class() extends Migration {
 			try {
 				$cmd_output_ffmpeg = exec('command -v ffmpeg');
 				$cmd_output_ffprobe = exec('command -v ffprobe');
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				$cmd_output_ffmpeg = false;
 				$cmd_output_ffprobe = false;
 			}

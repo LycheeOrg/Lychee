@@ -314,7 +314,7 @@ trait ForwardsToParentImplementation
 		/** @disregard */
 		if (
 			method_exists($this, $key) ||
-			(static::$relationResolvers[get_class($this)][$key] ?? null)
+			(static::$relationResolvers[$this::class][$key] ?? null)
 		) {
 			return $this->getRelationshipFromMethod($key);
 		}
@@ -389,7 +389,7 @@ trait ForwardsToParentImplementation
 		/** @disregard */
 		if (
 			method_exists($this, $key) ||
-			(static::$relationResolvers[get_class($this)][$key] ?? null)
+			(static::$relationResolvers[$this::class][$key] ?? null)
 		) {
 			return $this->getRelationshipFromMethod($key);
 		}

@@ -71,7 +71,7 @@ class ImageFactoryForColourExtraction
 
 			return $img;
 			// @codeCoverageIgnoreStart
-		} catch (\ErrorException $e) {
+		} catch (\ErrorException) {
 			throw new \InvalidArgumentException('Failed to create GD image resource');
 			// @codeCoverageIgnoreEnd
 		} finally {

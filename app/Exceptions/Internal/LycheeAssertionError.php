@@ -19,6 +19,6 @@ class LycheeAssertionError extends \AssertionError implements InternalLycheeExce
 
 	public static function createFromUnexpectedException(\Throwable $previous): self
 	{
-		return new self('Unexpected exception: ' . get_class($previous), $previous);
+		return new self('Unexpected exception: ' . $previous::class, $previous);
 	}
 }

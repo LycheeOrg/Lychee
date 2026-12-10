@@ -46,7 +46,7 @@ class LangFilesToJson extends Command
 			if (is_array($value)) {
 				$result[$key] = $this->convert($value);
 			} else {
-				if (strpos($value, ':') !== false) {
+				if (str_contains($value, ':')) {
 					$value = preg_replace('/:(\w+)/', '{$1}', $value);
 				}
 				$result[$key] = $value;

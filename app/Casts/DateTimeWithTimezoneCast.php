@@ -68,7 +68,7 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 		if (array_key_exists($tz_key, $attributes)) {
 			$tz = $attributes[$tz_key];
 		} else {
-			throw new MissingModelAttributeException(get_class($model), $tz_key);
+			throw new MissingModelAttributeException($model::class, $tz_key);
 		}
 		// If the datetime value is non-null, then the accompanying timezone
 		// must not be null neither.
@@ -99,7 +99,7 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 		if ($value !== null && !($value instanceof Carbon)) {
 			$type = gettype($value);
 			if ($type === 'object') {
-				$type = get_class($value);
+				$type = $value::class;
 			}
 			throw new LycheeInvalidArgumentException('"' . $type . '" does not implement \DateTimeInterface');
 		}

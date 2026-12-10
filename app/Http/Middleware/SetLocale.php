@@ -18,7 +18,7 @@ class SetLocale
 		try {
 			$config_manager = app(ConfigManager::class);
 			$locale = $config_manager->getValueAsString('lang');
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			$locale = config('app.locale');
 		}
 

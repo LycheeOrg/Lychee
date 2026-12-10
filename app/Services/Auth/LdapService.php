@@ -103,7 +103,7 @@ class LdapService
 			Log::warning('LDAP authentication failed', [
 				'username' => $username,
 				'error' => $e->getMessage(),
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			return null;
@@ -242,7 +242,7 @@ class LdapService
 				'host' => $this->config->host,
 				'port' => $this->config->port,
 				'error' => $e->getMessage(),
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			throw new LdapConnectionException('Unable to connect to LDAP server. Please check your network connection and LDAP configuration.', $e);

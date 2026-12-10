@@ -54,7 +54,7 @@ trait HasBidirectionalRelationships
 			} elseif ($result instanceof Model) {
 				$result->setRelation($relation->getForeignMethodName(), $this);
 			} else {
-				throw new \LogicException(sprintf('$result must either be a collection of models or a model, but got %s', is_object($result) ? get_class($result) : gettype($result)));
+				throw new \LogicException(sprintf('$result must either be a collection of models or a model, but got %s', get_debug_type($result)));
 			}
 		}
 

@@ -81,7 +81,7 @@ class ImagickPdfCheck implements DiagnosticPipe
 			$data[] = DiagnosticData::warn('Could not determine whether Imagick is allowed to work with pdf files.', self::class, self::DETAILS);
 		} catch (PcreException) {
 			// Just ignore.
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			$data[] = DiagnosticData::error('An unexpected error occurred while checking Imagick PDF support.', self::class, self::DETAILS);
 			// Just ignore all other exceptions.
 		}
