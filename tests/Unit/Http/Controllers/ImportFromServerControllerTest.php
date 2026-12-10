@@ -78,7 +78,7 @@ class ImportFromServerControllerTest extends AbstractTestCase
 	/**
 	 * Create a mock ImportFromServerRequest for testing.
 	 */
-	private function createMockImportRequest(array $params, ?Album $album = null)
+	private function createMockImportRequest(array $params, ?Album $album = null): object
 	{
 		return new class($params, $album) extends ImportFromServerRequest {
 			private array $params;

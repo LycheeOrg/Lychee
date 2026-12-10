@@ -58,7 +58,7 @@ class SecurePathControllerLegacyTest extends AbstractTestCase
 	/**
 	 * Create a mock SecurePathRequest for testing.
 	 */
-	private function createMockSecurePathRequest()
+	private function createMockSecurePathRequest(): object
 	{
 		return new class() extends SecurePathRequest {
 			public function authorize(): bool
