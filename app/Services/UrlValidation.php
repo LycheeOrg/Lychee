@@ -18,9 +18,25 @@ use function Safe\inet_pton;
 use function Safe\long2ip;
 use function Safe\parse_url;
 use function Safe\preg_match;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class UrlValidation
 {
+	/**
+	 * IPv4 ranges that are never a public host but that filter_var() admits with
+	 * FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE: the ranges of the IANA
+	 * special-purpose registry that are not globally reachable, and multicast.
+	 */
+	private const NOT_GLOBAL_IPV4_RANGES = [
+		'100.64.0.0/10',   // Shared address space (RFC 6598): carrier-grade NAT, some cloud metadata services
+		'192.0.0.0/24',    // IETF protocol assignments (RFC 6890)
+		'192.0.2.0/24',    // Documentation TEST-NET-1 (RFC 5737)
+		'198.18.0.0/15',   // Benchmarking (RFC 2544)
+		'198.51.100.0/24', // Documentation TEST-NET-2 (RFC 5737)
+		'203.0.113.0/24',  // Documentation TEST-NET-3 (RFC 5737)
+		'224.0.0.0/4',     // Multicast (RFC 5771)
+	];
+
 	/**
 	 * @param \Closure $dns_get_record defaulted to dns_get_record(string $hostname, int $type = ?, array &$authoritative_name_servers = ?, array &$additional_records = ?, bool $raw = ?): array|false
 	 *
@@ -322,22 +338,41 @@ class UrlValidation
 	private function hasPrivateOrReservedIP(array $ips): bool
 	{
 		foreach ($ips as $ip) {
-			if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+			if ($this->isPrivateOrReservedAddress($ip)) {
 				return true;
 			}
 
 			// filter_var() does not decode IPv6 transition addresses that embed an
 			// internal IPv4 (NAT64 64:ff9b::/96, RFC 8215 local-use 64:ff9b:1::/48,
-			// 6to4 2002::/16, IPv4-mapped ::ffff:0:0/96, IPv4-compatible ::/96). On a
-			// host with such routing these resolve to the embedded target, so the
-			// check must decode them. We judge the binary form, so alternative textual
-			// spellings (compressed, expanded, upper-case, leading zeros) cannot bypass it.
+			// 6to4 2002::/16, Teredo 2001::/32, ISATAP, IPv4-mapped ::ffff:0:0/96,
+			// IPv4-compatible ::/96). On a host with such routing these resolve to the
+			// embedded target, so the check must decode them. We judge the binary form,
+			// so alternative textual spellings (compressed, expanded, upper-case, leading
+			// zeros, dotted quad) cannot bypass it.
 			if ($this->embedsPrivateOrReservedIPv4($ip)) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether an IPv4 or IPv6 address is private or reserved: the ranges of
+	 * filter_var(), and for IPv4 also NOT_GLOBAL_IPV4_RANGES.
+	 *
+	 * @param string $ip
+	 *
+	 * @return bool
+	 */
+	private function isPrivateOrReservedAddress(string $ip): bool
+	{
+		if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+			return true;
+		}
+
+		return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false &&
+			IpUtils::checkIp($ip, self::NOT_GLOBAL_IPV4_RANGES);
 	}
 
 	/**
@@ -368,27 +403,77 @@ class UrlValidation
 			return true;
 		}
 
+		foreach ($this->embeddedIPv4s($bin) as $embedded) {
+			if ($this->isPrivateOrReservedIPv4($embedded)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * The IPv4 addresses a 16-byte IPv6 address hands traffic to through an
+	 * address-transition mechanism, as 4-byte strings.
+	 *
+	 * Every mechanism is tested on its own: one address can match several
+	 * (e.g. an ISATAP interface identifier under a 6to4 or Teredo prefix), and
+	 * each IPv4 it carries is a destination.
+	 *
+	 * @param string $bin
+	 *
+	 * @return string[]
+	 */
+	private function embeddedIPv4s(string $bin): array
+	{
+		$embedded = [];
+
 		$high_12 = substr($bin, 0, 12);
 		$mapped_prefix = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff"; // ::ffff:0:0/96 (IPv4-mapped)
 		$compat_prefix = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"; // ::/96 (IPv4-compatible, deprecated)
 		$nat64_prefix = "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00";  // 64:ff9b::/96 (well-known NAT64)
-
 		if (in_array($high_12, [$mapped_prefix, $compat_prefix, $nat64_prefix], true)) {
-			$embedded = substr($bin, 12, 4); // IPv4 carried in the low 32 bits
-		} elseif (str_starts_with($bin, "\x20\x02")) {
-			$embedded = substr($bin, 2, 4); // 6to4 (2002::/16) carries the IPv4 in bytes 2..5
-		} else {
-			return false;
+			$embedded[] = substr($bin, 12, 4); // IPv4 carried in the low 32 bits
 		}
 
+		// 6to4 (2002::/16) carries the IPv4 in bytes 2..5.
+		if (str_starts_with($bin, "\x20\x02")) {
+			$embedded[] = substr($bin, 2, 4);
+		}
+
+		// Teredo (RFC 4380, 2001::/32) carries the server IPv4 in bytes 4..7 and the
+		// client IPv4, every bit inverted, in bytes 12..15. A Teredo host sends to both.
+		if (str_starts_with($bin, "\x20\x01\x00\x00")) {
+			$embedded[] = substr($bin, 4, 4);
+			$embedded[] = ~substr($bin, 12, 4);
+		}
+
+		// ISATAP (RFC 5214), under any prefix: interface identifier 00-00-5E-FE, or
+		// 02-00-5E-FE for a global IPv4, followed by the IPv4. The u and g bits of the
+		// first byte are ignored so that no variant of the identifier slips through.
+		if ((ord($bin[8]) & 0xFC) === 0 && substr($bin, 9, 3) === "\x00\x5e\xfe") {
+			$embedded[] = substr($bin, 12, 4);
+		}
+
+		return $embedded;
+	}
+
+	/**
+	 * Whether a 4-byte IPv4 address is private or reserved.
+	 *
+	 * @param string $bin
+	 *
+	 * @return bool
+	 */
+	private function isPrivateOrReservedIPv4(string $bin): bool
+	{
 		try {
-			$embedded_v4 = inet_ntop($embedded);
+			$ip = inet_ntop($bin);
 		} catch (NetworkException) {
 			return true; // undecodable embedded address — fail closed
 		}
 
-		// Re-run the private/reserved test against the embedded IPv4.
-		return filter_var($embedded_v4, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+		return $this->isPrivateOrReservedAddress($ip);
 	}
 
 	/**
