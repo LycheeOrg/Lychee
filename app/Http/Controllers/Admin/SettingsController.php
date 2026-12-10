@@ -257,9 +257,6 @@ class SettingsController extends Controller
 	/**
 	 * Fetch all the settings available in Lychee.
 	 *
-	 * @param GetAllConfigsRequest $request
-	 * @param DockerVersionInfo    $docker_info
-	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
 	public function getAll(GetAllConfigsRequest $request, DockerVersionInfo $docker_info): Collection
