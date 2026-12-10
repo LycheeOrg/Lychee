@@ -20,9 +20,7 @@ class PhotoSkippedException extends BaseLycheeException
 	public const DEFAULT_MESSAGE = 'The photo has been skipped';
 
 	/**
-	 * @param string          $message
-	 * @param \Throwable|null $previous
-	 * @param string|null     $photo_id the existing photo the upload duplicates (Feature 116)
+	 * @param string|null $photo_id the existing photo the upload duplicates (Feature 116)
 	 */
 	public function __construct(
 		string $message = self::DEFAULT_MESSAGE,

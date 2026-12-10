@@ -124,8 +124,7 @@ class Webhook extends Model
 	/**
 	 * Scope to webhooks matching a specific lifecycle event.
 	 *
-	 * @param Builder<Webhook>  $query
-	 * @param PhotoWebhookEvent $event
+	 * @param Builder<Webhook> $query
 	 *
 	 * @return Builder<Webhook>
 	 */

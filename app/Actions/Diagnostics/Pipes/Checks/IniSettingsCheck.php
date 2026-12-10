@@ -128,7 +128,7 @@ class IniSettingsCheck implements DiagnosticPipe
 				// @codeCoverageIgnoreEnd
 			}
 			// @codeCoverageIgnoreStart
-		} catch (InfoException $e) {
+		} catch (InfoException) {
 			$data[] = DiagnosticData::error('An error occurred while checking the PHP settings.', self::class, ['ini_get() is not available.']);
 		}
 		// @codeCoverageIgnoreEnd

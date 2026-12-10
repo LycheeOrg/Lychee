@@ -149,8 +149,6 @@ class AlbumListController extends Controller
 	 * Create the light object.
 	 *
 	 * @param Collection<int,covariant object{id:string,title:string,_lft:string,_rgt:string,cover_id:?string,auto_cover_id_max_privilege:?string,auto_cover_id_least_privilege:?string,password:?string,owner_id:string,edit_grant?:?string}> $rows
-	 *
-	 * @return AlbumListResource
 	 */
 	private function toAlbumListResource(Collection $rows, ?User $user): AlbumListResource
 	{
@@ -220,8 +218,6 @@ class AlbumListController extends Controller
 	 * Map to the Bulk edit resources.
 	 *
 	 * @param Collection<int,covariant object{owner_id:string,owner_name:string,description:string,copyright:string,license:string,photo_layout:string,photo_sorting_col:string,photo_sorting_order:string,album_sorting_col:string,album_sorting_order:string,album_thumb_aspect_ratio:string,album_timeline:string,photo_timeline:string,is_nsfw:string,public_base_album_id:string,public_is_link_required:string,public_grants_full_photo_access:string,public_grants_download:string,public_grants_upload:string,created_at:string,min_taken_at:string|null,max_taken_at:string|null}> $rows
-	 *
-	 * @return AlbumListBulkEditFieldsResource
 	 */
 	private function toBulkEditResource(Collection $rows): AlbumListBulkEditFieldsResource
 	{

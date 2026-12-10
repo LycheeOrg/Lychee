@@ -68,10 +68,6 @@ class Timeline
 	/**
 	 * Return the number of pictures that are younger than this.
 	 * We use this to dertermine the current page given a date.
-	 *
-	 * @param Carbon $date
-	 *
-	 * @return int
 	 */
 	public function countYoungerFromDate(Carbon $date): int
 	{
@@ -109,10 +105,6 @@ class Timeline
 	/**
 	 * Return the number of pictures that are younger than this.
 	 * We use this to dertermine the current page given a photo.
-	 *
-	 * @param Photo $photo
-	 *
-	 * @return int
 	 */
 	public function countYoungerFromPhoto(Photo $photo): int
 	{

@@ -37,8 +37,6 @@ class SelfieClaimController extends Controller
 	 *
 	 * POST /Person/claim-by-selfie
 	 *
-	 * @return PersonResource
-	 *
 	 * @throws ExternalComponentFailedException
 	 * @throws NoMatchingPersonException
 	 * @throws PersonAlreadyClaimedException

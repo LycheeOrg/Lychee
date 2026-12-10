@@ -43,8 +43,6 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 	 * This method is called by the framework, if the photos of a
 	 * single tag albums are fetched.
 	 *
-	 * @return void
-	 *
 	 * @throws InternalLycheeException
 	 */
 	public function addConstraints(): void
@@ -63,8 +61,6 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 	 * by {@link HasManyPhotosByTag::match()}.
 	 *
 	 * @param TagAlbum[] $albums an array of {@link \App\Models\TagAlbum} whose photos are loaded
-	 *
-	 * @return void
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -142,9 +138,6 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 	/**
 	 * @param Builder<Photo> &$query
 	 * @param int[]          $tags_ids
-	 * @param bool           $is_and
-	 *
-	 * @return void
 	 */
 	private function getPhotoIdsWithTags(Builder &$query, array $tags_ids, bool $is_and): void
 	{

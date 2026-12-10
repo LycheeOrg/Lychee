@@ -102,7 +102,6 @@ class ListAlbums
 	 * Flatten the tree and create bread crumb paths.
 	 *
 	 * @param NestedSetCollection<Album>|Collection<int,Album> $collection
-	 * @param string                                           $prefix
 	 *
 	 * @return TAlbumSaved[]
 	 */

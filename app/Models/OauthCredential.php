@@ -61,8 +61,6 @@ class OauthCredential extends Model
 	}
 
 	/**
-	 * @param $query
-	 *
 	 * @return OauthCredentialBuilder<OauthCredential>
 	 */
 	public function newEloquentBuilder($query): OauthCredentialBuilder

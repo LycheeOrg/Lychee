@@ -93,7 +93,6 @@ class HashCheck implements DiagnosticPipe
 	 * where different files contain identical data.
 	 *
 	 * @param string[] $files
-	 * @param string   $algo
 	 *
 	 * @return string hex-encoded hash
 	 */
@@ -110,7 +109,7 @@ class HashCheck implements DiagnosticPipe
 				// Update with file content; ignore errors silently (e.g., permission changes)
 				try {
 					hash_update_file($ctx, $file_path);
-				} catch (\Exception $e) {
+				} catch (\Exception) {
 					hash_update($ctx, "UNREADABLE\n");
 				}
 			} else {
@@ -127,7 +126,7 @@ class HashCheck implements DiagnosticPipe
 	private function normalizePath(string $abs_path): string
 	{
 		$base = rtrim(base_path(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-		if (strncmp($abs_path, $base, strlen($base)) === 0) {
+		if (str_starts_with($abs_path, $base)) {
 			$rel = substr($abs_path, strlen($base));
 		} else {
 			$rel = $abs_path;

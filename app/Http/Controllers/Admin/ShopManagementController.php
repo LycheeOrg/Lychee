@@ -60,8 +60,6 @@ class ShopManagementController extends Controller
 	/**
 	 * Set photos as purchasable.
 	 *
-	 * @param PurchasablePhotoRequest $request
-	 *
 	 * @return EditablePurchasableResource[]
 	 */
 	public function setPhotoPurchasable(PurchasablePhotoRequest $request): array
@@ -86,8 +84,6 @@ class ShopManagementController extends Controller
 	/**
 	 * Set albums as purchasable.
 	 *
-	 * @param PurchasableAlbumRequest $request
-	 *
 	 * @return EditablePurchasableResource[]
 	 */
 	public function setAlbumPurchasable(PurchasableAlbumRequest $request): array
@@ -111,10 +107,6 @@ class ShopManagementController extends Controller
 
 	/**
 	 * Update the prices for a purchasable item.
-	 *
-	 * @param UpdatePurchasablePriceRequest $request
-	 *
-	 * @return EditablePurchasableResource
 	 */
 	public function updatePurchasablePrices(UpdatePurchasablePriceRequest $request): EditablePurchasableResource
 	{
@@ -147,10 +139,6 @@ class ShopManagementController extends Controller
 
 	/**
 	 * Delete purchasable items.
-	 *
-	 * @param DeletePurchasablesRequest $request
-	 *
-	 * @return void
 	 */
 	public function deletePurchasables(DeletePurchasablesRequest $request): void
 	{

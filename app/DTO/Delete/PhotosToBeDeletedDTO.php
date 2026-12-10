@@ -174,8 +174,6 @@ final class PhotosToBeDeletedDTO
 	 * detached from the photo (FR-112-10).
 	 *
 	 * @param string[] $chunk photo ids
-	 *
-	 * @return void
 	 */
 	private function deleteRowsOfChunk(array $chunk): void
 	{

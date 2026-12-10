@@ -354,8 +354,6 @@ class ImagickHandler extends BaseImageHandler
 	/**
 	 * Rotates the image such that it is oriented in upright direction;.
 	 *
-	 * @return void
-	 *
 	 * @throws ImageProcessingException
 	 */
 	private function autoRotate(): void

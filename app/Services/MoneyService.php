@@ -41,8 +41,6 @@ class MoneyService
 	 *
 	 * @param int         $cents         Amount in cents
 	 * @param string|null $currency_code Optional currency code
-	 *
-	 * @return Money
 	 */
 	public function createFromCents(int $cents, ?string $currency_code = null): Money
 	{
@@ -56,8 +54,6 @@ class MoneyService
 	 *
 	 * @param string      $amount        Amount in decimal format
 	 * @param string|null $currency_code Optional currency code
-	 *
-	 * @return Money
 	 */
 	public function createFromDecimal(string $amount, ?string $currency_code = null): Money
 	{

@@ -227,8 +227,6 @@ final class SafeZipExtractor
 	/**
 	 * Resolve the target path while getting rid of any path traversal attempts.
 	 *
-	 * @param string $entry_name
-	 *
 	 * @return string|null the resolved path relative to the base directory, or null if the entry is invalid or tries to escape
 	 */
 	private function resolveTarget(string $entry_name): string|null

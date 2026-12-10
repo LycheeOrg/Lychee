@@ -44,10 +44,6 @@ class EditCredentialRequest extends BaseApiRequest
 
 	/**
 	 * Checks whether the resolved credential belongs to the given user.
-	 *
-	 * @param User $user
-	 *
-	 * @return bool
 	 */
 	private function isOwnedBy(User $user): bool
 	{

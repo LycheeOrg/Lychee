@@ -85,10 +85,6 @@ class AlbumRightsResource extends Data
 	/**
 	 * Check if the user can make the album purchasable.
 	 * This requires the user to be a supporter and have the relevant permission.
-	 *
-	 * @param AbstractAlbum|null $abstract_album
-	 *
-	 * @return bool
 	 */
 	public function canMakePurchasable(?AbstractAlbum $abstract_album): bool
 	{

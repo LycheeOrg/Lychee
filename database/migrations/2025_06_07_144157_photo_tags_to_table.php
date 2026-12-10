@@ -30,8 +30,6 @@ return new class() extends Migration {
 	 * We itergate over all photos with tags and create a new tag for each
 	 * unique tag name. Then we create a link between the tag and the photo.
 	 *
-	 * @return void
-	 *
 	 * @throws InvalidArgumentException
 	 */
 	private function applyUp(): void
@@ -118,8 +116,6 @@ return new class() extends Migration {
 	/**
 	 * Reversely, we iterate over all photos with tags and merge the tags in
 	 * a comma-separated string before updating the photo's tags field.
-	 *
-	 * @return void
 	 *
 	 * @throws InvalidArgumentException
 	 */

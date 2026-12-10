@@ -30,7 +30,7 @@ return new class() extends Migration {
 				} else {
 					$has_exiftool = 1; // true
 				}
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				// let's do nothing
 			}
 		} else {

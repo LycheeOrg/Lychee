@@ -42,8 +42,6 @@ class OrderController extends Controller
 
 	/**
 	 * Given a Order request, return the order.
-	 *
-	 * @return OrderResource
 	 */
 	public function get(GetOrderRequest $request): OrderResource
 	{
@@ -52,10 +50,6 @@ class OrderController extends Controller
 
 	/**
 	 * Mark an order as paid.
-	 *
-	 * @param MarkAsPaidOrderRequest $request
-	 *
-	 * @return void
 	 */
 	public function markAsPaid(MarkAsPaidOrderRequest $request): void
 	{
@@ -64,10 +58,6 @@ class OrderController extends Controller
 
 	/**
 	 * Mark an order as delivered.
-	 *
-	 * @param MarkAsDeliveredOrderRequest $request
-	 *
-	 * @return void
 	 */
 	public function markAsDelivered(MarkAsDeliveredOrderRequest $request): void
 	{
@@ -84,8 +74,6 @@ class OrderController extends Controller
 
 	/**
 	 * Simple end point to delete existing cookies.
-	 *
-	 * @return void
 	 */
 	public function forget(): void
 	{

@@ -181,7 +181,6 @@ class ConfigIntegrity
 	/**
 	 * Handle an incoming request.
 	 *
-	 * @param \Illuminate\Http\Request                                                                          $request
 	 * @param \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse) $next
 	 *
 	 * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
@@ -191,7 +190,7 @@ class ConfigIntegrity
 		try {
 			DB::table('configs')->whereIn('key', self::SE_FIELDS)->update(['level' => 1]);
 			DB::table('configs')->whereIn('key', self::PRO_FIELDS)->update(['level' => 2]);
-		} catch (\Exception $e) {
+		} catch (\Exception) {
 			// Do nothing: we are not installed yet, so we fail silently.
 		}
 

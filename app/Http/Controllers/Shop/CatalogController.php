@@ -27,8 +27,6 @@ class CatalogController extends Controller
 	 * Get the catalog of purchasable items for an album.
 	 *
 	 * @param GetCatalogRequest $request The request
-	 *
-	 * @return CatalogResource
 	 */
 	public function getAlbumCatalog(GetCatalogRequest $request): CatalogResource
 	{

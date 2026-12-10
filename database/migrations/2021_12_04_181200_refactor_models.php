@@ -230,10 +230,6 @@ return new class() extends Migration {
 	 * the same table.
 	 * The method creates a new progress bar, when it is called for a new
 	 * table name the first time.
-	 *
-	 * @param string $tableName
-	 *
-	 * @return ProgressBar
 	 */
 	private function getProgressBar(string $tableName): ProgressBar
 	{
@@ -1425,7 +1421,7 @@ return new class() extends Migration {
 				if ($sizeVariant->short_path !== $expectedShortPath) {
 					try {
 						Storage::move($sizeVariant->short_path, $expectedShortPath);
-					} catch (\Throwable $e) {
+					} catch (\Throwable) {
 						// sic! just ignore
 						// This exception is thrown if there are duplicate
 						// photos which point to the same physical file.
@@ -1775,10 +1771,6 @@ return new class() extends Migration {
 	 *
 	 * The method handles 32bit and 64bit integers with second and
 	 * 1/10 millisecond resolution.
-	 *
-	 * @param int $id
-	 *
-	 * @return Carbon
 	 *
 	 * @throws OutOfBoundsException thrown, if `$id` is out of reasonable bounds
 	 */

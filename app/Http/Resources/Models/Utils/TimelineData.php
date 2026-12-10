@@ -84,7 +84,7 @@ class TimelineData extends Data
 			}
 
 			return null;
-		} catch (PcreException|InvalidFormatException $e) {
+		} catch (PcreException|InvalidFormatException) {
 			// fail silently.
 			return null;
 		}
@@ -126,8 +126,6 @@ class TimelineData extends Data
 
 	/**
 	 * @param Collection<int,ThumbAlbumResource> $albums
-	 * @param ColumnSortingType                  $column_sorting
-	 * @param TimelineAlbumGranularity           $granularity
 	 *
 	 * @return Collection<int,ThumbAlbumResource>
 	 */
@@ -142,7 +140,6 @@ class TimelineData extends Data
 
 	/**
 	 * @param Collection<int,PhotoResource> $photos
-	 * @param TimelinePhotoGranularity      $granularity
 	 *
 	 * @return Collection<int,PhotoResource>
 	 */

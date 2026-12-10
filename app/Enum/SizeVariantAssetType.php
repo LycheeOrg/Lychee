@@ -21,8 +21,6 @@ enum SizeVariantAssetType: string
 
 	/**
 	 * Given a SizeVariantAssetType return the associated SizeVariantType.
-	 *
-	 * @return SizeVariantType
 	 */
 	public function toSizeVariantType(): SizeVariantType
 	{

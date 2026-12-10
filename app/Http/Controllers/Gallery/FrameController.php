@@ -37,10 +37,6 @@ class FrameController extends Controller
 
 	/**
 	 * Return an image and the timeout if the frame is supported.
-	 *
-	 * @param FrameRequest $request
-	 *
-	 * @return FrameData
 	 */
 	public function get(FrameRequest $request): FrameData
 	{
@@ -86,10 +82,6 @@ class FrameController extends Controller
 
 	/**
 	 * Return the full random image data instead of just the URLs.
-	 *
-	 * @param FrameRequest $request
-	 *
-	 * @return PhotoResource
 	 */
 	public function random(FrameRequest $request): PhotoResource
 	{
@@ -105,11 +97,7 @@ class FrameController extends Controller
 	/**
 	 * Recursively search for a photo to display.
 	 *
-	 * @param AbstractAlbum|null $album
-	 * @param Album|null         $sub_album_root the album whose whole tree is drawn from in sub-album mode (FR-088-16)
-	 * @param int                $retries
-	 *
-	 * @return Photo|null
+	 * @param Album|null $sub_album_root the album whose whole tree is drawn from in sub-album mode (FR-088-16)
 	 */
 	private function loadPhoto(AbstractAlbum|null $album, ?Album $sub_album_root, int $retries = 5): ?Photo
 	{

@@ -27,8 +27,6 @@ class WebhookPayloadBuilder
 	 * @param string                                   $album_id      the album ID
 	 * @param string                                   $title         the photo title
 	 * @param array<int,array{type:string,url:string}> $size_variants all available size variants for the photo (type = lowercase name, url = full URL)
-	 *
-	 * @return WebhookPayload
 	 */
 	public function build(
 		Webhook $webhook,

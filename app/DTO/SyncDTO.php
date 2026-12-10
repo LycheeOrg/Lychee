@@ -26,8 +26,6 @@ class SyncDTO
 
 	/**
 	 * Return true if we are only treating files.
-	 *
-	 * @return bool
 	 */
 	public function isFilesOnly(): bool
 	{

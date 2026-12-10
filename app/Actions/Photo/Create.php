@@ -372,10 +372,6 @@ class Create
 	/**
 	 * Check whether the user has enough quota to upload the file.
 	 *
-	 * @param NativeLocalFile $source_file
-	 *
-	 * @return void
-	 *
 	 * @throws QuotaExceededException
 	 *
 	 * @codeCoverageIgnore

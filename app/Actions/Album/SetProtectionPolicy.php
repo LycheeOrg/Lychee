@@ -28,8 +28,6 @@ use Illuminate\Support\Facades\Hash;
 class SetProtectionPolicy
 {
 	/**
-	 * @return void
-	 *
 	 * @throws InvalidPropertyException
 	 * @throws ModelDBException
 	 * @throws FrameworkException

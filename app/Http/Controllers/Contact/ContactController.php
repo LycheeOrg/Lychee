@@ -26,8 +26,6 @@ class ContactController extends Controller
 {
 	/**
 	 * Return the contact form configuration values.
-	 *
-	 * @return ContactConfig
 	 */
 	public function init(): ContactConfig
 	{
@@ -36,10 +34,6 @@ class ContactController extends Controller
 
 	/**
 	 * Store a new contact message from a public visitor.
-	 *
-	 * @param StoreContactMessageRequest $request
-	 *
-	 * @return ContactMessageSubmitResource
 	 *
 	 * @throws IncorrectSecurityAnswerException
 	 * @throws ConsentRequiredException
@@ -74,10 +68,6 @@ class ContactController extends Controller
 
 	/**
 	 * List all contact messages (admin only).
-	 *
-	 * @param ContactMessagesListRequest $request
-	 *
-	 * @return ContactMessageCollectionResource
 	 */
 	public function index(ContactMessagesListRequest $request): ContactMessageCollectionResource
 	{
@@ -114,10 +104,6 @@ class ContactController extends Controller
 
 	/**
 	 * Update a contact message (mark as read/unread).
-	 *
-	 * @param UpdateContactMessageRequest $request
-	 *
-	 * @return ContactMessageResource
 	 */
 	public function update(UpdateContactMessageRequest $request): ContactMessageResource
 	{
@@ -130,10 +116,6 @@ class ContactController extends Controller
 
 	/**
 	 * Delete a contact message.
-	 *
-	 * @param DeleteContactMessageRequest $request
-	 *
-	 * @return Response
 	 */
 	public function destroy(DeleteContactMessageRequest $request): Response
 	{

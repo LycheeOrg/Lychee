@@ -24,8 +24,6 @@ class DestroyDismissedFaces extends Controller
 {
 	/**
 	 * Check: return count of faces marked as dismissed.
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

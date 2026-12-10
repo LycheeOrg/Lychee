@@ -22,8 +22,6 @@ class SetUpAdminController extends Controller
 {
 	/**
 	 * Called on GET request.
-	 *
-	 * @return View
 	 */
 	public function init(): View
 	{
@@ -37,8 +35,6 @@ class SetUpAdminController extends Controller
 	/**
 	 * Set up the admin user.
 	 * Called on POST request.
-	 *
-	 * @return View
 	 */
 	public function create(SetUpAdminRequest $request, Create $create_user): View
 	{

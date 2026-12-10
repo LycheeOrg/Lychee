@@ -117,8 +117,6 @@ final class AlbumsToBeDeletedDTO
 	/**
 	 * This is ugly as hell and is mostly copy & pasted from
 	 * {@link \Kalnoy\Nestedset\NodeTrait} with adoptions.
-	 *
-	 * @return void
 	 */
 	private function removeGaps(): void
 	{

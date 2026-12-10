@@ -114,8 +114,6 @@ class BuildTree implements ImportPipe
 	/**
 	 * Removes a trailing `/` from the given path and asserts that the path is usable for import.
 	 *
-	 * @param string $path
-	 *
 	 * @return string the path without trailing `/`
 	 *
 	 * @throws ReservedDirectoryException
@@ -149,8 +147,6 @@ class BuildTree implements ImportPipe
 	 *
 	 * @param FolderNode $node        The node to populate
 	 * @param string[]   $ignore_list List of patterns to ignore
-	 *
-	 * @return void
 	 */
 	private function populateNodeWithFiles(FolderNode $node, array $ignore_list = []): void
 	{
@@ -189,10 +185,7 @@ class BuildTree implements ImportPipe
 	}
 
 	/**
-	 * @param string   $file
 	 * @param string[] $ignore_list
-	 *
-	 * @return bool
 	 */
 	private function checkAgainstIgnoreList(string $file, array $ignore_list): bool
 	{
@@ -209,12 +202,6 @@ class BuildTree implements ImportPipe
 		return $ignore_file;
 	}
 
-	/**
-	 * @param string $pattern
-	 * @param string $filename
-	 *
-	 * @return bool
-	 */
 	private function check_file_matches_pattern(string $pattern, string $filename): bool
 	{
 		// This function checks if the given filename matches the pattern allowing for
@@ -229,8 +216,6 @@ class BuildTree implements ImportPipe
 
 	/**
 	 * @param array<int,string> $my_array
-	 *
-	 * @return string
 	 */
 	private static function preg_quote_callback_fct(array $my_array): string
 	{
@@ -240,8 +225,6 @@ class BuildTree implements ImportPipe
 	/**
 	 * Reads a list of files to ignore from `.lycheeignore` in the provided directory.
 	 * We ignore lines that are empty or start with `#` (comments).
-	 *
-	 * @param string $path
 	 *
 	 * @return array<int,string>
 	 *

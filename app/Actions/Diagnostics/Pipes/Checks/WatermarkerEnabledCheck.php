@@ -48,8 +48,6 @@ class WatermarkerEnabledCheck implements DiagnosticPipe
 	 * Validate that Imagick is available and loaded..
 	 *
 	 * @param DiagnosticData[] &$data
-	 *
-	 * @return void
 	 */
 	private function validateImagick(array &$data): void
 	{
@@ -79,8 +77,6 @@ class WatermarkerEnabledCheck implements DiagnosticPipe
 	 * Validate if the PhotoId provided is correct.
 	 *
 	 * @param DiagnosticData[] &$data
-	 *
-	 * @return void
 	 */
 	private function validatePhotoId(array &$data): void
 	{

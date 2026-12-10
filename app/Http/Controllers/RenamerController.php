@@ -39,8 +39,6 @@ class RenamerController extends Controller
 	 *
 	 * Admin user can list all rules if they want.
 	 *
-	 * @param ListRenamerRulesRequest $request
-	 *
 	 * @return Collection<string|int, RenamerRuleResource>
 	 */
 	public function index(ListRenamerRulesRequest $request): Collection
@@ -61,10 +59,6 @@ class RenamerController extends Controller
 
 	/**
 	 * Create a new renamer rule.
-	 *
-	 * @param CreateRenamerRuleRequest $request
-	 *
-	 * @return JsonResponse
 	 */
 	public function store(CreateRenamerRuleRequest $request): JsonResponse
 	{
@@ -102,10 +96,6 @@ class RenamerController extends Controller
 
 	/**
 	 * Update an existing renamer rule.
-	 *
-	 * @param UpdateRenamerRuleRequest $request
-	 *
-	 * @return RenamerRuleResource
 	 */
 	public function update(UpdateRenamerRuleRequest $request): RenamerRuleResource
 	{
@@ -165,10 +155,6 @@ class RenamerController extends Controller
 
 	/**
 	 * Delete a renamer rule.
-	 *
-	 * @param DeleteRenamerRuleRequest $request
-	 *
-	 * @return void
 	 */
 	public function destroy(DeleteRenamerRuleRequest $request): void
 	{
@@ -179,10 +165,6 @@ class RenamerController extends Controller
 	 * Preview renamer rule application on photos/albums.
 	 *
 	 * Returns an array of items whose title would change, with original and new titles.
-	 *
-	 * @param PreviewRenameRequest $request
-	 * @param PreviewPhotos        $preview_photos
-	 * @param PreviewAlbums        $preview_albums
 	 *
 	 * @return Collection<int,RenamerPreviewResource>
 	 */
@@ -213,10 +195,6 @@ class RenamerController extends Controller
 
 	/**
 	 * Test renamer rules against a candidate string.
-	 *
-	 * @param TestRenamerRequest $request
-	 *
-	 * @return JsonResponse
 	 */
 	public function test(TestRenamerRequest $request): JsonResponse
 	{
@@ -237,10 +215,6 @@ class RenamerController extends Controller
 
 	/**
 	 * Rename photos and/or albums based on the user's renamer rules.
-	 *
-	 * @param RenameRequest $request
-	 *
-	 * @return void
 	 */
 	public function rename(RenameRequest $request): void
 	{

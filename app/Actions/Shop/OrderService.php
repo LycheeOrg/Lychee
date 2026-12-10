@@ -376,8 +376,6 @@ class OrderService
 	 * 3. Rolls back if any errors occur
 	 *
 	 * This method is typically called by the FlushOldOrders maintenance task.
-	 *
-	 * @return void
 	 */
 	public function clearOldOrders(): void
 	{

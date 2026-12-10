@@ -120,8 +120,6 @@ class PersonAlbum extends BaseAlbum
 	}
 
 	/**
-	 * @return Thumb|null
-	 *
 	 * @throws InvalidPropertyException
 	 */
 	protected function getThumbAttribute(): ?Thumb

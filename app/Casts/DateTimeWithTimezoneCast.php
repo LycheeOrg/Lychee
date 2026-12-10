@@ -68,7 +68,7 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 		if (array_key_exists($tz_key, $attributes)) {
 			$tz = $attributes[$tz_key];
 		} else {
-			throw new MissingModelAttributeException(get_class($model), $tz_key);
+			throw new MissingModelAttributeException($model::class, $tz_key);
 		}
 		// If the datetime value is non-null, then the accompanying timezone
 		// must not be null neither.
@@ -99,7 +99,7 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 		if ($value !== null && !($value instanceof Carbon)) {
 			$type = gettype($value);
 			if ($type === 'object') {
-				$type = get_class($value);
+				$type = $value::class;
 			}
 			throw new LycheeInvalidArgumentException('"' . $type . '" does not implement \DateTimeInterface');
 		}
@@ -132,13 +132,6 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 	 * spuriously detected as a change on PostgreSQL only. Comparing the
 	 * parsed instants instead of the raw strings fixes this regardless of
 	 * which DB engine's serialization quirk would otherwise trigger it.
-	 *
-	 * @param Model  $model
-	 * @param string $key
-	 * @param mixed  $first_value
-	 * @param mixed  $second_value
-	 *
-	 * @return bool
 	 */
 	public function compare(Model $model, string $key, mixed $first_value, mixed $second_value): bool
 	{

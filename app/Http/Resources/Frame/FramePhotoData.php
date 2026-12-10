@@ -23,16 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class FramePhotoData extends Data
 {
 	/**
-	 * @param string|null            $title
-	 * @param array<int,string>|null $albums   titles of the photo's browsable albums, null when the frame does not offer the album line
-	 * @param string|null            $focal
-	 * @param string|null            $aperture
-	 * @param string|null            $shutter
-	 * @param string|null            $iso
-	 * @param string|null            $make
-	 * @param string|null            $model
-	 * @param string|null            $lens
-	 * @param string|null            $taken_at
+	 * @param array<int,string>|null $albums titles of the photo's browsable albums, null when the frame does not offer the album line
 	 */
 	public function __construct(
 		public ?string $title,
@@ -49,7 +40,6 @@ class FramePhotoData extends Data
 	}
 
 	/**
-	 * @param Photo                  $photo
 	 * @param array<int,string>|null $albums           see the constructor
 	 * @param bool                   $is_exif_visible  false when `display_exif_data` is off
 	 * @param bool                   $is_title_visible false for guests when `file_name_hidden` is on

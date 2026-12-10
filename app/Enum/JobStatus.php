@@ -26,8 +26,6 @@ enum JobStatus: int
 
 	/**
 	 * Given a JobStatus return the associated name.
-	 *
-	 * @return string
 	 */
 	public function name(): string
 	{

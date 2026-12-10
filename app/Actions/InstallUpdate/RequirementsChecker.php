@@ -65,8 +65,6 @@ class RequirementsChecker
 	/**
 	 * Check PHP version requirement.
 	 *
-	 * @param string|null $min_php_version
-	 *
 	 * @return array{full:string,current:string,minimum:string,supported:bool}
 	 */
 	public function checkPHPVersion(?string $min_php_version = null): array

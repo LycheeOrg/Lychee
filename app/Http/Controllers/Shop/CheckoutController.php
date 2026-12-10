@@ -208,10 +208,6 @@ class CheckoutController extends Controller
 
 	/**
 	 * Handle offline order completion.
-	 *
-	 * @param OfflineRequest $request
-	 *
-	 * @return CheckoutResource
 	 */
 	public function offline(OfflineRequest $request): CheckoutResource
 	{

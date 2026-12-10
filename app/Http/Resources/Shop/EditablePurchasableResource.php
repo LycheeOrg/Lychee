@@ -40,9 +40,6 @@ class EditablePurchasableResource extends Data
 	) {
 	}
 
-	/**
-	 * @return EditablePurchasableResource
-	 */
 	public static function fromModel(Purchasable $item): EditablePurchasableResource
 	{
 		$album_title = $item->relationLoaded('album') ? $item->album?->title : null;

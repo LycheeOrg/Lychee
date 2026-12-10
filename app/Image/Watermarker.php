@@ -49,8 +49,6 @@ class Watermarker
 	/**
 	 * Check if the watermarker module is enabled and technically usable (config toggle
 	 * and Imagick both on), regardless of whether a watermark photo has been picked yet.
-	 *
-	 * @return bool
 	 */
 	public function is_module_enabled(): bool
 	{
@@ -64,8 +62,6 @@ class Watermarker
 
 	/**
 	 * Check if configuration is set to allow watermark.
-	 *
-	 * @return bool
 	 */
 	private function is_watermark_enabled(): bool
 	{

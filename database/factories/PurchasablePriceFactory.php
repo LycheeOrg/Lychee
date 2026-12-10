@@ -45,10 +45,6 @@ class PurchasablePriceFactory extends Factory
 
 	/**
 	 * Set a specific price in cents.
-	 *
-	 * @param int $cents
-	 *
-	 * @return self
 	 */
 	public function withPrice(int $cents): self
 	{
@@ -63,11 +59,6 @@ class PurchasablePriceFactory extends Factory
 
 	/**
 	 * Set specific size variant and license type.
-	 *
-	 * @param PurchasableSizeVariantType $size_variant
-	 * @param PurchasableLicenseType     $license_type
-	 *
-	 * @return self
 	 */
 	public function withVariant(PurchasableSizeVariantType $size_variant, PurchasableLicenseType $license_type): self
 	{

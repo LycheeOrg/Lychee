@@ -150,9 +150,6 @@ class PhotoQueryPolicy
 	 * Restricts the photo query to only non sensitive photos.
 	 *
 	 * @param FixedQueryBuilder<Photo> $query
-	 * @param User|null                $user
-	 * @param Album|null               $origin
-	 * @param bool                     $include_nsfw
 	 *
 	 * @return FixedQueryBuilder<Photo>
 	 */

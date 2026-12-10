@@ -35,8 +35,6 @@ class EmbedAlbumInfo extends Data
 	 * Create resource from Album model.
 	 *
 	 * @param Album $album The album model
-	 *
-	 * @return self
 	 */
 	public static function fromModel(Album $album): self
 	{

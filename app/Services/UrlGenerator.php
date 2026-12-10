@@ -110,8 +110,6 @@ class UrlGenerator
 	 * - image link protection is disabled
 	 * - image link protection is enabled but the user is logged in (and protection is disabled for logged in users)
 	 * - image link protection is enabled but the user is an admin
-	 *
-	 * @return bool
 	 */
 	public function shouldNotUseSignedUrl(): bool
 	{

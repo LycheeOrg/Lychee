@@ -40,9 +40,6 @@ class Rotate
 	protected AbstractSizeVariantNamingStrategy $naming_strategy;
 
 	/**
-	 * @param Photo $photo
-	 * @param int   $direction
-	 *
 	 * @throws MediaFileUnsupportedException     thrown, if rotation of $photo
 	 *                                           is not supported
 	 * @throws InvalidRotationDirectionException thrown if $direction neither

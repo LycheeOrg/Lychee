@@ -48,17 +48,12 @@ abstract class BaseArchive
 	protected int $deflate_level = -1;
 
 	/**
-	 * @return ZipStream
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	abstract protected function createZip(): ZipStream;
 
 	/**
-	 * @param ZipStream     $zip
 	 * @param ZippablePhoto $zippable_photo,
-	 *
-	 * @return void
 	 *
 	 * @codeCoverageIgnore
 	 */
@@ -95,8 +90,6 @@ abstract class BaseArchive
 	 * @param DownloadVariantType   $download_variant the desired variant of the photo
 	 * @param ChunkSlice|null       $slice            optional chunk slice for chunked downloads
 	 *
-	 * @return StreamedResponse
-	 *
 	 * @throws LycheeException
 	 */
 	public function do(Collection $photos, DownloadVariantType $download_variant, ?ChunkSlice $slice = null): StreamedResponse
@@ -131,8 +124,6 @@ abstract class BaseArchive
 	 *
 	 * @param Photo               $photo            the photo
 	 * @param DownloadVariantType $download_variant the requested size variant
-	 *
-	 * @return StreamedResponse
 	 *
 	 * @throws LycheeException
 	 */
@@ -186,10 +177,6 @@ abstract class BaseArchive
 	 * globally unique across all chunks, then streams only the slice.
 	 *
 	 * @param Collection<int,Photo> $photos
-	 * @param DownloadVariantType   $download_variant
-	 * @param ChunkSlice            $slice
-	 *
-	 * @return StreamedResponse
 	 *
 	 * @throws FrameworkException
 	 * @throws ConfigurationKeyMissingException
@@ -268,7 +255,6 @@ abstract class BaseArchive
 	 * iteration order of $photos so that offset/limit slicing is stable.
 	 *
 	 * @param Collection<int,Photo> $photos
-	 * @param DownloadVariantType   $download_variant
 	 *
 	 * @return array<string,string> photo_id => final_filename
 	 */
@@ -320,9 +306,6 @@ abstract class BaseArchive
 
 	/**
 	 * @param Collection<int,Photo> $photos
-	 * @param DownloadVariantType   $download_variant
-	 *
-	 * @return StreamedResponse
 	 *
 	 * @throws FrameworkException
 	 * @throws ConfigurationKeyMissingException

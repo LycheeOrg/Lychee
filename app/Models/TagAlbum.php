@@ -172,8 +172,6 @@ class TagAlbum extends BaseAlbum
 	 * per-instance query in {@link CachesAlbumUserThumb::getCachedOrLiveThumb()}
 	 * otherwise.
 	 *
-	 * @return Thumb|null
-	 *
 	 * @throws InvalidPropertyException
 	 */
 	protected function getThumbAttribute(): ?Thumb

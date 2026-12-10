@@ -114,9 +114,6 @@ class UserFactory extends Factory
 
 	/**
 	 * Assign the user to a given group with a specific role when creating.
-	 *
-	 * @param UserGroup     $group
-	 * @param UserGroupRole $role
 	 */
 	public function with_group(UserGroup $group, UserGroupRole $role = UserGroupRole::MEMBER): static
 	{

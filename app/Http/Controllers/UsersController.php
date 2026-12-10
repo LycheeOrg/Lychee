@@ -23,10 +23,6 @@ class UsersController extends Controller
 {
 	/**
 	 * Count the number of registered users.
-	 *
-	 * @param UsersRequest $_request
-	 *
-	 * @return int
 	 */
 	public function count(UsersRequest $_request): int
 	{
@@ -35,8 +31,6 @@ class UsersController extends Controller
 
 	/**
 	 * Get the list of users for sharing & transfer purposes.
-	 *
-	 * @param ListUsersRequest $_request
 	 *
 	 * @return Collection<array-key, LightUserResource>
 	 */

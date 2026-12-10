@@ -52,8 +52,6 @@ abstract class BaseArchive
 	protected bool $should_drop_extension = true;
 
 	/**
-	 * @return ZipStream
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 *
 	 * @codeCoverageIgnore
@@ -61,10 +59,7 @@ abstract class BaseArchive
 	abstract protected function createZip(): ZipStream;
 
 	/**
-	 * @param ZipStream     $zip
 	 * @param ZippablePhoto $zippable_photo,
-	 *
-	 * @return void
 	 *
 	 * @codeCoverageIgnore
 	 */
@@ -96,8 +91,6 @@ abstract class BaseArchive
 	 * @param Collection<int,AbstractAlbum> $albums
 	 * @param DownloadVariantType|null      $variant the desired size variant (defaults to ORIGINAL)
 	 * @param ChunkSlice|null               $slice   optional chunk slice for chunked downloads
-	 *
-	 * @return StreamedResponse
 	 *
 	 * @throws FrameworkException
 	 * @throws ConfigurationKeyMissingException
@@ -141,9 +134,6 @@ abstract class BaseArchive
 	 * a chunk only reads the albums up to its last photo.
 	 *
 	 * @param Collection<int,AbstractAlbum> $albums
-	 * @param ChunkSlice                    $slice
-	 *
-	 * @return StreamedResponse
 	 *
 	 * @throws FrameworkException
 	 * @throws InvalidOptionsException
@@ -206,7 +196,6 @@ abstract class BaseArchive
 	 * Every relation the walk reads is loaded with the query that fetches it:
 	 * two queries per album for its photos and their size variants, one for its children.
 	 *
-	 * @param AbstractAlbum $album
 	 * @param array<string> $used_dir_names      the directory names already used next to `$album` (by reference)
 	 * @param string        $full_name_of_parent the path of the parent directory inside the ZIP ('' at the top)
 	 *
@@ -307,10 +296,7 @@ abstract class BaseArchive
 	/**
 	 * Builds the archive entry of one photo, or null when it is skipped.
 	 *
-	 * @param Photo         $photo
-	 * @param AbstractAlbum $album
-	 * @param string        $full_name_of_directory
-	 * @param array<string> $used_file_names        the file names already used in the directory (by reference)
+	 * @param array<string> $used_file_names the file names already used in the directory (by reference)
 	 */
 	private function toZippablePhoto(Photo $photo, AbstractAlbum $album, string $full_name_of_directory, array &$used_file_names): ?ZippablePhoto
 	{
@@ -396,8 +382,6 @@ abstract class BaseArchive
 	 * Create the title of the ZIP archive.
 	 *
 	 * @param Collection<int,AbstractAlbum> $albums
-	 *
-	 * @return string
 	 */
 	private function createZipTitle(Collection $albums): string
 	{

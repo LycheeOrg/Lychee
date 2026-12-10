@@ -26,10 +26,7 @@ class DeleteMissingPhotos implements ImportPipe
 	/**
 	 * Delete photos that exist in the database but not in the file system.
 	 *
-	 * @param ImportDTO                             $state
 	 * @param \Closure(ImportDTO $state): ImportDTO $next
-	 *
-	 * @return ImportDTO
 	 */
 	public function handle(ImportDTO $state, \Closure $next): ImportDTO
 	{
@@ -61,8 +58,6 @@ class DeleteMissingPhotos implements ImportPipe
 	 * Handle the process of finding and possibly deleting missing photos.
 	 *
 	 * @param FolderNode $node Node containing album with photos
-	 *
-	 * @return void
 	 */
 	private function deleteMissingPhotos(FolderNode $node): void
 	{
@@ -130,8 +125,6 @@ class DeleteMissingPhotos implements ImportPipe
 	 *
 	 * @param Collection<int,Photo> $photos_to_delete Photos that would be deleted
 	 * @param FolderNode            $node             Current folder node
-	 *
-	 * @return void
 	 */
 	private function handleDryRun(Collection $photos_to_delete, FolderNode $node): void
 	{
@@ -149,8 +142,6 @@ class DeleteMissingPhotos implements ImportPipe
 	 *
 	 * @param Collection<int,Photo> $photos_to_delete Photos to delete
 	 * @param FolderNode            $node             Current folder node
-	 *
-	 * @return void
 	 */
 	private function performDeletion(Collection $photos_to_delete, FolderNode $node): void
 	{

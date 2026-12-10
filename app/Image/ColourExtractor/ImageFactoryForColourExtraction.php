@@ -28,11 +28,6 @@ class ImageFactoryForColourExtraction
 {
 	/**
 	 * Create an Image Interface for Farzai\ColorPalette from a FlysystemFile.
-	 *
-	 * @param FlysystemFile $file
-	 * @param string        $driver
-	 *
-	 * @return ImageInterface
 	 */
 	public static function createFromFile(FlysystemFile $file, string $driver = 'gd'): ImageInterface
 	{
@@ -46,8 +41,6 @@ class ImageFactoryForColourExtraction
 	/**
 	 * Create a GD image resource from a FlysystemFile.
 	 * This is used by the LeagueExtractor.
-	 *
-	 * @param FlysystemFile $file
 	 *
 	 * @return GlobalGdImage
 	 */
@@ -71,7 +64,7 @@ class ImageFactoryForColourExtraction
 
 			return $img;
 			// @codeCoverageIgnoreStart
-		} catch (\ErrorException $e) {
+		} catch (\ErrorException) {
 			throw new \InvalidArgumentException('Failed to create GD image resource');
 			// @codeCoverageIgnoreEnd
 		} finally {
@@ -140,8 +133,6 @@ class ImageFactoryForColourExtraction
 	}
 
 	/**
-	 * @param FlysystemFile $file
-	 *
 	 * @return resource
 	 *
 	 * @throws MediaFileOperationException

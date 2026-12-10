@@ -17,8 +17,6 @@ interface ExternalRequest
 
 	/**
 	 * Return the age of the last query in days/hours/minutes.
-	 *
-	 * @return string
 	 */
 	public function get_age_text(): string;
 

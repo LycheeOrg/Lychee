@@ -65,8 +65,6 @@ class SizeVariantFactory extends Factory
 	 * Set the photo for this size variant.
 	 *
 	 * @param \App\Models\Photo $photo
-	 *
-	 * @return self
 	 */
 	public function for_photo($photo): self
 	{
@@ -77,10 +75,6 @@ class SizeVariantFactory extends Factory
 
 	/**
 	 * Set the variant type.
-	 *
-	 * @param SizeVariantType $type
-	 *
-	 * @return self
 	 */
 	public function type(SizeVariantType $type): self
 	{
@@ -113,10 +107,6 @@ class SizeVariantFactory extends Factory
 
 	/**
 	 * Set the filesize.
-	 *
-	 * @param int $size
-	 *
-	 * @return self
 	 */
 	public function with_size(int $size): self
 	{

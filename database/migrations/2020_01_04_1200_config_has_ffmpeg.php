@@ -30,7 +30,7 @@ return new class() extends Migration {
 				} else {
 					$has_ffmpeg = 1; // true
 				}
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				$has_ffmpeg = 0;
 				// let's do nothing
 			}

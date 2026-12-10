@@ -31,8 +31,6 @@ class GenSizeVariants extends Controller
 {
 	/**
 	 * Generates missing size variants by chunk of 100.
-	 *
-	 * @return void
 	 */
 	public function do(CreateThumbsRequest $request, SizeVariantFactory $size_variant_factory, PlaceholderEncoder $placeholder_encoder): void
 	{
@@ -61,7 +59,7 @@ class GenSizeVariants extends Controller
 				} else {
 					Log::error('Did not create ' . $request->kind->value . ' for ' . $photo->title . '.');
 				}
-			} catch (MediaFileOperationException $e) {
+			} catch (MediaFileOperationException) {
 				Log::error('Failed to create ' . $request->kind->value . ' for photo id ' . $photo->id . '');
 			}
 			$processed_photo_ids[] = $photo->id;
@@ -76,8 +74,6 @@ class GenSizeVariants extends Controller
 
 	/**
 	 * Check how many images need to be created.
-	 *
-	 * @return int
 	 */
 	public function check(CreateThumbsRequest $request, SizeVariantDimensionHelpers $sv_helpers): int
 	{

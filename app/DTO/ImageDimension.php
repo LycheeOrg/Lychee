@@ -18,8 +18,6 @@ final readonly class ImageDimension
 
 	/**
 	 * Return the ratio given width and height.
-	 *
-	 * @return float
 	 */
 	public function getRatio(): float
 	{

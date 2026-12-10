@@ -133,7 +133,7 @@ return new class() extends Migration {
 					$this->printInfo('Deleting symbolic link: ' . $sym_absolute_path);
 					unlink($sym_absolute_path);
 				}
-			} catch (FilesystemException $e) {
+			} catch (FilesystemException) {
 				$this->printError('Failed to delete symbolic link: ' . $sym_absolute_path);
 			}
 		}

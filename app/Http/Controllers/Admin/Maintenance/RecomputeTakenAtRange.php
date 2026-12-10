@@ -43,8 +43,6 @@ class RecomputeTakenAtRange extends Controller
 	 * range is read from the photos, not from its children: no propagation.
 	 *
 	 * @param MaintenanceRequest $request Authenticated maintenance request (admin only)
-	 *
-	 * @return void
 	 */
 	public function do(MaintenanceRequest $request): void
 	{
@@ -62,8 +60,6 @@ class RecomputeTakenAtRange extends Controller
 	 * Count the albums whose range does not match their photos.
 	 *
 	 * @param MaintenanceRequest $request Authenticated maintenance request (admin only)
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

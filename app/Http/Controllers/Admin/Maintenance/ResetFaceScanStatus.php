@@ -28,8 +28,6 @@ class ResetFaceScanStatus extends Controller
 {
 	/**
 	 * Check: return combined count of stuck-pending and failed photos.
-	 *
-	 * @return int
 	 */
 	public function check(MaintenanceRequest $request): int
 	{

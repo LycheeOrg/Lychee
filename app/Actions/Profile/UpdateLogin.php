@@ -26,12 +26,6 @@ class UpdateLogin
 	/**
 	 * Update Username if it does not already exists.
 	 *
-	 * @param User   $user
-	 * @param string $username
-	 * @param string $ip
-	 *
-	 * @return User
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 * @throws QueryBuilderException
 	 * @throws ConflictingPropertyException
@@ -60,11 +54,6 @@ class UpdateLogin
 	/**
 	 * Update the email of the user.
 	 *
-	 * @param User    $user
-	 * @param ?string $email
-	 *
-	 * @return User
-	 *
 	 * @throws ConflictingPropertyException
 	 */
 	public function updateEmail(User &$user, ?string $email): User
@@ -83,11 +72,6 @@ class UpdateLogin
 
 	/**
 	 * Update the password of the user.
-	 *
-	 * @param User    $user
-	 * @param ?string $password
-	 *
-	 * @return User
 	 */
 	public function updatePassword(User &$user, #[\SensitiveParameter] ?string $password): User
 	{

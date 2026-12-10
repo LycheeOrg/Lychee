@@ -33,8 +33,6 @@ class ThumbResource extends Data
 	/**
 	 * Produce a thumb resource from a Thumb object if existing.
 	 *
-	 * @param Thumb|null $thumb
-	 *
 	 * @return ThumbResource|null
 	 */
 	public static function fromModel(?Thumb $thumb): ?self

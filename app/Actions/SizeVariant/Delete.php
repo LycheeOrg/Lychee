@@ -54,8 +54,6 @@ class Delete
 	 *
 	 * @param int[] $sv_ids the size variant IDs
 	 *
-	 * @return void
-	 *
 	 * @throws ModelDBException
 	 */
 	public function do(array $sv_ids): void
@@ -140,8 +138,7 @@ class Delete
 	 * NULL-safe, unlike `NOT IN (list of order_items.size_variant_id)`:
 	 * order items delivered by URL have no size variant (FR-112-10).
 	 *
-	 * @param Builder $query
-	 * @param string  $size_variant_id_column qualified size variant id column of the outer query
+	 * @param string $size_variant_id_column qualified size variant id column of the outer query
 	 */
 	public static function orderItemOf(Builder $query, string $size_variant_id_column): Builder
 	{

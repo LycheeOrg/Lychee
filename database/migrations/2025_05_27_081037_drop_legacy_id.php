@@ -24,7 +24,7 @@ return new class() extends Migration {
 			Schema::table('base_albums', function (Blueprint $table): void {
 				$table->dropUnique('base_albums_legacy_id_unique');
 			});
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			// Do nothing
 		}
 

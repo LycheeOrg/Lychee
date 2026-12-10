@@ -39,10 +39,7 @@ class VerifyCsrfToken extends Middleware
 	 * non-existing user), then {@link \App\Services\Auth\SessionOrTokenGuard}
 	 * bails out.
 	 *
-	 * @param Request  $request
-	 * @param \Closure $next
-	 *
-	 * @return mixed
+	 * @param Request $request
 	 *
 	 * @throws TokenMismatchException
 	 */

@@ -35,10 +35,6 @@ interface SizeVariantFactory
 	 * However, there is no consistency check, if the provided reference
 	 * image matches the original size variant of the photo.
 	 *
-	 * @param Photo                                  $photo
-	 * @param ImageHandlerInterface|null             $reference_image
-	 * @param AbstractSizeVariantNamingStrategy|null $naming_strategy
-	 *
 	 * @throws LycheeException
 	 */
 	public function init(Photo $photo, ?ImageHandlerInterface $reference_image = null, ?AbstractSizeVariantNamingStrategy $naming_strategy = null): void;

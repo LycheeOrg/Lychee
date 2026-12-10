@@ -42,10 +42,6 @@ class PurchasablePrintSizeFactory extends Factory
 
 	/**
 	 * Set a specific price in cents.
-	 *
-	 * @param int $cents
-	 *
-	 * @return self
 	 */
 	public function withPrice(int $cents): self
 	{

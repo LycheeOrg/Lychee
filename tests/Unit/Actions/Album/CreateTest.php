@@ -60,7 +60,7 @@ class CreateTest extends AbstractTestCase
 		$first = $create->create('first', $parent);
 		$second = $create->create('second', $parent);
 
-		self::assertTrue($second->_lft > $first->_rgt);
+		self::assertGreaterThan($first->_rgt, $second->_lft);
 		self::assertTrue(Cache::lock(Create::TREE_LOCK_KEY, 1)->get());
 	}
 
@@ -79,7 +79,7 @@ class CreateTest extends AbstractTestCase
 
 		$first->refresh();
 		$parent->refresh();
-		self::assertTrue($second->_lft > $first->_rgt);
-		self::assertTrue($second->_rgt < $parent->_rgt);
+		self::assertGreaterThan($first->_rgt, $second->_lft);
+		self::assertLessThan($parent->_rgt, $second->_rgt);
 	}
 }

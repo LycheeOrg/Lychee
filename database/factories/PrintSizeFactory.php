@@ -46,8 +46,6 @@ class PrintSizeFactory extends Factory
 
 	/**
 	 * Mark the print size as inactive.
-	 *
-	 * @return self
 	 */
 	public function inactive(): self
 	{

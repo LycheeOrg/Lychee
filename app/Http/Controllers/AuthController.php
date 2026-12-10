@@ -33,10 +33,6 @@ class AuthController extends Controller
 	/**
 	 * Login tentative.
 	 *
-	 * @param LoginRequest $request
-	 *
-	 * @return void
-	 *
 	 * @throws UnauthenticatedException
 	 * @throws ModelDBException
 	 */
@@ -54,7 +50,7 @@ class AuthController extends Controller
 
 				return;
 			}
-		} catch (LdapConnectionException $e) {
+		} catch (LdapConnectionException) {
 			// LDAP server unreachable - fall through to local auth if enabled
 			Log::channel('login')->warning(__METHOD__ . ':' . __LINE__ . ' -- LDAP server unreachable, falling back to local auth for user (' . $username . ') from ' . $ip);
 		}
@@ -116,8 +112,6 @@ class AuthController extends Controller
 
 	/**
 	 * Unsets the session values.
-	 *
-	 * @return void
 	 */
 	public function logout(): void
 	{
@@ -135,8 +129,6 @@ class AuthController extends Controller
 
 	/**
 	 * First function being called via AJAX.
-	 *
-	 * @return UserResource
 	 */
 	public function getCurrentUser(): UserResource
 	{
@@ -148,8 +140,6 @@ class AuthController extends Controller
 
 	/**
 	 * Return the configuration for the authentication.
-	 *
-	 * @return AuthConfig
 	 */
 	public function getConfig(): AuthConfig
 	{
@@ -158,8 +148,6 @@ class AuthController extends Controller
 
 	/**
 	 * Check if LDAP authentication is enabled.
-	 *
-	 * @return bool
 	 */
 	protected function isLdapEnabled(Request $request): bool
 	{
@@ -203,7 +191,7 @@ class AuthController extends Controller
 			// LDAP server unreachable - log with connection context
 			Log::channel('login')->error(__METHOD__ . ':' . __LINE__ . ' -- LDAP server unreachable: ' . $e->getMessage(), [
 				'username' => $username,
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			// Rethrow to allow graceful degradation to local auth
@@ -212,7 +200,7 @@ class AuthController extends Controller
 			// Other LDAP errors (configuration, provisioning, etc.) - log and return false
 			Log::channel('login')->warning(__METHOD__ . ':' . __LINE__ . ' -- LDAP authentication failed: ' . $e->getMessage(), [
 				'username' => $username,
-				'exception' => get_class($e),
+				'exception' => $e::class,
 			]);
 
 			return false;
@@ -221,8 +209,6 @@ class AuthController extends Controller
 
 	/**
 	 * Return the LDAP service to allow for testing.
-	 *
-	 * @return LdapService
 	 */
 	protected function getLdapService(): LdapService
 	{

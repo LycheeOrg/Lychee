@@ -35,10 +35,7 @@ class ImportPhotos implements ImportPipe
 	/**
 	 * Import photos from the import state.
 	 *
-	 * @param ImportDTO                             $state
 	 * @param \Closure(ImportDTO $state): ImportDTO $next
-	 *
-	 * @return ImportDTO
 	 */
 	public function handle(ImportDTO $state, \Closure $next): ImportDTO
 	{
@@ -65,8 +62,6 @@ class ImportPhotos implements ImportPipe
 	 * Import all images associated with a node into its album.
 	 *
 	 * @param FolderNode $node Node containing images to import
-	 *
-	 * @return void
 	 */
 	private function importImagesForNode(FolderNode $node): void
 	{
@@ -132,8 +127,6 @@ class ImportPhotos implements ImportPipe
 	 *
 	 * @param string     $image_path Path to the image file
 	 * @param Album|null $album      Album to import into
-	 *
-	 * @return void
 	 */
 	private function importSingleImage(string $image_path, ?Album $album, int $progress): void
 	{

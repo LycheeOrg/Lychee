@@ -79,8 +79,6 @@ class ArrayToTextTable implements \Stringable
 	 *
 	 * @param array<int,array<string|int>|object>|null $rawData
 	 *
-	 * @return string
-	 *
 	 * @throws PcreException
 	 * @throws MbstringException
 	 */
@@ -132,8 +130,6 @@ class ArrayToTextTable implements \Stringable
 
 	/**
 	 * @param array<int,array<string|int|null>|object>|null $data
-	 *
-	 * @return self
 	 */
 	public function setData(array|null $data): self
 	{
@@ -236,7 +232,6 @@ class ArrayToTextTable implements \Stringable
 
 	/**
 	 * @param array<string|null> $row
-	 * @param int                $alignment
 	 *
 	 * @return array<string>
 	 *
@@ -266,9 +261,6 @@ class ArrayToTextTable implements \Stringable
 
 	/**
 	 * @param array<string,string> $row
-	 * @param int                  $alignment
-	 *
-	 * @return string
 	 *
 	 * @throws MbstringException
 	 * @throws PcreException
@@ -349,8 +341,6 @@ class ArrayToTextTable implements \Stringable
 	}
 
 	/**
-	 * @param string|null $value
-	 *
 	 * @return array<int,string>
 	 */
 	protected static function valueToLines(?string $value): array

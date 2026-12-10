@@ -87,8 +87,6 @@ class SecurePathControllerLegacy extends Controller
 
 	/**
 	 * Determine if the expires timestamp from the given request is not from the past.
-	 *
-	 * @param \Illuminate\Http\Request $request
 	 */
 	private function signatureHasNotExpired(Request $request): bool
 	{

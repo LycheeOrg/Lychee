@@ -15,10 +15,7 @@ use App\Services\Telemetry\TraceService;
 abstract class AbstractInitPipe implements InitPipe
 {
 	/**
-	 * @param InitDTO                           $state
 	 * @param \Closure(InitDTO $state): InitDTO $next
-	 *
-	 * @return InitDTO
 	 */
 	public function handle(InitDTO $state, \Closure $next): InitDTO
 	{
@@ -30,10 +27,7 @@ abstract class AbstractInitPipe implements InitPipe
 	abstract protected function getSpanName(): string;
 
 	/**
-	 * @param InitDTO                           $state
 	 * @param \Closure(InitDTO $state): InitDTO $next
-	 *
-	 * @return InitDTO
 	 */
 	abstract protected function execute(InitDTO $state, \Closure $next): InitDTO;
 }

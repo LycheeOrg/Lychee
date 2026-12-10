@@ -84,8 +84,6 @@ class RecomputeAlbumUserThumbsJob implements ShouldQueue, ShouldBeUniqueUntilPro
 
 	/**
 	 * Execute the job.
-	 *
-	 * @return void
 	 */
 	public function handle(): void
 	{
@@ -170,10 +168,6 @@ class RecomputeAlbumUserThumbsJob implements ShouldQueue, ShouldBeUniqueUntilPro
 
 	/**
 	 * Handle job failure after all retries exhausted.
-	 *
-	 * @param \Throwable $exception
-	 *
-	 * @return void
 	 */
 	public function failed(\Throwable $exception): void
 	{

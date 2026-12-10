@@ -79,10 +79,6 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 
 	/**
 	 * Setter for unit tests.
-	 *
-	 * @param PaypalServerSdkClient $client
-	 *
-	 * @return void
 	 */
 	public function setClient(PaypalServerSdkClient $client): void
 	{

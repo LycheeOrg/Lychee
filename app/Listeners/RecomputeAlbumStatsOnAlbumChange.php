@@ -17,10 +17,6 @@ class RecomputeAlbumStatsOnAlbumChange
 {
 	/**
 	 * Handle AlbumSaved event.
-	 *
-	 * @param AlbumSaved $event
-	 *
-	 * @return void
 	 */
 	public function handleAlbumSaved(AlbumSaved $event): void
 	{
@@ -33,10 +29,6 @@ class RecomputeAlbumStatsOnAlbumChange
 
 	/**
 	 * Handle AlbumDeleted event.
-	 *
-	 * @param AlbumDeleted $event
-	 *
-	 * @return void
 	 */
 	public function handleAlbumDeleted(AlbumDeleted $event): void
 	{

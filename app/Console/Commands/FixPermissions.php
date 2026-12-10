@@ -50,8 +50,6 @@ class FixPermissions extends Command
 	private int $changes_expected = 0;
 
 	/**
-	 * @return int
-	 *
 	 * @throws InvalidArgumentException
 	 */
 	public function handle(): int

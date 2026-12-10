@@ -15,13 +15,6 @@ class Share
 {
 	/**
 	 * Create an access permission from a resource.
-	 *
-	 * @param AccessPermissionResource $access_permission_resource
-	 * @param int|null                 $user_id
-	 * @param int|null                 $user_group_id
-	 * @param string                   $base_album_id
-	 *
-	 * @return AccessPermission
 	 */
 	public function do(
 		AccessPermissionResource $access_permission_resource,

@@ -40,7 +40,7 @@ class CacheListener
 			return;
 		}
 
-		match (get_class($event)) {
+		match ($event::class) {
 			CacheMissed::class => Log::debug('CacheListener: Miss for ' . $event->key),
 			CacheHit::class => Log::debug('CacheListener: Hit for ' . $event->key),
 			KeyForgotten::class => Log::info('CacheListener: Forgetting key ' . $event->key),

@@ -148,8 +148,6 @@ class WebhookListener
 	/**
 	 * Build a size_variants snapshot array from a loaded Photo model.
 	 *
-	 * @param Photo $photo
-	 *
 	 * @return array<int,array{type:string,url:string}>
 	 */
 	private function buildSizeVariantsSnapshot(Photo $photo): array

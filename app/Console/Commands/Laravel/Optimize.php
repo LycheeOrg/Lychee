@@ -48,8 +48,6 @@ class Optimize extends OptimizeCommand
 	/**
 	 * Execute the console command.
 	 *
-	 * @return void
-	 *
 	 * @throws ConsoleException
 	 * @throws BindingResolutionException
 	 * @throws NotFoundExceptionInterface

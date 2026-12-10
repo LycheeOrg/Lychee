@@ -53,7 +53,7 @@ return new class() extends Migration {
 		try {
 			Artisan::call('cache:clear');
 			Artisan::call('view:clear');
-		} catch (\Throwable \$e) {
+		} catch (\Throwable) {
 			\$this->msg_section->writeln('<error>Warning:</error> Failed to clear cache/view for version %s');
 
 			return;
@@ -126,8 +126,6 @@ function new_version(array $current_version, string $kind): array
  * encode $version into a string of 6 digits.
  *
  * @param array<int,int> $version
- *
- * @return string
  */
 function str_version(array $version): string
 {

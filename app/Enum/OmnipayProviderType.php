@@ -26,8 +26,6 @@ enum OmnipayProviderType: string
 
 	/**
 	 * Determine if the provider is allowed in the current environment.
-	 *
-	 * @return bool
 	 */
 	public function isAllowed(): bool
 	{

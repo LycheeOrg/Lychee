@@ -54,8 +54,6 @@ class ConfigCategory extends Model
 	protected $fillable = ['cat', 'name', 'description', 'order'];
 
 	/**
-	 * @param $query
-	 *
 	 * @return ConfigCategoryBuilder<ConfigCategory>
 	 */
 	public function newEloquentBuilder($query): ConfigCategoryBuilder

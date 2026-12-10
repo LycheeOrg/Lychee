@@ -60,8 +60,6 @@ class Generate
 	 * @param string      $album_id     the album whose view of the photo the item links to
 	 * @param string[]    $categories   album titles to list on the item as `<category>`
 	 *
-	 * @return FeedItem
-	 *
 	 * @throws BindingResolutionException
 	 */
 	private function toFeedItem(object $data, object $variant, bool $is_protected, string $album_id, array $categories): FeedItem
@@ -103,8 +101,7 @@ class Generate
 	 * original is what the album API exposes too.
 	 *
 	 * @param TPhotoRow                   $data
-	 * @param bool                        $should_downgrade
-	 * @param Collection<int,TVariantRow> $mediums          medium variants of the photo, medium2x first
+	 * @param Collection<int,TVariantRow> $mediums medium variants of the photo, medium2x first
 	 *
 	 * @return TVariantRow
 	 */

@@ -25,8 +25,6 @@ class AlbumRouteCacheUpdated
 	 * - if $album_id is '', then only the root is updated.
 	 * - if $album_id is an id, then only that id is updated.
 	 *
-	 * @param string|null $album_id
-	 *
 	 * @return void
 	 */
 	public function __construct(public ?string $album_id = null)

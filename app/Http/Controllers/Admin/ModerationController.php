@@ -47,10 +47,6 @@ class ModerationController extends Controller
 {
 	/**
 	 * List all photos that have not yet been validated.
-	 *
-	 * @param ListModerationRequest $request
-	 *
-	 * @return PaginatedModerationResource
 	 */
 	public function list(ListModerationRequest $request): PaginatedModerationResource
 	{
@@ -67,10 +63,6 @@ class ModerationController extends Controller
 	 * Return the full PhotoResource for a single unvalidated photo.
 	 *
 	 * Bypasses the is_validated filter since only admins can reach this endpoint.
-	 *
-	 * @param GetModerationPhotoRequest $request
-	 *
-	 * @return PhotoResource
 	 */
 	public function photo(GetModerationPhotoRequest $request): PhotoResource
 	{
@@ -89,10 +81,6 @@ class ModerationController extends Controller
 
 	/**
 	 * Moderation history of all photos, newest first (Feature 089, FR-089-05).
-	 *
-	 * @param ListModerationHistoryRequest $request
-	 *
-	 * @return PaginatedModerationHistoryResource
 	 */
 	public function history(ListModerationHistoryRequest $request): PaginatedModerationHistoryResource
 	{
@@ -109,8 +97,6 @@ class ModerationController extends Controller
 
 	/**
 	 * Moderation history of one photo, newest first (Feature 089, FR-089-06).
-	 *
-	 * @param GetModerationPhotoHistoryRequest $request
 	 *
 	 * @return Collection<int,ModerationEventResource>
 	 */
@@ -133,10 +119,6 @@ class ModerationController extends Controller
 
 	/**
 	 * Bulk-approve a set of photos by marking them as validated.
-	 *
-	 * @param ApproveModerationRequest $request
-	 *
-	 * @return Response
 	 */
 	public function approve(ApproveModerationRequest $request, ConfigManager $config_manager, ModerationHistory $moderation_history): Response
 	{
@@ -153,11 +135,6 @@ class ModerationController extends Controller
 	 * Delete the photos without naming an album: every album link is removed
 	 * and they go to the trash, purged in the background (Feature 119,
 	 * FR-119-10).
-	 *
-	 * @param DeleteModerationRequest $request
-	 * @param Delete                  $delete
-	 *
-	 * @return Response
 	 */
 	public function delete(DeleteModerationRequest $request, Delete $delete): Response
 	{
@@ -175,11 +152,6 @@ class ModerationController extends Controller
 	 * Pass 2 (NSFW subset): update nsfw_status and dispatch album sensitivity jobs.
 	 *
 	 * @param Collection<int,string> $photo_ids
-	 * @param ConfigManager          $config_manager
-	 * @param ModerationHistory      $moderation_history
-	 * @param int                    $admin_id
-	 *
-	 * @return void
 	 */
 	private function approvePhotos(Collection $photo_ids, ConfigManager $config_manager, ModerationHistory $moderation_history, int $admin_id): void
 	{

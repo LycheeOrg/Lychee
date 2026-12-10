@@ -44,12 +44,12 @@ class SecureImageLinksLegacyTest extends BaseApiWithDataTest
 		Route::getRoutes()->refreshNameLookups();
 	}
 
-	private function setSecureLink()
+	private function setSecureLink(): void
 	{
 		Configs::set('secure_image_link_enabled', '1');
 	}
 
-	private function setTemporaryLink()
+	private function setTemporaryLink(): void
 	{
 		Configs::set('temporary_image_link_enabled', '1');
 	}

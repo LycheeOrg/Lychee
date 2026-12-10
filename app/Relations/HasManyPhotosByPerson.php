@@ -34,8 +34,6 @@ class HasManyPhotosByPerson extends BaseHasManyPhotos
 	}
 
 	/**
-	 * @return void
-	 *
 	 * @throws InternalLycheeException
 	 */
 	public function addConstraints(): void
@@ -47,8 +45,6 @@ class HasManyPhotosByPerson extends BaseHasManyPhotos
 
 	/**
 	 * @param PersonAlbum[] $albums
-	 *
-	 * @return void
 	 *
 	 * @throws InternalLycheeException
 	 */

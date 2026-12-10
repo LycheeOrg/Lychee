@@ -55,19 +55,19 @@ class CoordinateCalculatorUnitTest extends AbstractTestCase
 	public function testToPercent(): void
 	{
 		// Test normal values
-		self::assertEquals(0.5, $this->calculator->to_percent(50));
-		self::assertEquals(0.01, $this->calculator->to_percent(1));
-		self::assertEquals(1.0, $this->calculator->to_percent(100));
+		self::assertEqualsWithDelta(0.5, $this->calculator->to_percent(50), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(0.01, $this->calculator->to_percent(1), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(1.0, $this->calculator->to_percent(100), PHP_FLOAT_EPSILON);
 
 		// Test boundary enforcement
-		self::assertEquals(0.0, $this->calculator->to_percent(-10)); // Below min
-		self::assertEquals(1.0, $this->calculator->to_percent(150)); // Above max
+		self::assertEqualsWithDelta(0.0, $this->calculator->to_percent(-10), PHP_FLOAT_EPSILON); // Below min
+		self::assertEqualsWithDelta(1.0, $this->calculator->to_percent(150), PHP_FLOAT_EPSILON); // Above max
 
 		// Test with custom min/max
-		self::assertEquals(0.1, $this->calculator->to_percent(10, 10, 90)); // At min
-		self::assertEquals(0.9, $this->calculator->to_percent(90, 10, 90)); // At max
-		self::assertEquals(0.1, $this->calculator->to_percent(5, 10, 90));  // Below min
-		self::assertEquals(0.9, $this->calculator->to_percent(95, 10, 90)); // Above max
+		self::assertEqualsWithDelta(0.1, $this->calculator->to_percent(10, 10, 90), PHP_FLOAT_EPSILON); // At min
+		self::assertEqualsWithDelta(0.9, $this->calculator->to_percent(90, 10, 90), PHP_FLOAT_EPSILON); // At max
+		self::assertEqualsWithDelta(0.1, $this->calculator->to_percent(5, 10, 90), PHP_FLOAT_EPSILON);  // Below min
+		self::assertEqualsWithDelta(0.9, $this->calculator->to_percent(95, 10, 90), PHP_FLOAT_EPSILON); // Above max
 	}
 
 	/**
@@ -114,19 +114,19 @@ class CoordinateCalculatorUnitTest extends AbstractTestCase
 	{
 		// Test with 80% opacity
 		Configs::set('watermark_opacity', 80);
-		self::assertEquals(0.8, $this->calculator->get_opacity());
+		self::assertEqualsWithDelta(0.8, $this->calculator->get_opacity(), PHP_FLOAT_EPSILON);
 
 		// Test with minimum value (1% opacity)
 		Configs::set('watermark_opacity', 1);
-		self::assertEquals(0.01, $this->calculator->get_opacity());
+		self::assertEqualsWithDelta(0.01, $this->calculator->get_opacity(), PHP_FLOAT_EPSILON);
 
 		// Test with 100% opacity
 		Configs::set('watermark_opacity', 100);
-		self::assertEquals(1.0, $this->calculator->get_opacity());
+		self::assertEqualsWithDelta(1.0, $this->calculator->get_opacity(), PHP_FLOAT_EPSILON);
 
 		// Test with out-of-bounds value above max
 		Configs::set('watermark_opacity', 150);
-		self::assertEquals(1.0, $this->calculator->get_opacity()); // Should be capped at 1.0
+		self::assertEqualsWithDelta(1.0, $this->calculator->get_opacity(), PHP_FLOAT_EPSILON); // Should be capped at 1.0
 	}
 
 	/**

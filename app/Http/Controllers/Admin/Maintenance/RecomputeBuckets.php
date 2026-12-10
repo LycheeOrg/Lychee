@@ -26,10 +26,6 @@ class RecomputeBuckets extends Controller
 {
 	/**
 	 * Queue the rewrite of every bucket key.
-	 *
-	 * @param RecomputeBucketsRequest $_request
-	 *
-	 * @return void
 	 */
 	public function do(RecomputeBucketsRequest $_request): void
 	{

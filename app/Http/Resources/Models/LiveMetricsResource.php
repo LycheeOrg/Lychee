@@ -27,9 +27,6 @@ class LiveMetricsResource extends Data
 	) {
 	}
 
-	/**
-	 * @return LiveMetricsResource
-	 */
 	public static function fromModel(LiveMetrics $a): LiveMetricsResource
 	{
 		$title = $a->photo_id !== null ? $a->photo->title : $a->album_impl->title;

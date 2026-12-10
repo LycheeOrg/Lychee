@@ -16,10 +16,7 @@ use App\DTO\PhotoCreate\DuplicateDTO;
 interface DuplicatePipe
 {
 	/**
-	 * @param DuplicateDTO                                $state
 	 * @param \Closure(DuplicateDTO $state): DuplicateDTO $next
-	 *
-	 * @return DuplicateDTO
 	 */
 	public function handle(DuplicateDTO $state, \Closure $next): DuplicateDTO;
 }

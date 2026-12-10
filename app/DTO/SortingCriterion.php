@@ -19,9 +19,6 @@ class SortingCriterion extends Data
 	/**
 	 * Sorting criterion.
 	 *
-	 * @param ColumnSortingType $column
-	 * @param OrderSortingType  $order
-	 *
 	 * @return void
 	 */
 	public function __construct(

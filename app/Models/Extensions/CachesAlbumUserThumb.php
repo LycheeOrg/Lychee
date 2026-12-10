@@ -37,8 +37,6 @@ trait CachesAlbumUserThumb
 	 * @param \Closure                     $compute_live    computes the thumb live, on a cache miss
 	 * @param (\Closure(string):bool)|null $is_valid        whether a cached photo id still represents the album;
 	 *                                                      an invalid row is treated as a miss
-	 *
-	 * @return ?Thumb
 	 */
 	private function getCachedOrLiveThumb(string $album_cache_key, \Closure $compute_live, ?\Closure $is_valid = null): ?Thumb
 	{

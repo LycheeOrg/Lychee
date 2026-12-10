@@ -120,8 +120,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Register the macros that are used for the requests.
-	 *
-	 * @return void
 	 */
 	private function registerMacros(): void
 	{
@@ -208,8 +206,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Register database configuration.
-	 *
-	 * @return void
 	 */
 	private function registerDatabaseOptions(): void
 	{
@@ -256,8 +252,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Set up the callable for accessing LogViewer.
-	 *
-	 * @return void
 	 */
 	private function registerLoggerAccess(): void
 	{
@@ -382,8 +376,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * We do not want the JSON to be wrapped and we enfore https if configured so.
-	 *
-	 * @return void
 	 */
 	private function registerHttpAndResponseConfiguration(): void
 	{
@@ -405,8 +397,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Used to figure out the hash value of a photo for example...
-	 *
-	 * @return void
 	 */
 	private function registerStreamFilters(): void
 	{
@@ -454,7 +444,7 @@ class AppServiceProvider extends ServiceProvider
 		foreach (array_keys($connections) as $name) {
 			try {
 				DB::connection($name)->getPdo();
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				DB::purge($name);
 				DB::reconnect($name);
 			}

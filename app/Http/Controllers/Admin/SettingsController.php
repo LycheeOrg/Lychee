@@ -259,8 +259,6 @@ class SettingsController extends Controller
 	 *
 	 * @param GetAllConfigsRequest $request
 	 * @param DockerVersionInfo    $docker_info
-	 * @param GetAllConfigsRequest $request
-	 * @param DockerVersionInfo    $docker_info
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
@@ -287,9 +285,6 @@ class SettingsController extends Controller
 
 	/**
 	 * Set a limited number of configurations with the new values.
-	 *
-	 * @param SetConfigsRequest $request
-	 * @param DockerVersionInfo $docker_info
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
@@ -342,10 +337,6 @@ class SettingsController extends Controller
 	 * This allows admins to actually execute custom js code on their
 	 * Lychee-Laravel installation.
 	 *
-	 * @param SetJSSettingRequest $request
-	 *
-	 * @return void
-	 *
 	 * @throws InsufficientFilesystemPermissions
 	 */
 	public function setJS(SetJSSettingRequest $request): void
@@ -366,10 +357,6 @@ class SettingsController extends Controller
 	 * This allows admins to actually personalize the look of their
 	 * installation.
 	 *
-	 * @param SetCSSSettingRequest $request
-	 *
-	 * @return void
-	 *
 	 * @throws InsufficientFilesystemPermissions
 	 */
 	public function setCSS(SetCSSSettingRequest $request): void
@@ -387,8 +374,6 @@ class SettingsController extends Controller
 
 	/**
 	 * Return the necessary information to configure the settings page.
-	 *
-	 * @return SettingsConfig
 	 */
 	public function getConfig(GetAllConfigsRequest $request): SettingsConfig
 	{

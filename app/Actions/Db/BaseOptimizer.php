@@ -31,8 +31,6 @@ abstract class BaseOptimizer
 	 * Get the kind of driver used.
 	 *
 	 * @param array<int,string> $ret reference array for return messages
-	 *
-	 * @return DbDriverType|null
 	 */
 	protected function getDriverType(array &$ret): DbDriverType|null
 	{
@@ -61,8 +59,6 @@ abstract class BaseOptimizer
 	 * @param string            $sql     statment to be executed
 	 * @param string            $success success message
 	 * @param array<int,string> $ret     reference array for return messages
-	 *
-	 * @return void
 	 */
 	protected function execStatement(string $sql, string $success, array &$ret): void
 	{

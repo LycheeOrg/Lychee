@@ -52,8 +52,6 @@ class Statistics extends Model
 	public $timestamps = false;
 
 	/**
-	 * @param $query
-	 *
 	 * @return StatisticsBuilder<Statistics>
 	 */
 	public function newEloquentBuilder($query): StatisticsBuilder
@@ -80,8 +78,6 @@ class Statistics extends Model
 	/**
 	 * Get the average rating (sum / count).
 	 * Returns 0 if no ratings exist.
-	 *
-	 * @return float
 	 */
 	protected function getRatingAvgAttribute(): float
 	{

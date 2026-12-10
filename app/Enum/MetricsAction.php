@@ -17,8 +17,6 @@ enum MetricsAction: string
 
 	/**
 	 * Given a MetricsAction return the associated column name.
-	 *
-	 * @return string
 	 */
 	public function column(): string
 	{

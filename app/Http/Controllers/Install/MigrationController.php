@@ -25,8 +25,6 @@ class MigrationController extends Controller
 {
 	/**
 	 * Migrates the Lychee DB and generates a new API key.
-	 *
-	 * @return View
 	 */
 	public function view(): View
 	{

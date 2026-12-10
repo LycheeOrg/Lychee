@@ -25,13 +25,8 @@ class Save
 	}
 
 	/**
-	 * @param User        $user
-	 * @param string      $username
-	 * @param string|null $password              see {@link HasPasswordTrait::password()} for the difference between the values `''` and `null`
-	 * @param bool        $may_upload            implies $may_share and $may_edit (FR-118-22)
-	 * @param bool        $may_edit_own_settings
-	 *
-	 * @return void
+	 * @param string|null $password   see {@link HasPasswordTrait::password()} for the difference between the values `''` and `null`
+	 * @param bool        $may_upload implies $may_share and $may_edit (FR-118-22)
 	 *
 	 * @throws InvalidPropertyException
 	 * @throws ModelDBException

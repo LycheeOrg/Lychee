@@ -45,8 +45,6 @@ class PurchasableFactory extends Factory
 
 	/**
 	 * Create a purchasable with predefined prices.
-	 *
-	 * @return self
 	 */
 	public function withPrices(): self
 	{
@@ -79,10 +77,6 @@ class PurchasableFactory extends Factory
 
 	/**
 	 * Create a purchasable for a specific album.
-	 *
-	 * @param string $album_id
-	 *
-	 * @return self
 	 */
 	public function forAlbum(string $album_id): self
 	{
@@ -94,11 +88,6 @@ class PurchasableFactory extends Factory
 
 	/**
 	 * Create a purchasable for a specific photo.
-	 *
-	 * @param string $photo_id
-	 * @param string $album_id
-	 *
-	 * @return self
 	 */
 	public function forPhoto(string $photo_id, string $album_id): self
 	{
@@ -110,8 +99,6 @@ class PurchasableFactory extends Factory
 
 	/**
 	 * Mark the purchasable as inactive.
-	 *
-	 * @return self
 	 */
 	public function inactive(): self
 	{

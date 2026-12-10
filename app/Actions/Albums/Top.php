@@ -68,8 +68,6 @@ class Top
 	 * Note, the result may include password-protected albums that are not
 	 * accessible (but are visible).
 	 *
-	 * @return TopAlbumDTO
-	 *
 	 * @throws InternalLycheeException
 	 */
 	public function get(): TopAlbumDTO

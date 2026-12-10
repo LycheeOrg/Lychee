@@ -49,30 +49,30 @@ class DistributionTest extends AbstractTestCase
 		self::assertSame([1, 2, 1], $summary->counts);
 		self::assertSame(4, $summary->total);
 		self::assertSame(2, $summary->excluded);
-		self::assertSame(100.0, $summary->min);
-		self::assertSame(3200.0, $summary->max);
-		self::assertSame(1025.0, $summary->mean);
-		self::assertSame(4100.0, $summary->sum);
+		self::assertEqualsWithDelta(100.0, $summary->min, PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(3200.0, $summary->max, PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(1025.0, $summary->mean, PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(4100.0, $summary->sum, PHP_FLOAT_EPSILON);
 	}
 
 	public function testOddMedian(): void
 	{
-		self::assertSame(2.0, $this->distribution([3, 1, 2])->summarise()->median);
+		self::assertEqualsWithDelta(2.0, $this->distribution([3, 1, 2])->summarise()->median, PHP_FLOAT_EPSILON);
 	}
 
 	public function testEvenMedianAveragesTheMiddleValues(): void
 	{
-		self::assertSame(2.5, $this->distribution([4, 1, 3, 2])->summarise()->median);
+		self::assertEqualsWithDelta(2.5, $this->distribution([4, 1, 3, 2])->summarise()->median, PHP_FLOAT_EPSILON);
 	}
 
 	public function testWeightedMedian(): void
 	{
-		self::assertSame(1.0, $this->distribution([1, 1, 1, 50])->summarise()->median);
+		self::assertEqualsWithDelta(1.0, $this->distribution([1, 1, 1, 50])->summarise()->median, PHP_FLOAT_EPSILON);
 	}
 
 	public function testModeTieTakesTheLowestValue(): void
 	{
-		self::assertSame(2.0, $this->distribution([5, 2, 5, 2, 9])->summarise()->mode);
+		self::assertEqualsWithDelta(2.0, $this->distribution([5, 2, 5, 2, 9])->summarise()->mode, PHP_FLOAT_EPSILON);
 	}
 
 	public function testCloseFractionsStayApart(): void

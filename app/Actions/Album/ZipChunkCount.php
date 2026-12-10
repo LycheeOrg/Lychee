@@ -28,8 +28,6 @@ class ZipChunkCount
 
 	/**
 	 * @param Collection<int,AbstractAlbum> $albums
-	 *
-	 * @return ZipChunkData
 	 */
 	public function getZipChunkData(
 		Collection $albums,
@@ -52,10 +50,6 @@ class ZipChunkCount
 	/**
 	 * Count recursively.
 	 * Not ideal for query, but we need to check permissions and dispatch events, so we need to load the albums anyway.
-	 *
-	 * @param AbstractAlbum $album
-	 *
-	 * @return int
 	 */
 	private function getPhotoCountForAlbum(
 		AbstractAlbum $album,

@@ -27,11 +27,6 @@ class TimelineController extends Controller
 {
 	/**
 	 * Return the photos given some contraints.
-	 *
-	 * @param IdOrDatedTimelineRequest $request
-	 * @param Timeline                 $timeline
-	 *
-	 * @return Data
 	 */
 	public function __invoke(IdOrDatedTimelineRequest $request, Timeline $timeline): Data
 	{
@@ -65,9 +60,6 @@ class TimelineController extends Controller
 
 	/**
 	 * Return all the dates of the timeline.
-	 *
-	 * @param GetTimelineRequest $request
-	 * @param Timeline           $timeline
 	 *
 	 * @return TimelineData[]
 	 */

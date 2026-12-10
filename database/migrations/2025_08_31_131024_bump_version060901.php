@@ -24,15 +24,13 @@ return new class() extends Migration {
 
 	/**
 	 * Run the migrations.
-	 *
-	 * @return void
 	 */
 	public function up(): void
 	{
 		DB::table('configs')->where('key', 'version')->update(['value' => '060901']);
 		try {
 			Artisan::call('cache:clear');
-		} catch (\Throwable $e) {
+		} catch (\Throwable) {
 			$this->msg_section->writeln('<error>Warning:</error> Failed to clear cache for version 6.9.1');
 
 			return;
@@ -42,8 +40,6 @@ return new class() extends Migration {
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @return void
 	 */
 	public function down(): void
 	{

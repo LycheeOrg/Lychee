@@ -50,8 +50,6 @@ class Tag extends Model
 	 * Create a new Eloquent query builder for the model.
 	 *
 	 * @param BaseBuilder $query
-	 *
-	 * @return TagBuilder
 	 */
 	public function newEloquentBuilder($query): TagBuilder
 	{

@@ -46,8 +46,6 @@ enum PaymentStatusType: string
 	 * - pending (payment never attempted)
 	 * - failed (payment attempted but rejected)
 	 * - cancelled (payment attempted but cancelled).
-	 *
-	 * @return bool
 	 */
 	public function canCheckout(): bool
 	{
@@ -65,8 +63,6 @@ enum PaymentStatusType: string
 	 *
 	 * Any other state would mean that the user could gain access to content they should not have.
 	 * It matches the canCheckout function by coincidence. We do not want to merge the code to ensure clarity.
-	 *
-	 * @return bool
 	 */
 	public function canAddItems(): bool
 	{

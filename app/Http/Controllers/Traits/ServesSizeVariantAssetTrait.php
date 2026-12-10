@@ -51,10 +51,6 @@ trait ServesSizeVariantAssetTrait
 	/**
 	 * Fallback on diferent smaller sizes.
 	 *
-	 * @param string          $photo_id
-	 * @param SizeVariantType $type
-	 * @param Watermarker     $watermarker
-	 *
 	 * @return JsonResponse|BinaryFileResponse
 	 */
 	private function fallback(string $photo_id, SizeVariantType $type, Watermarker $watermarker)
@@ -84,9 +80,6 @@ trait ServesSizeVariantAssetTrait
 	/**
 	 * Resolve the given size variant's own disk and serve it from there,
 	 * or return null if it isn't actually present on that disk.
-	 *
-	 * @param SizeVariant $size_variant
-	 * @param Watermarker $watermarker
 	 *
 	 * @return JsonResponse|BinaryFileResponse|null
 	 */
@@ -120,8 +113,6 @@ trait ServesSizeVariantAssetTrait
 	 *
 	 * @param string $path         watermark-aware path on the disk
 	 * @param string $storage_disk name of the S3 disk
-	 *
-	 * @return JsonResponse
 	 */
 	private function responseS3Url(string $path, string $storage_disk): JsonResponse
 	{
@@ -140,11 +131,6 @@ trait ServesSizeVariantAssetTrait
 	 * `304` (Feature 102, FR-102-04). Authorization already ran. With
 	 * `features.x-accel-redirect` on, the web server sends the bytes
 	 * (Feature 127, ADR-127-01).
-	 *
-	 * @param FilesystemAdapter $disk
-	 * @param string            $path
-	 *
-	 * @return OffloadedFileResponse
 	 */
 	private function responseFile(FilesystemAdapter $disk, string $path): OffloadedFileResponse
 	{

@@ -91,8 +91,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 
 	/**
 	 * Execute the job.
-	 *
-	 * @return void
 	 */
 	public function handle(): void
 	{
@@ -155,10 +153,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 
 	/**
 	 * Compute num_children (count of direct children).
-	 *
-	 * @param Album $album
-	 *
-	 * @return int
 	 */
 	private function computeNumChildren(Album $album): int
 	{
@@ -169,10 +163,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 
 	/**
 	 * Compute num_photos (count of photos directly in this album, not descendants).
-	 *
-	 * @param Album $album
-	 *
-	 * @return int
 	 */
 	private function computeNumPhotos(Album $album): int
 	{
@@ -187,8 +177,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 	 * Compute min_taken_at and max_taken_at.
 	 *
 	 * Uses nested set JOIN to include photos from this album and all descendants.
-	 *
-	 * @param Album $album
 	 *
 	 * @return array{min:Carbon|null,max:Carbon|null}
 	 */
@@ -245,12 +233,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 
 	/**
 	 * Compute the photo id given a user and NSFW context for an album.
-	 *
-	 * @param Album     $album
-	 * @param User|null $user
-	 * @param bool      $is_nsfw_context
-	 *
-	 * @return string|null
 	 */
 	private function getPhotoIdForUser(Album $album, ?User $user, bool $is_nsfw_context): ?string
 	{
@@ -283,11 +265,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 	 * Selects best photo from album + descendants with NO access filters.
 	 * Applies NSFW context: if album/parent is NSFW, allow NSFW photos; else exclude.
 	 * Ordering: is_highlighted DESC, then taken_at DESC, then id ASC.
-	 *
-	 * @param Album $album
-	 * @param bool  $is_nsfw_context
-	 *
-	 * @return string|null
 	 */
 	private function computeMaxPrivilegeCover(Album $album, bool $is_nsfw_context): ?string
 	{
@@ -303,11 +280,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 	 * Only includes photos visible to all users (public photos).
 	 * Applies NSFW context: if album/parent is NSFW, allow NSFW photos; else exclude.
 	 * Ordering: is_highlighted DESC, then taken_at DESC, then id ASC.
-	 *
-	 * @param Album $album
-	 * @param bool  $is_nsfw_context
-	 *
-	 * @return string|null
 	 */
 	private function computeLeastPrivilegeCover(Album $album, bool $is_nsfw_context): ?string
 	{
@@ -365,10 +337,6 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 
 	/**
 	 * Handle job failure after all retries exhausted.
-	 *
-	 * @param \Throwable $exception
-	 *
-	 * @return void
 	 */
 	public function failed(\Throwable $exception): void
 	{

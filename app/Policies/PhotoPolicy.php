@@ -52,11 +52,6 @@ class PhotoPolicy extends BasePolicy
 
 	/**
 	 * This ensures that current photo is owned by current user.
-	 *
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
 	 */
 	private function isOwner(?User $user, Photo $photo): bool
 	{
@@ -70,11 +65,6 @@ class PhotoPolicy extends BasePolicy
 
 	/**
 	 * Defines whether the photo is visible to the current user.
-	 *
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
 	 */
 	public function canSee(?User $user, Photo $photo): bool
 	{
@@ -87,11 +77,6 @@ class PhotoPolicy extends BasePolicy
 
 	/**
 	 * Checks whether the photo may be downloaded by the current user.
-	 *
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
 	 */
 	public function canDownload(?User $user, Photo $photo): bool
 	{
@@ -117,8 +102,6 @@ class PhotoPolicy extends BasePolicy
 	 *  - the user is an admin
 	 *  - the user is the owner of the photo and has the edit right (Feature 118, FR-118-10)
 	 *  - an album containing the photo is editable
-	 *
-	 * @param Photo $photo
 	 */
 	public function canEdit(User $user, Photo $photo): bool
 	{
@@ -138,11 +121,6 @@ class PhotoPolicy extends BasePolicy
 	 *
 	 * A photo is movable if the user owns it and has the edit right,
 	 * or if any album containing it is movable (see {@link AlbumPolicy::canMove()}).
-	 *
-	 * @param User  $user
-	 * @param Photo $photo
-	 *
-	 * @return bool
 	 */
 	public function canMove(User $user, Photo $photo): bool
 	{
@@ -163,10 +141,7 @@ class PhotoPolicy extends BasePolicy
 	 * content the user may move (owned with the edit right, or a user or
 	 * group permission granting move). Three queries, whatever the batch size.
 	 *
-	 * @param User     $user
 	 * @param string[] $photo_ids
-	 *
-	 * @return bool
 	 */
 	public function canMoveById(User $user, array $photo_ids): bool
 	{
@@ -195,10 +170,7 @@ class PhotoPolicy extends BasePolicy
 	 * permission with a password only once the album is unlocked).
 	 * Three queries, whatever the batch size.
 	 *
-	 * @param User     $user
 	 * @param string[] $photo_ids
-	 *
-	 * @return bool
 	 */
 	public function canAccessFullAndDownloadById(User $user, array $photo_ids): bool
 	{
@@ -266,10 +238,7 @@ class PhotoPolicy extends BasePolicy
 	/**
 	 * Checks whether the designated photos are editable by the current user.
 	 *
-	 * @param User     $user
 	 * @param string[] $photo_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws QueryBuilderException
 	 */
@@ -324,11 +293,6 @@ class PhotoPolicy extends BasePolicy
 	/**
 	 * Checks whether the photo may be seen full resolution by the current user.
 	 *
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
-	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function canAccessFullPhoto(?User $user, Photo $photo): bool
@@ -347,10 +311,7 @@ class PhotoPolicy extends BasePolicy
 	/**
 	 * Checks whether the designated photos are deletable by the current user.
 	 *
-	 * @param User     $user
 	 * @param string[] $photo_ids
-	 *
-	 * @return bool
 	 *
 	 * @throws QueryBuilderException
 	 */
@@ -434,11 +395,6 @@ class PhotoPolicy extends BasePolicy
 
 	/**
 	 * Check whether the user can read the metrics of the photo.
-	 *
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
 	 */
 	public function canReadMetrics(?User $user, Photo $photo): bool
 	{
@@ -454,12 +410,6 @@ class PhotoPolicy extends BasePolicy
 		};
 	}
 
-	/**
-	 * @param User|null $user
-	 * @param Photo     $photo
-	 *
-	 * @return bool
-	 */
 	public function canReadRatings(?User $user, Photo $photo): bool
 	{
 		$config_manager = app(ConfigManager::class);
@@ -476,8 +426,6 @@ class PhotoPolicy extends BasePolicy
 	/**
 	 * @param Collection<int,Album>        $albums
 	 * @param \Closure(Album $album): bool $reducer
-	 *
-	 * @return bool
 	 */
 	private function reduction(Collection $albums, \Closure $reducer): bool
 	{

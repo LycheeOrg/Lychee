@@ -14,10 +14,7 @@ namespace App\Contracts\PhotoCreate;
 interface PhotoPipe
 {
 	/**
-	 * @param PhotoDTO                            $state
 	 * @param \Closure(PhotoDTO $state): PhotoDTO $next
-	 *
-	 * @return PhotoDTO
 	 */
 	public function handle(PhotoDTO $state, \Closure $next): PhotoDTO;
 }

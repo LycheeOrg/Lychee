@@ -15,12 +15,6 @@ use App\SmartAlbums\BaseSmartAlbum;
  */
 class SetSmartProtectionPolicy
 {
-	/**
-	 * @param BaseSmartAlbum $album
-	 * @param bool           $is_public
-	 *
-	 * @return void
-	 */
 	public function do(BaseSmartAlbum $album, bool $is_public): void
 	{
 		if ($is_public) {

@@ -90,10 +90,6 @@ class SizeVariantGroupedWithRandomSuffixNamingStrategy extends BaseSizeVariantNa
 	}
 
 	/**
-	 * @param string $existing_rel_path
-	 *
-	 * @return string|null
-	 *
 	 * @throws PcreException
 	 */
 	protected function getRndMiddleFromPath(string $existing_rel_path, SizeVariantType $type): ?string

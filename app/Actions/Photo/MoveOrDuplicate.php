@@ -53,8 +53,6 @@ class MoveOrDuplicate
 	 * @param AbstractAlbum         $from_album  the origin album; `null` means root album
 	 * @param Album                 $to_album    the destination album; `null` means root album
 	 * @param Album|null            $copy_source for a copy: the album the user copies from, if any
-	 *
-	 * @return void
 	 */
 	public function do(Collection $photos, ?AbstractAlbum $from_album, ?Album $to_album, ?Album $copy_source = null): void
 	{

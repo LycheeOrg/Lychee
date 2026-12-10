@@ -319,11 +319,6 @@ class PhotoController extends Controller
 	/**
 	 * Set the rating for a photo.
 	 *
-	 * @param SetPhotoRatingRequest $request
-	 * @param Rating                $rating
-	 *
-	 * @return PhotoResource
-	 *
 	 * @throws ConflictingPropertyException
 	 */
 	public function rate(SetPhotoRatingRequest $request, Rating $rating): PhotoResource
@@ -444,8 +439,6 @@ class PhotoController extends Controller
 
 	/**
 	 * Get the albums containing a photo, filtered by user access.
-	 *
-	 * @param GetPhotoAlbumsRequest $request
 	 *
 	 * @return Collection<int,PhotoAlbumResource>
 	 */

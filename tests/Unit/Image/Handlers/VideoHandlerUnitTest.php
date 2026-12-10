@@ -31,24 +31,24 @@ class VideoHandlerUnitTest extends AbstractTestCase
 	{
 		Configs::set('video_thumbnail_frame_mode', 'middle');
 
-		self::assertEquals(5.0, VideoHandler::resolveThumbnailFramePosition('10'));
-		self::assertEquals(2.5, VideoHandler::resolveThumbnailFramePosition('5.0'));
+		self::assertEqualsWithDelta(5.0, VideoHandler::resolveThumbnailFramePosition('10'), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(2.5, VideoHandler::resolveThumbnailFramePosition('5.0'), PHP_FLOAT_EPSILON);
 	}
 
 	public function testMiddleModeFallsBackToZeroWithoutDuration(): void
 	{
 		Configs::set('video_thumbnail_frame_mode', 'middle');
 
-		self::assertEquals(0.0, VideoHandler::resolveThumbnailFramePosition(null));
-		self::assertEquals(0.0, VideoHandler::resolveThumbnailFramePosition('not-a-number'));
+		self::assertEqualsWithDelta(0.0, VideoHandler::resolveThumbnailFramePosition(null), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(0.0, VideoHandler::resolveThumbnailFramePosition('not-a-number'), PHP_FLOAT_EPSILON);
 	}
 
 	public function testFirstModeAlwaysReturnsZero(): void
 	{
 		Configs::set('video_thumbnail_frame_mode', 'first');
 
-		self::assertEquals(0.0, VideoHandler::resolveThumbnailFramePosition('10'));
-		self::assertEquals(0.0, VideoHandler::resolveThumbnailFramePosition(null));
+		self::assertEqualsWithDelta(0.0, VideoHandler::resolveThumbnailFramePosition('10'), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(0.0, VideoHandler::resolveThumbnailFramePosition(null), PHP_FLOAT_EPSILON);
 	}
 
 	public function testCustomModeUsesConfiguredSeconds(): void
@@ -56,7 +56,7 @@ class VideoHandlerUnitTest extends AbstractTestCase
 		Configs::set('video_thumbnail_frame_mode', 'custom');
 		Configs::set('video_thumbnail_frame_seconds', 7);
 
-		self::assertEquals(7.0, VideoHandler::resolveThumbnailFramePosition('100'));
-		self::assertEquals(7.0, VideoHandler::resolveThumbnailFramePosition(null));
+		self::assertEqualsWithDelta(7.0, VideoHandler::resolveThumbnailFramePosition('100'), PHP_FLOAT_EPSILON);
+		self::assertEqualsWithDelta(7.0, VideoHandler::resolveThumbnailFramePosition(null), PHP_FLOAT_EPSILON);
 	}
 }

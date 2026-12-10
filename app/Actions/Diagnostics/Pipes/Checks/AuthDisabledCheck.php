@@ -55,8 +55,6 @@ class AuthDisabledCheck implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] &$data
-	 *
-	 * @return int
 	 */
 	private function oauthChecks(array &$data): int
 	{
@@ -70,8 +68,6 @@ class AuthDisabledCheck implements DiagnosticPipe
 
 	/**
 	 * @param DiagnosticData[] &$data
-	 *
-	 * @return int
 	 */
 	private function webauthnCheck(array &$data): int
 	{
