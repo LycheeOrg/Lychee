@@ -118,7 +118,7 @@ class AlbumUserThumbTargetsTest extends AbstractTestCase
 
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_TAG, $tag_album->id), $targets);
 		self::assertContainsEquals(new AlbumUserThumbTarget(RecomputeAlbumUserThumbsJob::KIND_PERSON, $person_album), $targets);
-		self::assertCount($targets, array_unique(array_map(fn (AlbumUserThumbTarget $t): string => $t->key(), $targets)));
+		self::assertCount(count($targets), array_unique(array_map(fn (AlbumUserThumbTarget $t): string => $t->key(), $targets)));
 	}
 
 	public function testTargetsAreDeduplicated(): void
