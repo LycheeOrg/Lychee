@@ -52,9 +52,9 @@ class SearchTokenParser
 
 		// Split by spaces but keep quoted strings together.
 		preg_match_all('/"[^"]*"|\S+/', $raw, $matches);
-		$parts = array_map(fn ($t) => trim($t, '"'), $matches[0]);
+		$parts = array_map(fn ($t): string => trim($t, '"'), $matches[0]);
 
-		return array_map(fn ($part) => self::parseToken($part), $parts);
+		return array_map(fn ($part): SearchToken => self::parseToken($part), $parts);
 	}
 
 	/**

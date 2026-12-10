@@ -51,7 +51,7 @@ class AlbumSmartController extends Controller
 			->filter(fn (BaseSmartAlbum $smart_album) => Gate::check(AlbumPolicy::CAN_SEE, $smart_album))
 			->values();
 
-		$ids = $smart_albums->map(fn (BaseSmartAlbum $smart_album) => $smart_album->id)->all();
+		$ids = $smart_albums->map(fn (BaseSmartAlbum $smart_album): string => $smart_album->id)->all();
 
 		/** @var array<string,string> $cached_covers album_id => photo_id */
 		$cached_covers = AlbumUserThumb::query()

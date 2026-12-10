@@ -72,7 +72,7 @@ class PhotoPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a) => $this->album_policy->canAccess($user, $a));
+		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a): bool => $this->album_policy->canAccess($user, $a));
 	}
 
 	/**
@@ -88,7 +88,7 @@ class PhotoPolicy extends BasePolicy
 			return false;
 		}
 
-		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a) => $this->album_policy->canDownload($user, $a));
+		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a): bool => $this->album_policy->canDownload($user, $a));
 	}
 
 	/**
@@ -113,7 +113,7 @@ class PhotoPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a) => $this->album_policy->canEdit($user, $a));
+		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a): bool => $this->album_policy->canEdit($user, $a));
 	}
 
 	/**
@@ -131,7 +131,7 @@ class PhotoPolicy extends BasePolicy
 			return true;
 		}
 
-		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a) => $this->album_policy->canMove($user, $a));
+		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a): bool => $this->album_policy->canMove($user, $a));
 	}
 
 	/**
@@ -305,7 +305,7 @@ class PhotoPolicy extends BasePolicy
 			return false;
 		}
 
-		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a) => $this->album_policy->canAccessFullPhoto($user, $a));
+		return $this->hasAlbums($photo) && $this->reduction($photo->albums, fn ($a): bool => $this->album_policy->canAccessFullPhoto($user, $a));
 	}
 
 	/**

@@ -218,8 +218,8 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			*/
 		return $this->getCachedOrLiveThumb(
 			$this->id,
-			fn () => Thumb::createFromQueryable($this->photos(), PhotoSortingCriterion::createDefault()),
-			fn (string $photo_id) => $this->isCachedThumbValid($photo_id),
+			fn (): ?Thumb => Thumb::createFromQueryable($this->photos(), PhotoSortingCriterion::createDefault()),
+			fn (string $photo_id): bool => $this->isCachedThumbValid($photo_id),
 		);
 	}
 

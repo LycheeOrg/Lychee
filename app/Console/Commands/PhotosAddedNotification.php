@@ -117,7 +117,7 @@ class PhotosAddedNotification extends Command
 				continue;
 			}
 
-			$photo_count = collect($photos)->sum(fn (array $album) => count($album['photos']));
+			$photo_count = collect($photos)->sum(fn (array $album): int => count($album['photos']));
 
 			try {
 				Mail::to($user->email)->send(new PhotosAdded($photos));

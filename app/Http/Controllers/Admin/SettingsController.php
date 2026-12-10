@@ -294,7 +294,7 @@ class SettingsController extends Controller
 		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
 
 		// First we take care of all the non-write-only configurations.
-		[$write_only_configs, $regular_configs] = $configs->partition(fn ($config) => in_array($config->key, $write_only_keys, true));
+		[$write_only_configs, $regular_configs] = $configs->partition(fn ($config): bool => in_array($config->key, $write_only_keys, true));
 		$regular_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => $config->value ?? '']));
 
 		// Then we handle the write-only configurations

@@ -37,10 +37,10 @@ class ResolveConfigs
 
 	public function resolve_configs(ConfigManager $config): ConfigManager
 	{
-		app()->scoped(ConfigManager::class, fn () => $config);
+		app()->scoped(ConfigManager::class, fn (): ConfigManager => $config);
 
 		$watermarker = new Watermarker();
-		app()->scoped(Watermarker::class, fn () => $watermarker);
+		app()->scoped(Watermarker::class, fn (): Watermarker => $watermarker);
 
 		return app(ConfigManager::class);
 	}

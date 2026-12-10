@@ -179,7 +179,7 @@ final class PhotosToBeDeletedDTO
 	{
 		DB::table('size_variants')
 			->whereIn('photo_id', $chunk)
-			->whereExists(fn (Builder $query) => SizeVariantDelete::orderItemOf($query, 'size_variants.id'))
+			->whereExists(fn (Builder $query): Builder => SizeVariantDelete::orderItemOf($query, 'size_variants.id'))
 			->update(['photo_id' => null]);
 		// The other variants are deleted.
 		DB::table('size_variants')->whereIn('photo_id', $chunk)->delete();

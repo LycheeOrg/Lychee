@@ -35,10 +35,10 @@ class TimelineController extends Controller
 
 		if ($request->photo !== null) {
 			$youngers = $timeline->countYoungerFromPhoto($request->photo);
-			Paginator::currentPageResolver(fn () => intdiv($youngers, $limit) + 1);
+			Paginator::currentPageResolver(fn (): int => intdiv($youngers, $limit) + 1);
 		} elseif ($request->date !== null) {
 			$youngers = $timeline->countYoungerFromDate($request->date);
-			Paginator::currentPageResolver(fn () => intdiv($youngers, $limit) + 1);
+			Paginator::currentPageResolver(fn (): int => intdiv($youngers, $limit) + 1);
 		}
 
 		/** @var LengthAwarePaginator<int,Photo> $photo_results */
@@ -65,6 +65,6 @@ class TimelineController extends Controller
 	 */
 	public function dates(GetTimelineRequest $request, Timeline $timeline): array
 	{
-		return $timeline->dates()->map(fn (string $date) => TimelineData::fromDate($date))->toArray();
+		return $timeline->dates()->map(fn (string $date): TimelineData => TimelineData::fromDate($date))->toArray();
 	}
 }

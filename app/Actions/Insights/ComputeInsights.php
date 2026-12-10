@@ -69,7 +69,7 @@ class ComputeInsights
 		$formats = new FormatAccumulator();
 		$timeline = new TimelineAccumulator();
 
-		foreach ($this->stream($scope, fn () => $this->window($this->projection(), $period)) as $raw) {
+		foreach ($this->stream($scope, fn (): Builder => $this->window($this->projection(), $period)) as $raw) {
 			$row = PhotoRow::fromDatabase($raw);
 			$moment = $this->moment($row->taken_at, $row->taken_at_orig_tz);
 			if (!$this->belongs($period, $moment)) {
@@ -224,7 +224,7 @@ class ComputeInsights
 			return InsightsScopeQuery::albums(DB::table('albums')->join('base_albums', 'base_albums.id', '=', 'albums.id'), $scope)->count();
 		}
 
-		return $this->distinctInPeriod(fn () => $this->albumLinks($scope), 'photo_album.album_id', $period);
+		return $this->distinctInPeriod(fn (): Builder => $this->albumLinks($scope), 'photo_album.album_id', $period);
 	}
 
 	/**

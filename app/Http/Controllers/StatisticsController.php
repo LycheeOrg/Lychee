@@ -93,7 +93,7 @@ class StatisticsController extends Controller
 	 */
 	private static function albums(Collection $space_data, Collection $count_data): Collection
 	{
-		$sizes = $space_data->keyBy(fn (AlbumSpace $space) => $space->id);
+		$sizes = $space_data->keyBy(fn (AlbumSpace $space): string => $space->id);
 
 		return $count_data->map(fn (AlbumPhotoCount $count): Album => new Album($count, $sizes->get($count->id)->size ?? 0));
 	}

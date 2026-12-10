@@ -37,7 +37,7 @@ class RenamePhotos
 			->whereIn('id', $photo_ids)
 			// Process by chunks of self::CHUNK_SIZE to avoid memory issues
 			->chunkById(self::CHUNK_SIZE, function (Collection $photos) use ($photo_renamer): void {
-				$values = $photos->map(fn (Photo $photo) => $this->buildUpdateValues($photo, $photo_renamer))->all();
+				$values = $photos->map(fn (Photo $photo): array => $this->buildUpdateValues($photo, $photo_renamer))->all();
 
 				// Make a batch update to update all photo titles at once
 				$photo_instance = new Photo();
