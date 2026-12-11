@@ -27,6 +27,6 @@ class LeagueExtractor implements ColourPaletteExtractorInterface
 		$extractor = new ColorExtractor($palette);
 		$colors = $extractor->extract(5);
 
-		return array_map(fn ($c) => Color::fromIntToHex($c), $colors);
+		return array_map(fn ($c): string => Color::fromIntToHex($c), $colors);
 	}
 }

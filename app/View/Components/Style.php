@@ -49,7 +49,7 @@ class Style extends Component
 				continue;
 			}
 
-			$this->palettes[$token] = Cache::rememberForever($color, fn () => PaletteGenerator::generatePalette($color));
+			$this->palettes[$token] = Cache::rememberForever($color, fn (): array => PaletteGenerator::generatePalette($color));
 		}
 	}
 
