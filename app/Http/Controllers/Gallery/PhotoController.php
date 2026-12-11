@@ -160,7 +160,7 @@ class PhotoController extends Controller
 			$album,
 			$file_last_modified_time,
 			$apply_watermark,
-			$meta) {
+			$meta): UploadMetaResource {
 			$processable_file = new ProcessableJobFile(
 				$final->getOriginalExtension(),
 				$meta->file_name
