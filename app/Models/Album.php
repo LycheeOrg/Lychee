@@ -388,7 +388,7 @@ class Album extends BaseAlbum implements Node
 	protected function getLicenseAttribute(string|LicenseType|null $value): LicenseType
 	{
 		$config_manager = app(ConfigManager::class);
-		if ($value === null || $value === 'none' || $value === LicenseType::NONE) {
+		if (in_array($value, [null, 'none', LicenseType::NONE], true)) {
 			return $config_manager->getValueAsEnum('default_license', LicenseType::class);
 		}
 
