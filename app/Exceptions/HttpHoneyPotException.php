@@ -21,8 +21,6 @@ class HttpHoneyPotException extends HttpException
 	 *
 	 * @param string          $path     used by the attacker
 	 * @param \Throwable|null $previous exception
-	 *
-	 * @return void
 	 */
 	public function __construct(string $path, ?\Throwable $previous = null)
 	{

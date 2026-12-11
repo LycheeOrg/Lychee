@@ -34,14 +34,8 @@ class SetUserSettingsRequest extends BaseApiRequest implements HasUsername, HasP
 	public protected(set) string $username;
 	public protected(set) ?string $password = null;
 
-	/**
-	 * @var User
-	 */
 	public protected(set) User $user2;
 
-	/**
-	 * @var ?int
-	 */
 	public protected(set) ?int $quota_kb;
 	public protected(set) ?string $note = null;
 

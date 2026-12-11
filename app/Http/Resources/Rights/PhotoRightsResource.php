@@ -30,8 +30,6 @@ class PhotoRightsResource extends Data
 
 	/**
 	 * Given a photo, returns the access rights associated to it.
-	 *
-	 * @return void
 	 */
 	public function __construct(?AbstractAlbum $album, ?Photo $photo = null)
 	{

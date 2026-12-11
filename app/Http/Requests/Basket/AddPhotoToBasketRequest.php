@@ -17,34 +17,16 @@ use Illuminate\Validation\Rules\Enum;
 
 class AddPhotoToBasketRequest extends BaseBasketRequest
 {
-	/**
-	 * @var Photo
-	 */
 	public Photo $photo;
 
-	/**
-	 * @var string
-	 */
 	public string $album_id;
 
-	/**
-	 * @var PurchasableSizeVariantType
-	 */
 	public PurchasableSizeVariantType $size_variant;
 
-	/**
-	 * @var PurchasableLicenseType
-	 */
 	public PurchasableLicenseType $license_type;
 
-	/**
-	 * @var string|null
-	 */
 	public ?string $email = null;
 
-	/**
-	 * @var string|null
-	 */
 	public ?string $notes = null;
 
 	/**

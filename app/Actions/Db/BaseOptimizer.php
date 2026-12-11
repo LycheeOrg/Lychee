@@ -19,8 +19,6 @@ abstract class BaseOptimizer
 
 	/**
 	 * Initialization of the connection.
-	 *
-	 * @return void
 	 */
 	public function __construct()
 	{

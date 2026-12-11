@@ -12,8 +12,5 @@ use App\Models\PersonAlbum;
 
 interface HasPersonAlbum extends HasBaseAlbum
 {
-	/**
-	 * @var PersonAlbum|null
-	 */
 	public ?PersonAlbum $album { get; }
 }

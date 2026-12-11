@@ -12,8 +12,5 @@ use App\Models\AccessPermission;
 
 interface HasAccessPermission
 {
-	/**
-	 * @var AccessPermission
-	 */
 	public AccessPermission $perm { get; }
 }

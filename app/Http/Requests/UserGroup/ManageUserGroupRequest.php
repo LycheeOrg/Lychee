@@ -24,9 +24,6 @@ class ManageUserGroupRequest extends BaseApiRequest implements HasUserGroup, Has
 {
 	public protected(set) UserGroup $user_group;
 
-	/**
-	 * @var User
-	 */
 	public protected(set) User $user2;
 	public protected(set) UserGroupRole $role;
 

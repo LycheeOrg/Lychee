@@ -41,8 +41,6 @@ class TimelineResource extends Data
 
 	/**
 	 * @param LengthAwarePaginator<int,PhotoResource>&Paginator<int,PhotoResource> $photos
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		LengthAwarePaginator $photos,

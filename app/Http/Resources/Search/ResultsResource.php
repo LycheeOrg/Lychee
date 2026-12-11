@@ -47,8 +47,6 @@ class ResultsResource extends Data
 	/**
 	 * @param Collection<int,ThumbAlbumResource>                                   $albums
 	 * @param LengthAwarePaginator<int,PhotoResource>&Paginator<int,PhotoResource> $photos
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		Collection $albums,

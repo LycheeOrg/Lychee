@@ -64,8 +64,6 @@ class RootAlbumResource extends Data
 	 * @param Collection<int,ThumbAlbumResource> $pinned_albums
 	 * @param Collection<int,ThumbAlbumResource> $albums
 	 * @param Collection<int,ThumbAlbumResource> $shared_albums
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		Collection $smart_albums,

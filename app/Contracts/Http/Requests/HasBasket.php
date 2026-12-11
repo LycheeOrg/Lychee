@@ -12,8 +12,5 @@ use App\Models\Order;
 
 interface HasBasket
 {
-	/**
-	 * @var Order|null
-	 */
 	public ?Order $basket { get; }
 }

@@ -12,8 +12,5 @@ use App\Enum\TimelineAlbumGranularity;
 
 interface HasTimelineAlbum
 {
-	/**
-	 * @var TimelineAlbumGranularity|null
-	 */
 	public ?TimelineAlbumGranularity $album_timeline { get; }
 }

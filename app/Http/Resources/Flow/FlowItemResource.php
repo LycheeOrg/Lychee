@@ -52,9 +52,6 @@ class FlowItemResource extends Data
 	public ?Collection $photos;
 	public ?AlbumStatisticsResource $statistics = null;
 
-	/**
-	 * @return void
-	 */
 	public function __construct(
 		Album $album,
 	) {

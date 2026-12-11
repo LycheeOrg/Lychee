@@ -34,8 +34,6 @@ class FlowResource extends Data
 
 	/**
 	 * @param LengthAwarePaginator<int,FlowItemResource>&Paginator<int,FlowItemResource> $albums
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		LengthAwarePaginator $albums,

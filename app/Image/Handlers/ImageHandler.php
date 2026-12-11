@@ -30,8 +30,6 @@ class ImageHandler extends BaseImageHandler implements ImageHandlerInterface
 
 	/**
 	 * The selected image handler.
-	 *
-	 * @var ImageHandlerInterface|null
 	 */
 	protected ?ImageHandlerInterface $engine = null;
 

@@ -31,8 +31,6 @@ class FileVersion
 	/**
 	 * Basic contructor.
 	 *
-	 * @return void
-	 *
 	 * @throws BindingResolutionException
 	 * @throws FileNotFoundException
 	 * @throws LycheeInvalidArgumentException

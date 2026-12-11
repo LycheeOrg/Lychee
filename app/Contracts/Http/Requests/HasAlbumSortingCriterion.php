@@ -12,8 +12,5 @@ use App\DTO\AlbumSortingCriterion;
 
 interface HasAlbumSortingCriterion
 {
-	/**
-	 * @var AlbumSortingCriterion|null
-	 */
 	public ?AlbumSortingCriterion $album_sorting_criterion { get; }
 }

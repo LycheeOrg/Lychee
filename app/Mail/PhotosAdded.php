@@ -26,8 +26,6 @@ class PhotosAdded extends Mailable
 	 * Create a new message instance.
 	 *
 	 * @param array<string, array<string, array<string, array<string, string|null>>|string>> $photos
-	 *
-	 * @return void
 	 */
 	public function __construct(array $photos)
 	{

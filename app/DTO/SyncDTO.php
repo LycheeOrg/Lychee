@@ -15,8 +15,6 @@ class SyncDTO
 	 *
 	 * @param string[] $files
 	 * @param string[] $directories
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		public array $files,

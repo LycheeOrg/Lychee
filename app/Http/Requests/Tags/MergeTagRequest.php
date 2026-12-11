@@ -21,8 +21,6 @@ class MergeTagRequest extends BaseApiRequest implements HasTag
 
 	/**
 	 * The destination tag to merge into.
-	 *
-	 * @var Tag
 	 */
 	public protected(set) Tag $destination_tag;
 

@@ -12,8 +12,5 @@ use App\Models\Photo;
 
 interface HasPhoto
 {
-	/**
-	 * @var Photo|null
-	 */
 	public ?Photo $photo { get; }
 }

@@ -12,8 +12,5 @@ use App\Http\Resources\Models\AccessPermissionResource;
 
 interface HasAccessPermissionResource
 {
-	/**
-	 * @var AccessPermissionResource
-	 */
 	public AccessPermissionResource $perm_resource { get; }
 }

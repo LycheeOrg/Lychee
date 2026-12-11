@@ -96,7 +96,6 @@ class Create
 			$file_last_modified_time) {
 			$this->checkQuota($source_file);
 
-			/** @var InitDTO $init_dto */
 			$init_dto = new InitDTO(
 				parameters: $this->strategy_parameters,
 				source_file: $source_file,

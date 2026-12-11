@@ -10,8 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasDescription
 {
-	/**
-	 * @var string|null
-	 */
 	public ?string $description { get; }
 }

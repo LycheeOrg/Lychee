@@ -26,8 +26,6 @@ final class AlbumsToBeDeletedDTO
 	 * @param string[]                                             $album_ids  the IDs of all albums to be deleted (including descendants)
 	 * @param NestedSetRange[]                                     $gaps       the gaps to be closed in the nested set tree
 	 * @param Collection<int,object{disk:string,file_name:string}> $tracks     the Tracks (across every disk) associated to the albums to be deleted
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		public array $parent_ids,

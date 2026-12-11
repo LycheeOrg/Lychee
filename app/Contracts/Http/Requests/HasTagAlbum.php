@@ -12,8 +12,5 @@ use App\Models\TagAlbum;
 
 interface HasTagAlbum extends HasBaseAlbum
 {
-	/**
-	 * @var TagAlbum|null
-	 */
 	public ?TagAlbum $album { get; }
 }

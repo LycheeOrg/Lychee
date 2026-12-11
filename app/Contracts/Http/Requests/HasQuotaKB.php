@@ -10,8 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasQuotaKB
 {
-	/**
-	 * @var ?int
-	 */
 	public ?int $quota_kb { get; }
 }

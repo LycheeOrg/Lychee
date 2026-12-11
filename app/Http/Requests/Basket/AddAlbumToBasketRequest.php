@@ -17,34 +17,16 @@ use Illuminate\Validation\Rules\Enum;
 
 class AddAlbumToBasketRequest extends BaseBasketRequest
 {
-	/**
-	 * @var Album
-	 */
 	public Album $album;
 
-	/**
-	 * @var PurchasableSizeVariantType
-	 */
 	public PurchasableSizeVariantType $size_variant;
 
-	/**
-	 * @var PurchasableLicenseType
-	 */
 	public PurchasableLicenseType $license_type;
 
-	/**
-	 * @var string|null
-	 */
 	public ?string $email = null;
 
-	/**
-	 * @var string|null
-	 */
 	public ?string $notes = null;
 
-	/**
-	 * @var bool
-	 */
 	public bool $include_subalbums = false;
 
 	/**

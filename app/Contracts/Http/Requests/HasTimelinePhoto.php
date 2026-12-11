@@ -12,8 +12,5 @@ use App\Enum\TimelinePhotoGranularity;
 
 interface HasTimelinePhoto
 {
-	/**
-	 * @var TimelinePhotoGranularity|null
-	 */
 	public ?TimelinePhotoGranularity $photo_timeline { get; }
 }
