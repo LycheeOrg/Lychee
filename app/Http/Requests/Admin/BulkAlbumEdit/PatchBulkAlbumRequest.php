@@ -92,13 +92,7 @@ class PatchBulkAlbumRequest extends BaseApiRequest
 					'published_at',
 				];
 
-				$has_any = false;
-				foreach ($optional_fields as $field) {
-					if ($this->has($field)) {
-						$has_any = true;
-						break;
-					}
-				}
+				$has_any = array_any($optional_fields, fn ($field) => $this->has($field));
 
 				if (!$has_any) {
 					$validator->errors()->add('album_ids', 'At least one optional field must be provided for update.');
