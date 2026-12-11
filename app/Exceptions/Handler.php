@@ -379,7 +379,7 @@ class Handler extends ExceptionHandler
 	 */
 	private function convertDebugExceptionToArray(\Throwable|null $e): array|null
 	{
-		if ($e === null) {
+		if (!$e instanceof \Throwable) {
 			return null;
 		}
 

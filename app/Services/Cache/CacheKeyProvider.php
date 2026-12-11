@@ -256,7 +256,7 @@ class CacheKeyProvider
 	{
 		$person_albums_listing_tag = $this->personAlbumsListingTag();
 		$user_tag = $this->userTag($user_id);
-		$scope_suffix = $scope !== null ? ":scope:{$scope->value}" : '';
+		$scope_suffix = $scope instanceof AlbumListingScope ? ":scope:{$scope->value}" : '';
 
 		return "{$person_albums_listing_tag}:{$user_tag}:sort:{$sorting->column->value}:{$sorting->order->value}{$scope_suffix}";
 	}
@@ -271,7 +271,7 @@ class CacheKeyProvider
 		$user_tag = $this->userTag($user_id);
 		$column_value = $column->value ?? 'null';
 		$order_value = $order->value ?? 'null';
-		$scope_suffix = $scope !== null ? ":scope:{$scope->value}" : '';
+		$scope_suffix = $scope instanceof AlbumListingScope ? ":scope:{$scope->value}" : '';
 
 		return "{$pinned_albums_listing_tag}:{$user_tag}:sort:{$column_value}:{$order_value}{$scope_suffix}:unlocked:{$unlocked_digest}";
 	}

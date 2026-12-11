@@ -53,7 +53,7 @@ class SizeVariants
 	public function __construct(Photo $photo, ?Collection $size_variants = null)
 	{
 		$this->photo = $photo;
-		if ($size_variants !== null) {
+		if ($size_variants instanceof Collection) {
 			foreach ($size_variants as $size_variant) {
 				$this->add($size_variant);
 			}
@@ -75,7 +75,7 @@ class SizeVariants
 		$size_variant->setRelation('photo', $this->photo);
 		$candidate = $this->getSizeVariant($size_variant->type);
 
-		if ($candidate !== null && $candidate->id !== $size_variant->id) {
+		if ($candidate instanceof SizeVariant && $candidate->id !== $size_variant->id) {
 			// @codeCoverageIgnoreStart
 			throw new LycheeInvalidArgumentException('Another size variant of the same type has already been added');
 			// @codeCoverageIgnoreEnd
@@ -278,6 +278,6 @@ class SizeVariants
 	 */
 	public function hasMedium(): bool
 	{
-		return $this->medium !== null || $this->medium2x !== null;
+		return $this->medium instanceof SizeVariant || $this->medium2x instanceof SizeVariant;
 	}
 }

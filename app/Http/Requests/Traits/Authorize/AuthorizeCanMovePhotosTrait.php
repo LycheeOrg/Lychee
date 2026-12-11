@@ -58,7 +58,7 @@ trait AuthorizeCanMovePhotosTrait
 	 */
 	protected function photosLeavingTheirOwner(?Album $target): array
 	{
-		if ($target === null) {
+		if (!$target instanceof Album) {
 			return [];
 		}
 

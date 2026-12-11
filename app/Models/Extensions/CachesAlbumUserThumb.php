@@ -48,7 +48,7 @@ trait CachesAlbumUserThumb
 			->where('user_id', $user_id)
 			->first();
 
-		if ($cached !== null && ($is_valid === null || $is_valid($cached->photo_id))) {
+		if ($cached !== null && (!$is_valid instanceof \Closure || $is_valid($cached->photo_id))) {
 			return Thumb::createFromPhoto($cached->photo);
 		}
 

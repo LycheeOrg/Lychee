@@ -108,14 +108,14 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 		return Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $this->album]) &&
 			(
 				$this->is_compact ||
-				$this->photo === null ||
+				!$this->photo instanceof Photo ||
 				(DB::table(PA::PHOTO_ALBUM)
 					->where(PA::ALBUM_ID, $this->album->id)
 					->where(PA::PHOTO_ID, $this->photo->id)
 					->count() > 0)
 			) &&
 			(
-				$this->cover_photo === null ||
+				!$this->cover_photo instanceof Photo ||
 				DB::table(PA::PHOTO_ALBUM)
 					->join('albums', 'albums.id', '=', PA::ALBUM_ID)
 					->where(PA::PHOTO_ID, $this->cover_photo->id)

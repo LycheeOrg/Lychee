@@ -20,6 +20,7 @@ use App\Models\OrderItem;
 use App\Models\Photo;
 use App\Models\PixelSize;
 use App\Models\PrintSize;
+use App\Models\Purchasable;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
@@ -152,7 +153,7 @@ class OrderService
 	): Order {
 		$purchasable = $this->purchasable_service->getEffectivePurchasableForPhoto($photo, $album_id);
 
-		if ($purchasable === null) {
+		if (!$purchasable instanceof Purchasable) {
 			throw new PhotoNotPurchasableException();
 		}
 
@@ -201,7 +202,7 @@ class OrderService
 	): Order {
 		$purchasable = $this->purchasable_service->getEffectivePurchasableForPhoto($photo, $album_id);
 
-		if ($purchasable === null) {
+		if (!$purchasable instanceof Purchasable) {
 			throw new PhotoNotPurchasableException();
 		}
 
@@ -261,7 +262,7 @@ class OrderService
 	): Order {
 		$purchasable = $this->purchasable_service->getEffectivePurchasableForPhoto($photo, $album_id);
 
-		if ($purchasable === null) {
+		if (!$purchasable instanceof Purchasable) {
 			throw new PhotoNotPurchasableException();
 		}
 

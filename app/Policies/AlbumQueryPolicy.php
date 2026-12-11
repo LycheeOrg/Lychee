@@ -351,7 +351,7 @@ class AlbumQueryPolicy
 			$builder
 				->from('albums', 'inner')
 				->when(
-					$user !== null,
+					$user instanceof User,
 					fn ($q) => $this->joinBaseAlbumOwnerId($q, 'inner.id', 'inner_', false)
 				);
 
@@ -559,7 +559,7 @@ class AlbumQueryPolicy
 			$select[] = APC::GRANTS_UPLOAD;
 			$select[] = APC::USER_ID;
 		}
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return DB::table('access_permissions', APC::COMPUTED_ACCESS_PERMISSIONS)->select($select)->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID);
 		}
 
@@ -625,7 +625,7 @@ class AlbumQueryPolicy
 			return;
 		}
 
-		if ($user === null) {
+		if (!$user instanceof User) {
 			$query->whereRaw('1 = 0');
 
 			return;

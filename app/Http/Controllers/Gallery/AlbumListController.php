@@ -91,7 +91,7 @@ class AlbumListController extends Controller
 
 		// Edit grant resolved in the same query; ownership
 		// and admin are resolved from already-known values in toAlbumListResource().
-		if ($user !== null && $user->may_administrate !== true) {
+		if ($user instanceof User && $user->may_administrate !== true) {
 			$query->selectSub($this->album_query_policy->editGrantQuery(DB::query(), $user, 'albums.id')->limit(1), 'edit_grant');
 		}
 
@@ -186,7 +186,7 @@ class AlbumListController extends Controller
 	 */
 	private static function canEdit(object $row, ?User $user): bool
 	{
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return false;
 		}
 		if ($user->may_administrate === true) {

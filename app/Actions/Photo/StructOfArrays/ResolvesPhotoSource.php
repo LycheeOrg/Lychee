@@ -83,7 +83,7 @@ trait ResolvesPhotoSource
 			// `photos.id`, regardless of how many regular albums a photo
 			// belongs to.
 			$matching_ids = $album->photos()->select('photos.id');
-			if ($scope !== null) {
+			if ($scope instanceof \Closure) {
 				$scope($matching_ids);
 			}
 			$query = Photo::query()->whereIn('photos.id', $matching_ids);
@@ -102,7 +102,7 @@ trait ResolvesPhotoSource
 			$this->applyUploadValidationFilter($query, $user?->id);
 		}
 
-		if ($scope !== null) {
+		if ($scope instanceof \Closure) {
 			$scope($query);
 		}
 

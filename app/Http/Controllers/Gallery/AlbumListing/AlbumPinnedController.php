@@ -107,7 +107,7 @@ class AlbumPinnedController extends Controller
 			// GetScopedAlbumsRequest guarantees $user !== null whenever OWN
 			// is reachable.
 			$query->where('base_albums.owner_id', '=', $user->id);
-		} elseif ($user !== null) {
+		} elseif ($user instanceof User) {
 			$query->where('base_albums.owner_id', '!=', $user->id);
 		}
 	}

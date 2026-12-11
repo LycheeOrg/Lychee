@@ -150,7 +150,7 @@ class Exec
 			$this->report(ImportEventReport::createDebug('queued', $file_path, 'Queued file for import'));
 		}
 
-		if ($parent_album !== null && count($job_bus) > 0) {
+		if ($parent_album instanceof Album && count($job_bus) > 0) {
 			$job_bus[] = new RecomputeAlbumSizeJob($parent_album->id);
 			$job_bus[] = new RecomputeAlbumStatsJob($parent_album->id);
 		}
@@ -170,7 +170,7 @@ class Exec
 	 */
 	private function uploadTrustLevel(): UserUploadTrustLevel
 	{
-		if ($this->upload_trust_level === null) {
+		if (!$this->upload_trust_level instanceof UserUploadTrustLevel) {
 			$owner = User::query()->findOrFail($this->intended_owner_id);
 			$this->upload_trust_level = $owner->may_administrate ? UserUploadTrustLevel::TRUSTED : $owner->upload_trust_level;
 		}

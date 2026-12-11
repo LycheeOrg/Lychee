@@ -125,7 +125,7 @@ class QueryMapBuckets
 	 */
 	private function buildScopedQuery(?AbstractAlbum $album, ?User $user, MapViewport $snapped, bool $include_sub_albums): \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\Relation
 	{
-		$query = $album === null ?
+		$query = !$album instanceof AbstractAlbum ?
 			$this->resolveRootQuery($user) :
 			$this->resolveAlbumQuery($album, $include_sub_albums);
 

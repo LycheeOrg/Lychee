@@ -70,7 +70,7 @@ class PurchasableService
 	{
 		/** @var ?Purchasable $pricing */
 		$pricing = $this->getEffectivePurchasableForPhoto($photo, $album_id);
-		if ($pricing === null) {
+		if (!$pricing instanceof Purchasable) {
 			return [];
 		}
 

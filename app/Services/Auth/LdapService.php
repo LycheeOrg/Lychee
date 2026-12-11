@@ -125,7 +125,7 @@ class LdapService
 
 		try {
 			// Ensure connected
-			if ($this->connection === null) {
+			if (!$this->connection instanceof Connection) {
 				$this->connect();
 			}
 
@@ -203,7 +203,7 @@ class LdapService
 	 */
 	private function connect(): void
 	{
-		if ($this->connection !== null) {
+		if ($this->connection instanceof Connection) {
 			return; // Already connected
 		}
 

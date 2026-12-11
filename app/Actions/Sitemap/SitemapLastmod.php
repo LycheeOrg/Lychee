@@ -34,7 +34,7 @@ final class SitemapLastmod
 			$taken = null;
 		}
 
-		$latest = $updated === null || ($taken !== null && $taken->greaterThan($updated)) ? $taken : $updated;
+		$latest = !$updated instanceof Carbon || ($taken !== null && $taken->greaterThan($updated)) ? $taken : $updated;
 
 		return $latest?->toW3cString();
 	}

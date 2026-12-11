@@ -10,6 +10,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\User\ProvisionLdapUser;
 use App\DTO\LdapConfiguration;
+use App\DTO\LdapUser;
 use App\Exceptions\LdapConnectionException;
 use App\Exceptions\ModelDBException;
 use App\Exceptions\UnauthenticatedException;
@@ -174,7 +175,7 @@ class AuthController extends Controller
 			// Authenticate against LDAP
 			$ldap_user = $ldap_service->authenticate($username, $password);
 
-			if ($ldap_user === null) {
+			if (!$ldap_user instanceof LdapUser) {
 				// Invalid credentials or user not found
 				return false;
 			}

@@ -68,14 +68,14 @@ class QuerySearchPhotos
 		$rating_enabled = $this->config_manager->getValueAsBool('rating_enabled');
 		// PhotoPolicy::canReadRatings() ignores its $photo argument entirely,
 		// so this is safe to evaluate once per request rather than per photo.
-		$can_read_ratings = $rating_enabled && ($user !== null || $this->config_manager->getValueAsBool('rating_public'));
-		$is_authenticated = $user !== null;
+		$can_read_ratings = $rating_enabled && ($user instanceof User || $this->config_manager->getValueAsBool('rating_public'));
+		$is_authenticated = $user instanceof User;
 
 		$overlay = $this->config_manager->getValueAsEnum('display_thumb_photo_overlay', VisibilityType::class) ?? VisibilityType::NEVER;
 		$thumb_info_mode = $this->config_manager->getValueAsEnum('photo_thumb_info', PhotoThumbInfoType::class) ?? PhotoThumbInfoType::TITLE;
 		$thumb_infos_on = $overlay !== VisibilityType::NEVER && $thumb_info_mode === PhotoThumbInfoType::DESCRIPTION;
 		$tags_on = $overlay !== VisibilityType::NEVER && $thumb_info_mode === PhotoThumbInfoType::TITLE && $this->config_manager->getValueAsBool('photo_thumb_tags_enabled');
-		$blank_titles = $this->config_manager->getValueAsBool('file_name_hidden') && $user === null;
+		$blank_titles = $this->config_manager->getValueAsBool('file_name_hidden') && !$user instanceof User;
 
 		$limit = max(1, $this->config_manager->getValueAsInt('search_result_limit'));
 

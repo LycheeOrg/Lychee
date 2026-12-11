@@ -42,7 +42,7 @@ class MagicLinkController extends Controller
 	{
 		$ip = (string) $request->ip();
 		$user = $this->findRecipient($request->email, $ip);
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return;
 		}
 

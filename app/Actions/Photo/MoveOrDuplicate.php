@@ -62,9 +62,9 @@ class MoveOrDuplicate
 		// Read the values before any row is deleted.
 		$source = $copy_source ?? ($from_album instanceof Album && $from_album->id !== $to_album?->id ? $from_album : null);
 		$carried = $this->row_values->of($photos_ids, $source?->id);
-		$existing = $to_album === null ? [] : $this->row_values->of($photos_ids, $to_album->id);
+		$existing = !$to_album instanceof Album ? [] : $this->row_values->of($photos_ids, $to_album->id);
 
-		if ($from_album !== null) {
+		if ($from_album instanceof AbstractAlbum) {
 			// Delete the existing links.
 			DB::table(PA::PHOTO_ALBUM)
 				->whereIn(PA::PHOTO_ID, $photos_ids)
@@ -78,9 +78,9 @@ class MoveOrDuplicate
 		}
 
 		// Dispatch event for source album (photos removed)
-		PhotoDeleted::dispatchIf($from_album !== null, $from_album?->id);
+		PhotoDeleted::dispatchIf($from_album instanceof AbstractAlbum, $from_album?->id);
 
-		if ($to_album !== null) {
+		if ($to_album instanceof Album) {
 			// Delete the existing links at destination (avoid duplicates key contraint)
 			// If $from === to this operation is not needed.
 			DB::table(PA::PHOTO_ALBUM)
@@ -120,12 +120,12 @@ class MoveOrDuplicate
 		// the move-to-root-album case ($to_album === null, no link gained),
 		// so listeners depending on a photo's containing albums (e.g. the
 		// TagAlbum/PersonAlbum "matching albums" cache) are notified either way.
-		if ($from_album !== null || $to_album !== null) {
+		if ($from_album instanceof AbstractAlbum || $to_album instanceof Album) {
 			PhotoSaved::dispatch($photos_ids);
 		}
 
 		// In case of move, we need to remove the header_id of said photos.
-		if ($from_album !== null && $from_album->id !== $to_album?->id) {
+		if ($from_album instanceof AbstractAlbum && $from_album->id !== $to_album?->id) {
 			Album::query()
 				->where('id', '=', $from_album->id)
 				->whereIn('header_id', $photos->map(fn (Photo $p) => $p->id))
@@ -134,7 +134,7 @@ class MoveOrDuplicate
 			$this->applyToPurchasables($photos_ids, $from_album->id, $to_album?->id);
 
 			// Dispatch a single batched PhotoMoved for the moved photos (cross-album move only; not duplication).
-			if ($to_album !== null) {
+			if ($to_album instanceof Album) {
 				PhotoMoved::dispatch($photos_ids, $from_album->id, $to_album->id);
 			}
 		}

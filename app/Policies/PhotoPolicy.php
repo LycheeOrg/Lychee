@@ -55,7 +55,7 @@ class PhotoPolicy extends BasePolicy
 	 */
 	private function isOwner(?User $user, Photo $photo): bool
 	{
-		return $user !== null && $photo->owner_id === $user->id;
+		return $user instanceof User && $photo->owner_id === $user->id;
 	}
 
 	private function hasAlbums(Photo $photo): bool
@@ -403,8 +403,8 @@ class PhotoPolicy extends BasePolicy
 
 		return match ($access_level) {
 			MetricsAccess::PUBLIC => true,
-			MetricsAccess::LOGGED_IN => $user !== null,
-			MetricsAccess::OWNER => $user !== null && $photo->owner_id === $user->id,
+			MetricsAccess::LOGGED_IN => $user instanceof User,
+			MetricsAccess::OWNER => $user instanceof User && $photo->owner_id === $user->id,
 			MetricsAccess::ADMIN => $user?->may_administrate === true,
 			default => false,
 		};
@@ -420,7 +420,7 @@ class PhotoPolicy extends BasePolicy
 
 		// Note that this will bypass the setting 'rating_show_only_when_user_rated'
 		// It is up to the admin to decide whether anonymous users can see ratings at all.
-		return ($user !== null) || $config_manager->getValueAsBool('rating_public');
+		return ($user instanceof User) || $config_manager->getValueAsBool('rating_public');
 	}
 
 	/**
@@ -473,9 +473,9 @@ class PhotoPolicy extends BasePolicy
 
 		return match ($this->getFaceMode()) {
 			FacePermissionMode::PUBLIC => $this->canSee($user, $photo),
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING,
-			FacePermissionMode::RESTRICTED => $user !== null && $this->canEdit($user, $photo),
+			FacePermissionMode::RESTRICTED => $user instanceof User && $this->canEdit($user, $photo),
 		};
 	}
 
@@ -510,9 +510,9 @@ class PhotoPolicy extends BasePolicy
 		}
 
 		return match ($this->getFaceMode()) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
-			FacePermissionMode::PRIVACY_PRESERVING => $user !== null && $this->canEdit($user, $photo),
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
+			FacePermissionMode::PRIVACY_PRESERVING => $user instanceof User && $this->canEdit($user, $photo),
 			FacePermissionMode::RESTRICTED => false,
 		};
 	}
@@ -533,10 +533,10 @@ class PhotoPolicy extends BasePolicy
 		}
 
 		return match ($this->getFaceMode()) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING,
-			FacePermissionMode::RESTRICTED => $user !== null && $this->canEdit($user, $photo),
+			FacePermissionMode::RESTRICTED => $user instanceof User && $this->canEdit($user, $photo),
 		};
 	}
 }

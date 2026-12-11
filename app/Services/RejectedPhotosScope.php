@@ -71,7 +71,7 @@ class RejectedPhotosScope
 		$base = $query instanceof EloquentBuilder ? $query->getQuery() : $query;
 		match ($this->sees_rejects) {
 			VisibilityLevel::ANONYMOUS => null,
-			VisibilityLevel::AUTHENTICATED => $user === null ? $base->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value) : null,
+			VisibilityLevel::AUTHENTICATED => !$user instanceof User ? $base->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value) : null,
 			// Keep the row unless it is rejected in an album this viewer may not edit (guests: `1 = 0`).
 			VisibilityLevel::EDITOR => $base->where(fn (QueryBuilder $q) => $q
 				->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)

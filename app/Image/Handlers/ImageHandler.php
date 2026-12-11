@@ -47,7 +47,7 @@ class ImageHandler extends BaseImageHandler implements ImageHandlerInterface
 
 	public function __clone()
 	{
-		if ($this->engine !== null) {
+		if ($this->engine instanceof ImageHandlerInterface) {
 			$this->engine = clone $this->engine;
 		}
 	}
@@ -143,6 +143,6 @@ class ImageHandler extends BaseImageHandler implements ImageHandlerInterface
 	 */
 	public function isLoaded(): bool
 	{
-		return $this->engine !== null && $this->engine->isLoaded();
+		return $this->engine instanceof ImageHandlerInterface && $this->engine->isLoaded();
 	}
 }

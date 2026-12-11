@@ -92,7 +92,7 @@ abstract class BaseArchive
 	 */
 	public function do(Collection $photos, DownloadVariantType $download_variant, ?ChunkSlice $slice = null): StreamedResponse
 	{
-		if ($slice !== null) {
+		if ($slice instanceof ChunkSlice) {
 			return $this->zipSliced($photos, $download_variant, $slice);
 		}
 

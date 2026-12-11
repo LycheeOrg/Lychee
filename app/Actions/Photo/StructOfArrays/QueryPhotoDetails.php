@@ -106,9 +106,9 @@ class QueryPhotoDetails
 	{
 		$include_exif = $this->config_manager->getValueAsBool('display_exif_data');
 		$gps_on = $this->config_manager->getValueAsBool('gps_coordinate_display') &&
-			($user !== null || $this->config_manager->getValueAsBool('gps_coordinate_display_public'));
+			($user instanceof User || $this->config_manager->getValueAsBool('gps_coordinate_display_public'));
 		$location_on = $this->config_manager->getValueAsBool('location_show') &&
-			($user !== null || $this->config_manager->getValueAsBool('location_show_public'));
+			($user instanceof User || $this->config_manager->getValueAsBool('location_show_public'));
 		$metrics_enabled = $this->config_manager->getValueAsBool('metrics_enabled');
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
 
@@ -188,8 +188,8 @@ class QueryPhotoDetails
 			// a request-wide constant.
 			$can_read_metrics = $metrics_enabled && match ($metrics_access) {
 				MetricsAccess::PUBLIC => true,
-				MetricsAccess::LOGGED_IN => $user !== null,
-				MetricsAccess::OWNER => $user !== null && $photo->owner_id === $user->id,
+				MetricsAccess::LOGGED_IN => $user instanceof User,
+				MetricsAccess::OWNER => $user instanceof User && $photo->owner_id === $user->id,
 				MetricsAccess::ADMIN => $user?->may_administrate === true,
 				default => false,
 			};

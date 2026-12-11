@@ -535,7 +535,7 @@ class Album extends BaseAlbum implements Node
 	{
 		// Handle palette colors (color1 through color5)
 		$palette = $this->getHeaderPalette();
-		if ($palette === null) {
+		if (!$palette instanceof Palette) {
 			return '#ffffff';
 		}
 

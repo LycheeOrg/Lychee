@@ -58,7 +58,7 @@ class UserGroupPolicy extends BasePolicy
 	 */
 	public function canEdit(User $user, ?UserGroup $user_group = null): bool
 	{
-		if ($user_group === null) {
+		if (!$user_group instanceof UserGroup) {
 			return $user->user_groups()->wherePivot('role', 'admin')->exists();
 		}
 

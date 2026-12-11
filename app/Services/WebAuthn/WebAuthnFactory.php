@@ -118,7 +118,7 @@ final class WebAuthnFactory
 
 	public function attestationStatementSupportManager(): AttestationStatementSupportManager
 	{
-		if ($this->attestation_statement_support_manager === null) {
+		if (!$this->attestation_statement_support_manager instanceof AttestationStatementSupportManager) {
 			$manager = AttestationStatementSupportManager::create();
 			$manager->add(NoneAttestationStatementSupport::create());
 			$manager->add(FidoU2FAttestationStatementSupport::create());

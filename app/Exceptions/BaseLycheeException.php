@@ -60,7 +60,7 @@ abstract class BaseLycheeException extends HttpException implements ExternalLych
 	protected function __construct(int $http_status_code, string $message, ?\Throwable $previous = null)
 	{
 		$code = null;
-		if ($previous !== null) {
+		if ($previous instanceof \Throwable) {
 			// Some Throwable will throw strings instead of int: SQLite when failing on read only DB for example.
 			$code = is_int($previous->getCode()) ? $previous->getCode() : 0;
 		}

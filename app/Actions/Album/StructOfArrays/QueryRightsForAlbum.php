@@ -55,7 +55,7 @@ class QueryRightsForAlbum
 	 */
 	private function parentGrants(Album $album, ?User $user, string $grant): bool
 	{
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return false;
 		}
 

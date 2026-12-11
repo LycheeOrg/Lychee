@@ -89,7 +89,7 @@ class SearchPhotoSource
 			return [];
 		}
 
-		return $origin !== null
+		return $origin instanceof Album
 			? $this->resolveForSubtree($photo_ids, $origin, $user)
 			: $this->resolveForRoot($photo_ids, $user);
 	}

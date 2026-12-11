@@ -45,7 +45,7 @@ class FrameController extends Controller
 		$info = FrameInfoData::fromConfigs($request->configs());
 		$photo = $this->loadPhoto($request->album, $request->subAlbumRoot(), 5);
 
-		if ($photo === null) {
+		if (!$photo instanceof Photo) {
 			return new FrameData($timeout, '', '', $clock, $info, null);
 		}
 
@@ -109,7 +109,7 @@ class FrameController extends Controller
 		$query = null;
 
 		// default query
-		if ($album === null) {
+		if (!$album instanceof AbstractAlbum) {
 			$user = Auth::user();
 			$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 
@@ -120,7 +120,7 @@ class FrameController extends Controller
 				origin: null,
 				include_nsfw: !request()->configs()->getValueAsBool('hide_nsfw_in_frame')
 			);
-		} elseif ($sub_album_root !== null) {
+		} elseif ($sub_album_root instanceof Album) {
 			// all_photos() orders by the album's photo sorting: reorder() leaves the order to inRandomOrder().
 			$include_nsfw = !request()->configs()->getValueAsBool('hide_nsfw_in_frame');
 			$query = $sub_album_root->all_photos($include_nsfw)->getQuery()->with(['albums.access_permissions', 'size_variants', 'palette', 'tags', 'rating'])->reorder();
@@ -130,10 +130,10 @@ class FrameController extends Controller
 
 		/** @var ?Photo $photo */
 		$photo = $query->inRandomOrder()->first();
-		if ($photo === null && $album === null) {
+		if ($photo === null && !$album instanceof AbstractAlbum) {
 			throw new PhotoCollectionEmptyException();
 		}
-		if ($photo === null && $album !== null) {
+		if ($photo === null && $album instanceof AbstractAlbum) {
 			throw new PhotoCollectionEmptyException('Photo collection of ' . $album->title . ' is empty');
 		}
 

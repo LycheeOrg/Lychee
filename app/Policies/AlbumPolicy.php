@@ -72,7 +72,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function isOwner(?User $user, BaseAlbum|BaseAlbumImpl $album): bool
 	{
-		return $user !== null && $album->owner_id === $user->id;
+		return $user instanceof User && $album->owner_id === $user->id;
 	}
 
 	/**
@@ -90,11 +90,11 @@ class AlbumPolicy extends BasePolicy
 	public function canSee(?User $user, BaseSmartAlbum $smart_album): bool
 	{
 		// if $user is null then we require that the album is public.
-		if ($user?->may_upload === true || $smart_album->public_permissions() !== null) {
+		if ($user?->may_upload === true || $smart_album->public_permissions() instanceof AccessPermission) {
 			return true;
 		}
 
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return false;
 		}
 
@@ -127,7 +127,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canAccess(?User $user, ?AbstractAlbum $album): bool
 	{
-		if ($album === null) {
+		if (!$album instanceof AbstractAlbum) {
 			return true;
 		}
 
@@ -172,7 +172,7 @@ class AlbumPolicy extends BasePolicy
 	{
 		$config_manager = app(ConfigManager::class);
 
-		if ($user === null && !$config_manager->getValueAsBool('timeline_photos_public')) {
+		if (!$user instanceof User && !$config_manager->getValueAsBool('timeline_photos_public')) {
 			return false;
 		}
 
@@ -192,7 +192,7 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		if ($user === null && !$config_manager->getValueAsBool('map_display_public')) {
+		if (!$user instanceof User && !$config_manager->getValueAsBool('map_display_public')) {
 			return false;
 		}
 
@@ -207,7 +207,7 @@ class AlbumPolicy extends BasePolicy
 	public function canDownload(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
 		// The root album always uses the global setting
-		if ($abstract_album === null) {
+		if (!$abstract_album instanceof AbstractAlbum) {
 			$config_manager = app(ConfigManager::class);
 
 			return $config_manager->getValueAsBool('grants_download');
@@ -221,7 +221,7 @@ class AlbumPolicy extends BasePolicy
 		// User is logged in
 		// Or User can download.
 		if (!$abstract_album instanceof BaseAlbum) {
-			return $user !== null || $abstract_album->public_permissions()?->grants_download === true;
+			return $user instanceof User || $abstract_album->public_permissions()?->grants_download === true;
 		}
 
 		return $this->isOwner($user, $abstract_album) ||
@@ -247,7 +247,7 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		// The upload right on the root album is directly determined by the user's capabilities.
-		if ($abstract_album === null || !$abstract_album instanceof BaseAlbum) {
+		if (!$abstract_album instanceof AbstractAlbum || !$abstract_album instanceof BaseAlbum) {
 			return $user->may_upload ?? false;
 		}
 
@@ -265,7 +265,7 @@ class AlbumPolicy extends BasePolicy
 	public function canImportInto(User $user, ?AbstractAlbum $abstract_album = null): bool
 	{
 		if (!$abstract_album instanceof BaseAlbum) {
-			return $abstract_album === null;
+			return !$abstract_album instanceof AbstractAlbum;
 		}
 
 		return $this->isOwner($user, $abstract_album) || $this->hasUploadGrant($abstract_album);
@@ -304,7 +304,7 @@ class AlbumPolicy extends BasePolicy
 	public function canEdit(User $user, AbstractAlbum|null $album): bool
 	{
 		// The root album and smart albums get a pass
-		if ($album === null || $album instanceof BaseSmartAlbum) {
+		if (!$album instanceof AbstractAlbum || $album instanceof BaseSmartAlbum) {
 			return $user->may_edit;
 		}
 
@@ -333,7 +333,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canMove(User $user, AbstractAlbum|null $album): bool
 	{
-		if ($album === null || $album instanceof BaseSmartAlbum) {
+		if (!$album instanceof AbstractAlbum || $album instanceof BaseSmartAlbum) {
 			return $user->may_edit;
 		}
 
@@ -452,7 +452,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function canAccessFullPhoto(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
-		if ($abstract_album === null || $abstract_album instanceof BaseSmartAlbum) {
+		if (!$abstract_album instanceof AbstractAlbum || $abstract_album instanceof BaseSmartAlbum) {
 			$config_manager = app(ConfigManager::class);
 
 			return $config_manager->getValueAsBool('grants_full_photo_access');
@@ -683,7 +683,7 @@ class AlbumPolicy extends BasePolicy
 	public function canShare(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
 		// should not be the case, but well.
-		if ($abstract_album === null) {
+		if (!$abstract_album instanceof AbstractAlbum) {
 			return true;
 		}
 
@@ -853,8 +853,8 @@ class AlbumPolicy extends BasePolicy
 
 		return match ($access_level) {
 			MetricsAccess::PUBLIC => true,
-			MetricsAccess::LOGGED_IN => $user !== null,
-			MetricsAccess::OWNER => $user !== null && $album->owner_id === $user->id,
+			MetricsAccess::LOGGED_IN => $user instanceof User,
+			MetricsAccess::OWNER => $user instanceof User && $album->owner_id === $user->id,
 			MetricsAccess::ADMIN => $user?->may_administrate === true,
 			default => false,
 		};
@@ -910,8 +910,8 @@ class AlbumPolicy extends BasePolicy
 
 		return match ($visibility) {
 			VisibilityLevel::ANONYMOUS => true,
-			VisibilityLevel::AUTHENTICATED => $user !== null,
-			VisibilityLevel::EDITOR => $user !== null && $this->canEdit($user, $album),
+			VisibilityLevel::AUTHENTICATED => $user instanceof User,
+			VisibilityLevel::EDITOR => $user instanceof User && $this->canEdit($user, $album),
 		};
 	}
 
@@ -933,8 +933,8 @@ class AlbumPolicy extends BasePolicy
 
 		return match ($visibility) {
 			VisibilityLevel::ANONYMOUS => true,
-			VisibilityLevel::AUTHENTICATED => $user !== null,
-			VisibilityLevel::EDITOR => $user !== null && $this->canEdit($user, $album),
+			VisibilityLevel::AUTHENTICATED => $user instanceof User,
+			VisibilityLevel::EDITOR => $user instanceof User && $this->canEdit($user, $album),
 		};
 	}
 
@@ -966,7 +966,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	private function editsOrHolds(?User $user, BaseAlbum $album, string $grant): bool
 	{
-		if ($user !== null && $this->canEdit($user, $album)) {
+		if ($user instanceof User && $this->canEdit($user, $album)) {
 			return true;
 		}
 
@@ -1041,7 +1041,7 @@ class AlbumPolicy extends BasePolicy
 
 		return match ($this->getFaceMode()) {
 			FacePermissionMode::PUBLIC => $this->canAccess($user, $album),
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING,
 			FacePermissionMode::RESTRICTED => $this->isAlbumOwner($user, $album),
 		};
@@ -1063,8 +1063,8 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		return match ($this->getFaceMode()) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING,
 			FacePermissionMode::RESTRICTED => $this->isAlbumOwner($user, $album),
 		};
@@ -1086,8 +1086,8 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		return match ($this->getFaceMode()) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING => $this->isAlbumOwner($user, $album),
 			FacePermissionMode::RESTRICTED => false,
 		};
@@ -1111,18 +1111,18 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		if ($album === null) {
+		if (!$album instanceof AbstractAlbum) {
 			return match ($this->getFaceMode()) {
-				FacePermissionMode::PUBLIC => $user !== null,
-				FacePermissionMode::PRIVATE => $user !== null,
+				FacePermissionMode::PUBLIC => $user instanceof User,
+				FacePermissionMode::PRIVATE => $user instanceof User,
 				FacePermissionMode::PRIVACY_PRESERVING,
 				FacePermissionMode::RESTRICTED => false, // admin only via before()
 			};
 		}
 
 		return match ($this->getFaceMode()) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING => $this->isAlbumOwner($user, $album),
 			FacePermissionMode::RESTRICTED => false,
 		};
