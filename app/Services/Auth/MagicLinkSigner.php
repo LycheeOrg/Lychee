@@ -107,11 +107,11 @@ final class MagicLinkSigner
 	{
 		$expires_at = now()->timestamp + $this->lifetimeInSeconds();
 
-		return (new MagicLinkToken(
+		return new MagicLinkToken(
 			user_id: $user->id,
 			expires_at: $expires_at,
 			mac: $this->mac($user->id, $expires_at, (string) $user->email),
-		))->toString();
+		)->toString();
 	}
 
 	/**
