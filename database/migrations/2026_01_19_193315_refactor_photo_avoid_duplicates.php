@@ -58,8 +58,6 @@ return new class() extends Migration {
 					// We ignore it.
 					// So we rollback this part
 					DB::rollBack();
-				} catch (\Exception $e) {
-					throw $e;
 				}
 
 				// Same as before, we guard against failing updates with an inner transaction
@@ -70,8 +68,6 @@ return new class() extends Migration {
 				} catch (QueryException $e) {
 					// Same shit as above. :)
 					DB::rollBack();
-				} catch (\Exception $e) {
-					throw $e;
 				}
 			}
 
