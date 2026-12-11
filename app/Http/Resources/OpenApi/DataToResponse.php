@@ -99,7 +99,7 @@ class DataToResponse extends TypeToSchemaExtension
 
 		return match ($name) {
 			// @codeCoverageIgnoreStart
-			'Spatie\LaravelData\Data' => throw new LycheeLogicException('Spatie\LaravelData\Data should not be used as return type.'),
+			Data::class => throw new LycheeLogicException('Spatie\LaravelData\Data should not be used as return type.'),
 			// @codeCoverageIgnoreEnd
 			'Illuminate\Support\Collection' => new ArrayType(), // refactor me later.
 			default => new ObjectType($name),
