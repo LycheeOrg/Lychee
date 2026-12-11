@@ -103,13 +103,11 @@ class PhotoFactory extends Factory
 	 */
 	public function with_GPS_coordinates(): self
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'latitude' => '51.81738000',
-				'longitude' => '5.86694306',
-				'altitude' => '83.1000',
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'latitude' => '51.81738000',
+			'longitude' => '5.86694306',
+			'altitude' => '83.1000',
+		]);
 	}
 
 	/**
@@ -119,13 +117,11 @@ class PhotoFactory extends Factory
 	 */
 	public function with_subGPS_coordinates(): self
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'latitude' => '-51.81738000',
-				'longitude' => '-5.86694306',
-				'altitude' => '83.1000',
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'latitude' => '-51.81738000',
+			'longitude' => '-5.86694306',
+			'altitude' => '83.1000',
+		]);
 	}
 
 	/**
@@ -166,12 +162,10 @@ class PhotoFactory extends Factory
 	 */
 	public function with_checksum(string $checksum): self
 	{
-		return $this->state(function (array $attributes) use ($checksum): array {
-			return [
-				'checksum' => $checksum,
-				'original_checksum' => $checksum,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'checksum' => $checksum,
+			'original_checksum' => $checksum,
+		]);
 	}
 
 	/**
@@ -179,11 +173,9 @@ class PhotoFactory extends Factory
 	 */
 	public function with_title(string $title): self
 	{
-		return $this->state(function (array $attributes) use ($title): array {
-			return [
-				'title' => $title,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'title' => $title,
+		]);
 	}
 
 	/**

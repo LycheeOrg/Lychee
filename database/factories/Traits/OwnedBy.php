@@ -19,10 +19,8 @@ trait OwnedBy
 	 */
 	public function owned_by(User $user): self
 	{
-		return $this->state(function (array $attributes) use ($user): array {
-			return [
-				'owner_id' => $user->id,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'owner_id' => $user->id,
+		]);
 	}
 }

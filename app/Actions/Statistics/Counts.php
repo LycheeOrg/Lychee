@@ -37,9 +37,7 @@ final class Counts
 		return NotTrashedScope::exclude(DB::table('photos'), 'photos.id')->selectRaw(' DATE(created_at) date, count(*) uploads')
 			->where('created_at', '>', $min_date_object)
 			->where('created_at', '<=', $max_date_object)
-			->when($owner_id !== null, function ($query, $owner_id) {
-				return $query->where('owner_id', $owner_id);
-			})
+			->when($owner_id !== null, fn ($query, $owner_id) => $query->where('owner_id', $owner_id))
 			->groupBy('date')
 			->orderBy('date', 'asc')
 			->get();
@@ -62,9 +60,7 @@ final class Counts
 		return NotTrashedScope::exclude(DB::table('photos'), 'photos.id')->selectRaw(' DATE(taken_at) date, count(*) uploads')
 			->where('taken_at', '>', $min_date_object)
 			->where('taken_at', '<=', $max_date_object)
-			->when($owner_id !== null, function ($query, $owner_id) {
-				return $query->where('owner_id', $owner_id);
-			})
+			->when($owner_id !== null, fn ($query, $owner_id) => $query->where('owner_id', $owner_id))
 			->groupBy('date')
 			->orderBy('date', 'asc')
 			->get();
@@ -77,9 +73,7 @@ final class Counts
 	{
 		return NotTrashedScope::exclude(DB::table('photos'), 'photos.id')
 			->select(DB::raw('min(created_at) as min_created_at'))
-			->when($owner_id !== null, function ($query, $owner_id) {
-				return $query->where('owner_id', $owner_id);
-			})
+			->when($owner_id !== null, fn ($query, $owner_id) => $query->where('owner_id', $owner_id))
 			->first()->min_created_at ?? '';
 	}
 
@@ -91,9 +85,7 @@ final class Counts
 		return NotTrashedScope::exclude(DB::table('photos'), 'photos.id')
 			->select(DB::raw('min(taken_at) as min_taken_at'))
 			->whereNotNull('taken_at')
-			->when($owner_id !== null, function ($query, $owner_id) {
-				return $query->where('owner_id', $owner_id);
-			})
+			->when($owner_id !== null, fn ($query, $owner_id) => $query->where('owner_id', $owner_id))
 			->first()->min_taken_at ?? '';
 	}
 }

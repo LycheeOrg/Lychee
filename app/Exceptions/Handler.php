@@ -390,9 +390,7 @@ class Handler extends ExceptionHandler
 			'exception' => $e::class,
 			'file' => $e->getFile(),
 			'line' => $e->getLine(),
-			'trace' => collect($e->getTrace())->map(function ($trace) {
-				return Arr::except($trace, ['args']);
-			})->all(),
+			'trace' => collect($e->getTrace())->map(fn ($trace) => Arr::except($trace, ['args']))->all(),
 			'previous_exception' => $previous_exception,
 		];
 	}

@@ -55,99 +55,79 @@ class AccessPermissionFactory extends Factory
 	 */
 	public function public(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'user_id' => null,
-				'user_group_id' => null,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'user_id' => null,
+			'user_group_id' => null,
+		]);
 	}
 
 	public function locked(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'password' => Hash::make('password'),
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'password' => Hash::make('password'),
+		]);
 	}
 
 	public function for_user(User $user): static
 	{
-		return $this->state(function (array $attributes) use ($user): array {
-			return [
-				'user_id' => $user->id,
-				'user_group_id' => null,
-			];
-		})->afterCreating(function (AccessPermission $perm): void {
+		return $this->state(fn (array $attributes): array => [
+			'user_id' => $user->id,
+			'user_group_id' => null,
+		])->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
 
 	public function for_user_group(UserGroup $userGroup): static
 	{
-		return $this->state(function (array $attributes) use ($userGroup): array {
-			return [
-				'user_id' => null,
-				'user_group_id' => $userGroup->id,
-			];
-		})->afterCreating(function (AccessPermission $perm): void {
+		return $this->state(fn (array $attributes): array => [
+			'user_id' => null,
+			'user_group_id' => $userGroup->id,
+		])->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}
 
 	public function grants_edit(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_edit' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_edit' => true,
+		]);
 	}
 
 	public function grants_delete(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_delete' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_delete' => true,
+		]);
 	}
 
 	public function grants_move(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_move' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_move' => true,
+		]);
 	}
 
 	public function grants_upload(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_upload' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_upload' => true,
+		]);
 	}
 
 	public function grants_download(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_download' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_download' => true,
+		]);
 	}
 
 	public function grants_full_photo(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'grants_full_photo_access' => true,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'grants_full_photo_access' => true,
+		]);
 	}
 
 	/**
@@ -155,20 +135,16 @@ class AccessPermissionFactory extends Factory
 	 */
 	public function visible(): static
 	{
-		return $this->state(function (array $attributes): array {
-			return [
-				'is_link_required' => false,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'is_link_required' => false,
+		]);
 	}
 
 	public function for_album(Album $album): static
 	{
-		return $this->state(function (array $attributes) use ($album): array {
-			return [
-				'base_album_id' => $album->id,
-			];
-		})->afterCreating(function (AccessPermission $perm): void {
+		return $this->state(fn (array $attributes): array => [
+			'base_album_id' => $album->id,
+		])->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});
 	}

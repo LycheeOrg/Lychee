@@ -69,11 +69,9 @@ final class AlbumsToBeDeletedDTO
 			// the nested-set parent_id foreign key. Load _lft values in chunks, then sort
 			// globally by _lft DESC so the deepest leaves come first across all chunks.
 			$albums_with_lft = collect($this->album_ids)->chunk(QueryLimits::ID_CHUNK_SIZE)->reduce(
-				function (Collection $carry, Collection $chunk): Collection {
-					return $carry->concat(
-						DB::table('albums')->whereIn('id', $chunk->all())->select(['id', '_lft'])->get()
-					);
-				},
+				fn (Collection $carry, Collection $chunk): Collection => $carry->concat(
+					DB::table('albums')->whereIn('id', $chunk->all())->select(['id', '_lft'])->get()
+				),
 				collect([])
 			);
 			$sorted_album_ids = $albums_with_lft
