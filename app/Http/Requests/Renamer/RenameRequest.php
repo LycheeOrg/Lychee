@@ -68,6 +68,6 @@ class RenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlbumIds
 	{
 		$this->photo_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE] ?? [];
 		$this->album_ids = $values[RequestAttribute::ALBUM_IDS_ATTRIBUTE] ?? [];
-		$this->rule_ids = array_map('intval', $values['rule_ids'] ?? []);
+		$this->rule_ids = array_map(intval(...), $values['rule_ids'] ?? []);
 	}
 }

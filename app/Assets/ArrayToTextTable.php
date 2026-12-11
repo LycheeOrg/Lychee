@@ -111,7 +111,7 @@ class ArrayToTextTable implements \Stringable
 			// @codeCoverageIgnoreStart
 			$keysRow = array_combine($this->keys, $this->keys);
 			if ($this->upperKeys) {
-				$keysRow = array_map('mb_strtoupper', $keysRow);
+				$keysRow = array_map(mb_strtoupper(...), $keysRow);
 			}
 			$table .= $i . implode(PHP_EOL, $this->row($keysRow, $this->keysAlignment)) . PHP_EOL;
 

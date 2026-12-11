@@ -55,7 +55,7 @@ class RecomputeQueueCheck implements DiagnosticPipe
 	private function checkWorkerQueues(): ?DiagnosticData
 	{
 		$queue_names = trim((string) config('queue.worker_queues'));
-		if ($queue_names === '' || in_array(JobQueue::LOW, array_map('trim', explode(',', $queue_names)), true)) {
+		if ($queue_names === '' || in_array(JobQueue::LOW, array_map(trim(...), explode(',', $queue_names)), true)) {
 			return null;
 		}
 
