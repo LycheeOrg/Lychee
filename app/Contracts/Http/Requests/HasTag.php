@@ -12,8 +12,5 @@ use App\Models\Tag;
 
 interface HasTag
 {
-	/**
-	 * @var Tag
-	 */
 	public Tag $tag { get; }
 }

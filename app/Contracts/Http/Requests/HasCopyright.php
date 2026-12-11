@@ -10,8 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasCopyright
 {
-	/**
-	 * @var string|null
-	 */
 	public ?string $copyright { get; }
 }

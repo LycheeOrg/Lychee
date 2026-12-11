@@ -106,7 +106,6 @@ class ImageFactoryForColourExtraction
 			$in_memory_buffer = new InMemoryBuffer();
 			$input_stream = self::getInputStream($file, $in_memory_buffer);
 
-			/** @var \Imagick $image */
 			$image = new \Imagick();
 			$image->readImageFile($input_stream);
 

@@ -12,8 +12,5 @@ use App\Contracts\Models\AbstractAlbum;
 
 interface HasFromAlbum
 {
-	/**
-	 * @var AbstractAlbum|null
-	 */
 	public ?AbstractAlbum $from_album { get; }
 }

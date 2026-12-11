@@ -52,8 +52,6 @@ class SizeVariantGroupedWithRandomSuffixNamingStrategy extends BaseSizeVariantNa
 	 * (`original`, `medium`, etc.) and without the file extension.
 	 *
 	 * The string has the pattern `[0-9a-f]{2}/[0-9a-f]{2}/[0-9a-f]{28}`.
-	 *
-	 * @var string
 	 */
 	protected string $cachedRndMiddlePath;
 

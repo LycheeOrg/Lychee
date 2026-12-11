@@ -32,9 +32,6 @@ class AddUserRequest extends BaseApiRequest implements HasUsername, HasPassword,
 	public protected(set) string $username;
 	public protected(set) ?string $password = null;
 
-	/**
-	 * @var ?int
-	 */
 	public protected(set) ?int $quota_kb;
 	public protected(set) ?string $note = null;
 

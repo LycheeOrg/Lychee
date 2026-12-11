@@ -19,9 +19,6 @@ use Illuminate\Support\Facades\Gate;
 
 class DeleteUserRequest extends BaseApiRequest implements HasUser
 {
-	/**
-	 * @var User
-	 */
 	public protected(set) User $user2;
 
 	/**

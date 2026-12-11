@@ -12,8 +12,5 @@ use App\Enum\LicenseType;
 
 interface HasLicense
 {
-	/**
-	 * @var LicenseType|null
-	 */
 	public ?LicenseType $license { get; }
 }

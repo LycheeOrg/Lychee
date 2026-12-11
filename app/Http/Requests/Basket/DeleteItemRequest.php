@@ -12,9 +12,6 @@ use Illuminate\Http\UploadedFile;
 
 class DeleteItemRequest extends BaseBasketRequest
 {
-	/**
-	 * @var int
-	 */
 	public int $item_id;
 
 	/**

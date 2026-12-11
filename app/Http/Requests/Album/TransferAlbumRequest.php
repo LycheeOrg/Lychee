@@ -22,9 +22,6 @@ use Illuminate\Support\Facades\Gate;
 
 class TransferAlbumRequest extends BaseApiRequest implements HasBaseAlbum, HasUser
 {
-	/**
-	 * @var User
-	 */
 	public protected(set) User $user2;
 
 	public protected(set) ?BaseAlbum $album = null;

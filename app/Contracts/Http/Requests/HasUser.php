@@ -20,8 +20,6 @@ interface HasUser
 	 * is currently authenticated within the HTTP session.
 	 * This method returns another user object which is explicitly part of the
 	 * request.
-	 *
-	 * @var User
 	 */
 	public User $user2 { get; }
 }

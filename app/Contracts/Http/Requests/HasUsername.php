@@ -10,8 +10,5 @@ namespace App\Contracts\Http\Requests;
 
 interface HasUsername
 {
-	/**
-	 * @var string
-	 */
 	public string $username { get; }
 }
