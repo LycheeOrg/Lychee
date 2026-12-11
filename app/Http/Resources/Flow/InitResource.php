@@ -32,9 +32,6 @@ class InitResource extends Data
 	public bool $is_blur_nsfw_enabled;
 	public bool $is_compact_mode_enabled;
 
-	/**
-	 * @return void
-	 */
 	public function __construct()
 	{
 		$is_supporter = request()->verify()->check();

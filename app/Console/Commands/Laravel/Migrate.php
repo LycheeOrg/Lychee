@@ -27,8 +27,6 @@ class Migrate extends MigrateCommand
 	/**
 	 * Create a new migration command instance.
 	 * See: https://stackoverflow.com/questions/45938615/custom-laravel-migration-command-illuminate-database-migrations-migrationrepos.
-	 *
-	 * @return void
 	 */
 	public function __construct()
 	{

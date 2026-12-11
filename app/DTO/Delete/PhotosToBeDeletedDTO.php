@@ -30,8 +30,6 @@ final class PhotosToBeDeletedDTO
 	 * links ({@see \App\Actions\Photo\Trash}).
 	 *
 	 * @param string[] $force_delete_photo_ids the photo IDs to be deleted => removed from storage etc
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		public array $force_delete_photo_ids,

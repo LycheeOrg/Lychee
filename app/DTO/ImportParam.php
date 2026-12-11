@@ -24,8 +24,6 @@ final class ImportParam
 	 * @param string|null    $title             user-supplied title override (takes precedence over EXIF-extracted title when non-null)
 	 * @param string|null    $description       user-supplied description override (takes precedence over EXIF-extracted description when non-null)
 	 * @param string|null    $preallocated_id   pre-allocated photo ID to be used on insert (see HasRandomIDAndLegacyTimeBasedID::preallocateId)
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		public ImportMode $import_mode,

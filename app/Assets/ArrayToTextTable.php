@@ -53,8 +53,6 @@ class ArrayToTextTable implements \Stringable
 	 * Create a table.
 	 *
 	 * @param array<int,object|array<string|null>> $rawData
-	 *
-	 * @return void
 	 */
 	public function __construct(array $rawData = [])
 	{

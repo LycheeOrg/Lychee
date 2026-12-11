@@ -27,8 +27,6 @@ class TagsResource extends Data
 
 	/**
 	 * @param Collection<int,TagResource> $tags
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		$tags,

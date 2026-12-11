@@ -22,8 +22,6 @@ final class EnumRequireSupportRule implements ValidationRule
 	 *
 	 * @param class-string     $type     the type of the enum
 	 * @param array<int,mixed> $expected This is usually a container of allowed values for backed enum
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		private mixed $type,

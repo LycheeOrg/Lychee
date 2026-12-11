@@ -25,8 +25,6 @@ class CountsData extends Data
 
 	/**
 	 * @param Collection<int,object{date:string,uploads:int}> $rows
-	 *
-	 * @return void
 	 */
 	public function __construct(Collection $rows, string $min_taken_at, string $min_created_at)
 	{

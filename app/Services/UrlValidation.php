@@ -39,8 +39,6 @@ class UrlValidation
 
 	/**
 	 * @param \Closure $dns_get_record defaulted to dns_get_record(string $hostname, int $type = ?, array &$authoritative_name_servers = ?, array &$additional_records = ?, bool $raw = ?): array|false
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		private readonly ConfigManager $config_manager,

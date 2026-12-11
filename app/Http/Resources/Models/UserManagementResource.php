@@ -35,9 +35,6 @@ class UserManagementResource extends Data
 	public ?string $note = null;
 	public ?int $space = null;
 
-	/**
-	 * @return void
-	 */
 	public function __construct(User $user, UserSpaceUsage $space_usage, bool $is_se)
 	{
 		$this->id = $user->id;

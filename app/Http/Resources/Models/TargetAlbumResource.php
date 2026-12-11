@@ -25,8 +25,6 @@ class TargetAlbumResource extends Data
 
 	/**
 	 * @param TAlbumSaved $values
-	 *
-	 * @return void
 	 */
 	public function __construct(array $values)
 	{

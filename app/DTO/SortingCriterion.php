@@ -18,8 +18,6 @@ class SortingCriterion extends Data
 {
 	/**
 	 * Sorting criterion.
-	 *
-	 * @return void
 	 */
 	public function __construct(
 		public ColumnSortingType $column,

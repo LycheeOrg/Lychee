@@ -28,8 +28,6 @@ class SortingDecorator
 
 	/**
 	 * @param Builder<TModelClass>|Relation<TModelClass,*,*> $base_builder
-	 *
-	 * @return void
 	 */
 	public function __construct(Builder|Relation $base_builder)
 	{
