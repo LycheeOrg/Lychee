@@ -24,9 +24,9 @@ use Illuminate\Support\Facades\Log;
 class SecurityAdvisoriesService
 {
 	public function __construct(
-		private AdvisoriesRequest $request,
-		private VersionRangeChecker $range_checker,
-		private InstalledVersion $installed_version,
+		private readonly AdvisoriesRequest $request,
+		private readonly VersionRangeChecker $range_checker,
+		private readonly InstalledVersion $installed_version,
 	) {
 	}
 

@@ -25,7 +25,7 @@ use App\Events\UserGroupMembershipChanged;
 class PurgeAlbumUserThumbsOnMembershipChange
 {
 	public function __construct(
-		private PurgeAlbumUserThumbs $purge_thumbs,
+		private readonly PurgeAlbumUserThumbs $purge_thumbs,
 	) {
 	}
 

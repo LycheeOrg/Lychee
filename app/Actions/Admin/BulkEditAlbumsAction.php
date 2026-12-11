@@ -29,7 +29,7 @@ use App\Models\BaseAlbumImpl;
  */
 class BulkEditAlbumsAction
 {
-	private SetProtectionPolicy $set_protection_policy;
+	private readonly SetProtectionPolicy $set_protection_policy;
 
 	public function __construct()
 	{

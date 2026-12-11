@@ -46,15 +46,15 @@ class Exec
 	 * @param bool       $scope_to_owner        whether album reuse and deletion only consider the owner's content (FR-115-12)
 	 */
 	public function __construct(
-		private ImportMode $import_mode,
-		private int $intended_owner_id,
-		private bool $delete_missing_photos = false,
-		private bool $delete_missing_albums = false,
-		private bool $is_dry_run = false,
-		private bool $should_execute_jobs = false,
-		private ?string $import_root = null,
-		private bool $root_folder_as_album = true,
-		private bool $scope_to_owner = true,
+		private readonly ImportMode $import_mode,
+		private readonly int $intended_owner_id,
+		private readonly bool $delete_missing_photos = false,
+		private readonly bool $delete_missing_albums = false,
+		private readonly bool $is_dry_run = false,
+		private readonly bool $should_execute_jobs = false,
+		private readonly ?string $import_root = null,
+		private readonly bool $root_folder_as_album = true,
+		private readonly bool $scope_to_owner = true,
 	) {
 	}
 

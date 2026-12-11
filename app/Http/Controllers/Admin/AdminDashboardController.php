@@ -15,7 +15,7 @@ use Illuminate\Routing\Controller;
 
 class AdminDashboardController extends Controller
 {
-	public function __construct(private AdminStatsService $service)
+	public function __construct(private readonly AdminStatsService $service)
 	{
 	}
 

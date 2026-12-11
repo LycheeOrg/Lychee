@@ -24,7 +24,7 @@ class Watermarker
 {
 	private string $watermark_photo_id = '';
 	private ?SizeVariant $size_variant_watermark = null;
-	private WatermarkGroupedWithRandomSuffixNamingStrategy $naming_strategy;
+	private readonly WatermarkGroupedWithRandomSuffixNamingStrategy $naming_strategy;
 
 	/**
 	 * Create a watermarker.

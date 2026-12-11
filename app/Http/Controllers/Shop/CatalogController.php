@@ -19,7 +19,7 @@ use Illuminate\Routing\Controller;
 class CatalogController extends Controller
 {
 	public function __construct(
-		private AlbumQueryPolicy $album_query_policy,
+		private readonly AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

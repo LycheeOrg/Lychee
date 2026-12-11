@@ -25,7 +25,7 @@ use Illuminate\Routing\Controller;
 class AlbumChildrenController extends Controller
 {
 	public function __construct(
-		private AlbumRepository $album_repository,
+		private readonly AlbumRepository $album_repository,
 	) {
 	}
 

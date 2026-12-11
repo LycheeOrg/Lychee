@@ -35,16 +35,16 @@ use Illuminate\Support\Facades\Gate;
 
 class Top
 {
-	private AlbumSortingCriterion $sorting;
-	private bool $is_cache_albums_enabled;
+	private readonly AlbumSortingCriterion $sorting;
+	private readonly bool $is_cache_albums_enabled;
 
 	/**
 	 * @throws InvalidOrderDirectionException
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function __construct(
-		private AlbumFactory $album_factory,
-		private AlbumQueryPolicy $album_query_policy,
+		private readonly AlbumFactory $album_factory,
+		private readonly AlbumQueryPolicy $album_query_policy,
 		private readonly ConfigManager $config_manager,
 		protected readonly ManagedCacheService $managed_cache_service,
 		protected readonly CacheKeyProvider $cache_key_provider,

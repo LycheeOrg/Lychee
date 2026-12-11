@@ -28,8 +28,8 @@ class CachedInsights
 	private const int TTL_SECONDS = 3600;
 
 	public function __construct(
-		private ComputeInsights $compute,
-		private InsightsRevision $revision,
+		private readonly ComputeInsights $compute,
+		private readonly InsightsRevision $revision,
 	) {
 	}
 

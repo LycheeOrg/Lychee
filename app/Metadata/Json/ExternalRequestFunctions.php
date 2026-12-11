@@ -26,9 +26,9 @@ class ExternalRequestFunctions implements ExternalRequest
 	 * @param string[] $extra_headers additional HTTP headers to send (e.g. ['Accept: application/json'])
 	 */
 	public function __construct(
-		private string $url,
-		private int $ttl_in_days,
-		private array $extra_headers = [],
+		private readonly string $url,
+		private readonly int $ttl_in_days,
+		private readonly array $extra_headers = [],
 	) {
 	}
 

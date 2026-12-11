@@ -44,7 +44,7 @@ class Create
 	/** @var ImportParam the strategy parameters prepared and compiled by this class */
 	protected ImportParam $strategy_parameters;
 
-	private TraceService $trace;
+	private readonly TraceService $trace;
 
 	/** Whether the last {@see Create::add()} met an existing copy of the file (Feature 116). */
 	private bool $is_duplicate = false;

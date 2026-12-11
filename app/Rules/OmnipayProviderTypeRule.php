@@ -17,7 +17,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 final class OmnipayProviderTypeRule implements ValidationRule
 {
 	public function __construct(
-		private bool $allow_nullable,
+		private readonly bool $allow_nullable,
 	) {
 	}
 

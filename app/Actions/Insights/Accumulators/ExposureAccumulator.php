@@ -21,11 +21,11 @@ use App\Http\Resources\Insights\ExposureData;
  */
 final class ExposureAccumulator
 {
-	private Distribution $iso;
-	private Distribution $focal;
-	private Distribution $shutter;
-	private Distribution $aperture;
-	private Distribution $video_length;
+	private readonly Distribution $iso;
+	private readonly Distribution $focal;
+	private readonly Distribution $shutter;
+	private readonly Distribution $aperture;
+	private readonly Distribution $video_length;
 	private float $total_video_duration = 0.0;
 
 	public function __construct()

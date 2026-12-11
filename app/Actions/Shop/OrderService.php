@@ -62,7 +62,7 @@ use Illuminate\Support\Str;
 class OrderService
 {
 	public function __construct(
-		private PurchasableService $purchasable_service,
+		private readonly PurchasableService $purchasable_service,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

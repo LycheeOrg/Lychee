@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
 
 class CreateUser extends Command
 {
-	private Create $create;
+	private readonly Create $create;
 
 	/**
 	 * The name and signature of the console command.

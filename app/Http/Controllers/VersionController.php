@@ -19,7 +19,7 @@ use function Safe\preg_split;
 
 class VersionController extends Controller
 {
-	private CommonMarkConverter $converter;
+	private readonly CommonMarkConverter $converter;
 
 	public function __construct()
 	{

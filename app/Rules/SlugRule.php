@@ -22,7 +22,7 @@ final class SlugRule implements ValidationRule
 	private string $failure_message = '';
 
 	public function __construct(
-		private ?string $exclude_album_id = null,
+		private readonly ?string $exclude_album_id = null,
 	) {
 	}
 

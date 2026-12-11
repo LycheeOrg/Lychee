@@ -34,7 +34,7 @@ class OauthController extends Controller
 {
 	/** @phpstan-ignore sensitiveParameter.missing (Nothing to see here)  */
 	public function __construct(
-		private Oauth $oauth,
+		private readonly Oauth $oauth,
 	) {
 	}
 

@@ -18,9 +18,9 @@ use LycheeVerify\Contract\VerifyInterface;
 final class BooleanRequireSupportRule implements ValidationRule
 {
 	public function __construct(
-		private bool $expected,
-		private VerifyInterface $verify,
-		private Status $status = Status::SUPPORTER_EDITION,
+		private readonly bool $expected,
+		private readonly VerifyInterface $verify,
+		private readonly Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

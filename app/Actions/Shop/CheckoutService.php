@@ -43,8 +43,8 @@ class CheckoutService
 	 * CheckoutService constructor.
 	 */
 	public function __construct(
-		private OmnipayFactory $omnipay_factory,
-		private MoneyService $money_service,
+		private readonly OmnipayFactory $omnipay_factory,
+		private readonly MoneyService $money_service,
 	) {
 	}
 

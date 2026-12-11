@@ -16,8 +16,8 @@ use Illuminate\Routing\Controller;
 final class RequirementsController extends Controller
 {
 	public function __construct(
-		private RequirementsChecker $requirements,
-		private DefaultConfig $config,
+		private readonly RequirementsChecker $requirements,
+		private readonly DefaultConfig $config,
 	) {
 	}
 

@@ -93,7 +93,7 @@ class GpxValidation
 	 * @param int $max_file_size maximum accepted file size in bytes
 	 */
 	public function __construct(
-		private int $max_file_size = self::MAX_FILE_SIZE,
+		private readonly int $max_file_size = self::MAX_FILE_SIZE,
 	) {
 	}
 

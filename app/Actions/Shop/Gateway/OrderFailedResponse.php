@@ -12,7 +12,7 @@ use Omnipay\Common\Message\ResponseInterface;
 
 class OrderFailedResponse implements ResponseInterface
 {
-	private string $message;
+	private readonly string $message;
 
 	/**
 	 * @param array<string,mixed> $details the gateway's error payload

@@ -19,8 +19,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 final class BooleanRequireConfigRule implements ValidationRule
 {
 	public function __construct(
-		private string $config_key,
-		private ConfigManager $config_manager,
+		private readonly string $config_key,
+		private readonly ConfigManager $config_manager,
 	) {
 	}
 

@@ -19,7 +19,7 @@ use App\Services\Image\FileExtensionService;
 class AssertSupportedMedia extends AbstractInitPipe
 {
 	public function __construct(
-		private FileExtensionService $file_extension_service,
+		private readonly FileExtensionService $file_extension_service,
 	) {
 	}
 

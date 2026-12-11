@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
 class MoveOrDuplicate
 {
 	public function __construct(
-		private PurchasableService $purchasable_service,
+		private readonly PurchasableService $purchasable_service,
 		private readonly PhotoBucketComputer $bucket_computer,
 		private readonly Notify $notify,
 		private readonly AlbumRowValues $row_values,

@@ -22,8 +22,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 final class HeldGrantRule implements ValidationRule
 {
 	public function __construct(
-		private bool $held,
-		private bool $already_granted = false,
+		private readonly bool $held,
+		private readonly bool $already_granted = false,
 	) {
 	}
 

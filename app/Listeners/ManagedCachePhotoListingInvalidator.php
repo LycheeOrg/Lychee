@@ -41,10 +41,10 @@ class ManagedCachePhotoListingInvalidator
 	private const TIMELINE_ALBUM_ID = SmartAlbumType::TIMELINE->value;
 
 	public function __construct(
-		private ManagedCacheService $cache,
-		private CacheKeyProvider $cache_key_provider,
+		private readonly ManagedCacheService $cache,
+		private readonly CacheKeyProvider $cache_key_provider,
 		private readonly ConfigManager $config_manager,
-		private PhotoBucketComputer $bucket_computer,
+		private readonly PhotoBucketComputer $bucket_computer,
 	) {
 	}
 

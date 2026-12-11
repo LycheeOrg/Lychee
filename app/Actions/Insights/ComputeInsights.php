@@ -44,12 +44,12 @@ class ComputeInsights
 {
 	private const int CHUNK = 1000;
 
-	private LocalCaptureTime $clock;
+	private readonly LocalCaptureTime $clock;
 
 	/**
 	 * @param int $chunk rows per page of every stream (Feature 108, FR-108-02)
 	 */
-	public function __construct(private int $chunk = self::CHUNK)
+	public function __construct(private readonly int $chunk = self::CHUNK)
 	{
 		$this->clock = new LocalCaptureTime();
 	}

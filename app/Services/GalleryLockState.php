@@ -31,7 +31,7 @@ final class GalleryLockState
 	public const string COOKIE_NAME = 'lychee_gallery_unlock';
 
 	public function __construct(
-		private ConfigManager $configs,
+		private readonly ConfigManager $configs,
 	) {
 	}
 

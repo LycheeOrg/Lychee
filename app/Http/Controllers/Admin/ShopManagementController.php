@@ -25,7 +25,7 @@ use Illuminate\Routing\Controller;
 class ShopManagementController extends Controller
 {
 	public function __construct(
-		private PurchasableService $purchasable_service,
+		private readonly PurchasableService $purchasable_service,
 	) {
 	}
 

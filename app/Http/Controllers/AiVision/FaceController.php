@@ -28,8 +28,8 @@ use Illuminate\Support\Facades\Storage;
 class FaceController extends Controller
 {
 	public function __construct(
-		private PersonFactory $person_factory,
-		private RecountFaceCounters $recount,
+		private readonly PersonFactory $person_factory,
+		private readonly RecountFaceCounters $recount,
 	) {
 	}
 

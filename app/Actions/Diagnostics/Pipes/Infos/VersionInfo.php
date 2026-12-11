@@ -24,10 +24,10 @@ use LycheeVerify\Verify;
 class VersionInfo implements DiagnosticStringPipe
 {
 	public function __construct(
-		private InstalledVersion $installed_version,
+		private readonly InstalledVersion $installed_version,
 		public FileVersion $file_version,
 		public GitHubVersion $github_functions,
-		private Verify $verify,
+		private readonly Verify $verify,
 	) {
 		$this->file_version->hydrate(with_remote: false);
 	}

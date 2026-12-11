@@ -37,17 +37,17 @@ final class SafeZipExtractor
 {
 	public function __construct(
 		// Max combined uncompressed size of the whole archive, in bytes.
-		private int $max_total_size,
+		private readonly int $max_total_size,
 		// Max uncompressed size of any single entry, in bytes.
-		private int $max_file_size,
+		private readonly int $max_file_size,
 		// Max number of entries (guards against "many tiny files" DoS).
-		private int $max_entries,
+		private readonly int $max_entries,
 		// Max overall compression ratio (uncompressed / compressed).
-		private int $max_ratio,
+		private readonly int $max_ratio,
 		// Read chunk size while streaming.
-		private int $chunk_size = 8192,
+		private readonly int $chunk_size = 8192,
 		// Base extract directory (for path traversal checks).
-		private string $base_extract_dir = '',
+		private readonly string $base_extract_dir = '',
 	) {
 	}
 

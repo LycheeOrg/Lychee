@@ -21,8 +21,8 @@ use LycheeVerify\Verify;
 class InstallTypeInfo implements DiagnosticStringPipe
 {
 	public function __construct(
-		private InstalledVersion $installed_version,
-		private Verify $verify)
+		private readonly InstalledVersion $installed_version,
+		private readonly Verify $verify)
 	{
 	}
 

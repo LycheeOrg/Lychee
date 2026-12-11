@@ -17,7 +17,7 @@ use App\Http\Resources\Insights\DeviceFocalData;
  */
 final class DeviceFocalTally
 {
-	private Distribution $focal;
+	private readonly Distribution $focal;
 
 	public function __construct(
 		private readonly ?string $name,
