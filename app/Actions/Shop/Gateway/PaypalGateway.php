@@ -25,6 +25,7 @@ use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\OrderRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
 use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
+use PaypalServerSdkLib\Models\ItemRequest;
 use PaypalServerSdkLib\Models\Order as PaypalOrder;
 use PaypalServerSdkLib\PaypalServerSdkClient;
 use PaypalServerSdkLib\PaypalServerSdkClientBuilder;
@@ -228,7 +229,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 				)
 					// lookup item details in `cart` from database
 					->items(
-						$order->items->map(fn (OrderItem $item) => ItemRequestBuilder::init(
+						$order->items->map(fn (OrderItem $item): ItemRequest => ItemRequestBuilder::init(
 							$item->title,
 							MoneyBuilder::init($currency, $money_service->toDecimal($item->price_cents))->build(),
 							'1'

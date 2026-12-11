@@ -44,7 +44,7 @@ class MoneyService
 	 */
 	public function createFromCents(int $cents, ?string $currency_code = null): Money
 	{
-		$currency_code = $currency_code ?? $this->getDefaultCurrencyCode();
+		$currency_code ??= $this->getDefaultCurrencyCode();
 
 		return new Money($cents, new Currency($currency_code));
 	}
@@ -57,7 +57,7 @@ class MoneyService
 	 */
 	public function createFromDecimal(string $amount, ?string $currency_code = null): Money
 	{
-		$currency_code = $currency_code ?? $this->getDefaultCurrencyCode();
+		$currency_code ??= $this->getDefaultCurrencyCode();
 		$currency = new Currency($currency_code);
 		$currencies = new ISOCurrencies();
 

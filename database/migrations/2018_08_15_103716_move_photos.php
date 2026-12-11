@@ -81,7 +81,7 @@ return new class() extends Migration {
 				$photoAttributes['checksum'] = $result->checksum;
 				if (Storage::exists('medium/' . $photoAttributes['url'])) {
 					try {
-						list($width, $height) = getimagesize(Storage::path('medium/' . $photoAttributes['url']));
+						[$width, $height] = getimagesize(Storage::path('medium/' . $photoAttributes['url']));
 						$photoAttributes['medium'] = $width . 'x' . $height;
 					} catch (ImageException) {
 						$photoAttributes['medium'] = '';
@@ -91,7 +91,7 @@ return new class() extends Migration {
 				}
 				if (Storage::exists('small/' . $photoAttributes['url'])) {
 					try {
-						list($width, $height) = getimagesize(Storage::path('small/' . $photoAttributes['url']));
+						[$width, $height] = getimagesize(Storage::path('small/' . $photoAttributes['url']));
 						$photoAttributes['small'] = $width . 'x' . $height;
 					} catch (ImageException) {
 						$photoAttributes['small'] = '';

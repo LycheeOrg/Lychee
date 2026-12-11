@@ -98,7 +98,7 @@ class OrderFactory extends Factory
 	public function forUser(User|int|null $user = null): self
 	{
 		$user_id = $user instanceof User ? $user->id : $user;
-		$user_id = $user_id ?? User::factory()->create()->id;
+		$user_id ??= User::factory()->create()->id;
 
 		return $this->state(fn (array $attributes): array => [
 			'user_id' => $user_id,

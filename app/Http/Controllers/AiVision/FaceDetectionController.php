@@ -258,7 +258,7 @@ class FaceDetectionController extends Controller
 				try {
 					$decoded = base64_decode($face_data['crop'], true);
 					$is_valid_crop = strlen($decoded) <= self::MAX_CROP_BYTES &&
-						in_array((new \finfo(FILEINFO_MIME_TYPE))->buffer($decoded), self::ALLOWED_CROP_MIMES, true);
+						in_array(new \finfo(FILEINFO_MIME_TYPE)->buffer($decoded), self::ALLOWED_CROP_MIMES, true);
 					if (!$is_valid_crop || Storage::disk('images')->put($crop_path, $decoded) !== true) {
 						$tok = null;
 					}

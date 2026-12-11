@@ -123,7 +123,7 @@ trait HasRandomIDAndLegacyTimeBasedID
 					// houston, we have a duplicate entry problem
 					// Our ids are based on current system time, so
 					// wait randomly up to 1s before retrying.
-					usleep(rand(0, 1000000));
+					usleep(random_int(0, 1000000));
 					$retry = true;
 				} else {
 					throw $e;

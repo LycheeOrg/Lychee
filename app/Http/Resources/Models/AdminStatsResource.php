@@ -21,7 +21,7 @@ class AdminStatsResource extends Data
 	public int $storage_bytes;
 	public int $queued_jobs;
 	public int $failed_jobs_24h;
-	public ?string $last_successful_job_at;
+	public ?string $last_successful_job_at = null;
 	public string $cached_at;
 	/** @var string[] */
 	public array $errors;

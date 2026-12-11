@@ -41,7 +41,7 @@ class PurchasablePhotoRequest extends BaseApiRequest implements HasPhotos, HasAl
 
 	public protected(set) ?Album $album = null;
 
-	public ?string $notes;
+	public ?string $notes = null;
 	/** @var PurchasableOptionCreate[] */
 	public array $prices;
 	/** @var PrintSizeAssignment[] */

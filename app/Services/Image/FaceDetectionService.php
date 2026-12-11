@@ -136,7 +136,7 @@ class FaceDetectionService
 				}
 			});
 
-		Log::info(__CLASS__ . " — dispatched {$dispatched} face scan jobs.");
+		Log::info(self::class . " — dispatched {$dispatched} face scan jobs.");
 
 		return $dispatched;
 	}

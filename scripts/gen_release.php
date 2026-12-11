@@ -85,7 +85,7 @@ function get_version(): array
 	} catch (FilesystemException) {
 		throw new Exception("unable to find current version number in version.md\n");
 	}
-	$arr_current_version = array_map('intval', explode('.', $str_current_version));
+	$arr_current_version = array_map(intval(...), explode('.', $str_current_version));
 	if (count($arr_current_version) !== 3) {
 		throw new Exception('invalid version number');
 	}

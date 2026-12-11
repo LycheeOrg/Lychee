@@ -26,7 +26,7 @@ class UpdatePurchasablePriceRequest extends BaseApiRequest implements HasDescrip
 {
 	public protected(set) ?string $description = null;
 
-	public ?string $notes;
+	public ?string $notes = null;
 	/** @var PurchasableOptionCreate[] */
 	public array $prices;
 	/** @var PrintSizeAssignment[] */

@@ -43,55 +43,43 @@ class PaletteFactory extends Factory
 
 	public function with_colour_1(int $colour): self
 	{
-		return $this->state(function (array $attributes) use ($colour): array {
-			return [
-				'colour_1' => $colour,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'colour_1' => $colour,
+		]);
 	}
 
 	public function with_colour_2(int $colour): self
 	{
-		return $this->state(function (array $attributes) use ($colour): array {
-			return [
-				'colour_2' => $colour,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'colour_2' => $colour,
+		]);
 	}
 
 	public function with_colour_3(int $colour): self
 	{
-		return $this->state(function (array $attributes) use ($colour): array {
-			return [
-				'colour_3' => $colour,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'colour_3' => $colour,
+		]);
 	}
 
 	public function with_colour_4(int $colour): self
 	{
-		return $this->state(function (array $attributes) use ($colour): array {
-			return [
-				'colour_4' => $colour,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'colour_4' => $colour,
+		]);
 	}
 
 	public function with_colour_5(int $colour): self
 	{
-		return $this->state(function (array $attributes) use ($colour): array {
-			return [
-				'colour_5' => $colour,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'colour_5' => $colour,
+		]);
 	}
 
 	public function with_photo(Photo $photo): self
 	{
-		return $this->state(function (array $attributes) use ($photo): array {
-			return [
-				'photo_id' => $photo->id,
-			];
-		});
+		return $this->state(fn (array $attributes): array => [
+			'photo_id' => $photo->id,
+		]);
 	}
 }

@@ -50,7 +50,7 @@ final class GenerateRegistrationOptions
 			rp: PublicKeyCredentialRpEntity::create($this->factory->relyingPartyName(), $this->factory->relyingPartyId()),
 			user: PublicKeyCredentialUserEntity::create($user->webAuthnUserName(), $this->userHandle($credentials), $user->name),
 			challenge: random_bytes($this->factory->challengeBytes()),
-			pubKeyCredParams: array_map(fn (int $algorithm) => PublicKeyCredentialParameters::createPk($algorithm), $this->factory->algorithms()),
+			pubKeyCredParams: array_map(fn (int $algorithm): PublicKeyCredentialParameters => PublicKeyCredentialParameters::createPk($algorithm), $this->factory->algorithms()),
 			authenticatorSelection: AuthenticatorSelectionCriteria::create(
 				userVerification: AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_DISCOURAGED,
 				residentKey: AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_PREFERRED,

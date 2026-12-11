@@ -94,7 +94,7 @@ class PreviewRenameRequest extends BaseApiRequest implements HasPhotoIds, HasAlb
 	{
 		$this->target = $values['target'];
 		$this->scope = $values['scope'];
-		$this->rule_ids = array_map('intval', $values['rule_ids']);
+		$this->rule_ids = array_map(intval(...), $values['rule_ids']);
 
 		// Keep only the selector the preview reads: the explicit IDs of the target,
 		// or else the parent album. Photo IDs never select albums and album IDs

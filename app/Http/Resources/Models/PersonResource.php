@@ -58,13 +58,11 @@ class PersonResource extends Data
 				->value('crop_token');
 		}
 
-		if ($crop_token === null) {
-			$crop_token = $person->faces()
-				->notDismissed()
-				->whereNotNull('crop_token')
-				->orderByDesc('confidence')
-				->value('crop_token');
-		}
+		$crop_token ??= $person->faces()
+			->notDismissed()
+			->whereNotNull('crop_token')
+			->orderByDesc('confidence')
+			->value('crop_token');
 
 		if ($crop_token !== null) {
 			$this->representative_crop_url = 'uploads/faces/' . substr($crop_token, 0, 2) . '/' . substr($crop_token, 2, 2) . '/' . $crop_token . '.jpg';

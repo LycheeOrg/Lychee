@@ -41,14 +41,12 @@ class UserGroupResource extends Data
 		// and either has administrative rights or is a member of the group.
 		$user = Auth::user() ?? throw new UnauthorizedException();
 		if ($user->may_administrate || $group->users->some(fn ($u): bool => $u->id === $user->id)) {
-			$this->members = $group->users->map(function ($user): UserMemberGroupResource {
-				return new UserMemberGroupResource(
-					id: $user->id,
-					username: $user->username,
-					// @phpstan-ignore-next-line
-					role: UserGroupRole::from($user->pivot->role)
-				);
-			});
+			$this->members = $group->users->map(fn ($user): UserMemberGroupResource => new UserMemberGroupResource(
+				id: $user->id,
+				username: $user->username,
+				// @phpstan-ignore-next-line
+				role: UserGroupRole::from($user->pivot->role)
+			));
 		}
 	}
 }

@@ -25,13 +25,13 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 {
 	public protected(set) Person $person;
 
-	public protected(set) ?string $name;
-	public protected(set) ?bool $is_searchable;
+	public protected(set) ?string $name = null;
+	public protected(set) ?bool $is_searchable = null;
 	/**
 	 * The new user_id value, or -1 if user_id was not included in the request.
 	 * -1 signals "not provided" since null is a valid value (unlink person from user).
 	 */
-	public protected(set) ?int $user_id;
+	public protected(set) ?int $user_id = null;
 	/**
 	 * Whether the request contains a birthdate field (null clears the birthdate, Feature 128).
 	 */

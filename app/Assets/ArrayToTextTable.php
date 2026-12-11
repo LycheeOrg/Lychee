@@ -47,7 +47,7 @@ class ArrayToTextTable implements \Stringable
 	protected bool $upperKeys;
 	protected int $keysAlignment;
 	protected int $valuesAlignment;
-	protected ?\Closure $formatter;
+	protected ?\Closure $formatter = null;
 
 	/**
 	 * Create a table.
@@ -109,7 +109,7 @@ class ArrayToTextTable implements \Stringable
 			// @codeCoverageIgnoreStart
 			$keysRow = array_combine($this->keys, $this->keys);
 			if ($this->upperKeys) {
-				$keysRow = array_map('mb_strtoupper', $keysRow);
+				$keysRow = array_map(mb_strtoupper(...), $keysRow);
 			}
 			$table .= $i . implode(PHP_EOL, $this->row($keysRow, $this->keysAlignment)) . PHP_EOL;
 
@@ -247,7 +247,7 @@ class ArrayToTextTable implements \Stringable
 		for ($i = 0; $i < $height; $i++) {
 			$rowLine = [];
 			foreach ($data as $key => $value) {
-				$rowLine[$key] = isset($value[$i]) ? $value[$i] : '';
+				$rowLine[$key] = $value[$i] ?? '';
 			}
 			$rowLines[] = $this->rowLine($rowLine, $alignment);
 		}
@@ -324,9 +324,7 @@ class ArrayToTextTable implements \Stringable
 
 	protected function setWidth(string $key, ?string $value): void
 	{
-		if (!isset($this->widths[$key])) {
-			$this->widths[$key] = 0;
-		}
+		$this->widths[$key] ??= 0;
 
 		foreach (static::valueToLines($value) as $line) {
 			$width = mb_strlen($line) + self::countCJK($line);
@@ -352,7 +350,7 @@ class ArrayToTextTable implements \Stringable
 		string|null $encoding = null,
 	): string {
 		/** @var string $encoding */
-		$encoding = $encoding === null ? mb_internal_encoding() : $encoding;
+		$encoding ??= mb_internal_encoding();
 		$pad_before = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_LEFT;
 		$pad_after = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_RIGHT;
 		$pad_length -= mb_strlen($input, $encoding) + self::countCJK($input);

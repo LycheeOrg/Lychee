@@ -167,9 +167,7 @@ class AppServiceProvider extends ServiceProvider
 	 */
 	public function register()
 	{
-		$this->app->bind('Helpers', function () {
-			return resolve(Helpers::class);
-		});
+		$this->app->bind('Helpers', fn () => resolve(Helpers::class));
 
 		$this->app->bind(
 			AbstractSizeVariantNamingStrategy::class,
@@ -352,13 +350,11 @@ class AppServiceProvider extends ServiceProvider
 			return;
 		}
 		// For mysql we perform an explain as this is usually the one being slower...
-		$bindings = collect($query->bindings)->map(function ($q) {
-			return match (gettype($q)) {
-				'NULL' => "''",
-				'string' => "'{$q}'",
-				'boolean' => $q ? '1' : '0',
-				default => $q,
-			};
+		$bindings = collect($query->bindings)->map(fn ($q) => match (gettype($q)) {
+			'NULL' => "''",
+			'string' => "'{$q}'",
+			'boolean' => $q ? '1' : '0',
+			default => $q,
 		})->all();
 
 		$sql_with_bindings = Str::replaceArray('?', $bindings, $query->sql);
@@ -460,9 +456,7 @@ class AppServiceProvider extends ServiceProvider
 
 	private function registerThrottleQueues(): void
 	{
-		RateLimiter::for('geo-queue', function ($job) {
-			return Limit::perSecond(config('features.location_decoding_requests_per_second', 1));
-		});
+		RateLimiter::for('geo-queue', fn ($job) => Limit::perSecond(config('features.location_decoding_requests_per_second', 1)));
 	}
 
 	/**

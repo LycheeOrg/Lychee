@@ -133,7 +133,7 @@ class Helpers
 			// @codeCoverageIgnoreEnd
 		}
 
-		return sprintf('%.2f %s', ($bytes / pow(1024, $exp)), $symbols[$exp]);
+		return sprintf('%.2f %s', ($bytes / 1024 ** $exp), $symbols[$exp]);
 	}
 
 	/**

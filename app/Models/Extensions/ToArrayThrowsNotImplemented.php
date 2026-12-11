@@ -29,7 +29,7 @@ trait ToArrayThrowsNotImplemented
 	final public function toArray(): array
 	{
 		$details = Route::getCurrentRoute()?->getName() ?? '';
-		$details .= ($details !== '' ? ':' : '') . get_called_class();
+		$details .= ($details !== '' ? ':' : '') . static::class;
 		throw new NotImplementedException($details . '->toArray() is deprecated, use Resources instead.');
 	}
 }

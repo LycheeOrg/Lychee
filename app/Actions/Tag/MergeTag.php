@@ -89,12 +89,10 @@ class MergeTag
 
 		DB::transaction(function () use (&$photo_ids_to_add, &$into, &$source, &$source_photo_ids): void {
 			if (count($photo_ids_to_add) > 0) {
-				$insert_data = array_map(function ($photo_id) use ($into): array {
-					return [
-						'photo_id' => $photo_id,
-						'tag_id' => $into->id,
-					];
-				}, $photo_ids_to_add);
+				$insert_data = array_map(fn ($photo_id): array => [
+					'photo_id' => $photo_id,
+					'tag_id' => $into->id,
+				], $photo_ids_to_add);
 				DB::table('photos_tags')->insert($insert_data);
 			}
 
@@ -135,12 +133,10 @@ class MergeTag
 
 		DB::transaction(function () use (&$album_ids_to_add, &$into, &$source, &$source_tag_ids): void {
 			if (count($album_ids_to_add) > 0) {
-				$insert_data = array_map(function ($album_id) use ($into): array {
-					return [
-						'album_id' => $album_id,
-						'tag_id' => $into->id,
-					];
-				}, $album_ids_to_add);
+				$insert_data = array_map(fn ($album_id): array => [
+					'album_id' => $album_id,
+					'tag_id' => $into->id,
+				], $album_ids_to_add);
 				DB::table('tag_albums_tags')->insert($insert_data);
 			}
 
@@ -187,12 +183,10 @@ class MergeTag
 
 		DB::transaction(function () use (&$album_ids_to_add, &$into, &$source, &$source_album_ids): void {
 			if (count($album_ids_to_add) > 0) {
-				$insert_data = array_map(function ($album_id) use ($into): array {
-					return [
-						'album_id' => $album_id,
-						'tag_id' => $into->id,
-					];
-				}, $album_ids_to_add);
+				$insert_data = array_map(fn ($album_id): array => [
+					'album_id' => $album_id,
+					'tag_id' => $into->id,
+				], $album_ids_to_add);
 				DB::table('albums_tags')->insert($insert_data);
 			}
 

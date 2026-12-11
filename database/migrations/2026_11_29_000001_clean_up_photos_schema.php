@@ -107,7 +107,7 @@ return new class() extends Migration {
 	{
 		$config = DB::table('configs')->where('key', '=', self::SORTING_CONFIG)->first(['type_range']);
 		if ($config !== null) {
-			$range = array_map(fn (string $value) => $value === $from ? $to : $value, explode('|', $config->type_range));
+			$range = array_map(fn (string $value): string => $value === $from ? $to : $value, explode('|', $config->type_range));
 			DB::table('configs')
 				->where('key', '=', self::SORTING_CONFIG)
 				->update(['type_range' => implode('|', $range)]);

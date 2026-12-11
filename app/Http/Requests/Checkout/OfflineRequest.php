@@ -17,7 +17,7 @@ class OfflineRequest extends BaseApiRequest implements HasBasket
 {
 	use HasBasketTrait;
 
-	public ?string $email;
+	public ?string $email = null;
 
 	/**
 	 * Determine if the user is authorized to make this request.

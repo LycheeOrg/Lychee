@@ -64,7 +64,7 @@ return new class() extends Migration {
 					}
 				}
 			} else {
-				Log::notice(__METHOD__ . ':' . __LINE__ . ' We are already passed migration point, ' . __CLASS__ . ' will not be applied.');
+				Log::notice(__METHOD__ . ':' . __LINE__ . ' We are already passed migration point, ' . self::class . ' will not be applied.');
 			}
 		} else {
 			Log::notice(__FUNCTION__ . ':' . __LINE__ . ' ' . config('features.legacy_v3_db_prefix') . 'lychee_settings does not exist!');
@@ -76,6 +76,6 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Log::warning(__METHOD__ . ':' . __LINE__ . ' There is no going back for ' . __CLASS__ . '! HUE HUE HUE');
+		Log::warning(__METHOD__ . ':' . __LINE__ . ' There is no going back for ' . self::class . '! HUE HUE HUE');
 	}
 };

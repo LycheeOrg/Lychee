@@ -41,7 +41,7 @@ final class OmnipayProviderTypeRule implements ValidationRule
 			return;
 		}
 
-		$value = $value === null ? 'null' : $value;
+		$value ??= 'null';
 
 		$fail("Error: This provider {$value} is not allowed.");
 	}
