@@ -23,13 +23,12 @@ class Space
 	 */
 	public function get(): array
 	{
-		$infos = [];
-		$infos[] = Diagnostics::line('Lychee total space:', $this->disk_usage->get_lychee_space());
-		$infos[] = Diagnostics::line('Upload folder space:', $this->disk_usage->get_lychee_upload_space());
-		$infos[] = Diagnostics::line('System total space:', $this->disk_usage->get_total_space());
-		$infos[] = Diagnostics::line('System free space:', $this->disk_usage->get_free_space() . ' ('
-			. $this->disk_usage->get_free_percent() . ')');
-
-		return $infos;
+		return [
+			Diagnostics::line('Lychee total space:', $this->disk_usage->get_lychee_space()),
+			Diagnostics::line('Upload folder space:', $this->disk_usage->get_lychee_upload_space()),
+			Diagnostics::line('System total space:', $this->disk_usage->get_total_space()),
+			Diagnostics::line('System free space:', $this->disk_usage->get_free_space() . ' ('
+				. $this->disk_usage->get_free_percent() . ')'),
+		];
 	}
 }
