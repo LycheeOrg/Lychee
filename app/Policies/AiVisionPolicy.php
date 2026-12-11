@@ -62,7 +62,7 @@ class AiVisionPolicy extends BasePolicy
 	 *
 	 * @param string $ability
 	 *
-	 * @return void|bool
+	 * @return null|bool
 	 */
 	public function before(?User $user, $ability)
 	{
@@ -75,6 +75,7 @@ class AiVisionPolicy extends BasePolicy
 		if ($user?->may_administrate === true) {
 			return true;
 		}
+	    return null;
 	}
 
 	/**
