@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 
 abstract class BaseOptimizer
 {
-	private Connection $connection;
+	private readonly Connection $connection;
 
 	/**
 	 * Initialization of the connection.

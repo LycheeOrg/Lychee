@@ -20,8 +20,8 @@ use function Safe\file_get_contents;
  */
 class FacialRecognitionService
 {
-	private string $service_url;
-	private string $api_key;
+	private readonly string $service_url;
+	private readonly string $api_key;
 
 	public function __construct()
 	{

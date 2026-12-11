@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\Log;
 
 class NsfwDetectionService
 {
-	private string $service_url;
-	private string $api_key;
+	private readonly string $service_url;
+	private readonly string $api_key;
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,

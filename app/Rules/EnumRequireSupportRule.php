@@ -26,10 +26,10 @@ final class EnumRequireSupportRule implements ValidationRule
 	 * @return void
 	 */
 	public function __construct(
-		private mixed $type,
-		private array $expected,
-		private VerifyInterface $verify,
-		private Status $status = Status::SUPPORTER_EDITION,
+		private readonly mixed $type,
+		private readonly array $expected,
+		private readonly VerifyInterface $verify,
+		private readonly Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

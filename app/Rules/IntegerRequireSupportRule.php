@@ -19,9 +19,9 @@ use LycheeVerify\Contract\VerifyInterface;
 final class IntegerRequireSupportRule implements ValidationRule
 {
 	public function __construct(
-		private int $expected,
-		private VerifyInterface $verify,
-		private Status $status = Status::SUPPORTER_EDITION,
+		private readonly int $expected,
+		private readonly VerifyInterface $verify,
+		private readonly Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

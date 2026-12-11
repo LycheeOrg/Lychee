@@ -24,7 +24,7 @@ use function Safe\preg_match;
 class IniSettingsCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private Verify $verify,
+		private readonly Verify $verify,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

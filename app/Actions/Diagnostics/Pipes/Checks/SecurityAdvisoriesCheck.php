@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Auth;
 class SecurityAdvisoriesCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private SecurityAdvisoriesService $service,
+		private readonly SecurityAdvisoriesService $service,
 	) {
 	}
 

@@ -28,7 +28,7 @@ class Ghostbuster extends Command
 	/**
 	 * Add color to the command line output.
 	 */
-	private Colorize $col;
+	private readonly Colorize $col;
 
 	/**
 	 * The name and signature of the console command.

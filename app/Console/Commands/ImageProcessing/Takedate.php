@@ -31,8 +31,8 @@ use Symfony\Component\String\Exception\ExceptionInterface as SymfonyStringExcept
 
 class Takedate extends Command
 {
-	private ConsoleSectionOutput $msg_section;
-	private ProgressBar $progress_bar;
+	private readonly ConsoleSectionOutput $msg_section;
+	private readonly ProgressBar $progress_bar;
 
 	private const DATETIME_FORMAT = 'Y-m-d \a\t H:i:s (e)';
 

@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 class StatisticsCheck extends Controller
 {
 	public function __construct(
-		private StatisticsIntegrityCheck $check,
+		private readonly StatisticsIntegrityCheck $check,
 	) {
 	}
 

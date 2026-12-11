@@ -57,7 +57,7 @@ class PhotoResource extends Data
 	public ?ColourPaletteResource $palette = null;
 	public ?PanoramaResource $panorama = null;
 
-	private Carbon $timeline_data_carbon;
+	private readonly Carbon $timeline_data_carbon;
 
 	public ?PhotoStatisticsResource $statistics = null;
 	public ?PhotoRatingResource $rating = null;

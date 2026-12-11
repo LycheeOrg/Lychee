@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Auth;
 class ListBrowsableAlbumTitles
 {
 	public function __construct(
-		private AlbumQueryPolicy $album_query_policy,
+		private readonly AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

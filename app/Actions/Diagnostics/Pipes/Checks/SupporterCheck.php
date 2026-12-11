@@ -19,7 +19,7 @@ use LycheeVerify\Verify;
 class SupporterCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private Verify $verify,
+		private readonly Verify $verify,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

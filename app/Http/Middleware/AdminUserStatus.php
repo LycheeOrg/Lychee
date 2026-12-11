@@ -34,7 +34,7 @@ class AdminUserStatus
 	public const UNSET = 'unset';
 
 	public function __construct(
-		private HasAdminUser $has_admin_user,
+		private readonly HasAdminUser $has_admin_user,
 	) {
 	}
 

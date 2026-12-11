@@ -32,7 +32,7 @@ class CheckoutController extends Controller
 	 * @param CheckoutService $checkout_service The checkout service
 	 */
 	public function __construct(
-		private CheckoutService $checkout_service,
+		private readonly CheckoutService $checkout_service,
 	) {
 	}
 

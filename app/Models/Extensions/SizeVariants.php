@@ -29,7 +29,7 @@ use Illuminate\Support\Collection as BaseCollection;
 class SizeVariants
 {
 	/** @var Photo the parent object this object is tied to */
-	private Photo $photo;
+	private readonly Photo $photo;
 
 	private ?SizeVariant $raw = null;
 	private ?SizeVariant $original = null;

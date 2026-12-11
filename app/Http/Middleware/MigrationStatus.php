@@ -34,7 +34,7 @@ class MigrationStatus
 	public const INCOMPLETE = 'incomplete';
 
 	public function __construct(
-		private IsMigrated $is_migrated,
+		private readonly IsMigrated $is_migrated,
 	) {
 	}
 

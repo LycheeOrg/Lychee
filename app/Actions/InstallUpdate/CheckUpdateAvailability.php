@@ -23,8 +23,8 @@ use App\Repositories\ConfigManager;
 class CheckUpdateAvailability
 {
 	public function __construct(
-		private FileVersion $file_version,
-		private GitHubVersion $github_version,
+		private readonly FileVersion $file_version,
+		private readonly GitHubVersion $github_version,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

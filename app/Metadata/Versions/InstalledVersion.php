@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class InstalledVersion
 {
-	private bool $is_git;
-	private bool $php_unit;
+	private readonly bool $is_git;
+	private readonly bool $php_unit;
 
 	/**
 	 * Base constructor.

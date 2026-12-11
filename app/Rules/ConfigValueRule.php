@@ -19,7 +19,7 @@ final class ConfigValueRule implements DataAwareRule, ValidationRule
 	use ValidateTrait;
 
 	/** @var Collection<int,Configs> */
-	private Collection $configs;
+	private readonly Collection $configs;
 
 	/**
 	 * All of the data under validation.

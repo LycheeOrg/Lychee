@@ -38,7 +38,7 @@ use Safe\Exceptions\MiscException;
 class FaceDetectionController extends Controller
 {
 	public function __construct(
-		private FaceDetectionService $service,
+		private readonly FaceDetectionService $service,
 	) {
 	}
 

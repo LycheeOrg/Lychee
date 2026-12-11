@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Hash;
 class Unlock
 {
 	public function __construct(
-		private AlbumPolicy $album_policy,
+		private readonly AlbumPolicy $album_policy,
 	) {
 	}
 

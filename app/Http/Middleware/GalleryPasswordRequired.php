@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 class GalleryPasswordRequired
 {
 	public function __construct(
-		private GalleryLockState $gallery_lock,
+		private readonly GalleryLockState $gallery_lock,
 	) {
 	}
 

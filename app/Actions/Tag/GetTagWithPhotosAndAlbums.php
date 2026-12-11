@@ -37,11 +37,11 @@ use Illuminate\Support\Facades\Auth;
  */
 class GetTagWithPhotosAndAlbums
 {
-	private bool $is_cache_enabled;
+	private readonly bool $is_cache_enabled;
 
 	public function __construct(
-		private PhotoQueryPolicy $photo_query_policy,
-		private AlbumQueryPolicy $album_query_policy,
+		private readonly PhotoQueryPolicy $photo_query_policy,
+		private readonly AlbumQueryPolicy $album_query_policy,
 		private readonly ConfigManager $config_manager,
 		protected readonly ManagedCacheService $managed_cache_service,
 		protected readonly CacheKeyProvider $cache_key_provider,

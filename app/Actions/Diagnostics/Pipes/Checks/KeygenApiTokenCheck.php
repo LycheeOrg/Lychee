@@ -21,7 +21,7 @@ use LycheeVerify\TokenExtension;
 class KeygenApiTokenCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private TokenExtension $token_extension,
+		private readonly TokenExtension $token_extension,
 	) {
 	}
 

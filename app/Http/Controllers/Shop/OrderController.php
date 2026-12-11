@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Cookie;
 class OrderController extends Controller
 {
 	public function __construct(
-		private OrderService $order_service,
+		private readonly OrderService $order_service,
 	) {
 	}
 

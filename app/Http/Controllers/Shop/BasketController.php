@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Cookie;
 class BasketController extends Controller
 {
 	public function __construct(
-		private BasketService $basket_service,
+		private readonly BasketService $basket_service,
 	) {
 	}
 

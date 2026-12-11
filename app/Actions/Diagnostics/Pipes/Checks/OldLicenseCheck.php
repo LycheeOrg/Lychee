@@ -22,8 +22,8 @@ use LycheeVerify\Verify;
 class OldLicenseCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private Verify $verify,
-		private Rotation $rotation,
+		private readonly Verify $verify,
+		private readonly Rotation $rotation,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

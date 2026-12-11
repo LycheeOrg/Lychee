@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Gate;
 class AlbumPhotosController extends Controller
 {
 	public function __construct(
-		private PhotoRepository $photo_repository,
+		private readonly PhotoRepository $photo_repository,
 		private readonly ConfigManager $config_manager,
 		private readonly AlbumRowValues $album_row_values,
 	) {

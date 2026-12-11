@@ -20,7 +20,7 @@ final class StringRequireSupportRule implements ValidationRule
 	public function __construct(
 		private mixed $expected,
 		private VerifyInterface $verify,
-		private Status $status = Status::SUPPORTER_EDITION,
+		private readonly Status $status = Status::SUPPORTER_EDITION,
 	) {
 		$this->verify = $verify;
 		$this->expected = $expected === '' ? null : $expected;

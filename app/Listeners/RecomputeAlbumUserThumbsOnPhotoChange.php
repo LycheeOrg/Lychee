@@ -38,7 +38,7 @@ use App\Jobs\RecomputeAlbumUserThumbsJob;
 class RecomputeAlbumUserThumbsOnPhotoChange
 {
 	public function __construct(
-		private AlbumUserThumbTargets $targets,
+		private readonly AlbumUserThumbTargets $targets,
 	) {
 	}
 

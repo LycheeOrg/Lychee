@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\Gate;
 class ZipChunkCount
 {
 	public function __construct(
-		private bool $should_measure,
-		private string $visitor_id,
+		private readonly bool $should_measure,
+		private readonly string $visitor_id,
 	) {
 	}
 

@@ -26,8 +26,8 @@ use Illuminate\Support\Facades\DB;
 final class Flow
 {
 	public function __construct(
-		private AlbumQueryPolicy $album_query_policy,
-		private AlbumFactory $album_factory,
+		private readonly AlbumQueryPolicy $album_query_policy,
+		private readonly AlbumFactory $album_factory,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

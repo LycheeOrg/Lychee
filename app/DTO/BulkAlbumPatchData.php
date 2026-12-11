@@ -32,7 +32,7 @@ use Illuminate\Support\Carbon;
 class BulkAlbumPatchData
 {
 	/** @var string[] Names of fields that were present in the request. */
-	private array $present_fields;
+	private readonly array $present_fields;
 
 	/** @var string[] */
 	public array $album_ids;

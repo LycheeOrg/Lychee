@@ -43,7 +43,7 @@ class Diagnostics extends Command
 	 * @throws SymfonyConsoleException
 	 */
 	public function __construct(
-		private Colorize $col,
+		private readonly Colorize $col,
 		private readonly Errors $errors,
 		private readonly Info $info,
 		private readonly Configuration $configuration,

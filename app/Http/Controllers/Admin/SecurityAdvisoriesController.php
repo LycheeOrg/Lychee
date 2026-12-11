@@ -25,7 +25,7 @@ use Illuminate\Routing\Controller;
 class SecurityAdvisoriesController extends Controller
 {
 	public function __construct(
-		private SecurityAdvisoriesService $service,
+		private readonly SecurityAdvisoriesService $service,
 	) {
 	}
 

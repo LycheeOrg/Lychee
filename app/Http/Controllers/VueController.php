@@ -39,7 +39,7 @@ class VueController extends Controller
 	public const PASSWORD = 'password';
 
 	public function __construct(
-		private GalleryLockState $gallery_lock,
+		private readonly GalleryLockState $gallery_lock,
 	) {
 	}
 

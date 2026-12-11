@@ -29,8 +29,8 @@ class UnlockWithPassword
 	public const DECAY_SECONDS = 60;
 
 	public function __construct(
-		private AlbumFactory $album_factory,
-		private Unlock $unlock)
+		private readonly AlbumFactory $album_factory,
+		private readonly Unlock $unlock)
 	{
 	}
 

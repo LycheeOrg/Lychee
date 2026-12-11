@@ -16,8 +16,8 @@ use Illuminate\Routing\Controller;
 final class PermissionsController extends Controller
 {
 	public function __construct(
-		private PermissionsChecker $permissions,
-		private DefaultConfig $config,
+		private readonly PermissionsChecker $permissions,
+		private readonly DefaultConfig $config,
 	) {
 	}
 

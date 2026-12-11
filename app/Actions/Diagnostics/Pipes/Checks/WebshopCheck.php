@@ -24,9 +24,9 @@ use LycheeVerify\Verify;
 class WebshopCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private OmnipayFactory $factory,
-		private OrderService $order_service,
-		private Verify $verify,
+		private readonly OmnipayFactory $factory,
+		private readonly OrderService $order_service,
+		private readonly Verify $verify,
 		private readonly ConfigManager $config_manager,
 	) {
 	}

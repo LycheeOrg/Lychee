@@ -25,7 +25,7 @@ final class LocalCaptureTime
 
 	private const MAX_OFFSET_SECONDS = InsightsPeriod::MAX_OFFSET_HOURS * 3600;
 
-	private \DateTimeZone $utc;
+	private readonly \DateTimeZone $utc;
 
 	/** @var array<string,\DateTimeZone> */
 	private array $zones = [];
