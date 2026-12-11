@@ -37,6 +37,20 @@ use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
+use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
+use Rector\CodeQuality\Rector\Class_\RemoveReadonlyPropertyVisibilityOnReadonlyClassRector;
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
+use Rector\Php74\Rector\Property\RestoreDefaultNullToNullableTypePropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
+use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
+use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
+use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Scripts\Rector\VariableCasingRector;
 
 $rectorConfig = RectorConfig::configure()
@@ -90,6 +104,20 @@ $rectorConfig->withRules([
 	AddFunctionVoidReturnTypeWhereNoReturnRector::class,
 	TypedPropertyFromAssignsRector::class,
 	ReadOnlyPropertyRector::class,
+	RemoveAlwaysElseRector::class,
+	NegatedAndsToPositiveOrsRector::class,
+	SimplifyIfReturnBoolRector::class,
+	ExplicitReturnNullRector::class,
+	RemoveReadonlyPropertyVisibilityOnReadonlyClassRector::class,
+	RepeatedOrEqualToInArrayRector::class,
+	RestoreDefaultNullToNullableTypePropertyRector::class,
+	ReturnNullableTypeRector::class,
+	ChangeIfElseValueAssignToEarlyReturnRector::class,
+	StringClassNameToClassConstantRector::class,
+	InlineArrayReturnAssignRector::class,
+	NarrowObjectReturnTypeRector::class,
+	SimplifyDeMorganBinaryRector::class,
+	StrlenZeroToIdenticalEmptyStringRector::class,
 ])->withSkip([
     VariableCasingRector::class => [
         __DIR__ . '/app/Assets/ArrayToTextTable.php',
