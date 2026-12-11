@@ -141,8 +141,8 @@ return [
 	| notably with gracefully reloading the page.
 	*/
 	'vite-http-proxy' => env('VITE_HTTP_PROXY_TARGET', '') !== '' ||
-		((bool) env('VITE_HTTP_PROXY_ENABLED', false)) !== false ||
-		((bool) env('VITE_LOCAL_DEV', false)) !== false,
+		((bool) env('VITE_HTTP_PROXY_ENABLED', false)) ||
+		((bool) env('VITE_LOCAL_DEV', false)),
 
 	/*
 	 |--------------------------------------------------------------------------
