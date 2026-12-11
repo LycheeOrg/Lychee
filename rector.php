@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
@@ -43,6 +45,8 @@ $rectorConfig->withRules([
 	VariableCasingRector::class,
 	RemoveUselessParamTagRector::class,
 	RemoveUselessReturnTagRector::class,
+	RemoveUselessVarTagRector::class,
+	RemoveVoidDocblockFromMagicMethodRector::class,
 	AddArrowFunctionReturnTypeRector::class,
 	AddVoidReturnTypeWhereNoReturnRector::class,
 	BoolReturnTypeFromBooleanConstReturnsRector::class,
