@@ -58,9 +58,9 @@ final class Distribution
 			sum: $sum,
 			min: $sorted_values[0] ?? null,
 			max: $sorted_values[count($sorted_values) - 1] ?? null,
-			median: self::median($sorted_values, $sorted_counts, $total),
+			median: $this->median($sorted_values, $sorted_counts, $total),
 			mean: $total > 0 ? $sum / $total : null,
-			mode: self::mode($sorted_values, $sorted_counts),
+			mode: $this->mode($sorted_values, $sorted_counts),
 		);
 	}
 
@@ -68,14 +68,14 @@ final class Distribution
 	 * @param float[] $values sorted ascending
 	 * @param int[]   $counts parallel to $values
 	 */
-	private static function median(array $values, array $counts, int $total): ?float
+	private function median(array $values, array $counts, int $total): ?float
 	{
 		if ($total === 0) {
 			return null;
 		}
 
-		$lower = self::valueAt($values, $counts, intdiv($total + 1, 2));
-		$upper = self::valueAt($values, $counts, intdiv($total, 2) + 1);
+		$lower = $this->valueAt($values, $counts, intdiv($total + 1, 2));
+		$upper = $this->valueAt($values, $counts, intdiv($total, 2) + 1);
 
 		return ($lower + $upper) / 2;
 	}
@@ -86,7 +86,7 @@ final class Distribution
 	 * @param float[] $values
 	 * @param int[]   $counts
 	 */
-	private static function valueAt(array $values, array $counts, int $position): float
+	private function valueAt(array $values, array $counts, int $position): float
 	{
 		$seen = 0;
 		foreach ($values as $i => $value) {
@@ -105,7 +105,7 @@ final class Distribution
 	 * @param float[] $values sorted ascending
 	 * @param int[]   $counts parallel to $values
 	 */
-	private static function mode(array $values, array $counts): ?float
+	private function mode(array $values, array $counts): ?float
 	{
 		$best = null;
 		$best_count = 0;

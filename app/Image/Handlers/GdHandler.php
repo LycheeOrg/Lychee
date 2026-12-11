@@ -387,7 +387,7 @@ class GdHandler extends BaseImageHandler
 
 			$cloned_gd_image = imagecreatetruecolor($width, $height);
 			if ($this->has_alpha) {
-				self::keepAlpha($cloned_gd_image);
+				$this->keepAlpha($cloned_gd_image);
 			}
 			$this->fastImageCopyResampled($cloned_gd_image, $this->gd_image, 0, 0, 0, 0, $width, $height, $src_dim->width, $src_dim->height, keep_alpha: $this->has_alpha);
 
@@ -495,7 +495,7 @@ class GdHandler extends BaseImageHandler
 			if ($quality < 5 && (($dst_w * $quality) < $src_w || ($dst_h * $quality) < $src_h)) {
 				$temp = imagecreatetruecolor($dst_w * $quality + 1, $dst_h * $quality + 1);
 				if ($keep_alpha) {
-					self::keepAlpha($temp);
+					$this->keepAlpha($temp);
 				}
 				imagecopyresized($temp, $src_image, 0, 0, $src_x, $src_y, $dst_w * $quality + 1, $dst_h * $quality + 1, $src_w, $src_h);
 				imagecopyresampled($dst_image, $temp, $dst_x, $dst_y, 0, 0, $dst_w, $dst_h, $dst_w * $quality, $dst_h * $quality);
@@ -512,7 +512,7 @@ class GdHandler extends BaseImageHandler
 	 *
 	 * @throws ImageException
 	 */
-	private static function keepAlpha(\GdImage $image): void
+	private function keepAlpha(\GdImage $image): void
 	{
 		imagealphablending($image, false);
 		imagesavealpha($image, true);

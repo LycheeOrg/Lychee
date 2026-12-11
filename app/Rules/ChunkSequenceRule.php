@@ -72,14 +72,14 @@ final class ChunkSequenceRule implements DataAwareRule, ValidationRule
 			return; // we are going to fail elsewhere (FileUuidRule).
 		}
 
-		$lock = Cache::lock(self::lockKey($value), 30);
+		$lock = Cache::lock($this->lockKey($value), 30);
 		try {
 			$lock->block(60); // wait up to 60 seconds for the lock to be available
 		} catch (LockTimeoutException $e) {
 			throw new ConflictingPropertyException('Another request is already uploading this chunk.', $e);
 		}
 
-		$last_chunk_number = Cache::get(self::cacheKey($value), 0);
+		$last_chunk_number = Cache::get($this->cacheKey($value), 0);
 		if ($chunk_number !== $last_chunk_number + 1) {
 			$lock->release();
 			throw new ConflictingPropertyException('Chunk ' . $chunk_number . ' has already been received or is out of order.');
@@ -99,9 +99,9 @@ final class ChunkSequenceRule implements DataAwareRule, ValidationRule
 	public function completeAppend(string $uuid_name, int $chunk_number, bool $is_last_chunk): void
 	{
 		if ($is_last_chunk) {
-			Cache::forget(self::cacheKey($uuid_name));
+			Cache::forget($this->cacheKey($uuid_name));
 		} else {
-			Cache::put(self::cacheKey($uuid_name), $chunk_number, now()->addDay());
+			Cache::put($this->cacheKey($uuid_name), $chunk_number, now()->addDay());
 		}
 
 		$this->lock?->release();
@@ -120,12 +120,12 @@ final class ChunkSequenceRule implements DataAwareRule, ValidationRule
 		$this->lock = null;
 	}
 
-	private static function lockKey(string $uuid_name): string
+	private function lockKey(string $uuid_name): string
 	{
 		return 'photo-upload-lock:' . $uuid_name;
 	}
 
-	private static function cacheKey(string $uuid_name): string
+	private function cacheKey(string $uuid_name): string
 	{
 		return 'photo-upload-chunk:' . $uuid_name;
 	}

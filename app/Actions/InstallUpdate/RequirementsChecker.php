@@ -70,7 +70,7 @@ class RequirementsChecker
 	public function checkPHPVersion(?string $min_php_version = null): array
 	{
 		$min_version_php = $min_php_version ?? self::MIN_PHP_VERSION;
-		$current_php_version = self::getPhpVersionInfo();
+		$current_php_version = $this->getPhpVersionInfo();
 		$supported = version_compare($current_php_version['version'], $min_version_php) >= 0;
 
 		return [
@@ -86,7 +86,7 @@ class RequirementsChecker
 	 *
 	 * @return array{full:string,version:string}
 	 */
-	private static function getPhpVersionInfo(): array
+	private function getPhpVersionInfo(): array
 	{
 		$current_version_full = PHP_VERSION;
 		preg_match('#^\d+(\.\d+)*#', $current_version_full, $filtered);

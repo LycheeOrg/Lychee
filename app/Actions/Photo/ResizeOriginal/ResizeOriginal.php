@@ -108,11 +108,11 @@ class ResizeOriginal
 		try {
 			// Inside the guard: `getFile()` builds the disk, which may fail.
 			$old_file = $original->getFile();
-			if (self::isSymlink($old_file)) {
+			if ($this->isSymlink($old_file)) {
 				return ResizeOutcome::skipped(ResizeSkipReason::SYMLINK);
 			}
 
-			$source_copy = $old_file->isLocalFile() ? null : self::downloadToTemporaryFile($old_file);
+			$source_copy = $old_file->isLocalFile() ? null : $this->downloadToTemporaryFile($old_file);
 			$source = $source_copy ?? $old_file->toLocalFile();
 			if (ImageHeader::ofFile($source->getPath())->animated) {
 				return ResizeOutcome::skipped(ResizeSkipReason::ANIMATED);
@@ -126,36 +126,36 @@ class ResizeOriginal
 			$scaled->save($resized, false, true);
 			$this->copyMetadata($source, $resized, $dimension);
 
-			$new_file = self::createTargetFile($old_file->getExtension(), $original->storage_disk ?? StorageDiskType::LOCAL);
+			$new_file = $this->createTargetFile($old_file->getExtension(), $original->storage_disk ?? StorageDiskType::LOCAL);
 			$stat = $new_file->write($resized->read(), true) ?? throw new MediaFileOperationException('No statistics for the resized original');
 			$new_file->close();
 			$resized->close();
 
 			$old_watermarked = $original->short_path_watermarked;
-			if (!self::commit($photo, $original, $new_file, $dimension, $stat, $settings)) {
+			if (!$this->commit($photo, $original, $new_file, $dimension, $stat, $settings)) {
 				// A writer that bypassed the lock changed the rows: they stay its own.
-				self::deleteQuietly($new_file);
+				$this->deleteQuietly($new_file);
 
 				return ResizeOutcome::skipped(ResizeSkipReason::CHANGED);
 			}
 			// From here on the new file belongs to the row.
 			$new_file = null;
-			self::deleteQuietly($old_file);
+			$this->deleteQuietly($old_file);
 			$this->afterResize($photo, $original, $dimension, $old_watermarked);
 
 			return ResizeOutcome::resized($dimension);
 		} catch (\Throwable $e) {
 			if ($new_file !== null) {
-				self::deleteQuietly($new_file);
+				$this->deleteQuietly($new_file);
 			}
 
 			return ResizeOutcome::failed($e);
 		} finally {
 			if ($resized !== null) {
-				self::deleteQuietly($resized);
+				$this->deleteQuietly($resized);
 			}
 			if ($source_copy !== null) {
-				self::deleteQuietly($source_copy);
+				$this->deleteQuietly($source_copy);
 			}
 		}
 	}
@@ -166,10 +166,10 @@ class ResizeOriginal
 	 */
 	private function afterResize(Photo $photo, SizeVariant $original, ImageDimension $dimension, ?string $old_watermarked): void
 	{
-		self::attempt('prune the size variants', fn () => $this->pruneVariants($photo, $dimension));
-		self::attempt('remake the watermarked original', fn () => self::rewatermark($original, $old_watermarked));
+		$this->attempt('prune the size variants', fn () => $this->pruneVariants($photo, $dimension));
+		$this->attempt('remake the watermarked original', fn () => self::rewatermark($original, $old_watermarked));
 		// Album sizes (RecomputeAlbumSizeJob) and listing caches follow the new file (FR-126-07).
-		self::attempt('announce the photo change', fn () => PhotoSaved::dispatch([$photo->id]));
+		$this->attempt('announce the photo change', fn () => PhotoSaved::dispatch([$photo->id]));
 	}
 
 	/**
@@ -206,7 +206,7 @@ class ResizeOriginal
 		resolve(Watermarker::class)->do($original);
 	}
 
-	private static function attempt(string $step, \Closure $callback): void
+	private function attempt(string $step, \Closure $callback): void
 	{
 		try {
 			$callback();
@@ -219,7 +219,7 @@ class ResizeOriginal
 	 * Originals imported as symbolic links point to the user's own files,
 	 * which Lychee never rewrites (Q-126-03 A).
 	 */
-	private static function isSymlink(FlysystemFile $file): bool
+	private function isSymlink(FlysystemFile $file): bool
 	{
 		return $file->isLocalFile() && is_link($file->toLocalFile()->getPath());
 	}
@@ -227,7 +227,7 @@ class ResizeOriginal
 	/**
 	 * Remote originals (S3) are read from a local copy: exiftool needs a path.
 	 */
-	private static function downloadToTemporaryFile(FlysystemFile $file): TemporaryLocalFile
+	private function downloadToTemporaryFile(FlysystemFile $file): TemporaryLocalFile
 	{
 		$copy = new TemporaryLocalFile($file->getExtension());
 		$copy->write($file->read());
@@ -265,7 +265,7 @@ class ResizeOriginal
 	 * A file with a fresh random path: the naming strategy would otherwise
 	 * reuse the path of the current original.
 	 */
-	private static function createTargetFile(string $extension, StorageDiskType $disk): FlysystemFile
+	private function createTargetFile(string $extension, StorageDiskType $disk): FlysystemFile
 	{
 		$naming_strategy = resolve(AbstractSizeVariantNamingStrategy::class);
 		$naming_strategy->setPhoto(null);
@@ -277,7 +277,7 @@ class ResizeOriginal
 	/**
 	 * @return bool false, with nothing written, when the rows are no longer those the action read
 	 */
-	private static function commit(Photo $photo, SizeVariant $original, FlysystemFile $new_file, ImageDimension $dimension, StreamStat $stat, ResizeSettings $settings): bool
+	private function commit(Photo $photo, SizeVariant $original, FlysystemFile $new_file, ImageDimension $dimension, StreamStat $stat, ResizeSettings $settings): bool
 	{
 		return DB::transaction(function () use ($photo, $original, $new_file, $dimension, $stat, $settings): bool {
 			if (!self::isUnchanged($photo, $original)) {
@@ -322,7 +322,7 @@ class ResizeOriginal
 			$checksum === $photo->checksum;
 	}
 
-	private static function deleteQuietly(FlysystemFile|NativeLocalFile $file): void
+	private function deleteQuietly(FlysystemFile|NativeLocalFile $file): void
 	{
 		try {
 			$file->delete();

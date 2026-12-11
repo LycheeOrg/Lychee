@@ -94,8 +94,8 @@ final class TimeAccumulator
 		$summary = StreakCalculator::summarise(array_keys($this->day_counts));
 
 		return new TimeSpanData(
-			first: self::capturePoint($this->first, $this->first_moment),
-			last: self::capturePoint($this->last, $this->last_moment),
+			first: $this->capturePoint($this->first, $this->first_moment),
+			last: $this->capturePoint($this->last, $this->last_moment),
 			busiest_day: $this->busiestDay(),
 			days_with_photos: $summary->days_with_photos,
 			calendar_days: $summary->calendar_days,
@@ -156,7 +156,7 @@ final class TimeAccumulator
 		return $best;
 	}
 
-	private static function capturePoint(?PhotoRow $row, ?LocalMoment $moment): ?CapturePointData
+	private function capturePoint(?PhotoRow $row, ?LocalMoment $moment): ?CapturePointData
 	{
 		if ($row === null || $moment === null) {
 			return null;

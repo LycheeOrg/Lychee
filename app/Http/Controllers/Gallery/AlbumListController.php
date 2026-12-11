@@ -166,7 +166,7 @@ class AlbumListController extends Controller
 			$lft[] = (int) $row->_lft;
 			$rgt[] = (int) $row->_rgt;
 			$cover_ids[] = self::resolveCoverId($row, $user, $unlocked_album_ids);
-			$can_edits[] = self::canEdit($row, $user);
+			$can_edits[] = $this->canEdit($row, $user);
 		}
 
 		return new AlbumListResource(
@@ -184,7 +184,7 @@ class AlbumListController extends Controller
 	 * Same rule as {@see AlbumPolicy::canEdit()} for a regular album, from the
 	 * row's `owner_id` and the `edit_grant` sub-query.
 	 */
-	private static function canEdit(object $row, ?User $user): bool
+	private function canEdit(object $row, ?User $user): bool
 	{
 		if ($user === null) {
 			return false;

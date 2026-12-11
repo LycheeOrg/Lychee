@@ -93,7 +93,7 @@ final class PhotosToBeDeletedDTO
 			$this->deleteRowsOfChunk($chunk);
 		}
 
-		return self::jobsFor($paths, array_values(array_unique($person_ids)), $face_ids);
+		return $this->jobsFor($paths, array_values(array_unique($person_ids)), $face_ids);
 	}
 
 	/**
@@ -200,7 +200,7 @@ final class PhotosToBeDeletedDTO
 	 *
 	 * @return (FileDeleterJob|RecomputePersonStatsJob|DeleteFaceEmbeddingsJob)[]
 	 */
-	private static function jobsFor(array $paths, array $person_ids, array $face_ids): array
+	private function jobsFor(array $paths, array $person_ids, array $face_ids): array
 	{
 		$jobs = [];
 		foreach (StorageDiskType::cases() as $disk) {

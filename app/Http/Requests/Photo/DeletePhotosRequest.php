@@ -67,7 +67,7 @@ class DeletePhotosRequest extends BaseApiRequest implements HasPhotoIds, HasFrom
 
 		$outside = $this->photosOutside($this->photo_ids, $this->from_id);
 		if ($outside !== []) {
-			throw ValidationException::withMessages([RequestAttribute::PHOTO_IDS_ATTRIBUTE => [self::outsideMessage($outside)]]);
+			throw ValidationException::withMessages([RequestAttribute::PHOTO_IDS_ATTRIBUTE => [$this->outsideMessage($outside)]]);
 		}
 	}
 
@@ -98,7 +98,7 @@ class DeletePhotosRequest extends BaseApiRequest implements HasPhotoIds, HasFrom
 	/**
 	 * @param string[] $outside
 	 */
-	private static function outsideMessage(array $outside): string
+	private function outsideMessage(array $outside): string
 	{
 		$shown = array_slice($outside, 0, 10);
 		$more = count($outside) - count($shown);

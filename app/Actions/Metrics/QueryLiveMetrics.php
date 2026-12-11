@@ -85,14 +85,14 @@ class QueryLiveMetrics
 				->where('live_metrics.action', '!=', MetricsAction::VISIT->value)
 				->orWhereNull('live_metrics.photo_id'))
 			->groupBy(['live_metrics.action', 'live_metrics.album_id', 'live_metrics.photo_id'])
-			->groupByRaw(self::minuteExpression('live_metrics.created_at'));
+			->groupByRaw($this->minuteExpression('live_metrics.created_at'));
 	}
 
 	/**
 	 * Truncates a datetime column to the minute, per driver
 	 * (same pattern as {@see \App\Actions\Photo\StructOfArrays\QueryPhotoBuckets}).
 	 */
-	private static function minuteExpression(string $column): string
+	private function minuteExpression(string $column): string
 	{
 		return match (DB::getDriverName()) {
 			'sqlite' => "strftime('%Y-%m-%d %H:%M', " . $column . ')',

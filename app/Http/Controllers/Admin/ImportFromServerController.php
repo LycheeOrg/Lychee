@@ -34,7 +34,7 @@ class ImportFromServerController extends Controller
 	public function options(ImportFromServerOptionsRequest $request): ImportFromServerOptionsResource
 	{
 		$import_root = $request->importRoot();
-		if (!self::isAvailable($import_root)) {
+		if (!$this->isAvailable($import_root)) {
 			Log::warning('import root unavailable', ['user_id' => Auth::id(), 'server_path' => $import_root]);
 			throw new InvalidOptionsException('Import directory is not available');
 		}
@@ -45,7 +45,7 @@ class ImportFromServerController extends Controller
 	/**
 	 * Full access (`null`) is always available; a restricted root must be a readable directory.
 	 */
-	private static function isAvailable(?string $import_root): bool
+	private function isAvailable(?string $import_root): bool
 	{
 		return $import_root === null || (is_dir($import_root) && is_readable($import_root));
 	}
@@ -66,7 +66,7 @@ class ImportFromServerController extends Controller
 
 		$import_root = $request->importRoot();
 		$dirs = [];
-		if (!self::isTop($request->directory, $import_root)) {
+		if (!$this->isTop($request->directory, $import_root)) {
 			$dirs[] = '..';
 		}
 		try {
@@ -88,7 +88,7 @@ class ImportFromServerController extends Controller
 	/**
 	 * Whether $directory is the top of what the user may browse (no `..` entry).
 	 */
-	private static function isTop(string $directory, ?string $import_root): bool
+	private function isTop(string $directory, ?string $import_root): bool
 	{
 		return $directory === '/' || ($import_root !== null && ImportPathGuard::resolve($directory) === $import_root);
 	}

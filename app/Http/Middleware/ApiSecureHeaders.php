@@ -34,9 +34,9 @@ class ApiSecureHeaders
 	{
 		$response = $next($request);
 
-		if (!self::isHtmlPage($response)) {
+		if (!$this->isHtmlPage($response)) {
 			config([
-				'secure-headers.csp' => self::minimalCsp(),
+				'secure-headers.csp' => $this->minimalCsp(),
 				'secure-headers.permissions-policy.enable' => false,
 			]);
 		}
@@ -51,7 +51,7 @@ class ApiSecureHeaders
 	 * A controller returning nothing yields an empty text/html response,
 	 * which {@see FixStatusCode} only turns into a 204 later on: no page.
 	 */
-	private static function isHtmlPage(mixed $response): bool
+	private function isHtmlPage(mixed $response): bool
 	{
 		return $response instanceof Response &&
 			!in_array($response->getContent(), ['', false], true) &&
@@ -61,7 +61,7 @@ class ApiSecureHeaders
 	/**
 	 * @return array<string,mixed>
 	 */
-	private static function minimalCsp(): array
+	private function minimalCsp(): array
 	{
 		return [
 			'enable' => config('secure-headers.csp.enable', true),

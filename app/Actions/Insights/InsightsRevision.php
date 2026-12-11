@@ -23,12 +23,12 @@ class InsightsRevision
 	public function of(InsightsScope $scope): string
 	{
 		return implode('|', [
-			self::fingerprint(InsightsScopeQuery::photos(DB::table('photos'), $scope), 'photos'),
-			self::fingerprint(InsightsScopeQuery::albums(DB::table('albums')->join('base_albums', 'base_albums.id', '=', 'albums.id'), $scope), 'base_albums'),
+			$this->fingerprint(InsightsScopeQuery::photos(DB::table('photos'), $scope), 'photos'),
+			$this->fingerprint(InsightsScopeQuery::albums(DB::table('albums')->join('base_albums', 'base_albums.id', '=', 'albums.id'), $scope), 'base_albums'),
 		]);
 	}
 
-	private static function fingerprint(Builder $query, string $table): string
+	private function fingerprint(Builder $query, string $table): string
 	{
 		$row = $query->selectRaw('COUNT(*) AS total, MAX(' . $table . '.updated_at) AS latest')->first();
 

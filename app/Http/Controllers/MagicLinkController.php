@@ -111,7 +111,7 @@ class MagicLinkController extends Controller
 	{
 		$album = $album_id === null ? [] : ['albumId' => $album_id];
 
-		return self::publicRoot() . route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $token], false);
+		return $this->publicRoot() . route('gallery', $album + [LoginWithMagicLink::QUERY_PARAMETER => $token], false);
 	}
 
 	/**
@@ -119,7 +119,7 @@ class MagicLinkController extends Controller
 	 * the request's base path), on https when `APP_FORCE_HTTPS` is set:
 	 * `URL::forceScheme()` does not reach a literal `app.url`.
 	 */
-	private static function publicRoot(): string
+	private function publicRoot(): string
 	{
 		$root = rtrim((string) config('app.url'), '/') . config('app.dir_url');
 		$forced_https = config('features.force_https') === true;

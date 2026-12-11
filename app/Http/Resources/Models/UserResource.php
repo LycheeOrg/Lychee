@@ -37,10 +37,10 @@ class UserResource extends Data
 		$this->is_ldap = $user->is_ldap ?? false;
 		$this->may_administrate = $user->may_administrate ?? false;
 		$this->shared_albums_visibility = $user->shared_albums_visibility ?? UserSharedAlbumsVisibility::DEFAULT;
-		$this->mcp_url = self::mcpUrl($user);
+		$this->mcp_url = $this->mcpUrl($user);
 	}
 
-	private static function mcpUrl(?User $user): ?string
+	private function mcpUrl(?User $user): ?string
 	{
 		if ($user === null || config('features.mcp') !== true || config('features.v8') !== true) {
 			return null;

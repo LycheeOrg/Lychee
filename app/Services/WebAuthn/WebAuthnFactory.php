@@ -109,7 +109,7 @@ final class WebAuthnFactory
 	public function algorithms(): array
 	{
 		$algorithms = [Algorithms::COSE_ALGORITHM_ES256, Algorithms::COSE_ALGORITHM_RS256];
-		if (self::supportsEdDsa()) {
+		if ($this->supportsEdDsa()) {
 			$algorithms[] = Algorithms::COSE_ALGORITHM_EDDSA;
 		}
 
@@ -209,7 +209,7 @@ final class WebAuthnFactory
 	private function algorithmManager(): Manager
 	{
 		$manager = Manager::create()->add(ES256::create(), RS256::create());
-		if (self::supportsEdDsa()) {
+		if ($this->supportsEdDsa()) {
 			$manager->add(new EdDSA());
 		}
 
@@ -226,7 +226,7 @@ final class WebAuthnFactory
 		return $factory;
 	}
 
-	private static function supportsEdDsa(): bool
+	private function supportsEdDsa(): bool
 	{
 		return extension_loaded('sodium');
 	}

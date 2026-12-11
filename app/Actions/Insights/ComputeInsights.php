@@ -99,7 +99,7 @@ class ComputeInsights
 			devices: $devices->toDevices(),
 			exposure: $exposure->toExposure(),
 			formats: $formats->toFormats(),
-			timeline: self::timeline($timeline->events(), $time_span, $time->dayCounts()),
+			timeline: $this->timeline($timeline->events(), $time_span, $time->dayCounts()),
 		);
 	}
 
@@ -112,7 +112,7 @@ class ComputeInsights
 	 *
 	 * @return TimelineEventData[]
 	 */
-	private static function timeline(array $events, TimeSpanData $time_span, array $day_counts): array
+	private function timeline(array $events, TimeSpanData $time_span, array $day_counts): array
 	{
 		if ($time_span->first !== null && $time_span->last !== null) {
 			$events[] = TimelineEventData::of(TimelineEventKind::FIRST_CAPTURE, substr($time_span->first->taken_at, 0, 10), photo_id: $time_span->first->photo_id);

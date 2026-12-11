@@ -98,21 +98,21 @@ final class DeviceNormaliser
 
 	public function normalise(?string $make, ?string $model): Device
 	{
-		return $this->memo[$make . "\0" . $model] ??= self::resolve(self::clean($make), self::clean($model));
+		return $this->memo[$make . "\0" . $model] ??= $this->resolve($this->clean($make), $this->clean($model));
 	}
 
-	private static function resolve(?string $make, ?string $model): Device
+	private function resolve(?string $make, ?string $model): Device
 	{
-		$manufacturer = $make === null ? null : (self::MANUFACTURERS[self::key($make)] ?? $make);
+		$manufacturer = $make === null ? null : (self::MANUFACTURERS[$this->key($make)] ?? $make);
 
 		return new Device(
 			manufacturer: $manufacturer,
-			name: self::name($manufacturer, $model),
-			category: self::category($manufacturer, $model),
+			name: $this->name($manufacturer, $model),
+			category: $this->category($manufacturer, $model),
 		);
 	}
 
-	private static function clean(?string $value): ?string
+	private function clean(?string $value): ?string
 	{
 		$trimmed = trim($value ?? '');
 
@@ -122,7 +122,7 @@ final class DeviceNormaliser
 	/**
 	 * "NIKON CORPORATION" → "nikon", "OM Digital Solutions" → "om".
 	 */
-	private static function key(string $make): string
+	private function key(string $make): string
 	{
 		$words = explode(' ', trim(preg_replace('/[\s.,]+/', ' ', strtolower($make))));
 		while (count($words) > 1 && in_array($words[count($words) - 1], self::COMPANY_SUFFIXES, true)) {
@@ -135,7 +135,7 @@ final class DeviceNormaliser
 	/**
 	 * Model prefixed with the manufacturer, without repeating it.
 	 */
-	private static function name(?string $manufacturer, ?string $model): ?string
+	private function name(?string $manufacturer, ?string $model): ?string
 	{
 		if ($model === null || $manufacturer === null) {
 			return $model ?? $manufacturer;
@@ -148,7 +148,7 @@ final class DeviceNormaliser
 		return $manufacturer . ' ' . $model;
 	}
 
-	private static function category(?string $manufacturer, ?string $model): DeviceCategory
+	private function category(?string $manufacturer, ?string $model): DeviceCategory
 	{
 		if ($model !== null && preg_match(self::PHONE_MODEL_PATTERN, $model) === 1) {
 			return DeviceCategory::MOBILE;

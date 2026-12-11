@@ -37,7 +37,7 @@ class PeopleListController extends Controller
 			->orderBy('persons.name')
 			->orderBy('persons.id')
 			->select(['persons.id', 'persons.name', 'persons.face_count', 'faces.crop_token'])
-			->selectSub(self::bestCropToken(), 'best_crop_token')
+			->selectSub($this->bestCropToken(), 'best_crop_token')
 			->toBase()
 			->get();
 
@@ -59,7 +59,7 @@ class PeopleListController extends Controller
 	 * Crop of the person's highest-confidence non-dismissed face, used when no
 	 * representative face is pinned (same fallback as `PersonResource`).
 	 */
-	private static function bestCropToken(): Builder
+	private function bestCropToken(): Builder
 	{
 		return DB::table('faces as best')
 			->select('best.crop_token')

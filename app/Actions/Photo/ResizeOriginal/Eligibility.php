@@ -42,8 +42,8 @@ class Eligibility
 			$photo->is_360 === true => ResizeSkipReason::PANORAMA_360,
 			!in_array($photo->mime_type, $this->formats->mimeTypes(), true) => ResizeSkipReason::UNSUPPORTED_FORMAT,
 			$photo->size_variants->getOriginal() === null => ResizeSkipReason::NO_ORIGINAL,
-			self::isSold($photo->size_variants->getOriginal()) => ResizeSkipReason::SOLD,
-			self::isOfferedInShop($photo) => ResizeSkipReason::PURCHASABLE,
+			$this->isSold($photo->size_variants->getOriginal()) => ResizeSkipReason::SOLD,
+			$this->isOfferedInShop($photo) => ResizeSkipReason::PURCHASABLE,
 			default => null,
 		};
 	}
@@ -52,7 +52,7 @@ class Eligibility
 	 * An order item references the original: resizing it would change what
 	 * its buyer downloads (Q-126-13 A, same rule as the delete of Feature 112).
 	 */
-	private static function isSold(SizeVariant $original): bool
+	private function isSold(SizeVariant $original): bool
 	{
 		return DB::table('order_items')->where('size_variant_id', '=', $original->id)->exists();
 	}
@@ -61,7 +61,7 @@ class Eligibility
 	 * The shop offers the photo: an original that can be bought is never
 	 * resized, so no sale can be linked while it is (Q-126-15 A).
 	 */
-	private static function isOfferedInShop(Photo $photo): bool
+	private function isOfferedInShop(Photo $photo): bool
 	{
 		return DB::table('photos')
 			->where('photos.id', '=', $photo->id)

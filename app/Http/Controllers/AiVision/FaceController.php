@@ -69,7 +69,7 @@ class FaceController extends Controller
 	{
 		$face = $request->face;
 		$old_person_id = $face->person_id;
-		$face->is_dismissed = self::nextDismissedState($face->is_dismissed, $request->target_dismissed);
+		$face->is_dismissed = $this->nextDismissedState($face->is_dismissed, $request->target_dismissed);
 		if ($face->is_dismissed) {
 			$face->person_id = null;
 		}
@@ -88,7 +88,7 @@ class FaceController extends Controller
 	/**
 	 * Explicit target when given (idempotent set), otherwise toggle.
 	 */
-	private static function nextDismissedState(bool $current, ?bool $target): bool
+	private function nextDismissedState(bool $current, ?bool $target): bool
 	{
 		return $target ?? !$current;
 	}

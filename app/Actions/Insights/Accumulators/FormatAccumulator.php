@@ -68,9 +68,9 @@ final class FormatAccumulator
 	public function toFormats(): FormatsData
 	{
 		return new FormatsData(
-			all: self::orientationData($this->orientations[self::ALL]),
-			photos: self::orientationData($this->orientations[self::PHOTOS]),
-			videos: self::orientationData($this->orientations[self::VIDEOS]),
+			all: $this->orientationData($this->orientations[self::ALL]),
+			photos: $this->orientationData($this->orientations[self::PHOTOS]),
+			videos: $this->orientationData($this->orientations[self::VIDEOS]),
 			aspect_ratios: array_map(fn (AspectRatioGroup $g): AspectRatioData => new AspectRatioData($g, $this->groups[$g->value]), AspectRatioGroup::cases()),
 			dimensions: $this->dimensionsData(),
 		);
@@ -79,7 +79,7 @@ final class FormatAccumulator
 	/**
 	 * @param array<string,int> $counts
 	 */
-	private static function orientationData(array $counts): OrientationCountData
+	private function orientationData(array $counts): OrientationCountData
 	{
 		return new OrientationCountData(
 			portrait: $counts[ImageOrientation::PORTRAIT->value],

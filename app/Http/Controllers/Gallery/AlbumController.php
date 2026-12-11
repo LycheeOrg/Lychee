@@ -165,7 +165,7 @@ class AlbumController extends Controller
 		// rewrites nothing, but the children listing (ordering, ids) is
 		// stale: AlbumSaved below covers $album's own tag and its parent's
 		// children listing, not $album's own children listing.
-		$child_column_changed = self::effectiveColumnChanged($album, 'album_sorting_col', 'album_sorting_order');
+		$child_column_changed = $this->effectiveColumnChanged($album, 'album_sorting_col', 'album_sorting_order');
 		RecomputeChildAlbumBucketsJob::dispatchIf($child_column_changed, $album->id);
 		AlbumChildrenChanged::dispatchIf($album->wasChanged(['album_sorting_col', 'album_sorting_order', 'album_timeline']), [$album->id]);
 
@@ -174,7 +174,7 @@ class AlbumController extends Controller
 		// tracking is the one that matters. The job dispatches its own
 		// cache eviction once its write landed; an order or granularity
 		// change only evicts the album's cached photo listing.
-		$photo_column_changed = self::effectiveColumnChanged($album->base_class, 'sorting_col', 'sorting_order');
+		$photo_column_changed = $this->effectiveColumnChanged($album->base_class, 'sorting_col', 'sorting_order');
 		RecomputeAlbumPhotoBucketsJob::dispatchIf($photo_column_changed, $album->id);
 		AlbumPhotoSortingChanged::dispatchIf(!$photo_column_changed && $album->base_class->wasChanged(['sorting_order', 'photo_timeline']), [$album->id]);
 
@@ -493,7 +493,7 @@ class AlbumController extends Controller
 	 * itself, or the order switching between set and unset (an album's
 	 * sorting only applies when both are set).
 	 */
-	private static function effectiveColumnChanged(Model $model, string $column, string $order): bool
+	private function effectiveColumnChanged(Model $model, string $column, string $order): bool
 	{
 		if ($model->wasChanged($column)) {
 			return true;

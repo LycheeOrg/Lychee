@@ -86,8 +86,8 @@ class MapViewport
 		// single-longitude one.
 		$is_crossing_antimeridian = $this->west > $this->east;
 
-		$snapped_east = self::snapUp($this->east, $cell);
-		$snapped_west = self::snapDown($this->west, $cell);
+		$snapped_east = $this->snapUp($this->east, $cell);
+		$snapped_west = $this->snapDown($this->west, $cell);
 
 		if ($is_crossing_antimeridian && $snapped_west <= $snapped_east) {
 			// The crossing marker didn't survive snapping: the true snapped
@@ -98,20 +98,20 @@ class MapViewport
 		}
 
 		return new self(
-			north: self::snapUp($this->north, $cell),
-			south: self::snapDown($this->south, $cell),
+			north: $this->snapUp($this->north, $cell),
+			south: $this->snapDown($this->south, $cell),
 			east: $snapped_east,
 			west: $snapped_west,
 			zoom: $this->zoom,
 		);
 	}
 
-	private static function snapUp(float $value, float $cell): float
+	private function snapUp(float $value, float $cell): float
 	{
 		return ceil(round($value / $cell, 9)) * $cell;
 	}
 
-	private static function snapDown(float $value, float $cell): float
+	private function snapDown(float $value, float $cell): float
 	{
 		return floor(round($value / $cell, 9)) * $cell;
 	}

@@ -81,7 +81,7 @@ class GetPhotoImageTool extends BaseTool
 		$data = stream_get_contents($file->read());
 		$file->close();
 
-		return Response::image($data, self::mimeType($file->getExtension()));
+		return Response::image($data, $this->mimeType($file->getExtension()));
 	}
 
 	/**
@@ -130,7 +130,7 @@ class GetPhotoImageTool extends BaseTool
 		return array_map(fn (SizeVariantType $type): string => $type->name(), self::LADDER);
 	}
 
-	private static function mimeType(string $extension): string
+	private function mimeType(string $extension): string
 	{
 		return MimeTypes::getDefault()->getMimeTypes(ltrim($extension, '.'))[0] ?? 'application/octet-stream';
 	}

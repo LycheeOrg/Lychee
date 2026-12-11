@@ -42,18 +42,18 @@ final class DeviceAccumulator
 	{
 		$lens = trim($row->lens ?? '');
 
-		self::count($this->devices, $device->name, $device->category, $row);
-		self::count($this->manufacturers, $device->manufacturer, $device->category, $row);
-		self::count($this->lenses, $lens === '' ? null : $lens, $device->category, $row);
+		$this->count($this->devices, $device->name, $device->category, $row);
+		$this->count($this->manufacturers, $device->manufacturer, $device->category, $row);
+		$this->count($this->lenses, $lens === '' ? null : $lens, $device->category, $row);
 		$this->addFocal($row, $device);
 	}
 
 	public function toDevices(): DevicesData
 	{
 		return new DevicesData(
-			devices: self::entries($this->devices),
-			manufacturers: self::entries($this->manufacturers),
-			lenses: self::entries($this->lenses),
+			devices: $this->entries($this->devices),
+			manufacturers: $this->entries($this->manufacturers),
+			lenses: $this->entries($this->lenses),
 			focal_lengths: $this->focalLengths(),
 		);
 	}
@@ -65,7 +65,7 @@ final class DeviceAccumulator
 			return;
 		}
 
-		$key = self::key($device->name, $device->category);
+		$key = $this->key($device->name, $device->category);
 		$this->focal_lengths[$key] ??= new DeviceFocalTally($device->name, $device->category);
 		$this->focal_lengths[$key]->add($focal);
 	}
@@ -86,9 +86,9 @@ final class DeviceAccumulator
 	/**
 	 * @param array<string,DeviceEntryTally> $entries
 	 */
-	private static function count(array &$entries, ?string $name, DeviceCategory $category, PhotoRow $row): void
+	private function count(array &$entries, ?string $name, DeviceCategory $category, PhotoRow $row): void
 	{
-		$key = self::key($name, $category);
+		$key = $this->key($name, $category);
 		$entries[$key] ??= new DeviceEntryTally($name, $category);
 		$entries[$key]->add($row);
 	}
@@ -100,7 +100,7 @@ final class DeviceAccumulator
 	 *
 	 * @return DeviceEntryData[]
 	 */
-	private static function entries(array $entries): array
+	private function entries(array $entries): array
 	{
 		$list = array_map(fn (DeviceEntryTally $tally): DeviceEntryData => $tally->toData(), array_values($entries));
 		usort($list, fn (DeviceEntryData $a, DeviceEntryData $b): int => [$b->all, $a->name === null, $a->name ?? ''] <=> [$a->all, $b->name === null, $b->name ?? '']);
@@ -108,7 +108,7 @@ final class DeviceAccumulator
 		return $list;
 	}
 
-	private static function key(?string $name, DeviceCategory $category): string
+	private function key(?string $name, DeviceCategory $category): string
 	{
 		return ($name ?? '') . "\0" . $category->value;
 	}

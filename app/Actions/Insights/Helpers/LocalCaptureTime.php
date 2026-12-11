@@ -43,7 +43,7 @@ final class LocalCaptureTime
 	{
 		// Parsed once by Safe, shifted and read on the native object: Safe's
 		// own setTimezone() parses the value twice more (Feature 108, NFR-108-03).
-		$local = self::shift(new DateTimeImmutable($utc_datetime, $this->utc)->getInnerDateTime(), $this->zone($timezone));
+		$local = $this->shift(new DateTimeImmutable($utc_datetime, $this->utc)->getInnerDateTime(), $this->zone($timezone));
 		[$date, $year, $month, $iso_weekday, $hour, $time] = explode('|', $local->format('Y-m-d|Y|n|N|G|H:i'));
 		$weekday = intval($iso_weekday) - 1;
 
@@ -51,7 +51,7 @@ final class LocalCaptureTime
 			date: $date,
 			year: intval($year),
 			month: intval($month),
-			week_start: self::weekStart($local, $weekday),
+			week_start: $this->weekStart($local, $weekday),
 			weekday: $weekday,
 			hour: intval($hour),
 			time: $time,
@@ -65,7 +65,7 @@ final class LocalCaptureTime
 	 * allow for 14 hours at most, so a wider shift would count the photo in
 	 * a period whose window does not hold it.
 	 */
-	private static function shift(\DateTimeImmutable $utc, \DateTimeZone $zone): \DateTimeImmutable
+	private function shift(\DateTimeImmutable $utc, \DateTimeZone $zone): \DateTimeImmutable
 	{
 		$local = $utc->setTimezone($zone);
 
@@ -76,7 +76,7 @@ final class LocalCaptureTime
 	 * Monday of the local week, counted in whole local days since 1970-01-01
 	 * (floored, so a day before 1970 is not rounded towards the next one).
 	 */
-	private static function weekStart(\DateTimeImmutable $local, int $weekday): string
+	private function weekStart(\DateTimeImmutable $local, int $weekday): string
 	{
 		$day = intval(floor(($local->getTimestamp() + $local->getOffset()) / self::SECONDS_PER_DAY));
 

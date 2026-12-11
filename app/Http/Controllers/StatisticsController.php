@@ -58,7 +58,7 @@ class StatisticsController extends Controller
 			album_id: $album_id,
 			owner_id: $owner_id);
 
-		return self::albums($space_data, $count_data);
+		return $this->albums($space_data, $count_data);
 	}
 
 	/**
@@ -79,7 +79,7 @@ class StatisticsController extends Controller
 			album_id: $album_id,
 			owner_id: $owner_id);
 
-		return self::albums($space_data, $count_data);
+		return $this->albums($space_data, $count_data);
 	}
 
 	/**
@@ -91,7 +91,7 @@ class StatisticsController extends Controller
 	 *
 	 * @return Collection<int,Album>
 	 */
-	private static function albums(Collection $space_data, Collection $count_data): Collection
+	private function albums(Collection $space_data, Collection $count_data): Collection
 	{
 		$sizes = $space_data->keyBy(fn (AlbumSpace $space): string => $space->id);
 

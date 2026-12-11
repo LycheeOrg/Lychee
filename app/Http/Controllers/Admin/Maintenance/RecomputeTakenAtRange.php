@@ -97,7 +97,7 @@ class RecomputeTakenAtRange extends Controller
 
 		$album_ids = [];
 		foreach ($rows as $row) {
-			if (self::isStale($row)) {
+			if ($this->isStale($row)) {
 				$album_ids[] = $row->id;
 			}
 		}
@@ -105,13 +105,13 @@ class RecomputeTakenAtRange extends Controller
 		return $album_ids;
 	}
 
-	private static function isStale(object $row): bool
+	private function isStale(object $row): bool
 	{
-		return self::toSecond($row->min_taken_at) !== self::toSecond($row->photos_min_taken_at) ||
-			self::toSecond($row->max_taken_at) !== self::toSecond($row->photos_max_taken_at);
+		return $this->toSecond($row->min_taken_at) !== $this->toSecond($row->photos_min_taken_at) ||
+			$this->toSecond($row->max_taken_at) !== $this->toSecond($row->photos_max_taken_at);
 	}
 
-	private static function toSecond(?string $datetime): ?string
+	private function toSecond(?string $datetime): ?string
 	{
 		return $datetime === null ? null : substr($datetime, 0, 19);
 	}

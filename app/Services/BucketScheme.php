@@ -151,7 +151,7 @@ final class BucketScheme
 	{
 		return match ($this->kind) {
 			self::DATE, self::PREFIX => $this->storedIdSql($this->sourceColumn()),
-			self::CREATED => self::createdIdSql($this->sourceColumn(), $this->length ?? 13),
+			self::CREATED => $this->createdIdSql($this->sourceColumn(), $this->length ?? 13),
 			self::RATING => 'ROUND(' . $this->sourceColumn() . ')',
 			self::FLAG, self::VALUE => $this->sourceColumn(),
 			// @codeCoverageIgnoreStart
@@ -215,7 +215,7 @@ final class BucketScheme
 	public function orderRows($query, string $id_sql, OrderSortingType $order): void
 	{
 		$query->orderByRaw('(' . $id_sql . ' IS NULL) ASC')
-			->orderByRaw($id_sql . ' ' . self::direction($order));
+			->orderByRaw($id_sql . ' ' . $this->direction($order));
 	}
 
 	/**
@@ -271,7 +271,7 @@ final class BucketScheme
 	 */
 	public function labels(array $bucket_ids): array
 	{
-		$hour_format = self::spansSeveralDays($bucket_ids) ? ($this->date_formats[4] ?? null) : null;
+		$hour_format = $this->spansSeveralDays($bucket_ids) ? ($this->date_formats[4] ?? null) : null;
 
 		return array_map(fn (string $bucket_id): string => $this->label($bucket_id, $hour_format), $bucket_ids);
 	}
@@ -283,11 +283,11 @@ final class BucketScheme
 	 *
 	 * @param string[] $bucket_ids
 	 */
-	private static function spansSeveralDays(array $bucket_ids): bool
+	private function spansSeveralDays(array $bucket_ids): bool
 	{
 		$days = [];
 		foreach ($bucket_ids as $bucket_id) {
-			if (self::isDateId($bucket_id) && substr_count($bucket_id, '-') === 3) {
+			if ($this->isDateId($bucket_id) && substr_count($bucket_id, '-') === 3) {
 				$days[substr($bucket_id, 0, 10)] = true;
 			}
 		}
@@ -304,7 +304,7 @@ final class BucketScheme
 	 */
 	public function label(string $bucket_id, ?string $hour_format = null): string
 	{
-		if (($this->kind !== self::DATE && $this->kind !== self::CREATED) || !self::isDateId($bucket_id)) {
+		if (($this->kind !== self::DATE && $this->kind !== self::CREATED) || !$this->isDateId($bucket_id)) {
 			return $bucket_id;
 		}
 
@@ -362,14 +362,14 @@ final class BucketScheme
 		}
 
 		match ($this->kind) {
-			self::CREATED => $query->where($column, '>=', self::startDateTime($bucket_id))->where($column, '<', self::startDateTime(self::nextDateId($bucket_id))),
+			self::CREATED => $query->where($column, '>=', $this->startDateTime($bucket_id))->where($column, '<', $this->startDateTime(self::nextDateId($bucket_id))),
 			self::FLAG => $query->where($column, '=', $bucket_id === '1'),
 			self::RATING => $query->where($column, '>=', (int) $bucket_id - 0.5)->where($column, '<', (int) $bucket_id + 0.5),
 			default => $this->whereStoredId($query, $column, $bucket_id),
 		};
 	}
 
-	private static function isDateId(string $bucket_id): bool
+	private function isDateId(string $bucket_id): bool
 	{
 		return preg_match(self::DATE_ID_PATTERN, $bucket_id) === 1;
 	}
@@ -390,7 +390,7 @@ final class BucketScheme
 	/**
 	 * First instant of a date id as a stored datetime (`Y-m-d H:i:s`).
 	 */
-	private static function startDateTime(string $bucket_id): string
+	private function startDateTime(string $bucket_id): string
 	{
 		[$year, $month, $day, $hour] = self::dateParts($bucket_id);
 
@@ -401,7 +401,7 @@ final class BucketScheme
 	 * Driver-specific formatting of a raw datetime column to the first
 	 * `$length` characters of a `Y-m-d-H` key.
 	 */
-	private static function createdIdSql(string $column, int $length): string
+	private function createdIdSql(string $column, int $length): string
 	{
 		$driver = DB::getDriverName();
 		$formats = match ($driver) {
@@ -455,7 +455,7 @@ final class BucketScheme
 		return min(max(1, $config->getValueAsInt($length_key)), self::MAX_PREFIX_LENGTH);
 	}
 
-	private static function direction(OrderSortingType $order): string
+	private function direction(OrderSortingType $order): string
 	{
 		return $order === OrderSortingType::DESC ? 'desc' : 'asc';
 	}

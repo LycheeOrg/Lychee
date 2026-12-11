@@ -66,8 +66,8 @@ final class OverviewAccumulator
 		return new StorageData(
 			total_size: $this->total_size,
 			size_unknown: $this->size_unknown,
-			average_photo_size: self::average($this->photo_size, $this->photos_with_size),
-			average_video_size: self::average($this->video_size, $this->videos_with_size),
+			average_photo_size: $this->average($this->photo_size, $this->photos_with_size),
+			average_video_size: $this->average($this->video_size, $this->videos_with_size),
 		);
 	}
 
@@ -105,7 +105,7 @@ final class OverviewAccumulator
 		$this->videos_with_size += intval($row->is_video);
 	}
 
-	private static function average(int $sum, int $count): ?int
+	private function average(int $sum, int $count): ?int
 	{
 		return $count > 0 ? intval(round($sum / $count)) : null;
 	}
