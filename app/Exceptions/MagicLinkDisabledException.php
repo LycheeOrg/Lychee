@@ -19,6 +19,6 @@ class MagicLinkDisabledException extends BaseLycheeException
 {
 	public function __construct()
 	{
-		parent::__construct(Response::HTTP_FORBIDDEN, 'Magic link login is not available', null);
+		parent::__construct(Response::HTTP_FORBIDDEN, 'Magic link login is not available');
 	}
 }

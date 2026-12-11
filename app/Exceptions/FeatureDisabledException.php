@@ -14,6 +14,6 @@ class FeatureDisabledException extends BaseLycheeException
 {
 	public function __construct(string $feature)
 	{
-		parent::__construct(Response::HTTP_NOT_IMPLEMENTED, sprintf("Feature '%s' is disabled", $feature), null);
+		parent::__construct(Response::HTTP_NOT_IMPLEMENTED, sprintf("Feature '%s' is disabled", $feature));
 	}
 }

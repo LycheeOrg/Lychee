@@ -24,6 +24,6 @@ class MagicLinkRejectedException extends BaseLycheeException
 	public function __construct(
 		public readonly MagicLinkRejection $reason,
 	) {
-		parent::__construct(Response::HTTP_UNAUTHORIZED, 'Invalid sign-in link', null);
+		parent::__construct(Response::HTTP_UNAUTHORIZED, 'Invalid sign-in link');
 	}
 }

@@ -19,6 +19,6 @@ class BasicAuthDisabledExecption extends BaseLycheeException
 {
 	public function __construct()
 	{
-		parent::__construct(Response::HTTP_FORBIDDEN, 'Basic Auth is disabled by configuration', null);
+		parent::__construct(Response::HTTP_FORBIDDEN, 'Basic Auth is disabled by configuration');
 	}
 }

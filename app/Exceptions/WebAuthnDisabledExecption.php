@@ -19,6 +19,6 @@ class WebAuthnDisabledExecption extends BaseLycheeException
 {
 	public function __construct()
 	{
-		parent::__construct(Response::HTTP_FORBIDDEN, 'WebAuthn is disabled by configuration', null);
+		parent::__construct(Response::HTTP_FORBIDDEN, 'WebAuthn is disabled by configuration');
 	}
 }
