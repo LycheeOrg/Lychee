@@ -36,9 +36,9 @@ use Illuminate\Validation\ValidationException;
  *
  * Photos without a palettes row are excluded (EXISTS fails naturally).
  */
-class ColourStrategy implements PhotoSearchTokenStrategy
+readonly class ColourStrategy implements PhotoSearchTokenStrategy
 {
-	public function __construct(private readonly ConfigManager $config_manager)
+	public function __construct(private ConfigManager $config_manager)
 	{
 	}
 

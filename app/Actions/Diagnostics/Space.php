@@ -10,9 +10,9 @@ namespace App\Actions\Diagnostics;
 
 use App\Metadata\DiskUsage;
 
-class Space
+readonly class Space
 {
-	public function __construct(private readonly DiskUsage $disk_usage)
+	public function __construct(private DiskUsage $disk_usage)
 	{
 	}
 

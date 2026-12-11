@@ -11,15 +11,15 @@ namespace App\DTO;
 /**
  * The database engine Lychee runs on, as reported in the diagnostics.
  */
-final class DatabaseVersion
+final readonly class DatabaseVersion
 {
 	/**
 	 * @param string $type    the engine name, e.g. `MySQL`, `SQLite` or `PostgreSQL`
 	 * @param string $version the version reported by the engine, or `unknown`
 	 */
 	public function __construct(
-		public readonly string $type,
-		public readonly string $version,
+		public string $type,
+		public string $version,
 	) {
 	}
 }

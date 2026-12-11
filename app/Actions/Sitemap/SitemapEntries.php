@@ -18,10 +18,10 @@ use App\DTO\SitemapRow;
  * in the order given. An album is addressed by its slug when it has one.
  * The `sitemap` view writes them as XML (FR-117-07).
  */
-final class SitemapEntries
+final readonly class SitemapEntries
 {
 	public function __construct(
-		private readonly SitemapLastmod $lastmod,
+		private SitemapLastmod $lastmod,
 	) {
 	}
 

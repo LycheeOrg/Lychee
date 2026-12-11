@@ -16,10 +16,10 @@ use App\Repositories\ConfigManager;
 /**
  * Info on what image processing we have available.
  */
-class ExtensionsInfo implements DiagnosticStringPipe
+readonly class ExtensionsInfo implements DiagnosticStringPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

@@ -23,13 +23,13 @@ use Illuminate\Support\Facades\Cache;
  * next one, so a Year or Range computation skips its years pass when the
  * list is known (Feature 108, FR-108-03).
  */
-class CachedInsights
+readonly class CachedInsights
 {
 	private const int TTL_SECONDS = 3600;
 
 	public function __construct(
-		private readonly ComputeInsights $compute,
-		private readonly InsightsRevision $revision,
+		private ComputeInsights $compute,
+		private InsightsRevision $revision,
 	) {
 	}
 

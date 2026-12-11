@@ -22,7 +22,7 @@ use function Safe\unpack;
  * encryption: parsing only checks the shape, and
  * {@see \App\Services\Auth\MagicLinkSigner} checks the MAC.
  */
-final class MagicLinkToken
+final readonly class MagicLinkToken
 {
 	private const string ENCODED_PATTERN = '/^[A-Za-z0-9_-]{64}$/D';
 	private const int INTEGER_BYTES = 8;
@@ -33,9 +33,9 @@ final class MagicLinkToken
 	 * @param string $mac        raw 32-byte HMAC-SHA256
 	 */
 	public function __construct(
-		public readonly int $user_id,
-		public readonly int $expires_at,
-		public readonly string $mac,
+		public int $user_id,
+		public int $expires_at,
+		public string $mac,
 	) {
 	}
 

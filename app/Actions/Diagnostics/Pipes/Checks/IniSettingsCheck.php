@@ -21,11 +21,11 @@ use function Safe\preg_match;
  * Double check that the init settings are not too low.
  * This informs us if something may not be uploaded because too big.
  */
-class IniSettingsCheck implements DiagnosticPipe
+readonly class IniSettingsCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly Verify $verify,
-		private readonly ConfigManager $config_manager,
+		private Verify $verify,
+		private ConfigManager $config_manager,
 	) {
 	}
 

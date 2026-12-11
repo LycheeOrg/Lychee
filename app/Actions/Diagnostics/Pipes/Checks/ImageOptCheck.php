@@ -24,9 +24,9 @@ use Spatie\ImageOptimizer\Optimizers\Svgo;
 /**
  * Verify that we have some image optimization available if enabled.
  */
-class ImageOptCheck implements DiagnosticPipe
+readonly class ImageOptCheck implements DiagnosticPipe
 {
-	public function __construct(private readonly ConfigManager $config_manager)
+	public function __construct(private ConfigManager $config_manager)
 	{
 	}
 

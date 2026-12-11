@@ -19,12 +19,12 @@ use LycheeVerify\Verify;
 /**
  * Check if the current license is old or invalid.
  */
-class OldLicenseCheck implements DiagnosticPipe
+readonly class OldLicenseCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly Verify $verify,
-		private readonly Rotation $rotation,
-		private readonly ConfigManager $config_manager,
+		private Verify $verify,
+		private Rotation $rotation,
+		private ConfigManager $config_manager,
 	) {
 	}
 

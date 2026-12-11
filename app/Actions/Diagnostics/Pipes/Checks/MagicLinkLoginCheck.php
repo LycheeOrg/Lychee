@@ -15,7 +15,7 @@ use App\Services\Auth\MagicLinkSigner;
 /**
  * Warns when `magic_link_enabled` is on but a prerequisite is missing (Feature 130, FR-130-12).
  */
-class MagicLinkLoginCheck implements DiagnosticPipe
+readonly class MagicLinkLoginCheck implements DiagnosticPipe
 {
 	public const V8_DETAIL = 'v8 is off: set V8_ENABLED=true in .env.';
 	public const PRO_DETAIL = 'Magic link login needs Lychee Pro.';
@@ -28,7 +28,7 @@ class MagicLinkLoginCheck implements DiagnosticPipe
 	];
 
 	public function __construct(
-		private readonly MagicLinkSigner $magic_link,
+		private MagicLinkSigner $magic_link,
 	) {
 	}
 

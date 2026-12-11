@@ -27,14 +27,14 @@ use App\Services\PhotoHighlightSync;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class MoveOrDuplicate
+readonly class MoveOrDuplicate
 {
 	public function __construct(
-		private readonly PurchasableService $purchasable_service,
-		private readonly PhotoBucketComputer $bucket_computer,
-		private readonly Notify $notify,
-		private readonly AlbumRowValues $row_values,
-		private readonly PhotoHighlightSync $highlight_sync,
+		private PurchasableService $purchasable_service,
+		private PhotoBucketComputer $bucket_computer,
+		private Notify $notify,
+		private AlbumRowValues $row_values,
+		private PhotoHighlightSync $highlight_sync,
 	) {
 	}
 

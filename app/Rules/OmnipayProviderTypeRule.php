@@ -14,10 +14,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /**
  * This rule is designed specifically to ensure that only allowed Omnipay provider types are used.
  */
-final class OmnipayProviderTypeRule implements ValidationRule
+final readonly class OmnipayProviderTypeRule implements ValidationRule
 {
 	public function __construct(
-		private readonly bool $allow_nullable,
+		private bool $allow_nullable,
 	) {
 	}
 

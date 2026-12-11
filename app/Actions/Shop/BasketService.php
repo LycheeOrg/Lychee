@@ -30,12 +30,12 @@ use Illuminate\Support\Facades\Log;
  *
  * This service provides methods to manage the basket, including creating a new basket,
  */
-class BasketService
+readonly class BasketService
 {
 	public function __construct(
-		private readonly OrderService $order_service,
-		private readonly PurchasableService $purchasable_service,
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private OrderService $order_service,
+		private PurchasableService $purchasable_service,
+		private AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

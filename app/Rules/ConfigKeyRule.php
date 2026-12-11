@@ -11,10 +11,10 @@ namespace App\Rules;
 use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-final class ConfigKeyRule implements ValidationRule
+final readonly class ConfigKeyRule implements ValidationRule
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

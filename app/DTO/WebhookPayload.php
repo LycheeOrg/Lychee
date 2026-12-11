@@ -13,7 +13,7 @@ namespace App\DTO;
  *
  * Fields are nullable; a null value means the field was not selected for inclusion.
  */
-final class WebhookPayload
+final readonly class WebhookPayload
 {
 	/**
 	 * @param string|null                                   $photo_id      the photo ID (null if not selected)
@@ -22,10 +22,10 @@ final class WebhookPayload
 	 * @param array<int,array{type:string,url:string}>|null $size_variants array of {type, url} objects (null if not selected)
 	 */
 	public function __construct(
-		public readonly ?string $photo_id,
-		public readonly ?string $album_id,
-		public readonly ?string $title,
-		public readonly ?array $size_variants,
+		public ?string $photo_id,
+		public ?string $album_id,
+		public ?string $title,
+		public ?array $size_variants,
 	) {
 	}
 

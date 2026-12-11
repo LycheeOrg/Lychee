@@ -18,12 +18,12 @@ use function Safe\parse_url;
  * replaced by the validated IP address. The original host name is still sent
  * as the Host header and checked against the TLS certificate.
  */
-final class PinnedUrlDTO
+final readonly class PinnedUrlDTO
 {
 	public function __construct(
-		public readonly string $url,
-		public readonly string $host_header,
-		public readonly string $peer_name,
+		public string $url,
+		public string $host_header,
+		public string $peer_name,
 	) {
 	}
 

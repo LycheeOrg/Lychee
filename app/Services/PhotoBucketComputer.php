@@ -27,13 +27,13 @@ use App\Repositories\ConfigManager;
  * {@see \App\Jobs\RecomputeAllPhotoBucketsJob} and
  * `lychee:recompute-buckets` (through {@see BucketKeyWriter}).
  */
-final class PhotoBucketComputer
+final readonly class PhotoBucketComputer
 {
 	/** Columns of `photos` a raw row needs for {@see self::keyForRow()}. */
 	public const array ROW_COLUMNS = ['taken_key', 'created_at', 'title_date_key', 'title_base', 'is_highlighted', 'mime_type', 'rating_avg'];
 
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

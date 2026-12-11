@@ -21,13 +21,13 @@ use LycheeVerify\Verify;
 /**
  * Check webshop configuration and environment conditions.
  */
-class WebshopCheck implements DiagnosticPipe
+readonly class WebshopCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly OmnipayFactory $factory,
-		private readonly OrderService $order_service,
-		private readonly Verify $verify,
-		private readonly ConfigManager $config_manager,
+		private OmnipayFactory $factory,
+		private OrderService $order_service,
+		private Verify $verify,
+		private ConfigManager $config_manager,
 	) {
 	}
 

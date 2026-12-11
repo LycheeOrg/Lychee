@@ -16,11 +16,11 @@ use LycheeVerify\Verify;
 /**
  * Check whether or not it is possible to update this installation.
  */
-class SupporterCheck implements DiagnosticPipe
+readonly class SupporterCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly Verify $verify,
-		private readonly ConfigManager $config_manager,
+		private Verify $verify,
+		private ConfigManager $config_manager,
 	) {
 	}
 

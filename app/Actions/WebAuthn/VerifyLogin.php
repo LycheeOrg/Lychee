@@ -26,11 +26,11 @@ use Webauthn\PublicKeyCredentialRequestOptions;
  * handle (U2F keys) passes, a response with one must match it. When the
  * options listed credentials, the key must be one of them.
  */
-final class VerifyLogin
+final readonly class VerifyLogin
 {
 	public function __construct(
-		private readonly WebAuthnFactory $factory,
-		private readonly CeremonyStore $store,
+		private WebAuthnFactory $factory,
+		private CeremonyStore $store,
 	) {
 	}
 

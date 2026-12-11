@@ -15,12 +15,12 @@ use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use Illuminate\Support\Collection;
 
-class PreviewAlbums
+readonly class PreviewAlbums
 {
 	private const int CHUNK_SIZE = 100;
 
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

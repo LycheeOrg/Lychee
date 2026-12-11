@@ -22,11 +22,11 @@ use Webauthn\PublicKeyCredentialRequestOptions;
  * without keys) `allowCredentials` is left out, which lets any discoverable key
  * answer, as Laragear did. User verification is `preferred` (Q-107-03 A).
  */
-final class GenerateLoginOptions
+final readonly class GenerateLoginOptions
 {
 	public function __construct(
-		private readonly WebAuthnFactory $factory,
-		private readonly CeremonyStore $store,
+		private WebAuthnFactory $factory,
+		private CeremonyStore $store,
 	) {
 	}
 

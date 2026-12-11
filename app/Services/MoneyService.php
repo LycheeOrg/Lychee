@@ -19,10 +19,10 @@ use Money\Parser\DecimalMoneyParser;
 /**
  * Service for handling money and currency operations.
  */
-class MoneyService
+readonly class MoneyService
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

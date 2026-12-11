@@ -13,10 +13,10 @@ use App\Models\LiveMetrics;
 use App\Repositories\ConfigManager;
 use function Safe\strtotime;
 
-class CleanupMetrics
+readonly class CleanupMetrics
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

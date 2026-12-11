@@ -31,11 +31,11 @@ use Illuminate\Support\Facades\DB;
  * drift apart, or a PersonAlbum could list an album containing none of its
  * own listed photos (or vice versa).
  */
-class PersonAlbumMatcher
+readonly class PersonAlbumMatcher
 {
 	public function __construct(
-		private readonly PhotoQueryPolicy $photo_query_policy,
-		private readonly ConfigManager $config_manager,
+		private PhotoQueryPolicy $photo_query_policy,
+		private ConfigManager $config_manager,
 	) {
 	}
 

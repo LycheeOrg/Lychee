@@ -33,11 +33,11 @@ use Illuminate\Support\Facades\DB;
  * The search *predicate* is entirely {@see PhotoSearch}' existing strategy
  * registry, reused verbatim (spec.md NG4); only the projection differs.
  */
-class SearchPhotoSource
+readonly class SearchPhotoSource
 {
 	public function __construct(
-		private readonly PhotoSearch $photo_search,
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private PhotoSearch $photo_search,
+		private AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

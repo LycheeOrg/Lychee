@@ -41,10 +41,10 @@ use Illuminate\Support\Facades\DB;
  *  - the `canSee()` gate, which is implied — every row reaching this point
  *    survived the tier's own visibility-filtered candidate query.
  */
-class ResolvesPhotoGrants
+readonly class ResolvesPhotoGrants
 {
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

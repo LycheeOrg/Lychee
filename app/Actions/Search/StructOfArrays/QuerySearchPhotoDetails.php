@@ -29,11 +29,11 @@ use App\Models\User;
  * never a 4xx (FR-069-06). The 300-id input cap is request validation, applied
  * one layer up.
  */
-class QuerySearchPhotoDetails
+readonly class QuerySearchPhotoDetails
 {
 	public function __construct(
-		private readonly SearchPhotoSource $source,
-		private readonly QueryPhotoDetails $query_photo_details,
+		private SearchPhotoSource $source,
+		private QueryPhotoDetails $query_photo_details,
 	) {
 	}
 

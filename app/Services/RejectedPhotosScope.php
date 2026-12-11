@@ -36,12 +36,12 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * descendants judges every photo by the album it is reached through.
  * Hiding does not depend on the edition (FR-129-15, Q-129-28).
  */
-class RejectedPhotosScope
+readonly class RejectedPhotosScope
 {
-	private readonly VisibilityLevel $sees_rejects;
+	private VisibilityLevel $sees_rejects;
 
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private AlbumQueryPolicy $album_query_policy,
 		ConfigManager $config_manager,
 	) {
 		$hiding = $config_manager->getValueAsBool('culling_enabled')

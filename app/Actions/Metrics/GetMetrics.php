@@ -14,10 +14,10 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
-class GetMetrics
+readonly class GetMetrics
 {
 	public function __construct(
-		protected readonly CleanupMetrics $cleanup_metrics,
+		protected CleanupMetrics $cleanup_metrics,
 	) {
 	}
 

@@ -13,11 +13,11 @@ namespace App\DTO;
  * sortable prefix of a title and its trailing numeric suffix, which
  * defaults to `0` when the title has none.
  */
-class TitleSplitResult
+readonly class TitleSplitResult
 {
 	public function __construct(
-		public readonly string $base,
-		public readonly int $index,
+		public string $base,
+		public int $index,
 	) {
 	}
 }

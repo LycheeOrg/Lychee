@@ -28,16 +28,16 @@ use Illuminate\Support\Facades\Log;
  * The rows are cached per pair of settings under the sitemap tag, which the
  * album-listing invalidator flushes (NFR-117-02, ADR-117-01).
  */
-final class ListSitemapAlbums
+final readonly class ListSitemapAlbums
 {
 	/** sitemaps.org limit of `<url>` entries in one file, the gallery root included. */
 	public const int MAX_URLS = 50000;
 
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
-		private readonly int $max_albums = self::MAX_URLS - 1,
+		private AlbumQueryPolicy $album_query_policy,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
+		private int $max_albums = self::MAX_URLS - 1,
 	) {
 	}
 

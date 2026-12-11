@@ -27,11 +27,11 @@ use LycheeVerify\Contract\VerifyInterface;
  * would keep the licence of the first one. Settings and licence are read on each call; both are cached
  * by their own classes.
  */
-final class PersonalDataVisibility
+final readonly class PersonalDataVisibility
 {
 	public function __construct(
-		private readonly ConfigManager $configs,
-		private readonly VerifyInterface $verify,
+		private ConfigManager $configs,
+		private VerifyInterface $verify,
 	) {
 	}
 

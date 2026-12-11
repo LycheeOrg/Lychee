@@ -23,12 +23,12 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-final class Flow
+final readonly class Flow
 {
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly AlbumFactory $album_factory,
-		private readonly ConfigManager $config_manager,
+		private AlbumQueryPolicy $album_query_policy,
+		private AlbumFactory $album_factory,
+		private ConfigManager $config_manager,
 	) {
 	}
 

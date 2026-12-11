@@ -16,11 +16,11 @@ use App\Services\Cache\ManagedCacheService;
  * Evicts every album-listing cache entry keyed to a user whose group
  * membership (or role within a group) just changed.
  */
-class ManagedCacheUserListingInvalidator
+readonly class ManagedCacheUserListingInvalidator
 {
 	public function __construct(
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
 	) {
 	}
 

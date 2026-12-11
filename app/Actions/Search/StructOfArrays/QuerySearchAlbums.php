@@ -31,11 +31,11 @@ use App\Models\User;
  * photo half carries a result cap (spec.md FR-069-02), because only the photo
  * half can realistically run away.
  */
-class QuerySearchAlbums
+readonly class QuerySearchAlbums
 {
 	public function __construct(
-		private readonly AlbumSearch $album_search,
-		private readonly BuildAlbumDataResource $build_album_data_resource,
+		private AlbumSearch $album_search,
+		private BuildAlbumDataResource $build_album_data_resource,
 	) {
 	}
 

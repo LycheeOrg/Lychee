@@ -11,10 +11,10 @@ namespace App\Factories;
 use App\Models\Person;
 use App\Repositories\ConfigManager;
 
-class PersonFactory
+readonly class PersonFactory
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

@@ -28,13 +28,13 @@ use Illuminate\Http\Request;
  * The latter mode is supposed to be used as a gatekeeper to the installation
  * pages and to prevent access if no installation is required.
  */
-class InstallationStatus
+readonly class InstallationStatus
 {
 	public const COMPLETE = 'complete';
 	public const INCOMPLETE = 'incomplete';
 
 	public function __construct(
-		private readonly IsInstalled $is_installed)
+		private IsInstalled $is_installed)
 	{
 	}
 

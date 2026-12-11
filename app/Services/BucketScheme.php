@@ -34,7 +34,7 @@ use function Safe\preg_match;
  * Column names and lengths are interpolated into SQL; they come from this
  * class only, never from a request.
  */
-final class BucketScheme
+final readonly class BucketScheme
 {
 	public const string UNKNOWN = 'unknown';
 
@@ -68,10 +68,10 @@ final class BucketScheme
 	 * @param string[] $date_formats  label formats by id precision: year, month, day, hour (same day), then the multi-day hour format (FR-095-08)
 	 */
 	private function __construct(
-		private readonly string $kind,
-		private readonly ?int $length,
-		private readonly string $source_column,
-		private readonly array $date_formats,
+		private string $kind,
+		private ?int $length,
+		private string $source_column,
+		private array $date_formats,
 	) {
 	}
 

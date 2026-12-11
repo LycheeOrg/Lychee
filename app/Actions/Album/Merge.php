@@ -27,12 +27,12 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class Merge
+readonly class Merge
 {
 	public function __construct(
-		private readonly PhotoHighlightSync $photo_highlight_sync,
-		private readonly BucketKeyWriter $bucket_key_writer,
-		private readonly AlbumRowValues $row_values,
+		private PhotoHighlightSync $photo_highlight_sync,
+		private BucketKeyWriter $bucket_key_writer,
+		private AlbumRowValues $row_values,
 	) {
 	}
 

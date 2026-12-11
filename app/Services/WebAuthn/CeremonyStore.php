@@ -22,13 +22,13 @@ use Webauthn\PublicKeyCredentialRequestOptions;
  * after `webauthn.challenge.timeout` seconds, to the microsecond. Registration
  * options belong to the user who asked for them (FR-107-03).
  */
-final class CeremonyStore
+final readonly class CeremonyStore
 {
 	private const string CREATION = 'attestation';
 	private const string REQUEST = 'assertion';
 
 	public function __construct(
-		private readonly WebAuthnFactory $factory,
+		private WebAuthnFactory $factory,
 	) {
 	}
 

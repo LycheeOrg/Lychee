@@ -15,12 +15,12 @@ use LycheeVerify\Contract\VerifyInterface;
 /**
  * This rule is designed specifically to avoid path injection.
  */
-final class BooleanRequireSupportRule implements ValidationRule
+final readonly class BooleanRequireSupportRule implements ValidationRule
 {
 	public function __construct(
-		private readonly bool $expected,
-		private readonly VerifyInterface $verify,
-		private readonly Status $status = Status::SUPPORTER_EDITION,
+		private bool $expected,
+		private VerifyInterface $verify,
+		private Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

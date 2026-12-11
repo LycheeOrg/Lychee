@@ -27,11 +27,11 @@ use App\Services\ModerationHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class NsfwActionService
+readonly class NsfwActionService
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		private readonly ModerationHistory $moderation_history,
+		private ConfigManager $config_manager,
+		private ModerationHistory $moderation_history,
 	) {
 	}
 

@@ -16,10 +16,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
-class UpdateLogin
+readonly class UpdateLogin
 {
 	public function __construct(
-		protected readonly AssertIdentifierIsUnambiguous $assert_identifier_is_unambiguous,
+		protected AssertIdentifierIsUnambiguous $assert_identifier_is_unambiguous,
 	) {
 	}
 

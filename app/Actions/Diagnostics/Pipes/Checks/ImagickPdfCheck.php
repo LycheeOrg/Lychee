@@ -20,9 +20,9 @@ use function Safe\preg_match;
 /**
  * Verify that if Imagick is installed, it is allowed to work with pdf files.
  */
-class ImagickPdfCheck implements DiagnosticPipe
+readonly class ImagickPdfCheck implements DiagnosticPipe
 {
-	public function __construct(private readonly ConfigManager $config_manager)
+	public function __construct(private ConfigManager $config_manager)
 	{
 	}
 

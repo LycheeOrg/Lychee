@@ -27,15 +27,15 @@ use Illuminate\Validation\ValidationException;
  * the viewer receives (Q-129-31 A, Q-129-32). Several culling tokens hold on
  * the same row. On every edition (Q-129-28).
  */
-class CullingValueStrategy implements PhotoSearchTokenStrategy
+readonly class CullingValueStrategy implements PhotoSearchTokenStrategy
 {
 	/**
 	 * @param string                                                              $column `cull_status` or `colour_label`
 	 * @param \Closure(string): (\App\Enum\CullStatus|\App\Enum\ColourLabel|null) $parse  the token value, or null when it is not accepted
 	 */
 	public function __construct(
-		private readonly string $column,
-		private readonly \Closure $parse,
+		private string $column,
+		private \Closure $parse,
 	) {
 	}
 

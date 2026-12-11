@@ -25,9 +25,9 @@ use Illuminate\Support\Facades\Log;
  * Listens to photo lifecycle domain events and dispatches WebhookDispatchJob
  * for each enabled, matching webhook configuration.
  */
-class WebhookListener
+readonly class WebhookListener
 {
-	public function __construct(private readonly WebhookPayloadBuilder $builder)
+	public function __construct(private WebhookPayloadBuilder $builder)
 	{
 	}
 

@@ -33,21 +33,21 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
-class Top
+readonly class Top
 {
-	private readonly AlbumSortingCriterion $sorting;
-	private readonly bool $is_cache_albums_enabled;
+	private AlbumSortingCriterion $sorting;
+	private bool $is_cache_albums_enabled;
 
 	/**
 	 * @throws InvalidOrderDirectionException
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function __construct(
-		private readonly AlbumFactory $album_factory,
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly ConfigManager $config_manager,
-		protected readonly ManagedCacheService $managed_cache_service,
-		protected readonly CacheKeyProvider $cache_key_provider,
+		private AlbumFactory $album_factory,
+		private AlbumQueryPolicy $album_query_policy,
+		private ConfigManager $config_manager,
+		protected ManagedCacheService $managed_cache_service,
+		protected CacheKeyProvider $cache_key_provider,
 	) {
 		$this->sorting = AlbumSortingCriterion::createDefault();
 		$this->is_cache_albums_enabled = $this->config_manager->getValueAsBool('managed_cache_albums_enabled');

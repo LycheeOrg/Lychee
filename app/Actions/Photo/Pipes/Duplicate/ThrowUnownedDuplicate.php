@@ -13,10 +13,10 @@ use App\DTO\PhotoCreate\DuplicateDTO;
 use App\Exceptions\PhotoRejectedException;
 use App\Repositories\ConfigManager;
 
-class ThrowUnownedDuplicate implements DuplicatePipe
+readonly class ThrowUnownedDuplicate implements DuplicatePipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

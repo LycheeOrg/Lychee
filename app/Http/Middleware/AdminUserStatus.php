@@ -28,13 +28,13 @@ use Illuminate\Http\Request;
  * The latter mode is supposed to be used as a gatekeeper to the installation
  * pages and to prevent access if an admin user has been set.
  */
-class AdminUserStatus
+readonly class AdminUserStatus
 {
 	public const SET = 'set';
 	public const UNSET = 'unset';
 
 	public function __construct(
-		private readonly HasAdminUser $has_admin_user,
+		private HasAdminUser $has_admin_user,
 	) {
 	}
 

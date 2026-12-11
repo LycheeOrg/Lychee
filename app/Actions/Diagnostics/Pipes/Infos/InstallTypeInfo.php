@@ -18,11 +18,11 @@ use LycheeVerify\Verify;
  * What kind of Lychee install we are looking at?
  * Composer? Dev? Release?
  */
-class InstallTypeInfo implements DiagnosticStringPipe
+readonly class InstallTypeInfo implements DiagnosticStringPipe
 {
 	public function __construct(
-		private readonly InstalledVersion $installed_version,
-		private readonly Verify $verify)
+		private InstalledVersion $installed_version,
+		private Verify $verify)
 	{
 	}
 

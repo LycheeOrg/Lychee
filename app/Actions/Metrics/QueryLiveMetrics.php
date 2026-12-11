@@ -29,11 +29,11 @@ use function Safe\strtotime;
  *
  * @phpstan-type TRow object{last_at:string,action:string,album_id:string,photo_id:?string,num_events:int|string,photo_title:?string,album_title:string,cover_id:?string,auto_cover_id_max_privilege:?string}
  */
-class QueryLiveMetrics
+readonly class QueryLiveMetrics
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		protected readonly CleanupMetrics $cleanup_metrics,
+		private ConfigManager $config_manager,
+		protected CleanupMetrics $cleanup_metrics,
 	) {
 	}
 

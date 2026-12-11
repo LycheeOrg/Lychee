@@ -18,10 +18,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Check whether or not there are photos or albums without statistics.
  */
-class StatisticsIntegrityCheck implements DiagnosticPipe
+readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

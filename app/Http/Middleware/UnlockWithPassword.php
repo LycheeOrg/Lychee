@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\RateLimiter;
  *
  * This middleware is ensures that only logged in users can access Lychee.
  */
-class UnlockWithPassword
+readonly class UnlockWithPassword
 {
 	/** Number of unlock attempts allowed per client IP and album within the decay window. */
 	public const MAX_ATTEMPTS = 10;
@@ -29,8 +29,8 @@ class UnlockWithPassword
 	public const DECAY_SECONDS = 60;
 
 	public function __construct(
-		private readonly AlbumFactory $album_factory,
-		private readonly Unlock $unlock)
+		private AlbumFactory $album_factory,
+		private Unlock $unlock)
 	{
 	}
 

@@ -25,10 +25,10 @@ use App\Repositories\ConfigManager;
  * {@see BucketKeyWriter}, {@see \App\Jobs\RecomputeChildAlbumBucketsJob},
  * {@see \App\Jobs\RecomputeAllAlbumBucketsJob} and `lychee:recompute-buckets`.
  */
-final class AlbumBucketComputer
+final readonly class AlbumBucketComputer
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

@@ -21,13 +21,13 @@ use Illuminate\Support\Facades\DB;
  * exceeds a driver's bind-parameter limit. Shared by the recompute jobs and
  * `lychee:recompute-buckets`.
  */
-final class BucketKeyWriter
+final readonly class BucketKeyWriter
 {
 	public const int CHUNK_SIZE = 1000;
 
 	public function __construct(
-		private readonly PhotoBucketComputer $photo_bucket_computer,
-		private readonly AlbumBucketComputer $album_bucket_computer,
+		private PhotoBucketComputer $photo_bucket_computer,
+		private AlbumBucketComputer $album_bucket_computer,
 	) {
 	}
 

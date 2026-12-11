@@ -22,12 +22,12 @@ use Illuminate\Support\Facades\Log;
  * proven by `RouteCacher::rememberTags()`/`forgetTag()`, reimplemented here
  * independently so this service has no dependency on routes or requests.
  */
-class ManagedCacheService
+readonly class ManagedCacheService
 {
 	public const TAG = 'MC:';
 
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

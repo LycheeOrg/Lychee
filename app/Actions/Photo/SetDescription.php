@@ -16,10 +16,10 @@ use App\Repositories\ConfigManager;
  * Set the description of a photo (MCP `set_photo_description`, Feature 125).
  * Same side effect as `PATCH /api/v2/Photo`: the metadata embedding job.
  */
-class SetDescription
+readonly class SetDescription
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

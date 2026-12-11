@@ -26,11 +26,11 @@ use App\Services\Cache\ManagedCacheService;
  * because its title now matches. There is no album-shaped partition of the
  * search cache that would be safe to keep warm, so eviction is all-or-nothing.
  */
-class ManagedCacheSearchListingInvalidator
+readonly class ManagedCacheSearchListingInvalidator
 {
 	public function __construct(
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
 	) {
 	}
 

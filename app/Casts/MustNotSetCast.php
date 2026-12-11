@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Model;
  * thrown whose error message optionally indicates an alternative attribute
  * which might be set instead.
  */
-class MustNotSetCast implements CastsInboundAttributes
+readonly class MustNotSetCast implements CastsInboundAttributes
 {
 	/** @var string|null the name of an alternative attribute */
-	private readonly ?string $alternative;
+	private ?string $alternative;
 
 	/**
 	 * MustNotSetCast constructor.

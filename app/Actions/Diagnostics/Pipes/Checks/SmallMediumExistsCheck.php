@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Check if there are some small or medium that could be generated.
  */
-class SmallMediumExistsCheck implements DiagnosticPipe
+readonly class SmallMediumExistsCheck implements DiagnosticPipe
 {
 	public const NUM_SMALL = 'num_small';
 	public const NUM_MEDIUM = 'num_medium';
@@ -33,7 +33,7 @@ class SmallMediumExistsCheck implements DiagnosticPipe
 	public const INFO_LINE = 'You can use `php artisan lychee:generate_thumbs %s %d` to generate them.';
 
 	public function __construct(
-		private readonly SizeVariantDimensionHelpers $sv_helpers,
+		private SizeVariantDimensionHelpers $sv_helpers,
 	) {
 	}
 

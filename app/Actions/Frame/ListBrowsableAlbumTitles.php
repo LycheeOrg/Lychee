@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Auth;
  * Browsability is the rule of album search: albums that require their link
  * stay out, even when the viewer could open them by link.
  */
-class ListBrowsableAlbumTitles
+readonly class ListBrowsableAlbumTitles
 {
 	public function __construct(
-		private readonly AlbumQueryPolicy $album_query_policy,
+		private AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 
