@@ -16,6 +16,7 @@ use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
+use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\DeadCode\Rector\TryCatch\RemoveDeadCatchRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
@@ -71,6 +72,7 @@ $rectorConfig->withRules([
 	RemoveConcatAutocastRector::class,
 	SimplifyBoolIdenticalTrueRector::class,
 	RemoveDoubleAssignRector::class,
+	LocallyCalledStaticMethodToNonStaticRector::class,
 	RemoveDeadCatchRector::class,
 	RemoveDefaultValueFromAssignedPropertyRector::class,
 	RemoveNullArgOnNullDefaultParamRector::class,
