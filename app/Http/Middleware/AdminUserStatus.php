@@ -55,14 +55,14 @@ class AdminUserStatus
 				return $next($request);
 			}
 			throw new AdminUserRequiredException();
-		} elseif ($required_status === self::UNSET) {
+		}
+		if ($required_status === self::UNSET) {
 			if ($this->has_admin_user->assert()) {
 				throw new AdminUserAlreadySetException();
 			}
 
 			return $next($request);
-		} else {
-			throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::SET . '" or "' . self::UNSET . '"');
 		}
+		throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::SET . '" or "' . self::UNSET . '"');
 	}
 }

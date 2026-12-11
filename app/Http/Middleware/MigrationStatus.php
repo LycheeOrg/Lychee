@@ -57,14 +57,14 @@ class MigrationStatus
 				return $next($request);
 			}
 			throw new MigrationRequiredException();
-		} elseif ($required_status === self::INCOMPLETE) {
+		}
+		if ($required_status === self::INCOMPLETE) {
 			if ($this->is_migrated->assert()) {
 				throw new MigrationAlreadyCompletedException();
 			}
 
 			return $next($request);
-		} else {
-			throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::COMPLETE . '" or "' . self::INCOMPLETE . '"');
 		}
+		throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::COMPLETE . '" or "' . self::INCOMPLETE . '"');
 	}
 }
