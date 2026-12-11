@@ -262,7 +262,7 @@ class UrlValidation
 		if (!str_starts_with($ip_part, '0')) {
 			return false;
 		}
-		if (ctype_digit(substr($ip_part, 1)) && !(str_contains($ip_part, '8') || str_contains($ip_part, '9'))) {
+		if (ctype_digit(substr($ip_part, 1)) && !str_contains($ip_part, '8') && !str_contains($ip_part, '9')) {
 			return true;
 		}
 		throw new LycheeInvalidArgumentException("Invalid octal IP part: $ip_part");
