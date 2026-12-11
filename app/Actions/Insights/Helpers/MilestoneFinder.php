@@ -14,7 +14,7 @@ namespace App\Actions\Insights\Helpers;
  */
 final class MilestoneFinder
 {
-	public const THRESHOLDS = [100, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000];
+	public const array THRESHOLDS = [100, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000];
 
 	/**
 	 * @param array<string,int> $day_counts local date → items, sorted by date

@@ -45,7 +45,7 @@ class ImagickHandler extends BaseImageHandler
 	 * spent tens of seconds to minutes of CPU time attempting to rasterize it.
 	 * Rejecting such files up front avoids that wasted cost.
 	 */
-	private const MAX_PDF_MEDIABOX_POINTS = 32000;
+	private const int MAX_PDF_MEDIABOX_POINTS = 32000;
 
 	/**
 	 * Maximum plausible `/MediaBox` area (width x height, in sq. points) per byte of PDF file size.
@@ -58,10 +58,10 @@ class ImagickHandler extends BaseImageHandler
 	 * the crafted PoC, so it catches implausibly large/empty pages even when their
 	 * dimensions individually stay under {@see MAX_PDF_MEDIABOX_POINTS}.
 	 */
-	private const MAX_MEDIABOX_AREA_PER_BYTE = 50_000;
+	private const int MAX_MEDIABOX_AREA_PER_BYTE = 50_000;
 
 	/** Number of leading bytes scanned for a `/MediaBox` entry; ample for the first page object of any real-world PDF. */
-	private const MEDIABOX_SCAN_LIMIT = 1_048_576;
+	private const int MEDIABOX_SCAN_LIMIT = 1_048_576;
 
 	/** @var \Imagick|null the internal Imagick image */
 	private ?\Imagick $im_image = null;

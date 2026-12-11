@@ -26,14 +26,14 @@ use function Safe\unpack;
  */
 final class ImageHeader
 {
-	private const PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
+	private const string PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
 	/** RIFF header (12 bytes), first chunk header (8 bytes), first 5 bytes of its payload. */
-	private const WEBP_HEAD_LENGTH = 25;
-	private const PNG_ALPHA_COLOUR_TYPES = [4, 6];
-	private const VP8X_ANIMATION = 0x02;
-	private const VP8X_ALPHA = 0x10;
+	private const int WEBP_HEAD_LENGTH = 25;
+	private const array PNG_ALPHA_COLOUR_TYPES = [4, 6];
+	private const int VP8X_ANIMATION = 0x02;
+	private const int VP8X_ALPHA = 0x10;
 	/** Bit 28 of the 32-bit `VP8L` header, read from its last byte. */
-	private const VP8L_ALPHA = 0x10;
+	private const int VP8L_ALPHA = 0x10;
 
 	private function __construct(
 		public readonly bool $animated,

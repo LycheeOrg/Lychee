@@ -35,7 +35,7 @@ class CheckoutService
 	/**
 	 * Client-supplied keys which are forwarded to the payment gateway.
 	 */
-	private const ALLOWED_ADDITIONAL_KEYS = ['card', 'cardToken', 'paymentToken'];
+	private const array ALLOWED_ADDITIONAL_KEYS = ['card', 'cardToken', 'paymentToken'];
 
 	private GatewayInterface $gateway;
 

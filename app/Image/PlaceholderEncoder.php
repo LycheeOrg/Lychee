@@ -24,7 +24,7 @@ use function Safe\stream_get_contents;
 
 class PlaceholderEncoder
 {
-	private const IMAGE_QUALITY = 30;
+	private const int IMAGE_QUALITY = 30;
 
 	/**
 	 * `LIKE` pattern of a placeholder row not encoded yet: its `short_path`
@@ -38,7 +38,7 @@ class PlaceholderEncoder
 	 *  group if it is less than 3 bytes, the actual limit can be calculated by:
 	 * 	255 - (255 % 4) = 252 characters.
 	 */
-	private const BASE64_SIZE_LIMIT = 252;
+	private const int BASE64_SIZE_LIMIT = 252;
 
 	/** Filesize in bytes that the compressed image cannot exceed.
 	 * The limit is calculated using the BASE64_SIZE_LIMIT.
@@ -47,8 +47,8 @@ class PlaceholderEncoder
 	 *    - Since each group of 4 chars corresponds to 3 bytes of data,
 	 *      63 * 3 = 189 bytes of unencoded data.
 	 */
-	private const COMPRESSION_SIZE_LIMIT = 189;
-	private const MAX_COMPRESSION_RETRIES = 3;
+	private const int COMPRESSION_SIZE_LIMIT = 189;
+	private const int MAX_COMPRESSION_RETRIES = 3;
 
 	private ?\GdImage $gdImage = null;
 

@@ -22,9 +22,9 @@ use function Safe\preg_match;
  */
 final class BucketKeys
 {
-	public const HOUR_KEY_FORMAT = 'Y-m-d-H';
+	public const string HOUR_KEY_FORMAT = 'Y-m-d-H';
 
-	private const TITLE_DATE_PATTERN = '/^(\d{4})(?|(\d{2})(\d{2})|(?:-(\d{2}))?(?:-(\d{2}))?)/';
+	private const string TITLE_DATE_PATTERN = '/^(\d{4})(?|(\d{2})(\d{2})|(?:-(\d{2}))?(?:-(\d{2}))?)/';
 
 	/**
 	 * `photos.taken_key` of a cast `taken_at`, which is already in the zone

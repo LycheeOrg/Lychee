@@ -33,7 +33,7 @@ class LandingFeaturedContentResource extends Data
 	public string $url;
 	public ?int $num_photos;
 
-	private const FALLBACK_IMAGE = 'dist/cat.webp';
+	private const string FALLBACK_IMAGE = 'dist/cat.webp';
 
 	/**
 	 * @param Photo|null $display_photo the photo shown for the item, see {@see self::displayPhotoOf()}

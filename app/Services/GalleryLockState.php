@@ -26,9 +26,9 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 final class GalleryLockState
 {
-	public const CONFIG_KEY = 'gallery_password';
-	public const LIFETIME_CONFIG_KEY = 'gallery_password_cookie_lifetime';
-	public const COOKIE_NAME = 'lychee_gallery_unlock';
+	public const string CONFIG_KEY = 'gallery_password';
+	public const string LIFETIME_CONFIG_KEY = 'gallery_password_cookie_lifetime';
+	public const string COOKIE_NAME = 'lychee_gallery_unlock';
 
 	public function __construct(
 		private ConfigManager $configs,

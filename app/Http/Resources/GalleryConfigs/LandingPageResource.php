@@ -74,13 +74,13 @@ class LandingPageResource extends Data
 	public int $meridian_contact_line_position;
 	public LandingLoginPosition $login_position;
 
-	private const FALLBACK_IMAGE = 'dist/cat.webp';
+	private const string FALLBACK_IMAGE = 'dist/cat.webp';
 
 	/** SE-only landing layouts. Non-SE requesters silently fall back to `classic`. */
-	private const SE_LAYOUTS = [LandingLayoutType::PORTFOLIO, LandingLayoutType::MERIDIAN, LandingLayoutType::STUDIO];
+	private const array SE_LAYOUTS = [LandingLayoutType::PORTFOLIO, LandingLayoutType::MERIDIAN, LandingLayoutType::STUDIO];
 
 	/** SE-only animation presets. Non-SE requesters silently fall back to `classic_fade`. */
-	private const SE_ANIMATION_PRESETS = [LandingAnimationPreset::ZOOM_IN, LandingAnimationPreset::PARALLAX_SCROLL, LandingAnimationPreset::SLIDE_REVEAL];
+	private const array SE_ANIMATION_PRESETS = [LandingAnimationPreset::ZOOM_IN, LandingAnimationPreset::PARALLAX_SCROLL, LandingAnimationPreset::SLIDE_REVEAL];
 
 	public function __construct()
 	{

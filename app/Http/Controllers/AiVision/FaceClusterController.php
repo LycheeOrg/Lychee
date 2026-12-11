@@ -29,8 +29,8 @@ use Illuminate\Support\Facades\Auth;
 
 class FaceClusterController extends Controller
 {
-	private const PER_PAGE = 20;
-	private const SAMPLE_SIZE = 5;
+	private const int PER_PAGE = 20;
+	private const int SAMPLE_SIZE = 5;
 
 	public function __construct(protected PhotoQueryPolicy $photo_query_policy)
 	{

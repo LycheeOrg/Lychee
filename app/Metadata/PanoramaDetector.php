@@ -19,7 +19,7 @@ use PHPExif\Exif;
  */
 final class PanoramaDetector
 {
-	private const EQUIRECTANGULAR = 'equirectangular';
+	private const string EQUIRECTANGULAR = 'equirectangular';
 
 	/**
 	 * @param Exif $exif  metadata of the file

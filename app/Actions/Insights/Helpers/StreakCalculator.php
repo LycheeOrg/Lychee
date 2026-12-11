@@ -19,9 +19,9 @@ use Safe\DateTimeImmutable;
  */
 final class StreakCalculator
 {
-	private const SECONDS_PER_DAY = 86400;
+	private const int SECONDS_PER_DAY = 86400;
 	// 1970-01-01 is a Thursday: day 0 sits 3 days into its Monday-based week.
-	private const THURSDAY_OFFSET = 3;
+	private const int THURSDAY_OFFSET = 3;
 
 	/**
 	 * @param string[] $dates unique local dates `Y-m-d`, sorted ascending

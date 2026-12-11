@@ -25,7 +25,7 @@ class SecureImagePathRequest extends BaseApiRequest
 	public const MAC_HEADER = 'X-Mac';
 	public const MAC_QUERY = 'x-mac';
 
-	private const MAC_ATTRIBUTE = 'temporary_link_mac';
+	private const string MAC_ATTRIBUTE = 'temporary_link_mac';
 
 	private ?string $mac = null;
 

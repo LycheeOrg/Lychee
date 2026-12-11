@@ -24,8 +24,8 @@ use function Safe\unpack;
  */
 final class MagicLinkToken
 {
-	private const ENCODED_PATTERN = '/^[A-Za-z0-9_-]{64}$/D';
-	private const INTEGER_BYTES = 8;
+	private const string ENCODED_PATTERN = '/^[A-Za-z0-9_-]{64}$/D';
+	private const int INTEGER_BYTES = 8;
 
 	/**
 	 * @param int    $user_id    the account to sign in

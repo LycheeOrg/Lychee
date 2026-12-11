@@ -55,7 +55,7 @@ class ResizeOriginal
 	/**
 	 * Variants made from the original; placeholder and RAW are never touched.
 	 */
-	private const GENERATED = [
+	private const array GENERATED = [
 		SizeVariantType::MEDIUM2X,
 		SizeVariantType::MEDIUM,
 		SizeVariantType::SMALL2X,

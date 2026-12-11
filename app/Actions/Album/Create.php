@@ -34,8 +34,8 @@ class Create
 	 * produce siblings sharing the same `_lft`/`_rgt`.
 	 */
 	public const TREE_LOCK_KEY = 'album_tree_insert';
-	private const TREE_LOCK_TTL_SECONDS = 30;
-	private const TREE_LOCK_WAIT_SECONDS = 10;
+	private const int TREE_LOCK_TTL_SECONDS = 30;
+	private const int TREE_LOCK_WAIT_SECONDS = 10;
 
 	public function __construct(
 		public readonly int $intended_owner_id,

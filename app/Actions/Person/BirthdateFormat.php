@@ -20,7 +20,7 @@ class BirthdateFormat
 {
 	public const MIN_YEAR = 1000;
 
-	private const PATTERN = '/^(\d{4})(?:-(\d{2})-(\d{2}))?$/';
+	private const string PATTERN = '/^(\d{4})(?:-(\d{2})-(\d{2}))?$/';
 
 	/**
 	 * @param mixed           $value input value

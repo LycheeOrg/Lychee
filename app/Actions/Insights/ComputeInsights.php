@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ComputeInsights
 {
-	private const CHUNK = 1000;
+	private const int CHUNK = 1000;
 
 	private LocalCaptureTime $clock;
 

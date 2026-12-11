@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Log;
 class FaceDetectionService
 {
 	/** @var int Number of photo IDs to process per batch */
-	private const BATCH_SIZE = 200;
+	private const int BATCH_SIZE = 200;
 
 	/**
 	 * Count photos that need face scanning (null or failed status).

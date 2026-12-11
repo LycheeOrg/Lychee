@@ -30,8 +30,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class RatioStrategy implements PhotoSearchTokenStrategy
 {
-	private const BUCKET_LOW = 0.95;
-	private const BUCKET_HIGH = 1.05;
+	private const float BUCKET_LOW = 0.95;
+	private const float BUCKET_HIGH = 1.05;
 
 	/**
 	 * @param Builder<\App\Models\Photo> $query

@@ -31,13 +31,13 @@ use Illuminate\Support\Facades\Log;
  */
 final class PurgeTrash
 {
-	public const BATCH_SIZE = 100;
+	public const int BATCH_SIZE = 100;
 
 	/** Seconds after which a run on `sync` in an HTTP request starts no new batch (NFR-119-03). */
-	public const SYNC_TIME_BUDGET = 10;
+	public const int SYNC_TIME_BUDGET = 10;
 
 	/** Seconds after which a run in a queue worker starts no new batch (worker `--timeout=3600`). */
-	public const ASYNC_TIME_BUDGET = 1800;
+	public const int ASYNC_TIME_BUDGET = 1800;
 
 	/**
 	 * @param int|null   $limit       at most this many photos purged, null for no limit

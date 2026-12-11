@@ -34,9 +34,9 @@ class XAccelRedirectCheck implements DiagnosticPipe
 	/** Both LycheeOrg images listen there (Q-127-05). */
 	public const LOOPBACK_URL = 'http://127.0.0.1:8000';
 
-	private const TIMEOUT_SECONDS = 5;
-	private const PROBE_LIFETIME_SECONDS = 60;
-	private const FIX = 'Map the internal location ' . XAccelRedirect::PREFIX . '/ to the filesystem root in the web server, or set X_ACCEL_REDIRECT_ENABLED=false.';
+	private const int TIMEOUT_SECONDS = 5;
+	private const int PROBE_LIFETIME_SECONDS = 60;
+	private const string FIX = 'Map the internal location ' . XAccelRedirect::PREFIX . '/ to the filesystem root in the web server, or set X_ACCEL_REDIRECT_ENABLED=false.';
 
 	/**
 	 * {@inheritDoc}

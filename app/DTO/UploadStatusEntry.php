@@ -21,7 +21,7 @@ use App\Exceptions\PhotoSkippedException;
 final readonly class UploadStatusEntry
 {
 	/** Message of a failure whose exception is not one of Lychee's user-facing exceptions. */
-	public const GENERIC_FAILURE = 'Processing failed';
+	public const string GENERIC_FAILURE = 'Processing failed';
 
 	public function __construct(
 		public ?int $uploader_id,

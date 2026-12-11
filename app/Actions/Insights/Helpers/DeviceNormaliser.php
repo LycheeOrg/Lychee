@@ -23,13 +23,13 @@ use function Safe\preg_replace;
  */
 final class DeviceNormaliser
 {
-	private const COMPANY_SUFFIXES = [
+	private const array COMPANY_SUFFIXES = [
 		'ag', 'camera', 'co', 'communications', 'company', 'computer', 'corp', 'corporation', 'digital',
 		'electronics', 'gmbh', 'imaging', 'inc', 'limited', 'ltd', 'mobile', 'optical', 'solutions',
 		'technologies', 'technology',
 	];
 
-	private const MANUFACTURERS = [
+	private const array MANUFACTURERS = [
 		'apple' => 'Apple',
 		'arashi vision' => 'Insta360',
 		'asahi' => 'Pentax',
@@ -80,18 +80,18 @@ final class DeviceNormaliser
 		'zte' => 'ZTE',
 	];
 
-	private const PHONE_MAKERS = [
+	private const array PHONE_MAKERS = [
 		'Apple', 'Asus', 'BlackBerry', 'Fairphone', 'Google', 'HTC', 'Honor', 'Huawei', 'LG', 'Motorola',
 		'Nokia', 'Nothing', 'OPPO', 'OnePlus', 'Xiaomi', 'ZTE', 'realme', 'vivo',
 	];
 
-	private const CAMERA_MAKERS = [
+	private const array CAMERA_MAKERS = [
 		'Canon', 'Casio', 'DJI', 'Fujifilm', 'GoPro', 'Hasselblad', 'Insta360', 'Kodak', 'Konica Minolta',
 		'Leica', 'Nikon', 'OM System', 'Olympus', 'Panasonic', 'Pentax', 'Phase One', 'Ricoh', 'Samsung',
 		'Sigma', 'Sony',
 	];
 
-	private const PHONE_MODEL_PATTERN = '/\b(iphone|ipad|pixel|galaxy|xperia|nexus|moto|lumia|redmi|poco)\b|^(sm|gt|xq)-/i';
+	private const string PHONE_MODEL_PATTERN = '/\b(iphone|ipad|pixel|galaxy|xperia|nexus|moto|lumia|redmi|poco)\b|^(sm|gt|xq)-/i';
 
 	/** @var array<string,Device> */
 	private array $memo = [];

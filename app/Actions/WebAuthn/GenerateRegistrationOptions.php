@@ -30,7 +30,7 @@ use Webauthn\PublicKeyCredentialUserEntity;
 final class GenerateRegistrationOptions
 {
 	/** Size of a new user handle, the WebAuthn maximum is 64. */
-	private const USER_HANDLE_BYTES = 32;
+	private const int USER_HANDLE_BYTES = 32;
 
 	public function __construct(
 		private readonly WebAuthnFactory $factory,

@@ -44,7 +44,7 @@ class MapViewport
 	 * the ~5 km town-sized cell the previous constant gave at that zoom);
 	 * zoom 18 -> ~0.0000215° (~2.4 m).
 	 */
-	private const GRID_ZOOM_OFFSET = 6;
+	private const int GRID_ZOOM_OFFSET = 6;
 
 	public static function cellSizeForZoom(int $zoom): float
 	{

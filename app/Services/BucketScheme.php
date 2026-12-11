@@ -36,30 +36,30 @@ use function Safe\preg_match;
  */
 final class BucketScheme
 {
-	public const UNKNOWN = 'unknown';
+	public const string UNKNOWN = 'unknown';
 
 	/** Width of `bucket_key`: the longest alphabetical key stored. */
-	public const MAX_PREFIX_LENGTH = 255;
+	public const int MAX_PREFIX_LENGTH = 255;
 
 	/** Fixed-width date key, ids are prefixes and windows key ranges. */
-	private const DATE = 'date';
+	private const string DATE = 'date';
 	/** Raw `photos.created_at` (sources without stored key): ids from the driver's date formatting, windows datetime ranges. */
-	private const CREATED = 'created';
+	private const string CREATED = 'created';
 	/** Alphabetical title: ids are the first characters. */
-	private const PREFIX = 'prefix';
+	private const string PREFIX = 'prefix';
 	/** `is_highlighted`: ids `1`/`0`. */
-	private const FLAG = 'flag';
+	private const string FLAG = 'flag';
 	/** `type`: the value itself. */
-	private const VALUE = 'value';
+	private const string VALUE = 'value';
 	/** `rating_avg`: the rounded average. */
-	private const RATING = 'rating';
+	private const string RATING = 'rating';
 	/** Not bucketable (`OWNER_ID`). */
-	private const NONE = 'none';
+	private const string NONE = 'none';
 
-	private const DATE_LENGTHS = [4, 7, 10, 13];
-	private const TITLE_DATE_LENGTH = 10;
+	private const array DATE_LENGTHS = [4, 7, 10, 13];
+	private const int TITLE_DATE_LENGTH = 10;
 	/** Shape of a date id: `Y`, `Y-m`, `Y-m-d` or `Y-m-d-H`. */
-	private const DATE_ID_PATTERN = '/^\d{4}(?:-\d{2}){0,3}$/';
+	private const string DATE_ID_PATTERN = '/^\d{4}(?:-\d{2}){0,3}$/';
 
 	/**
 	 * @param string   $kind          one of the private kind constants

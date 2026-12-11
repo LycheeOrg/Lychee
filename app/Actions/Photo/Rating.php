@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class Rating
 {
 	/** Number of times the rating transaction is attempted when it hits a deadlock. */
-	private const TRANSACTION_ATTEMPTS = 3;
+	private const int TRANSACTION_ATTEMPTS = 3;
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,

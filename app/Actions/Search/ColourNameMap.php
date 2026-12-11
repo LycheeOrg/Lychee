@@ -18,7 +18,7 @@ final class ColourNameMap
 	/**
 	 * @var array<string,string> lowercase name → '#rrggbb'
 	 */
-	public const NAMES = [
+	public const array NAMES = [
 		'aqua' => '#00ffff',
 		'black' => '#000000',
 		'blue' => '#0000ff',

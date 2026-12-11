@@ -19,8 +19,8 @@ use App\Enum\ImageOrientation;
  */
 final class AspectRatioClassifier
 {
-	private const TOLERANCE = 0.03;
-	private const PANORAMA_FROM = 2.2;
+	private const float TOLERANCE = 0.03;
+	private const float PANORAMA_FROM = 2.2;
 
 	public static function orientation(int $width, int $height): ImageOrientation
 	{

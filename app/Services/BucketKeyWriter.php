@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class BucketKeyWriter
 {
-	public const CHUNK_SIZE = 1000;
+	public const int CHUNK_SIZE = 1000;
 
 	public function __construct(
 		private readonly PhotoBucketComputer $photo_bucket_computer,

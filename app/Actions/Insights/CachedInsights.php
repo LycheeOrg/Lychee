@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class CachedInsights
 {
-	private const TTL_SECONDS = 3600;
+	private const int TTL_SECONDS = 3600;
 
 	public function __construct(
 		private ComputeInsights $compute,
