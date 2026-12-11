@@ -20,6 +20,7 @@ use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoRetu
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
+use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Scripts\Rector\VariableCasingRector;
 
 $rectorConfig = RectorConfig::configure()
@@ -56,6 +57,7 @@ $rectorConfig->withRules([
 	ClosureReturnTypeRector::class,
 	AddFunctionVoidReturnTypeWhereNoReturnRector::class,
 	TypedPropertyFromAssignsRector::class,
+	ReadOnlyPropertyRector::class,
 ])->withSkip([
     VariableCasingRector::class => [
         __DIR__ . '/app/Assets/ArrayToTextTable.php',
