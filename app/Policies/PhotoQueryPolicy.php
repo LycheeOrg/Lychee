@@ -315,7 +315,7 @@ class PhotoQueryPolicy
 		$model = $query->getModel();
 		$base_query = $query->getQuery();
 		$table = $base_query->from;
-		if (!($model instanceof Photo && $table === 'photos')) {
+		if (!$model instanceof Photo || $table !== 'photos') {
 			throw new InvalidQueryModelException('photo');
 		}
 
