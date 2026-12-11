@@ -27,6 +27,6 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		Log::warning(__FUNCTION__ . ':' . __LINE__ . ' There is no going back for ' . __CLASS__ . '!');
+		Log::warning(__FUNCTION__ . ':' . __LINE__ . ' There is no going back for ' . self::class . '!');
 	}
 };
