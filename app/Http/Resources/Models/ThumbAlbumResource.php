@@ -51,7 +51,7 @@ class ThumbAlbumResource extends Data
 	public ?string $formatted_min_max = null;
 	public ?string $owner = null;
 
-	private readonly Carbon $created_at_carbon;
+	private Carbon $created_at_carbon;
 	private ?Carbon $min_taken_at_carbon = null;
 	private ?Carbon $max_taken_at_carbon = null;
 
