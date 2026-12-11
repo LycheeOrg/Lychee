@@ -131,7 +131,7 @@ class TimelineData extends Data
 	 */
 	public static function setTimeLineDataForAlbums(Collection $albums, ColumnSortingType $column_sorting, TimelineAlbumGranularity $granularity): Collection
 	{
-		return $albums->map(function (ThumbAlbumResource $album) use ($column_sorting, $granularity) {
+		return $albums->map(function (ThumbAlbumResource $album) use ($column_sorting, $granularity): ThumbAlbumResource {
 			$album->timeline = TimelineData::fromAlbum($album, $column_sorting, $granularity);
 
 			return $album;
@@ -145,7 +145,7 @@ class TimelineData extends Data
 	 */
 	public static function setTimeLineDataForPhotos(Collection $photos, TimelinePhotoGranularity $granularity): Collection
 	{
-		return $photos->map(function (PhotoResource $photo) use ($granularity) {
+		return $photos->map(function (PhotoResource $photo) use ($granularity): PhotoResource {
 			$photo->timeline = TimelineData::fromPhoto($photo, $granularity);
 
 			return $photo;

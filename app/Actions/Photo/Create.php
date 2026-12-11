@@ -93,7 +93,7 @@ class Create
 
 		return $this->trace->traceMethod('photo.create.add', function () use ($source_file,
 			$album,
-			$file_last_modified_time) {
+			$file_last_modified_time): Photo {
 			$this->checkQuota($source_file);
 
 			/** @var InitDTO $init_dto */
