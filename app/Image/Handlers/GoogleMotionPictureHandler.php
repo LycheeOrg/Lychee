@@ -43,7 +43,7 @@ class GoogleMotionPictureHandler extends VideoHandler
 {
 	public const PRELIMINARY_VIDEO_FILE_EXTENSION = '.mp4';
 	public const FINAL_VIDEO_FILE_EXTENSION = '.mov';
-	private const CODEC_H264 = 'h264';
+	private const string CODEC_H264 = 'h264';
 
 	/** @var TemporaryLocalFile a working copy of the video stream */
 	protected TemporaryLocalFile $working_copy;

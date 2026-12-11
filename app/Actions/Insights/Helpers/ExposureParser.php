@@ -19,7 +19,7 @@ use function Safe\preg_match;
  */
 final class ExposureParser
 {
-	private const NUMBER = '([0-9]+(?:\.[0-9]+)?)';
+	private const string NUMBER = '([0-9]+(?:\.[0-9]+)?)';
 
 	public static function iso(?string $value): ?float
 	{

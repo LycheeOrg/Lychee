@@ -25,7 +25,7 @@ class Style extends Component
 	 * app-v8.css's static ramp for that token applies unchanged - no
 	 * hardcoded fallback values to keep in sync here.
 	 */
-	private const TOKEN_KEYS = [
+	private const array TOKEN_KEYS = [
 		'primary' => 'primary_color',
 		'secondary' => 'secondary_color',
 		'success' => 'success_color',

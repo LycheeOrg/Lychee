@@ -22,7 +22,7 @@ class BucketKeyBackfill
 {
 	public const CHUNK_SIZE = 1000;
 
-	private const MAX_PREFIX_LENGTH = 255;
+	private const int MAX_PREFIX_LENGTH = 255;
 
 	public static function takenKey(?string $raw_taken_at, ?string $orig_tz): ?string
 	{

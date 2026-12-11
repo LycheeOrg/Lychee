@@ -21,7 +21,7 @@ use Safe\DateTimeImmutable;
  */
 final class LocalCaptureTime
 {
-	private const SECONDS_PER_DAY = 86400;
+	private const int SECONDS_PER_DAY = 86400;
 
 	private const MAX_OFFSET_SECONDS = InsightsPeriod::MAX_OFFSET_HOURS * 3600;
 

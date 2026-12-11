@@ -27,7 +27,7 @@ class UrlValidation
 	 * FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE: the ranges of the IANA
 	 * special-purpose registry that are not globally reachable, and multicast.
 	 */
-	private const NOT_GLOBAL_IPV4_RANGES = [
+	private const array NOT_GLOBAL_IPV4_RANGES = [
 		'100.64.0.0/10',   // Shared address space (RFC 6598): carrier-grade NAT, some cloud metadata services
 		'192.0.0.0/24',    // IETF protocol assignments (RFC 6890)
 		'192.0.2.0/24',    // Documentation TEST-NET-1 (RFC 5737)

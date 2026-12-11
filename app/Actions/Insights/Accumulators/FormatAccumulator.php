@@ -26,10 +26,10 @@ use App\Http\Resources\Insights\OrientationCountData;
  */
 final class FormatAccumulator
 {
-	private const TOP_DIMENSIONS = 200;
-	private const ALL = 'all';
-	private const PHOTOS = 'photos';
-	private const VIDEOS = 'videos';
+	private const int TOP_DIMENSIONS = 200;
+	private const string ALL = 'all';
+	private const string PHOTOS = 'photos';
+	private const string VIDEOS = 'videos';
 
 	/** @var array<string,array<string,int>> media → orientation → items */
 	private array $orientations = [];

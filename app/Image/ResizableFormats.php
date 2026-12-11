@@ -22,12 +22,12 @@ use App\Repositories\ConfigManager;
  */
 class ResizableFormats
 {
-	private const ALWAYS = ['image/jpeg', 'image/png', 'image/webp'];
+	private const array ALWAYS = ['image/jpeg', 'image/png', 'image/webp'];
 
 	/**
 	 * Imagick coder name => MIME types written by it.
 	 */
-	private const IMAGICK = [
+	private const array IMAGICK = [
 		'AVIF' => ['image/avif'],
 		'HEIC' => ['image/heic', 'image/heif'],
 		'JXL' => ['image/jxl'],

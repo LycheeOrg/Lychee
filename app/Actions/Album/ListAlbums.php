@@ -32,7 +32,7 @@ class ListAlbums
 	) {
 	}
 
-	private const SHORTEN_BY = 80;
+	private const int SHORTEN_BY = 80;
 
 	/**
 	 * @param Collection<int,Album> $albums_filtering albums whose subtrees are left out

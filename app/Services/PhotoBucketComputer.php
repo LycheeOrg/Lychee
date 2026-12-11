@@ -30,7 +30,7 @@ use App\Repositories\ConfigManager;
 final class PhotoBucketComputer
 {
 	/** Columns of `photos` a raw row needs for {@see self::keyForRow()}. */
-	public const ROW_COLUMNS = ['taken_key', 'created_at', 'title_date_key', 'title_base', 'is_highlighted', 'mime_type', 'rating_avg'];
+	public const array ROW_COLUMNS = ['taken_key', 'created_at', 'title_date_key', 'title_base', 'is_highlighted', 'mime_type', 'rating_avg'];
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,

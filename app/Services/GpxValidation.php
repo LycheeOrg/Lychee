@@ -33,13 +33,13 @@ class GpxValidation
 
 	public const NAMESPACE_GPX_1_0 = 'http://www.topografix.com/GPX/1/0';
 	public const NAMESPACE_GPX_1_1 = 'http://www.topografix.com/GPX/1/1';
-	private const NAMESPACE_XSI = 'http://www.w3.org/2001/XMLSchema-instance';
+	private const string NAMESPACE_XSI = 'http://www.w3.org/2001/XMLSchema-instance';
 
-	private const ALLOWED_EXTENSIONS = ['gpx'];
-	private const ALLOWED_MIME_TYPES = ['application/gpx+xml', 'application/xml', 'text/xml', 'text/plain'];
+	private const array ALLOWED_EXTENSIONS = ['gpx'];
+	private const array ALLOWED_MIME_TYPES = ['application/gpx+xml', 'application/xml', 'text/xml', 'text/plain'];
 
 	/** Namespace => version attribute expected on the root element. */
-	private const GPX_VERSIONS = [
+	private const array GPX_VERSIONS = [
 		self::NAMESPACE_GPX_1_0 => '1.0',
 		self::NAMESPACE_GPX_1_1 => '1.1',
 	];
@@ -48,7 +48,7 @@ class GpxValidation
 	 * Patterns which never occur in a legitimate GPX file.
 	 * Matched case-insensitively against the raw content.
 	 */
-	private const DANGEROUS_PATTERNS = [
+	private const array DANGEROUS_PATTERNS = [
 		'/<!DOCTYPE/i' => 'must not contain a DOCTYPE declaration.',
 		'/<!ENTITY/i' => 'must not contain entity declarations.',
 		'/<\?xml-stylesheet/i' => 'must not contain stylesheet processing instructions.',
@@ -60,7 +60,7 @@ class GpxValidation
 	];
 
 	/** Elements of the GPX 1.0 and 1.1 schemas. */
-	private const ALLOWED_ELEMENTS = [
+	private const array ALLOWED_ELEMENTS = [
 		'gpx', 'metadata', 'name', 'desc', 'author', 'email', 'link', 'text', 'type',
 		'copyright', 'year', 'license', 'time', 'keywords', 'bounds', 'extensions',
 		'wpt', 'ele', 'magvar', 'geoidheight', 'cmt', 'src', 'sym', 'fix', 'sat',
@@ -71,23 +71,23 @@ class GpxValidation
 	];
 
 	/** Attributes of the GPX 1.0 and 1.1 schemas. */
-	private const ALLOWED_ATTRIBUTES = [
+	private const array ALLOWED_ATTRIBUTES = [
 		'version', 'creator', 'lat', 'lon', 'href', 'id', 'domain', 'author',
 		'minlat', 'minlon', 'maxlat', 'maxlon',
 	];
 
 	/** Elements carrying mandatory lat/lon attributes. */
-	private const POINT_ELEMENTS = ['wpt', 'rtept', 'trkpt'];
+	private const array POINT_ELEMENTS = ['wpt', 'rtept', 'trkpt'];
 
 	/** Namespaces never allowed, even inside extensions. */
-	private const FORBIDDEN_NAMESPACES = [
+	private const array FORBIDDEN_NAMESPACES = [
 		'http://www.w3.org/1999/xhtml',
 		'http://www.w3.org/2000/svg',
 		'http://www.w3.org/1999/xlink',
 		'http://www.w3.org/2001/XInclude',
 	];
 
-	private const ALLOWED_URL_SCHEMES = ['http', 'https'];
+	private const array ALLOWED_URL_SCHEMES = ['http', 'https'];
 
 	/**
 	 * @param int $max_file_size maximum accepted file size in bytes

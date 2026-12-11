@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ManagedCacheMapListingInvalidator
 {
-	private const ROOT_SCOPE = 'root';
+	private const string ROOT_SCOPE = 'root';
 
 	public function __construct(
 		private ManagedCacheService $cache,

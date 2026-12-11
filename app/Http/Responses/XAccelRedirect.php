@@ -19,7 +19,7 @@ namespace App\Http\Responses;
 final class XAccelRedirect
 {
 	/** Internal location the web server maps to `/`. */
-	public const PREFIX = '/_lychee_files';
+	public const string PREFIX = '/_lychee_files';
 
 	/**
 	 * Whether file responses are handed to the web server (FR-127-01).

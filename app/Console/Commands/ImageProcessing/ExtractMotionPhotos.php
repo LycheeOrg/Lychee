@@ -36,7 +36,7 @@ use function Safe\set_time_limit;
  */
 class ExtractMotionPhotos extends Command
 {
-	private const MIME_TYPE_JPEG = 'image/jpeg';
+	private const string MIME_TYPE_JPEG = 'image/jpeg';
 
 	/**
 	 * The name and signature of the console command.

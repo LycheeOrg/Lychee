@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Log;
 final class ListSitemapAlbums
 {
 	/** sitemaps.org limit of `<url>` entries in one file, the gallery root included. */
-	public const MAX_URLS = 50000;
+	public const int MAX_URLS = 50000;
 
 	public function __construct(
 		private readonly AlbumQueryPolicy $album_query_policy,

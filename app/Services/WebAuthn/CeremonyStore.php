@@ -24,8 +24,8 @@ use Webauthn\PublicKeyCredentialRequestOptions;
  */
 final class CeremonyStore
 {
-	private const CREATION = 'attestation';
-	private const REQUEST = 'assertion';
+	private const string CREATION = 'attestation';
+	private const string REQUEST = 'assertion';
 
 	public function __construct(
 		private readonly WebAuthnFactory $factory,

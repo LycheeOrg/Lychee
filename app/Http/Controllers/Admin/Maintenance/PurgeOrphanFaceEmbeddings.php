@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Log;
  */
 class PurgeOrphanFaceEmbeddings extends Controller
 {
-	private const BATCH_SIZE = 500;
+	private const int BATCH_SIZE = 500;
 
 	/**
 	 * Check: compare face counts between AI Vision and Lychee.

@@ -18,9 +18,9 @@ use Illuminate\Database\Eloquent\Factories\Sequence;
  */
 class SizeVariantFactory extends Factory
 {
-	private const H = 360;
-	private const W = 540;
-	private const FS = 141011;
+	private const int H = 360;
+	private const int W = 540;
+	private const int FS = 141011;
 
 	/**
 	 * The name of the factory's corresponding model.

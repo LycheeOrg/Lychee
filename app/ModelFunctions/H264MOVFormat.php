@@ -31,7 +31,7 @@ class H264MOVFormat extends MOVFormat
 	protected $kiloBitrate = 0;
 
 	/** @var string[] */
-	private const ENCODER_PARAMETERS = [
+	private const array ENCODER_PARAMETERS = [
 		'-crf', '23',
 		'-preset', 'veryfast',
 		'-pix_fmt', 'yuv420p',

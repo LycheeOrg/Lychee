@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ResizeSkips
 {
-	public const TABLE = 'original_resize_skips';
+	public const string TABLE = 'original_resize_skips';
 
 	/**
 	 * The reason to record, or null when the outcome is not recorded: only

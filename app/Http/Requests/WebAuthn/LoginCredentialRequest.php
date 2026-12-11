@@ -18,13 +18,13 @@ use App\Http\Requests\BaseApiRequest;
 class LoginCredentialRequest extends BaseApiRequest
 {
 	/** Base64url of the longest credential id WebAuthn allows (1023 bytes). */
-	private const MAX_CREDENTIAL_ID = 1364;
+	private const int MAX_CREDENTIAL_ID = 1364;
 
 	/** Base64url of the longest user handle WebAuthn allows (64 bytes). */
-	private const MAX_USER_HANDLE = 86;
+	private const int MAX_USER_HANDLE = 86;
 
 	/** Authenticator data, client data and signature: a few hundred characters in practice. */
-	private const MAX_RESPONSE_MEMBER = 16384;
+	private const int MAX_RESPONSE_MEMBER = 16384;
 
 	/** @var array<string,mixed> */
 	public protected(set) array $public_key_credential;

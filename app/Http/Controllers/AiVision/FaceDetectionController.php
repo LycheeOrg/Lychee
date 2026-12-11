@@ -43,13 +43,13 @@ class FaceDetectionController extends Controller
 	}
 
 	/** @var float IoU threshold below which old face associations are not preserved. */
-	private const DEFAULT_IOU_THRESHOLD = 0.3;
+	private const float DEFAULT_IOU_THRESHOLD = 0.3;
 
 	/** @var int Maximum accepted size (in bytes) of a decoded face crop. */
-	private const MAX_CROP_BYTES = 1048576;
+	private const int MAX_CROP_BYTES = 1048576;
 
 	/** @var string[] MIME types accepted for a face crop. */
-	private const ALLOWED_CROP_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+	private const array ALLOWED_CROP_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 
 	/**
 	 * Trigger face detection for specific photos or all photos in an album.

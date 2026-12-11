@@ -20,7 +20,7 @@ final class ProtectedPhoto
 	/**
 	 * `ab/cd/<28 hex>` inside a relative path.
 	 */
-	private const STEM_PATTERN = '#(?:^|[/\\\\])([0-9a-f]{2})[/\\\\]([0-9a-f]{2})[/\\\\]([0-9a-f]{28})#i';
+	private const string STEM_PATTERN = '#(?:^|[/\\\\])([0-9a-f]{2})[/\\\\]([0-9a-f]{2})[/\\\\]([0-9a-f]{28})#i';
 
 	/**
 	 * A photo is protected for a viewer without full-photo access, unless it

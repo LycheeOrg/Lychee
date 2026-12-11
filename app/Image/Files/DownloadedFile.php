@@ -45,8 +45,8 @@ use function Safe\tmpfile;
 final class DownloadedFile extends TemporaryLocalFile
 {
 	/** Overall time limit in seconds for a remote download. */
-	private const DOWNLOAD_TIMEOUT = 60;
-	private const MAX_REDIRECTS = 3;
+	private const int DOWNLOAD_TIMEOUT = 60;
+	private const int MAX_REDIRECTS = 3;
 
 	protected ?string $originalMimeType = null;
 

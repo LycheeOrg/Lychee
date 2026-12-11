@@ -32,7 +32,7 @@ final class RequestBridge
 	 * Request attributes set by the `ResolveConfigs` and `ResolveVerify`
 	 * middleware, read by the `configs()` and `verify()` request macros.
 	 */
-	private const SHARED_ATTRIBUTES = ['configs', 'verify'];
+	private const array SHARED_ATTRIBUTES = ['configs', 'verify'];
 
 	/**
 	 * @template T of BaseApiRequest

@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 
 class PreviewPhotos
 {
-	private const CHUNK_SIZE = 100;
+	private const int CHUNK_SIZE = 100;
 
 	public function __construct(
 		private readonly AlbumQueryPolicy $album_query_policy,

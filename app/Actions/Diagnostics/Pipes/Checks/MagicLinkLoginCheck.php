@@ -21,7 +21,7 @@ class MagicLinkLoginCheck implements DiagnosticPipe
 	public const PRO_DETAIL = 'Magic link login needs Lychee Pro.';
 	public const MAIL_DETAIL = 'Mail is not configured: set MAIL_FROM_ADDRESS and the mailer settings (MAIL_DRIVER, MAIL_HOST, …) in .env.';
 
-	private const DETAILS = [
+	private const array DETAILS = [
 		MagicLinkSigner::NEEDS_V8 => self::V8_DETAIL,
 		MagicLinkSigner::NEEDS_PRO => self::PRO_DETAIL,
 		MagicLinkSigner::NEEDS_MAIL => self::MAIL_DETAIL,

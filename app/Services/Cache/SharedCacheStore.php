@@ -22,12 +22,12 @@ final class SharedCacheStore
 	/**
 	 * Cache drivers whose data stays inside one container.
 	 */
-	public const PER_CONTAINER_DRIVERS = ['file', 'array', 'apc'];
+	public const array PER_CONTAINER_DRIVERS = ['file', 'array', 'apc'];
 
 	/**
 	 * Store used when the default one is not shared.
 	 */
-	public const FALLBACK_STORE = 'database';
+	public const string FALLBACK_STORE = 'database';
 
 	public static function isPerContainer(?string $driver): bool
 	{

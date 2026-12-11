@@ -29,8 +29,8 @@ use Illuminate\Support\Facades\DB;
 class OversizedOriginalsQuery
 {
 	// Portable on MySQL, PostgreSQL and SQLite (no GREATEST/LEAST).
-	private const LONG_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.width ELSE size_variants.height END';
-	private const SHORT_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.height ELSE size_variants.width END';
+	private const string LONG_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.width ELSE size_variants.height END';
+	private const string SHORT_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.height ELSE size_variants.width END';
 
 	public function __construct(
 		private readonly ResizableFormats $formats,

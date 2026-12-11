@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RecomputeTakenAtRange extends Controller
 {
-	private const SYNC_CHUNK = 100;
+	private const int SYNC_CHUNK = 100;
 
 	/**
 	 * Dispatches RecomputeAlbumStatsJob for each album with a stale range.

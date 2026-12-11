@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 
 class RenameAlbums
 {
-	private const CHUNK_SIZE = 100;
+	private const int CHUNK_SIZE = 100;
 
 	/**
 	 * Rename albums based on the user's renamer rules.

@@ -46,7 +46,7 @@ use Webauthn\PublicKeyCredential;
 final class WebAuthnFactory
 {
 	/** Relying party id browsers treat as a secure context without HTTPS. */
-	private const LOCALHOST = 'localhost';
+	private const string LOCALHOST = 'localhost';
 
 	private ?AttestationStatementSupportManager $attestation_statement_support_manager = null;
 	private ?SerializerInterface $serializer = null;

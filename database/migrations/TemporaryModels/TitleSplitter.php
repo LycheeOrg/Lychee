@@ -18,14 +18,14 @@ require_once __DIR__ . '/TitleSplitResult.php';
  */
 class TitleSplitter
 {
-	private const MAX_INDEX_DIGITS = 9;
+	private const int MAX_INDEX_DIGITS = 9;
 
 	/**
 	 * Matches a trailing file-extension-shaped suffix (`.jpg`, `.xts`, ...).
 	 * Requires a leading letter so a digit-only suffix (e.g. `xxx.2`) is
 	 * never mistaken for an extension - `.2` is a legitimate index.
 	 */
-	private const EXTENSION_PATTERN = '/\.([A-Za-z][A-Za-z0-9]{0,4})$/u';
+	private const string EXTENSION_PATTERN = '/\.([A-Za-z][A-Za-z0-9]{0,4})$/u';
 
 	/**
 	 * Matches a trailing run of digits (up to `MAX_INDEX_DIGITS`), e.g. `test_10`.
@@ -35,9 +35,9 @@ class TitleSplitter
 	 * We ensure that the number fits into a 32-bit signed integer,
 	 * and we avoid the performance penalty of matching arbitrarily long digit runs.
 	 */
-	private const TRAILING_DIGITS_PATTERN = '/^(.*?)(\d{1,' . self::MAX_INDEX_DIGITS . '})$/u';
+	private const string TRAILING_DIGITS_PATTERN = '/^(.*?)(\d{1,' . self::MAX_INDEX_DIGITS . '})$/u';
 
-	private const PARENTHESISED_NUMBER_PATTERN = '/^(.*?)\((\d{1,' . self::MAX_INDEX_DIGITS . '})\)$/u';
+	private const string PARENTHESISED_NUMBER_PATTERN = '/^(.*?)\((\d{1,' . self::MAX_INDEX_DIGITS . '})\)$/u';
 
 	public static function split(string $title): TitleSplitResult
 	{

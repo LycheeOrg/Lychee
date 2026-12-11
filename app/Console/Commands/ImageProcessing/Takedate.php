@@ -34,7 +34,7 @@ class Takedate extends Command
 	private ConsoleSectionOutput $msg_section;
 	private ProgressBar $progress_bar;
 
-	private const DATETIME_FORMAT = 'Y-m-d \a\t H:i:s (e)';
+	private const string DATETIME_FORMAT = 'Y-m-d \a\t H:i:s (e)';
 
 	/**
 	 * The name and signature of the console command.

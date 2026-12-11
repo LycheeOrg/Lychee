@@ -56,7 +56,7 @@ class GdHandler extends BaseImageHandler
 	 * Image type written for a target file extension (incl. the preceding dot).
 	 * Unknown extensions keep the type of the source image.
 	 */
-	private const OUTPUT_TYPES = [
+	private const array OUTPUT_TYPES = [
 		'.jpg' => IMAGETYPE_JPEG,
 		'.jpeg' => IMAGETYPE_JPEG,
 		'.png' => IMAGETYPE_PNG,

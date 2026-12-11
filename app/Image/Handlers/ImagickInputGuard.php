@@ -26,10 +26,10 @@ use App\Exceptions\MediaFileUnsupportedException;
 final class ImagickInputGuard
 {
 	/** Number of leading bytes inspected. */
-	public const HEAD_LENGTH = 1024;
+	public const int HEAD_LENGTH = 1024;
 
 	/** Case-insensitive prefixes (after leading whitespace/BOM) of text based or indirect ImageMagick coders. */
-	private const FORBIDDEN_PREFIXES = [
+	private const array FORBIDDEN_PREFIXES = [
 		'<',                     // SVG, MSL, XML, HTML
 		'%!',                    // PostScript, EPS
 		'%pdf',                  // PDF (only legitimate for the dedicated PDF path)
