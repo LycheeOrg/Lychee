@@ -100,7 +100,7 @@ class Sync extends Command
 			}
 
 			$paths = $this->validatePaths();
-			if ($paths === null) {
+			if (!$paths instanceof SyncDTO) {
 				return 1;
 			}
 
@@ -115,7 +115,7 @@ class Sync extends Command
 			}
 
 			$import_settings = $this->validateImportSettings();
-			if ($import_settings === null) {
+			if (!$import_settings instanceof ImportMode) {
 				return 1;
 			}
 
@@ -399,12 +399,12 @@ class Sync extends Command
 		}
 
 		$import_mode = $this->validateImportSettings();
-		if ($import_mode === null) {
+		if (!$import_mode instanceof ImportMode) {
 			return 1;
 		}
 
 		$users = $this->usersToSync();
-		if ($users === null) {
+		if (!$users instanceof Collection) {
 			return 1;
 		}
 

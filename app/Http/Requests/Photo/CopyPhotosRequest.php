@@ -84,6 +84,6 @@ class CopyPhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum
 	public function authorize(): bool
 	{
 		return $this->authorizeMove() &&
-			($this->from_album === null || Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $this->from_album]));
+			(!$this->from_album instanceof AbstractAlbum || Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $this->from_album]));
 	}
 }

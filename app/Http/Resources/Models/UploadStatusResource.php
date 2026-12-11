@@ -38,7 +38,7 @@ class UploadStatusResource extends Data
 	 */
 	public static function of(string $expected_id, ?UploadStatusEntry $entry, array $existing_photo_ids): self
 	{
-		if ($entry === null) {
+		if (!$entry instanceof UploadStatusEntry) {
 			return new self($expected_id, UploadStatus::UNKNOWN, null, null);
 		}
 

@@ -111,7 +111,7 @@ class GetPhotoImageTool extends BaseTool
 	 */
 	private static function withFile(?SizeVariant $variant): ?SizeVariant
 	{
-		return $variant !== null && self::fileOf($variant)->exists() ? $variant : null;
+		return $variant instanceof SizeVariant && self::fileOf($variant)->exists() ? $variant : null;
 	}
 
 	/**

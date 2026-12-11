@@ -45,7 +45,7 @@ class ImportFromServerRequest extends BaseApiRequest implements HasAlbum
 		}
 
 		// FR-115-07, amended by FR-118-15: the target album must be the requester's or carry an upload grant.
-		if ($this->album !== null && !Gate::check(AlbumPolicy::CAN_IMPORT_INTO, [AbstractAlbum::class, $this->album])) {
+		if ($this->album instanceof Album && !Gate::check(AlbumPolicy::CAN_IMPORT_INTO, [AbstractAlbum::class, $this->album])) {
 			return false;
 		}
 

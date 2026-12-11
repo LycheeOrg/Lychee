@@ -28,7 +28,7 @@ trait GuardsCrossOwnerAlbumsTrait
 	 */
 	protected function mayReparentAcrossOwners(Album $source, ?Album $target): bool
 	{
-		if ($target === null || $source->owner_id === $target->owner_id) {
+		if (!$target instanceof Album || $source->owner_id === $target->owner_id) {
 			return true;
 		}
 

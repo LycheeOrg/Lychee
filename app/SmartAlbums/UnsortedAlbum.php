@@ -12,6 +12,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
+use App\Models\AccessPermission;
 use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -44,7 +45,7 @@ class UnsortedAlbum extends BaseSmartAlbum
 	 */
 	public function photos(): Builder
 	{
-		if ($this->public_permissions !== null && ($this->resolveUser() === null || !$this->config_manager->getValueAsBool('enable_smart_album_per_owner'))) {
+		if ($this->public_permissions instanceof AccessPermission && ($this->resolveUser() === null || !$this->config_manager->getValueAsBool('enable_smart_album_per_owner'))) {
 			return Photo::query()->leftJoin(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)->with(['size_variants', 'statistics', 'palette', 'tags', 'rating'])
 			->where($this->smart_photo_condition);
 		}

@@ -146,7 +146,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 	private function writeSizeVariant(?SizeVariant $variant, MetadataWritePayload $payload, string $exiftool_path, bool $update_checksum): bool
 	{
 		// Quick exit
-		if ($variant === null) {
+		if (!$variant instanceof SizeVariant) {
 			return true;
 		}
 

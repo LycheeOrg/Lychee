@@ -53,7 +53,7 @@ class BatchFaceRequest extends BaseApiRequest
 			}
 		}
 
-		if ($this->album === null) {
+		if (!$this->album instanceof Album) {
 			return true;
 		}
 

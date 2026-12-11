@@ -190,7 +190,7 @@ class ComputeInsights
 
 	private function belongs(InsightsPeriod $period, ?LocalMoment $moment): bool
 	{
-		return $period->isLibrary() || ($moment !== null && $period->includes($moment->date));
+		return $period->isLibrary() || ($moment instanceof LocalMoment && $period->includes($moment->date));
 	}
 
 	/**

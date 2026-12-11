@@ -36,7 +36,7 @@ final class TimelineAccumulator
 
 	public function add(PhotoRow $row, ?LocalMoment $moment, ?string $device): void
 	{
-		if ($moment === null || $row->taken_at === null) {
+		if (!$moment instanceof LocalMoment || $row->taken_at === null) {
 			return;
 		}
 		$item = new DatedItem($row, $moment);

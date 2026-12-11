@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Models\Utils;
 
+use App\Models\AccessPermission;
 use App\Models\Extensions\BaseAlbum;
 use App\SmartAlbums\BaseSmartAlbum;
 use Spatie\LaravelData\Data;
@@ -50,7 +51,7 @@ class AlbumProtectionPolicy extends Data
 	public static function ofBaseAlbum(BaseAlbum $base_album): self
 	{
 		return new self(
-			is_public: $base_album->public_permissions() !== null,
+			is_public: $base_album->public_permissions() instanceof AccessPermission,
 			is_link_required: $base_album->public_permissions()?->is_link_required === true,
 			is_nsfw: $base_album->is_nsfw,
 			grants_full_photo_access: $base_album->public_permissions()?->grants_full_photo_access === true,
@@ -68,7 +69,7 @@ class AlbumProtectionPolicy extends Data
 	public static function ofSmartAlbum(BaseSmartAlbum $base_smart_album): self
 	{
 		return new self(
-			is_public: $base_smart_album->public_permissions() !== null,
+			is_public: $base_smart_album->public_permissions() instanceof AccessPermission,
 			is_link_required: false,
 			is_nsfw: false,
 			grants_full_photo_access: $base_smart_album->public_permissions()?->grants_full_photo_access === true,

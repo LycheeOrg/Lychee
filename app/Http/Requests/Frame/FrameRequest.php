@@ -67,6 +67,6 @@ class FrameRequest extends BaseApiRequest implements HasAbstractAlbum
 	 */
 	public function offersAlbumLine(): bool
 	{
-		return $this->album === null || $this->subAlbumRoot() !== null;
+		return !$this->album instanceof AbstractAlbum || $this->subAlbumRoot() instanceof Album;
 	}
 }

@@ -25,6 +25,7 @@ use App\Http\Requests\Admin\BulkAlbumEdit\SetOwnerBulkAlbumRequest;
 use App\Http\Resources\Admin\BulkAlbumIdsResource;
 use App\Http\Resources\Admin\BulkAlbumResource;
 use App\Http\Resources\Admin\PaginatedBulkAlbumResource;
+use App\Models\AccessPermission;
 use App\Models\Album;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
@@ -185,7 +186,7 @@ class BulkAlbumController extends Controller
 			is_nsfw: $row->is_nsfw,
 			_lft: $row->_lft,
 			_rgt: $row->_rgt,
-			is_public: $row->public_permissions() !== null,
+			is_public: $row->public_permissions() instanceof AccessPermission,
 			is_link_required: $row->public_permissions()?->is_link_required === true,
 			grants_full_photo_access: $row->public_permissions()?->grants_full_photo_access === true,
 			grants_download: $row->public_permissions()?->grants_download === true,

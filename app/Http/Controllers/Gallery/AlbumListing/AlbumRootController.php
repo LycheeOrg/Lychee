@@ -79,7 +79,7 @@ class AlbumRootController extends Controller
 			// GetScopedAlbumsRequest guarantees $user !== null whenever OWN
 			// is reachable (a guest can never pass scope=own, 422 otherwise).
 			$query->where('base_albums.owner_id', '=', $user->id);
-		} elseif ($user !== null) {
+		} elseif ($user instanceof User) {
 			$query->where('base_albums.owner_id', '!=', $user->id);
 		}
 
@@ -299,7 +299,7 @@ class AlbumRootController extends Controller
 	{
 		$query = $this->baseQuery(AlbumListingScope::SHARED, $user);
 
-		if ($user !== null) {
+		if ($user instanceof User) {
 			$rows = (clone $query)
 				->join('users', 'users.id', '=', 'base_albums.owner_id')
 				->select(['base_albums.owner_id'])

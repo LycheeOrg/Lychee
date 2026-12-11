@@ -56,7 +56,7 @@ abstract class AbstractSizeVariantNamingStrategy
 	{
 		$this->photo = $photo;
 		$this->extension = '';
-		if ($this->photo !== null && ($sv = $this->photo->size_variants->getOriginal()) !== null) {
+		if ($this->photo instanceof Photo && ($sv = $this->photo->size_variants->getOriginal()) !== null) {
 			$this->extension = $sv->getFile()->getExtension();
 		}
 	}

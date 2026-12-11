@@ -30,7 +30,7 @@ class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 	 */
 	public function authorize(): bool
 	{
-		if ($this->album === null) {
+		if (!$this->album instanceof BaseAlbum) {
 			// Stream case: always allowed
 			return true;
 		}

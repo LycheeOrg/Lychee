@@ -186,7 +186,7 @@ class Thumb
 	 */
 	public static function createFromPhoto(?Photo $photo): ?Thumb
 	{
-		if ($photo === null) {
+		if (!$photo instanceof Photo) {
 			// @codeCoverageIgnoreStart
 			return null;
 			// @codeCoverageIgnoreEnd

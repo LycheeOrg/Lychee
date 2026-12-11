@@ -52,7 +52,7 @@ class TemporaryLinkSigner
 			return false;
 		}
 
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return true;
 		}
 

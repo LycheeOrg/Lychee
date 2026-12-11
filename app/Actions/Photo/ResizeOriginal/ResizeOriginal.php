@@ -91,7 +91,7 @@ readonly class ResizeOriginal
 		}
 		$photo->refresh();
 		$skip = $this->eligibility->check($photo);
-		if ($skip !== null) {
+		if ($skip instanceof ResizeSkipReason) {
 			return ResizeOutcome::skipped($skip);
 		}
 

@@ -34,7 +34,7 @@ abstract class BaseBasketRequest extends BaseApiRequest implements HasBasket
 	 */
 	protected function canAccessAlbum(?Album $album): bool
 	{
-		return $album !== null && Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $album]);
+		return $album instanceof Album && Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $album]);
 	}
 
 	/**

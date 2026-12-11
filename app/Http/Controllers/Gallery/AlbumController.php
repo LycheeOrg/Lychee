@@ -478,7 +478,7 @@ class AlbumController extends Controller
 
 	private function shouldWatermark(?SizeVariant $size_variant): bool
 	{
-		if ($size_variant === null || $size_variant->type === SizeVariantType::PLACEHOLDER) {
+		if (!$size_variant instanceof SizeVariant || $size_variant->type === SizeVariantType::PLACEHOLDER) {
 			return false;
 		}
 		if ($size_variant->type === SizeVariantType::ORIGINAL && !request()->configs()->getValueAsBool('watermark_original')) {

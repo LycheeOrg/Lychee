@@ -66,7 +66,7 @@ class PaginatedPhotosResource extends Data
 
 		$this->prepPhotosCollection();
 
-		if ($photo_timeline === null) {
+		if (!$photo_timeline instanceof TimelinePhotoGranularity) {
 			return;
 		}
 

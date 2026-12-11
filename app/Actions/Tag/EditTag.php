@@ -69,6 +69,6 @@ class EditTag
 	private function isSameTag(Tag $old_tag, ?Tag $found, string $name): bool
 	{
 		return $found?->id === $old_tag->id ||
-			($found === null && mb_strtolower($old_tag->name) === mb_strtolower($name));
+			(!$found instanceof Tag && mb_strtolower($old_tag->name) === mb_strtolower($name));
 	}
 }

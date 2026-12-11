@@ -93,7 +93,7 @@ class GetPhotoAssetRequest extends BaseApiRequest
 		}
 
 		// Admins: no album was loaded (see skipsAlbumCheck()).
-		if ($this->album === null) {
+		if (!$this->album instanceof AbstractAlbum) {
 			return true;
 		}
 

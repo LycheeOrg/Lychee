@@ -106,7 +106,7 @@ class Meta extends Component
 			return;
 		}
 
-		if ($this->album !== null) {
+		if ($this->album instanceof AbstractAlbum) {
 			$this->page_title = $this->album->title;
 			if ($this->album instanceof BaseAlbum) {
 				$this->page_description = $this->album->description ?? request()->configs()->getValueAsString('site_title');
@@ -120,7 +120,7 @@ class Meta extends Component
 			}
 		}
 
-		if ($this->photo !== null) {
+		if ($this->photo instanceof Photo) {
 			$this->page_title = $this->photo->title;
 			$this->page_description = $this->photo->description ?? request()->configs()->getValueAsString('site_title');
 			$size_variant = $this->photo->size_variants->getMedium() ?? $this->photo->size_variants->getSmall2x() ?? $this->photo->size_variants->getSmall();

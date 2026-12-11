@@ -40,7 +40,7 @@ class PersonAgeResource extends Data
 	 */
 	public static function forPerson(Person $person, ?CarbonInterface $on, bool $is_visible): ?self
 	{
-		if (!$is_visible || $person->birthdate === null || $on === null) {
+		if (!$is_visible || $person->birthdate === null || !$on instanceof CarbonInterface) {
 			return null;
 		}
 

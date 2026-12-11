@@ -13,6 +13,7 @@ use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Assets\Features;
 use App\DTO\ImageDimension;
 use App\DTO\PhotoCreate\StandaloneDTO;
+use App\Enum\ResizeSkipReason;
 use App\Image\ResizeTarget;
 use App\Jobs\ResizeOriginalJob;
 use App\Models\Photo;
@@ -53,7 +54,7 @@ class DispatchResizeOriginal extends AbstractStandalonePipe
 	private function shouldResize(Photo $photo): bool
 	{
 		$settings = ResizeSettings::fromConfig($this->config_manager);
-		if (!$settings->isActive() || $this->eligibility->check($photo) !== null) {
+		if (!$settings->isActive() || $this->eligibility->check($photo) instanceof ResizeSkipReason) {
 			return false;
 		}
 

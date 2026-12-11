@@ -85,7 +85,7 @@ class FlowListController extends Controller
 	 */
 	private function buildFlowListResource(Collection $rows, ?User $user): FlowListResource
 	{
-		$is_authenticated = $user !== null;
+		$is_authenticated = $user instanceof User;
 		$hide_nsfw_in_flow = request()->configs()->getValueAsBool('hide_nsfw_in_flow');
 		$flow_min_max_enabled = request()->configs()->getValueAsBool('flow_min_max_enabled');
 		$min_max_date_format = request()->configs()->getValueAsString('date_format_flow_min_max');

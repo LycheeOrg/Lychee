@@ -119,7 +119,7 @@ class PhotoQueryPolicy
 		// If origin is set, also restrict the search result for admin
 		// to photos which are in albums below origin.
 		// This is not a security filter, but simply functional.
-		if ($origin !== null) {
+		if ($origin instanceof Album) {
 			$query
 				->where('albums._lft', '>=', $origin->_lft)
 				->where('albums._rgt', '<=', $origin->_rgt);
@@ -164,7 +164,7 @@ class PhotoQueryPolicy
 		// If origin is set, also restrict the search result for admin
 		// to photos which are in albums below origin.
 		// This is not a security filter, but simply functional.
-		if ($origin !== null) {
+		if ($origin instanceof Album) {
 			$query
 				->where('albums._lft', '>=', $origin->_lft)
 				->where('albums._rgt', '<=', $origin->_rgt);

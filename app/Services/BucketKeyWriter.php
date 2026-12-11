@@ -53,7 +53,7 @@ final readonly class BucketKeyWriter
 			}
 
 			$processed += $keys->count();
-			if ($on_chunk !== null && $keys->isNotEmpty()) {
+			if ($on_chunk instanceof \Closure && $keys->isNotEmpty()) {
 				$on_chunk($keys);
 			}
 			$last = $keys->last();

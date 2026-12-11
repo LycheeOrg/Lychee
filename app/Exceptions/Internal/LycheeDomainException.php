@@ -14,6 +14,6 @@ class LycheeDomainException extends \DomainException implements InternalLycheeEx
 {
 	public function __construct(string $msg, ?\Throwable $previous = null)
 	{
-		parent::__construct($msg, $previous !== null ? $previous->getCode() : 0, $previous);
+		parent::__construct($msg, $previous instanceof \Throwable ? $previous->getCode() : 0, $previous);
 	}
 }

@@ -105,7 +105,7 @@ class GetInsightsRequest extends BaseApiRequest
 
 	public function scope(): InsightsScope
 	{
-		if ($this->album !== null) {
+		if ($this->album instanceof Album) {
 			return InsightsScope::album($this->album->id, $this->album->_lft, $this->album->_rgt);
 		}
 
@@ -124,7 +124,7 @@ class GetInsightsRequest extends BaseApiRequest
 	private function authorizeAlbum(string $album_id): bool
 	{
 		$this->album = Album::query()->find($album_id);
-		if ($this->album === null) {
+		if (!$this->album instanceof Album) {
 			throw ValidationException::withMessages([self::ALBUM_ID_ATTRIBUTE => 'The selected album does not exist.']);
 		}
 

@@ -31,7 +31,7 @@ class SpaceSizeVariantRequest extends BaseApiRequest implements HasAbstractAlbum
 	 */
 	public function authorize(): bool
 	{
-		if ($this->album === null) {
+		if (!$this->album instanceof AbstractAlbum) {
 			return Gate::check(SettingsPolicy::CAN_SEE_STATISTICS, [Configs::class]);
 		}
 

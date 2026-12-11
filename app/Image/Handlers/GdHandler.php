@@ -149,7 +149,7 @@ class GdHandler extends BaseImageHandler
 			// With respect to efficiency `imagecrop` does not seem to be as
 			// efficient as a true clone method could be, but it is not worse
 			// than re-loading the image from disk.
-			if ($this->gd_image !== null) {
+			if ($this->gd_image instanceof \GdImage) {
 				$dim = $this->getDimensions();
 				// We exploit `imagecrop` to get a deep copy of the image;
 				// see long explanation above
@@ -268,7 +268,7 @@ class GdHandler extends BaseImageHandler
 	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats
 	{
 		// GD cannot write metadata: `$keep_metadata` only skips the lossless optimization.
-		if ($this->gd_image === null) {
+		if (!$this->gd_image instanceof \GdImage) {
 			throw new MediaFileOperationException('No image loaded');
 		}
 		$this->assertCanProcess($file->getExtension());
@@ -532,7 +532,7 @@ class GdHandler extends BaseImageHandler
 
 	public function isLoaded(): bool
 	{
-		return $this->gd_image_type !== 0 && $this->gd_image !== null;
+		return $this->gd_image_type !== 0 && $this->gd_image instanceof \GdImage;
 	}
 
 	/**

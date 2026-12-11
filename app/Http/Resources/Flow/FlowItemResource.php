@@ -67,7 +67,7 @@ class FlowItemResource extends Data
 		// We use the short circuiting operator here to avoid checking is_recursive_nsfw if we hide them already.
 		$this->is_nsfw = request()->configs()->getValueAsBool('hide_nsfw_in_flow') === false && $album->is_recursive_nsfw;
 
-		if ($this->photos !== null) {
+		if ($this->photos instanceof Collection) {
 			// Prep collection with first and last link + which id is next.
 			$this->prepPhotosCollection();
 		}

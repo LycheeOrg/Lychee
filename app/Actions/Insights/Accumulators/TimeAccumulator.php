@@ -55,7 +55,7 @@ final class TimeAccumulator
 
 	public function add(PhotoRow $row, ?LocalMoment $moment): void
 	{
-		if ($moment === null || $row->taken_at === null) {
+		if (!$moment instanceof LocalMoment || $row->taken_at === null) {
 			$this->undated++;
 
 			return;
@@ -67,11 +67,11 @@ final class TimeAccumulator
 		$this->months[$moment->month - 1]++;
 		$this->years[$moment->year] = true;
 
-		if ($this->first === null || $row->taken_at < $this->first->taken_at) {
+		if (!$this->first instanceof PhotoRow || $row->taken_at < $this->first->taken_at) {
 			$this->first = $row;
 			$this->first_moment = $moment;
 		}
-		if ($this->last === null || $row->taken_at > $this->last->taken_at) {
+		if (!$this->last instanceof PhotoRow || $row->taken_at > $this->last->taken_at) {
 			$this->last = $row;
 			$this->last_moment = $moment;
 		}
@@ -158,7 +158,7 @@ final class TimeAccumulator
 
 	private static function capturePoint(?PhotoRow $row, ?LocalMoment $moment): ?CapturePointData
 	{
-		if ($row === null || $moment === null) {
+		if (!$row instanceof PhotoRow || !$moment instanceof LocalMoment) {
 			return null;
 		}
 

@@ -91,7 +91,7 @@ readonly class Create
 	 */
 	private function isBelowNsfw(?Album $parent_album): bool
 	{
-		return $parent_album !== null &&
+		return $parent_album instanceof Album &&
 			new SyncRecursiveNsfw()->isRecursiveNsfw($parent_album->_lft, $parent_album->_rgt);
 	}
 
@@ -102,7 +102,7 @@ readonly class Create
 	 */
 	private function reloadTreeBounds(?Album $parent_album): void
 	{
-		if ($parent_album === null) {
+		if (!$parent_album instanceof Album) {
 			return;
 		}
 
@@ -117,7 +117,7 @@ readonly class Create
 	 */
 	private function set_parent(Album $album, ?Album $parent_album): void
 	{
-		if ($parent_album !== null) {
+		if ($parent_album instanceof Album) {
 			// Admin can add sub-albums to other users' albums.  Make sure that
 			// the ownership stays with that user.
 			$album->owner_id = $parent_album->owner_id;
@@ -149,7 +149,7 @@ readonly class Create
 			$album->access_permissions()->saveMany([AccessPermission::ofPublicHidden()]);
 		}
 
-		if ($default_protection_type === DefaultAlbumProtectionType::INHERIT && $parent_album !== null) {
+		if ($default_protection_type === DefaultAlbumProtectionType::INHERIT && $parent_album instanceof Album) {
 			$album->access_permissions()->saveMany($this->copyPermission($parent_album));
 		}
 

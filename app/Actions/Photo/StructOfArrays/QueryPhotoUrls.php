@@ -136,7 +136,7 @@ class QueryPhotoUrls
 	 */
 	private function directUrl(?SizeVariant $variant, bool $local_is_direct): ?string
 	{
-		if ($variant === null) {
+		if (!$variant instanceof SizeVariant) {
 			return null;
 		}
 

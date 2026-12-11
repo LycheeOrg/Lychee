@@ -33,7 +33,7 @@ class SetAsHeaderRequest extends BaseApiRequest implements HasAlbum, HasPhoto, H
 
 	public function authorize(): bool
 	{
-		$is_photo_in_album = $this->photo !== null && DB::table(PA::PHOTO_ALBUM)
+		$is_photo_in_album = $this->photo instanceof Photo && DB::table(PA::PHOTO_ALBUM)
 			->where(PA::ALBUM_ID, '=', $this->album->id)
 			->where(PA::PHOTO_ID, '=', $this->photo->id)
 			->count() > 0;

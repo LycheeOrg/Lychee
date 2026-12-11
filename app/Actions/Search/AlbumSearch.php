@@ -81,7 +81,7 @@ class AlbumSearch
 		$album_query = Album::query()
 			->select(['albums.*'])
 			->join('base_albums', 'base_albums.id', '=', 'albums.id')
-			->when($album !== null, fn ($q) => $q->where('albums._lft', '>=', $album->_lft)
+			->when($album instanceof Album, fn ($q) => $q->where('albums._lft', '>=', $album->_lft)
 				->where('albums._rgt', '<=', $album->_rgt));
 		$this->addSearchCondition($tokens, $album_query, include_tags: true);
 		$this->album_query_policy->applyBrowsabilityFilter($album_query, $user, $unlocked_album_ids);
@@ -125,7 +125,7 @@ class AlbumSearch
 
 		$album_query = Album::query()
 			->select(['albums.*'])
-			->when($album !== null, fn ($q) => $q->where('albums._lft', '>=', $album->_lft)
+			->when($album instanceof Album, fn ($q) => $q->where('albums._lft', '>=', $album->_lft)
 				->where('albums._rgt', '<=', $album->_rgt));
 
 		$this->album_query_policy->joinBaseAlbumOwnerId($album_query, 'albums.id');

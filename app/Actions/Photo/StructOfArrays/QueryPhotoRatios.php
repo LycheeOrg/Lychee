@@ -70,13 +70,13 @@ class QueryPhotoRatios
 		// PhotoPolicy::canReadRatings() ignores its own $photo argument
 		// entirely (mirrors PhotoResource's own double-check exactly) - safe
 		// to evaluate once per request instead of once per (Eloquent) photo.
-		$can_read_ratings = $rating_enabled && ($user !== null || $this->config_manager->getValueAsBool('rating_public'));
+		$can_read_ratings = $rating_enabled && ($user instanceof User || $this->config_manager->getValueAsBool('rating_public'));
 
 		$overlay = $this->config_manager->getValueAsEnum('display_thumb_photo_overlay', VisibilityType::class) ?? VisibilityType::NEVER;
 		$thumb_info_mode = $this->config_manager->getValueAsEnum('photo_thumb_info', PhotoThumbInfoType::class) ?? PhotoThumbInfoType::TITLE;
 		$thumb_infos_on = $overlay !== VisibilityType::NEVER && $thumb_info_mode === PhotoThumbInfoType::DESCRIPTION;
 		$tags_on = $overlay !== VisibilityType::NEVER && $thumb_info_mode === PhotoThumbInfoType::TITLE && $this->config_manager->getValueAsBool('photo_thumb_tags_enabled');
-		$blank_titles = $this->config_manager->getValueAsBool('file_name_hidden') && $user === null;
+		$blank_titles = $this->config_manager->getValueAsBool('file_name_hidden') && !$user instanceof User;
 
 		$query = $this->resolvePhotoQuery($album, $user, fn (FixedQueryBuilder $q) => $this->applyScopeFilter($q, $album, $scheme, $bucket_ids, $photo_ids));
 		$this->joinRatioSizeVariants($query);
@@ -104,7 +104,7 @@ class QueryPhotoRatios
 			$selects_raw[] = $this->bucketIdSql($album, $scheme) . ' as bucket_id';
 		}
 
-		if ($can_read_ratings && $user !== null) {
+		if ($can_read_ratings && $user instanceof User) {
 			$query->leftJoin('photo_ratings as pr', function (JoinClause $join) use ($user): void {
 				$join->on('pr.photo_id', '=', 'photos.id')->where('pr.user_id', '=', $user->id);
 			});
@@ -138,7 +138,7 @@ class QueryPhotoRatios
 		// The live flag follows the live video: full-photo access only (Feature 121, FR-121-02).
 		$live_ids = $this->resolve_photo_grants->liveVideoIds($rows, $user);
 
-		return $this->buildResource($rows, $live_ids, $can_read_ratings, $user !== null, $thumb_infos_on, $tags_on, $blank_titles, $scheme, $culling_on);
+		return $this->buildResource($rows, $live_ids, $can_read_ratings, $user instanceof User, $thumb_infos_on, $tags_on, $blank_titles, $scheme, $culling_on);
 	}
 
 	/**
