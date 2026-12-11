@@ -91,9 +91,9 @@ class Writer
 		$arguments[] = '-EXIF:XPKeywords=' . implode(';', $payload->tags);
 
 		if ($payload->rating !== null) {
-			$arguments[] = '-XMP-xmp:Rating=' . (string) $payload->rating;
-			$arguments[] = '-EXIF:Rating=' . (string) $payload->rating;
-			$arguments[] = '-EXIF:RatingPercent=' . (string) ($payload->rating * 20);
+			$arguments[] = '-XMP-xmp:Rating=' . $payload->rating;
+			$arguments[] = '-EXIF:Rating=' . $payload->rating;
+			$arguments[] = '-EXIF:RatingPercent=' . ($payload->rating * 20);
 		} else {
 			// Empty-value assignment: exiftool treats this as tag deletion.
 			$arguments[] = '-XMP-xmp:Rating=';
