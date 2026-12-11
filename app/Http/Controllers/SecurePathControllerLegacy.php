@@ -76,8 +76,6 @@ class SecurePathControllerLegacy extends Controller
 	private function getUrl(Request $request): string
 	{
 		$ignore_query = ['signature'];
-
-		$query_string = '';
 		$query_string = new Collection(explode('&', (string) $request->server->get('QUERY_STRING')))
 			->reject(fn ($parameter): bool => in_array(Str::before($parameter, '='), $ignore_query, true))
 			->join('&');

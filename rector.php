@@ -11,6 +11,15 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
+use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
+use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
+use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
+use Rector\DeadCode\Rector\TryCatch\RemoveDeadCatchRector;
+use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
@@ -57,6 +66,15 @@ $rectorConfig->withRules([
 	AddArrowFunctionReturnTypeRector::class,
 	AddVoidReturnTypeWhereNoReturnRector::class,
 	BoolReturnTypeFromBooleanConstReturnsRector::class,
+	RemoveArgumentFromDefaultParentCallRector::class,
+	SimplifyUselessVariableRector::class,
+	RemoveConcatAutocastRector::class,
+	SimplifyBoolIdenticalTrueRector::class,
+	RemoveDoubleAssignRector::class,
+	RemoveDeadCatchRector::class,
+	RemoveDefaultValueFromAssignedPropertyRector::class,
+	RemoveNullArgOnNullDefaultParamRector::class,
+	RemoveNullNamedArgOnNullDefaultParamRector::class,
 	BoolReturnTypeFromBooleanStrictReturnsRector::class,
 	PrivateMethodReturnTypeFromStrictNewArrayRector::class,
 	ReturnNeverTypeRector::class,

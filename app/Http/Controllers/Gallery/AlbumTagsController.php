@@ -107,7 +107,7 @@ class AlbumTagsController extends Controller
 			return [];
 		}
 
-		$tags = DB::table('tags')
+		return DB::table('tags')
 			->select('tags.id', 'tags.name', 'tags.description', DB::raw('LOWER(tags.name) as lower_name'))
 			->join('photos_tags', 'tags.id', '=', 'photos_tags.tag_id')
 			->whereIn('photos_tags.photo_id', $photo_ids)
@@ -120,8 +120,6 @@ class AlbumTagsController extends Controller
 				'description' => $tag->description,
 			])
 			->toArray();
-
-		return $tags;
 	}
 
 	/**
@@ -140,7 +138,7 @@ class AlbumTagsController extends Controller
 			return [];
 		}
 
-		$tags = DB::table('tags')
+		return DB::table('tags')
 			->select('tags.id', 'tags.name', 'tags.description', DB::raw('LOWER(tags.name) as lower_name'))
 			->join('photos_tags', 'tags.id', '=', 'photos_tags.tag_id')
 			->whereIn('photos_tags.photo_id', $photo_ids)
@@ -153,7 +151,5 @@ class AlbumTagsController extends Controller
 				'description' => $tag->description,
 			])
 			->toArray();
-
-		return $tags;
 	}
 }

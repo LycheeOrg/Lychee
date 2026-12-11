@@ -29,9 +29,7 @@ class OmnipayFactory
 			default => Omnipay::create($provider->value),
 		};
 
-		$gateway = $this->initialize_gateway($gateway, $provider);
-
-		return $gateway;
+		return $this->initialize_gateway($gateway, $provider);
 	}
 
 	/**

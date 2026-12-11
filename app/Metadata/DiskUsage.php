@@ -34,7 +34,7 @@ class DiskUsage
 	{
 		$dir = rtrim(str_replace('\\', '/', $dir), '/');
 
-		if (is_dir($dir) === true) {
+		if (is_dir($dir)) {
 			// If on a Unix Host (Linux, Mac OS)
 			if (!$this->is_win() && Helpers::isExecAvailable()) {
 				$command = "ls -lLR {$dir} |awk '{print $5}'|awk 'BEGIN{sum=0} {sum=sum+$1} END {print sum}' 2>&1";
@@ -57,7 +57,7 @@ class DiskUsage
 
 			return 0;
 		}
-		if (is_file($dir) === true) {
+		if (is_file($dir)) {
 			return filesize($dir);
 		}
 

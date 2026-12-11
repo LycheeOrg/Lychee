@@ -43,7 +43,7 @@ class HashCheck implements DiagnosticPipe
 		$vendor_hash = $this->computeHash($vendor_files, 'xxh3');
 
 		$data[] = DiagnosticData::info('Hash: ' . $files_hash . '—' . $vendor_hash, self::class, [
-			(string) count($files) . ' files and ' . (string) count($vendor_files) . ' vendor files',
+			count($files) . ' files and ' . count($vendor_files) . ' vendor files',
 		]);
 
 		return $next($data);

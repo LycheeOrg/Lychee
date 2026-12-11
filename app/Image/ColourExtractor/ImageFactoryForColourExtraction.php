@@ -57,9 +57,8 @@ class ImageFactoryForColourExtraction
 
 			error_clear_last();
 			self::assertDecodableCanvas($img_binary);
-			$img = imagecreatefromstring($img_binary);
 
-			return $img;
+			return imagecreatefromstring($img_binary);
 			// @codeCoverageIgnoreStart
 		} catch (\ErrorException) {
 			throw new \InvalidArgumentException('Failed to create GD image resource');

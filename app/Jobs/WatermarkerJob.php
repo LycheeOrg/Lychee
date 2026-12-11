@@ -46,7 +46,7 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUnique
 	 */
 	public function uniqueId(): string
 	{
-		return 'watermark:' . (string) $this->variant->id;
+		return 'watermark:' . $this->variant->id;
 	}
 
 	public function __construct(SizeVariant $variant, int $owner_id)

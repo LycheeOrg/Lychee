@@ -183,7 +183,7 @@ class OrderCompletedListener
 
 		// Close the order only if all items can be delivered immediately
 		// Orders with FULL variants or missing content remain in COMPLETED status
-		if ($all_items_delivered === true) {
+		if ($all_items_delivered) {
 			$order->status = PaymentStatusType::CLOSED;
 			$order->save();
 		}

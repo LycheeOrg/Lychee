@@ -23,6 +23,6 @@ class EmptyFolderException extends BaseLycheeException
 {
 	public function __construct(string $path)
 	{
-		parent::__construct(Response::HTTP_PRECONDITION_FAILED, sprintf('%s is empty', $path), null);
+		parent::__construct(Response::HTTP_PRECONDITION_FAILED, sprintf('%s is empty', $path));
 	}
 }

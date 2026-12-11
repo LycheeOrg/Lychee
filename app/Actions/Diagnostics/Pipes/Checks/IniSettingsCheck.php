@@ -122,7 +122,7 @@ class IniSettingsCheck implements DiagnosticPipe
 
 			$disabled_functions = explode(',', ini_get('disable_functions'));
 			$tmpfile_exists = function_exists('tmpfile') && !in_array('tmpfile', $disabled_functions, true);
-			if ($tmpfile_exists !== true) {
+			if (!$tmpfile_exists) {
 				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('tmpfile() is disabled, this will prevent you from uploading pictures.', self::class);
 				// @codeCoverageIgnoreEnd

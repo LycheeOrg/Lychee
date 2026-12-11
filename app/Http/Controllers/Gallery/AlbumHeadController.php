@@ -51,7 +51,6 @@ class AlbumHeadController extends Controller
 	public function get(GetAlbumHeadRequest $request): HeadAbstractAlbumResource
 	{
 		$config = new AlbumConfig($request->album);
-		$album_resource = null;
 
 		$album_resource = match (true) {
 			$request->album instanceof BaseSmartAlbum => new HeadSmartAlbumResource($request->album),

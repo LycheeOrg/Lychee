@@ -121,7 +121,7 @@ class MagicLinkController extends Controller
 	 */
 	private static function publicRoot(): string
 	{
-		$root = rtrim((string) config('app.url'), '/') . (string) config('app.dir_url');
+		$root = rtrim((string) config('app.url'), '/') . config('app.dir_url');
 		$forced_https = config('features.force_https') === true;
 
 		return $forced_https ? preg_replace('#^http://#i', 'https://', $root) : $root;
