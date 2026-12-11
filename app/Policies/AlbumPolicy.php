@@ -148,15 +148,9 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		if (
-			$album->public_permissions() !== null &&
+		return $album->public_permissions() !== null &&
 			($album->public_permissions()->password === null ||
-				$this->isUnlocked($album))
-		) {
-			return true;
-		}
-
-		return false;
+				$this->isUnlocked($album));
 	}
 
 	/**
@@ -397,19 +391,13 @@ class AlbumPolicy extends BasePolicy
 			return $user->may_edit;
 		}
 
-		if (
-			AccessPermission::query()
+		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
 			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_DELETE, '=', true)
-			->count() >= 1
-		) {
-			return true;
-		}
-
-		return false;
+			->count() >= 1;
 	}
 
 	/**
@@ -502,11 +490,7 @@ class AlbumPolicy extends BasePolicy
 			return $user->may_edit;
 		}
 
-		if ($this->countGrantedById($user, $album_ids, APC::GRANTS_EDIT) === $num_albums) {
-			return true;
-		}
-
-		return false;
+		return $this->countGrantedById($user, $album_ids, APC::GRANTS_EDIT) === $num_albums;
 	}
 
 	/**
@@ -743,16 +727,10 @@ class AlbumPolicy extends BasePolicy
 			return false;
 		}
 
-		if (
-			BaseAlbumImpl::query()
+		return BaseAlbumImpl::query()
 			->whereIn('id', $album_ids)
 			->where('owner_id', '=', $user->id)
-			->count() === $num_albums
-		) {
-			return true;
-		}
-
-		return false;
+			->count() === $num_albums;
 	}
 
 	/**
