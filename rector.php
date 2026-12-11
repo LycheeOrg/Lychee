@@ -13,6 +13,10 @@ use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictN
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
+use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
+use Rector\CodingStyle\Rector\FuncCall\ClosureFromCallableToFirstClassCallableRector;
+use Rector\Php84\Rector\MethodCall\NewMethodCallWithoutParenthesesRector;
+use Rector\Php84\Rector\Foreach_\ForeachToArrayAnyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
@@ -49,6 +53,10 @@ $rectorConfig->withRules([
 	BoolReturnTypeFromBooleanStrictReturnsRector::class,
 	PrivateMethodReturnTypeFromStrictNewArrayRector::class,
 	ReturnNeverTypeRector::class,
+	FunctionFirstClassCallableRector::class,
+	ClosureFromCallableToFirstClassCallableRector::class,
+	NewMethodCallWithoutParenthesesRector::class,
+	ForeachToArrayAnyRector::class,
 	ReturnTypeFromReturnDirectArrayRector::class,
 	ReturnTypeFromReturnNewRector::class,
 	ReturnTypeFromStrictFluentReturnRector::class,
@@ -59,6 +67,10 @@ $rectorConfig->withRules([
 ])->withSkip([
     VariableCasingRector::class => [
         __DIR__ . '/app/Assets/ArrayToTextTable.php',
+    ],
+    // dns_get_record() returns false on failure, Safe would make it throw
+    ClosureFromCallableToFirstClassCallableRector::class => [
+        __DIR__ . '/app/Services/UrlValidation.php',
     ],
     __DIR__ . '/app/Metadata/Laminas/Unicode.php',
     // may be done in another PR
