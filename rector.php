@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
@@ -59,6 +60,7 @@ $rectorConfig = RectorConfig::configure()
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,
+	SafeDeclareStrictTypesRector::class,
 	RemoveUselessParamTagRector::class,
 	RemoveUselessReturnTagRector::class,
 	RemoveUselessVarTagRector::class,
@@ -107,6 +109,11 @@ $rectorConfig->withRules([
     __DIR__ . '/tests/*',
 	// Ignore all hprof related files
 	__DIR__ . '/public/vendor/xhprof/*',
+
+	// translations come from Weblate
+	SafeDeclareStrictTypesRector::class => [
+		__DIR__ . '/lang',
+	],
 
 ]);
 return $rectorConfig;
