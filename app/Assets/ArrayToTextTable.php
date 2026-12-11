@@ -249,7 +249,7 @@ class ArrayToTextTable implements \Stringable
 		for ($i = 0; $i < $height; $i++) {
 			$rowLine = [];
 			foreach ($data as $key => $value) {
-				$rowLine[$key] = isset($value[$i]) ? $value[$i] : '';
+				$rowLine[$key] = $value[$i] ?? '';
 			}
 			$rowLines[] = $this->rowLine($rowLine, $alignment);
 		}
@@ -354,7 +354,7 @@ class ArrayToTextTable implements \Stringable
 		string|null $encoding = null,
 	): string {
 		/** @var string $encoding */
-		$encoding = $encoding === null ? mb_internal_encoding() : $encoding;
+		$encoding = $encoding ?? mb_internal_encoding();
 		$pad_before = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_LEFT;
 		$pad_after = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_RIGHT;
 		$pad_length -= mb_strlen($input, $encoding) + self::countCJK($input);
