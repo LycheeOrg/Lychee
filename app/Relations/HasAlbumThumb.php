@@ -211,9 +211,11 @@ class HasAlbumThumb extends Relation
 			// We do not need to do anything here, because we already have the cover
 			// loaded via the `cover` relation of `Album`.
 			return Thumb::createFromPhoto($album->cover);
-		} elseif ($cover_type === 'auto_cover_id_max_privilege' && $album->auto_cover_id_max_privilege !== null) {
+		}
+		if ($cover_type === 'auto_cover_id_max_privilege' && $album->auto_cover_id_max_privilege !== null) {
 			return Thumb::createFromPhoto($album->max_privilege_cover);
-		} elseif ($cover_type === 'auto_cover_id_least_privilege' && $album->auto_cover_id_least_privilege !== null) {
+		}
+		if ($cover_type === 'auto_cover_id_least_privilege' && $album->auto_cover_id_least_privilege !== null) {
 			return Thumb::createFromPhoto($album->min_privilege_cover);
 		}
 

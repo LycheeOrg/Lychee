@@ -94,7 +94,8 @@ abstract class BaseImageHandler implements ImageHandlerInterface
 				ImageOptimizer::optimize($file->getRealPath());
 
 				return $collect_statistics ? StreamStat::createFromLocalFile($file) : null;
-			} elseif ($file instanceof FlysystemFile && $file->isLocalFile()) {
+			}
+			if ($file instanceof FlysystemFile && $file->isLocalFile()) {
 				$local_file = $file->toLocalFile();
 				ImageOptimizer::optimize($local_file->getRealPath());
 
