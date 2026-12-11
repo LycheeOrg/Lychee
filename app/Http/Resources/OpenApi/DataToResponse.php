@@ -106,7 +106,7 @@ class DataToResponse extends TypeToSchemaExtension
 		};
 	}
 
-	private function handleUnionType(\ReflectionUnionType $union): Type
+	private function handleUnionType(\ReflectionUnionType $union): Union
 	{
 		$types = collect($union->getTypes())->map(fn ($type): Type => $this->convertReflected($type))->all();
 
