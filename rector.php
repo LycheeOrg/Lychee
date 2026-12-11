@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
@@ -41,6 +42,7 @@ $rectorConfig = RectorConfig::configure()
 
 $rectorConfig->withRules([
 	VariableCasingRector::class,
+	AddTypeToConstRector::class,
 	RemoveUselessParamTagRector::class,
 	RemoveUselessReturnTagRector::class,
 	AddArrowFunctionReturnTypeRector::class,
