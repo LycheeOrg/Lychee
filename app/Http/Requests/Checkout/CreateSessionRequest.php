@@ -19,14 +19,14 @@ class CreateSessionRequest extends BaseApiRequest implements HasBasket
 {
 	use HasBasketTrait;
 
-	public ?string $email;
-	public ?OmnipayProviderType $provider;
-	public ?string $shipping_street_name;
-	public ?string $shipping_street_number;
-	public ?string $shipping_additional_info;
-	public ?string $shipping_city;
-	public ?string $shipping_post_code;
-	public ?string $shipping_country;
+	public ?string $email = null;
+	public ?OmnipayProviderType $provider = null;
+	public ?string $shipping_street_name = null;
+	public ?string $shipping_street_number = null;
+	public ?string $shipping_additional_info = null;
+	public ?string $shipping_city = null;
+	public ?string $shipping_post_code = null;
+	public ?string $shipping_country = null;
 
 	/**
 	 * Determine if the user is authorized to make this request.

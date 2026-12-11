@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 
 class PhotoPartnerDTO implements PhotoDTO
 {
-	public StreamStats|null $streamStat;
+	public StreamStats|null $streamStat = null;
 	public string $videoPath;
 
 	public function __construct(

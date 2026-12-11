@@ -17,7 +17,7 @@ class CreatePrintSizeRequest extends BaseApiRequest
 	public int $width;
 	public int $height;
 	public string $unit;
-	public ?string $paper_type;
+	public ?string $paper_type = null;
 	public bool $is_active;
 
 	/**

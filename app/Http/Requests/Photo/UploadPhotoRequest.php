@@ -35,7 +35,7 @@ class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 
 	public protected(set) ?AbstractAlbum $album = null;
 
-	protected ?int $file_last_modified_time;
+	protected ?int $file_last_modified_time = null;
 	// protected UploadedFile $file;
 	public protected(set) UploadedFile $file_chunk;
 	public protected(set) UploadMetaResource $meta;

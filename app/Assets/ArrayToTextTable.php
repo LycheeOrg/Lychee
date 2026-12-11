@@ -47,7 +47,7 @@ class ArrayToTextTable implements \Stringable
 	protected bool $upperKeys;
 	protected int $keysAlignment;
 	protected int $valuesAlignment;
-	protected ?\Closure $formatter;
+	protected ?\Closure $formatter = null;
 
 	/**
 	 * Create a table.

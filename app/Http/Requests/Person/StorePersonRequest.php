@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 class StorePersonRequest extends BaseApiRequest
 {
 	public protected(set) string $name;
-	public protected(set) ?int $user_id;
+	public protected(set) ?int $user_id = null;
 
 	public function authorize(): bool
 	{

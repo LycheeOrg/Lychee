@@ -37,7 +37,7 @@ class PurchasableAlbumRequest extends BaseApiRequest implements HasAlbums, HasDe
 	 */
 	public protected(set) Collection $albums;
 
-	public ?string $notes;
+	public ?string $notes = null;
 	/** @var PurchasableOptionCreate[] */
 	public array $prices;
 	/** @var PrintSizeAssignment[] */

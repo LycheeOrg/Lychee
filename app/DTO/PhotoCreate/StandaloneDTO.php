@@ -27,7 +27,7 @@ class StandaloneDTO implements PhotoDTO
 	public AbstractSizeVariantNamingStrategy $naming_strategy;
 	public TemporaryLocalFile|null $tmp_video_file = null;
 	public FlysystemFile $target_file;
-	public StreamStats|null $stream_stat;
+	public StreamStats|null $stream_stat = null;
 	public FlysystemFile|null $backup_file = null;
 	/** @var Collection<int,\App\Models\Tag> */
 	public Collection $tags;
