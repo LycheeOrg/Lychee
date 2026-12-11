@@ -96,12 +96,10 @@ class PhotosAddedNotification extends Command
 						$album_id = $album->id;
 						$title = $album->title;
 
-						if (!isset($photos[$album_id])) {
-							$photos[$album_id] = [
-								'name' => $title,
-								'photos' => [],
-							];
-						}
+						$photos[$album_id] ??= [
+							'name' => $title,
+							'photos' => [],
+						];
 
 						$photos[$album_id]['photos'][$photo->id] = [
 							'title' => $photo->title,

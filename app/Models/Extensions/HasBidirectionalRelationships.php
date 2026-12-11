@@ -77,11 +77,11 @@ trait HasBidirectionalRelationships
 		/** @var TRelatedModel $instance */
 		$instance = $this->newRelatedInstance($related);
 
-		$foreign_key = $foreign_key ?? $this->getForeignKey();
+		$foreign_key ??= $this->getForeignKey();
 
-		$local_key = $local_key ?? $this->getKeyName();
+		$local_key ??= $this->getKeyName();
 
-		$foreign_method_name = $foreign_method_name ?? $this->getForeignProperty();
+		$foreign_method_name ??= $this->getForeignProperty();
 
 		/** @phpstan-ignore-next-line */
 		return $this->newHasManyBidirectionally(

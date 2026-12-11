@@ -272,9 +272,7 @@ class NativeLocalFile extends BaseMediaFile
 	public function getMimeType(): string
 	{
 		try {
-			if ($this->cachedMimeType === null) {
-				$this->cachedMimeType = mime_content_type($this->getPath());
-			}
+			$this->cachedMimeType ??= mime_content_type($this->getPath());
 
 			return $this->cachedMimeType;
 			// @codeCoverageIgnoreStart

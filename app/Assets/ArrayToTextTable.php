@@ -326,9 +326,7 @@ class ArrayToTextTable implements \Stringable
 
 	protected function setWidth(string $key, ?string $value): void
 	{
-		if (!isset($this->widths[$key])) {
-			$this->widths[$key] = 0;
-		}
+		$this->widths[$key] ??= 0;
 
 		foreach (static::valueToLines($value) as $line) {
 			$width = mb_strlen($line) + self::countCJK($line);
@@ -354,7 +352,7 @@ class ArrayToTextTable implements \Stringable
 		string|null $encoding = null,
 	): string {
 		/** @var string $encoding */
-		$encoding = $encoding ?? mb_internal_encoding();
+		$encoding ??= mb_internal_encoding();
 		$pad_before = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_LEFT;
 		$pad_after = $pad_type === STR_PAD_BOTH || $pad_type === STR_PAD_RIGHT;
 		$pad_length -= mb_strlen($input, $encoding) + self::countCJK($input);

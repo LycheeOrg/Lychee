@@ -228,19 +228,19 @@ class NsfwActionService
 
 		foreach ($block_detected as $detection) {
 			$key = $detection->detectionKey();
-			$merged[$key] = $merged[$key] ?? $this->initDetection($photo_id, $detection);
+			$merged[$key] ??= $this->initDetection($photo_id, $detection);
 			$merged[$key]['is_block'] = true;
 		}
 
 		foreach ($review_detected as $detection) {
 			$key = $detection->detectionKey();
-			$merged[$key] = $merged[$key] ?? $this->initDetection($photo_id, $detection);
+			$merged[$key] ??= $this->initDetection($photo_id, $detection);
 			$merged[$key]['is_review'] = true;
 		}
 
 		foreach ($sensitive_detected as $detection) {
 			$key = $detection->detectionKey();
-			$merged[$key] = $merged[$key] ?? $this->initDetection($photo_id, $detection);
+			$merged[$key] ??= $this->initDetection($photo_id, $detection);
 			$merged[$key]['is_sensitive'] = true;
 		}
 

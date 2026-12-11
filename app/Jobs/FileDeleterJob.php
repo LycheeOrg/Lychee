@@ -118,7 +118,7 @@ class FileDeleterJob implements ShouldQueue
 					unlink($absolute_path);
 				}
 			} catch (\Throwable $e) {
-				$first_exception = $first_exception ?? $e;
+				$first_exception ??= $e;
 			}
 		}
 
@@ -139,10 +139,10 @@ class FileDeleterJob implements ShouldQueue
 		foreach ($this->file_list as $file) {
 			try {
 				if (!$disk->delete($file)) {
-					$first_exception = $first_exception ?? new FileDeletionException($this->storage_type->value, $file);
+					$first_exception ??= new FileDeletionException($this->storage_type->value, $file);
 				}
 			} catch (\Throwable $e) {
-				$first_exception = $first_exception ?? $e;
+				$first_exception ??= $e;
 			}
 		}
 

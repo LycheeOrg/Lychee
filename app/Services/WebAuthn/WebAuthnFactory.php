@@ -201,9 +201,7 @@ final class WebAuthnFactory
 
 	private function serializer(): SerializerInterface
 	{
-		if ($this->serializer === null) {
-			$this->serializer = new WebauthnSerializerFactory($this->attestationStatementSupportManager())->create();
-		}
+		$this->serializer ??= new WebauthnSerializerFactory($this->attestationStatementSupportManager())->create();
 
 		return $this->serializer;
 	}
