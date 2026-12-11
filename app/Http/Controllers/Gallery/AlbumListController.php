@@ -99,7 +99,7 @@ class AlbumListController extends Controller
 			$query->leftJoin('users', 'users.id', '=', 'base_albums.owner_id');
 			$this->album_query_policy->joinBaseAlbumBulkEditFields($query, 'albums.id', 'bulk_');
 			$this->album_query_policy->joinBaseAlbumSensitive($query, 'albums.id', 'nsfw_');
-			$this->album_query_policy->joinSubComputedAccessPermissions($query, 'albums.id', 'left', 'public_', true, null);
+			$this->album_query_policy->joinSubComputedAccessPermissions($query, 'albums.id', 'left', 'public_', true);
 
 			$query->addSelect([
 				'base_albums.created_at',
@@ -177,7 +177,6 @@ class AlbumListController extends Controller
 			cover_ids: $cover_ids,
 			can_edits: $can_edits,
 			parent_ids: null,
-			bulk_edit: null,
 		);
 	}
 
