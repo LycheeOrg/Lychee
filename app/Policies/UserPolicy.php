@@ -31,7 +31,7 @@ class UserPolicy extends BasePolicy
 	 *
 	 * @param string $ability
 	 *
-	 * @return void|bool
+	 * @return bool|null
 	 */
 	public function before(?User $user, $ability)
 	{
