@@ -138,7 +138,7 @@ class Top
 			// Ownership partitioning stays in-memory, applied after
 			// retrieving the (possibly cached) result — not part of the
 			// cached value itself.
-			list($a, $b) = $albums->partition(fn ($album): bool => $album->owner_id === $user_id);
+			[$a, $b] = $albums->partition(fn ($album): bool => $album->owner_id === $user_id);
 
 			return new TopAlbumDTO(
 				smart_albums: $smart_albums,
