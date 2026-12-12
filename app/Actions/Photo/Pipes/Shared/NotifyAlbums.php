@@ -17,10 +17,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Notify by email if a picture has been added.
  */
-class NotifyAlbums implements PhotoPipe
+readonly class NotifyAlbums implements PhotoPipe
 {
 	public function __construct(
-		private readonly Notify $notify,
+		private Notify $notify,
 	) {
 	}
 

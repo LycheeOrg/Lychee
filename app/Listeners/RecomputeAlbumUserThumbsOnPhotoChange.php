@@ -35,10 +35,10 @@ use App\Jobs\RecomputeAlbumUserThumbsJob;
  * Photo deletion is not handled here: the photo delete action resolves the
  * targets once per request and dispatches the jobs after the delete.
  */
-class RecomputeAlbumUserThumbsOnPhotoChange
+readonly class RecomputeAlbumUserThumbsOnPhotoChange
 {
 	public function __construct(
-		private readonly AlbumUserThumbTargets $targets,
+		private AlbumUserThumbTargets $targets,
 	) {
 	}
 

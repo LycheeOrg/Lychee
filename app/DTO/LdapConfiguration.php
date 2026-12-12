@@ -17,22 +17,22 @@ use Illuminate\Support\Facades\Config;
  * This DTO loads LDAP settings from config/ldap.php and validates
  * that all required fields are present when LDAP auth is enabled.
  */
-final class LdapConfiguration
+final readonly class LdapConfiguration
 {
-	public readonly string $host;
-	public readonly int $port;
-	public readonly string $base_dn;
-	public readonly string $bind_dn;
-	public readonly string $bind_password;
-	public readonly string $user_filter;
-	public readonly string $attr_username;
-	public readonly string $attr_email;
-	public readonly string $attr_display_name;
-	public readonly ?string $admin_group_dn;
-	public readonly bool $auto_provision;
-	public readonly bool $use_tls;
-	public readonly bool $tls_verify_peer;
-	public readonly int $connection_timeout;
+	public string $host;
+	public int $port;
+	public string $base_dn;
+	public string $bind_dn;
+	public string $bind_password;
+	public string $user_filter;
+	public string $attr_username;
+	public string $attr_email;
+	public string $attr_display_name;
+	public ?string $admin_group_dn;
+	public bool $auto_provision;
+	public bool $use_tls;
+	public bool $tls_verify_peer;
+	public int $connection_timeout;
 
 	/**
 	 * @throws LdapConfigurationException if required LDAP config missing or ext-ldap absent

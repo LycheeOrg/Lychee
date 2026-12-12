@@ -17,11 +17,11 @@ use App\Services\Image\NsfwDetectionService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
-class AiVisionNsfwServiceCheck implements DiagnosticPipe
+readonly class AiVisionNsfwServiceCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		protected readonly NsfwDetectionService $nsfw_detection_service,
+		private ConfigManager $config_manager,
+		protected NsfwDetectionService $nsfw_detection_service,
 	) {
 	}
 

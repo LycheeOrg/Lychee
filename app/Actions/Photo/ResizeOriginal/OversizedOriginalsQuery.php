@@ -26,14 +26,14 @@ use Illuminate\Support\Facades\DB;
  * skips them, and records them with its failures in {@see ResizeSkips::TABLE},
  * which this query leaves out (DO-126-02, ADR-126-02).
  */
-class OversizedOriginalsQuery
+readonly class OversizedOriginalsQuery
 {
 	// Portable on MySQL, PostgreSQL and SQLite (no GREATEST/LEAST).
 	private const string LONG_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.width ELSE size_variants.height END';
 	private const string SHORT_SIDE = 'CASE WHEN size_variants.width >= size_variants.height THEN size_variants.height ELSE size_variants.width END';
 
 	public function __construct(
-		private readonly ResizableFormats $formats,
+		private ResizableFormats $formats,
 	) {
 	}
 

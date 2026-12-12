@@ -18,13 +18,13 @@ use App\Policies\AlbumQueryPolicy;
 use App\Repositories\AlbumRepository;
 use App\Repositories\ConfigManager;
 
-class QueryChildrenForPerson
+readonly class QueryChildrenForPerson
 {
 	public function __construct(
-		private readonly BuildAlbumDataResource $build_album_data_resource,
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly AlbumRepository $album_repository,
-		private readonly ConfigManager $config_manager,
+		private BuildAlbumDataResource $build_album_data_resource,
+		private AlbumQueryPolicy $album_query_policy,
+		private AlbumRepository $album_repository,
+		private ConfigManager $config_manager,
 	) {
 	}
 

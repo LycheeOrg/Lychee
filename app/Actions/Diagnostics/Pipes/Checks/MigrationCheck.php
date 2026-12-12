@@ -16,11 +16,11 @@ use App\Metadata\Versions\InstalledVersion;
 /**
  * Just checking that the Database or the files are in the correct version.
  */
-class MigrationCheck implements DiagnosticPipe
+readonly class MigrationCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly InstalledVersion $installed_version,
-		private readonly FileVersion $file_version,
+		private InstalledVersion $installed_version,
+		private FileVersion $file_version,
 	) {
 	}
 

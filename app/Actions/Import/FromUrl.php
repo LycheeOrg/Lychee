@@ -26,11 +26,11 @@ use function Safe\ini_get;
 use function Safe\parse_url;
 use function Safe\set_time_limit;
 
-class FromUrl
+readonly class FromUrl
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		private readonly FileExtensionService $file_extension_service,
+		private ConfigManager $config_manager,
+		private FileExtensionService $file_extension_service,
 	) {
 	}
 

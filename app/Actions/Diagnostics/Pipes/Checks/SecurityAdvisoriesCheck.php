@@ -25,10 +25,10 @@ use Illuminate\Support\Facades\Auth;
  *
  * Vulnerability data is never disclosed to non-admin users.
  */
-class SecurityAdvisoriesCheck implements DiagnosticPipe
+readonly class SecurityAdvisoriesCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly SecurityAdvisoriesService $service,
+		private SecurityAdvisoriesService $service,
 	) {
 	}
 

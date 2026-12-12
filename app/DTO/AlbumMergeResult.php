@@ -12,15 +12,15 @@ namespace App\DTO;
  * Outcome of the transaction of {@link \App\Actions\Album\Merge::do()}:
  * what moved, so the listeners can be notified once it is committed.
  */
-final class AlbumMergeResult
+final readonly class AlbumMergeResult
 {
 	/**
 	 * @param string[]           $photo_ids the photos re-linked to the target, each once
 	 * @param ChildrenMoveResult $children  the outcome of moving the sub-albums
 	 */
 	public function __construct(
-		public readonly array $photo_ids,
-		public readonly ChildrenMoveResult $children,
+		public array $photo_ids,
+		public ChildrenMoveResult $children,
 	) {
 	}
 }

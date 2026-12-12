@@ -15,13 +15,13 @@ use App\Http\Resources\Insights\DeviceFocalData;
  * Focal lengths used with one device within one category
  * (Feature 085, FR-085-18). `name` null means unknown.
  */
-final class DeviceFocalTally
+final readonly class DeviceFocalTally
 {
-	private readonly Distribution $focal;
+	private Distribution $focal;
 
 	public function __construct(
-		private readonly ?string $name,
-		private readonly DeviceCategory $category,
+		private ?string $name,
+		private DeviceCategory $category,
 	) {
 		$this->focal = new Distribution();
 	}

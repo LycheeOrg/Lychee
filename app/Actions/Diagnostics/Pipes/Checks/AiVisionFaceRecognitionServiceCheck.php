@@ -19,11 +19,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Check if the AI Vision service is properly configured and reachable.
  */
-class AiVisionFaceRecognitionServiceCheck implements DiagnosticPipe
+readonly class AiVisionFaceRecognitionServiceCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		protected readonly FacialRecognitionService $facial_recognition_service,
+		private ConfigManager $config_manager,
+		protected FacialRecognitionService $facial_recognition_service,
 	) {
 	}
 

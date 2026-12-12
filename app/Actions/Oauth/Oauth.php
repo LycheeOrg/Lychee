@@ -25,13 +25,13 @@ use Laravel\Socialite\Facades\Socialite;
  * @codeCoverageIgnore
  * This code is untestable as it is tightly coupled with the Socialite facade.
  */
-class Oauth
+readonly class Oauth
 {
 	public const OAUTH_REGISTER = 'register';
 
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		private readonly Create $create,
+		private ConfigManager $config_manager,
+		private Create $create,
 	) {
 	}
 

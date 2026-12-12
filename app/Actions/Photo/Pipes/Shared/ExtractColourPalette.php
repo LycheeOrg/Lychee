@@ -17,10 +17,10 @@ use Illuminate\Support\Facades\Log;
 /**
  * Extract the colour palette from the image.
  */
-class ExtractColourPalette implements PhotoPipe
+readonly class ExtractColourPalette implements PhotoPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

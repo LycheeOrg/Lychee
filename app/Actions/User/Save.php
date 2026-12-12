@@ -16,11 +16,11 @@ use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Hash;
 
-class Save
+readonly class Save
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		protected readonly AssertIdentifierIsUnambiguous $assert_identifier_is_unambiguous,
+		private ConfigManager $config_manager,
+		protected AssertIdentifierIsUnambiguous $assert_identifier_is_unambiguous,
 	) {
 	}
 

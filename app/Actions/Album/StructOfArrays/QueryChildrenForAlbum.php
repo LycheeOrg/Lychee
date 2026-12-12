@@ -15,12 +15,12 @@ use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Services\AlbumBucketComputer;
 
-class QueryChildrenForAlbum
+readonly class QueryChildrenForAlbum
 {
 	public function __construct(
-		private readonly BuildAlbumDataResource $build_album_data_resource,
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly AlbumBucketComputer $album_bucket_computer,
+		private BuildAlbumDataResource $build_album_data_resource,
+		private AlbumQueryPolicy $album_query_policy,
+		private AlbumBucketComputer $album_bucket_computer,
 	) {
 	}
 

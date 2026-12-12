@@ -18,10 +18,10 @@ use Illuminate\Support\Facades\Schema;
  * Small checks on the content of the config database.
  * Mostly verifying that some keys exists.
  */
-class ConfigSanityCheck implements DiagnosticPipe
+readonly class ConfigSanityCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

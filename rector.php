@@ -8,6 +8,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
+use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
@@ -63,6 +64,7 @@ $rectorConfig->withRules([
 	RemoveUselessReturnTagRector::class,
 	RemoveUselessVarTagRector::class,
 	RemoveVoidDocblockFromMagicMethodRector::class,
+	ReadOnlyClassRector::class,
 	AddArrowFunctionReturnTypeRector::class,
 	AddVoidReturnTypeWhereNoReturnRector::class,
 	BoolReturnTypeFromBooleanConstReturnsRector::class,

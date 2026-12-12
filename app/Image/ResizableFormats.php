@@ -20,7 +20,7 @@ use App\Repositories\ConfigManager;
  * share these MIME types: {@see \App\Actions\Photo\ResizeOriginal\ResizeOriginal}
  * tells them from their header.
  */
-class ResizableFormats
+readonly class ResizableFormats
 {
 	private const array ALWAYS = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -34,7 +34,7 @@ class ResizableFormats
 	];
 
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

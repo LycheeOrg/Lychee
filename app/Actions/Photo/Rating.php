@@ -19,13 +19,13 @@ use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 
-class Rating
+readonly class Rating
 {
 	/** Number of times the rating transaction is attempted when it hits a deadlock. */
 	private const int TRANSACTION_ATTEMPTS = 3;
 
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

@@ -18,11 +18,11 @@ use App\Policies\PhotoPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
-class ZipChunkCount
+readonly class ZipChunkCount
 {
 	public function __construct(
-		private readonly bool $should_measure,
-		private readonly string $visitor_id,
+		private bool $should_measure,
+		private string $visitor_id,
 	) {
 	}
 

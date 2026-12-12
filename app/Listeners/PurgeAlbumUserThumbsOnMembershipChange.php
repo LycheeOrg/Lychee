@@ -22,10 +22,10 @@ use App\Events\UserGroupMembershipChanged;
  * {@link PurgeAlbumUserThumbs} for why the endpoint relies on this rather than
  * re-checking permissions per request.
  */
-class PurgeAlbumUserThumbsOnMembershipChange
+readonly class PurgeAlbumUserThumbsOnMembershipChange
 {
 	public function __construct(
-		private readonly PurgeAlbumUserThumbs $purge_thumbs,
+		private PurgeAlbumUserThumbs $purge_thumbs,
 	) {
 	}
 

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Check if there are placeholders that can be generated or encoded.
  */
-class PlaceholderExistsCheck implements DiagnosticPipe
+readonly class PlaceholderExistsCheck implements DiagnosticPipe
 {
 	public const INFO_MSG_MISSING = 'Found %d placeholders that could be generated.';
 	public const INFO_LINE_MISSING = 'You can use `php artisan lychee:generate_thumbs placeholder %d` to generate them.';
@@ -27,7 +27,7 @@ class PlaceholderExistsCheck implements DiagnosticPipe
 	public const INFO_LINE_UNENCODED = 'You can use `php artisan lychee:encode_placeholders %d` to encode them.';
 
 	public function __construct(
-		private readonly SizeVariantDimensionHelpers $sv_helpers,
+		private SizeVariantDimensionHelpers $sv_helpers,
 	) {
 	}
 

@@ -15,10 +15,10 @@ use Farzai\ColorPalette\ColorExtractorFactory;
 use Farzai\ColorPalette\Contracts\ColorInterface;
 use Farzai\ColorPalette\Contracts\ColorPaletteInterface;
 
-class FarzaiExtractor implements ColourPaletteExtractorInterface
+readonly class FarzaiExtractor implements ColourPaletteExtractorInterface
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager)
+		private ConfigManager $config_manager)
 	{
 	}
 

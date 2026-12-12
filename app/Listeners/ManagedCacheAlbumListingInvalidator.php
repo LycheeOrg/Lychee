@@ -31,11 +31,11 @@ use Illuminate\Support\Facades\DB;
  * for a handful of genuinely rare/subtree-wide operations, coarse) cache
  * tag(s) it invalidates.
  */
-class ManagedCacheAlbumListingInvalidator
+readonly class ManagedCacheAlbumListingInvalidator
 {
 	public function __construct(
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
 	) {
 	}
 

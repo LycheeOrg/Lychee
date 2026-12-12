@@ -19,11 +19,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * In debug mode, expose the AI Vision runtime configuration in diagnostics.
  */
-class AiVisionFaceRecognitionServiceConfigCheck implements DiagnosticPipe
+readonly class AiVisionFaceRecognitionServiceConfigCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
-		protected readonly FacialRecognitionService $facial_recognition_service,
+		private ConfigManager $config_manager,
+		protected FacialRecognitionService $facial_recognition_service,
 	) {
 	}
 

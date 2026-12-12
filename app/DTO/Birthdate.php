@@ -14,11 +14,11 @@ use Illuminate\Support\Carbon;
  * A person's birthdate as entered (Feature 128, FR-128-02):
  * a full date, or a year only stored as 1 January of that year.
  */
-class Birthdate
+readonly class Birthdate
 {
 	public function __construct(
-		public readonly Carbon $date,
-		public readonly bool $is_year_only,
+		public Carbon $date,
+		public bool $is_year_only,
 	) {
 	}
 }

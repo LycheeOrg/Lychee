@@ -27,14 +27,14 @@ use Webauthn\PublicKeyCredentialUserEntity;
  * Policy kept from Laragear's `fastRegistration()` (Q-107-03 A): user
  * verification discouraged, discoverable credential preferred, no attestation.
  */
-final class GenerateRegistrationOptions
+final readonly class GenerateRegistrationOptions
 {
 	/** Size of a new user handle, the WebAuthn maximum is 64. */
 	private const int USER_HANDLE_BYTES = 32;
 
 	public function __construct(
-		private readonly WebAuthnFactory $factory,
-		private readonly CeremonyStore $store,
+		private WebAuthnFactory $factory,
+		private CeremonyStore $store,
 	) {
 	}
 

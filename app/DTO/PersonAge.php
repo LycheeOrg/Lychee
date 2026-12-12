@@ -15,12 +15,12 @@ namespace App\DTO;
  * - `months`: completed months, only for an exact birthdate under one year old.
  * - `is_approximate`: true when only the birth year is known.
  */
-class PersonAge
+readonly class PersonAge
 {
 	public function __construct(
-		public readonly int $years,
-		public readonly ?int $months,
-		public readonly bool $is_approximate,
+		public int $years,
+		public ?int $months,
+		public bool $is_approximate,
 	) {
 	}
 }

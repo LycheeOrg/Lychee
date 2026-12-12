@@ -19,10 +19,10 @@ use Illuminate\Http\Request;
  * Registered in the `api` middleware group: routes that must stay reachable
  * while the gallery is locked opt out with `->withoutMiddleware('gallery_password')`.
  */
-class GalleryPasswordRequired
+readonly class GalleryPasswordRequired
 {
 	public function __construct(
-		private readonly GalleryLockState $gallery_lock,
+		private GalleryLockState $gallery_lock,
 	) {
 	}
 

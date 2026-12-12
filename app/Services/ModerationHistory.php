@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\DB;
  * Every site that hides or shows a photo calls {@link ModerationHistory::record()}
  * explicitly once the photo row exists. Three settings decide which events are written.
  */
-class ModerationHistory
+readonly class ModerationHistory
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

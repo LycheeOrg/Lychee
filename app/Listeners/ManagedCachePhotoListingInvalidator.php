@@ -36,15 +36,15 @@ use Illuminate\Support\Facades\DB;
  * {@see CacheKeyProvider::photoListingTag()} eviction(s) it implies. Direct
  * structural precedent: {@see ManagedCacheAlbumListingInvalidator}.
  */
-class ManagedCachePhotoListingInvalidator
+readonly class ManagedCachePhotoListingInvalidator
 {
 	private const TIMELINE_ALBUM_ID = SmartAlbumType::TIMELINE->value;
 
 	public function __construct(
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
-		private readonly ConfigManager $config_manager,
-		private readonly PhotoBucketComputer $bucket_computer,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
+		private ConfigManager $config_manager,
+		private PhotoBucketComputer $bucket_computer,
 	) {
 	}
 

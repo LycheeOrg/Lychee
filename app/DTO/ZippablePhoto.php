@@ -11,13 +11,13 @@ namespace App\DTO;
 use App\Image\Files\BaseMediaFile;
 use App\Image\Files\FlysystemFile;
 
-class ZippablePhoto
+readonly class ZippablePhoto
 {
 	public function __construct(
-		public readonly string $file_name,
-		public readonly FlysystemFile|BaseMediaFile $file,
-		public readonly ?string $title,
-		public readonly ?\DateTimeInterface $last_modification_date_time,
+		public string $file_name,
+		public FlysystemFile|BaseMediaFile $file,
+		public ?string $title,
+		public ?\DateTimeInterface $last_modification_date_time,
 	) {
 	}
 }

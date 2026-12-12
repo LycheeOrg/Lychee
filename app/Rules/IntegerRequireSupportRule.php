@@ -16,12 +16,12 @@ use LycheeVerify\Contract\VerifyInterface;
  * This rule is designed specifically to ensure that only allowed integer values are used,
  * and if not, it checks for the required edition of Lychee.
  */
-final class IntegerRequireSupportRule implements ValidationRule
+final readonly class IntegerRequireSupportRule implements ValidationRule
 {
 	public function __construct(
-		private readonly int $expected,
-		private readonly VerifyInterface $verify,
-		private readonly Status $status = Status::SUPPORTER_EDITION,
+		private int $expected,
+		private VerifyInterface $verify,
+		private Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

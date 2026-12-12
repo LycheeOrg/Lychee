@@ -16,10 +16,10 @@ use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class Breadcrumb
+readonly class Breadcrumb
 {
 	public function __construct(
-		protected readonly AlbumQueryPolicy $album_query_policy,
+		protected AlbumQueryPolicy $album_query_policy,
 	) {
 	}
 

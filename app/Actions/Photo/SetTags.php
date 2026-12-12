@@ -19,10 +19,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Add tags to photos, or replace them (`PATCH /api/v2/Photo::tags`, MCP `set_photo_tags`).
  */
-class SetTags
+readonly class SetTags
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

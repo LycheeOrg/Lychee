@@ -18,10 +18,10 @@ use LycheeVerify\TokenExtension;
  * Check the expiration status of the Keygen API token.
  * Only displayed if the user is an admin and a token is configured.
  */
-class KeygenApiTokenCheck implements DiagnosticPipe
+readonly class KeygenApiTokenCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly TokenExtension $token_extension,
+		private TokenExtension $token_extension,
 	) {
 	}
 

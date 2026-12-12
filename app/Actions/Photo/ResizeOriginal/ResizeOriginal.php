@@ -50,7 +50,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * Never throws: failures are returned as {@see ResizeOutcome::failed()}.
  */
-class ResizeOriginal
+readonly class ResizeOriginal
 {
 	/**
 	 * Variants made from the original; placeholder and RAW are never touched.
@@ -65,11 +65,11 @@ class ResizeOriginal
 	];
 
 	public function __construct(
-		private readonly Eligibility $eligibility,
-		private readonly ConfigManager $config_manager,
-		private readonly TagCopier $tag_copier,
-		private readonly SizeVariantDimensionHelpers $dimension_helpers,
-		private readonly PhotoFileLock $file_lock,
+		private Eligibility $eligibility,
+		private ConfigManager $config_manager,
+		private TagCopier $tag_copier,
+		private SizeVariantDimensionHelpers $dimension_helpers,
+		private PhotoFileLock $file_lock,
 	) {
 	}
 

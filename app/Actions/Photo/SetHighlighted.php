@@ -22,11 +22,11 @@ use Illuminate\Support\Facades\DB;
  * Highlight photos in one album or remove the highlight (`POST /api/v2/Photo::highlight`,
  * MCP `set_photo_highlighted`). Feature 129, FR-129-01, FR-129-06, ADR-129-01.
  */
-class SetHighlighted
+readonly class SetHighlighted
 {
 	public function __construct(
-		private readonly BucketKeyWriter $bucket_key_writer,
-		private readonly PhotoHighlightSync $highlight_sync,
+		private BucketKeyWriter $bucket_key_writer,
+		private PhotoHighlightSync $highlight_sync,
 	) {
 	}
 

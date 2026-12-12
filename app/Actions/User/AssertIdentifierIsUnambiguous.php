@@ -26,10 +26,10 @@ use App\Repositories\ConfigManager;
  * Only checked while the setting is on: with it off the two attributes are
  * independent and an overlap is harmless.
  */
-class AssertIdentifierIsUnambiguous
+readonly class AssertIdentifierIsUnambiguous
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

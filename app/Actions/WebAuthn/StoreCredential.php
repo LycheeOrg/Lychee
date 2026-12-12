@@ -22,11 +22,11 @@ use Webauthn\PublicKeyCredentialCreationOptions;
  * Verify the browser's attestation against the pending options and store the key
  * (Feature 107, FR-107-03).
  */
-final class StoreCredential
+final readonly class StoreCredential
 {
 	public function __construct(
-		private readonly WebAuthnFactory $factory,
-		private readonly CeremonyStore $store,
+		private WebAuthnFactory $factory,
+		private CeremonyStore $store,
 	) {
 	}
 

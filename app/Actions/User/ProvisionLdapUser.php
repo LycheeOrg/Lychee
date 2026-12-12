@@ -23,11 +23,11 @@ use Illuminate\Support\Facades\Log;
  * Called after successful LDAP authentication to ensure local user exists
  * and has up-to-date attributes and permissions from LDAP.
  */
-class ProvisionLdapUser
+readonly class ProvisionLdapUser
 {
 	public function __construct(
-		private readonly LdapService $ldap_service,
-		private readonly ConfigManager $config_manager,
+		private LdapService $ldap_service,
+		private ConfigManager $config_manager,
 	) {
 	}
 

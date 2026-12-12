@@ -35,16 +35,16 @@ use Illuminate\Support\Facades\Auth;
  * This is to ensure that users only see their own photos and albums
  * associated with the tag, maintaining privacy and security.
  */
-class GetTagWithPhotosAndAlbums
+readonly class GetTagWithPhotosAndAlbums
 {
-	private readonly bool $is_cache_enabled;
+	private bool $is_cache_enabled;
 
 	public function __construct(
-		private readonly PhotoQueryPolicy $photo_query_policy,
-		private readonly AlbumQueryPolicy $album_query_policy,
-		private readonly ConfigManager $config_manager,
-		protected readonly ManagedCacheService $managed_cache_service,
-		protected readonly CacheKeyProvider $cache_key_provider,
+		private PhotoQueryPolicy $photo_query_policy,
+		private AlbumQueryPolicy $album_query_policy,
+		private ConfigManager $config_manager,
+		protected ManagedCacheService $managed_cache_service,
+		protected CacheKeyProvider $cache_key_provider,
 	) {
 		$this->is_cache_enabled = $this->config_manager->getValueAsBool('managed_cache_albums_enabled');
 	}

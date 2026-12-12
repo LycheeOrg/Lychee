@@ -33,21 +33,21 @@ use function Safe\unlink;
  *      instant a limit is exceeded (catches bombs that lie in their header).
  *   3. Path sanitisation so entries can't escape the destination dir.
  */
-final class SafeZipExtractor
+final readonly class SafeZipExtractor
 {
 	public function __construct(
 		// Max combined uncompressed size of the whole archive, in bytes.
-		private readonly int $max_total_size,
+		private int $max_total_size,
 		// Max uncompressed size of any single entry, in bytes.
-		private readonly int $max_file_size,
+		private int $max_file_size,
 		// Max number of entries (guards against "many tiny files" DoS).
-		private readonly int $max_entries,
+		private int $max_entries,
 		// Max overall compression ratio (uncompressed / compressed).
-		private readonly int $max_ratio,
+		private int $max_ratio,
 		// Read chunk size while streaming.
-		private readonly int $chunk_size = 8192,
+		private int $chunk_size = 8192,
 		// Base extract directory (for path traversal checks).
-		private readonly string $base_extract_dir = '',
+		private string $base_extract_dir = '',
 	) {
 	}
 

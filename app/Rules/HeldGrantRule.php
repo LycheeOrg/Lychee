@@ -19,11 +19,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
  * permission: resending it unchanged is keeping, not handing out (Q-118-09).
  * Switching the grant on (`true`) without either fails; `false` always passes.
  */
-final class HeldGrantRule implements ValidationRule
+final readonly class HeldGrantRule implements ValidationRule
 {
 	public function __construct(
-		private readonly bool $held,
-		private readonly bool $already_granted = false,
+		private bool $held,
+		private bool $already_granted = false,
 	) {
 	}
 

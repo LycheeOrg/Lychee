@@ -16,11 +16,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
  * on; `false` always passes. For example `grants_cull` needs `culling_enabled`
  * (Feature 129, FR-129-21).
  */
-final class BooleanRequireConfigRule implements ValidationRule
+final readonly class BooleanRequireConfigRule implements ValidationRule
 {
 	public function __construct(
-		private readonly string $config_key,
-		private readonly ConfigManager $config_manager,
+		private string $config_key,
+		private ConfigManager $config_manager,
 	) {
 	}
 

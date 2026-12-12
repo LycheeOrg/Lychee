@@ -12,11 +12,11 @@ namespace App\DTO;
  * The `_lft` and `_rgt` bounds of an album in the nested set: the range that
  * holds the album and all its descendants.
  */
-final class NestedSetRange
+final readonly class NestedSetRange
 {
 	public function __construct(
-		public readonly int $lft,
-		public readonly int $rgt,
+		public int $lft,
+		public int $rgt,
 	) {
 	}
 }

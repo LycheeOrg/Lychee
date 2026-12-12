@@ -12,15 +12,15 @@ namespace App\DTO;
  * Immutable DTO representing a single GitHub Security Advisory that
  * affects the running Lychee version.
  */
-class SecurityAdvisory
+readonly class SecurityAdvisory
 {
 	public function __construct(
-		public readonly ?string $cve_id,
-		public readonly string $ghsa_id,
-		public readonly string $summary,
-		public readonly ?float $cvss_score,
-		public readonly ?string $cvss_vector,
-		public readonly string $affected_version_range,
+		public ?string $cve_id,
+		public string $ghsa_id,
+		public string $summary,
+		public ?float $cvss_score,
+		public ?string $cvss_vector,
+		public string $affected_version_range,
 	) {
 	}
 }

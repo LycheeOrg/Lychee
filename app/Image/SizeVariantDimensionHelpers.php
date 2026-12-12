@@ -13,10 +13,10 @@ use App\Enum\SizeVariantType;
 use App\Exceptions\Internal\InvalidSizeVariantException;
 use App\Repositories\ConfigManager;
 
-class SizeVariantDimensionHelpers
+readonly class SizeVariantDimensionHelpers
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Log;
  * The actual HTTP call to Nominatim is intentionally deferred so that photo
  * uploads are not slowed down by the external network request.
  */
-class GeodecodeLocation implements PhotoPipe
+readonly class GeodecodeLocation implements PhotoPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

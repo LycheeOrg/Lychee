@@ -18,10 +18,10 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Check if the watermarker is properly configured and enabled.
  */
-class WatermarkerEnabledCheck implements DiagnosticPipe
+readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

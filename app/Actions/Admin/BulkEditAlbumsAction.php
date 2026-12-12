@@ -27,9 +27,9 @@ use App\Models\BaseAlbumImpl;
  *   2. albums columns       → chunked mass UPDATE via Album
  *   3. Visibility fields    → per-album via SetProtectionPolicy::do()
  */
-class BulkEditAlbumsAction
+readonly class BulkEditAlbumsAction
 {
-	private readonly SetProtectionPolicy $set_protection_policy;
+	private SetProtectionPolicy $set_protection_policy;
 
 	public function __construct()
 	{

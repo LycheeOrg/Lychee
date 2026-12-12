@@ -23,7 +23,7 @@ use App\Services\TitleSplitter;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
-class Create
+readonly class Create
 {
 	/**
 	 * Mutex serialising nested-set insertions.
@@ -38,7 +38,7 @@ class Create
 	private const int TREE_LOCK_WAIT_SECONDS = 10;
 
 	public function __construct(
-		public readonly int $intended_owner_id,
+		public int $intended_owner_id,
 	) {
 	}
 

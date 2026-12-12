@@ -15,7 +15,7 @@ use LycheeVerify\Contract\VerifyInterface;
 /**
  * This rule is designed specifically to avoid path injection.
  */
-final class EnumRequireSupportRule implements ValidationRule
+final readonly class EnumRequireSupportRule implements ValidationRule
 {
 	/**
 	 * Create a new rule instance.
@@ -24,10 +24,10 @@ final class EnumRequireSupportRule implements ValidationRule
 	 * @param array<int,mixed> $expected This is usually a container of allowed values for backed enum
 	 */
 	public function __construct(
-		private readonly mixed $type,
-		private readonly array $expected,
-		private readonly VerifyInterface $verify,
-		private readonly Status $status = Status::SUPPORTER_EDITION,
+		private mixed $type,
+		private array $expected,
+		private VerifyInterface $verify,
+		private Status $status = Status::SUPPORTER_EDITION,
 	) {
 	}
 

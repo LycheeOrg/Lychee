@@ -22,13 +22,13 @@ use Illuminate\Support\Facades\DB;
  * (FR-067-16, FR-067-24). Direct structural precedent:
  * {@see ManagedCachePhotoListingInvalidator}.
  */
-class ManagedCacheMapListingInvalidator
+readonly class ManagedCacheMapListingInvalidator
 {
 	private const string ROOT_SCOPE = 'root';
 
 	public function __construct(
-		private readonly ManagedCacheService $cache,
-		private readonly CacheKeyProvider $cache_key_provider,
+		private ManagedCacheService $cache,
+		private CacheKeyProvider $cache_key_provider,
 	) {
 	}
 

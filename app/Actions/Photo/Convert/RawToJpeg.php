@@ -26,10 +26,10 @@ use function Safe\fread;
  * Unlike HeifToJpeg, this converter does NOT delete the source file — the
  * original is preserved as a RAW size variant.
  */
-class RawToJpeg
+readonly class RawToJpeg
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

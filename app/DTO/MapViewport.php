@@ -16,14 +16,14 @@ namespace App\DTO;
  * consume it for both the SQL bounding-box filter and the cache key
  * (FR-067-01, FR-067-07).
  */
-class MapViewport
+readonly class MapViewport
 {
 	public function __construct(
-		public readonly float $north,
-		public readonly float $south,
-		public readonly float $east,
-		public readonly float $west,
-		public readonly int $zoom,
+		public float $north,
+		public float $south,
+		public float $east,
+		public float $west,
+		public int $zoom,
 	) {
 	}
 

@@ -59,11 +59,11 @@ use Illuminate\Support\Str;
  * @see OrderCompletedListener Fulfills orders after payment
  * @see PaymentStatusType Order status enumeration
  */
-class OrderService
+readonly class OrderService
 {
 	public function __construct(
-		private readonly PurchasableService $purchasable_service,
-		private readonly ConfigManager $config_manager,
+		private PurchasableService $purchasable_service,
+		private ConfigManager $config_manager,
 	) {
 	}
 

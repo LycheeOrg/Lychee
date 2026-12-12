@@ -13,10 +13,10 @@ use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Auth;
 
-final class OwnerConfigRule implements ValidationRule
+final readonly class OwnerConfigRule implements ValidationRule
 {
 	public function __construct(
-		private readonly ConfigManager $config_manager,
+		private ConfigManager $config_manager,
 	) {
 	}
 

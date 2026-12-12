@@ -24,11 +24,11 @@ use Kalnoy\Nestedset\Contracts\NestedSetCollection;
 /**
  * @phpstan-type TAlbumSaved array{id:string|null,title:string,original:string,short_title:string,thumb:string}
  */
-class ListAlbums
+readonly class ListAlbums
 {
 	public function __construct(
-		protected readonly AlbumQueryPolicy $album_query_policy,
-		protected readonly ThumbProtection $thumb_protection,
+		protected AlbumQueryPolicy $album_query_policy,
+		protected ThumbProtection $thumb_protection,
 	) {
 	}
 

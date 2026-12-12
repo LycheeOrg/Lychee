@@ -26,7 +26,7 @@ use function Safe\preg_match;
  * 5. GPX structure (root element, namespace, version, coordinates),
  * 6. element and attribute whitelist.
  */
-class GpxValidation
+readonly class GpxValidation
 {
 	public const MAX_FILE_SIZE = 20 * 1024 * 1024;
 	public const MAX_DEPTH = 32;
@@ -93,7 +93,7 @@ class GpxValidation
 	 * @param int $max_file_size maximum accepted file size in bytes
 	 */
 	public function __construct(
-		private readonly int $max_file_size = self::MAX_FILE_SIZE,
+		private int $max_file_size = self::MAX_FILE_SIZE,
 	) {
 	}
 

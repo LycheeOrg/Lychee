@@ -22,10 +22,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * This MUST be called after a first save() otherwise we do not have a photo id.
  */
-class SetParent implements SharedPipe
+readonly class SetParent implements SharedPipe
 {
 	public function __construct(
-		private readonly PhotoBucketComputer $photo_bucket_computer,
+		private PhotoBucketComputer $photo_bucket_computer,
 	) {
 	}
 

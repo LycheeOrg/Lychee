@@ -24,7 +24,7 @@ use function Safe\unpack;
  *
  * Any other content, or a header too short to tell, reads as still and opaque.
  */
-final class ImageHeader
+final readonly class ImageHeader
 {
 	private const string PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
 	/** RIFF header (12 bytes), first chunk header (8 bytes), first 5 bytes of its payload. */
@@ -36,8 +36,8 @@ final class ImageHeader
 	private const int VP8L_ALPHA = 0x10;
 
 	private function __construct(
-		public readonly bool $animated,
-		public readonly bool $alpha,
+		public bool $animated,
+		public bool $alpha,
 	) {
 	}
 

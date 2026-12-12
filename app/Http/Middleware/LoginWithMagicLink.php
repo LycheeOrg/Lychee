@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\RateLimiter;
  * holds, with `magic_link_status=invalid` otherwise. The session is never
  * remembered and replaces any account signed in before.
  */
-class LoginWithMagicLink
+readonly class LoginWithMagicLink
 {
 	public const QUERY_PARAMETER = 'magic_link';
 	public const STATUS_PARAMETER = 'magic_link_status';
@@ -39,7 +39,7 @@ class LoginWithMagicLink
 	public const DECAY_SECONDS = 60;
 
 	public function __construct(
-		private readonly MagicLinkSigner $signer,
+		private MagicLinkSigner $signer,
 	) {
 	}
 

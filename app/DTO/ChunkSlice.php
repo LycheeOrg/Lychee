@@ -11,12 +11,12 @@ namespace App\DTO;
 /**
  * Value object representing a slice of the photo set for chunked ZIP download.
  */
-class ChunkSlice
+readonly class ChunkSlice
 {
 	public function __construct(
-		public readonly int $offset,
-		public readonly int $limit,
-		public readonly int $chunk,
+		public int $offset,
+		public int $limit,
+		public int $chunk,
 	) {
 	}
 }

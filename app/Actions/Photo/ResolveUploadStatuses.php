@@ -20,9 +20,9 @@ use Illuminate\Support\Collection;
  * One cache read for the batch and one primary-key lookup for the photo IDs (NFR-116-01).
  * An entry the caller may not read answers like a missing one (NFR-116-04).
  */
-class ResolveUploadStatuses
+readonly class ResolveUploadStatuses
 {
-	public function __construct(private readonly UploadStatusStore $store)
+	public function __construct(private UploadStatusStore $store)
 	{
 	}
 

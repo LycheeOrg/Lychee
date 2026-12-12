@@ -28,13 +28,13 @@ use Illuminate\Http\Request;
  * The latter mode is supposed to be used as a gatekeeper to the migration
  * pages and to prevent access if no migration is required.
  */
-class MigrationStatus
+readonly class MigrationStatus
 {
 	public const COMPLETE = 'complete';
 	public const INCOMPLETE = 'incomplete';
 
 	public function __construct(
-		private readonly IsMigrated $is_migrated,
+		private IsMigrated $is_migrated,
 	) {
 	}
 
