@@ -55,14 +55,14 @@ readonly class InstallationStatus
 				return $next($request);
 			}
 			throw new InstallationRequiredException();
-		} elseif ($required_status === self::INCOMPLETE) {
+		}
+		if ($required_status === self::INCOMPLETE) {
 			if ($this->is_installed->assert()) {
 				throw new InstallationAlreadyCompletedException();
 			}
 
 			return $next($request);
-		} else {
-			throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::COMPLETE . '" or "' . self::INCOMPLETE . '"');
 		}
+		throw new LycheeInvalidArgumentException('$requiredStatus must either be "' . self::COMPLETE . '" or "' . self::INCOMPLETE . '"');
 	}
 }
