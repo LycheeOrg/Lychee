@@ -9,6 +9,7 @@
 namespace App\Actions\Albums;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FlowStrategy;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\InvalidAlbumException;
@@ -60,8 +61,8 @@ final readonly class Flow
 		// (FR-103-12). When shown, items are blurred by the same stored flag.
 		$hide_nsfw = $this->config_manager->getValueAsBool('hide_nsfw_in_flow');
 		$base_query
-			->when($hide_nsfw && $base === null, fn ($q) => $q->where('albums.is_recursive_nsfw', '=', false))
-			->when($hide_nsfw && $base !== null, fn ($q) => $q->whereNotExists(fn ($q): Builder => $this->album_query_policy->appendRecursiveSensitiveAlbumsCondition($q, $base->_lft, $base->_rgt)));
+			->when($hide_nsfw && !$base instanceof Album, fn ($q) => $q->where('albums.is_recursive_nsfw', '=', false))
+			->when($hide_nsfw && $base instanceof Album, fn ($q) => $q->whereNotExists(fn ($q): Builder => $this->album_query_policy->appendRecursiveSensitiveAlbumsCondition($q, $base->_lft, $base->_rgt)));
 
 		// Apply the security policy to the query.
 		$include_sub_albums = $this->config_manager->getValueAsBool('flow_include_sub_albums');
@@ -90,7 +91,7 @@ final readonly class Flow
 		}
 
 		$base = $this->album_factory->findNullalbleAbstractAlbumOrFail($flow_base, false);
-		if ($base !== null && !$base instanceof Album) {
+		if ($base instanceof AbstractAlbum && !$base instanceof Album) {
 			// @codeCoverageIgnoreStart
 			throw new InvalidAlbumException('Flow base must be null or an Album, got: ' . $base::class);
 			// @codeCoverageIgnoreEnd
@@ -130,9 +131,9 @@ final readonly class Flow
 		$base_query
 			// Only exclude the albums without photos if we do not want photos from children.
 			->when(!$includes_photos_children, fn ($q) => $q->whereExists(fn ($q) => $q->select(DB::raw(1))->from(PA::PHOTO_ALBUM)->whereColumn(PA::ALBUM_ID, '=', 'albums.id')))
-			->when($base === null && $include_sub_albums === false, fn ($q) => $q->whereIsRoot())
-			->when($base !== null && $include_sub_albums === false, fn ($q) => $q->where('parent_id', '=', $base->id))
-			->when($base !== null && $include_sub_albums === true, fn ($q) => $q->where('_lft', '>', $base->_lft)->where('_rgt', '<', $base->_rgt))
+			->when(!$base instanceof Album && $include_sub_albums === false, fn ($q) => $q->whereIsRoot())
+			->when($base instanceof Album && $include_sub_albums === false, fn ($q) => $q->where('parent_id', '=', $base->id))
+			->when($base instanceof Album && $include_sub_albums === true, fn ($q) => $q->where('_lft', '>', $base->_lft)->where('_rgt', '<', $base->_rgt))
 			// The condition base === null + sub albums means that there are no restrictions AT ALL.
 			// This is why it is not included in the query.
 			->when($flow_strategy === FlowStrategy::OPT_IN, fn ($q) => $q->whereNotNull('pc_base_album.published_at'));

@@ -81,7 +81,7 @@ readonly class ManagedCacheService
 		$value = $callback();
 		try {
 			Cache::put($key, $value, $ttl);
-			$all_tags = $extra_tags === null ? $tags : [...$tags, ...$extra_tags($value)];
+			$all_tags = !$extra_tags instanceof \Closure ? $tags : [...$tags, ...$extra_tags($value)];
 			$this->rememberTags($all_tags, $key);
 			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {

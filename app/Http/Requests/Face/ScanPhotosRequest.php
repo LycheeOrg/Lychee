@@ -46,7 +46,7 @@ class ScanPhotosRequest extends BaseApiRequest
 	public function authorize(): bool
 	{
 		if ($this->photo_ids === null || count($this->photo_ids) === 0) {
-			return $this->album !== null &&
+			return $this->album instanceof Album &&
 				Gate::check(AlbumPolicy::CAN_TRIGGER_SCAN_ON_ALBUM, [AbstractAlbum::class, $this->album]);
 		}
 
@@ -62,7 +62,7 @@ class ScanPhotosRequest extends BaseApiRequest
 			}
 		}
 
-		if ($this->album === null) {
+		if (!$this->album instanceof Album) {
 			return true;
 		}
 

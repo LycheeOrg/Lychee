@@ -206,7 +206,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 */
 	public function getOrderDetails(Order $order): array
 	{
-		if ($this->client === null) {
+		if (!$this->client instanceof PaypalServerSdkClient) {
 			throw new LycheeLogicException('PayPal client not initialized');
 		}
 
@@ -285,7 +285,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 */
 	public function purchase(array $data): ResponseInterface
 	{
-		if ($this->client === null) {
+		if (!$this->client instanceof PaypalServerSdkClient) {
 			throw new LycheeLogicException('PayPal client not initialized');
 		}
 
@@ -365,7 +365,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 */
 	public function completePurchase($options)
 	{
-		if ($this->client === null) {
+		if (!$this->client instanceof PaypalServerSdkClient) {
 			throw new LycheeLogicException('PayPal client not initialized');
 		}
 

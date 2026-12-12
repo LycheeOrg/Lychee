@@ -14,6 +14,7 @@ use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
+use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
@@ -71,6 +72,7 @@ $rectorConfig->withRules([
 	AddVoidReturnTypeWhereNoReturnRector::class,
 	BoolReturnTypeFromBooleanConstReturnsRector::class,
 	RemoveArgumentFromDefaultParentCallRector::class,
+	ExplicitNullableObjectInstanceRector::class,
 	SimplifyUselessVariableRector::class,
 	RemoveConcatAutocastRector::class,
 	SimplifyBoolIdenticalTrueRector::class,

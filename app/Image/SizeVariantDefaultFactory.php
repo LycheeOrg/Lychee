@@ -54,7 +54,7 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 	{
 		try {
 			$this->photo = $photo;
-			if ($reference_image !== null && $reference_image->isLoaded()) {
+			if ($reference_image instanceof ImageHandlerInterface && $reference_image->isLoaded()) {
 				$this->reference_image = $reference_image;
 			} else {
 				$this->loadReferenceImage();
@@ -127,7 +127,7 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 
 		foreach ($all_variants as $variant) {
 			$sv = $this->createSizeVariantCond($variant);
-			if ($sv !== null) {
+			if ($sv instanceof SizeVariant) {
 				$collection->add($sv);
 			}
 		}

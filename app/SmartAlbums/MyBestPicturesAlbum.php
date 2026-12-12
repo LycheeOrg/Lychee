@@ -58,7 +58,7 @@ class MyBestPicturesAlbum extends BaseSmartAlbum
 	 */
 	protected function getPhotosAttribute(): LengthAwarePaginator
 	{
-		if ($this->photos !== null) {
+		if ($this->photos instanceof LengthAwarePaginator) {
 			return $this->photos;
 		}
 

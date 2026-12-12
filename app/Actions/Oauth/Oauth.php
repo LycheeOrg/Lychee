@@ -60,7 +60,7 @@ readonly class Oauth
 
 		$credential = $this->fetchAssociatedUserFromDB($provider, $user->getId());
 
-		if ($credential !== null) {
+		if ($credential instanceof OauthCredential) {
 			Auth::login($credential->user);
 
 			return true;

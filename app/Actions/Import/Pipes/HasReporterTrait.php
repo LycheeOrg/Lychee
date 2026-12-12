@@ -37,7 +37,7 @@ trait HasReporterTrait
 		$msg_section->writeln($report->toCLIString());
 		$report->log();
 
-		if ($report->getException() !== null) {
+		if ($report->getException() instanceof \Throwable) {
 			Handler::reportSafely($report->getException());
 		}
 	}

@@ -94,7 +94,7 @@ class CreateNonExistingAlbums implements ImportPipe
 		}
 
 		// If we have a parent album, check if the child album already exists
-		if ($parent_album !== null) {
+		if ($parent_album instanceof Album) {
 			// Find albums with the given title under this parent
 			/** @var Album|null $existing_album */
 			$existing_album = Album::query()

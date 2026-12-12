@@ -133,7 +133,7 @@ readonly class GpxValidation
 		}
 
 		$document = $this->parse($content);
-		if ($document === null) {
+		if (!$document instanceof \DOMDocument) {
 			return 'is not well-formed XML.';
 		}
 

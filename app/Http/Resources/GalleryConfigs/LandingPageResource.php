@@ -276,7 +276,7 @@ class LandingPageResource extends Data
 	private function resolveBackgroundUrl(?LandingBackgroundModeType $mode, string $value): string
 	{
 		try {
-			if ($mode === null) {
+			if (!$mode instanceof LandingBackgroundModeType) {
 				return self::FALLBACK_IMAGE;
 			}
 

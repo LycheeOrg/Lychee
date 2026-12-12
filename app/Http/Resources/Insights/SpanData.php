@@ -27,6 +27,6 @@ class SpanData extends Data
 
 	public static function fromSpan(?DateSpan $span): ?self
 	{
-		return $span === null ? null : new self($span->length, $span->from, $span->to);
+		return !$span instanceof DateSpan ? null : new self($span->length, $span->from, $span->to);
 	}
 }

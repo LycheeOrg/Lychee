@@ -10,6 +10,7 @@ namespace App\Actions\Album;
 
 use App\Constants\AccessPermissionConstants as APC;
 use App\Exceptions\UnauthorizedException;
+use App\Models\AccessPermission;
 use App\Models\BaseAlbumImpl;
 use App\Models\Extensions\BaseAlbum;
 use App\Policies\AlbumPolicy;
@@ -33,7 +34,7 @@ class Unlock
 	 */
 	public function do(BaseAlbum $album, #[\SensitiveParameter] string $password): void
 	{
-		if ($album->public_permissions() !== null) {
+		if ($album->public_permissions() instanceof AccessPermission) {
 			$album_password = $album->public_permissions()->password;
 			if (
 				$album_password === null ||

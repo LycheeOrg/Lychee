@@ -171,7 +171,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	{
 		// Cache query result for later use
 		// (this mimics the behaviour of relations of true Eloquent models)
-		if ($this->photos === null) {
+		if (!$this->photos instanceof LengthAwarePaginator) {
 			$sorting = PhotoSortingCriterion::createDefault();
 
 			/** @var \Illuminate\Pagination\LengthAwarePaginator<int,\App\Models\Photo> $photos */
@@ -251,7 +251,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 
 	public function setPublic(): void
 	{
-		if ($this->public_permissions !== null) {
+		if ($this->public_permissions instanceof AccessPermission) {
 			return;
 		}
 
@@ -262,7 +262,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 
 	public function setPublicHidden(): void
 	{
-		if ($this->public_permissions !== null) {
+		if ($this->public_permissions instanceof AccessPermission) {
 			return;
 		}
 
@@ -273,7 +273,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 
 	public function setPrivate(): void
 	{
-		if ($this->public_permissions === null) {
+		if (!$this->public_permissions instanceof AccessPermission) {
 			return;
 		}
 

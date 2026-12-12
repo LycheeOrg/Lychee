@@ -80,7 +80,7 @@ class QueryMapPhotos
 	 */
 	private function buildDistinctPhotoRowsQuery(?AbstractAlbum $album, ?User $user, bool $include_sub_albums, MapViewport $snapped): BaseBuilder
 	{
-		$query = $album === null ?
+		$query = !$album instanceof AbstractAlbum ?
 			$this->resolveRootQuery($user) :
 			$this->resolveAlbumQuery($album, $include_sub_albums);
 		$this->applyBoundingBoxFilter($query, $snapped);

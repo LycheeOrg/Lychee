@@ -37,7 +37,7 @@ class PhotoRightsResource extends Data
 		$this->can_download = Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $album]);
 		$this->can_access_full_photo = Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $album]);
 
-		if (Features::active('ai-vision') && $photo !== null) {
+		if (Features::active('ai-vision') && $photo instanceof Photo) {
 			$this->can_view_face_overlays = Gate::check(PhotoPolicy::CAN_VIEW_FACE_OVERLAYS, $photo);
 			$this->can_dismiss_face = Gate::check(PhotoPolicy::CAN_DISMISS_FACE, $photo);
 			$this->can_assign_face = Gate::check(PhotoPolicy::CAN_ASSIGN_FACE_ON_PHOTO, $photo);

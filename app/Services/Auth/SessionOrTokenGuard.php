@@ -172,7 +172,7 @@ class SessionOrTokenGuard extends SessionGuard
 		// We step through the different combinations which may happen,
 		// because we use a combination of token and session.
 		if ($user_by_session !== null) {
-			if ($user_by_token === null || $user_by_session->getAuthIdentifier() === $user_by_token->getAuthIdentifier()) {
+			if (!$user_by_token instanceof AuthenticatableContract || $user_by_session->getAuthIdentifier() === $user_by_token->getAuthIdentifier()) {
 				// We are good, no contradiction!
 				// We call the parent method here to skip the additional token
 				// check added by the overwritten method of this class.
@@ -184,7 +184,7 @@ class SessionOrTokenGuard extends SessionGuard
 			} else {
 				throw new BadRequestHeaderException('Token- and session-based user mismatch');
 			}
-		} elseif ($user_by_token !== null) {
+		} elseif ($user_by_token instanceof AuthenticatableContract) {
 			// A token-based authentication is considered stateless, so we
 			// call `setUser` and not `login`.
 			// We call the parent method here to skip the additional token
@@ -241,7 +241,7 @@ class SessionOrTokenGuard extends SessionGuard
 	public function setUser(Authenticatable $user): static
 	{
 		$user_by_token = $this->getUserByToken();
-		if ($user_by_token !== null && $user->getAuthIdentifier() !== $user_by_token->getAuthIdentifier()) {
+		if ($user_by_token instanceof AuthenticatableContract && $user->getAuthIdentifier() !== $user_by_token->getAuthIdentifier()) {
 			throw new BadRequestHeaderException('Cannot set another user than the one provided by the API token');
 		}
 		parent::setUser($user);
@@ -288,7 +288,7 @@ class SessionOrTokenGuard extends SessionGuard
 
 		// Re-authenticate as token-based user if given.
 		$user_by_token = $this->getUserByToken();
-		if ($user_by_token !== null) {
+		if ($user_by_token instanceof AuthenticatableContract) {
 			// A token-based authentication is considered stateless, so we
 			// call `setUser` and not `login`.
 			// We call the parent method here to skip the additional token

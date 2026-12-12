@@ -70,6 +70,6 @@ class FileVersion
 	 */
 	public function isUpToDate(): bool
 	{
-		return $this->remote_version === null || $this->remote_version->toInteger() <= $this->version->toInteger();
+		return !$this->remote_version instanceof Version || $this->remote_version->toInteger() <= $this->version->toInteger();
 	}
 }

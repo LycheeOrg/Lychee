@@ -42,7 +42,7 @@ class UserResource extends Data
 
 	private static function mcpUrl(?User $user): ?string
 	{
-		if ($user === null || config('features.mcp') !== true || config('features.v8') !== true) {
+		if (!$user instanceof User || config('features.mcp') !== true || config('features.v8') !== true) {
 			return null;
 		}
 

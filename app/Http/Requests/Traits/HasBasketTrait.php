@@ -40,7 +40,7 @@ trait HasBasketTrait
 		}
 
 		// If user is logged in, retrieve the current pending basket.
-		if ($user_id !== null && $this->basket === null) {
+		if ($user_id !== null && !$this->basket instanceof Order) {
 			$this->basket = Order::where('user_id', $user_id)->where('status', PaymentStatusType::PENDING)->first();
 		}
 	}

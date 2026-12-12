@@ -68,7 +68,7 @@ class ImagickHandler extends BaseImageHandler
 
 	public function __clone()
 	{
-		if ($this->im_image !== null) {
+		if ($this->im_image instanceof \Imagick) {
 			$this->im_image = clone $this->im_image;
 		}
 	}
@@ -299,7 +299,7 @@ class ImagickHandler extends BaseImageHandler
 	 */
 	public function save(MediaFile $file, bool $collect_statistics = false, bool $keep_metadata = false): ?StreamStats
 	{
-		if ($this->im_image === null) {
+		if (!$this->im_image instanceof \Imagick) {
 			throw new MediaFileOperationException('No image loaded');
 		}
 		$this->assertCanProcess($file->getExtension());
@@ -464,7 +464,7 @@ class ImagickHandler extends BaseImageHandler
 
 	public function isLoaded(): bool
 	{
-		return $this->im_image !== null;
+		return $this->im_image instanceof \Imagick;
 	}
 
 	public function cloneAndCompose(ImageHandlerInterface $watermark_handler, int $x, int $y): ImageHandlerInterface

@@ -72,7 +72,7 @@ readonly class ResolvesPhotoGrants
 
 		$map = [];
 		foreach ($photos as $photo) {
-			$is_owner = $user !== null && $photo->owner_id === $user->id;
+			$is_owner = $user instanceof User && $photo->owner_id === $user->id;
 			$can_access_full = $is_owner || ($grants[$photo->id]->grants_full_photo_access ?? false);
 			$map[$photo->id] = !$can_access_full;
 		}

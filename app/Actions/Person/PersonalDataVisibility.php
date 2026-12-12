@@ -55,7 +55,7 @@ final readonly class PersonalDataVisibility
 
 	private function canSee(?User $user, Person $person, bool $is_shown_to_users): bool
 	{
-		if ($user === null || !$this->isAvailable()) {
+		if (!$user instanceof User || !$this->isAvailable()) {
 			return false;
 		}
 

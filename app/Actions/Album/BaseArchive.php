@@ -100,7 +100,7 @@ abstract class BaseArchive
 		$this->should_drop_extension = $config_manager->getValueAsBool('download_archive_drop_extension_enabled');
 		$this->variant = $variant ?? DownloadVariantType::ORIGINAL;
 
-		if ($slice !== null) {
+		if ($slice instanceof ChunkSlice) {
 			return $this->doSliced($albums, $slice);
 		}
 
@@ -220,7 +220,7 @@ abstract class BaseArchive
 				continue;
 			}
 			// @codeCoverageIgnoreEnd
-			if ($zippable_photo !== null) {
+			if ($zippable_photo instanceof ZippablePhoto) {
 				yield $zippable_photo;
 			}
 		}

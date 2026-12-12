@@ -98,7 +98,7 @@ class AiVisionPolicy extends BasePolicy
 
 		return match ($mode) {
 			FacePermissionMode::PUBLIC => true,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING => false, // admin handled by before()
 			FacePermissionMode::RESTRICTED => false, // admin handled by before()
 		};
@@ -110,7 +110,7 @@ class AiVisionPolicy extends BasePolicy
 	 */
 	private function isLinkedUser(?User $user, Person $person): bool
 	{
-		return $user !== null && $person->user_id === $user->id;
+		return $user instanceof User && $person->user_id === $user->id;
 	}
 
 	/**
@@ -141,8 +141,8 @@ class AiVisionPolicy extends BasePolicy
 		$mode = $this->getMode();
 
 		return match ($mode) {
-			FacePermissionMode::PUBLIC => $user !== null,
-			FacePermissionMode::PRIVATE => $user !== null,
+			FacePermissionMode::PUBLIC => $user instanceof User,
+			FacePermissionMode::PRIVATE => $user instanceof User,
 			FacePermissionMode::PRIVACY_PRESERVING => false, // admin handled by before()
 			FacePermissionMode::RESTRICTED => false, // admin handled by before()
 		};
@@ -155,7 +155,7 @@ class AiVisionPolicy extends BasePolicy
 	 */
 	public function canClaimPerson(?User $user): bool
 	{
-		if ($user === null) {
+		if (!$user instanceof User) {
 			return false;
 		}
 

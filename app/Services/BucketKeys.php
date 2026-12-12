@@ -74,7 +74,7 @@ final class BucketKeys
 	 */
 	public static function storedDayKey(?\DateTimeInterface $date): ?string
 	{
-		return $date === null ? null : \DateTimeImmutable::createFromInterface($date)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
+		return !$date instanceof \DateTimeInterface ? null : \DateTimeImmutable::createFromInterface($date)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
 	}
 
 	/**

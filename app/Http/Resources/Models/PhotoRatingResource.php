@@ -41,7 +41,7 @@ class PhotoRatingResource extends Data
 		}
 
 		// User is logged in.
-		if ($rating === null && $config_manager->getValueAsBool('rating_show_only_when_user_rated')) {
+		if (!$rating instanceof PhotoRating && $config_manager->getValueAsBool('rating_show_only_when_user_rated')) {
 			// If rating is null, user did not rate the photo => hide the values with 0.
 			return new self(
 				0,

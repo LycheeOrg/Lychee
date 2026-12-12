@@ -163,7 +163,7 @@ trait ResolvesMapPhotoSource
 		$photo_ids = array_map(static fn (\stdClass $row): string => (string) $row->id, $rows);
 		$album_ids_by_photo_id = $this->resolveAlbumIds($photo_ids, $album, $include_sub_albums, $user);
 
-		$hide_titles = request()->configs()->getValueAsBool('file_name_hidden') && $user === null;
+		$hide_titles = request()->configs()->getValueAsBool('file_name_hidden') && !$user instanceof User;
 		$taken_at_format = request()->configs()->getValueAsString('date_format_sidebar_taken_at');
 
 		$ids = [];
@@ -213,7 +213,7 @@ trait ResolvesMapPhotoSource
 				array_fill_keys($photo_ids, $album->id);
 		}
 
-		if ($album !== null) {
+		if ($album instanceof AbstractAlbum) {
 			// TagAlbum/PersonAlbum/BaseSmartAlbum: no "natural" containing
 			// album distinct from the requested scope itself.
 			return array_fill_keys($photo_ids, $album->id);
