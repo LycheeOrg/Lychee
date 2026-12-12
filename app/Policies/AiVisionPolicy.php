@@ -62,9 +62,9 @@ class AiVisionPolicy extends BasePolicy
 	 *
 	 * @param string $ability
 	 *
-	 * @return void|bool
+	 * @return bool|null
 	 */
-	public function before(?User $user, $ability)
+	public function before(?User $user, $ability): ?bool
 	{
 		// If AI Vision feature is completely disabled, deny all access
 		if (Features::inactive('ai-vision')) {
@@ -75,6 +75,8 @@ class AiVisionPolicy extends BasePolicy
 		if ($user?->may_administrate === true) {
 			return true;
 		}
+
+		return null;
 	}
 
 	/**
