@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 return [
 	/**
 	 * Enable HoneyPot to return 418 when hitting honey.
