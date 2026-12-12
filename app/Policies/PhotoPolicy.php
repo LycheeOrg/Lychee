@@ -154,7 +154,7 @@ class PhotoPolicy extends BasePolicy
 
 		/** @var string[] $foreign_ids */
 		$foreign_ids = $rows
-			->filter(fn ($row): bool => !($user->may_edit && (int) $row->owner_id === $user->id))
+			->filter(fn ($row): bool => !$user->may_edit || (int) $row->owner_id !== $user->id)
 			->pluck('id')->all();
 
 		return $foreign_ids === [] ||
