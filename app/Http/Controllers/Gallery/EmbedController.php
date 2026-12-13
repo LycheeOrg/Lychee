@@ -130,7 +130,6 @@ class EmbedController extends Controller
 			query: $photos_query,
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !request()->configs()->getValueAsBool('hide_nsfw_in_rss')
 		);
 

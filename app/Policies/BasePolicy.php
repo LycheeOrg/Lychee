@@ -21,10 +21,8 @@ class BasePolicy
 	 * Perform pre-authorization checks.
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
-	public function before(?User $user, $ability)
+	public function before(?User $user, $ability): ?bool
 	{
 		if ($user?->may_administrate === true) {
 			return true;

@@ -352,7 +352,7 @@ class Sync extends Command
 			foreach ($paths->directories as $directory) {
 				try {
 					$exec->do($directory, $album);
-				} catch (EmptyFolderException|InvalidDirectoryException $e) {
+				} catch (EmptyFolderException|InvalidDirectoryException) {
 					return 1;
 				} catch (\Exception $e) {
 					$this->error($e);

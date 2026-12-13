@@ -56,7 +56,7 @@ class ImportFromServerRequest extends BaseApiRequest implements HasAlbum
 			}
 		}
 
-		$this->directories = array_map(fn (string $directory) => $this->effectivePath($directory), $this->directories);
+		$this->directories = array_map(fn (string $directory): string => $this->effectivePath($directory), $this->directories);
 
 		return true;
 	}

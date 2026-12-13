@@ -37,10 +37,8 @@ final class AlbumsToBeDeletedDTO
 
 	/**
 	 * Execute the deletion of albums and associated data.
-	 *
-	 * @return void
 	 */
-	public function executeDelete()
+	public function executeDelete(): void
 	{
 		DB::transaction(function (): void {
 			// We disable foreign key checks for the duration of the transaction to avoid issues with the complex web of FK constraints among albums,

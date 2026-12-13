@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Route;
@@ -21,4 +23,3 @@ use Illuminate\Support\Facades\Route;
 |
 */
 Route::get('/phpinfo', [Admin\DiagnosticsController::class, 'phpinfo']);
-

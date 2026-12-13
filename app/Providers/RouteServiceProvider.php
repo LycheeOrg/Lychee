@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
@@ -36,10 +38,8 @@ class RouteServiceProvider extends ServiceProvider
 
 	/**
 	 * Define your route model bindings, pattern filters, etc.
-	 *
-	 * @return void
 	 */
-	public function boot()
+	public function boot(): void
 	{
 		$this->configureRateLimiting();
 

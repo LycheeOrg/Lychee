@@ -35,7 +35,7 @@ class UploadSizeVariantsToS3 implements PhotoPipe
 			$state->getPhoto()->size_variants->toCollection()
 				->filter(fn ($v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER)
 				->map(fn (SizeVariant $variant): UploadSizeVariantToS3Job => new UploadSizeVariantToS3Job($variant, $state->getPhoto()->owner_id))
-				->each(fn ($job) => dispatch($job));
+				->each(fn ($job): \Illuminate\Foundation\Bus\PendingDispatch => dispatch($job));
 			// @codeCoverageIgnoreEnd
 		}
 

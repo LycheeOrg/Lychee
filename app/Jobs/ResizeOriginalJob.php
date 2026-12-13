@@ -88,7 +88,7 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 		$history->owner_id = $this->photo->owner_id;
 		$history->job = Str::limit(sprintf('Resize original of photo: %s.', $this->photo->id), 200);
 		$history->status = JobStatus::STARTED;
-		self::quietly('record its history', fn () => $history->save());
+		self::quietly('record its history', fn (): bool => $history->save());
 
 		try {
 			$outcome = resolve(ResizeOriginal::class)->do($this->photo, $settings);
@@ -100,7 +100,7 @@ class ResizeOriginalJob implements ShouldQueue, ShouldBeUnique
 			Log::channel('jobs')->error('Resize original job failed for photo: ' . $this->photo->id, ['exception' => $e]);
 			$history->status = JobStatus::FAILURE;
 		}
-		self::quietly('record its history', fn () => $history->save());
+		self::quietly('record its history', fn (): bool => $history->save());
 	}
 
 	/**

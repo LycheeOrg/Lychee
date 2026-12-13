@@ -86,7 +86,6 @@ class CheckoutService
 			// Send the purchase request
 			/** @var ResponseInterface $response */
 			$response = $request->send();
-
 			// Handle the response
 			if ($response->isRedirect()) {
 				if ($response instanceof FetchTransactionResponse) {
@@ -95,11 +94,9 @@ class CheckoutService
 					$metadata['transactionReference'] = $reference;
 					Session::put('metadata.' . $order->id, $metadata);
 				}
-
 				if (!$response instanceof RedirectResponseInterface) {
 					throw new LycheeLogicException('Expected RedirectResponseInterface for redirect response.');
 				}
-
 				// Redirect to offsite payment gateway
 				// Get the redirect URL using reflection
 				$redirect_url = $response->getRedirectUrl();
@@ -109,7 +106,9 @@ class CheckoutService
 					is_redirect: true,
 					redirect_url: $redirect_url,
 				);
-			} elseif ($response->isSuccessful()) {
+			}
+
+			if ($response->isSuccessful()) {
 				if ($response instanceof DummyResponse || $response instanceof OrderCreatedResponse) {
 					// We need those metadata for later completion
 					$metadata = [];
@@ -117,7 +116,6 @@ class CheckoutService
 					$metadata['transactionReference'] = $reference;
 					Session::put('metadata.' . $order->id, $metadata);
 				}
-
 				// Payment was successful
 				$order->transaction_id = $response->getTransactionReference();
 				$order->save();
