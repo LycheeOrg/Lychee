@@ -105,6 +105,34 @@ export function formatCoordinate(value: number | null): string {
 }
 
 /**
+ * The three fields of a photo's current position.
+ */
+export function gpsFieldsOf(photo: App.Http.Resources.Models.PhotoResource): GpsFields {
+	return {
+		latitude: formatCoordinate(photo.precomputed.latitude ?? null),
+		longitude: formatCoordinate(photo.precomputed.longitude ?? null),
+		altitude: formatCoordinate(photo.precomputed.altitude ?? null),
+	};
+}
+
+/**
+ * Gives the open photo the position the server saved, so the details drawer
+ * shows it, and its star (FR-131-13), without a reload. The place name is
+ * re-decoded later.
+ */
+export function copySavedPosition(open: App.Http.Resources.Models.PhotoResource, saved: App.Http.Resources.Models.PhotoResource): void {
+	open.precomputed.latitude = saved.precomputed.latitude;
+	open.precomputed.longitude = saved.precomputed.longitude;
+	open.precomputed.altitude = saved.precomputed.altitude;
+	open.precomputed.has_location = saved.precomputed.has_location;
+	open.precomputed.is_gps_modified = saved.precomputed.is_gps_modified;
+	open.preformatted.latitude = saved.preformatted.latitude;
+	open.preformatted.longitude = saved.preformatted.longitude;
+	open.preformatted.altitude = saved.preformatted.altitude;
+	open.preformatted.location = saved.preformatted.location;
+}
+
+/**
  * Which fields to mark invalid: a coordinate that does not parse or is out
  * of range, one coordinate without the other, or an altitude without a
  * position. Empty fields everywhere are valid (no position).

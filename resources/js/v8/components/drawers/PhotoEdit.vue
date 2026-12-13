@@ -110,7 +110,7 @@ import AlbumService from "@/services/album-service";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
-import { buildGpsPayload, formatCoordinate, type GpsFields } from "@/utils/gpsInput";
+import { buildGpsPayload, copySavedPosition, gpsFieldsOf, type GpsFields } from "@/utils/gpsInput";
 
 const photoStore = usePhotoStore();
 const lycheeStore = useLycheeStateStore();
@@ -230,24 +230,7 @@ function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	is_video.value = photoToEdit.precomputed.is_video;
 
 	is_gps_modified.value = photoToEdit.precomputed.is_gps_modified;
-	gpsFields.value = {
-		latitude: formatCoordinate(photoToEdit.precomputed.latitude ?? null),
-		longitude: formatCoordinate(photoToEdit.precomputed.longitude ?? null),
-		altitude: formatCoordinate(photoToEdit.precomputed.altitude ?? null),
-	};
-}
-
-// The position the server saved, for the details drawer (FR-131-13): the location name is re-decoded later.
-function showSavedPosition(open: App.Http.Resources.Models.PhotoResource, saved: App.Http.Resources.Models.PhotoResource) {
-	open.precomputed.latitude = saved.precomputed.latitude;
-	open.precomputed.longitude = saved.precomputed.longitude;
-	open.precomputed.altitude = saved.precomputed.altitude;
-	open.precomputed.has_location = saved.precomputed.has_location;
-	open.precomputed.is_gps_modified = saved.precomputed.is_gps_modified;
-	open.preformatted.latitude = saved.preformatted.latitude;
-	open.preformatted.longitude = saved.preformatted.longitude;
-	open.preformatted.altitude = saved.preformatted.altitude;
-	open.preformatted.location = saved.preformatted.location;
+	gpsFields.value = gpsFieldsOf(photoToEdit);
 }
 
 function save() {
@@ -290,7 +273,7 @@ function save() {
 		// Feature 082: switch the open photo (and its thumb) to or from the sphere view right away.
 		photo.value.precomputed.is_360 = response.data.precomputed.is_360;
 		photo.value.panorama = response.data.panorama;
-		showSavedPosition(photo.value, response.data);
+		copySavedPosition(photo.value, response.data);
 		load(response.data);
 	});
 }

@@ -71,7 +71,7 @@ _Last updated: 2026-12-13_
 
 ### I6b – v7
 
-- [ ] T-131-21 – `v7/components/forms/basic/LocationPicker.vue` (PrimeVue), Location row in `v7/components/drawers/PhotoEdit.vue`, star in `v7/components/drawers/PhotoDetails.vue`; v7 test when a drawer test pattern exists (FR-131-09 … 13, S-131-13).  
+- [x] T-131-21 – `v7/components/forms/basic/LocationPicker.vue` (PrimeVue), Location row in `v7/components/drawers/PhotoEdit.vue`, star in `v7/components/drawers/PhotoDetails.vue`; v7 test when a drawer test pattern exists (FR-131-09 … 13, S-131-13).  
   _Verification commands:_ `npx vp test resources/js/tests/v7`, `npx vp check --fix`, `npx vp run typecheck`
 
 ### I7 – Strings, fixes, docs, gate

@@ -45,93 +45,18 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { createLocationPickerMap, type LocationPickerMap } from "@/services/location-picker-map";
-import { gpsFieldsState, positionOf, type GpsFields, type Position } from "@/utils/gpsInput";
+import { ref } from "vue";
+import { useLocationPicker } from "@/composables/photo/useLocationPicker";
+import type { GpsFields } from "@/utils/gpsInput";
 
 /**
- * Feature 131: the latitude, longitude and altitude fields of the photo edit
- * form with their map (FR-131-10 … 12). A pick on the map fills the fields;
- * valid typed coordinates move the marker. The parsing and the map live in
- * `utils/gpsInput.ts` and `services/location-picker-map.ts`, shared with v7.
+ * Feature 131: the latitude, longitude and altitude fields of the v8 photo
+ * edit form with their map (FR-131-10 … 12). The behaviour lives in
+ * `useLocationPicker`, shared with v7.
  */
 const fields = defineModel<GpsFields>({ required: true });
 const props = defineProps<{ disabled: boolean }>();
 
 const mapElement = ref<HTMLElement | undefined>(undefined);
-const state = computed(() => gpsFieldsState(fields.value));
-
-let picker: LocationPickerMap | null = null;
-let is_unmounted = false;
-// The map already shows a picked point under the cursor: do not pan to it again.
-let last_picked: Position | null = null;
-
-function update(key: keyof GpsFields, value: string | number | null | undefined) {
-	fields.value = { ...fields.value, [key]: String(value ?? "") };
-}
-
-function remove() {
-	fields.value = { latitude: "", longitude: "", altitude: "" };
-}
-
-function onPick(position: Position) {
-	last_picked = position;
-	fields.value = { ...fields.value, latitude: String(position.latitude), longitude: String(position.longitude) };
-}
-
-function isPicked(position: Position): boolean {
-	return last_picked !== null && last_picked.latitude === position.latitude && last_picked.longitude === position.longitude;
-}
-
-function isEmpty(value: GpsFields): boolean {
-	return value.latitude.trim() === "" && value.longitude.trim() === "";
-}
-
-// Invalid or half-typed coordinates leave the marker where it was (FR-131-12).
-function placeMarker(value: GpsFields) {
-	const position = positionOf(value);
-	if (position !== null) {
-		picker?.setMarker(position, !isPicked(position));
-	} else if (isEmpty(value)) {
-		picker?.setMarker(null, false);
-	}
-}
-
-onMounted(async () => {
-	if (mapElement.value === undefined) {
-		return;
-	}
-	let created: LocationPickerMap;
-	try {
-		created = await createLocationPickerMap(mapElement.value, onPick);
-	} catch {
-		// Without a tile provider the fields still work on their own.
-		return;
-	}
-	if (is_unmounted) {
-		created.destroy();
-		return;
-	}
-	picker = created;
-	picker.setEnabled(!props.disabled);
-	const position = positionOf(fields.value);
-	if (position === null) {
-		picker.showWorld();
-	} else {
-		picker.setMarker(position, true);
-	}
-});
-
-onBeforeUnmount(() => {
-	is_unmounted = true;
-	picker?.destroy();
-	picker = null;
-});
-
-watch(fields, placeMarker, { deep: true });
-
-watch(
-	() => props.disabled,
-	(disabled) => picker?.setEnabled(!disabled),
-);
+const { state, update, remove } = useLocationPicker(fields, () => props.disabled, mapElement);
 </script>
