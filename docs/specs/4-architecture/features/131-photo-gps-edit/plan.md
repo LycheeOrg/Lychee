@@ -32,7 +32,7 @@ A user who may edit a photo can set, move, remove or reset its GPS position from
   - Float comparison of decimals in the modified check → compare values rounded to the column precision (`GpsModification`).
   - Two Leaflet maps in the same page (details drawer minimap uses the fixed id `leaflet_map_single_photo`) → the picker gets its own element ref, never an id.
   - Leaflet measures a zero-size container inside a modal/drawer → `invalidateSize()` on open and a `ResizeObserver`, as `sidebar-map.ts`.
-  - `GeodecodeLocationJob` dispatching `PhotoSaved` triggers album stats/size/thumb recomputes → only when it actually wrote a row; acceptable cost (one per edit).
+  - `GeodecodeLocationJob` dispatching `PhotoSaved` triggers album stats/size/thumb recomputes, and the job also runs for every geotagged upload → raised as Q-131-10 during I3; resolved with the narrow `PhotoLocationDecoded` event.
   - `sidebar-map.ts` skips coordinates equal to 0 (truthy check) → fixed in I7 since the picker makes such positions easy to set.
 
 ## Implementation Drift Gate
@@ -55,6 +55,7 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
    - _Goal:_ location cleared and re-decoded, caches evicted.
    - _Steps:_ failing tests S-131-07 … 09; `update()` clears `location` and queues `GeodecodeLocationJob`; `PhotoSaved` condition includes `latitude`, `longitude`, `altitude`, `location`; job dispatches `PhotoSaved` when it wrote a row.
    - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=GeodecodeLocationJobTest`, `php artisan test --filter=PhotoSortingBucketDispatchTest`.
+   - _Exit:_ done 2026-12-13 (T-131-12 after Q-131-10 A).
 4. **I4 – Resources and types** (FR-131-07 … 09)
    - _Steps:_ failing tests S-131-12, S-131-15 and init-config flag; `PreComputedPhotoData::$is_gps_modified`, `has_location` rule; `QueryPhotoDetails`/`PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled`; regenerate `lychee.d.ts`.
    - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test`, `php artisan test --filter=InitConfig`, `npx vp run typecheck`, `make phpstan`.
@@ -117,3 +118,4 @@ Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-1
 - 2026-12-13: owner asked how GPS is stored and for a plan to edit it like the taken date. Investigation (grep over `app/`, `resources/js/`, migrations) and Q-131-01 … 09 logged; owner answered "A" for all but Q-131-03 (A, with two-way map/field sync) and Q-131-06 (both frontends, verified against the v7 drawer). Spec, ADR-131-01, plan and tasks drafted.
 - 2026-12-13: owner approved the migration ("yes"). Branch `feat/photo-gps-edit` from `master`. I1: tests written and seen red, then migrations, `Photo` casts, factory states, `App\Services\GpsModification`, `HydrateMetadata` rule; backfill split into its own migration so the test can re-run it. `composer install` to sync a stale `vendor/` with the lockfile.
 - 2026-12-13: I1 committed by the owner (481ce1a0a). I2: `PhotoGpsEditTest` red then green; `GpsEdit` DTO (named for what the request carries rather than the spec's draft `HasGpsCoordinates`), `SetPosition` action taking a nullable edit so `update()` gains no branch.
+- 2026-12-13: I2 committed by the owner (73ce683ec). I3: side-effect tests red then green; `PhotoSaved` from the job turned out to reach album recomputes on every decoded upload, so T-131-12 is held back as Q-131-10 and the draft kept in the session scratchpad. Owner chose Q-131-10 A: `PhotoLocationDecoded` reaching only the photo-listing and search cache invalidators; the scratchpad draft (option B) is obsolete.

@@ -18,9 +18,15 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Events\PhotoSaved;
+use App\Jobs\GeodecodeLocationJob;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
+use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -35,14 +41,25 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 	private const FILE_LONGITUDE = 5.86694306;
 	private const FILE_ALTITUDE = 83.1;
 
+	private const LOCATION = 'Nijmegen, Gelderland, Netherlands';
+
 	private Album $album;
 	private Photo $photo;
+	private string $location_decoding;
 
 	public function setUp(): void
 	{
 		parent::setUp();
+		// Configs::set() is not rolled back with the test transaction: restore it in tearDown().
+		$this->location_decoding = resolve(ConfigManager::class)->getValueAsString('location_decoding');
 		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
-		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($this->album)->create();
+		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($this->album)->create(['location' => self::LOCATION]);
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('location_decoding', $this->location_decoding);
+		parent::tearDown();
 	}
 
 	/**
@@ -215,6 +232,123 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 	{
 		$this->assertUnauthorized($this->patchJson('Photo', $this->payload($this->photo, ['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 0])));
 		self::assertSame(self::FILE_LATITUDE, $this->photo->fresh()->latitude);
+	}
+
+	/**
+	 * S-131-07: a new position clears the old place name and queues its decoding.
+	 */
+	public function testPositionChangeQueuesDecodingWhenEnabled(): void
+	{
+		Configs::set('location_decoding', '1');
+		Queue::fake();
+
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]);
+		$this->assertOk($response);
+
+		self::assertNull($this->photo->fresh()->location);
+		Queue::assertPushed(GeodecodeLocationJob::class, fn (GeodecodeLocationJob $job): bool => $job->photo_id === $this->photo->id);
+	}
+
+	/**
+	 * S-131-07: a reset to the file position is a position change too.
+	 */
+	public function testResetQueuesDecodingWhenEnabled(): void
+	{
+		Configs::set('location_decoding', '1');
+		$this->photo->forceFill(['latitude' => 10.5, 'longitude' => 20.5])->save();
+		Queue::fake();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => false]));
+
+		self::assertNull($this->photo->fresh()->location);
+		Queue::assertPushed(GeodecodeLocationJob::class);
+	}
+
+	/**
+	 * S-131-07.
+	 */
+	public function testPositionChangeClearsLocationWithoutDecodingWhenDisabled(): void
+	{
+		Configs::set('location_decoding', '0');
+		Queue::fake();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]));
+
+		self::assertNull($this->photo->fresh()->location);
+		Queue::assertNotPushed(GeodecodeLocationJob::class);
+	}
+
+	/**
+	 * S-131-07.
+	 */
+	public function testRemovalClearsLocationWithoutDecoding(): void
+	{
+		Configs::set('location_decoding', '1');
+		Queue::fake();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => null, 'longitude' => null]));
+
+		self::assertNull($this->photo->fresh()->location);
+		Queue::assertNotPushed(GeodecodeLocationJob::class);
+	}
+
+	/**
+	 * S-131-07.
+	 */
+	public function testAltitudeOnlyChangeKeepsLocation(): void
+	{
+		Configs::set('location_decoding', '1');
+		Queue::fake();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => self::FILE_LATITUDE, 'longitude' => self::FILE_LONGITUDE, 'altitude' => 12]));
+
+		self::assertSame(self::LOCATION, $this->photo->fresh()->location);
+		Queue::assertNotPushed(GeodecodeLocationJob::class);
+	}
+
+	/**
+	 * S-131-07, NFR-131-01.
+	 */
+	public function testRequestWithoutFlagKeepsLocation(): void
+	{
+		Configs::set('location_decoding', '1');
+		Queue::fake();
+
+		$this->assertOk($this->edit($this->photo, []));
+
+		self::assertSame(self::LOCATION, $this->photo->fresh()->location);
+		Queue::assertNotPushed(GeodecodeLocationJob::class);
+	}
+
+	/**
+	 * S-131-08: a position change evicts the Map and details caches through PhotoSaved.
+	 */
+	#[DataProvider('positionChanges')]
+	public function testPositionChangeDispatchesPhotoSaved(array $gps): void
+	{
+		// Matches the payload, and a first edit writes the title keys the
+		// factory leaves out, so that afterwards nothing but the position changes.
+		$this->photo->forceFill(['created_at' => '2021-01-01 00:00:00'])->save();
+		$this->assertOk($this->edit($this->photo, []));
+		Event::fake([PhotoSaved::class]);
+
+		$this->assertOk($this->edit($this->photo, []));
+		Event::assertNotDispatched(PhotoSaved::class);
+
+		$this->assertOk($this->edit($this->photo, $gps));
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$this->photo->id]);
+	}
+
+	/**
+	 * @return array<string,array{0:array<string,mixed>}>
+	 */
+	public static function positionChanges(): array
+	{
+		return [
+			'moved' => [['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]],
+			'altitude only' => [['is_gps_modified' => true, 'latitude' => self::FILE_LATITUDE, 'longitude' => self::FILE_LONGITUDE, 'altitude' => 12]],
+			'removed' => [['is_gps_modified' => true, 'latitude' => null, 'longitude' => null]],
+		];
 	}
 
 	private function assertFileBackupKept(Photo $photo): void

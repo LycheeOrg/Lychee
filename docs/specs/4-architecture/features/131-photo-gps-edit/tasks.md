@@ -34,13 +34,14 @@ _Last updated: 2026-12-13_
 
 ### I3 – Side effects
 
-- [ ] T-131-09 – Failing tests: location cleared and job queued (decoding on), cleared without job (off), altitude-only keeps location; warm album map cache evicted; job dispatches `PhotoSaved` only when it wrote (S-131-07 … 09).  
+- [x] T-131-09 – Failing tests: location cleared and job queued (decoding on, also on reset), cleared without job (off, removal), altitude-only and no-flag keep it; `PhotoSaved` dispatched for a move, an altitude-only change and a removal, not for an edit that changes nothing (S-131-07, S-131-08). The job-side cases (S-131-09) are in T-131-12.  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=GeodecodeLocationJobTest` (expected red)
-- [ ] T-131-10 – `update()`: on latitude/longitude change set `location = null`, queue `GeodecodeLocationJob` when `location_decoding` and position not null (dispatch failure logged) (FR-131-04).  
+- [x] T-131-10 – `update()`: on latitude/longitude change set `location = null`, queue `GeodecodeLocationJob` when `location_decoding` and position not null (dispatch failure logged) (FR-131-04).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
-- [ ] T-131-11 – `update()`: `PhotoSaved` condition includes `latitude`, `longitude`, `altitude`, `location` (FR-131-06).  
+- [x] T-131-11 – `update()`: `PhotoSaved` condition includes `latitude`, `longitude`, `altitude`, `location` (FR-131-06).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoSortingBucketDispatchTest`
-- [ ] T-131-12 – `GeodecodeLocationJob` dispatches `PhotoSaved([id])` when the update affected a row (FR-131-05).  
+- [x] T-131-12 – `PhotoLocationDecoded` event (Q-131-10 A): failing tests first in `GeodecodeLocationJobTest` (dispatched when written, not when kept or nothing decoded), `ManagedCachePhotoListingInvalidatorTest` (album and Timeline bucket evicted, empty ids no-op, only the two cache invalidators listen) and `ManagedCacheSearchListingInvalidatorTest` (registered); then the event, `handlePhotoLocationDecoded()` sharing `evictPhotos()` with `handlePhotoSaved()`, the two registrations and the job dispatch (FR-131-05, S-131-09).  
+  _Verification commands:_ `php artisan test --filter=GeodecodeLocationJobTest`, `php artisan test --filter=ManagedCachePhotoListingInvalidatorTest`, `php artisan test --filter=ManagedCacheSearchListingInvalidatorTest`, `make phpstan`  
   _Verification commands:_ `php artisan test --filter=GeodecodeLocationJobTest`, `make phpstan`
 
 ### I4 – Resources and types
@@ -86,5 +87,6 @@ _Last updated: 2026-12-13_
 
 - Owner sign-off on the `photos` migration (ADR-131-01) given 2026-12-13.
 - 2026-12-13: local `vendor/` was behind `composer.lock` (no `laravel/mcp`, tests could not boot); synced with `composer install`, lockfile unchanged.
+- I3 (2026-12-13): `SetPosition::do()` clears `location` when latitude/longitude are dirty, `SetPosition::decodeLocation()` queues the job after the save; `PhotoSaved` condition extended. `PhotoGpsEditTest` red 7 of 31 then green 31/31. The first draft of the `PhotoSaved` test failed on its baseline: factory photos lack `title_base`/`title_index`, so the first edit always changes them; the test now runs one normalising edit before faking events. Writing T-131-12 showed `PhotoSaved` from the job would recompute album stats/size for every decoded upload: logged Q-131-10, T-131-12 held back. Owner chose A; T-131-12 done the same day: new tests red (missing event class), then green; `ManagedCacheMapListingInvalidatorTest`, `ManagedCacheAlbumListingInvalidatorTest`, `GeodecodeLocationTest`, `PhotoBucketsV3Test`, `PhotoDeleteFanOutTest` still green. Map-cache eviction itself is covered by the existing `ManagedCacheMapListingInvalidator` tests, this feature asserts the `PhotoSaved` dispatch.
 - I2 (2026-12-13): `PhotoGpsEditTest` red (19 of 22; the 3 passing cover existing behaviour: no flag, 403, 401), then green 22/22. Regression run green: `PhotoEditTest`, `Photo360EditTest`, `PhotoKeysWriteTest`, `PhotoResourceCullingTest`, `TitleSplitIntegrityTest`, `PhotoTitleSyncTest`, `PhotoSortingBucketDispatchTest`, `CopyrightTest`; `make phpstan` clean.
 - I1 regression run (all green): `AlbumMapHeaderTest`, `EmbedAlbumTest`, `EmbedStreamTest`, `PhotoDetailsV3Test`, `SkippedDuplicateJobTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `MapListingV3Test`, `MapAlbumPointsTest`, `TakeDateTest`, `CopyrightTest`, `GeodecodeLocationTest`, `GeodecodeLocationJobTest`; `make phpstan` clean.

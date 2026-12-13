@@ -15,6 +15,7 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 | ~~Q-131-07~~ | 131 | Medium | Scope: one photo at a time in the edit form, bulk "set location" for a selection as a later feature (A); bulk set in this feature (B) | Resolved (A, owner 2026-12-13, spec N1) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-08~~ | 131 | Medium | `has_location` needs latitude, longitude and altitude today, so a photo given only latitude/longitude shows no location in the details drawer: require latitude and longitude only (A); keep the rule (B) | Resolved (A, owner 2026-12-13, spec FR-131-08) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-09~~ | 131 | Low | Write edited coordinates into the file through `EmbedMetadataJob` (Feature 059): no, as for the taken date (A); yes, GPS tags added to `MetadataWritePayload` (B) | Resolved (A, owner 2026-12-13, spec N5) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-10~~ | 131 | Medium | How `GeodecodeLocationJob` refreshes cached views once it wrote a place name (FR-131-05): a narrow `PhotoLocationDecoded` event for the photo-listing and search caches only (A); `PhotoSaved` as drafted, which also queues album stats and size recomputes for every decoded upload (B); drop FR-131-05, the name shows after the next eviction as for uploads today (C) | Resolved (A, owner 2026-12-13, spec FR-131-05, DO-131-05) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -142,3 +143,23 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 **Option B: add GPS tags to `MetadataWritePayload`.**
 - Pros: downloads carry the edited position.
 - Cons: rewrites originals; the "file values" backup no longer matches the file.
+
+### ~~Q-131-10~~ — Refreshing cached views after a place name is decoded
+
+**Context.** FR-131-05 drafted `GeodecodeLocationJob` dispatching `PhotoSaved` once it wrote a place name, so the cached v3 details show it. Implementing it (I3) showed the job also runs for every geotagged upload while `location_decoding` is on, and `PhotoSaved` reaches more than caches: `RecomputeAlbumStatsOnPhotoChange` and `RecomputeAlbumSizeOnPhotoMutation` queue a `RecomputeAlbumStatsJob` and a `RecomputeAlbumSizeJob` per album of the photo (unique until processing, so merged on an async queue but each run on the `sync` queue), `RecomputeAlbumUserThumbsOnPhotoChange` refreshes thumbs, and `ManagedCacheAlbumListingInvalidator` flushes the whole v3 album-listing tag. The caches that actually hold `location` are the album photo listings with their details (`ManagedCachePhotoListingInvalidator`, plus the Timeline buckets) and the search listings (`ManagedCacheSearchListingInvalidator`, search matches on `location`). Precedent for a narrow event: `PhotoTagsChanged` and `PhotoPersonsChanged` reach only the cache invalidators. The edit itself is unaffected: `PATCH /Photo` already dispatches `PhotoSaved` (FR-131-06) and returns `location: null`. A draft of option B is kept outside the repository.
+
+**Option A (recommended): a narrow `PhotoLocationDecoded` event.**
+- Idea: new `App\Events\PhotoLocationDecoded(array $photo_ids)`, dispatched by the job when it wrote a non-null name; `ManagedCachePhotoListingInvalidator` evicts the photo's album listing tags and its current Timeline bucket, `ManagedCacheSearchListingInvalidator` evicts the search tag.
+- Pros: only the caches that hold the name; no recompute jobs on uploads; follows the `PhotoTagsChanged` pattern.
+- Cons: a new event and two listener registrations.
+
+**Option B: `PhotoSaved`, as drafted.**
+- Pros: no new event; every cache follows.
+- Cons: per decoded upload, album stats and size recomputes, thumb refresh and a full album-listing flush that the name does not need.
+
+**Option C: drop FR-131-05.**
+- Pros: no change to the job.
+- Cons: cached v3 details and search keep showing no place name after an edit until the next eviction (as for uploads today).
+
+**Resolution.** Option A (owner 2026-12-13): `PhotoLocationDecoded`, listened to by `ManagedCachePhotoListingInvalidator::handlePhotoLocationDecoded()` and `ManagedCacheSearchListingInvalidator::handle()` only (FR-131-05).
+
