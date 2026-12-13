@@ -118,6 +118,11 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
 13. **I13 – Docs and drift gate**
     - _Goal:_ knowledge map, roadmap, drift gate report; full quality gate.
 
+14. **I14 – One `Verify` per request (owner approval 2026-12-13, "then let's do that")**
+    - _Goal:_ `Verify::class` becomes a `scoped` binding and `VerifyInterface` its alias, so a constructor that injects it before the route middleware run (`QueryPhotoDetails` through `PhotoChildrenController`) shares the instance `ResolveVerify` stores, instead of building a second one (three queries). Octane and queue workers flush it after each operation (`FlushTemporaryContainerInstances`), like `ConfigManager`. `ResolveVerify` reuses the container's instance; `QueryPhotoDetails` takes `VerifyInterface` in its constructor.
+    - _Steps:_ failing `ResolveVerifyTest` cases first (same instance before and after the middleware; a new one after `forgetScopedInstances()`), then the binding, the middleware and the injection; rerun every class that swaps the edition (`RequireSE`, `RequirePro`, `VerifyInterface` instances, `LoadedSubscriber`).
+    - _Commands:_ `php artisan test --filter=ResolveVerifyTest`, the edition-swapping classes, `make phpstan`.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -165,3 +170,4 @@ Findings: none blocking.
 
 - 2026-12-13: owner asked for XMP and Lightroom support after the php-exif 2.0 upgrade. Agent ran three Explore sweeps (ratings/labels/import pipeline; rights/SE/settings; v3 routes/maintenance/v8 UI), read php-exif `Xmp`, `LightroomEdit`, `Reader`, drafted spec and Q-131-01 … 08. Owner answers: 01 B (+ edit stored on every edition), 02 A, 03 C + B, 04 B, 05 A, 06 A, 07 B (rating optional), 08 D (own drawer). Follow-ups Q-131-09 (A + B, key `d`) and Q-131-10 (A + card description). ADR-131-01 written; Feature 129 FR-129-03, N1, N2 amended.
 - 2026-12-13: owner asked why the pipes used `resolve()`. Switched `StoreLightroomEdit` and `ApplyXmpData` to constructor injection (readonly, like `ExtractColourPalette`) and `ExtractXmpDataJob::handle()` to method injection; its tests run it with `dispatchSync`. Import, backfill and upload classes green, phpstan clean.
+- 2026-12-13: owner asked why `QueryPhotoDetails` resolved `Verify` instead of injecting it, then about Octane; approved I14 (scoped `Verify`, alias `VerifyInterface`, `ResolveVerify` reuses it, `QueryPhotoDetails` injects it). Owner also asked that `has_lightroom_edits` always be sent, all false while edits are not shown (FR-131-18 updated).

@@ -59,23 +59,23 @@ class PhotoDetailsLightroomFlagTest extends BaseApiWithDataTest
 		self::assertFalse($flags[$this->photo1b->id], 'checked, without an edit');
 	}
 
-	public function testNoFlagWithoutSupporterEdition(): void
+	public function testAllFalseWithoutSupporterEdition(): void
 	{
 		$this->resetSe();
 
 		$response = $this->details();
 		$this->assertOk($response);
-		$response->assertJsonMissingPath('has_lightroom_edits');
+		self::assertSame([false, false], $response->json('has_lightroom_edits'));
 	}
 
-	public function testNoFlagWithTheSwitchOff(): void
+	public function testAllFalseWithTheSwitchOff(): void
 	{
 		$this->requireSe();
 		Configs::set('lightroom_enabled', false);
 
 		$response = $this->details();
 		$this->assertOk($response);
-		$response->assertJsonMissingPath('has_lightroom_edits');
+		self::assertSame([false, false], $response->json('has_lightroom_edits'));
 	}
 
 	public function testChangingTheSwitchFlushesThePhotoListings(): void

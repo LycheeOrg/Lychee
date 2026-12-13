@@ -2375,7 +2375,7 @@ declare namespace App {
 					longitudes?: (number | null)[];
 					altitudes?: (number | null)[];
 					locations?: (string | null)[];
-					has_lightroom_edits?: boolean[];
+					has_lightroom_edits: boolean[];
 				};
 				export type PhotoPlaceholderResource = {
 					ids: string[];

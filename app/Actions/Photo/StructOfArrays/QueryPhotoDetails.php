@@ -49,6 +49,8 @@ class QueryPhotoDetails
 	public function __construct(
 		private readonly ConfigManager $config_manager,
 		private readonly ResolvesPhotoGrants $resolve_photo_grants,
+		// Scoped: the request's instance, even when built with the controller (Feature 131, I14).
+		private readonly VerifyInterface $verify,
 	) {
 	}
 
@@ -113,8 +115,8 @@ class QueryPhotoDetails
 			($user !== null || $this->config_manager->getValueAsBool('location_show_public'));
 		$metrics_enabled = $this->config_manager->getValueAsBool('metrics_enabled');
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
-		// Feature 131, FR-131-18: one query for the page, while edits are shown.
-		$lightroom_on = app(VerifyInterface::class)->check() && $this->config_manager->getValueAsBool('lightroom_enabled');
+		// Feature 131, FR-131-18: one query for the page while edits are shown; all false otherwise.
+		$lightroom_on = $this->verify->check() && $this->config_manager->getValueAsBool('lightroom_enabled');
 		$with_lightroom_edit = $lightroom_on ? $this->photosWithLightroomEdit($photos) : [];
 
 		// One grouped query for the whole page, replacing a per-photo policy
@@ -261,7 +263,7 @@ class QueryPhotoDetails
 			longitudes: $gps_on ? $longitudes : Optional::create(),
 			altitudes: $gps_on ? $altitudes : Optional::create(),
 			locations: $location_on ? $locations : Optional::create(),
-			has_lightroom_edits: $lightroom_on ? $has_lightroom_edits : Optional::create(),
+			has_lightroom_edits: $has_lightroom_edits,
 		);
 	}
 

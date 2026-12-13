@@ -179,10 +179,14 @@ class AppServiceProvider extends ServiceProvider
 			SizeVariantDefaultFactory::class
 		);
 
-		$this->app->bind(
-			VerifyInterface::class,
-			Verify::class
-		);
+		// One Verify per request, like ConfigManager below: whoever resolves it
+		// first (a controller's constructor dependencies, built before the
+		// route middleware, or ResolveVerify) builds it, and the rest of the
+		// request shares it. Octane and queue workers flush it after each
+		// operation. The interface is an alias, so the Verify instance tests
+		// register (RequireSE) is what every lookup returns.
+		$this->app->scoped(Verify::class);
+		$this->app->alias(Verify::class, VerifyInterface::class);
 
 		$this->app->bind(
 			VerifyFactory::class,

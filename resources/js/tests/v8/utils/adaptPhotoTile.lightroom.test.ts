@@ -49,10 +49,10 @@ describe("mergePhotoDetail and Lightroom edits (FR-131-18)", () => {
 		expect(p.has_lightroom_edit).toBe(true);
 	});
 
-	it("reads no flag as no edit", () => {
+	it("reads false as no edit", () => {
 		const p = photo();
 		p.has_lightroom_edit = true;
-		mergePhotoDetail(p, detail(), 0);
+		mergePhotoDetail(p, detail({ has_lightroom_edits: [false] }), 0);
 		expect(p.has_lightroom_edit).toBe(false);
 	});
 });

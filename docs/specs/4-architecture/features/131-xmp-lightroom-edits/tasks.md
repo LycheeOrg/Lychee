@@ -181,6 +181,15 @@ _Last updated: 2026-12-13_
 - [x] T-131-37 – Full quality gate and drift gate report in plan.md.
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `vp check --fix <changed files>`, `vp run typecheck`, scoped `php artisan test` per touched class, `make phpstan`.
 
+### I14 – One `Verify` per request
+
+- [x] T-131-38 – Failing `ResolveVerifyTest` cases (I14).
+  _Intent:_ a `VerifyInterface` resolved before the middleware is the one `ResolveVerify` stores and every later lookup returns; `forgetScopedInstances()` gives a new one.
+  _Verification commands:_ `php artisan test --filter=ResolveVerifyTest` (red).
+
+- [x] T-131-39 – Scoped `Verify`, alias, middleware reuse, injection in `QueryPhotoDetails` (I14).
+  _Verification commands:_ `php artisan test --filter=ResolveVerifyTest`, the edition-swapping classes, `make phpstan`.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.

@@ -68,7 +68,7 @@ All clarifications (Q-131-01 … 10) are resolved; their history is in [open-que
 | FR-131-15 | Stored data survives a change of edition or setting. | Losing SE or turning `lightroom_enabled` off keeps every row and keeps storing new ones (G1); the rights are false and the endpoints answer 402/403 until it is back. Ratings, labels and rejects written at import are ordinary values. | — | — | — | G1. |
 | FR-131-16 | Deleting a photo deletes its edit. | `photo_lightroom_edits.photo_id` references `photos.id` with `ON DELETE CASCADE` (as `photo_ratings`). | — | — | — | — |
 | FR-131-17 | `purple` joins the Feature 129 colour labels. | `App\Enum\ColourLabel::PURPLE = 'purple'` (fits `photo_album.colour_label` varchar(8), no migration). Every Feature 129 surface lists it after blue: the TS type, the photo view colour buttons, the context-menu "Colour label" submenu (filled purple dot), the album filter toggles (six: five colours and no label), the thumbnail shadow and the photo frame, the `label:purple` search token, `SetPhotosColourLabelRequest` (through the enum). No key, as in Lightroom (`6`–`9` stay red to blue); the keybindings help is unchanged. Set by hand under Feature 129's rules (Pro, `culling_enabled`, cull right). | — | — | — | Owner 2026-12-13; Q-131-03 B; ADR-131-01; amends FR-129-03. |
-| FR-131-18 | v8 knows which photos have an edit. | The v3 details tier (`PhotoDetailResource`) gains `has_lightroom_edits` (optional `bool[]`, aligned with `ids`), sent only while the instance is SE and `lightroom_enabled` is on: one query per page (`photo_lightroom_edits` ids among the page's photos with `settings IS NOT NULL`), the main photo query untouched; search details share it. `mergePhotoDetail()` copies it into `PhotoResource.has_lightroom_edit` (PHP `PhotoResource` gains `bool $has_lightroom_edit = false`, never computed by v2). The tier is in the managed cache: storing an edit after the photo was listed (backfill) dispatches `PhotoSaved` (FR-131-12), and changing `lightroom_enabled` flushes the photo listing caches, as `rejected_photos_visibility` does. | — | — | — | Owner 2026-12-13; Q-131-09 A. |
+| FR-131-18 | v8 knows which photos have an edit. | The v3 details tier (`PhotoDetailResource`) gains `has_lightroom_edits` (`bool[]`, aligned with `ids`, always sent; all `false` unless the instance is SE and `lightroom_enabled` is on, owner 2026-12-13): while on, one query per page (`photo_lightroom_edits` ids among the page's photos with `settings IS NOT NULL`), the main photo query untouched; search details share it. `mergePhotoDetail()` copies it into `PhotoResource.has_lightroom_edit` (PHP `PhotoResource` gains `bool $has_lightroom_edit = false`, never computed by v2). The tier is in the managed cache: storing an edit after the photo was listed (backfill) dispatches `PhotoSaved` (FR-131-12), and changing `lightroom_enabled` flushes the photo listing caches, as `rejected_photos_visibility` does. | — | — | — | Owner 2026-12-13; Q-131-09 A. |
 
 ## Non-Functional Requirements
 
@@ -187,7 +187,7 @@ Album filters:             [● ][● ][● ][● ][● ][○ no label]
 | S-131-22 | Deleting a photo removes its row (cascade). |
 | S-131-23 | `purple` set by hand (Pro, `culling_enabled`), filtered, searched with `label:purple`, shown on thumbnails. |
 | S-131-24 | Dock button shown only for a photo with an edit; `d` opens the drawer on any photo while the right holds, with the empty state when there is no edit; neither without the right. |
-| S-131-25 | Details tier sends `has_lightroom_edits` only on SE with `lightroom_enabled` on; a backfilled edit shows after `PhotoSaved` flushes the cached tier. |
+| S-131-25 | Details tier sends `has_lightroom_edits`, all `false` unless SE with `lightroom_enabled` on; a backfilled edit shows after `PhotoSaved` flushes the cached tier. |
 
 ## Test Strategy
 
@@ -211,7 +211,7 @@ Album filters:             [● ][● ][● ][● ][● ][○ no label]
 | DO-131-04 | `LightroomEditResource` (Spatie Data, `#[TypeScript()]`): the Basic-panel values of `PHPExif\LightroomEdit` typed (`process_version`, `exposure`, `contrast`, …, `has_local_adjustments`); every value-object group (`look`, `tone_curves`, `parametric_curve`, `hsl`, `gray_mixer`, `color_grading`, `sharpening`, `noise_reduction`, `vignette`, `grain`, `lens_corrections`, `transform`, `calibration`, `crop`, `local_adjustments`) the php-exif object turned into an array with snake_case keys, recursively, `null` when absent. Neither `settings` nor `rawSettings` is exposed. `LightroomEditResponse { edit, can_export_preset }`. | resources |
 | DO-131-05 | `AlbumRightsResource::$can_see_lightroom`, `$can_export_lightroom_preset`. | resources, v8 |
 | DO-131-06 | `App\Enum\ColourLabel::PURPLE`; `ColourLabel::fromXmpLabel(string): ?self` (Appendix A). | enums, Feature 129 |
-| DO-131-07 | `PhotoDetailResource::$has_lightroom_edits` (optional `bool[]`); `PhotoResource::$has_lightroom_edit` (`bool`, default `false`). | resources, v8 |
+| DO-131-07 | `PhotoDetailResource::$has_lightroom_edits` (`bool[]`, always sent); `PhotoResource::$has_lightroom_edit` (`bool`, default `false`). | resources, v8 |
 
 ### API Routes / Services
 
