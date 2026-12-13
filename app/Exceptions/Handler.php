@@ -325,7 +325,7 @@ class Handler extends ExceptionHandler
 
 		/** @var HttpExceptionHandler[] $checks */
 		$checks = collect($this->exception_checks)
-			->map(fn ($c) => new $c())
+			->map(fn ($c): object => new $c())
 			->toArray();
 
 		foreach ($checks as $check) {

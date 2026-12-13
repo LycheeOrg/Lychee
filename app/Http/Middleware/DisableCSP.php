@@ -61,11 +61,9 @@ class DisableCSP
 	/**
 	 * Disabling rules because ... VueJS.
 	 *
-	 * @return void
-	 *
 	 * @throws BindingResolutionException
 	 */
-	private function handleVueJS()
+	private function handleVueJS(): void
 	{
 		// if the public/hot file exists, it means that we need to disable CSP completely
 		// As we will be reloading on the fly the page and Vite has poor CSP support.

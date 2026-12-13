@@ -103,10 +103,8 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Bootstrap any application services.
-	 *
-	 * @return void
 	 */
-	public function boot()
+	public function boot(): void
 	{
 		$this->registerMacros();
 		$this->registerDatabaseOptions();
@@ -162,10 +160,8 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * Register any application services.
-	 *
-	 * @return void
 	 */
-	public function register()
+	public function register(): void
 	{
 		$this->app->bind('Helpers', fn () => resolve(Helpers::class));
 

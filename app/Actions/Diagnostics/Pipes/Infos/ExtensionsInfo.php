@@ -30,7 +30,7 @@ readonly class ExtensionsInfo implements DiagnosticStringPipe
 	{
 		// About Imagick version
 		$imagick = extension_loaded('imagick');
-		if ($imagick === true) {
+		if ($imagick) {
 			/** @disregard P1009 */
 			$imagick_version = \Imagick::getVersion();
 		} else {

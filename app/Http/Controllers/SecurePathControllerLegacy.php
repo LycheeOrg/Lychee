@@ -88,7 +88,6 @@ class SecurePathControllerLegacy extends Controller
 	 */
 	private function signatureHasNotExpired(Request $request): bool
 	{
-		/** @var int|null $expires */
 		$expires = $request->query('expires') !== null ? intval($request->query('expires'), 10) : null;
 
 		return !($expires !== null && $expires !== '' && Carbon::now()->getTimestamp() > $expires);

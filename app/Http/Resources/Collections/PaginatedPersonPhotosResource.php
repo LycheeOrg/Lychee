@@ -36,7 +36,7 @@ class PaginatedPersonPhotosResource extends PaginatedPhotosResource
 	 */
 	public function __construct(LengthAwarePaginator $paginated_photos, Person $person, bool $can_see_age)
 	{
-		parent::__construct(paginated_photos: $paginated_photos, album_id: null, photo_timeline: null);
+		parent::__construct(paginated_photos: $paginated_photos, album_id: null);
 
 		foreach ($paginated_photos->items() as $photo) {
 			$age = PersonAgeResource::forPerson($person, $photo->taken_at, $can_see_age);

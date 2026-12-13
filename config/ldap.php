@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 	/*
 	|--------------------------------------------------------------------------
@@ -66,7 +68,7 @@ return [
 		],
 
 		// Admin role assignment
-		'admin_group_dn' => env('LDAP_ADMIN_GROUP_DN', null),
+		'admin_group_dn' => env('LDAP_ADMIN_GROUP_DN'),
 	],
 
 	/*

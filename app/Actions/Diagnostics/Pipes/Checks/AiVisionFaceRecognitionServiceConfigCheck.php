@@ -40,7 +40,7 @@ readonly class AiVisionFaceRecognitionServiceConfigCheck implements DiagnosticPi
 			return $next($data);
 		}
 
-		if ($this->config_manager->getValueAsBool('ai_vision_enabled') !== true) {
+		if (!$this->config_manager->getValueAsBool('ai_vision_enabled')) {
 			return $next($data);
 		}
 

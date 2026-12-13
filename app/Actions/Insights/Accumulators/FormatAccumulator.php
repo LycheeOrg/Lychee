@@ -35,7 +35,7 @@ final class FormatAccumulator
 	private array $orientations = [];
 
 	/** @var array<string,int> group → items */
-	private array $groups = [];
+	private array $groups;
 
 	/** @var array<string,int> "width×height" → items */
 	private array $dimensions = [];
