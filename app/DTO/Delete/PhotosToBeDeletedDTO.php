@@ -185,6 +185,8 @@ final class PhotosToBeDeletedDTO
 		DB::table('palettes')->whereIn('photo_id', $chunk)->delete();
 		DB::table('nsfw_detections')->whereIn('photo_id', $chunk)->delete();
 		DB::table('photo_moderation_events')->whereIn('photo_id', $chunk)->delete();
+		// Feature 131, FR-131-16: the XMP data read from the file (Lightroom edit).
+		DB::table('photo_lightroom_edits')->whereIn('photo_id', $chunk)->delete();
 		DB::table('photo_album')->whereIn('photo_id', $chunk)->delete(); // Just to be sure.
 		DB::table('photos')->whereIn('id', $chunk)->delete();
 	}

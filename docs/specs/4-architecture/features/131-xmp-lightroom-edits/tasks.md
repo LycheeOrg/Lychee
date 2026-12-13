@@ -299,6 +299,11 @@ _Last updated: 2026-12-13_
 - [x] T-131-76 – Narrow-screen drawers after Escape: Nuxt UI's rule kept and documented (Q-131-20 A, F-131-13). No code.
   _Verification commands:_ —
 
+### I23 – Explicit deletion of the XMP data (owner 2026-12-13)
+
+- [x] T-131-77 – The trash purge deletes `photo_lightroom_edits` rows itself, as it does the photo's other rows, instead of leaving them to the cascade alone; the trash keeps them (F-131-16, S-131-22).
+  _Verification commands:_ `php artisan test --filter='PurgeTrashServiceTest|PurgeTrashMaintenanceTest|PurgeTrashCommandTest|TrashDeleteTest|ImportLightroomEditTest'` (`testThePurgeDeletesTheLightroomEditExplicitly` red first), `make phpstan`.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.
