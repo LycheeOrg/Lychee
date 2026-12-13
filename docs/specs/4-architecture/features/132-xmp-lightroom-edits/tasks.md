@@ -317,6 +317,18 @@ _Last updated: 2026-12-13_
 - [x] T-132-82 – Mapping effects after a dispatch fails post-commit: left to the recompute maintenance, documented (Q-132-22 A, F-132-12). No code.
   _Verification commands:_ —
 
+### I25 – Backfill command (owner 2026-12-13, Q-132-23 … 25 A)
+
+- [x] T-132-83 – Failing `ExtractXmpDataCommandTest` (F-132-20, S-132-35 … 37).
+  _Intent:_ sync: `batches` × limit in id order, no photo twice (jobs faked), error below 1; database and redis: every unchecked photo queued once; `--retry`: failed photos least recently tried first (sync), all failed out of the trash (async).
+  _Verification commands:_ `php artisan test --filter=ExtractXmpDataCommandTest` (red).
+- [x] T-132-84 – `XmpBackfillCandidates` (unchecked, failed, next ids, all ids lazily), used by `Maintenance\LightroomEdits` (F-132-12, F-132-20).
+  _Verification commands:_ `php artisan test --filter=LightroomEditsMaintenanceTest`, `make phpstan`.
+- [x] T-132-85 – `lychee:extract_xmp_data` command (F-132-20, CLI-132-01).
+  _Verification commands:_ `php artisan test --filter=ExtractXmpDataCommandTest`, `make phpstan`, `vendor/bin/php-cs-fixer fix`.
+- [x] T-132-86 – `docs/specs/1-concepts/photos.md`, knowledge map, roadmap.
+  _Verification commands:_ —
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.

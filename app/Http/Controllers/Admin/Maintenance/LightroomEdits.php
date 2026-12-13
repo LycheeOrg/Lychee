@@ -10,12 +10,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin\Maintenance;
 
+use App\Actions\Photo\XmpData\XmpBackfillCandidates;
 use App\Http\Requests\Maintenance\MaintenanceRequest;
 use App\Http\Resources\Lightroom\LightroomEditsMaintenanceResource;
 use App\Jobs\ExtractXmpDataJob;
-use App\Models\Photo;
-use App\Models\PhotoLightroomEdit;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 
@@ -25,18 +23,24 @@ use Illuminate\Support\Collection;
  *
  * A photo is "checked" once it has a `photo_lightroom_edits` row (D2); a row
  * with a `failure` could not be read and is retried on request (Q-132-11 A).
- * Photos in the trash are left out, as everywhere else.
+ * The candidates are {@see XmpBackfillCandidates}, shared with
+ * `lychee:extract_xmp_data` (FR-132-20).
  */
 class LightroomEdits extends Controller
 {
+	public function __construct(
+		private readonly XmpBackfillCandidates $candidates,
+	) {
+	}
+
 	/**
 	 * Photos not checked yet, and photos whose file could not be read.
 	 */
 	public function check(MaintenanceRequest $request): LightroomEditsMaintenanceResource
 	{
 		return new LightroomEditsMaintenanceResource(
-			unchecked: Photo::query()->whereDoesntHave('lightroom_edit')->count(),
-			failed: self::failed()->count(),
+			unchecked: $this->candidates->unchecked()->count(),
+			failed: $this->candidates->failed()->count(),
 		);
 	}
 
@@ -45,27 +49,16 @@ class LightroomEdits extends Controller
 	 */
 	public function do(MaintenanceRequest $request): void
 	{
-		self::dispatch(Photo::query()->whereDoesntHave('lightroom_edit')->orderBy('id')->limit(self::limit($request))->pluck('id'));
+		self::dispatch($this->candidates->next(false, self::limit($request)));
 	}
 
 	/**
 	 * Reads again up to `maintenance_processing_limit` photos whose file could
-	 * not be read, those tried least recently first: each try stamps the row,
-	 * so photos that keep failing never hold back the others.
+	 * not be read, those tried least recently first.
 	 */
 	public function retry(MaintenanceRequest $request): void
 	{
-		self::dispatch(self::failed()->orderBy('updated_at')->orderBy('photo_id')->limit(self::limit($request))->pluck('photo_id'));
-	}
-
-	/**
-	 * The rows of photos out of the trash whose file could not be read.
-	 *
-	 * @return Builder<PhotoLightroomEdit>
-	 */
-	private static function failed(): Builder
-	{
-		return PhotoLightroomEdit::query()->whereNotNull('failure')->whereHas('photo');
+		self::dispatch($this->candidates->next(true, self::limit($request)));
 	}
 
 	private static function limit(MaintenanceRequest $request): int

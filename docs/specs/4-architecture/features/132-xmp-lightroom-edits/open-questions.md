@@ -28,6 +28,9 @@ Open questions for [Feature 132](spec.md). Log every high- and medium-impact que
 | ~~Q-132-20~~ | 132 | Medium | Narrow screens (< lg): the drawers close when the next photo opens after Escape (Nuxt's mobile sidebar starts closed): keep it, documented as the narrow-screen rule (A); keep the flag and reopen the overlay on the next photo (B); keep the flag, open nothing until the screen is wide (C) | Resolved (A; owner 2026-12-13, spec FR-132-13) | 2026-12-13 | 2026-12-13 |
 | ~~Q-132-21~~ | 132 | Medium | SE preview owner on the v2 loader, now that moves are known to keep the photo's owner (PR #5114 second review): keep the album-owner fallback, documented (A); v2 `PhotoResource` sends `owner_id` to logged-in users only, fallback dropped (B); no fallback, preview only where the photo's owner is sent (C). Sending `owner_id` to everyone refused by the owner (guests) | Resolved (A; owner 2026-12-13, spec FR-132-19) | 2026-12-13 | 2026-12-13 |
 | ~~Q-132-22~~ | 132 | Medium | Mapping effects after a dispatch fails post-commit (PR #5114 second review): leave it, documented, repaired by the recompute maintenance (A); the backfill re-dispatches the recomputations whenever the stored value is the file's (B); dispatch inside the transaction (C) | Resolved (A; owner 2026-12-13, spec FR-132-12) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-23~~ | 132 | Medium | What "the next x batches" counts in `lychee:extract_xmp_data` (sync queue): x batches of `maintenance_processing_limit` photos, as one press of "Check photos" (A); x photos (B); x batches and a batch size option (C) | Resolved (A; owner 2026-12-13, spec FR-132-20) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-24~~ | 132 | Medium | Queue drivers other than sync and database (redis, sqs, beanstalkd): every driver but sync queues all, as `FulfillPreCompute` (A); only database queues all, the others behave as sync (B); only sync and database, others refused (C) | Resolved (A; owner 2026-12-13, spec FR-132-20) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-25~~ | 132 | Medium | Photos whose file could not be read: unchecked only, `--retry` takes the failed ones instead, least recently tried first (A); unchecked and failed together (B); unchecked only, no retry from the command (C) | Resolved (A; owner 2026-12-13, spec FR-132-20) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -462,3 +465,55 @@ Owner selected A on 2026-12-13 (after refusing to send `owner_id` to guests). No
 - Cons: a queued job may run before the commit and read the old values (unless the queue is the database queue); changes the shared `WriteRating` that interactive ratings use.
 
 Owner selected A on 2026-12-13. Normative outcome: spec FR-132-12.
+
+### ~~Q-132-23~~ — What "the next x batches" counts
+
+**Context.** Owner 2026-12-13: a command that, with the sync queue, checks "the next x batches" of photos for XMP data, and with the database queue puts every unchecked photo on the queue (FR-132-20, amends N5). The maintenance card checks `maintenance_processing_limit` photos per press (FR-132-12). Comparable commands take either a photo count (`lychee:extract_motion_photos {limit=100}`) or a fixed chunk (`FulfillPreCompute`: 100 albums when sync).
+
+**Option A (recommended): `{batches=1}`, a batch being `maintenance_processing_limit` photos.**
+- Idea: `lychee:extract_xmp_data 5` checks 5 × the limit, batch after batch, with a progress line per batch.
+- Pros: same unit as the card; one setting governs both.
+- Cons: the batch size changes with a setting admins may not think of.
+
+**Option B: x is a number of photos (`{limit=…}`).**
+- Pros: plain; matches `lychee:extract_motion_photos`.
+- Cons: not "batches"; a second way to size the work.
+
+**Option C: `{batches=1}` and `--size=` (default `maintenance_processing_limit`).**
+- Pros: both controllable.
+- Cons: two knobs for one job.
+
+### ~~Q-132-24~~ — Queue drivers other than sync and database
+
+**Context.** FR-132-20: with the database queue the command queues every unchecked photo. Lychee also runs on redis, sqs or beanstalkd queues. `FulfillPreCompute` treats every driver but `sync` as asynchronous.
+
+**Option A (recommended): every driver but `sync` queues all.**
+- Pros: same rule as `FulfillPreCompute`; a worker handles any of them.
+- Cons: none known.
+
+**Option B: only `database` queues all; the others behave as `sync`.**
+- Pros: exactly the request's words.
+- Cons: a redis installation with workers would check photos in the command, slowly.
+
+**Option C: only `sync` and `database`; the command refuses the others.**
+- Pros: nothing implicit.
+- Cons: refuses setups that would work.
+
+### ~~Q-132-25~~ — Photos whose file could not be read
+
+**Context.** FR-132-12 keeps failed photos apart (`failure` set) and the card retries them on request, least recently tried first.
+
+**Option A (recommended): unchecked photos only; `--retry` takes the failed ones instead.**
+- Idea: `--retry` mirrors the card's "Retry failed", same order, same sync / async rule.
+- Pros: the two cases stay apart, as on the card; a run never loops on files that stay unreadable.
+- Cons: one option more.
+
+**Option B: unchecked and failed photos together.**
+- Pros: one run does everything.
+- Cons: every run takes the same unreadable files again.
+
+**Option C: unchecked photos only, no retry from the command.**
+- Pros: smallest.
+- Cons: failures can only be retried from the card.
+
+Q-132-23, Q-132-24, Q-132-25: owner selected A for all three on 2026-12-13. Normative outcome: spec FR-132-20, CLI-132-01.
