@@ -23,13 +23,13 @@ _Last updated: 2026-12-13_
 
 ### I2 – Request and update()
 
-- [ ] T-131-05 – Failing `tests/Feature_v3/Photo/PhotoGpsEditTest.php` (extends `Tests\Feature_v3\Base\BaseApiWithDataTest`): set, remove, reset, absent flag untouched (S-131-01 … 04).  
+- [x] T-131-05 – Failing `tests/Feature_v3/Photo/PhotoGpsEditTest.php` (extends `Tests\Feature_v3\Base\BaseApiWithDataTest`): set, remove, reset, absent flag untouched (S-131-01 … 04).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest` (expected red)
-- [ ] T-131-06 – Failing validation/authorisation cases: latitude 91, longitude −181, one-sided pair, altitude without position, non-numeric, non-boolean flag, non-editor 403, guest 401 (S-131-05, S-131-06).  
+- [x] T-131-06 – Failing validation/authorisation cases: latitude 91, longitude −181, one-sided pair, altitude without position, non-numeric, non-boolean flag, non-editor 403, guest 401 (S-131-05, S-131-06).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest` (expected red)
-- [ ] T-131-07 – `HasGpsCoordinates` contract; `EditPhotoRequest` rules (`sometimes` flag, ranges, pairing via `required_with`, altitude `prohibited` without position) and rounding normalisation (FR-131-03, NFR-131-01).  
+- [x] T-131-07 – `HasGpsEdit` contract and `App\DTO\GpsEdit` (`reset()`/`set()`, rounding); `EditPhotoRequest` rules (`sometimes` flag, values `exclude_unless` the flag is true, ranges, pairing via `required_with`, altitude `prohibited_if` latitude is null) (FR-131-03, NFR-131-01).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `make phpstan`
-- [ ] T-131-08 – `PhotoController::update()` applies the GPS change through one helper (absent / reset / set) (FR-131-03, NFR-131-04).  
+- [x] T-131-08 – `PhotoController::update()` applies the change through `App\Actions\Photo\SetPosition::do()` (null edit = untouched, reset, set), no new branch in `update()` (FR-131-03, NFR-131-04).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoEditTest`, `php artisan test --filter=Photo360EditTest`, `make phpstan`
 
 ### I3 – Side effects
@@ -86,4 +86,5 @@ _Last updated: 2026-12-13_
 
 - Owner sign-off on the `photos` migration (ADR-131-01) given 2026-12-13.
 - 2026-12-13: local `vendor/` was behind `composer.lock` (no `laravel/mcp`, tests could not boot); synced with `composer install`, lockfile unchanged.
+- I2 (2026-12-13): `PhotoGpsEditTest` red (19 of 22; the 3 passing cover existing behaviour: no flag, 403, 401), then green 22/22. Regression run green: `PhotoEditTest`, `Photo360EditTest`, `PhotoKeysWriteTest`, `PhotoResourceCullingTest`, `TitleSplitIntegrityTest`, `PhotoTitleSyncTest`, `PhotoSortingBucketDispatchTest`, `CopyrightTest`; `make phpstan` clean.
 - I1 regression run (all green): `AlbumMapHeaderTest`, `EmbedAlbumTest`, `EmbedStreamTest`, `PhotoDetailsV3Test`, `SkippedDuplicateJobTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `MapListingV3Test`, `MapAlbumPointsTest`, `TakeDateTest`, `CopyrightTest`, `GeodecodeLocationTest`, `GeodecodeLocationJobTest`; `make phpstan` clean.

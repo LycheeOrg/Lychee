@@ -48,7 +48,8 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
    - _Exit:_ tests green. Done 2026-12-13.
 2. **I2 – Request and update()** (FR-131-03, NFR-131-01, NFR-131-04)
    - _Goal:_ `PATCH /Photo` sets, removes and resets the position.
-   - _Steps:_ failing `PhotoGpsEditTest` cases S-131-01 … 06; `HasGpsCoordinates` contract; `EditPhotoRequest` rules and normalisation (rounding); `update()` assignment through one helper.
+   - _Steps:_ failing `PhotoGpsEditTest` cases S-131-01 … 06; `HasGpsEdit` contract and `GpsEdit` DTO; `EditPhotoRequest` rules and normalisation (rounding); `update()` assignment through `SetPosition`.
+   - _Exit:_ done 2026-12-13.
    - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoEditTest`, `php artisan test --filter=Photo360EditTest`, `make phpstan`.
 3. **I3 – Side effects** (FR-131-04 … 06)
    - _Goal:_ location cleared and re-decoded, caches evicted.
@@ -115,3 +116,4 @@ Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-1
 
 - 2026-12-13: owner asked how GPS is stored and for a plan to edit it like the taken date. Investigation (grep over `app/`, `resources/js/`, migrations) and Q-131-01 … 09 logged; owner answered "A" for all but Q-131-03 (A, with two-way map/field sync) and Q-131-06 (both frontends, verified against the v7 drawer). Spec, ADR-131-01, plan and tasks drafted.
 - 2026-12-13: owner approved the migration ("yes"). Branch `feat/photo-gps-edit` from `master`. I1: tests written and seen red, then migrations, `Photo` casts, factory states, `App\Services\GpsModification`, `HydrateMetadata` rule; backfill split into its own migration so the test can re-run it. `composer install` to sync a stale `vendor/` with the lockfile.
+- 2026-12-13: I1 committed by the owner (481ce1a0a). I2: `PhotoGpsEditTest` red then green; `GpsEdit` DTO (named for what the request carries rather than the spec's draft `HasGpsCoordinates`), `SetPosition` action taking a nullable edit so `update()` gains no branch.

@@ -19,6 +19,7 @@ use App\Actions\Photo\Rotate;
 use App\Actions\Photo\SetColourLabel;
 use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
+use App\Actions\Photo\SetPosition;
 use App\Actions\Photo\SetTags;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
@@ -226,7 +227,7 @@ class PhotoController extends Controller
 	/**
 	 * Update the info of a picture.
 	 */
-	public function update(EditPhotoRequest $request, AlbumRowValues $row_values): PhotoResource
+	public function update(EditPhotoRequest $request, AlbumRowValues $row_values, SetPosition $set_position): PhotoResource
 	{
 		$photo = $request->photo;
 
@@ -262,6 +263,9 @@ class PhotoController extends Controller
 
 		// Feature 082: the manual 360° flag, left untouched when not sent (v7).
 		$photo->is_360 = $request->is_360 ?? $photo->is_360;
+
+		// Feature 131 (FR-131-03): set, remove or reset the position; untouched without `is_gps_modified`.
+		$set_position->do($photo, $request->gps_edit);
 
 		$photo->save();
 

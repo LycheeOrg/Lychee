@@ -1,0 +1,254 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v3\Photo;
+
+use App\Models\Album;
+use App\Models\Photo;
+use App\Models\User;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature_v3\Base\BaseApiWithDataTest;
+
+/**
+ * Feature 131: the GPS position on `PATCH /Photo` (FR-131-03, ADR-131-01).
+ */
+class PhotoGpsEditTest extends BaseApiWithDataTest
+{
+	// The position of PhotoFactory::with_GPS_coordinates(), also its backup.
+	private const FILE_LATITUDE = 51.81738;
+	private const FILE_LONGITUDE = 5.86694306;
+	private const FILE_ALTITUDE = 83.1;
+
+	private Album $album;
+	private Photo $photo;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($this->album)->create();
+	}
+
+	/**
+	 * S-131-01.
+	 */
+	public function testSetPosition(): void
+	{
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631, 'altitude' => 1633]);
+		$this->assertOk($response);
+
+		$photo = $this->photo->fresh();
+		self::assertSame(46.898392, $photo->latitude);
+		self::assertSame(102.768631, $photo->longitude);
+		self::assertSame(1633.0, $photo->altitude);
+		$this->assertFileBackupKept($photo);
+		$response->assertJsonPath('precomputed.latitude', 46.898392);
+		$response->assertJsonPath('precomputed.longitude', 102.768631);
+	}
+
+	/**
+	 * S-131-01: a position without altitude on a photo that had none.
+	 */
+	public function testSetPositionOnPhotoWithoutOne(): void
+	{
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create();
+
+		$this->assertOk($this->edit($photo, ['is_gps_modified' => true, 'latitude' => -33.856784, 'longitude' => 151.215297, 'altitude' => null]));
+
+		$photo = $photo->fresh();
+		self::assertSame(-33.856784, $photo->latitude);
+		self::assertSame(151.215297, $photo->longitude);
+		self::assertNull($photo->altitude);
+		self::assertNull($photo->initial_latitude);
+	}
+
+	/**
+	 * S-131-01: the limits of the ranges are accepted.
+	 */
+	public function testRangeLimitsAreAccepted(): void
+	{
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 90, 'longitude' => -180, 'altitude' => -999999.9999]));
+
+		$photo = $this->photo->fresh();
+		self::assertSame(90.0, $photo->latitude);
+		self::assertSame(-180.0, $photo->longitude);
+		self::assertSame(-999999.9999, $photo->altitude);
+	}
+
+	/**
+	 * S-131-01: values are rounded to the precision of their columns.
+	 */
+	public function testValuesAreRoundedToColumnPrecision(): void
+	{
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.123456789, 'longitude' => 102.123456789, 'altitude' => 12.345678]));
+
+		$photo = $this->photo->fresh();
+		self::assertSame(46.12345679, $photo->latitude);
+		self::assertSame(102.12345679, $photo->longitude);
+		self::assertSame(12.3457, $photo->altitude);
+	}
+
+	/**
+	 * S-131-02.
+	 */
+	public function testRemovePosition(): void
+	{
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => null, 'longitude' => null, 'altitude' => null]));
+
+		$photo = $this->photo->fresh();
+		self::assertNull($photo->latitude);
+		self::assertNull($photo->longitude);
+		self::assertNull($photo->altitude);
+		$this->assertFileBackupKept($photo);
+	}
+
+	/**
+	 * S-131-03.
+	 */
+	public function testResetToFilePosition(): void
+	{
+		$this->photo->forceFill(['latitude' => 10.5, 'longitude' => 20.5, 'altitude' => null])->save();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => false]));
+
+		$photo = $this->photo->fresh();
+		self::assertSame(self::FILE_LATITUDE, $photo->latitude);
+		self::assertSame(self::FILE_LONGITUDE, $photo->longitude);
+		self::assertSame(self::FILE_ALTITUDE, $photo->altitude);
+	}
+
+	/**
+	 * S-131-03: values sent with a reset are ignored.
+	 */
+	public function testResetIgnoresSentValues(): void
+	{
+		$this->photo->forceFill(['latitude' => 10.5, 'longitude' => 20.5])->save();
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => false, 'latitude' => 1.5, 'longitude' => 2.5]));
+
+		self::assertSame(self::FILE_LATITUDE, $this->photo->fresh()->latitude);
+	}
+
+	/**
+	 * S-131-04, NFR-131-01.
+	 */
+	public function testRequestWithoutFlagLeavesGpsUnchanged(): void
+	{
+		$this->photo->forceFill(['latitude' => 10.5, 'longitude' => 20.5, 'altitude' => null])->save();
+
+		$this->assertOk($this->edit($this->photo, []));
+		$this->assertOk($this->edit($this->photo, ['latitude' => 1.5, 'longitude' => 2.5, 'altitude' => 3.5]));
+
+		$photo = $this->photo->fresh();
+		self::assertSame(10.5, $photo->latitude);
+		self::assertSame(20.5, $photo->longitude);
+		self::assertNull($photo->altitude);
+		$this->assertFileBackupKept($photo);
+	}
+
+	/**
+	 * S-131-05.
+	 *
+	 * @param array<string,mixed> $gps
+	 */
+	#[DataProvider('invalidPositions')]
+	public function testInvalidPositionIsRejected(array $gps): void
+	{
+		$this->assertUnprocessable($this->edit($this->photo, $gps));
+
+		$photo = $this->photo->fresh();
+		self::assertSame(self::FILE_LATITUDE, $photo->latitude);
+		self::assertSame(self::FILE_LONGITUDE, $photo->longitude);
+		self::assertSame(self::FILE_ALTITUDE, $photo->altitude);
+	}
+
+	/**
+	 * @return array<string,array{0:array<string,mixed>}>
+	 */
+	public static function invalidPositions(): array
+	{
+		return [
+			'latitude above 90' => [['is_gps_modified' => true, 'latitude' => 90.0001, 'longitude' => 0]],
+			'latitude below -90' => [['is_gps_modified' => true, 'latitude' => -91, 'longitude' => 0]],
+			'longitude above 180' => [['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 180.5]],
+			'longitude below -180' => [['is_gps_modified' => true, 'latitude' => 0, 'longitude' => -181]],
+			'latitude without longitude' => [['is_gps_modified' => true, 'latitude' => 10]],
+			'latitude with null longitude' => [['is_gps_modified' => true, 'latitude' => 10, 'longitude' => null]],
+			'longitude without latitude' => [['is_gps_modified' => true, 'longitude' => 10]],
+			'altitude without position' => [['is_gps_modified' => true, 'latitude' => null, 'longitude' => null, 'altitude' => 12]],
+			'altitude out of range' => [['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 0, 'altitude' => 1000000]],
+			'non-numeric latitude' => [['is_gps_modified' => true, 'latitude' => 'north', 'longitude' => 0]],
+			'non-numeric altitude' => [['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 0, 'altitude' => 'high']],
+			'non-boolean flag' => [['is_gps_modified' => 'yes', 'latitude' => 0, 'longitude' => 0]],
+		];
+	}
+
+	/**
+	 * S-131-06.
+	 */
+	public function testUserWithoutEditRightIsForbidden(): void
+	{
+		$this->assertForbidden($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 0], $this->userMayUpload2));
+		self::assertSame(self::FILE_LATITUDE, $this->photo->fresh()->latitude);
+	}
+
+	/**
+	 * S-131-06.
+	 */
+	public function testGuestIsUnauthorized(): void
+	{
+		$this->assertUnauthorized($this->patchJson('Photo', $this->payload($this->photo, ['is_gps_modified' => true, 'latitude' => 0, 'longitude' => 0])));
+		self::assertSame(self::FILE_LATITUDE, $this->photo->fresh()->latitude);
+	}
+
+	private function assertFileBackupKept(Photo $photo): void
+	{
+		self::assertSame(self::FILE_LATITUDE, $photo->initial_latitude);
+		self::assertSame(self::FILE_LONGITUDE, $photo->initial_longitude);
+		self::assertSame(self::FILE_ALTITUDE, $photo->initial_altitude);
+	}
+
+	/**
+	 * @param array<string,mixed> $extra
+	 */
+	private function edit(Photo $photo, array $extra, ?User $user = null): TestResponse
+	{
+		return $this->actingAs($user ?? $this->userMayUpload1)->patchJson('Photo', $this->payload($photo, $extra));
+	}
+
+	/**
+	 * @param array<string,mixed> $extra
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function payload(Photo $photo, array $extra): array
+	{
+		return [
+			'photo_id' => $photo->id,
+			'title' => $photo->title,
+			'description' => '',
+			'tags' => [],
+			'license' => 'none',
+			'taken_at' => null,
+			'upload_date' => '2021-01-01',
+			'from_id' => $this->album->id,
+			...$extra,
+		];
+	}
+}

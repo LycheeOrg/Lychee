@@ -122,7 +122,7 @@ UI-131-03 — details drawer: `Location *` heading (star in `text-warning-600`) 
 | ID | Description | Modules |
 |----|-------------|---------|
 | DO-131-01 | `photos.initial_latitude`, `initial_longitude`, `initial_altitude` (nullable decimals, precision as the current columns) | migration, `Photo` model casts/phpdoc, `PhotoFactory::with_GPS_coordinates()` |
-| DO-131-02 | `EditPhotoRequest`: `is_gps_modified` (`sometimes`, boolean), `latitude`, `longitude`, `altitude` (nullable numeric, ranges per FR-131-03); exposed through a `HasGpsCoordinates` contract | REST |
+| DO-131-02 | `EditPhotoRequest`: `is_gps_modified` (`sometimes`, boolean), `latitude`, `longitude`, `altitude` (nullable numeric, ranges per FR-131-03, excluded unless the flag is true); exposed as `?App\DTO\GpsEdit $gps_edit` through the `HasGpsEdit` contract and applied by `App\Actions\Photo\SetPosition` | REST, actions |
 | DO-131-03 | `App\Services\GpsModification` (pure): `isModified(Photo)`; rounding helpers | services |
 | DO-131-04 | `PreComputedPhotoData::$is_gps_modified`, `PhotoDetailResource::$is_gps_modifieds`, `InitConfig::$is_gps_coordinate_display_enabled` | resources, TS types |
 
