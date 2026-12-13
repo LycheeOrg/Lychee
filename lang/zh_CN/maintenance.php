@@ -59,12 +59,12 @@ return [
         'button' => '创建缺失项',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP 数据',
+        'description' => '%d 张照片尚未检查 XMP 数据。',
+        'note' => '它们的 Lightroom 编辑会被保存。开启“导入 XMP 颜色标签”时会应用颜色标签；只有开启“在维护中应用 XMP 评分”（默认关闭）时才会应用评分和拒绝。每次运行最多检查到维护处理上限。',
+        'button' => '检查照片',
+        'failed' => '%d 张照片无法读取（文件缺失或不可读）。',
+        'retry' => '重试失败项',
     ],
     'purge-trash' => [
         'title' => '待删除',

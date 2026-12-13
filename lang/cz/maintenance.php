@@ -59,12 +59,12 @@ return [
         'button' => 'Vytvořit chybějící',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Data XMP',
+        'description' => 'Fotografie dosud nezkontrolované na data XMP: %d.',
+        'note' => 'Jejich úprava Lightroom se uloží. Barevná označení se použijí, když je zapnuto „Importovat barevné označení z XMP“; hodnocení a odmítnutí jen tehdy, když je zapnuto „Použít hodnocení z XMP při údržbě“ (ve výchozím stavu vypnuto). Každé spuštění zkontroluje fotografie až do limitu zpracování údržby.',
+        'button' => 'Zkontrolovat fotografie',
+        'failed' => 'Fotografie, které nešlo přečíst (soubor chybí nebo je nečitelný): %d.',
+        'retry' => 'Zopakovat neúspěšné',
     ],
     'purge-trash' => [
         'title' => 'Čekající mazání',

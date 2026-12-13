@@ -59,12 +59,12 @@ return [
         'button' => 'Tạo phần thiếu',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Dữ liệu XMP',
+        'description' => '%d ảnh chưa được kiểm tra dữ liệu XMP.',
+        'note' => 'Chỉnh sửa Lightroom của chúng được lưu lại. Nhãn màu được áp dụng khi bật “Nhập nhãn màu XMP”; đánh giá và trạng thái loại chỉ được áp dụng khi bật “Áp dụng đánh giá XMP khi bảo trì” (mặc định tắt). Mỗi lần chạy kiểm tra tối đa đến giới hạn xử lý bảo trì.',
+        'button' => 'Kiểm tra ảnh',
+        'failed' => '%d ảnh không thể đọc được (thiếu tệp hoặc tệp không đọc được).',
+        'retry' => 'Thử lại mục lỗi',
     ],
     'purge-trash' => [
         'title' => 'Đang chờ xóa',

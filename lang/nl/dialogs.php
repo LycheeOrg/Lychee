@@ -67,7 +67,7 @@ return [
         'colour_labels' => 'Kleurlabel rood, geel, groen, blauw (nogmaals om te wissen)',
         'caps_lock_advance' => 'Caps Lock aan: volgende foto na een beoordelings-, keuze-, afwijzings- of kleurlabeltoets',
         'toggle_sphere' => '360°-foto wisselen tussen bol en plat',
-        'lightroom' => 'Show or hide the Lightroom edit',
+        'lightroom' => 'Lightroom-bewerking tonen/verbergen',
         'keep_hidden' => 'We houden het verborgen.',
         'button_hidden' => 'We verbergen de knop in de koptekst.',
         'quick_naming' => 'Snel benoemen',

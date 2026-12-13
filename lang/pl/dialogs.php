@@ -67,7 +67,7 @@ return [
         'colour_labels' => 'Etykieta kolorowa czerwona, żółta, zielona, niebieska (ponownie, aby wyczyścić)',
         'caps_lock_advance' => 'Przy włączonym Caps Lock: następne zdjęcie po klawiszu oceny, wyboru, odrzucenia lub etykiety kolorowej',
         'toggle_sphere' => 'Przełącz zdjęcie 360° między sferą a widokiem płaskim',
-        'lightroom' => 'Show or hide the Lightroom edit',
+        'lightroom' => 'Pokaż/ukryj edycję Lightroom',
         'keep_hidden' => 'Będziemy to ukrywać.',
         'button_hidden' => 'Ukryjemy przycisk w nagłówku.',
         'quick_naming' => 'Szybkie nazywanie',

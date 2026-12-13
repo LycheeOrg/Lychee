@@ -59,12 +59,12 @@ return [
         'button' => 'Opprett manglende',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP-data',
+        'description' => '%d bilder er ennå ikke sjekket for XMP-data.',
+        'note' => 'Lightroom-redigeringen deres lagres. Fargeetiketter brukes når «Importer XMP-fargeetikett» er på; vurderinger og avvisninger bare når «Bruk XMP-vurdering ved vedlikehold» er på (av som standard). Hver kjøring sjekker opptil vedlikeholdets behandlingsgrense.',
+        'button' => 'Sjekk bilder',
+        'failed' => '%d bilder kunne ikke leses (filen mangler eller er uleselig).',
+        'retry' => 'Prøv mislykkede på nytt',
     ],
     'purge-trash' => [
         'title' => 'Ventende slettinger',

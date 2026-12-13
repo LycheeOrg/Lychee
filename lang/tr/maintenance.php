@@ -59,12 +59,12 @@ return [
         'button' => 'Eksikleri oluştur',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP verileri',
+        'description' => '%d fotoğraf henüz XMP verileri için denetlenmedi.',
+        'note' => 'Lightroom düzenlemeleri kaydedilir. Renk etiketleri “XMP renk etiketini içe aktar” açıkken uygulanır; puanlar ve retler yalnızca “XMP puanını bakımda uygula” açıkken uygulanır (varsayılan olarak kapalı). Her çalıştırma bakım işleme sınırına kadar fotoğraf denetler.',
+        'button' => 'Fotoğrafları denetle',
+        'failed' => '%d fotoğraf okunamadı (dosya eksik veya okunamıyor).',
+        'retry' => 'Başarısızları yeniden dene',
     ],
     'purge-trash' => [
         'title' => 'Bekleyen silmeler',

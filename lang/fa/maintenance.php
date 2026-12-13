@@ -59,12 +59,12 @@ return [
         'button' => 'ایجاد موارد گمشده',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'داده‌های XMP',
+        'description' => '%d عکس هنوز برای داده‌های XMP بررسی نشده‌اند.',
+        'note' => 'ویرایش Lightroom آن‌ها ذخیره می‌شود. برچسب‌های رنگی زمانی اعمال می‌شوند که «وارد کردن برچسب رنگی XMP» روشن باشد؛ امتیازها و ردها فقط زمانی که «اعمال امتیاز XMP در نگهداری» روشن باشد (به‌طور پیش‌فرض خاموش). هر اجرا تا سقف پردازش نگهداری عکس بررسی می‌کند.',
+        'button' => 'بررسی عکس‌ها',
+        'failed' => '%d عکس قابل خواندن نبودند (فایل وجود ندارد یا خواندنی نیست).',
+        'retry' => 'تلاش دوباره برای موارد ناموفق',
     ],
     'purge-trash' => [
         'title' => 'حذف‌های در انتظار',

@@ -59,12 +59,12 @@ return [
         'button' => 'إنشاء المفقود',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'بيانات XMP',
+        'description' => '%d صورة لم تُفحص بعد بحثًا عن بيانات XMP.',
+        'note' => 'يُخزَّن تعديل Lightroom الخاص بها. تُطبَّق التسميات اللونية عند تفعيل «استيراد التسمية اللونية من XMP»؛ والتقييمات وحالات الرفض فقط عند تفعيل «تطبيق تقييم XMP في الصيانة» (معطّل افتراضيًا). يفحص كل تشغيل عددًا من الصور يصل إلى حد معالجة الصيانة.',
+        'button' => 'فحص الصور',
+        'failed' => 'تعذرت قراءة %d صورة (الملف مفقود أو غير قابل للقراءة).',
+        'retry' => 'إعادة محاولة الفاشلة',
     ],
     'purge-trash' => [
         'title' => 'عمليات حذف معلقة',

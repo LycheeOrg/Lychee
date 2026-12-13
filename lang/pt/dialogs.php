@@ -68,7 +68,7 @@ return [
         'colour_labels' => 'Etiqueta de cor vermelha, amarela, verde, azul (novamente para limpar)',
         'caps_lock_advance' => 'Com Caps Lock ativo: foto seguinte após uma tecla de classificação, escolha, rejeição ou etiqueta de cor',
         'toggle_sphere' => 'Alternar foto 360° entre esfera e plano',
-        'lightroom' => 'Show or hide the Lightroom edit',
+        'lightroom' => 'Mostrar/ocultar a edição do Lightroom',
         'keep_hidden' => 'Vamos mantê-la oculta.',
         'button_hidden' => 'Vamos ocultar o botão no cabeçalho.',
         'quick_naming' => 'Nomeação rápida',

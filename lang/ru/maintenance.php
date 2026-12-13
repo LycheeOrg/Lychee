@@ -59,12 +59,12 @@ return [
         'button' => 'Создать отсутствующие',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Данные XMP',
+        'description' => 'Фотографий, ещё не проверенных на наличие данных XMP: %d.',
+        'note' => 'Их обработка Lightroom сохраняется. Цветные метки применяются, когда включено «Импортировать цветную метку из XMP»; оценки и отклонения — только когда включено «Применять оценку из XMP при обслуживании» (по умолчанию выключено). Каждый запуск проверяет не больше предела обработки обслуживания.',
+        'button' => 'Проверить фотографии',
+        'failed' => 'Фотографий, которые не удалось прочитать (файл отсутствует или не читается): %d.',
+        'retry' => 'Повторить неудачные',
     ],
     'purge-trash' => [
         'title' => 'Ожидающие удаления',

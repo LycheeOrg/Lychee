@@ -59,12 +59,12 @@ return [
 		'button' => 'Buat yang hilang',
 	],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Data XMP',
+        'description' => '%d foto belum diperiksa untuk data XMP.',
+        'note' => 'Edit Lightroom-nya disimpan. Label warna diterapkan saat “Impor label warna XMP” aktif; peringkat dan penolakan hanya saat “Terapkan peringkat XMP saat pemeliharaan” aktif (nonaktif secara default). Setiap proses memeriksa hingga batas pemrosesan pemeliharaan.',
+        'button' => 'Periksa foto',
+        'failed' => '%d foto tidak dapat dibaca (file hilang atau tidak dapat dibaca).',
+        'retry' => 'Coba lagi yang gagal',
     ],
 	'purge-trash' => [
 		'title' => 'Penghapusan tertunda',

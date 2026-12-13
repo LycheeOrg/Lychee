@@ -67,7 +67,7 @@ return [
         'colour_labels' => 'Barevné označení červená, žlutá, zelená, modrá (znovu pro zrušení)',
         'caps_lock_advance' => 'Při zapnutém Caps Lock: další foto po klávese hodnocení, výběru, odmítnutí nebo barevného označení',
         'toggle_sphere' => 'Přepnout 360° fotografii mezi sférickým a plochým zobrazením',
-        'lightroom' => 'Show or hide the Lightroom edit',
+        'lightroom' => 'Zobrazit/skrýt úpravu Lightroom',
         'keep_hidden' => 'Zůstane to skryté.',
         'button_hidden' => 'Skrýt tlačítko v hlavičče.',
         'quick_naming' => 'Rychlé pojmenování',

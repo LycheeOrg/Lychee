@@ -20,8 +20,8 @@ _Last updated: 2026-12-13_
   _Intent:_ migration (`photo_id` char(24) primary, FK cascade, `settings` JSON nullable, timestamps); `App\Models\PhotoLightroomEdit` (array cast); `Photo::lightroom_edit()` HasOne. No migration test (owner rule); run on the dev DB.
   _Verification commands:_ `php artisan migrate` (dev DB), `make phpstan`.
 
-- [x] T-131-03 – Category `Mod Lightroom` and six settings (F-131-06).
-  _Intent:_ `BaseConfigMigration` with `lightroom_enabled`, `lightroom_visibility`, `lightroom_preset_export` (level 1, `required_keys`), `xmp_import_rating`, `xmp_import_colour_label`, `xmp_backfill_rating` (level 0); category row; `ConfigIntegrity::SE_FIELDS`; `lang/*/all_settings.php` documentation, details, category name and description (English copied to every locale).
+- [x] T-131-03 – Six settings in the `Image Processing` category (F-131-06).
+  _Intent:_ `BaseConfigMigration` (category `Image Processing`, orders 47–52; first planned as a category of its own, dropped on owner request) with `lightroom_enabled`, `lightroom_visibility`, `lightroom_preset_export` (level 1, `required_keys`), `xmp_import_rating`, `xmp_import_colour_label`, `xmp_backfill_rating` (level 0); category row; `ConfigIntegrity::SE_FIELDS`; `lang/*/all_settings.php` documentation and details (English copied to every locale).
   _Verification commands:_ `php artisan migrate` (dev DB), `php artisan test --filter=ConfigIntegrityTest`, `--filter=ConfigTranslationKeysTest`, `--filter=LangTest`.
 
 - [x] T-131-04 – Governance check of I1.
@@ -214,13 +214,20 @@ _Last updated: 2026-12-13_
 - [x] T-131-45 – Standalone `GetLightroomEditRequest` / `GetLightroomPresetRequest` on ids: no photo load, lean album for non-admins only; `AlbumPolicy` Lightroom abilities take the photo id (F-131-10, F-131-11).
   _Verification commands:_ `php artisan test --filter='Tests\\Feature_v3\\Lightroom|LightroomRightsTest'` (46 green, incl. `testLoadsNoPhotoAndNoAlbumForAdmins`), `make phpstan` on the changed files.
 
+### I18 – Translations (owner request 2026-12-13)
+
+- [x] T-131-46 – The 138 strings of Feature 131 translated in the 23 non-English locales (`all_settings` 12, `gallery.lightroom` 119, `dialogs` 1, `maintenance.lightroom-edits` 6).
+  _Intent:_ six agents wrote JSON per locale (never `lang/` directly); one script validated (keys, `%d`, literal option values) and applied them.
+  _Verification commands:_ `php -l lang/*/{all_settings,gallery,dialogs,maintenance}.php`, `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`.
+  _Notes:_ terms the agents were unsure of (e.g. "Upright" kept in English in most locales, Vibrance, Tint, Colour grading, Preset) are listed in the session's agent reports; native speakers may refine them.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.
 - `vp check --fix` is scoped to changed files (a repo-wide run rewrites `EmbedCodeDialog.vue`).
 - Local PHP is 8.6, CI 8.4: run new test classes also with `php8.4 artisan test` when language features are involved.
 - `php artisan typescript:transform` writes Prettier formatting: follow it with `vp check --fix resources/js/lychee.d.ts` so the diff keeps only real changes.
-- Dev DB: migrations `2026_12_13_000001` … `000003` run 2026-12-13.
+- Dev DB: migrations `2026_12_13_000001` … `000003` run 2026-12-13; later taken back to batch 208 outside this session (Feature 129 and 131 migrations pending there).
 - T-131-17: the 39 test classes using `night.jpg`, `jxl.jxl` or `undefined-exif-tag.jpg` pass, no rating assertion needed changing. `PhotoZipUploadTest` (2 cases) fails on local PHP 8.6 only: `Safe\fclose()` on a zip entry stream in `SafeZipExtractor::extract()` (line 204) returns false there; it passes on PHP 8.4 (CI). Unrelated to this feature.
 - `WriteRating` is not `readonly`: Mockery cannot extend a readonly class (NFR-131-01 test mocks it).
 - I3 follow-up found in I12: `PhotoThumbPanelControl.test.ts` and `PhotoRatingOverlay.test.ts` expected four colours; updated to five (purple). Full Vitest run 682/682 green.

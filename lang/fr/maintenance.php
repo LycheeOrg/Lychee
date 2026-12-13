@@ -59,12 +59,12 @@ return [
         'button' => 'Créer les palettes manquantes',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Données XMP',
+        'description' => 'Les données XMP de %d photos n’ont pas encore été vérifiées.',
+        'note' => 'Leur retouche Lightroom est enregistrée. Les étiquettes de couleur sont appliquées lorsque « Importer l’étiquette de couleur XMP » est activé ; les notes et les rejets uniquement lorsque « Appliquer la note XMP lors de la maintenance » est activé (désactivé par défaut). Chaque exécution vérifie jusqu’à la limite de traitement de la maintenance.',
+        'button' => 'Vérifier les photos',
+        'failed' => '%d photos n’ont pas pu être lues (fichier manquant ou illisible).',
+        'retry' => 'Réessayer les échecs',
     ],
     'purge-trash' => [
         'title' => 'Suppressions en attente',

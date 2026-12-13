@@ -59,12 +59,12 @@ return [
         'button' => 'Vytvoriť chýbajúce',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP údaje',
+        'description' => 'Fotografie ešte neskontrolované na XMP údaje: %d.',
+        'note' => 'Ich úprava Lightroom sa uloží. Farebné označenia sa použijú, keď je zapnuté „Importovať farebné označenie z XMP“; hodnotenia a odmietnutia iba vtedy, keď je zapnuté „Použiť hodnotenie z XMP pri údržbe“ (predvolene vypnuté). Každé spustenie skontroluje fotografie až po limit spracovania údržby.',
+        'button' => 'Skontrolovať fotografie',
+        'failed' => 'Fotografie, ktoré sa nepodarilo prečítať (súbor chýba alebo je nečitateľný): %d.',
+        'retry' => 'Zopakovať neúspešné',
     ],
     'purge-trash' => [
         'title' => 'Čakajúce mazania',

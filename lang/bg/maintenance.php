@@ -59,12 +59,12 @@ return [
         'button' => 'Създай липсващите',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP данни',
+        'description' => '%d снимки все още не са проверени за XMP данни.',
+        'note' => 'Обработката им от Lightroom се запазва. Цветните етикети се прилагат, когато „Импортиране на цветния етикет от XMP“ е включено; оценките и отхвърлянията – само когато „Прилагане на оценката от XMP при поддръжка“ е включено (изключено по подразбиране). Всяко изпълнение проверява до лимита за обработка при поддръжка.',
+        'button' => 'Провери снимките',
+        'failed' => '%d снимки не можаха да бъдат прочетени (файлът липсва или е нечетим).',
+        'retry' => 'Повтори неуспешните',
     ],
     'purge-trash' => [
         'title' => 'Чакащи изтривания',

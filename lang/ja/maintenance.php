@@ -59,12 +59,12 @@ return [
         'button' => '不足分を作成',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP データ',
+        'description' => 'XMP データをまだ確認していない写真が %d 枚あります。',
+        'note' => 'Lightroom の編集は保存されます。カラーラベルは「XMP のカラーラベルをインポートする」がオンのときに適用され、評価と不採用は「メンテナンスで XMP の評価を適用する」がオン（既定ではオフ）のときのみ適用されます。1 回の実行でメンテナンス処理上限まで確認します。',
+        'button' => '写真を確認',
+        'failed' => '%d 枚の写真を読み取れませんでした（ファイルが存在しないか、読み取れません）。',
+        'retry' => '失敗分を再試行',
     ],
     'purge-trash' => [
         'title' => '削除待ち',

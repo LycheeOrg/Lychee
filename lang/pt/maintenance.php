@@ -59,12 +59,12 @@ return [
         'button' => 'Criar em falta',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Dados XMP',
+        'description' => '%d fotos ainda não foram verificadas quanto a dados XMP.',
+        'note' => 'A sua edição do Lightroom é guardada. As etiquetas de cor são aplicadas quando «Importar a etiqueta de cor XMP» está ativado; as classificações e rejeições apenas quando «Aplicar a classificação XMP na manutenção» está ativado (desativado por predefinição). Cada execução verifica até ao limite de processamento da manutenção.',
+        'button' => 'Verificar fotos',
+        'failed' => '%d fotos não puderam ser lidas (ficheiro em falta ou ilegível).',
+        'retry' => 'Repetir as falhadas',
     ],
     'purge-trash' => [
         'title' => 'Eliminações pendentes',

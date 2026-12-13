@@ -15,10 +15,11 @@ use App\Models\Extensions\BaseConfigMigration;
  * settings, Supporter Edition, govern who sees it and who exports it as a
  * preset. The three XMP settings, on every edition, govern the mapping of
  * the XMP rating and colour label onto Lychee values at import and in the
- * maintenance backfill.
+ * maintenance backfill. Filed under Image Processing, after the auto-resize
+ * settings.
  */
 return new class() extends BaseConfigMigration {
-	public const CAT = 'Mod Lightroom';
+	public const CAT = 'Image Processing';
 
 	public function getConfigs(): array
 	{
@@ -33,7 +34,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 1,
-				'order' => 1,
+				'order' => 47,
 				'required_keys' => null,
 			],
 			[
@@ -46,7 +47,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 1,
-				'order' => 2,
+				'order' => 48,
 				'required_keys' => 'lightroom_enabled',
 			],
 			[
@@ -59,7 +60,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 1,
-				'order' => 3,
+				'order' => 49,
 				'required_keys' => 'lightroom_enabled',
 			],
 			[
@@ -72,7 +73,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 0,
-				'order' => 4,
+				'order' => 50,
 				'required_keys' => null,
 			],
 			[
@@ -85,7 +86,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 0,
-				'order' => 5,
+				'order' => 51,
 				'required_keys' => null,
 			],
 			[
@@ -98,7 +99,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 0,
-				'order' => 6,
+				'order' => 52,
 				'required_keys' => null,
 			],
 		];

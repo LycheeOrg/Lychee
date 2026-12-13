@@ -59,12 +59,12 @@ return [
         'button' => 'Δημιουργία όσων λείπουν',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'Δεδομένα XMP',
+        'description' => '%d φωτογραφίες δεν έχουν ελεγχθεί ακόμη για δεδομένα XMP.',
+        'note' => 'Η επεξεργασία Lightroom τους αποθηκεύεται. Οι χρωματικές ετικέτες εφαρμόζονται όταν είναι ενεργή η ρύθμιση «Εισαγωγή χρωματικής ετικέτας XMP»· οι βαθμολογίες και οι απορρίψεις μόνο όταν είναι ενεργή η ρύθμιση «Εφαρμογή βαθμολογίας XMP στη συντήρηση» (απενεργοποιημένη από προεπιλογή). Κάθε εκτέλεση ελέγχει έως το όριο επεξεργασίας της συντήρησης.',
+        'button' => 'Έλεγχος φωτογραφιών',
+        'failed' => '%d φωτογραφίες δεν ήταν δυνατό να διαβαστούν (το αρχείο λείπει ή δεν είναι αναγνώσιμο).',
+        'retry' => 'Επανάληψη αποτυχημένων',
     ],
     'purge-trash' => [
         'title' => 'Εκκρεμείς διαγραφές',

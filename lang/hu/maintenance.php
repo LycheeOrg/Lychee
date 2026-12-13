@@ -59,12 +59,12 @@ return [
         'button' => 'Hiányzók létrehozása',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP adatok',
+        'description' => '%d fénykép XMP adatai még nincsenek ellenőrizve.',
+        'note' => 'A Lightroom-szerkesztésük eltárolódik. A színcímkék akkor kerülnek alkalmazásra, ha az „XMP-színcímke importálása” be van kapcsolva; az értékelések és elutasítások csak akkor, ha az „XMP-értékelés alkalmazása karbantartáskor” be van kapcsolva (alapértelmezés szerint ki van kapcsolva). Minden futtatás legfeljebb a karbantartási feldolgozási korlátig ellenőriz.',
+        'button' => 'Fényképek ellenőrzése',
+        'failed' => '%d fényképet nem sikerült beolvasni (a fájl hiányzik vagy olvashatatlan).',
+        'retry' => 'Sikertelenek újrapróbálása',
     ],
     'purge-trash' => [
         'title' => 'Függőben lévő törlések',

@@ -59,12 +59,12 @@ return [
         'button' => 'Ontbrekende aanmaken',
     ],
     'lightroom-edits' => [
-        'title' => 'XMP data',
-        'description' => '%d photos have not been checked for XMP data yet.',
-        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be read (file missing or unreadable).',
-        'retry' => 'Retry failed',
+        'title' => 'XMP-gegevens',
+        'description' => '%d foto’s zijn nog niet op XMP-gegevens gecontroleerd.',
+        'note' => 'Hun Lightroom-bewerking wordt opgeslagen. Kleurlabels worden toegepast wanneer “XMP-kleurlabel importeren” aan staat; beoordelingen en afwijzingen alleen wanneer “XMP-beoordeling toepassen bij onderhoud” aan staat (standaard uit). Elke uitvoering controleert er tot de verwerkingslimiet van onderhoud.',
+        'button' => 'Foto’s controleren',
+        'failed' => '%d foto’s konden niet worden gelezen (bestand ontbreekt of is onleesbaar).',
+        'retry' => 'Mislukte opnieuw proberen',
     ],
     'purge-trash' => [
         'title' => 'Wachtende verwijderingen',

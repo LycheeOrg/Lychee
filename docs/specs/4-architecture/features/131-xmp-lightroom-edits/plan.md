@@ -69,7 +69,7 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
 ## Increment Map
 
 1. **I1 – Schema, enum, settings**
-   - _Goal:_ `photo_lightroom_edits` (DO-131-01), `PhotoLightroomEdit` model and `Photo::lightroom_edit()`, `LightroomAccess` (DO-131-02), category `Mod Lightroom` and six settings (FR-131-06), `ConfigIntegrity::SE_FIELDS`, `lang/*/all_settings.php`.
+   - _Goal:_ `photo_lightroom_edits` (DO-131-01), `PhotoLightroomEdit` model and `Photo::lightroom_edit()`, `LightroomAccess` (DO-131-02), six settings in `Image Processing` (FR-131-06), `ConfigIntegrity::SE_FIELDS`, `lang/*/all_settings.php`.
    - _Steps:_ unit test for the `LightroomAccess` ladder first; migrations (no migration tests, run on the dev DB); integrity and translation keys.
    - _Commands:_ `php artisan test --filter=LightroomAccessTest`, `--filter=ConfigIntegrityTest`, `--filter=ConfigTranslationKeysTest`, `--filter=LangTest`, `make phpstan`.
 2. **I2 – Purple and label names (backend)**
@@ -186,3 +186,4 @@ Findings: none blocking.
 - 2026-12-13: owner: no abstract base for the two Lightroom requests, keep two standalone request files. `AbstractLightroomRequest` left unused, awaiting approval to delete.
 - 2026-12-13: owner: merge the `failure` column into migration `000001`. `2026_12_13_000004` removed; dev MySQL and SQLite test DB keep the column, their `migrations` row for 000004 deleted by scratch script (`migrate:status`: nothing pending).
 - 2026-12-13: owner: the Lightroom requests work with ids, no photo or album load. Photo never loaded (policy takes the photo id, reads `owner_id` only at level `owner` in an album without owner; preset reads the title column); album loaded lean for non-admins only, for `CAN_ACCESS` (as `GetPhotoAssetRequest`). Unknown photo id: 403 (not in the album) instead of 404.
+- 2026-12-13: owner: no `Mod Lightroom` category, the settings go in `Image Processing`. Migration `2026_12_13_000002_create_lightroom_category` removed, `000003` files the six settings under `Image Processing` (orders 47–52); `Mod Lightroom` names dropped from `lang/*/all_settings.php`. SQLite test DB synced (settings moved, category and migration rows deleted). The dev MySQL DB had meanwhile been taken back to batch 208 (Feature 129 and 131 migrations pending), not by the agent: left untouched.
