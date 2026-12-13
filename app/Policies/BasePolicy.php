@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\User;
@@ -20,12 +22,14 @@ class BasePolicy
 	 *
 	 * @param string $ability
 	 *
-	 * @return void|bool
+	 * @return bool|null
 	 */
 	public function before(?User $user, $ability)
 	{
 		if ($user?->may_administrate === true) {
 			return true;
 		}
+
+		return null;
 	}
 }

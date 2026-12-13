@@ -85,16 +85,10 @@ class Helpers
 	{
 		// Check if the given path is readable and writable
 		// Both functions are also verifying that the path exists
-		if (
-			file_exists($path) &&
+		return file_exists($path) &&
 			is_readable($path) &&
 			is_executable($path) &&
-			is_writable($path)
-		) {
-			return true;
-		}
-
-		return false;
+			is_writable($path);
 	}
 
 	/**

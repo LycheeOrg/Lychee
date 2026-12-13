@@ -75,7 +75,7 @@ class FrameController extends Controller
 			photo: $photo,
 			albums: $request->offersAlbumLine() ? $this->list_browsable_album_titles->do($photo) : null,
 			is_exif_visible: $configs->getValueAsBool('display_exif_data'),
-			is_title_visible: !($configs->getValueAsBool('file_name_hidden') && Auth::guest()),
+			is_title_visible: !$configs->getValueAsBool('file_name_hidden') || !Auth::guest(),
 			taken_at_format: $configs->getValueAsString('date_format_photo_overlay'),
 		);
 	}

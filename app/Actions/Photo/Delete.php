@@ -51,9 +51,9 @@ use Illuminate\Support\Facades\DB;
 readonly class Delete
 {
 	public function __construct(
-		private readonly PurchasableService $purchasable_service,
-		private readonly AlbumUserThumbTargets $thumb_targets,
-		private readonly Trash $trash,
+		private PurchasableService $purchasable_service,
+		private AlbumUserThumbTargets $thumb_targets,
+		private Trash $trash,
 	) {
 	}
 

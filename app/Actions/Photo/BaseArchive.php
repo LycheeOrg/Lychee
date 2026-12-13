@@ -97,12 +97,10 @@ abstract class BaseArchive
 		}
 
 		if ($photos->count() === 1) {
-			$response = $this->file($photos->firstOrFail(), $download_variant);
-		} else {
-			$response = $this->zip($photos, $download_variant);
+			return $this->file($photos->firstOrFail(), $download_variant);
 		}
 
-		return $response;
+		return $this->zip($photos, $download_variant);
 	}
 
 	/**

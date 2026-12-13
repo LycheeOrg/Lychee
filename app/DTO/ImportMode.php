@@ -13,14 +13,14 @@ namespace App\DTO;
  */
 final readonly class ImportMode
 {
-	public readonly bool $shall_delete_imported;
-	public readonly bool $shall_skip_duplicates;
-	public readonly bool $shall_import_via_symlink;
-	public readonly bool $shall_resync_metadata;
-	public readonly bool $shall_rename_photo_title;
-	public readonly bool $shall_rename_album_title;
-	public readonly bool $shall_scope_to_owner;
-	public readonly bool $is_guest_upload;
+	public bool $shall_delete_imported;
+	public bool $shall_skip_duplicates;
+	public bool $shall_import_via_symlink;
+	public bool $shall_resync_metadata;
+	public bool $shall_rename_photo_title;
+	public bool $shall_rename_album_title;
+	public bool $shall_scope_to_owner;
+	public bool $is_guest_upload;
 
 	public function __construct(
 		bool $delete_imported = false,

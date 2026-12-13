@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Contracts\Models;
 
 use App\Contracts\Exceptions\LycheeException;

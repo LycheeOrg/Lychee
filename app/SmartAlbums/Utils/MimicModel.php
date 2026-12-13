@@ -45,10 +45,12 @@ trait MimicModel
 		if (method_exists($this, $getter)) {
 			/** @phpstan-ignore-next-line PhpStan does not like variadic calls */
 			return $this->{$getter}();
-		} elseif (property_exists($this, $key)) {
+		}
+		if (property_exists($this, $key)) {
 			/** @phpstan-ignore-next-line PhpStan does not like variadic calls */
 			return $this->{$key};
-		} elseif (property_exists($this, $studly_key)) {
+		}
+		if (property_exists($this, $studly_key)) {
 			/** @phpstan-ignore-next-line PhpStan does not like variadic calls */
 			return $this->{$studly_key};
 		}

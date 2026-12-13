@@ -47,7 +47,7 @@ class RenamerController extends Controller
 		$user_id = $user->id;
 
 		$rules = RenamerRule::query()
-			->when(!($request->all && $user->may_administrate), function ($query) use ($user_id): void {
+			->when(!$request->all || !$user->may_administrate, function ($query) use ($user_id): void {
 				$query->where('owner_id', $user_id);
 			})
 			->orderBy('order', 'asc')

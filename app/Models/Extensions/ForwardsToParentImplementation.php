@@ -430,7 +430,7 @@ trait ForwardsToParentImplementation
 		// If an attribute is listed as a "date", we'll convert it from a DateTime
 		// instance into a form proper for storage in the database tables using
 		// the connection grammar's date format. We will auto set the values.
-		elseif ($this->isDateAttribute($key)) {
+		if ($this->isDateAttribute($key)) {
 			$value = $this->fromDateTime($value);
 		}
 

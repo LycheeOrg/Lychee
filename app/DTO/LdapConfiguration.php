@@ -79,7 +79,7 @@ final readonly class LdapConfiguration
 	 */
 	private function requireString(mixed $value, string $env_name, string $default = ''): string
 	{
-		if ($value === null || $value === '' || $value === $default) {
+		if (in_array($value, [null, '', $default], true)) {
 			throw new LdapConfigurationException("LDAP configuration error: {$env_name} is required but not set");
 		}
 
