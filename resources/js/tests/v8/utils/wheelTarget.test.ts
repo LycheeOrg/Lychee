@@ -1,0 +1,30 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
+
+/** Feature 131 (owner 2026-12-13): scrolling the Lightroom drawer never changes photo. */
+describe("isInScrollingDrawer", () => {
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("is true inside the Lightroom drawer, deep or not", () => {
+		document.body.innerHTML = '<div id="lychee_lightroom_container"><section><dl><dt id="deep">Exposure</dt></dl></section></div>';
+
+		expect(isInScrollingDrawer(document.getElementById("lychee_lightroom_container"))).toBe(true);
+		expect(isInScrollingDrawer(document.getElementById("deep"))).toBe(true);
+	});
+
+	it("is false on the photo and without a target", () => {
+		document.body.innerHTML = '<div id="photo"></div><div id="lychee_lightroom_container"></div>';
+
+		expect(isInScrollingDrawer(document.getElementById("photo"))).toBe(false);
+		expect(isInScrollingDrawer(null)).toBe(false);
+		expect(isInScrollingDrawer(window)).toBe(false);
+	});
+});

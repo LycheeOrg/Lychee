@@ -90,28 +90,82 @@ Key:                 d  toggles the drawer whenever can_see_lightroom (empty sta
 ```
 
 ```
-+----------------------------------------------+------------------------------------+
-|                                              | Lightroom edit       [⇩ Preset] ✕  |  ← Preset only when
-|                                              |  Process 15.4 · Adobe Color        |    can_export_preset
-|                                              |  ▾ Basic                           |
-|                                              |    White balance  As Shot 5200 K +8|
-|                 photo                        |    Exposure       +0.47            |
-|                                              |    Contrast       +51              |
-|                                              |    Highlights -38   Shadows  +22   |
-|                                              |    Whites     +12   Blacks   -9    |
-|                                              |    Texture    +10   Clarity  +15   |
-|                                              |    Dehaze     +4    Vibrance +12   |
-|                                              |  ▸ Tone curve   (SVG, 4 channels)  |
-|                                              |  ▸ HSL / Colour 8 colours × H S L  |
-|                                              |  ▸ Colour grading                  |
-|                                              |  ▸ Detail       sharpening, noise  |
-|                                              |  ▸ Optics · Geometry · Effects     |
-|                                              |  ▸ Calibration · Crop              |
-|                                              |  ▸ Masks (3)  "Darken Background"  |
-+----------------------------------------------+------------------------------------+
++----------------------------------------------+--------------------------------------+
+|                                              | Process 15.4 · Adobe Color           |  ← no title bar
+|                                              | [◯ Show all]               [⇩ Preset]|  ← switch: zero values too;
+|                                              |                              Basic ▾ |    Preset only when can_export_preset
+|                                              | White balance              As Shot   |
+|                                              | Temperature  [blue━━━━━━━━yellow] 6000 K
+|                                              |                     ▴                 |  ← triangle under value
+|                                              | Tint         [green━━━━━━magenta]  +13 |
+|                 photo                        | Exposure     ────────┼━────────  +0.20 |  ← line, notch at 0,
+|                                              | Highlights   ───────━┼─────────     −7 |    primary fill 0→value
+|                                              |                    ▴                 |    triangle under every value
+|                                              | Saturation   [grey━━━━━━━colours]   +8 |
+|                                              |─────────────────────────────────────|
+|                                              |                         Tone curve ◂ |  ← closed by the user
+|                                              |                             Colour ▾ |
+|                                              |                     Colour grading ▾ |
+|                                              |  Shadows   Midtones   Highlights     |  ← one line, dark to light
+|                                              |   ( ◉ )     ( ◉ )      ( ◉ )         |    hue disk, dot at hue
+|                                              |  283° · 7   0° · 0    47° · 12       |    angle, saturation
+|                                              |  ──┼─ +3    ──┼─ 0    ──┼─ 0         |    = radius; luminance
+|                                              | Blending     ──────────▌───     50 |
+|                                              |                             Detail ◂ |
+|                                              |               Optics · … · Masks ◂ |
++----------------------------------------------+--------------------------------------+
   Same side as the details drawer (D9); opening one closes the other.
-  Only groups the edit has are listed; zero values are omitted.
-  Groups open on click; "Basic" open by default.
+  No title header (owner 2026-12-13); the drawer is named for screen readers (aria-label).
+  The wheel over the drawer scrolls it and never changes photo (owner 2026-12-13).
+  Panels as in Lightroom (owner 2026-12-13): the title at the end of the header with a filled
+  triangle (◂ closed, ▾ open; mirrored in RTL), a rule between panels. Only panels the edit has
+  are listed, only the values it sets (zero omitted). Every panel is open by default; a panel the user
+  closes stays closed through closing and reopening the drawer and from photo to photo, until the page
+  reloads (owner 2026-12-13). Rows come in Lightroom's clusters, no vertical gap inside a cluster and
+  a gap between clusters (owner 2026-12-13): Basic white balance · temperature · tint, tone (exposure ·
+  contrast · highlights · shadows · whites · blacks), texture · clarity · dehaze, vibrance · saturation;
+  Tone curve name, regions (highlights · lights · darks · shadows), splits; every HSL channel and the
+  B&W mix; Colour grading blending · balance; Detail sharpening, luminance noise, colour noise; Optics
+  profile, chromatic aberration, distortion · vignetting, defringe; Geometry upright, transform, crop
+  angle · crop; Effects vignette, grain; Calibration shadows tint, then each primary. Inside a cluster
+  the first row names the tool and the others drop its name, as in Lightroom (owner 2026-12-13): Detail
+  Sharpening · Radius · Detail · Masking, Luminance · Detail · Contrast, Noise reduction (colour) ·
+  Detail · Smoothness; Effects Grain · Size · Roughness; Calibration Red hue · Red saturation, and so on
+  for green and blue (no "primary"). A "Show all" switch at
+  the top (owner 2026-12-13, off by default, kept like the closed panels until the page reloads) also lists the values
+  at 0, every panel holding one, and all four colour grading wheels; values the edit does not hold
+  (null) stay out.
+  Every number with a known range is a read-only gauge between label and value (owner 2026-12-13):
+  a line marking the value, never interactive, always left to right. Ranges: Exposure ±5;
+  Temperature 2000–50000 K on a log scale; Tint ±150; Sharpening 0–150; Radius 0.5–3; Defringe
+  0–20; Rotate ±10; Scale 50–150 (from 100); Crop angle ±45; the 0–100 amounts of Detail, Effects,
+  the curve splits and Blending; ±100 for every other slider. Every gauge marks its value with a small
+  triangle under the line; a plain line also has a notch at its origin and its active part, from the
+  origin to the value, in the primary colour (owner 2026-12-13). Coloured tracks
+  instead of the plain line, as in Lightroom:
+  Temperature blue → yellow; Tint and Shadows tint green → magenta; Saturation and Vibrance grey →
+  colours; per HSL colour and per Calibration primary, in muted colours (60% saturation, owner 2026-12-13), the hue
+  across its neighbours, saturation grey → colour, luminance dark → light colour (B&W mix likewise).
+  Colour (HSL) splits into Hue, Saturation and Luminance, a row per adjusted colour, then the B&W mix.
+  Colour grading shows the Lightroom wheels (owner 2026-12-13): Shadows, Midtones and Highlights side by
+  side on one line, Global after them only when it is set; a hue disk (red at 3 o'clock, hues counter-
+  clockwise, grey centre) with a dot at the hue angle and at the saturation as radius (0 centre,
+  100 rim) and, unless hue and saturation are both 0, a dashed line from the centre toward the hue
+  (owner 2026-12-13), the hue and saturation below it, then its luminance gauge; Blending and Balance follow.
+  The tone curves are drawn smooth through their points (monotone cubic spline, no overshoot; owner
+  2026-12-13) on a quarter grid; their control points show, small, only while the graph is hovered. A selector on the panel's header line,
+  shown while the panel is open, picks All, Red, Green or Blue (owner 2026-12-13): All overlays every curve the edit bends; a colour shows only its
+  curve (a straight line when the edit leaves it) over a diagonal tint, the colour top left and its
+  complement bottom right (red / cyan, green / magenta, blue / yellow), neutral along the diagonal.
+
+  Tone curve panel:  [◐ All] [● R] [● G] [● B]       Tone curve ▾   ← radio group on the header line, All by default
+                         ┌───────┬───────┬───────┬───────┐
+                         │ red   ·       ·       ·    ●  │  ← Red selected: only the red curve,
+                         ├───────┼───────┼─────●─┼───────┤    red tint above the diagonal,
+                         │       ·       ·●      ·       │    cyan tint below
+                         ├───────┼─────●─┼───────┼───────┤
+                         │  ●    ·       ·       ·  cyan │
+                         └───────┴───────┴───────┴───────┘
 ```
 
 ### UI-131-02 – Loading and error states

@@ -10,9 +10,8 @@
 				(is_full_screen ? '' : ' top-(--ui-header-height) h-[calc(100%-var(--ui-header-height))]'),
 			gap: 'h-[calc(100%-var(--ui-header-height))]',
 			body: 'gap-0',
-			header: 'text-center text-2xl font-bold',
 		}"
-		:title="$t('gallery.lightroom.title')"
+		:aria-label="$t('gallery.lightroom.title')"
 	>
 		<div v-if="loading" class="flex items-center gap-2 text-muted">
 			<LycheeLoadingIcon fast class="inline-block text-xl" />
@@ -21,30 +20,47 @@
 		<div v-else-if="failed" class="text-warning-600">⚠ {{ $t("gallery.lightroom.error") }}</div>
 		<div v-else-if="response !== undefined && response.edit === null" class="text-muted">{{ $t("gallery.lightroom.empty") }}</div>
 		<template v-else-if="response?.edit">
-			<div class="flex items-center justify-between gap-2 mb-2">
-				<span class="text-sm text-muted">{{ summary }}</span>
+			<p v-if="summary !== ''" class="pb-2 text-xs text-muted">{{ summary }}</p>
+			<div class="flex items-center justify-between gap-2 pb-3">
+				<USwitch v-model="showAll" size="sm" :label="$t('gallery.lightroom.show_all')" />
 				<UButton v-if="response.can_export_preset" size="sm" variant="soft" icon="lucide:download" @click="exportPreset">
 					{{ $t("gallery.lightroom.export_preset") }}
 				</UButton>
 			</div>
-			<section v-for="group in groups" :key="group.key">
-				<button
-					type="button"
-					class="w-full flex items-center justify-between text-highlighted text-base font-bold mt-3 mb-1 cursor-pointer"
-					:aria-expanded="isExpanded(group.key)"
-					@click="toggleGroup(group.key)"
-				>
-					<span>{{ $t(`gallery.lightroom.groups.${group.key}`) }}</span>
-					<UIcon :name="isExpanded(group.key) ? 'lucide:chevron-down' : 'lucide:chevron-right'" />
-				</button>
-				<div v-if="isExpanded(group.key)">
-					<LightroomToneCurve v-if="group.curves" :curves="group.curves" class="mb-2" />
-					<dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 text-sm">
-						<template v-for="row in group.rows" :key="row.label">
-							<dt class="text-muted">{{ row.label }}</dt>
-							<dd class="text-right tabular-nums" dir="ltr">{{ row.value }}</dd>
-						</template>
-					</dl>
+			<section v-for="group in groups" :key="group.key" class="border-t border-default">
+				<div class="flex items-center gap-2">
+					<LightroomCurveChannels v-if="group.curves !== undefined && isExpanded(group.key)" v-model="channel" />
+					<button
+						type="button"
+						class="flex flex-1 cursor-pointer items-center justify-end gap-2 py-2 text-sm font-semibold text-toned hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+						:aria-expanded="isExpanded(group.key)"
+						@click="toggleGroup(group.key)"
+					>
+						<span>{{ $t(`gallery.lightroom.groups.${group.key}`) }}</span>
+						<svg viewBox="0 0 8 8" class="size-2 fill-current rtl:-scale-x-100" aria-hidden="true">
+							<path :d="isExpanded(group.key) ? TRIANGLE_OPEN : TRIANGLE_CLOSED" />
+						</svg>
+					</button>
+				</div>
+				<div v-if="isExpanded(group.key)" class="flex flex-col gap-4 pb-4">
+					<LightroomToneCurve v-if="group.curves" :curves="group.curves" :channel="channel" />
+					<div v-if="group.wheels" class="grid gap-x-3" :class="group.wheels.length === 4 ? 'grid-cols-4' : 'grid-cols-3'">
+						<LightroomColourWheel v-for="wheel in group.wheels" :key="wheel.key" :wheel="wheel" />
+					</div>
+					<div v-if="group.sections.length > 0" class="flex flex-col gap-3">
+						<div v-for="(section, s) in group.sections" :key="s">
+							<h3 v-if="section.title !== null" class="mb-1 text-xs font-medium text-toned">{{ section.title }}</h3>
+							<dl class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_3.75rem] items-center gap-x-3 gap-y-0 text-xs">
+								<template v-for="(row, r) in section.rows" :key="r">
+									<dt class="leading-tight text-muted">{{ row.label }}</dt>
+									<dd v-if="row.gauge !== undefined"><LightroomGauge :gauge="row.gauge" /></dd>
+									<dd class="text-end tabular-nums" :class="row.gauge === undefined ? 'col-span-2' : ''" dir="ltr">
+										{{ row.value }}
+									</dd>
+								</template>
+							</dl>
+						</div>
+					</div>
 				</div>
 			</section>
 		</template>
@@ -64,6 +80,10 @@ import { trans } from "laravel-vue-i18n";
 import { defineShortcuts } from "@nuxt/ui/composables/defineShortcuts";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
+import LightroomGauge from "@/v8/components/drawers/LightroomGauge.vue";
+import LightroomColourWheel from "@/v8/components/drawers/LightroomColourWheel.vue";
+import LightroomCurveChannels from "@/v8/components/drawers/LightroomCurveChannels.vue";
+import type { CurveChannel } from "@/v8/utils/lightroomScales";
 import LightroomService from "@/services/lightroom-service";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
@@ -76,7 +96,7 @@ const { isLTR } = useLtRorRtL();
 const albumStore = useAlbumStore();
 const photoStore = usePhotoStore();
 const togglableStore = useTogglablesStateStore();
-const { is_lightroom_open, are_details_open, is_full_screen } = storeToRefs(togglableStore);
+const { is_lightroom_open, are_details_open, is_full_screen, lightroom_show_all: showAll } = storeToRefs(togglableStore);
 const { controls, toggle } = useLightroomControls();
 
 const open = computed({
@@ -120,7 +140,10 @@ watch([open, () => photoStore.photo?.id, () => albumStore.albumId], () => {
 });
 load();
 
-const groups = computed(() => (response.value?.edit ? lightroomGroups(response.value.edit, trans) : []));
+// "Show all" (owner 2026-12-13): the values at 0 too; kept in the store like the closed panels.
+// The tone curve shown, picked on the panel's header line (owner 2026-12-13).
+const channel = ref<CurveChannel>("all");
+const groups = computed(() => (response.value?.edit ? lightroomGroups(response.value.edit, trans, { all: showAll.value }) : []));
 
 const summary = computed(() => {
 	const edit = response.value?.edit;
@@ -137,17 +160,17 @@ const summary = computed(() => {
 		.join(" · ");
 });
 
-// "Basic" opens by default; the others on click.
-const expanded = ref<Set<string>>(new Set(["basic"]));
+/** Lightroom's panel triangles: pointing at the title when closed (mirrored in RTL), down when open. */
+const TRIANGLE_CLOSED = "M6 0.5 L6 7.5 L1.5 4 Z";
+const TRIANGLE_OPEN = "M0.5 2 L7.5 2 L4 6.5 Z";
+
+// Every panel opens by default; the ones the user closes stay closed in the
+// store, through closing and reopening the drawer (owner 2026-12-13).
 function isExpanded(key: string): boolean {
-	return expanded.value.has(key);
+	return togglableStore.isLightroomGroupOpen(key);
 }
 function toggleGroup(key: string) {
-	const next = new Set(expanded.value);
-	if (!next.delete(key)) {
-		next.add(key);
-	}
-	expanded.value = next;
+	togglableStore.toggleLightroomGroup(key);
 }
 
 function exportPreset() {

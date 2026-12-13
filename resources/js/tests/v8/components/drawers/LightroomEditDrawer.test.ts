@@ -1,0 +1,150 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import { defineComponent } from "vue";
+import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
+import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
+import { useAlbumStore } from "@/stores/AlbumState";
+import { usePhotoStore } from "@/stores/PhotoState";
+import { useTogglablesStateStore } from "@/stores/ModalsState";
+
+vi.mock("@nuxt/ui/composables/defineShortcuts", () => ({ defineShortcuts: vi.fn() }));
+
+const { edit } = vi.hoisted(() => ({
+	edit: {
+		camera_raw_version: "15.0",
+		process_version: "15.4",
+		camera_profile: "Adobe Color",
+		is_monochrome: false,
+		white_balance: "As Shot",
+		temperature: null,
+		tint: null,
+		incremental_temperature: null,
+		incremental_tint: null,
+		exposure: 0.2,
+		contrast: 5,
+		highlights: null,
+		shadows: null,
+		whites: null,
+		blacks: null,
+		texture: null,
+		clarity: null,
+		dehaze: null,
+		vibrance: null,
+		saturation: null,
+		tone_curve_name: null,
+		has_local_adjustments: false,
+		look: null,
+		tone_curves: {
+			master: [
+				{ input: 0, output: 0 },
+				{ input: 128, output: 150 },
+				{ input: 255, output: 255 },
+			],
+			red: null,
+			green: null,
+			blue: null,
+		},
+		parametric_curve: null,
+		hsl: null,
+		gray_mixer: null,
+		color_grading: null,
+		sharpening: null,
+		noise_reduction: null,
+		vignette: null,
+		grain: null,
+		lens_corrections: null,
+		transform: null,
+		calibration: null,
+		crop: null,
+		local_adjustments: null,
+	},
+}));
+
+vi.mock("@/services/lightroom-service", () => ({
+	default: { get: vi.fn(() => Promise.resolve({ data: { edit, can_export_preset: false } })), presetUrl: vi.fn() },
+}));
+vi.mock("@/v8/composables/photo/lightroom", () => ({
+	useLightroomControls: () => ({ controls: { value: { canToggle: true, showButton: true } }, toggle: vi.fn() }),
+}));
+
+/** Feature 131, UI-131-01 (owner 2026-12-13). */
+
+const USidebar = defineComponent({
+	name: "USidebar",
+	props: { title: { type: String, default: undefined }, open: { type: Boolean, default: false } },
+	template: "<aside><slot /></aside>",
+});
+
+function mountDrawer() {
+	return mount(LightroomEditDrawer, {
+		global: {
+			mocks: { $t: (key: string) => key },
+			stubs: {
+				USidebar,
+				Sidebar: USidebar,
+				UButton: true,
+				UIcon: true,
+				USwitch: true,
+				Switch: true,
+				LycheeLoadingIcon: true,
+				LightroomToneCurve: true,
+			},
+		},
+	});
+}
+
+/** The drawer open on a photo whose edit the mocked service returns. */
+async function mountOpenDrawer() {
+	useAlbumStore().albumId = "album";
+	usePhotoStore().photo = { id: "photo" } as unknown as App.Http.Resources.Models.PhotoResource;
+	useTogglablesStateStore().is_lightroom_open = true;
+	const wrapper = mountDrawer();
+	await flushPromises();
+	return wrapper;
+}
+
+describe("LightroomEditDrawer", () => {
+	beforeEach(() => setActivePinia(createPinia()));
+
+	it("shows no title header and keeps its name for screen readers", () => {
+		const wrapper = mountDrawer();
+
+		expect(wrapper.findComponent(USidebar).props("title")).toBeUndefined();
+		expect(wrapper.find("aside").attributes("aria-label")).toBe("gallery.lightroom.title");
+	});
+
+	it("draws each cluster of rows as its own list, without gap between its rows", async () => {
+		const wrapper = await mountOpenDrawer();
+
+		const basic = wrapper.findAll("section").find((s) => s.text().includes("gallery.lightroom.groups.basic"))!;
+		const lists = basic.findAll("dl");
+		expect(lists.map((dl) => dl.findAll("dt").map((dt) => dt.text()))).toEqual([
+			["gallery.lightroom.fields.white_balance"],
+			["gallery.lightroom.fields.exposure", "gallery.lightroom.fields.contrast"],
+		]);
+		expect(lists.every((dl) => dl.classes().includes("gap-y-0"))).toBe(true);
+	});
+
+	it("puts the tone curve channels on the panel's header line, and hides them with the panel", async () => {
+		const wrapper = await mountOpenDrawer();
+
+		const header = () =>
+			wrapper.findAll("section").find((s) => s.text().includes("gallery.lightroom.groups.tone_curve"))!.element.firstElementChild!;
+		expect(header().querySelector("[role=radiogroup]")).not.toBeNull();
+		expect(header().querySelector("button[aria-expanded=true]")).not.toBeNull();
+
+		await wrapper.get("[role=radio][data-channel=red]").trigger("click");
+		expect(wrapper.findComponent(LightroomToneCurve).props("channel")).toBe("red");
+
+		useTogglablesStateStore().toggleLightroomGroup("tone_curve");
+		await flushPromises();
+		expect(header().querySelector("[role=radiogroup]")).toBeNull();
+	});
+});

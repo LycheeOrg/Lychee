@@ -221,6 +221,29 @@ _Last updated: 2026-12-13_
   _Verification commands:_ `php -l lang/*/{all_settings,gallery,dialogs,maintenance}.php`, `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`.
   _Notes:_ terms the agents were unsure of (e.g. "Upright" kept in English in most locales, Vibrance, Tint, Colour grading, Preset) are listed in the session's agent reports; native speakers may refine them.
 
+### I19 – Lightroom-like drawer (owner requests 2026-12-13)
+
+- [x] T-131-47 – No title header (aria-label kept); the wheel over the drawer never changes photo; smooth tone curves (UI-131-01).
+  _Verification commands:_ `vp test LightroomEditDrawer wheelTarget toneCurvePath`, `vp run typecheck`.
+- [x] T-131-48 – Gauges: scales, coloured tracks (temperature, tint, saturation/vibrance, HSL, calibration), `gauge` on every ranged row, HSL split into Hue / Saturation / Luminance (UI-131-01).
+  _Verification commands:_ `vp test lightroomScales lightroomEdit LightroomGauge`.
+- [x] T-131-49 – Colour grading wheels: hue disk, dot at hue and saturation, luminance gauge, one line dark to light (owner 2026-12-13), Global only when set (UI-131-01).
+  _Verification commands:_ `vp test lightroomScales lightroomEdit LightroomColourWheel`.
+- [x] T-131-50 – Tone curve: All / Red / Green / Blue selector, single channel over its diagonal tint, quarter grid, control points (UI-131-01).
+  _Verification commands:_ `vp test LightroomToneCurve`.
+  _Notes:_ points small (r 2.5) and shown only while the graph is hovered; HSL and Calibration tracks muted (60% saturation); every gauge marks its value with a small triangle (6 × 4 px), plain ones also fill their active part in primary; colour grading wheels on one line with a dashed line toward the hue (owner 2026-12-13).
+- [x] T-131-51 – Lightroom panel headers (title at the end, filled triangle, rule between panels); new strings (`luminance`, `midtones`, `global`, `channel_all`) in every locale.
+  _Verification commands:_ `vp check <changed files>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+  _Notes:_ checked in the running app (Playwright on system Chromium, admin login, SQLite dev DB), light and dark, every panel open, Red channel selected; full Vitest 100 files / 711 tests green, repo-wide `vp check` 0 errors.
+- [x] T-131-52 – "Show all" switch at the top: zero values, every panel holding one, all four wheels; `show_all` string in every locale (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test lightroomEdit`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+- [x] T-131-53 – Every panel open by default; the panels the user closes and the "Show all" switch are kept in the togglables store (`lightroom_collapsed`, `lightroom_show_all`), so they stay as left across closing and reopening the drawer and across photos (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test ModalsState.lightroom LightroomEditDrawer`, `vp run typecheck`.
+- [x] T-131-54 – Tone curve channel selector on the panel's header line (`LightroomCurveChannels.vue`, channel held by the drawer, `LightroomToneCurve` takes it as a prop) (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test LightroomCurveChannels LightroomToneCurve LightroomEditDrawer`, `vp run typecheck`.
+- [x] T-131-55 – Rows in Lightroom's clusters, one section per cluster, no vertical gap inside, a gap between; short labels inside the Detail, Grain and Calibration clusters in every locale (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test lightroomEdit LightroomEditDrawer`, `php artisan test --filter=LangTest`.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.

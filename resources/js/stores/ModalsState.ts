@@ -32,6 +32,10 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 		are_details_open: false,
 		// Feature 131 (D9): the Lightroom drawer, never open with the details.
 		is_lightroom_open: false,
+		// Feature 131 (UI-131-01): the Lightroom panels the user closed; every other one is open.
+		lightroom_collapsed: [] as string[],
+		// Feature 131 (UI-131-01): "Show all" in the Lightroom drawer, the values at 0 too.
+		lightroom_show_all: false,
 		is_slideshow_active: false,
 		is_filters_visible: false,
 
@@ -130,8 +134,16 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 				state.is_photo_context_menu_open
 			);
 		},
+
+		isLightroomGroupOpen: (state) => (key: string) => !state.lightroom_collapsed.includes(key),
 	},
 	actions: {
+		toggleLightroomGroup(key: string) {
+			this.lightroom_collapsed = this.lightroom_collapsed.includes(key)
+				? this.lightroom_collapsed.filter((collapsed) => collapsed !== key)
+				: [...this.lightroom_collapsed, key];
+		},
+
 		loadUploadConfig() {
 			if (this.upload_config !== undefined) {
 				return;

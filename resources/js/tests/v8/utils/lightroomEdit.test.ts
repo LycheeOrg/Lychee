@@ -6,6 +6,18 @@
 
 import { describe, expect, it } from "vite-plus/test";
 import { lightroomControls, lightroomGroups } from "@/v8/utils/lightroomEdit";
+import {
+	COLOURFUL_TRACK,
+	NEUTRAL_LUMINANCE_TRACK,
+	SCALES,
+	TEMPERATURE_TRACK,
+	TINT_TRACK,
+	gauge,
+	hueTrack,
+	luminanceTrack,
+	saturationTrack,
+	wheelDot,
+} from "@/v8/utils/lightroomScales";
 
 /** Feature 131, FR-131-13 (UI-131-01, S-131-24). */
 
@@ -55,7 +67,12 @@ function edit(values: Partial<Edit> = {}): Edit {
 }
 
 const keys = (e: Edit) => lightroomGroups(e).map((g) => g.key);
-const rows = (e: Edit, group: string) => lightroomGroups(e).find((g) => g.key === group)?.rows ?? [];
+const group = (e: Edit, key: string) => lightroomGroups(e).find((g) => g.key === key);
+const rows = (e: Edit, key: string) => group(e, key)?.sections.flatMap((s) => s.rows) ?? [];
+/** Rows without their gauges, to check labels and values. */
+const texts = (e: Edit, key: string) => rows(e, key).map(({ label, value }) => ({ label, value }));
+const gaugeOf = (e: Edit, key: string, label: string) => rows(e, key).find((r) => r.label === label)?.gauge;
+const F = "gallery.lightroom.fields.";
 
 describe("lightroomGroups (FR-131-13)", () => {
 	it("lists only the groups the edit has", () => {
@@ -64,24 +81,174 @@ describe("lightroomGroups (FR-131-13)", () => {
 	});
 
 	it("omits zero and empty values", () => {
-		expect(rows(edit({ exposure: 0, contrast: 51, highlights: null, white_balance: "" }), "basic")).toEqual([
-			{ label: "gallery.lightroom.fields.contrast", value: "+51" },
+		expect(texts(edit({ exposure: 0, contrast: 51, highlights: null, white_balance: "" }), "basic")).toEqual([
+			{ label: F + "contrast", value: "+51" },
 		]);
 	});
 
 	it("formats signed, decimal and Kelvin values", () => {
-		expect(rows(edit({ white_balance: "As Shot", temperature: 5200, exposure: 0.47, dehaze: -4, shadows: -38 }), "basic")).toEqual([
-			{ label: "gallery.lightroom.fields.white_balance", value: "As Shot" },
-			{ label: "gallery.lightroom.fields.temperature", value: "5200 K" },
-			{ label: "gallery.lightroom.fields.exposure", value: "+0.47" },
-			{ label: "gallery.lightroom.fields.shadows", value: "−38" },
-			{ label: "gallery.lightroom.fields.dehaze", value: "−4" },
+		expect(texts(edit({ white_balance: "As Shot", temperature: 5200, exposure: 0.47, dehaze: -4, shadows: -38 }), "basic")).toEqual([
+			{ label: F + "white_balance", value: "As Shot" },
+			{ label: F + "temperature", value: "5200 K" },
+			{ label: F + "exposure", value: "+0.47" },
+			{ label: F + "shadows", value: "−38" },
+			{ label: F + "dehaze", value: "−4" },
 		]);
 	});
 
-	it("shows one row per adjusted colour in HSL", () => {
-		const hsl = { red: { hue: 10, saturation: -21, luminance: 0 }, orange: null, yellow: { hue: 0, saturation: 0, luminance: 0 } };
-		expect(rows(edit({ hsl }), "colour")).toEqual([{ label: "gallery.lightroom.fields.hsl_red", value: "H +10 · S −21" }]);
+	it("draws a gauge for every ranged slider, none for text", () => {
+		const e = edit({ white_balance: "As Shot", exposure: 0.2, highlights: -7, sharpening: { amount: 40, radius: 1, detail: 25, masking: 0 } });
+
+		expect(gaugeOf(e, "basic", F + "white_balance")).toBeUndefined();
+		expect(gaugeOf(e, "basic", F + "exposure")).toEqual(gauge(0.2, SCALES.ev));
+		expect(gaugeOf(e, "basic", F + "highlights")).toEqual(gauge(-7, SCALES.bipolar));
+		expect(gaugeOf(e, "detail", F + "sharpening_amount")).toEqual(gauge(40, SCALES.sharpening));
+		expect(gaugeOf(e, "detail", F + "sharpening_radius")).toEqual(gauge(1, SCALES.radius));
+	});
+
+	it("colours white balance and saturation as Lightroom does", () => {
+		const e = edit({ temperature: 6000, tint: 13, vibrance: 12, saturation: -8 });
+
+		expect(gaugeOf(e, "basic", F + "temperature")).toEqual(gauge(6000, SCALES.kelvin, TEMPERATURE_TRACK));
+		expect(gaugeOf(e, "basic", F + "tint")).toEqual(gauge(13, SCALES.tint, TINT_TRACK));
+		expect(gaugeOf(e, "basic", F + "vibrance")?.track).toBe(COLOURFUL_TRACK);
+		expect(gaugeOf(e, "basic", F + "saturation")?.track).toBe(COLOURFUL_TRACK);
+	});
+
+	it("clusters the rows as Lightroom does, one section per cluster (owner 2026-12-13)", () => {
+		const labels = (e: Edit, key: string) => group(e, key)?.sections.map((section) => section.rows.map((row) => row.label.replace(F, "")));
+		const basic = edit({
+			white_balance: "As Shot",
+			temperature: 6000,
+			tint: 13,
+			exposure: 0.2,
+			contrast: 5,
+			highlights: -7,
+			shadows: 21,
+			whites: -11,
+			blacks: 5,
+			texture: 3,
+			clarity: 10,
+			dehaze: -4,
+			vibrance: 8,
+			saturation: -6,
+		});
+		const curve = edit({
+			tone_curve_name: "Custom",
+			parametric_curve: { highlights: -18, lights: 11, darks: -11, shadows: -4, shadow_split: 22, midtone_split: 43, highlight_split: 83 },
+		});
+
+		expect(labels(basic, "basic")).toEqual([
+			["white_balance", "temperature", "tint"],
+			["exposure", "contrast", "highlights", "shadows", "whites", "blacks"],
+			["texture", "clarity", "dehaze"],
+			["vibrance", "saturation"],
+		]);
+		expect(labels(curve, "tone_curve")).toEqual([
+			["tone_curve_name"],
+			["parametric_curve_highlights", "parametric_curve_lights", "parametric_curve_darks", "parametric_curve_shadows"],
+			["parametric_curve_shadow_split", "parametric_curve_midtone_split", "parametric_curve_highlight_split"],
+		]);
+	});
+
+	it("keeps the crop with the crop angle in Geometry", () => {
+		const e = edit({ transform: { vertical: 5 }, crop: { top: 0.02, left: 0.02, bottom: 0.98, right: 0.98, angle: 1 } });
+
+		expect(group(e, "geometry")?.sections.map((section) => section.rows.map((row) => row.label.replace(F, "")))).toEqual([
+			["transform_vertical"],
+			["crop_angle", "crop"],
+		]);
+	});
+
+	it("splits HSL into Hue, Saturation and Luminance, one row per adjusted colour", () => {
+		const hsl = {
+			red: { hue: 10, saturation: -21, luminance: 0 },
+			orange: null,
+			yellow: { hue: 0, saturation: 0, luminance: 5 },
+		};
+		const colour = group(edit({ hsl, gray_mixer: { red: -10 } }), "colour");
+
+		expect(colour?.sections.map((s) => s.title)).toEqual([F + "hue", F + "saturation", F + "luminance", null]);
+		expect(colour?.sections[0].rows).toEqual([{ label: F + "hsl_red", value: "+10", gauge: gauge(10, SCALES.bipolar, hueTrack(0)) }]);
+		expect(colour?.sections[1].rows).toEqual([{ label: F + "hsl_red", value: "−21", gauge: gauge(-21, SCALES.bipolar, saturationTrack(0)) }]);
+		expect(colour?.sections[2].rows).toEqual([{ label: F + "hsl_yellow", value: "+5", gauge: gauge(5, SCALES.bipolar, luminanceTrack(60)) }]);
+		expect(colour?.sections[3].rows).toEqual([
+			{ label: F + "gray_mixer_red", value: "−10", gauge: gauge(-10, SCALES.bipolar, luminanceTrack(0)) },
+		]);
+	});
+
+	it("colours the calibration sliders by their primary", () => {
+		const e = edit({ calibration: { shadow_tint: 3, red_hue: -1, green_saturation: 4, blue_hue: 2 } });
+
+		expect(gaugeOf(e, "calibration", F + "calibration_shadow_tint")?.track).toBe(TINT_TRACK);
+		expect(gaugeOf(e, "calibration", F + "calibration_red_hue")).toEqual(gauge(-1, SCALES.bipolar, hueTrack(0)));
+		expect(gaugeOf(e, "calibration", F + "calibration_green_saturation")?.track).toBe(saturationTrack(120));
+		expect(gaugeOf(e, "calibration", F + "calibration_blue_hue")?.track).toBe(hueTrack(240));
+	});
+
+	it("shows colour grading as three wheels on one line, dark to light, then Blending and Balance", () => {
+		const color_grading = {
+			shadow_hue: 283,
+			shadow_saturation: 7,
+			shadow_luminance: 3,
+			highlight_hue: 47,
+			highlight_saturation: 12,
+			midtone_hue: 0,
+			midtone_saturation: 0,
+			global_hue: 0,
+			global_saturation: 0,
+			blending: 50,
+			balance: 0,
+		};
+		const grading = group(edit({ color_grading }), "colour_grading");
+
+		expect(grading?.wheels?.map((w) => w.key)).toEqual(["shadow", "midtone", "highlight"]);
+		expect(grading?.wheels?.[0]).toEqual({
+			key: "shadow",
+			label: F + "shadows",
+			dot: wheelDot(283, 7),
+			direction: wheelDot(283, 100),
+			value: "283° · 7",
+			luminance: { value: "+3", gauge: gauge(3, SCALES.bipolar, NEUTRAL_LUMINANCE_TRACK) },
+			aria: `${F}shadows: ${F}hue 283°, ${F}saturation 7, ${F}luminance +3`,
+		});
+		expect(grading?.wheels?.[1].luminance.value).toBe("0");
+		expect(grading?.wheels?.[1].direction).toBeNull();
+		expect(texts(edit({ color_grading }), "colour_grading")).toEqual([{ label: F + "color_grading_blending", value: "50" }]);
+	});
+
+	it("adds the Global wheel only when it is set", () => {
+		const grading = group(edit({ color_grading: { global_saturation: 10, global_hue: 200 } }), "colour_grading");
+
+		expect(grading?.wheels?.map((w) => w.key)).toEqual(["shadow", "midtone", "highlight", "global"]);
+		expect(grading?.wheels?.[3].label).toBe(F + "global");
+		expect(group(edit({ color_grading: { blending: 50 } }), "colour_grading")?.wheels).toBeUndefined();
+	});
+
+	it("lists the zero values too when asked for all (owner 2026-12-13), never the missing ones", () => {
+		const e = edit({ exposure: 0, contrast: 51, highlights: null, vignette: { amount: 0, midpoint: 50 } });
+		const all = (key: string) =>
+			lightroomGroups(e, (k) => k, { all: true })
+				.find((g) => g.key === key)
+				?.sections.flatMap((s) => s.rows) ?? [];
+
+		expect(all("basic")).toEqual([
+			{ label: F + "exposure", value: "0.00", gauge: gauge(0, SCALES.ev) },
+			{ label: F + "contrast", value: "+51", gauge: gauge(51, SCALES.bipolar) },
+		]);
+		expect(all("effects").map((r) => r.value)).toEqual(["0", "50"]);
+		expect(rows(e, "effects").map((r) => r.value)).toEqual(["50"]);
+	});
+
+	it("shows every wheel when asked for all, even at 0", () => {
+		const e = edit({ color_grading: { shadow_hue: 0, shadow_saturation: 0, blending: 50 } });
+
+		expect(group(e, "colour_grading")?.wheels).toBeUndefined();
+		expect(
+			lightroomGroups(e, (k) => k, { all: true })
+				.find((g) => g.key === "colour_grading")
+				?.wheels?.map((w) => w.key),
+		).toEqual(["shadow", "midtone", "highlight", "global"]);
 	});
 
 	it("summarises masks and counts spots", () => {
@@ -92,7 +259,7 @@ describe("lightroomGroups (FR-131-13)", () => {
 			radial_gradients: [],
 			spots: [{ type: "heal" }, { type: "clone" }],
 		};
-		expect(rows(edit({ local_adjustments, has_local_adjustments: true }), "masks")).toEqual([
+		expect(texts(edit({ local_adjustments, has_local_adjustments: true }), "masks")).toEqual([
 			{ label: "Darken Background", value: "gallery.lightroom.fields.exposure −0.13 · gallery.lightroom.fields.clarity +10" },
 			{ label: "gallery.lightroom.fields.spots", value: "2" },
 		]);

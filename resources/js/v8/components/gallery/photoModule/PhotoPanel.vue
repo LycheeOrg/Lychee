@@ -98,6 +98,7 @@ import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
 import PhotoCullBadge from "./PhotoCullBadge.vue";
 import PhotoDetails from "@/v8/components/drawers/PhotoDetails.vue";
+import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
 import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
 import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import Dock from "./Dock.vue";
@@ -210,6 +211,11 @@ function focusPanelOnOpen(event: Event) {
 // We use debounce to avoid multiple skipping too many pictures in one go via the trackpad
 function scrollTo(event: WheelEvent) {
 	if (shouldIgnoreKeystroke()) {
+		return;
+	}
+
+	// Feature 131: the wheel scrolls the Lightroom drawer, it never changes photo.
+	if (isInScrollingDrawer(event.target)) {
 		return;
 	}
 

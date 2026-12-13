@@ -5,27 +5,61 @@
  */
 
 /**
- * Feature 131, FR-131-13 (UI-131-01): turns a Lightroom edit into the groups
+ * Feature 131, FR-131-13 (UI-131-01): turns a Lightroom edit into the panels
  * of the v8 drawer, in Lightroom's panel order. Only the values the edit
  * has are listed: null, zero, false and empty values are left out, and a
- * group without value is left out too.
+ * panel without value is left out too. Every slider with a known range
+ * carries a gauge (owner 2026-12-13), coloured as Lightroom colours it.
  */
+
+import {
+	COLOURFUL_TRACK,
+	HSL_HUES,
+	NEUTRAL_LUMINANCE_TRACK,
+	SCALES,
+	TEMPERATURE_TRACK,
+	TINT_TRACK,
+	gauge,
+	hueTrack,
+	luminanceTrack,
+	saturationTrack,
+	wheelDot,
+	type Gauge,
+	type Scale,
+} from "@/v8/utils/lightroomScales";
 
 type Edit = App.Http.Resources.Lightroom.LightroomEditResource;
 type Translate = (key: string) => string;
 
-export type LightroomRow = { label: string; value: string };
+export type LightroomRow = { label: string; value: string; gauge?: Gauge };
+/** Rows under an optional title (HSL: Hue, Saturation, Luminance). */
+export type LightroomSection = { title: string | null; rows: LightroomRow[] };
 export type CurvePoint = { input: number; output: number };
 export type LightroomCurves = Partial<Record<"master" | "red" | "green" | "blue", CurvePoint[]>>;
-export type LightroomGroup = { key: string; rows: LightroomRow[]; curves?: LightroomCurves };
+export type ColourWheel = {
+	key: "midtone" | "global" | "shadow" | "highlight";
+	label: string;
+	/** The dot, in percent of the disk. */
+	dot: { x: number; y: number };
+	/** Where the dashed line toward the hue meets the rim, or `null` at 0° and 0 (owner 2026-12-13). */
+	direction: { x: number; y: number } | null;
+	/** Hue and saturation as shown: `283° · 7`. */
+	value: string;
+	luminance: { value: string; gauge: Gauge };
+	aria: string;
+};
+export type LightroomGroup = { key: string; sections: LightroomSection[]; curves?: LightroomCurves; wheels?: ColourWheel[] };
+/** `all`: list the values at 0 too, and every wheel ("Show all", owner 2026-12-13). */
+export type LightroomOptions = { all?: boolean };
 
-type Format = "text" | "kelvin" | "signed" | "ev" | "decimal" | "degrees" | "bool" | "hsl";
-/** A field: its path in the edit (`group.field` for nested values) and how it is shown. */
-type Field = [path: string, format: Format];
+type Format = "text" | "kelvin" | "signed" | "ev" | "decimal" | "degrees" | "bool";
+/** A field: its path in the edit (dots for nested values), how it is shown, its range and track, its label when not its path. */
+type Field = { path: string; format: Format; scale?: Scale; track?: string; label?: string };
 
 const MINUS = "−";
 const FIELD_KEY = "gallery.lightroom.fields.";
 const COLOURS = ["red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta"];
+const PRIMARIES: Record<string, number> = { red: 0, green: 120, blue: 240 };
 /** Adjustments of a local correction (mask, brush, gradient) worth summing up. */
 const LOCAL_FIELDS = [
 	"exposure",
@@ -45,123 +79,123 @@ const LOCAL_FIELDS = [
 	"noise",
 ];
 
-const GROUPS: { key: string; fields: Field[] }[] = [
+const text = (path: string): Field => ({ path, format: "text" });
+const bool = (path: string): Field => ({ path, format: "bool" });
+const signed = (path: string, track?: string): Field => ({ path, format: "signed", scale: SCALES.bipolar, track });
+const amount = (path: string, scale: Scale = SCALES.percent): Field => ({ path, format: "decimal", scale });
+
+/** One HSL (or B&W mix) channel: a row per colour, labelled by the colour. */
+function perColour(prefix: string, channel: string | null, track: (hue: number) => string): Field[] {
+	return COLOURS.map((colour) => ({
+		...signed(channel === null ? `${prefix}.${colour}` : `${prefix}.${colour}.${channel}`, track(HSL_HUES[colour])),
+		label: `${prefix}_${colour}`,
+	}));
+}
+
+/** Untitled sections, one per cluster of rows (Lightroom's grouping, owner 2026-12-13). */
+const clusters = (...groups: Field[][]) => groups.map((fields) => ({ title: null, fields }));
+
+const GROUPS: { key: string; sections: { title: string | null; fields: Field[] }[] }[] = [
 	{
 		key: "basic",
-		fields: [
-			["white_balance", "text"],
-			["temperature", "kelvin"],
-			["tint", "signed"],
-			["incremental_temperature", "signed"],
-			["incremental_tint", "signed"],
-			["exposure", "ev"],
-			["contrast", "signed"],
-			["highlights", "signed"],
-			["shadows", "signed"],
-			["whites", "signed"],
-			["blacks", "signed"],
-			["texture", "signed"],
-			["clarity", "signed"],
-			["dehaze", "signed"],
-			["vibrance", "signed"],
-			["saturation", "signed"],
-		],
+		sections: clusters(
+			[
+				text("white_balance"),
+				{ path: "temperature", format: "kelvin", scale: SCALES.kelvin, track: TEMPERATURE_TRACK },
+				{ path: "tint", format: "signed", scale: SCALES.tint, track: TINT_TRACK },
+				signed("incremental_temperature", TEMPERATURE_TRACK),
+				signed("incremental_tint", TINT_TRACK),
+			],
+			[
+				{ path: "exposure", format: "ev", scale: SCALES.ev },
+				...["contrast", "highlights", "shadows", "whites", "blacks"].map((path) => signed(path)),
+			],
+			["texture", "clarity", "dehaze"].map((path) => signed(path)),
+			[signed("vibrance", COLOURFUL_TRACK), signed("saturation", COLOURFUL_TRACK)],
+		),
 	},
 	{
 		key: "tone_curve",
-		fields: [
-			["tone_curve_name", "text"],
-			["parametric_curve.highlights", "signed"],
-			["parametric_curve.lights", "signed"],
-			["parametric_curve.darks", "signed"],
-			["parametric_curve.shadows", "signed"],
-			["parametric_curve.shadow_split", "decimal"],
-			["parametric_curve.midtone_split", "decimal"],
-			["parametric_curve.highlight_split", "decimal"],
-		],
+		sections: clusters(
+			[text("tone_curve_name")],
+			["highlights", "lights", "darks", "shadows"].map((region) => signed(`parametric_curve.${region}`)),
+			["shadow_split", "midtone_split", "highlight_split"].map((split) => amount(`parametric_curve.${split}`)),
+		),
 	},
 	{
 		key: "colour",
-		fields: [...COLOURS.map((c): Field => [`hsl.${c}`, "hsl"]), ...COLOURS.map((c): Field => [`gray_mixer.${c}`, "signed"])],
+		sections: [
+			{ title: "hue", fields: perColour("hsl", "hue", hueTrack) },
+			{ title: "saturation", fields: perColour("hsl", "saturation", saturationTrack) },
+			{ title: "luminance", fields: perColour("hsl", "luminance", luminanceTrack) },
+			{ title: null, fields: perColour("gray_mixer", null, luminanceTrack) },
+		],
 	},
 	{
 		key: "colour_grading",
-		fields: ["shadow", "midtone", "highlight", "global"]
-			.flatMap((range): Field[] => [
-				[`color_grading.${range}_hue`, "degrees"],
-				[`color_grading.${range}_saturation`, "signed"],
-				[`color_grading.${range}_luminance`, "signed"],
-			])
-			.concat([
-				["color_grading.blending", "decimal"],
-				["color_grading.balance", "signed"],
-			]),
+		sections: clusters([amount("color_grading.blending"), signed("color_grading.balance")]),
 	},
 	{
 		key: "detail",
-		fields: [
-			["sharpening.amount", "decimal"],
-			["sharpening.radius", "decimal"],
-			["sharpening.detail", "decimal"],
-			["sharpening.masking", "decimal"],
-			["noise_reduction.luminance", "decimal"],
-			["noise_reduction.luminance_detail", "decimal"],
-			["noise_reduction.luminance_contrast", "decimal"],
-			["noise_reduction.color", "decimal"],
-			["noise_reduction.color_detail", "decimal"],
-			["noise_reduction.color_smoothness", "decimal"],
-		],
+		sections: clusters(
+			[
+				amount("sharpening.amount", SCALES.sharpening),
+				amount("sharpening.radius", SCALES.radius),
+				amount("sharpening.detail"),
+				amount("sharpening.masking"),
+			],
+			["luminance", "luminance_detail", "luminance_contrast"].map((field) => amount(`noise_reduction.${field}`)),
+			["color", "color_detail", "color_smoothness"].map((field) => amount(`noise_reduction.${field}`)),
+		),
 	},
 	{
 		key: "optics",
-		fields: [
-			["lens_corrections.profile_enabled", "bool"],
-			["lens_corrections.profile_name", "text"],
-			["lens_corrections.remove_chromatic_aberration", "bool"],
-			["lens_corrections.distortion", "signed"],
-			["lens_corrections.vignetting", "signed"],
-			["lens_corrections.defringe_purple_amount", "decimal"],
-			["lens_corrections.defringe_green_amount", "decimal"],
-		],
+		sections: clusters(
+			[bool("lens_corrections.profile_enabled"), text("lens_corrections.profile_name")],
+			[bool("lens_corrections.remove_chromatic_aberration")],
+			[signed("lens_corrections.distortion"), signed("lens_corrections.vignetting")],
+			[amount("lens_corrections.defringe_purple_amount", SCALES.fringe), amount("lens_corrections.defringe_green_amount", SCALES.fringe)],
+		),
 	},
 	{
 		key: "geometry",
-		fields: [
-			["transform.upright", "decimal"],
-			["transform.vertical", "signed"],
-			["transform.horizontal", "signed"],
-			["transform.rotate", "signed"],
-			["transform.aspect", "signed"],
-			["transform.scale", "decimal"],
-			["transform.offset_x", "signed"],
-			["transform.offset_y", "signed"],
-			["crop.angle", "signed"],
-		],
+		sections: clusters(
+			[{ path: "transform.upright", format: "decimal" }],
+			[
+				signed("transform.vertical"),
+				signed("transform.horizontal"),
+				{ path: "transform.rotate", format: "signed", scale: SCALES.rotate },
+				signed("transform.aspect"),
+				amount("transform.scale", SCALES.scale),
+				signed("transform.offset_x"),
+				signed("transform.offset_y"),
+			],
+			// The crop rectangle joins this cluster (lightroomGroups).
+			[{ path: "crop.angle", format: "signed", scale: SCALES.angle }],
+		),
 	},
 	{
 		key: "effects",
-		fields: [
-			["vignette.amount", "signed"],
-			["vignette.midpoint", "decimal"],
-			["vignette.feather", "decimal"],
-			["vignette.roundness", "signed"],
-			["vignette.highlight_contrast", "decimal"],
-			["grain.amount", "decimal"],
-			["grain.size", "decimal"],
-			["grain.frequency", "decimal"],
-		],
+		sections: clusters(
+			[
+				signed("vignette.amount"),
+				amount("vignette.midpoint"),
+				amount("vignette.feather"),
+				signed("vignette.roundness"),
+				amount("vignette.highlight_contrast"),
+			],
+			[amount("grain.amount"), amount("grain.size"), amount("grain.frequency")],
+		),
 	},
 	{
 		key: "calibration",
-		fields: [
-			["calibration.shadow_tint", "signed"],
-			["calibration.red_hue", "signed"],
-			["calibration.red_saturation", "signed"],
-			["calibration.green_hue", "signed"],
-			["calibration.green_saturation", "signed"],
-			["calibration.blue_hue", "signed"],
-			["calibration.blue_saturation", "signed"],
-		],
+		sections: clusters(
+			[signed("calibration.shadow_tint", TINT_TRACK)],
+			...Object.entries(PRIMARIES).map(([primary, hue]) => [
+				signed(`calibration.${primary}_hue`, hueTrack(hue)),
+				signed(`calibration.${primary}_saturation`, saturationTrack(hue)),
+			]),
+		),
 	},
 ];
 
@@ -175,17 +209,17 @@ function number(value: number, decimals: number): string {
 	return Number.isInteger(value) ? String(Math.abs(value)) : Math.abs(value).toFixed(decimals);
 }
 
-function signed(value: number, decimals = 2): string {
+function sign(value: number, decimals = 2): string {
 	return (value < 0 ? MINUS : "+") + number(value, decimals);
 }
 
-/** The value of a field as shown, or `null` when it is left out. */
-function format(value: unknown, kind: Format, t: Translate): string | null {
+/** The value of a field as shown, or `null` when it is left out: zero unless `all`, and always what the edit does not hold. */
+function format(value: unknown, kind: Format, t: Translate, all: boolean): string | null {
+	if (value === 0 && all) {
+		return kind === "ev" ? "0.00" : "0";
+	}
 	if (value === null || value === undefined || value === "" || value === false || value === 0) {
 		return null;
-	}
-	if (kind === "hsl") {
-		return hsl(value as Record<string, number | null>);
 	}
 	if (kind === "bool") {
 		return t("gallery.lightroom.yes");
@@ -200,7 +234,7 @@ function format(value: unknown, kind: Format, t: Translate): string | null {
 		case "ev":
 			return (value < 0 ? MINUS : "+") + Math.abs(value).toFixed(2);
 		case "signed":
-			return signed(value);
+			return sign(value);
 		case "degrees":
 			return `${number(value, 0)}°`;
 		default:
@@ -208,23 +242,18 @@ function format(value: unknown, kind: Format, t: Translate): string | null {
 	}
 }
 
-/** One HSL colour, its non-zero parts: `H +10 · S −21`. */
-function hsl(adjustment: Record<string, number | null>): string | null {
-	const parts = [
-		["H", adjustment.hue],
-		["S", adjustment.saturation],
-		["L", adjustment.luminance],
-	]
-		.filter((part): part is [string, number] => typeof part[1] === "number" && part[1] !== 0)
-		.map(([letter, value]) => `${letter} ${signed(value)}`);
-
-	return parts.length === 0 ? null : parts.join(" · ");
-}
-
-function fieldRows(edit: Edit, fields: Field[], t: Translate): LightroomRow[] {
-	return fields.flatMap(([path, kind]) => {
-		const value = format(at(edit, path), kind, t);
-		return value === null ? [] : [{ label: t(FIELD_KEY + path.replace(".", "_")), value }];
+function fieldRows(edit: Edit, fields: Field[], t: Translate, all: boolean): LightroomRow[] {
+	return fields.flatMap((field) => {
+		const raw = at(edit, field.path);
+		const value = format(raw, field.format, t, all);
+		if (value === null) {
+			return [];
+		}
+		const row: LightroomRow = { label: t(FIELD_KEY + (field.label ?? field.path.replace(".", "_"))), value };
+		if (field.scale !== undefined && typeof raw === "number") {
+			row.gauge = gauge(raw, field.scale, field.track ?? null);
+		}
+		return [row];
 	});
 }
 
@@ -243,7 +272,7 @@ function maskRows(edit: Edit, t: Translate): LightroomRow[] {
 	];
 	const rows = corrections.map((correction) => {
 		const summary = LOCAL_FIELDS.filter((field) => typeof correction[field] === "number" && correction[field] !== 0).map(
-			(field) => `${t(FIELD_KEY + field)} ${signed(correction[field] as number)}`,
+			(field) => `${t(FIELD_KEY + field)} ${sign(correction[field] as number)}`,
 		);
 		const name = typeof correction.name === "string" && correction.name !== "" ? correction.name : t(FIELD_KEY + "mask_unnamed");
 		return { label: name, value: summary.length === 0 ? "—" : summary.join(" · ") };
@@ -266,25 +295,84 @@ function curves(edit: Edit): LightroomCurves | undefined {
 	return bent.length === 0 ? undefined : (Object.fromEntries(bent) as LightroomCurves);
 }
 
-export function lightroomGroups(edit: Edit, t: Translate = (key) => key): LightroomGroup[] {
-	const groups: LightroomGroup[] = GROUPS.map((group) => ({ key: group.key, rows: fieldRows(edit, group.fields, t) }));
+/** The wheels on one line, dark to light, then Global (owner 2026-12-13); each with its label key. */
+const WHEELS: [ColourWheel["key"], string][] = [
+	["shadow", "shadows"],
+	["midtone", "midtones"],
+	["highlight", "highlights"],
+	["global", "global"],
+];
 
-	const toneCurve = groups.find((group) => group.key === "tone_curve");
+/**
+ * The colour grading wheels (owner 2026-12-13): Shadows, Midtones and
+ * Highlights whenever the edit grades a range, Global only when it is set;
+ * all four with `all`.
+ */
+function wheels(edit: Edit, t: Translate, all: boolean): ColourWheel[] | undefined {
+	const grading = edit.color_grading;
+	if (grading === null) {
+		return undefined;
+	}
+
+	const value = (key: string): number => grading[key] ?? 0;
+	const isSet = (range: string) => ["hue", "saturation", "luminance"].some((part) => value(`${range}_${part}`) !== 0);
+	if (!all && !WHEELS.some(([range]) => isSet(range))) {
+		return undefined;
+	}
+
+	return WHEELS.filter(([range]) => all || range !== "global" || isSet(range)).map(([range, labelKey]) => {
+		const hue = value(`${range}_hue`);
+		const saturation = value(`${range}_saturation`);
+		const luminance = value(`${range}_luminance`);
+		const label = t(FIELD_KEY + labelKey);
+		const lum = luminance === 0 ? "0" : sign(luminance);
+		const [h, s] = [`${number(hue, 0)}°`, number(saturation, 0)];
+
+		return {
+			key: range,
+			label,
+			dot: wheelDot(hue, saturation),
+			direction: hue === 0 && saturation === 0 ? null : wheelDot(hue, 100),
+			value: `${h} · ${s}`,
+			luminance: { value: lum, gauge: gauge(luminance, SCALES.bipolar, NEUTRAL_LUMINANCE_TRACK) },
+			aria: `${label}: ${t(FIELD_KEY + "hue")} ${h}, ${t(FIELD_KEY + "saturation")} ${s}, ${t(FIELD_KEY + "luminance")} ${lum}`,
+		};
+	});
+}
+
+export function lightroomGroups(edit: Edit, t: Translate = (key) => key, options: LightroomOptions = {}): LightroomGroup[] {
+	const all = options.all === true;
+	const groups: LightroomGroup[] = GROUPS.map((group) => ({
+		key: group.key,
+		sections: group.sections.map((section) => ({
+			title: section.title === null ? null : t(FIELD_KEY + section.title),
+			rows: fieldRows(edit, section.fields, t, all),
+		})),
+	}));
+	const find = (key: string) => groups.find((group) => group.key === key);
+
+	const toneCurve = find("tone_curve");
 	if (toneCurve !== undefined) {
 		toneCurve.curves = curves(edit);
 	}
+	const grading = find("colour_grading");
+	if (grading !== undefined) {
+		grading.wheels = wheels(edit, t, all);
+	}
 	const crop = edit.crop as Record<string, number> | null;
 	if (crop !== null) {
-		groups
-			.find((group) => group.key === "geometry")
+		find("geometry")
+			?.sections.at(-1)
 			?.rows.push({
 				label: t(FIELD_KEY + "crop"),
 				value: ["left", "top", "right", "bottom"].map((side) => (crop[side] ?? 0).toFixed(2)).join(" · "),
 			});
 	}
-	groups.push({ key: "masks", rows: maskRows(edit, t) });
+	groups.push({ key: "masks", sections: [{ title: null, rows: maskRows(edit, t) }] });
 
-	return groups.filter((group) => group.rows.length > 0 || group.curves !== undefined);
+	return groups
+		.map((group) => ({ ...group, sections: group.sections.filter((section) => section.rows.length > 0) }))
+		.filter((group) => group.sections.length > 0 || group.curves !== undefined || group.wheels !== undefined);
 }
 
 export type LightroomControlsInput = {
