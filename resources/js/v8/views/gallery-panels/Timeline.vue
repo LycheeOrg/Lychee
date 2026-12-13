@@ -519,16 +519,7 @@ definePanelShortcuts({
 				return;
 			}
 
-			// Feature 131 (D9): the Lightroom drawer closes first.
-			if (togglableStore.is_lightroom_open) {
-				togglableStore.is_lightroom_open = false;
-				return;
-			}
-
-			if (are_details_open.value) {
-				are_details_open.value = false;
-				return;
-			}
+			// Feature 131 (Q-131-17 A): Escape never closes the details nor the Lightroom drawer; they stay as left for the next photo.
 
 			if (is_move_visible.value) {
 				is_move_visible.value = false;

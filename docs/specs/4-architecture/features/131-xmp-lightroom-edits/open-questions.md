@@ -22,6 +22,7 @@ Open questions for [Feature 131](spec.md). Log every high- and medium-impact que
 | ~~Q-131-14~~ | 131 | Medium | Language of the browser histogram: TypeScript on the main thread over a ≤ 512 px copy (A); TypeScript in a Web Worker with `OffscreenCanvas` (B); a Rust library compiled to WebAssembly (C) | Resolved (A for now, B if it ever janks; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-15~~ | 131 | Medium | Who gets the Lightroom SE preview and how it opens: logged-in users on the photos they own, `d` and the dock button on each of them (A); same audience, `d` only (B); admins only, `d` and the dock button (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-16~~ | 131 | Medium | What the preview drawer shows: a random edit seeded by the photo id, a preview banner, the photo's real histogram, the Preset button disabled (A); A with a random histogram too (B); A with a new random edit at every opening (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-17~~ | 131 | Medium | Escape in the photo view with the Lightroom or details drawer open: never closes a drawer, goes back to the album, in Album, Timeline, Tag and Search (A); skips the drawers only when `enable_photo_details_always_open` is on, in all four views and for both drawers (B); only the Lightroom drawer stays open, details unchanged (C) | Resolved (A; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -334,3 +335,22 @@ Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web W
 - Cons: values change each time the drawer opens on the same photo, which reads as a bug.
 
 Q-131-15 and Q-131-16: owner selected A for both on 2026-12-13. Normative outcome: spec FR-131-19, UI-131-06.
+
+### ~~Q-131-17~~ — Escape with a drawer open
+
+**Context.** Owner 2026-12-13: with the Lightroom or details drawer open, Escape should go back to the album at once instead of closing the drawer. Today: Escape closes the Lightroom drawer first in Album, Timeline, Tag and Search (D9, this feature); the details drawer is closed first unless `enable_photo_details_always_open` is on ("Photo details always visible", admin, off by default, also opens the details on every photo), but only Album honours that setting: Timeline, Tag and Search always close the details first. Going back unmounts the photo view; the drawer flags stay set, so the next photo opens with the same drawer.
+
+**Option A (recommended): Escape never closes a drawer in the photo view; it goes back, in the four views.**
+- Idea: drop the drawer steps from the four Escape handlers; `i` and `d` (and the dock buttons) open and close the drawers; the setting keeps its other role (details open by default).
+- Pros: what the owner asked; one rule everywhere; the drawers behave like Lightroom's panels, which stay as the user left them.
+- Cons: a change for users who close the details with Escape today (setting off, the default).
+
+**Option B: Escape skips the drawers only when `enable_photo_details_always_open` is on, in the four views, for both drawers.**
+- Pros: nobody's Escape changes unless the admin turns the setting on; fixes Timeline, Tag and Search ignoring it.
+- Cons: the owner's wish needs the setting, which also forces the details open on every photo.
+
+**Option C: only the Lightroom drawer stays open on Escape; the details keep today's behaviour.**
+- Pros: smallest change, limited to this feature.
+- Cons: the two drawers behave differently; Timeline, Tag and Search keep ignoring the setting.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13, UI-131-01.

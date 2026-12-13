@@ -261,6 +261,12 @@ _Last updated: 2026-12-13_
 - [x] T-131-62 – Drawer in preview: no request, the generated edit, a banner, Preset disabled with an SE tooltip; `preview_text` and `preset_only_se` in every locale (UI-131-06).
   _Verification commands:_ `vp test LightroomEditDrawer`, `vp run typecheck`, `php artisan test --filter=LangTest`.
 
+### I21 – Escape and the drawers (Q-131-17 A)
+
+- [x] T-131-63 – Escape no longer closes the Lightroom nor the details drawer in Album, Timeline, Tag and Search; it goes back, the drawers staying open (FR-131-13).
+  _Verification commands:_ `vp run typecheck`, `vp check`, the photo view in the browser (Escape with each drawer open goes back to the album).
+  _Notes:_ typecheck, repo-wide `vp check` and the full Vitest run green; the views' Escape handlers have no unit test, and the browser check could not run (the dev database had no photos left, 2026-12-13): to confirm by hand.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.
@@ -273,4 +279,4 @@ _Last updated: 2026-12-13_
 - I3 follow-up found in I12: `PhotoThumbPanelControl.test.ts` and `PhotoRatingOverlay.test.ts` expected four colours; updated to five (purple). Full Vitest run 682/682 green.
 - Commit 060687cc1 picked up an edit to `ApplyXmpData` made after its tests ran (staged without rereading the file): an early return that skips the mapping unless both import settings are on, which drops the rating when only the label setting is off (`ImportXmpMappingTest::testLabelSettingOffWritesNoLabel` red, locally and in CI). Fixed 2026-12-13: the guard skips the mapping only when both settings are off (`||`). Reread every staged file and rerun its tests right before committing.
 - CI (PR #5114, JS front-end) failed `vp check` with 15 `no-explicit-any` errors in `lychee.d.ts`: the groups of `LightroomEditResource` (`array<string,mixed>`) were generated as `Record<string, any>`. Fixed with `#[LiteralTypeScriptType]` per group. Locally the lint result was hidden by reading only the last line of `vp check --fix`: read the whole output, and run a repo-wide `vp check` (no `--fix`) as CI does before pushing.
-- I12: the `d` key is registered with Nuxt `defineShortcuts` in the drawer (not `definePanelShortcuts`, which would register the zoom and sphere keys a second time). Escape closes the Lightroom drawer first in Album, Timeline, Tag and Search (not PersonDetail, which does not close details either). Mutual exclusion (D9) is two watchers in the drawer, not covered by a Vitest.
+- I12: the `d` key is registered with Nuxt `defineShortcuts` in the drawer (not `definePanelShortcuts`, which would register the zoom and sphere keys a second time). Escape never closes the Lightroom nor the details drawer in Album, Timeline, Tag and Search: it goes back (Q-131-17 A, T-131-63). Mutual exclusion (D9) is two watchers in the drawer, not covered by a Vitest.
