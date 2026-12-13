@@ -61,10 +61,8 @@ trait MimicModel
 	 * Determine if the given relation is loaded.
 	 *
 	 * @param string $key
-	 *
-	 * @return bool
 	 */
-	public function relationLoaded($key)
+	public function relationLoaded($key): bool
 	{
 		return $key === 'photos' && $this->photos !== null;
 	}

@@ -117,7 +117,6 @@ class FrameController extends Controller
 				query: Photo::query()->with(['albums.access_permissions', 'size_variants', 'palette', 'tags', 'rating']),
 				user: $user,
 				unlocked_album_ids: $unlocked_album_ids,
-				origin: null,
 				include_nsfw: !request()->configs()->getValueAsBool('hide_nsfw_in_frame')
 			);
 		} elseif ($sub_album_root !== null) {

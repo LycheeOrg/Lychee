@@ -77,7 +77,6 @@ class GetOrderRequest extends BaseApiRequest
 
 	protected function processValidatedValues(array $values, array $files): void
 	{
-		/** @var int $order_id */
 		$order_id = intval($values['order_id'] ?? null);
 		$this->order = Order::findOrFail($order_id);
 		$this->transaction_id = strval($values['transaction_id'] ?? '');

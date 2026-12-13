@@ -119,7 +119,7 @@ class GenerateThumbs extends Command
 				try {
 					$size_variant_factory->init($photo);
 					$size_variant = $size_variant_factory->createSizeVariantCond($size_variant_type);
-				} catch (MediaFileOperationException $e) {
+				} catch (MediaFileOperationException) {
 					$size_variant = null;
 				}
 

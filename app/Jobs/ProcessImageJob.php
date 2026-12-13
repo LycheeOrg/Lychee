@@ -153,7 +153,7 @@ class ProcessImageJob implements ShouldQueue
 	 */
 	public function handle(AlbumFactory $album_factory, TraceService $trace): ?Photo
 	{
-		return $trace->traceMethod('photo.process-execution', function () use ($album_factory, $trace) {
+		return $trace->traceMethod('photo.process-execution', function () use ($album_factory, $trace): ?\App\Models\Photo {
 			$trace->addEventWithMemToCurrentSpan('Process image');
 
 			$this->history->status = JobStatus::STARTED;

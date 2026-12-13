@@ -33,7 +33,7 @@ class UserPolicy extends BasePolicy
 	 *
 	 * @return bool|null
 	 */
-	public function before(?User $user, $ability)
+	public function before(?User $user, $ability): ?bool
 	{
 		if ($ability === self::CAN_EDIT_SERVER_PATH) {
 			return $user?->id === app(ConfigManager::class)->getValueAsInt('owner_id');

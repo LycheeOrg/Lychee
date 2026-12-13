@@ -85,7 +85,6 @@ readonly class PersonAlbumMatcher
 				->applySensitivityFilter(
 					query: $ids_query,
 					user: $user,
-					origin: null,
 					include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_person_albums')
 				)
 				->where(fn (Builder $q) => $this->getPhotoIdsWithPersons($q, $person_ids, $album->is_and));
@@ -95,7 +94,6 @@ readonly class PersonAlbumMatcher
 					query: $ids_query,
 					user: $user,
 					unlocked_album_ids: $unlocked_album_ids,
-					origin: null,
 					include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_person_albums')
 				)
 				->where(fn (Builder $q) => $this->getPhotoIdsWithPersons($q, $person_ids, $album->is_and));

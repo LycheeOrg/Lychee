@@ -56,7 +56,7 @@ readonly class ResolveUploadStatuses
 	 */
 	private function existingPhotoIds(array $entries): array
 	{
-		$photo_ids = array_values(array_unique(array_filter(array_map(fn (?UploadStatusEntry $entry) => $entry?->photo_id, $entries), fn (?string $id): bool => $id !== null)));
+		$photo_ids = array_values(array_unique(array_filter(array_map(fn (?UploadStatusEntry $entry): ?string => $entry?->photo_id, $entries), fn (?string $id): bool => $id !== null)));
 		if (count($photo_ids) === 0) {
 			return [];
 		}
