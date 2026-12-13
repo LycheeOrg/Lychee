@@ -39,7 +39,7 @@ readonly class ApplyXmpData implements SharedPipe
 	{
 		$is_xmp_import_rating_enabled = $this->config_manager->getValueAsBool('xmp_import_rating');
 		$is_xmp_import_colour_label_enabled = $this->config_manager->getValueAsBool('xmp_import_colour_label');
-		if ($state->exif_info === null || !($is_xmp_import_rating_enabled && $is_xmp_import_colour_label_enabled)) {
+		if ($state->exif_info === null || !($is_xmp_import_rating_enabled || $is_xmp_import_colour_label_enabled)) {
 			return $next($state);
 		}
 
