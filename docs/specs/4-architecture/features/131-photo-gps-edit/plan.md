@@ -66,12 +66,13 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
    - _Exit:_ done 2026-12-13.
 6. **I6a – v8 form and details** (FR-131-09 … 13, S-131-13 … 15)
    - _Steps:_ failing `PhotoEdit.test.ts` cases (payload with/without flag, hidden row, invalid blocks save) and `adaptPhotoTile` merge test; `v8/components/forms/basic/LocationPicker.vue`; Location row in `v8/components/drawers/PhotoEdit.vue`; `mergePhotoDetail()` copies `is_gps_modifieds`; star in `v8/components/drawers/PhotoDetails.vue`; `LycheeState` reads the init flag.
-   - _Commands:_ `npx vp test resources/js/tests/v8`, `npx vp check --fix`, `npx vp run typecheck`.
+   - _Commands:_ `npx vp test resources/js/tests/v8`, `npx vp fmt <changed files>`, `npx vp check` (not `--fix`), `npx vp run typecheck`.
+   - _Exit:_ done 2026-12-13. Also: `LocationPicker.test.ts` (map mocked); after a save the open photo takes the saved position and flag, so the details drawer shows them without a reload; the picker is keyed by photo id so switching photos rebuilds the map.
 7. **I6b – v7 form and details** (FR-131-09 … 13)
    - _Steps:_ `v7/components/forms/basic/LocationPicker.vue` (PrimeVue `InputNumber`/`InputGroup`, same service); Location row in `v7/components/drawers/PhotoEdit.vue`; star in `v7/components/drawers/PhotoDetails.vue`; v7 test if a PhotoEdit test pattern exists under `resources/js/tests/v7`.
    - _Commands:_ `npx vp test resources/js/tests/v7`, `npx vp check --fix`, `npx vp run typecheck`.
 8. **I7 – Strings, fixes, docs, gate**
-   - _Steps:_ `gallery.photo.edit.set_location`, `latitude`, `longitude`, `altitude`, `remove_location`, `modify_location`, `set_location_info` in all 24 `lang/*/gallery.php`; `sidebar-map.ts` null checks instead of truthy; knowledge map; roadmap; full quality gate; drift gate.
+   - _Steps:_ `gallery.photo.edit.set_location`, `remove_location`, `modify_location`, `set_location_info` in all 24 (field labels reuse `gallery.photo.details.latitude|longitude|altitude`; done in I6a) `lang/*/gallery.php`; `sidebar-map.ts` null checks instead of truthy; knowledge map; roadmap; full quality gate; drift gate.
    - _Commands:_ `php artisan test --filter=LangTest` (or the existing locale-completeness test), full quality gate.
 
 ## Scenario Tracking
@@ -123,3 +124,4 @@ Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-1
 - 2026-12-13: I2 committed by the owner (73ce683ec). I3: side-effect tests red then green; `PhotoSaved` from the job turned out to reach album recomputes on every decoded upload, so T-131-12 is held back as Q-131-10 and the draft kept in the session scratchpad. Owner chose Q-131-10 A: `PhotoLocationDecoded` reaching only the photo-listing and search cache invalidators; the scratchpad draft (option B) is obsolete.
 - 2026-12-13: I3 committed by the owner (ed52d93df). I4: resource flags, `has_location` rule, init setting, types; `is_gps_modified` gated with the coordinates; `npm ci` to sync a stale `node_modules`.
 - 2026-12-13: I4 committed by the owner (3a43c76cc). I5: `gpsInput.ts` test-first; `LocationPickerMap` with a Leaflet-mocked test written after it and mutation-checked.
+- 2026-12-13: I5 committed by the owner (7c25fb8d9). I6a with T-131-22 pulled forward: the four strings in all 24 locales (a first run of `php-cs-fixer fix lang` bypassed the project finder and reformatted every lang file, so it was reverted and the strings re-applied; only plain `vendor/bin/php-cs-fixer fix` is used). Tests red first (`PhotoEdit.test.ts`, `LocationPicker.test.ts`, `adaptPhotoTile.test.ts`), then `LocationPicker.vue`, the Location row, `LycheeState` flag, `mergePhotoDetail()` and the details star.

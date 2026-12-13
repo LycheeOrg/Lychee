@@ -172,6 +172,7 @@
 		<div>
 			<h2 v-if="photoStore.photo!.precomputed.has_location" class="col-span-2 text-highlighted text-base font-bold mt-4 mb-1">
 				{{ $t("gallery.photo.details.location") }}
+				<span v-if="photoStore.photo!.precomputed.is_gps_modified" class="text-warning-600">*</span>
 			</h2>
 			<MapInclude
 				v-if="props.isMapVisible && photoStore.photo!.precomputed.has_location"

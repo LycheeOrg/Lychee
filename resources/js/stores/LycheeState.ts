@@ -133,6 +133,9 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		is_webauthn_enabled: true,
 
 		// Lychee Supporter Edition
+		// Feature 131: GPS coordinates shown to this user, so the photo edit form can change them.
+		is_gps_coordinate_display_enabled: false,
+
 		is_se_enabled: false,
 		is_pro_enabled: false,
 		is_se_preview_enabled: false,
@@ -283,6 +286,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.is_basic_auth_enabled = data.is_basic_auth_enabled;
 					this.is_webauthn_enabled = data.is_webauthn_enabled;
+
+					this.is_gps_coordinate_display_enabled = data.is_gps_coordinate_display_enabled;
 
 					this.is_se_enabled = data.is_se_enabled;
 					this.is_pro_enabled = data.is_pro_enabled;

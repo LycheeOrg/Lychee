@@ -349,6 +349,10 @@ return [
             'set_taken_at' => 'Đặt ngày chụp',
             'set_taken_at_info' => 'Khi được đặt, một dấu sao %s sẽ hiển thị để cho biết ngày này không phải là ngày EXIF gốc.<br>Bỏ chọn ô đánh dấu và lưu để khôi phục ngày gốc.',
             'modify_taken_at' => 'Sửa ngày chụp',
+            'set_location' => 'Đặt vị trí',
+            'modify_location' => 'Sửa vị trí',
+            'remove_location' => 'Xóa vị trí',
+            'set_location_info' => 'Khi được đặt, một dấu sao %s sẽ hiển thị để cho biết vị trí này không phải là vị trí trong tệp.<br>Bỏ chọn ô và lưu để khôi phục vị trí ban đầu.',
         ],
         'rating' => [
             'header' => 'Đánh giá',

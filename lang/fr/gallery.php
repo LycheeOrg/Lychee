@@ -349,6 +349,10 @@ return [
             'set_taken_at' => 'Définir la date de prise de vue',
             'set_taken_at_info' => 'Une étoile %s sera affichée si cette date n’est pas la date EXIF d’origine.<br>Décochez la case et enregistrez pour revenir à la date d’origine.',
             'modify_taken_at' => 'Modifier la date de prise de vue',
+            'set_location' => 'Définir l’emplacement',
+            'modify_location' => 'Modifier l’emplacement',
+            'remove_location' => 'Supprimer l’emplacement',
+            'set_location_info' => 'Une étoile %s sera affichée si cet emplacement n’est pas celui du fichier.<br>Décochez la case et enregistrez pour revenir à l’emplacement d’origine.',
         ],
         'rating' => [
             'header' => 'Évaluation',

@@ -349,6 +349,10 @@ return [
             'set_taken_at' => 'Opnamedatum instellen',
             'set_taken_at_info' => 'Wanneer ingesteld, wordt een ster %s weergegeven om aan te geven dat deze datum niet de originele EXIF-datum is.<br>Vink het selectievakje uit en sla op om terug te keren naar de originele datum.',
             'modify_taken_at' => 'Opnamedatum wijzigen',
+            'set_location' => 'Locatie instellen',
+            'modify_location' => 'Locatie wijzigen',
+            'remove_location' => 'Locatie verwijderen',
+            'set_location_info' => 'Indien ingesteld, wordt een ster %s getoond om aan te geven dat deze locatie niet die uit het bestand is.<br>Vink het vakje uit en sla op om de oorspronkelijke locatie te herstellen.',
         ],
         'rating' => [
             'header' => 'Beoordeling',

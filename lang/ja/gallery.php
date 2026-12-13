@@ -349,6 +349,10 @@ return [
             'set_taken_at' => '撮影日を設定',
             'set_taken_at_info' => '設定すると、この日付が元のEXIF日付ではないことを示す星 %s が表示されます。<br>チェックを外して保存すると、元の日付に戻ります。',
             'modify_taken_at' => '撮影日を変更',
+            'set_location' => '場所を設定',
+            'modify_location' => '場所を変更',
+            'remove_location' => '場所を削除',
+            'set_location_info' => '設定すると、この場所がファイルのものではないことを示す星 %s が表示されます。<br>チェックを外して保存すると、元の場所に戻ります。',
         ],
         'rating' => [
             'header' => '評価',

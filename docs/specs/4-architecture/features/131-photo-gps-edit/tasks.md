@@ -64,9 +64,9 @@ _Last updated: 2026-12-13_
 
 ### I6a – v8
 
-- [ ] T-131-19 – Failing then green `resources/js/tests/v8/components/drawers/PhotoEdit.test.ts` cases (flag sent ticked/unticked, omitted when hidden, invalid input blocks save, remove clears) and `adaptPhotoTile` merge of `is_gps_modifieds` (S-131-13 … 15).  
+- [x] T-131-19 – Failing then green `resources/js/tests/v8/components/drawers/PhotoEdit.test.ts` cases (flag sent ticked/unticked, omitted when hidden, invalid input blocks save, remove clears) and `adaptPhotoTile` merge of `is_gps_modifieds` (S-131-13 … 15).  
   _Verification commands:_ `npx vp test resources/js/tests/v8`
-- [ ] T-131-20 – `v8/components/forms/basic/LocationPicker.vue`; Location row in `v8/components/drawers/PhotoEdit.vue`; `LycheeState` stores the init flag; `mergePhotoDetail()`; star in `v8/components/drawers/PhotoDetails.vue` (FR-131-09 … 13).  
+- [x] T-131-20 – `v8/components/forms/basic/LocationPicker.vue`; Location row in `v8/components/drawers/PhotoEdit.vue`; `LycheeState` stores the init flag; `mergePhotoDetail()`; star in `v8/components/drawers/PhotoDetails.vue` (FR-131-09 … 13).  
   _Verification commands:_ `npx vp test resources/js/tests/v8`, `npx vp check --fix`, `npx vp run typecheck`
 
 ### I6b – v7
@@ -76,7 +76,7 @@ _Last updated: 2026-12-13_
 
 ### I7 – Strings, fixes, docs, gate
 
-- [ ] T-131-22 – Strings in all 24 `lang/*/gallery.php` (`set_location`, `latitude`, `longitude`, `altitude`, `remove_location`, `modify_location`, `set_location_info`) (NFR-131-06).  
+- [x] T-131-22 – Strings in all 24 `lang/*/gallery.php` (`set_location`, `remove_location`, `modify_location`, `set_location_info`; field labels reuse `gallery.photo.details.latitude|longitude|altitude`) (NFR-131-06). Done with I6a.  
   _Verification commands:_ the existing locale-completeness test (`php artisan test --filter=LangTest` or equivalent)
 - [ ] T-131-23 – `sidebar-map.ts`: null checks instead of truthy so 0° positions render.  
   _Verification commands:_ `npx vp run typecheck`
