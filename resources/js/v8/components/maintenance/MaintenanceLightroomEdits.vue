@@ -39,30 +39,24 @@ const data = ref<App.Http.Resources.Lightroom.LightroomEditsMaintenanceResource 
 const loading = ref(false);
 const toast = useAppToast();
 
+/** Toasts a failed request; one that got no response (network down) has only its own message. */
+function toastError(e: { message?: string; response?: { data?: { message?: string } } }) {
+	toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message ?? e.message, life: 3000 });
+}
+
 function load() {
 	loading.value = true;
 	MaintenanceService.lightroomEditsCheck()
-		.then((response) => {
-			data.value = response.data;
-			loading.value = false;
-		})
-		.catch((e) => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response.data.message, life: 3000 });
-			loading.value = false;
-		});
+		.then((response) => (data.value = response.data))
+		.catch(toastError)
+		.finally(() => (loading.value = false));
 }
 
 function exec(run: () => Promise<AxiosResponse>) {
 	loading.value = true;
 	run()
-		.then(() => {
-			toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
-			loading.value = false;
-		})
-		.catch((e) => {
-			toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response.data.message, life: 3000 });
-			loading.value = false;
-		})
+		.then(() => toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 }))
+		.catch(toastError)
 		.finally(load);
 }
 

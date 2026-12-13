@@ -18,6 +18,7 @@ use App\Enum\DefaultAlbumProtectionType;
 use App\Enum\FacePermissionMode;
 use App\Enum\FlowStrategy;
 use App\Enum\ImageOverlayType;
+use App\Enum\LightroomAccess;
 use App\Enum\PaginationMode;
 use App\Enum\PhotoClickAction;
 use App\Enum\PhotoThumbInfoType;
@@ -147,6 +148,8 @@ class InitConfig extends Data
 	// or if they asked to hide it (because we are nice :) ).
 	public bool $is_se_info_hidden;
 	public bool $is_se_expired;
+	// Feature 131 (Q-131-18 A): who sees Lightroom edits; v8 applies it per photo in smart albums.
+	public LightroomAccess $lightroom_visibility;
 
 	// Live Metrics settings
 	public bool $is_live_metrics_enabled;
@@ -536,5 +539,8 @@ class InitConfig extends Data
 		$this->is_white_label_enabled = $this->is_se_enabled && Features::active('white_label_enabled');
 
 		$this->is_se_expired = request()->configs()->getValueAsString('license_key') !== '' && !$this->is_se_enabled;
+
+		// An unknown stored value reads as `owner`, as in `AlbumPolicy`.
+		$this->lightroom_visibility = request()->configs()->getValueAsEnum('lightroom_visibility', LightroomAccess::class) ?? LightroomAccess::OWNER;
 	}
 }

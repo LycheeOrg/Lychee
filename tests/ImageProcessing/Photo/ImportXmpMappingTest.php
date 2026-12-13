@@ -171,7 +171,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 	 */
 	public function testAFailingRatingKeepsThePhotoAndTheLabel(): void
 	{
-		$this->mock(WriteRating::class, fn ($mock) => $mock->shouldReceive('do')->andThrow(new \RuntimeException('deadlock')));
+		$this->mock(WriteRating::class, fn ($mock) => $mock->shouldReceive('fill')->andThrow(new \RuntimeException('deadlock')));
 
 		$photo = $this->uploadSample(TestConstants::SAMPLE_FILE_XMP_LABEL, $this->album1->id);
 

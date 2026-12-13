@@ -267,6 +267,38 @@ _Last updated: 2026-12-13_
   _Verification commands:_ `vp run typecheck`, `vp check`, the photo view in the browser (Escape with each drawer open goes back to the album).
   _Notes:_ typecheck, repo-wide `vp check` and the full Vitest run green; the views' Escape handlers have no unit test, and the browser check could not run (the dev database had no photos left, 2026-12-13): to confirm by hand.
 
+### I22 – PR #5114 review (CodeRabbit review 6321817615 on 2c1929abd, 19 findings)
+
+- [x] T-131-64 – Rating write against the database and fill-only mode (F-131-03, S-131-30).
+  _Intent:_ `WriteRating::do()` / `fill()`; the average compared with the stored value read under lock and written by query, never the caller's model; `fill()` keeps an existing rating, checked under the statistics lock; `ApplyXmpMapping` uses `fill()` and drops its unlocked check.
+  _Verification commands:_ `php artisan test --filter='WriteRatingTest|ImportXmpMappingTest|PhotoRatingSyncTest|PhotoRatingConcurrencyTest'` (`WriteRatingTest` red first, 4 cases).
+- [x] T-131-65 – Maintenance: failed count and retry leave out trashed photos; retry takes the least recently tried first (F-131-12, S-131-28).
+  _Verification commands:_ `php artisan test --filter=LightroomEditsMaintenanceTest` (2 cases red first).
+- [x] T-131-66 – Backfill job: never replaces a completed check (`SaveLightroomEdit::backfill()`, insert-or-ignore then update of a failed row, `isBackfillPending()`), mapping before the row so a failed step leaves the photo for the next run (`ApplyXmpMapping::do()` returns whether every step succeeded), read errors php-exif reports only to its logger count as `unreadable` (`ReadErrorLogger`), `failed()` helper renamed `readFailure()` (F-131-12, S-131-27).
+  _Verification commands:_ `php artisan test --filter=ExtractXmpDataJobTest` (6 cases red first).
+- [x] T-131-67 – Duplicate resync that gives or takes the edit dispatches `PhotoSaved` (`SaveLightroomEdit::do()` returns whether the has-edit state changed) (F-131-18, S-131-29).
+  _Verification commands:_ `php artisan test --filter=ImportLightroomEditTest` (1 case red first).
+- [x] T-131-68 – Preset route without Accept check (F-131-11, S-131-31).
+  _Verification commands:_ `php artisan test --filter=LightroomPresetTest` (1 case red first).
+- [x] T-131-69 – `LightroomSettingsTest` moved to `tests/Unit/Config` (static arrays, `AbstractTestCase` is the Unit base).
+  _Verification commands:_ `php artisan test --filter=LightroomSettingsTest`.
+- [x] T-131-70 – Tone curve channels as a radio group: one tab stop, arrows move selection and focus (mirrored in RTL), never reach the gallery (UI-131-01).
+  _Verification commands:_ `vp test LightroomCurveChannels` (4 cases red first).
+- [x] T-131-71 – Drawer: stale replies ignored (numbered loads); mobile overlay marked for the wheel guard (`SCROLLING_DRAWER_CLASS` through `menu.ui.content`) (F-131-13, UI-131-01).
+  _Verification commands:_ `vp test LightroomEditDrawer wheelTarget` (4 cases red first).
+- [x] T-131-72 – Maintenance card: errors without response, loading cleared in `finally` (F-131-14).
+  _Verification commands:_ `vp test MaintenanceLightroomEdits` (new file, 2 cases red first).
+- [x] T-131-73 – Histogram read once the photo's image URL arrives; a missing URL is not cached (UI-131-01).
+  _Verification commands:_ `vp test photoHistogram` (1 case red first).
+- [x] T-131-74 – Smart-album Lightroom controls per photo (Q-131-18 A, F-131-07, F-131-13, S-131-32).
+  _Intent:_ `InitConfig::$lightroom_visibility` → `LycheeState.lightroom_visibility`; `lightroomLevelAllows()` mirrors `LightroomAccess::allows()`; `lightroomControls` applies it per photo in smart albums with `isAdmin`.
+  _Verification commands:_ `php artisan test --filter=LightroomRightsTest` (`testInitSendsTheVisibilityLevel` red first), `vp test lightroomEdit` (2 cases red first), `vp run typecheck`.
+- [x] T-131-75 – SE preview on the v2 loader through the album's owner (Q-131-19 C, F-131-19, S-131-33).
+  _Intent:_ `HeadAlbumResource::$owner_id` (logged-in users only); `lightroomControls` takes `photoOwnerId ?? albumOwnerId`.
+  _Verification commands:_ `php artisan test --filter=LightroomRightsTest` (`testAlbumHeadCarriesItsOwnerForLoggedInUsers` red first), `vp test lightroomEdit` (1 case red first), `php artisan typescript:transform` then `vp check --fix resources/js/lychee.d.ts`.
+- [x] T-131-76 – Narrow-screen drawers after Escape: Nuxt UI's rule kept and documented (Q-131-20 A, F-131-13). No code.
+  _Verification commands:_ —
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.
@@ -280,3 +312,4 @@ _Last updated: 2026-12-13_
 - Commit 060687cc1 picked up an edit to `ApplyXmpData` made after its tests ran (staged without rereading the file): an early return that skips the mapping unless both import settings are on, which drops the rating when only the label setting is off (`ImportXmpMappingTest::testLabelSettingOffWritesNoLabel` red, locally and in CI). Fixed 2026-12-13: the guard skips the mapping only when both settings are off (`||`). Reread every staged file and rerun its tests right before committing.
 - CI (PR #5114, JS front-end) failed `vp check` with 15 `no-explicit-any` errors in `lychee.d.ts`: the groups of `LightroomEditResource` (`array<string,mixed>`) were generated as `Record<string, any>`. Fixed with `#[LiteralTypeScriptType]` per group. Locally the lint result was hidden by reading only the last line of `vp check --fix`: read the whole output, and run a repo-wide `vp check` (no `--fix`) as CI does before pushing.
 - I12: the `d` key is registered with Nuxt `defineShortcuts` in the drawer (not `definePanelShortcuts`, which would register the zoom and sphere keys a second time). Escape never closes the Lightroom nor the details drawer in Album, Timeline, Tag and Search: it goes back (Q-131-17 A, T-131-63). Mutual exclusion (D9) is two watchers in the drawer, not covered by a Vitest.
+- I22 (2026-12-13): `public/uploads` holds 128 folders owned by `www-data` (the dev web server) that the test user cannot write to. An upload whose random path lands in one fails with `MediaFileOperationException` while the request still answers 201, so upload-based classes (`ExtractXmpDataJobTest`, `ImportLightroomEditTest`, …) fail at random with `ModelNotFoundException`. Environmental, not code; a rerun passes. Locally `resetSe()` leaves SE on (this checkout's licence), so the "without SE" cases of `LightroomRightsTest`, `LightroomEditTest`, `LightroomPresetTest` and `PhotoDetailsLightroomFlagTest` fail locally and pass in CI.

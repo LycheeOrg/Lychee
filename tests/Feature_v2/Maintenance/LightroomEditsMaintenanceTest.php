@@ -23,6 +23,8 @@ use App\Jobs\ExtractXmpDataJob;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -96,5 +98,44 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 
 		Queue::assertPushed(ExtractXmpDataJob::class, 2);
 		Queue::assertNotPushed(ExtractXmpDataJob::class, fn (ExtractXmpDataJob $job) => $job->photo_id === $this->photo3->id);
+	}
+
+	/**
+	 * A failed photo moved to the trash is out of reach of "Retry failed":
+	 * it is not counted either.
+	 */
+	public function testTheFailedCountLeavesOutTrashedPhotos(): void
+	{
+		foreach ([$this->photo1, $this->photo1b] as $photo) {
+			PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => null, 'failure' => XmpReadFailure::MISSING_FILE]);
+		}
+		DB::table('trashed_photos')->insert(['photo_id' => $this->photo1b->id, 'trashed_at' => now()]);
+
+		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::lightroomEdits');
+		$this->assertOk($response);
+		self::assertSame(1, $response->json('failed'));
+	}
+
+	/**
+	 * "Retry failed" takes the photos tried least recently first, so photos
+	 * that keep failing never hold back the others.
+	 */
+	public function testRetryTakesThePhotosTriedLeastRecentlyFirst(): void
+	{
+		Queue::fake([ExtractXmpDataJob::class]);
+		Configs::set('maintenance_processing_limit', 2);
+		$ids = [$this->photo1->id, $this->photo1b->id, $this->photo2->id];
+		sort($ids);
+		// The smallest id was tried last: ordered by id it would be retried first.
+		foreach ($ids as $i => $photo_id) {
+			$edit = PhotoLightroomEdit::query()->create(['photo_id' => $photo_id, 'settings' => null, 'failure' => XmpReadFailure::UNREADABLE]);
+			$edit->updated_at = Carbon::now()->subDays($i + 1);
+			$edit->save();
+		}
+
+		$this->assertNoContent($this->actingAs($this->admin)->postJson('Maintenance::lightroomEditsRetry'));
+
+		Queue::assertPushed(ExtractXmpDataJob::class, 2);
+		Queue::assertNotPushed(ExtractXmpDataJob::class, fn (ExtractXmpDataJob $job) => $job->photo_id === $ids[0]);
 	}
 }

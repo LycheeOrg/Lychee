@@ -16,7 +16,7 @@
  * @noinspection PhpUnhandledExceptionInspection
  */
 
-namespace Tests\Feature_v3\Settings;
+namespace Tests\Unit\Config;
 
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Middleware\ConfigIntegrity;

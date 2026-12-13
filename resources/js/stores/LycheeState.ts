@@ -140,6 +140,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		is_culling_enabled: false,
 		is_se_info_hidden: false,
 		is_se_expired: false,
+		// Feature 131 (Q-131-18 A): who sees Lightroom edits, applied per photo in smart albums.
+		lightroom_visibility: "owner" as App.Enum.LightroomAccess,
 		is_live_metrics_enabled: false,
 		is_white_label_enabled: false,
 
@@ -289,6 +291,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.is_se_preview_enabled = data.is_se_preview_enabled;
 					this.is_se_info_hidden = data.is_se_info_hidden;
 					this.is_se_expired = data.is_se_expired;
+					this.lightroom_visibility = data.lightroom_visibility;
 					this.is_live_metrics_enabled = data.is_live_metrics_enabled;
 					this.is_white_label_enabled = data.is_white_label_enabled;
 					this.number_albums_per_row_mobile = data.number_albums_per_row_mobile;

@@ -4,8 +4,14 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-/** Drawers beside the photo whose content scrolls with the wheel. */
-const SCROLLING_DRAWERS = "#lychee_lightroom_container";
+/**
+ * Marks the mobile overlay of such a drawer: below `lg` Nuxt UI's sidebar
+ * shows its content in an overlay that does not get the root's id.
+ */
+export const SCROLLING_DRAWER_CLASS = "lychee-scrolling-drawer";
+
+/** Drawers beside the photo whose content scrolls with the wheel, on wide and narrow screens. */
+const SCROLLING_DRAWERS = `#lychee_lightroom_container, .${SCROLLING_DRAWER_CLASS}`;
 
 /**
  * Whether a wheel event starts inside a drawer whose content scrolls: there

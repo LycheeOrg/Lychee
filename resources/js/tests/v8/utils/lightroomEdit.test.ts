@@ -280,7 +280,17 @@ describe("regionValue (histogram hover)", () => {
 });
 
 describe("lightroomControls (S-131-24)", () => {
-	const base = { canSeeLightroom: true, isSePreview: false, isSmartAlbum: false, photoOwnerId: 2, userId: 1, hasEdit: true };
+	const base = {
+		canSeeLightroom: true,
+		isSePreview: false,
+		isSmartAlbum: false,
+		visibility: "owner" as App.Enum.LightroomAccess,
+		isAdmin: false,
+		photoOwnerId: 2,
+		albumOwnerId: undefined,
+		userId: 1,
+		hasEdit: true,
+	};
 
 	it("shows the button only for a photo with an edit; the key works whenever the right holds", () => {
 		expect(lightroomControls(base)).toEqual({ canToggle: true, showButton: true, preview: false });
@@ -291,24 +301,72 @@ describe("lightroomControls (S-131-24)", () => {
 		expect(lightroomControls({ ...base, canSeeLightroom: false })).toEqual({ canToggle: false, showButton: false, preview: false });
 	});
 
-	it("needs the photo owner in a smart album", () => {
+	it("needs the photo owner in a smart album at level owner", () => {
 		expect(lightroomControls({ ...base, isSmartAlbum: true })).toEqual({ canToggle: false, showButton: false, preview: false });
 		expect(lightroomControls({ ...base, isSmartAlbum: true, userId: 2 })).toEqual({ canToggle: true, showButton: true, preview: false });
+	});
+
+	describe("per photo in a smart album, as the server decides (Q-131-18 A)", () => {
+		const smart = { ...base, isSmartAlbum: true };
+
+		it("lets admins see every photo's edit", () => {
+			expect(lightroomControls({ ...smart, isAdmin: true }).canToggle).toBe(true);
+			expect(lightroomControls({ ...smart, visibility: "admin", isAdmin: true }).canToggle).toBe(true);
+			expect(lightroomControls({ ...smart, visibility: "admin", userId: 2 }).canToggle).toBe(false);
+		});
+
+		it("lets anyone through at level guest, logged-in users at level authenticated", () => {
+			expect(lightroomControls({ ...smart, visibility: "guest", userId: null }).canToggle).toBe(true);
+			expect(lightroomControls({ ...smart, visibility: "authenticated" }).canToggle).toBe(true);
+			expect(lightroomControls({ ...smart, visibility: "authenticated", userId: null }).canToggle).toBe(false);
+		});
+
+		it("still needs the album right", () => {
+			expect(lightroomControls({ ...smart, visibility: "guest", canSeeLightroom: false }).canToggle).toBe(false);
+		});
 	});
 });
 
 describe("lightroomControls in the SE preview (FR-131-19, Q-131-15 A)", () => {
-	const preview = { canSeeLightroom: false, isSePreview: true, isSmartAlbum: false, photoOwnerId: 1, userId: 1, hasEdit: false };
+	const preview = {
+		canSeeLightroom: false,
+		isSePreview: true,
+		isSmartAlbum: false,
+		visibility: "owner" as App.Enum.LightroomAccess,
+		isAdmin: false,
+		photoOwnerId: 1,
+		albumOwnerId: undefined,
+		userId: 1,
+		hasEdit: false,
+	};
 
 	it("offers the key and the button on every photo of the logged-in user, as a preview", () => {
 		expect(lightroomControls(preview)).toEqual({ canToggle: true, showButton: true, preview: true });
 		expect(lightroomControls({ ...preview, isSmartAlbum: true })).toEqual({ canToggle: true, showButton: true, preview: true });
 	});
 
+	it("takes the album's owner when the photo's is not sent (v2 loader, regular album, Q-131-19 C)", () => {
+		expect(lightroomControls({ ...preview, photoOwnerId: undefined, albumOwnerId: 1 })).toEqual({
+			canToggle: true,
+			showButton: true,
+			preview: true,
+		});
+		expect(lightroomControls({ ...preview, photoOwnerId: undefined, albumOwnerId: 2 })).toEqual({
+			canToggle: false,
+			showButton: false,
+			preview: false,
+		});
+	});
+
 	it("offers nothing on someone else's photo or to a guest", () => {
 		expect(lightroomControls({ ...preview, photoOwnerId: 2 })).toEqual({ canToggle: false, showButton: false, preview: false });
 		expect(lightroomControls({ ...preview, userId: null })).toEqual({ canToggle: false, showButton: false, preview: false });
 		expect(lightroomControls({ ...preview, userId: null, photoOwnerId: null })).toEqual({ canToggle: false, showButton: false, preview: false });
+		expect(lightroomControls({ ...preview, userId: null, photoOwnerId: undefined, albumOwnerId: null })).toEqual({
+			canToggle: false,
+			showButton: false,
+			preview: false,
+		});
 	});
 
 	it("offers nothing without the SE preview", () => {

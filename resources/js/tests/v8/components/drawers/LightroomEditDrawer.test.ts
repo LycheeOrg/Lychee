@@ -15,6 +15,7 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import LightroomService from "@/services/lightroom-service";
+import { SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
 
 vi.mock("@nuxt/ui/composables/defineShortcuts", () => ({ defineShortcuts: vi.fn() }));
 
@@ -86,7 +87,11 @@ vi.mock("@/v8/composables/photo/lightroom", () => ({
 
 const USidebar = defineComponent({
 	name: "USidebar",
-	props: { title: { type: String, default: undefined }, open: { type: Boolean, default: false } },
+	props: {
+		title: { type: String, default: undefined },
+		open: { type: Boolean, default: false },
+		menu: { type: Object, default: undefined },
+	},
 	template: "<aside><slot /></aside>",
 });
 
@@ -133,6 +138,42 @@ describe("LightroomEditDrawer", () => {
 
 		expect(wrapper.findComponent(USidebar).props("title")).toBeUndefined();
 		expect(wrapper.find("aside").attributes("aria-label")).toBe("gallery.lightroom.title");
+	});
+
+	it("marks the mobile overlay too as a drawer the wheel scrolls (it gets no id below lg)", () => {
+		const wrapper = mountDrawer();
+
+		const menu = wrapper.findComponent(USidebar).props("menu") as { ui?: { content?: string } } | undefined;
+		expect(menu?.ui?.content).toContain(SCROLLING_DRAWER_CLASS);
+	});
+
+	it("ignores the reply to a photo the user has left: neither its error nor its end of loading", async () => {
+		const pending: { reject: (e: unknown) => void }[] = [];
+		vi.mocked(LightroomService.get).mockImplementationOnce(() => new Promise((_, reject) => pending.push({ reject })));
+		const wrapper = await mountOpenDrawer();
+
+		vi.mocked(LightroomService.get).mockImplementationOnce(() => new Promise(() => {}));
+		usePhotoStore().photo = { id: "next" } as unknown as App.Http.Resources.Models.PhotoResource;
+		await flushPromises();
+		pending[0].reject(new Error("gone"));
+		await flushPromises();
+
+		expect(wrapper.text()).not.toContain("gallery.lightroom.error");
+		expect(wrapper.text()).toContain("gallery.lightroom.loading");
+	});
+
+	it("ignores an error of a photo the user has left once the new one has loaded", async () => {
+		const pending: { reject: (e: unknown) => void }[] = [];
+		vi.mocked(LightroomService.get).mockImplementationOnce(() => new Promise((_, reject) => pending.push({ reject })));
+		const wrapper = await mountOpenDrawer();
+
+		usePhotoStore().photo = { id: "next" } as unknown as App.Http.Resources.Models.PhotoResource;
+		await flushPromises();
+		pending[0].reject(new Error("gone"));
+		await flushPromises();
+
+		expect(wrapper.text()).not.toContain("gallery.lightroom.error");
+		expect(wrapper.text()).toContain("gallery.lightroom.process 15.4");
 	});
 
 	it("draws each cluster of rows as its own list, without gap between its rows", async () => {

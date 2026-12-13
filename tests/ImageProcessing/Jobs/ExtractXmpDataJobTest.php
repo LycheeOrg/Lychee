@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Jobs;
 
+use App\Actions\Photo\WriteRating;
 use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
 use App\Enum\XmpReadFailure;
@@ -27,6 +28,8 @@ use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use App\Models\PhotoRating;
+use Illuminate\Queue\CallQueuedHandler;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Constants\TestConstants;
@@ -79,6 +82,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertSame(CullStatus::UNFLAGGED->value, $this->cull($photo, $this->album1->id));
 
+		PhotoLightroomEdit::query()->whereKey($photo->id)->delete();
 		Configs::set('xmp_backfill_rating', true);
 		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertSame(CullStatus::REJECTED->value, $this->cull($photo, $this->album1->id));
@@ -150,6 +154,101 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		ExtractXmpDataJob::dispatchSync($photo->id);
 
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
+	}
+
+	/**
+	 * php-exif reports a file that fails to read as "no XMP": the job tells
+	 * them apart, so the photo stays retryable.
+	 */
+	public function testAFileThatFailsToReadIsAFailureNotAPhotoWithoutXmp(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		$path = $photo->size_variants->getOriginal()->getFile()->toLocalFile()->getRealPath();
+		$content = file_get_contents($path);
+		// A PNG cut short: reading its XMP chunk runs past the end of the file.
+		file_put_contents($path, "\x89PNG\r\n\x1a\n\x00\x00\xFF\xFFiTXtXML:com.adobe.xmp");
+
+		try {
+			ExtractXmpDataJob::dispatchSync($photo->id);
+		} finally {
+			file_put_contents($path, $content);
+		}
+
+		$edit = PhotoLightroomEdit::query()->find($photo->id);
+		self::assertSame(XmpReadFailure::UNREADABLE, $edit?->failure);
+		self::assertNull($this->label($photo, $this->album1->id));
+	}
+
+	/**
+	 * A check completed after the job was queued (an import or a duplicate
+	 * resync, which may read a sidecar) is never replaced by the backfill.
+	 */
+	public function testACompletedCheckIsNeverReplaced(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => ['Exposure2012' => '+1.50']]);
+		Event::fake([PhotoSaved::class]);
+
+		ExtractXmpDataJob::dispatchSync($photo->id);
+
+		$edit = PhotoLightroomEdit::query()->find($photo->id);
+		self::assertSame('+1.50', $edit?->settings['Exposure2012']);
+		self::assertNull($edit->failure);
+		self::assertNull($this->label($photo, $this->album1->id), 'the resync applied the mapping already');
+		Event::assertNotDispatched(PhotoSaved::class);
+	}
+
+	public function testACompletedCheckIsNeverTurnedIntoAFailure(): void
+	{
+		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1->id, 'settings' => null]);
+
+		// Factory photos have size variants without files.
+		ExtractXmpDataJob::dispatchSync($this->photo1->id);
+
+		self::assertNull(PhotoLightroomEdit::query()->find($this->photo1->id)?->failure);
+	}
+
+	/**
+	 * A step of the mapping that fails leaves the photo unchecked, so the
+	 * next run applies it; the steps that succeeded stay.
+	 */
+	public function testAFailedMappingLeavesThePhotoForTheNextRun(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		Configs::set('xmp_backfill_rating', true);
+		$this->mock(WriteRating::class, fn ($mock) => $mock->shouldReceive('fill')->andThrow(new \RuntimeException('deadlock')));
+
+		ExtractXmpDataJob::dispatchSync($photo->id);
+
+		self::assertNull(PhotoLightroomEdit::query()->find($photo->id));
+		self::assertSame('red', $this->label($photo, $this->album1->id));
+	}
+
+	/**
+	 * Each try stamps a failed row, so "Retry failed" moves on to the others.
+	 */
+	public function testARepeatedFailureStampsTheRow(): void
+	{
+		$edit = PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1->id, 'settings' => null, 'failure' => XmpReadFailure::MISSING_FILE]);
+		$edit->updated_at = Carbon::now()->subDays(2);
+		$edit->save();
+
+		ExtractXmpDataJob::dispatchSync($this->photo1->id);
+
+		$edit = PhotoLightroomEdit::query()->find($this->photo1->id);
+		self::assertSame(XmpReadFailure::MISSING_FILE, $edit?->failure);
+		self::assertTrue($edit->updated_at->isAfter(Carbon::now()->subDay()));
+	}
+
+	/**
+	 * Laravel calls `failed($exception)` on a job that finally fails, when the
+	 * job has such a method: none of the job's own helpers may take that name.
+	 */
+	public function testAJobThatFinallyFailsIsReportedWithoutASecondError(): void
+	{
+		resolve(CallQueuedHandler::class)->failed(['command' => serialize(new ExtractXmpDataJob($this->photo1->id))], new \RuntimeException('database gone'), 'uuid');
+
+		self::assertFalse(method_exists(ExtractXmpDataJob::class, 'failed'));
 	}
 
 	/**

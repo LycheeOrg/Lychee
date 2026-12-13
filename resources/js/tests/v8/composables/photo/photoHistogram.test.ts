@@ -57,6 +57,21 @@ describe("usePhotoHistogram", () => {
 		expect(histogram.value).not.toBeNull();
 	});
 
+	it("reads the image once the photo's details bring its URL, the photo unchanged", async () => {
+		usePhotoStore().photo = photo("a", null, null);
+		const histogram = usePhotoHistogram(ref(true));
+		await flushPromises();
+		expect(readPixels).not.toHaveBeenCalled();
+		expect(histogram.value).toBeNull();
+
+		// The v3 details tier fills the size variants of the same photo in place.
+		(usePhotoStore().photo!.size_variants as { medium: { url: string } | null }).medium = { url: "/m.jpg" };
+		await flushPromises();
+
+		expect(readPixels).toHaveBeenCalledWith("/m.jpg", 512);
+		expect(histogram.value?.red[200]).toBe(1);
+	});
+
 	it("has none for a video or an unreadable image", async () => {
 		usePhotoStore().photo = photo("v", "/v.jpg", null, true);
 		const histogram = usePhotoHistogram(ref(true));

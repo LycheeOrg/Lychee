@@ -17,6 +17,7 @@ use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the XMP data (Lightroom edit, colour label, optionally rating) of
@@ -24,6 +25,7 @@ use Illuminate\Routing\Controller;
  *
  * A photo is "checked" once it has a `photo_lightroom_edits` row (D2); a row
  * with a `failure` could not be read and is retried on request (Q-131-11 A).
+ * Photos in the trash are left out, as everywhere else.
  */
 class LightroomEdits extends Controller
 {
@@ -34,7 +36,7 @@ class LightroomEdits extends Controller
 	{
 		return new LightroomEditsMaintenanceResource(
 			unchecked: Photo::query()->whereDoesntHave('lightroom_edit')->count(),
-			failed: PhotoLightroomEdit::query()->whereNotNull('failure')->count(),
+			failed: self::failed()->count(),
 		);
 	}
 
@@ -43,24 +45,40 @@ class LightroomEdits extends Controller
 	 */
 	public function do(MaintenanceRequest $request): void
 	{
-		$this->dispatch(Photo::query()->whereDoesntHave('lightroom_edit')->orderBy('id'), $request);
+		self::dispatch(Photo::query()->whereDoesntHave('lightroom_edit')->orderBy('id')->limit(self::limit($request))->pluck('id'));
 	}
 
 	/**
-	 * Reads again up to `maintenance_processing_limit` photos whose file could not be read.
+	 * Reads again up to `maintenance_processing_limit` photos whose file could
+	 * not be read, those tried least recently first: each try stamps the row,
+	 * so photos that keep failing never hold back the others.
 	 */
 	public function retry(MaintenanceRequest $request): void
 	{
-		$this->dispatch(Photo::query()->whereRelation('lightroom_edit', 'failure', '!=', null)->orderBy('id'), $request);
+		self::dispatch(self::failed()->orderBy('updated_at')->orderBy('photo_id')->limit(self::limit($request))->pluck('photo_id'));
 	}
 
 	/**
-	 * @param Builder<Photo> $photos
+	 * The rows of photos out of the trash whose file could not be read.
+	 *
+	 * @return Builder<PhotoLightroomEdit>
 	 */
-	private function dispatch(Builder $photos, MaintenanceRequest $request): void
+	private static function failed(): Builder
 	{
-		$limit = $request->configs()->getValueAsInt('maintenance_processing_limit');
-		foreach ($photos->limit($limit)->pluck('id') as $photo_id) {
+		return PhotoLightroomEdit::query()->whereNotNull('failure')->whereHas('photo');
+	}
+
+	private static function limit(MaintenanceRequest $request): int
+	{
+		return $request->configs()->getValueAsInt('maintenance_processing_limit');
+	}
+
+	/**
+	 * @param Collection<int,string> $photo_ids
+	 */
+	private static function dispatch(Collection $photo_ids): void
+	{
+		foreach ($photo_ids as $photo_id) {
 			ExtractXmpDataJob::dispatch($photo_id);
 		}
 	}

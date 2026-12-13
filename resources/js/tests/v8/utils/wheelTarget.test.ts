@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
+import { isInScrollingDrawer, SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
 
 /** Feature 131 (owner 2026-12-13): scrolling the Lightroom drawer never changes photo. */
 describe("isInScrollingDrawer", () => {
@@ -17,6 +17,12 @@ describe("isInScrollingDrawer", () => {
 		document.body.innerHTML = '<div id="lychee_lightroom_container"><section><dl><dt id="deep">Exposure</dt></dl></section></div>';
 
 		expect(isInScrollingDrawer(document.getElementById("lychee_lightroom_container"))).toBe(true);
+		expect(isInScrollingDrawer(document.getElementById("deep"))).toBe(true);
+	});
+
+	it("is true inside the drawer's mobile overlay, which carries the class but not the id", () => {
+		document.body.innerHTML = `<div role="dialog" class="${SCROLLING_DRAWER_CLASS}"><dl><dt id="deep">Exposure</dt></dl></div>`;
+
 		expect(isInScrollingDrawer(document.getElementById("deep"))).toBe(true);
 	});
 

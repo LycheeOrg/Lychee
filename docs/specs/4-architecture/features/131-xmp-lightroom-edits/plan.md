@@ -133,6 +133,11 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
     - _Steps:_ failing `LightroomEditsMaintenanceTest` and `ExtractXmpDataJobTest` cases first; `failure` added to migration `000001` (owner: merged, not a migration of its own; dev and test DBs synced by scratch script); enum, model, `SaveLightroomEdit`, job, controller, route, resource; v8 card, service, strings.
     - _Commands:_ `php artisan test --filter='LightroomEditsMaintenanceTest|ExtractXmpDataJobTest|ImportLightroomEditTest|LangTest'`, `make phpstan`, `vp run typecheck`.
 
+22. **I22 – PR #5114 review (CodeRabbit review 6321817615 on 2c1929abd)** (I17 … I21 are in tasks.md)
+    - _Goal:_ 16 of the 19 findings fixed (T-131-64 … 73): rating write against the database and fill-only under lock; backfill fills only, maps before the row, detects reads php-exif reports to its logger, rotates retries, leaves out trashed photos, no `failed()` helper; resync announces a gained or lost edit; preset route without Accept check; settings test in Unit; channel radio group keyboard; stale drawer replies ignored; mobile overlay marked for the wheel guard; maintenance card errors without response; histogram after the details arrive. The other 3 were decided by the owner (T-131-74 … 76): Q-131-18 A (v8 applies the visibility level per photo in smart albums, the level in `InitConfig`), Q-131-19 C (the album's owner when v2 sends no photo owner; `HeadAlbumResource::$owner_id`), Q-131-20 A (narrow screens keep Nuxt UI's closed start, documented).
+    - _Steps:_ every fix test first (red cases listed per task), then code; spec FR-131-03, 11 … 14, 18, UI-131-01, S-131-27 … 31.
+    - _Commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp check --fix <changed files>`, repo-wide `vp check`, `vp run typecheck`, full `vp test`, `php artisan test --filter='WriteRatingTest|ImportXmpMappingTest|ExtractXmpDataJobTest|ImportLightroomEditTest|LightroomEditsMaintenanceTest|LightroomPresetTest|LightroomSettingsTest|PhotoRating…|Rating…|LightroomEditTest|LightroomRightsTest|PhotoDetailsLightroomFlagTest'`.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -150,6 +155,13 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
 | S-131-23 | I2, I3 / T-131-05 … 09 | purple |
 | S-131-24 | I12 / T-131-32, 34 | Vitest |
 | S-131-25 | I10 / T-131-26 … 28 | `PhotoDetailsLightroomFlagTest` |
+| S-131-27 | I22 / T-131-66 | `ExtractXmpDataJobTest` |
+| S-131-28 | I22 / T-131-65 | `LightroomEditsMaintenanceTest` |
+| S-131-29 | I22 / T-131-67 | `ImportLightroomEditTest` |
+| S-131-30 | I22 / T-131-64 | `WriteRatingTest` |
+| S-131-31 | I22 / T-131-68 | `LightroomPresetTest` |
+| S-131-32 | I22 / T-131-74 | `LightroomRightsTest`, `lightroomEdit.test.ts` |
+| S-131-33 | I22 / T-131-75 | `LightroomRightsTest`, `lightroomEdit.test.ts` |
 
 ## Analysis Gate
 
@@ -187,3 +199,5 @@ Findings: none blocking.
 - 2026-12-13: owner: merge the `failure` column into migration `000001`. `2026_12_13_000004` removed; dev MySQL and SQLite test DB keep the column, their `migrations` row for 000004 deleted by scratch script (`migrate:status`: nothing pending).
 - 2026-12-13: owner: the Lightroom requests work with ids, no photo or album load. Photo never loaded (policy takes the photo id, reads `owner_id` only at level `owner` in an album without owner; preset reads the title column); album loaded lean for non-admins only, for `CAN_ACCESS` (as `GetPhotoAssetRequest`). Unknown photo id: 403 (not in the album) instead of 404.
 - 2026-12-13: owner: no `Mod Lightroom` category, the settings go in `Image Processing`. Migration `2026_12_13_000002_create_lightroom_category` removed, `000003` files the six settings under `Image Processing` (orders 47–52); `Mod Lightroom` names dropped from `lang/*/all_settings.php`. SQLite test DB synced (settings moved, category and migration rows deleted). The dev MySQL DB had meanwhile been taken back to batch 208 (Feature 129 and 131 migrations pending), not by the agent: left untouched.
+- 2026-12-13: owner: "see comments" on PR #5114 (CodeRabbit review 6321817615 on 2c1929abd, 19 inline findings). Agent read each finding against the code (php-exif 2.0 `EmbeddedXmp::read()`, Nuxt UI `Sidebar.vue`, Laravel `CallQueuedHandler::failed()`, `AcceptContentType`), probed php-exif with crafted files in the scratchpad (a truncated PNG makes it log and return no XMP), and fixed 16 test-first (I22). Three need a decision and are logged: Q-131-18 (smart-album per-photo right), Q-131-19 (owner on the v2 loader for the preview), Q-131-20 (narrow-screen drawers after Escape). Threads not answered; nothing committed.
+- 2026-12-13: owner answered Q-131-18 A, Q-131-19 C ("photo owner cannot differ from owner of the album"), Q-131-20 A. The album head had no owner id (only `owner_name`, a display name, not unique), so C needed `HeadAlbumResource::$owner_id`, sent to logged-in users only like `owner_name`. T-131-74 … 76 done test-first.

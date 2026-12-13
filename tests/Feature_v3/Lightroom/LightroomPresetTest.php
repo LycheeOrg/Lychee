@@ -70,6 +70,19 @@ class LightroomPresetTest extends BaseApiWithDataTest
 		self::assertSame('Lychee', $preset->rawData['crs:Group']['x-default'] ?? null);
 	}
 
+	/**
+	 * A client asking for the preset's own type gets it, as one asking for
+	 * anything does.
+	 */
+	public function testAClientAskingForRdfXmlGetsThePreset(): void
+	{
+		$response = $this->actingAs($this->userLocked)->getV3($this->uri(), ['Accept' => 'application/rdf+xml']);
+		$this->assertOk($response);
+		self::assertStringStartsWith('application/rdf+xml', $response->headers->get('Content-Type'));
+
+		$this->assertOk($this->actingAs($this->userLocked)->getV3($this->uri(), ['Accept' => '*/*']));
+	}
+
 	public function testGuestsAtLevelGuest(): void
 	{
 		Configs::set('lightroom_visibility', 'guest');

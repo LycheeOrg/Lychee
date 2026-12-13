@@ -98,10 +98,11 @@ Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoCh
 // Lightroom develop edit of a photo of the album, for the v8 drawer (Feature 131, FR-131-10).
 // Four segments ending in `lightroom`: no collision with the `/Photos/<literal>` routes above.
 Route::get('/Albums/{album_id}/{photo_id}/lightroom', [Gallery\LightroomController::class, 'show'])->middleware(['support:se']);
-// The same edit as a Lightroom preset file (Feature 131, FR-131-11): not JSON.
+// The same edit as a Lightroom preset file (Feature 131, FR-131-11): not JSON,
+// and no Accept check: one representation, served to wildcard and RDF/XML clients alike.
 Route::get('/Albums/{album_id}/{photo_id}/preset', [Gallery\LightroomController::class, 'preset'])
 	->withoutMiddleware(['content_type:json', 'accept_content_type:json'])
-	->middleware(['support:se', 'accept_content_type:any']);
+	->middleware(['support:se']);
 
 // Search's Struct-of-Arrays API (Feature 069), coexisting with the v2
 // `/Search` route (routes/api_v2.php), gated by `features.v8` — v7 and

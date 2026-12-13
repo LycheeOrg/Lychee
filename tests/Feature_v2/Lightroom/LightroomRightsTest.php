@@ -174,6 +174,37 @@ class LightroomRightsTest extends BaseApiWithDataTest
 		$response->assertJsonPath('resource.rights.can_export_lightroom_preset', false);
 	}
 
+	/**
+	 * Q-131-18 A: v8 applies the visibility level per photo in smart albums,
+	 * as the server does.
+	 */
+	public function testInitSendsTheVisibilityLevel(): void
+	{
+		Configs::set('lightroom_visibility', 'authenticated');
+
+		$response = $this->getJson('Gallery::Init');
+
+		$this->assertOk($response);
+		$response->assertJsonPath('lightroom_visibility', 'authenticated');
+	}
+
+	/**
+	 * Q-131-19 C: a regular album's photos are its owner's, so v8 reads the
+	 * album's owner when a photo listing does not send the photo's; sent to
+	 * logged-in users only, as `owner_name`.
+	 */
+	public function testAlbumHeadCarriesItsOwnerForLoggedInUsers(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData('Album::head', ['album_id' => $this->album4->id]);
+		$this->assertOk($response);
+		$response->assertJsonPath('resource.owner_id', $this->userLocked->id);
+
+		Auth::logout();
+		$response = $this->getJsonWithData('Album::head', ['album_id' => $this->album4->id]);
+		$this->assertOk($response);
+		$response->assertJsonPath('resource.owner_id', null);
+	}
+
 	private function check(string $ability, string $who, ?string $photo_id = null): bool
 	{
 		match ($who) {

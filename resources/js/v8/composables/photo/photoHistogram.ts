@@ -26,7 +26,9 @@ function source(photo: Photo): string | null {
  * Feature 131, UI-131-01 (Q-131-12 A): the histogram of the open photo while
  * `enabled`, read in the browser from the image shown; `null` while reading,
  * for videos and when the image cannot be read. Each photo is read once per
- * instance; a result arriving after the user moved on is dropped.
+ * instance; a result arriving after the user moved on is dropped. A photo
+ * whose image URL is not known yet (its v3 details still on their way) is
+ * read as soon as the URL arrives.
  */
 export function usePhotoHistogram(enabled: Ref<boolean>): Ref<Histogram | null> {
 	const photoStore = usePhotoStore();
@@ -34,7 +36,7 @@ export function usePhotoHistogram(enabled: Ref<boolean>): Ref<Histogram | null> 
 	const cache = new Map<string, Histogram | null>();
 
 	watch(
-		[enabled, () => photoStore.photo?.id],
+		[enabled, () => photoStore.photo?.id, () => (photoStore.photo === undefined ? null : source(photoStore.photo))],
 		() => {
 			const photo = photoStore.photo;
 			if (!enabled.value || photo === undefined) {
@@ -48,7 +50,6 @@ export function usePhotoHistogram(enabled: Ref<boolean>): Ref<Histogram | null> 
 			const url = source(photo);
 			histogram.value = null;
 			if (url === null) {
-				cache.set(id, null);
 				return;
 			}
 			readPixels(url, HISTOGRAM_SIZE).then((pixels) => {

@@ -16,6 +16,9 @@ namespace App\Enum;
  *
  * `NONE` only makes sense for the export: it stops everyone, admins
  * included (D4).
+ *
+ * v8 mirrors {@see LightroomAccess::allows()} for each photo of a smart
+ * album (`lightroomLevelAllows()` in `v8/utils/lightroomEdit.ts`, Q-131-18 A).
  */
 enum LightroomAccess: string
 {

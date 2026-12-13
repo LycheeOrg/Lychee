@@ -12,6 +12,7 @@
 			body: 'gap-0',
 		}"
 		:aria-label="$t('gallery.lightroom.title')"
+		:menu="{ ui: { content: SCROLLING_DRAWER_CLASS } }"
 	>
 		<LightroomHistogram v-if="histogram !== null" v-model:region="hoveredRegion" class="mb-3" :histogram="histogram" :caption="regionCaption" />
 		<p v-if="isPreview" data-part="preview-banner" class="mb-3 rounded-md bg-elevated px-3 py-2 text-xs text-toned">
@@ -110,6 +111,7 @@ import { useLightroomControls } from "@/v8/composables/photo/lightroom";
 import { lightroomGroups, regionValue } from "@/v8/utils/lightroomEdit";
 import { previewEdit } from "@/v8/utils/lightroomPreview";
 import { useLtRorRtL } from "@/utils/Helpers";
+import { SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
 
 const { isLTR } = useLtRorRtL();
 const albumStore = useAlbumStore();
@@ -153,7 +155,16 @@ const response = ref<App.Http.Resources.Lightroom.LightroomEditResponse | undefi
 const loading = ref(false);
 const failed = ref(false);
 
+// Each load is numbered: a reply to an older one (the user moved to another
+// photo or album, or closed the drawer) changes nothing, error and loading
+// state included.
+let latestLoad = 0;
+
 function load() {
+	const thisLoad = ++latestLoad;
+	const isLatest = () => thisLoad === latestLoad;
+	loading.value = false;
+	failed.value = false;
 	const albumId = albumStore.albumId;
 	const photoId = photoStore.photo?.id;
 	if (!open.value || albumId === undefined || photoId === undefined) {
@@ -161,22 +172,15 @@ function load() {
 	}
 	// SE preview (FR-131-19): an edit generated for this photo, never the server's.
 	if (controls.value.preview) {
-		failed.value = false;
 		response.value = { edit: previewEdit(photoId), can_export_preset: false };
 		return;
 	}
 
 	loading.value = true;
-	failed.value = false;
 	LightroomService.get(albumId, photoId)
-		.then((r) => {
-			// The user may have moved on to another photo meanwhile.
-			if (photoStore.photo?.id === photoId) {
-				response.value = r.data;
-			}
-		})
-		.catch(() => (failed.value = true))
-		.finally(() => (loading.value = false));
+		.then((r) => isLatest() && (response.value = r.data))
+		.catch(() => isLatest() && (failed.value = true))
+		.finally(() => isLatest() && (loading.value = false));
 }
 
 watch([open, () => photoStore.photo?.id, () => albumStore.albumId], () => {

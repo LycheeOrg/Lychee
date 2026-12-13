@@ -807,6 +807,7 @@ declare namespace App {
 					is_se_preview_enabled: boolean;
 					is_se_info_hidden: boolean;
 					is_se_expired: boolean;
+					lightroom_visibility: App.Enum.LightroomAccess;
 					is_live_metrics_enabled: boolean;
 					is_white_label_enabled: boolean;
 					is_basic_auth_enabled: boolean;
@@ -1357,6 +1358,7 @@ declare namespace App {
 					title: string;
 					slug: string | null;
 					owner_name: string | null;
+					owner_id: number | null;
 					description: string | null;
 					copyright: string | null;
 					track_url: string | null;

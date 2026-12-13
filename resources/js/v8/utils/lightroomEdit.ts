@@ -389,26 +389,54 @@ export type LightroomControlsInput = {
 	canSeeLightroom: boolean;
 	/** `is_se_preview_enabled`: not SE, the SE preview on (FR-131-19). */
 	isSePreview: boolean;
-	/** The open album is a smart album (no owner): the photo owner is checked (Q-131-05 A). */
+	/** The open album is a smart album (no owner): the level is applied per photo (Q-131-05 A, Q-131-18 A). */
 	isSmartAlbum: boolean;
+	/** `lightroom_visibility`, from the init config (Q-131-18 A). */
+	visibility: App.Enum.LightroomAccess;
+	/** The user may administrate. */
+	isAdmin: boolean;
+	/** `photo.owner_id`: sent for every photo by the v3 tiers, for smart albums only by v2. */
 	photoOwnerId: number | null | undefined;
+	/** The open album's owner, whose photos a regular album holds (Q-131-19 C); `undefined` outside regular albums. */
+	albumOwnerId: number | null | undefined;
 	userId: number | null | undefined;
 	/** `photo.has_lightroom_edit`, from the details tier */
 	hasEdit: boolean;
 };
 
 /**
+ * `App\Enum\LightroomAccess::allows()` (FR-131-07): whether a user passes
+ * a level. Admins pass every level but `none`.
+ */
+export function lightroomLevelAllows(level: App.Enum.LightroomAccess, isLoggedIn: boolean, isOwner: boolean, isAdmin: boolean): boolean {
+	const rules: Record<App.Enum.LightroomAccess, boolean> = {
+		guest: true,
+		authenticated: isLoggedIn,
+		owner: isOwner || isAdmin,
+		admin: isAdmin,
+		none: false,
+	};
+	return rules[level];
+}
+
+/**
  * Whether `d` may toggle the drawer, and whether the dock shows its button
  * (Q-131-09 A + B): the key whenever the user may see edits, the button
- * only on photos that have one. In the SE preview (FR-131-19, Q-131-15 A)
- * both on every photo of the logged-in user, the drawer then a `preview`.
+ * only on photos that have one. A smart album has no owner: there the
+ * visibility level is applied to each photo, as the server does (Q-131-18 A).
+ * In the SE preview (FR-131-19, Q-131-15 A) both on every photo of the
+ * logged-in user, the drawer then a `preview`; without the photo's owner
+ * (v2 listing of a regular album) the album's is used (Q-131-19 C).
  */
 export function lightroomControls(input: LightroomControlsInput): { canToggle: boolean; showButton: boolean; preview: boolean } {
-	const isOwner = input.userId !== null && input.userId !== undefined && input.photoOwnerId === input.userId;
+	const isLoggedIn = input.userId !== null && input.userId !== undefined;
+	const ownerId = input.photoOwnerId ?? input.albumOwnerId;
+	const isOwner = isLoggedIn && ownerId === input.userId;
 	if (input.isSePreview) {
 		return { canToggle: isOwner, showButton: isOwner, preview: isOwner };
 	}
 
-	const canToggle = input.canSeeLightroom && (!input.isSmartAlbum || isOwner);
+	const photoAllowed = !input.isSmartAlbum || lightroomLevelAllows(input.visibility, isLoggedIn, isOwner, input.isAdmin);
+	const canToggle = input.canSeeLightroom && photoAllowed;
 	return { canToggle, showButton: canToggle && input.hasEdit, preview: false };
 }

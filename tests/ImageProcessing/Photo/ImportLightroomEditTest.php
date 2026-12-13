@@ -22,12 +22,14 @@ use App\Actions\Photo\Create;
 use App\Actions\Photo\XmpData\SaveLightroomEdit;
 use App\DTO\ImportMode;
 use App\Enum\UserUploadTrustLevel;
+use App\Events\PhotoSaved;
 use App\Exceptions\PhotoSkippedException;
 use App\Image\Files\NativeLocalFile;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
@@ -100,6 +102,47 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 		}
 
 		self::assertSame('-0.61', PhotoLightroomEdit::query()->find($photo->id)?->settings['Exposure2012']);
+	}
+
+	/**
+	 * A resync that gives a photo its first edit refreshes the cached photo
+	 * tiers (`has_lightroom_edits`, FR-131-18), even when it stops before the
+	 * album link because the duplicate is skipped.
+	 */
+	public function testResyncThatAddsAnEditRefreshesTheCachedTiers(): void
+	{
+		$this->actingAs($this->userMayUpload1);
+		$photo = $this->create(new ImportMode())->add($this->copyOf(TestConstants::SAMPLE_FILE_XMP_LABEL), $this->album1);
+		PhotoLightroomEdit::query()->whereKey($photo->id)->update(['settings' => null]);
+		Event::fake([PhotoSaved::class]);
+
+		$this->catchFailureSilence = [PhotoSkippedException::class];
+		try {
+			$this->create(new ImportMode(skip_duplicates: true, resync_metadata: true))->add($this->copyOf(TestConstants::SAMPLE_FILE_XMP_LABEL), $this->album1);
+		} catch (PhotoSkippedException) {
+			// expected
+		}
+
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
+	}
+
+	/**
+	 * A resync that leaves the photo with an edit as before announces nothing.
+	 */
+	public function testResyncKeepingTheEditAnnouncesNothing(): void
+	{
+		$this->actingAs($this->userMayUpload1);
+		$this->create(new ImportMode())->add($this->copyOf(TestConstants::SAMPLE_FILE_XMP_LABEL), $this->album1);
+		Event::fake([PhotoSaved::class]);
+
+		$this->catchFailureSilence = [PhotoSkippedException::class];
+		try {
+			$this->create(new ImportMode(skip_duplicates: true, resync_metadata: true))->add($this->copyOf(TestConstants::SAMPLE_FILE_XMP_LABEL), $this->album1);
+		} catch (PhotoSkippedException) {
+			// expected
+		}
+
+		Event::assertNotDispatched(PhotoSaved::class);
 	}
 
 	/**

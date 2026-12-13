@@ -23,6 +23,9 @@ Open questions for [Feature 131](spec.md). Log every high- and medium-impact que
 | ~~Q-131-15~~ | 131 | Medium | Who gets the Lightroom SE preview and how it opens: logged-in users on the photos they own, `d` and the dock button on each of them (A); same audience, `d` only (B); admins only, `d` and the dock button (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-16~~ | 131 | Medium | What the preview drawer shows: a random edit seeded by the photo id, a preview banner, the photo's real histogram, the Preset button disabled (A); A with a random histogram too (B); A with a new random edit at every opening (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-17~~ | 131 | Medium | Escape in the photo view with the Lightroom or details drawer open: never closes a drawer, goes back to the album, in Album, Timeline, Tag and Search (A); skips the drawers only when `enable_photo_details_always_open` is on, in all four views and for both drawers (B); only the Lightroom drawer stays open, details unchanged (C) | Resolved (A; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-18~~ | 131 | Medium | Lightroom in smart albums, per photo (PR #5114 review): v8 evaluates the visibility ladder per photo, the level sent to v8 (A); the details tier sends `can_see_lightroom[]` per photo (B); owners and admins only, guest / authenticated levels still own photos only in smart albums (C) | Resolved (A; owner 2026-12-13, spec FR-131-07, FR-131-13, DO-131-08) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-19~~ | 131 | Medium | SE preview on the v2 photo loader (struct-of-arrays off, or a tag / person filter): v2 `PhotoResource` sends `owner_id` for every photo, as the v3 ratios tier already does (A); preview only in smart albums on that loader, documented (B); album ownership on that loader (C) | Resolved (C: a regular album's photos are its owner's; the album head sends `owner_id` to logged-in users; owner 2026-12-13, spec FR-131-19, DO-131-08) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-20~~ | 131 | Medium | Narrow screens (< lg): the drawers close when the next photo opens after Escape (Nuxt's mobile sidebar starts closed): keep it, documented as the narrow-screen rule (A); keep the flag and reopen the overlay on the next photo (B); keep the flag, open nothing until the screen is wide (C) | Resolved (A; owner 2026-12-13, spec FR-131-13) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -354,3 +357,65 @@ Q-131-15 and Q-131-16: owner selected A for both on 2026-12-13. Normative outcom
 - Cons: the two drawers behave differently; Timeline, Tag and Search keep ignoring the setting.
 
 Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13, UI-131-01.
+
+### ~~Q-131-18~~ — Lightroom in smart albums, per photo
+
+**Context.** CodeRabbit on PR #5114 (`resources/js/v8/utils/lightroomEdit.ts`, `lightroomControls`). In a smart album v8 lets `d` and the dock button through only when the viewer owns the photo. The server is wider: at `lightroom_visibility = guest` or `authenticated` anyone who can see the album sees every edit, and admins see every edit at every level (FR-131-07); v8 hides them. v8 only has the album-level `rights.can_see_lightroom`, which in a smart album at level `owner` is true for any logged-in user (the per-photo check is left to the request), so dropping the owner check alone would show the button on other users' photos and get 403.
+
+**Option A (recommended): v8 evaluates the ladder per photo, the level sent to v8.**
+- Idea: `InitConfig` gains `lightroom_visibility`; in a smart album `lightroomControls` lets through `rights.can_see_lightroom && allows(level, logged in, photo.owner_id === user, may_administrate)`, mirroring `LightroomAccess::allows()`. Regular albums unchanged.
+- Spec impact: FR-131-07 (v8 per-photo rule), FR-131-13, FR-131-18 untouched.
+- Pros: exact on both photo loaders (v2 sends `owner_id` for smart albums); no change to the cached tiers; small.
+- Cons: the ladder exists twice (PHP and TS), kept in step by tests on both sides; the level is visible to every client (not sensitive).
+
+**Option B: the details tier sends `can_see_lightroom[]` per photo.**
+- Idea: `QueryPhotoDetails` computes the ladder per row from `owner_id` it already selects (as `metrics_access = owner` does), no extra query; v8 uses it in smart albums.
+- Pros: one source of truth, server side.
+- Cons: v3 loader only (v2 keeps the owner check); the cached tier must also flush when `lightroom_visibility` changes; a new field in a hot-path resource.
+
+**Option C: owners and admins only.**
+- Idea: v8 adds `may_administrate` to the smart-album rule; guest / authenticated levels still show only the viewer's own photos in smart albums, documented.
+- Pros: a one-line change.
+- Cons: still narrower than the server at guest / authenticated levels.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-13, DO-131-08 (`InitConfig::$lightroom_visibility`, `lightroomLevelAllows()`).
+
+### ~~Q-131-19~~ — SE preview on the v2 photo loader
+
+**Context.** CodeRabbit on PR #5114 (`resources/js/v8/composables/photo/lightroom.ts`). The SE preview (FR-131-19, Q-131-15 A) needs `photo.owner_id`. v8 loads photos through the v3 tiers (which send `owner_ids[]` for every photo) unless struct-of-arrays is off or a tag / person filter is active; then the v2 `PhotoResource` sends `owner_id` for smart albums only, so in a regular album the owner never gets the preview. Album ownership is not the same as photo ownership.
+
+**Option A (recommended): v2 `PhotoResource` sends `owner_id` for every photo.**
+- Idea: drop the smart-album condition in `PhotoResource::__construct()`; v8's `canEditCurrentPhoto` reads it only in smart albums, so nothing else changes.
+- Spec impact: FR-131-19; N4 noted (a general v2 field, no Lightroom data in v2).
+- Pros: the preview works on both loaders; no new exposure (the v3 tiers already send every photo's owner id to the same viewers).
+- Cons: touches a shared v2 resource; v2 responses grow by one integer per photo.
+
+**Option B: preview only in smart albums on the v2 loader, documented.**
+- Pros: no change.
+- Cons: the preview silently disappears with struct-of-arrays off or a filter on.
+
+**Option C: album ownership on the v2 loader.**
+- Pros: no backend change.
+- Cons: wrong for photos owned by someone else in the album; CodeRabbit advises against it.
+
+Owner selected C on 2026-12-13: a photo's owner cannot differ from its album's owner. The album head carried no owner id (only `owner_name`, a display name), so `HeadAlbumResource` gains `owner_id`, sent to logged-in users only, as `owner_name`. v8 takes the photo's `owner_id` when sent, the album's otherwise. Normative outcome: spec FR-131-19, DO-131-08.
+
+### ~~Q-131-20~~ — Narrow screens: drawers after Escape
+
+**Context.** CodeRabbit on PR #5114 (Timeline, FR-131-13, Q-131-17 A). Below `lg`, Nuxt UI's `USidebar` shows its content in an overlay and, when it mounts, sets its bound `open` to `false` (it keeps the desktop state aside for when the screen widens). Going back with Escape unmounts the photo view; the next photo mounts new sidebars, which clear `are_details_open` and `is_lightroom_open`. So on a phone the drawers start closed on every photo opened from the album; moving to the next photo inside the photo view keeps them. Before Q-131-17 Escape cleared the flags anyway, so phones behave as they did.
+
+**Option A (recommended): keep it, documented as the narrow-screen rule.**
+- Idea: FR-131-13 says the drawers stay as left on wide screens; on narrow screens a photo opened from the album starts with them closed, as the overlay would cover it.
+- Pros: no code; an overlay never pops over a photo the user just opened on a phone.
+- Cons: two rules depending on the screen width.
+
+**Option B: keep the flag and reopen the overlay on the next photo.**
+- Idea: the drawer binding restores the flag the sidebar clears at mount, so the overlay opens again.
+- Pros: one rule everywhere.
+- Cons: on a phone the overlay covers each photo as soon as it opens; works against Nuxt UI's own behaviour.
+
+**Option C: keep the flag, open nothing until the screen is wide.**
+- Pros: the desktop state survives a narrow window.
+- Cons: the flag says open while nothing shows, so the first `i` or `d` press closes an invisible drawer and seems to do nothing.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13.

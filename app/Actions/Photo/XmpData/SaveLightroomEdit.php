@@ -21,9 +21,10 @@ use function Safe\json_encode;
  * 131, FR-131-02, DO-131-01).
  *
  * The photo always gets a row, its settings `null` when the file has no
- * develop edit (D2), so the backfill knows it was checked. A later read
- * replaces the row: the file is the source of truth (D6). A backfill that
- * could not read the file records why (`failure`, Q-131-11 A); a later
+ * develop edit (D2), so the backfill knows it was checked. An import or a
+ * resync replaces the row: the file is the source of truth (D6). The
+ * backfill only fills ({@see SaveLightroomEdit::backfill()}): a photo it
+ * could not read records why (`failure`, Q-131-11 A), and a later
  * successful read clears it.
  */
 class SaveLightroomEdit
@@ -34,13 +35,53 @@ class SaveLightroomEdit
 	/**
 	 * @param array<string,mixed>|null $settings `PHPExif\LightroomEdit::$rawSettings`
 	 * @param XmpReadFailure|null      $failure  why the file could not be read, `null` when it could
+	 *
+	 * @return bool whether the photo gained or lost its edit (`has_lightroom_edits`, FR-131-18)
 	 */
-	public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): void
+	public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
 	{
-		PhotoLightroomEdit::query()->updateOrCreate(
-			['photo_id' => $photo->id],
-			['settings' => self::withinBounds($settings), 'failure' => $failure],
-		);
+		$edit = PhotoLightroomEdit::query()->firstOrNew(['photo_id' => $photo->id]);
+		$had_edit = $edit->settings !== null;
+		$edit->fill(['settings' => self::withinBounds($settings), 'failure' => $failure])->save();
+
+		return $had_edit !== ($edit->settings !== null);
+	}
+
+	/**
+	 * Stores what the backfill read, in one statement each so nothing slips
+	 * in between: a new row, or the row of a photo that could not be read
+	 * before. A row without failure was completed after the job was queued
+	 * (an import or a duplicate resync, which may have read a sidecar) and is
+	 * never replaced. Every write stamps `updated_at`: retries take the
+	 * photos tried least recently first.
+	 *
+	 * @param array<string,mixed>|null $settings `PHPExif\LightroomEdit::$rawSettings`
+	 * @param XmpReadFailure|null      $failure  why the file could not be read, `null` when it could
+	 *
+	 * @return bool whether the row was written
+	 */
+	public function backfill(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
+	{
+		$now = now();
+		$bounded = self::withinBounds($settings);
+		$values = [
+			'settings' => $bounded === null ? null : json_encode($bounded),
+			'failure' => $failure?->value,
+			'updated_at' => $now,
+		];
+
+		$inserted = PhotoLightroomEdit::query()->insertOrIgnore(['photo_id' => $photo->id, 'created_at' => $now] + $values);
+
+		return $inserted > 0 || PhotoLightroomEdit::query()->whereKey($photo->id)->whereNotNull('failure')->update($values) > 0;
+	}
+
+	/**
+	 * Whether the backfill still has to check the photo: it has no row, or
+	 * its file could not be read.
+	 */
+	public function isBackfillPending(Photo $photo): bool
+	{
+		return !PhotoLightroomEdit::query()->whereKey($photo->id)->whereNull('failure')->exists();
 	}
 
 	/**

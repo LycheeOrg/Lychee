@@ -17,7 +17,6 @@ use App\Enum\CullStatus;
 use App\Events\PhotoCullingChanged;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\Photo;
-use App\Models\PhotoRating;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -31,10 +30,12 @@ use Illuminate\Support\Facades\Log;
  * - Rating -1: cull status `rejected` on the given `photo_album` rows.
  * - Label: the matching {@link ColourLabel} on the given `photo_album` rows.
  *
- * Only fills (D6): an existing owner rating, cull status or label is kept.
+ * Only fills (D6): an existing owner rating, cull status or label is kept,
+ * the rating decided under the rating lock ({@see WriteRating::fill()}).
  * Written whatever the edition and `culling_enabled`, which govern display
  * only. Each step stands alone: a failure is logged and the others still
- * run (NFR-131-01).
+ * run (NFR-131-01); the result tells the backfill whether to keep the photo
+ * for another run.
  */
 class ApplyXmpMapping
 {
@@ -51,12 +52,18 @@ class ApplyXmpMapping
 	 * @param string[]    $album_ids  albums whose `photo_album` row gets the reject and the label
 	 * @param bool        $map_rating whether the rating (stars and reject) is applied
 	 * @param bool        $map_label  whether the label is applied
+	 *
+	 * @return bool whether every step succeeded
 	 */
-	public function do(Photo $photo, ?int $rating, ?string $label, array $album_ids, bool $map_rating, bool $map_label): void
+	public function do(Photo $photo, ?int $rating, ?string $label, array $album_ids, bool $map_rating, bool $map_label): bool
 	{
-		$this->guarded($photo, 'rating', fn () => $this->applyStars($photo, $map_rating ? $rating : null));
-		$this->guarded($photo, 'reject', fn () => $this->applyReject($photo, $map_rating ? $rating : null, $album_ids));
-		$this->guarded($photo, 'label', fn () => $this->applyLabel($photo, $map_label ? $label : null, $album_ids));
+		$succeeded = [
+			$this->guarded($photo, 'rating', fn () => $this->applyStars($photo, $map_rating ? $rating : null)),
+			$this->guarded($photo, 'reject', fn () => $this->applyReject($photo, $map_rating ? $rating : null, $album_ids)),
+			$this->guarded($photo, 'label', fn () => $this->applyLabel($photo, $map_label ? $label : null, $album_ids)),
+		];
+
+		return !in_array(false, $succeeded, true);
 	}
 
 	private function applyStars(Photo $photo, ?int $rating): void
@@ -65,12 +72,7 @@ class ApplyXmpMapping
 			return;
 		}
 
-		$has_rating = PhotoRating::query()->where('photo_id', '=', $photo->id)->where('user_id', '=', $photo->owner_id)->exists();
-		if ($has_rating) {
-			return;
-		}
-
-		$this->write_rating->do($photo, $photo->owner_id, $rating);
+		$this->write_rating->fill($photo, $photo->owner_id, $rating);
 	}
 
 	/**
@@ -135,10 +137,15 @@ class ApplyXmpMapping
 		return $changed;
 	}
 
-	private function guarded(Photo $photo, string $step, \Closure $apply): void
+	/**
+	 * @return bool whether the step succeeded
+	 */
+	private function guarded(Photo $photo, string $step, \Closure $apply): bool
 	{
 		try {
 			$apply();
+
+			return true;
 		} catch (\Throwable $e) {
 			Log::warning('XMP data could not be imported', [
 				'photo_id' => $photo->id,
@@ -146,6 +153,8 @@ class ApplyXmpMapping
 				'exception' => $e::class,
 				'message' => $e->getMessage(),
 			]);
+
+			return false;
 		}
 	}
 }

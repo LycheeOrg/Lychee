@@ -4,14 +4,14 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import LightroomCurveChannels from "@/v8/components/drawers/LightroomCurveChannels.vue";
 
 /** Feature 131, UI-131-01 (owner 2026-12-13): All / Red / Green / Blue for the tone curve. */
 
 function mountChannels(modelValue: "all" | "red" | "green" | "blue" = "all") {
-	return mount(LightroomCurveChannels, { props: { modelValue }, global: { mocks: { $t: (key: string) => key } } });
+	return mount(LightroomCurveChannels, { props: { modelValue }, attachTo: document.body, global: { mocks: { $t: (key: string) => key } } });
 }
 
 describe("LightroomCurveChannels", () => {
@@ -30,5 +30,55 @@ describe("LightroomCurveChannels", () => {
 		await wrapper.get("[role=radio][data-channel=red]").trigger("click");
 
 		expect(wrapper.emitted("update:modelValue")).toEqual([["red"]]);
+	});
+
+	it("is one tab stop: only the checked channel is focusable with Tab", () => {
+		const wrapper = mountChannels("red");
+
+		expect(wrapper.findAll("[role=radio]").map((r) => r.attributes("tabindex"))).toEqual(["-1", "0", "-1", "-1"]);
+		wrapper.unmount();
+	});
+
+	it("moves the selection and the focus with the arrow keys, wrapping round", async () => {
+		const wrapper = mountChannels("all");
+
+		await wrapper.get("[data-channel=all]").trigger("keydown", { key: "ArrowRight" });
+		await wrapper.get("[data-channel=all]").trigger("keydown", { key: "ArrowLeft" });
+		await wrapper.get("[data-channel=all]").trigger("keydown", { key: "ArrowDown" });
+
+		expect(wrapper.emitted("update:modelValue")).toEqual([["red"], ["blue"], ["red"]]);
+		await wrapper.setProps({ modelValue: "red" });
+		expect(document.activeElement?.getAttribute("data-channel")).toBe("red");
+		wrapper.unmount();
+	});
+
+	it("keeps the arrow keys from the gallery, which would change photo", async () => {
+		const wrapper = mountChannels("all");
+		const gallery = vi.fn();
+		window.addEventListener("keydown", gallery);
+
+		await wrapper.get("[data-channel=all]").trigger("keydown", { key: "ArrowRight" });
+		await wrapper.get("[data-channel=all]").trigger("keydown", { key: "d" });
+
+		expect(gallery).toHaveBeenCalledTimes(1);
+		expect((gallery.mock.calls[0][0] as KeyboardEvent).key).toBe("d");
+		window.removeEventListener("keydown", gallery);
+		wrapper.unmount();
+	});
+
+	describe("right to left", () => {
+		afterEach(() => {
+			document.documentElement.dir = "";
+		});
+
+		it("mirrors left and right", async () => {
+			document.documentElement.dir = "rtl";
+			const wrapper = mountChannels("all");
+
+			await wrapper.get("[data-channel=all]").trigger("keydown", { key: "ArrowLeft" });
+
+			expect(wrapper.emitted("update:modelValue")).toEqual([["red"]]);
+			wrapper.unmount();
+		});
 	});
 });
