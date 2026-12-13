@@ -68,7 +68,6 @@ class PurchasableService
 	 */
 	public function getPhotoOptions(Photo $photo, string $album_id): array
 	{
-		/** @var ?Purchasable $pricing */
 		$pricing = $this->getEffectivePurchasableForPhoto($photo, $album_id);
 		if ($pricing === null) {
 			return [];

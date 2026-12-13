@@ -66,7 +66,7 @@ class PhotoDetailResource extends Data
 	 * @param (string|null)[]|Optional         $makes                     gated by `display_exif_data`
 	 * @param (string|null)[]|Optional         $models
 	 * @param (string|null)[]|Optional         $lenses
-	 * @param (string|null)[]|Optional         $apertures
+	 * @param (string|null)[]|Optional         $apertures                 without the `f/` prefix, as `PreformattedPhotoData::$aperture`
 	 * @param (string|null)[]|Optional         $shutters
 	 * @param (string|null)[]|Optional         $focals
 	 * @param (string|null)[]|Optional         $isos

@@ -745,7 +745,7 @@ class AlbumPolicy extends BasePolicy
 	 *
 	 * @return bool|null
 	 */
-	public function before(?User $user, $ability)
+	public function before(?User $user, $ability): ?bool
 	{
 		if ($ability === self::CAN_IMPORT_FROM_SERVER) {
 			return null;

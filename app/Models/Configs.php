@@ -236,7 +236,7 @@ class Configs extends Model
 			}
 
 			$str_value = match (gettype($value)) {
-				'boolean' => $value === true ? '1' : '0',
+				'boolean' => $value ? '1' : '0',
 				'integer', 'string' => strval($value),
 				// @codeCoverageIgnoreStart
 				default => throw new LycheeAssertionError('Unexpected type'),

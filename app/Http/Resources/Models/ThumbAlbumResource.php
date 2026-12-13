@@ -88,7 +88,7 @@ class ThumbAlbumResource extends Data
 		}
 
 		$this->id = $data->id;
-		$is_locked = $policy->is_password_required === true && !resolve(AlbumPolicy::class)->isUnlocked($data);
+		$is_locked = $policy->is_password_required && !resolve(AlbumPolicy::class)->isUnlocked($data);
 		if ($is_locked && !$this->shallShowLockedCover($data)) {
 			$this->thumb = null;
 		} else {

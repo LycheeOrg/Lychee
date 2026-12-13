@@ -13,7 +13,6 @@ use App\Image\Files\FlysystemFile;
 use App\Repositories\ConfigManager;
 use Farzai\ColorPalette\ColorExtractorFactory;
 use Farzai\ColorPalette\Contracts\ColorInterface;
-use Farzai\ColorPalette\Contracts\ColorPaletteInterface;
 
 readonly class FarzaiExtractor implements ColourPaletteExtractorInterface
 {
@@ -47,7 +46,6 @@ readonly class FarzaiExtractor implements ColourPaletteExtractorInterface
 		$extractor_factory = new ColorExtractorFactory();
 		$extractor = $extractor_factory->make($image_handler);
 
-		/** @var ColorPaletteInterface $colour_palette */
 		$colour_palette = $extractor->extract($image, 5); // Extract 5 dominant colours
 
 		/** @var array<int,ColorInterface> $colours */

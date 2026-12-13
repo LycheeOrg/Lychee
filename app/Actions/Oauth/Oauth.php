@@ -55,7 +55,6 @@ readonly class Oauth
 	 */
 	public function authenticateOrDie(OauthProvidersType $provider): bool
 	{
-		/** @var ContractsUser */
 		$user = $this->getUserFromOauth($provider);
 
 		$credential = $this->fetchAssociatedUserFromDB($provider, $user->getId());

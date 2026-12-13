@@ -112,7 +112,6 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 				->applySensitivityFilter(
 					query: $ids_query,
 					user: $user,
-					origin: null,
 					include_nsfw: !$config_manager->getValueAsBool('hide_nsfw_in_tag_albums')
 				)
 				->where(fn (Builder $q) => $this->getPhotoIdsWithTags($q, $tag_ids, $album->is_and));
@@ -122,7 +121,6 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 					query: $ids_query,
 					user: $user,
 					unlocked_album_ids: $unlocked_album_ids,
-					origin: null,
 					include_nsfw: !$config_manager->getValueAsBool('hide_nsfw_in_tag_albums')
 				)
 				->where(fn (Builder $q) => $this->getPhotoIdsWithTags($q, $tag_ids, $album->is_and));

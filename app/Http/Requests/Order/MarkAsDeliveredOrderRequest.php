@@ -63,7 +63,6 @@ class MarkAsDeliveredOrderRequest extends BaseApiRequest
 
 	protected function processValidatedValues(array $values, array $files): void
 	{
-		/** @var int $order_id */
 		$order_id = intval($values['order_id'] ?? null);
 		$this->order = Order::query()
 			->where(fn ($query) => $query

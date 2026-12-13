@@ -60,9 +60,9 @@ class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		// Parse pagination parameters
-		$limit = $this->query('limit', null);
+		$limit = $this->query('limit');
 		$offset = $this->query('offset', 0);
-		$sort = $this->query('sort', null);
+		$sort = $this->query('sort');
 
 		// Validate and cap limit to 500 max
 		if ($limit !== null) {
@@ -78,7 +78,7 @@ class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 		}
 
 		// Parse author filter (supports comma-separated usernames)
-		$author = $this->query('author', null);
+		$author = $this->query('author');
 		if ($author !== null && is_string($author) && $author !== '') {
 			$authors = array_filter(array_map(trim(...), explode(',', $author)), fn ($v): bool => $v !== '');
 			if (count($authors) > 0) {
@@ -86,7 +86,7 @@ class EmbededRequest extends BaseApiRequest implements HasBaseAlbum
 			}
 		}
 
-		$album_id = $this->route(RequestAttribute::ALBUM_ID_ATTRIBUTE, null);
+		$album_id = $this->route(RequestAttribute::ALBUM_ID_ATTRIBUTE);
 		if ($album_id === null) {
 			// Stream case: no album
 			return;

@@ -136,10 +136,8 @@ class PlacePhoto extends AbstractStandalonePipe
 
 	/**
 	 * When rotating, we backup the original file to prevent data loss.
-	 *
-	 * @return void
 	 */
-	private function backupOriginal(StandaloneDTO $state)
+	private function backupOriginal(StandaloneDTO $state): void
 	{
 		$state->backup_file = $state->naming_strategy->createFile(SizeVariantType::ORIGINAL, new CreateSizeVariantFlags(is_backup: true));
 		$state->backup_file->write($state->source_file->read(), true);

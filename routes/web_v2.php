@@ -37,7 +37,7 @@ Route::middleware(['rss_feed_meta'])->group(function (): void {
 	Route::feeds();
 });
 
-Route::get('/up', function () {
+Route::get('/up', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
 	Event::dispatch(new DiagnosingHealth());
 
 	return view('health-up');
@@ -126,7 +126,7 @@ Route::get('/auth/{provider}/register', [OauthController::class, 'register'])->n
 // We need to register this manually.
 Scramble::registerUiRoute(path: 'docs/api')->name('scramble.docs.ui');
 
-Route::match(['get', 'post'], '/api/v1/{path}', fn () => view('error.v1-is-dead'))
+Route::match(['get', 'post'], '/api/v1/{path}', fn (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View => view('error.v1-is-dead'))
 	->where('path', '.*')
 	->middleware(['migration:complete']);
 

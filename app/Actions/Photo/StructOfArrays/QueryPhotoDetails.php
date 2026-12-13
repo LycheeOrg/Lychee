@@ -16,6 +16,7 @@ use App\Http\Resources\Models\ColourPaletteResource;
 use App\Http\Resources\Models\PanoramaResource;
 use App\Http\Resources\Models\PhotoStatisticsResource;
 use App\Http\Resources\Models\SizeVariantsResouce;
+use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\V3\PhotoDetailResource;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
@@ -206,7 +207,8 @@ class QueryPhotoDetails
 				$makes[] = $photo->make;
 				$models[] = $photo->model;
 				$lenses[] = $photo->lens;
-				$apertures[] = $photo->aperture;
+				// Same formatting as `PreformattedPhotoData`: the UI adds its own `ƒ / ` prefix.
+				$apertures[] = $photo->aperture !== null ? PreformattedPhotoData::formatAperture($photo->aperture) : null;
 				$shutters[] = $photo->shutter;
 				$focals[] = $photo->focal;
 				$isos[] = $photo->iso;
