@@ -22,7 +22,7 @@ class BasePolicy
 	 *
 	 * @param string $ability
 	 */
-	public function before(?User $user, $ability): ?true
+	public function before(?User $user, $ability): ?bool
 	{
 		if ($user?->may_administrate === true) {
 			return true;

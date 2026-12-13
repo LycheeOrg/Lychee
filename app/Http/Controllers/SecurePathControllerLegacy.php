@@ -90,6 +90,6 @@ class SecurePathControllerLegacy extends Controller
 	{
 		$expires = $request->query('expires') !== null ? intval($request->query('expires'), 10) : null;
 
-		return !($expires !== null && $expires !== '' && Carbon::now()->getTimestamp() > $expires);
+		return !($expires !== null && Carbon::now()->getTimestamp() > $expires);
 	}
 }

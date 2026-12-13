@@ -363,7 +363,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 * @see CaptureFailedResponse Failed payment capture response
 	 * @see https://developer.paypal.com/docs/api/orders/v2/#orders_capture PayPal Capture API Documentation
 	 */
-	public function completePurchase($options): \App\Actions\Shop\Gateway\CapturedResponse|\App\Actions\Shop\Gateway\CaptureFailedResponse|\App\Actions\Shop\Gateway\OrderFailedResponse
+	public function completePurchase($options): ResponseInterface
 	{
 		if ($this->client === null) {
 			throw new LycheeLogicException('PayPal client not initialized');
