@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { smoothCurvePath } from "@/v8/utils/toneCurvePath";
 
-/** Feature 131 (owner 2026-12-13): the tone curve is drawn smooth, not as straight segments. */
+/** Feature 132 (owner 2026-12-13): the tone curve is drawn smooth, not as straight segments. */
 
 /** The numbers of a path, as [command, ...coordinates] groups. */
 function parse(d: string): (string | number)[][] {

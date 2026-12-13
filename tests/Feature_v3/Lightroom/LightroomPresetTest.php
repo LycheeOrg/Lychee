@@ -26,7 +26,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 131, FR-131-11, NFR-131-05 (S-131-16, 17):
+ * Feature 132, FR-132-11, NFR-132-05 (S-132-16, 17):
  * `GET /Albums/{album_id}/{photo_id}/preset`.
  *
  * `album4` is public, owned by `userLocked`, and holds `photo4`.

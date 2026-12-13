@@ -28,7 +28,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 131, FR-131-10 (S-131-12 … 15): `GET /Albums/{album_id}/{photo_id}/lightroom`.
+ * Feature 132, FR-132-10 (S-132-12 … 15): `GET /Albums/{album_id}/{photo_id}/lightroom`.
  *
  * `album4` is public, owned by `userLocked`, and holds `photo4`.
  */
@@ -94,7 +94,7 @@ class LightroomEditTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-05 A: in an album without owner, `owner` is the photo owner.
+	 * Q-132-05 A: in an album without owner, `owner` is the photo owner.
 	 */
 	public function testUnsortedAtLevelOwnerIsThePhotoOwner(): void
 	{

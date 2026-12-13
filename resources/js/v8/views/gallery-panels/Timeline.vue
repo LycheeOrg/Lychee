@@ -519,7 +519,7 @@ definePanelShortcuts({
 				return;
 			}
 
-			// Feature 131 (Q-131-17 A): Escape never closes the details nor the Lightroom drawer; they stay as left for the next photo.
+			// Feature 132 (Q-132-17 A): Escape never closes the details nor the Lightroom drawer; they stay as left for the next photo.
 
 			if (is_move_visible.value) {
 				is_move_visible.value = false;

@@ -10,7 +10,7 @@ import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
 import { curveTint, type CurveChannel } from "@/v8/utils/lightroomScales";
 import { countChannels, type Histogram } from "@/v8/utils/histogram";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): every bent curve for All, one channel over its tint. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): every bent curve for All, one channel over its tint. */
 
 const curves = {
 	master: [

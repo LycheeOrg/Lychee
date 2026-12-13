@@ -14,7 +14,7 @@ namespace App\Enum;
  * Colour label of a photo within one album (`photo_album.colour_label`).
  *
  * `NULL` in the column means no label (Feature 129, FR-129-03). Purple was
- * added by Feature 131 (FR-131-17, ADR-131-01).
+ * added by Feature 132 (FR-132-17, ADR-132-01).
  */
 enum ColourLabel: string
 {
@@ -25,7 +25,7 @@ enum ColourLabel: string
 	case PURPLE = 'purple';
 
 	/**
-	 * Maps an `xmp:Label` onto a colour label (Feature 131, FR-131-04).
+	 * Maps an `xmp:Label` onto a colour label (Feature 132, FR-132-04).
 	 *
 	 * Lightroom writes the *name* of the label, in the language of its
 	 * interface. The label is trimmed and compared case-insensitively with

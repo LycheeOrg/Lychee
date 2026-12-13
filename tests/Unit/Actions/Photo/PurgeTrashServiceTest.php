@@ -73,7 +73,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 131, FR-131-16: the trash keeps the photo's Lightroom edit, so
+	 * Feature 132, FR-132-16: the trash keeps the photo's Lightroom edit, so
 	 * a restored photo still has it; the purge deletes it with the photo.
 	 */
 	public function testTheTrashKeepsTheLightroomEditAndThePurgeDeletesIt(): void
@@ -89,7 +89,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 131, FR-131-16 (owner 2026-12-13): the purge deletes the edit
+	 * Feature 132, FR-132-16 (owner 2026-12-13): the purge deletes the edit
 	 * itself, as it does the other rows of the photo, never leaving it to the
 	 * foreign key's cascade alone.
 	 */

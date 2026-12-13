@@ -72,7 +72,7 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Feature 131, FR-131-17: purple is a colour label.
+	 * Feature 132, FR-132-17: purple is a colour label.
 	 */
 	public function testPurpleIsAccepted(): void
 	{

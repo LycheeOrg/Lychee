@@ -69,7 +69,7 @@ describe("PhotoRatingOverlay colour buttons (Feature 129, UI-129-10)", () => {
 		wrapper = undefined;
 	});
 
-	// Feature 131, FR-131-17: five colours with purple.
+	// Feature 132, FR-132-17: five colours with purple.
 	it("puts the five colours right of the stars", () => {
 		openPhoto();
 		const overlay = mountOverlay();

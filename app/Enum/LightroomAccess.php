@@ -12,13 +12,13 @@ namespace App\Enum;
 
 /**
  * Who may see a Lightroom edit (`lightroom_visibility`) or export it as a
- * preset (`lightroom_preset_export`) (Feature 131, FR-131-07, FR-131-08).
+ * preset (`lightroom_preset_export`) (Feature 132, FR-132-07, FR-132-08).
  *
  * `NONE` only makes sense for the export: it stops everyone, admins
  * included (D4).
  *
  * v8 mirrors {@see LightroomAccess::allows()} for each photo of a smart
- * album (`lightroomLevelAllows()` in `v8/utils/lightroomEdit.ts`, Q-131-18 A).
+ * album (`lightroomLevelAllows()` in `v8/utils/lightroomEdit.ts`, Q-132-18 A).
  */
 enum LightroomAccess: string
 {

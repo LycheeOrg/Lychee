@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Maps the XMP rating and colour label of a photo's file onto Lychee values
- * (Feature 131, FR-131-03, FR-131-04, ADR-131-01).
+ * (Feature 132, FR-132-03, FR-132-04, ADR-132-01).
  *
  * - Rating 1 … 5: the photo owner's star rating, when `rating_enabled` is on
  *   (D5). Never embedded back into the file.
@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Log;
  * the rating decided under the rating lock ({@see WriteRating::fill()}).
  * Written whatever the edition and `culling_enabled`, which govern display
  * only. Each step stands alone: a failure is logged and the others still
- * run (NFR-131-01); the result tells the backfill whether to keep the photo
+ * run (NFR-132-01); the result tells the backfill whether to keep the photo
  * for another run.
  */
 class ApplyXmpMapping

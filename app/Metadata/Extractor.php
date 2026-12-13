@@ -67,12 +67,12 @@ class Extractor
 	public ?int $pano_full_height = null;
 	public ?int $pano_crop_left = null;
 	public ?int $pano_crop_top = null;
-	/** XMP rating: 1 to 5 stars, 0 unrated, -1 rejected (Feature 131, FR-131-01). */
+	/** XMP rating: 1 to 5 stars, 0 unrated, -1 rejected (Feature 132, FR-132-01). */
 	public ?int $xmp_rating = null;
-	/** XMP colour label, as written, e.g. "Red" (Feature 131, FR-131-01). */
+	/** XMP colour label, as written, e.g. "Red" (Feature 132, FR-132-01). */
 	public ?string $xmp_label = null;
 	/**
-	 * Raw Lightroom develop settings, `PHPExif\LightroomEdit::$rawSettings` (Feature 131, FR-131-01).
+	 * Raw Lightroom develop settings, `PHPExif\LightroomEdit::$rawSettings` (Feature 132, FR-132-01).
 	 *
 	 * @var array<string,mixed>|null
 	 */
@@ -95,7 +95,7 @@ class Extractor
 		$metadata = new self();
 		$is_supported_video = $file_extension_service->isSupportedVideo($file->getMimeType(), $file->getOriginalExtension());
 
-		// Feature 131, FR-131-01 (Q-131-06 A): every reader also reads the
+		// Feature 132, FR-132-01 (Q-132-06 A): every reader also reads the
 		// XMP sidecar next to the file (`photo.jpg.xmp` or `photo.xmp`),
 		// which wins over the XMP embedded in it, and reports what it
 		// recovers from to the Laravel log.
@@ -191,7 +191,7 @@ class Extractor
 		$metadata->live_photo_content_id = $exif->contentIdentifier;
 		$metadata->micro_video_offset = (int) ($exif->microVideoOffset ?? 0);
 
-		// Feature 131, FR-131-01: the sidecar merge above keeps `$exif->xmp`.
+		// Feature 132, FR-132-01: the sidecar merge above keeps `$exif->xmp`.
 		$metadata->xmp_rating = $exif->xmp?->rating;
 		$metadata->xmp_label = $exif->xmp?->label;
 		$metadata->lightroom_settings = $exif->xmp?->lightroomEdit?->rawSettings;

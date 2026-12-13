@@ -70,7 +70,7 @@ describe("KeybindingsHelp culling rows (Feature 129, FR-129-12, FR-129-21)", () 
 	});
 });
 
-describe("KeybindingsHelp Lightroom row (Feature 131, FR-131-13, FR-131-19)", () => {
+describe("KeybindingsHelp Lightroom row (Feature 132, FR-132-13, FR-132-19)", () => {
 	it("lists d on SE instances and in the SE preview, not otherwise", () => {
 		const store = useLycheeStateStore();
 		store.is_se_enabled = false;

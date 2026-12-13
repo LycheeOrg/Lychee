@@ -12,7 +12,7 @@ namespace App\Enum;
 
 /**
  * Why the XMP backfill could not read a photo's file
- * (`photo_lightroom_edits.failure`, Feature 131, Q-131-11 A).
+ * (`photo_lightroom_edits.failure`, Feature 132, Q-132-11 A).
  */
 enum XmpReadFailure: string
 {

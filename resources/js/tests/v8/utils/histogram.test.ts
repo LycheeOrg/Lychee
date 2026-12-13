@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { HISTOGRAM_REGIONS, areaPath, combined, countChannels, histogramScale, regionAt, smoothBins } from "@/v8/utils/histogram";
 
-/** Feature 131, UI-131-01 (Q-131-12 A, Q-131-14 A): the drawer's histogram, computed in the browser. */
+/** Feature 132, UI-132-01 (Q-132-12 A, Q-132-14 A): the drawer's histogram, computed in the browser. */
 
 /** RGBA pixels from [r, g, b] triples. */
 function pixels(...rgb: [number, number, number][]): Uint8ClampedArray {

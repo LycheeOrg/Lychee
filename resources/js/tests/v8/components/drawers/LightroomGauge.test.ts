@@ -8,7 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import LightroomGauge from "@/v8/components/drawers/LightroomGauge.vue";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): a read-only line marking the value. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): a read-only line marking the value. */
 
 describe("LightroomGauge", () => {
 	it("fills a plain line in primary from the origin to the value, a notch at the origin, a triangle under the value", () => {

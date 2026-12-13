@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): Lightroom panels open by default, closed ones and "Show all" remembered. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): Lightroom panels open by default, closed ones and "Show all" remembered. */
 
 describe("Lightroom panels in the togglables store", () => {
 	beforeEach(() => setActivePinia(createPinia()));

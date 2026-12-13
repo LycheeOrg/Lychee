@@ -18,25 +18,25 @@ use function Safe\json_encode;
 
 /**
  * Stores the Lightroom develop settings read from a photo's file (Feature
- * 131, FR-131-02, DO-131-01).
+ * 132, FR-132-02, DO-132-01).
  *
  * The photo always gets a row, its settings `null` when the file has no
  * develop edit (D2), so the backfill knows it was checked. An import or a
  * resync replaces the row: the file is the source of truth (D6). The
  * backfill only fills ({@see SaveLightroomEdit::backfill()}): a photo it
- * could not read records why (`failure`, Q-131-11 A), and a later
+ * could not read records why (`failure`, Q-132-11 A), and a later
  * successful read clears it.
  */
 class SaveLightroomEdit
 {
-	/** Larger raw settings are not stored (FR-131-02). */
+	/** Larger raw settings are not stored (FR-132-02). */
 	public const MAX_JSON_BYTES = 1024 * 1024;
 
 	/**
 	 * @param array<string,mixed>|null $settings `PHPExif\LightroomEdit::$rawSettings`
 	 * @param XmpReadFailure|null      $failure  why the file could not be read, `null` when it could
 	 *
-	 * @return bool whether the photo gained or lost its edit (`has_lightroom_edits`, FR-131-18)
+	 * @return bool whether the photo gained or lost its edit (`has_lightroom_edits`, FR-132-18)
 	 */
 	public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
 	{

@@ -18,13 +18,13 @@ use App\Events\PhotoSaved;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Stores the Lightroom develop settings of the imported file (Feature 131,
- * FR-131-02), on every edition and whatever the settings (G1, D8).
+ * Stores the Lightroom develop settings of the imported file (Feature 132,
+ * FR-132-02), on every edition and whatever the settings (G1, D8).
  *
  * Must run after the first save: the row references the photo. A failure
- * is logged and never costs the photo (NFR-131-01). A duplicate resync that
+ * is logged and never costs the photo (NFR-132-01). A duplicate resync that
  * gives the photo an edit, or takes it away, refreshes the cached photo
- * tiers (`has_lightroom_edits`, FR-131-18): it may stop before `SetParent`,
+ * tiers (`has_lightroom_edits`, FR-132-18): it may stop before `SetParent`,
  * which announces the photo otherwise.
  */
 readonly class StoreLightroomEdit implements SharedPipe

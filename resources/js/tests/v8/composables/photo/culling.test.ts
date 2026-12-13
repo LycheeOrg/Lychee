@@ -307,7 +307,7 @@ describe("photo selection for highlight and cull holders (FR-129-12, S-129-29)",
 	});
 });
 
-describe("purple colour label (Feature 131, FR-131-17)", () => {
+describe("purple colour label (Feature 132, FR-132-17)", () => {
 	it("comes last in the colour list", () => {
 		expect(COLOUR_LABELS).toEqual(["red", "yellow", "green", "blue", "purple"]);
 	});

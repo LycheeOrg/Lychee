@@ -8,7 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { lightroomGroups } from "@/v8/utils/lightroomEdit";
 import { previewEdit } from "@/v8/utils/lightroomPreview";
 
-/** Feature 131, FR-131-19 (Q-131-16 A): the random edit of the SE preview. */
+/** Feature 132, FR-132-19 (Q-132-16 A): the random edit of the SE preview. */
 
 const IDS = Array.from({ length: 40 }, (_, i) => `photo-${i}-${"x".repeat(i % 7)}`);
 

@@ -130,7 +130,7 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Feature 131, FR-131-17: `label:purple` finds purple photos.
+	 * Feature 132, FR-132-17: `label:purple` finds purple photos.
 	 */
 	public function testPurpleToken(): void
 	{

@@ -28,13 +28,13 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Lightroom develop edits of a photo (Feature 131): shown in the v8 drawer
+ * Lightroom develop edits of a photo (Feature 132): shown in the v8 drawer
  * and exported as a preset. Supporter Edition (`support:se` on the routes).
  */
 class LightroomController extends Controller
 {
 	/**
-	 * The edit, for display (FR-131-10).
+	 * The edit, for display (FR-132-10).
 	 */
 	public function show(GetLightroomEditRequest $request): LightroomEditResponse
 	{
@@ -48,7 +48,7 @@ class LightroomController extends Controller
 
 	/**
 	 * The edit as a Lightroom / Camera Raw develop preset, named after the
-	 * photo, in the group `Lychee` (FR-131-11, D3).
+	 * photo, in the group `Lychee` (FR-132-11, D3).
 	 *
 	 * @throws NotFoundHttpException when the photo has no develop edit
 	 */

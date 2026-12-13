@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import LightroomCurveChannels from "@/v8/components/drawers/LightroomCurveChannels.vue";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): All / Red / Green / Blue for the tone curve. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): All / Red / Green / Blue for the tone curve. */
 
 function mountChannels(modelValue: "all" | "red" | "green" | "blue" = "all") {
 	return mount(LightroomCurveChannels, { props: { modelValue }, attachTo: document.body, global: { mocks: { $t: (key: string) => key } } });

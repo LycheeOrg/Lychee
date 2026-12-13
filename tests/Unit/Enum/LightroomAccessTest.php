@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 /**
- * Feature 131, FR-131-07, FR-131-08, DO-131-02: the access ladder of the
+ * Feature 132, FR-132-07, FR-132-08, DO-132-02: the access ladder of the
  * Lightroom visibility and preset export settings.
  */
 class LightroomAccessTest extends AbstractTestCase

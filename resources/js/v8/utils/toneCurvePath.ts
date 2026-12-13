@@ -51,7 +51,7 @@ function tangents(x: number[], y: number[]): number[] {
 /**
  * An SVG path through the points of a tone curve (0–`size` on both axes,
  * output upwards), each segment a cubic Bézier of a monotone spline
- * (Feature 131: smooth, as Lightroom draws it). Empty with fewer than two
+ * (Feature 132: smooth, as Lightroom draws it). Empty with fewer than two
  * distinct inputs.
  */
 export function smoothCurvePath(points: ToneCurvePoint[], size = 255): string {

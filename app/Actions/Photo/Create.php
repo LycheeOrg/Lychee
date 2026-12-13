@@ -180,7 +180,7 @@ class Create
 		if ($dto->shall_resync_metadata) {
 			$pipes[] = Shared\HydrateMetadata::class;
 			$pipes[] = Duplicate\SaveIfDirty::class;
-			// Feature 131 (D6): the file is the source of truth for the develop edit.
+			// Feature 132 (D6): the file is the source of truth for the develop edit.
 			$pipes[] = Shared\StoreLightroomEdit::class;
 			$pipes[] = Shared\ApplyXmpData::class;
 		}

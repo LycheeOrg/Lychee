@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 /**
- * Feature 131, UI-131-01 (Q-131-13 B): the photo's histogram as Lightroom
+ * Feature 132, UI-132-01 (Q-132-13 B): the photo's histogram as Lightroom
  * draws it. Pure red, green and blue screened among themselves (an isolated
  * group, on a transparent background) add up where they overlap: yellow,
  * magenta, cyan, and grey where all three meet. The colours are the photo's

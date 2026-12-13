@@ -85,10 +85,10 @@
 
 <script setup lang="ts">
 /**
- * Feature 131, FR-131-13 (UI-131-01, UI-131-02): the Lightroom develop edit
+ * Feature 132, FR-132-13 (UI-132-01, UI-132-02): the Lightroom develop edit
  * of the open photo, in a drawer beside the photo (D9: never with the
  * details). `d` toggles it whenever the user may see edits; the dock shows
- * a button on photos that have one (Q-131-09).
+ * a button on photos that have one (Q-132-09).
  */
 import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
@@ -119,7 +119,7 @@ const photoStore = usePhotoStore();
 const togglableStore = useTogglablesStateStore();
 const { is_lightroom_open, are_details_open, is_full_screen, lightroom_show_all: showAll } = storeToRefs(togglableStore);
 const { controls, toggle } = useLightroomControls();
-// SE preview (FR-131-19): a generated edit, a banner, Preset disabled.
+// SE preview (FR-132-19): a generated edit, a banner, Preset disabled.
 const isPreview = computed(() => controls.value.preview);
 
 const open = computed({
@@ -131,7 +131,7 @@ const open = computed({
 watch(is_lightroom_open, (value) => value && (are_details_open.value = false));
 watch(are_details_open, (value) => value && (is_lightroom_open.value = false));
 
-// The photo's histogram, read in the browser from the image shown (Q-131-12 A).
+// The photo's histogram, read in the browser from the image shown (Q-132-12 A).
 const histogram = usePhotoHistogram(open);
 
 // Hovering the histogram lights a region, captions it with the edit's value and
@@ -170,7 +170,7 @@ function load() {
 	if (!open.value || albumId === undefined || photoId === undefined) {
 		return;
 	}
-	// SE preview (FR-131-19): an edit generated for this photo, never the server's.
+	// SE preview (FR-132-19): an edit generated for this photo, never the server's.
 	if (controls.value.preview) {
 		response.value = { edit: previewEdit(photoId), can_export_preset: false };
 		return;

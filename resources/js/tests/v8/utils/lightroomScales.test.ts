@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { SCALES, curveTint, gauge, hueTrack, luminanceTrack, saturationTrack, wheelDot } from "@/v8/utils/lightroomScales";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): the gauges, tracks and wheels of the Lightroom drawer. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): the gauges, tracks and wheels of the Lightroom drawer. */
 
 describe("gauge", () => {
 	it("places the tick on the slider's range, its origin at the default", () => {

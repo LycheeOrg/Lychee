@@ -5,7 +5,7 @@
  */
 
 /**
- * Feature 131, UI-131-01 (Q-131-12 A, Q-131-14 A): the histogram of a photo,
+ * Feature 132, UI-132-01 (Q-132-12 A, Q-132-14 A): the histogram of a photo,
  * computed in the browser from the pixels of the image shown: 256 levels per
  * channel, drawn as Lightroom draws it.
  */

@@ -5,7 +5,7 @@
  */
 
 /**
- * Feature 131, FR-131-13 (UI-131-01): turns a Lightroom edit into the panels
+ * Feature 132, FR-132-13 (UI-132-01): turns a Lightroom edit into the panels
  * of the v8 drawer, in Lightroom's panel order. Only the values the edit
  * has are listed: null, zero, false and empty values are left out, and a
  * panel without value is left out too. Every slider with a known range
@@ -387,17 +387,17 @@ export function regionValue(edit: Edit, region: HistogramRegion): string | null 
 export type LightroomControlsInput = {
 	/** `rights.can_see_lightroom` of the open album */
 	canSeeLightroom: boolean;
-	/** `is_se_preview_enabled`: not SE, the SE preview on (FR-131-19). */
+	/** `is_se_preview_enabled`: not SE, the SE preview on (FR-132-19). */
 	isSePreview: boolean;
-	/** The open album is a smart album (no owner): the level is applied per photo (Q-131-05 A, Q-131-18 A). */
+	/** The open album is a smart album (no owner): the level is applied per photo (Q-132-05 A, Q-132-18 A). */
 	isSmartAlbum: boolean;
-	/** `lightroom_visibility`, from the init config (Q-131-18 A). */
+	/** `lightroom_visibility`, from the init config (Q-132-18 A). */
 	visibility: App.Enum.LightroomAccess;
 	/** The user may administrate. */
 	isAdmin: boolean;
 	/** `photo.owner_id`: sent for every photo by the v3 tiers, for smart albums only by v2. */
 	photoOwnerId: number | null | undefined;
-	/** The open album's owner, whose photos a regular album holds (Q-131-19 C); `undefined` outside regular albums. */
+	/** The open album's owner, whose photos a regular album holds (Q-132-19 C); `undefined` outside regular albums. */
 	albumOwnerId: number | null | undefined;
 	userId: number | null | undefined;
 	/** `photo.has_lightroom_edit`, from the details tier */
@@ -405,7 +405,7 @@ export type LightroomControlsInput = {
 };
 
 /**
- * `App\Enum\LightroomAccess::allows()` (FR-131-07): whether a user passes
+ * `App\Enum\LightroomAccess::allows()` (FR-132-07): whether a user passes
  * a level. Admins pass every level but `none`.
  */
 export function lightroomLevelAllows(level: App.Enum.LightroomAccess, isLoggedIn: boolean, isOwner: boolean, isAdmin: boolean): boolean {
@@ -421,12 +421,12 @@ export function lightroomLevelAllows(level: App.Enum.LightroomAccess, isLoggedIn
 
 /**
  * Whether `d` may toggle the drawer, and whether the dock shows its button
- * (Q-131-09 A + B): the key whenever the user may see edits, the button
+ * (Q-132-09 A + B): the key whenever the user may see edits, the button
  * only on photos that have one. A smart album has no owner: there the
- * visibility level is applied to each photo, as the server does (Q-131-18 A).
- * In the SE preview (FR-131-19, Q-131-15 A) both on every photo of the
+ * visibility level is applied to each photo, as the server does (Q-132-18 A).
+ * In the SE preview (FR-132-19, Q-132-15 A) both on every photo of the
  * logged-in user, the drawer then a `preview`; without the photo's owner
- * (v2 listing of a regular album) the album's is used (Q-131-19 C).
+ * (v2 listing of a regular album) the album's is used (Q-132-19 C).
  */
 export function lightroomControls(input: LightroomControlsInput): { canToggle: boolean; showButton: boolean; preview: boolean } {
 	const isLoggedIn = input.userId !== null && input.userId !== undefined;

@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 /**
- * Feature 131, UI-131-01 (owner 2026-12-13): a Lightroom slider, read-only.
+ * Feature 132, UI-132-01 (owner 2026-12-13): a Lightroom slider, read-only.
  * A small triangle under the line marks the value; a plain line also has a
  * notch at its origin and its active part (origin to value) in the primary
  * colour. Always left to right, like the numbers it stands for.

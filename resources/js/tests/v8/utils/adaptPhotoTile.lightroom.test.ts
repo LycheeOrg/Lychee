@@ -8,7 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PhotoDetailResource } from "@/services/photo-children-v3-service";
 import { mergePhotoDetail, type AdaptedPhotoTile } from "@/v8/utils/adaptPhotoTile";
 
-/** Feature 131, FR-131-18: the details tier tells which photos have a Lightroom edit. */
+/** Feature 132, FR-132-18: the details tier tells which photos have a Lightroom edit. */
 
 function photo(): AdaptedPhotoTile {
 	return { id: "p1", rating: null, precomputed: {}, preformatted: {}, has_lightroom_edit: false } as unknown as AdaptedPhotoTile;
@@ -42,7 +42,7 @@ function detail(extra: Partial<PhotoDetailResource> = {}): PhotoDetailResource {
 	} as unknown as PhotoDetailResource;
 }
 
-describe("mergePhotoDetail and Lightroom edits (FR-131-18)", () => {
+describe("mergePhotoDetail and Lightroom edits (FR-132-18)", () => {
 	it("copies the flag of the photo", () => {
 		const p = photo();
 		mergePhotoDetail(p, detail({ has_lightroom_edits: [true] }), 0);

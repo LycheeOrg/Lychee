@@ -14,7 +14,7 @@ import { readPixels } from "@/v8/utils/imagePixels";
 
 vi.mock("@/v8/utils/imagePixels", () => ({ readPixels: vi.fn() }));
 
-/** Feature 131, UI-131-01 (Q-131-12 A): the histogram of the open photo, read from the image shown. */
+/** Feature 132, UI-132-01 (Q-132-12 A): the histogram of the open photo, read from the image shown. */
 
 type Photo = App.Http.Resources.Models.PhotoResource;
 

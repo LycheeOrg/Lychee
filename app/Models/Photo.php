@@ -328,7 +328,7 @@ class Photo extends Model implements HasUTCBasedTimes
 	}
 
 	/**
-	 * The Lightroom develop settings read from the photo's file (Feature 131).
+	 * The Lightroom develop settings read from the photo's file (Feature 132).
 	 *
 	 * @return HasOne<PhotoLightroomEdit,$this>
 	 */

@@ -17,13 +17,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * The Lightroom develop settings of a photo (Feature 131, DO-131-01).
+ * The Lightroom develop settings of a photo (Feature 132, DO-132-01).
  *
  * `settings` holds the raw `crs` settings as php-exif returns them
  * (`PHPExif\LightroomEdit::$rawSettings`); `new LightroomEdit($settings)`
  * rebuilds the edit (D1). It is `null` when the photo was checked and its
  * file has no develop edit (D2). `failure` tells why the backfill could not
- * read the file, `null` when it could (Q-131-11 A).
+ * read the file, `null` when it could (Q-132-11 A).
  *
  * @property string                   $photo_id
  * @property array<string,mixed>|null $settings

@@ -33,9 +33,9 @@ use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * Feature 131, FR-131-03, FR-131-04 (ADR-131-01): the XMP rating and colour
+ * Feature 132, FR-132-03, FR-132-04 (ADR-132-01): the XMP rating and colour
  * label become Lychee values at import, on every edition and whatever the
- * Feature 129 switches (S-131-04 … 09, 11).
+ * Feature 129 switches (S-132-04 … 09, 11).
  */
 class ImportXmpMappingTest extends BaseApiWithDataTest
 {
@@ -70,7 +70,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-131-08: without a regular album there is no row to label or reject.
+	 * S-132-08: without a regular album there is no row to label or reject.
 	 */
 	public function testUnsortedGetsNoRejectAndNoLabel(): void
 	{
@@ -106,7 +106,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * ADR-131-01: labels are written without Pro and with culling off.
+	 * ADR-132-01: labels are written without Pro and with culling off.
 	 */
 	public function testLabelIsWrittenOnEveryEditionWithCullingOff(): void
 	{
@@ -167,7 +167,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * NFR-131-01: each step stands alone, and none costs the photo.
+	 * NFR-132-01: each step stands alone, and none costs the photo.
 	 */
 	public function testAFailingRatingKeepsThePhotoAndTheLabel(): void
 	{
@@ -180,7 +180,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-131-03 (Q-131-06 A): a server import reads the `.xmp` sidecar next to
+	 * S-132-03 (Q-132-06 A): a server import reads the `.xmp` sidecar next to
 	 * the image; it wins over the XMP embedded in it (3 stars, yellow, -0.61).
 	 */
 	public function testServerImportReadsTheSidecar(): void

@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { isInScrollingDrawer, SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
 
-/** Feature 131 (owner 2026-12-13): scrolling the Lightroom drawer never changes photo. */
+/** Feature 132 (owner 2026-12-13): scrolling the Lightroom drawer never changes photo. */
 describe("isInScrollingDrawer", () => {
 	afterEach(() => {
 		document.body.innerHTML = "";

@@ -25,7 +25,7 @@ use Tests\AbstractTestCase;
 use Tests\Constants\TestConstants;
 
 /**
- * Feature 131, NFR-131-03, DO-131-04: the raw settings, once stored as JSON,
+ * Feature 132, NFR-132-03, DO-132-04: the raw settings, once stored as JSON,
  * rebuild the same edit, shown with snake_case keys.
  */
 class LightroomEditResourceTest extends AbstractTestCase

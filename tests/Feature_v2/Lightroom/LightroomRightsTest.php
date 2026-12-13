@@ -29,7 +29,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 131, FR-131-07, FR-131-08, FR-131-09 (S-131-18): who may see a
+ * Feature 132, FR-132-07, FR-132-08, FR-132-09 (S-132-18): who may see a
  * Lightroom edit and export it as a preset, in the album rights.
  *
  * `album4` is public, owned by `userLocked`.
@@ -143,7 +143,7 @@ class LightroomRightsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-05 A: in an album without owner, `owner` is the photo owner; the
+	 * Q-132-05 A: in an album without owner, `owner` is the photo owner; the
 	 * album-level right is optimistic for logged-in users.
 	 */
 	public function testOwnerInASmartAlbumIsThePhotoOwner(): void
@@ -175,7 +175,7 @@ class LightroomRightsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-18 A: v8 applies the visibility level per photo in smart albums,
+	 * Q-132-18 A: v8 applies the visibility level per photo in smart albums,
 	 * as the server does.
 	 */
 	public function testInitSendsTheVisibilityLevel(): void
@@ -189,7 +189,7 @@ class LightroomRightsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-19 C: a regular album's photos are its owner's, so v8 reads the
+	 * Q-132-19 C: a regular album's photos are its owner's, so v8 reads the
 	 * album's owner when a photo listing does not send the photo's; sent to
 	 * logged-in users only, as `owner_name`.
 	 */

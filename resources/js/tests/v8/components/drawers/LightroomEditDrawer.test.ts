@@ -83,7 +83,7 @@ vi.mock("@/v8/composables/photo/lightroom", () => ({
 	useLightroomControls: () => ({ controls: { value: controls }, toggle: vi.fn() }),
 }));
 
-/** Feature 131, UI-131-01 (owner 2026-12-13). */
+/** Feature 132, UI-132-01 (owner 2026-12-13). */
 
 const USidebar = defineComponent({
 	name: "USidebar",

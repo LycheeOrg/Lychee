@@ -5,7 +5,7 @@
  */
 
 /**
- * Feature 131, UI-131-01 (owner 2026-12-13): the gauges, tracks, wheels and
+ * Feature 132, UI-132-01 (owner 2026-12-13): the gauges, tracks, wheels and
  * curve tints of the Lightroom drawer, as Lightroom Classic draws its
  * Develop sliders. The colours here describe the photo's colours (a hue, a
  * white balance), not the app's chrome: they are the one place the drawer

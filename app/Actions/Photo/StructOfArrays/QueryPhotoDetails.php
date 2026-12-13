@@ -50,7 +50,7 @@ class QueryPhotoDetails
 	public function __construct(
 		private readonly ConfigManager $config_manager,
 		private readonly ResolvesPhotoGrants $resolve_photo_grants,
-		// Scoped: the request's instance, even when built with the controller (Feature 131, I14).
+		// Scoped: the request's instance, even when built with the controller (Feature 132, I14).
 		private readonly VerifyInterface $verify,
 	) {
 	}
@@ -268,7 +268,7 @@ class QueryPhotoDetails
 	}
 
 	/**
-	 * Ids of the photos that have a Lightroom edit (Feature 131, FR-131-18):
+	 * Ids of the photos that have a Lightroom edit (Feature 132, FR-132-18):
 	 * one query for the page while edits are shown (Supporter Edition and
 	 * `lightroom_enabled`), none otherwise, every flag then false.
 	 *

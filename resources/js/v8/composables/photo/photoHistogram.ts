@@ -9,7 +9,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { countChannels, type Histogram } from "@/v8/utils/histogram";
 import { readPixels } from "@/v8/utils/imagePixels";
 
-/** The longest side the histogram is computed on (Q-131-14 A). */
+/** The longest side the histogram is computed on (Q-132-14 A). */
 export const HISTOGRAM_SIZE = 512;
 
 type Photo = App.Http.Resources.Models.PhotoResource;
@@ -23,7 +23,7 @@ function source(photo: Photo): string | null {
 }
 
 /**
- * Feature 131, UI-131-01 (Q-131-12 A): the histogram of the open photo while
+ * Feature 132, UI-132-01 (Q-132-12 A): the histogram of the open photo while
  * `enabled`, read in the browser from the image shown; `null` while reading,
  * for videos and when the image cannot be read. Each photo is read once per
  * instance; a result arriving after the user moved on is dropped. A photo

@@ -22,9 +22,9 @@
 
 <script setup lang="ts">
 /**
- * Feature 131, FR-131-14 (UI-131-03): reads the XMP data of photos imported
+ * Feature 132, FR-132-14 (UI-132-03): reads the XMP data of photos imported
  * before the feature, and again those whose file could not be read
- * (Q-131-11 A). Every edition.
+ * (Q-132-11 A). Every edition.
  */
 import { ref } from "vue";
 import type { AxiosResponse } from "axios";

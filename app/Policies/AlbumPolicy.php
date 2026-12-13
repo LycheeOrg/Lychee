@@ -755,8 +755,8 @@ class AlbumPolicy extends BasePolicy
 			return null;
 		}
 
-		// Feature 131: Supporter Edition, `lightroom_enabled` and the export
-		// level `none` stop admins too (FR-131-07, FR-131-08, D4).
+		// Feature 132: Supporter Edition, `lightroom_enabled` and the export
+		// level `none` stop admins too (FR-132-07, FR-132-08, D4).
 		if (in_array($ability, [self::CAN_SEE_LIGHTROOM, self::CAN_EXPORT_LIGHTROOM_PRESET], true)) {
 			return null;
 		}
@@ -967,12 +967,12 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Whether the user may see the Lightroom edits of the album's photos
-	 * (Feature 131, FR-131-07): Supporter Edition, `lightroom_enabled` on,
+	 * (Feature 132, FR-132-07): Supporter Edition, `lightroom_enabled` on,
 	 * the album accessible, and the `lightroom_visibility` level passed.
 	 * Admins pass every level.
 	 *
 	 * In an album without owner (smart albums, Unsorted) `owner` means the
-	 * photo owner (Q-131-05 A): with `$photo_id` it is checked, without it
+	 * photo owner (Q-132-05 A): with `$photo_id` it is checked, without it
 	 * the album-level right is true for any logged-in user and the caller
 	 * checks the photo. Admins need no album (the Lightroom requests load
 	 * none for them).
@@ -983,8 +983,8 @@ class AlbumPolicy extends BasePolicy
 	}
 
 	/**
-	 * Whether the user may export a Lightroom edit as a preset (Feature 131,
-	 * FR-131-08): they may see it, and the `lightroom_preset_export` level
+	 * Whether the user may export a Lightroom edit as a preset (Feature 132,
+	 * FR-132-08): they may see it, and the `lightroom_preset_export` level
 	 * passes; `none` stops everyone, admins included (D4).
 	 */
 	public function canExportLightroomPreset(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
@@ -1013,7 +1013,7 @@ class AlbumPolicy extends BasePolicy
 	}
 
 	/**
-	 * The album owner; in an album without owner, the photo owner (Q-131-05 A),
+	 * The album owner; in an album without owner, the photo owner (Q-132-05 A),
 	 * read by id (only its `owner_id`).
 	 */
 	private function isLightroomOwner(?User $user, ?AbstractAlbum $album, ?string $photo_id): bool

@@ -57,7 +57,7 @@ class ResolveVerifyTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 131, I14: a constructor that injects `VerifyInterface` before the
+	 * Feature 132, I14: a constructor that injects `VerifyInterface` before the
 	 * route middleware run (a controller's dependencies) gets the very instance
 	 * `ResolveVerify` stores and every later lookup returns.
 	 */
@@ -75,7 +75,7 @@ class ResolveVerifyTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 131, I14: Octane and queue workers flush scoped instances after
+	 * Feature 132, I14: Octane and queue workers flush scoped instances after
 	 * each operation; the next one builds its own `Verify`.
 	 */
 	public function testANewOperationGetsANewInstance(): void

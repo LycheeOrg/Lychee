@@ -1,64 +1,64 @@
-# Open Questions – Feature 131
+# Open Questions – Feature 132
 
-Open questions for [Feature 131](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+Open questions for [Feature 132](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
 
 ## Active Questions
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
-| ~~Q-131-01~~ | 131 | High | Edition of rating and label import: everything SE (A); rating and label import on every edition, Lightroom SE (B) | Resolved (B + the develop edit is stored on every edition, shown and exported on SE only; owner 2026-12-13, spec FR-131-02, FR-131-05, FR-131-06) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-02~~ | 131 | High | Label import vs Feature 129 gates: write whenever the import setting is on, Pro and `culling_enabled` only gate display (A); only on Pro with `culling_enabled` on, as a manual label (B); whenever `culling_enabled` is on, any edition (C) | Resolved (A: XMP data always kept, the import settings only gate the mapping to rating and label; owner 2026-12-13, spec FR-131-03, FR-131-04, ADR-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-03~~ | 131 | Medium | Labels beyond red, yellow, green, blue: ignore them, match the four case-insensitively (A); add `purple` to `ColourLabel` (B); A plus the localised Lightroom names (C) | Resolved (C + B: `purple` added, English and localised names of the default set matched; owner 2026-12-13, spec FR-131-04, FR-131-17, ADR-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-04~~ | 131 | Medium | XMP rating -1 (rejected) and 0: 1–5 only, 0 and -1 ignored (A); -1 also sets cull status rejected in the upload album, same gates as the label (B) | Resolved (B; owner 2026-12-13, spec FR-131-03, ADR-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-05~~ | 131 | High | Level `owner` in albums without an owner (smart albums, Unsorted): the photo owner there, as the v8 dock already does (A); nobody but admins (B); photo owner everywhere (C) | Resolved (A; owner 2026-12-13, spec FR-131-07, FR-131-08, FR-131-10) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-06~~ | 131 | Medium | XMP sidecars: php-exif reads them for every reader, sidecar wins, empty EXIF fields filled too (A); sidecar read only for rating, label and develop edit (B); embedded XMP only (C) | Resolved (A; owner 2026-12-13, spec FR-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-07~~ | 131 | Medium | Backfill scope: develop edit only (A); edit, plus rating and label that are missing (B) | Resolved (B, rating optional through a setting, follow-up Q-131-10; owner 2026-12-13, spec FR-131-12) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-08~~ | 131 | Medium | Where v8 shows the edit: a section in the photo details drawer (A); a dialog opened from the dock (B); a Basic summary in the drawer with a button to a full dialog (C) | Resolved (D: a drawer of its own; follow-up Q-131-09; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-09~~ | 131 | Medium | How the Lightroom drawer opens: dock button and `shift d`, shown only on photos with an edit (flag sent with the photo) (A); button whenever the album right holds, drawer says "no edit" (B); a link at the bottom of the details drawer, plus the key (C) | Resolved (A + B: dock button only on photos with an edit, `d` toggles the drawer whenever the right holds, empty state otherwise; owner 2026-12-13, spec FR-131-13, FR-131-18, UI-131-01, UI-131-02) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-10~~ | 131 | Medium | Which setting makes the backfill's rating optional: a dedicated `xmp_backfill_rating`, off by default, also covering -1 (A); the import settings `xmp_import_rating` / `xmp_import_colour_label` (B); dedicated backfill settings for rating and label (C) | Resolved (A + the maintenance card describes the switch; owner 2026-12-13, spec FR-131-06, FR-131-12, FR-131-14, UI-131-03) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-11~~ | 131 | Medium | Backfill failures: a `failure` reason on the `photo_lightroom_edits` row, counted apart and retryable from the card (A); a separate failures table like `original_resize_skips` (B); no row on failure, retried each run (C) | Resolved (A, owner 2026-12-13, spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-26) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-12~~ | 131 | High | Where the drawer's histogram is computed: in the browser from the image already shown (A); server-side in PHP by a queued job, stored per photo like the colour palette (B); a Rust extension or binary (C) | Resolved (A, in the browser; owner 2026-12-13, spec UI-131-01; language follow-up Q-131-14) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-13~~ | 131 | Medium | How much of Lightroom's Histogram panel: histogram, clipping triangles lit when clipped, ISO / focal length / aperture / shutter row, shown on every photo the drawer opens on (A); the histogram alone (B); A plus clicking a triangle overlays the clipped pixels on the photo (C) | Resolved (B, plus the histogram behind the tone curve; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-14~~ | 131 | Medium | Language of the browser histogram: TypeScript on the main thread over a ≤ 512 px copy (A); TypeScript in a Web Worker with `OffscreenCanvas` (B); a Rust library compiled to WebAssembly (C) | Resolved (A for now, B if it ever janks; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-15~~ | 131 | Medium | Who gets the Lightroom SE preview and how it opens: logged-in users on the photos they own, `d` and the dock button on each of them (A); same audience, `d` only (B); admins only, `d` and the dock button (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-16~~ | 131 | Medium | What the preview drawer shows: a random edit seeded by the photo id, a preview banner, the photo's real histogram, the Preset button disabled (A); A with a random histogram too (B); A with a new random edit at every opening (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-17~~ | 131 | Medium | Escape in the photo view with the Lightroom or details drawer open: never closes a drawer, goes back to the album, in Album, Timeline, Tag and Search (A); skips the drawers only when `enable_photo_details_always_open` is on, in all four views and for both drawers (B); only the Lightroom drawer stays open, details unchanged (C) | Resolved (A; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-18~~ | 131 | Medium | Lightroom in smart albums, per photo (PR #5114 review): v8 evaluates the visibility ladder per photo, the level sent to v8 (A); the details tier sends `can_see_lightroom[]` per photo (B); owners and admins only, guest / authenticated levels still own photos only in smart albums (C) | Resolved (A; owner 2026-12-13, spec FR-131-07, FR-131-13, DO-131-08) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-19~~ | 131 | Medium | SE preview on the v2 photo loader (struct-of-arrays off, or a tag / person filter): v2 `PhotoResource` sends `owner_id` for every photo, as the v3 ratios tier already does (A); preview only in smart albums on that loader, documented (B); album ownership on that loader (C) | Resolved (C: a regular album's photos are its owner's; the album head sends `owner_id` to logged-in users; owner 2026-12-13, spec FR-131-19, DO-131-08) | 2026-12-13 | 2026-12-13 |
-| ~~Q-131-20~~ | 131 | Medium | Narrow screens (< lg): the drawers close when the next photo opens after Escape (Nuxt's mobile sidebar starts closed): keep it, documented as the narrow-screen rule (A); keep the flag and reopen the overlay on the next photo (B); keep the flag, open nothing until the screen is wide (C) | Resolved (A; owner 2026-12-13, spec FR-131-13) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-01~~ | 132 | High | Edition of rating and label import: everything SE (A); rating and label import on every edition, Lightroom SE (B) | Resolved (B + the develop edit is stored on every edition, shown and exported on SE only; owner 2026-12-13, spec FR-132-02, FR-132-05, FR-132-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-02~~ | 132 | High | Label import vs Feature 129 gates: write whenever the import setting is on, Pro and `culling_enabled` only gate display (A); only on Pro with `culling_enabled` on, as a manual label (B); whenever `culling_enabled` is on, any edition (C) | Resolved (A: XMP data always kept, the import settings only gate the mapping to rating and label; owner 2026-12-13, spec FR-132-03, FR-132-04, ADR-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-03~~ | 132 | Medium | Labels beyond red, yellow, green, blue: ignore them, match the four case-insensitively (A); add `purple` to `ColourLabel` (B); A plus the localised Lightroom names (C) | Resolved (C + B: `purple` added, English and localised names of the default set matched; owner 2026-12-13, spec FR-132-04, FR-132-17, ADR-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-04~~ | 132 | Medium | XMP rating -1 (rejected) and 0: 1–5 only, 0 and -1 ignored (A); -1 also sets cull status rejected in the upload album, same gates as the label (B) | Resolved (B; owner 2026-12-13, spec FR-132-03, ADR-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-05~~ | 132 | High | Level `owner` in albums without an owner (smart albums, Unsorted): the photo owner there, as the v8 dock already does (A); nobody but admins (B); photo owner everywhere (C) | Resolved (A; owner 2026-12-13, spec FR-132-07, FR-132-08, FR-132-10) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-06~~ | 132 | Medium | XMP sidecars: php-exif reads them for every reader, sidecar wins, empty EXIF fields filled too (A); sidecar read only for rating, label and develop edit (B); embedded XMP only (C) | Resolved (A; owner 2026-12-13, spec FR-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-07~~ | 132 | Medium | Backfill scope: develop edit only (A); edit, plus rating and label that are missing (B) | Resolved (B, rating optional through a setting, follow-up Q-132-10; owner 2026-12-13, spec FR-132-12) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-08~~ | 132 | Medium | Where v8 shows the edit: a section in the photo details drawer (A); a dialog opened from the dock (B); a Basic summary in the drawer with a button to a full dialog (C) | Resolved (D: a drawer of its own; follow-up Q-132-09; owner 2026-12-13, spec FR-132-13, UI-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-09~~ | 132 | Medium | How the Lightroom drawer opens: dock button and `shift d`, shown only on photos with an edit (flag sent with the photo) (A); button whenever the album right holds, drawer says "no edit" (B); a link at the bottom of the details drawer, plus the key (C) | Resolved (A + B: dock button only on photos with an edit, `d` toggles the drawer whenever the right holds, empty state otherwise; owner 2026-12-13, spec FR-132-13, FR-132-18, UI-132-01, UI-132-02) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-10~~ | 132 | Medium | Which setting makes the backfill's rating optional: a dedicated `xmp_backfill_rating`, off by default, also covering -1 (A); the import settings `xmp_import_rating` / `xmp_import_colour_label` (B); dedicated backfill settings for rating and label (C) | Resolved (A + the maintenance card describes the switch; owner 2026-12-13, spec FR-132-06, FR-132-12, FR-132-14, UI-132-03) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-11~~ | 132 | Medium | Backfill failures: a `failure` reason on the `photo_lightroom_edits` row, counted apart and retryable from the card (A); a separate failures table like `original_resize_skips` (B); no row on failure, retried each run (C) | Resolved (A, owner 2026-12-13, spec DO-132-01, D2, FR-132-12, FR-132-14, UI-132-03, S-132-26) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-12~~ | 132 | High | Where the drawer's histogram is computed: in the browser from the image already shown (A); server-side in PHP by a queued job, stored per photo like the colour palette (B); a Rust extension or binary (C) | Resolved (A, in the browser; owner 2026-12-13, spec UI-132-01; language follow-up Q-132-14) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-13~~ | 132 | Medium | How much of Lightroom's Histogram panel: histogram, clipping triangles lit when clipped, ISO / focal length / aperture / shutter row, shown on every photo the drawer opens on (A); the histogram alone (B); A plus clicking a triangle overlays the clipped pixels on the photo (C) | Resolved (B, plus the histogram behind the tone curve; owner 2026-12-13, spec UI-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-14~~ | 132 | Medium | Language of the browser histogram: TypeScript on the main thread over a ≤ 512 px copy (A); TypeScript in a Web Worker with `OffscreenCanvas` (B); a Rust library compiled to WebAssembly (C) | Resolved (A for now, B if it ever janks; owner 2026-12-13, spec UI-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-15~~ | 132 | Medium | Who gets the Lightroom SE preview and how it opens: logged-in users on the photos they own, `d` and the dock button on each of them (A); same audience, `d` only (B); admins only, `d` and the dock button (C) | Resolved (A; owner 2026-12-13, spec FR-132-19, UI-132-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-16~~ | 132 | Medium | What the preview drawer shows: a random edit seeded by the photo id, a preview banner, the photo's real histogram, the Preset button disabled (A); A with a random histogram too (B); A with a new random edit at every opening (C) | Resolved (A; owner 2026-12-13, spec FR-132-19, UI-132-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-17~~ | 132 | Medium | Escape in the photo view with the Lightroom or details drawer open: never closes a drawer, goes back to the album, in Album, Timeline, Tag and Search (A); skips the drawers only when `enable_photo_details_always_open` is on, in all four views and for both drawers (B); only the Lightroom drawer stays open, details unchanged (C) | Resolved (A; owner 2026-12-13, spec FR-132-13, UI-132-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-18~~ | 132 | Medium | Lightroom in smart albums, per photo (PR #5114 review): v8 evaluates the visibility ladder per photo, the level sent to v8 (A); the details tier sends `can_see_lightroom[]` per photo (B); owners and admins only, guest / authenticated levels still own photos only in smart albums (C) | Resolved (A; owner 2026-12-13, spec FR-132-07, FR-132-13, DO-132-08) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-19~~ | 132 | Medium | SE preview on the v2 photo loader (struct-of-arrays off, or a tag / person filter): v2 `PhotoResource` sends `owner_id` for every photo, as the v3 ratios tier already does (A); preview only in smart albums on that loader, documented (B); album ownership on that loader (C) | Resolved (C: a regular album's photos are its owner's; the album head sends `owner_id` to logged-in users; owner 2026-12-13, spec FR-132-19, DO-132-08) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-20~~ | 132 | Medium | Narrow screens (< lg): the drawers close when the next photo opens after Escape (Nuxt's mobile sidebar starts closed): keep it, documented as the narrow-screen rule (A); keep the flag and reopen the overlay on the next photo (B); keep the flag, open nothing until the screen is wide (C) | Resolved (A; owner 2026-12-13, spec FR-132-13) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
-### ~~Q-131-01~~ — Edition of rating and label import
+### ~~Q-132-01~~ — Edition of rating and label import
 
 **Context.** The owner asked for the two read endpoints to be SE gated; the request lists the Lightroom settings and, separately, the rating and label import with their own settings. Branch `feat/v8/se/develop-edit`. Writing labels by hand is Pro (Feature 129); rating by hand is free.
 
 **Option A (recommended): everything SE.**
 - Idea: the five settings are level 1; rating and label import run only on SE.
-- Spec impact: FR-131-05, FR-131-06 levels all 1; `ConfigIntegrity::SE_FIELDS` gets five keys.
+- Spec impact: FR-132-05, FR-132-06 levels all 1; `ConfigIntegrity::SE_FIELDS` gets five keys.
 - Pros: one edition story for the whole feature; nothing new for free instances to support.
 - Cons: free instances still drop the XMP rating.
 
 **Option B: rating and label import on every edition, Lightroom SE.**
 - Idea: `xmp_import_rating`/`xmp_import_colour_label` level 0.
-- Spec impact: FR-131-05, FR-131-06; the import pipe checks SE only for the develop edit.
+- Spec impact: FR-132-05, FR-132-06; the import pipe checks SE only for the develop edit.
 - Pros: every user keeps their Lightroom stars.
-- Cons: labels are invisible without Pro anyway (Q-131-02); two editions in one feature.
+- Cons: labels are invisible without Pro anyway (Q-132-02); two editions in one feature.
 
-Owner selected B on 2026-12-13, adding that the develop edit is also stored on every edition and only its display and export need SE. Normative outcome: spec FR-131-02, FR-131-05, FR-131-06.
+Owner selected B on 2026-12-13, adding that the develop edit is also stored on every edition and only its display and export need SE. Normative outcome: spec FR-132-02, FR-132-05, FR-132-06.
 
-### ~~Q-131-02~~ — Label import and the Feature 129 gates
+### ~~Q-132-02~~ — Label import and the Feature 129 gates
 
-**Context.** Colour labels live on `photo_album` (one per photo-in-album, FR-129-03). Setting one by hand needs Pro, `culling_enabled` on (off by default) and the cull right (FR-129-15, FR-129-21); while `culling_enabled` is off nobody sees labels but stored values are kept (FR-129-16). The label is only available at import, unless the backfill also reads it (Q-131-07).
+**Context.** Colour labels live on `photo_album` (one per photo-in-album, FR-129-03). Setting one by hand needs Pro, `culling_enabled` on (off by default) and the cull right (FR-129-15, FR-129-21); while `culling_enabled` is off nobody sees labels but stored values are kept (FR-129-16). The label is only available at import, unless the backfill also reads it (Q-132-07).
 
 **Option A (recommended): write whenever `xmp_import_colour_label` is on; Pro and `culling_enabled` only govern display.**
 - Idea: import is not a user write; store the label so it shows once culling is on.
-- Spec impact: FR-131-04 has no Pro / `culling_enabled` condition.
+- Spec impact: FR-132-04 has no Pro / `culling_enabled` condition.
 - Pros: the label is captured while the file is at hand; the default `true` does something on every instance.
 - Cons: stored values a non-Pro user cannot see or change; departs from "setting culling values is Pro gated".
 
 **Option B: only on Pro with `culling_enabled` on, as a manual label.**
-- Spec impact: FR-131-04 adds both conditions.
+- Spec impact: FR-132-04 adds both conditions.
 - Pros: consistent with Feature 129's write rule.
 - Cons: with defaults (culling off) the setting does nothing; labels imported earlier are lost unless the backfill reads them.
 
@@ -66,14 +66,14 @@ Owner selected B on 2026-12-13, adding that the develop edit is also stored on e
 - Pros: no invisible data.
 - Cons: still a write without Pro; `culling_enabled` is itself a Pro setting.
 
-Owner selected A on 2026-12-13: "we always keep the XMP data, the import gating is for the mapping to rating/label". Normative outcome: spec FR-131-03, FR-131-04, ADR-131-01.
+Owner selected A on 2026-12-13: "we always keep the XMP data, the import gating is for the mapping to rating/label". Normative outcome: spec FR-132-03, FR-132-04, ADR-132-01.
 
-### ~~Q-131-03~~ — Labels beyond the four colours
+### ~~Q-132-03~~ — Labels beyond the four colours
 
 **Context.** Lightroom's default label set is Red, Yellow, Green, Blue, Purple; it writes the label's *text*, so custom sets ("To Do", "Approved") and localised sets ("Rot", "Rouge") write other words. `ColourLabel` has red, yellow, green, blue (Feature 129, N1 there).
 
 **Option A (recommended): match red, yellow, green, blue case-insensitively, ignore anything else.**
-- Spec impact: FR-131-04, S-131-09.
+- Spec impact: FR-132-04, S-132-09.
 - Pros: no change to Feature 129; predictable.
 - Cons: purple and localised labels are dropped.
 
@@ -86,31 +86,31 @@ Owner selected A on 2026-12-13: "we always keep the XMP data, the import gating 
 - Pros: non-English catalogues work.
 - Cons: a translation table to maintain; still no purple.
 
-Owner selected C + B on 2026-12-13: `purple` joins `ColourLabel` and the English and localised names of Lightroom's default set are matched. Normative outcome: spec FR-131-04, FR-131-17, Appendix A, ADR-131-01; Feature 129 FR-129-03 and N1 amended.
+Owner selected C + B on 2026-12-13: `purple` joins `ColourLabel` and the English and localised names of Lightroom's default set are matched. Normative outcome: spec FR-132-04, FR-132-17, Appendix A, ADR-132-01; Feature 129 FR-129-03 and N1 amended.
 
-### ~~Q-131-04~~ — Rating -1 (rejected) and 0
+### ~~Q-132-04~~ — Rating -1 (rejected) and 0
 
 **Context.** XMP rating: 1–5 stars, 0 unrated, -1 rejected. Lychee ratings are 1–5 per user (0 deletes). Feature 129 has a per-album cull status `rejected` (`-1`), Pro gated.
 
 **Option A (recommended): 1–5 only; 0 and -1 ignored.**
-- Spec impact: FR-131-03, S-131-05.
+- Spec impact: FR-132-03, S-132-05.
 - Pros: exactly the requested scope; no culling dependency.
 - Cons: a Lightroom reject is not carried over.
 
-**Option B: -1 also sets cull status rejected in the upload album, under the same gates as the label (Q-131-02).**
-- Spec impact: FR-131-03, FR-131-04, S-131-05.
+**Option B: -1 also sets cull status rejected in the upload album, under the same gates as the label (Q-132-02).**
+- Spec impact: FR-132-03, FR-132-04, S-132-05.
 - Pros: maps Lightroom's reject onto Lychee's.
 - Cons: rejected photos may be hidden from visitors at once (`rejected_photos_visibility`); more coupling to Feature 129.
 
-Owner selected B on 2026-12-13; with Q-131-02 A the reject is written under `xmp_import_rating` alone, Pro and `culling_enabled` governing display. Normative outcome: spec FR-131-03, ADR-131-01.
+Owner selected B on 2026-12-13; with Q-132-02 A the reject is written under `xmp_import_rating` alone, Pro and `culling_enabled` governing display. Normative outcome: spec FR-132-03, ADR-132-01.
 
-### ~~Q-131-05~~ — Level `owner` in albums without an owner
+### ~~Q-132-05~~ — Level `owner` in albums without an owner
 
 **Context.** The owner asked for the album owner. Smart albums (Recent, Highlighted, On This Day…) and Unsorted have no owner. v8 already handles this for editing: in a smart album the dock also requires `photo.owner_id === user.id`, `owner_id` being sent only for smart albums (`PhotoPanel.vue`, `canEditCurrentPhoto`).
 
 **Option A (recommended): album owner; in albums without an owner, the photo owner.**
 - Idea: in owner-less albums, `can_see_lightroom` / `can_export_lightroom_preset` are true at level `owner` for a logged-in user; v8 also checks `photo.owner_id` there, and the endpoints check the photo owner.
-- Spec impact: FR-131-07, FR-131-08, S-131-13.
+- Spec impact: FR-132-07, FR-132-08, S-132-13.
 - Pros: an uploader sees their own edits in Unsorted and Recent; same rule as the dock.
 - Cons: the album right is optimistic in smart albums and needs the extra photo check.
 
@@ -122,14 +122,14 @@ Owner selected B on 2026-12-13; with Q-131-02 A the reject is written under `xmp
 - Pros: one rule.
 - Cons: contradicts the request; the album right can no longer be exact in any album.
 
-Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-08, FR-131-10, S-131-13.
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-07, FR-132-08, FR-132-10, S-132-13.
 
-### ~~Q-131-06~~ — XMP sidecars
+### ~~Q-132-06~~ — XMP sidecars
 
 **Context.** Lightroom keeps raw-file edits in sidecars (`photo.xmp`, `photo.CR2.xmp`); only server imports bring them (web uploads send single files). Today `Extractor` reads `<file>.xmp` only with exiftool, merges its EXIF fields, and drops its XMP object, so rating, label and develop edit of a sidecar are lost. php-exif 2.0 offers `xmpSidecar: true`: the sidecar wins over the embedded XMP, and fills EXIF fields the adapter left empty.
 
 **Option A (recommended): turn on `xmpSidecar: true` for every reader.**
-- Spec impact: FR-131-01; `Extractor`; the existing exiftool merge (`prefer_available_xmp_metadata`) stays for EXIF fields.
+- Spec impact: FR-132-01; `Extractor`; the existing exiftool merge (`prefer_available_xmp_metadata`) stays for EXIF fields.
 - Pros: raw + sidecar imports keep their edits; works without exiftool.
 - Cons: without exiftool, sidecars now also fill empty EXIF fields (new behaviour for those instances).
 
@@ -141,30 +141,30 @@ Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-08, FR
 - Pros: smallest change.
 - Cons: raw files edited in Lightroom Classic (sidecars by default) lose their edit.
 
-Owner selected A on 2026-12-13. Normative outcome: spec FR-131-01.
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-01.
 
-### ~~Q-131-07~~ — Backfill scope
+### ~~Q-132-07~~ — Backfill scope
 
 **Context.** The request asks for a maintenance endpoint that fills "the data" of existing photos. A backfill reads the stored file (RAW variant, else ORIGINAL). Existing photos may already carry user ratings and per-album labels, and be in several albums.
 
 **Option A (recommended): develop edit only.**
-- Spec impact: FR-131-12.
+- Spec impact: FR-132-12.
 - Pros: never touches what users set by hand.
 - Cons: old photos do not get their XMP rating or label.
 
 **Option B: edit, plus rating and label where missing.**
-- Idea: owner rating only when the owner has none; label on every `photo_album` row without one, under the gates of Q-131-02.
+- Idea: owner rating only when the owner has none; label on every `photo_album` row without one, under the gates of Q-132-02.
 - Pros: old imports catch up with new ones.
 - Cons: a photo labelled "none" on purpose gets the file's label; labels on every album of the photo.
 
-Owner selected B on 2026-12-13, with the rating made optional through a setting (which one: Q-131-10). Normative outcome: spec FR-131-12.
+Owner selected B on 2026-12-13, with the rating made optional through a setting (which one: Q-132-10). Normative outcome: spec FR-132-12.
 
-### ~~Q-131-08~~ — Where v8 shows the edit
+### ~~Q-132-08~~ — Where v8 shows the edit
 
 **Context.** The v8 photo details drawer (`PhotoDetails.vue`) has sections (Albums loaded on open). A full edit can have about a hundred values (basic, curves, HSL, colour grading, detail, optics, geometry, effects, calibration, crop, masks).
 
 **Option A (recommended): a section in the details drawer, collapsible groups, only values the edit has.**
-- Spec impact: FR-131-13, UI-131-01.
+- Spec impact: FR-132-13, UI-132-01.
 - Pros: next to the EXIF data; one fetch on open; no new control.
 - Cons: a long drawer for heavy edits (mitigated by collapsed groups).
 
@@ -176,58 +176,58 @@ Owner selected B on 2026-12-13, with the rating made optional through a setting 
 - Pros: short drawer, full detail on demand.
 - Cons: two components to build.
 
-Owner chose D on 2026-12-13: a drawer of its own. How it opens: Q-131-09. Normative outcome: spec FR-131-13, UI-131-01.
+Owner chose D on 2026-12-13: a drawer of its own. How it opens: Q-132-09. Normative outcome: spec FR-132-13, UI-132-01.
 
-### ~~Q-131-09~~ — How the Lightroom drawer opens
+### ~~Q-132-09~~ — How the Lightroom drawer opens
 
-**Context.** Q-131-08 D: the edit gets a drawer of its own, on the side of the details drawer, the two never open together (opening one closes the other). v8 cannot tell whether a photo has an edit before FR-131-10 answers: the photo resources carry no such flag. Keys in the photo view: `i` details, `e` edit, `v` sphere, `shift f` faces, `p x u 6–9` culling; `d` is free there but is the date scrubber in the album view; Lightroom's Develop module is `d`.
+**Context.** Q-132-08 D: the edit gets a drawer of its own, on the side of the details drawer, the two never open together (opening one closes the other). v8 cannot tell whether a photo has an edit before FR-132-10 answers: the photo resources carry no such flag. Keys in the photo view: `i` details, `e` edit, `v` sphere, `shift f` faces, `p x u 6–9` culling; `d` is free there but is the date scrubber in the album view; Lightroom's Develop module is `d`.
 
 **Option A (recommended): a dock button and `shift d`, only on photos with an edit.**
-- Idea: the photo carries `has_lightroom_edit` (one `EXISTS` on `photo_lightroom_edits` where `settings IS NOT NULL`, in the resource v8 opens the photo with); button and key work when `can_see_lightroom` (and, in a smart album, the photo owner check of Q-131-05) and the flag hold.
-- Spec impact: FR-131-13, UI-131-01; the photo resource gains a boolean.
+- Idea: the photo carries `has_lightroom_edit` (one `EXISTS` on `photo_lightroom_edits` where `settings IS NOT NULL`, in the resource v8 opens the photo with); button and key work when `can_see_lightroom` (and, in a smart album, the photo owner check of Q-132-05) and the flag hold.
+- Spec impact: FR-132-13, UI-132-01; the photo resource gains a boolean.
 - Pros: no dead button; the user sees at a glance that a photo was edited in Lightroom.
 - Cons: one extra subquery per photo resource; touches a hot resource.
 
 **Option B: a dock button and `shift d` whenever the album right holds; the drawer says "No Lightroom edit for this photo" when empty.**
-- Spec impact: FR-131-13, UI-131-02.
+- Spec impact: FR-132-13, UI-132-02.
 - Pros: no change to photo resources.
 - Cons: a button on every photo that is often useless.
 
 **Option C: a "Lightroom edit" link at the bottom of the details drawer opens it, plus `shift d`.**
-- Spec impact: FR-131-13; the link appears once the details drawer has fetched FR-131-10.
+- Spec impact: FR-132-13; the link appears once the details drawer has fetched FR-132-10.
 - Pros: no dock button; no resource change.
 - Cons: two drawers deep; the edit is not discoverable without opening the details.
 
-Owner selected A + B on 2026-12-13: the dock button shows only on photos with an edit, and the drawer stays toggleable with `d` (not `shift d`: `d` is free in the photo view, the album's date scrubber key runs only while no photo is open), showing an empty state when the photo has no edit. Normative outcome: spec FR-131-13, FR-131-18, UI-131-01, UI-131-02, S-131-24.
+Owner selected A + B on 2026-12-13: the dock button shows only on photos with an edit, and the drawer stays toggleable with `d` (not `shift d`: `d` is free in the photo view, the album's date scrubber key runs only while no photo is open), showing an empty state when the photo has no edit. Normative outcome: spec FR-132-13, FR-132-18, UI-132-01, UI-132-02, S-132-24.
 
-### ~~Q-131-10~~ — Which setting makes the backfill's rating optional
+### ~~Q-132-10~~ — Which setting makes the backfill's rating optional
 
-**Context.** Q-131-07 B: the backfill also fills missing ratings and labels, "the rating optional via settings". Import already has `xmp_import_rating` (1–5 → owner rating, -1 → rejected, Q-131-04) and `xmp_import_colour_label`, both on by default. A backfill rating differs from an import rating: the owner may have removed a rating on purpose since the upload, and a backfilled -1 rejects the photo in every album it is in, possibly hiding it from visitors at once.
+**Context.** Q-132-07 B: the backfill also fills missing ratings and labels, "the rating optional via settings". Import already has `xmp_import_rating` (1–5 → owner rating, -1 → rejected, Q-132-04) and `xmp_import_colour_label`, both on by default. A backfill rating differs from an import rating: the owner may have removed a rating on purpose since the upload, and a backfilled -1 rejects the photo in every album it is in, possibly hiding it from visitors at once.
 
 **Option A (recommended): a dedicated `xmp_backfill_rating`, off by default, covering 1–5 and -1; labels follow `xmp_import_colour_label`.**
-- Spec impact: FR-131-06, FR-131-12; one more setting.
+- Spec impact: FR-132-06, FR-132-12; one more setting.
 - Pros: the risky part is opt-in; import and backfill can differ.
 - Cons: one more setting.
 
 **Option B: the backfill follows the import settings.**
-- Spec impact: FR-131-12.
+- Spec impact: FR-132-12.
 - Pros: no new setting; one rule.
 - Cons: with defaults, the first backfill run writes ratings and rejects on old photos.
 
 **Option C: dedicated backfill settings for rating and for label, both off by default.**
-- Spec impact: FR-131-06, FR-131-12; two more settings.
+- Spec impact: FR-132-06, FR-132-12; two more settings.
 - Pros: everything the backfill writes beyond the edit is opt-in.
 - Cons: two more settings; labels are harmless enough not to need it.
 
-Owner selected A on 2026-12-13, and asked that the maintenance card describe the switch. Normative outcome: spec FR-131-06, FR-131-12, FR-131-14, UI-131-03, UI-131-04.
+Owner selected A on 2026-12-13, and asked that the maintenance card describe the switch. Normative outcome: spec FR-132-06, FR-132-12, FR-132-14, UI-132-03, UI-132-04.
 
-### ~~Q-131-11~~ — Telling backfill failures from photos without data
+### ~~Q-132-11~~ — Telling backfill failures from photos without data
 
 **Context.** `ExtractXmpDataJob` writes a `photo_lightroom_edits` row with `settings = NULL` both when the file has no Lightroom edit and when it could not be read (missing original, unreadable file, remote disk error). The photo leaves the maintenance count, is never retried, and nobody can tell it failed. Feature 126 records unresizable originals with a reason (`original_resize_skips.reason`, ADR-126-02). The table is not released yet: its migration can still change in place (dev DB adjusted by hand, as in Feature 129).
 
 **Option A (recommended): a `failure` reason on the row.**
 - Idea: `photo_lightroom_edits.failure` (string(20), nullable: `missing_file`, `unreadable`); `NULL` when the read succeeded. The card shows the photos not checked yet and, apart, those that could not be read, with "Check photos" and "Retry failed" (re-queues the failed ones; the job overwrites the row). The import pipe records failures the same way.
-- Spec impact: DO-131-01, FR-131-02, FR-131-12, FR-131-14, UI-131-03, S-131-19, S-131-20; `GET Maintenance::lightroomEdits` returns both counts.
+- Spec impact: DO-132-01, FR-132-02, FR-132-12, FR-132-14, UI-132-03, S-132-19, S-132-20; `GET Maintenance::lightroomEdits` returns both counts.
 - Pros: failures visible and retryable; one table, one query; same pattern as Feature 126.
 - Cons: one more column and endpoint shape; the card grows a second button.
 
@@ -240,15 +240,15 @@ Owner selected A on 2026-12-13, and asked that the maintenance card describe the
 - Pros: smallest change; one-off errors heal by themselves.
 - Cons: a file that is gone for good is retried forever; batches are taken in id order, so as soon as the failures fill a batch the backfill stops advancing.
 
-Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner: merged into it rather than a migration of its own); the dev and test databases, which had run a separate migration for it, keep the column and lost that migration's row. The import records no failure: php-exif swallows unreadable XMP (warning, no data), so only the backfill, which reads the stored file itself, can fail. Normative outcome: spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-19, S-131-26.
+Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner: merged into it rather than a migration of its own); the dev and test databases, which had run a separate migration for it, keep the column and lost that migration's row. The import records no failure: php-exif swallows unreadable XMP (warning, no data), so only the backfill, which reads the stored file itself, can fail. Normative outcome: spec DO-132-01, D2, FR-132-12, FR-132-14, UI-132-03, S-132-19, S-132-26.
 
-### ~~Q-131-12~~ — Where the histogram is computed
+### ~~Q-132-12~~ — Where the histogram is computed
 
 **Context.** Owner 2026-12-13: a histogram at the top of the Lightroom drawer, like Lightroom's (red, green and blue overlaid, the overlaps yellow, magenta, cyan and grey), and asked whether the computation would be better in Rust. A histogram is 3 × 256 counters filled in one pass over the pixels; almost all the cost is decoding the image, which is already native code everywhere (the browser's decoder, libjpeg behind GD and Imagick). The colour palette is computed server-side by `ExtractColoursJob` and stored per photo; the 360° viewer already reads image pixels in the browser (`crossOrigin = "anonymous"`, `useSphereViewer.ts`). The repository has no Rust.
 
 **Option A (recommended): in the browser, from the image already shown.**
 - Idea: when the drawer opens, draw the photo's `medium` (else `small`) variant scaled down to at most 512 px on an `OffscreenCanvas`, read its pixels, count 3 × 256 bins (a pure, unit-tested helper), draw the curves in SVG. A 512 px image is about 260 000 pixels: a few milliseconds in a typed-array loop.
-- Spec impact: UI-131-01 (histogram at the top), one helper and one component; no API, no storage.
+- Spec impact: UI-132-01 (histogram at the top), one helper and one component; no API, no storage.
 - Pros: nothing stored, no migration, no backfill, no job; every photo has it at once; no new dependency.
 - Cons: a remote disk (S3) must send CORS headers, as the 360° viewer already needs; without them the histogram is hidden. Computed on the resized JPEG, close to but not exactly the original (the clipping indicators may differ by a few pixels).
 
@@ -262,7 +262,7 @@ Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner
 - Pros: the counting loop is as fast as it gets.
 - Cons: the counting is not the cost (decoding is, and is native already); a new toolchain and per-platform builds for every install (zip, Docker, shared hosting), a new dependency needing approval, and B's storage and backfill on top. No measurable gain at this size.
 
-### ~~Q-131-13~~ — How much of Lightroom's Histogram panel
+### ~~Q-132-13~~ — How much of Lightroom's Histogram panel
 
 **Context.** The owner's reference (Lightroom Classic's Histogram panel) shows the histogram, a triangle in each top corner (shadow and highlight clipping, lit when pixels clip, clicking it overlays the clipped pixels on the photo), and a row ISO · focal length · aperture · shutter speed, all of which the photo's EXIF already gives (`PhotoResource`). The drawer shows an empty state when the photo has no Lightroom edit; the histogram describes the photo, not the edit.
 
@@ -279,13 +279,13 @@ Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner
 - Pros: Lightroom's full behaviour.
 - Cons: an overlay layer on the photo view (zoom, pan, panoramas, video) for a read-only drawer; much more work for a rarely used aid.
 
-Owner selected B on 2026-12-13 ("I only want the histogram"), and asked for the histogram under the tone curve too. Normative outcome: spec UI-131-01.
+Owner selected B on 2026-12-13 ("I only want the histogram"), and asked for the histogram under the tone curve too. Normative outcome: spec UI-132-01.
 
-Q-131-12: owner selected A on 2026-12-13 ("the computation happens in browser"), and asked whether to write it as a Rust library compiled to WebAssembly (Q-131-14). Normative outcome: spec UI-131-01.
+Q-132-12: owner selected A on 2026-12-13 ("the computation happens in browser"), and asked whether to write it as a Rust library compiled to WebAssembly (Q-132-14). Normative outcome: spec UI-132-01.
 
-### ~~Q-131-14~~ — Language of the browser histogram
+### ~~Q-132-14~~ — Language of the browser histogram
 
-**Context.** Q-131-12 A: the histogram is computed in the browser. Owner 2026-12-13: should the computation be a Rust library compiled to WebAssembly? The work per photo: draw the `medium` variant scaled to at most 512 px on a canvas (the browser decodes and resamples, native code), read the pixels back (`getImageData`, about 1 MB), count 3 × 256 bins (one pass, about 260 000 pixels). Only the last step could run in WebAssembly; it takes about a millisecond in a typed-array loop. The frontend has no Rust or WebAssembly today; a new toolchain or dependency needs owner approval (AGENTS.md).
+**Context.** Q-132-12 A: the histogram is computed in the browser. Owner 2026-12-13: should the computation be a Rust library compiled to WebAssembly? The work per photo: draw the `medium` variant scaled to at most 512 px on a canvas (the browser decodes and resamples, native code), read the pixels back (`getImageData`, about 1 MB), count 3 × 256 bins (one pass, about 260 000 pixels). Only the last step could run in WebAssembly; it takes about a millisecond in a typed-array loop. The frontend has no Rust or WebAssembly today; a new toolchain or dependency needs owner approval (AGENTS.md).
 
 **Option A (recommended): TypeScript on the main thread, over a ≤ 512 px copy.**
 - Idea: a pure helper `histogram(pixels: Uint8ClampedArray)` returning three `Uint32Array(256)`, unit-tested in Vitest; the component draws, reads and calls it.
@@ -301,11 +301,11 @@ Q-131-12: owner selected A on 2026-12-13 ("the computation happens in browser"),
 - Pros: the counting loop is at its fastest.
 - Cons: saves a fraction of a millisecond at best, and the pixels must be copied into WebAssembly memory first, eating most of it; decode and readback stay the browser's; adds a Rust toolchain (cargo, wasm-bindgen) to the frontend build and CI, an asynchronous module to load, harder Vitest tests, and contributors needing Rust.
 
-Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web Worker (B) is the next step if it ever janks, no Rust or WebAssembly. Normative outcome: spec UI-131-01.
+Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web Worker (B) is the next step if it ever janks, no Rust or WebAssembly. Normative outcome: spec UI-132-01.
 
-### ~~Q-131-15~~ — Who gets the Lightroom SE preview and how it opens
+### ~~Q-132-15~~ — Who gets the Lightroom SE preview and how it opens
 
-**Context.** Owner 2026-12-13: an SE preview of the Lightroom drawer, its data generated at random in the browser. SE previews exist already: `is_se_preview_enabled` (`InitConfig`: not SE and `enable_se_preview` on) shows Statistics and live metrics with random data from `usePreviewData()` under a "this is a preview" banner; the album hero shows an "SE only" hint to logged-in users. Without SE, `can_see_lightroom` is false on every album and `has_lightroom_edit` false on every photo (FR-131-07, FR-131-18), so neither `d` nor the dock button works: the preview needs its own front-end gate.
+**Context.** Owner 2026-12-13: an SE preview of the Lightroom drawer, its data generated at random in the browser. SE previews exist already: `is_se_preview_enabled` (`InitConfig`: not SE and `enable_se_preview` on) shows Statistics and live metrics with random data from `usePreviewData()` under a "this is a preview" banner; the album hero shows an "SE only" hint to logged-in users. Without SE, `can_see_lightroom` is false on every album and `has_lightroom_edit` false on every photo (FR-132-07, FR-132-18), so neither `d` nor the dock button works: the preview needs its own front-end gate.
 
 **Option A (recommended): logged-in users, on the photos they own; `d` and the dock button.**
 - Idea: when `is_se_preview_enabled`, a logged-in user on one of their own photos (the default `owner` level of the real feature) gets the dock button and `d`; the keybindings help lists `d` for them too.
@@ -320,9 +320,9 @@ Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web W
 - Pros: the person who would buy SE sees it, nobody else.
 - Cons: users who edit in Lightroom never see what they are missing.
 
-### ~~Q-131-16~~ — What the preview drawer shows
+### ~~Q-132-16~~ — What the preview drawer shows
 
-**Context.** The preview must not call the Lightroom endpoints (SE-gated, 402). The histogram (Q-131-12 A) is computed in the browser from the photo already, with no SE data involved.
+**Context.** The preview must not call the Lightroom endpoints (SE-gated, 402). The histogram (Q-132-12 A) is computed in the browser from the photo already, with no SE data involved.
 
 **Option A (recommended): a random edit seeded by the photo id, a banner, the real histogram, Preset disabled.**
 - Idea: a front-end generator builds a plausible `LightroomEditResource` (every panel populated: white balance, tone, presence, a bent tone curve, HSL, colour grading, detail, optics, effects, calibration, a couple of masks) from a seed derived from the photo id, so a photo keeps its values while browsing; a banner at the top says it is a preview of Lychee SE with random data; the histogram is the photo's own; the Preset button shows, disabled, with an "SE" tooltip.
@@ -337,9 +337,9 @@ Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web W
 - Pros: makes the "random" obvious.
 - Cons: values change each time the drawer opens on the same photo, which reads as a bug.
 
-Q-131-15 and Q-131-16: owner selected A for both on 2026-12-13. Normative outcome: spec FR-131-19, UI-131-06.
+Q-132-15 and Q-132-16: owner selected A for both on 2026-12-13. Normative outcome: spec FR-132-19, UI-132-06.
 
-### ~~Q-131-17~~ — Escape with a drawer open
+### ~~Q-132-17~~ — Escape with a drawer open
 
 **Context.** Owner 2026-12-13: with the Lightroom or details drawer open, Escape should go back to the album at once instead of closing the drawer. Today: Escape closes the Lightroom drawer first in Album, Timeline, Tag and Search (D9, this feature); the details drawer is closed first unless `enable_photo_details_always_open` is on ("Photo details always visible", admin, off by default, also opens the details on every photo), but only Album honours that setting: Timeline, Tag and Search always close the details first. Going back unmounts the photo view; the drawer flags stay set, so the next photo opens with the same drawer.
 
@@ -356,15 +356,15 @@ Q-131-15 and Q-131-16: owner selected A for both on 2026-12-13. Normative outcom
 - Pros: smallest change, limited to this feature.
 - Cons: the two drawers behave differently; Timeline, Tag and Search keep ignoring the setting.
 
-Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13, UI-131-01.
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-13, UI-132-01.
 
-### ~~Q-131-18~~ — Lightroom in smart albums, per photo
+### ~~Q-132-18~~ — Lightroom in smart albums, per photo
 
-**Context.** CodeRabbit on PR #5114 (`resources/js/v8/utils/lightroomEdit.ts`, `lightroomControls`). In a smart album v8 lets `d` and the dock button through only when the viewer owns the photo. The server is wider: at `lightroom_visibility = guest` or `authenticated` anyone who can see the album sees every edit, and admins see every edit at every level (FR-131-07); v8 hides them. v8 only has the album-level `rights.can_see_lightroom`, which in a smart album at level `owner` is true for any logged-in user (the per-photo check is left to the request), so dropping the owner check alone would show the button on other users' photos and get 403.
+**Context.** CodeRabbit on PR #5114 (`resources/js/v8/utils/lightroomEdit.ts`, `lightroomControls`). In a smart album v8 lets `d` and the dock button through only when the viewer owns the photo. The server is wider: at `lightroom_visibility = guest` or `authenticated` anyone who can see the album sees every edit, and admins see every edit at every level (FR-132-07); v8 hides them. v8 only has the album-level `rights.can_see_lightroom`, which in a smart album at level `owner` is true for any logged-in user (the per-photo check is left to the request), so dropping the owner check alone would show the button on other users' photos and get 403.
 
 **Option A (recommended): v8 evaluates the ladder per photo, the level sent to v8.**
 - Idea: `InitConfig` gains `lightroom_visibility`; in a smart album `lightroomControls` lets through `rights.can_see_lightroom && allows(level, logged in, photo.owner_id === user, may_administrate)`, mirroring `LightroomAccess::allows()`. Regular albums unchanged.
-- Spec impact: FR-131-07 (v8 per-photo rule), FR-131-13, FR-131-18 untouched.
+- Spec impact: FR-132-07 (v8 per-photo rule), FR-132-13, FR-132-18 untouched.
 - Pros: exact on both photo loaders (v2 sends `owner_id` for smart albums); no change to the cached tiers; small.
 - Cons: the ladder exists twice (PHP and TS), kept in step by tests on both sides; the level is visible to every client (not sensitive).
 
@@ -378,15 +378,15 @@ Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13, UI-131-01.
 - Pros: a one-line change.
 - Cons: still narrower than the server at guest / authenticated levels.
 
-Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-13, DO-131-08 (`InitConfig::$lightroom_visibility`, `lightroomLevelAllows()`).
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-07, FR-132-13, DO-132-08 (`InitConfig::$lightroom_visibility`, `lightroomLevelAllows()`).
 
-### ~~Q-131-19~~ — SE preview on the v2 photo loader
+### ~~Q-132-19~~ — SE preview on the v2 photo loader
 
-**Context.** CodeRabbit on PR #5114 (`resources/js/v8/composables/photo/lightroom.ts`). The SE preview (FR-131-19, Q-131-15 A) needs `photo.owner_id`. v8 loads photos through the v3 tiers (which send `owner_ids[]` for every photo) unless struct-of-arrays is off or a tag / person filter is active; then the v2 `PhotoResource` sends `owner_id` for smart albums only, so in a regular album the owner never gets the preview. Album ownership is not the same as photo ownership.
+**Context.** CodeRabbit on PR #5114 (`resources/js/v8/composables/photo/lightroom.ts`). The SE preview (FR-132-19, Q-132-15 A) needs `photo.owner_id`. v8 loads photos through the v3 tiers (which send `owner_ids[]` for every photo) unless struct-of-arrays is off or a tag / person filter is active; then the v2 `PhotoResource` sends `owner_id` for smart albums only, so in a regular album the owner never gets the preview. Album ownership is not the same as photo ownership.
 
 **Option A (recommended): v2 `PhotoResource` sends `owner_id` for every photo.**
 - Idea: drop the smart-album condition in `PhotoResource::__construct()`; v8's `canEditCurrentPhoto` reads it only in smart albums, so nothing else changes.
-- Spec impact: FR-131-19; N4 noted (a general v2 field, no Lightroom data in v2).
+- Spec impact: FR-132-19; N4 noted (a general v2 field, no Lightroom data in v2).
 - Pros: the preview works on both loaders; no new exposure (the v3 tiers already send every photo's owner id to the same viewers).
 - Cons: touches a shared v2 resource; v2 responses grow by one integer per photo.
 
@@ -398,14 +398,14 @@ Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-13, DO
 - Pros: no backend change.
 - Cons: wrong for photos owned by someone else in the album; CodeRabbit advises against it.
 
-Owner selected C on 2026-12-13: a photo's owner cannot differ from its album's owner. The album head carried no owner id (only `owner_name`, a display name), so `HeadAlbumResource` gains `owner_id`, sent to logged-in users only, as `owner_name`. v8 takes the photo's `owner_id` when sent, the album's otherwise. Normative outcome: spec FR-131-19, DO-131-08.
+Owner selected C on 2026-12-13: a photo's owner cannot differ from its album's owner. The album head carried no owner id (only `owner_name`, a display name), so `HeadAlbumResource` gains `owner_id`, sent to logged-in users only, as `owner_name`. v8 takes the photo's `owner_id` when sent, the album's otherwise. Normative outcome: spec FR-132-19, DO-132-08.
 
-### ~~Q-131-20~~ — Narrow screens: drawers after Escape
+### ~~Q-132-20~~ — Narrow screens: drawers after Escape
 
-**Context.** CodeRabbit on PR #5114 (Timeline, FR-131-13, Q-131-17 A). Below `lg`, Nuxt UI's `USidebar` shows its content in an overlay and, when it mounts, sets its bound `open` to `false` (it keeps the desktop state aside for when the screen widens). Going back with Escape unmounts the photo view; the next photo mounts new sidebars, which clear `are_details_open` and `is_lightroom_open`. So on a phone the drawers start closed on every photo opened from the album; moving to the next photo inside the photo view keeps them. Before Q-131-17 Escape cleared the flags anyway, so phones behave as they did.
+**Context.** CodeRabbit on PR #5114 (Timeline, FR-132-13, Q-132-17 A). Below `lg`, Nuxt UI's `USidebar` shows its content in an overlay and, when it mounts, sets its bound `open` to `false` (it keeps the desktop state aside for when the screen widens). Going back with Escape unmounts the photo view; the next photo mounts new sidebars, which clear `are_details_open` and `is_lightroom_open`. So on a phone the drawers start closed on every photo opened from the album; moving to the next photo inside the photo view keeps them. Before Q-132-17 Escape cleared the flags anyway, so phones behave as they did.
 
 **Option A (recommended): keep it, documented as the narrow-screen rule.**
-- Idea: FR-131-13 says the drawers stay as left on wide screens; on narrow screens a photo opened from the album starts with them closed, as the overlay would cover it.
+- Idea: FR-132-13 says the drawers stay as left on wide screens; on narrow screens a photo opened from the album starts with them closed, as the overlay would cover it.
 - Pros: no code; an overlay never pops over a photo the user just opened on a phone.
 - Cons: two rules depending on the screen width.
 
@@ -418,4 +418,4 @@ Owner selected C on 2026-12-13: a photo's owner cannot differ from its album's o
 - Pros: the desktop state survives a narrow window.
 - Cons: the flag says open while nothing shows, so the first `i` or `d` press closes an invisible drawer and seems to do nothing.
 
-Owner selected A on 2026-12-13. Normative outcome: spec FR-131-13.
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-13.

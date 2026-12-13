@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 /**
- * Feature 131 (UI-131-01): which tone curve the drawer shows, All, Red, Green
+ * Feature 132 (UI-132-01): which tone curve the drawer shows, All, Red, Green
  * or Blue, on the line of the panel's header (owner 2026-12-13). A radio
  * group: one tab stop, the arrow keys move the selection and the focus
  * together (left and right mirrored in RTL) and never reach the gallery,

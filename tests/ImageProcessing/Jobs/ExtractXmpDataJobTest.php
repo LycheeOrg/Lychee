@@ -36,8 +36,8 @@ use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * Feature 131, FR-131-12 (S-131-20): the backfill of one photo, as if it had
- * been imported before Feature 131.
+ * Feature 132, FR-132-12 (S-132-20): the backfill of one photo, as if it had
+ * been imported before Feature 132.
  */
 class ExtractXmpDataJobTest extends BaseApiWithDataTest
 {
@@ -91,7 +91,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-11 A, S-131-26: a photo whose file is gone is recorded as a failure.
+	 * Q-132-11 A, S-132-26: a photo whose file is gone is recorded as a failure.
 	 */
 	public function testAMissingFileIsRecordedAsAFailure(): void
 	{
@@ -105,7 +105,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-11 A, S-131-26: a file that is there but cannot be read is a
+	 * Q-132-11 A, S-132-26: a file that is there but cannot be read is a
 	 * failure too, and nothing is applied from it.
 	 */
 	public function testAnUnreadableFileIsRecordedAsAFailure(): void
@@ -132,7 +132,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * S-131-26: a retry that reads the file clears the failure.
+	 * S-132-26: a retry that reads the file clears the failure.
 	 */
 	public function testASuccessfulReadClearsTheFailure(): void
 	{
@@ -253,7 +253,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 
 	/**
 	 * Uploads the sample into album1 without any XMP mapping and forgets its
-	 * edit, as a photo imported before Feature 131.
+	 * edit, as a photo imported before Feature 132.
 	 */
 	private function importedBefore(string $sample): Photo
 	{

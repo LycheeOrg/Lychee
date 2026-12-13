@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * Feature 131, FR-131-12 (S-131-19): `Maintenance::lightroomEdits` counts
+ * Feature 132, FR-132-12 (S-132-19): `Maintenance::lightroomEdits` counts
  * the photos never checked for XMP data and checks a batch of them, on
  * every edition.
  */
@@ -63,7 +63,7 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		self::assertSame(['unchecked' => $total, 'failed' => 0], $response->json());
 
-		// Checked without an edit: no longer counted. Could not be read: counted apart (Q-131-11 A).
+		// Checked without an edit: no longer counted. Could not be read: counted apart (Q-132-11 A).
 		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1->id, 'settings' => null]);
 		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1b->id, 'settings' => null, 'failure' => XmpReadFailure::MISSING_FILE]);
 		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::lightroomEdits');
@@ -82,7 +82,7 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Q-131-11 A, S-131-26: "Retry failed" queues the photos that could not be read.
+	 * Q-132-11 A, S-132-26: "Retry failed" queues the photos that could not be read.
 	 */
 	public function testRetryQueuesTheFailedPhotos(): void
 	{

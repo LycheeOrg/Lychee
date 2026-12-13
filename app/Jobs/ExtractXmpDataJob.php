@@ -32,7 +32,7 @@ use PHPExif\Xmp;
 use PHPExif\Xmp\XmpReader;
 
 /**
- * Reads the XMP data of a photo imported before Feature 131 (FR-131-12).
+ * Reads the XMP data of a photo imported before Feature 132 (FR-132-12).
  *
  * The RAW size variant is read when there is one, else the ORIGINAL;
  * embedded XMP only (Lychee keeps no sidecar). The colour label goes on
@@ -41,7 +41,7 @@ use PHPExif\Xmp\XmpReader;
  * Then the photo gets its `photo_lightroom_edits` row, so the maintenance
  * count shrinks: a step of the mapping that failed leaves the photo for the
  * next run. When the file could not be read, the row says why (`failure`,
- * Q-131-11 A), nothing is applied, and the maintenance page can retry it.
+ * Q-132-11 A), nothing is applied, and the maintenance page can retry it.
  * A photo checked meanwhile by an import or a resync is left as it is.
  * Never throws.
  */
@@ -92,7 +92,7 @@ class ExtractXmpDataJob implements ShouldQueue
 		$settings = $xmp?->lightroomEdit?->rawSettings;
 		$is_stored = self::store($save_lightroom_edit, $photo, $settings, null);
 
-		// The cached photo tiers carry `has_lightroom_edits` (FR-131-18).
+		// The cached photo tiers carry `has_lightroom_edits` (FR-132-18).
 		PhotoSaved::dispatchIf($is_stored && $settings !== null, [$photo->id]);
 	}
 

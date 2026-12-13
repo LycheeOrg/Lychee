@@ -8,7 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import LightroomColourWheel from "@/v8/components/drawers/LightroomColourWheel.vue";
 
-/** Feature 131, UI-131-01 (owner 2026-12-13): a colour grading wheel, the dot at hue and saturation. */
+/** Feature 132, UI-132-01 (owner 2026-12-13): a colour grading wheel, the dot at hue and saturation. */
 
 const wheel = {
 	key: "shadow" as const,

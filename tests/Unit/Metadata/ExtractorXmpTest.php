@@ -24,7 +24,7 @@ use Tests\AbstractTestCase;
 use Tests\Constants\TestConstants;
 
 /**
- * Feature 131, FR-131-01, S-131-03: the XMP rating, label and Lightroom
+ * Feature 132, FR-132-01, S-132-03: the XMP rating, label and Lightroom
  * develop settings reach {@link Extractor}, sidecars included.
  */
 class ExtractorXmpTest extends AbstractTestCase
@@ -60,7 +60,7 @@ class ExtractorXmpTest extends AbstractTestCase
 
 	/**
 	 * `sidecar.xmp` next to `sidecar.jpg` wins over the XMP embedded in the
-	 * image (rating 3, yellow, exposure -0.61): Q-131-06 A.
+	 * image (rating 3, yellow, exposure -0.61): Q-132-06 A.
 	 */
 	public function testSidecarWinsOverEmbeddedXmp(): void
 	{

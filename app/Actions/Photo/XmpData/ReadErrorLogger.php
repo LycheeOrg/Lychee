@@ -16,8 +16,8 @@ use Psr\Log\LogLevel;
 
 /**
  * The logger handed to php-exif's XMP reader, which reports a file it failed
- * to read as a file without XMP and tells only its logger (Feature 131,
- * FR-131-12). Passes every record on and remembers whether one was a
+ * to read as a file without XMP and tells only its logger (Feature 132,
+ * FR-132-12). Passes every record on and remembers whether one was a
  * warning or worse, so the backfill records the photo as unreadable.
  */
 final class ReadErrorLogger extends AbstractLogger

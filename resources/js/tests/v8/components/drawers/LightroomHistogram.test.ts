@@ -9,7 +9,7 @@ import { mount } from "@vue/test-utils";
 import LightroomHistogram from "@/v8/components/drawers/LightroomHistogram.vue";
 import { countChannels } from "@/v8/utils/histogram";
 
-/** Feature 131, UI-131-01 (Q-131-13 B): R, G and B overlaid, additively, on a transparent background. */
+/** Feature 132, UI-132-01 (Q-132-13 B): R, G and B overlaid, additively, on a transparent background. */
 
 const histogram = countChannels(new Uint8ClampedArray([10, 128, 250, 255, 40, 128, 200, 255]));
 

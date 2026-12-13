@@ -67,7 +67,7 @@ class TestConstants
 	public const SAMPLE_FILE_WEBP = 'tests/Samples/webp.webp';
 	public const SAMPLE_FILE_WITHOUT_EXIF = 'tests/Samples/without_exif.jpg';
 	public const SAMPLE_FILE_XCF = 'tests/Samples/xcf.xcf';
-	// Feature 131 (FX-131-01 … 03): XMP rating, label and Lightroom develop settings.
+	// Feature 132 (FX-132-01 … 03): XMP rating, label and Lightroom develop settings.
 	public const SAMPLE_FILE_XMP_LABEL = 'tests/Samples/xmp-label.jpg';
 	public const SAMPLE_FILE_XMP_REJECTED = 'tests/Samples/xmp-rejected.jpg';
 	public const SAMPLE_DIR_XMP_SIDECAR = 'tests/Samples/xmp-sidecar';

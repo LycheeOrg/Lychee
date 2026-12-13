@@ -14,8 +14,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Answer of `GET /Albums/{album_id}/{photo_id}/lightroom` (Feature 131,
- * FR-131-10): the edit, `null` when the photo has none or was not checked
+ * Answer of `GET /Albums/{album_id}/{photo_id}/lightroom` (Feature 132,
+ * FR-132-10): the edit, `null` when the photo has none or was not checked
  * yet, and whether the user may export it as a preset.
  */
 #[TypeScript()]

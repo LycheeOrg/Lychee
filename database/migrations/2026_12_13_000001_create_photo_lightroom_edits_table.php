@@ -11,13 +11,13 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Feature 131 (DO-131-01): the Lightroom develop settings of a photo, as
+ * Feature 132 (DO-132-01): the Lightroom develop settings of a photo, as
  * php-exif reads them (`LightroomEdit::$rawSettings`), stored as JSON.
  *
  * Every photo checked by the import or the backfill gets a row; `settings`
  * is `NULL` when its file has no develop edit (D2), so "no row" means "not
  * checked yet". `failure` tells why the backfill could not read the file
- * (`missing_file`, `unreadable`, Q-131-11 A), `NULL` when it could. The
+ * (`missing_file`, `unreadable`, Q-132-11 A), `NULL` when it could. The
  * row goes with the photo (`ON DELETE CASCADE`).
  */
 return new class() extends Migration {

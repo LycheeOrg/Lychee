@@ -26,7 +26,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 131, FR-131-18 (S-131-25): the details tier tells v8 which photos
+ * Feature 132, FR-132-18 (S-132-25): the details tier tells v8 which photos
  * have a Lightroom edit, while the edits are shown.
  */
 class PhotoDetailsLightroomFlagTest extends BaseApiWithDataTest

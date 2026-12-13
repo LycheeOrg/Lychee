@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * The shared rating write (Feature 009, Feature 131 FR-131-03, D6).
+ * The shared rating write (Feature 009, Feature 132 FR-132-03, D6).
  */
 class WriteRatingTest extends BaseApiWithDataTest
 {

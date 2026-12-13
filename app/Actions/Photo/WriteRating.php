@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  * statistics, `photos.rating_avg`, the photo buckets and the listing caches.
  *
  * Shared by {@link Rating} (a user rating a photo, which also embeds the
- * owner's rating into the file) and the XMP import (Feature 131, FR-131-03),
+ * owner's rating into the file) and the XMP import (Feature 132, FR-132-03),
  * whose rating came from the file, is never embedded back and only fills
  * (D6, {@see WriteRating::fill()}).
  */
@@ -48,7 +48,7 @@ class WriteRating
 	/**
 	 * Gives the user's rating only when they have none: an existing rating is
 	 * kept, decided under the statistics lock so a rating committed meanwhile
-	 * is never overwritten (Feature 131, D6).
+	 * is never overwritten (Feature 132, D6).
 	 *
 	 * @param Photo $photo   The photo to rate
 	 * @param int   $user_id The user rating the photo

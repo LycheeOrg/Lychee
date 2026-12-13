@@ -37,7 +37,7 @@
 
 <script setup lang="ts">
 /**
- * Feature 131, UI-131-01 (owner 2026-12-13): a colour grading wheel as in
+ * Feature 132, UI-132-01 (owner 2026-12-13): a colour grading wheel as in
  * Lightroom, the dot at the hue (angle) and saturation (radius), the
  * luminance below.
  */

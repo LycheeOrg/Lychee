@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * `GET /Albums/{album_id}/{photo_id}/lightroom` (Feature 131, FR-131-10):
- * the user may see Lightroom edits in the album (FR-131-07).
+ * `GET /Albums/{album_id}/{photo_id}/lightroom` (Feature 132, FR-132-10):
+ * the user may see Lightroom edits in the album (FR-132-07).
  *
  * Works with ids (owner directive 2026-12-13): the photo is never loaded,
  * and the album is loaded for the access check only, lean (base record and

@@ -76,7 +76,7 @@ class PhotoDetailResource extends Data
 	 * @param (float|null)[]|Optional          $longitudes
 	 * @param (float|null)[]|Optional          $altitudes
 	 * @param (string|null)[]|Optional         $locations                 gated by `location_show`(+`_public` for guests)
-	 * @param bool[]                           $has_lightroom_edits       whether the photo has a Lightroom edit; all false unless Supporter Edition with `lightroom_enabled` on (Feature 131, FR-131-18)
+	 * @param bool[]                           $has_lightroom_edits       whether the photo has a Lightroom edit; all false unless Supporter Edition with `lightroom_enabled` on (Feature 132, FR-132-18)
 	 */
 	public function __construct(
 		public array $ids,

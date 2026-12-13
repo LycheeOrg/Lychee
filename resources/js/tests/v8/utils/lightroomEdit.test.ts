@@ -19,7 +19,7 @@ import {
 	wheelDot,
 } from "@/v8/utils/lightroomScales";
 
-/** Feature 131, FR-131-13 (UI-131-01, S-131-24). */
+/** Feature 132, FR-132-13 (UI-132-01, S-132-24). */
 
 type Edit = App.Http.Resources.Lightroom.LightroomEditResource;
 
@@ -74,7 +74,7 @@ const texts = (e: Edit, key: string) => rows(e, key).map(({ label, value }) => (
 const gaugeOf = (e: Edit, key: string, label: string) => rows(e, key).find((r) => r.label === label)?.gauge;
 const F = "gallery.lightroom.fields.";
 
-describe("lightroomGroups (FR-131-13)", () => {
+describe("lightroomGroups (FR-132-13)", () => {
 	it("lists only the groups the edit has", () => {
 		expect(keys(edit())).toEqual([]);
 		expect(keys(edit({ exposure: 0.47, sharpening: { amount: 40, radius: 1, detail: 25, masking: 0 } }))).toEqual(["basic", "detail"]);
@@ -279,7 +279,7 @@ describe("regionValue (histogram hover)", () => {
 	});
 });
 
-describe("lightroomControls (S-131-24)", () => {
+describe("lightroomControls (S-132-24)", () => {
 	const base = {
 		canSeeLightroom: true,
 		isSePreview: false,
@@ -306,7 +306,7 @@ describe("lightroomControls (S-131-24)", () => {
 		expect(lightroomControls({ ...base, isSmartAlbum: true, userId: 2 })).toEqual({ canToggle: true, showButton: true, preview: false });
 	});
 
-	describe("per photo in a smart album, as the server decides (Q-131-18 A)", () => {
+	describe("per photo in a smart album, as the server decides (Q-132-18 A)", () => {
 		const smart = { ...base, isSmartAlbum: true };
 
 		it("lets admins see every photo's edit", () => {
@@ -327,7 +327,7 @@ describe("lightroomControls (S-131-24)", () => {
 	});
 });
 
-describe("lightroomControls in the SE preview (FR-131-19, Q-131-15 A)", () => {
+describe("lightroomControls in the SE preview (FR-132-19, Q-132-15 A)", () => {
 	const preview = {
 		canSeeLightroom: false,
 		isSePreview: true,
@@ -345,7 +345,7 @@ describe("lightroomControls in the SE preview (FR-131-19, Q-131-15 A)", () => {
 		expect(lightroomControls({ ...preview, isSmartAlbum: true })).toEqual({ canToggle: true, showButton: true, preview: true });
 	});
 
-	it("takes the album's owner when the photo's is not sent (v2 loader, regular album, Q-131-19 C)", () => {
+	it("takes the album's owner when the photo's is not sent (v2 loader, regular album, Q-132-19 C)", () => {
 		expect(lightroomControls({ ...preview, photoOwnerId: undefined, albumOwnerId: 1 })).toEqual({
 			canToggle: true,
 			showButton: true,

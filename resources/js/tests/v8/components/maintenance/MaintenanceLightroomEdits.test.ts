@@ -16,7 +16,7 @@ vi.mock("@/services/maintenance-service", () => ({
 	default: { lightroomEditsCheck: vi.fn(), lightroomEditsDo: vi.fn(), lightroomEditsRetry: vi.fn() },
 }));
 
-/** Feature 131, FR-131-14 (UI-131-03): the maintenance card's errors. */
+/** Feature 132, FR-132-14 (UI-132-03): the maintenance card's errors. */
 
 const MaintenanceRow = {
 	template: '<div><slot name="title" /><slot /><slot name="actions" /></div>',

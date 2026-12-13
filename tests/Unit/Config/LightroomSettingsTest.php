@@ -23,7 +23,7 @@ use App\Http\Middleware\ConfigIntegrity;
 use Tests\AbstractTestCase;
 
 /**
- * Feature 131, FR-131-06: which settings are v8 only and which need the
+ * Feature 132, FR-132-06: which settings are v8 only and which need the
  * Supporter Edition.
  */
 class LightroomSettingsTest extends AbstractTestCase

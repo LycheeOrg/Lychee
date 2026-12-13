@@ -149,7 +149,7 @@ describe("PhotoThumbPanelControl culling filters (Feature 129, FR-129-11, FR-129
 			"gallery.filter.colour_yellow",
 			"gallery.filter.colour_green",
 			"gallery.filter.colour_blue",
-			// Feature 131, FR-131-17: purple.
+			// Feature 132, FR-132-17: purple.
 			"gallery.filter.colour_purple",
 			"gallery.filter.no_label",
 		]);

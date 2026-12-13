@@ -15,7 +15,7 @@ const SCROLLING_DRAWERS = `#lychee_lightroom_container, .${SCROLLING_DRAWER_CLAS
 
 /**
  * Whether a wheel event starts inside a drawer whose content scrolls: there
- * the wheel scrolls the drawer and never changes photo (Feature 131).
+ * the wheel scrolls the drawer and never changes photo (Feature 132).
  */
 export function isInScrollingDrawer(target: EventTarget | null): boolean {
 	return target instanceof Element && target.closest(SCROLLING_DRAWERS) !== null;

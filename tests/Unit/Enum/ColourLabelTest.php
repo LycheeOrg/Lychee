@@ -24,7 +24,7 @@ use Tests\AbstractTestCase;
 
 /**
  * Unit tests for the ColourLabel enum (Feature 129, FR-129-03, T-129-01;
- * Feature 131, FR-131-04, FR-131-17: purple and XMP label names).
+ * Feature 132, FR-132-04, FR-132-17: purple and XMP label names).
  */
 class ColourLabelTest extends AbstractTestCase
 {

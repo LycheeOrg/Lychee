@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * `GET /Albums/{album_id}/{photo_id}/preset` (Feature 131, FR-131-11): the
- * user may export Lightroom presets in the album (FR-131-08).
+ * `GET /Albums/{album_id}/{photo_id}/preset` (Feature 132, FR-132-11): the
+ * user may export Lightroom presets in the album (FR-132-08).
  *
  * Works with ids (owner directive 2026-12-13): the photo is never loaded,
  * and the album is loaded for the access check only, lean (base record and

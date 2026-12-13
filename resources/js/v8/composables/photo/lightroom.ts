@@ -13,7 +13,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { lightroomControls } from "@/v8/utils/lightroomEdit";
 
 /**
- * Feature 131, FR-131-13 (Q-131-09): whether the open photo's Lightroom
+ * Feature 132, FR-132-13 (Q-132-09): whether the open photo's Lightroom
  * drawer may be toggled (`d`) and whether the dock shows its button.
  */
 export function useLightroomControls() {

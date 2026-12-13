@@ -35,8 +35,8 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 131, FR-131-02, FR-131-15, FR-131-16: the Lightroom develop
- * settings are stored at import, always (S-131-01, 02, 10, 11, 21, 22).
+ * Feature 132, FR-132-02, FR-132-15, FR-132-16: the Lightroom develop
+ * settings are stored at import, always (S-132-01, 02, 10, 11, 21, 22).
  */
 class ImportLightroomEditTest extends BaseApiWithDataTest
 {
@@ -106,7 +106,7 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 
 	/**
 	 * A resync that gives a photo its first edit refreshes the cached photo
-	 * tiers (`has_lightroom_edits`, FR-131-18), even when it stops before the
+	 * tiers (`has_lightroom_edits`, FR-132-18), even when it stops before the
 	 * album link because the duplicate is skipped.
 	 */
 	public function testResyncThatAddsAnEditRefreshesTheCachedTiers(): void
@@ -146,7 +146,7 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * NFR-131-01: a failure while storing the edit never costs the photo.
+	 * NFR-132-01: a failure while storing the edit never costs the photo.
 	 */
 	public function testAFailureKeepsThePhoto(): void
 	{

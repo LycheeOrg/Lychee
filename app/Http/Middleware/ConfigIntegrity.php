@@ -140,7 +140,7 @@ class ConfigIntegrity
 		// Feature 128: birthdates and ages of people
 		'ai_vision_face_birthdate_display_enabled',
 		'ai_vision_face_age_display_enabled',
-		// Feature 131: who sees and exports Lightroom edits
+		// Feature 132: who sees and exports Lightroom edits
 		'lightroom_enabled',
 		'lightroom_visibility',
 		'lightroom_preset_export',

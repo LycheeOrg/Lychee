@@ -21,10 +21,10 @@ use Illuminate\Support\Collection;
 
 /**
  * Reads the XMP data (Lightroom edit, colour label, optionally rating) of
- * photos imported before Feature 131 (FR-131-12), on every edition.
+ * photos imported before Feature 132 (FR-132-12), on every edition.
  *
  * A photo is "checked" once it has a `photo_lightroom_edits` row (D2); a row
- * with a `failure` could not be read and is retried on request (Q-131-11 A).
+ * with a `failure` could not be read and is retried on request (Q-132-11 A).
  * Photos in the trash are left out, as everywhere else.
  */
 class LightroomEdits extends Controller

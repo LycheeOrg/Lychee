@@ -5,7 +5,7 @@
  */
 
 /**
- * Feature 131, FR-131-19 (Q-131-16 A): the edit shown by the SE preview of the
+ * Feature 132, FR-132-19 (Q-132-16 A): the edit shown by the SE preview of the
  * Lightroom drawer. Generated in the browser, never asked from the server, and
  * seeded by the photo id: a photo keeps its values while the user browses,
  * other photos get others. Every panel is populated with plausible values.

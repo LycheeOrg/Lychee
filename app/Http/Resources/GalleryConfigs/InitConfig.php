@@ -148,7 +148,7 @@ class InitConfig extends Data
 	// or if they asked to hide it (because we are nice :) ).
 	public bool $is_se_info_hidden;
 	public bool $is_se_expired;
-	// Feature 131 (Q-131-18 A): who sees Lightroom edits; v8 applies it per photo in smart albums.
+	// Feature 132 (Q-132-18 A): who sees Lightroom edits; v8 applies it per photo in smart albums.
 	public LightroomAccess $lightroom_visibility;
 
 	// Live Metrics settings

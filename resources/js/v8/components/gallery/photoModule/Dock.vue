@@ -25,7 +25,7 @@
 					@click="photoStore.live_photo_controls?.toggle()"
 				/>
 			</UTooltip>
-			<!-- Feature 131, FR-131-13: on photos with a Lightroom edit (Q-131-09 A); `d` toggles it too. -->
+			<!-- Feature 132, FR-132-13: on photos with a Lightroom edit (Q-132-09 A); `d` toggles it too. -->
 			<UTooltip v-if="lightroomControls.showButton" :text="$t('gallery.lightroom.title')">
 				<DockButton
 					pi="lucide:sliders-horizontal"

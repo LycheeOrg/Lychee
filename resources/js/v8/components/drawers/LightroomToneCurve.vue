@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 /**
- * Feature 131 (UI-131-01): the tone curves of a Lightroom edit, 0–255 on both
+ * Feature 132 (UI-132-01): the tone curves of a Lightroom edit, 0–255 on both
  * axes, drawn smooth through their points as Lightroom does. All overlays the
  * curves the edit bends; a colour shows only its curve over its tint; the
  * points show, small, while the graph is hovered. The channel is picked on

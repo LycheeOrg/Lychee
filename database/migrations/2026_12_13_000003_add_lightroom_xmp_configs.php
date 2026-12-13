@@ -9,7 +9,7 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 131 (FR-131-06): the Lightroom and XMP settings.
+ * Feature 132 (FR-132-06): the Lightroom and XMP settings.
  *
  * The develop edit is always stored at import (G1, D8); the three Lightroom
  * settings, Supporter Edition, govern who sees it and who exports it as a

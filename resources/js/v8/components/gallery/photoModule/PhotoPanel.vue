@@ -214,7 +214,7 @@ function scrollTo(event: WheelEvent) {
 		return;
 	}
 
-	// Feature 131: the wheel scrolls the Lightroom drawer, it never changes photo.
+	// Feature 132: the wheel scrolls the Lightroom drawer, it never changes photo.
 	if (isInScrollingDrawer(event.target)) {
 		return;
 	}

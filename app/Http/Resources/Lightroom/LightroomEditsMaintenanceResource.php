@@ -14,8 +14,8 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Answer of `GET /Maintenance::lightroomEdits` (Feature 131, FR-131-12,
- * Q-131-11 A): photos not checked for XMP data yet, and photos whose file
+ * Answer of `GET /Maintenance::lightroomEdits` (Feature 132, FR-132-12,
+ * Q-132-11 A): photos not checked for XMP data yet, and photos whose file
  * could not be read.
  */
 #[TypeScript()]

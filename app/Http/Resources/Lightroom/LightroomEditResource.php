@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A Lightroom develop edit, for display (Feature 131, FR-131-10, DO-131-04).
+ * A Lightroom develop edit, for display (Feature 132, FR-132-10, DO-132-04).
  *
  * The values of the Basic panel are typed; every other group of settings
  * is the php-exif value object turned into an array with snake_case keys

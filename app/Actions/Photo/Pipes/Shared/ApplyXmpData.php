@@ -19,13 +19,13 @@ use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Applies the XMP rating and colour label of the imported file (Feature 131,
- * FR-131-03, FR-131-04), on every edition, behind `xmp_import_rating` and
+ * Applies the XMP rating and colour label of the imported file (Feature 132,
+ * FR-132-03, FR-132-04), on every edition, behind `xmp_import_rating` and
  * `xmp_import_colour_label`.
  *
  * The reject and the label go on the upload album's `photo_album` row: only
  * a regular album has one. Must run after `SetParent`. A failure is logged
- * and never costs the photo (NFR-131-01).
+ * and never costs the photo (NFR-132-01).
  */
 readonly class ApplyXmpData implements SharedPipe
 {

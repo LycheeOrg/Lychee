@@ -5,7 +5,7 @@
  */
 
 /**
- * Feature 131, UI-131-01 (Q-131-12 A): the RGBA pixels of an image, scaled
+ * Feature 132, UI-132-01 (Q-132-12 A): the RGBA pixels of an image, scaled
  * down to at most `maxSize` on its longest side, or `null` when the browser
  * cannot read it (load error, a remote disk without CORS headers).
  */

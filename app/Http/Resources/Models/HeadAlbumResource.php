@@ -31,7 +31,7 @@ class HeadAlbumResource extends Data
 	public string $title;
 	public ?string $slug;
 	public ?string $owner_name;
-	// Feature 131 (Q-131-19 C): the photos of a regular album are its owner's.
+	// Feature 132 (Q-132-19 C): the photos of a regular album are its owner's.
 	public ?int $owner_id;
 	public ?string $description;
 	public ?string $copyright;

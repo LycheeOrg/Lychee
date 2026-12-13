@@ -41,7 +41,7 @@ class AlbumRightsResource extends Data
 	public bool $can_highlight = false;
 	public bool $can_cull = false;
 	public bool $can_see_highlight = false;
-	// Feature 131 (FR-131-09): Lightroom edits of the album's photos.
+	// Feature 132 (FR-132-09): Lightroom edits of the album's photos.
 	public bool $can_see_lightroom = false;
 	public bool $can_export_lightroom_preset = false;
 

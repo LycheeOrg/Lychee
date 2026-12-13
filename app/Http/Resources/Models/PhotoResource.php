@@ -35,7 +35,7 @@ class PhotoResource extends Data
 	public string $created_at;
 	public string $description;
 	public bool $is_highlighted;
-	// Feature 131, FR-131-18: filled by v8 from the details tier; v2 never computes it.
+	// Feature 132, FR-132-18: filled by v8 from the details tier; v2 never computes it.
 	public bool $has_lightroom_edit = false;
 	public LicenseType $license;
 	public ?string $live_photo_checksum;
