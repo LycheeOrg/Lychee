@@ -742,8 +742,6 @@ class AlbumPolicy extends BasePolicy
 	 * which also needs a server path (Feature 115, FR-115-03).
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
 	public function before(?User $user, $ability): ?bool
 	{
