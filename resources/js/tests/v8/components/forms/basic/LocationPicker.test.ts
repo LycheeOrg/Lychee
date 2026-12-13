@@ -16,12 +16,14 @@ const map = vi.hoisted(() => ({
 	setEnabled: vi.fn(),
 	destroy: vi.fn(),
 	on_pick: undefined as ((position: Position) => void) | undefined,
+	element: undefined as HTMLElement | undefined,
 	resolve: undefined as (() => void) | undefined,
 	is_deferred: false,
 }));
 
 vi.mock("@/services/location-picker-map", () => ({
-	createLocationPickerMap: (_element: HTMLElement, on_pick: (position: Position) => void) => {
+	createLocationPickerMap: (element: HTMLElement, on_pick: (position: Position) => void) => {
+		map.element = element;
 		map.on_pick = on_pick;
 		if (!map.is_deferred) {
 			return Promise.resolve(map);
@@ -150,6 +152,17 @@ describe("v8 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
 
 		expect(map.setEnabled).toHaveBeenLastCalledWith(true);
 		expect(input(wrapper, "gpsLatitude").props("disabled")).toBe(false);
+	});
+
+	it("keeps the classes Leaflet put on the map element when the row is ticked and unticked", async () => {
+		const wrapper = mountPicker(PARIS, true);
+		await flushPromises();
+		map.element!.classList.add("leaflet-container");
+
+		await wrapper.setProps({ disabled: false });
+		await wrapper.setProps({ disabled: true });
+
+		expect(map.element!.classList.contains("leaflet-container")).toBe(true);
 	});
 
 	it("removes the map with the row", async () => {

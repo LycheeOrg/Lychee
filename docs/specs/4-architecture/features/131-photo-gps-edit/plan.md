@@ -151,6 +151,11 @@ Agent self-review after T-131-24, on `feat/photo-gps-edit` at 2cd09251e plus the
 - `LocationPickerMap` has no `clearMarker`: `setMarker(null)` removes the marker.
 - The v7 form now ignores a save that resolves after another photo was opened (as v8 already did).
 
+**Manual pass findings (owner, v7, 2026-12-13), fixed with regression tests in both `LocationPicker.test.ts`:**
+
+- Unticking and ticking "Modify location" left the map blank: the `opacity-60` class binding sat on the Leaflet container, and Vue rewrote its whole `className` on each toggle, wiping Leaflet's classes. The binding now sits on a wrapper (v7 and v8).
+- The v7 Remove button was squeezed to an icon-sized box: PrimeVue treats a `Button` with an `icon` and no `label` prop as icon-only. It now takes `label`.
+
 **Not covered by automated tests:** a manual pass in a browser (v7 and v8: pick, drag, type, remove, untick and save, star, guest with public coordinates off). No open questions remain (`open-questions.md`: Q-131-01 … 10 resolved).
 
 ## Exit Criteria
@@ -177,3 +182,4 @@ Agent self-review after T-131-24, on `feat/photo-gps-edit` at 2cd09251e plus the
 - 2026-12-13: I5 committed by the owner (7c25fb8d9). I6a with T-131-22 pulled forward: the four strings in all 24 locales (a first run of `php-cs-fixer fix lang` bypassed the project finder and reformatted every lang file, so it was reverted and the strings re-applied; only plain `vendor/bin/php-cs-fixer fix` is used). Tests red first (`PhotoEdit.test.ts`, `LocationPicker.test.ts`, `adaptPhotoTile.test.ts`), then `LocationPicker.vue`, the Location row, `LycheeState` flag, `mergePhotoDetail()` and the details star.
 - 2026-12-13: I6a committed by the owner (7e13975a6). I6b: picker behaviour extracted to `useLocationPicker` with the v8 tests green before and after; v7 tests red, then the v7 picker, Location row (with the stale-save guard v8 already had) and details star.
 - 2026-12-13: I6b committed by the owner (2cd09251e). I7: `sidebar-map.test.ts` red on a 0°/0° position, then null checks in `useSidebarMap().load()`; full quality gate; drift gate report above.
+- 2026-12-13: owner's manual v7 pass: blank map after untick/tick and squeezed Remove button. Regression tests red (v7, v8), then the map class binding moved to a wrapper and the v7 button given a `label`.

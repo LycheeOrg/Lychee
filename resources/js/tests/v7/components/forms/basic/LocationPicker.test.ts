@@ -16,10 +16,12 @@ const map = vi.hoisted(() => ({
 	setEnabled: vi.fn(),
 	destroy: vi.fn(),
 	on_pick: undefined as ((position: Position) => void) | undefined,
+	element: undefined as HTMLElement | undefined,
 }));
 
 vi.mock("@/services/location-picker-map", () => ({
-	createLocationPickerMap: (_element: HTMLElement, on_pick: (position: Position) => void) => {
+	createLocationPickerMap: (element: HTMLElement, on_pick: (position: Position) => void) => {
+		map.element = element;
 		map.on_pick = on_pick;
 		return Promise.resolve(map);
 	},
@@ -46,7 +48,7 @@ function input(wrapper: Wrapper, id: string) {
 }
 
 function removeButton(wrapper: Wrapper) {
-	return wrapper.findAllComponents({ name: "Button" }).find((button) => button.text() === "gallery.photo.edit.remove_location")!;
+	return wrapper.findAllComponents({ name: "Button" }).find((button) => button.props("label") === "gallery.photo.edit.remove_location")!;
 }
 
 describe("v7 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
@@ -108,6 +110,24 @@ describe("v7 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
 		// `disabled` falls through to PrimeVue's input element.
 		expect(input(wrapper, "gpsAltitude").attributes("disabled")).toBe("true");
 		expect(removeButton(wrapper).attributes("disabled")).toBe("true");
+	});
+
+	it("keeps the classes Leaflet put on the map element when the row is ticked and unticked", async () => {
+		const wrapper = mountPicker(PARIS, true);
+		await flushPromises();
+		map.element!.classList.add("leaflet-container");
+
+		await wrapper.setProps({ disabled: false });
+		await wrapper.setProps({ disabled: true });
+
+		expect(map.element!.classList.contains("leaflet-container")).toBe(true);
+	});
+
+	it("labels the Remove button, so PrimeVue does not size it as an icon-only button", () => {
+		const wrapper = mountPicker();
+
+		expect(removeButton(wrapper).props("icon")).toBe("pi pi-times");
+		expect(removeButton(wrapper).text()).toBe("");
 	});
 
 	it("removes the map with the row", async () => {

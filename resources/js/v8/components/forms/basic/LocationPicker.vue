@@ -38,7 +38,10 @@
 				/>
 			</UFormField>
 		</div>
-		<div ref="mapElement" class="h-64 w-full rounded-md overflow-hidden z-0" :class="{ 'opacity-60': disabled }"></div>
+		<!-- Leaflet adds its own classes to the map element: a class binding there would wipe them on every toggle. -->
+		<div class="h-64 w-full rounded-md overflow-hidden z-0" :class="{ 'opacity-60': disabled }">
+			<div ref="mapElement" class="h-full w-full"></div>
+		</div>
 		<UButton color="neutral" variant="outline" icon="lucide:map-pin-off" class="self-start" :disabled="disabled" @click="remove">
 			{{ $t("gallery.photo.edit.remove_location") }}
 		</UButton>

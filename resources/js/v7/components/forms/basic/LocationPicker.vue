@@ -38,10 +38,20 @@
 				/>
 			</div>
 		</div>
-		<div ref="mapElement" class="h-64 w-full rounded-md overflow-hidden z-0" :class="{ 'opacity-60': disabled }"></div>
-		<Button severity="secondary" outlined icon="pi pi-times" class="self-start" :disabled="disabled" @click="remove">
-			{{ $t("gallery.photo.edit.remove_location") }}
-		</Button>
+		<!-- Leaflet adds its own classes to the map element: a class binding there would wipe them on every toggle. -->
+		<div class="h-64 w-full rounded-md overflow-hidden z-0" :class="{ 'opacity-60': disabled }">
+			<div ref="mapElement" class="h-full w-full"></div>
+		</div>
+		<!-- A label prop, not slot text: PrimeVue sizes a button with an icon and no label as icon-only. -->
+		<Button
+			severity="secondary"
+			outlined
+			icon="pi pi-times"
+			:label="$t('gallery.photo.edit.remove_location')"
+			class="self-start"
+			:disabled="disabled"
+			@click="remove"
+		/>
 	</div>
 </template>
 <script setup lang="ts">
