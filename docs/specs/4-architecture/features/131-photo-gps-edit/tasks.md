@@ -59,7 +59,7 @@ _Last updated: 2026-12-13_
 
 - [x] T-131-17 – Failing then green `resources/js/tests/utils/gpsInput.test.ts` for `resources/js/utils/gpsInput.ts`: parse decimal text, range checks, 6-decimal rounding of map picks, payload builder (flag omitted when row hidden) (FR-131-10 … 12, S-131-14, NFR-131-03).  
   _Verification commands:_ `npx vp test resources/js/tests/utils/gpsInput.test.ts`
-- [x] T-131-18 – `resources/js/services/location-picker-map.ts` (element-based Leaflet map, click + draggable marker callbacks, `setMarker`/`clearMarker`/`setEnabled`/`destroy`, `invalidateSize` + `ResizeObserver`, tile provider from `AlbumService.getMapProvider()`); extend `PhotoUpdateRequest` in `photo-service.ts` (FR-131-11, FR-131-12, NFR-131-02).  
+- [x] T-131-18 – `resources/js/services/location-picker-map.ts` (element-based Leaflet map, click + draggable marker callbacks, `setMarker` (null removes)/`showWorld`/`setEnabled`/`destroy`, `invalidateSize` + `ResizeObserver`, tile provider from `AlbumService.getMapProvider()`); extend `PhotoUpdateRequest` in `photo-service.ts` (FR-131-11, FR-131-12, NFR-131-02).  
   _Verification commands:_ `npx vp run typecheck`
 
 ### I6a – v8
@@ -78,9 +78,9 @@ _Last updated: 2026-12-13_
 
 - [x] T-131-22 – Strings in all 24 `lang/*/gallery.php` (`set_location`, `remove_location`, `modify_location`, `set_location_info`; field labels reuse `gallery.photo.details.latitude|longitude|altitude`) (NFR-131-06). Done with I6a.  
   _Verification commands:_ the existing locale-completeness test (`php artisan test --filter=LangTest` or equivalent)
-- [ ] T-131-23 – `sidebar-map.ts`: null checks instead of truthy so 0° positions render.  
-  _Verification commands:_ `npx vp run typecheck`
-- [ ] T-131-24 – Knowledge map, roadmap, full quality gate, drift gate report in plan.md.  
+- [x] T-131-23 – `sidebar-map.ts`: null checks instead of truthy so 0° positions render.  
+  _Verification commands:_ `npx vp run typecheck` (+ `npx vp test resources/js/tests/services/sidebar-map.test.ts`)
+- [x] T-131-24 – Knowledge map, roadmap, full quality gate, drift gate report in plan.md.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `npx vp check --fix`, `npx vp run typecheck`, all scoped tests above, `make phpstan`
 
 ## Notes / TODOs

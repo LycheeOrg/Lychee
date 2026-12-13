@@ -48,7 +48,7 @@ A photo's GPS position (`photos.latitude`, `longitude`, `altitude`) is read once
 | FR-131-10 | v7 and v8 edit forms show a "Location" row after the taken date (UI-131-01): modify checkbox, latitude, longitude, altitude fields, a "Remove location" button, a map picker and an info line. Unticked: fields, button and map are disabled and show the current values; saving sends `is_gps_modified: false`. | – | Latitude/longitude fields that do not parse or are out of range are marked invalid and the Save button does not send the request. | API 422 → the existing error toast. | – | Q-131-03 A, Q-131-06 B |
 | FR-131-11 | Map → fields: clicking the map (when enabled) moves the marker there and fills latitude/longitude rounded to 6 decimals, longitudes picked on a repeated world copy wrapped into ±180; the marker is draggable and dragging does the same. Altitude is not changed. | – | – | – | – | Q-131-03 A (owner: "clicking a spot on the map should populate the decimal fields") |
 | FR-131-12 | Fields → map: whenever latitude and longitude both parse to in-range numbers (plain decimals, dot or comma), the marker is placed (or moved) there and the map pans to it, zooming in to level 13 when further out; while either is empty or invalid the marker stays where it was. "Remove location" empties the three fields and removes the marker. | – | – | – | – | Q-131-03 A (owner: "typing in decimal fields manually should add a spot to the map") |
-| FR-131-13 | The details drawers (v7, v8) show a warning star after the "Location" heading when `is_gps_modified` is true, as for a modified taken date. | – | – | – | – | Q-131-01 A |
+| FR-131-13 | The details drawers (v7, v8) show a warning star after the "Location" heading when `is_gps_modified` is true, as for a modified taken date. After a save the open photo takes the saved position, `has_location` and `is_gps_modified` from the response, so the drawer shows them without a reload (the place name follows once re-decoded). The details map shows positions on the equator or the prime meridian (0°). | – | – | – | – | Q-131-01 A |
 
 ## Non-Functional Requirements
 
@@ -159,7 +159,7 @@ No new events. The job history entry of `GeodecodeLocationJob` records each re-d
 ## Documentation Deliverables
 
 - ADR-131-01 (GPS backup columns and the three-state `is_gps_modified`).
-- Roadmap entry #131; knowledge-map entries for `initial_*` GPS columns, `GpsModification`, the shared map-picker service, and the `PhotoSaved` dispatch in `GeodecodeLocationJob`.
+- Roadmap entry #131; knowledge-map entries for `initial_*` GPS columns, `GpsModification`, the shared map-picker service and composable, and the `PhotoLocationDecoded` dispatch in `GeodecodeLocationJob` (Q-131-10).
 
 ## Fixtures & Sample Data
 

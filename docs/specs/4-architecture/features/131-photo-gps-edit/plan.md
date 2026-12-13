@@ -61,7 +61,7 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
    - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test`, `php artisan test --filter=GpsCoordinateDisplayInitTest`, `php artisan typescript:transform` then `npx vp fmt resources/js/lychee.d.ts`, `npx vp run typecheck`, `make phpstan`.
    - _Exit:_ done 2026-12-13.
 5. **I5 – Shared map picker** (FR-131-11, FR-131-12, NFR-131-02, NFR-131-03)
-   - _Steps:_ failing Vitest for `resources/js/utils/gpsInput.ts` (parse, range, 6-decimal rounding, payload builder); implement; `resources/js/services/location-picker-map.ts` (Leaflet on an element, click/drag callbacks, `setMarker`, `clearMarker`, `setEnabled`, `destroy`, provider from `AlbumService.getMapProvider()`); `PhotoUpdateRequest` type extended.
+   - _Steps:_ failing Vitest for `resources/js/utils/gpsInput.ts` (parse, range, 6-decimal rounding, payload builder); implement; `resources/js/services/location-picker-map.ts` (Leaflet on an element, click/drag callbacks, `setMarker` (null removes), `showWorld`, `setEnabled`, `destroy`, provider from `AlbumService.getMapProvider()`); `PhotoUpdateRequest` type extended.
    - _Commands:_ `npx vp test resources/js/tests/utils/gpsInput.test.ts resources/js/tests/services/location-picker-map.test.ts`, `npx vp run typecheck`, `npx vp fmt <new files>`, `npx vp check` (not `--fix`).
    - _Exit:_ done 2026-12-13.
 6. **I6a – v8 form and details** (FR-131-09 … 13, S-131-13 … 15)
@@ -104,6 +104,55 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
 
 Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-13.
 
+### Drift Gate Report — 2026-12-13
+
+Agent self-review after T-131-24, on `feat/photo-gps-edit` at 2cd09251e plus the I7 changes.
+
+**Traceability**
+
+| Requirement / scenario | Evidence |
+|------------------------|----------|
+| FR-131-01, S-131-11 | `InitialGpsBackfillTest::testBackfillCopiesCurrentPosition`, `testBackfillKeepsExistingBackup`; factory states set `initial_*` |
+| FR-131-02, S-131-10 | `PhotoGpsHydrationTest::testUploadKeepsFilePositionAsInitial`, `testResyncDoesNotRefillRemovedPosition`, `testResyncDoesNotOverwriteEditedPosition`, `testResyncFillsPhotoWithoutAnyPosition` |
+| FR-131-03, S-131-01 … 04 | `PhotoGpsEditTest::testSetPosition`, `testSetPositionOnPhotoWithoutOne`, `testRangeLimitsAreAccepted`, `testValuesAreRoundedToColumnPrecision`, `testRemovePosition`, `testResetToFilePosition`, `testResetIgnoresSentValues`, `testRequestWithoutFlagLeavesGpsUnchanged` |
+| S-131-05 | `PhotoGpsEditTest::testInvalidPositionIsRejected` (data provider) |
+| S-131-06 | `PhotoGpsEditTest::testUserWithoutEditRightIsForbidden`, `testGuestIsUnauthorized` |
+| FR-131-04, S-131-07 | `PhotoGpsEditTest::testPositionChangeQueuesDecodingWhenEnabled`, `testResetQueuesDecodingWhenEnabled`, `testPositionChangeClearsLocationWithoutDecodingWhenDisabled`, `testRemovalClearsLocationWithoutDecoding`, `testAltitudeOnlyChangeKeepsLocation`, `testRequestWithoutFlagKeepsLocation` |
+| FR-131-05, S-131-09 | `GeodecodeLocationJobTest::testHandleDispatchesPhotoLocationDecodedWhenLocationWritten`, `…WhenLocationKept`, `…WhenNothingDecoded`; `ManagedCachePhotoListingInvalidatorTest::testPhotoLocationDecodedEvictsItsAlbumsAndTimelineBucket`, `testPhotoLocationDecodedWithEmptyIdsIsNoOp`, `testPhotoLocationDecodedOnlyReachesPhotoListingAndSearchCaches`; `ManagedCacheSearchListingInvalidatorTest` |
+| FR-131-06, S-131-08 | `PhotoGpsEditTest::testPositionChangeDispatchesPhotoSaved`; Map eviction on `PhotoSaved` is the existing `ManagedCacheMapListingInvalidatorTest` |
+| FR-131-07 | `GpsModificationTest` (9 cases); `PhotoGpsEditTest::testResponseFlagsModifiedPosition`, `testRemovedPositionIsFlaggedModified`, `testModifiedFlagIsHiddenWithTheCoordinates`; `PhotoDetailsV3Test::testGpsModifiedFlagsMatchPreComputedPhotoData` |
+| FR-131-08, S-131-12 | `PhotoGpsEditTest::testHasLocationWithoutAltitude` |
+| FR-131-09, S-131-13 | `GpsCoordinateDisplayInitTest` (3 cases); v7 and v8 `PhotoEdit.test.ts` "hides the row and leaves the position untouched when coordinates are not shown" |
+| FR-131-10 | v7 and v8 `PhotoEdit.test.ts` (current position, disabled while unticked, reset, typed values, removal, invalid blocks save); `gpsInput.test.ts` (`buildGpsPayload`, `gpsFieldsState`) |
+| FR-131-11, FR-131-12, S-131-14 | `gpsInput.test.ts` (parse, range, 6-decimal picks, longitude wrap); `location-picker-map.test.ts` (8 cases); v7 and v8 `LocationPicker.test.ts` (pick fills fields and keeps altitude, typed coordinates move the marker, invalid ones keep it and mark the field, Remove, disabled, unmount) |
+| FR-131-13, S-131-15 | `adaptPhotoTile.test.ts` "mergePhotoDetail GPS flag"; v7 and v8 `PhotoEdit.test.ts` "shows the saved position in the open photo"; `sidebar-map.test.ts` (0° positions); the star itself is template-only (one `v-if` per drawer) |
+| NFR-131-01 | `PhotoGpsEditTest::testRequestWithoutFlagLeavesGpsUnchanged`, `testRequestWithoutFlagKeepsLocation`; `PhotoEditTest`, `Photo360EditTest` green |
+| NFR-131-02 | `package.json` and `package-lock.json` unchanged on the branch |
+| NFR-131-03 | `utils/gpsInput.ts` (pure), `services/location-picker-map.ts` (Leaflet), `composables/photo/useLocationPicker.ts` (behaviour); the v7 and v8 components hold layout only |
+| NFR-131-04 | `GpsModification`, `GpsEdit`, `SetPosition`, `buildGpsPayload`; `update()` and both `save()` gained no branch beyond one early return on invalid input |
+| NFR-131-05 | `2026_12_13_000002_backfill_initial_gps_of_photos.php`: one `UPDATE` |
+| NFR-131-06 | `LangTest`; four new keys in all 24 locales, field labels reuse `gallery.photo.details.*` |
+
+**Quality gate (2026-12-13)**
+
+- `vendor/bin/php-cs-fixer fix`: 0 of 3356 files fixed.
+- `php artisan test --filter='PhotoGpsEditTest|GpsCoordinateDisplayInitTest|PhotoDetailsV3Test|GeodecodeLocationJobTest|ManagedCachePhotoListingInvalidatorTest|ManagedCacheSearchListingInvalidatorTest|ManagedCacheMapListingInvalidatorTest|GpsModificationTest|PhotoGpsHydrationTest|InitialGpsBackfillTest|LangTest|PhotoEditTest|Photo360EditTest|PhotoTakenAtTest|EventServiceProviderTest'`: 146 passed (1116 assertions); `--filter=QuerySearchPhotoDetailsTest`: 9 passed.
+- `make phpstan`: no errors.
+- `npx vp check` (not `--fix`, see the local toolchain note): 0 errors, 11 warnings, all in files this feature did not touch.
+- `npx vp run typecheck`: pass.
+- `npx vp test resources/js/tests`: 97 files, 732 tests passed.
+
+**Divergences from the plan, all folded back into the spec or this plan**
+
+- `PhotoLocationDecoded` instead of `PhotoSaved` from the job (Q-131-10 A, FR-131-05).
+- The open photo takes the saved position after a save (FR-131-13, added in I6a): without it the drawer showed the old position and no star until a reload.
+- The picker behaviour sits in a Vue composable shared by both components, next to the framework-agnostic service (NFR-131-03 still holds: no duplicated logic).
+- v7 fields are `InputText`, not `InputNumber`, so a comma decimal point parses as in v8.
+- `LocationPickerMap` has no `clearMarker`: `setMarker(null)` removes the marker.
+- The v7 form now ignores a save that resolves after another photo was opened (as v8 already did).
+
+**Not covered by automated tests:** a manual pass in a browser (v7 and v8: pick, drag, type, remove, untick and save, star, guest with public coordinates off). No open questions remain (`open-questions.md`: Q-131-01 … 10 resolved).
+
 ## Exit Criteria
 
 - All tasks `[x]`; quality gate green (`php-cs-fixer`, `vp check --fix`, `vp run typecheck`, scoped tests, `make phpstan`).
@@ -127,3 +176,4 @@ Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-1
 - 2026-12-13: I4 committed by the owner (3a43c76cc). I5: `gpsInput.ts` test-first; `LocationPickerMap` with a Leaflet-mocked test written after it and mutation-checked.
 - 2026-12-13: I5 committed by the owner (7c25fb8d9). I6a with T-131-22 pulled forward: the four strings in all 24 locales (a first run of `php-cs-fixer fix lang` bypassed the project finder and reformatted every lang file, so it was reverted and the strings re-applied; only plain `vendor/bin/php-cs-fixer fix` is used). Tests red first (`PhotoEdit.test.ts`, `LocationPicker.test.ts`, `adaptPhotoTile.test.ts`), then `LocationPicker.vue`, the Location row, `LycheeState` flag, `mergePhotoDetail()` and the details star.
 - 2026-12-13: I6a committed by the owner (7e13975a6). I6b: picker behaviour extracted to `useLocationPicker` with the v8 tests green before and after; v7 tests red, then the v7 picker, Location row (with the stale-save guard v8 already had) and details star.
+- 2026-12-13: I6b committed by the owner (2cd09251e). I7: `sidebar-map.test.ts` red on a 0°/0° position, then null checks in `useSidebarMap().load()`; full quality gate; drift gate report above.
