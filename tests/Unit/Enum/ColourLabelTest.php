@@ -63,7 +63,7 @@ class ColourLabelTest extends AbstractTestCase
 			'Spanish' => ['Amarillo', ColourLabel::YELLOW],
 			'Dutch' => ['Blauw', ColourLabel::BLUE],
 			'Russian' => ['Красный', ColourLabel::RED],
-			'Japanese' => ['パープル', ColourLabel::PURPLE],
+			'Japanese' => ['紫', ColourLabel::PURPLE],
 			'Simplified Chinese' => ['绿色', ColourLabel::GREEN],
 			'custom label set' => ['To Do', null],
 			'unknown colour' => ['Orange', null],
@@ -76,6 +76,20 @@ class ColourLabelTest extends AbstractTestCase
 	public function testFromXmpLabel(string $label, ?ColourLabel $expected): void
 	{
 		$this->assertSame($expected, ColourLabel::fromXmpLabel($label));
+	}
+
+	/**
+	 * The names come from Lychee's translations, not from a table in code:
+	 * a language Lychee ships later is matched as soon as it exists.
+	 */
+	public function testALanguageAddedLaterIsMatched(): void
+	{
+		self::assertNull(ColourLabel::fromXmpLabel('Punane'));
+
+		config(['app.supported_locale' => [...config()->array('app.supported_locale'), 'et']]);
+		app('translator')->addLines(['gallery.filter.colour_red' => 'Punane'], 'et');
+
+		self::assertSame(ColourLabel::RED, ColourLabel::fromXmpLabel('Punane'));
 	}
 
 	public function testValuesFitTheColumn(): void

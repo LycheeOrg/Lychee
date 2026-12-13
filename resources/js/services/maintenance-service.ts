@@ -51,11 +51,15 @@ const MaintenanceService = {
 		return axios.post(`${Constants.getApiUrl()}Maintenance::missingPalettes`, {});
 	},
 	// Feature 131, FR-131-12: XMP data of photos imported before.
-	lightroomEditsCheck(): Promise<AxiosResponse<number>> {
+	lightroomEditsCheck(): Promise<AxiosResponse<App.Http.Resources.Lightroom.LightroomEditsMaintenanceResource>> {
 		return axios.get(`${Constants.getApiUrl()}Maintenance::lightroomEdits`, { data: {} });
 	},
 	lightroomEditsDo(): Promise<AxiosResponse> {
 		return axios.post(`${Constants.getApiUrl()}Maintenance::lightroomEdits`, {});
+	},
+	// Q-131-11 A: reads again the photos whose file could not be read.
+	lightroomEditsRetry(): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Maintenance::lightroomEditsRetry`, {});
 	},
 
 	resizeOriginalsCheck(): Promise<AxiosResponse<number>> {

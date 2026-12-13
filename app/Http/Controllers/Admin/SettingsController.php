@@ -254,6 +254,11 @@ class SettingsController extends Controller
 		'auto_resize_original_max_short_edge',
 		'auto_resize_original_update_checksum',
 		'auto_resize_original_existing_enabled',
+		// Feature 131 (FR-131-06): the Lightroom drawer and endpoints, and the backfill card, are v8 only.
+		'lightroom_enabled',
+		'lightroom_visibility',
+		'lightroom_preset_export',
+		'xmp_backfill_rating',
 	];
 
 	/**

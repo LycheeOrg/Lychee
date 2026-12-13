@@ -13,6 +13,7 @@ namespace App\Jobs;
 use App\Actions\Photo\XmpData\ApplyXmpMapping;
 use App\Actions\Photo\XmpData\SaveLightroomEdit;
 use App\Constants\PhotoAlbum as PA;
+use App\Enum\XmpReadFailure;
 use App\Events\PhotoSaved;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
@@ -34,8 +35,9 @@ use PHPExif\Xmp\XmpReader;
  *
  * The RAW size variant is read when there is one, else the ORIGINAL;
  * embedded XMP only (Lychee keeps no sidecar). The photo always gets its
- * `photo_lightroom_edits` row, empty when nothing could be read, so the
- * maintenance count shrinks. The colour label goes on every `photo_album`
+ * `photo_lightroom_edits` row, so the maintenance count shrinks; when the
+ * file could not be read, the row says why (`failure`, Q-131-11 A), nothing
+ * is applied, and the maintenance page can retry it. The colour label goes on every `photo_album`
  * row of the photo (`xmp_import_colour_label`), the rating and reject only
  * with `xmp_backfill_rating`; both only fill (D6). Never throws.
  */
@@ -59,6 +61,12 @@ class ExtractXmpDataJob implements ShouldQueue
 		}
 
 		$xmp = $this->readXmp($photo);
+		if ($xmp instanceof XmpReadFailure) {
+			$this->recordFailure($save_lightroom_edit, $photo, $xmp);
+
+			return;
+		}
+
 		$settings = $xmp?->lightroomEdit?->rawSettings;
 
 		try {
@@ -84,22 +92,28 @@ class ExtractXmpDataJob implements ShouldQueue
 		PhotoSaved::dispatchIf($settings !== null, [$photo->id]);
 	}
 
-	private function readXmp(Photo $photo): ?Xmp
+	/**
+	 * The XMP of the photo's file, `null` when it has none, or why the file
+	 * could not be read.
+	 */
+	private function readXmp(Photo $photo): Xmp|XmpReadFailure|null
 	{
 		$local = null;
 		try {
 			$file = ($photo->size_variants->getRaw() ?? $photo->size_variants->getOriginal())?->getFile();
-			if ($file === null) {
-				return null;
+			if ($file === null || !$file->exists()) {
+				return self::failed($photo, XmpReadFailure::MISSING_FILE);
 			}
 
 			$local = $this->toLocalFile($file, $photo);
+			$path = $local->getRealPath();
+			if (!is_readable($path)) {
+				return self::failed($photo, XmpReadFailure::UNREADABLE);
+			}
 
-			return XmpReader::fromFile($local->getRealPath(), logger: Log::channel());
+			return XmpReader::fromFile($path, logger: Log::channel());
 		} catch (\Throwable $e) {
-			self::warn($photo, 'read', $e);
-
-			return null;
+			return self::failed($photo, XmpReadFailure::UNREADABLE, $e);
 		} finally {
 			if ($local instanceof TemporaryLocalFile) {
 				$local->delete();
@@ -122,6 +136,28 @@ class ExtractXmpDataJob implements ShouldQueue
 
 		return $local;
 		// @codeCoverageIgnoreEnd
+	}
+
+	private function recordFailure(SaveLightroomEdit $save_lightroom_edit, Photo $photo, XmpReadFailure $failure): void
+	{
+		try {
+			$save_lightroom_edit->do($photo, null, $failure);
+		} catch (\Throwable $e) {
+			self::warn($photo, 'edit', $e);
+		}
+	}
+
+	private static function failed(Photo $photo, XmpReadFailure $failure, ?\Throwable $e = null): XmpReadFailure
+	{
+		Log::warning('XMP data could not be imported', [
+			'photo_id' => $photo->id,
+			'step' => 'read',
+			'failure' => $failure->value,
+			'exception' => $e === null ? null : $e::class,
+			'message' => $e?->getMessage(),
+		]);
+
+		return $failure;
 	}
 
 	private static function warn(Photo $photo, string $step, \Throwable $e): void

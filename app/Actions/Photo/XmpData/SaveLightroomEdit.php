@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Photo\XmpData;
 
+use App\Enum\XmpReadFailure;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use Safe\Exceptions\JsonException;
@@ -21,7 +22,9 @@ use function Safe\json_encode;
  *
  * The photo always gets a row, its settings `null` when the file has no
  * develop edit (D2), so the backfill knows it was checked. A later read
- * replaces the row: the file is the source of truth (D6).
+ * replaces the row: the file is the source of truth (D6). A backfill that
+ * could not read the file records why (`failure`, Q-131-11 A); a later
+ * successful read clears it.
  */
 class SaveLightroomEdit
 {
@@ -30,12 +33,13 @@ class SaveLightroomEdit
 
 	/**
 	 * @param array<string,mixed>|null $settings `PHPExif\LightroomEdit::$rawSettings`
+	 * @param XmpReadFailure|null      $failure  why the file could not be read, `null` when it could
 	 */
-	public function do(Photo $photo, ?array $settings): void
+	public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): void
 	{
 		PhotoLightroomEdit::query()->updateOrCreate(
 			['photo_id' => $photo->id],
-			['settings' => self::withinBounds($settings)],
+			['settings' => self::withinBounds($settings), 'failure' => $failure],
 		);
 	}
 

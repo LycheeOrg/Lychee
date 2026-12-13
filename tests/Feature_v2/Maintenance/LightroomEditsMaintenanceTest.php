@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v2\Maintenance;
 
+use App\Enum\XmpReadFailure;
 use App\Jobs\ExtractXmpDataJob;
 use App\Models\Configs;
 use App\Models\Photo;
@@ -42,12 +43,14 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 	{
 		$this->assertUnauthorized($this->getJsonWithData('Maintenance::lightroomEdits'));
 		$this->assertUnauthorized($this->postJson('Maintenance::lightroomEdits'));
+		$this->assertUnauthorized($this->postJson('Maintenance::lightroomEditsRetry'));
 	}
 
 	public function testUser(): void
 	{
 		$this->assertForbidden($this->actingAs($this->userLocked)->getJsonWithData('Maintenance::lightroomEdits'));
 		$this->assertForbidden($this->actingAs($this->userLocked)->postJson('Maintenance::lightroomEdits'));
+		$this->assertForbidden($this->actingAs($this->userLocked)->postJson('Maintenance::lightroomEditsRetry'));
 	}
 
 	public function testCountsThePhotosNotCheckedYetOnEveryEdition(): void
@@ -56,11 +59,13 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::lightroomEdits');
 		$this->assertOk($response);
-		self::assertSame($total, $response->json());
+		self::assertSame(['unchecked' => $total, 'failed' => 0], $response->json());
 
+		// Checked without an edit: no longer counted. Could not be read: counted apart (Q-131-11 A).
 		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1->id, 'settings' => null]);
+		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1b->id, 'settings' => null, 'failure' => XmpReadFailure::MISSING_FILE]);
 		$response = $this->actingAs($this->admin)->getJsonWithData('Maintenance::lightroomEdits');
-		self::assertSame($total - 1, $response->json());
+		self::assertSame(['unchecked' => $total - 2, 'failed' => 1], $response->json());
 	}
 
 	public function testChecksABatchOfPhotos(): void
@@ -72,5 +77,24 @@ class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 		$this->assertNoContent($response);
 
 		Queue::assertPushed(ExtractXmpDataJob::class, 2);
+	}
+
+	/**
+	 * Q-131-11 A, S-131-26: "Retry failed" queues the photos that could not be read.
+	 */
+	public function testRetryQueuesTheFailedPhotos(): void
+	{
+		Queue::fake([ExtractXmpDataJob::class]);
+		foreach ([$this->photo1, $this->photo1b, $this->photo2] as $photo) {
+			PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => null, 'failure' => XmpReadFailure::UNREADABLE]);
+		}
+		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo3->id, 'settings' => null]);
+		Configs::set('maintenance_processing_limit', 2);
+
+		$response = $this->actingAs($this->admin)->postJson('Maintenance::lightroomEditsRetry');
+		$this->assertNoContent($response);
+
+		Queue::assertPushed(ExtractXmpDataJob::class, 2);
+		Queue::assertNotPushed(ExtractXmpDataJob::class, fn (ExtractXmpDataJob $job) => $job->photo_id === $this->photo3->id);
 	}
 }

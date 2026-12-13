@@ -15,7 +15,7 @@ Feature 131 reads `xmp:Rating` and `xmp:Label` with php-exif 2.0 and maps them a
 
 1. **Import is not a user write.** The import pipe (and the Feature 131 backfill) writes the mapped colour label and, for `xmp:Rating = -1`, the cull status `rejected`, on the upload album's `photo_album` row, whatever the edition and `culling_enabled`. The only gates are the Feature 131 settings `xmp_import_colour_label` and `xmp_import_rating`, a regular album as target, and a row that has no label (or is unflagged) yet. Edition, `culling_enabled`, `culling_visibility` and `rejected_photos_visibility` keep governing who sees the values and what is hidden, exactly as for values set by hand.
 2. **Purple joins `ColourLabel`.** `App\Enum\ColourLabel::PURPLE = 'purple'` is a full Feature 129 colour: colour buttons, context menu, filters, thumbnail shadow, photo frame, `label:purple` search token. No key, as in Lightroom.
-3. **Names, not codes.** `ColourLabel::fromXmpLabel()` matches the trimmed label case-insensitively against the English and localised names of Lightroom's default set (Feature 131 spec, Appendix A); anything else is ignored.
+3. **Names, not codes.** `ColourLabel::fromXmpLabel()` matches the trimmed label case-insensitively against the names of Lightroom's default set; anything else is ignored. _Amended 2026-12-13 (owner): the names are Lychee's own translations of each colour (`gallery.filter.colour_<colour>`) in every shipped locale, not a table in code, so a new language takes part without a code change (Feature 131 spec, Appendix A)._
 
 ## Consequences
 

@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v3\Lightroom;
 
+use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
@@ -128,10 +129,42 @@ class LightroomEditTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 	}
 
-	public function testUnknownPhotoIsNotFound(): void
+	/**
+	 * The photo is only known by its id: an unknown one is not in the album.
+	 */
+	public function testUnknownPhotoIsNotInTheAlbum(): void
 	{
-		$response = $this->actingAs($this->admin)->getJsonV3('Albums/' . $this->album4->id . '/' . str_repeat('a', 24) . '/lightroom');
+		Configs::set('lightroom_visibility', 'guest');
+
+		$response = $this->actingAs($this->userLocked)->getJsonV3('Albums/' . $this->album4->id . '/' . str_repeat('a', 24) . '/lightroom');
+		$this->assertForbidden($response);
+	}
+
+	public function testUnknownAlbumIsNotFound(): void
+	{
+		$response = $this->actingAs($this->userLocked)->getJsonV3('Albums/' . str_repeat('a', 24) . '/' . $this->photo4->id . '/lightroom');
 		$this->assertNotFound($response);
+	}
+
+	/**
+	 * Owner directive 2026-12-13: work with ids, never load the photo; the
+	 * album is loaded for the access check only, and not at all for admins
+	 * (as `GetPhotoAssetRequest`).
+	 */
+	public function testLoadsNoPhotoAndNoAlbumForAdmins(): void
+	{
+		$photos = 0;
+		$albums = 0;
+		Photo::retrieved(function () use (&$photos): void { $photos++; });
+		Album::retrieved(function () use (&$albums): void { $albums++; });
+
+		$this->assertOk($this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo4)));
+		self::assertSame(0, $photos, 'no photo model for the owner');
+
+		$albums = 0;
+		$this->assertOk($this->actingAs($this->admin)->getJsonV3($this->uri($this->album4->id, $this->photo4)));
+		self::assertSame(0, $photos, 'no photo model for an admin');
+		self::assertSame(0, $albums, 'no album model for an admin');
 	}
 
 	public function testPhotoWithoutEditGivesNull(): void

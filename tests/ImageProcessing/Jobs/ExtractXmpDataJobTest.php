@@ -20,6 +20,7 @@ namespace Tests\ImageProcessing\Jobs;
 
 use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
+use App\Enum\XmpReadFailure;
 use App\Events\PhotoSaved;
 use App\Jobs\ExtractXmpDataJob;
 use App\Models\Configs;
@@ -85,7 +86,10 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		self::assertSame('purple', $this->label($photo, $this->album1->id));
 	}
 
-	public function testAPhotoWithoutReadableFileGetsAnEmptyRow(): void
+	/**
+	 * Q-131-11 A, S-131-26: a photo whose file is gone is recorded as a failure.
+	 */
+	public function testAMissingFileIsRecordedAsAFailure(): void
 	{
 		// Factory photos have size variants without files.
 		ExtractXmpDataJob::dispatchSync($this->photo1->id);
@@ -93,6 +97,49 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		$edit = PhotoLightroomEdit::query()->find($this->photo1->id);
 		self::assertNotNull($edit);
 		self::assertNull($edit->settings);
+		self::assertSame(XmpReadFailure::MISSING_FILE, $edit->failure);
+	}
+
+	/**
+	 * Q-131-11 A, S-131-26: a file that is there but cannot be read is a
+	 * failure too, and nothing is applied from it.
+	 */
+	public function testAnUnreadableFileIsRecordedAsAFailure(): void
+	{
+		if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+			self::markTestSkipped('root reads every file whatever its mode.');
+		}
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		Configs::set('xmp_backfill_rating', true);
+		$path = $photo->size_variants->getOriginal()->getFile()->toLocalFile()->getRealPath();
+		chmod($path, 0000);
+
+		try {
+			ExtractXmpDataJob::dispatchSync($photo->id);
+		} finally {
+			chmod($path, 0644);
+		}
+
+		$edit = PhotoLightroomEdit::query()->find($photo->id);
+		self::assertSame(XmpReadFailure::UNREADABLE, $edit?->failure);
+		self::assertNull($edit->settings);
+		self::assertNull($this->ownerRating($photo));
+		self::assertNull($this->label($photo, $this->album1->id));
+	}
+
+	/**
+	 * S-131-26: a retry that reads the file clears the failure.
+	 */
+	public function testASuccessfulReadClearsTheFailure(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => null, 'failure' => XmpReadFailure::UNREADABLE]);
+
+		ExtractXmpDataJob::dispatchSync($photo->id);
+
+		$edit = PhotoLightroomEdit::query()->find($photo->id);
+		self::assertNull($edit?->failure);
+		self::assertSame('-0.61', $edit->settings['Exposure2012']);
 	}
 
 	public function testAStoredEditRefreshesTheCachedTiers(): void

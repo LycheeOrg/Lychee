@@ -314,6 +314,7 @@ declare namespace App {
 		export type WatermarkPosition = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
 		export type WebhookMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 		export type WebhookPayloadFormat = "json" | "query_string";
+		export type XmpReadFailure = "missing_file" | "unreadable";
 	}
 	namespace Http {
 		namespace Resources {
@@ -1181,25 +1182,53 @@ declare namespace App {
 					saturation: number | null;
 					tone_curve_name: string | null;
 					has_local_adjustments: boolean;
-					look: Record<string, any> | null;
-					tone_curves: Record<string, any> | null;
-					parametric_curve: Record<string, any> | null;
-					hsl: Record<string, any> | null;
-					gray_mixer: Record<string, any> | null;
-					color_grading: Record<string, any> | null;
-					sharpening: Record<string, any> | null;
-					noise_reduction: Record<string, any> | null;
-					vignette: Record<string, any> | null;
-					grain: Record<string, any> | null;
-					lens_corrections: Record<string, any> | null;
-					transform: Record<string, any> | null;
-					calibration: Record<string, any> | null;
-					crop: Record<string, any> | null;
-					local_adjustments: Record<string, any> | null;
+					look: { name: string; amount: number } | null;
+					tone_curves: {
+						master: { input: number; output: number }[] | null;
+						red: { input: number; output: number }[] | null;
+						green: { input: number; output: number }[] | null;
+						blue: { input: number; output: number }[] | null;
+					} | null;
+					parametric_curve: Record<string, number | null> | null;
+					hsl: Record<
+						string,
+						{
+							hue: number | null;
+							saturation: number | null;
+							luminance: number | null;
+						} | null
+					> | null;
+					gray_mixer: Record<string, number | null> | null;
+					color_grading: Record<string, number | null> | null;
+					sharpening: Record<string, number | null> | null;
+					noise_reduction: Record<string, number | null> | null;
+					vignette: Record<string, number | null> | null;
+					grain: Record<string, number | null> | null;
+					lens_corrections: Record<string, number | string | boolean | null> | null;
+					transform: Record<string, number | null> | null;
+					calibration: Record<string, number | null> | null;
+					crop: {
+						top: number;
+						left: number;
+						bottom: number;
+						right: number;
+						angle: number;
+					} | null;
+					local_adjustments: {
+						mask_groups: Record<string, unknown>[];
+						brushes: Record<string, unknown>[];
+						linear_gradients: Record<string, unknown>[];
+						radial_gradients: Record<string, unknown>[];
+						spots: Record<string, unknown>[];
+					} | null;
 				};
 				export type LightroomEditResponse = {
 					edit: App.Http.Resources.Lightroom.LightroomEditResource | null;
 					can_export_preset: boolean;
+				};
+				export type LightroomEditsMaintenanceResource = {
+					unchecked: number;
+					failed: number;
 				};
 			}
 			namespace Models {

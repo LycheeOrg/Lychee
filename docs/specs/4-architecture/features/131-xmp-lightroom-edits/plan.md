@@ -53,7 +53,7 @@ Commands rerun: `vendor/bin/php-cs-fixer fix` (1 file realigned), `make phpstan`
 | FR-131-03, 04 | `Pipes\Shared\ApplyXmpData`, `XmpData\ApplyXmpMapping`, `WriteRating` (from `Rating`), `ColourLabel::fromXmpLabel()` | `ImportXmpMappingTest`, `ColourLabelTest`, rating classes unchanged and green |
 | FR-131-05, 06 | migrations `000002`, `000003`, `ConfigIntegrity::SE_FIELDS`, `lang/*/all_settings.php` | `ConfigIntegrityTest`, `ConfigTranslationKeysTest`, `LangTest`, edition cases in the classes above and below |
 | FR-131-07 … 09 | `AlbumPolicy::canSeeLightroom` / `canExportLightroomPreset`, `LightroomAccess`, `AlbumRightsResource`, v8 adapters | `LightroomRightsTest`, `LightroomAccessTest` |
-| FR-131-10 | `LightroomController::show`, `AbstractLightroomRequest`, `GetLightroomEditRequest`, `LightroomEditResource`, `LightroomEditResponse` | `LightroomEditTest`, `LightroomEditResourceTest` |
+| FR-131-10 | `LightroomController::show`, `GetLightroomEditRequest`, `LightroomEditResource`, `LightroomEditResponse` | `LightroomEditTest`, `LightroomEditResourceTest` |
 | FR-131-11 | `LightroomController::preset`, `GetLightroomPresetRequest` | `LightroomPresetTest` |
 | FR-131-12, 14 | `Maintenance\LightroomEdits`, `ExtractXmpDataJob`, `MaintenanceLightroomEdits.vue`, `maintenance-service.ts` | `LightroomEditsMaintenanceTest`, `ExtractXmpDataJobTest` |
 | FR-131-13 | `LightroomEditDrawer.vue`, `LightroomToneCurve.vue`, `v8/utils/lightroomEdit.ts`, `composables/photo/lightroom.ts`, `Dock.vue`, `PhotoPanel.vue`, Escape in 4 views, `KeybindingsHelp.vue` | `lightroomEdit.test.ts` (groups, formats, controls) |
@@ -123,6 +123,16 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
     - _Steps:_ failing `ResolveVerifyTest` cases first (same instance before and after the middleware; a new one after `forgetScopedInstances()`), then the binding, the middleware and the injection; rerun every class that swaps the edition (`RequireSE`, `RequirePro`, `VerifyInterface` instances, `LoadedSubscriber`).
     - _Commands:_ `php artisan test --filter=ResolveVerifyTest`, the edition-swapping classes, `make phpstan`.
 
+15. **I15 – Label names from the translations (owner directive 2026-12-13)**
+    - _Goal:_ `ColourLabel::fromXmpLabel()` matches the label against `gallery.filter.colour_<colour>` in every locale of `config('app.supported_locale')` instead of a table in code; `colour_purple` and `label_purple` translated in every locale (English copies so far), so purple matches in every language.
+    - _Steps:_ `ColourLabelTest` first (localised words from the lang files, a language added at run time is matched), then the enum and the translations.
+    - _Commands:_ `php artisan test --filter='ColourLabelTest|ImportXmpMappingTest|ExtractXmpDataJobTest|LangTest'`, `make phpstan`.
+
+16. **I16 – Backfill failures (Q-131-11 A)**
+    - _Goal:_ `photo_lightroom_edits.failure` (`XmpReadFailure`) set by `ExtractXmpDataJob` when it cannot read the file; `check` returns `{ unchecked, failed }`; `POST Maintenance::lightroomEditsRetry`; card shows both and a retry button.
+    - _Steps:_ failing `LightroomEditsMaintenanceTest` and `ExtractXmpDataJobTest` cases first; `failure` added to migration `000001` (owner: merged, not a migration of its own; dev and test DBs synced by scratch script); enum, model, `SaveLightroomEdit`, job, controller, route, resource; v8 card, service, strings.
+    - _Commands:_ `php artisan test --filter='LightroomEditsMaintenanceTest|ExtractXmpDataJobTest|ImportLightroomEditTest|LangTest'`, `make phpstan`, `vp run typecheck`.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -171,3 +181,8 @@ Findings: none blocking.
 - 2026-12-13: owner asked for XMP and Lightroom support after the php-exif 2.0 upgrade. Agent ran three Explore sweeps (ratings/labels/import pipeline; rights/SE/settings; v3 routes/maintenance/v8 UI), read php-exif `Xmp`, `LightroomEdit`, `Reader`, drafted spec and Q-131-01 … 08. Owner answers: 01 B (+ edit stored on every edition), 02 A, 03 C + B, 04 B, 05 A, 06 A, 07 B (rating optional), 08 D (own drawer). Follow-ups Q-131-09 (A + B, key `d`) and Q-131-10 (A + card description). ADR-131-01 written; Feature 129 FR-129-03, N1, N2 amended.
 - 2026-12-13: owner asked why the pipes used `resolve()`. Switched `StoreLightroomEdit` and `ApplyXmpData` to constructor injection (readonly, like `ExtractColourPalette`) and `ExtractXmpDataJob::handle()` to method injection; its tests run it with `dispatchSync`. Import, backfill and upload classes green, phpstan clean.
 - 2026-12-13: owner asked why `QueryPhotoDetails` resolved `Verify` instead of injecting it, then about Octane; approved I14 (scoped `Verify`, alias `VerifyInterface`, `ResolveVerify` reuses it, `QueryPhotoDetails` injects it). Owner also asked that `has_lightroom_edits` always be sent, all false while edits are not shown (FR-131-18 updated).
+- 2026-12-13: owner: the label names must come from the localisation, not a hardcoded table, so new languages work (I15).
+- 2026-12-13: owner: count the photos the backfill could not read, apart from those without data; Q-131-11 answered A (I16).
+- 2026-12-13: owner: no abstract base for the two Lightroom requests, keep two standalone request files. `AbstractLightroomRequest` left unused, awaiting approval to delete.
+- 2026-12-13: owner: merge the `failure` column into migration `000001`. `2026_12_13_000004` removed; dev MySQL and SQLite test DB keep the column, their `migrations` row for 000004 deleted by scratch script (`migrate:status`: nothing pending).
+- 2026-12-13: owner: the Lightroom requests work with ids, no photo or album load. Photo never loaded (policy takes the photo id, reads `owner_id` only at level `owner` in an album without owner; preset reads the title column); album loaded lean for non-admins only, for `CAN_ACCESS` (as `GetPhotoAssetRequest`). Unknown photo id: 403 (not in the album) instead of 404.

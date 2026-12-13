@@ -15,6 +15,7 @@ use App\Http\Requests\Lightroom\GetLightroomEditRequest;
 use App\Http\Requests\Lightroom\GetLightroomPresetRequest;
 use App\Http\Resources\Lightroom\LightroomEditResource;
 use App\Http\Resources\Lightroom\LightroomEditResponse;
+use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use App\Policies\AlbumPolicy;
 use Illuminate\Http\Response;
@@ -37,11 +38,11 @@ class LightroomController extends Controller
 	 */
 	public function show(GetLightroomEditRequest $request): LightroomEditResponse
 	{
-		$settings = PhotoLightroomEdit::query()->find($request->photo->id)?->settings;
+		$settings = PhotoLightroomEdit::query()->find($request->photo_id)?->settings;
 
 		return new LightroomEditResponse(
 			edit: LightroomEditResource::fromRawSettings($settings),
-			can_export_preset: Gate::check(AlbumPolicy::CAN_EXPORT_LIGHTROOM_PRESET, [AbstractAlbum::class, $request->album, $request->photo]),
+			can_export_preset: Gate::check(AlbumPolicy::CAN_EXPORT_LIGHTROOM_PRESET, [AbstractAlbum::class, $request->album, $request->photo_id]),
 		);
 	}
 
@@ -53,12 +54,14 @@ class LightroomController extends Controller
 	 */
 	public function preset(GetLightroomPresetRequest $request): Response
 	{
-		$settings = PhotoLightroomEdit::query()->find($request->photo->id)?->settings;
+		$settings = PhotoLightroomEdit::query()->find($request->photo_id)?->settings;
 		if ($settings === null || $settings === []) {
 			throw new NotFoundHttpException('This photo has no Lightroom edit.');
 		}
 
-		$name = self::presetName($request->photo->title);
+		/** @var string|null $title */
+		$title = Photo::query()->whereKey($request->photo_id)->value('title');
+		$name = self::presetName($title);
 		$fallback = self::presetName(Str::ascii($name), '/[^A-Za-z0-9 _-]+/');
 
 		return response(new LightroomEdit($settings)->toPreset($name, 'Lychee'), 200, [

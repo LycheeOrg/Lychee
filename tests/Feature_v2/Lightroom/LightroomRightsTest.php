@@ -20,7 +20,6 @@ namespace Tests\Feature_v2\Lightroom;
 
 use App\Contracts\Models\AbstractAlbum;
 use App\Models\Configs;
-use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\SmartAlbums\RecentAlbum;
 use Illuminate\Support\Facades\Auth;
@@ -152,10 +151,10 @@ class LightroomRightsTest extends BaseApiWithDataTest
 		$recent = RecentAlbum::getInstance();
 
 		$this->actingAs($this->userLocked);
-		self::assertTrue(Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $recent, $this->photo4]));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $recent, $this->photo4->id]));
 
 		$this->actingAs($this->userMayUpload1);
-		self::assertFalse(Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $recent, $this->photo4]));
+		self::assertFalse(Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $recent, $this->photo4->id]));
 		self::assertTrue(Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $recent]));
 
 		Auth::logout();
@@ -175,7 +174,7 @@ class LightroomRightsTest extends BaseApiWithDataTest
 		$response->assertJsonPath('resource.rights.can_export_lightroom_preset', false);
 	}
 
-	private function check(string $ability, string $who, ?Photo $photo = null): bool
+	private function check(string $ability, string $who, ?string $photo_id = null): bool
 	{
 		match ($who) {
 			'guest' => Auth::logout(),
@@ -184,6 +183,6 @@ class LightroomRightsTest extends BaseApiWithDataTest
 			'admin' => $this->actingAs($this->admin),
 		};
 
-		return Gate::check($ability, [AbstractAlbum::class, $this->album4, $photo]);
+		return Gate::check($ability, [AbstractAlbum::class, $this->album4, $photo_id]);
 	}
 }

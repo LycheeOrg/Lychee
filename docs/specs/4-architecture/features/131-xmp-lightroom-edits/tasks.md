@@ -190,6 +190,30 @@ _Last updated: 2026-12-13_
 - [x] T-131-39 – Scoped `Verify`, alias, middleware reuse, injection in `QueryPhotoDetails` (I14).
   _Verification commands:_ `php artisan test --filter=ResolveVerifyTest`, the edition-swapping classes, `make phpstan`.
 
+### I15 – Label names from the translations
+
+- [x] T-131-40 – `ColourLabelTest` against the lang files and a language added at run time (F-131-04, S-131-09).
+  _Verification commands:_ `php artisan test --filter=ColourLabelTest` (red).
+
+- [x] T-131-41 – `fromXmpLabel()` over the shipped locales; `colour_purple` / `label_purple` translated (F-131-04, F-131-17).
+  _Verification commands:_ `php artisan test --filter='ColourLabelTest|ImportXmpMappingTest|ExtractXmpDataJobTest|LangTest'`, `make phpstan`.
+
+### I16 – Backfill failures (Q-131-11 A)
+
+- [x] T-131-42 – Failing tests: failure recorded and counted apart, retry re-queues failed photos, a successful read clears the failure (F-131-12, S-131-19, S-131-26).
+  _Verification commands:_ `php artisan test --filter='LightroomEditsMaintenanceTest|ExtractXmpDataJobTest'` (red).
+
+- [x] T-131-43 – `failure` column in migration `000001`, `XmpReadFailure`, model, `SaveLightroomEdit`, job, controller, retry route, resource (F-131-12).
+  _Verification commands:_ the classes of T-131-42, `ImportLightroomEditTest`, `make phpstan`.
+
+- [x] T-131-44 – v8 card with both counts and the retry button, service, strings in every locale (F-131-14, UI-131-03).
+  _Verification commands:_ `vp check --fix <changed files>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
+### I17 – Lightroom requests on ids (owner directive 2026-12-13)
+
+- [x] T-131-45 – Standalone `GetLightroomEditRequest` / `GetLightroomPresetRequest` on ids: no photo load, lean album for non-admins only; `AlbumPolicy` Lightroom abilities take the photo id (F-131-10, F-131-11).
+  _Verification commands:_ `php artisan test --filter='Tests\\Feature_v3\\Lightroom|LightroomRightsTest'` (46 green, incl. `testLoadsNoPhotoAndNoAlbumForAdmins`), `make phpstan` on the changed files.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.
@@ -200,4 +224,6 @@ _Last updated: 2026-12-13_
 - T-131-17: the 39 test classes using `night.jpg`, `jxl.jxl` or `undefined-exif-tag.jpg` pass, no rating assertion needed changing. `PhotoZipUploadTest` (2 cases) fails on local PHP 8.6 only: `Safe\fclose()` on a zip entry stream in `SafeZipExtractor::extract()` (line 204) returns false there; it passes on PHP 8.4 (CI). Unrelated to this feature.
 - `WriteRating` is not `readonly`: Mockery cannot extend a readonly class (NFR-131-01 test mocks it).
 - I3 follow-up found in I12: `PhotoThumbPanelControl.test.ts` and `PhotoRatingOverlay.test.ts` expected four colours; updated to five (purple). Full Vitest run 682/682 green.
+- Commit 060687cc1 picked up an edit to `ApplyXmpData` made after its tests ran (staged without rereading the file): an early return that skips the mapping unless both import settings are on, which drops the rating when only the label setting is off (`ImportXmpMappingTest::testLabelSettingOffWritesNoLabel` red). Reread every staged file and rerun its tests right before committing.
+- CI (PR #5114, JS front-end) failed `vp check` with 15 `no-explicit-any` errors in `lychee.d.ts`: the groups of `LightroomEditResource` (`array<string,mixed>`) were generated as `Record<string, any>`. Fixed with `#[LiteralTypeScriptType]` per group. Locally the lint result was hidden by reading only the last line of `vp check --fix`: read the whole output, and run a repo-wide `vp check` (no `--fix`) as CI does before pushing.
 - I12: the `d` key is registered with Nuxt `defineShortcuts` in the drawer (not `definePanelShortcuts`, which would register the zoom and sphere keys a second time). Escape closes the Lightroom drawer first in Album, Timeline, Tag and Search (not PersonDetail, which does not close details either). Mutual exclusion (D9) is two watchers in the drawer, not covered by a Vitest.

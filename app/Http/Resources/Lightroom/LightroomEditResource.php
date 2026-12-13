@@ -13,6 +13,7 @@ namespace App\Http\Resources\Lightroom;
 use Illuminate\Support\Str;
 use PHPExif\LightroomEdit;
 use Spatie\LaravelData\Data;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -50,34 +51,49 @@ class LightroomEditResource extends Data
 	public bool $has_local_adjustments;
 
 	/** @var array<string,mixed>|null name, amount */
+	#[LiteralTypeScriptType('{ name: string; amount: number } | null')]
 	public ?array $look;
 	/** @var array<string,mixed>|null master, red, green, blue: lists of {input, output} */
+	#[LiteralTypeScriptType('{ master: { input: number; output: number }[] | null; red: { input: number; output: number }[] | null; green: { input: number; output: number }[] | null; blue: { input: number; output: number }[] | null } | null')]
 	public ?array $tone_curves;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $parametric_curve;
 	/** @var array<string,mixed>|null red … magenta: {hue, saturation, luminance} */
+	#[LiteralTypeScriptType('Record<string, { hue: number | null; saturation: number | null; luminance: number | null } | null> | null')]
 	public ?array $hsl;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $gray_mixer;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $color_grading;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $sharpening;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $noise_reduction;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $vignette;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $grain;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | string | boolean | null> | null')]
 	public ?array $lens_corrections;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $transform;
 	/** @var array<string,mixed>|null */
+	#[LiteralTypeScriptType('Record<string, number | null> | null')]
 	public ?array $calibration;
 	/** @var array<string,mixed>|null top, left, bottom, right, angle */
+	#[LiteralTypeScriptType('{ top: number; left: number; bottom: number; right: number; angle: number } | null')]
 	public ?array $crop;
 	/** @var array<string,mixed>|null mask_groups, brushes, linear_gradients, radial_gradients, spots */
+	#[LiteralTypeScriptType('{ mask_groups: Record<string, unknown>[]; brushes: Record<string, unknown>[]; linear_gradients: Record<string, unknown>[]; radial_gradients: Record<string, unknown>[]; spots: Record<string, unknown>[] } | null')]
 	public ?array $local_adjustments;
 
 	public function __construct(LightroomEdit $edit)

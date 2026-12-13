@@ -16,6 +16,7 @@ Open questions for [Feature 131](spec.md). Log every high- and medium-impact que
 | ~~Q-131-08~~ | 131 | Medium | Where v8 shows the edit: a section in the photo details drawer (A); a dialog opened from the dock (B); a Basic summary in the drawer with a button to a full dialog (C) | Resolved (D: a drawer of its own; follow-up Q-131-09; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-09~~ | 131 | Medium | How the Lightroom drawer opens: dock button and `shift d`, shown only on photos with an edit (flag sent with the photo) (A); button whenever the album right holds, drawer says "no edit" (B); a link at the bottom of the details drawer, plus the key (C) | Resolved (A + B: dock button only on photos with an edit, `d` toggles the drawer whenever the right holds, empty state otherwise; owner 2026-12-13, spec FR-131-13, FR-131-18, UI-131-01, UI-131-02) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-10~~ | 131 | Medium | Which setting makes the backfill's rating optional: a dedicated `xmp_backfill_rating`, off by default, also covering -1 (A); the import settings `xmp_import_rating` / `xmp_import_colour_label` (B); dedicated backfill settings for rating and label (C) | Resolved (A + the maintenance card describes the switch; owner 2026-12-13, spec FR-131-06, FR-131-12, FR-131-14, UI-131-03) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-11~~ | 131 | Medium | Backfill failures: a `failure` reason on the `photo_lightroom_edits` row, counted apart and retryable from the card (A); a separate failures table like `original_resize_skips` (B); no row on failure, retried each run (C) | Resolved (A, owner 2026-12-13, spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-26) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -210,3 +211,24 @@ Owner selected A + B on 2026-12-13: the dock button shows only on photos with an
 - Cons: two more settings; labels are harmless enough not to need it.
 
 Owner selected A on 2026-12-13, and asked that the maintenance card describe the switch. Normative outcome: spec FR-131-06, FR-131-12, FR-131-14, UI-131-03, UI-131-04.
+
+### ~~Q-131-11~~ — Telling backfill failures from photos without data
+
+**Context.** `ExtractXmpDataJob` writes a `photo_lightroom_edits` row with `settings = NULL` both when the file has no Lightroom edit and when it could not be read (missing original, unreadable file, remote disk error). The photo leaves the maintenance count, is never retried, and nobody can tell it failed. Feature 126 records unresizable originals with a reason (`original_resize_skips.reason`, ADR-126-02). The table is not released yet: its migration can still change in place (dev DB adjusted by hand, as in Feature 129).
+
+**Option A (recommended): a `failure` reason on the row.**
+- Idea: `photo_lightroom_edits.failure` (string(20), nullable: `missing_file`, `unreadable`); `NULL` when the read succeeded. The card shows the photos not checked yet and, apart, those that could not be read, with "Check photos" and "Retry failed" (re-queues the failed ones; the job overwrites the row). The import pipe records failures the same way.
+- Spec impact: DO-131-01, FR-131-02, FR-131-12, FR-131-14, UI-131-03, S-131-19, S-131-20; `GET Maintenance::lightroomEdits` returns both counts.
+- Pros: failures visible and retryable; one table, one query; same pattern as Feature 126.
+- Cons: one more column and endpoint shape; the card grows a second button.
+
+**Option B: a separate failures table, like `original_resize_skips`.**
+- Idea: `photo_xmp_failures (photo_id, reason, created_at)`; the edit row stays as today.
+- Pros: the edit table keeps one meaning.
+- Cons: two tables to keep in step (a retry deletes the failure, writes the edit); more joins for the counts.
+
+**Option C: no row on failure, the photo is retried at each run.**
+- Pros: smallest change; one-off errors heal by themselves.
+- Cons: a file that is gone for good is retried forever; batches are taken in id order, so as soon as the failures fill a batch the backfill stops advancing.
+
+Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner: merged into it rather than a migration of its own); the dev and test databases, which had run a separate migration for it, keep the column and lost that migration's row. The import records no failure: php-exif swallows unreadable XMP (warning, no data), so only the backfill, which reads the stored file itself, can fail. Normative outcome: spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-19, S-131-26.

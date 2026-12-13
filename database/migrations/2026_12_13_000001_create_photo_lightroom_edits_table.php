@@ -16,7 +16,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * Every photo checked by the import or the backfill gets a row; `settings`
  * is `NULL` when its file has no develop edit (D2), so "no row" means "not
- * checked yet". The row goes with the photo (`ON DELETE CASCADE`).
+ * checked yet". `failure` tells why the backfill could not read the file
+ * (`missing_file`, `unreadable`, Q-131-11 A), `NULL` when it could. The
+ * row goes with the photo (`ON DELETE CASCADE`).
  */
 return new class() extends Migration {
 	private const RANDOM_ID_LENGTH = 24;
@@ -30,6 +32,7 @@ return new class() extends Migration {
 		Schema::create('photo_lightroom_edits', function (Blueprint $table): void {
 			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
 			$table->json('settings')->nullable();
+			$table->string('failure', 20)->nullable();
 			$table->dateTime('created_at')->nullable(false);
 			$table->dateTime('updated_at')->nullable(false);
 			$table->primary('photo_id');

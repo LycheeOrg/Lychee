@@ -349,6 +349,7 @@ Route::post('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes:
 // Feature 131, FR-131-12: XMP data (Lightroom edit, label, rating) of photos imported before.
 Route::get('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'check']);
 Route::post('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'do']);
+Route::post('/Maintenance::lightroomEditsRetry', [Admin\Maintenance\LightroomEdits::class, 'retry']);
 Route::get('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'check']);
 Route::post('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'do']);
 Route::get('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'check']);

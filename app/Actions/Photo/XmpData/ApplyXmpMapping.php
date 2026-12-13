@@ -61,7 +61,7 @@ class ApplyXmpMapping
 
 	private function applyStars(Photo $photo, ?int $rating): void
 	{
-		if ($rating === null || $rating < 1 || $rating > 5 || !$this->config_manager->getValueAsBool('rating_enabled')) {
+		if (!$this->config_manager->getValueAsBool('rating_enabled') || !in_array($rating, [1, 2, 3, 4, 5], true)) {
 			return;
 		}
 

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enum\XmpReadFailure;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,10 +22,12 @@ use Illuminate\Support\Carbon;
  * `settings` holds the raw `crs` settings as php-exif returns them
  * (`PHPExif\LightroomEdit::$rawSettings`); `new LightroomEdit($settings)`
  * rebuilds the edit (D1). It is `null` when the photo was checked and its
- * file has no develop edit (D2).
+ * file has no develop edit (D2). `failure` tells why the backfill could not
+ * read the file, `null` when it could (Q-131-11 A).
  *
  * @property string                   $photo_id
  * @property array<string,mixed>|null $settings
+ * @property XmpReadFailure|null      $failure
  * @property Carbon                   $created_at
  * @property Carbon                   $updated_at
  * @property Photo                    $photo
@@ -47,10 +50,12 @@ class PhotoLightroomEdit extends Model
 	protected $fillable = [
 		'photo_id',
 		'settings',
+		'failure',
 	];
 
 	protected $casts = [
 		'settings' => 'array',
+		'failure' => XmpReadFailure::class,
 	];
 
 	/**
