@@ -24,6 +24,7 @@ use App\Policies\AlbumPolicy;
 use App\SmartAlbums\RecentAlbum;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use LycheeVerify\Contract\Status;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
@@ -116,7 +117,8 @@ class LightroomRightsTest extends BaseApiWithDataTest
 
 	public function testNothingWithoutSupporterEdition(): void
 	{
-		$this->resetSe();
+		// The free edition itself: a local licence must not turn the instance into SE.
+		$this->requireSe(Status::FREE_EDITION);
 		Configs::set('lightroom_visibility', 'guest');
 		Configs::set('lightroom_preset_export', 'guest');
 

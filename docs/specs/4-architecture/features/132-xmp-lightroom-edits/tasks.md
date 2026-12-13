@@ -304,6 +304,19 @@ _Last updated: 2026-12-13_
 - [x] T-132-77 – The trash purge deletes `photo_lightroom_edits` rows itself, as it does the photo's other rows, instead of leaving them to the cascade alone; the trash keeps them (F-132-16, S-132-22).
   _Verification commands:_ `php artisan test --filter='PurgeTrashServiceTest|PurgeTrashMaintenanceTest|PurgeTrashCommandTest|TrashDeleteTest|ImportLightroomEditTest'` (`testThePurgeDeletesTheLightroomEditExplicitly` red first), `make phpstan`.
 
+### I24 – PR #5114 second review (CodeRabbit review 6322140599 on 260f39744, 5 findings)
+
+- [x] T-132-78 – No-SE test cases pin the free edition (`requireSe(Status::FREE_EDITION)`) instead of `resetSe()`, which picks up a local licence: `LightroomRightsTest`, `LightroomEditTest`, `LightroomPresetTest`, `PhotoDetailsLightroomFlagTest`, `ImportLightroomEditTest`.
+  _Verification commands:_ the five cases (4 red locally first, green after).
+- [x] T-132-79 – `StoreLightroomEdit` right after the first `Save`, before `SetParent` (standalone, live partner): the first `PhotoSaved` already sees the edit (F-132-02, F-132-18, S-132-34).
+  _Verification commands:_ `php artisan test --filter=ImportLightroomEditTest` (`testTheEditIsStoredBeforeThePhotoIsAnnounced` red first).
+- [x] T-132-80 – `SaveLightroomEdit::do()` writes with one upsert, so a backfill insert between its read and its write is replaced instead of colliding (F-132-02, D6, S-132-34).
+  _Verification commands:_ `php artisan test --filter=ImportLightroomEditTest` (`testAResyncStoresItsEditWhenTheBackfillInsertsTheRowMeanwhile` red first, `ModelDBException`).
+- [x] T-132-81 – SE preview owner on the v2 loader: the album-owner fallback kept, moved photos documented (Q-132-21 A, F-132-19). No code.
+  _Verification commands:_ —
+- [x] T-132-82 – Mapping effects after a dispatch fails post-commit: left to the recompute maintenance, documented (Q-132-22 A, F-132-12). No code.
+  _Verification commands:_ —
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.

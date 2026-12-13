@@ -26,6 +26,8 @@ Open questions for [Feature 132](spec.md). Log every high- and medium-impact que
 | ~~Q-132-18~~ | 132 | Medium | Lightroom in smart albums, per photo (PR #5114 review): v8 evaluates the visibility ladder per photo, the level sent to v8 (A); the details tier sends `can_see_lightroom[]` per photo (B); owners and admins only, guest / authenticated levels still own photos only in smart albums (C) | Resolved (A; owner 2026-12-13, spec FR-132-07, FR-132-13, DO-132-08) | 2026-12-13 | 2026-12-13 |
 | ~~Q-132-19~~ | 132 | Medium | SE preview on the v2 photo loader (struct-of-arrays off, or a tag / person filter): v2 `PhotoResource` sends `owner_id` for every photo, as the v3 ratios tier already does (A); preview only in smart albums on that loader, documented (B); album ownership on that loader (C) | Resolved (C: a regular album's photos are its owner's; the album head sends `owner_id` to logged-in users; owner 2026-12-13, spec FR-132-19, DO-132-08) | 2026-12-13 | 2026-12-13 |
 | ~~Q-132-20~~ | 132 | Medium | Narrow screens (< lg): the drawers close when the next photo opens after Escape (Nuxt's mobile sidebar starts closed): keep it, documented as the narrow-screen rule (A); keep the flag and reopen the overlay on the next photo (B); keep the flag, open nothing until the screen is wide (C) | Resolved (A; owner 2026-12-13, spec FR-132-13) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-21~~ | 132 | Medium | SE preview owner on the v2 loader, now that moves are known to keep the photo's owner (PR #5114 second review): keep the album-owner fallback, documented (A); v2 `PhotoResource` sends `owner_id` to logged-in users only, fallback dropped (B); no fallback, preview only where the photo's owner is sent (C). Sending `owner_id` to everyone refused by the owner (guests) | Resolved (A; owner 2026-12-13, spec FR-132-19) | 2026-12-13 | 2026-12-13 |
+| ~~Q-132-22~~ | 132 | Medium | Mapping effects after a dispatch fails post-commit (PR #5114 second review): leave it, documented, repaired by the recompute maintenance (A); the backfill re-dispatches the recomputations whenever the stored value is the file's (B); dispatch inside the transaction (C) | Resolved (A; owner 2026-12-13, spec FR-132-12) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -419,3 +421,44 @@ Owner selected C on 2026-12-13: a photo's owner cannot differ from its album's o
 - Cons: the flag says open while nothing shows, so the first `i` or `d` press closes an invisible drawer and seems to do nothing.
 
 Owner selected A on 2026-12-13. Normative outcome: spec FR-132-13.
+
+### ~~Q-132-21~~ — SE preview owner on the v2 loader, moves keep the owner
+
+**Context.** CodeRabbit's second review on PR #5114 (`resources/js/v8/utils/lightroomEdit.ts`). Q-132-19 C rests on "a photo's owner is its album's owner". `MoveOrDuplicate` never changes `photos.owner_id`: a photo moved or copied into another user's album (by an admin, or a user with the move right there) keeps its owner. On the v2 loader (struct-of-arrays off, or a tag / person filter), the album owner then gets the SE preview on that photo; on the v3 loader they do not. Only generated values are shown: no stored edit is exposed. First proposal (v2 `PhotoResource` sends `owner_id` for every photo) refused by the owner on 2026-12-13: it would send owner ids to guests.
+
+**Option A (recommended): keep the album-owner fallback (Q-132-19 C), documented.**
+- Idea: FR-132-19 notes that on the v2 loader a photo moved into someone else's album offers the preview to the album's owner.
+- Pros: no change; nothing more is sent to anyone; the mismatch only shows generated values, on a rare path.
+- Cons: the v2 and v3 loaders disagree on moved photos.
+
+Owner selected A on 2026-12-13 (after refusing to send `owner_id` to guests). Normative outcome: spec FR-132-19.
+
+**Option B: v2 `PhotoResource` sends `owner_id` to logged-in users only; the album-head fallback is dropped.**
+- Idea: `owner_id` set when `Auth::check()` (as `owner_name` in the album head), omitted for guests; `HeadAlbumResource::$owner_id` removed; the preview uses the photo's owner only.
+- Pros: right on both loaders; guests receive nothing new.
+- Cons: every v2 photo response grows for logged-in users (album listings, search, timeline, frame, flow, tags, edits, MCP) for a preview-only benefit.
+
+**Option C: no fallback, preview only where the photo's owner is sent.**
+- Idea: `HeadAlbumResource::$owner_id` and the fallback removed; on the v2 loader the preview shows in smart albums only.
+- Pros: never wrong; sends less than today.
+- Cons: no preview in regular albums on the v2 loader.
+
+### ~~Q-132-22~~ — Mapping effects after a dispatch fails post-commit
+
+**Context.** CodeRabbit's second review on PR #5114 (`ApplyXmpMapping`, `WriteRating`). Each write commits first, then dispatches what follows from it (`RecomputePhotoBucketsJob`, `PhotoRatingChanged`, `PhotoCullingChanged`, `RecomputeAlbumStatsJob`). If a dispatch throws (queue unreachable), the step fails and the backfill leaves the photo for the next run (T-132-66); but on that run the value is already stored, the fill-only write does nothing and dispatches nothing, and the row is stored as done. The photo's bucket keys (and, for a reject, the album's stats) stay stale. Interactive ratings (`Rating::do`) and `SetCullStatus` have the same gap today.
+
+**Option A (recommended): leave it, documented.**
+- Idea: FR-132-12 notes that the backfill cannot repair a dispatch that failed after its write; Maintenance "Timeline Buckets" (`lychee:recompute-buckets`) and `lychee:recompute-album-stats` repair it, as for any other write.
+- Pros: no extra jobs; same rule as the rest of Lychee; the trigger (the queue refusing a dispatch) also breaks the job that would run the backfill.
+- Cons: stale buckets until someone runs the repair.
+
+**Option B: the backfill re-dispatches the recomputations whenever the stored value is the file's.**
+- Idea: when the owner's rating equals the XMP rating, or the row is already rejected by -1, dispatch `RecomputePhotoBucketsJob` / `RecomputeAlbumStatsJob` again.
+- Pros: a retry repairs the gap.
+- Cons: extra jobs on every run, also when nothing failed (a hand-given rating equal to the file's); cannot tell the two apart.
+
+**Option C: dispatch inside the transaction, so a failed dispatch rolls the write back.**
+- Pros: write and dispatch succeed or fail together.
+- Cons: a queued job may run before the commit and read the old values (unless the queue is the database queue); changes the shared `WriteRating` that interactive ratings use.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-132-12.

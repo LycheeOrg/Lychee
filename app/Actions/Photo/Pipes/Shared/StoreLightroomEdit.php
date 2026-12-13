@@ -21,11 +21,12 @@ use Illuminate\Support\Facades\Log;
  * Stores the Lightroom develop settings of the imported file (Feature 132,
  * FR-132-02), on every edition and whatever the settings (G1, D8).
  *
- * Must run after the first save: the row references the photo. A failure
- * is logged and never costs the photo (NFR-132-01). A duplicate resync that
- * gives the photo an edit, or takes it away, refreshes the cached photo
- * tiers (`has_lightroom_edits`, FR-132-18): it may stop before `SetParent`,
- * which announces the photo otherwise.
+ * Must run after the first save, the row referencing the photo, and before
+ * `SetParent`, which announces the photo: a listing cached on that
+ * announcement already sees the edit (`has_lightroom_edits`, FR-132-18). A
+ * failure is logged and never costs the photo (NFR-132-01). A duplicate
+ * resync that gives the photo an edit, or takes it away, refreshes the cached
+ * photo tiers itself: it may stop before `SetParent`.
  */
 readonly class StoreLightroomEdit implements SharedPipe
 {

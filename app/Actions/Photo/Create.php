@@ -222,9 +222,10 @@ class Create
 				Standalone\AutoRenamer::class,
 				Shared\SetUploadValidated::class,
 				Shared\Save::class,
+				// Feature 132: stored before SetParent announces the photo (FR-132-18).
+				Shared\StoreLightroomEdit::class,
 				Shared\SetParent::class,
 				Shared\SaveStatistics::class,
-				Shared\StoreLightroomEdit::class,
 				Shared\ApplyXmpData::class,
 				Standalone\CreateOriginalSizeVariant::class,
 				Standalone\CreateRawSizeVariant::class,
@@ -327,8 +328,9 @@ class Create
 			Standalone\AutoRenamer::class,
 			Shared\SetUploadValidated::class,
 			Shared\Save::class,
-			Shared\SetParent::class,
+			// Feature 132: stored before SetParent announces the photo (FR-132-18).
 			Shared\StoreLightroomEdit::class,
+			Shared\SetParent::class,
 			Shared\ApplyXmpData::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,

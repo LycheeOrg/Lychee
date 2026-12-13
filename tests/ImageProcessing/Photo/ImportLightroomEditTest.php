@@ -28,8 +28,10 @@ use App\Image\Files\NativeLocalFile;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use LycheeVerify\Contract\Status;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
@@ -75,7 +77,8 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 	 */
 	public function testStoresOnEveryEditionAndWithTheSwitchOff(): void
 	{
-		$this->resetSe();
+		// The free edition itself: a local licence must not turn the instance into SE.
+		$this->requireSe(Status::FREE_EDITION);
 		Configs::set('lightroom_enabled', false);
 
 		$photo = $this->uploadSample(TestConstants::SAMPLE_FILE_XMP_LABEL);
@@ -102,6 +105,48 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 		}
 
 		self::assertSame('-0.61', PhotoLightroomEdit::query()->find($photo->id)?->settings['Exposure2012']);
+	}
+
+	/**
+	 * FR-132-18: the edit is stored before the upload is first announced
+	 * (`SetParent`), so a listing cached on that announcement already has it.
+	 */
+	public function testTheEditIsStoredBeforeThePhotoIsAnnounced(): void
+	{
+		$seen = [];
+		Event::listen(PhotoSaved::class, function (PhotoSaved $event) use (&$seen): void {
+			foreach ($event->photo_ids as $photo_id) {
+				$seen[] = PhotoLightroomEdit::query()->whereKey($photo_id)->whereNotNull('settings')->exists();
+			}
+		});
+
+		$this->uploadSample(TestConstants::SAMPLE_FILE_XMP_LABEL);
+
+		self::assertNotEmpty($seen);
+		self::assertTrue($seen[0], 'the first announcement already sees the edit');
+	}
+
+	/**
+	 * D6: a resync stores its edit even when the backfill inserts the row
+	 * between the resync's read and its write (the race is played by
+	 * inserting the row right after the resync's first query on the table).
+	 */
+	public function testAResyncStoresItsEditWhenTheBackfillInsertsTheRowMeanwhile(): void
+	{
+		$photo = $this->photo1;
+		$save = resolve(SaveLightroomEdit::class);
+		$raced = false;
+		DB::listen(function (QueryExecuted $query) use (&$raced, $photo, $save): void {
+			if (!$raced && str_contains($query->sql, 'photo_lightroom_edits')) {
+				$raced = true;
+				$save->backfill($photo, ['Exposure2012' => '-1.00']);
+			}
+		});
+
+		$save->do($photo, ['Exposure2012' => '+2.00']);
+
+		self::assertTrue($raced);
+		self::assertSame('+2.00', PhotoLightroomEdit::query()->find($photo->id)?->settings['Exposure2012']);
 	}
 
 	/**

@@ -40,11 +40,17 @@ class SaveLightroomEdit
 	 */
 	public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
 	{
-		$edit = PhotoLightroomEdit::query()->firstOrNew(['photo_id' => $photo->id]);
-		$had_edit = $edit->settings !== null;
-		$edit->fill(['settings' => self::withinBounds($settings), 'failure' => $failure])->save();
+		$had_edit = PhotoLightroomEdit::query()->whereKey($photo->id)->whereNotNull('settings')->exists();
+		$bounded = self::withinBounds($settings);
 
-		return $had_edit !== ($edit->settings !== null);
+		// One statement: a row the backfill inserts meanwhile is replaced, never collided with.
+		PhotoLightroomEdit::query()->upsert(
+			[['photo_id' => $photo->id, 'settings' => self::encoded($bounded), 'failure' => $failure?->value]],
+			['photo_id'],
+			['settings', 'failure'],
+		);
+
+		return $had_edit !== ($bounded !== null);
 	}
 
 	/**
@@ -63,9 +69,8 @@ class SaveLightroomEdit
 	public function backfill(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
 	{
 		$now = now();
-		$bounded = self::withinBounds($settings);
 		$values = [
-			'settings' => $bounded === null ? null : json_encode($bounded),
+			'settings' => self::encoded(self::withinBounds($settings)),
 			'failure' => $failure?->value,
 			'updated_at' => $now,
 		];
@@ -82,6 +87,17 @@ class SaveLightroomEdit
 	public function isBackfillPending(Photo $photo): bool
 	{
 		return !PhotoLightroomEdit::query()->whereKey($photo->id)->whereNull('failure')->exists();
+	}
+
+	/**
+	 * The settings as the model's `array` cast stores them: query writes
+	 * bypass the cast.
+	 *
+	 * @param array<string,mixed>|null $settings
+	 */
+	private static function encoded(?array $settings): ?string
+	{
+		return $settings === null ? null : json_encode($settings);
 	}
 
 	/**

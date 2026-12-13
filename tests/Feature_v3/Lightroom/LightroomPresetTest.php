@@ -20,6 +20,7 @@ namespace Tests\Feature_v3\Lightroom;
 
 use App\Models\Configs;
 use App\Models\PhotoLightroomEdit;
+use LycheeVerify\Contract\Status;
 use PHPExif\Xmp\XmpReader;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -120,7 +121,8 @@ class LightroomPresetTest extends BaseApiWithDataTest
 
 	public function testWithoutSupporterEditionPaymentIsRequired(): void
 	{
-		$this->resetSe();
+		// The free edition itself: a local licence must not turn the instance into SE.
+		$this->requireSe(Status::FREE_EDITION);
 
 		$this->assertSupporterRequired($this->actingAs($this->userLocked)->getV3($this->uri()));
 	}

@@ -22,6 +22,7 @@ use App\Events\PhotoListingCacheFlushRequested;
 use App\Models\Configs;
 use App\Models\PhotoLightroomEdit;
 use Illuminate\Support\Facades\Event;
+use LycheeVerify\Contract\Status;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
@@ -61,7 +62,8 @@ class PhotoDetailsLightroomFlagTest extends BaseApiWithDataTest
 
 	public function testAllFalseWithoutSupporterEdition(): void
 	{
-		$this->resetSe();
+		// The free edition itself: a local licence must not turn the instance into SE.
+		$this->requireSe(Status::FREE_EDITION);
 
 		$response = $this->details();
 		$this->assertOk($response);
