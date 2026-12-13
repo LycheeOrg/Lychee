@@ -14,6 +14,7 @@ import LightroomHistogram from "@/v8/components/drawers/LightroomHistogram.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import LightroomService from "@/services/lightroom-service";
 
 vi.mock("@nuxt/ui/composables/defineShortcuts", () => ({ defineShortcuts: vi.fn() }));
 
@@ -76,8 +77,9 @@ vi.mock("@/v8/composables/photo/photoHistogram", async () => {
 	const { countChannels } = await import("@/v8/utils/histogram");
 	return { usePhotoHistogram: () => ref(countChannels(new Uint8ClampedArray([10, 128, 250, 255]))) };
 });
+const { controls } = vi.hoisted(() => ({ controls: { canToggle: true, showButton: true, preview: false } }));
 vi.mock("@/v8/composables/photo/lightroom", () => ({
-	useLightroomControls: () => ({ controls: { value: { canToggle: true, showButton: true } }, toggle: vi.fn() }),
+	useLightroomControls: () => ({ controls: { value: controls }, toggle: vi.fn() }),
 }));
 
 /** Feature 131, UI-131-01 (owner 2026-12-13). */
@@ -102,6 +104,8 @@ function mountDrawer() {
 				LycheeLoadingIcon: true,
 				LightroomToneCurve: true,
 				LightroomHistogram: false,
+				UTooltip: { props: ["text"], template: '<span :data-tooltip="text"><slot /></span>' },
+				Tooltip: { props: ["text"], template: '<span :data-tooltip="text"><slot /></span>' },
 			},
 		},
 	});
@@ -118,7 +122,11 @@ async function mountOpenDrawer() {
 }
 
 describe("LightroomEditDrawer", () => {
-	beforeEach(() => setActivePinia(createPinia()));
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		controls.preview = false;
+		vi.mocked(LightroomService.get).mockClear();
+	});
 
 	it("shows no title header and keeps its name for screen readers", () => {
 		const wrapper = mountDrawer();
@@ -180,5 +188,23 @@ describe("LightroomEditDrawer", () => {
 		wrapper.findComponent(LightroomHistogram).vm.$emit("update:region", null);
 		await flushPromises();
 		expect(label("gallery.lightroom.fields.exposure").classes()).not.toContain("text-highlighted");
+	});
+
+	it("shows a generated edit under a preview banner in the SE preview, without asking the server, Preset disabled", async () => {
+		controls.preview = true;
+		const wrapper = await mountOpenDrawer();
+
+		expect(LightroomService.get).not.toHaveBeenCalled();
+		expect(wrapper.get("[data-part=preview-banner]").text()).toBe("gallery.lightroom.preview_text");
+		expect(wrapper.findAll("section").map((s) => s.find("button span").text())).toContain("gallery.lightroom.groups.colour_grading");
+		const preset = wrapper.get("[data-tooltip='gallery.lightroom.preset_only_se'] button");
+		expect(preset.attributes("disabled")).toBeDefined();
+	});
+
+	it("asks the server and shows no banner outside the preview", async () => {
+		const wrapper = await mountOpenDrawer();
+
+		expect(LightroomService.get).toHaveBeenCalledWith("album", "photo");
+		expect(wrapper.find("[data-part=preview-banner]").exists()).toBe(false);
 	});
 });

@@ -473,6 +473,8 @@ return [
         'export_preset' => '预设',
         'show_all' => '显示全部',
         'histogram' => '直方图',
+        'preview_text' => '这是 Lychee SE 中 Lightroom 面板的预览。显示的数值为随机生成，并非来自这张照片。',
+        'preset_only_se' => '在 Supporter Edition 中可用',
         'loading' => '正在加载…',
         'error' => '无法加载 Lightroom 编辑。',
         'empty' => '此照片没有 Lightroom 编辑。',

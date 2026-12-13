@@ -473,6 +473,8 @@ return [
         'export_preset' => 'إعداد مسبق',
         'show_all' => 'عرض الكل',
         'histogram' => 'المدرج التكراري',
+        'preview_text' => 'هذه معاينة للوحة Lightroom في Lychee SE. القيم المعروضة مولّدة عشوائيًا ولا تأتي من هذه الصورة.',
+        'preset_only_se' => 'متاح في Supporter Edition',
         'loading' => 'جارٍ التحميل…',
         'error' => 'تعذر تحميل تعديل Lightroom.',
         'empty' => 'لا يوجد تعديل Lightroom لهذه الصورة.',

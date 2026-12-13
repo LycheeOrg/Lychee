@@ -280,19 +280,38 @@ describe("regionValue (histogram hover)", () => {
 });
 
 describe("lightroomControls (S-131-24)", () => {
-	const base = { canSeeLightroom: true, isSmartAlbum: false, photoOwnerId: 2, userId: 1, hasEdit: true };
+	const base = { canSeeLightroom: true, isSePreview: false, isSmartAlbum: false, photoOwnerId: 2, userId: 1, hasEdit: true };
 
 	it("shows the button only for a photo with an edit; the key works whenever the right holds", () => {
-		expect(lightroomControls(base)).toEqual({ canToggle: true, showButton: true });
-		expect(lightroomControls({ ...base, hasEdit: false })).toEqual({ canToggle: true, showButton: false });
+		expect(lightroomControls(base)).toEqual({ canToggle: true, showButton: true, preview: false });
+		expect(lightroomControls({ ...base, hasEdit: false })).toEqual({ canToggle: true, showButton: false, preview: false });
 	});
 
 	it("offers nothing without the right", () => {
-		expect(lightroomControls({ ...base, canSeeLightroom: false })).toEqual({ canToggle: false, showButton: false });
+		expect(lightroomControls({ ...base, canSeeLightroom: false })).toEqual({ canToggle: false, showButton: false, preview: false });
 	});
 
 	it("needs the photo owner in a smart album", () => {
-		expect(lightroomControls({ ...base, isSmartAlbum: true })).toEqual({ canToggle: false, showButton: false });
-		expect(lightroomControls({ ...base, isSmartAlbum: true, userId: 2 })).toEqual({ canToggle: true, showButton: true });
+		expect(lightroomControls({ ...base, isSmartAlbum: true })).toEqual({ canToggle: false, showButton: false, preview: false });
+		expect(lightroomControls({ ...base, isSmartAlbum: true, userId: 2 })).toEqual({ canToggle: true, showButton: true, preview: false });
+	});
+});
+
+describe("lightroomControls in the SE preview (FR-131-19, Q-131-15 A)", () => {
+	const preview = { canSeeLightroom: false, isSePreview: true, isSmartAlbum: false, photoOwnerId: 1, userId: 1, hasEdit: false };
+
+	it("offers the key and the button on every photo of the logged-in user, as a preview", () => {
+		expect(lightroomControls(preview)).toEqual({ canToggle: true, showButton: true, preview: true });
+		expect(lightroomControls({ ...preview, isSmartAlbum: true })).toEqual({ canToggle: true, showButton: true, preview: true });
+	});
+
+	it("offers nothing on someone else's photo or to a guest", () => {
+		expect(lightroomControls({ ...preview, photoOwnerId: 2 })).toEqual({ canToggle: false, showButton: false, preview: false });
+		expect(lightroomControls({ ...preview, userId: null })).toEqual({ canToggle: false, showButton: false, preview: false });
+		expect(lightroomControls({ ...preview, userId: null, photoOwnerId: null })).toEqual({ canToggle: false, showButton: false, preview: false });
+	});
+
+	it("offers nothing without the SE preview", () => {
+		expect(lightroomControls({ ...preview, isSePreview: false })).toEqual({ canToggle: false, showButton: false, preview: false });
 	});
 });

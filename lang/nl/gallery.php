@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Voorinstelling',
         'show_all' => 'Alles tonen',
         'histogram' => 'Histogram',
+        'preview_text' => 'Dit is een voorbeeld van het Lightroom-paneel van Lychee SE. De getoonde waarden zijn willekeurig gegenereerd en komen niet van deze foto.',
+        'preset_only_se' => 'Beschikbaar in de Supporter Edition',
         'loading' => 'Laden…',
         'error' => 'De Lightroom-bewerking kon niet worden geladen.',
         'empty' => 'Geen Lightroom-bewerking voor deze foto.',

@@ -252,6 +252,15 @@ _Last updated: 2026-12-13_
 - [x] T-131-59 – Histogram hover: five regions, the hovered one lit with its name and value, the matching Basic row lit (UI-131-01, owner 2026-12-13).
   _Verification commands:_ `vp test histogram lightroomEdit LightroomHistogram LightroomEditDrawer`, `vp run typecheck`.
 
+### I20 – SE preview (FR-131-19, Q-131-15 A, Q-131-16 A)
+
+- [x] T-131-60 – `previewEdit(photoId)`: a plausible edit, every panel populated, seeded by the photo id (`v8/utils/lightroomPreview.ts`).
+  _Verification commands:_ `vp test lightroomPreview`.
+- [x] T-131-61 – `lightroomControls` preview gate: SE preview, logged in, own photo → `d` and the dock button; keybindings help lists `d`.
+  _Verification commands:_ `vp test lightroomEdit KeybindingsHelp`.
+- [x] T-131-62 – Drawer in preview: no request, the generated edit, a banner, Preset disabled with an SE tooltip; `preview_text` and `preset_only_se` in every locale (UI-131-06).
+  _Verification commands:_ `vp test LightroomEditDrawer`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
 ## Notes / TODOs
 
 - No migration tests (owner rule): migrations are run on the dev DB and recorded here.

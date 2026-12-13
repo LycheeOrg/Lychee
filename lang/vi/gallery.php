@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Preset',
         'show_all' => 'Hiển thị tất cả',
         'histogram' => 'Biểu đồ tần suất',
+        'preview_text' => 'Đây là bản xem trước bảng Lightroom của Lychee SE. Các giá trị hiển thị được tạo ngẫu nhiên và không lấy từ ảnh này.',
+        'preset_only_se' => 'Có trong Supporter Edition',
         'loading' => 'Đang tải…',
         'error' => 'Không thể tải chỉnh sửa Lightroom.',
         'empty' => 'Ảnh này không có chỉnh sửa Lightroom.',

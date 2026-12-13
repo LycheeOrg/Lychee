@@ -473,6 +473,8 @@ return [
         'export_preset' => 'プリセット',
         'show_all' => 'すべて表示',
         'histogram' => 'ヒストグラム',
+        'preview_text' => 'これは Lychee SE の Lightroom パネルのプレビューです。表示される値はランダムに生成されたもので、この写真のものではありません。',
+        'preset_only_se' => 'Supporter Edition で利用できます',
         'loading' => '読み込み中…',
         'error' => 'Lightroom の編集を読み込めませんでした。',
         'empty' => 'この写真には Lightroom の編集がありません。',

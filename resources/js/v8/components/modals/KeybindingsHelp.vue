@@ -174,8 +174,8 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.show_hide_meta"), key: "i" },
 			{ action: trans("dialogs.keybindings.toggle_face_overlay"), key: "shift f" },
 			{ action: trans("dialogs.keybindings.toggle_sphere"), key: "v" },
-			// Feature 131, FR-131-13: the Lightroom drawer (Supporter Edition).
-			...(LycheeState.is_se_enabled ? [{ action: trans("dialogs.keybindings.lightroom"), key: "d" }] : []),
+			// Feature 131, FR-131-13: the Lightroom drawer (Supporter Edition), and its SE preview (FR-131-19).
+			...(LycheeState.is_se_enabled || LycheeState.is_se_preview_enabled ? [{ action: trans("dialogs.keybindings.lightroom"), key: "d" }] : []),
 			// Feature 129, FR-129-12: culling keys on the open photo (Pro).
 			...cullingRows(true),
 			// Feature 129, Q-129-45: rating keys advance too, so on every edition.

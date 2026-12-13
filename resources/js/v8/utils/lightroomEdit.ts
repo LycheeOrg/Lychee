@@ -387,6 +387,8 @@ export function regionValue(edit: Edit, region: HistogramRegion): string | null 
 export type LightroomControlsInput = {
 	/** `rights.can_see_lightroom` of the open album */
 	canSeeLightroom: boolean;
+	/** `is_se_preview_enabled`: not SE, the SE preview on (FR-131-19). */
+	isSePreview: boolean;
 	/** The open album is a smart album (no owner): the photo owner is checked (Q-131-05 A). */
 	isSmartAlbum: boolean;
 	photoOwnerId: number | null | undefined;
@@ -398,11 +400,15 @@ export type LightroomControlsInput = {
 /**
  * Whether `d` may toggle the drawer, and whether the dock shows its button
  * (Q-131-09 A + B): the key whenever the user may see edits, the button
- * only on photos that have one.
+ * only on photos that have one. In the SE preview (FR-131-19, Q-131-15 A)
+ * both on every photo of the logged-in user, the drawer then a `preview`.
  */
-export function lightroomControls(input: LightroomControlsInput): { canToggle: boolean; showButton: boolean } {
-	const ownerOk = !input.isSmartAlbum || (input.userId !== null && input.userId !== undefined && input.photoOwnerId === input.userId);
-	const canToggle = input.canSeeLightroom && ownerOk;
+export function lightroomControls(input: LightroomControlsInput): { canToggle: boolean; showButton: boolean; preview: boolean } {
+	const isOwner = input.userId !== null && input.userId !== undefined && input.photoOwnerId === input.userId;
+	if (input.isSePreview) {
+		return { canToggle: isOwner, showButton: isOwner, preview: isOwner };
+	}
 
-	return { canToggle, showButton: canToggle && input.hasEdit };
+	const canToggle = input.canSeeLightroom && (!input.isSmartAlbum || isOwner);
+	return { canToggle, showButton: canToggle && input.hasEdit, preview: false };
 }

@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Predefinição',
         'show_all' => 'Mostrar tudo',
         'histogram' => 'Histograma',
+        'preview_text' => 'Esta é uma pré-visualização do painel Lightroom do Lychee SE. Os valores mostrados são gerados aleatoriamente e não vêm desta foto.',
+        'preset_only_se' => 'Disponível na Supporter Edition',
         'loading' => 'A carregar…',
         'error' => 'Não foi possível carregar a edição do Lightroom.',
         'empty' => 'Sem edição do Lightroom para esta foto.',

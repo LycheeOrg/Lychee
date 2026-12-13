@@ -474,6 +474,8 @@ return [
         'export_preset' => 'Preset',
         'show_all' => 'Tampilkan semua',
         'histogram' => 'Histogram',
+        'preview_text' => 'Ini adalah pratinjau panel Lightroom dari Lychee SE. Nilai yang ditampilkan dibuat secara acak dan tidak berasal dari foto ini.',
+        'preset_only_se' => 'Tersedia di Supporter Edition',
         'loading' => 'Memuat…',
         'error' => 'Edit Lightroom tidak dapat dimuat.',
         'empty' => 'Tidak ada edit Lightroom untuk foto ini.',

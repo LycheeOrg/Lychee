@@ -69,3 +69,19 @@ describe("KeybindingsHelp culling rows (Feature 129, FR-129-12, FR-129-21)", () 
 		expect(actions()).toContain("dialogs.keybindings.caps_lock_advance");
 	});
 });
+
+describe("KeybindingsHelp Lightroom row (Feature 131, FR-131-13, FR-131-19)", () => {
+	it("lists d on SE instances and in the SE preview, not otherwise", () => {
+		const store = useLycheeStateStore();
+		store.is_se_enabled = false;
+		store.is_se_preview_enabled = false;
+		expect(actions()).not.toContain("dialogs.keybindings.lightroom");
+
+		store.is_se_preview_enabled = true;
+		expect(actions()).toContain("dialogs.keybindings.lightroom");
+
+		store.is_se_preview_enabled = false;
+		store.is_se_enabled = true;
+		expect(actions()).toContain("dialogs.keybindings.lightroom");
+	});
+});

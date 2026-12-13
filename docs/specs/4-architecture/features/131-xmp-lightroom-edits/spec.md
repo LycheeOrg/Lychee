@@ -69,6 +69,7 @@ All clarifications (Q-131-01 … 10) are resolved; their history is in [open-que
 | FR-131-16 | Deleting a photo deletes its edit. | `photo_lightroom_edits.photo_id` references `photos.id` with `ON DELETE CASCADE` (as `photo_ratings`). | — | — | — | — |
 | FR-131-17 | `purple` joins the Feature 129 colour labels. | `App\Enum\ColourLabel::PURPLE = 'purple'` (fits `photo_album.colour_label` varchar(8), no migration). Every Feature 129 surface lists it after blue: the TS type, the photo view colour buttons, the context-menu "Colour label" submenu (filled purple dot), the album filter toggles (six: five colours and no label), the thumbnail shadow and the photo frame, the `label:purple` search token, `SetPhotosColourLabelRequest` (through the enum). No key, as in Lightroom (`6`–`9` stay red to blue); the keybindings help is unchanged. Set by hand under Feature 129's rules (Pro, `culling_enabled`, cull right). | — | — | — | Owner 2026-12-13; Q-131-03 B; ADR-131-01; amends FR-129-03. |
 | FR-131-18 | v8 knows which photos have an edit. | The v3 details tier (`PhotoDetailResource`) gains `has_lightroom_edits` (`bool[]`, aligned with `ids`, always sent; all `false` unless the instance is SE and `lightroom_enabled` is on, owner 2026-12-13): while on, one query per page (`photo_lightroom_edits` ids among the page's photos with `settings IS NOT NULL`), the main photo query untouched; search details share it. `mergePhotoDetail()` copies it into `PhotoResource.has_lightroom_edit` (PHP `PhotoResource` gains `bool $has_lightroom_edit = false`, never computed by v2). The tier is in the managed cache: storing an edit after the photo was listed (backfill) dispatches `PhotoSaved` (FR-131-12), and changing `lightroom_enabled` flushes the photo listing caches, as `rejected_photos_visibility` does. | — | — | — | Owner 2026-12-13; Q-131-09 A. |
+| FR-131-19 | SE preview of the drawer. | When `is_se_preview_enabled` (not SE, `enable_se_preview` on), a logged-in user on a photo they own gets the dock button and `d` (keybindings help lists `d` for them), on every such photo (Q-131-15 A). The drawer then never calls FR-131-10: it shows an edit generated in the browser (`v8/utils/lightroomPreview.ts`), seeded by the photo id so a photo keeps its values while browsing, every panel populated (Q-131-16 A); a banner at the top says it is a preview of Lychee SE with random data; the histogram is the photo's own (Q-131-12 A); the Preset button shows, disabled, with an "SE" tooltip (UI-131-06). | — | — | — | Owner 2026-12-13; Q-131-15 A; Q-131-16 A. |
 
 ## Non-Functional Requirements
 
@@ -225,6 +226,21 @@ Key:                 d  toggles the drawer whenever can_see_lightroom (empty sta
 | Import XMP rating                     [■ on ]               |   1–5 → owner's stars, -1 → rejected
 | Import XMP colour label               [■ on ]               |
 | Backfill XMP rating                   [□ off]               |   maintenance backfill: 1–5 and -1
+```
+
+### UI-131-06 – SE preview of the drawer (FR-131-19)
+
+```
+| ┌──────────────────────────────────┐ |  ← the photo's own histogram
+| │  ▂▅█▆▃▂ ▂▃▅▇▅▂ ▁▂▃▆█▅▂           │ |
+| └──────────────────────────────────┘ |
+| This is a preview of the Lightroom   |  ← banner: preview of SE,
+| panel of Lychee SE. The values are   |    random values
+| randomly generated.                  |
+| Process 15.4 · Adobe Color           |
+| [◯ Show all]            [⇩ Preset]░░ |  ← disabled, tooltip "Available in the
+|                              Basic ▾ |    Supporter Edition"
+| … every panel, values generated from the photo id (stable per photo) …
 ```
 
 ### UI-131-05 – Purple in the Feature 129 controls

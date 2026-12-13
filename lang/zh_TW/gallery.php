@@ -473,6 +473,8 @@ return [
         'export_preset' => '預設集',
         'show_all' => '顯示全部',
         'histogram' => '色階分佈圖',
+        'preview_text' => '這是 Lychee SE 中 Lightroom 面板的預覽。顯示的數值為隨機產生，並非來自這張照片。',
+        'preset_only_se' => '在 Supporter Edition 中可用',
         'loading' => '載入中…',
         'error' => '無法載入 Lightroom 編輯。',
         'empty' => '此照片沒有 Lightroom 編輯。',

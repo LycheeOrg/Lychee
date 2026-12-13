@@ -9,6 +9,7 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useUserStore } from "@/stores/UserState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { lightroomControls } from "@/v8/utils/lightroomEdit";
 
 /**
@@ -20,10 +21,12 @@ export function useLightroomControls() {
 	const photoStore = usePhotoStore();
 	const userStore = useUserStore();
 	const togglableStore = useTogglablesStateStore();
+	const lycheeStore = useLycheeStateStore();
 
 	const controls = computed(() =>
 		lightroomControls({
 			canSeeLightroom: albumStore.rights?.can_see_lightroom ?? false,
+			isSePreview: lycheeStore.is_se_preview_enabled,
 			isSmartAlbum: albumStore.smartAlbum !== undefined,
 			photoOwnerId: photoStore.photo?.owner_id,
 			userId: userStore.user?.id,

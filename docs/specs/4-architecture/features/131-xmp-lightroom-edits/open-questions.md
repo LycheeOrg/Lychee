@@ -20,6 +20,8 @@ Open questions for [Feature 131](spec.md). Log every high- and medium-impact que
 | ~~Q-131-12~~ | 131 | High | Where the drawer's histogram is computed: in the browser from the image already shown (A); server-side in PHP by a queued job, stored per photo like the colour palette (B); a Rust extension or binary (C) | Resolved (A, in the browser; owner 2026-12-13, spec UI-131-01; language follow-up Q-131-14) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-13~~ | 131 | Medium | How much of Lightroom's Histogram panel: histogram, clipping triangles lit when clipped, ISO / focal length / aperture / shutter row, shown on every photo the drawer opens on (A); the histogram alone (B); A plus clicking a triangle overlays the clipped pixels on the photo (C) | Resolved (B, plus the histogram behind the tone curve; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-14~~ | 131 | Medium | Language of the browser histogram: TypeScript on the main thread over a ≤ 512 px copy (A); TypeScript in a Web Worker with `OffscreenCanvas` (B); a Rust library compiled to WebAssembly (C) | Resolved (A for now, B if it ever janks; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-15~~ | 131 | Medium | Who gets the Lightroom SE preview and how it opens: logged-in users on the photos they own, `d` and the dock button on each of them (A); same audience, `d` only (B); admins only, `d` and the dock button (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-16~~ | 131 | Medium | What the preview drawer shows: a random edit seeded by the photo id, a preview banner, the photo's real histogram, the Preset button disabled (A); A with a random histogram too (B); A with a new random edit at every opening (C) | Resolved (A; owner 2026-12-13, spec FR-131-19, UI-131-06) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -296,3 +298,39 @@ Q-131-12: owner selected A on 2026-12-13 ("the computation happens in browser"),
 - Cons: saves a fraction of a millisecond at best, and the pixels must be copied into WebAssembly memory first, eating most of it; decode and readback stay the browser's; adds a Rust toolchain (cargo, wasm-bindgen) to the frontend build and CI, an asynchronous module to load, harder Vitest tests, and contributors needing Rust.
 
 Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web Worker (B) is the next step if it ever janks, no Rust or WebAssembly. Normative outcome: spec UI-131-01.
+
+### ~~Q-131-15~~ — Who gets the Lightroom SE preview and how it opens
+
+**Context.** Owner 2026-12-13: an SE preview of the Lightroom drawer, its data generated at random in the browser. SE previews exist already: `is_se_preview_enabled` (`InitConfig`: not SE and `enable_se_preview` on) shows Statistics and live metrics with random data from `usePreviewData()` under a "this is a preview" banner; the album hero shows an "SE only" hint to logged-in users. Without SE, `can_see_lightroom` is false on every album and `has_lightroom_edit` false on every photo (FR-131-07, FR-131-18), so neither `d` nor the dock button works: the preview needs its own front-end gate.
+
+**Option A (recommended): logged-in users, on the photos they own; `d` and the dock button.**
+- Idea: when `is_se_preview_enabled`, a logged-in user on one of their own photos (the default `owner` level of the real feature) gets the dock button and `d`; the keybindings help lists `d` for them too.
+- Pros: the same people as the real feature by default; discoverable from the dock.
+- Cons: the dock button on every own photo, edit or not (no edit flag without SE).
+
+**Option B: same audience, `d` only.**
+- Pros: the dock stays as it is.
+- Cons: hard to discover (the keybindings help only).
+
+**Option C: admins only, `d` and the dock button.**
+- Pros: the person who would buy SE sees it, nobody else.
+- Cons: users who edit in Lightroom never see what they are missing.
+
+### ~~Q-131-16~~ — What the preview drawer shows
+
+**Context.** The preview must not call the Lightroom endpoints (SE-gated, 402). The histogram (Q-131-12 A) is computed in the browser from the photo already, with no SE data involved.
+
+**Option A (recommended): a random edit seeded by the photo id, a banner, the real histogram, Preset disabled.**
+- Idea: a front-end generator builds a plausible `LightroomEditResource` (every panel populated: white balance, tone, presence, a bent tone curve, HSL, colour grading, detail, optics, effects, calibration, a couple of masks) from a seed derived from the photo id, so a photo keeps its values while browsing; a banner at the top says it is a preview of Lychee SE with random data; the histogram is the photo's own; the Preset button shows, disabled, with an "SE" tooltip.
+- Pros: the drawer looks exactly as it will with SE; values do not jump when reopening; the histogram ties the preview to the photo.
+- Cons: the histogram works for free in the preview.
+
+**Option B: A, with a random histogram too.**
+- Pros: nothing real is computed outside SE.
+- Cons: a histogram unrelated to the photo looks broken.
+
+**Option C: A, with a new random edit at every opening.**
+- Pros: makes the "random" obvious.
+- Cons: values change each time the drawer opens on the same photo, which reads as a bug.
+
+Q-131-15 and Q-131-16: owner selected A for both on 2026-12-13. Normative outcome: spec FR-131-19, UI-131-06.

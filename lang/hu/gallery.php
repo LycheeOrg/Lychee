@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Előbeállítás',
         'show_all' => 'Összes mutatása',
         'histogram' => 'Hisztogram',
+        'preview_text' => 'Ez a Lychee SE Lightroom paneljének előnézete. A megjelenített értékek véletlenszerűen generáltak, és nem ebből a fotóból származnak.',
+        'preset_only_se' => 'A Supporter Editionben érhető el',
         'loading' => 'Betöltés…',
         'error' => 'A Lightroom-szerkesztést nem sikerült betölteni.',
         'empty' => 'Ehhez a fényképhez nincs Lightroom-szerkesztés.',

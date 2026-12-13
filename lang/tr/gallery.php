@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Ön ayar',
         'show_all' => 'Tümünü göster',
         'histogram' => 'Histogram',
+        'preview_text' => 'Bu, Lychee SE\'nin Lightroom panelinin bir önizlemesidir. Gösterilen değerler rastgele üretilmiştir ve bu fotoğraftan gelmez.',
+        'preset_only_se' => 'Supporter Edition\'da mevcut',
         'loading' => 'Yükleniyor…',
         'error' => 'Lightroom düzenlemesi yüklenemedi.',
         'empty' => 'Bu fotoğraf için Lightroom düzenlemesi yok.',

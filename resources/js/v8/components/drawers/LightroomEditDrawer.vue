@@ -14,6 +14,9 @@
 		:aria-label="$t('gallery.lightroom.title')"
 	>
 		<LightroomHistogram v-if="histogram !== null" v-model:region="hoveredRegion" class="mb-3" :histogram="histogram" :caption="regionCaption" />
+		<p v-if="isPreview" data-part="preview-banner" class="mb-3 rounded-md bg-elevated px-3 py-2 text-xs text-toned">
+			{{ $t("gallery.lightroom.preview_text") }}
+		</p>
 		<div v-if="loading" class="flex items-center gap-2 text-muted">
 			<LycheeLoadingIcon fast class="inline-block text-xl" />
 			{{ $t("gallery.lightroom.loading") }}
@@ -27,6 +30,11 @@
 				<UButton v-if="response.can_export_preset" size="sm" variant="soft" icon="lucide:download" @click="exportPreset">
 					{{ $t("gallery.lightroom.export_preset") }}
 				</UButton>
+				<UTooltip v-else-if="isPreview" :text="$t('gallery.lightroom.preset_only_se')">
+					<UButton size="sm" variant="soft" icon="lucide:download" disabled>
+						{{ $t("gallery.lightroom.export_preset") }}
+					</UButton>
+				</UTooltip>
 			</div>
 			<section v-for="group in groups" :key="group.key" class="border-t border-default">
 				<div class="flex items-center gap-2">
@@ -100,6 +108,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLightroomControls } from "@/v8/composables/photo/lightroom";
 import { lightroomGroups, regionValue } from "@/v8/utils/lightroomEdit";
+import { previewEdit } from "@/v8/utils/lightroomPreview";
 import { useLtRorRtL } from "@/utils/Helpers";
 
 const { isLTR } = useLtRorRtL();
@@ -108,6 +117,8 @@ const photoStore = usePhotoStore();
 const togglableStore = useTogglablesStateStore();
 const { is_lightroom_open, are_details_open, is_full_screen, lightroom_show_all: showAll } = storeToRefs(togglableStore);
 const { controls, toggle } = useLightroomControls();
+// SE preview (FR-131-19): a generated edit, a banner, Preset disabled.
+const isPreview = computed(() => controls.value.preview);
 
 const open = computed({
 	get: () => is_lightroom_open.value && controls.value.canToggle,
@@ -146,6 +157,12 @@ function load() {
 	const albumId = albumStore.albumId;
 	const photoId = photoStore.photo?.id;
 	if (!open.value || albumId === undefined || photoId === undefined) {
+		return;
+	}
+	// SE preview (FR-131-19): an edit generated for this photo, never the server's.
+	if (controls.value.preview) {
+		failed.value = false;
+		response.value = { edit: previewEdit(photoId), can_export_preset: false };
 		return;
 	}
 

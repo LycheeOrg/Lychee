@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Forhåndsinnstilling',
         'show_all' => 'Vis alle',
         'histogram' => 'Histogram',
+        'preview_text' => 'Dette er en forhåndsvisning av Lightroom-panelet i Lychee SE. Verdiene som vises er tilfeldig generert og kommer ikke fra dette bildet.',
+        'preset_only_se' => 'Tilgjengelig i Supporter Edition',
         'loading' => 'Laster…',
         'error' => 'Kunne ikke laste Lightroom-redigeringen.',
         'empty' => 'Ingen Lightroom-redigering for dette bildet.',

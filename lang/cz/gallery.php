@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Přednastavení',
         'show_all' => 'Zobrazit vše',
         'histogram' => 'Histogram',
+        'preview_text' => 'Toto je náhled panelu Lightroom z Lychee SE. Zobrazené hodnoty jsou náhodně vygenerované a nepocházejí z této fotografie.',
+        'preset_only_se' => 'K dispozici v Supporter Edition',
         'loading' => 'Načítání…',
         'error' => 'Úpravu Lightroom nelze načíst.',
         'empty' => 'Tato fotografie nemá žádnou úpravu Lightroom.',

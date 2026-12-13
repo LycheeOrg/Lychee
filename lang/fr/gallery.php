@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Préréglage',
         'show_all' => 'Tout afficher',
         'histogram' => 'Histogramme',
+        'preview_text' => 'Ceci est un aperçu du panneau Lightroom de Lychee SE. Les valeurs affichées sont générées aléatoirement et ne proviennent pas de cette photo.',
+        'preset_only_se' => 'Disponible dans la Supporter Edition',
         'loading' => 'Chargement…',
         'error' => 'La retouche Lightroom n’a pas pu être chargée.',
         'empty' => 'Aucune retouche Lightroom pour cette photo.',

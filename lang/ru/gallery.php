@@ -473,6 +473,8 @@ return [
         'export_preset' => 'Пресет',
         'show_all' => 'Показать все',
         'histogram' => 'Гистограмма',
+        'preview_text' => 'Это предпросмотр панели Lightroom из Lychee SE. Показанные значения сгенерированы случайно и не относятся к этой фотографии.',
+        'preset_only_se' => 'Доступно в Supporter Edition',
         'loading' => 'Загрузка…',
         'error' => 'Не удалось загрузить обработку Lightroom.',
         'empty' => 'Для этой фотографии нет обработки Lightroom.',
