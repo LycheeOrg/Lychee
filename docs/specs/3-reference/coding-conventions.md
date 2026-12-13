@@ -8,6 +8,7 @@ This document defines the coding standards and conventions for the Lychee projec
 
 - **License header:** Every new PHP file must contain the license header at the top.
 - **Blank line:** Include a single blank line after the opening `<?php` tag.
+- **Header order:** `declare(strict_types=1);` goes after the license header and before `namespace` (PSR-12). Rector inserts it above the header; the `Lychee/license_header_before_declare` php-cs-fixer rule ([scripts/PhpCsFixer/LicenseHeaderBeforeDeclareFixer.php](../../../scripts/PhpCsFixer/LicenseHeaderBeforeDeclareFixer.php)) moves the header back on top.
 
 ```php
 <?php
@@ -15,6 +16,8 @@ This document defines the coding standards and conventions for the Lychee projec
 /**
  * License header goes here...
  */
+
+declare(strict_types=1);
 
 namespace App\Example;
 ```
