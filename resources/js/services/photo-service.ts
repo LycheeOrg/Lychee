@@ -9,6 +9,11 @@ export type PhotoUpdateRequest = {
 	upload_date: string;
 	taken_at: string | null;
 	is_360?: boolean;
+	// Feature 131 (FR-131-03): absent leaves the position untouched, false resets it to the file's.
+	is_gps_modified?: boolean;
+	latitude?: number | null;
+	longitude?: number | null;
+	altitude?: number | null;
 };
 
 export type PhotoMove = {

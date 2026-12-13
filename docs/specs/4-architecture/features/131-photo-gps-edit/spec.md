@@ -46,8 +46,8 @@ A photo's GPS position (`photos.latitude`, `longitude`, `altitude`) is read once
 | FR-131-08 | `PreComputedPhotoData::$has_location` is true when latitude and longitude are not null; altitude is no longer required. | Photo with latitude/longitude and no altitude shows the location section. | – | – | – | Q-131-08 A |
 | FR-131-09 | `InitConfig` gains `is_gps_coordinate_display_enabled` = `gps_coordinate_display` and (logged in or `gps_coordinate_display_public`). The edit forms show the GPS row only when it is true and then send `is_gps_modified`; when false they omit it, so the position is untouched. | – | – | – | – | Q-131-05 A |
 | FR-131-10 | v7 and v8 edit forms show a "Location" row after the taken date (UI-131-01): modify checkbox, latitude, longitude, altitude fields, a "Remove location" button, a map picker and an info line. Unticked: fields, button and map are disabled and show the current values; saving sends `is_gps_modified: false`. | – | Latitude/longitude fields that do not parse or are out of range are marked invalid and the Save button does not send the request. | API 422 → the existing error toast. | – | Q-131-03 A, Q-131-06 B |
-| FR-131-11 | Map → fields: clicking the map (when enabled) moves the marker there and fills latitude/longitude rounded to 6 decimals; the marker is draggable and dragging does the same. Altitude is not changed. | – | – | – | – | Q-131-03 A (owner: "clicking a spot on the map should populate the decimal fields") |
-| FR-131-12 | Fields → map: whenever latitude and longitude both parse to in-range numbers, the marker is placed (or moved) there and the map pans to it; while either is empty or invalid the marker stays where it was. "Remove location" empties the three fields and removes the marker. | – | – | – | – | Q-131-03 A (owner: "typing in decimal fields manually should add a spot to the map") |
+| FR-131-11 | Map → fields: clicking the map (when enabled) moves the marker there and fills latitude/longitude rounded to 6 decimals, longitudes picked on a repeated world copy wrapped into ±180; the marker is draggable and dragging does the same. Altitude is not changed. | – | – | – | – | Q-131-03 A (owner: "clicking a spot on the map should populate the decimal fields") |
+| FR-131-12 | Fields → map: whenever latitude and longitude both parse to in-range numbers (plain decimals, dot or comma), the marker is placed (or moved) there and the map pans to it, zooming in to level 13 when further out; while either is empty or invalid the marker stays where it was. "Remove location" empties the three fields and removes the marker. | – | – | – | – | Q-131-03 A (owner: "typing in decimal fields manually should add a spot to the map") |
 | FR-131-13 | The details drawers (v7, v8) show a warning star after the "Location" heading when `is_gps_modified` is true, as for a modified taken date. | – | – | – | – | Q-131-01 A |
 
 ## Non-Functional Requirements
@@ -84,7 +84,7 @@ UI-131-01 — edit form, Location row (v7 drawer and v8 modal share the layout; 
  [                              Save                                         ]
 ```
 
-UI-131-02 — unticked: inputs, button and map disabled (dashed borders on v7, as the taken date), marker at the current position or a world view without marker when there is none.
+UI-131-02 — unticked: inputs and button disabled (dashed borders on v7, as the taken date); the map can still be panned and zoomed but clicks and marker drags do nothing; marker at the current position, or a world view without marker when there is none.
 
 UI-131-03 — details drawer: `Location *` heading (star in `text-warning-600`) when `is_gps_modified`.
 
