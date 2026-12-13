@@ -12,6 +12,7 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FacePermissionMode;
+use App\Enum\LightroomAccess;
 use App\Enum\MetricsAccess;
 use App\Enum\SmartAlbumType;
 use App\Enum\VisibilityLevel;
@@ -21,6 +22,7 @@ use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\BaseAlbumImpl;
 use App\Models\Extensions\BaseAlbum;
+use App\Models\Photo;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\OwnedPhotoCheck;
@@ -62,6 +64,8 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_CULL = 'canCull';
 	public const CAN_SEE_CULLING = 'canSeeCulling';
 	public const CAN_SEE_HIGHLIGHT = 'canSeeHighlight';
+	public const CAN_SEE_LIGHTROOM = 'canSeeLightroom';
+	public const CAN_EXPORT_LIGHTROOM_PRESET = 'canExportLightroomPreset';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
 	public const CAN_TRIGGER_SCAN_ON_ALBUM = 'canTriggerScanOnAlbum';
 	public const CAN_ASSIGN_FACE_IN_ALBUM = 'canAssignFaceInAlbum';
@@ -738,8 +742,6 @@ class AlbumPolicy extends BasePolicy
 	 * which also needs a server path (Feature 115, FR-115-03).
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
 	public function before(?User $user, $ability): ?bool
 	{
@@ -750,6 +752,12 @@ class AlbumPolicy extends BasePolicy
 		// Feature 129: these hold for regular albums only (and cull on Pro
 		// only), admins included, so they decide for admins themselves.
 		if (in_array($ability, [self::CAN_HIGHLIGHT, self::CAN_CULL, self::CAN_SEE_CULLING], true)) {
+			return null;
+		}
+
+		// Feature 132: Supporter Edition, `lightroom_enabled` and the export
+		// level `none` stop admins too (FR-132-07, FR-132-08, D4).
+		if (in_array($ability, [self::CAN_SEE_LIGHTROOM, self::CAN_EXPORT_LIGHTROOM_PRESET], true)) {
 			return null;
 		}
 
@@ -955,6 +963,76 @@ class AlbumPolicy extends BasePolicy
 			APC::GRANTS_HIGHLIGHT => $own?->grants_highlight === true || $public?->grants_highlight === true,
 			APC::GRANTS_CULL => $own?->grants_cull === true || $public?->grants_cull === true,
 		};
+	}
+
+	/**
+	 * Whether the user may see the Lightroom edits of the album's photos
+	 * (Feature 132, FR-132-07): Supporter Edition, `lightroom_enabled` on,
+	 * the album accessible, and the `lightroom_visibility` level passed.
+	 * Admins pass every level.
+	 *
+	 * In an album without owner (smart albums, Unsorted) `owner` means the
+	 * photo owner (Q-132-05 A): with `$photo_id` it is checked, without it
+	 * the album-level right is true for any logged-in user and the caller
+	 * checks the photo. Admins need no album (the Lightroom requests load
+	 * none for them).
+	 */
+	public function canSeeLightroom(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
+	{
+		return $this->lightroomLevelAllows($user, $album, $photo_id, 'lightroom_visibility');
+	}
+
+	/**
+	 * Whether the user may export a Lightroom edit as a preset (Feature 132,
+	 * FR-132-08): they may see it, and the `lightroom_preset_export` level
+	 * passes; `none` stops everyone, admins included (D4).
+	 */
+	public function canExportLightroomPreset(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
+	{
+		return $this->canSeeLightroom($user, $album, $photo_id) &&
+			$this->lightroomLevelAllows($user, $album, $photo_id, 'lightroom_preset_export');
+	}
+
+	private function lightroomLevelAllows(?User $user, ?AbstractAlbum $album, ?string $photo_id, string $setting): bool
+	{
+		$config_manager = app(ConfigManager::class);
+		if (!app(VerifyInterface::class)->check() || !$config_manager->getValueAsBool('lightroom_enabled')) {
+			return false;
+		}
+
+		$is_admin = $user?->may_administrate === true;
+		if (!$is_admin && !$this->canAccess($user, $album)) {
+			return false;
+		}
+
+		$level = $config_manager->getValueAsEnum($setting, LightroomAccess::class) ?? LightroomAccess::OWNER;
+		// Ownership only matters at level `owner`, and not for admins.
+		$is_owner = $level === LightroomAccess::OWNER && !$is_admin && $this->isLightroomOwner($user, $album, $photo_id);
+
+		return $level->allows($user !== null, $is_owner, $is_admin);
+	}
+
+	/**
+	 * The album owner; in an album without owner, the photo owner (Q-132-05 A),
+	 * read by id (only its `owner_id`).
+	 */
+	private function isLightroomOwner(?User $user, ?AbstractAlbum $album, ?string $photo_id): bool
+	{
+		if ($user === null) {
+			return false;
+		}
+
+		if ($album instanceof BaseAlbum) {
+			return $album->owner_id === $user->id;
+		}
+
+		if ($photo_id === null) {
+			return true;
+		}
+
+		$owner_id = Photo::query()->whereKey($photo_id)->value('owner_id');
+
+		return $owner_id !== null && intval($owner_id) === $user->id;
 	}
 
 	private function isPro(): bool

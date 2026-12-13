@@ -67,6 +67,7 @@ return [
         'colour_labels' => '颜色标签：红、黄、绿、蓝（再次按下以清除）',
         'caps_lock_advance' => '开启大写锁定时：按评分、选用、拒绝或颜色标签键后切换到下一张',
         'toggle_sphere' => '在球面与平面之间切换 360° 照片',
+        'lightroom' => '显示/隐藏 Lightroom 编辑',
         'keep_hidden' => '我们会保持隐藏。',
         'button_hidden' => '我们将隐藏顶栏中的按钮。',
         'quick_naming' => '快速命名',

@@ -67,8 +67,18 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 
 	public function testInvalidValueIsRefused(): void
 	{
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'purple'));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'orange'));
 		$this->assertUnprocessable($response);
+	}
+
+	/**
+	 * Feature 132, FR-132-17: purple is a colour label.
+	 */
+	public function testPurpleIsAccepted(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'purple'));
+		$this->assertNoContent($response);
+		self::assertSame('purple', $this->label($this->photo1));
 	}
 
 	public function testWithoutRightIsForbidden(): void

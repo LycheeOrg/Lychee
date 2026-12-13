@@ -58,6 +58,14 @@ return [
         'description' => 'Hittade %d saknade paletter.',
         'button' => 'Skapa saknade',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP-data',
+        'description' => '%d foton har ännu inte kontrollerats efter XMP-data.',
+        'note' => 'Deras Lightroom-redigering sparas. Färgetiketter tillämpas när ”Importera XMP-färgetikett” är på; betyg och avvisningar endast när ”Tillämpa XMP-betyg vid underhåll” är på (av som standard). Varje körning kontrollerar upp till underhållets bearbetningsgräns.',
+        'button' => 'Kontrollera foton',
+        'failed' => '%d foton kunde inte läsas (filen saknas eller är oläslig).',
+        'retry' => 'Försök igen med misslyckade',
+    ],
     'purge-trash' => [
         'title' => 'Väntande borttagningar',
         'description' => '%d foton är dolda och väntar på att tas bort.<br/>Samma som att köra: php artisan lychee:purge-trash',

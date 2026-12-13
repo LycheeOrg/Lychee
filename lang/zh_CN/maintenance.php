@@ -58,6 +58,14 @@ return [
         'description' => '发现 %d 个缺失的调色板。',
         'button' => '创建缺失项',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP 数据',
+        'description' => '%d 张照片尚未检查 XMP 数据。',
+        'note' => '它们的 Lightroom 编辑会被保存。开启“导入 XMP 颜色标签”时会应用颜色标签；只有开启“在维护中应用 XMP 评分”（默认关闭）时才会应用评分和拒绝。每次运行最多检查到维护处理上限。',
+        'button' => '检查照片',
+        'failed' => '%d 张照片无法读取（文件缺失或不可读）。',
+        'retry' => '重试失败项',
+    ],
     'purge-trash' => [
         'title' => '待删除',
         'description' => '%d 张照片已隐藏，等待删除。<br/>等同于运行：php artisan lychee:purge-trash',

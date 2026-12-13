@@ -10,7 +10,6 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use LycheeVerify\Contract\VerifyInterface;
-use LycheeVerify\Verify;
 
 class ResolveVerify
 {
@@ -31,12 +30,12 @@ class ResolveVerify
 		return $next($request);
 	}
 
+	/**
+	 * The request's scoped instance (AppServiceProvider): the one a
+	 * constructor may already hold, built now otherwise.
+	 */
 	protected function resolveVerify(Request $request): VerifyInterface
 	{
-		$verify = resolve(Verify::class);
-		app()->scoped(VerifyInterface::class, fn () => $verify);
-		app()->scoped(Verify::class, fn () => $verify);
-
-		return app(VerifyInterface::class);
+		return resolve(VerifyInterface::class);
 	}
 }

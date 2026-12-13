@@ -58,6 +58,14 @@ return [
         'description' => '%d ontbrekende paletten gevonden.',
         'button' => 'Ontbrekende aanmaken',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP-gegevens',
+        'description' => '%d foto’s zijn nog niet op XMP-gegevens gecontroleerd.',
+        'note' => 'Hun Lightroom-bewerking wordt opgeslagen. Kleurlabels worden toegepast wanneer “XMP-kleurlabel importeren” aan staat; beoordelingen en afwijzingen alleen wanneer “XMP-beoordeling toepassen bij onderhoud” aan staat (standaard uit). Elke uitvoering controleert er tot de verwerkingslimiet van onderhoud.',
+        'button' => 'Foto’s controleren',
+        'failed' => '%d foto’s konden niet worden gelezen (bestand ontbreekt of is onleesbaar).',
+        'retry' => 'Mislukte opnieuw proberen',
+    ],
     'purge-trash' => [
         'title' => 'Wachtende verwijderingen',
         'description' => '%d foto\'s zijn verborgen en wachten op verwijdering.<br/>Gelijk aan het uitvoeren van: php artisan lychee:purge-trash',

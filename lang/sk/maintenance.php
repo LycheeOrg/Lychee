@@ -58,6 +58,14 @@ return [
         'description' => 'Nájdených %d chýbajúcich paliet.',
         'button' => 'Vytvoriť chýbajúce',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP údaje',
+        'description' => 'Fotografie ešte neskontrolované na XMP údaje: %d.',
+        'note' => 'Ich úprava Lightroom sa uloží. Farebné označenia sa použijú, keď je zapnuté „Importovať farebné označenie z XMP“; hodnotenia a odmietnutia iba vtedy, keď je zapnuté „Použiť hodnotenie z XMP pri údržbe“ (predvolene vypnuté). Každé spustenie skontroluje fotografie až po limit spracovania údržby.',
+        'button' => 'Skontrolovať fotografie',
+        'failed' => 'Fotografie, ktoré sa nepodarilo prečítať (súbor chýba alebo je nečitateľný): %d.',
+        'retry' => 'Zopakovať neúspešné',
+    ],
     'purge-trash' => [
         'title' => 'Čakajúce mazania',
         'description' => '%d fotografií je skrytých a čaká na zmazanie.<br/>Zodpovedá príkazu: php artisan lychee:purge-trash',

@@ -58,6 +58,14 @@ return [
 		'description' => 'Ditemukan %d palet yang hilang.',
 		'button' => 'Buat yang hilang',
 	],
+    'lightroom-edits' => [
+        'title' => 'Data XMP',
+        'description' => '%d foto belum diperiksa untuk data XMP.',
+        'note' => 'Edit Lightroom-nya disimpan. Label warna diterapkan saat “Impor label warna XMP” aktif; peringkat dan penolakan hanya saat “Terapkan peringkat XMP saat pemeliharaan” aktif (nonaktif secara default). Setiap proses memeriksa hingga batas pemrosesan pemeliharaan.',
+        'button' => 'Periksa foto',
+        'failed' => '%d foto tidak dapat dibaca (file hilang atau tidak dapat dibaca).',
+        'retry' => 'Coba lagi yang gagal',
+    ],
 	'purge-trash' => [
 		'title' => 'Penghapusan tertunda',
 		'description' => '%d foto disembunyikan dan menunggu untuk dihapus.<br/>Sama seperti menjalankan: php artisan lychee:purge-trash',

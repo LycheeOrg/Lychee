@@ -31,6 +31,8 @@ class HeadAlbumResource extends Data
 	public string $title;
 	public ?string $slug;
 	public ?string $owner_name;
+	// Feature 132 (Q-132-19 C): the photos of a regular album are its owner's.
+	public ?int $owner_id;
 	public ?string $description;
 	public ?string $copyright;
 
@@ -74,6 +76,7 @@ class HeadAlbumResource extends Data
 		$this->slug = request()->verify()->is_supporter() ? $album->slug : null;
 		$this->description = $album->description;
 		$this->owner_name = Auth::check() ? $album->owner->name : null;
+		$this->owner_id = Auth::check() ? $album->owner_id : null;
 		$this->copyright = $album->copyright;
 
 		// attributes

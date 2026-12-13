@@ -13,6 +13,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoGrants;
 use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -61,11 +62,11 @@ readonly class ResolvesPhotoGrants
 	 * to `true` (downgrade). A rights fix must not fail open, so an id that
 	 * falls out of the join is treated as ungranted rather than granted.
 	 *
-	 * @param \Illuminate\Support\Collection<int,covariant object{id:string,owner_id:int}> $photos photo models or query rows
+	 * @param Collection<int,covariant object{id:string,owner_id:int}> $photos photo models or query rows
 	 *
 	 * @return array<string,bool> keyed by photo id; `true` means downgrade
 	 */
-	public function downgradeMap(\Illuminate\Support\Collection $photos, ?User $user): array
+	public function downgradeMap(Collection $photos, ?User $user): array
 	{
 		$ids = $photos->pluck('id')->all();
 		$grants = $this->do($ids, $user);
@@ -88,11 +89,11 @@ readonly class ResolvesPhotoGrants
 	 * photos runs no query (and an admin never does, see {@see self::do()}).
 	 * Deny by default, as {@see self::downgradeMap()}.
 	 *
-	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows query rows with `id`, `owner_id`, `live_photo_short_path`
+	 * @param Collection<int,\stdClass> $rows query rows with `id`, `owner_id`, `live_photo_short_path`
 	 *
 	 * @return array<string,true> keyed by photo id
 	 */
-	public function liveVideoIds(\Illuminate\Support\Collection $rows, ?User $user): array
+	public function liveVideoIds(Collection $rows, ?User $user): array
 	{
 		$live_rows = $rows
 			->filter(fn (\stdClass $row): bool => ($row->live_photo_short_path ?? '') !== '')

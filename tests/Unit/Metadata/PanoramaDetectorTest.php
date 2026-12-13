@@ -38,7 +38,7 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	public function testFullSphereWithoutViewerFlag(): void
 	{
-		$exif = new Exif()->setProjectionType('equirectangular');
+		$exif = new Exif(projectionType: 'equirectangular');
 
 		$this->assertFullSphere(PanoramaDetector::detect($exif, 1024));
 	}
@@ -78,14 +78,14 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	public function testViewerDisabledIsFlat(): void
 	{
-		$exif = $this->equirectangular()->setUsePanoramaViewer(false);
+		$exif = $this->equirectangular()->with([Exif::USEPANORAMAVIEWER => false]);
 
 		$this->assertFlat(PanoramaDetector::detect($exif, 1024));
 	}
 
 	public function testOtherProjectionIsFlat(): void
 	{
-		$exif = new Exif()->setProjectionType('cylindrical')->setUsePanoramaViewer(true);
+		$exif = new Exif(projectionType: 'cylindrical', usePanoramaViewer: true);
 
 		$this->assertFlat(PanoramaDetector::detect($exif, 1024));
 	}
@@ -97,10 +97,11 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	public function testIncompleteCropIsFlat(): void
 	{
-		$exif = $this->equirectangular()
-			->setFullPanoWidthPixels(8000)
-			->setFullPanoHeightPixels(4000)
-			->setCroppedAreaLeftPixels(1000);
+		$exif = $this->equirectangular()->with([
+			Exif::FULLPANOWIDTHPIXELS => 8000,
+			Exif::FULLPANOHEIGHTPIXELS => 4000,
+			Exif::CROPPEDAREALEFTPIXELS => 1000,
+		]);
 
 		$this->assertFlat(PanoramaDetector::detect($exif, 1024));
 	}
@@ -135,18 +136,19 @@ class PanoramaDetectorTest extends AbstractTestCase
 
 	private function equirectangular(): Exif
 	{
-		return new Exif()->setProjectionType('equirectangular')->setUsePanoramaViewer(true);
+		return new Exif(projectionType: 'equirectangular', usePanoramaViewer: true);
 	}
 
 	private function withCrop(Exif $exif, int $full_width, int $full_height, int $left, int $top, int $width, int $height): Exif
 	{
-		return $exif
-			->setFullPanoWidthPixels($full_width)
-			->setFullPanoHeightPixels($full_height)
-			->setCroppedAreaLeftPixels($left)
-			->setCroppedAreaTopPixels($top)
-			->setCroppedAreaImageWidthPixels($width)
-			->setCroppedAreaImageHeightPixels($height);
+		return $exif->with([
+			Exif::FULLPANOWIDTHPIXELS => $full_width,
+			Exif::FULLPANOHEIGHTPIXELS => $full_height,
+			Exif::CROPPEDAREALEFTPIXELS => $left,
+			Exif::CROPPEDAREATOPPIXELS => $top,
+			Exif::CROPPEDAREAIMAGEWIDTHPIXELS => $width,
+			Exif::CROPPEDAREAIMAGEHEIGHTPIXELS => $height,
+		]);
 	}
 
 	private function assertFullSphere(PanoramaInfo $info): void

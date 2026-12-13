@@ -59,6 +59,14 @@ return [
         'description' => 'Znaleziono brakujące palety: %d.',
         'button' => 'Utwórz brakujące',
     ],
+    'lightroom-edits' => [
+        'title' => 'Dane XMP',
+        'description' => 'Zdjęcia jeszcze niesprawdzone pod kątem danych XMP: %d.',
+        'note' => 'Ich edycja Lightroom zostaje zapisana. Etykiety kolorowe są stosowane, gdy włączona jest opcja „Importuj etykietę kolorową z XMP”; oceny i odrzucenia tylko wtedy, gdy włączona jest opcja „Stosuj ocenę z XMP podczas konserwacji” (domyślnie wyłączona). Każde uruchomienie sprawdza zdjęcia do limitu przetwarzania konserwacji.',
+        'button' => 'Sprawdź zdjęcia',
+        'failed' => 'Zdjęcia, których nie udało się odczytać (brak pliku lub plik nieczytelny): %d.',
+        'retry' => 'Ponów nieudane',
+    ],
     'purge-trash' => [
         'title' => 'Oczekujące usunięcia',
         'description' => '%d zdjęć jest ukrytych i czeka na usunięcie.<br/>Odpowiada poleceniu: php artisan lychee:purge-trash',

@@ -58,6 +58,14 @@ return [
         'description' => '%d hiányzó paletta található.',
         'button' => 'Hiányzók létrehozása',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP adatok',
+        'description' => '%d fénykép XMP adatai még nincsenek ellenőrizve.',
+        'note' => 'A Lightroom-szerkesztésük eltárolódik. A színcímkék akkor kerülnek alkalmazásra, ha az „XMP-színcímke importálása” be van kapcsolva; az értékelések és elutasítások csak akkor, ha az „XMP-értékelés alkalmazása karbantartáskor” be van kapcsolva (alapértelmezés szerint ki van kapcsolva). Minden futtatás legfeljebb a karbantartási feldolgozási korlátig ellenőriz.',
+        'button' => 'Fényképek ellenőrzése',
+        'failed' => '%d fényképet nem sikerült beolvasni (a fájl hiányzik vagy olvashatatlan).',
+        'retry' => 'Sikertelenek újrapróbálása',
+    ],
     'purge-trash' => [
         'title' => 'Függőben lévő törlések',
         'description' => '%d fénykép el van rejtve, és törlésre vár.<br/>Megegyezik ezzel: php artisan lychee:purge-trash',

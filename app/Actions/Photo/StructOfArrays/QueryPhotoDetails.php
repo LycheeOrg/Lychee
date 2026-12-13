@@ -19,10 +19,12 @@ use App\Http\Resources\Models\SizeVariantsResouce;
 use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\V3\PhotoDetailResource;
 use App\Models\Photo;
+use App\Models\PhotoLightroomEdit;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Database\Eloquent\Collection;
+use LycheeVerify\Contract\VerifyInterface;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -48,6 +50,8 @@ class QueryPhotoDetails
 	public function __construct(
 		private readonly ConfigManager $config_manager,
 		private readonly ResolvesPhotoGrants $resolve_photo_grants,
+		// Scoped: the request's instance, even when built with the controller (Feature 132, I14).
+		private readonly VerifyInterface $verify,
 	) {
 	}
 
@@ -112,6 +116,7 @@ class QueryPhotoDetails
 			($user !== null || $this->config_manager->getValueAsBool('location_show_public'));
 		$metrics_enabled = $this->config_manager->getValueAsBool('metrics_enabled');
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
+		$with_lightroom_edit = $this->photosWithLightroomEdit($photos);
 
 		// One grouped query for the whole page, replacing a per-photo policy
 		// evaluation that lazy-loaded each containing album's
@@ -134,6 +139,7 @@ class QueryPhotoDetails
 		$live_photo_urls = [];
 		$panoramas = [];
 		$face_counts = [];
+		$has_lightroom_edits = [];
 		$is_camera_dates = [];
 		$is_taken_at_modifieds = [];
 		$palette = [];
@@ -173,6 +179,7 @@ class QueryPhotoDetails
 			$live_photo_urls[] = ($should_downgrade_by_id[$photo->id] ?? true) ? null : $photo->live_photo_url;
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
 			$face_counts[] = $photo->face_count;
+			$has_lightroom_edits[] = isset($with_lightroom_edit[$photo->id]);
 			// Same derivation as `PreComputedPhotoData`.
 			$is_camera_dates[] = $photo->taken_at !== null;
 			$is_taken_at_modifieds[] = $photo->taken_at !== null && ($photo->initial_taken_at === null || $photo->taken_at->notEqualTo($photo->initial_taken_at));
@@ -256,6 +263,32 @@ class QueryPhotoDetails
 			longitudes: $gps_on ? $longitudes : Optional::create(),
 			altitudes: $gps_on ? $altitudes : Optional::create(),
 			locations: $location_on ? $locations : Optional::create(),
+			has_lightroom_edits: $has_lightroom_edits,
 		);
+	}
+
+	/**
+	 * Ids of the photos that have a Lightroom edit (Feature 132, FR-132-18):
+	 * one query for the page while edits are shown (Supporter Edition and
+	 * `lightroom_enabled`), none otherwise, every flag then false.
+	 *
+	 * @param Collection<int,Photo> $photos
+	 *
+	 * @return array<string,int> keyed by photo id
+	 */
+	private function photosWithLightroomEdit(Collection $photos): array
+	{
+		if ($photos->isEmpty() || !$this->verify->check() || !$this->config_manager->getValueAsBool('lightroom_enabled')) {
+			return [];
+		}
+
+		/** @var string[] $ids */
+		$ids = PhotoLightroomEdit::query()
+			->whereIn('photo_id', $photos->modelKeys())
+			->whereNotNull('settings')
+			->pluck('photo_id')
+			->all();
+
+		return array_flip($ids);
 	}
 }

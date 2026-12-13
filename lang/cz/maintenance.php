@@ -58,6 +58,14 @@ return [
         'description' => 'Nalezeno %d chybějících palet.',
         'button' => 'Vytvořit chybějící',
     ],
+    'lightroom-edits' => [
+        'title' => 'Data XMP',
+        'description' => 'Fotografie dosud nezkontrolované na data XMP: %d.',
+        'note' => 'Jejich úprava Lightroom se uloží. Barevná označení se použijí, když je zapnuto „Importovat barevné označení z XMP“; hodnocení a odmítnutí jen tehdy, když je zapnuto „Použít hodnocení z XMP při údržbě“ (ve výchozím stavu vypnuto). Každé spuštění zkontroluje fotografie až do limitu zpracování údržby.',
+        'button' => 'Zkontrolovat fotografie',
+        'failed' => 'Fotografie, které nešlo přečíst (soubor chybí nebo je nečitelný): %d.',
+        'retry' => 'Zopakovat neúspěšné',
+    ],
     'purge-trash' => [
         'title' => 'Čekající mazání',
         'description' => '%d fotografií je skryto a čeká na smazání.<br/>Odpovídá příkazu: php artisan lychee:purge-trash',

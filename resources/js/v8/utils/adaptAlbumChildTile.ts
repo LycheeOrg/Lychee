@@ -27,6 +27,8 @@ export const DEFAULT_ALBUM_CHILD_RIGHTS: App.Http.Resources.Rights.AlbumRightsRe
 	can_highlight: false,
 	can_cull: false,
 	can_see_highlight: false,
+	can_see_lightroom: false,
+	can_export_lightroom_preset: false,
 };
 
 /**
@@ -109,6 +111,8 @@ export function combineAlbumChildRights(
 		can_highlight: false,
 		can_cull: false,
 		can_see_highlight: false,
+		can_see_lightroom: false,
+		can_export_lightroom_preset: false,
 	};
 }
 
