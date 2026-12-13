@@ -80,14 +80,16 @@ class HydrateMetadata implements SharedPipe
 		}
 		// FR-092-01: assigned at every write of `taken_at`.
 		$state->photo->taken_key = BucketKeys::takenKey($state->photo->taken_at);
-		if ($state->photo->latitude === null) {
+		// FR-131-02: the file's position and its backup are written together,
+		// and only to a photo that has neither, so a resync never refills a
+		// position the user edited or removed (ADR-131-01).
+		if ($state->photo->latitude === null && $state->photo->initial_latitude === null) {
 			$state->photo->latitude = $state->exif_info->latitude;
-		}
-		if ($state->photo->longitude === null) {
 			$state->photo->longitude = $state->exif_info->longitude;
-		}
-		if ($state->photo->altitude === null) {
 			$state->photo->altitude = $state->exif_info->altitude;
+			$state->photo->initial_latitude = $state->exif_info->latitude;
+			$state->photo->initial_longitude = $state->exif_info->longitude;
+			$state->photo->initial_altitude = $state->exif_info->altitude;
 		}
 		if ($state->photo->img_direction === null) {
 			$state->photo->img_direction = $state->exif_info->img_direction;

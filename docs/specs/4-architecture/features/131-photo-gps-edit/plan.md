@@ -1,0 +1,117 @@
+# Feature Plan 131 – Photo GPS Edit
+
+_Linked specification:_ [spec.md](spec.md)  
+_Status:_ In progress  
+_Last updated:_ 2026-12-13
+
+> Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
+
+## Vision & Success Criteria
+
+A user who may edit a photo can set, move, remove or reset its GPS position from the v7 or v8 edit form, using a map or decimal fields that stay in sync. Success: every scenario S-131-01 … 15 has a passing test; the Map page, album map header, details drawer and decoded place name all reflect an edit without a manual cache flush; requests without `is_gps_modified` behave exactly as before.
+
+## Scope Alignment
+
+- **In scope:** FR-131-01 … 13: `initial_*` columns and backfill, upload hydration, `PATCH /Photo` GPS fields, location re-decode, cache eviction, resource flags, `has_location` rule, init-config flag, shared map-picker service, v7 and v8 edit rows, details stars, translations.
+- **Out of scope:** N1 … N7 (bulk edit, `img_direction`, place search, free-text location, writing into files, MCP tool, editing while coordinates are hidden).
+
+## Dependencies & Interfaces
+
+- `App\Http\Requests\Photo\EditPhotoRequest`, `App\Http\Controllers\Gallery\PhotoController::update()`.
+- `App\Actions\Photo\Pipes\Shared\HydrateMetadata`, `App\Jobs\GeodecodeLocationJob`, `App\Events\PhotoSaved` and its listeners (`ManagedCacheMapListingInvalidator`, `ManagedCachePhotoListingInvalidator`).
+- `App\Http\Resources\Models\Utils\PreComputedPhotoData`, `App\Actions\Photo\StructOfArrays\QueryPhotoDetails`, `App\Http\Resources\V3\PhotoDetailResource`, `App\Http\Resources\GalleryConfigs\InitConfig`.
+- Frontend: `resources/js/services/photo-service.ts`, `resources/js/services/sidebar-map.ts` (pattern), `resources/js/v8/utils/adaptPhotoTile.ts`, `resources/js/stores/LycheeState.ts`, v7/v8 `drawers/PhotoEdit.vue` and `drawers/PhotoDetails.vue`.
+- Existing npm `leaflet`; no new dependency (NFR-131-02).
+- ADR-131-01.
+
+## Assumptions & Risks
+
+- **Assumptions:** `tests/Samples/mongolia.jpeg` keeps its GPS tags (46.898392, 102.768631, 1633 m). `Map::provider` stays ungated so the picker works for every editor.
+- **Risks / Mitigations:**
+  - Backfill `UPDATE` on large MySQL tables is slow → single statement as the `initial_taken_at` precedent; called out in ADR-131-01 and the release notes.
+  - Float comparison of decimals in the modified check → compare values rounded to the column precision (`GpsModification`).
+  - Two Leaflet maps in the same page (details drawer minimap uses the fixed id `leaflet_map_single_photo`) → the picker gets its own element ref, never an id.
+  - Leaflet measures a zero-size container inside a modal/drawer → `invalidateSize()` on open and a `ResizeObserver`, as `sidebar-map.ts`.
+  - `GeodecodeLocationJob` dispatching `PhotoSaved` triggers album stats/size/thumb recomputes → only when it actually wrote a row; acceptable cost (one per edit).
+  - `sidebar-map.ts` skips coordinates equal to 0 (truthy check) → fixed in I7 since the picker makes such positions easy to set.
+
+## Implementation Drift Gate
+
+Run after T-131-24. Evidence: a traceability table FR/S → test class/method in this file, the final quality-gate command outputs, and any divergence logged in `open-questions.md`. Commands: `vendor/bin/php-cs-fixer fix`, `npx vp check --fix`, `npx vp run typecheck`, the scoped `php artisan test --filter=…` list from tasks.md, `npx vp test resources/js/tests/…`, `make phpstan`.
+
+## Increment Map
+
+1. **I1 – Storage and hydration** (FR-131-01, FR-131-02, FR-131-07 helper)
+   - _Goal:_ `initial_*` columns exist, are backfilled and written at upload; pure modified check.
+   - _Steps:_ failing tests first (`GpsModificationTest` unit, hydration upload test with `mongolia.jpeg`, duplicate-resync test, backfill test); schema migration and a separate backfill migration (re-runnable, as Feature 060's backfills); `Photo` casts and phpdoc; `PhotoFactory::with_GPS_coordinates()`/`with_subGPS_coordinates()` also set `initial_*`; `HydrateMetadata` rule; `App\Services\GpsModification`.
+   - _Commands:_ `php artisan test --filter=GpsModificationTest`, `php artisan test --filter=PhotoGpsHydrationTest`, `php artisan test --filter=InitialGpsBackfillTest`, `make phpstan`.
+   - _Exit:_ tests green. Done 2026-12-13.
+2. **I2 – Request and update()** (FR-131-03, NFR-131-01, NFR-131-04)
+   - _Goal:_ `PATCH /Photo` sets, removes and resets the position.
+   - _Steps:_ failing `PhotoGpsEditTest` cases S-131-01 … 06; `HasGpsCoordinates` contract; `EditPhotoRequest` rules and normalisation (rounding); `update()` assignment through one helper.
+   - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoEditTest`, `php artisan test --filter=Photo360EditTest`, `make phpstan`.
+3. **I3 – Side effects** (FR-131-04 … 06)
+   - _Goal:_ location cleared and re-decoded, caches evicted.
+   - _Steps:_ failing tests S-131-07 … 09; `update()` clears `location` and queues `GeodecodeLocationJob`; `PhotoSaved` condition includes `latitude`, `longitude`, `altitude`, `location`; job dispatches `PhotoSaved` when it wrote a row.
+   - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=GeodecodeLocationJobTest`, `php artisan test --filter=PhotoSortingBucketDispatchTest`.
+4. **I4 – Resources and types** (FR-131-07 … 09)
+   - _Steps:_ failing tests S-131-12, S-131-15 and init-config flag; `PreComputedPhotoData::$is_gps_modified`, `has_location` rule; `QueryPhotoDetails`/`PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled`; regenerate `lychee.d.ts`.
+   - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test`, `php artisan test --filter=InitConfig`, `npx vp run typecheck`, `make phpstan`.
+5. **I5 – Shared map picker** (FR-131-11, FR-131-12, NFR-131-02, NFR-131-03)
+   - _Steps:_ failing Vitest for `resources/js/utils/gpsInput.ts` (parse, range, 6-decimal rounding, payload builder); implement; `resources/js/services/location-picker-map.ts` (Leaflet on an element, click/drag callbacks, `setMarker`, `clearMarker`, `setEnabled`, `destroy`, provider from `AlbumService.getMapProvider()`); `PhotoUpdateRequest` type extended.
+   - _Commands:_ `npx vp test resources/js/tests/utils/gpsInput.test.ts`, `npx vp run typecheck`.
+6. **I6a – v8 form and details** (FR-131-09 … 13, S-131-13 … 15)
+   - _Steps:_ failing `PhotoEdit.test.ts` cases (payload with/without flag, hidden row, invalid blocks save) and `adaptPhotoTile` merge test; `v8/components/forms/basic/LocationPicker.vue`; Location row in `v8/components/drawers/PhotoEdit.vue`; `mergePhotoDetail()` copies `is_gps_modifieds`; star in `v8/components/drawers/PhotoDetails.vue`; `LycheeState` reads the init flag.
+   - _Commands:_ `npx vp test resources/js/tests/v8`, `npx vp check --fix`, `npx vp run typecheck`.
+7. **I6b – v7 form and details** (FR-131-09 … 13)
+   - _Steps:_ `v7/components/forms/basic/LocationPicker.vue` (PrimeVue `InputNumber`/`InputGroup`, same service); Location row in `v7/components/drawers/PhotoEdit.vue`; star in `v7/components/drawers/PhotoDetails.vue`; v7 test if a PhotoEdit test pattern exists under `resources/js/tests/v7`.
+   - _Commands:_ `npx vp test resources/js/tests/v7`, `npx vp check --fix`, `npx vp run typecheck`.
+8. **I7 – Strings, fixes, docs, gate**
+   - _Steps:_ `gallery.photo.edit.set_location`, `latitude`, `longitude`, `altitude`, `remove_location`, `modify_location`, `set_location_info` in all 24 `lang/*/gallery.php`; `sidebar-map.ts` null checks instead of truthy; knowledge map; roadmap; full quality gate; drift gate.
+   - _Commands:_ `php artisan test --filter=LangTest` (or the existing locale-completeness test), full quality gate.
+
+## Scenario Tracking
+
+| Scenario ID | Increment / Task reference | Notes |
+|-------------|---------------------------|-------|
+| S-131-01 … 06 | I2 / T-131-05 … 08 | `PhotoGpsEditTest` |
+| S-131-07 | I3 / T-131-09, T-131-10 | `PhotoGpsEditTest` with `Queue::fake()` |
+| S-131-08 | I3 / T-131-09, T-131-11 | `PhotoGpsEditTest` with warm map cache |
+| S-131-09 | I3 / T-131-09, T-131-12 | `GeodecodeLocationJobTest` |
+| S-131-10 | I1 / T-131-01, T-131-04 | `PhotoGpsHydrationTest` (ImageProcessing) |
+| S-131-11 | I1 / T-131-01, T-131-02 | `InitialGpsBackfillTest` (Feature_v2), runs the backfill migration as `TitleBackfillTest` |
+| S-131-12 | I4 / T-131-13, T-131-14 | `PhotoGpsEditTest` |
+| S-131-13 | I4, I6a, I6b / T-131-15, T-131-19, T-131-21 | `PhotoEdit.test.ts` |
+| S-131-14 | I5, I6a / T-131-17, T-131-19 | `gpsInput.test.ts`, `PhotoEdit.test.ts` |
+| S-131-15 | I4, I6a / T-131-13, T-131-19 | `PhotoDetailsV3Test`, `adaptPhotoTile.test.ts` |
+
+## Analysis Gate
+
+2026-12-13, agent self-review:
+
+1. Specification completeness — pass: FR/NFR tables filled; Q-131-01 … 09 folded into FR/N sections; ASCII mock-up UI-131-01 … 04.
+2. Open questions — pass: no `Open` rows; ADR-131-01 covers the persistence and request-contract decision and is linked from the spec and Q-131-01/05.
+3. Plan alignment — pass: links to spec/tasks; dependencies match the spec.
+4. Tasks coverage — pass: every FR-131-01 … 13 maps to a task (see tasks.md); tests precede implementation in each increment; validation branches (S-131-05/06) are their own task.
+5. Working agreements — pass: no new dependency; helpers `GpsModification`, request normalisation and `gpsInput.ts` keep `update()` and the forms straight-line; ADRs reviewed: ADR-131-01 (new), ADR-082 `is_360` optional-field precedent, Feature 067 map caches, Feature 059 embed (excluded).
+6. Tooling readiness — pass: commands listed per increment.
+
+Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-13.
+
+## Exit Criteria
+
+- All tasks `[x]`; quality gate green (`php-cs-fixer`, `vp check --fix`, `vp run typecheck`, scoped tests, `make phpstan`).
+- `lychee.d.ts` regenerated after resource changes.
+- Roadmap and knowledge map updated; drift gate report appended here.
+
+## Follow-ups / Backlog
+
+- Bulk "set location" for a selection (Q-131-07 B).
+- Place-name search in the picker (Q-131-03 C).
+- MCP `set_photo_location` tool.
+- Optional GPS write-back through `EmbedMetadataJob` (Q-131-09 B).
+
+## Intent Log
+
+- 2026-12-13: owner asked how GPS is stored and for a plan to edit it like the taken date. Investigation (grep over `app/`, `resources/js/`, migrations) and Q-131-01 … 09 logged; owner answered "A" for all but Q-131-03 (A, with two-way map/field sync) and Q-131-06 (both frontends, verified against the v7 drawer). Spec, ADR-131-01, plan and tasks drafted.
+- 2026-12-13: owner approved the migration ("yes"). Branch `feat/photo-gps-edit` from `master`. I1: tests written and seen red, then migrations, `Photo` casts, factory states, `App\Services\GpsModification`, `HydrateMetadata` rule; backfill split into its own migration so the test can re-run it. `composer install` to sync a stale `vendor/` with the lockfile.

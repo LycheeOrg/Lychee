@@ -107,6 +107,9 @@ class PhotoFactory extends Factory
 			'latitude' => '51.81738000',
 			'longitude' => '5.86694306',
 			'altitude' => '83.1000',
+			'initial_latitude' => '51.81738000',
+			'initial_longitude' => '5.86694306',
+			'initial_altitude' => '83.1000',
 		]);
 	}
 
@@ -121,6 +124,9 @@ class PhotoFactory extends Factory
 			'latitude' => '-51.81738000',
 			'longitude' => '-5.86694306',
 			'altitude' => '83.1000',
+			'initial_latitude' => '-51.81738000',
+			'initial_longitude' => '-5.86694306',
+			'initial_altitude' => '83.1000',
 		]);
 	}
 
