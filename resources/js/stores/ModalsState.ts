@@ -30,6 +30,8 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 		// Photo toggleables
 		is_photo_edit_open: false,
 		are_details_open: false,
+		// Feature 131 (D9): the Lightroom drawer, never open with the details.
+		is_lightroom_open: false,
 		is_slideshow_active: false,
 		is_filters_visible: false,
 

@@ -537,6 +537,12 @@ definePanelShortcuts({
 				return;
 			}
 
+			// Feature 131 (D9): the Lightroom drawer closes first.
+			if (togglableStore.is_lightroom_open) {
+				togglableStore.is_lightroom_open = false;
+				return;
+			}
+
 			if (are_details_open.value) {
 				are_details_open.value = false;
 				return;

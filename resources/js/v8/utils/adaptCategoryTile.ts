@@ -116,5 +116,7 @@ export function combineTagAlbumRights(
 		can_highlight: false,
 		can_cull: false,
 		can_see_highlight: false,
+		can_see_lightroom: false,
+		can_export_lightroom_preset: false,
 	};
 }

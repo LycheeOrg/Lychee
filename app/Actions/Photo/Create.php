@@ -180,6 +180,9 @@ class Create
 		if ($dto->shall_resync_metadata) {
 			$pipes[] = Shared\HydrateMetadata::class;
 			$pipes[] = Duplicate\SaveIfDirty::class;
+			// Feature 131 (D6): the file is the source of truth for the develop edit.
+			$pipes[] = Shared\StoreLightroomEdit::class;
+			$pipes[] = Shared\ApplyXmpData::class;
 		}
 		$pipes[] = Duplicate\ThrowSkipDuplicate::class;
 		$pipes[] = Duplicate\ThrowUntrustedDuplicate::class;
@@ -221,6 +224,8 @@ class Create
 				Shared\Save::class,
 				Shared\SetParent::class,
 				Shared\SaveStatistics::class,
+				Shared\StoreLightroomEdit::class,
+				Shared\ApplyXmpData::class,
 				Standalone\CreateOriginalSizeVariant::class,
 				Standalone\CreateRawSizeVariant::class,
 				Standalone\CreateSizeVariants::class,
@@ -323,6 +328,8 @@ class Create
 			Shared\SetUploadValidated::class,
 			Shared\Save::class,
 			Shared\SetParent::class,
+			Shared\StoreLightroomEdit::class,
+			Shared\ApplyXmpData::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,
 			Standalone\CreateSizeVariants::class,

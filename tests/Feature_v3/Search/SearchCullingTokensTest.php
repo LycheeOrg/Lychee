@@ -125,8 +125,19 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 
 	public function testInvalidValueIsRefused(): void
 	{
-		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:orange')]);
 		$this->assertUnprocessable($response);
+	}
+
+	/**
+	 * Feature 131, FR-131-17: `label:purple` finds purple photos.
+	 */
+	public function testPurpleToken(): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)
+			->update(['colour_label' => 'purple']);
+		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:purple'));
+		self::assertSame([], $this->v3Ids($this->userMayUpload1, 'label:red'));
 	}
 
 	public function testUnflaggedIsNotACullToken(): void
@@ -150,7 +161,7 @@ class SearchCullingTokensTest extends BaseApiWithDataTest
 		$this->resetPro();
 
 		self::assertSame([$this->photo1->id], $this->v3Ids($this->userMayUpload1, 'label:red'));
-		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:purple')]);
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Search/Photos', ['terms' => base64_encode('label:orange')]);
 		$this->assertUnprocessable($response);
 	}
 

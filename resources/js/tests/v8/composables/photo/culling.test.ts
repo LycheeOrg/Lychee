@@ -19,7 +19,16 @@ vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } })
 vi.mock("vue-router", () => ({ useRouter: () => ({ currentRoute: { value: { name: "gallery", params: {} } }, resolve: vi.fn() }) }));
 vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: { value: undefined } }) }));
 
-import { useCapsLockAdvance, useCulling, useColourLabelKeys } from "@/v8/composables/photo/culling";
+import {
+	COLOUR_LABEL_BG,
+	COLOUR_LABEL_FRAME,
+	COLOUR_LABEL_SHADOW,
+	COLOUR_LABEL_TEXT,
+	COLOUR_LABELS,
+	useCapsLockAdvance,
+	useCulling,
+	useColourLabelKeys,
+} from "@/v8/composables/photo/culling";
 import { useContextMenu, type AlbumCallbacks, type PhotoCallbacks } from "@/v8/composables/contextMenus/contextMenu";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -251,6 +260,7 @@ describe("culling entries of the context menu (FR-129-12, UI-129-11)", () => {
 			"gallery.filter.colour_yellow",
 			"gallery.filter.colour_green",
 			"gallery.filter.colour_blue",
+			"gallery.filter.colour_purple",
 			"gallery.menus.clear_label",
 		]);
 	});
@@ -258,13 +268,14 @@ describe("culling entries of the context menu (FR-129-12, UI-129-11)", () => {
 	it("puts a filled dot of its colour in front of each colour", () => {
 		expect(
 			submenu("gallery.menus.colour_label")
-				.slice(0, 4)
+				.slice(0, 5)
 				.map((item) => [item.icon, item.iconClass]),
 		).toEqual([
 			["lucide:circle", "text-red-500 [&>circle]:fill-current"],
 			["lucide:circle", "text-yellow-400 [&>circle]:fill-current"],
 			["lucide:circle", "text-green-500 [&>circle]:fill-current"],
 			["lucide:circle", "text-blue-500 [&>circle]:fill-current"],
+			["lucide:circle", "text-purple-500 [&>circle]:fill-current"],
 		]);
 	});
 
@@ -275,7 +286,7 @@ describe("culling entries of the context menu (FR-129-12, UI-129-11)", () => {
 		submenu("gallery.menus.cull")[1].callback?.();
 		submenu("gallery.menus.cull")[2].callback?.();
 		submenu("gallery.menus.colour_label")[2].callback?.();
-		submenu("gallery.menus.colour_label")[4].callback?.();
+		submenu("gallery.menus.colour_label")[5].callback?.();
 
 		expect(callbacks.setCullStatus.mock.calls).toEqual([[CullStatus.REJECTED], [CullStatus.UNFLAGGED]]);
 		expect(callbacks.setColourLabel.mock.calls).toEqual([["green"], [null]]);
@@ -293,5 +304,39 @@ describe("photo selection for highlight and cull holders (FR-129-12, S-129-29)",
 	it("lets a cull-only user select photos", () => {
 		regularAlbum({ can_cull: true, can_download: false, can_edit: false });
 		expect(useAlbumActions().canInteractPhoto()).toBe(true);
+	});
+});
+
+describe("purple colour label (Feature 131, FR-131-17)", () => {
+	it("comes last in the colour list", () => {
+		expect(COLOUR_LABELS).toEqual(["red", "yellow", "green", "blue", "purple"]);
+	});
+
+	it("has a class in every colour record", () => {
+		expect(COLOUR_LABEL_BG.purple).toBe("bg-purple-500");
+		expect(COLOUR_LABEL_TEXT.purple).toBe("text-purple-500");
+		expect(COLOUR_LABEL_FRAME.purple).toBe("after:shadow-purple-500/50");
+		expect(COLOUR_LABEL_SHADOW.purple).toBe("shadow-purple-500/70");
+	});
+
+	it("has no key, as in Lightroom", () => {
+		regularAlbum({ can_cull: true });
+		const wrapper = mount(
+			defineComponent({
+				setup() {
+					useColourLabelKeys(() => [photo("p1")]);
+					return () => h("div");
+				},
+			}),
+			{ attachTo: document.body },
+		);
+		colourLabel.mockClear();
+
+		for (const code of ["Digit5", "Digit0", "Numpad5", "Numpad0"]) {
+			window.dispatchEvent(new KeyboardEvent("keydown", { code, key: code.slice(-1) }));
+		}
+
+		expect(colourLabel).not.toHaveBeenCalled();
+		wrapper.unmount();
 	});
 });

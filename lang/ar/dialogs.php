@@ -68,6 +68,7 @@ return [
         'colour_labels' => 'تسمية لونية أحمر، أصفر، أخضر، أزرق (مرة أخرى للمسح)',
         'caps_lock_advance' => 'عند تفعيل Caps Lock: الصورة التالية بعد مفتاح تقييم أو اختيار أو رفض أو تسمية لونية',
         'toggle_sphere' => 'تبديل صورة 360° بين العرض الكروي والمسطح',
+        'lightroom' => 'Show or hide the Lightroom edit',
         'keep_hidden' => 'سنحافظ على إخفائها.',
         'button_hidden' => 'سنخفي الزر في الرأس.',
         'quick_naming' => 'التسمية السريعة',

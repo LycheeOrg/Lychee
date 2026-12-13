@@ -67,6 +67,7 @@ return [
         'colour_labels' => 'برچسب رنگی قرمز، زرد، سبز، آبی (دوباره برای پاک کردن)',
         'caps_lock_advance' => 'با Caps Lock روشن: عکس بعدی پس از کلید امتیاز، انتخاب، رد یا برچسب رنگی',
         'toggle_sphere' => 'تغییر عکس ۳۶۰ درجه بین حالت کروی و تخت',
+        'lightroom' => 'Show or hide the Lightroom edit',
         'keep_hidden' => 'ما آن را مخفی نگه می‌داریم.',
         'button_hidden' => 'ما دکمه را در هدر مخفی می‌کنیم.',
         'quick_naming' => 'نام‌گذاری سریع',

@@ -26,6 +26,7 @@
 					class="relative w-full h-full overflow-hidden dark:bg-black"
 				>
 					<PhotoDetails v-if="!is_exif_disabled && !isLeftToRight" :is-map-visible="props.isMapVisible" />
+					<LightroomEditDrawer v-if="!isLeftToRight" />
 					<div class="w-0 flex-auto relative">
 						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
 						     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
@@ -80,6 +81,7 @@
 						/>
 					</div>
 					<PhotoDetails v-if="!is_exif_disabled && isLeftToRight" :is-map-visible="props.isMapVisible" />
+					<LightroomEditDrawer v-if="isLeftToRight" />
 				</UDashboardGroup>
 			</UMain>
 		</template>
@@ -96,6 +98,7 @@ import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
 import PhotoCullBadge from "./PhotoCullBadge.vue";
 import PhotoDetails from "@/v8/components/drawers/PhotoDetails.vue";
+import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
 import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import Dock from "./Dock.vue";
 import { shouldIgnoreKeystroke } from "@/utils/keybindings-utils";

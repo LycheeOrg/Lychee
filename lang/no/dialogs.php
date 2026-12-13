@@ -67,6 +67,7 @@ return [
         'colour_labels' => 'Fargeetikett rød, gul, grønn, blå (igjen for å fjerne)',
         'caps_lock_advance' => 'Caps Lock på: neste bilde etter en vurderings-, valg-, avvisnings- eller fargeetikettast',
         'toggle_sphere' => 'Bytt 360°-bilde mellom sfære og flat visning',
+        'lightroom' => 'Show or hide the Lightroom edit',
         'keep_hidden' => 'Vi vil holde det skjult.',
         'button_hidden' => 'Vi gjemmer knappen i øverste felt.',
         'quick_naming' => 'Hurtignavngiving',

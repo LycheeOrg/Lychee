@@ -12,7 +12,7 @@
 			'opacity-0': isFullTransparency,
 			'z-20 mt-14 sm:mt-0 sm:h-1/4': true,
 			hidden: is_slideshow_active,
-			'hidden sm:block': are_details_open,
+			'hidden sm:block': are_details_open || is_lightroom_open,
 		}"
 	>
 		<span class="absolute left-1/2 -translate-x-1/2 p-1 min-w-[25%] w-full filter-shadow text-center">
@@ -23,6 +23,16 @@
 					:aria-pressed="photoStore.is_live_playing"
 					:class="photoStore.is_live_playing ? 'text-primary-500' : 'text-white lg:hover:text-primary-500'"
 					@click="photoStore.live_photo_controls?.toggle()"
+				/>
+			</UTooltip>
+			<!-- Feature 131, FR-131-13: on photos with a Lightroom edit (Q-131-09 A); `d` toggles it too. -->
+			<UTooltip v-if="lightroomControls.showButton" :text="$t('gallery.lightroom.title')">
+				<DockButton
+					pi="lucide:sliders-horizontal"
+					:aria-label="$t('gallery.lightroom.title')"
+					:aria-pressed="is_lightroom_open"
+					:class="is_lightroom_open ? 'text-primary-500' : 'text-white lg:hover:text-primary-500'"
+					@click="toggleLightroom"
 				/>
 			</UTooltip>
 			<!-- Feature 129, FR-129-12: highlight and culling for whoever holds the right, editor or not. -->
@@ -126,6 +136,7 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { useLightroomControls } from "@/v8/composables/photo/lightroom";
 import PhotoService from "@/services/photo-service";
 import FaceDetectionService from "@/services/face-detection-service";
 import DockButton from "./DockButton.vue";
@@ -151,7 +162,8 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const { rights } = useGlobalRights();
 const togglableStore = useTogglablesStateStore();
-const { is_slideshow_active, are_details_open } = storeToRefs(togglableStore);
+const { is_slideshow_active, are_details_open, is_lightroom_open } = storeToRefs(togglableStore);
+const { controls: lightroomControls, toggle: toggleLightroom } = useLightroomControls();
 
 // The dock zone ignores pointer events so clicks reach the face overlay below; only the buttons are interactive.
 const dockZone = ref<HTMLElement | null>(null);

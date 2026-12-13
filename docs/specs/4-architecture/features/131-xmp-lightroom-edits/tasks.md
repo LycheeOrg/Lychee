@@ -1,0 +1,194 @@
+# Feature 131 Tasks – XMP Import and Lightroom Edits
+
+_Status: Done_
+_Last updated: 2026-12-13_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+## Checklist
+
+### I1 – Schema, enum, settings
+
+- [x] T-131-01 – `LightroomAccess` enum with `allows()` ladder, unit test first (F-131-07, F-131-08).
+  _Intent:_ `App\Enum\LightroomAccess` (guest, authenticated, owner, admin, none); a pure helper deciding a level for (logged in, is owner, is admin), `none` refusing admins.
+  _Verification commands:_ `php artisan test --filter=LightroomAccessTest`, `make phpstan`.
+
+- [x] T-131-02 – Table `photo_lightroom_edits`, model, relation (F-131-02, F-131-16).
+  _Intent:_ migration (`photo_id` char(24) primary, FK cascade, `settings` JSON nullable, timestamps); `App\Models\PhotoLightroomEdit` (array cast); `Photo::lightroom_edit()` HasOne. No migration test (owner rule); run on the dev DB.
+  _Verification commands:_ `php artisan migrate` (dev DB), `make phpstan`.
+
+- [x] T-131-03 – Category `Mod Lightroom` and six settings (F-131-06).
+  _Intent:_ `BaseConfigMigration` with `lightroom_enabled`, `lightroom_visibility`, `lightroom_preset_export` (level 1, `required_keys`), `xmp_import_rating`, `xmp_import_colour_label`, `xmp_backfill_rating` (level 0); category row; `ConfigIntegrity::SE_FIELDS`; `lang/*/all_settings.php` documentation, details, category name and description (English copied to every locale).
+  _Verification commands:_ `php artisan migrate` (dev DB), `php artisan test --filter=ConfigIntegrityTest`, `--filter=ConfigTranslationKeysTest`, `--filter=LangTest`.
+
+- [x] T-131-04 – Governance check of I1.
+  _Intent:_ php-cs-fixer, phpstan, the three governance tests; record the dev DB migration in the notes.
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+### I2 – Purple and label names (backend)
+
+- [x] T-131-05 – Failing tests for purple and `fromXmpLabel()` (F-131-04, F-131-17, S-131-09, S-131-23).
+  _Intent:_ `ColourLabelTest` (English, localised, case, trim, unknown, empty); `Photo::colourLabel` accepts `purple`; `label:purple` search token.
+  _Verification commands:_ `php artisan test --filter=ColourLabelTest` (red), the Feature 129 colour label and search classes (red on purple).
+
+- [x] T-131-06 – `ColourLabel::PURPLE`, `ColourLabel::fromXmpLabel()` (F-131-04, F-131-17).
+  _Intent:_ enum case and Appendix A table; `php artisan typescript:transform`.
+  _Verification commands:_ tests of T-131-05 green, `make phpstan`.
+
+### I3 – Purple in v8
+
+- [x] T-131-07 – Failing Vitest for purple in `culling.ts` (F-131-17, S-131-23).
+  _Intent:_ `COLOUR_LABELS` lists purple last; each record has a purple class.
+  _Verification commands:_ `vp test` (red).
+
+- [x] T-131-08 – Purple in `culling.ts`, filter labels, translations (F-131-17).
+  _Intent:_ the four records and the list; `PhotoThumbPanelControl.vue` label map; `gallery.php` `colour_purple` and `label_purple` in every locale.
+  _Verification commands:_ `vp test`, `vp check --fix <changed files>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
+- [x] T-131-09 – Walk every Feature 129 surface for purple (F-131-17).
+  _Intent:_ dock colour buttons, context menu, filters, thumbnail shadow, photo frame, keybindings help unchanged (no key); note results.
+  _Verification commands:_ `vp run typecheck`.
+
+### I4 – Extractor reads XMP and sidecars
+
+- [x] T-131-10 – Fixtures FX-131-01 … 03 and failing `ExtractorXmpTest` (F-131-01, S-131-03).
+  _Intent:_ build `xmp-label.jpg`, `xmp-rejected.jpg`, `xmp-sidecar/` from `fin de journée.jpg` with exiftool, checking personal data; tests for rating, label, raw settings, sidecar winning over embedded.
+  _Verification commands:_ `php artisan test --filter=ExtractorXmpTest` (red).
+
+- [x] T-131-11 – `Extractor`: `xmpSidecar: true`, three XMP fields (F-131-01).
+  _Intent:_ every `Reader::factory()` call in `Extractor` (main, native fallback) passes `xmpSidecar: true`; fields from `$exif->xmp`.
+  _Verification commands:_ `--filter=ExtractorXmpTest`, `--filter=PanoramaDetectorTest`, `make phpstan`.
+
+### I5 – Store the edit at import
+
+- [x] T-131-12 – Failing `ImportLightroomEditTest` (F-131-02, F-131-15, F-131-16, S-131-01, S-131-02, S-131-10, S-131-11, S-131-21, S-131-22).
+  _Intent:_ row with settings, row with `NULL`, free edition and `lightroom_enabled` off still store, resync replaces, failing writer keeps the photo, cascade on delete.
+  _Verification commands:_ `php artisan test --filter=ImportLightroomEditTest` (red).
+
+- [x] T-131-13 – Pipe `Shared\StoreLightroomEdit` (F-131-02, F-131-05).
+  _Intent:_ standalone after `SaveStatistics`, live partner after `SetParent`, duplicate resync after `SaveStatistics`; 1 MiB cap; catch and log (TE-131-01).
+  _Verification commands:_ `--filter=ImportLightroomEditTest`, `make phpstan`.
+
+### I6 – Apply rating, reject and label at import
+
+- [x] T-131-14 – Extract the rating write from `Rating::do` (F-131-03).
+  _Intent:_ a helper that writes `photo_ratings`, statistics, `rating_avg`, bucket job and `PhotoRatingChanged`, used by `Rating::do` (which keeps the embed job and its exception wrapping).
+  _Verification commands:_ `php artisan test --filter=PhotoRatingSyncTest`, the rating test classes, `make phpstan`.
+
+- [x] T-131-15 – Failing `ImportXmpMappingTest` (F-131-03, F-131-04, S-131-04 … S-131-09, S-131-11).
+  _Intent:_ owner rating, no embed job, 0 ignored, -1 reject in a regular album and nothing in Unsorted, settings off, `rating_enabled` off, label mapping incl. purple and localised, Unsorted label ignored, existing values kept, failure keeps the photo.
+  _Verification commands:_ `php artisan test --filter=ImportXmpMappingTest` (red).
+
+- [x] T-131-16 – `ApplyXmpMapping` and its pipe (F-131-03, F-131-04, F-131-05).
+  _Intent:_ small steps (rating, reject, label) each a straight-line helper; events `PhotoCullingChanged`, `RecomputeAlbumStatsJob` for a reject.
+  _Verification commands:_ `--filter=ImportXmpMappingTest`, `make phpstan`.
+
+- [x] T-131-17 – Resync, sidecar server import, existing upload suites (S-131-03, S-131-10).
+  _Intent:_ duplicate resync fills only; server import with FX-131-03; rerun upload suites using rated samples and adjust rating assertions (note each change).
+  _Verification commands:_ `php artisan test --filter='ImportXmpMappingTest|ImportFromServerTest|SyncTest|PhotoAddTest|PhotosAddHandlerImagickTest|PhotosAddHandlerGDTest|RawUploadImagickTest|WatermarkerTest'`.
+
+### I7 – Abilities and album rights
+
+- [x] T-131-18 – Failing `LightroomRightsTest` (F-131-07, F-131-08, F-131-09, S-131-18).
+  _Intent:_ each level × guest / logged-in / album owner / admin; export `none`; visibility failing blocks export; smart album at `owner`; not SE; `lightroom_enabled` off; album head rights fields.
+  _Verification commands:_ `php artisan test --filter=LightroomRightsTest` (red).
+
+- [x] T-131-19 – `AlbumPolicy::CAN_SEE_LIGHTROOM`, `CAN_EXPORT_LIGHTROOM_PRESET` (F-131-07, F-131-08).
+  _Intent:_ SE, switch, `CAN_ACCESS`, `LightroomAccess::allows()`; `before()` must not bypass the `none` rule.
+  _Verification commands:_ `--filter=LightroomRightsTest`, `make phpstan`.
+
+- [x] T-131-20 – Rights resource and v8 adapters (F-131-09).
+  _Intent:_ `can_see_lightroom`, `can_export_lightroom_preset`; `adaptAlbumChildTile.ts`, `adaptCategoryTile.ts`; `typescript:transform`.
+  _Verification commands:_ `--filter=LightroomRightsTest`, `vp run typecheck`.
+
+### I8 – Lightroom endpoint
+
+- [x] T-131-21 – Failing `LightroomEditTest` (F-131-10, S-131-12 … S-131-15).
+  _Intent:_ levels, smart album / Unsorted owner rule, photo not in album 403, not SE 402, disabled 403, unknown 404, no edit `null`, never-checked `null`, `can_export_preset`.
+  _Verification commands:_ `php artisan test --filter=LightroomEditTest` (red).
+
+- [x] T-131-22 – `LightroomEditResource` and value-object resources (F-131-10, NFR-131-03).
+  _Intent:_ Spatie Data mirror of `PHPExif\LightroomEdit`; round-trip unit test.
+  _Verification commands:_ `--filter=LightroomEditResourceTest`, `make phpstan`.
+
+- [x] T-131-23 – Request, controller, route (F-131-10).
+  _Intent:_ `GetLightroomEditRequest` (shared photo-of-album rule), `LightroomController::show`, `support:se` route.
+  _Verification commands:_ `--filter=LightroomEditTest`, `make phpstan`.
+
+### I9 – Preset endpoint
+
+- [x] T-131-24 – Failing `LightroomPresetTest` (F-131-11, S-131-16, S-131-17).
+  _Intent:_ export levels, `none` refuses admins, visibility failing refuses, 404 without edit, headers, body parses back with php-exif.
+  _Verification commands:_ `php artisan test --filter=LightroomPresetTest` (red).
+
+- [x] T-131-25 – Request, controller, route without JSON middleware (F-131-11, NFR-131-05).
+  _Intent:_ `GetLightroomPresetRequest`, `LightroomController::preset`, D3 file name.
+  _Verification commands:_ `--filter=LightroomPresetTest`, `make phpstan`.
+
+### I10 – Details-tier flag
+
+- [x] T-131-26 – Failing `PhotoDetailsLightroomFlagTest` and Vitest for `mergePhotoDetail()` (F-131-18, S-131-25).
+  _Intent:_ flag only on SE with the switch on, true only with a non-null edit; merge copies it.
+  _Verification commands:_ `php artisan test --filter=PhotoDetailsLightroomFlagTest` (red), `vp test` (red).
+
+- [x] T-131-27 – `QueryPhotoDetails`, `PhotoDetailResource`, `PhotoResource`, `mergePhotoDetail()` (F-131-18).
+  _Intent:_ primary-key `EXISTS` subselect; `typescript:transform`.
+  _Verification commands:_ `--filter=PhotoDetailsLightroomFlagTest`, the existing details-tier classes, `vp test`, `vp run typecheck`, `make phpstan`.
+
+- [x] T-131-28 – Cache flush when `lightroom_enabled` changes (F-131-18).
+  _Intent:_ same mechanism as `rejected_photos_visibility`; test first.
+  _Verification commands:_ `--filter=PhotoDetailsLightroomFlagTest`.
+
+### I11 – Maintenance backfill
+
+- [x] T-131-29 – Failing `LightroomEditsMaintenanceTest` and `ExtractXmpDataJobTest` (F-131-12, S-131-19, S-131-20).
+  _Intent:_ count on every edition, admin only, limit honoured, RAW before ORIGINAL, label on every unlabelled row, rating and reject only with `xmp_backfill_rating`, unreadable file → `NULL` row, `PhotoSaved` after an edit.
+  _Verification commands:_ `php artisan test --filter='LightroomEditsMaintenanceTest|ExtractXmpDataJobTest'` (red).
+
+- [x] T-131-30 – `ExtractXmpDataJob`, `Maintenance\LightroomEdits`, route (F-131-12, F-131-05).
+  _Intent:_ reuse `ApplyXmpMapping` with "every row" targets; temporary copy for non-local disks.
+  _Verification commands:_ tests of T-131-29 green, `make phpstan`.
+
+- [x] T-131-31 – v8 maintenance card, service, strings (F-131-14, UI-131-03).
+  _Intent:_ `MaintenanceLightroomEdits.vue`, `maintenance-service.ts`, `maintenance.php` in every locale with the switch description.
+  _Verification commands:_ `vp check --fix <changed files>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
+### I12 – v8 Lightroom drawer
+
+- [x] T-131-32 – Failing Vitest for the drawer data and controls (F-131-13, S-131-24).
+  _Intent:_ grouping, zero-value omission, dock button only with flag and right, `d` with right only, smart-album owner check.
+  _Verification commands:_ `vp test` (red).
+
+- [x] T-131-33 – Service and `LightroomEditDrawer.vue` (F-131-13, UI-131-01, UI-131-02).
+  _Intent:_ `lightroom-service.ts` (v3, cached per photo), drawer with groups, tone curve SVG, loading / error / empty states, preset download.
+  _Verification commands:_ `vp test`, `vp run typecheck`.
+
+- [x] T-131-34 – Dock button, `d` key, mutual exclusion, keybindings help (F-131-13, D9).
+  _Intent:_ toggle state in the togglables store; opening the drawer closes details and back.
+  _Verification commands:_ `vp test`, `vp check --fix <changed files>`, `vp run typecheck`.
+
+- [x] T-131-35 – Drawer and key strings in every locale (NFR-131-04).
+  _Verification commands:_ `php artisan test --filter=LangTest`.
+
+### I13 – Docs and drift gate
+
+- [x] T-131-36 – Knowledge map, roadmap, `_current-session.md`.
+  _Verification commands:_ —
+
+- [x] T-131-37 – Full quality gate and drift gate report in plan.md.
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `vp check --fix <changed files>`, `vp run typecheck`, scoped `php artisan test` per touched class, `make phpstan`.
+
+## Notes / TODOs
+
+- No migration tests (owner rule): migrations are run on the dev DB and recorded here.
+- `vp check --fix` is scoped to changed files (a repo-wide run rewrites `EmbedCodeDialog.vue`).
+- Local PHP is 8.6, CI 8.4: run new test classes also with `php8.4 artisan test` when language features are involved.
+- `php artisan typescript:transform` writes Prettier formatting: follow it with `vp check --fix resources/js/lychee.d.ts` so the diff keeps only real changes.
+- Dev DB: migrations `2026_12_13_000001` … `000003` run 2026-12-13.
+- T-131-17: the 39 test classes using `night.jpg`, `jxl.jxl` or `undefined-exif-tag.jpg` pass, no rating assertion needed changing. `PhotoZipUploadTest` (2 cases) fails on local PHP 8.6 only: `Safe\fclose()` on a zip entry stream in `SafeZipExtractor::extract()` (line 204) returns false there; it passes on PHP 8.4 (CI). Unrelated to this feature.
+- `WriteRating` is not `readonly`: Mockery cannot extend a readonly class (NFR-131-01 test mocks it).
+- I3 follow-up found in I12: `PhotoThumbPanelControl.test.ts` and `PhotoRatingOverlay.test.ts` expected four colours; updated to five (purple). Full Vitest run 682/682 green.
+- I12: the `d` key is registered with Nuxt `defineShortcuts` in the drawer (not `definePanelShortcuts`, which would register the zoom and sphere keys a second time). Escape closes the Lightroom drawer first in Album, Timeline, Tag and Search (not PersonDetail, which does not close details either). Mutual exclusion (D9) is two watchers in the drawer, not covered by a Vitest.

@@ -108,6 +108,8 @@ class SettingsController extends Controller
 		// Feature 129, FR-129-21: turns the culling values and hiding on or off;
 		// the automatic cover does not depend on it, so no stats recompute.
 		'culling_enabled',
+		// Feature 131, FR-131-18: the details tier sends `has_lightroom_edits` only while it is on.
+		'lightroom_enabled',
 	];
 
 	/**

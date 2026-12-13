@@ -41,6 +41,9 @@ class AlbumRightsResource extends Data
 	public bool $can_highlight = false;
 	public bool $can_cull = false;
 	public bool $can_see_highlight = false;
+	// Feature 131 (FR-131-09): Lightroom edits of the album's photos.
+	public bool $can_see_lightroom = false;
+	public bool $can_export_lightroom_preset = false;
 
 	/**
 	 * Given an album, returns the access rights associated to it.
@@ -73,6 +76,8 @@ class AlbumRightsResource extends Data
 		$this->can_cull = Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $abstract_album]);
 		// Feature 129, Q-129-37 A: display only.
 		$this->can_see_highlight = Gate::check(AlbumPolicy::CAN_SEE_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
+		$this->can_see_lightroom = Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $abstract_album]);
+		$this->can_export_lightroom_preset = Gate::check(AlbumPolicy::CAN_EXPORT_LIGHTROOM_PRESET, [AbstractAlbum::class, $abstract_album]);
 
 		if (Features::active('ai-vision')) {
 			$this->can_view_album_people = Gate::check(AlbumPolicy::CAN_VIEW_ALBUM_PEOPLE, [AbstractAlbum::class, $abstract_album]);

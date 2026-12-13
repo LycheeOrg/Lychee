@@ -1,0 +1,146 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Jobs;
+
+use App\Constants\PhotoAlbum as PA;
+use App\Enum\CullStatus;
+use App\Events\PhotoSaved;
+use App\Jobs\ExtractXmpDataJob;
+use App\Models\Configs;
+use App\Models\Photo;
+use App\Models\PhotoLightroomEdit;
+use App\Models\PhotoRating;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Tests\Constants\TestConstants;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+
+/**
+ * Feature 131, FR-131-12 (S-131-20): the backfill of one photo, as if it had
+ * been imported before Feature 131.
+ */
+class ExtractXmpDataJobTest extends BaseApiWithDataTest
+{
+	public function tearDown(): void
+	{
+		Configs::set('xmp_import_rating', true);
+		Configs::set('xmp_import_colour_label', true);
+		Configs::set('xmp_backfill_rating', false);
+		parent::tearDown();
+	}
+
+	public function testStoresTheEditAndLabelsEveryUnlabelledRow(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		$this->linkTo($photo, $this->subAlbum1->id, 'blue');
+
+		new ExtractXmpDataJob($photo->id)->handle();
+
+		self::assertSame('-0.61', PhotoLightroomEdit::query()->find($photo->id)?->settings['Exposure2012']);
+		self::assertSame('red', $this->label($photo, $this->album1->id));
+		self::assertSame('blue', $this->label($photo, $this->subAlbum1->id), 'a label set by hand is kept');
+	}
+
+	public function testRatingOnlyWithTheBackfillSwitch(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+
+		new ExtractXmpDataJob($photo->id)->handle();
+		self::assertNull($this->ownerRating($photo));
+
+		PhotoLightroomEdit::query()->whereKey($photo->id)->delete();
+		Configs::set('xmp_backfill_rating', true);
+		new ExtractXmpDataJob($photo->id)->handle();
+		self::assertSame(4, $this->ownerRating($photo));
+	}
+
+	public function testRejectOnEveryUnflaggedRowWithTheBackfillSwitch(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_REJECTED);
+		$this->linkTo($photo, $this->subAlbum1->id, null, CullStatus::PICKED->value);
+
+		new ExtractXmpDataJob($photo->id)->handle();
+		self::assertSame(CullStatus::UNFLAGGED->value, $this->cull($photo, $this->album1->id));
+
+		Configs::set('xmp_backfill_rating', true);
+		new ExtractXmpDataJob($photo->id)->handle();
+		self::assertSame(CullStatus::REJECTED->value, $this->cull($photo, $this->album1->id));
+		self::assertSame(CullStatus::PICKED->value, $this->cull($photo, $this->subAlbum1->id), 'a pick set by hand is kept');
+		self::assertSame('purple', $this->label($photo, $this->album1->id));
+	}
+
+	public function testAPhotoWithoutReadableFileGetsAnEmptyRow(): void
+	{
+		// Factory photos have size variants without files.
+		new ExtractXmpDataJob($this->photo1->id)->handle();
+
+		$edit = PhotoLightroomEdit::query()->find($this->photo1->id);
+		self::assertNotNull($edit);
+		self::assertNull($edit->settings);
+	}
+
+	public function testAStoredEditRefreshesTheCachedTiers(): void
+	{
+		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
+		Event::fake([PhotoSaved::class]);
+
+		new ExtractXmpDataJob($photo->id)->handle();
+
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
+	}
+
+	/**
+	 * Uploads the sample into album1 without any XMP mapping and forgets its
+	 * edit, as a photo imported before Feature 131.
+	 */
+	private function importedBefore(string $sample): Photo
+	{
+		Configs::set('xmp_import_rating', false);
+		Configs::set('xmp_import_colour_label', false);
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: $sample, album_id: $this->album1->id);
+		$this->assertCreated($response);
+		Configs::set('xmp_import_rating', true);
+		Configs::set('xmp_import_colour_label', true);
+
+		$photo = Photo::query()->where('checksum', '=', sha1_file(base_path($sample)))->sole();
+		PhotoLightroomEdit::query()->whereKey($photo->id)->delete();
+
+		return $photo;
+	}
+
+	private function linkTo(Photo $photo, string $album_id, ?string $label, int $cull = 0): void
+	{
+		DB::table(PA::PHOTO_ALBUM)->insert(['photo_id' => $photo->id, 'album_id' => $album_id, 'colour_label' => $label, 'cull_status' => $cull]);
+	}
+
+	private function label(Photo $photo, string $album_id): ?string
+	{
+		return DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album_id)->value('colour_label');
+	}
+
+	private function cull(Photo $photo, string $album_id): int
+	{
+		return (int) DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->where(PA::ALBUM_ID, '=', $album_id)->value('cull_status');
+	}
+
+	private function ownerRating(Photo $photo): ?int
+	{
+		return PhotoRating::query()->where('photo_id', '=', $photo->id)->where('user_id', '=', $photo->owner_id)->value('rating');
+	}
+}

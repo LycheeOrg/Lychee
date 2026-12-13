@@ -68,6 +68,7 @@ return [
         'colour_labels' => 'Nhãn màu đỏ, vàng, xanh lá, xanh dương (nhấn lại để xóa)',
         'caps_lock_advance' => 'Khi bật Caps Lock: chuyển sang ảnh tiếp theo sau phím đánh giá, chọn, loại bỏ hoặc nhãn màu',
         'toggle_sphere' => 'Chuyển ảnh 360° giữa dạng cầu và dạng phẳng',
+        'lightroom' => 'Show or hide the Lightroom edit',
         'keep_hidden' => 'Chúng tôi sẽ giữ nó ẩn.',
         'button_hidden' => 'Chúng tôi sẽ ẩn nút trên thanh tiêu đề.',
         'quick_naming' => 'Đặt tên nhanh',

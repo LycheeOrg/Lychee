@@ -50,6 +50,13 @@ const MaintenanceService = {
 	missingPalettesDo(): Promise<AxiosResponse> {
 		return axios.post(`${Constants.getApiUrl()}Maintenance::missingPalettes`, {});
 	},
+	// Feature 131, FR-131-12: XMP data of photos imported before.
+	lightroomEditsCheck(): Promise<AxiosResponse<number>> {
+		return axios.get(`${Constants.getApiUrl()}Maintenance::lightroomEdits`, { data: {} });
+	},
+	lightroomEditsDo(): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Maintenance::lightroomEdits`, {});
+	},
 
 	resizeOriginalsCheck(): Promise<AxiosResponse<number>> {
 		return axios.get(`${Constants.getApiUrl()}Maintenance::resizeOriginals`, { data: {} });

@@ -1,0 +1,212 @@
+# Open Questions – Feature 131
+
+Open questions for [Feature 131](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-131-01~~ | 131 | High | Edition of rating and label import: everything SE (A); rating and label import on every edition, Lightroom SE (B) | Resolved (B + the develop edit is stored on every edition, shown and exported on SE only; owner 2026-12-13, spec FR-131-02, FR-131-05, FR-131-06) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-02~~ | 131 | High | Label import vs Feature 129 gates: write whenever the import setting is on, Pro and `culling_enabled` only gate display (A); only on Pro with `culling_enabled` on, as a manual label (B); whenever `culling_enabled` is on, any edition (C) | Resolved (A: XMP data always kept, the import settings only gate the mapping to rating and label; owner 2026-12-13, spec FR-131-03, FR-131-04, ADR-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-03~~ | 131 | Medium | Labels beyond red, yellow, green, blue: ignore them, match the four case-insensitively (A); add `purple` to `ColourLabel` (B); A plus the localised Lightroom names (C) | Resolved (C + B: `purple` added, English and localised names of the default set matched; owner 2026-12-13, spec FR-131-04, FR-131-17, ADR-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-04~~ | 131 | Medium | XMP rating -1 (rejected) and 0: 1–5 only, 0 and -1 ignored (A); -1 also sets cull status rejected in the upload album, same gates as the label (B) | Resolved (B; owner 2026-12-13, spec FR-131-03, ADR-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-05~~ | 131 | High | Level `owner` in albums without an owner (smart albums, Unsorted): the photo owner there, as the v8 dock already does (A); nobody but admins (B); photo owner everywhere (C) | Resolved (A; owner 2026-12-13, spec FR-131-07, FR-131-08, FR-131-10) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-06~~ | 131 | Medium | XMP sidecars: php-exif reads them for every reader, sidecar wins, empty EXIF fields filled too (A); sidecar read only for rating, label and develop edit (B); embedded XMP only (C) | Resolved (A; owner 2026-12-13, spec FR-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-07~~ | 131 | Medium | Backfill scope: develop edit only (A); edit, plus rating and label that are missing (B) | Resolved (B, rating optional through a setting, follow-up Q-131-10; owner 2026-12-13, spec FR-131-12) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-08~~ | 131 | Medium | Where v8 shows the edit: a section in the photo details drawer (A); a dialog opened from the dock (B); a Basic summary in the drawer with a button to a full dialog (C) | Resolved (D: a drawer of its own; follow-up Q-131-09; owner 2026-12-13, spec FR-131-13, UI-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-09~~ | 131 | Medium | How the Lightroom drawer opens: dock button and `shift d`, shown only on photos with an edit (flag sent with the photo) (A); button whenever the album right holds, drawer says "no edit" (B); a link at the bottom of the details drawer, plus the key (C) | Resolved (A + B: dock button only on photos with an edit, `d` toggles the drawer whenever the right holds, empty state otherwise; owner 2026-12-13, spec FR-131-13, FR-131-18, UI-131-01, UI-131-02) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-10~~ | 131 | Medium | Which setting makes the backfill's rating optional: a dedicated `xmp_backfill_rating`, off by default, also covering -1 (A); the import settings `xmp_import_rating` / `xmp_import_colour_label` (B); dedicated backfill settings for rating and label (C) | Resolved (A + the maintenance card describes the switch; owner 2026-12-13, spec FR-131-06, FR-131-12, FR-131-14, UI-131-03) | 2026-12-13 | 2026-12-13 |
+
+## Question Details
+
+### ~~Q-131-01~~ — Edition of rating and label import
+
+**Context.** The owner asked for the two read endpoints to be SE gated; the request lists the Lightroom settings and, separately, the rating and label import with their own settings. Branch `feat/v8/se/develop-edit`. Writing labels by hand is Pro (Feature 129); rating by hand is free.
+
+**Option A (recommended): everything SE.**
+- Idea: the five settings are level 1; rating and label import run only on SE.
+- Spec impact: FR-131-05, FR-131-06 levels all 1; `ConfigIntegrity::SE_FIELDS` gets five keys.
+- Pros: one edition story for the whole feature; nothing new for free instances to support.
+- Cons: free instances still drop the XMP rating.
+
+**Option B: rating and label import on every edition, Lightroom SE.**
+- Idea: `xmp_import_rating`/`xmp_import_colour_label` level 0.
+- Spec impact: FR-131-05, FR-131-06; the import pipe checks SE only for the develop edit.
+- Pros: every user keeps their Lightroom stars.
+- Cons: labels are invisible without Pro anyway (Q-131-02); two editions in one feature.
+
+Owner selected B on 2026-12-13, adding that the develop edit is also stored on every edition and only its display and export need SE. Normative outcome: spec FR-131-02, FR-131-05, FR-131-06.
+
+### ~~Q-131-02~~ — Label import and the Feature 129 gates
+
+**Context.** Colour labels live on `photo_album` (one per photo-in-album, FR-129-03). Setting one by hand needs Pro, `culling_enabled` on (off by default) and the cull right (FR-129-15, FR-129-21); while `culling_enabled` is off nobody sees labels but stored values are kept (FR-129-16). The label is only available at import, unless the backfill also reads it (Q-131-07).
+
+**Option A (recommended): write whenever `xmp_import_colour_label` is on; Pro and `culling_enabled` only govern display.**
+- Idea: import is not a user write; store the label so it shows once culling is on.
+- Spec impact: FR-131-04 has no Pro / `culling_enabled` condition.
+- Pros: the label is captured while the file is at hand; the default `true` does something on every instance.
+- Cons: stored values a non-Pro user cannot see or change; departs from "setting culling values is Pro gated".
+
+**Option B: only on Pro with `culling_enabled` on, as a manual label.**
+- Spec impact: FR-131-04 adds both conditions.
+- Pros: consistent with Feature 129's write rule.
+- Cons: with defaults (culling off) the setting does nothing; labels imported earlier are lost unless the backfill reads them.
+
+**Option C: whenever `culling_enabled` is on, any edition.**
+- Pros: no invisible data.
+- Cons: still a write without Pro; `culling_enabled` is itself a Pro setting.
+
+Owner selected A on 2026-12-13: "we always keep the XMP data, the import gating is for the mapping to rating/label". Normative outcome: spec FR-131-03, FR-131-04, ADR-131-01.
+
+### ~~Q-131-03~~ — Labels beyond the four colours
+
+**Context.** Lightroom's default label set is Red, Yellow, Green, Blue, Purple; it writes the label's *text*, so custom sets ("To Do", "Approved") and localised sets ("Rot", "Rouge") write other words. `ColourLabel` has red, yellow, green, blue (Feature 129, N1 there).
+
+**Option A (recommended): match red, yellow, green, blue case-insensitively, ignore anything else.**
+- Spec impact: FR-131-04, S-131-09.
+- Pros: no change to Feature 129; predictable.
+- Cons: purple and localised labels are dropped.
+
+**Option B: add `purple` to `ColourLabel`.**
+- Spec impact: Feature 129 UI everywhere (filters, thumbnail shadow, context menu, search token, colour buttons; no Lightroom key for purple).
+- Pros: Lightroom's default set fully kept.
+- Cons: widens Feature 129 now.
+
+**Option C: A plus the localised names of Lightroom's default set.**
+- Pros: non-English catalogues work.
+- Cons: a translation table to maintain; still no purple.
+
+Owner selected C + B on 2026-12-13: `purple` joins `ColourLabel` and the English and localised names of Lightroom's default set are matched. Normative outcome: spec FR-131-04, FR-131-17, Appendix A, ADR-131-01; Feature 129 FR-129-03 and N1 amended.
+
+### ~~Q-131-04~~ — Rating -1 (rejected) and 0
+
+**Context.** XMP rating: 1–5 stars, 0 unrated, -1 rejected. Lychee ratings are 1–5 per user (0 deletes). Feature 129 has a per-album cull status `rejected` (`-1`), Pro gated.
+
+**Option A (recommended): 1–5 only; 0 and -1 ignored.**
+- Spec impact: FR-131-03, S-131-05.
+- Pros: exactly the requested scope; no culling dependency.
+- Cons: a Lightroom reject is not carried over.
+
+**Option B: -1 also sets cull status rejected in the upload album, under the same gates as the label (Q-131-02).**
+- Spec impact: FR-131-03, FR-131-04, S-131-05.
+- Pros: maps Lightroom's reject onto Lychee's.
+- Cons: rejected photos may be hidden from visitors at once (`rejected_photos_visibility`); more coupling to Feature 129.
+
+Owner selected B on 2026-12-13; with Q-131-02 A the reject is written under `xmp_import_rating` alone, Pro and `culling_enabled` governing display. Normative outcome: spec FR-131-03, ADR-131-01.
+
+### ~~Q-131-05~~ — Level `owner` in albums without an owner
+
+**Context.** The owner asked for the album owner. Smart albums (Recent, Highlighted, On This Day…) and Unsorted have no owner. v8 already handles this for editing: in a smart album the dock also requires `photo.owner_id === user.id`, `owner_id` being sent only for smart albums (`PhotoPanel.vue`, `canEditCurrentPhoto`).
+
+**Option A (recommended): album owner; in albums without an owner, the photo owner.**
+- Idea: in owner-less albums, `can_see_lightroom` / `can_export_lightroom_preset` are true at level `owner` for a logged-in user; v8 also checks `photo.owner_id` there, and the endpoints check the photo owner.
+- Spec impact: FR-131-07, FR-131-08, S-131-13.
+- Pros: an uploader sees their own edits in Unsorted and Recent; same rule as the dock.
+- Cons: the album right is optimistic in smart albums and needs the extra photo check.
+
+**Option B: album owner; in albums without an owner only admins pass `owner`.**
+- Pros: rights are exact, no photo check.
+- Cons: non-admin users never see their own edits in Unsorted (their photos have no other album).
+
+**Option C: photo owner everywhere.**
+- Pros: one rule.
+- Cons: contradicts the request; the album right can no longer be exact in any album.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-131-07, FR-131-08, FR-131-10, S-131-13.
+
+### ~~Q-131-06~~ — XMP sidecars
+
+**Context.** Lightroom keeps raw-file edits in sidecars (`photo.xmp`, `photo.CR2.xmp`); only server imports bring them (web uploads send single files). Today `Extractor` reads `<file>.xmp` only with exiftool, merges its EXIF fields, and drops its XMP object, so rating, label and develop edit of a sidecar are lost. php-exif 2.0 offers `xmpSidecar: true`: the sidecar wins over the embedded XMP, and fills EXIF fields the adapter left empty.
+
+**Option A (recommended): turn on `xmpSidecar: true` for every reader.**
+- Spec impact: FR-131-01; `Extractor`; the existing exiftool merge (`prefer_available_xmp_metadata`) stays for EXIF fields.
+- Pros: raw + sidecar imports keep their edits; works without exiftool.
+- Cons: without exiftool, sidecars now also fill empty EXIF fields (new behaviour for those instances).
+
+**Option B: read the sidecar only for rating, label and develop edit (`XmpReader::fromFile($path, withSidecar: true)`).**
+- Pros: EXIF behaviour unchanged.
+- Cons: a second XMP read per import.
+
+**Option C: embedded XMP only.**
+- Pros: smallest change.
+- Cons: raw files edited in Lightroom Classic (sidecars by default) lose their edit.
+
+Owner selected A on 2026-12-13. Normative outcome: spec FR-131-01.
+
+### ~~Q-131-07~~ — Backfill scope
+
+**Context.** The request asks for a maintenance endpoint that fills "the data" of existing photos. A backfill reads the stored file (RAW variant, else ORIGINAL). Existing photos may already carry user ratings and per-album labels, and be in several albums.
+
+**Option A (recommended): develop edit only.**
+- Spec impact: FR-131-12.
+- Pros: never touches what users set by hand.
+- Cons: old photos do not get their XMP rating or label.
+
+**Option B: edit, plus rating and label where missing.**
+- Idea: owner rating only when the owner has none; label on every `photo_album` row without one, under the gates of Q-131-02.
+- Pros: old imports catch up with new ones.
+- Cons: a photo labelled "none" on purpose gets the file's label; labels on every album of the photo.
+
+Owner selected B on 2026-12-13, with the rating made optional through a setting (which one: Q-131-10). Normative outcome: spec FR-131-12.
+
+### ~~Q-131-08~~ — Where v8 shows the edit
+
+**Context.** The v8 photo details drawer (`PhotoDetails.vue`) has sections (Albums loaded on open). A full edit can have about a hundred values (basic, curves, HSL, colour grading, detail, optics, geometry, effects, calibration, crop, masks).
+
+**Option A (recommended): a section in the details drawer, collapsible groups, only values the edit has.**
+- Spec impact: FR-131-13, UI-131-01.
+- Pros: next to the EXIF data; one fetch on open; no new control.
+- Cons: a long drawer for heavy edits (mitigated by collapsed groups).
+
+**Option B: a dialog opened from a dock button.**
+- Pros: room for curves and HSL side by side.
+- Cons: new dock button and keyboard shortcut; one more surface to keep in sync.
+
+**Option C: Basic values in the drawer, a button opens the full dialog.**
+- Pros: short drawer, full detail on demand.
+- Cons: two components to build.
+
+Owner chose D on 2026-12-13: a drawer of its own. How it opens: Q-131-09. Normative outcome: spec FR-131-13, UI-131-01.
+
+### ~~Q-131-09~~ — How the Lightroom drawer opens
+
+**Context.** Q-131-08 D: the edit gets a drawer of its own, on the side of the details drawer, the two never open together (opening one closes the other). v8 cannot tell whether a photo has an edit before FR-131-10 answers: the photo resources carry no such flag. Keys in the photo view: `i` details, `e` edit, `v` sphere, `shift f` faces, `p x u 6–9` culling; `d` is free there but is the date scrubber in the album view; Lightroom's Develop module is `d`.
+
+**Option A (recommended): a dock button and `shift d`, only on photos with an edit.**
+- Idea: the photo carries `has_lightroom_edit` (one `EXISTS` on `photo_lightroom_edits` where `settings IS NOT NULL`, in the resource v8 opens the photo with); button and key work when `can_see_lightroom` (and, in a smart album, the photo owner check of Q-131-05) and the flag hold.
+- Spec impact: FR-131-13, UI-131-01; the photo resource gains a boolean.
+- Pros: no dead button; the user sees at a glance that a photo was edited in Lightroom.
+- Cons: one extra subquery per photo resource; touches a hot resource.
+
+**Option B: a dock button and `shift d` whenever the album right holds; the drawer says "No Lightroom edit for this photo" when empty.**
+- Spec impact: FR-131-13, UI-131-02.
+- Pros: no change to photo resources.
+- Cons: a button on every photo that is often useless.
+
+**Option C: a "Lightroom edit" link at the bottom of the details drawer opens it, plus `shift d`.**
+- Spec impact: FR-131-13; the link appears once the details drawer has fetched FR-131-10.
+- Pros: no dock button; no resource change.
+- Cons: two drawers deep; the edit is not discoverable without opening the details.
+
+Owner selected A + B on 2026-12-13: the dock button shows only on photos with an edit, and the drawer stays toggleable with `d` (not `shift d`: `d` is free in the photo view, the album's date scrubber key runs only while no photo is open), showing an empty state when the photo has no edit. Normative outcome: spec FR-131-13, FR-131-18, UI-131-01, UI-131-02, S-131-24.
+
+### ~~Q-131-10~~ — Which setting makes the backfill's rating optional
+
+**Context.** Q-131-07 B: the backfill also fills missing ratings and labels, "the rating optional via settings". Import already has `xmp_import_rating` (1–5 → owner rating, -1 → rejected, Q-131-04) and `xmp_import_colour_label`, both on by default. A backfill rating differs from an import rating: the owner may have removed a rating on purpose since the upload, and a backfilled -1 rejects the photo in every album it is in, possibly hiding it from visitors at once.
+
+**Option A (recommended): a dedicated `xmp_backfill_rating`, off by default, covering 1–5 and -1; labels follow `xmp_import_colour_label`.**
+- Spec impact: FR-131-06, FR-131-12; one more setting.
+- Pros: the risky part is opt-in; import and backfill can differ.
+- Cons: one more setting.
+
+**Option B: the backfill follows the import settings.**
+- Spec impact: FR-131-12.
+- Pros: no new setting; one rule.
+- Cons: with defaults, the first backfill run writes ratings and rejects on old photos.
+
+**Option C: dedicated backfill settings for rating and for label, both off by default.**
+- Spec impact: FR-131-06, FR-131-12; two more settings.
+- Pros: everything the backfill writes beyond the edit is opt-in.
+- Cons: two more settings; labels are harmless enough not to need it.
+
+Owner selected A on 2026-12-13, and asked that the maintenance card describe the switch. Normative outcome: spec FR-131-06, FR-131-12, FR-131-14, UI-131-03, UI-131-04.

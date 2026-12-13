@@ -58,6 +58,12 @@ return [
         'description' => '发现 %d 个缺失的调色板。',
         'button' => '创建缺失项',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP data',
+        'description' => '%d photos have not been checked for XMP data yet.',
+        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
+        'button' => 'Check photos',
+    ],
     'purge-trash' => [
         'title' => '待删除',
         'description' => '%d 张照片已隐藏，等待删除。<br/>等同于运行：php artisan lychee:purge-trash',

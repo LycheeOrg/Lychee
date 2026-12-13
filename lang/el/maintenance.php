@@ -58,6 +58,12 @@ return [
         'description' => 'Βρέθηκαν %d παλέτες που λείπουν.',
         'button' => 'Δημιουργία όσων λείπουν',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP data',
+        'description' => '%d photos have not been checked for XMP data yet.',
+        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
+        'button' => 'Check photos',
+    ],
     'purge-trash' => [
         'title' => 'Εκκρεμείς διαγραφές',
         'description' => '%d φωτογραφίες είναι κρυφές και περιμένουν διαγραφή.<br/>Ισοδυναμεί με: php artisan lychee:purge-trash',

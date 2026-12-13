@@ -8,7 +8,7 @@ import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useEventListener } from "@vueuse/core";
 import { computed } from "vue";
 
-export const COLOUR_LABELS: App.Enum.ColourLabel[] = ["red", "yellow", "green", "blue"];
+export const COLOUR_LABELS: App.Enum.ColourLabel[] = ["red", "yellow", "green", "blue", "purple"];
 
 /** Tailwind background of each colour label (dock, filters). */
 export const COLOUR_LABEL_BG: Record<App.Enum.ColourLabel, string> = {
@@ -16,6 +16,7 @@ export const COLOUR_LABEL_BG: Record<App.Enum.ColourLabel, string> = {
 	yellow: "bg-yellow-400",
 	green: "bg-green-500",
 	blue: "bg-blue-500",
+	purple: "bg-purple-500",
 };
 
 /** Tailwind text colour of each colour label: the dot before each colour in the right-click menu (UI-129-11). */
@@ -24,6 +25,7 @@ export const COLOUR_LABEL_TEXT: Record<App.Enum.ColourLabel, string> = {
 	yellow: "text-yellow-400",
 	green: "text-green-500",
 	blue: "text-blue-500",
+	purple: "text-purple-500",
 };
 
 /** Shadow colour of each colour label at 50 %, on `::after`: the photo view's soft inner frame (UI-129-09). */
@@ -32,6 +34,7 @@ export const COLOUR_LABEL_FRAME: Record<App.Enum.ColourLabel, string> = {
 	yellow: "after:shadow-yellow-400/50",
 	green: "after:shadow-green-500/50",
 	blue: "after:shadow-blue-500/50",
+	purple: "after:shadow-purple-500/50",
 };
 
 /** Tailwind shadow colour of each colour label: the glow around a labelled thumbnail (UI-129-04). */
@@ -40,6 +43,7 @@ export const COLOUR_LABEL_SHADOW: Record<App.Enum.ColourLabel, string> = {
 	yellow: "shadow-yellow-400/70",
 	green: "shadow-green-500/70",
 	blue: "shadow-blue-500/70",
+	purple: "shadow-purple-500/70",
 };
 
 /**

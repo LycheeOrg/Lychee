@@ -67,6 +67,16 @@ class Extractor
 	public ?int $pano_full_height = null;
 	public ?int $pano_crop_left = null;
 	public ?int $pano_crop_top = null;
+	/** XMP rating: 1 to 5 stars, 0 unrated, -1 rejected (Feature 131, FR-131-01). */
+	public ?int $xmp_rating = null;
+	/** XMP colour label, as written, e.g. "Red" (Feature 131, FR-131-01). */
+	public ?string $xmp_label = null;
+	/**
+	 * Raw Lightroom develop settings, `PHPExif\LightroomEdit::$rawSettings` (Feature 131, FR-131-01).
+	 *
+	 * @var array<string,mixed>|null
+	 */
+	public ?array $lightroom_settings = null;
 
 	/**
 	 * Extracts metadata from a file.
@@ -85,6 +95,12 @@ class Extractor
 		$metadata = new self();
 		$is_supported_video = $file_extension_service->isSupportedVideo($file->getMimeType(), $file->getOriginalExtension());
 
+		// Feature 131, FR-131-01 (Q-131-06 A): every reader also reads the
+		// XMP sidecar next to the file (`photo.jpg.xmp` or `photo.xmp`),
+		// which wins over the XMP embedded in it, and reports what it
+		// recovers from to the Laravel log.
+		$logger = Log::channel();
+
 		try {
 			// Priority of EXIF data readers is
 			//  1. FFMpeg (only for videos)
@@ -92,10 +108,10 @@ class Extractor
 			//  3. Imagick (not for videos, i.e. for supported photos and accepted raw files only)
 			//  4. Native PHP exif reader (last resort)
 			$reader = match (true) {
-				($config_manager->hasFFmpeg() && $is_supported_video) => Reader::factory(ReaderType::FFPROBE, $config_manager->getValueAsString('ffprobe_path')),
-				($config_manager->hasExiftool()) => Reader::factory(ReaderType::EXIFTOOL, $config_manager->getValueAsString('exiftool_path')),
-				($config_manager->hasImagick() && !$is_supported_video) => Reader::factory(ReaderType::IMAGICK),
-				default => Reader::factory(ReaderType::NATIVE),
+				($config_manager->hasFFmpeg() && $is_supported_video) => Reader::factory(ReaderType::FFPROBE, $config_manager->getValueAsString('ffprobe_path'), xmpSidecar: true, logger: $logger),
+				($config_manager->hasExiftool()) => Reader::factory(ReaderType::EXIFTOOL, $config_manager->getValueAsString('exiftool_path'), xmpSidecar: true, logger: $logger),
+				($config_manager->hasImagick() && !$is_supported_video) => Reader::factory(ReaderType::IMAGICK, xmpSidecar: true, logger: $logger),
+				default => Reader::factory(ReaderType::NATIVE, xmpSidecar: true, logger: $logger),
 			};
 
 			// this can throw an exception in the case of Exiftool adapter!
@@ -118,7 +134,7 @@ class Extractor
 			try {
 				Log::notice(__METHOD__ . ':' . __LINE__ . ' Falling back to native adapter.');
 				// Use Php native tools
-				$reader = Reader::factory(ReaderType::NATIVE);
+				$reader = Reader::factory(ReaderType::NATIVE, xmpSidecar: true, logger: $logger);
 				$exif = $reader->read($file->getRealPath());
 			} catch (PhpExifReaderException $e) {
 				// thrown by $reader->read if EXIF could not be extracted,
@@ -174,6 +190,11 @@ class Extractor
 		$metadata->img_direction = $exif->imgDirection;
 		$metadata->live_photo_content_id = $exif->contentIdentifier;
 		$metadata->micro_video_offset = (int) ($exif->microVideoOffset ?? 0);
+
+		// Feature 131, FR-131-01: the sidecar merge above keeps `$exif->xmp`.
+		$metadata->xmp_rating = $exif->xmp?->rating;
+		$metadata->xmp_label = $exif->xmp?->label;
+		$metadata->lightroom_settings = $exif->xmp?->lightroomEdit?->rawSettings;
 
 		$panorama = PanoramaDetector::detect($exif, $metadata->width);
 		$metadata->is_360 = $panorama->is_360;

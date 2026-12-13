@@ -1,0 +1,316 @@
+# Feature 131 – XMP Import and Lightroom Edits
+
+| Field | Value |
+|-------|-------|
+| Status | Implemented |
+| Last updated | 2026-12-13 |
+| Owners | ildyria |
+| Linked plan | [plan.md](plan.md) |
+| Linked tasks | [tasks.md](tasks.md) |
+| Roadmap entry | #131 |
+
+> Guardrail: This specification is the single normative source of truth for the feature. Track high- and medium-impact questions in the feature's [open-questions.md](open-questions.md), encode resolved answers directly in the Requirements/NFR/Behaviour/UI/Telemetry sections below (no per-feature `## Clarifications` sections), and use ADRs under `docs/specs/6-decisions/` for architecturally significant clarifications (referencing their IDs from the relevant spec sections).
+
+## Overview
+
+php-exif 2.0 (commit 3f018176f) reads the XMP packet of every file, whatever the reader: the star rating (`xmp:Rating`), the colour label (`xmp:Label`) and the Lightroom / Camera Raw develop settings (`crs:*`, `PHPExif\LightroomEdit`). Lychee drops all three today. This feature keeps them. The develop edit is always stored, on every edition, in a new table; on Supporter Edition (SE) it is shown in a v8 drawer and exported as a Lightroom preset, for the users two settings name. The rating becomes the owner's star rating or a Feature 129 reject, and the label the photo's Feature 129 colour label (purple added), each behind its own setting, on every edition. A maintenance endpoint fills the same data for photos imported before. Layers: metadata extraction (XMP sidecars included), the photo create pipeline, a migration and settings, `AlbumPolicy` and the album rights resource, two API v3 read endpoints, one v2 maintenance endpoint, the v8 photo view, album view and maintenance page. v7 is unchanged.
+
+All clarifications (Q-131-01 … 10) are resolved; their history is in [open-questions.md](open-questions.md).
+
+## Goals
+
+- G1: every imported photo keeps its Lightroom develop edit, whatever the edition and settings ("we always keep the XMP data", Q-131-02).
+- G2: on SE, the users the visibility setting names see the edit in a v8 drawer; the users the export setting names download it as a Lightroom preset.
+- G3: on every edition, the XMP rating becomes the owner's star rating (or a reject) and the XMP label the photo's colour label, each behind its own setting.
+- G4: an admin fills the same data for photos imported before this feature from the v8 Maintenance page.
+- G5: the album rights tell v8 whether the user may see the edit and export the preset.
+
+## Non-Goals
+
+- N1: writing ratings, labels or develop settings back to files (`EmbedMetadataJob` stays as it is).
+- N2: applying the develop settings to the image (no rendering of the edit).
+- N3: other XMP data (hierarchical keywords, Lightroom collections, history); the EXIF fields php-exif fills from XMP already reach `HydrateMetadata`.
+- N4: v7 UI, API v2 photo resources, MCP tools.
+- N5: an artisan command for the backfill (the maintenance endpoint only).
+- N6: importing a preset or an edit from a user upload of a `.xmp` file; reading sidecars in the backfill (Lychee does not keep them).
+- N7: colours beyond purple, custom label sets ("To Do", "Approved").
+
+## Design decisions (lightweight, noted here per AGENTS.md)
+
+- D1: the table stores the raw `crs` settings as php-exif returns them (`LightroomEdit::$rawSettings`), JSON; the display structure and the preset are built at read time with `new LightroomEdit($raw)`. Lossless, and a later php-exif release improves the display without a backfill.
+- D2: a photo checked by the import or the backfill always gets a row; `settings` is `NULL` when its file has no develop edit. "Not yet checked" is "no row", so the backfill count shrinks to zero.
+- D3: the preset is named after the photo title (`Untitled` when empty), group `Lychee`; the file is `<title>.xmp`, the title reduced to letters, digits, space, `-` and `_`.
+- D4: export level `none` stops everyone, admins included, as `culling_enabled` off does (FR-129-21).
+- D5: the star rating (1–5) is not imported while `rating_enabled` is off; a reject (-1) does not depend on it.
+- D6: import and backfill only fill: an existing owner rating, colour label or non-unflagged cull status is never overwritten. A duplicate upload that resyncs metadata (`shall_resync_metadata`) replaces the stored edit (the file is the source of truth) and fills the rest the same way.
+- D7: the settings live in a new category `Mod Lightroom` ("Lightroom & XMP").
+- D8: `lightroom_enabled` governs display and export only (rights, endpoints, drawer), not storage (G1).
+- D9: the Lightroom drawer opens on the side of the details drawer; the two never show together (opening one closes the other). Its key is `d`, free in the photo view: the album's date scrubber key only acts while no photo is open (`Album.vue`, as `i`).
+
+## Functional Requirements
+
+| ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
+|----|-------------|--------------|-----------------|--------------|--------------------|--------|
+| FR-131-01 | `Extractor` exposes the XMP rating, label and raw develop settings, sidecars included. | Every reader `Extractor::createFromFile()` builds, the native fallback included, is created with `xmpSidecar: true`: php-exif reads `photo.jpg.xmp` or `photo.xmp` next to the file, the sidecar winning over the embedded XMP, and fills the EXIF fields the adapter left empty. `Extractor::$xmp_rating` (`?int`, -1 … 5), `$xmp_label` (`?string`, as written) and `$lightroom_settings` (`?array`, `LightroomEdit::$rawSettings`) come from `$exif->xmp`. The existing exiftool merge of `<file>.xmp` for `prefer_available_xmp_metadata` is unchanged. | Values outside -1 … 5 are dropped (php-exif already clamps). | php-exif recovers from an unreadable XMP or sidecar: the three fields are `null`, the import goes on. | php-exif warnings reach the Laravel log through the reader's PSR-3 logger. | Owner 2026-12-13; Q-131-06 A. |
+| FR-131-02 | Develop settings are stored at import, always. | On every edition and whatever the settings (D8), a pipe after `Shared\SaveStatistics` (standalone path; after `Shared\SetParent` on the live-partner path) upserts `photo_lightroom_edits (photo_id, settings)`, `settings` `NULL` when the file has none (D2). The duplicate resync path replaces the row (D6). | Raw settings whose JSON exceeds 1 MiB are not stored (`settings` `NULL`). | Any exception in the pipe is caught and logged; the photo is kept (NFR-131-01). | TE-131-01. | Owner 2026-12-13; Q-131-01 B; Q-131-02 A. |
+| FR-131-03 | XMP rating becomes the owner's star rating, or a reject. | When `xmp_import_rating` is on: **1 … 5** — when `rating_enabled` is on (D5) and the photo owner (`photos.owner_id`, which `SetOwnership` sets to the album owner for an upload into an album) has no rating of the photo, the owner gets that rating, with `statistics.rating_sum`/`rating_count` and `photos.rating_avg` updated, `RecomputePhotoBucketsJob` and `PhotoRatingChanged` dispatched as `Rating::do` does, but no `EmbedMetadataJob` (the value came from the file). **-1** — when the upload target is a regular album, its `photo_album` row gets `cull_status = -1` (rejected) if it is unflagged (D6), then `PhotoCullingChanged` and `RecomputeAlbumStatsJob` are dispatched as `SetCullStatus` does for a reject; written whatever the edition and `culling_enabled`, which only govern display and hiding (FR-129-15, FR-129-21, ADR-131-01). **0** — nothing. | Unsorted, root and smart-album targets get no reject. | As FR-131-02. | TE-131-01. | Owner 2026-12-13; Q-131-02 A; Q-131-04 B. |
+| FR-131-04 | XMP colour label becomes the photo's colour label. | When `xmp_import_colour_label` is on and the upload target is a regular album (the only case with a `photo_album` row), `ColourLabel::fromXmpLabel()` maps the label (trimmed, case-insensitive, English and localised names of Lightroom's default set, Appendix A) onto `red`, `yellow`, `green`, `blue` or `purple`, written on that row when it has no label (D6), then `PhotoCullingChanged` is dispatched. Written whatever the edition and `culling_enabled` (ADR-131-01). | A label with no match is ignored. Unsorted, root and smart-album targets get no label. | As FR-131-02. | TE-131-01. | Owner 2026-12-13; Q-131-02 A; Q-131-03 C + B. |
+| FR-131-05 | Edition. | Storage of the edit (FR-131-02), rating and label import (FR-131-03, FR-131-04) and the backfill (FR-131-12) run on every edition. Seeing the edit (FR-131-07, FR-131-10, FR-131-13) and exporting it (FR-131-08, FR-131-11) need SE. | — | — | — | Owner 2026-12-13; Q-131-01 B. |
+| FR-131-06 | Settings. | Category `Mod Lightroom` (D7). SE (level 1, added to `ConfigIntegrity::SE_FIELDS`): `lightroom_enabled` (`0\|1`, default `1`, D8); `lightroom_visibility` (`guest\|authenticated\|owner\|admin`, default `owner`); `lightroom_preset_export` (`none\|guest\|authenticated\|owner\|admin`, default `owner`); the last two carry `required_keys = lightroom_enabled`. Every edition (level 0): `xmp_import_rating` (`0\|1`, default `1`); `xmp_import_colour_label` (`0\|1`, default `1`); `xmp_backfill_rating` (`0\|1`, default `0`: whether the backfill applies the XMP rating, 1 … 5 and -1). Visibility is not a settings precondition of export: both are set independently, and FR-131-08 combines them at run time. | `type_range` validated by `Configs::sanity()`. | — | — | Owner 2026-12-13; Q-131-01 B; Q-131-10 A. |
+| FR-131-07 | Who may see the edit in album X (`AlbumPolicy::CAN_SEE_LIGHTROOM`). | SE, `lightroom_enabled` on, the user may access X (`CAN_ACCESS`), and the level of `lightroom_visibility` (enum `App\Enum\LightroomAccess`) passes: `guest` anyone; `authenticated` logged-in users; `owner` the owner of X (person and tag albums included); `admin` admins. Admins always pass while SE and `lightroom_enabled` hold. In an album without an owner (smart albums, Unsorted), `owner` means the photo owner: the album ability passes for any logged-in user, and the per-photo check is made by v8 (`photo.owner_id`, sent for smart albums only, as `canEditCurrentPhoto`) and by FR-131-10/11. | An unknown stored value reads as `owner`. | — | — | Owner 2026-12-13; Q-131-05 A. |
+| FR-131-08 | Who may export the preset in album X (`AlbumPolicy::CAN_EXPORT_LIGHTROOM_PRESET`). | FR-131-07 holds **and** the level of `lightroom_preset_export` passes (same ladder, same owner rule; `none` nobody, admins included, D4). | An unknown stored value reads as `owner`. | — | — | Owner 2026-12-13; Q-131-05 A. |
+| FR-131-09 | Album rights carry both abilities. | `App\Http\Resources\Rights\AlbumRightsResource` gains `can_see_lightroom` (FR-131-07) and `can_export_lightroom_preset` (FR-131-08), for every album kind; v8 builds rights by hand in `adaptAlbumChildTile.ts` and `adaptCategoryTile.ts`, which gain both as `false`. | — | — | — | Owner 2026-12-13. |
+| FR-131-10 | `GET /api/v3/Albums/{album_id}/{photo_id}/lightroom` returns the edit for display. | 200 `LightroomEditResponse { edit: LightroomEditResource \| null, can_export_preset: bool }`; `edit` is built from the stored raw settings (D1); `null` when the photo has no stored edit or was never checked. | `album_id` per `AlbumIDRule` (smart albums allowed), `photo_id` per `RandomIDRule`; the photo must be listed in the album: a `photo_album` row for a regular album, the album's own photo query otherwise (smart, tag, person albums), checked for admins too (`AbstractLightroomRequest`; the asset request's rule is not reused: its cover and thumb exceptions serve images, and it is a tuned hot path, Feature 102); in an album without an owner at level `owner`, the user must own the photo (FR-131-07); v8 only (`features.v8`). | 402 when the instance is not SE (`support:se`); 401/403 when FR-131-07 fails; 404 for an unknown album or photo. | — | Owner 2026-12-13. |
+| FR-131-11 | `GET /api/v3/Albums/{album_id}/{photo_id}/preset` downloads the preset. | 200, `Content-Type: application/rdf+xml`, `Content-Disposition: attachment` per D3, body `LightroomEdit::toPreset(name, 'Lychee')`. | As FR-131-10, with FR-131-08 instead of FR-131-07. The route drops the JSON content-type and accept middleware (as `/Zip`). | 402 as FR-131-10; 401/403 when FR-131-08 fails; 404 when the photo has no stored edit. | — | Owner 2026-12-13. |
+| FR-131-12 | Maintenance backfill. | On every edition (FR-131-05): `GET /api/v2/Maintenance::lightroomEdits` returns the number of photos without a `photo_lightroom_edits` row; `POST` dispatches `ExtractXmpDataJob` for up to `maintenance_processing_limit` of them. The job reads the RAW size variant when there is one, else the ORIGINAL (a temporary local copy for non-local disks, as `lychee:extract_motion_photos`), embedded XMP only (N6), and: writes the row as FR-131-02; when `xmp_import_colour_label` is on, writes the mapped label (FR-131-04) on every `photo_album` row of the photo that has none; when `xmp_backfill_rating` is on (off by default), rating 1 … 5 (owner rating, as FR-131-03, `rating_enabled` on) and -1 (reject on every unflagged `photo_album` row of the photo, then `RecomputeAlbumStatsJob` for those albums). After storing an edit it dispatches `PhotoSaved` for the photo, which flushes the cached photo tiers (FR-131-18). | Admin only (`MaintenanceRequest`). | A file that cannot be read gets a `NULL` row and a warning, so the count still shrinks; the job never throws. | TE-131-01 per failed photo. | Owner 2026-12-13; Q-131-07 B; Q-131-10 A. |
+| FR-131-13 | v8 Lightroom drawer. | A drawer of its own (`LightroomEditDrawer.vue`, D9) shows the edit (UI-131-01): fetched by FR-131-10 when it opens and on photo change while open (cached per photo); groups the edit has, zero values omitted; an "Export preset" button when `can_export_preset`, which downloads FR-131-11. A dock button opens it when the photo has an edit (`has_lightroom_edit`, FR-131-18). The `d` key toggles it in the photo view whenever the user may see the edit; the drawer then shows the empty state of UI-131-02 when `edit` is `null`. Neither works without `can_see_lightroom` (and, in a smart album, the photo owner check of FR-131-07). The keybindings help lists `d` in its photo section on SE instances. | — | Error line in the drawer on a failed request (no toast, UI-131-02). | — | Owner 2026-12-13; Q-131-08 D; Q-131-09 A + B. |
+| FR-131-14 | v8 Maintenance page gets a card. | `MaintenanceLightroomEdits.vue` shows when `check` > 0, on every edition, with the count, a description saying that colour labels are applied when `xmp_import_colour_label` is on and ratings and rejects only when `xmp_backfill_rating` is on (off by default), and a button that runs `do` (UI-131-03). | — | Toast on error. | — | Owner 2026-12-13; Q-131-10 A. |
+| FR-131-15 | Stored data survives a change of edition or setting. | Losing SE or turning `lightroom_enabled` off keeps every row and keeps storing new ones (G1); the rights are false and the endpoints answer 402/403 until it is back. Ratings, labels and rejects written at import are ordinary values. | — | — | — | G1. |
+| FR-131-16 | Deleting a photo deletes its edit. | `photo_lightroom_edits.photo_id` references `photos.id` with `ON DELETE CASCADE` (as `photo_ratings`). | — | — | — | — |
+| FR-131-17 | `purple` joins the Feature 129 colour labels. | `App\Enum\ColourLabel::PURPLE = 'purple'` (fits `photo_album.colour_label` varchar(8), no migration). Every Feature 129 surface lists it after blue: the TS type, the photo view colour buttons, the context-menu "Colour label" submenu (filled purple dot), the album filter toggles (six: five colours and no label), the thumbnail shadow and the photo frame, the `label:purple` search token, `SetPhotosColourLabelRequest` (through the enum). No key, as in Lightroom (`6`–`9` stay red to blue); the keybindings help is unchanged. Set by hand under Feature 129's rules (Pro, `culling_enabled`, cull right). | — | — | — | Owner 2026-12-13; Q-131-03 B; ADR-131-01; amends FR-129-03. |
+| FR-131-18 | v8 knows which photos have an edit. | The v3 details tier (`PhotoDetailResource`) gains `has_lightroom_edits` (optional `bool[]`, aligned with `ids`), sent only while the instance is SE and `lightroom_enabled` is on: one query per page (`photo_lightroom_edits` ids among the page's photos with `settings IS NOT NULL`), the main photo query untouched; search details share it. `mergePhotoDetail()` copies it into `PhotoResource.has_lightroom_edit` (PHP `PhotoResource` gains `bool $has_lightroom_edit = false`, never computed by v2). The tier is in the managed cache: storing an edit after the photo was listed (backfill) dispatches `PhotoSaved` (FR-131-12), and changing `lightroom_enabled` flushes the photo listing caches, as `rejected_photos_visibility` does. | — | — | — | Owner 2026-12-13; Q-131-09 A. |
+
+## Non-Functional Requirements
+
+| ID | Requirement | Driver | Measurement | Dependencies | Source |
+|----|-------------|--------|-------------|--------------|--------|
+| NFR-131-01 | XMP handling never fails an import. | `Create::executePipeOnDTO` deletes the photo on any `LycheeException`; `Rating::do` wraps errors in one. | The new pipe catches `\Throwable`; a test with a failing writer keeps the photo. | `app/Actions/Photo/Create.php` | AGENTS.md |
+| NFR-131-02 | No extra query on album listings or v3 photo tiers. | Listings are hot paths (Features 102, 103, 124). | The edit is fetched only by FR-131-10; the rights add two policy checks on the album head only; the details tier gains one primary-key query per page, only while SE and `lightroom_enabled` hold (FR-131-18); ratios and buckets tiers are unchanged. | `AlbumRightsResource` | Feature 103 |
+| NFR-131-03 | Raw settings stored losslessly (D1). | Display improves with php-exif without a backfill. | Round trip test: stored JSON → `new LightroomEdit()` equals the edit read from the file. | php-exif ^2.0 | D1 |
+| NFR-131-04 | Translations in every locale. | `LangTest`, `ConfigTranslationKeysTest`. | Both green; English text copied to the other locales; `purple` named in every locale. | `lang/*/all_settings.php`, `lang/*/gallery.php`, `lang/*/maintenance.php`, `lang/*/dialogs.php` | translating-lychee.md |
+| NFR-131-05 | Preset generation is the library's. | No hand-written XML. | `toPreset()` only; the endpoint never echoes request input into the file. | php-exif `XmpWriter` | — |
+
+## UI / Interaction Mock-ups
+
+### UI-131-01 – Lightroom drawer in the v8 photo view
+
+```
+Dock (photo view):   [★] [✎] [ⓘ] [◐ Lightroom] [⋯]      ← ◐ only when has_lightroom_edit and can_see_lightroom
+Key:                 d  toggles the drawer whenever can_see_lightroom (empty state when no edit)
+```
+
+```
++----------------------------------------------+------------------------------------+
+|                                              | Lightroom edit       [⇩ Preset] ✕  |  ← Preset only when
+|                                              |  Process 15.4 · Adobe Color        |    can_export_preset
+|                                              |  ▾ Basic                           |
+|                                              |    White balance  As Shot 5200 K +8|
+|                 photo                        |    Exposure       +0.47            |
+|                                              |    Contrast       +51              |
+|                                              |    Highlights -38   Shadows  +22   |
+|                                              |    Whites     +12   Blacks   -9    |
+|                                              |    Texture    +10   Clarity  +15   |
+|                                              |    Dehaze     +4    Vibrance +12   |
+|                                              |  ▸ Tone curve   (SVG, 4 channels)  |
+|                                              |  ▸ HSL / Colour 8 colours × H S L  |
+|                                              |  ▸ Colour grading                  |
+|                                              |  ▸ Detail       sharpening, noise  |
+|                                              |  ▸ Optics · Geometry · Effects     |
+|                                              |  ▸ Calibration · Crop              |
+|                                              |  ▸ Masks (3)  "Darken Background"  |
++----------------------------------------------+------------------------------------+
+  Same side as the details drawer (D9); opening one closes the other.
+  Only groups the edit has are listed; zero values are omitted.
+  Groups open on click; "Basic" open by default.
+```
+
+### UI-131-02 – Loading and error states
+
+```
+| Lightroom edit                          ✕  |
+|  ⟳ Loading…                                |   ← while FR-131-10 runs
+| Lightroom edit                          ✕  |
+|  ⚠ The Lightroom edit could not be loaded. |   ← request failed (no toast)
+| Lightroom edit                          ✕  |
+|  No Lightroom edit for this photo.         |   ← opened with `d`, `edit` is null
+```
+
+### UI-131-03 – Maintenance card (every edition)
+
+```
++--------------------------------------------------------------+
+| XMP data                                                     |
+| 1 254 photos have not been checked for XMP data.             |
+| Their Lightroom edit is stored; colour labels are applied    |
+| when "Import XMP colour label" is on; ratings and rejects    |
+| only when "Backfill XMP rating" is on (off by default).      |
+| Each run checks up to `maintenance_processing_limit` photos. |
+|                                            [ Check photos ]  |
++--------------------------------------------------------------+
+```
+
+### UI-131-04 – Settings (admin, category "Lightroom & XMP")
+
+```
+| Show Lightroom edits                  [■ on ]        SE     |
+| Who sees Lightroom edits              [ owner     ▾ ] SE    |   guest / authenticated / owner / admin
+| Who exports Lightroom presets         [ owner     ▾ ] SE    |   none / guest / authenticated / owner / admin
+| Import XMP rating                     [■ on ]               |   1–5 → owner's stars, -1 → rejected
+| Import XMP colour label               [■ on ]               |
+| Backfill XMP rating                   [□ off]               |   maintenance backfill: 1–5 and -1
+```
+
+### UI-131-05 – Purple in the Feature 129 controls
+
+```
+Photo view, bottom zone:   ★★★★☆   ( ● ● ● ● ● )        red yellow green blue purple
+Context menu:              Colour label ▸ ● Red  ● Yellow  ● Green  ● Blue  ● Purple
+                                          Clear colour label
+Album filters:             [● ][● ][● ][● ][● ][○ no label]
+```
+
+## Branch & Scenario Matrix
+
+| Scenario ID | Description / Expected outcome |
+|-------------|--------------------------------|
+| S-131-01 | Upload of a file with a develop edit stores a row with its raw settings, on SE and on a free instance, `lightroom_enabled` on or off. |
+| S-131-02 | Upload of a file without an edit stores a row with `settings` `NULL`. |
+| S-131-03 | Server import of a raw file with a `photo.xmp` sidecar stores the sidecar's edit, rating and label (sidecar wins over embedded). |
+| S-131-04 | XMP rating 1 … 5: the photo owner gets that rating; `rating_avg` and statistics follow; no embed job. |
+| S-131-05 | XMP rating -1 into a regular album: the row is rejected, album stats recomputed; into Unsorted: nothing. Rating 0: nothing. |
+| S-131-06 | `xmp_import_rating` off: no rating, no reject; `rating_enabled` off: no rating, reject still written. |
+| S-131-07 | Upload into a regular album with label `Red` (or `rot`, `Rouge`): the row gets `red`, on a free instance with `culling_enabled` off too. |
+| S-131-08 | Upload into Unsorted with a label: nothing written, import succeeds. |
+| S-131-09 | Label `Purple` → `purple`; custom text ("To Do") ignored. |
+| S-131-10 | Duplicate resync: the edit row is replaced; an existing rating, label or cull status is kept. |
+| S-131-11 | A failure while writing XMP data keeps the photo and logs a warning. |
+| S-131-12 | `lightroom` endpoint, each visibility level × guest / logged-in / album owner / admin. |
+| S-131-13 | `lightroom` endpoint at level `owner` in a smart album and in Unsorted: photo owner 200, other logged-in user 403. |
+| S-131-14 | `lightroom` endpoint, photo not in the album → 403; not SE → 402; `lightroom_enabled` off → 403. |
+| S-131-15 | `lightroom` endpoint, photo never checked or without edit → 200 `edit: null`. |
+| S-131-16 | `preset` endpoint, each export level; `none` refuses admins; visibility failing refuses export. |
+| S-131-17 | `preset` endpoint returns an `.xmp` attachment that php-exif parses back as a preset with the edit's settings. |
+| S-131-18 | Album rights carry `can_see_lightroom` / `can_export_lightroom_preset` matching S-131-12 / 16, optimistic at `owner` in smart albums. |
+| S-131-19 | Maintenance `check` counts unchecked photos on every edition; `do` processes up to the limit. |
+| S-131-20 | Backfill writes the label on every unlabelled row of the photo; rating and reject only with `xmp_backfill_rating` on (off: none written). |
+| S-131-21 | Losing SE keeps the rows and keeps storing new ones; regaining it serves them again. |
+| S-131-22 | Deleting a photo removes its row (cascade). |
+| S-131-23 | `purple` set by hand (Pro, `culling_enabled`), filtered, searched with `label:purple`, shown on thumbnails. |
+| S-131-24 | Dock button shown only for a photo with an edit; `d` opens the drawer on any photo while the right holds, with the empty state when there is no edit; neither without the right. |
+| S-131-25 | Details tier sends `has_lightroom_edits` only on SE with `lightroom_enabled` on; a backfilled edit shows after `PhotoSaved` flushes the cached tier. |
+
+## Test Strategy
+
+- **Unit:** `LightroomAccess` ladder; `ColourLabel::fromXmpLabel()` (Appendix A, case, trimming, unknown words); settings JSON round trip (NFR-131-03); `Extractor` exposes the three XMP fields and reads a sidecar.
+- **ImageProcessing (upload pipeline):** S-131-01 … 11 with `fin de journée.jpg` (edit, crop), `undefined-exif-tag.jpg` (rating 5, no edit) and the new fixtures FX-131-01 … 03. Existing upload tests that use `night.jpg`, `jxl.jxl` or `undefined-exif-tag.jpg` now create owner ratings while `xmp_import_rating` is on: re-check their rating assertions.
+- **Feature_v3:** endpoints S-131-12 … 18 and the details-tier flag S-131-25, with `requireSe()`/`resetSe()` and `assertSupporterRequired()`.
+- **Feature_v2:** maintenance S-131-19, 20; album head rights S-131-18; colour label endpoint and search with `purple` S-131-23.
+- **Unit (governance):** `ConfigIntegrityTest`, `ConfigTranslationKeysTest`, `LangTest`.
+- **Frontend (v8):** Vitest for the drawer's grouping and zero-value omission, the dock button and `d` rules (S-131-24), `mergePhotoDetail()` copying the flag, and purple in the culling composable; `vp check`, `vp run typecheck`.
+- **Docs/Contracts:** `php artisan typescript:transform` for the new resources, rights fields and the enum case.
+
+## Interface & Contract Catalogue
+
+### Domain Objects
+
+| ID | Description | Modules |
+|----|-------------|---------|
+| DO-131-01 | Table `photo_lightroom_edits`: `photo_id` char(24) primary key, FK `photos.id` cascade; `settings` JSON nullable (raw `crs` settings, D1/D2); `created_at`, `updated_at`. Model `App\Models\PhotoLightroomEdit`, relation `Photo::lightroom_edit()` (HasOne). | migration, models |
+| DO-131-02 | Enum `App\Enum\LightroomAccess`: `GUEST='guest'`, `AUTHENTICATED='authenticated'`, `OWNER='owner'`, `ADMIN='admin'`, `NONE='none'`. | enums, policies |
+| DO-131-03 | `Extractor::$xmp_rating`, `$xmp_label`, `$lightroom_settings`. | metadata |
+| DO-131-04 | `LightroomEditResource` (Spatie Data, `#[TypeScript()]`): the Basic-panel values of `PHPExif\LightroomEdit` typed (`process_version`, `exposure`, `contrast`, …, `has_local_adjustments`); every value-object group (`look`, `tone_curves`, `parametric_curve`, `hsl`, `gray_mixer`, `color_grading`, `sharpening`, `noise_reduction`, `vignette`, `grain`, `lens_corrections`, `transform`, `calibration`, `crop`, `local_adjustments`) the php-exif object turned into an array with snake_case keys, recursively, `null` when absent. Neither `settings` nor `rawSettings` is exposed. `LightroomEditResponse { edit, can_export_preset }`. | resources |
+| DO-131-05 | `AlbumRightsResource::$can_see_lightroom`, `$can_export_lightroom_preset`. | resources, v8 |
+| DO-131-06 | `App\Enum\ColourLabel::PURPLE`; `ColourLabel::fromXmpLabel(string): ?self` (Appendix A). | enums, Feature 129 |
+| DO-131-07 | `PhotoDetailResource::$has_lightroom_edits` (optional `bool[]`); `PhotoResource::$has_lightroom_edit` (`bool`, default `false`). | resources, v8 |
+
+### API Routes / Services
+
+| ID | Transport | Description | Notes |
+|----|-----------|-------------|-------|
+| API-131-01 | REST GET `/api/v3/Albums/{album_id}/{photo_id}/lightroom` | Edit for display (FR-131-10). | `support:se`; `GetLightroomEditRequest`; `LightroomEditResponse`. |
+| API-131-02 | REST GET `/api/v3/Albums/{album_id}/{photo_id}/preset` | Preset download (FR-131-11). | `support:se`; JSON middleware dropped; `GetLightroomPresetRequest`. |
+| API-131-03 | REST GET/POST `/api/v2/Maintenance::lightroomEdits` | Backfill count and run (FR-131-12). | `MaintenanceRequest`; `ExtractXmpDataJob`. |
+
+### CLI Commands / Flags
+
+None (N5).
+
+### Telemetry Events
+
+| ID | Event name | Fields / Redaction rules |
+|----|-----------|---------------------------|
+| TE-131-01 | `Log::warning` "XMP data could not be imported" | photo id, step (edit, rating, reject, label), exception class and message; no file path of the original. |
+
+### Fixtures & Sample Data
+
+| ID | Path | Purpose |
+|----|------|---------|
+| FX-131-01 | `tests/Samples/xmp-label.jpg` | Small JPEG with `xmp:Rating=4`, `xmp:Label=Red` and a develop edit, made from an existing sample with exiftool (personal data checked). |
+| FX-131-02 | `tests/Samples/xmp-rejected.jpg` | Small JPEG with `xmp:Rating=-1` and `xmp:Label=Purple`. |
+| FX-131-03 | `tests/Samples/xmp-sidecar/` | A small image and its `.xmp` sidecar carrying a different edit, rating and label, for server import. |
+
+### UI States
+
+| ID | State | Trigger / Expected outcome |
+|----|-------|---------------------------|
+| UI-131-01 | Lightroom drawer | Dock button (photo with an edit) or `d`; edit loaded. |
+| UI-131-02 | Loading / error | Request pending / failed. |
+| UI-131-03 | Maintenance card | `check` > 0. |
+| UI-131-04 | Settings rows | Admin settings, category `Mod Lightroom`. |
+| UI-131-05 | Purple in culling controls | Feature 129 surfaces. |
+
+## Telemetry & Observability
+
+Warnings only (TE-131-01); no new events, metrics or traces.
+
+## Documentation Deliverables
+
+- Roadmap row; knowledge map entry (import pipe, table, rights, endpoints, drawer).
+- ADR-131-01 (XMP label and reject written at import outside the Feature 129 write gate; purple).
+- Feature 129 spec: FR-129-03, N1, N2 amended to point at FR-131-04, FR-131-17 and ADR-131-01.
+- `lang/en` strings plus copies in every locale.
+
+## Spec DSL
+
+```
+domain_objects:
+  - id: DO-131-01
+    name: photo_lightroom_edits
+    fields:
+      - { name: photo_id, type: char(24), constraints: "primary, fk photos.id on delete cascade" }
+      - { name: settings, type: json, constraints: "nullable; null = checked, no edit" }
+  - id: DO-131-02
+    name: LightroomAccess
+    values: [guest, authenticated, owner, admin, none]
+  - id: DO-131-06
+    name: ColourLabel
+    values: [red, yellow, green, blue, purple]
+settings:
+  - { key: lightroom_enabled, type_range: "0|1", default: "1", level: 1 }
+  - { key: lightroom_visibility, type_range: "guest|authenticated|owner|admin", default: owner, level: 1 }
+  - { key: lightroom_preset_export, type_range: "none|guest|authenticated|owner|admin", default: owner, level: 1 }
+  - { key: xmp_import_rating, type_range: "0|1", default: "1", level: 0 }
+  - { key: xmp_import_colour_label, type_range: "0|1", default: "1", level: 0 }
+  - { key: xmp_backfill_rating, type_range: "0|1", default: "0", level: 0 }
+routes:
+  - { id: API-131-01, method: GET, path: "/api/v3/Albums/{album_id}/{photo_id}/lightroom", middleware: "support:se" }
+  - { id: API-131-02, method: GET, path: "/api/v3/Albums/{album_id}/{photo_id}/preset", middleware: "support:se" }
+  - { id: API-131-03, method: "GET|POST", path: "/api/v2/Maintenance::lightroomEdits" }
+fixtures:
+  - { id: FX-131-01, path: tests/Samples/xmp-label.jpg }
+  - { id: FX-131-02, path: tests/Samples/xmp-rejected.jpg }
+  - { id: FX-131-03, path: tests/Samples/xmp-sidecar/ }
+ui_states:
+  - { id: UI-131-01, description: Lightroom drawer }
+  - { id: UI-131-03, description: Maintenance card }
+  - { id: UI-131-05, description: Purple in culling controls }
+```
+
+## Appendix A – Label names matched by `ColourLabel::fromXmpLabel()`
+
+Lightroom writes the *name* of the label from the active label set, in the language of its interface. The match trims the text and compares it case-insensitively (`mb_strtolower`) with this table; anything else is ignored. Unknown words cost nothing, so the table is generous. The CJK rows follow Lightroom's usual wording and are to be confirmed with real exports.
+
+| Colour | Names |
+|--------|-------|
+| red | red, rot, rouge, rojo, rosso, rood, vermelho, röd, rød, punainen, czerwony, červená, красный, kırmızı |
+| yellow | yellow, gelb, jaune, amarillo, giallo, geel, amarelo, gul, keltainen, żółty, žlutá, жёлтый, желтый, sarı |
+| green | green, grün, vert, verde, groen, grön, grøn, grønn, vihreä, zielony, zelená, зелёный, зеленый, yeşil |
+| blue | blue, blau, bleu, azul, blu, blauw, blå, sininen, niebieski, modrá, синий, mavi |
+| purple | purple, lila, violett, violet, pourpre, morado, púrpura, viola, paars, roxo, purpur, lilla, violetti, fioletowy, fialová, фиолетовый, пурпурный, mor |
+| CJK (to confirm) | ja レッド / イエロー / グリーン / ブルー / パープル; zh-Hans 红色 / 黄色 / 绿色 / 蓝色 / 紫色; zh-Hant 紅色 / 黃色 / 綠色 / 藍色 / 紫色; ko 빨강 / 노랑 / 초록 / 파랑 / 보라 |
+
+## Appendix B – References
+
+- php-exif 2.0 API: `Exif::$xmp` (`PHPExif\Xmp`: `rating` -1 … 5, `label`, `lightroomEdit`); `Reader::factory(type, path, xmpSidecar, logger)`; `LightroomEdit::__construct(array $rawSettings)` rebuilds every property; `toPreset(string $name, string $group = '', ?string $uuid = null): string` leaves out settings tied to the photo (crop, brush/gradient/range masks, spots, Upright guides, exact lens profile, As Shot white balance) and keeps AI masks.
+- Existing samples: `fin de journée.jpg` (process 11.0, crop), `night.jpg` and `jxl.jxl` (rating 2, edit), `undefined-exif-tag.jpg` (rating 5, no edit). None carries `xmp:Label`.
+- Sidecars reach Lychee only through server import; web uploads send single files.

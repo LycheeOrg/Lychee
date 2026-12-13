@@ -58,6 +58,12 @@ return [
         'description' => 'Tìm thấy %d bảng màu bị thiếu.',
         'button' => 'Tạo phần thiếu',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP data',
+        'description' => '%d photos have not been checked for XMP data yet.',
+        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
+        'button' => 'Check photos',
+    ],
     'purge-trash' => [
         'title' => 'Đang chờ xóa',
         'description' => '%d ảnh đã bị ẩn và đang chờ xóa.<br/>Tương đương với: php artisan lychee:purge-trash',

@@ -67,6 +67,7 @@ return [
         'colour_labels' => 'Etiqueta de color rojo, amarillo, verde, azul (de nuevo para quitarla)',
         'caps_lock_advance' => 'Con Bloq Mayús activado: siguiente foto tras una tecla de valoración, selección, rechazo o etiqueta de color',
         'toggle_sphere' => 'Alternar la foto 360° entre esfera y plana',
+        'lightroom' => 'Show or hide the Lightroom edit',
         'keep_hidden' => 'Lo mantendremos oculto.',
         'button_hidden' => 'Ocultaremos el botón en el encabezado.',
         'quick_naming' => 'Nombrado rápido',

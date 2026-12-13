@@ -69,12 +69,13 @@ describe("PhotoRatingOverlay colour buttons (Feature 129, UI-129-10)", () => {
 		wrapper = undefined;
 	});
 
-	it("puts the four colours right of the stars", () => {
+	// Feature 131, FR-131-17: five colours with purple.
+	it("puts the five colours right of the stars", () => {
 		openPhoto();
 		const overlay = mountOverlay();
 
 		expect(overlay.findComponent({ name: "Rating" }).exists()).toBe(true);
-		expect(colours(overlay).findAll("button")).toHaveLength(4);
+		expect(colours(overlay).findAll("button")).toHaveLength(5);
 		expect(colours(overlay).classes()).toEqual(expect.arrayContaining(["absolute", "left-full"]));
 	});
 
@@ -83,7 +84,7 @@ describe("PhotoRatingOverlay colour buttons (Feature 129, UI-129-10)", () => {
 		const overlay = mountOverlay();
 
 		expect(overlay.findComponent({ name: "Rating" }).exists()).toBe(false);
-		expect(colours(overlay).findAll("button")).toHaveLength(4);
+		expect(colours(overlay).findAll("button")).toHaveLength(5);
 		expect(colours(overlay).classes()).not.toContain("left-full");
 	});
 

@@ -58,6 +58,12 @@ return [
         'description' => '存在しないパレットが %d 個見つかりました。',
         'button' => '不足分を作成',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP data',
+        'description' => '%d photos have not been checked for XMP data yet.',
+        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
+        'button' => 'Check photos',
+    ],
     'purge-trash' => [
         'title' => '削除待ち',
         'description' => '%d 枚の写真が非表示になり、削除を待っています。<br/>次のコマンドと同等です: php artisan lychee:purge-trash',

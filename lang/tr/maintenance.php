@@ -58,6 +58,12 @@ return [
         'description' => '%d eksik palet bulundu.',
         'button' => 'Eksikleri oluştur',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP data',
+        'description' => '%d photos have not been checked for XMP data yet.',
+        'note' => 'Their Lightroom edit is stored. Colour labels are applied when “Import XMP colour label” is on; ratings and rejects only when “Apply XMP rating in maintenance” is on (off by default). Each run checks up to the maintenance processing limit.',
+        'button' => 'Check photos',
+    ],
     'purge-trash' => [
         'title' => 'Bekleyen silmeler',
         'description' => '%d fotoğraf gizlendi ve silinmeyi bekliyor.<br/>Şu komutla aynı: php artisan lychee:purge-trash',

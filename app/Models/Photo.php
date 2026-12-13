@@ -52,54 +52,55 @@ use function Safe\preg_match;
 /**
  * App\Models\Photo.
  *
- * @property string                $id
- * @property string                $title
- * @property string|null           $title_base
- * @property int                   $title_index
- * @property string|null           $title_date_key           Leading date of the title as `Y-m-d` (FR-092-02).
- * @property string|null           $taken_key                `taken_at` in `taken_at_orig_tz` as `Y-m-d-H` (FR-092-01).
- * @property int|null              $month_day_key            Month × 100 + day of `taken_key`, else of `created_at` (FR-106-01).
- * @property string|null           $description
- * @property Collection<int,Tag>   $tags
- * @property int                   $owner_id
- * @property string|null           $mime_type
- * @property string|null           $iso
- * @property string|null           $aperture
- * @property string|null           $make
- * @property string|null           $model
- * @property string|null           $lens
- * @property string|null           $shutter
- * @property string|null           $focal
- * @property float|null            $latitude
- * @property float|null            $longitude
- * @property float|null            $altitude
- * @property float|null            $img_direction
- * @property bool|null             $is_360
- * @property int|null              $pano_full_width
- * @property int|null              $pano_full_height
- * @property int|null              $pano_crop_left
- * @property int|null              $pano_crop_top
- * @property string|null           $location
- * @property Carbon|null           $taken_at
- * @property string|null           $taken_at_orig_tz
- * @property Carbon|null           $initial_taken_at
- * @property string|null           $initial_taken_at_orig_tz
- * @property bool                  $is_highlighted
- * @property bool                  $is_validated
- * @property string|null           $rating_avg
- * @property string|null           $live_photo_short_path
- * @property string|null           $live_photo_url
- * @property string                $checksum
- * @property string                $original_checksum
- * @property LicenseType           $license
- * @property Carbon                $created_at
- * @property Carbon                $updated_at
- * @property string|null           $live_photo_content_id
- * @property string|null           $live_photo_checksum
- * @property Collection<int,Album> $albums
- * @property User                  $owner
- * @property SizeVariants          $size_variants
- * @property Palette|null          $palette
+ * @property string                  $id
+ * @property string                  $title
+ * @property string|null             $title_base
+ * @property int                     $title_index
+ * @property string|null             $title_date_key           Leading date of the title as `Y-m-d` (FR-092-02).
+ * @property string|null             $taken_key                `taken_at` in `taken_at_orig_tz` as `Y-m-d-H` (FR-092-01).
+ * @property int|null                $month_day_key            Month × 100 + day of `taken_key`, else of `created_at` (FR-106-01).
+ * @property string|null             $description
+ * @property Collection<int,Tag>     $tags
+ * @property int                     $owner_id
+ * @property string|null             $mime_type
+ * @property string|null             $iso
+ * @property string|null             $aperture
+ * @property string|null             $make
+ * @property string|null             $model
+ * @property string|null             $lens
+ * @property string|null             $shutter
+ * @property string|null             $focal
+ * @property float|null              $latitude
+ * @property float|null              $longitude
+ * @property float|null              $altitude
+ * @property float|null              $img_direction
+ * @property bool|null               $is_360
+ * @property int|null                $pano_full_width
+ * @property int|null                $pano_full_height
+ * @property int|null                $pano_crop_left
+ * @property int|null                $pano_crop_top
+ * @property string|null             $location
+ * @property Carbon|null             $taken_at
+ * @property string|null             $taken_at_orig_tz
+ * @property Carbon|null             $initial_taken_at
+ * @property string|null             $initial_taken_at_orig_tz
+ * @property bool                    $is_highlighted
+ * @property bool                    $is_validated
+ * @property string|null             $rating_avg
+ * @property string|null             $live_photo_short_path
+ * @property string|null             $live_photo_url
+ * @property string                  $checksum
+ * @property string                  $original_checksum
+ * @property LicenseType             $license
+ * @property Carbon                  $created_at
+ * @property Carbon                  $updated_at
+ * @property string|null             $live_photo_content_id
+ * @property string|null             $live_photo_checksum
+ * @property Collection<int,Album>   $albums
+ * @property User                    $owner
+ * @property SizeVariants            $size_variants
+ * @property Palette|null            $palette
+ * @property PhotoLightroomEdit|null $lightroom_edit
  *
  * @method static PhotoBuilder|Photo addSelect($column)
  * @method static PhotoBuilder|Photo join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
@@ -324,6 +325,16 @@ class Photo extends Model implements HasUTCBasedTimes
 	public function palette(): HasOne
 	{
 		return $this->hasOne(Palette::class, 'photo_id', 'id');
+	}
+
+	/**
+	 * The Lightroom develop settings read from the photo's file (Feature 131).
+	 *
+	 * @return HasOne<PhotoLightroomEdit,$this>
+	 */
+	public function lightroom_edit(): HasOne
+	{
+		return $this->hasOne(PhotoLightroomEdit::class, 'photo_id', 'id');
 	}
 
 	/**
