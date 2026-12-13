@@ -115,9 +115,7 @@ class QueryPhotoDetails
 			($user !== null || $this->config_manager->getValueAsBool('location_show_public'));
 		$metrics_enabled = $this->config_manager->getValueAsBool('metrics_enabled');
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
-		// Feature 131, FR-131-18: one query for the page while edits are shown; all false otherwise.
-		$lightroom_on = $this->verify->check() && $this->config_manager->getValueAsBool('lightroom_enabled');
-		$with_lightroom_edit = $lightroom_on ? $this->photosWithLightroomEdit($photos) : [];
+		$with_lightroom_edit = $this->photosWithLightroomEdit($photos);
 
 		// One grouped query for the whole page, replacing a per-photo policy
 		// evaluation that lazy-loaded each containing album's
@@ -268,7 +266,9 @@ class QueryPhotoDetails
 	}
 
 	/**
-	 * Ids of the photos that have a Lightroom edit (Feature 131, FR-131-18).
+	 * Ids of the photos that have a Lightroom edit (Feature 131, FR-131-18):
+	 * one query for the page while edits are shown (Supporter Edition and
+	 * `lightroom_enabled`), none otherwise, every flag then false.
 	 *
 	 * @param Collection<int,Photo> $photos
 	 *
@@ -276,7 +276,7 @@ class QueryPhotoDetails
 	 */
 	private function photosWithLightroomEdit(Collection $photos): array
 	{
-		if ($photos->isEmpty()) {
+		if ($photos->isEmpty() || !$this->verify->check() || !$this->config_manager->getValueAsBool('lightroom_enabled')) {
 			return [];
 		}
 
