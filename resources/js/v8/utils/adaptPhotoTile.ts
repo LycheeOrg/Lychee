@@ -182,6 +182,7 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 			has_exif: false,
 			has_location: false,
 			is_taken_at_modified: false,
+			is_gps_modified: false,
 			latitude: null,
 			longitude: null,
 			altitude: null,

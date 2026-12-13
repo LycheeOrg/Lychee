@@ -46,13 +46,13 @@ _Last updated: 2026-12-13_
 
 ### I4 – Resources and types
 
-- [ ] T-131-13 – Failing tests: `precomputed.is_gps_modified`, `has_location` without altitude (S-131-12) in `PhotoGpsEditTest`; `is_gps_modifieds` in `PhotoDetailsV3Test` (S-131-15); `is_gps_coordinate_display_enabled` in the init-config test.  
+- [x] T-131-13 – Failing tests: `precomputed.is_gps_modified` (set, reset, removal, hidden with the coordinates) and `has_location` without altitude (S-131-12) in `PhotoGpsEditTest`; `is_gps_modifieds` and its guest gate in `PhotoDetailsV3Test` (S-131-15); `is_gps_coordinate_display_enabled` in the new `tests/Feature_v3/Photo/GpsCoordinateDisplayInitTest.php`.  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test` (expected red)
-- [ ] T-131-14 – `PreComputedPhotoData::$is_gps_modified`, `has_location` = latitude and longitude (FR-131-07, FR-131-08).  
+- [x] T-131-14 – `PreComputedPhotoData::$is_gps_modified`, `has_location` = latitude and longitude (FR-131-07, FR-131-08).  
   _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
-- [ ] T-131-15 – `QueryPhotoDetails` + `PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled` (FR-131-07, FR-131-09).  
+- [x] T-131-15 – `QueryPhotoDetails` + `PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled` (FR-131-07, FR-131-09).  
   _Verification commands:_ `php artisan test --filter=PhotoDetailsV3Test`, `make phpstan`
-- [ ] T-131-16 – Regenerate `resources/js/lychee.d.ts`; fix `adaptPhotoTile.ts` initial tile shape (`is_gps_modified: false`).  
+- [x] T-131-16 – Regenerate `resources/js/lychee.d.ts`; fix `adaptPhotoTile.ts` initial tile shape (`is_gps_modified: false`).  
   _Verification commands:_ `npx vp run typecheck`
 
 ### I5 – Shared map picker
@@ -87,6 +87,7 @@ _Last updated: 2026-12-13_
 
 - Owner sign-off on the `photos` migration (ADR-131-01) given 2026-12-13.
 - 2026-12-13: local `vendor/` was behind `composer.lock` (no `laravel/mcp`, tests could not boot); synced with `composer install`, lockfile unchanged.
+- I4 (2026-12-13): tests red (4, 2, 3 failures) then green; `is_gps_modified` gated like the coordinates (false in v2, absent in v3 while hidden) so the flag never tells a guest a hidden position exists. `lychee.d.ts` regenerated with `php artisan typescript:transform`, then `npx vp fmt resources/js/lychee.d.ts` (the transformer's own wrapping differs, only the three new fields remain in the diff). `node_modules` was behind `package-lock.json` (no `@videojs/html`, typecheck build failed): synced with `npm ci`, lockfile unchanged. Regression run green: `AssetMiddlewareV3Test`, `ConfigTest`, `CullingSwitchV3Test`, `QuerySearchPhotoDetailsTest`, `PanZoomConfigTest`, `PlaceholderInitTest`, `MagicLinkInitConfigTest`, `PhotoResourceCullingTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `McpPhotoReadToolsTest`; `npx vp test resources/js/tests/v8/utils resources/js/tests/v8/components/drawers` 103/103; `npx vp run typecheck` and `make phpstan` clean.
 - I3 (2026-12-13): `SetPosition::do()` clears `location` when latitude/longitude are dirty, `SetPosition::decodeLocation()` queues the job after the save; `PhotoSaved` condition extended. `PhotoGpsEditTest` red 7 of 31 then green 31/31. The first draft of the `PhotoSaved` test failed on its baseline: factory photos lack `title_base`/`title_index`, so the first edit always changes them; the test now runs one normalising edit before faking events. Writing T-131-12 showed `PhotoSaved` from the job would recompute album stats/size for every decoded upload: logged Q-131-10, T-131-12 held back. Owner chose A; T-131-12 done the same day: new tests red (missing event class), then green; `ManagedCacheMapListingInvalidatorTest`, `ManagedCacheAlbumListingInvalidatorTest`, `GeodecodeLocationTest`, `PhotoBucketsV3Test`, `PhotoDeleteFanOutTest` still green. Map-cache eviction itself is covered by the existing `ManagedCacheMapListingInvalidator` tests, this feature asserts the `PhotoSaved` dispatch.
 - I2 (2026-12-13): `PhotoGpsEditTest` red (19 of 22; the 3 passing cover existing behaviour: no flag, 403, 401), then green 22/22. Regression run green: `PhotoEditTest`, `Photo360EditTest`, `PhotoKeysWriteTest`, `PhotoResourceCullingTest`, `TitleSplitIntegrityTest`, `PhotoTitleSyncTest`, `PhotoSortingBucketDispatchTest`, `CopyrightTest`; `make phpstan` clean.
 - I1 regression run (all green): `AlbumMapHeaderTest`, `EmbedAlbumTest`, `EmbedStreamTest`, `PhotoDetailsV3Test`, `SkippedDuplicateJobTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `MapListingV3Test`, `MapAlbumPointsTest`, `TakeDateTest`, `CopyrightTest`, `GeodecodeLocationTest`, `GeodecodeLocationJobTest`; `make phpstan` clean.

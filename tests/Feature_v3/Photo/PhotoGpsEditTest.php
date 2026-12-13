@@ -46,12 +46,14 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 	private Album $album;
 	private Photo $photo;
 	private string $location_decoding;
+	private string $gps_coordinate_display;
 
 	public function setUp(): void
 	{
 		parent::setUp();
-		// Configs::set() is not rolled back with the test transaction: restore it in tearDown().
+		// Configs::set() is not rolled back with the test transaction: restore them in tearDown().
 		$this->location_decoding = resolve(ConfigManager::class)->getValueAsString('location_decoding');
+		$this->gps_coordinate_display = resolve(ConfigManager::class)->getValueAsString('gps_coordinate_display');
 		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($this->album)->create(['location' => self::LOCATION]);
 	}
@@ -59,6 +61,7 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 	public function tearDown(): void
 	{
 		Configs::set('location_decoding', $this->location_decoding);
+		Configs::set('gps_coordinate_display', $this->gps_coordinate_display);
 		parent::tearDown();
 	}
 
@@ -349,6 +352,57 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 			'altitude only' => [['is_gps_modified' => true, 'latitude' => self::FILE_LATITUDE, 'longitude' => self::FILE_LONGITUDE, 'altitude' => 12]],
 			'removed' => [['is_gps_modified' => true, 'latitude' => null, 'longitude' => null]],
 		];
+	}
+
+	/**
+	 * FR-131-07: the response tells whether the position differs from the file's.
+	 */
+	public function testResponseFlagsModifiedPosition(): void
+	{
+		$response = $this->edit($this->photo, []);
+		$response->assertJsonPath('precomputed.is_gps_modified', false);
+
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]);
+		$response->assertJsonPath('precomputed.is_gps_modified', true);
+
+		$response = $this->edit($this->photo, ['is_gps_modified' => false]);
+		$response->assertJsonPath('precomputed.is_gps_modified', false);
+	}
+
+	/**
+	 * FR-131-07: a removed file position is a modification.
+	 */
+	public function testRemovedPositionIsFlaggedModified(): void
+	{
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => null, 'longitude' => null]);
+
+		$response->assertJsonPath('precomputed.is_gps_modified', true);
+		$response->assertJsonPath('precomputed.has_location', false);
+	}
+
+	/**
+	 * FR-131-08, S-131-12: latitude and longitude are enough for a location.
+	 */
+	public function testHasLocationWithoutAltitude(): void
+	{
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631, 'altitude' => null]);
+
+		$response->assertJsonPath('precomputed.has_location', true);
+		$response->assertJsonPath('precomputed.altitude', null);
+	}
+
+	/**
+	 * FR-131-07: the flag follows the coordinates' visibility.
+	 */
+	public function testModifiedFlagIsHiddenWithTheCoordinates(): void
+	{
+		$this->photo->forceFill(['latitude' => 10.5, 'longitude' => 20.5])->save();
+		Configs::set('gps_coordinate_display', '0');
+
+		$response = $this->edit($this->photo, []);
+
+		$response->assertJsonPath('precomputed.latitude', null);
+		$response->assertJsonPath('precomputed.is_gps_modified', false);
 	}
 
 	private function assertFileBackupKept(Photo $photo): void

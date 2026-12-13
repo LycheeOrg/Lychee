@@ -58,7 +58,8 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
    - _Exit:_ done 2026-12-13 (T-131-12 after Q-131-10 A).
 4. **I4 – Resources and types** (FR-131-07 … 09)
    - _Steps:_ failing tests S-131-12, S-131-15 and init-config flag; `PreComputedPhotoData::$is_gps_modified`, `has_location` rule; `QueryPhotoDetails`/`PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled`; regenerate `lychee.d.ts`.
-   - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test`, `php artisan test --filter=InitConfig`, `npx vp run typecheck`, `make phpstan`.
+   - _Commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test`, `php artisan test --filter=GpsCoordinateDisplayInitTest`, `php artisan typescript:transform` then `npx vp fmt resources/js/lychee.d.ts`, `npx vp run typecheck`, `make phpstan`.
+   - _Exit:_ done 2026-12-13.
 5. **I5 – Shared map picker** (FR-131-11, FR-131-12, NFR-131-02, NFR-131-03)
    - _Steps:_ failing Vitest for `resources/js/utils/gpsInput.ts` (parse, range, 6-decimal rounding, payload builder); implement; `resources/js/services/location-picker-map.ts` (Leaflet on an element, click/drag callbacks, `setMarker`, `clearMarker`, `setEnabled`, `destroy`, provider from `AlbumService.getMapProvider()`); `PhotoUpdateRequest` type extended.
    - _Commands:_ `npx vp test resources/js/tests/utils/gpsInput.test.ts`, `npx vp run typecheck`.
@@ -119,3 +120,4 @@ Owner sign-off on the migration (ADR-131-01, escalation policy): given 2026-12-1
 - 2026-12-13: owner approved the migration ("yes"). Branch `feat/photo-gps-edit` from `master`. I1: tests written and seen red, then migrations, `Photo` casts, factory states, `App\Services\GpsModification`, `HydrateMetadata` rule; backfill split into its own migration so the test can re-run it. `composer install` to sync a stale `vendor/` with the lockfile.
 - 2026-12-13: I1 committed by the owner (481ce1a0a). I2: `PhotoGpsEditTest` red then green; `GpsEdit` DTO (named for what the request carries rather than the spec's draft `HasGpsCoordinates`), `SetPosition` action taking a nullable edit so `update()` gains no branch.
 - 2026-12-13: I2 committed by the owner (73ce683ec). I3: side-effect tests red then green; `PhotoSaved` from the job turned out to reach album recomputes on every decoded upload, so T-131-12 is held back as Q-131-10 and the draft kept in the session scratchpad. Owner chose Q-131-10 A: `PhotoLocationDecoded` reaching only the photo-listing and search cache invalidators; the scratchpad draft (option B) is obsolete.
+- 2026-12-13: I3 committed by the owner (ed52d93df). I4: resource flags, `has_location` rule, init setting, types; `is_gps_modified` gated with the coordinates; `npm ci` to sync a stale `node_modules`.
