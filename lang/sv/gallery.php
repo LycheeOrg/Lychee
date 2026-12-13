@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom-redigering',
         'export_preset' => 'Förinställning',
         'show_all' => 'Visa alla',
+        'histogram' => 'Histogram',
         'loading' => 'Läser in…',
         'error' => 'Lightroom-redigeringen kunde inte läsas in.',
         'empty' => 'Ingen Lightroom-redigering för det här fotot.',

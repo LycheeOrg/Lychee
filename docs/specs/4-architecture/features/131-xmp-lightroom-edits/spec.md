@@ -91,7 +91,10 @@ Key:                 d  toggles the drawer whenever can_see_lightroom (empty sta
 
 ```
 +----------------------------------------------+--------------------------------------+
-|                                              | Process 15.4 · Adobe Color           |  ← no title bar
+|                                              | ┌──────────────────────────────────┐ |  ← no title bar; histogram
+|                                              | │  ▂▅█▆▃▂ ▂▃▅▇▅▂ ▁▂▃▆█▅▂           │ |    first (Q-131-13 B): R, G, B
+|                                              | └──────────────────────────────────┘ |    overlaid, overlaps yellow /
+|                                              | Process 15.4 · Adobe Color           |    magenta / cyan / grey
 |                                              | [◯ Show all]               [⇩ Preset]|  ← switch: zero values too;
 |                                              |                              Basic ▾ |    Preset only when can_export_preset
 |                                              | White balance              As Shot   |
@@ -117,13 +120,29 @@ Key:                 d  toggles the drawer whenever can_see_lightroom (empty sta
   Same side as the details drawer (D9); opening one closes the other.
   No title header (owner 2026-12-13); the drawer is named for screen readers (aria-label).
   The wheel over the drawer scrolls it and never changes photo (owner 2026-12-13).
+  Histogram at the very top of the drawer, above the summary and the panels, whatever the edit state
+  (owner 2026-12-13, Q-131-13 B): red, green and
+  blue counts of the photo (256 levels each) overlaid as filled areas, where they overlap yellow
+  (red + green), magenta (red + blue), cyan (green + blue) and grey (all three), as Lightroom draws
+  it; no clipping triangles, no EXIF row. Computed in the browser from the photo's `medium` variant
+  (else `small`) drawn at most 512 px wide, in TypeScript on the main thread (Q-131-12 A, Q-131-14 A),
+  once per photo while the photo view stays open; hidden for videos and when the image cannot be read (remote
+  disk without CORS). Lightly smoothed; scaled on the levels 1–254 so a spike at pure black or white
+  does not flatten the rest (it is cut at the top). Transparent background (owner 2026-12-13); the
+  channels in pure red, green and blue blended additively among themselves so overlaps read yellow,
+  magenta, cyan and grey, the same in both themes.
+  Hovering the histogram behaves as in Lightroom (owner 2026-12-13): it is split into five regions,
+  Blacks (levels 0–25), Shadows (26–84), Exposure (85–170), Highlights (171–229) and Whites (230–255),
+  an approximation of Lightroom's; the region under the pointer lights up, its name and the edit's
+  value for it ("Shadows +21", the name alone without a value) show in the histogram's top corner, and
+  the matching row of the Basic panel lights up. Pointer only (no touch, no keyboard): a reading aid.
   Panels as in Lightroom (owner 2026-12-13): the title at the end of the header with a filled
   triangle (◂ closed, ▾ open; mirrored in RTL), a rule between panels. Only panels the edit has
   are listed, only the values it sets (zero omitted). Every panel is open by default; a panel the user
   closes stays closed through closing and reopening the drawer and from photo to photo, until the page
   reloads (owner 2026-12-13). Rows come in Lightroom's clusters, no vertical gap inside a cluster and
-  a gap between clusters (owner 2026-12-13): Basic white balance · temperature · tint, tone (exposure ·
-  contrast · highlights · shadows · whites · blacks), texture · clarity · dehaze, vibrance · saturation;
+  a gap between clusters (owner 2026-12-13): Basic white balance · temperature · tint, exposure ·
+  contrast, highlights · shadows · whites · blacks, texture · clarity · dehaze, vibrance · saturation;
   Tone curve name, regions (highlights · lights · darks · shadows), splits; every HSL channel and the
   B&W mix; Colour grading blending · balance; Detail sharpening, luminance noise, colour noise; Optics
   profile, chromatic aberration, distortion · vignetting, defringe; Geometry upright, transform, crop
@@ -157,6 +176,9 @@ Key:                 d  toggles the drawer whenever can_see_lightroom (empty sta
   shown while the panel is open, picks All, Red, Green or Blue (owner 2026-12-13): All overlays every curve the edit bends; a colour shows only its
   curve (a straight line when the edit leaves it) over a diagonal tint, the colour top left and its
   complement bottom right (red / cyan, green / magenta, blue / yellow), neutral along the diagonal.
+  Behind the curves, the photo's histogram (owner 2026-12-13): All shows the three channels together in
+  grey; Red, Green or Blue shows only that channel's histogram (the red pixels for Red), faint and in
+  its colour, under the grid.
 
   Tone curve panel:  [◐ All] [● R] [● G] [● B]       Tone curve ▾   ← radio group on the header line, All by default
                          ┌───────┬───────┬───────┬───────┐

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { lightroomControls, lightroomGroups } from "@/v8/utils/lightroomEdit";
+import { lightroomControls, lightroomGroups, regionValue } from "@/v8/utils/lightroomEdit";
 import {
 	COLOURFUL_TRACK,
 	NEUTRAL_LUMINANCE_TRACK,
@@ -140,7 +140,8 @@ describe("lightroomGroups (FR-131-13)", () => {
 
 		expect(labels(basic, "basic")).toEqual([
 			["white_balance", "temperature", "tint"],
-			["exposure", "contrast", "highlights", "shadows", "whites", "blacks"],
+			["exposure", "contrast"],
+			["highlights", "shadows", "whites", "blacks"],
 			["texture", "clarity", "dehaze"],
 			["vibrance", "saturation"],
 		]);
@@ -263,6 +264,18 @@ describe("lightroomGroups (FR-131-13)", () => {
 			{ label: "Darken Background", value: "gallery.lightroom.fields.exposure −0.13 · gallery.lightroom.fields.clarity +10" },
 			{ label: "gallery.lightroom.fields.spots", value: "2" },
 		]);
+	});
+});
+
+describe("regionValue (histogram hover)", () => {
+	it("gives the edit's value for a histogram region, as the Basic panel shows it", () => {
+		const e = edit({ exposure: 0.2, shadows: 21, whites: -11, blacks: 0 });
+
+		expect(regionValue(e, "exposure")).toBe("+0.20");
+		expect(regionValue(e, "shadows")).toBe("+21");
+		expect(regionValue(e, "whites")).toBe("−11");
+		expect(regionValue(e, "blacks")).toBe("0");
+		expect(regionValue(e, "highlights")).toBeNull();
 	});
 });
 

@@ -243,6 +243,14 @@ _Last updated: 2026-12-13_
   _Verification commands:_ `vp test LightroomCurveChannels LightroomToneCurve LightroomEditDrawer`, `vp run typecheck`.
 - [x] T-131-55 – Rows in Lightroom's clusters, one section per cluster, no vertical gap inside, a gap between; short labels inside the Detail, Grain and Calibration clusters in every locale (UI-131-01, owner 2026-12-13).
   _Verification commands:_ `vp test lightroomEdit LightroomEditDrawer`, `php artisan test --filter=LangTest`.
+- [x] T-131-56 – Pure histogram helpers (`v8/utils/histogram.ts`): count, smooth, scale on 1–254, area path, combined channels (UI-131-01, Q-131-12 A, Q-131-14 A).
+  _Verification commands:_ `vp test histogram`.
+- [x] T-131-57 – Pixels of the shown image (`v8/utils/imagePixels.ts`, ≤ 512 px, `null` when unreadable) and `usePhotoHistogram` (medium else small, not for videos, cached per photo, stale results dropped).
+  _Verification commands:_ `vp test photoHistogram`.
+- [x] T-131-58 – `LightroomHistogram.vue` at the top of the drawer (transparent background, additive R/G/B, never shrunk by the drawer's flex column); histogram behind the tone curve (All grey, a channel in its colour) (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test LightroomHistogram LightroomToneCurve LightroomEditDrawer`, `vp run typecheck`.
+- [x] T-131-59 – Histogram hover: five regions, the hovered one lit with its name and value, the matching Basic row lit (UI-131-01, owner 2026-12-13).
+  _Verification commands:_ `vp test histogram lightroomEdit LightroomHistogram LightroomEditDrawer`, `vp run typecheck`.
 
 ## Notes / TODOs
 

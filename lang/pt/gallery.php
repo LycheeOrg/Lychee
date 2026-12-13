@@ -472,6 +472,7 @@ return [
         'title' => 'Edição do Lightroom',
         'export_preset' => 'Predefinição',
         'show_all' => 'Mostrar tudo',
+        'histogram' => 'Histograma',
         'loading' => 'A carregar…',
         'error' => 'Não foi possível carregar a edição do Lightroom.',
         'empty' => 'Sem edição do Lightroom para esta foto.',

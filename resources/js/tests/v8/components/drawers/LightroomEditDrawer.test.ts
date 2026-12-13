@@ -10,6 +10,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { defineComponent } from "vue";
 import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
 import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
+import LightroomHistogram from "@/v8/components/drawers/LightroomHistogram.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
@@ -70,6 +71,11 @@ const { edit } = vi.hoisted(() => ({
 vi.mock("@/services/lightroom-service", () => ({
 	default: { get: vi.fn(() => Promise.resolve({ data: { edit, can_export_preset: false } })), presetUrl: vi.fn() },
 }));
+vi.mock("@/v8/composables/photo/photoHistogram", async () => {
+	const { ref } = await import("vue");
+	const { countChannels } = await import("@/v8/utils/histogram");
+	return { usePhotoHistogram: () => ref(countChannels(new Uint8ClampedArray([10, 128, 250, 255]))) };
+});
 vi.mock("@/v8/composables/photo/lightroom", () => ({
 	useLightroomControls: () => ({ controls: { value: { canToggle: true, showButton: true } }, toggle: vi.fn() }),
 }));
@@ -95,6 +101,7 @@ function mountDrawer() {
 				Switch: true,
 				LycheeLoadingIcon: true,
 				LightroomToneCurve: true,
+				LightroomHistogram: false,
 			},
 		},
 	});
@@ -146,5 +153,32 @@ describe("LightroomEditDrawer", () => {
 		useTogglablesStateStore().toggleLightroomGroup("tone_curve");
 		await flushPromises();
 		expect(header().querySelector("[role=radiogroup]")).toBeNull();
+	});
+
+	it("shows the histogram first, above the summary and the panels", async () => {
+		const wrapper = await mountOpenDrawer();
+
+		const first = wrapper.get("aside").element.firstElementChild;
+		expect(first?.querySelector("svg")?.getAttribute("aria-label")).toBe("gallery.lightroom.histogram");
+		expect(wrapper.findComponent(LightroomToneCurve).props("histogram")).not.toBeNull();
+	});
+
+	it("lights the Basic row of the histogram region hovered, and captions it with the edit's value", async () => {
+		const wrapper = await mountOpenDrawer();
+		const label = (text: string) => wrapper.findAll("dt").find((dt) => dt.text() === text)!;
+
+		wrapper.findComponent(LightroomHistogram).vm.$emit("update:region", "exposure");
+		await flushPromises();
+
+		expect(label("gallery.lightroom.fields.exposure").classes()).toContain("text-highlighted");
+		expect(label("gallery.lightroom.fields.contrast").classes()).not.toContain("text-highlighted");
+		expect(wrapper.findComponent(LightroomHistogram).props()).toMatchObject({
+			region: "exposure",
+			caption: "gallery.lightroom.fields.exposure +0.20",
+		});
+
+		wrapper.findComponent(LightroomHistogram).vm.$emit("update:region", null);
+		await flushPromises();
+		expect(label("gallery.lightroom.fields.exposure").classes()).not.toContain("text-highlighted");
 	});
 });

@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom düzenlemesi',
         'export_preset' => 'Ön ayar',
         'show_all' => 'Tümünü göster',
+        'histogram' => 'Histogram',
         'loading' => 'Yükleniyor…',
         'error' => 'Lightroom düzenlemesi yüklenemedi.',
         'empty' => 'Bu fotoğraf için Lightroom düzenlemesi yok.',

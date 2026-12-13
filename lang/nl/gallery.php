@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom-bewerking',
         'export_preset' => 'Voorinstelling',
         'show_all' => 'Alles tonen',
+        'histogram' => 'Histogram',
         'loading' => 'Laden…',
         'error' => 'De Lightroom-bewerking kon niet worden geladen.',
         'empty' => 'Geen Lightroom-bewerking voor deze foto.',

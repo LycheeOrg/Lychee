@@ -8,6 +8,7 @@
 		:aria-label="$t('gallery.lightroom.groups.tone_curve')"
 		dir="ltr"
 	>
+		<path v-if="backdrop !== null" data-part="curve-histogram" :data-channel="backdrop.channel" :d="backdrop.d" :class="backdrop.fill" />
 		<g class="stroke-current text-neutral-400/35" stroke-width="1">
 			<line v-for="q in QUARTERS" :key="`v${q}`" :x1="q" y1="0" :x2="q" y2="255" />
 			<line v-for="q in QUARTERS" :key="`h${q}`" x1="0" :y1="q" x2="255" :y2="q" />
@@ -46,16 +47,18 @@
  * axes, drawn smooth through their points as Lightroom does. All overlays the
  * curves the edit bends; a colour shows only its curve over its tint; the
  * points show, small, while the graph is hovered. The channel is picked on
- * the panel's header line (`LightroomCurveChannels`, owner 2026-12-13).
+ * the panel's header line (`LightroomCurveChannels`, owner 2026-12-13); the
+ * photo's histogram of that channel sits behind the curves.
  */
 import { computed } from "vue";
 import type { CurvePoint, LightroomCurves } from "@/v8/utils/lightroomEdit";
 import { curveTint, type CurveChannel } from "@/v8/utils/lightroomScales";
 import { smoothCurvePath } from "@/v8/utils/toneCurvePath";
+import { areaPath, combined, histogramScale, smoothBins, type Histogram } from "@/v8/utils/histogram";
 
 type Name = keyof LightroomCurves;
 
-const props = defineProps<{ curves: LightroomCurves; channel: CurveChannel }>();
+const props = withDefaults(defineProps<{ curves: LightroomCurves; channel: CurveChannel; histogram?: Histogram | null }>(), { histogram: null });
 
 const COLOURS: Record<Name, string> = {
 	master: "text-neutral-700 dark:text-neutral-200",
@@ -64,6 +67,13 @@ const COLOURS: Record<Name, string> = {
 	blue: "text-blue-500",
 };
 const QUARTERS = [63.75, 127.5, 191.25];
+/** The histogram behind the curves: all channels in grey, or the selected one in its colour (owner 2026-12-13). */
+const BACKDROP_FILLS: Record<CurveChannel, string> = {
+	all: "fill-neutral-400/25",
+	red: "fill-red-500/25",
+	green: "fill-green-500/25",
+	blue: "fill-blue-500/25",
+};
 /** A channel the edit leaves alone: the straight line. */
 const STRAIGHT: CurvePoint[] = [
 	{ input: 0, output: 0 },
@@ -71,6 +81,14 @@ const STRAIGHT: CurvePoint[] = [
 ];
 
 const tint = computed(() => curveTint(props.channel));
+
+const backdrop = computed(() => {
+	if (props.histogram === null) {
+		return null;
+	}
+	const bins = smoothBins(props.channel === "all" ? combined(props.histogram) : props.histogram[props.channel]);
+	return { channel: props.channel, fill: BACKDROP_FILLS[props.channel], d: areaPath(bins, histogramScale(bins), 255) };
+});
 
 const shown = computed(() => {
 	const names: Name[] = props.channel === "all" ? ["master", "red", "green", "blue"] : [props.channel];

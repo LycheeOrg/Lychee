@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom の編集',
         'export_preset' => 'プリセット',
         'show_all' => 'すべて表示',
+        'histogram' => 'ヒストグラム',
         'loading' => '読み込み中…',
         'error' => 'Lightroom の編集を読み込めませんでした。',
         'empty' => 'この写真には Lightroom の編集がありません。',

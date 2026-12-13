@@ -472,6 +472,7 @@ return [
         'title' => 'Modifica Lightroom',
         'export_preset' => 'Preset',
         'show_all' => 'Mostra tutto',
+        'histogram' => 'Istogramma',
         'loading' => 'Caricamento…',
         'error' => 'Impossibile caricare la modifica Lightroom.',
         'empty' => 'Nessuna modifica Lightroom per questa foto.',

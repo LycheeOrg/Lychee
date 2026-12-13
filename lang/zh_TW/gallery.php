@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom 編輯',
         'export_preset' => '預設集',
         'show_all' => '顯示全部',
+        'histogram' => '色階分佈圖',
         'loading' => '載入中…',
         'error' => '無法載入 Lightroom 編輯。',
         'empty' => '此照片沒有 Lightroom 編輯。',

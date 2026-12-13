@@ -17,6 +17,9 @@ Open questions for [Feature 131](spec.md). Log every high- and medium-impact que
 | ~~Q-131-09~~ | 131 | Medium | How the Lightroom drawer opens: dock button and `shift d`, shown only on photos with an edit (flag sent with the photo) (A); button whenever the album right holds, drawer says "no edit" (B); a link at the bottom of the details drawer, plus the key (C) | Resolved (A + B: dock button only on photos with an edit, `d` toggles the drawer whenever the right holds, empty state otherwise; owner 2026-12-13, spec FR-131-13, FR-131-18, UI-131-01, UI-131-02) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-10~~ | 131 | Medium | Which setting makes the backfill's rating optional: a dedicated `xmp_backfill_rating`, off by default, also covering -1 (A); the import settings `xmp_import_rating` / `xmp_import_colour_label` (B); dedicated backfill settings for rating and label (C) | Resolved (A + the maintenance card describes the switch; owner 2026-12-13, spec FR-131-06, FR-131-12, FR-131-14, UI-131-03) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-11~~ | 131 | Medium | Backfill failures: a `failure` reason on the `photo_lightroom_edits` row, counted apart and retryable from the card (A); a separate failures table like `original_resize_skips` (B); no row on failure, retried each run (C) | Resolved (A, owner 2026-12-13, spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-26) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-12~~ | 131 | High | Where the drawer's histogram is computed: in the browser from the image already shown (A); server-side in PHP by a queued job, stored per photo like the colour palette (B); a Rust extension or binary (C) | Resolved (A, in the browser; owner 2026-12-13, spec UI-131-01; language follow-up Q-131-14) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-13~~ | 131 | Medium | How much of Lightroom's Histogram panel: histogram, clipping triangles lit when clipped, ISO / focal length / aperture / shutter row, shown on every photo the drawer opens on (A); the histogram alone (B); A plus clicking a triangle overlays the clipped pixels on the photo (C) | Resolved (B, plus the histogram behind the tone curve; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
+| ~~Q-131-14~~ | 131 | Medium | Language of the browser histogram: TypeScript on the main thread over a ≤ 512 px copy (A); TypeScript in a Web Worker with `OffscreenCanvas` (B); a Rust library compiled to WebAssembly (C) | Resolved (A for now, B if it ever janks; owner 2026-12-13, spec UI-131-01) | 2026-12-13 | 2026-12-13 |
 
 ## Question Details
 
@@ -232,3 +235,64 @@ Owner selected A on 2026-12-13, and asked that the maintenance card describe the
 - Cons: a file that is gone for good is retried forever; batches are taken in id order, so as soon as the failures fill a batch the backfill stops advancing.
 
 Owner selected A on 2026-12-13. The column is part of `2026_12_13_000001` (owner: merged into it rather than a migration of its own); the dev and test databases, which had run a separate migration for it, keep the column and lost that migration's row. The import records no failure: php-exif swallows unreadable XMP (warning, no data), so only the backfill, which reads the stored file itself, can fail. Normative outcome: spec DO-131-01, D2, FR-131-12, FR-131-14, UI-131-03, S-131-19, S-131-26.
+
+### ~~Q-131-12~~ — Where the histogram is computed
+
+**Context.** Owner 2026-12-13: a histogram at the top of the Lightroom drawer, like Lightroom's (red, green and blue overlaid, the overlaps yellow, magenta, cyan and grey), and asked whether the computation would be better in Rust. A histogram is 3 × 256 counters filled in one pass over the pixels; almost all the cost is decoding the image, which is already native code everywhere (the browser's decoder, libjpeg behind GD and Imagick). The colour palette is computed server-side by `ExtractColoursJob` and stored per photo; the 360° viewer already reads image pixels in the browser (`crossOrigin = "anonymous"`, `useSphereViewer.ts`). The repository has no Rust.
+
+**Option A (recommended): in the browser, from the image already shown.**
+- Idea: when the drawer opens, draw the photo's `medium` (else `small`) variant scaled down to at most 512 px on an `OffscreenCanvas`, read its pixels, count 3 × 256 bins (a pure, unit-tested helper), draw the curves in SVG. A 512 px image is about 260 000 pixels: a few milliseconds in a typed-array loop.
+- Spec impact: UI-131-01 (histogram at the top), one helper and one component; no API, no storage.
+- Pros: nothing stored, no migration, no backfill, no job; every photo has it at once; no new dependency.
+- Cons: a remote disk (S3) must send CORS headers, as the 360° viewer already needs; without them the histogram is hidden. Computed on the resized JPEG, close to but not exactly the original (the clipping indicators may differ by a few pixels).
+
+**Option B: server-side in PHP, a queued job per photo, stored.**
+- Idea: like `ExtractColoursJob`: decode the `small` variant with GD or Imagick, count in PHP, store 3 × 256 values per photo; a maintenance card fills existing photos.
+- Spec impact: a column or table, a job at import, a maintenance card, the value in the API.
+- Pros: computed once; no CORS; available to the API and other clients.
+- Cons: a migration, a backfill and a job for every upload to show one panel; a per-pixel PHP loop is slow (tolerable only on a small variant).
+
+**Option C: a Rust extension or binary.**
+- Pros: the counting loop is as fast as it gets.
+- Cons: the counting is not the cost (decoding is, and is native already); a new toolchain and per-platform builds for every install (zip, Docker, shared hosting), a new dependency needing approval, and B's storage and backfill on top. No measurable gain at this size.
+
+### ~~Q-131-13~~ — How much of Lightroom's Histogram panel
+
+**Context.** The owner's reference (Lightroom Classic's Histogram panel) shows the histogram, a triangle in each top corner (shadow and highlight clipping, lit when pixels clip, clicking it overlays the clipped pixels on the photo), and a row ISO · focal length · aperture · shutter speed, all of which the photo's EXIF already gives (`PhotoResource`). The drawer shows an empty state when the photo has no Lightroom edit; the histogram describes the photo, not the edit.
+
+**Option A (recommended): histogram, clipping triangles as indicators, EXIF row, on every photo.**
+- Idea: the triangles light up (white) when more than a small share of pixels sits at 0 or 255 in any channel, else stay dark; no click action. The EXIF row shows what the photo has (missing values left out). The histogram shows above the edit, and above the empty state when the photo has no edit.
+- Pros: the panel reads like Lightroom's at a glance; no new data.
+- Cons: the triangles inform but do nothing when clicked.
+
+**Option B: the histogram alone.**
+- Pros: smallest.
+- Cons: further from the reference.
+
+**Option C: A, plus clicking a triangle overlays the clipped pixels on the photo (blue shadows, red highlights).**
+- Pros: Lightroom's full behaviour.
+- Cons: an overlay layer on the photo view (zoom, pan, panoramas, video) for a read-only drawer; much more work for a rarely used aid.
+
+Owner selected B on 2026-12-13 ("I only want the histogram"), and asked for the histogram under the tone curve too. Normative outcome: spec UI-131-01.
+
+Q-131-12: owner selected A on 2026-12-13 ("the computation happens in browser"), and asked whether to write it as a Rust library compiled to WebAssembly (Q-131-14). Normative outcome: spec UI-131-01.
+
+### ~~Q-131-14~~ — Language of the browser histogram
+
+**Context.** Q-131-12 A: the histogram is computed in the browser. Owner 2026-12-13: should the computation be a Rust library compiled to WebAssembly? The work per photo: draw the `medium` variant scaled to at most 512 px on a canvas (the browser decodes and resamples, native code), read the pixels back (`getImageData`, about 1 MB), count 3 × 256 bins (one pass, about 260 000 pixels). Only the last step could run in WebAssembly; it takes about a millisecond in a typed-array loop. The frontend has no Rust or WebAssembly today; a new toolchain or dependency needs owner approval (AGENTS.md).
+
+**Option A (recommended): TypeScript on the main thread, over a ≤ 512 px copy.**
+- Idea: a pure helper `histogram(pixels: Uint8ClampedArray)` returning three `Uint32Array(256)`, unit-tested in Vitest; the component draws, reads and calls it.
+- Pros: no new toolchain or dependency; trivially tested; the cost (a few ms, mostly the browser's own decode and readback) is below a frame.
+- Cons: runs on the main thread (a few ms when the drawer opens or the photo changes).
+
+**Option B: TypeScript in a Web Worker with `OffscreenCanvas`.**
+- Idea: the same helper, run in a worker that fetches the image (`createImageBitmap`) and returns the bins.
+- Pros: nothing on the main thread, whatever the image size.
+- Cons: a worker file and message passing for work that fits in a frame; still worth it only if A shows jank.
+
+**Option C: a Rust library compiled to WebAssembly.**
+- Pros: the counting loop is at its fastest.
+- Cons: saves a fraction of a millisecond at best, and the pixels must be copied into WebAssembly memory first, eating most of it; decode and readback stay the browser's; adds a Rust toolchain (cargo, wasm-bindgen) to the frontend build and CI, an asynchronous module to load, harder Vitest tests, and contributors needing Rust.
+
+Owner selected A "for now" on 2026-12-13: TypeScript on the main thread; a Web Worker (B) is the next step if it ever janks, no Rust or WebAssembly. Normative outcome: spec UI-131-01.

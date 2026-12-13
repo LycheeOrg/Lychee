@@ -13,6 +13,7 @@
 		}"
 		:aria-label="$t('gallery.lightroom.title')"
 	>
+		<LightroomHistogram v-if="histogram !== null" v-model:region="hoveredRegion" class="mb-3" :histogram="histogram" :caption="regionCaption" />
 		<div v-if="loading" class="flex items-center gap-2 text-muted">
 			<LycheeLoadingIcon fast class="inline-block text-xl" />
 			{{ $t("gallery.lightroom.loading") }}
@@ -43,7 +44,7 @@
 					</button>
 				</div>
 				<div v-if="isExpanded(group.key)" class="flex flex-col gap-4 pb-4">
-					<LightroomToneCurve v-if="group.curves" :curves="group.curves" :channel="channel" />
+					<LightroomToneCurve v-if="group.curves" :curves="group.curves" :channel="channel" :histogram="histogram" />
 					<div v-if="group.wheels" class="grid gap-x-3" :class="group.wheels.length === 4 ? 'grid-cols-4' : 'grid-cols-3'">
 						<LightroomColourWheel v-for="wheel in group.wheels" :key="wheel.key" :wheel="wheel" />
 					</div>
@@ -52,9 +53,15 @@
 							<h3 v-if="section.title !== null" class="mb-1 text-xs font-medium text-toned">{{ section.title }}</h3>
 							<dl class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_3.75rem] items-center gap-x-3 gap-y-0 text-xs">
 								<template v-for="(row, r) in section.rows" :key="r">
-									<dt class="leading-tight text-muted">{{ row.label }}</dt>
+									<dt class="leading-tight" :class="isLit(group.key, row.label) ? 'text-highlighted' : 'text-muted'">
+										{{ row.label }}
+									</dt>
 									<dd v-if="row.gauge !== undefined"><LightroomGauge :gauge="row.gauge" /></dd>
-									<dd class="text-end tabular-nums" :class="row.gauge === undefined ? 'col-span-2' : ''" dir="ltr">
+									<dd
+										class="text-end tabular-nums"
+										:class="[row.gauge === undefined ? 'col-span-2' : '', isLit(group.key, row.label) ? 'text-highlighted' : '']"
+										dir="ltr"
+									>
 										{{ row.value }}
 									</dd>
 								</template>
@@ -83,13 +90,16 @@ import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
 import LightroomGauge from "@/v8/components/drawers/LightroomGauge.vue";
 import LightroomColourWheel from "@/v8/components/drawers/LightroomColourWheel.vue";
 import LightroomCurveChannels from "@/v8/components/drawers/LightroomCurveChannels.vue";
+import LightroomHistogram from "@/v8/components/drawers/LightroomHistogram.vue";
+import { usePhotoHistogram } from "@/v8/composables/photo/photoHistogram";
+import type { HistogramRegion } from "@/v8/utils/histogram";
 import type { CurveChannel } from "@/v8/utils/lightroomScales";
 import LightroomService from "@/services/lightroom-service";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLightroomControls } from "@/v8/composables/photo/lightroom";
-import { lightroomGroups } from "@/v8/utils/lightroomEdit";
+import { lightroomGroups, regionValue } from "@/v8/utils/lightroomEdit";
 import { useLtRorRtL } from "@/utils/Helpers";
 
 const { isLTR } = useLtRorRtL();
@@ -107,6 +117,24 @@ const open = computed({
 // D9: the Lightroom drawer and the details drawer never show together.
 watch(is_lightroom_open, (value) => value && (are_details_open.value = false));
 watch(are_details_open, (value) => value && (is_lightroom_open.value = false));
+
+// The photo's histogram, read in the browser from the image shown (Q-131-12 A).
+const histogram = usePhotoHistogram(open);
+
+// Hovering the histogram lights a region, captions it with the edit's value and
+// lights the Basic row of the same name, as in Lightroom (owner 2026-12-13).
+const hoveredRegion = ref<HistogramRegion | null>(null);
+const regionLabel = computed(() => (hoveredRegion.value === null ? null : trans(`gallery.lightroom.fields.${hoveredRegion.value}`)));
+const regionCaption = computed(() => {
+	if (hoveredRegion.value === null || regionLabel.value === null) {
+		return null;
+	}
+	const value = response.value?.edit ? regionValue(response.value.edit, hoveredRegion.value) : null;
+	return value === null ? regionLabel.value : `${regionLabel.value} ${value}`;
+});
+function isLit(group: string, label: string): boolean {
+	return group === "basic" && label === regionLabel.value;
+}
 
 defineShortcuts(computed(() => (togglableStore.is_modal_open ? {} : { d: () => photoStore.isLoaded && toggle() })));
 

@@ -472,6 +472,7 @@ return [
         'title' => 'Обработка в Lightroom',
         'export_preset' => 'Пресет',
         'show_all' => 'Покажи всички',
+        'histogram' => 'Хистограма',
         'loading' => 'Зареждане…',
         'error' => 'Обработката от Lightroom не можа да бъде заредена.',
         'empty' => 'Няма обработка от Lightroom за тази снимка.',

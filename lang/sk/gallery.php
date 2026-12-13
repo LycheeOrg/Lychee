@@ -472,6 +472,7 @@ return [
         'title' => 'Úprava Lightroom',
         'export_preset' => 'Predvoľba',
         'show_all' => 'Zobraziť všetko',
+        'histogram' => 'Histogram',
         'loading' => 'Načítava sa…',
         'error' => 'Úpravu Lightroom sa nepodarilo načítať.',
         'empty' => 'Táto fotografia nemá žiadnu úpravu Lightroom.',

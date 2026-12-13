@@ -473,6 +473,7 @@ return [
         'title' => 'Edit Lightroom',
         'export_preset' => 'Preset',
         'show_all' => 'Tampilkan semua',
+        'histogram' => 'Histogram',
         'loading' => 'Memuat…',
         'error' => 'Edit Lightroom tidak dapat dimuat.',
         'empty' => 'Tidak ada edit Lightroom untuk foto ini.',

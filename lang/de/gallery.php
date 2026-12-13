@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom-Bearbeitung',
         'export_preset' => 'Vorgabe',
         'show_all' => 'Alle anzeigen',
+        'histogram' => 'Histogramm',
         'loading' => 'Lade …',
         'error' => 'Die Lightroom-Bearbeitung konnte nicht geladen werden.',
         'empty' => 'Keine Lightroom-Bearbeitung für dieses Foto.',

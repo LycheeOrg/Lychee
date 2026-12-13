@@ -472,6 +472,7 @@ return [
         'title' => 'Chỉnh sửa Lightroom',
         'export_preset' => 'Preset',
         'show_all' => 'Hiển thị tất cả',
+        'histogram' => 'Biểu đồ tần suất',
         'loading' => 'Đang tải…',
         'error' => 'Không thể tải chỉnh sửa Lightroom.',
         'empty' => 'Ảnh này không có chỉnh sửa Lightroom.',

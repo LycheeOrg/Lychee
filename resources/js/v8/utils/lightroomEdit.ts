@@ -28,6 +28,8 @@ import {
 	type Scale,
 } from "@/v8/utils/lightroomScales";
 
+import type { HistogramRegion } from "@/v8/utils/histogram";
+
 type Edit = App.Http.Resources.Lightroom.LightroomEditResource;
 type Translate = (key: string) => string;
 
@@ -106,10 +108,8 @@ const GROUPS: { key: string; sections: { title: string | null; fields: Field[] }
 				signed("incremental_temperature", TEMPERATURE_TRACK),
 				signed("incremental_tint", TINT_TRACK),
 			],
-			[
-				{ path: "exposure", format: "ev", scale: SCALES.ev },
-				...["contrast", "highlights", "shadows", "whites", "blacks"].map((path) => signed(path)),
-			],
+			[{ path: "exposure", format: "ev", scale: SCALES.ev }, signed("contrast")],
+			["highlights", "shadows", "whites", "blacks"].map((path) => signed(path)),
 			["texture", "clarity", "dehaze"].map((path) => signed(path)),
 			[signed("vibrance", COLOURFUL_TRACK), signed("saturation", COLOURFUL_TRACK)],
 		),
@@ -373,6 +373,15 @@ export function lightroomGroups(edit: Edit, t: Translate = (key) => key, options
 	return groups
 		.map((group) => ({ ...group, sections: group.sections.filter((section) => section.rows.length > 0) }))
 		.filter((group) => group.sections.length > 0 || group.curves !== undefined || group.wheels !== undefined);
+}
+
+/**
+ * The edit's value for a histogram region (the Basic slider of the same
+ * name), as the Basic panel shows it, `0` included; `null` when the edit
+ * does not hold it (owner 2026-12-13).
+ */
+export function regionValue(edit: Edit, region: HistogramRegion): string | null {
+	return format(edit[region], region === "exposure" ? "ev" : "signed", (key) => key, true);
 }
 
 export type LightroomControlsInput = {

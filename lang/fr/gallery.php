@@ -472,6 +472,7 @@ return [
         'title' => 'Retouche Lightroom',
         'export_preset' => 'Préréglage',
         'show_all' => 'Tout afficher',
+        'histogram' => 'Histogramme',
         'loading' => 'Chargement…',
         'error' => 'La retouche Lightroom n’a pas pu être chargée.',
         'empty' => 'Aucune retouche Lightroom pour cette photo.',

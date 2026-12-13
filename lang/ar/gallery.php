@@ -472,6 +472,7 @@ return [
         'title' => 'تعديل Lightroom',
         'export_preset' => 'إعداد مسبق',
         'show_all' => 'عرض الكل',
+        'histogram' => 'المدرج التكراري',
         'loading' => 'جارٍ التحميل…',
         'error' => 'تعذر تحميل تعديل Lightroom.',
         'empty' => 'لا يوجد تعديل Lightroom لهذه الصورة.',

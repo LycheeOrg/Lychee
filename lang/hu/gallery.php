@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom-szerkesztés',
         'export_preset' => 'Előbeállítás',
         'show_all' => 'Összes mutatása',
+        'histogram' => 'Hisztogram',
         'loading' => 'Betöltés…',
         'error' => 'A Lightroom-szerkesztést nem sikerült betölteni.',
         'empty' => 'Ehhez a fényképhez nincs Lightroom-szerkesztés.',

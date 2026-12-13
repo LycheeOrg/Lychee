@@ -8,6 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
 import { curveTint, type CurveChannel } from "@/v8/utils/lightroomScales";
+import { countChannels, type Histogram } from "@/v8/utils/histogram";
 
 /** Feature 131, UI-131-01 (owner 2026-12-13): every bent curve for All, one channel over its tint. */
 
@@ -23,9 +24,11 @@ const curves = {
 	],
 };
 
-function mountCurve(channel: CurveChannel) {
-	return mount(LightroomToneCurve, { props: { curves, channel }, global: { mocks: { $t: (key: string) => key } } });
+function mountCurve(channel: CurveChannel, histogram: Histogram | null = null) {
+	return mount(LightroomToneCurve, { props: { curves, channel, histogram }, global: { mocks: { $t: (key: string) => key } } });
 }
+
+const histogram = countChannels(new Uint8ClampedArray([10, 128, 250, 255, 40, 128, 200, 255]));
 
 const shown = (wrapper: ReturnType<typeof mountCurve>) => wrapper.findAll("path[data-channel]").map((p) => p.attributes("data-channel"));
 
@@ -56,5 +59,17 @@ describe("LightroomToneCurve", () => {
 		const green = mountCurve("green");
 		expect(green.findAll("circle[data-channel=green]")).toHaveLength(2);
 		expect(green.findAll("circle[data-channel=master]")).toHaveLength(0);
+	});
+
+	it("shows the photo's histogram behind the curves: all channels in grey for All, only the red pixels for Red", () => {
+		expect(mountCurve("all").find("[data-part=curve-histogram]").exists()).toBe(false);
+
+		const all = mountCurve("all", histogram).get("[data-part=curve-histogram]");
+		expect(all.attributes("data-channel")).toBe("all");
+		expect(all.attributes("d")).toMatch(/^M0 255 /);
+
+		const red = mountCurve("red", histogram).findAll("[data-part=curve-histogram]");
+		expect(red.map((p) => p.attributes("data-channel"))).toEqual(["red"]);
+		expect(red[0].classes().some((c) => c.startsWith("fill-red-"))).toBe(true);
 	});
 });

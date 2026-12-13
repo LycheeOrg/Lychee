@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom 编辑',
         'export_preset' => '预设',
         'show_all' => '显示全部',
+        'histogram' => '直方图',
         'loading' => '正在加载…',
         'error' => '无法加载 Lightroom 编辑。',
         'empty' => '此照片没有 Lightroom 编辑。',

@@ -472,6 +472,7 @@ return [
         'title' => 'ویرایش Lightroom',
         'export_preset' => 'پیش‌تنظیم',
         'show_all' => 'نمایش همه',
+        'histogram' => 'هیستوگرام',
         'loading' => 'در حال بارگذاری…',
         'error' => 'ویرایش Lightroom بارگذاری نشد.',
         'empty' => 'این عکس ویرایش Lightroom ندارد.',

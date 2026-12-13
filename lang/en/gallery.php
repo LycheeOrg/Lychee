@@ -472,6 +472,7 @@ return [
         'title' => 'Lightroom edit',
         'export_preset' => 'Preset',
         'show_all' => 'Show all',
+        'histogram' => 'Histogram',
         'loading' => 'Loading…',
         'error' => 'The Lightroom edit could not be loaded.',
         'empty' => 'No Lightroom edit for this photo.',
