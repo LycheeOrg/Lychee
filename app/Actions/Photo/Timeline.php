@@ -60,7 +60,6 @@ class Timeline
 			query: Photo::query()->with(['statistics', 'size_variants', 'statistics', 'palette', 'tags', 'rating']),
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_timeline')
 		)->orderBy($order->value, OrderSortingType::DESC->value);
 	}
@@ -97,7 +96,6 @@ class Timeline
 				->whereNotNull($order->value),
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_timeline')
 		)->count();
 	}
@@ -132,7 +130,6 @@ class Timeline
 				->whereNotNull('photos.' . $order->value),
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_timeline')
 		)->count();
 	}
@@ -182,7 +179,6 @@ class Timeline
 				->whereNotNull($order->value),
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_timeline')
 		)->groupBy('date')
 			->orderBy('date', OrderSortingType::DESC->value)

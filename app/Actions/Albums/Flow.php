@@ -51,7 +51,6 @@ final readonly class Flow
 		$flow_base = $this->config_manager->getValueAsString('flow_base');
 		$flow_base = $flow_base === '' ? null : $flow_base;
 
-		/** @var Album|null $base */
 		$base = $this->getBase($flow_base);
 		$base_query = $this->getQuery($base, $with_relations);
 
@@ -132,7 +131,7 @@ final readonly class Flow
 			->when(!$includes_photos_children, fn ($q) => $q->whereExists(fn ($q) => $q->select(DB::raw(1))->from(PA::PHOTO_ALBUM)->whereColumn(PA::ALBUM_ID, '=', 'albums.id')))
 			->when($base === null && $include_sub_albums === false, fn ($q) => $q->whereIsRoot())
 			->when($base !== null && $include_sub_albums === false, fn ($q) => $q->where('parent_id', '=', $base->id))
-			->when($base !== null && $include_sub_albums === true, fn ($q) => $q->where('_lft', '>', $base->_lft)->where('_rgt', '<', $base->_rgt))
+			->when($base !== null && $include_sub_albums, fn ($q) => $q->where('_lft', '>', $base->_lft)->where('_rgt', '<', $base->_rgt))
 			// The condition base === null + sub albums means that there are no restrictions AT ALL.
 			// This is why it is not included in the query.
 			->when($flow_strategy === FlowStrategy::OPT_IN, fn ($q) => $q->whereNotNull('pc_base_album.published_at'));

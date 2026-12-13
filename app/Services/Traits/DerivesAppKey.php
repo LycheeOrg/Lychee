@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Services\Traits;
 
 use ParagonIE\ConstantTime\Base64 as ParagonieBase64;

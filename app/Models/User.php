@@ -222,7 +222,7 @@ class User extends Authenticatable
 	public function getNameAttribute(): string
 	{
 		// If strings starts by '$2y$', it is very likely that it's a blowfish hash.
-		return substr($this->username, 0, 4) === '$2y$' ? 'Admin' : $this->display_name ?? $this->username;
+		return str_starts_with($this->username, '$2y$') ? 'Admin' : $this->display_name ?? $this->username;
 	}
 
 	/**

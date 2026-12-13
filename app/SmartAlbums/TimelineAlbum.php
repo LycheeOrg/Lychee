@@ -78,7 +78,6 @@ class TimelineAlbum extends BaseSmartAlbum
 			query: Photo::query()->with(['size_variants', 'statistics', 'palette', 'tags', 'rating']),
 			user: $user,
 			unlocked_album_ids: $unlocked_album_ids,
-			origin: null,
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_timeline')
 		);
 	}

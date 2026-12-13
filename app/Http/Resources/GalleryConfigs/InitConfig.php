@@ -521,10 +521,8 @@ class InitConfig extends Data
 
 	/**
 	 * We set the properties related to Lychee SE.
-	 *
-	 * @return void
 	 */
-	private function set_supporter_properties()
+	private function set_supporter_properties(): void
 	{
 		$is_supporter = request()->verify()->is_supporter();
 		$is_pro = request()->verify()->is_pro();

@@ -217,7 +217,7 @@ readonly class GpxValidation
 			libxml_use_internal_errors($previous_use_errors);
 		}
 
-		return $loaded === true && $document->doctype === null ? $document : null;
+		return $loaded && $document->doctype === null ? $document : null;
 	}
 
 	/**

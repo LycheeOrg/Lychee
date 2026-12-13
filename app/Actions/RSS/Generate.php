@@ -145,7 +145,6 @@ class Generate
 				query: Photo::query(),
 				user: $user,
 				unlocked_album_ids: $unlocked_album_ids,
-				origin: null,
 				include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_rss')
 			)
 			->join('size_variants', 'size_variants.photo_id', '=', 'photos.id')

@@ -74,7 +74,7 @@ class ContactController extends Controller
 		$per_page = min((int) $request->query('per_page', 20), 100);
 		$page = max((int) $request->query('page', 1), 1);
 		$search = $request->query('search', '');
-		$is_read_filter = $request->query('is_read', null);
+		$is_read_filter = $request->query('is_read');
 
 		$query = ContactMessage::query()->orderBy('created_at', 'desc');
 

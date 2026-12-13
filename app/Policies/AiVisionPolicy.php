@@ -61,8 +61,6 @@ class AiVisionPolicy extends BasePolicy
 	 * Admins always pass if the feature is enabled.
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
 	public function before(?User $user, $ability): ?bool
 	{

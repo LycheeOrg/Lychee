@@ -175,10 +175,8 @@ readonly class Create
 	/**
 	 * If album is created by someone who has the album shared with.
 	 * We need to give access all to that person.
-	 *
-	 * @return void
 	 */
-	private function grantFullPermissionsToNewOwner(Album $album)
+	private function grantFullPermissionsToNewOwner(Album $album): void
 	{
 		if ($album->owner_id === $this->intended_owner_id) {
 			return;

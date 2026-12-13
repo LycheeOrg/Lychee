@@ -57,7 +57,7 @@ readonly class IniSettingsCheck implements DiagnosticPipe
 					['max_execution_time is set to ' . ini_get('max_execution_time'), 'recommended is at least 200 seconds or 0 (no limit)']);
 				// @codeCoverageIgnoreEnd
 			}
-			if (filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN) !== true) {
+			if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
 				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::warn('You may experience problems with the Dropbox- and URL-Import. Edit your php.ini and set allow_url_fopen to 1.', self::class);
 				// @codeCoverageIgnoreEnd

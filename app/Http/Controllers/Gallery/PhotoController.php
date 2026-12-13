@@ -101,7 +101,7 @@ class PhotoController extends Controller
 		// Reset max memory usage before measuring
 		memory_reset_peak_usage();
 
-		return $this->trace->traceMethod('photo.upload', function () use ($request) {
+		return $this->trace->traceMethod('photo.upload', function () use ($request): \App\Http\Resources\Editable\UploadMetaResource {
 			$this->trace->addEventWithMemToCurrentSpan('Upload photo');
 
 			$meta = $request->meta;

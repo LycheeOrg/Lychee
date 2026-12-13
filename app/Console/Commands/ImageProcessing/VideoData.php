@@ -94,18 +94,10 @@ class VideoData extends Command
 				if ($original_size_variant->height === 0 && $info->height !== 0) {
 					$original_size_variant->height = $info->height;
 				}
-				if ($photo->focal === null) {
-					$photo->focal = $info->focal;
-				}
-				if ($photo->aperture === null) {
-					$photo->aperture = $info->aperture;
-				}
-				if ($photo->latitude === null) {
-					$photo->latitude = $info->latitude;
-				}
-				if ($photo->longitude === null) {
-					$photo->longitude = $info->longitude;
-				}
+				$photo->focal ??= $info->focal;
+				$photo->aperture ??= $info->aperture;
+				$photo->latitude ??= $info->latitude;
+				$photo->longitude ??= $info->longitude;
 				if ($photo->isDirty()) {
 					$this->line('Updated metadata');
 				}

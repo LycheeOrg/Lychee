@@ -56,7 +56,6 @@ class HasManyPhotosByPerson extends BaseHasManyPhotos
 		/** @var PersonAlbum $album */
 		$album = $albums[0];
 
-		/** @var ?User $user */
 		$user = $this->resolveUser();
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 

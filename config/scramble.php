@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Resources\OpenApi\DataToResponse;
 use App\Http\Resources\OpenApi\RedirectResponseToResponse;
 

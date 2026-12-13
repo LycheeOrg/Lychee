@@ -51,7 +51,7 @@ class NsfwFindingResource extends Data
 		$this->is_validated = $photo->is_validated;
 		$this->detections = $detections->map(fn (NsfwDetection $detection): NsfwDetectionResource => new NsfwDetectionResource($detection))->values();
 		$this->albums = $photo->albums
-			->sortBy(fn (Album $album) => $album->title, SORT_NATURAL | SORT_FLAG_CASE)
+			->sortBy(fn (Album $album): string => $album->title, SORT_NATURAL | SORT_FLAG_CASE)
 			->map(fn (Album $album): PhotoAlbumResource => new PhotoAlbumResource($album))
 			->values();
 		$this->scanned_at = $detections->max('created_at')?->toIso8601String();

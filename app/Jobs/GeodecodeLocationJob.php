@@ -59,7 +59,7 @@ class GeodecodeLocationJob implements ShouldQueue
 	 *
 	 * @return array<int,WaitForRateLimit>
 	 */
-	public function middleware()
+	public function middleware(): array
 	{
 		// The public Nominatim server enforces a strict usage policy; a self-hosted
 		// instance has no such limit, so jobs can be processed unthrottled.

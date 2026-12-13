@@ -60,7 +60,7 @@ class UploadStatusStore
 		$keys = array_map(fn (string $id): string => self::KEY_PREFIX . $id, $provisional_ids);
 		$values = $this->shared_cache_store->repository()->many(array_values(array_unique($keys)));
 
-		return array_map(fn (string $key) => UploadStatusEntry::fromArray($values[$key] ?? null), array_values($keys));
+		return array_map(fn (string $key): ?\App\DTO\UploadStatusEntry => UploadStatusEntry::fromArray($values[$key] ?? null), array_values($keys));
 	}
 
 	private function mayPrune(Repository $repository, UploadStatus $status): void
@@ -71,7 +71,7 @@ class UploadStatusStore
 		}
 
 		Lottery::odds(1, self::PRUNE_ODDS)
-			->winner(fn () => $store->forgetExpired(self::KEY_PREFIX))
+			->winner(fn (): int => $store->forgetExpired(self::KEY_PREFIX))
 			->choose();
 	}
 }

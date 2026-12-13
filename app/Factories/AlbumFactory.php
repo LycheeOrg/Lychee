@@ -277,7 +277,7 @@ class AlbumFactory
 	{
 		$smart_albums = new Collection();
 		collect(SmartAlbumType::cases())
-			->filter(fn (SmartAlbumType $s) => $s->is_enabled($this->config_manager))
+			->filter(fn (SmartAlbumType $s): bool => $s->is_enabled($this->config_manager))
 			->each(fn (SmartAlbumType $s) => $smart_albums->put($s->value, $this->createSmartAlbum($s, $with_relations)));
 
 		return $smart_albums;
