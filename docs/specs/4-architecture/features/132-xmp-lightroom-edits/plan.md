@@ -138,6 +138,11 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
     - _Steps:_ every fix test first (red cases listed per task), then code; spec FR-132-03, 11 … 14, 18, UI-132-01, S-132-27 … 31.
     - _Commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, `vp check --fix <changed files>`, repo-wide `vp check`, `vp run typecheck`, full `vp test`, `php artisan test --filter='WriteRatingTest|ImportXmpMappingTest|ExtractXmpDataJobTest|ImportLightroomEditTest|LightroomEditsMaintenanceTest|LightroomPresetTest|LightroomSettingsTest|PhotoRating…|Rating…|LightroomEditTest|LightroomRightsTest|PhotoDetailsLightroomFlagTest'`.
 
+25. **I25 – Backfill command (owner 2026-12-13, Q-132-23 … 25 A)**
+    - _Goal:_ `lychee:extract_xmp_data {batches=1} {--retry}` (FR-132-20, CLI-132-01): sync queue checks `batches` × `maintenance_processing_limit` candidates itself, any other driver queues them all; candidate queries moved out of `Maintenance\LightroomEdits` into `Actions\Photo\XmpData\XmpBackfillCandidates`, used by both.
+    - _Steps:_ failing `ExtractXmpDataCommandTest` (factory photos, no files: the job records `missing_file`, no upload) first; candidates class (controller tests stay green); command; docs (`1-concepts/photos.md`, knowledge map).
+    - _Commands:_ `php artisan test --filter='ExtractXmpDataCommandTest|LightroomEditsMaintenanceTest|ExtractXmpDataJobTest'`, `make phpstan`, `vendor/bin/php-cs-fixer fix`.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -162,6 +167,8 @@ Unrelated finding: `PhotoZipUploadTest` fails on local PHP 8.6 only (`Safe\fclos
 | S-132-31 | I22 / T-132-68 | `LightroomPresetTest` |
 | S-132-32 | I22 / T-132-74 | `LightroomRightsTest`, `lightroomEdit.test.ts` |
 | S-132-33 | I22 / T-132-75 | `LightroomRightsTest`, `lightroomEdit.test.ts` |
+| S-132-34 | I24 / T-132-79, 80 | `ImportLightroomEditTest` |
+| S-132-35 … 37 | I25 / T-132-83 … 85 | `ExtractXmpDataCommandTest` |
 
 ## Analysis Gate
 
@@ -205,3 +212,4 @@ Findings: none blocking.
 - 2026-12-13: owner: "rename feature into 132". Renumbered from 131: folder `132-xmp-lightroom-edits`, every ID (FR, NFR, Q, T, S, UI, DO, API, TE, FX), `ADR-132-01`, roadmap row and ADR index, Feature 129 references, knowledge map and the `Feature 132` code comments (111 files, checked to differ only by the number). Commits before the rename (3f018176f … 260f39744) still say 131.
 - 2026-12-13: owner: "see" PR #5114 (CodeRabbit review 6322140599 on 260f39744, 5 findings; head now 0ee130874, owner's formatting commit). Fixed test-first (I24, T-132-78 … 80): no-SE tests pinned to the free edition, edit stored before `SetParent` announces the photo, resync write as one upsert. Verified `MoveOrDuplicate` keeps `owner_id`, which breaks Q-132-19 C's premise: logged Q-132-21. Dispatch failures after commit: logged Q-132-22. Threads not answered.
 - 2026-12-13: owner answered Q-132-21 and Q-132-22 "A A" first with A = send `owner_id` for every photo; on hearing it would reach guests, refused it and had the code reset. Q-132-21 rewritten without that option; owner then chose A (keep the album-owner fallback, documented) and Q-132-22 A (documented). No code for either. Separately found that the v3 ratios and search tiers already send `owner_ids` to guests (`QueryPhotoRatios`): offered as a session of its own, not touched.
+- 2026-12-13: owner asked for a command: with the sync queue, check the next x batches; with the database queue, queue every unprocessed photo (amends N5). Q-132-23 … 25 logged (batch unit, other drivers, failed photos), answered A A A. I25 planned.

@@ -49,6 +49,8 @@ A **Photo** is the fundamental content unit in Lychee. Each photo represents a s
   - Stores video component path, checksum, and content ID
   - Seamlessly integrates motion with still image; v8 grids badge live photos and play the motion on hover
   - `php artisan lychee:extract_motion_photos` extracts the video of motion photos imported as plain stills
+- **XMP data** (Feature 132): the Lightroom develop edit is kept per photo (`photo_lightroom_edits`), the XMP rating and colour label become the owner's rating, a reject and the colour label; shown in a v8 drawer on SE
+  - `php artisan lychee:extract_xmp_data {batches=1} {--retry}` reads it for photos imported before: with the `sync` queue it checks `batches` × `maintenance_processing_limit` photos itself, with any other driver it queues them all; `--retry` takes the photos whose file could not be read
 - **Color Palette**: Extracted dominant colors for visual search and theming
 - **Tags**: Many-to-many relationship with tag entities (not comma-separated strings)
 - **Purchasable**: E-commerce integration for selling prints/downloads (webshop feature)

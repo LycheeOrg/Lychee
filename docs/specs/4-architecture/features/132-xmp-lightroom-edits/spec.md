@@ -15,7 +15,7 @@
 
 php-exif 2.0 (commit 3f018176f) reads the XMP packet of every file, whatever the reader: the star rating (`xmp:Rating`), the colour label (`xmp:Label`) and the Lightroom / Camera Raw develop settings (`crs:*`, `PHPExif\LightroomEdit`). Lychee drops all three today. This feature keeps them. The develop edit is always stored, on every edition, in a new table; on Supporter Edition (SE) it is shown in a v8 drawer and exported as a Lightroom preset, for the users two settings name. The rating becomes the owner's star rating or a Feature 129 reject, and the label the photo's Feature 129 colour label (purple added), each behind its own setting, on every edition. A maintenance endpoint fills the same data for photos imported before. Layers: metadata extraction (XMP sidecars included), the photo create pipeline, a migration and settings, `AlbumPolicy` and the album rights resource, two API v3 read endpoints, one v2 maintenance endpoint, the v8 photo view, album view and maintenance page. v7 is unchanged.
 
-All clarifications (Q-132-01 … 22, the last five from the PR #5114 reviews) are resolved; their history is in [open-questions.md](open-questions.md).
+All clarifications (Q-132-01 … 25) are resolved; their history is in [open-questions.md](open-questions.md).
 
 ## Goals
 
@@ -31,7 +31,7 @@ All clarifications (Q-132-01 … 22, the last five from the PR #5114 reviews) ar
 - N2: applying the develop settings to the image (no rendering of the edit).
 - N3: other XMP data (hierarchical keywords, Lightroom collections, history); the EXIF fields php-exif fills from XMP already reach `HydrateMetadata`.
 - N4: v7 UI, API v2 photo resources, MCP tools.
-- N5: an artisan command for the backfill (the maintenance endpoint only).
+- N5: ~~an artisan command for the backfill~~: requested by the owner on 2026-12-13, now FR-132-20.
 - N6: importing a preset or an edit from a user upload of a `.xmp` file; reading sidecars in the backfill (Lychee does not keep them).
 - N7: colours beyond purple, custom label sets ("To Do", "Approved").
 
@@ -70,6 +70,7 @@ All clarifications (Q-132-01 … 22, the last five from the PR #5114 reviews) ar
 | FR-132-17 | `purple` joins the Feature 129 colour labels. | `App\Enum\ColourLabel::PURPLE = 'purple'` (fits `photo_album.colour_label` varchar(8), no migration). Every Feature 129 surface lists it after blue: the TS type, the photo view colour buttons, the context-menu "Colour label" submenu (filled purple dot), the album filter toggles (six: five colours and no label), the thumbnail shadow and the photo frame, the `label:purple` search token, `SetPhotosColourLabelRequest` (through the enum). No key, as in Lightroom (`6`–`9` stay red to blue); the keybindings help is unchanged. Set by hand under Feature 129's rules (Pro, `culling_enabled`, cull right). | — | — | — | Owner 2026-12-13; Q-132-03 B; ADR-132-01; amends FR-129-03. |
 | FR-132-18 | v8 knows which photos have an edit. | The v3 details tier (`PhotoDetailResource`) gains `has_lightroom_edits` (`bool[]`, aligned with `ids`, always sent; all `false` unless the instance is SE and `lightroom_enabled` is on, owner 2026-12-13): while on, one query per page (`photo_lightroom_edits` ids among the page's photos with `settings IS NOT NULL`), the main photo query untouched; search details share it. `mergePhotoDetail()` copies it into `PhotoResource.has_lightroom_edit` (PHP `PhotoResource` gains `bool $has_lightroom_edit = false`, never computed by v2). The tier is in the managed cache: storing an edit after the photo was listed (backfill) dispatches `PhotoSaved` (FR-132-12), so does a duplicate resync that gives the photo an edit or takes it away (it may stop at "skip duplicate", before `SetParent` announces the photo), and changing `lightroom_enabled` flushes the photo listing caches, as `rejected_photos_visibility` does. | — | — | — | Owner 2026-12-13; Q-132-09 A. |
 | FR-132-19 | SE preview of the drawer. | When `is_se_preview_enabled` (not SE, `enable_se_preview` on), a logged-in user on a photo they own (the photo's `owner_id`; when a v2 listing of a regular album does not send it, the album's `owner_id` from the album head, as a regular album's photos are its owner's, Q-132-19 C; a photo moved or copied into another user's album keeps its owner, so on that loader the album's owner gets the preview of such a photo: generated values only, accepted, Q-132-21 A) gets the dock button and `d` (keybindings help lists `d` for them), on every such photo (Q-132-15 A). The drawer then never calls FR-132-10: it shows an edit generated in the browser (`v8/utils/lightroomPreview.ts`), seeded by the photo id so a photo keeps its values while browsing, every panel populated (Q-132-16 A); a banner at the top says it is a preview of Lychee SE with random data; the histogram is the photo's own (Q-132-12 A); the Preset button shows, disabled, with an "SE" tooltip (UI-132-06). | — | — | — | Owner 2026-12-13; Q-132-15 A; Q-132-16 A. |
+| FR-132-20 | Backfill from the command line. | `php artisan lychee:extract_xmp_data {batches=1} {--retry}`, every edition, runs `ExtractXmpDataJob` (FR-132-12) on the photos not checked yet, or with `--retry` on the photos whose file could not be read (out of the trash, as the card's "Retry failed"; Q-132-25 A). When `queue.default` is `sync` the command checks them itself: `batches` batches of `maintenance_processing_limit` photos (Q-132-23 A), the ids taken up front (unchecked by id, failed least recently tried first), so a photo that stays unchecked is never taken twice in a run, one line per batch. With any other driver (database, redis, sqs, …; Q-132-24 A, as `FulfillPreCompute`) it queues one job per candidate, all of them, read lazily by id, and `batches` is ignored. Ends with what it checked or queued and the counts left (`unchecked`, `failed`). The candidate queries are the card's (`XmpBackfillCandidates`, shared with `Maintenance\LightroomEdits`). | `batches` below 1: error, exit code 1. | Never stops on a photo: the job never throws. | — | Owner 2026-12-13 (amends N5); Q-132-23 A; Q-132-24 A; Q-132-25 A. |
 
 ## Non-Functional Requirements
 
@@ -295,6 +296,9 @@ Album filters:             [● ][● ][● ][● ][● ][○ no label]
 | S-132-32 | Smart album: the drawer opens for admins on any photo, for anyone at level guest, for logged-in users at level authenticated, only for the photo owner at level owner; never without the album right. |
 | S-132-33 | SE preview in a regular album listed by v2 (no photo `owner_id`): offered to the album's owner, not to others; the album head sends `owner_id` to logged-in users only. |
 | S-132-34 | Upload: the first `PhotoSaved` already sees the stored edit; a resync stores its edit even when the backfill inserted the row between the resync's read and its write. |
+| S-132-35 | Command, sync queue: checks `batches` × the limit unchecked photos in id order and no more, each once even when the job leaves it unchecked; `batches` below 1 is an error. |
+| S-132-36 | Command, other queue drivers (database, redis): queues every unchecked photo once, checked and trashed ones not. |
+| S-132-37 | Command with `--retry`: sync takes the failed photos least recently tried first, async queues every failed photo out of the trash; unchecked ones are left. |
 
 ## Test Strategy
 
@@ -331,7 +335,9 @@ Album filters:             [● ][● ][● ][● ][● ][○ no label]
 
 ### CLI Commands / Flags
 
-None (N5).
+| ID | Command | Notes |
+|----|---------|-------|
+| CLI-132-01 | `php artisan lychee:extract_xmp_data {batches=1} {--retry}` | FR-132-20: sync checks `batches` × `maintenance_processing_limit` photos, any other queue driver queues every candidate; `--retry` takes the failed photos. |
 
 ### Telemetry Events
 
