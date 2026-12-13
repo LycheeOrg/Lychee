@@ -51,7 +51,7 @@ class ExtractXmpDataJob implements ShouldQueue
 	) {
 	}
 
-	public function handle(): void
+	public function handle(SaveLightroomEdit $save_lightroom_edit, ApplyXmpMapping $apply_xmp_mapping, ConfigManager $config_manager): void
 	{
 		$photo = Photo::query()->with(['size_variants'])->find($this->photo_id);
 		if ($photo === null) {
@@ -62,17 +62,16 @@ class ExtractXmpDataJob implements ShouldQueue
 		$settings = $xmp?->lightroomEdit?->rawSettings;
 
 		try {
-			resolve(SaveLightroomEdit::class)->do($photo, $settings);
+			$save_lightroom_edit->do($photo, $settings);
 		} catch (\Throwable $e) {
 			self::warn($photo, 'edit', $e);
 
 			return;
 		}
 
-		$config_manager = resolve(ConfigManager::class);
 		/** @var string[] $album_ids */
 		$album_ids = DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->pluck(PA::ALBUM_ID)->all();
-		resolve(ApplyXmpMapping::class)->do(
+		$apply_xmp_mapping->do(
 			$photo,
 			$xmp?->rating,
 			$xmp?->label,

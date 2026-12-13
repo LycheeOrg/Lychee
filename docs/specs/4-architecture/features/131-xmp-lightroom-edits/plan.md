@@ -164,3 +164,4 @@ Findings: none blocking.
 ## Intent Log
 
 - 2026-12-13: owner asked for XMP and Lightroom support after the php-exif 2.0 upgrade. Agent ran three Explore sweeps (ratings/labels/import pipeline; rights/SE/settings; v3 routes/maintenance/v8 UI), read php-exif `Xmp`, `LightroomEdit`, `Reader`, drafted spec and Q-131-01 … 08. Owner answers: 01 B (+ edit stored on every edition), 02 A, 03 C + B, 04 B, 05 A, 06 A, 07 B (rating optional), 08 D (own drawer). Follow-ups Q-131-09 (A + B, key `d`) and Q-131-10 (A + card description). ADR-131-01 written; Feature 129 FR-129-03, N1, N2 amended.
+- 2026-12-13: owner asked why the pipes used `resolve()`. Switched `StoreLightroomEdit` and `ApplyXmpData` to constructor injection (readonly, like `ExtractColourPalette`) and `ExtractXmpDataJob::handle()` to method injection; its tests run it with `dispatchSync`. Import, backfill and upload classes green, phpstan clean.

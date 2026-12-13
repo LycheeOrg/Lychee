@@ -50,7 +50,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
 		$this->linkTo($photo, $this->subAlbum1->id, 'blue');
 
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 
 		self::assertSame('-0.61', PhotoLightroomEdit::query()->find($photo->id)?->settings['Exposure2012']);
 		self::assertSame('red', $this->label($photo, $this->album1->id));
@@ -61,12 +61,12 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 	{
 		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
 
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertNull($this->ownerRating($photo));
 
 		PhotoLightroomEdit::query()->whereKey($photo->id)->delete();
 		Configs::set('xmp_backfill_rating', true);
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertSame(4, $this->ownerRating($photo));
 	}
 
@@ -75,11 +75,11 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_REJECTED);
 		$this->linkTo($photo, $this->subAlbum1->id, null, CullStatus::PICKED->value);
 
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertSame(CullStatus::UNFLAGGED->value, $this->cull($photo, $this->album1->id));
 
 		Configs::set('xmp_backfill_rating', true);
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 		self::assertSame(CullStatus::REJECTED->value, $this->cull($photo, $this->album1->id));
 		self::assertSame(CullStatus::PICKED->value, $this->cull($photo, $this->subAlbum1->id), 'a pick set by hand is kept');
 		self::assertSame('purple', $this->label($photo, $this->album1->id));
@@ -88,7 +88,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 	public function testAPhotoWithoutReadableFileGetsAnEmptyRow(): void
 	{
 		// Factory photos have size variants without files.
-		new ExtractXmpDataJob($this->photo1->id)->handle();
+		ExtractXmpDataJob::dispatchSync($this->photo1->id);
 
 		$edit = PhotoLightroomEdit::query()->find($this->photo1->id);
 		self::assertNotNull($edit);
@@ -100,7 +100,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		$photo = $this->importedBefore(TestConstants::SAMPLE_FILE_XMP_LABEL);
 		Event::fake([PhotoSaved::class]);
 
-		new ExtractXmpDataJob($photo->id)->handle();
+		ExtractXmpDataJob::dispatchSync($photo->id);
 
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event) => $event->photo_ids === [$photo->id]);
 	}

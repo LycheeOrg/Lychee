@@ -23,8 +23,13 @@ use Illuminate\Support\Facades\Log;
  * Must run after the first save: the row references the photo. A failure
  * is logged and never costs the photo (NFR-131-01).
  */
-class StoreLightroomEdit implements SharedPipe
+readonly class StoreLightroomEdit implements SharedPipe
 {
+	public function __construct(
+		private SaveLightroomEdit $save_lightroom_edit,
+	) {
+	}
+
 	public function handle(DuplicateDTO|StandaloneDTO $state, \Closure $next): DuplicateDTO|StandaloneDTO
 	{
 		if ($state->exif_info === null) {
@@ -32,7 +37,7 @@ class StoreLightroomEdit implements SharedPipe
 		}
 
 		try {
-			resolve(SaveLightroomEdit::class)->do($state->getPhoto(), $state->exif_info->lightroom_settings);
+			$this->save_lightroom_edit->do($state->getPhoto(), $state->exif_info->lightroom_settings);
 		} catch (\Throwable $e) {
 			Log::warning('XMP data could not be imported', [
 				'photo_id' => $state->getPhoto()->id,

@@ -27,23 +27,30 @@ use Illuminate\Support\Facades\Log;
  * a regular album has one. Must run after `SetParent`. A failure is logged
  * and never costs the photo (NFR-131-01).
  */
-class ApplyXmpData implements SharedPipe
+readonly class ApplyXmpData implements SharedPipe
 {
+	public function __construct(
+		private ConfigManager $config_manager,
+		private ApplyXmpMapping $apply_xmp_mapping,
+	) {
+	}
+
 	public function handle(DuplicateDTO|StandaloneDTO $state, \Closure $next): DuplicateDTO|StandaloneDTO
 	{
-		if ($state->exif_info === null) {
+		$is_xmp_import_rating_enabled = $this->config_manager->getValueAsBool('xmp_import_rating');
+		$is_xmp_import_colour_label_enabled = $this->config_manager->getValueAsBool('xmp_import_colour_label');
+		if ($state->exif_info === null || !($is_xmp_import_rating_enabled && $is_xmp_import_colour_label_enabled)) {
 			return $next($state);
 		}
 
 		try {
-			$config_manager = resolve(ConfigManager::class);
-			resolve(ApplyXmpMapping::class)->do(
+			$this->apply_xmp_mapping->do(
 				$state->getPhoto(),
 				$state->exif_info->xmp_rating,
 				$state->exif_info->xmp_label,
 				$state->album instanceof Album ? [$state->album->id] : [],
-				map_rating: $config_manager->getValueAsBool('xmp_import_rating'),
-				map_label: $config_manager->getValueAsBool('xmp_import_colour_label'),
+				map_rating: $is_xmp_import_rating_enabled,
+				map_label: $is_xmp_import_colour_label_enabled,
 			);
 		} catch (\Throwable $e) {
 			Log::warning('XMP data could not be imported', [
