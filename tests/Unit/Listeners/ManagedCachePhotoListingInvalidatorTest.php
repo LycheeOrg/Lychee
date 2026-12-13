@@ -24,11 +24,13 @@ use App\Events\AlbumPhotoSortingChanged;
 use App\Events\PhotoBucketsRecomputed;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
+use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Listeners\ManagedCachePhotoListingInvalidator;
+use App\Listeners\ManagedCacheSearchListingInvalidator;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Tag;
@@ -42,6 +44,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\AbstractTestCase;
 
 /**
@@ -130,6 +133,53 @@ class ManagedCachePhotoListingInvalidatorTest extends AbstractTestCase
 		$this->seedCache('k:x', ['some-tag']);
 		$this->listener->handlePhotoSaved(new PhotoSaved([]));
 		$this->assertNotEvicted('k:x');
+	}
+
+	// ── PhotoLocationDecoded (Feature 131, FR-131-05, Q-131-10) ──
+
+	public function testPhotoLocationDecodedEvictsItsAlbumsAndTimelineBucket(): void
+	{
+		$user = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($user)->create();
+		$unrelated = Album::factory()->as_root()->owned_by($user)->create();
+		$photo = Photo::factory()->owned_by($user)->in($album)->create(['created_at' => new Carbon('2024-05-01')]);
+
+		$this->seedCache('k:album', [$this->cache_key_provider->photoListingTag($album->id)]);
+		$this->seedCache('k:unrelated', [$this->cache_key_provider->photoListingTag($unrelated->id)]);
+		$this->seedCache('k:timeline-2024', [$this->cache_key_provider->photoListingBucketTag('timeline', '2024')]);
+		$this->seedCache('k:timeline-2022', [$this->cache_key_provider->photoListingBucketTag('timeline', '2022')]);
+
+		$this->listener->handlePhotoLocationDecoded(new PhotoLocationDecoded([$photo->id]));
+
+		$this->assertEvicted('k:album');
+		$this->assertNotEvicted('k:unrelated');
+		$this->assertEvicted('k:timeline-2024');
+		$this->assertNotEvicted('k:timeline-2022');
+	}
+
+	public function testPhotoLocationDecodedWithEmptyIdsIsNoOp(): void
+	{
+		$this->seedCache('k:x', ['some-tag']);
+		$this->listener->handlePhotoLocationDecoded(new PhotoLocationDecoded([]));
+		$this->assertNotEvicted('k:x');
+	}
+
+	/**
+	 * Q-131-10 A: the decoded place name reaches the caches that hold it,
+	 * and nothing else (no album stats/size recompute, no thumb refresh).
+	 */
+	public function testPhotoLocationDecodedOnlyReachesPhotoListingAndSearchCaches(): void
+	{
+		/** @var \Illuminate\Events\Dispatcher $dispatcher */
+		$dispatcher = Event::getFacadeRoot();
+
+		self::assertEqualsCanonicalizing(
+			[
+				ManagedCachePhotoListingInvalidator::class . '@handlePhotoLocationDecoded',
+				ManagedCacheSearchListingInvalidator::class . '@handle',
+			],
+			$dispatcher->getRawListeners()[PhotoLocationDecoded::class] ?? [],
+		);
 	}
 
 	// ── Timeline fine/coarse tag scoping (F-066-10, S-066-10/S-066-11) ──

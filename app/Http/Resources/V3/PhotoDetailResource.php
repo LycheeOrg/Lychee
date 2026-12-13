@@ -75,6 +75,7 @@ class PhotoDetailResource extends Data
 	 * @param (float|null)[]|Optional          $latitudes                 gated by `gps_coordinate_display`(+`_public` for guests)
 	 * @param (float|null)[]|Optional          $longitudes
 	 * @param (float|null)[]|Optional          $altitudes
+	 * @param bool[]|Optional                  $is_gps_modifieds          same as `PreComputedPhotoData::$is_gps_modified`, gated like the coordinates (Feature 131)
 	 * @param (string|null)[]|Optional         $locations                 gated by `location_show`(+`_public` for guests)
 	 */
 	public function __construct(
@@ -111,6 +112,7 @@ class PhotoDetailResource extends Data
 		public array|Optional $latitudes,
 		public array|Optional $longitudes,
 		public array|Optional $altitudes,
+		public array|Optional $is_gps_modifieds,
 		public array|Optional $locations,
 	) {
 	}

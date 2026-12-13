@@ -18,6 +18,7 @@ use App\Events\PhotoCullingChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoListingCacheFlushRequested;
+use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoRatingChanged;
@@ -57,12 +58,32 @@ readonly class ManagedCachePhotoListingInvalidator
 	 */
 	public function handlePhotoSaved(PhotoSaved $event): void
 	{
-		if ($event->photo_ids === []) {
+		$this->evictPhotos($event->photo_ids, $event->previous_dates);
+	}
+
+	/**
+	 * The place name is part of the cached details of every album the
+	 * photo is in and of its Timeline bucket (Feature 131, FR-131-05).
+	 */
+	public function handlePhotoLocationDecoded(PhotoLocationDecoded $event): void
+	{
+		$this->evictPhotos($event->photo_ids);
+	}
+
+	/**
+	 * Evicts every album the photos are linked into, and their Timeline buckets.
+	 *
+	 * @param array<int,string>                                           $photo_ids
+	 * @param array<string,array{created_at?:?string,taken_key?:?string}> $previous_dates see {@see PhotoSaved::$previous_dates}
+	 */
+	private function evictPhotos(array $photo_ids, array $previous_dates = []): void
+	{
+		if ($photo_ids === []) {
 			return;
 		}
 
 		$album_ids = DB::table('photo_album')
-			->whereIn('photo_id', $event->photo_ids)
+			->whereIn('photo_id', $photo_ids)
 			->distinct()
 			->pluck('album_id')
 			->all();
@@ -71,7 +92,7 @@ readonly class ManagedCachePhotoListingInvalidator
 			$this->cache->forgetTags($this->cache_key_provider->photoListingTags($album_ids));
 		}
 
-		$this->evictTimelineBucketsFor($event->photo_ids, $event->previous_dates);
+		$this->evictTimelineBucketsFor($photo_ids, $previous_dates);
 	}
 
 	/**

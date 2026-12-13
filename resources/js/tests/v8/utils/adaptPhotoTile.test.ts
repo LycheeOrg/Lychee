@@ -20,8 +20,9 @@ vi.mock("@/v8/utils/phpDateFormat", async (importOriginal) => {
 	};
 });
 
-import { adaptPhotoTile, linkNeighbours, type AdaptablePhotoTierTwo, type PhotoTileDateFormats } from "@/v8/utils/adaptPhotoTile";
+import { adaptPhotoTile, linkNeighbours, mergePhotoDetail, type AdaptablePhotoTierTwo, type PhotoTileDateFormats } from "@/v8/utils/adaptPhotoTile";
 import { formatServerDateTime } from "@/v8/utils/phpDateFormat";
+import type { PhotoDetailResource } from "@/services/photo-children-v3-service";
 import { CullStatus } from "@/utils/cullStatus";
 
 const FORMATS: PhotoTileDateFormats = {
@@ -155,5 +156,56 @@ describe("adaptPhotoTile culling fields (Feature 129, FR-129-12)", () => {
 
 		expect(tile.cull_status).toBeNull();
 		expect(tile.colour_label).toBeNull();
+	});
+});
+
+describe("mergePhotoDetail GPS flag (Feature 131, S-131-15)", () => {
+	function details(fields: Partial<PhotoDetailResource> = {}): PhotoDetailResource {
+		return {
+			ids: ["a"],
+			descriptions: [null],
+			preformatted_descriptions: [""],
+			tags: [[]],
+			rating_avgs: [null],
+			licenses: ["none"],
+			owner_ids: [1],
+			nsfw_statuses: [null],
+			checksums: ["c"],
+			original_checksums: ["c"],
+			updated_ats: ["2024-06-01T08:00:00+00:00"],
+			live_photo_checksums: [null],
+			live_photo_content_ids: [null],
+			live_photo_urls: [null],
+			panoramas: [null],
+			face_counts: [0],
+			is_camera_dates: [false],
+			is_taken_at_modifieds: [false],
+			palette: [null],
+			size_variants: [null],
+			statistics: [null],
+			...fields,
+		};
+	}
+
+	it("starts unmodified", () => {
+		expect(adaptPhotoTile(0, ratios(), "album", FORMATS).precomputed.is_gps_modified).toBe(false);
+	});
+
+	it("copies the flag from the details", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+
+		mergePhotoDetail(tile, details({ latitudes: [51.5], longitudes: [-0.12], altitudes: [null], is_gps_modifieds: [true] }), 0);
+
+		expect(tile.precomputed.is_gps_modified).toBe(true);
+		expect(tile.precomputed.has_location).toBe(true);
+	});
+
+	it("reads no flag when the coordinates are hidden", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+		tile.precomputed.is_gps_modified = true;
+
+		mergePhotoDetail(tile, details(), 0);
+
+		expect(tile.precomputed.is_gps_modified).toBe(false);
 	});
 });

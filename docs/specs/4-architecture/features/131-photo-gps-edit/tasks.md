@@ -1,0 +1,94 @@
+# Feature 131 Tasks – Photo GPS Edit
+
+_Status: In progress_  
+_Last updated: 2026-12-13_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+## Checklist
+
+### I1 – Storage and hydration
+
+- [x] T-131-01 – Failing tests: `tests/Unit/Services/GpsModificationTest.php` (null/equal/differs, rounding), `tests/ImageProcessing/Photo/PhotoGpsHydrationTest.php` (upload `mongolia.jpeg` → `initial_*` = current; duplicate resync does not refill a removed or edited position, fills a photo without any) and `tests/Feature_v2/Photo/InitialGpsBackfillTest.php` (backfill, re-run keeps an existing backup) (FR-131-01, FR-131-02, FR-131-07, S-131-10, S-131-11).  
+  _Verification commands:_ `php artisan test --filter=GpsModificationTest`, `php artisan test --filter=PhotoGpsHydrationTest`, `php artisan test --filter=InitialGpsBackfillTest` (red 2026-12-13: 9, 4 and 2 failures)
+- [x] T-131-02 – Migrations `2026_12_13_000001_add_initial_gps_to_photos` (three nullable decimals after `altitude`, `down()` drops them) and `2026_12_13_000002_backfill_initial_gps_of_photos` (single `UPDATE` of rows without any backup, so it can be re-run by the test) (FR-131-01, S-131-11).  
+  _Verification commands:_ `php artisan test --filter=InitialGpsBackfillTest`
+- [x] T-131-03 – `Photo` casts/phpdoc for `initial_*`; `PhotoFactory::with_GPS_coordinates()`/`with_subGPS_coordinates()` set `initial_*` too (FR-131-01).  
+  _Verification commands:_ `make phpstan`
+- [x] T-131-04 – `App\Services\GpsModification`; `HydrateMetadata` writes current + initial only while `latitude` and `initial_latitude` are null (FR-131-02, FR-131-07, S-131-10).  
+  _Verification commands:_ `php artisan test --filter=GpsModificationTest`, `php artisan test --filter=PhotoGpsHydrationTest`, `make phpstan`
+
+### I2 – Request and update()
+
+- [x] T-131-05 – Failing `tests/Feature_v3/Photo/PhotoGpsEditTest.php` (extends `Tests\Feature_v3\Base\BaseApiWithDataTest`): set, remove, reset, absent flag untouched (S-131-01 … 04).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest` (expected red)
+- [x] T-131-06 – Failing validation/authorisation cases: latitude 91, longitude −181, one-sided pair, altitude without position, non-numeric, non-boolean flag, non-editor 403, guest 401 (S-131-05, S-131-06).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest` (expected red)
+- [x] T-131-07 – `HasGpsEdit` contract and `App\DTO\GpsEdit` (`reset()`/`set()`, rounding); `EditPhotoRequest` rules (`sometimes` flag, values `exclude_unless` the flag is true, ranges, pairing via `required_with`, altitude `prohibited_if` latitude is null) (FR-131-03, NFR-131-01).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `make phpstan`
+- [x] T-131-08 – `PhotoController::update()` applies the change through `App\Actions\Photo\SetPosition::do()` (null edit = untouched, reset, set), no new branch in `update()` (FR-131-03, NFR-131-04).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoEditTest`, `php artisan test --filter=Photo360EditTest`, `make phpstan`
+
+### I3 – Side effects
+
+- [x] T-131-09 – Failing tests: location cleared and job queued (decoding on, also on reset), cleared without job (off, removal), altitude-only and no-flag keep it; `PhotoSaved` dispatched for a move, an altitude-only change and a removal, not for an edit that changes nothing (S-131-07, S-131-08). The job-side cases (S-131-09) are in T-131-12.  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=GeodecodeLocationJobTest` (expected red)
+- [x] T-131-10 – `update()`: on latitude/longitude change set `location = null`, queue `GeodecodeLocationJob` when `location_decoding` and position not null (dispatch failure logged) (FR-131-04).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
+- [x] T-131-11 – `update()`: `PhotoSaved` condition includes `latitude`, `longitude`, `altitude`, `location` (FR-131-06).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoSortingBucketDispatchTest`
+- [x] T-131-12 – `PhotoLocationDecoded` event (Q-131-10 A): failing tests first in `GeodecodeLocationJobTest` (dispatched when written, not when kept or nothing decoded), `ManagedCachePhotoListingInvalidatorTest` (album and Timeline bucket evicted, empty ids no-op, only the two cache invalidators listen) and `ManagedCacheSearchListingInvalidatorTest` (registered); then the event, `handlePhotoLocationDecoded()` sharing `evictPhotos()` with `handlePhotoSaved()`, the two registrations and the job dispatch (FR-131-05, S-131-09).  
+  _Verification commands:_ `php artisan test --filter=GeodecodeLocationJobTest`, `php artisan test --filter=ManagedCachePhotoListingInvalidatorTest`, `php artisan test --filter=ManagedCacheSearchListingInvalidatorTest`, `make phpstan`  
+  _Verification commands:_ `php artisan test --filter=GeodecodeLocationJobTest`, `make phpstan`
+
+### I4 – Resources and types
+
+- [x] T-131-13 – Failing tests: `precomputed.is_gps_modified` (set, reset, removal, hidden with the coordinates) and `has_location` without altitude (S-131-12) in `PhotoGpsEditTest`; `is_gps_modifieds` and its guest gate in `PhotoDetailsV3Test` (S-131-15); `is_gps_coordinate_display_enabled` in the new `tests/Feature_v3/Photo/GpsCoordinateDisplayInitTest.php`.  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`, `php artisan test --filter=PhotoDetailsV3Test` (expected red)
+- [x] T-131-14 – `PreComputedPhotoData::$is_gps_modified`, `has_location` = latitude and longitude (FR-131-07, FR-131-08).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
+- [x] T-131-15 – `QueryPhotoDetails` + `PhotoDetailResource::$is_gps_modifieds`; `InitConfig::$is_gps_coordinate_display_enabled` (FR-131-07, FR-131-09).  
+  _Verification commands:_ `php artisan test --filter=PhotoDetailsV3Test`, `make phpstan`
+- [x] T-131-16 – Regenerate `resources/js/lychee.d.ts`; fix `adaptPhotoTile.ts` initial tile shape (`is_gps_modified: false`).  
+  _Verification commands:_ `npx vp run typecheck`
+
+### I5 – Shared map picker
+
+- [x] T-131-17 – Failing then green `resources/js/tests/utils/gpsInput.test.ts` for `resources/js/utils/gpsInput.ts`: parse decimal text, range checks, 6-decimal rounding of map picks, payload builder (flag omitted when row hidden) (FR-131-10 … 12, S-131-14, NFR-131-03).  
+  _Verification commands:_ `npx vp test resources/js/tests/utils/gpsInput.test.ts`
+- [x] T-131-18 – `resources/js/services/location-picker-map.ts` (element-based Leaflet map, click + draggable marker callbacks, `setMarker` (null removes)/`showWorld`/`setEnabled`/`destroy`, `invalidateSize` + `ResizeObserver`, tile provider from `AlbumService.getMapProvider()`); extend `PhotoUpdateRequest` in `photo-service.ts` (FR-131-11, FR-131-12, NFR-131-02).  
+  _Verification commands:_ `npx vp run typecheck`
+
+### I6a – v8
+
+- [x] T-131-19 – Failing then green `resources/js/tests/v8/components/drawers/PhotoEdit.test.ts` cases (flag sent ticked/unticked, omitted when hidden, invalid input blocks save, remove clears) and `adaptPhotoTile` merge of `is_gps_modifieds` (S-131-13 … 15).  
+  _Verification commands:_ `npx vp test resources/js/tests/v8`
+- [x] T-131-20 – `v8/components/forms/basic/LocationPicker.vue`; Location row in `v8/components/drawers/PhotoEdit.vue`; `LycheeState` stores the init flag; `mergePhotoDetail()`; star in `v8/components/drawers/PhotoDetails.vue` (FR-131-09 … 13).  
+  _Verification commands:_ `npx vp test resources/js/tests/v8`, `npx vp check --fix`, `npx vp run typecheck`
+
+### I6b – v7
+
+- [x] T-131-21 – `v7/components/forms/basic/LocationPicker.vue` (PrimeVue), Location row in `v7/components/drawers/PhotoEdit.vue`, star in `v7/components/drawers/PhotoDetails.vue`; v7 test when a drawer test pattern exists (FR-131-09 … 13, S-131-13).  
+  _Verification commands:_ `npx vp test resources/js/tests/v7`, `npx vp check --fix`, `npx vp run typecheck`
+
+### I7 – Strings, fixes, docs, gate
+
+- [x] T-131-22 – Strings in all 24 `lang/*/gallery.php` (`set_location`, `remove_location`, `modify_location`, `set_location_info`; field labels reuse `gallery.photo.details.latitude|longitude|altitude`) (NFR-131-06). Done with I6a.  
+  _Verification commands:_ the existing locale-completeness test (`php artisan test --filter=LangTest` or equivalent)
+- [x] T-131-23 – `sidebar-map.ts`: null checks instead of truthy so 0° positions render.  
+  _Verification commands:_ `npx vp run typecheck` (+ `npx vp test resources/js/tests/services/sidebar-map.test.ts`)
+- [x] T-131-24 – Knowledge map, roadmap, full quality gate, drift gate report in plan.md.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `npx vp check --fix`, `npx vp run typecheck`, all scoped tests above, `make phpstan`
+
+## Notes / TODOs
+
+- Owner sign-off on the `photos` migration (ADR-131-01) given 2026-12-13.
+- 2026-12-13: local `vendor/` was behind `composer.lock` (no `laravel/mcp`, tests could not boot); synced with `composer install`, lockfile unchanged.
+- I5 (2026-12-13): `gpsInput.test.ts` red (module missing) then 19/19. `location-picker-map.ts` (class `LocationPickerMap` + `createLocationPickerMap()`) got `resources/js/tests/services/location-picker-map.test.ts` (Leaflet mocked, 8 tests) written after the code: checked by removing the disabled guard, which fails the "ignores clicks and marker drags while disabled" test, then restored. While disabled the map stays pannable and zoomable (spec UI-131-02 updated). `npx vp run typecheck`, `npx vp fmt` on the new files, `npx vp check` (0 errors, the 11 warnings are in untouched files).
+- I4 (2026-12-13): tests red (4, 2, 3 failures) then green; `is_gps_modified` gated like the coordinates (false in v2, absent in v3 while hidden) so the flag never tells a guest a hidden position exists. `lychee.d.ts` regenerated with `php artisan typescript:transform`, then `npx vp fmt resources/js/lychee.d.ts` (the transformer's own wrapping differs, only the three new fields remain in the diff). `node_modules` was behind `package-lock.json` (no `@videojs/html`, typecheck build failed): synced with `npm ci`, lockfile unchanged. Regression run green: `AssetMiddlewareV3Test`, `ConfigTest`, `CullingSwitchV3Test`, `QuerySearchPhotoDetailsTest`, `PanZoomConfigTest`, `PlaceholderInitTest`, `MagicLinkInitConfigTest`, `PhotoResourceCullingTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `McpPhotoReadToolsTest`; `npx vp test resources/js/tests/v8/utils resources/js/tests/v8/components/drawers` 103/103; `npx vp run typecheck` and `make phpstan` clean.
+- I3 (2026-12-13): `SetPosition::do()` clears `location` when latitude/longitude are dirty, `SetPosition::decodeLocation()` queues the job after the save; `PhotoSaved` condition extended. `PhotoGpsEditTest` red 7 of 31 then green 31/31. The first draft of the `PhotoSaved` test failed on its baseline: factory photos lack `title_base`/`title_index`, so the first edit always changes them; the test now runs one normalising edit before faking events. Writing T-131-12 showed `PhotoSaved` from the job would recompute album stats/size for every decoded upload: logged Q-131-10, T-131-12 held back. Owner chose A; T-131-12 done the same day: new tests red (missing event class), then green; `ManagedCacheMapListingInvalidatorTest`, `ManagedCacheAlbumListingInvalidatorTest`, `GeodecodeLocationTest`, `PhotoBucketsV3Test`, `PhotoDeleteFanOutTest` still green. Map-cache eviction itself is covered by the existing `ManagedCacheMapListingInvalidator` tests, this feature asserts the `PhotoSaved` dispatch.
+- I2 (2026-12-13): `PhotoGpsEditTest` red (19 of 22; the 3 passing cover existing behaviour: no flag, 403, 401), then green 22/22. Regression run green: `PhotoEditTest`, `Photo360EditTest`, `PhotoKeysWriteTest`, `PhotoResourceCullingTest`, `TitleSplitIntegrityTest`, `PhotoTitleSyncTest`, `PhotoSortingBucketDispatchTest`, `CopyrightTest`; `make phpstan` clean.
+- I1 regression run (all green): `AlbumMapHeaderTest`, `EmbedAlbumTest`, `EmbedStreamTest`, `PhotoDetailsV3Test`, `SkippedDuplicateJobTest`, `PhotoEditTest`, `UploadWithMetadataTest`, `MapListingV3Test`, `MapAlbumPointsTest`, `TakeDateTest`, `CopyrightTest`, `GeodecodeLocationTest`, `GeodecodeLocationJobTest`; `make phpstan` clean.

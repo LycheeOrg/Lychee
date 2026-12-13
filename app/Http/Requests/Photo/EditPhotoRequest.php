@@ -10,6 +10,7 @@ namespace App\Http\Requests\Photo;
 
 use App\Contracts\Http\Requests\HasDescription;
 use App\Contracts\Http\Requests\HasFromAlbum;
+use App\Contracts\Http\Requests\HasGpsEdit;
 use App\Contracts\Http\Requests\HasLicense;
 use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\HasTags;
@@ -18,8 +19,10 @@ use App\Contracts\Http\Requests\HasTitle;
 use App\Contracts\Http\Requests\HasUploadDate;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
+use App\DTO\GpsEdit;
 use App\Enum\LicenseType;
 use App\Http\Requests\BaseApiRequest;
+use App\Metadata\Extractor;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use App\Rules\AlbumIDRule;
@@ -31,7 +34,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
 
-class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasUploadDate, HasDescription, HasLicense, HasTitle, HasTakenAt, HasFromAlbum
+class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasUploadDate, HasDescription, HasLicense, HasTitle, HasTakenAt, HasFromAlbum, HasGpsEdit
 {
 	/**
 	 * @var string[]
@@ -52,6 +55,12 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 	 * Feature 082: the manual 360° flag, null when the request does not set it.
 	 */
 	public protected(set) ?bool $is_360 = null;
+
+	/**
+	 * Feature 131: the position change, null when the request does not send
+	 * `is_gps_modified` (FR-131-03, ADR-131-01).
+	 */
+	public protected(set) ?GpsEdit $gps_edit = null;
 
 	/**
 	 * {@inheritDoc}
@@ -78,6 +87,12 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 			RequestAttribute::FROM_ID_ATTRIBUTE => ['present', new AlbumIDRule(true)],
 			// Optional: the v7 frontend shares this endpoint and never sends it.
 			RequestAttribute::IS_360_ATTRIBUTE => ['sometimes', 'boolean'],
+			// Feature 131 (FR-131-03): optional, absent leaves the position untouched.
+			// The values only count when the flag is true.
+			RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE => ['sometimes', 'boolean'],
+			RequestAttribute::LATITUDE_ATTRIBUTE => ['exclude_unless:' . RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE . ',true', 'nullable', 'required_with:' . RequestAttribute::LONGITUDE_ATTRIBUTE, 'numeric', 'between:-90,90'],
+			RequestAttribute::LONGITUDE_ATTRIBUTE => ['exclude_unless:' . RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE . ',true', 'nullable', 'required_with:' . RequestAttribute::LATITUDE_ATTRIBUTE, 'numeric', 'between:-180,180'],
+			RequestAttribute::ALTITUDE_ATTRIBUTE => ['exclude_unless:' . RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE . ',true', 'nullable', 'prohibited_if:' . RequestAttribute::LATITUDE_ATTRIBUTE . ',null', 'numeric', 'between:' . -Extractor::ABSOLUTE_ALTITUDE_BOUNDS . ',' . Extractor::ABSOLUTE_ALTITUDE_BOUNDS],
 		];
 	}
 
@@ -110,8 +125,31 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 			$this->is_360 = self::toBoolean($values[RequestAttribute::IS_360_ATTRIBUTE]);
 		}
 
+		$this->gps_edit = array_key_exists(RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE, $values)
+			? self::toGpsEdit($values)
+			: null;
+
 		if ($this->is_360 === true && $this->photo->isVideo()) {
 			throw ValidationException::withMessages([RequestAttribute::IS_360_ATTRIBUTE => '360° videos are not supported.']);
 		}
+	}
+
+	/**
+	 * @param array<string,mixed> $values validated values, with `is_gps_modified` present
+	 */
+	private static function toGpsEdit(array $values): GpsEdit
+	{
+		return self::toBoolean($values[RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE])
+			? GpsEdit::set(
+				self::toNullableFloat($values[RequestAttribute::LATITUDE_ATTRIBUTE] ?? null),
+				self::toNullableFloat($values[RequestAttribute::LONGITUDE_ATTRIBUTE] ?? null),
+				self::toNullableFloat($values[RequestAttribute::ALTITUDE_ATTRIBUTE] ?? null),
+			)
+			: GpsEdit::reset();
+	}
+
+	private static function toNullableFloat(mixed $value): ?float
+	{
+		return $value === null ? null : (float) $value;
 	}
 }

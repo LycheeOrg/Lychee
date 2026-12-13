@@ -19,6 +19,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Enum\JobStatus;
+use App\Events\PhotoLocationDecoded;
 use App\Jobs\GeodecodeLocationJob;
 use App\Jobs\Middleware\WaitForRateLimit;
 use App\Metadata\Extractor;
@@ -28,6 +29,7 @@ use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Sleep;
 use Tests\AbstractTestCase;
 
@@ -289,6 +291,64 @@ class GeodecodeLocationJobTest extends AbstractTestCase
 
 		$this->assertNotNull($history);
 		$this->assertEquals(JobStatus::SUCCESS, $history->status);
+	}
+
+	/**
+	 * Feature 131 (FR-131-05, S-131-09, Q-131-10): a written place name refreshes the caches holding it.
+	 */
+	public function testHandleDispatchesPhotoLocationDecodedWhenLocationWritten(): void
+	{
+		$photo = $this->decode(null, 'Paris, France');
+
+		Event::assertDispatched(PhotoLocationDecoded::class, fn (PhotoLocationDecoded $event): bool => $event->photo_ids === [$photo->id]);
+	}
+
+	/**
+	 * Feature 131 (S-131-09): nothing written, nothing to refresh.
+	 */
+	public function testHandleDoesNotDispatchPhotoLocationDecodedWhenLocationKept(): void
+	{
+		$this->decode('Existing Location', 'Paris, France');
+
+		Event::assertNotDispatched(PhotoLocationDecoded::class);
+	}
+
+	/**
+	 * Feature 131 (S-131-09).
+	 */
+	public function testHandleDoesNotDispatchPhotoLocationDecodedWhenNothingDecoded(): void
+	{
+		$this->decode(null, null);
+
+		Event::assertNotDispatched(PhotoLocationDecoded::class);
+	}
+
+	/**
+	 * Runs the job on a photo in Paris with the given stored and decoded place names.
+	 */
+	private function decode(?string $stored, ?string $decoded): Photo
+	{
+		$user = User::factory()->create();
+		$photo = Photo::factory()->create([
+			'owner_id' => $user->id,
+			'latitude' => 48.8566,
+			'longitude' => 2.3522,
+			'location' => $stored,
+		]);
+
+		\Mockery::mock('alias:' . Geodecoder::class)
+			->shouldReceive('getGeocoderProvider')
+			->once()
+			->andReturn(\Mockery::mock())
+			->shouldReceive('decodeLocation_core')
+			->once()
+			->andReturn($decoded);
+
+		Event::fake([PhotoLocationDecoded::class]);
+		$job = new GeodecodeLocationJob($photo);
+		$job->handle();
+
+		return $photo;
 	}
 
 	public function testMiddlewareWaitsForTheRateLimitWithPublicNominatim(): void

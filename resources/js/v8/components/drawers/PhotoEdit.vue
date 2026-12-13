@@ -56,6 +56,23 @@
 						v-html="sprintf($t('gallery.photo.edit.set_taken_at_info'), '<span class=\'text-warning-600\'>*</span>')"
 					></div>
 
+					<template v-if="is_gps_shown">
+						<label for="isGpsModified" class="font-bold mt-4 md:mt-0">{{ $t("gallery.photo.edit.set_location") }}</label>
+						<div class="flex">
+							<div class="flex items-start pr-2 pt-7">
+								<UTooltip :text="$t('gallery.photo.edit.modify_location')">
+									<UCheckbox id="isGpsModified" v-model="is_gps_modified" />
+								</UTooltip>
+							</div>
+							<LocationPicker :key="photo_id" v-model="gpsFields" :disabled="!is_gps_modified" />
+						</div>
+						<div></div>
+						<div
+							class="mt-0 md:-mt-2 text-sm text-muted"
+							v-html="sprintf($t('gallery.photo.edit.set_location_info'), '<span class=\'text-warning-600\'>*</span>')"
+						></div>
+					</template>
+
 					<template v-if="!is_video">
 						<label for="is360" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.is_360") }}</label>
 						<UCheckbox id="is360" v-model="is_360" class="self-center" />
@@ -87,12 +104,16 @@ import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import TagsInput from "@/v8/components/forms/basic/TagsInput.vue";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
 import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
+import LocationPicker from "@/v8/components/forms/basic/LocationPicker.vue";
 import TagsService from "@/services/tags-service";
 import AlbumService from "@/services/album-service";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
+import { buildGpsPayload, copySavedPosition, gpsFieldsOf, type GpsFields } from "@/utils/gpsInput";
 
 const photoStore = usePhotoStore();
+const lycheeStore = useLycheeStateStore();
 
 const { photo } = storeToRefs(photoStore);
 
@@ -116,6 +137,11 @@ const tags = ref<string[]>([]);
 const is_taken_at_modified = ref<boolean>(false);
 const is_360 = ref<boolean>(false);
 const is_video = ref<boolean>(false);
+
+// Feature 131: without the coordinates on display the form does not know them, and leaves them untouched.
+const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled);
+const is_gps_modified = ref<boolean>(false);
+const gpsFields = ref<GpsFields>({ latitude: "", longitude: "", altitude: "" });
 function selectedLabel<T>(option: SelectOption<T> | undefined): string {
 	// A single space (matching USelectMenu's own placeholder fallback) keeps the
 	// trigger's line box at its normal height; an empty string collapses it.
@@ -202,10 +228,18 @@ function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	license.value = SelectBuilders.buildLicense(photoToEdit.license);
 	is_360.value = photoToEdit.precomputed.is_360;
 	is_video.value = photoToEdit.precomputed.is_video;
+
+	is_gps_modified.value = photoToEdit.precomputed.is_gps_modified;
+	gpsFields.value = gpsFieldsOf(photoToEdit);
 }
 
 function save() {
 	if (!photo_id.value || !title.value || !uploadDate.value) {
+		return;
+	}
+
+	const gps = buildGpsPayload({ is_shown: is_gps_shown.value, is_modified: is_gps_modified.value, fields: gpsFields.value });
+	if (gps === null) {
 		return;
 	}
 
@@ -222,6 +256,7 @@ function save() {
 		upload_date: wallClockString(uploadDate.value) + (uploadTz.value ?? ""),
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
+		...gps,
 	}).then((response) => {
 		toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
 		// Clear cache of tags just in case we added any.
@@ -238,6 +273,7 @@ function save() {
 		// Feature 082: switch the open photo (and its thumb) to or from the sphere view right away.
 		photo.value.precomputed.is_360 = response.data.precomputed.is_360;
 		photo.value.panorama = response.data.panorama;
+		copySavedPosition(photo.value, response.data);
 		load(response.data);
 	});
 }

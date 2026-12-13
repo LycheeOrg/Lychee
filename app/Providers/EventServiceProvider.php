@@ -35,6 +35,7 @@ use App\Events\PhotoCullingChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoListingCacheFlushRequested;
+use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoRatingChanged;
@@ -195,6 +196,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoRatingChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoRatingChanged');
 		Event::listen(PhotoHighlightToggled::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoHighlightToggled');
 		Event::listen(PhotoCullingChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoCullingChanged');
+		// Feature 131 (Q-131-10): only the caches holding the place name.
+		Event::listen(PhotoLocationDecoded::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoLocationDecoded');
 
 		// Managed-cache Map-listing invalidation (Feature 067)
 		Event::listen(PhotoSaved::class, ManagedCacheMapListingInvalidator::class . '@handlePhotoSaved');
@@ -213,6 +216,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoHighlightToggled::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		// Feature 129: `label:`/`cull:` search tokens read the album rows.
 		Event::listen(PhotoCullingChanged::class, ManagedCacheSearchListingInvalidator::class . '@handle');
+		// Feature 131: search matches and returns `location`.
+		Event::listen(PhotoLocationDecoded::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		// The album half of the same cache (FR-069-23). `/Search/albums`
 		// matches on title, description and album tags, and bounds the match
 		// by the origin's `_lft`/`_rgt`, so every one of these can change

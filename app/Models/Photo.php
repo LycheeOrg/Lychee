@@ -73,6 +73,9 @@ use function Safe\preg_match;
  * @property float|null            $latitude
  * @property float|null            $longitude
  * @property float|null            $altitude
+ * @property float|null            $initial_latitude         latitude read from the file (Feature 131, ADR-131-01)
+ * @property float|null            $initial_longitude        longitude read from the file
+ * @property float|null            $initial_altitude         altitude read from the file
  * @property float|null            $img_direction
  * @property bool|null             $is_360
  * @property int|null              $pano_full_width
@@ -183,6 +186,9 @@ class Photo extends Model implements HasUTCBasedTimes
 		'latitude' => 'float',
 		'longitude' => 'float',
 		'altitude' => 'float',
+		'initial_latitude' => 'float',
+		'initial_longitude' => 'float',
+		'initial_altitude' => 'float',
 		'img_direction' => 'float',
 		'is_360' => 'boolean',
 		'pano_full_width' => 'integer',

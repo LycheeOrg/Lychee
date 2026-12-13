@@ -349,6 +349,10 @@ return [
             'set_taken_at' => '设置拍摄日期',
             'set_taken_at_info' => '设置后，将显示星号 %s 表示此日期不是原始 EXIF 日期。<br>取消选中复选框并保存以重置为原始日期。',
             'modify_taken_at' => '修改拍摄日期',
+            'set_location' => '设置位置',
+            'modify_location' => '修改位置',
+            'remove_location' => '移除位置',
+            'set_location_info' => '设置后将显示星号 %s，表示此位置不是文件中的原始位置。<br>取消勾选并保存即可恢复原始位置。',
         ],
         'rating' => [
             'header' => '评分',

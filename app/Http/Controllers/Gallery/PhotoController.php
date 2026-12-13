@@ -19,6 +19,7 @@ use App\Actions\Photo\Rotate;
 use App\Actions\Photo\SetColourLabel;
 use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
+use App\Actions\Photo\SetPosition;
 use App\Actions\Photo\SetTags;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
@@ -226,7 +227,7 @@ class PhotoController extends Controller
 	/**
 	 * Update the info of a picture.
 	 */
-	public function update(EditPhotoRequest $request, AlbumRowValues $row_values): PhotoResource
+	public function update(EditPhotoRequest $request, AlbumRowValues $row_values, SetPosition $set_position): PhotoResource
 	{
 		$photo = $request->photo;
 
@@ -263,6 +264,9 @@ class PhotoController extends Controller
 		// Feature 082: the manual 360° flag, left untouched when not sent (v7).
 		$photo->is_360 = $request->is_360 ?? $photo->is_360;
 
+		// Feature 131 (FR-131-03): set, remove or reset the position; untouched without `is_gps_modified`.
+		$set_position->do($photo, $request->gps_edit);
+
 		$photo->save();
 
 		// title/created_at/taken_at are bucket-relevant columns - created_at
@@ -278,8 +282,17 @@ class PhotoController extends Controller
 		// explicit signal whenever the sort date may have moved this photo
 		// into a different Timeline bucket.
 		// is_360 is not bucket-relevant, but it is part of the cached
-		// listings (`is_360s`), which PhotoSaved also evicts.
-		PhotoSaved::dispatchIf($bucket_relevant_changed || $photo->wasChanged('is_360'), [$photo->id], [$photo->id => $previous_dates]);
+		// listings (`is_360s`), which PhotoSaved also evicts. So is the
+		// position: the Map caches and the cached details (Feature 131,
+		// FR-131-06).
+		PhotoSaved::dispatchIf(
+			$bucket_relevant_changed || $photo->wasChanged(['is_360', 'latitude', 'longitude', 'altitude', 'location']),
+			[$photo->id],
+			[$photo->id => $previous_dates],
+		);
+
+		// Feature 131 (FR-131-04): after the save, so the job reads the new position.
+		$set_position->decodeLocation($photo);
 
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);
 

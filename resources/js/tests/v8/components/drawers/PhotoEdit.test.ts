@@ -11,8 +11,10 @@ import { createPinia, setActivePinia } from "pinia";
 import { CalendarDateTime, resetLocalTimeZone, setLocalTimeZone } from "@internationalized/date";
 import PhotoService from "@/services/photo-service";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
 import PhotoEdit from "@/v8/components/drawers/PhotoEdit.vue";
+import LocationPicker from "@/v8/components/forms/basic/LocationPicker.vue";
 
 vi.mock("@/services/photo-service", () => ({ default: { update: vi.fn(() => new Promise(() => {})) } }));
 vi.mock("@/services/tags-service", () => ({ default: { clearCache: vi.fn() } }));
@@ -24,9 +26,19 @@ vi.mock("@/composables/photo/photoRoute", () => ({ usePhotoRoute: () => ({ getPa
 
 const modal = { props: ["open"], template: '<div v-if="open"><slot name="body" /></div>' };
 
-function photo(
-	fields: { id?: string; created_at?: string; taken_at?: string | null; taken_at_orig_tz?: string | null; is_taken_at_modified?: boolean } = {},
-) {
+type PhotoFields = {
+	id?: string;
+	created_at?: string;
+	taken_at?: string | null;
+	taken_at_orig_tz?: string | null;
+	is_taken_at_modified?: boolean;
+	latitude?: number | null;
+	longitude?: number | null;
+	altitude?: number | null;
+	is_gps_modified?: boolean;
+};
+
+function photo(fields: PhotoFields = {}) {
 	return {
 		id: fields.id ?? "p1",
 		title: "Kyoto",
@@ -36,7 +48,16 @@ function photo(
 		created_at: fields.created_at ?? "2024-03-12T10:20:30+01:00",
 		taken_at: fields.taken_at === undefined ? "2023-07-01T08:09:10-05:00" : fields.taken_at,
 		taken_at_orig_tz: fields.taken_at_orig_tz ?? null,
-		precomputed: { is_taken_at_modified: fields.is_taken_at_modified ?? true, is_360: false, is_video: false },
+		preformatted: { latitude: null, longitude: null, altitude: null, location: null },
+		precomputed: {
+			is_taken_at_modified: fields.is_taken_at_modified ?? true,
+			is_360: false,
+			is_video: false,
+			latitude: fields.latitude === undefined ? 51.5 : fields.latitude,
+			longitude: fields.longitude === undefined ? -0.125 : fields.longitude,
+			altitude: fields.altitude === undefined ? 35.2 : fields.altitude,
+			is_gps_modified: fields.is_gps_modified ?? false,
+		},
 	} as unknown as App.Http.Resources.Models.PhotoResource;
 }
 
@@ -182,5 +203,123 @@ describe("v8 PhotoEdit dates", () => {
 			expect(pickers(wrapper).upload.props("modelValue")).toBeUndefined();
 			expect(PhotoService.update).not.toHaveBeenCalled();
 		});
+	});
+});
+
+describe("v8 PhotoEdit location (Feature 131)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		useLycheeStateStore().is_gps_coordinate_display_enabled = true;
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	function picker(wrapper: ReturnType<typeof mountEdit>) {
+		return wrapper.findComponent(LocationPicker);
+	}
+
+	function gpsCheckbox(wrapper: ReturnType<typeof mountEdit>) {
+		return wrapper.findAllComponents({ name: "Checkbox" }).find((checkbox) => checkbox.attributes("id") === "isGpsModified")!;
+	}
+
+	it("shows the current position, disabled while it is not modified", async () => {
+		const wrapper = mountEdit(photo());
+		await wrapper.vm.$nextTick();
+
+		expect(picker(wrapper).props("modelValue")).toEqual({ latitude: "51.5", longitude: "-0.125", altitude: "35.2" });
+		expect(picker(wrapper).props("disabled")).toBe(true);
+		expect(gpsCheckbox(wrapper).props("modelValue")).toBe(false);
+	});
+
+	it("shows empty fields for a photo without position", async () => {
+		const wrapper = mountEdit(photo({ latitude: null, longitude: null, altitude: null }));
+		await wrapper.vm.$nextTick();
+
+		expect(picker(wrapper).props("modelValue")).toEqual({ latitude: "", longitude: "", altitude: "" });
+	});
+
+	it("enables the fields of a modified position", async () => {
+		const wrapper = mountEdit(photo({ is_gps_modified: true }));
+		await wrapper.vm.$nextTick();
+
+		expect(gpsCheckbox(wrapper).props("modelValue")).toBe(true);
+		expect(picker(wrapper).props("disabled")).toBe(false);
+	});
+
+	it("resets the position while it is not modified", () => {
+		const wrapper = mountEdit(photo());
+
+		save(wrapper);
+
+		const payload = vi.mocked(PhotoService.update).mock.calls[0][2];
+		expect(payload.is_gps_modified).toBe(false);
+		expect(payload).not.toHaveProperty("latitude");
+	});
+
+	it("sends the typed position once modified", async () => {
+		const wrapper = mountEdit(photo());
+
+		gpsCheckbox(wrapper).vm.$emit("update:modelValue", true);
+		picker(wrapper).vm.$emit("update:modelValue", { latitude: "48,8584", longitude: "2.2945", altitude: "" });
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(picker(wrapper).props("disabled")).toBe(false);
+		expect(PhotoService.update).toHaveBeenCalledWith(
+			"p1",
+			"album1",
+			expect.objectContaining({ is_gps_modified: true, latitude: 48.8584, longitude: 2.2945, altitude: null }),
+		);
+	});
+
+	it("sends a removed position as null coordinates", async () => {
+		const wrapper = mountEdit(photo({ is_gps_modified: true }));
+
+		picker(wrapper).vm.$emit("update:modelValue", { latitude: "", longitude: "", altitude: "" });
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(PhotoService.update).toHaveBeenCalledWith(
+			"p1",
+			"album1",
+			expect.objectContaining({ is_gps_modified: true, latitude: null, longitude: null, altitude: null }),
+		);
+	});
+
+	it("does not save an invalid position", async () => {
+		const wrapper = mountEdit(photo({ is_gps_modified: true }));
+
+		picker(wrapper).vm.$emit("update:modelValue", { latitude: "91", longitude: "2.2945", altitude: "" });
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(PhotoService.update).not.toHaveBeenCalled();
+	});
+
+	it("hides the row and leaves the position untouched when coordinates are not shown", () => {
+		useLycheeStateStore().is_gps_coordinate_display_enabled = false;
+		const wrapper = mountEdit(photo());
+
+		expect(picker(wrapper).exists()).toBe(false);
+		save(wrapper);
+
+		const payload = vi.mocked(PhotoService.update).mock.calls[0][2];
+		expect(payload).not.toHaveProperty("is_gps_modified");
+		expect(payload).not.toHaveProperty("latitude");
+	});
+
+	it("shows the saved position in the open photo", async () => {
+		const saved = photo({ latitude: 48.8584, longitude: 2.2945, altitude: null, is_gps_modified: true });
+		vi.mocked(PhotoService.update).mockResolvedValueOnce({ data: saved } as Awaited<ReturnType<typeof PhotoService.update>>);
+		const wrapper = mountEdit(photo());
+
+		save(wrapper);
+		await new Promise((resolve) => setTimeout(resolve));
+
+		const open = usePhotoStore().photo!;
+		expect(open.precomputed).toMatchObject({ latitude: 48.8584, longitude: 2.2945, altitude: null, is_gps_modified: true });
+		expect(picker(wrapper).props("modelValue")).toEqual({ latitude: "48.8584", longitude: "2.2945", altitude: "" });
 	});
 });
