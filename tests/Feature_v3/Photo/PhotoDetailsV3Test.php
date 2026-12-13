@@ -214,6 +214,26 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$this->assertSame('', $details['fps'][0]);
 	}
 
+	public function testAperturesMatchPreformattedPhotoData(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['aperture' => 'f/2.8']);
+
+		$details = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['photo_ids' => [$photo->id]])->assertOk()->json();
+
+		$this->assertSame('2.8', $details['apertures'][0]);
+	}
+
+	public function testAperturesNullWhenAbsent(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create(['aperture' => null]);
+
+		$details = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['photo_ids' => [$photo->id]])->assertOk()->json();
+
+		$this->assertNull($details['apertures'][0]);
+	}
+
 	public function testExifGateOffOmitsDurationsAndFps(): void
 	{
 		DB::table('configs')->where('key', '=', 'display_exif_data')->update(['value' => '0']);
