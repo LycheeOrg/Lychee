@@ -28,7 +28,20 @@
 
 	<USlideover v-else v-model:open="isNavOpen" side="left">
 		<template #content>
-			<AlbumNavTree class="h-full" />
+			<!-- `#content` replaces USlideover's own chrome, including its close button. -->
+			<AlbumNavTree class="h-full">
+				<template #collapse>
+					<UButton
+						icon="lucide:x"
+						color="neutral"
+						variant="ghost"
+						size="sm"
+						square
+						:aria-label="$t('dialogs.button.close')"
+						@click="isNavOpen = false"
+					/>
+				</template>
+			</AlbumNavTree>
 		</template>
 	</USlideover>
 </template>
