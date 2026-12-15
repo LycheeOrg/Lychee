@@ -16,7 +16,7 @@ use Safe\Exceptions\DatetimeException;
 use Safe\Exceptions\ImageException;
 use function Safe\getimagesize;
 
-require_once 'TemporaryModels/MovePhotos_Photo.php';
+require_once __DIR__ . '/TemporaryModels/MovePhotos_Photo.php';
 
 return new class() extends Migration {
 	/**

@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 /**
  * Feature 106 (FR-106-01, FR-106-04): `photos.month_day_key`, month × 100 +

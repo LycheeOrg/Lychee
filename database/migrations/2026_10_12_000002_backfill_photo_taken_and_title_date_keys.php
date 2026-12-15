@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
-require_once 'TemporaryModels/BucketKeyBackfill.php';
-require_once 'TemporaryModels/BucketKeyPhoto.php';
+require_once __DIR__ . '/TemporaryModels/BucketKeyBackfill.php';
+require_once __DIR__ . '/TemporaryModels/BucketKeyPhoto.php';
 
 /**
  * Feature 092 (FR-092-16): backfills `photos.taken_key` and

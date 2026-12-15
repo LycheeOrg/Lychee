@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
-require_once 'TemporaryModels/TitleSplitter.php';
-require_once 'TemporaryModels/TitleSplitBaseAlbum.php';
+require_once __DIR__ . '/TemporaryModels/TitleSplitter.php';
+require_once __DIR__ . '/TemporaryModels/TitleSplitBaseAlbum.php';
 
 /**
  * Feature 060 (FR-060-04): backfills `title_base`/`title_index` for every

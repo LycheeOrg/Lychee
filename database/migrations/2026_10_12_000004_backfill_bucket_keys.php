@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
-require_once 'TemporaryModels/BucketKeyBackfill.php';
-require_once 'TemporaryModels/BucketKeyAlbum.php';
+require_once __DIR__ . '/TemporaryModels/BucketKeyBackfill.php';
+require_once __DIR__ . '/TemporaryModels/BucketKeyAlbum.php';
 
 /**
  * Feature 092 (FR-092-16): rewrites every `albums.bucket_key` and
