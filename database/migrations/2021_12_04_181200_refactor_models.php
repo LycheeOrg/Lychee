@@ -1062,11 +1062,14 @@ return new class() extends Migration {
 		$mapSorting = function (?string $sortingCol): ?string {
 			if ($sortingCol === '') {
 				return null;
-			} elseif ($sortingCol === 'id') {
+			}
+			if ($sortingCol === 'id') {
 				return 'created_at';
-			} elseif ($sortingCol === 'public') {
+			}
+			if ($sortingCol === 'public') {
 				return 'is_public';
-			} elseif ($sortingCol === 'star') {
+			}
+			if ($sortingCol === 'star') {
 				return 'is_starred';
 			}
 
@@ -1233,11 +1236,14 @@ return new class() extends Migration {
 		$mapSorting = function (?string $sortingCol): ?string {
 			if ($sortingCol === '') {
 				return null;
-			} elseif ($sortingCol === 'created_at') {
+			}
+			if ($sortingCol === 'created_at') {
 				return 'id';
-			} elseif ($sortingCol === 'is_public') {
+			}
+			if ($sortingCol === 'is_public') {
 				return 'public';
-			} elseif ($sortingCol === 'is_starred') {
+			}
+			if ($sortingCol === 'is_starred') {
 				return 'star';
 			}
 
@@ -1750,7 +1756,8 @@ return new class() extends Migration {
 	{
 		if ($variantType === self::VARIANT_ORIGINAL || $variantType === self::VARIANT_THUMB) {
 			return true;
-		} elseif ($variantType === self::VARIANT_THUMB2X) {
+		}
+		if ($variantType === self::VARIANT_THUMB2X) {
 			return $photo->thumb2x !== '' && $photo->thumb2x !== null;
 		}
 
