@@ -48,7 +48,7 @@ final class DownloadedFile extends TemporaryLocalFile
 	private const int DOWNLOAD_TIMEOUT = 60;
 	private const int MAX_REDIRECTS = 3;
 
-	protected ?string $originalMimeType = null;
+	private ?string $originalMimeType = null;
 
 	/**
 	 * @throws MediaFileOperationException

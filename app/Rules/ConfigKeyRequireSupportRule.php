@@ -18,7 +18,7 @@ final class ConfigKeyRequireSupportRule implements ValidationRule
 	use ValidateTrait;
 
 	public function __construct(
-		protected VerifyInterface $verify,
+		private VerifyInterface $verify,
 	) {
 	}
 
