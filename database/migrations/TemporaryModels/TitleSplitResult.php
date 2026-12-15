@@ -12,11 +12,11 @@
  * Migrations must not depend on live app code, because app code may change
  * or be removed in the future while old migrations must remain runnable.
  */
-class TitleSplitResult
+readonly class TitleSplitResult
 {
 	public function __construct(
-		public readonly string $base,
-		public readonly int $index,
+		public string $base,
+		public int $index,
 	) {
 	}
 }
