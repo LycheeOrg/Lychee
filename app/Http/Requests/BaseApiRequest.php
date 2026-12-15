@@ -55,7 +55,7 @@ abstract class BaseApiRequest extends FormRequest
 			$this->album_factory = resolve(AlbumFactory::class);
 			parent::__construct($query, $request, $attributes, $cookies, $files, $server, $content);
 		} catch (BindingResolutionException $e) {
-			throw new FrameworkException('Laravel\'s provider component', $e);
+			throw new FrameworkException("Laravel's provider component", $e);
 		}
 	}
 

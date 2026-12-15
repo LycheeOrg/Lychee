@@ -239,7 +239,7 @@ class ImagickHandler extends BaseImageHandler
 			$offset = $matches[0][1] + \strlen($matches[0][0]);
 		}
 
-		throw new MediaFileUnsupportedException(\sprintf('PDF declares more than %d `/MediaBox` occurrences within the first %d bytes. If this is a legitimate large document, raise the \'pdf_mediabox_max_matches\' setting.', $max_matches, self::MEDIABOX_SCAN_LIMIT));
+		throw new MediaFileUnsupportedException(\sprintf("PDF declares more than %d `/MediaBox` occurrences within the first %d bytes. If this is a legitimate large document, raise the 'pdf_mediabox_max_matches' setting.", $max_matches, self::MEDIABOX_SCAN_LIMIT));
 	}
 
 	/**

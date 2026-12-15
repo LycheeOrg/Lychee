@@ -144,7 +144,7 @@ class DefaultConfig
 			}
 			// @codeCoverageIgnoreStart
 		} catch (BindingResolutionException|ContainerExceptionInterface $e) {
-			throw new FrameworkException('Laravel\'s container component', $e);
+			throw new FrameworkException("Laravel's container component", $e);
 		}
 		// @codeCoverageIgnoreEnd
 	}
