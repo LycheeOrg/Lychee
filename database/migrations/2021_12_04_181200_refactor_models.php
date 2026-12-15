@@ -1407,11 +1407,7 @@ return new class() extends Migration {
 			 */
 			foreach ($sizeVariants as $sizeVariant) {
 				$fileExtension = '.' . pathinfo($sizeVariant->short_path, PATHINFO_EXTENSION);
-				if (
-					$sizeVariant->type === self::VARIANT_THUMB2X ||
-					$sizeVariant->type === self::VARIANT_SMALL2X ||
-					$sizeVariant->type === self::VARIANT_MEDIUM2X
-				) {
+				if (in_array($sizeVariant->type, [self::VARIANT_THUMB2X, self::VARIANT_SMALL2X, self::VARIANT_MEDIUM2X], true)) {
 					$expectedFilename = $expectedBasename . '@2x' . $fileExtension;
 				} else {
 					$expectedFilename = $expectedBasename . $fileExtension;
