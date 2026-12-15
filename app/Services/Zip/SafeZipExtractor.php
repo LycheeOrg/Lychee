@@ -91,7 +91,7 @@ final readonly class SafeZipExtractor
 				}
 			}
 
-			return !($total_compressed > 0 && $total_uncompressed / $total_compressed > $this->max_ratio);
+			return $total_compressed <= 0 || $total_uncompressed / $total_compressed <= $this->max_ratio;
 		} finally {
 			$zip->close();
 		}

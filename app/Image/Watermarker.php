@@ -187,7 +187,7 @@ class Watermarker
 		}
 
 		// Special case for original size variants
-		return !($size_variant->type === SizeVariantType::ORIGINAL && !$config_manager->getValueAsBool('watermark_original'));
+		return $size_variant->type !== SizeVariantType::ORIGINAL || $config_manager->getValueAsBool('watermark_original');
 	}
 
 	/**
