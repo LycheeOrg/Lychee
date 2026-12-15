@@ -15,6 +15,7 @@ use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
@@ -86,6 +87,7 @@ $rectorConfig->withRules([
 	RemoveArgumentFromDefaultParentCallRector::class,
 	SimplifyUselessVariableRector::class,
 	RemoveConcatAutocastRector::class,
+	SimplifyQuoteEscapeRector::class,
 	SimplifyBoolIdenticalTrueRector::class,
 	RemoveDoubleAssignRector::class,
 	RemoveDeadCatchRector::class,
