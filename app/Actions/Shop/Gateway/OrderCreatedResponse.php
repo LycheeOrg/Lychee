@@ -47,7 +47,7 @@ class OrderCreatedResponse implements ResponseInterface
 		throw new \Exception('Not implemented');
 	}
 
-	public function getTransactionReference()
+	public function getTransactionReference(): string
 	{
 		return $this->transaction_reference;
 	}
