@@ -72,11 +72,11 @@ require_once 'TemporaryModels/OptimizeTables.php';
  * Yikes! :-(
  */
 return new class() extends Migration {
-	private ConsoleOutput $output;
+	private readonly ConsoleOutput $output;
 	/** @var ProgressBar[] */
 	private array $progressBars;
 	private ConsoleSectionOutput $msgSection;
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	private const SQL_TIMEZONE_NAME = 'UTC';
 	private const SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';

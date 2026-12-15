@@ -23,7 +23,7 @@ return new class() extends Migration {
 	public const IS_LINK_REQUIRED = 'is_link_required';
 	public const PASSWORD = 'password';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

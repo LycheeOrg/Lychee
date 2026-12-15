@@ -16,7 +16,7 @@ return new class() extends Migration {
 	public const TABLE = 'photos';
 	public const COLUMN = 'is_public';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

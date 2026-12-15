@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 require_once 'TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

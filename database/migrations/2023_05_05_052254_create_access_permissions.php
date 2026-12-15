@@ -32,7 +32,7 @@ return new class() extends Migration {
 	private const DATETIME_PRECISION = 0;
 	private const RANDOM_ID_LENGTH = 24;
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

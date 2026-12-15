@@ -14,9 +14,9 @@ use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 class OptimizeTables
 {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msgSection;
-	private string $driverName;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msgSection;
+	private readonly string $driverName;
 
 	public function __construct()
 	{

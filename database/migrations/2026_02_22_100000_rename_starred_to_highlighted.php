@@ -29,7 +29,7 @@ return new class() extends Migration {
 	private const OLD_COL = 'is_starred';
 	private const NEW_COL = 'is_highlighted';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{
