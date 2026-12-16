@@ -213,6 +213,7 @@ RUN \
 	libwebp7 \
 	libwebpdemux2 \
 	libwebpmux3 \
+	passwd \
 	libxml2 && \
 	sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml && \
 	echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf && \
