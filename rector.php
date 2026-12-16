@@ -34,6 +34,7 @@ use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\CodingStyle\Rector\FuncCall\ClosureFromCallableToFirstClassCallableRector;
 use Rector\Php84\Rector\MethodCall\NewMethodCallWithoutParenthesesRector;
 use Rector\Php84\Rector\Foreach_\ForeachToArrayAnyRector;
+use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
@@ -111,6 +112,7 @@ $rectorConfig->withRules([
 	ReturnTypeFromReturnDirectArrayRector::class,
 	ReturnTypeFromReturnNewRector::class,
 	ReturnTypeFromStrictFluentReturnRector::class,
+	NegatedAndsToPositiveOrsRector::class,
 	ReturnTypeFromStrictNewArrayRector::class,
 	ClosureReturnTypeRector::class,
 	AddFunctionVoidReturnTypeWhereNoReturnRector::class,

@@ -60,8 +60,8 @@ class UpdatePersonRequest extends BaseApiRequest implements HasPerson
 		}
 
 		// Birthdate and its switches: the linked user or admin only (Feature 128, FR-128-04)
-		return !($this->changesBirthdate() &&
-			!Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $this->person]));
+		return !$this->changesBirthdate() ||
+			Gate::check(AiVisionPolicy::CAN_EDIT_PERSON_BIRTHDATE, [Person::class, $this->person]);
 	}
 
 	public function rules(): array
