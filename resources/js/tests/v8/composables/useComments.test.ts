@@ -46,7 +46,9 @@ describe("useComments", () => {
 	});
 
 	it("loads the album's comments, then the older page through the cursor", async () => {
-		vi.mocked(CommentService.list).mockReturnValueOnce(page([3, 4], 3) as never).mockReturnValueOnce(page([1, 2]) as never);
+		vi.mocked(CommentService.list)
+			.mockReturnValueOnce(page([3, 4], 3) as never)
+			.mockReturnValueOnce(page([1, 2]) as never);
 		const c = useComments(() => scope);
 		await flushPromises();
 		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: undefined, has_photo: false });
