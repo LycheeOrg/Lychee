@@ -256,6 +256,8 @@ return [
             'album_timeline' => 'Задати режим хронології альбомів',
             'photo_timeline' => 'Задати режим хронології фото',
             'date_scrubber' => 'Повзунок дат',
+            'comments' => 'Коментарі',
+            'comments_help' => 'Усі, хто бачить цей альбом, можуть коментувати його та його фото.',
             'date_scrubber_default' => 'За замовчуванням',
             'date_scrubber_enabled' => 'Увімкнено',
             'date_scrubber_disabled' => 'Вимкнено',
