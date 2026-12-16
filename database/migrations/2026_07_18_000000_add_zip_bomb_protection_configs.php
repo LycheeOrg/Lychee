@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use App\Enum\ConfigType;
 use App\Models\Extensions\BaseConfigMigration;
 

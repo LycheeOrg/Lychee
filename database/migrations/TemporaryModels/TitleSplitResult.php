@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 /**
  * Standalone copy of {@see \App\DTO\TitleSplitResult}, frozen for use by
  * {@see TitleSplitter} within migrations.
