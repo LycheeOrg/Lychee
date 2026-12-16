@@ -1403,7 +1403,7 @@ return new class() extends Migration {
 			 * Iterate over all size variants and ensure that they are named
 			 * as expected by the old naming scheme.
 			 *
-			 * @var object&\stdClass $sizeVariant
+			 * @var object&\stdClass $size_variant
 			 */
 			foreach ($size_variants as $size_variant) {
 				$file_extension = '.' . pathinfo($size_variant->short_path, PATHINFO_EXTENSION);
