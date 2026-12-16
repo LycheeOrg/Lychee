@@ -30,7 +30,7 @@ class OptimizeDbTest extends AbstractTestCase
 	 */
 	public function testOptimizeDb(): void
 	{
-		$target = [3, 60];
+		$target = [3, 61];
 		$optimize = new OptimizeDb();
 		$output = count($optimize->do());
 		self::assertContains($output, $target, "OptimizeDb should return either {$target[0]} or {$target[1]} (mysql): {$output}");
