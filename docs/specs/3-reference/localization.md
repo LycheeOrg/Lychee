@@ -30,6 +30,7 @@ lang/
 ├── ru/          # Russian
 ├── sk/          # Slovak
 ├── sv/          # Swedish
+├── uk/          # Ukrainian
 ├── vi/          # Vietnamese
 ├── zh_CN/       # Chinese (Simplified)
 └── zh_TW/       # Chinese (Traditional)
