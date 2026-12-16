@@ -33,7 +33,7 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		$strNow = Carbon::now(
+		$str_now = Carbon::now(
 			new DateTimeZone(self::SQL_TIMEZONE_NAME)
 		)->format(self::SQL_DATETIME_FORMAT);
 
@@ -58,8 +58,8 @@ return new class() extends Migration {
 				'link' => '/gallery',
 				'enabled' => true,
 				'order' => 2,
-				'created_at' => $strNow,
-				'updated_at' => $strNow, // also set `updated_at` to ensure that `updated_at` is not before `created_at`
+				'created_at' => $str_now,
+				'updated_at' => $str_now, // also set `updated_at` to ensure that `updated_at` is not before `created_at`
 			],
 		]);
 

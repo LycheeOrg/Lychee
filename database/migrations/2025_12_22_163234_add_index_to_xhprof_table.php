@@ -8,10 +8,8 @@ class AddIndexToXHProfTable extends Migration
 {
 	/**
 	 * Run the migrations.
-	 *
-	 * @return void
 	 */
-	public function up()
+	public function up(): void
 	{
 		if (DB::connection()->getDriverName() !== 'mysql') {
 			return;
@@ -25,10 +23,8 @@ class AddIndexToXHProfTable extends Migration
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @return void
 	 */
-	public function down()
+	public function down(): void
 	{
 		if (DB::connection()->getDriverName() !== 'mysql') {
 			return;

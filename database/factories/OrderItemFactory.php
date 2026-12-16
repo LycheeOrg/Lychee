@@ -115,20 +115,20 @@ class OrderItemFactory extends Factory
 	/**
 	 * Create an order item with a specific license type.
 	 */
-	public function withLicenseType(PurchasableLicenseType $licenseType): self
+	public function withLicenseType(PurchasableLicenseType $license_type): self
 	{
 		return $this->state(fn (array $attributes): array => [
-			'license_type' => $licenseType,
+			'license_type' => $license_type,
 		]);
 	}
 
 	/**
 	 * Create an order item with a specific size variant.
 	 */
-	public function withSizeVariant(PurchasableSizeVariantType $sizeVariant): self
+	public function withSizeVariant(PurchasableSizeVariantType $size_variant): self
 	{
 		return $this->state(fn (array $attributes): array => [
-			'size_variant_type' => $sizeVariant,
+			'size_variant_type' => $size_variant,
 		]);
 	}
 

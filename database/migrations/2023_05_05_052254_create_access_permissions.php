@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\App;
@@ -109,16 +111,16 @@ return new class() extends Migration {
 
 	private function populateAccessPermissionTable(): void
 	{
-		$baseAlbums = DB::table('base_albums')->where('is_public', '=', true)->get();
-		foreach ($baseAlbums as $baseAlbum) {
+		$base_albums = DB::table('base_albums')->where('is_public', '=', true)->get();
+		foreach ($base_albums as $base_album) {
 			DB::table(self::TABLE_NAME)->insert([
 				[
 					self::USER_ID => null,
-					self::BASE_ALBUM_ID => $baseAlbum->id,
-					self::IS_LINK_REQUIRED => $baseAlbum->is_link_required,
-					self::PASSWORD => $baseAlbum->password,
-					self::GRANTS_FULL_PHOTO_ACCESS => $baseAlbum->grants_full_photo_access,
-					self::GRANTS_DOWNLOAD => $baseAlbum->grants_download,
+					self::BASE_ALBUM_ID => $base_album->id,
+					self::IS_LINK_REQUIRED => $base_album->is_link_required,
+					self::PASSWORD => $base_album->password,
+					self::GRANTS_FULL_PHOTO_ACCESS => $base_album->grants_full_photo_access,
+					self::GRANTS_DOWNLOAD => $base_album->grants_download,
 					self::GRANTS_UPLOAD => false,
 					self::GRANTS_EDIT => false,
 					self::GRANTS_DELETE => false,
@@ -127,7 +129,7 @@ return new class() extends Migration {
 		}
 
 		// Loop over every base album
-		$currentShares = DB::table('user_base_album')
+		$current_shares = DB::table('user_base_album')
 			->join('base_albums', 'base_albums.id', '=', 'user_base_album.base_album_id')
 			->select([
 				self::BASE_ALBUM_ID,
@@ -137,7 +139,7 @@ return new class() extends Migration {
 			])
 			->get();
 
-		foreach ($currentShares as $share) {
+		foreach ($current_shares as $share) {
 			DB::table(self::TABLE_NAME)->
 			insert([
 				[

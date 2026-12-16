@@ -72,6 +72,8 @@ $rectorConfig = RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPhpSets(php80: true)
+    // match .php-cs-fixer.php, so reprinted docblocks keep their tabs
+    ->withIndent("\t", 1)
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)
     ->withCodeQualityLevel(0);
@@ -151,6 +153,8 @@ $rectorConfig->withRules([
 	SafeDeclareStrictTypesRector::class => [
 		__DIR__ . '/lang',
 	],
-
+	SimplifyQuoteEscapeRector::class => [
+		__DIR__ . '/lang'
+	],
 ]);
 return $rectorConfig;

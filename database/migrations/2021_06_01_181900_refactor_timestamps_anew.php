@@ -110,16 +110,16 @@ return new class() extends Migration {
 		if (!$this->needsConversion()) {
 			$now->setTimezone('UTC');
 		}
-		$strNow = $now->format(self::SQL_DATETIME_FORMAT);
+		$str_now = $now->format(self::SQL_DATETIME_FORMAT);
 		DB::table('pages')
 			->whereNull('created_at')
 			->update([
-				'created_at' => $strNow,
-				'updated_at' => $strNow, // also set `updated_at` to ensure that `updated_at` is not before `created_at`
+				'created_at' => $str_now,
+				'updated_at' => $str_now, // also set `updated_at` to ensure that `updated_at` is not before `created_at`
 			]);
 		DB::table('pages')
 			->whereNull('updated_at')
-			->update(['updated_at' => $strNow]);
+			->update(['updated_at' => $str_now]);
 	}
 
 	/**
@@ -128,8 +128,8 @@ return new class() extends Migration {
 	 */
 	protected function upgradeORMSystemTimes(): void
 	{
-		foreach (self::TABLE_NAMES as $tableName) {
-			$this->upgradeORMSystemTimesByTable($tableName);
+		foreach (self::TABLE_NAMES as $table_name) {
+			$this->upgradeORMSystemTimesByTable($table_name);
 		}
 	}
 
@@ -137,21 +137,21 @@ return new class() extends Migration {
 	 * Upgrades the system times `created_at` and `updated_at` for the given
 	 * table.
 	 *
-	 * @param string $tableName the name of the table to be upgraded
+	 * @param string $table_name the name of the table to be upgraded
 	 */
-	protected function upgradeORMSystemTimesByTable(string $tableName): void
+	protected function upgradeORMSystemTimesByTable(string $table_name): void
 	{
-		$nowString = Carbon::now(self::SQL_TIMEZONE_NAME)->format(self::SQL_DATETIME_FORMAT);
+		$now_string = Carbon::now(self::SQL_TIMEZONE_NAME)->format(self::SQL_DATETIME_FORMAT);
 
 		// We must use three single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->renameColumn(self::CREATED_AT_COL_NAME, self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->renameColumn(self::UPDATED_AT_COL_NAME, self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 		// Create the new columns as temporarily nullable
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dateTime(
 				self::CREATED_AT_COL_NAME,
 				self::DATETIME_PRECISION
@@ -161,13 +161,13 @@ return new class() extends Migration {
 				self::DATETIME_PRECISION
 			)->nullable();
 		});
-		$needsConversion = $this->needsConversion();
+		$needs_conversion = $this->needsConversion();
 		if (!App::runningUnitTests()) {
 			DB::beginTransaction();
 		}
 		/** @var LazyCollection<int,object{id:int,created_at_tmp:string|null,updated_at_tmp:string|null}> */
 		/** @phpstan-ignore varTag.type (false positive: https://github.com/phpstan/phpstan/issues/11805) */
-		$entities = DB::table($tableName)->select([
+		$entities = DB::table($table_name)->select([
 			self::ID_COL_NAME,
 			self::CREATED_AT_COL_NAME . '_tmp',
 			self::UPDATED_AT_COL_NAME . '_tmp',
@@ -175,29 +175,29 @@ return new class() extends Migration {
 		foreach ($entities as $entity) {
 			$created_at = $entity->{self::CREATED_AT_COL_NAME . '_tmp'};
 			$updated_at = $entity->{self::UPDATED_AT_COL_NAME . '_tmp'};
-			if ($needsConversion) {
-				$created_at = $this->upgradeDatetime($created_at) ?? $nowString;
-				$updated_at = $this->upgradeDatetime($updated_at) ?? $nowString;
+			if ($needs_conversion) {
+				$created_at = $this->upgradeDatetime($created_at) ?? $now_string;
+				$updated_at = $this->upgradeDatetime($updated_at) ?? $now_string;
 			}
-			DB::table($tableName)->where(self::ID_COL_NAME, '=', $entity->id)->update([
+			DB::table($table_name)->where(self::ID_COL_NAME, '=', $entity->id)->update([
 				self::CREATED_AT_COL_NAME => $created_at,
 				self::UPDATED_AT_COL_NAME => $updated_at,
 			]);
 		}
-		DB::table($tableName)
+		DB::table($table_name)
 			->whereNull(self::CREATED_AT_COL_NAME)
 			->update([
-				self::CREATED_AT_COL_NAME => $nowString,
-				self::UPDATED_AT_COL_NAME => $nowString,
+				self::CREATED_AT_COL_NAME => $now_string,
+				self::UPDATED_AT_COL_NAME => $now_string,
 			]);
-		DB::table($tableName)
+		DB::table($table_name)
 			->whereNull(self::UPDATED_AT_COL_NAME)
-			->update([self::UPDATED_AT_COL_NAME => $nowString]);
+			->update([self::UPDATED_AT_COL_NAME => $now_string]);
 		if (!App::runningUnitTests()) {
 			DB::commit();
 		}
 		// Make the new columns non-nullable
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dateTime(
 				self::CREATED_AT_COL_NAME,
 				self::DATETIME_PRECISION
@@ -208,10 +208,10 @@ return new class() extends Migration {
 			)->nullable(false)->change();
 		});
 		// We must use two single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dropColumn(self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dropColumn(self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 	}
@@ -222,8 +222,8 @@ return new class() extends Migration {
 	 */
 	protected function downgradeORMSystemTimes(): void
 	{
-		foreach (self::TABLE_NAMES as $tableName) {
-			$this->downgradeORMSystemTimesByTable($tableName);
+		foreach (self::TABLE_NAMES as $table_name) {
+			$this->downgradeORMSystemTimesByTable($table_name);
 		}
 	}
 
@@ -231,27 +231,27 @@ return new class() extends Migration {
 	 * Downgrades the system times `created_at` and `updated_at` for the given
 	 * table.
 	 *
-	 * @param string $tableName the name of the table to be downgraded
+	 * @param string $table_name the name of the table to be downgraded
 	 */
-	protected function downgradeORMSystemTimesByTable(string $tableName): void
+	protected function downgradeORMSystemTimesByTable(string $table_name): void
 	{
 		// We must use three single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->renameColumn(self::CREATED_AT_COL_NAME, self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->renameColumn(self::UPDATED_AT_COL_NAME, self::UPDATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->timestamps();
 		});
-		$needsConversion = $this->needsConversion();
+		$needs_conversion = $this->needsConversion();
 		if (!App::runningUnitTests()) {
 			DB::beginTransaction();
 		}
 		/** @var LazyCollection<int,object{id:int,created_at_tmp:string|null,updated_at_tmp:string|null}> */
 		/** @phpstan-ignore varTag.type (false positive: https://github.com/phpstan/phpstan/issues/11805) */
-		$entities = DB::table($tableName)->select([
+		$entities = DB::table($table_name)->select([
 			self::ID_COL_NAME,
 			self::CREATED_AT_COL_NAME . '_tmp',
 			self::UPDATED_AT_COL_NAME . '_tmp',
@@ -259,11 +259,11 @@ return new class() extends Migration {
 		foreach ($entities as $entity) {
 			$created_at = $entity->{self::CREATED_AT_COL_NAME . '_tmp'};
 			$updated_at = $entity->{self::UPDATED_AT_COL_NAME . '_tmp'};
-			if ($needsConversion) {
+			if ($needs_conversion) {
 				$created_at = $this->downgradeDatetime($created_at);
 				$updated_at = $this->downgradeDatetime($updated_at);
 			}
-			DB::table($tableName)->where(self::ID_COL_NAME, '=', $entity->id)->update([
+			DB::table($table_name)->where(self::ID_COL_NAME, '=', $entity->id)->update([
 				self::CREATED_AT_COL_NAME => $created_at,
 				self::UPDATED_AT_COL_NAME => $updated_at,
 			]);
@@ -272,10 +272,10 @@ return new class() extends Migration {
 			DB::commit();
 		}
 		// We must use two single calls to work around an SQLite limitation
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dropColumn(self::CREATED_AT_COL_NAME . '_tmp');
 		});
-		Schema::table($tableName, function (Blueprint $table): void {
+		Schema::table($table_name, function (Blueprint $table): void {
 			$table->dropColumn(self::UPDATED_AT_COL_NAME . '_tmp');
 		});
 	}
@@ -300,7 +300,7 @@ return new class() extends Migration {
 				self::TZ_NAME_MAX_LENGTH
 			)->nullable(true)->default(null)->comment('the timezone at which the photo has originally been taken');
 		});
-		$needsConversion = $this->needsConversion();
+		$needs_conversion = $this->needsConversion();
 		if (!App::runningUnitTests()) {
 			DB::beginTransaction();
 		}
@@ -312,7 +312,7 @@ return new class() extends Migration {
 		])->lazyById();
 		foreach ($photos as $photo) {
 			$taken_at = $photo->{self::PHOTO_TAKESTAMP_COL_NAME};
-			if ($needsConversion) {
+			if ($needs_conversion) {
 				$taken_at = $this->upgradeDatetime($taken_at);
 			}
 			$taken_at_orig_tz = ($taken_at === null) ? null : date_default_timezone_get();
@@ -346,7 +346,7 @@ return new class() extends Migration {
 				self::DATETIME_PRECISION
 			)->nullable(true)->default(null);
 		});
-		$needsConversion = $this->needsConversion();
+		$needs_conversion = $this->needsConversion();
 		if (!App::runningUnitTests()) {
 			DB::beginTransaction();
 		}
@@ -359,7 +359,7 @@ return new class() extends Migration {
 		])->lazyById();
 		foreach ($photos as $photo) {
 			$takestamp = $photo->{self::PHOTO_TAKEN_AT_COL_NAME};
-			if ($needsConversion) {
+			if ($needs_conversion) {
 				$takestamp = $this->convertDatetime(
 					$takestamp,
 					self::SQL_TIMEZONE_NAME,
@@ -452,14 +452,14 @@ return new class() extends Migration {
 	 * {@link \App\Models\PatchedBaseModel::DB_TIMEZONE_NAME}
 	 * and write them back to the DB.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function upgradeDatetime(?string $sqlDatetime): ?string
+	protected function upgradeDatetime(?string $sql_datetime): ?string
 	{
 		return $this->convertDatetime(
-			$sqlDatetime,
+			$sql_datetime,
 			date_default_timezone_get(),
 			self::SQL_TIMEZONE_NAME
 		);
@@ -471,14 +471,14 @@ return new class() extends Migration {
 	 *
 	 * See {@link upgradeDatetime} for more information.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function downgradeDatetime(?string $sqlDatetime): ?string
+	protected function downgradeDatetime(?string $sql_datetime): ?string
 	{
 		return $this->convertDatetime(
-			$sqlDatetime,
+			$sql_datetime,
 			self::SQL_TIMEZONE_NAME,
 			date_default_timezone_get()
 		);
@@ -488,24 +488,24 @@ return new class() extends Migration {
 	 * Converts an SQL datetime string without timezone information from
 	 * $oldTz to $newTz.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
-	 * @param string|null $oldTz       the name of the old timezone
-	 * @param string|null $newTz       the name of the new timezone
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
+	 * @param string|null $old_tz       the name of the old timezone
+	 * @param string|null $new_tz       the name of the new timezone
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function convertDatetime(?string $sqlDatetime, ?string $oldTz, ?string $newTz): ?string
+	protected function convertDatetime(?string $sql_datetime, ?string $old_tz, ?string $new_tz): ?string
 	{
-		if ($sqlDatetime === null) {
+		if ($sql_datetime === null) {
 			return null;
 		}
 		$result = Carbon::createFromFormat(
 			self::SQL_DATETIME_FORMAT . '+',
-			$sqlDatetime,
-			$oldTz
+			$sql_datetime,
+			$old_tz
 		);
 
-		$result->setTimezone($newTz);
+		$result->setTimezone($new_tz);
 
 		return $result->format(self::SQL_DATETIME_FORMAT);
 	}
@@ -572,14 +572,14 @@ return new class() extends Migration {
 	 */
 	protected function needsConversion(): bool
 	{
-		$dbConnType = Config::get('database.default');
+		$db_conn_type = Config::get('database.default');
 
-		return match ($dbConnType) {
+		return match ($db_conn_type) {
 			'mysql' => false,
 			'sqlite',
 			'pgsql' => true,
 			// What is about sqlsrv? Is this actually used?
-			default => throw new InvalidArgumentException('Unsupported DB system: ' . $dbConnType),
+			default => throw new InvalidArgumentException('Unsupported DB system: ' . $db_conn_type),
 		};
 	}
 };
