@@ -28,7 +28,7 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * query planner.
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

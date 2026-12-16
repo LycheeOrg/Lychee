@@ -13,8 +13,8 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 return new class() extends Migration {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msg_section;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msg_section;
 
 	public function __construct()
 	{

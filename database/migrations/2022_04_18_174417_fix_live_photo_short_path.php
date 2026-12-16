@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private string $driverName;
+	private readonly string $driverName;
 
 	/**
 	 * @throws DBALException

@@ -33,7 +33,7 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * the composite one is always safe to drop.
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

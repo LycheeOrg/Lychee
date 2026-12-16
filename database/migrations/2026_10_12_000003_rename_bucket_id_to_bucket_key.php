@@ -22,7 +22,7 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * composite one is safe on MariaDB.
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

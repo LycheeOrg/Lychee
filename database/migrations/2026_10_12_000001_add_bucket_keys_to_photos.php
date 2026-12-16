@@ -19,7 +19,7 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * is the leading date of the title as `Y-m-d`.
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

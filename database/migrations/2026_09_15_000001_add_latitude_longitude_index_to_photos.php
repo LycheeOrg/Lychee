@@ -26,7 +26,7 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * extension, which cannot be assumed present (Q-067-03).
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

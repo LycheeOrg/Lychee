@@ -31,7 +31,7 @@ return new class() extends Migration {
 	private const TABLE = 'photos';
 	private const OLD_COL = 'old_album_id';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

@@ -25,7 +25,7 @@ return new class() extends Migration {
 	private const IS_SHARE_BUTTON_VISIBLE = 'is_share_button_visible';
 	private const IS_PUBLIC = 'is_public';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

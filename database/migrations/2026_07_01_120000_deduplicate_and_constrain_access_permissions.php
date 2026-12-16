@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	private const TABLE_NAME = 'access_permissions';
 
