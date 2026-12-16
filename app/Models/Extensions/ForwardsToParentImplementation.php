@@ -377,7 +377,7 @@ trait ForwardsToParentImplementation
 			// has not yet been loaded.
 			// Load it now.
 			if ($primary_key === null) {
-				throw new FailedModelAssumptionException('the model allegedly exists, but we don\'t have a primary key, cannot load base model');
+				throw new FailedModelAssumptionException("the model allegedly exists, but we don't have a primary key, cannot load base model");
 			}
 
 			return $this->getRelationshipFromMethod('base_class');

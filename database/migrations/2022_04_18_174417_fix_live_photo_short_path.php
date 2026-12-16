@@ -34,8 +34,8 @@ return new class() extends Migration {
 		// a logical OR and provides the proprietary `CONCAT` statement
 		// instead.
 		$sqlConcatLivePhotoPath = match ($this->driverName) {
-			'mysql' => DB::raw('CONCAT(\'big/\', live_photo_short_path)'),
-			'pgsql', 'sqlite' => DB::raw('\'big/\' || live_photo_short_path'),
+			'mysql' => DB::raw("CONCAT('big/', live_photo_short_path)"),
+			'pgsql', 'sqlite' => DB::raw("'big/' || live_photo_short_path"),
 			default => throw new \RuntimeException('Unknown DBMS'),
 		};
 

@@ -59,9 +59,9 @@ readonly class MustNotSetCast implements CastsInboundAttributes
 	 */
 	public function set(Model $model, string $key, mixed $value, array $attributes): void
 	{
-		$msg = 'must not set read-only attribute \'' . $model::class . '::$' . $key . '\' directly';
+		$msg = "must not set read-only attribute '" . $model::class . '::$' . $key . "' directly";
 		if ($this->alternative !== null) {
-			$msg = $msg . ', use \'' . $model::class . '::$' . $this->alternative . ' instead';
+			$msg = $msg . ", use '" . $model::class . '::$' . $this->alternative . ' instead';
 		}
 		throw new IllegalOrderOfOperationException($msg);
 	}

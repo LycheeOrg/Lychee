@@ -68,7 +68,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::CAT,
 				'type_range' => self::BOOL,
 				'description' => 'Update the stored checksum after resizing.',
-				'details' => 'When on, the photo\'s checksum follows the resized file. The checksum of the uploaded file is always kept, so uploading the full-size file again is still found as a duplicate.',
+				'details' => "When on, the photo's checksum follows the resized file. The checksum of the uploaded file is always kept, so uploading the full-size file again is still found as a duplicate.",
 				'is_secret' => false,
 				'is_expert' => true,
 				'level' => 1,

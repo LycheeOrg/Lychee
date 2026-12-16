@@ -369,7 +369,7 @@ abstract class BaseArchive
 			$response->headers->set('Expires', '0');
 			// @codeCoverageIgnoreStart
 		} catch (\InvalidArgumentException $e) {
-			throw new FrameworkException('Symfony\'s response component', $e);
+			throw new FrameworkException("Symfony's response component", $e);
 		}
 		// @codeCoverageIgnoreEnd
 

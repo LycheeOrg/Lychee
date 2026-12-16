@@ -239,7 +239,7 @@ return new class() extends Migration {
 			// many warning/errors are spit out.
 			$this->msgSection = $this->output->section();
 			$this->progressBars[$tableName] = new ProgressBar($this->output->section());
-			$this->progressBars[$tableName]->setFormat('Table \'' . $tableName . '\' %current%/%max% [%bar%] %percent:3s%%');
+			$this->progressBars[$tableName]->setFormat("Table '" . $tableName . "' %current%/%max% [%bar%] %percent:3s%%");
 		}
 
 		return $this->progressBars[$tableName];

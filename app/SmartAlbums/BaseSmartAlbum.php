@@ -88,7 +88,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			$this->public_permissions = $perm;
 			// @codeCoverageIgnoreStart
 		} catch (BindingResolutionException $e) {
-			throw new FrameworkException('Laravel\'s service container', $e);
+			throw new FrameworkException("Laravel's service container", $e);
 		}
 		// @codeCoverageIgnoreEnd
 	}

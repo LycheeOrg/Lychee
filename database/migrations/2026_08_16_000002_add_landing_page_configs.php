@@ -165,7 +165,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::MOD_WELCOME,
 				'type_range' => self::STRING,
 				'description' => 'Primary call-to-action text override',
-				'details' => 'Leave empty to use each layout\'s default label.',
+				'details' => "Leave empty to use each layout's default label.",
 				'is_secret' => false,
 				'is_expert' => false,
 				'level' => 0,
