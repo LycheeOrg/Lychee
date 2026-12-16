@@ -8,7 +8,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
 	private OptimizeTables $optimize;

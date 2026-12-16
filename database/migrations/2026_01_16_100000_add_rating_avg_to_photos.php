@@ -10,7 +10,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/RatedPhoto.php';
+require_once __DIR__ . '/TemporaryModels/RatedPhoto.php';
 
 return new class() extends Migration {
 	private const TABLE = 'photos';

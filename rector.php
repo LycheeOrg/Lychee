@@ -12,6 +12,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
@@ -59,6 +60,7 @@ $rectorConfig = RectorConfig::configure()
         __DIR__ . '/app',
         __DIR__ . '/bootstrap',
         __DIR__ . '/config',
+        __DIR__ . '/database',
         __DIR__ . '/lang',
         __DIR__ . '/public',
         __DIR__ . '/resources',
@@ -74,6 +76,7 @@ $rectorConfig = RectorConfig::configure()
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,
+	AbsolutizeRequireAndIncludePathRector::class,
 	SafeDeclareStrictTypesRector::class,
 	RemoveUselessParamTagRector::class,
 	RemoveUselessReturnTagRector::class,
