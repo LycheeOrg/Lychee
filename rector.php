@@ -26,6 +26,7 @@ use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
@@ -99,6 +100,7 @@ $rectorConfig->withRules([
 	PrivateMethodReturnTypeFromStrictNewArrayRector::class,
 	ReturnNeverTypeRector::class,
 	FunctionFirstClassCallableRector::class,
+	PrivatizeFinalClassPropertyRector::class,
 	ClosureFromCallableToFirstClassCallableRector::class,
 	NewMethodCallWithoutParenthesesRector::class,
 	ForeachToArrayAnyRector::class,

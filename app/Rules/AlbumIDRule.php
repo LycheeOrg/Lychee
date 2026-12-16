@@ -17,7 +17,7 @@ final class AlbumIDRule implements ValidationRule
 	use ValidateTrait;
 
 	public function __construct(
-		protected bool $is_nullable,
+		private bool $is_nullable,
 	) {
 	}
 

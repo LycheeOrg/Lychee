@@ -15,8 +15,8 @@ final class IntegerIDRule implements ValidationRule
 	use ValidateTrait;
 
 	public function __construct(
-		protected bool $is_nullable,
-		protected bool $is_relaxed = false,
+		private bool $is_nullable,
+		private bool $is_relaxed = false,
 	) {
 	}
 
