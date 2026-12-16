@@ -150,14 +150,14 @@ return new class() extends Migration {
 	 * {@link \App\Models\PatchedBaseModel::DB_TIMEZONE_NAME}
 	 * and write them back to the DB.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function upgradeDatetime(?string $sqlDatetime): ?string
+	protected function upgradeDatetime(?string $sql_datetime): ?string
 	{
 		return $this->convertDatetime(
-			$sqlDatetime,
+			$sql_datetime,
 			date_default_timezone_get(),
 			self::DB_TIMEZONE_NAME
 		);
@@ -169,14 +169,14 @@ return new class() extends Migration {
 	 *
 	 * See {@link upgradeDatetime} for more information.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function downgradeDatetime(?string $sqlDatetime): ?string
+	protected function downgradeDatetime(?string $sql_datetime): ?string
 	{
 		return $this->convertDatetime(
-			$sqlDatetime,
+			$sql_datetime,
 			self::DB_TIMEZONE_NAME,
 			date_default_timezone_get()
 		);
@@ -186,23 +186,23 @@ return new class() extends Migration {
 	 * Converts an SQL datetime string without timezone information from
 	 * $oldTz to $newTz.
 	 *
-	 * @param string|null $sqlDatetime an SQL datetime string without timezone information
-	 * @param string|null $oldTz       the name of the old timezone
-	 * @param string|null $newTz       the name of the new timezone
+	 * @param string|null $sql_datetime an SQL datetime string without timezone information
+	 * @param string|null $old_tz       the name of the old timezone
+	 * @param string|null $new_tz       the name of the new timezone
 	 *
 	 * @return string|null the converted SQL datetime string without timezone information
 	 */
-	protected function convertDatetime(?string $sqlDatetime, ?string $oldTz, ?string $newTz): ?string
+	protected function convertDatetime(?string $sql_datetime, ?string $old_tz, ?string $new_tz): ?string
 	{
-		if ($sqlDatetime === null) {
+		if ($sql_datetime === null) {
 			return null;
 		}
 		$result = Carbon::createFromFormat(
 			self::SQL_DATETIME_FORMAT,
-			$sqlDatetime,
-			$oldTz
+			$sql_datetime,
+			$old_tz
 		);
-		$result->setTimezone($newTz);
+		$result->setTimezone($new_tz);
 
 		return $result->format(self::SQL_DATETIME_FORMAT);
 	}

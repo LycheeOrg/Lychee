@@ -34,12 +34,12 @@ return new class() extends Migration {
 
 		DB::transaction(function (): void {
 			// Count photos that need updating
-			$photosToUpdate = DB::table('photos')
+			$photos_to_update = DB::table('photos')
 				->join('statistics', 'photos.id', '=', 'statistics.photo_id')
 				->where('statistics.rating_count', '>', 0)
 				->count();
 
-			if ($photosToUpdate === 0) {
+			if ($photos_to_update === 0) {
 				return;
 			}
 
@@ -51,11 +51,11 @@ return new class() extends Migration {
 				->orderBy('photos.id')
 				->chunkById(100, function ($photos): void {
 					$update = $photos->map(function ($photo): array {
-						$ratingAvg = round($photo->rating_sum / $photo->rating_count, 4);
+						$rating_avg = round($photo->rating_sum / $photo->rating_count, 4);
 
 						return [
 							'id' => $photo->id,
-							'rating_avg' => $ratingAvg,
+							'rating_avg' => $rating_avg,
 						];
 					})->all();
 

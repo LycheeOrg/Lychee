@@ -51,8 +51,8 @@ return new class() extends Migration {
 					foreach ($photos as $photo) {
 						$tags = explode(',', $photo->tags);
 						$seen = [];
-						foreach ($tags as $rawTag) {
-							$tag = ucwords(strtolower(trim($rawTag)));
+						foreach ($tags as $raw_tag) {
+							$tag = ucwords(strtolower(trim($raw_tag)));
 
 							// Germansspecific normalization
 							$tag = str_replace('ß', 'ss', $tag);

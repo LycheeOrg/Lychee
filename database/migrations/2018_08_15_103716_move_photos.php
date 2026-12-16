@@ -33,77 +33,77 @@ return new class() extends Migration {
 			$results = DB::table(config('features.legacy_v3_db_prefix') . 'lychee_photos')->select('*')->orderBy('id', 'asc')->orderBy('album', 'asc')->get();
 			$id = 0;
 			foreach ($results as $result) {
-				$photoAttributes = [];
+				$photo_attributes = [];
 				$id = Helpers::trancateIf32($result->id, (int) $id);
-				$photoAttributes['id'] = $id;
+				$photo_attributes['id'] = $id;
 				if ($result->album === 0) {
-					$photoAttributes['album_id'] = null;
+					$photo_attributes['album_id'] = null;
 				} else {
-					$albumID = Helpers::trancateIf32($result->album, 0);
-					$exists = DB::table('albums')->select('id')->where('id', '=', $albumID)->count() > 0;
-					$photoAttributes['album_id'] = $exists ? $albumID : null;
+					$album_i_d = Helpers::trancateIf32($result->album, 0);
+					$exists = DB::table('albums')->select('id')->where('id', '=', $album_i_d)->count() > 0;
+					$photo_attributes['album_id'] = $exists ? $album_i_d : null;
 				}
-				$photoAttributes['title'] = $result->title;
-				$photoAttributes['description'] = $result->description;
-				$photoAttributes['url'] = $result->url;
-				$photoAttributes['tags'] = $result->tags;
-				$photoAttributes['public'] = $result->public;
-				$photoAttributes['type'] = $result->type;
-				$photoAttributes['width'] = $result->width;
-				$photoAttributes['height'] = $result->height;
-				$photoAttributes['size'] = $result->size;
-				$photoAttributes['iso'] = $result->iso;
-				$photoAttributes['aperture'] = $result->aperture;
-				$photoAttributes['make'] = $result->make;
-				$photoAttributes['lens'] = $result->lens ?? '';
-				$photoAttributes['model'] = $result->model;
-				$photoAttributes['shutter'] = $result->shutter;
-				$photoAttributes['focal'] = $result->focal;
+				$photo_attributes['title'] = $result->title;
+				$photo_attributes['description'] = $result->description;
+				$photo_attributes['url'] = $result->url;
+				$photo_attributes['tags'] = $result->tags;
+				$photo_attributes['public'] = $result->public;
+				$photo_attributes['type'] = $result->type;
+				$photo_attributes['width'] = $result->width;
+				$photo_attributes['height'] = $result->height;
+				$photo_attributes['size'] = $result->size;
+				$photo_attributes['iso'] = $result->iso;
+				$photo_attributes['aperture'] = $result->aperture;
+				$photo_attributes['make'] = $result->make;
+				$photo_attributes['lens'] = $result->lens ?? '';
+				$photo_attributes['model'] = $result->model;
+				$photo_attributes['shutter'] = $result->shutter;
+				$photo_attributes['focal'] = $result->focal;
 				try {
 					$date = date('Y-m-d H:i:s', $result->takestamp);
 				} catch (DatetimeException) {
 					$date = null;
 				}
-				$photoAttributes['takestamp'] = ($result->takestamp === 0 || $result->takestamp === null) ? null : $date;
-				$photoAttributes['star'] = $result->star;
-				$photoAttributes['thumbUrl'] = $result->thumbUrl;
-				$thumbUrl2x = explode('.', $result->thumbUrl);
-				if (count($thumbUrl2x) < 2) {
-					$photoAttributes['thumb2x'] = 0;
+				$photo_attributes['takestamp'] = ($result->takestamp === 0 || $result->takestamp === null) ? null : $date;
+				$photo_attributes['star'] = $result->star;
+				$photo_attributes['thumbUrl'] = $result->thumbUrl;
+				$thumb_url2x = explode('.', $result->thumbUrl);
+				if (count($thumb_url2x) < 2) {
+					$photo_attributes['thumb2x'] = 0;
 				} else {
-					$thumbUrl2x = $thumbUrl2x[0] . '@2x.' . $thumbUrl2x[1];
-					if (!Storage::exists('thumb/' . $thumbUrl2x)) {
-						$photoAttributes['thumb2x'] = 0;
+					$thumb_url2x = $thumb_url2x[0] . '@2x.' . $thumb_url2x[1];
+					if (!Storage::exists('thumb/' . $thumb_url2x)) {
+						$photo_attributes['thumb2x'] = 0;
 					} else {
-						$photoAttributes['thumb2x'] = 1;
+						$photo_attributes['thumb2x'] = 1;
 					}
 				}
-				$photoAttributes['checksum'] = $result->checksum;
-				if (Storage::exists('medium/' . $photoAttributes['url'])) {
+				$photo_attributes['checksum'] = $result->checksum;
+				if (Storage::exists('medium/' . $photo_attributes['url'])) {
 					try {
-						[$width, $height] = getimagesize(Storage::path('medium/' . $photoAttributes['url']));
-						$photoAttributes['medium'] = $width . 'x' . $height;
+						[$width, $height] = getimagesize(Storage::path('medium/' . $photo_attributes['url']));
+						$photo_attributes['medium'] = $width . 'x' . $height;
 					} catch (ImageException) {
-						$photoAttributes['medium'] = '';
+						$photo_attributes['medium'] = '';
 					}
 				} else {
-					$photoAttributes['medium'] = '';
+					$photo_attributes['medium'] = '';
 				}
-				if (Storage::exists('small/' . $photoAttributes['url'])) {
+				if (Storage::exists('small/' . $photo_attributes['url'])) {
 					try {
-						[$width, $height] = getimagesize(Storage::path('small/' . $photoAttributes['url']));
-						$photoAttributes['small'] = $width . 'x' . $height;
+						[$width, $height] = getimagesize(Storage::path('small/' . $photo_attributes['url']));
+						$photo_attributes['small'] = $width . 'x' . $height;
 					} catch (ImageException) {
-						$photoAttributes['small'] = '';
+						$photo_attributes['small'] = '';
 					}
 				} else {
-					$photoAttributes['small'] = '';
+					$photo_attributes['small'] = '';
 				}
-				$photoAttributes['license'] = $result->license ?? 'none';
+				$photo_attributes['license'] = $result->license ?? 'none';
 
-				$photoModel = new MovePhotos_Photo();
-				$photoModel->setRawAttributes($photoAttributes);
-				$photoModel->save();
+				$photo_model = new MovePhotos_Photo();
+				$photo_model->setRawAttributes($photo_attributes);
+				$photo_model->save();
 			}
 		}
 	}

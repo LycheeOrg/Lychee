@@ -59,19 +59,19 @@ return new class() extends Migration {
 		])->lazyById();
 
 		foreach ($photos as $photo) {
-			$this->convertUp($photo->{self::SMALL_COL_NAME}, $smallWidth, $smallHeight);
-			$this->convertUp($photo->{self::SMALL2X_COL_NAME}, $small2xWidth, $small2xHeight);
-			$this->convertUp($photo->{self::MEDIUM_COL_NAME}, $mediumWidth, $mediumHeight);
-			$this->convertUp($photo->{self::MEDIUM2X_COL_NAME}, $medium2xWidth, $medium2xHeight);
+			$this->convertUp($photo->{self::SMALL_COL_NAME}, $small_width, $small_height);
+			$this->convertUp($photo->{self::SMALL2X_COL_NAME}, $small2x_width, $small2x_height);
+			$this->convertUp($photo->{self::MEDIUM_COL_NAME}, $medium_width, $medium_height);
+			$this->convertUp($photo->{self::MEDIUM2X_COL_NAME}, $medium2x_width, $medium2x_height);
 			DB::table(self::PHOTOS_TABLE_NAME)->where(self::ID_COL_NAME, '=', $photo->id)->update([
-				self::SMALL_WIDTH_COL_NAME => $smallWidth,
-				self::SMALL_HEIGHT_COL_NAME => $smallHeight,
-				self::SMALL2X_WIDTH_COL_NAME => $small2xWidth,
-				self::SMALL2X_HEIGHT_COL_NAME => $small2xHeight,
-				self::MEDIUM_WIDTH_COL_NAME => $mediumWidth,
-				self::MEDIUM_HEIGHT_COL_NAME => $mediumHeight,
-				self::MEDIUM2X_WIDTH_COL_NAME => $medium2xWidth,
-				self::MEDIUM2X_HEIGHT_COL_NAME => $medium2xHeight,
+				self::SMALL_WIDTH_COL_NAME => $small_width,
+				self::SMALL_HEIGHT_COL_NAME => $small_height,
+				self::SMALL2X_WIDTH_COL_NAME => $small2x_width,
+				self::SMALL2X_HEIGHT_COL_NAME => $small2x_height,
+				self::MEDIUM_WIDTH_COL_NAME => $medium_width,
+				self::MEDIUM_HEIGHT_COL_NAME => $medium_height,
+				self::MEDIUM2X_WIDTH_COL_NAME => $medium2x_width,
+				self::MEDIUM2X_HEIGHT_COL_NAME => $medium2x_height,
 			]);
 		}
 
@@ -89,9 +89,9 @@ return new class() extends Migration {
 		});
 	}
 
-	protected function convertUp(string $sizeString, ?int &$width, ?int &$height): void
+	protected function convertUp(string $size_string, ?int &$width, ?int &$height): void
 	{
-		$size = explode('x', $sizeString);
+		$size = explode('x', $size_string);
 		$width = count($size) === 2 ? (int) ($size[0]) : null;
 		$height = count($size) === 2 ? (int) ($size[1]) : null;
 	}
@@ -126,16 +126,16 @@ return new class() extends Migration {
 		])->lazyById();
 
 		foreach ($photos as $photo) {
-			$smallSize = $this->convertDown($photo->{self::SMALL_WIDTH_COL_NAME}, $photo->{self::SMALL_HEIGHT_COL_NAME});
-			$small2xSize = $this->convertDown($photo->{self::SMALL2X_WIDTH_COL_NAME}, $photo->{self::SMALL2X_HEIGHT_COL_NAME});
-			$mediumSize = $this->convertDown($photo->{self::MEDIUM_WIDTH_COL_NAME}, $photo->{self::MEDIUM_HEIGHT_COL_NAME});
-			$medium2xSize = $this->convertDown($photo->{self::MEDIUM2X_WIDTH_COL_NAME}, $photo->{self::MEDIUM2X_HEIGHT_COL_NAME});
+			$small_size = $this->convertDown($photo->{self::SMALL_WIDTH_COL_NAME}, $photo->{self::SMALL_HEIGHT_COL_NAME});
+			$small2x_size = $this->convertDown($photo->{self::SMALL2X_WIDTH_COL_NAME}, $photo->{self::SMALL2X_HEIGHT_COL_NAME});
+			$medium_size = $this->convertDown($photo->{self::MEDIUM_WIDTH_COL_NAME}, $photo->{self::MEDIUM_HEIGHT_COL_NAME});
+			$medium2x_size = $this->convertDown($photo->{self::MEDIUM2X_WIDTH_COL_NAME}, $photo->{self::MEDIUM2X_HEIGHT_COL_NAME});
 
 			DB::table(self::PHOTOS_TABLE_NAME)->where(self::ID_COL_NAME, '=', $photo->id)->update([
-				self::SMALL_COL_NAME => $smallSize,
-				self::SMALL2X_COL_NAME => $small2xSize,
-				self::MEDIUM_COL_NAME => $mediumSize,
-				self::MEDIUM2X_COL_NAME => $medium2xSize,
+				self::SMALL_COL_NAME => $small_size,
+				self::SMALL2X_COL_NAME => $small2x_size,
+				self::MEDIUM_COL_NAME => $medium_size,
+				self::MEDIUM2X_COL_NAME => $medium2x_size,
 			]);
 		}
 

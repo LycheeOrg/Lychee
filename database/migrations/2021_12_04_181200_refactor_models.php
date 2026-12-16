@@ -231,18 +231,18 @@ return new class() extends Migration {
 	 * The method creates a new progress bar, when it is called for a new
 	 * table name the first time.
 	 */
-	private function getProgressBar(string $tableName): ProgressBar
+	private function getProgressBar(string $table_name): ProgressBar
 	{
-		if (!key_exists($tableName, $this->progressBars)) {
+		if (!array_key_exists($table_name, $this->progressBars)) {
 			// Also start a new message section **above** the new progress bar
 			// This way the progress bar remains on the bottom in case too
 			// many warning/errors are spit out.
 			$this->msgSection = $this->output->section();
-			$this->progressBars[$tableName] = new ProgressBar($this->output->section());
-			$this->progressBars[$tableName]->setFormat("Table '" . $tableName . "' %current%/%max% [%bar%] %percent:3s%%");
+			$this->progressBars[$table_name] = new ProgressBar($this->output->section());
+			$this->progressBars[$table_name]->setFormat("Table '" . $table_name . "' %current%/%max% [%bar%] %percent:3s%%");
 		}
 
-		return $this->progressBars[$tableName];
+		return $this->progressBars[$table_name];
 	}
 
 	/**
@@ -894,9 +894,9 @@ return new class() extends Migration {
 		$this->createPageTable(0);
 	}
 
-	private function createPageContentTable(string $tableName, int $precision): void
+	private function createPageContentTable(string $table_name, int $precision): void
 	{
-		Schema::create($tableName, function (Blueprint $table) use ($precision): void {
+		Schema::create($table_name, function (Blueprint $table) use ($precision): void {
 			$table->increments('id');
 			$table->dateTime('created_at', $precision)->nullable(false);
 			$table->dateTime('updated_at', $precision)->nullable(false);
@@ -960,20 +960,20 @@ return new class() extends Migration {
 	 */
 	private function renamePageContentTable(): void
 	{
-		$nowString = Carbon::now(self::SQL_TIMEZONE_NAME)->format(self::SQL_DATETIME_FORMAT);
+		$now_string = Carbon::now(self::SQL_TIMEZONE_NAME)->format(self::SQL_DATETIME_FORMAT);
 
 		$this->createPageContentTable('page_contents_tmp', 0);
-		$pageContents = DB::table('page_contents')->get();
-		foreach ($pageContents as $pageContent) {
+		$page_contents = DB::table('page_contents')->get();
+		foreach ($page_contents as $page_content) {
 			DB::table('page_contents_tmp')->insert([
-				'id' => $pageContent->id,
-				'created_at' => $pageContent->created_at ?? $nowString,
-				'updated_at' => $pageContent->updated_at ?? $nowString,
-				'page_id' => $pageContent->page_id,
-				'content' => $pageContent->content,
-				'class' => $pageContent->class,
-				'type' => $pageContent->type,
-				'order' => $pageContent->order,
+				'id' => $page_content->id,
+				'created_at' => $page_content->created_at ?? $now_string,
+				'updated_at' => $page_content->updated_at ?? $now_string,
+				'page_id' => $page_content->page_id,
+				'content' => $page_content->content,
+				'class' => $page_content->class,
+				'type' => $page_content->type,
+				'order' => $page_content->order,
 			]);
 		}
 		Schema::drop('page_contents');
@@ -1035,11 +1035,11 @@ return new class() extends Migration {
 	 */
 	private function upgradeCopy(): void
 	{
-		$pgBar = $this->getProgressBar('users');
+		$pg_bar = $this->getProgressBar('users');
 		$users = DB::table('users_tmp')->get();
-		$pgBar->setMaxSteps($users->count());
+		$pg_bar->setMaxSteps($users->count());
 		foreach ($users as $user) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('users')->insert([
 				'id' => $user->id,
 				'created_at' => $user->created_at,
@@ -1056,29 +1056,32 @@ return new class() extends Migration {
 		// Ordering by `_lft` is important, because we must copy parent
 		// albums first.
 		// Otherwise, foreign key constraint to `parent_id` may fail.
-		$pgBar = $this->getProgressBar('albums');
+		$pg_bar = $this->getProgressBar('albums');
 		$albums = DB::table('albums_tmp')->orderBy('_lft')->lazyById();
-		$pgBar->setMaxSteps($albums->count());
-		$mapSorting = function (?string $sortingCol): ?string {
-			if ($sortingCol === '') {
+		$pg_bar->setMaxSteps($albums->count());
+		$map_sorting = function (?string $sorting_col): ?string {
+			if ($sorting_col === '') {
 				return null;
-			} elseif ($sortingCol === 'id') {
+			}
+			if ($sorting_col === 'id') {
 				return 'created_at';
-			} elseif ($sortingCol === 'public') {
+			}
+			if ($sorting_col === 'public') {
 				return 'is_public';
-			} elseif ($sortingCol === 'star') {
+			}
+			if ($sorting_col === 'star') {
 				return 'is_starred';
 			}
 
-			return $sortingCol;
+			return $sorting_col;
 		};
 		foreach ($albums as $album) {
-			$pgBar->advance();
-			$newAlbumID = $this->generateKey();
-			$this->albumIDCache[strval($album->id)] = $newAlbumID;
+			$pg_bar->advance();
+			$new_album_i_d = $this->generateKey();
+			$this->albumIDCache[strval($album->id)] = $new_album_i_d;
 
 			DB::table('base_albums')->insert([
-				'id' => $newAlbumID,
+				'id' => $new_album_i_d,
 				'legacy_id' => $album->id,
 				'created_at' => $this->calculateBestCreatedAt($album->id, $album->created_at),
 				'updated_at' => $album->updated_at,
@@ -1092,13 +1095,13 @@ return new class() extends Migration {
 				'is_share_button_visible' => $album->share_button_visible,
 				'is_nsfw' => $album->nsfw,
 				'password' => $album->password === '' ? null : $album->password,
-				'sorting_col' => $mapSorting($album->sorting_col),
+				'sorting_col' => $map_sorting($album->sorting_col),
 				'sorting_order' => $album->sorting_col === '' ? null : $album->sorting_order,
 			]);
 
 			if ($album->smart) {
 				DB::table('tag_albums')->insert([
-					'id' => $newAlbumID,
+					'id' => $new_album_i_d,
 					'show_tags' => $album->showtags,
 				]);
 			} else {
@@ -1108,7 +1111,7 @@ return new class() extends Migration {
 				// Otherwise, the foreign key constraint between `cover_id`
 				// and `photos.id` fails.
 				DB::table('albums')->insert([
-					'id' => $newAlbumID,
+					'id' => $new_album_i_d,
 					'parent_id' => $album->parent_id ? $this->albumIDCache[strval($album->parent_id)] : null,
 					'license' => $album->license,
 					'cover_id' => null,
@@ -1120,28 +1123,28 @@ return new class() extends Migration {
 
 		RefactorAlbumModel_AlbumModel::query()->fixTree();
 
-		$pgBar = $this->getProgressBar('user_base_album');
-		$userAlbumRelations = DB::table('user_album')->lazyById();
-		$pgBar->setMaxSteps($userAlbumRelations->count());
-		foreach ($userAlbumRelations as $userAlbumRelation) {
-			$pgBar->advance();
+		$pg_bar = $this->getProgressBar('user_base_album');
+		$user_album_relations = DB::table('user_album')->lazyById();
+		$pg_bar->setMaxSteps($user_album_relations->count());
+		foreach ($user_album_relations as $user_album_relation) {
+			$pg_bar->advance();
 			DB::table('user_base_album')->insert([
-				'id' => $userAlbumRelation->id,
-				'user_id' => $userAlbumRelation->user_id,
-				'base_album_id' => $this->albumIDCache[strval($userAlbumRelation->album_id)],
+				'id' => $user_album_relation->id,
+				'user_id' => $user_album_relation->user_id,
+				'base_album_id' => $this->albumIDCache[strval($user_album_relation->album_id)],
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('photos');
+		$pg_bar = $this->getProgressBar('photos');
 		$photos = DB::table('photos_tmp')->lazyById();
-		$pgBar->setMaxSteps($photos->count());
+		$pg_bar->setMaxSteps($photos->count());
 		foreach ($photos as $photo) {
-			$pgBar->advance();
-			$newPhotoID = $this->generateKey();
-			$this->photoIDCache[strval($photo->id)] = $newPhotoID;
+			$pg_bar->advance();
+			$new_photo_i_d = $this->generateKey();
+			$this->photoIDCache[strval($photo->id)] = $new_photo_i_d;
 
 			DB::table('photos')->insert([
-				'id' => $newPhotoID,
+				'id' => $new_photo_i_d,
 				'legacy_id' => $photo->id,
 				'created_at' => $this->calculateBestCreatedAt($photo->id, $photo->created_at),
 				'updated_at' => $photo->updated_at,
@@ -1176,31 +1179,31 @@ return new class() extends Migration {
 				'live_photo_checksum' => $photo->livePhotoChecksum,
 			]);
 
-			for ($variantType = self::VARIANT_ORIGINAL; $variantType <= self::VARIANT_THUMB; $variantType++) {
-				if ($this->hasSizeVariant($photo, $variantType)) {
+			for ($variant_type = self::VARIANT_ORIGINAL; $variant_type <= self::VARIANT_THUMB; $variant_type++) {
+				if ($this->hasSizeVariant($photo, $variant_type)) {
 					DB::table('size_variants')->insert([
-						'photo_id' => $newPhotoID,
-						'type' => $variantType,
-						'short_path' => $this->getShortPathOfPhoto($photo, $variantType),
-						'width' => $this->getWidth($photo, $variantType),
-						'height' => $this->getHeight($photo, $variantType),
+						'photo_id' => $new_photo_i_d,
+						'type' => $variant_type,
+						'short_path' => $this->getShortPathOfPhoto($photo, $variant_type),
+						'width' => $this->getWidth($photo, $variant_type),
+						'height' => $this->getHeight($photo, $variant_type),
 					]);
 				}
 			}
 		}
 
 		// Restore explicit covers of albums
-		$pgBar = $this->getProgressBar('albums (covered)');
-		$coveredAlbums = DB::table('albums_tmp')
+		$pg_bar = $this->getProgressBar('albums (covered)');
+		$covered_albums = DB::table('albums_tmp')
 			->whereNotNull('cover_id')
 			->where('smart', '=', false)
 			->lazyById();
-		$pgBar->setMaxSteps($coveredAlbums->count());
-		foreach ($coveredAlbums as $coveredAlbum) {
-			$pgBar->advance();
+		$pg_bar->setMaxSteps($covered_albums->count());
+		foreach ($covered_albums as $covered_album) {
+			$pg_bar->advance();
 			DB::table('albums')
-				->where('id', '=', $this->albumIDCache[strval($coveredAlbum->id)])
-				->update(['cover_id' => $this->photoIDCache[strval($coveredAlbum->cover_id)]]);
+				->where('id', '=', $this->albumIDCache[strval($covered_album->id)])
+				->update(['cover_id' => $this->photoIDCache[strval($covered_album->cover_id)]]);
 		}
 	}
 
@@ -1209,11 +1212,11 @@ return new class() extends Migration {
 	 */
 	private function downgradeCopy(): void
 	{
-		$pgBar = $this->getProgressBar('users');
+		$pg_bar = $this->getProgressBar('users');
 		$users = DB::table('users_tmp')->get();
-		$pgBar->setMaxSteps($users->count());
+		$pg_bar->setMaxSteps($users->count());
 		foreach ($users as $user) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('users')->insert([
 				'id' => $user->id,
 				'created_at' => $user->created_at,
@@ -1227,43 +1230,46 @@ return new class() extends Migration {
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('base_albums');
-		$baseAlbums = DB::table('base_albums')->lazyById();
-		$pgBar->setMaxSteps($baseAlbums->count());
-		$mapSorting = function (?string $sortingCol): ?string {
-			if ($sortingCol === '') {
+		$pg_bar = $this->getProgressBar('base_albums');
+		$base_albums = DB::table('base_albums')->lazyById();
+		$pg_bar->setMaxSteps($base_albums->count());
+		$map_sorting = function (?string $sorting_col): ?string {
+			if ($sorting_col === '') {
 				return null;
-			} elseif ($sortingCol === 'created_at') {
+			}
+			if ($sorting_col === 'created_at') {
 				return 'id';
-			} elseif ($sortingCol === 'is_public') {
+			}
+			if ($sorting_col === 'is_public') {
 				return 'public';
-			} elseif ($sortingCol === 'is_starred') {
+			}
+			if ($sorting_col === 'is_starred') {
 				return 'star';
 			}
 
-			return $sortingCol;
+			return $sorting_col;
 		};
-		foreach ($baseAlbums as $oldBaseAlbum) {
-			$pgBar->advance();
-			$legacyAlbumID = intval($oldBaseAlbum->legacy_id);
-			$this->albumIDCache[$oldBaseAlbum->id] = $legacyAlbumID;
+		foreach ($base_albums as $old_base_album) {
+			$pg_bar->advance();
+			$legacy_album_i_d = intval($old_base_album->legacy_id);
+			$this->albumIDCache[$old_base_album->id] = $legacy_album_i_d;
 
 			DB::table('albums')->insert([
-				'id' => $legacyAlbumID,
-				'created_at' => $oldBaseAlbum->created_at,
-				'updated_at' => $oldBaseAlbum->updated_at,
-				'title' => $oldBaseAlbum->title,
-				'description' => $oldBaseAlbum->description ?? '',
-				'owner_id' => $oldBaseAlbum->owner_id,
-				'public' => $oldBaseAlbum->is_public,
-				'full_photo' => $oldBaseAlbum->grants_full_photo,
-				'viewable' => !($oldBaseAlbum->requires_link),
-				'downloadable' => $oldBaseAlbum->is_downloadable,
-				'share_button_visible' => $oldBaseAlbum->is_share_button_visible,
-				'nsfw' => $oldBaseAlbum->is_nsfw,
-				'password' => $oldBaseAlbum->password === '' ? null : $oldBaseAlbum->password,
-				'sorting_col' => $mapSorting($oldBaseAlbum->sorting_col),
-				'sorting_order' => $oldBaseAlbum->sorting_col === '' ? null : $oldBaseAlbum->sorting_order,
+				'id' => $legacy_album_i_d,
+				'created_at' => $old_base_album->created_at,
+				'updated_at' => $old_base_album->updated_at,
+				'title' => $old_base_album->title,
+				'description' => $old_base_album->description ?? '',
+				'owner_id' => $old_base_album->owner_id,
+				'public' => $old_base_album->is_public,
+				'full_photo' => $old_base_album->grants_full_photo,
+				'viewable' => !($old_base_album->requires_link),
+				'downloadable' => $old_base_album->is_downloadable,
+				'share_button_visible' => $old_base_album->is_share_button_visible,
+				'nsfw' => $old_base_album->is_nsfw,
+				'password' => $old_base_album->password === '' ? null : $old_base_album->password,
+				'sorting_col' => $map_sorting($old_base_album->sorting_col),
+				'sorting_order' => $old_base_album->sorting_col === '' ? null : $old_base_album->sorting_order,
 			]);
 		}
 
@@ -1273,11 +1279,11 @@ return new class() extends Migration {
 		// Also, don't copy `cover_id` yet, because the photos have not been
 		// copied yet.
 		// Explicit `cover_id` needs to be set belated.
-		$pgBar = $this->getProgressBar('albums');
+		$pg_bar = $this->getProgressBar('albums');
 		$albums = DB::table('albums_tmp')->orderBy('_lft')->lazyById();
-		$pgBar->setMaxSteps($albums->count());
+		$pg_bar->setMaxSteps($albums->count());
 		foreach ($albums as $album) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('albums')
 				->where('id', '=', $this->albumIDCache[$album->id])
 				->update([
@@ -1290,42 +1296,42 @@ return new class() extends Migration {
 				]);
 		}
 
-		$pgBar = $this->getProgressBar('tag_albums');
-		$tagAlbums = DB::table('tag_albums')->lazyById();
-		$pgBar->setMaxSteps($tagAlbums->count());
-		foreach ($tagAlbums as $tagAlbum) {
-			$pgBar->advance();
+		$pg_bar = $this->getProgressBar('tag_albums');
+		$tag_albums = DB::table('tag_albums')->lazyById();
+		$pg_bar->setMaxSteps($tag_albums->count());
+		foreach ($tag_albums as $tag_album) {
+			$pg_bar->advance();
 			DB::table('albums')
-				->where('id', '=', $this->albumIDCache[$tagAlbum->id])
+				->where('id', '=', $this->albumIDCache[$tag_album->id])
 				->update([
 					'smart' => true,
-					'showtags' => $tagAlbum->show_tags,
+					'showtags' => $tag_album->show_tags,
 				]);
 		}
 
 		RefactorAlbumModel_AlbumModel::query()->fixTree();
 
-		$pgBar = $this->getProgressBar('user_album');
-		$userBaseAlbumRelations = DB::table('user_base_album')->lazyById();
-		$pgBar->setMaxSteps($userBaseAlbumRelations->count());
-		foreach ($userBaseAlbumRelations as $userBaseAlbumRelation) {
-			$pgBar->advance();
+		$pg_bar = $this->getProgressBar('user_album');
+		$user_base_album_relations = DB::table('user_base_album')->lazyById();
+		$pg_bar->setMaxSteps($user_base_album_relations->count());
+		foreach ($user_base_album_relations as $user_base_album_relation) {
+			$pg_bar->advance();
 			DB::table('user_album')->insert([
-				'id' => $userBaseAlbumRelation->id,
-				'user_id' => $userBaseAlbumRelation->user_id,
-				'album_id' => $this->albumIDCache[$userBaseAlbumRelation->base_album_id],
+				'id' => $user_base_album_relation->id,
+				'user_id' => $user_base_album_relation->user_id,
+				'album_id' => $this->albumIDCache[$user_base_album_relation->base_album_id],
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('photos');
+		$pg_bar = $this->getProgressBar('photos');
 		$photos = DB::table('photos_tmp')->lazyById();
-		$pgBar->setMaxSteps($photos->count());
+		$pg_bar->setMaxSteps($photos->count());
 		foreach ($photos as $photo) {
-			$pgBar->advance();
-			$legacyPhotoID = intval($photo->legacy_id);
-			$this->photoIDCache[$photo->id] = $legacyPhotoID;
-			$photoAttributes = [
-				'id' => $legacyPhotoID,
+			$pg_bar->advance();
+			$legacy_photo_i_d = intval($photo->legacy_id);
+			$this->photoIDCache[$photo->id] = $legacy_photo_i_d;
+			$photo_attributes = [
+				'id' => $legacy_photo_i_d,
 				'created_at' => $photo->created_at,
 				'updated_at' => $photo->updated_at,
 				'owner_id' => $photo->owner_id,
@@ -1364,15 +1370,15 @@ return new class() extends Migration {
 			// "original" does not exist, continue.
 			// Note, this is actually an error, because there must not
 			// be any photo without at least a size variant "original".
-			$sizeVariants = DB::table('size_variants')
+			$size_variants = DB::table('size_variants')
 				->where('photo_id', '=', $photo->id)
 				->orderBy('type')
 				->get();
-			if ($sizeVariants->isEmpty()) {
+			if ($size_variants->isEmpty()) {
 				continue;
 			}
-			$originalSizeVariant = $sizeVariants->first();
-			if ($originalSizeVariant->type !== self::VARIANT_ORIGINAL) {
+			$original_size_variant = $size_variants->first();
+			if ($original_size_variant->type !== self::VARIANT_ORIGINAL) {
 				continue;
 			}
 
@@ -1387,8 +1393,8 @@ return new class() extends Migration {
 			// equal part within the file's basename.
 			// Moreover, this common portion must not be longer than 32
 			// characters.
-			$expectedBasename = substr(
-				pathinfo($originalSizeVariant->short_path, PATHINFO_FILENAME),
+			$expected_basename = substr(
+				pathinfo($original_size_variant->short_path, PATHINFO_FILENAME),
 				0,
 				32
 			);
@@ -1397,30 +1403,28 @@ return new class() extends Migration {
 			 * Iterate over all size variants and ensure that they are named
 			 * as expected by the old naming scheme.
 			 *
-			 * @var object&\stdClass $sizeVariant
+			 * @var object&\stdClass $size_variant
 			 */
-			foreach ($sizeVariants as $sizeVariant) {
-				$fileExtension = '.' . pathinfo($sizeVariant->short_path, PATHINFO_EXTENSION);
+			foreach ($size_variants as $size_variant) {
+				$file_extension = '.' . pathinfo($size_variant->short_path, PATHINFO_EXTENSION);
 				if (
-					$sizeVariant->type === self::VARIANT_THUMB2X ||
-					$sizeVariant->type === self::VARIANT_SMALL2X ||
-					$sizeVariant->type === self::VARIANT_MEDIUM2X
+					in_array($size_variant->type, [self::VARIANT_THUMB2X, self::VARIANT_SMALL2X, self::VARIANT_MEDIUM2X], true)
 				) {
-					$expectedFilename = $expectedBasename . '@2x' . $fileExtension;
+					$expected_filename = $expected_basename . '@2x' . $file_extension;
 				} else {
-					$expectedFilename = $expectedBasename . $fileExtension;
+					$expected_filename = $expected_basename . $file_extension;
 				}
-				$expectedPathPrefix = self::VARIANT_2_PATH_PREFIX[$sizeVariant->type] . '/';
-				if ($sizeVariant->type === self::VARIANT_ORIGINAL && $this->isRaw($photo)) {
-					$expectedPathPrefix = 'raw/';
+				$expected_path_prefix = self::VARIANT_2_PATH_PREFIX[$size_variant->type] . '/';
+				if ($size_variant->type === self::VARIANT_ORIGINAL && $this->isRaw($photo)) {
+					$expected_path_prefix = 'raw/';
 				}
-				$expectedShortPath = $expectedPathPrefix . $expectedFilename;
+				$expected_short_path = $expected_path_prefix . $expected_filename;
 
 				// Ensure that the size variant is stored at the location which
 				// is expected acc. to the old naming scheme
-				if ($sizeVariant->short_path !== $expectedShortPath) {
+				if ($size_variant->short_path !== $expected_short_path) {
 					try {
-						Storage::move($sizeVariant->short_path, $expectedShortPath);
+						Storage::move($size_variant->short_path, $expected_short_path);
 					} catch (\Throwable) {
 						// sic! just ignore
 						// This exception is thrown if there are duplicate
@@ -1431,33 +1435,33 @@ return new class() extends Migration {
 					}
 				}
 
-				if ($sizeVariant->type === self::VARIANT_THUMB2X) {
-					$photoAttributes['thumb2x'] = true;
-				} elseif ($sizeVariant->type === self::VARIANT_THUMB) {
-					$photoAttributes['thumbUrl'] = $expectedFilename;
+				if ($size_variant->type === self::VARIANT_THUMB2X) {
+					$photo_attributes['thumb2x'] = true;
+				} elseif ($size_variant->type === self::VARIANT_THUMB) {
+					$photo_attributes['thumbUrl'] = $expected_filename;
 				} else {
-					if ($sizeVariant->type === self::VARIANT_ORIGINAL) {
-						$photoAttributes['url'] = $expectedFilename;
+					if ($size_variant->type === self::VARIANT_ORIGINAL) {
+						$photo_attributes['url'] = $expected_filename;
 					}
-					$photoAttributes[self::VARIANT_2_WIDTH_ATTRIBUTE[$sizeVariant->type]] = $sizeVariant->width;
-					$photoAttributes[self::VARIANT_2_HEIGHT_ATTRIBUTE[$sizeVariant->type]] = $sizeVariant->height;
+					$photo_attributes[self::VARIANT_2_WIDTH_ATTRIBUTE[$size_variant->type]] = $size_variant->width;
+					$photo_attributes[self::VARIANT_2_HEIGHT_ATTRIBUTE[$size_variant->type]] = $size_variant->height;
 				}
 			}
 
-			DB::table('photos')->insert($photoAttributes);
+			DB::table('photos')->insert($photo_attributes);
 		}
 
 		// Restore explicit covers of albums
-		$pgBar = $this->getProgressBar('albums (covered)');
-		$coveredAlbums = DB::table('albums_tmp')
+		$pg_bar = $this->getProgressBar('albums (covered)');
+		$covered_albums = DB::table('albums_tmp')
 			->whereNotNull('cover_id')
 			->lazyById();
-		$pgBar->setMaxSteps($coveredAlbums->count());
-		foreach ($coveredAlbums as $coveredAlbum) {
-			$pgBar->advance();
+		$pg_bar->setMaxSteps($covered_albums->count());
+		foreach ($covered_albums as $covered_album) {
+			$pg_bar->advance();
 			DB::table('albums')
-				->where('id', '=', $this->albumIDCache[$coveredAlbum->id])
-				->update(['cover_id' => $this->photoIDCache[$coveredAlbum->cover_id]]);
+				->where('id', '=', $this->albumIDCache[$covered_album->id])
+				->update(['cover_id' => $this->photoIDCache[$covered_album->cover_id]]);
 		}
 	}
 
@@ -1467,11 +1471,11 @@ return new class() extends Migration {
 	 */
 	private function copyStructurallyUnchangedTables(): void
 	{
-		$pgBar = $this->getProgressBar('web_authn_credentials');
+		$pg_bar = $this->getProgressBar('web_authn_credentials');
 		$credentials = DB::table('web_authn_credentials_tmp')->get();
-		$pgBar->setMaxSteps($credentials->count());
+		$pg_bar->setMaxSteps($credentials->count());
 		foreach ($credentials as $credential) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('web_authn_credentials')->insert([
 				'id' => $credential->id,
 				'created_at' => $credential->created_at,
@@ -1490,11 +1494,11 @@ return new class() extends Migration {
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('pages');
+		$pg_bar = $this->getProgressBar('pages');
 		$pages = DB::table('pages_tmp')->get();
-		$pgBar->setMaxSteps($pages->count());
+		$pg_bar->setMaxSteps($pages->count());
 		foreach ($pages as $page) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('pages')->insert([
 				'id' => $page->id,
 				'created_at' => $page->created_at,
@@ -1508,28 +1512,28 @@ return new class() extends Migration {
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('page_contents');
-		$pageContents = DB::table('page_contents_tmp')->get();
-		$pgBar->setMaxSteps($pageContents->count());
-		foreach ($pageContents as $pageContent) {
-			$pgBar->advance();
+		$pg_bar = $this->getProgressBar('page_contents');
+		$page_contents = DB::table('page_contents_tmp')->get();
+		$pg_bar->setMaxSteps($page_contents->count());
+		foreach ($page_contents as $page_content) {
+			$pg_bar->advance();
 			DB::table('page_contents')->insert([
-				'id' => $pageContent->id,
-				'created_at' => $pageContent->created_at,
-				'updated_at' => $pageContent->updated_at,
-				'page_id' => $pageContent->page_id,
-				'content' => $pageContent->content,
-				'class' => $pageContent->class,
-				'type' => $pageContent->type,
-				'order' => $pageContent->order,
+				'id' => $page_content->id,
+				'created_at' => $page_content->created_at,
+				'updated_at' => $page_content->updated_at,
+				'page_id' => $page_content->page_id,
+				'content' => $page_content->content,
+				'class' => $page_content->class,
+				'type' => $page_content->type,
+				'order' => $page_content->order,
 			]);
 		}
 
-		$pgBar = $this->getProgressBar('logs');
+		$pg_bar = $this->getProgressBar('logs');
 		$logs = DB::table('logs_tmp')->get();
-		$pgBar->setMaxSteps($logs->count());
+		$pg_bar->setMaxSteps($logs->count());
 		foreach ($logs as $log) {
-			$pgBar->advance();
+			$pg_bar->advance();
 			DB::table('logs')->insert([
 				'id' => $log->id,
 				'created_at' => $log->created_at,
@@ -1636,28 +1640,28 @@ return new class() extends Migration {
 	 */
 	public function getShortPathOfPhoto(object $photo, int $variant): string
 	{
-		$origFilename = $photo->url;
-		$thumbFilename = $photo->thumbUrl;
-		$thumbFilename2x = $this->add2xToFilename($thumbFilename);
-		$otherFilename = ($this->isVideo($photo) || $this->isRaw($photo)) ? $thumbFilename : $origFilename;
-		$otherFilename2x = $this->add2xToFilename($otherFilename);
+		$orig_filename = $photo->url;
+		$thumb_filename = $photo->thumbUrl;
+		$thumb_filename2x = $this->add2xToFilename($thumb_filename);
+		$other_filename = ($this->isVideo($photo) || $this->isRaw($photo)) ? $thumb_filename : $orig_filename;
+		$other_filename2x = $this->add2xToFilename($other_filename);
 		switch ($variant) {
 			case self::VARIANT_THUMB:
-				$filename = $thumbFilename;
+				$filename = $thumb_filename;
 				break;
 			case self::VARIANT_THUMB2X:
-				$filename = $thumbFilename2x;
+				$filename = $thumb_filename2x;
 				break;
 			case self::VARIANT_SMALL:
 			case self::VARIANT_MEDIUM:
-				$filename = $otherFilename;
+				$filename = $other_filename;
 				break;
 			case self::VARIANT_SMALL2X:
 			case self::VARIANT_MEDIUM2X:
-				$filename = $otherFilename2x;
+				$filename = $other_filename2x;
 				break;
 			case self::VARIANT_ORIGINAL:
-				$filename = $origFilename;
+				$filename = $orig_filename;
 				break;
 			default:
 				throw new InvalidArgumentException('Invalid size variant: ' . $variant);
@@ -1746,15 +1750,16 @@ return new class() extends Migration {
 	/**
 	 * @throws InvalidArgumentException
 	 */
-	protected function hasSizeVariant(object $photo, int $variantType): bool
+	protected function hasSizeVariant(object $photo, int $variant_type): bool
 	{
-		if ($variantType === self::VARIANT_ORIGINAL || $variantType === self::VARIANT_THUMB) {
+		if ($variant_type === self::VARIANT_ORIGINAL || $variant_type === self::VARIANT_THUMB) {
 			return true;
-		} elseif ($variantType === self::VARIANT_THUMB2X) {
+		}
+		if ($variant_type === self::VARIANT_THUMB2X) {
 			return $photo->thumb2x !== '' && $photo->thumb2x !== null;
 		}
 
-		return $this->getWidth($photo, $variantType) !== 0;
+		return $this->getWidth($photo, $variant_type) !== 0;
 	}
 
 	private function generateKey(): string
@@ -1843,46 +1848,46 @@ return new class() extends Migration {
 	 * the IDs or the creation date, or if something is completely wrong
 	 * with the timezone settings.
 	 *
-	 * @param int    $legacyID     the legacy ID of the record
-	 * @param string $sqlCreatedAt the original creation time of the record (as an SQL string)
+	 * @param int    $legacy_i_d     the legacy ID of the record
+	 * @param string $sql_created_at the original creation time of the record (as an SQL string)
 	 *
 	 * @return string the improved creation time of the record (as an SQL string)
 	 */
-	private function calculateBestCreatedAt(int $legacyID, string $sqlCreatedAt): string
+	private function calculateBestCreatedAt(int $legacy_i_d, string $sql_created_at): string
 	{
-		$result = $sqlCreatedAt;
+		$result = $sql_created_at;
 
 		try {
 			try {
-				$originalCreatedAt = Carbon::createFromFormat(
+				$original_created_at = Carbon::createFromFormat(
 					'Y-m-d H:i:s.u',
-					$sqlCreatedAt,
+					$sql_created_at,
 					'UTC'
 				);
 			} catch (InvalidFormatException $e) {
-				$originalCreatedAt = Carbon::createFromFormat(
+				$original_created_at = Carbon::createFromFormat(
 					'Y-m-d H:i:s',
-					$sqlCreatedAt,
+					$sql_created_at,
 					'UTC'
 				);
 			}
 
-			$idBasesCreatedAt = $this->convertLegacyIdToTime($legacyID);
-			$diff = $originalCreatedAt->diff($idBasesCreatedAt, true);
+			$id_bases_created_at = $this->convertLegacyIdToTime($legacy_i_d);
+			$diff = $original_created_at->diff($id_bases_created_at, true);
 
 			if ($diff->y === 0 || $diff->m === 0 || $diff->d === 0 || $diff->h === 0 || $diff->i === 0 || $diff->s < 30) {
-				$result = $idBasesCreatedAt->format('Y-m-d H:i:s.u');
+				$result = $id_bases_created_at->format('Y-m-d H:i:s.u');
 			} else {
 				throw new \RangeException('ID-based creation time and original creation time differ more than 30s');
 			}
 		} catch (\RangeException $e) {
 			$this->printWarning(
-				'Model ID ' . $legacyID . ' - ' .
+				'Model ID ' . $legacy_i_d . ' - ' .
 					class_basename($e) . ' - ' . $e->getMessage()
 			);
 		} catch (\Throwable $e) {
 			$this->printError(
-				'Model ID ' . $legacyID . ' - ' .
+				'Model ID ' . $legacy_i_d . ' - ' .
 					class_basename($e) . ' - ' . $e->getMessage()
 			);
 		}
@@ -1908,27 +1913,27 @@ return new class() extends Migration {
 	 */
 	private function ensureDBConsistency(): void
 	{
-		$checkRelation = function (
-			string $modelName,
+		$check_relation = function (
+			string $model_name,
 			string $table,
 			string $column,
-			string $foreignModelName,
-			string $foreignTable,
-			string $fixMethod = '',
+			string $foreign_model_name,
+			string $foreign_table,
+			string $fix_method = '',
 		): bool {
 			$missing = DB::table($table)
-				->whereNotIn($column, function (Builder $q) use ($foreignTable): void {
-					$q->from($foreignTable)->select('id');
+				->whereNotIn($column, function (Builder $q) use ($foreign_table): void {
+					$q->from($foreign_table)->select('id');
 				})
 				->select('id', $column)
 				->get();
 
 			foreach ($missing as $m) {
-				$msg = 'Found ' . $modelName .
+				$msg = 'Found ' . $model_name .
 					' with ID ' . $m->id .
-					' which refers to non-existing ' . $foreignModelName .
+					' which refers to non-existing ' . $foreign_model_name .
 					' with ID ' . $m->{$column};
-				if ($fixMethod === '') {
+				if ($fix_method === '') {
 					$this->printError($msg);
 				} else {
 					$this->printWarning($msg);
@@ -1939,22 +1944,22 @@ return new class() extends Migration {
 				return true;
 			}
 
-			$fixQuery = DB::table($table)->whereIn('id', $missing->pluck('id'));
+			$fix_query = DB::table($table)->whereIn('id', $missing->pluck('id'));
 
-			switch ($fixMethod) {
+			switch ($fix_method) {
 				case 'nullify':
-					$this->printInfo('Nullifying the affected relations from ' . $modelName . 's to ' . $foreignModelName . 's');
-					$fixQuery->update([$column => null]);
+					$this->printInfo('Nullifying the affected relations from ' . $model_name . 's to ' . $foreign_model_name . 's');
+					$fix_query->update([$column => null]);
 
 					return true;
 				case 'zeroize':
-					$this->printInfo('Zeroizing the affected relations from ' . $modelName . 's to ' . $foreignModelName . 's');
-					$fixQuery->update([$column => 0]);
+					$this->printInfo('Zeroizing the affected relations from ' . $model_name . 's to ' . $foreign_model_name . 's');
+					$fix_query->update([$column => 0]);
 
 					return true;
 				case 'delete':
-					$this->printInfo('Deleting the affected ' . $modelName . 's');
-					$fixQuery->delete();
+					$this->printInfo('Deleting the affected ' . $model_name . 's');
+					$fix_query->delete();
 
 					return true;
 				default:
@@ -1965,22 +1970,22 @@ return new class() extends Migration {
 		};
 
 		// If the owner of an album is missing, assign it to the admin user
-		$isConsistent = $checkRelation('album', 'albums', 'owner_id', 'user', 'users', 'zeroize');
+		$is_consistent = $check_relation('album', 'albums', 'owner_id', 'user', 'users', 'zeroize');
 		// Move orphaned albums to the top-level
-		$isConsistent &= $checkRelation('album', 'albums', 'parent_id', 'parent album', 'albums', 'nullify');
+		$is_consistent &= $check_relation('album', 'albums', 'parent_id', 'parent album', 'albums', 'nullify');
 		// If the cover of an album is missing, unset the cover
-		$isConsistent &= $checkRelation('album', 'albums', 'cover_id', 'cover photo', 'photos', 'nullify');
+		$is_consistent &= $check_relation('album', 'albums', 'cover_id', 'cover photo', 'photos', 'nullify');
 		// Delete orphaned shares
-		$isConsistent &= $checkRelation('share', 'user_album', 'user_id', 'user', 'users', 'delete');
-		$isConsistent &= $checkRelation('share', 'user_album', 'album_id', 'album', 'albums', 'delete');
+		$is_consistent &= $check_relation('share', 'user_album', 'user_id', 'user', 'users', 'delete');
+		$is_consistent &= $check_relation('share', 'user_album', 'album_id', 'album', 'albums', 'delete');
 		// If the owner of a photo is missing, assign it to the admin user
-		$isConsistent &= $checkRelation('photo', 'photos', 'owner_id', 'user', 'users', 'zeroize');
+		$is_consistent &= $check_relation('photo', 'photos', 'owner_id', 'user', 'users', 'zeroize');
 		// If the album of a photo is missing, assign it to root (unsorted) album
-		$isConsistent &= $checkRelation('photo', 'photos', 'album_id', 'album', 'albums', 'nullify');
+		$is_consistent &= $check_relation('photo', 'photos', 'album_id', 'album', 'albums', 'nullify');
 		// Delete orphaned WebAuthn credentials
-		$isConsistent &= $checkRelation('web authentication credential', 'web_authn_credentials', 'user_id', 'user', 'users', 'delete');
+		$is_consistent &= $check_relation('web authentication credential', 'web_authn_credentials', 'user_id', 'user', 'users', 'delete');
 		// There is no obvious fix for orphaned page content
-		$isConsistent &= $checkRelation('page content', 'page_contents', 'page_id', 'page', 'pages');
+		$is_consistent &= $check_relation('page content', 'page_contents', 'page_id', 'page', 'pages');
 
 		// As we might have moved orphaned albums to the top,
 		// we need to fix the tree.
@@ -1990,7 +1995,7 @@ return new class() extends Migration {
 		// `_lft` and `_rgt`
 		RefactorAlbumModel_AlbumModel::query()->fixTree();
 
-		if ($isConsistent === 0) {
+		if ($is_consistent === 0) {
 			$this->printError('Your database is inconsistent and not fit for migration. Please fix your DB manually first.');
 			throw new \RuntimeException('Inconsistent DB');
 		}
