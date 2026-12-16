@@ -183,6 +183,7 @@ RUN apt-get update \
     libperl5.40 \
     perl-modules-5.40 \
     libsqlite3-0 \
+    passwd \
     # Runtime libraries of the ImageMagick build (stage 3)
     libbrotli1 \
     libdeflate0 \
