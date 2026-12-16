@@ -40,6 +40,10 @@ parameters:
 			identifier: sensitiveParameter.missing
 			message: '#Parameter \$authed_user_id in App\\Actions\\Oauth\\Oauth::saveOauth#'
 			path: app/Actions/Oauth/Oauth.php
+		-
+			identifier: sensitiveParameter.missing
+			message: '#Parameter \$author_name in App\\Http\\Resources\\Comment\\CommentResource::__construct#'
+			path: app/Http/Resources/Comment/CommentResource.php
 		# The Safe wrapper rejects null, so restoring libxml's default loader needs the native function.
 		# Safe lists it as unsafe on PHP 8.1–8.5 only, hence reportUnmatched: false (local runs on 8.6).
 		-

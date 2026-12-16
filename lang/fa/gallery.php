@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'تنظیم حالت جدول زمانی آلبوم',
             'photo_timeline' => 'تنظیم حالت جدول زمانی عکس',
             'date_scrubber' => 'نوار پیمایش تاریخ',
+            'comments' => 'نظرات',
+            'comments_help' => 'کسانی که می‌توانند این آلبوم را ببینند، می‌توانند برای آن و عکس‌هایش نظر بگذارند.',
             'date_scrubber_default' => 'پیش‌فرض',
             'date_scrubber_enabled' => 'فعال',
             'date_scrubber_disabled' => 'غیرفعال',

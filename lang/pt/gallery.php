@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Definir modo de cronologia dos álbuns',
             'photo_timeline' => 'Definir modo de cronologia das fotos',
             'date_scrubber' => 'Navegador de datas',
+            'comments' => 'Comentários',
+            'comments_help' => 'Quem pode ver este álbum pode comentar o álbum e as suas fotos.',
             'date_scrubber_default' => 'Predefinição',
             'date_scrubber_enabled' => 'Ativado',
             'date_scrubber_disabled' => 'Desativado',

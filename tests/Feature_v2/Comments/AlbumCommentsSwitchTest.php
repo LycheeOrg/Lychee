@@ -1,0 +1,157 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Feature_v2\Comments;
+
+use App\Assets\DbBool;
+use App\Models\Configs;
+use Illuminate\Support\Facades\DB;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequirePro;
+
+/**
+ * Feature 133, FR-133-03, T-133-05: album editors turn comments on or off
+ * for their album.
+ */
+class AlbumCommentsSwitchTest extends BaseApiWithDataTest
+{
+	use RequirePro;
+
+	public function setUp(): void
+	{
+		parent::setUp();
+		$this->requirePro();
+		Configs::set('comments_enabled', true);
+	}
+
+	public function tearDown(): void
+	{
+		Configs::set('comments_enabled', false);
+		$this->resetPro();
+		parent::tearDown();
+	}
+
+	public function testOwnerTurnsCommentsOnAndOff(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		$this->assertOk($response);
+		self::assertTrue($response->json('is_comments_enabled'));
+		self::assertTrue($this->stored());
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => false]));
+		$this->assertOk($response);
+		self::assertFalse($response->json('is_comments_enabled'));
+		self::assertFalse($this->stored());
+	}
+
+	public function testEditGrantTurnsCommentsOn(): void
+	{
+		$response = $this->actingAs($this->userMayUpload2)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		$this->assertOk($response);
+		self::assertTrue($this->stored());
+	}
+
+	public function testAbsentFieldKeepsTheStoredValue(): void
+	{
+		DB::table('base_albums')->where('id', '=', $this->album1->id)->update(['is_comments_enabled' => true]);
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload());
+		$this->assertOk($response);
+		self::assertTrue($response->json('is_comments_enabled'));
+		self::assertTrue($this->stored());
+	}
+
+	public function testUserWithoutEditRightIsRefused(): void
+	{
+		$response = $this->actingAs($this->userNoUpload)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		$this->assertForbidden($response);
+		self::assertFalse($this->stored());
+	}
+
+	public function testNonBooleanIsRefused(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => 'maybe']));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['is_comments_enabled']);
+	}
+
+	/**
+	 * FR-133-01: turning comments on needs Pro; turning them off does not.
+	 */
+	public function testWithoutProCommentsCannotBeTurnedOn(): void
+	{
+		$this->resetPro();
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['is_comments_enabled']);
+		self::assertFalse($this->stored());
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => false]));
+		$this->assertOk($response);
+	}
+
+	/**
+	 * FR-133-03: turning comments on needs the instance switch.
+	 */
+	public function testInstanceSwitchOffRefusesTurningOn(): void
+	{
+		Configs::set('comments_enabled', false);
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['is_comments_enabled']);
+		self::assertFalse($this->stored());
+	}
+
+	private function stored(): bool
+	{
+		return DbBool::parse(DB::table('base_albums')->where('id', '=', $this->album1->id)->value('is_comments_enabled'));
+	}
+
+	/**
+	 * @param array<string,mixed> $extra
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function payload(array $extra = []): array
+	{
+		return [
+			'album_id' => $this->album1->id,
+			'title' => 'title',
+			'license' => 'none',
+			'description' => '',
+			'tags' => [],
+			'photo_sorting_column' => 'title',
+			'photo_sorting_order' => 'ASC',
+			'album_sorting_column' => 'title',
+			'album_sorting_order' => 'DESC',
+			'album_aspect_ratio' => '1/1',
+			'photo_layout' => null,
+			'copyright' => '',
+			'is_compact' => false,
+			'is_map_header' => false,
+			'is_pinned' => false,
+			'header_id' => null,
+			'cover_id' => null,
+			'album_timeline' => null,
+			'photo_timeline' => null,
+			...$extra,
+		];
+	}
+}

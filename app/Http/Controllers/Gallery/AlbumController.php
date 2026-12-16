@@ -143,6 +143,9 @@ class AlbumController extends Controller
 		if ($request->is_date_scrubber_enabled_provided) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
 		}
+		if ($request->is_comments_enabled !== null) {
+			$album->is_comments_enabled = $request->is_comments_enabled;
+		}
 
 		if ($request->tags_provided) {
 			$tag_models = Tag::from($request->tags);

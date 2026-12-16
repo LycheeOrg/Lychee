@@ -1,13 +1,13 @@
 <template>
 	<UButton
-		v-if="!isNavOpen"
+		v-if="!isNavOpen && !isCommentsOpen"
 		icon="lucide:folder-tree"
 		color="neutral"
 		variant="soft"
 		size="lg"
 		class="fixed bottom-4 inset-s-4 z-40 rounded-full shadow-lg"
 		square
-		@click="isNavOpen = true"
+		@click="togglablesStateStore.openNav()"
 	/>
 
 	<div
@@ -61,7 +61,7 @@ const togglablesStateStore = useTogglablesStateStore();
 
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const isDesktop = breakpoints.greaterOrEqual("lg");
-const { isNavOpen } = storeToRefs(togglablesStateStore);
+const { isNavOpen, isCommentsOpen } = storeToRefs(togglablesStateStore);
 
 // Matches `UDashboardSidebar`'s own default `autoClose` behavior it replaces: close the mobile
 // off-canvas drawer on any navigation, not just an album change.

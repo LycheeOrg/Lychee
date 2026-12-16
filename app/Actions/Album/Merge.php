@@ -8,6 +8,7 @@
 
 namespace App\Actions\Album;
 
+use App\Actions\Comment\CommentReferences;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\DTO\AlbumMergeResult;
@@ -33,6 +34,7 @@ readonly class Merge
 		private PhotoHighlightSync $photo_highlight_sync,
 		private BucketKeyWriter $bucket_key_writer,
 		private AlbumRowValues $row_values,
+		private CommentReferences $comment_references,
 	) {
 	}
 
@@ -63,6 +65,8 @@ readonly class Merge
 		$outcome = DB::transaction(function () use ($target_album, $albums, $origin_ids): AlbumMergeResult {
 			$photo_ids = $this->photoIdsOf($origin_ids);
 			$this->moveLinks($photo_ids, $origin_ids, $target_album->id);
+			// Feature 133, D19: the comments follow the photos to the target.
+			$this->comment_references->moveAlbums($origin_ids, $target_album->id);
 			$children = $this->moveChildren($target_album, $albums);
 			$target_album->fixOwnershipOfChildren();
 			new SyncRecursiveNsfw()->do();

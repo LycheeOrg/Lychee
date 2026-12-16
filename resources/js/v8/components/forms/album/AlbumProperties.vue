@@ -182,6 +182,16 @@
 					<template #item-label="{ item }">{{ $t(item.label) }}</template>
 				</USelectMenu>
 			</UFormField>
+			<!-- Feature 133, FR-133-03 (UI-133-06): regular albums, on Pro with comments on for the instance. -->
+			<USwitch
+				v-if="is_model_album && is_comments_enabled"
+				v-model="isCommentsEnabled"
+				class="my-2"
+				:label="$t('gallery.album.properties.comments')"
+				:description="$t('gallery.album.properties.comments_help')"
+				:ui="{ label: 'text-highlighted' }"
+				data-part="comments-switch"
+			/>
 
 			<div v-if="!is_person_album && (!is_model_album || is_expert_mode)" class="flex flex-col gap-2">
 				<UFormField :label="$t(is_model_album ? 'gallery.album.properties.tags' : 'gallery.album.properties.show_tags')">
@@ -264,7 +274,9 @@ const props = defineProps<{
 const LycheeState = useLycheeStateStore();
 const albumStore = useAlbumStore();
 const albumListStore = useAlbumListStore();
-const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy } = storeToRefs(LycheeState);
+const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy, is_comments_enabled } = storeToRefs(LycheeState);
+// Feature 133, FR-133-03: comments on this album.
+const isCommentsEnabled = ref(false);
 
 const photosStore = usePhotosStore();
 const tileUrlsStore = useTileUrlsStore();
@@ -533,6 +545,7 @@ function load(editable: App.Http.Resources.Editable.EditableBaseAlbumResource, p
 	albumTimeline.value = optionFor(timelineSelectOptions(timelineAlbumGranularityOptions), editable.album_timeline);
 	photoTimeline.value = optionFor(timelineSelectOptions(timelinePhotoGranularityOptions), editable.photo_timeline);
 	dateScrubber.value = dateScrubberOptions.find((o) => o.value === toDateScrubberChoice(editable.is_date_scrubber_enabled));
+	isCommentsEnabled.value = editable.is_comments_enabled;
 	header_id.value = buildHeaderId(editable.header_id, photos);
 	cover_id.value = buildCoverId(editable.cover_id, photos);
 	tags.value = editable.tags;
@@ -604,6 +617,8 @@ function saveAlbum() {
 		album_timeline: albumTimeline.value?.value ?? null,
 		photo_timeline: photoTimeline.value?.value ?? null,
 		is_date_scrubber_enabled: fromDateScrubberChoice(dateScrubber.value?.value),
+		// Sent only while the switch is shown: otherwise the server keeps the stored value (FR-133-03).
+		...(is_comments_enabled.value ? { is_comments_enabled: isCommentsEnabled.value } : {}),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		published_at:
 			is_published_at_enabled.value && publishedAtDate.value !== undefined
@@ -702,6 +717,7 @@ watch(
 		photoTimeline,
 		albumTimeline,
 		dateScrubber,
+		isCommentsEnabled,
 		license,
 		copyright,
 		aspectRatio,

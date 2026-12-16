@@ -41,6 +41,7 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	album_timeline: null,
 	photo_timeline: null,
 	is_date_scrubber_enabled: null,
+	is_comments_enabled: false,
 	published_at: null,
 	tags: [],
 	persons: [],
@@ -95,5 +96,40 @@ describe("v8 AlbumProperties", () => {
 
 		expect(AlbumService.updateAlbum).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ title: "Holidays 2026", copyright: "© Jane Doe" });
+	});
+
+	/** Feature 133, FR-133-03, UI-133-06. */
+	it("shows the comment switch only on Pro with comments on for the instance", async () => {
+		expect(mountWithAlbum(false).find('[data-part="comments-switch"]').exists()).toBe(false);
+
+		useLycheeStateStore().is_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+		expect(wrapper.find('[data-part="comments-switch"]').exists()).toBe(true);
+	});
+
+	it("saves the comment switch", async () => {
+		useLycheeStateStore().is_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+
+		(wrapper.findComponent('[data-part="comments-switch"]') as VueWrapper).vm.$emit("update:modelValue", true);
+		await flushPromises();
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+
+		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ is_comments_enabled: true });
+	});
+
+	it("leaves comments as they are while the switch is hidden", async () => {
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+
+		(wrapper.findComponent("#title") as VueWrapper).vm.$emit("update:modelValue", "Holidays 2026");
+		await flushPromises();
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+
+		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).not.toHaveProperty("is_comments_enabled");
 	});
 });

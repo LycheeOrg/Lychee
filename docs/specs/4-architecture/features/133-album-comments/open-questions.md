@@ -1,0 +1,285 @@
+# Open Questions – Feature 133
+
+Open questions for [Feature 133](spec.md). Log every high- and medium-impact question here (table row + Question Details entry) before asking the user; see [open-questions-format.md](../../spec-guidelines/open-questions-format.md). Once answered, fold the outcome into [spec.md](spec.md) (and an ADR when architecturally significant), then mark the entry resolved.
+
+## Active Questions
+
+| Question ID | Feature | Priority | Summary | Status | Opened | Updated |
+|-------------|---------|----------|---------|--------|--------|---------|
+| ~~Q-133-01~~ | 133 | High | Comment panel vs the album tree already on the left: one left column, opening one closes the other (A); both side by side (B); comments as an overlay above the content (C) | Resolved (A; owner 2026-12-15, spec FR-133-08, D16, UI-133-01) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-02~~ | 133 | High | Who reads comments: logged-in users who can open the album, guests only when guest comments are on (A); everyone who can open the album (B); a `comments_visibility` setting (C) | Resolved (A; owner 2026-12-15, spec FR-133-07, NFR-133-06) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-03~~ | 133 | High | Which logged-in users may write, now that the instance and album switches exist (Q-133-05 A): any logged-in user who can open the album, no share permission (A); a `grants_comment` share permission, owner and admins always (B); an audience on the album switch: off / everyone who can open it / owner and the users it is shared with (C) | Resolved (A: no share permission; owner 2026-12-15, spec FR-133-05, ADR-133-01) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-04~~ | 133 | Medium | Album kinds besides regular albums: none (A); tag albums too (B); tag and person albums (C) | Resolved (A; owner 2026-12-15, spec FR-133-04, N2, DO-133-01) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-05~~ | 133 | High | Settings shape: instance switch `comments_enabled` + per-album boolean, off by default (A); per-album override of an instance default (B); per-album boolean only (C) | Resolved (A; owner 2026-12-15, spec FR-133-02, FR-133-03, DO-133-05, DO-133-07) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-06~~ | 133 | Medium | Deleting and editing by non-admins: authors delete their own, album owners any in their albums, no editing (A); only admins delete (B); A plus authors edit their own (C) | Resolved (B + authors delete and edit their own; album owners get nothing extra; owner 2026-12-15, spec FR-133-10, FR-133-13, D13, D14, N8) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-07~~ | 133 | Medium | Where admins bulk-delete: a "Comments" tab on the Moderation page (A); selection mode inside the comment panel (B); both (C) | Resolved (C; owner 2026-12-15, spec FR-133-12, D15, UI-133-07, UI-133-08) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-08~~ | 133 | Medium | Referenced photo leaves the album or is deleted: comment kept, reference cleared (A); comment deleted (B); reference kept until the photo is purged (C) | Resolved (A; owner 2026-12-15, spec FR-133-06, NFR-133-07, S-133-18) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-09~~ | 133 | Medium | Guest identity and abuse: required name + "guest" badge + per-IP throttle (A); anonymous "Guest" + throttle (B); A plus approval before display (C) | Resolved (A; owner 2026-12-15, spec FR-133-05, D18, UI-133-04) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-10~~ | 133 | Medium | What the album view's panel lists: every comment, photo ones marked with a thumbnail that opens the photo (A); only comments without a photo (B); A with an "all / album only" filter (C) | Resolved (A + a toggle that hides comments without a photo + a reply to a photo comment refers to the same photo; follow-up Q-133-11; owner 2026-12-15, spec FR-133-07, FR-133-14, D6, D17) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-11~~ | 133 | Medium | What a reply is: a flat comment that takes the photo of the comment answered, nothing else stored (A); a flat comment that also stores and shows a link to the comment answered (B); one level of threads under the comment answered (C) | Resolved (A; owner 2026-12-15, spec FR-133-14, N4, UI-133-02) | 2026-12-15 | 2026-12-15 |
+
+## Question Details
+
+### ~~Q-133-01~~ — Comment panel and the album tree
+
+**Context.** The v8 album view already uses the left side for the album tree (`AlbumNavPanel.vue`: a sticky column on desktop, a slide-over on narrow screens, a round folder-tree button bottom-left when closed). The owner wants the comment panel on the left, closed by default (R3). In the photo view the left side is free (details and Lightroom drawers are on the right in left-to-right locales).
+
+**Option A (recommended): one left column, two contents.**
+- Idea: opening comments shows them in the left column in place of the tree; opening the tree shows the tree in place of comments. Narrow screens: the same slide-over.
+- Spec impact: FR-133-08, UI-133-01; `useTogglablesStateStore` gets one "left panel" state (`tree | comments | closed`).
+- Pros: ✅ the grid keeps its width; ✅ one place, one close button; ✅ mobile already works this way.
+- Cons: ❌ tree and comments are never visible together.
+
+**Option B: two columns side by side.**
+- Idea: tree then comments, each with its own toggle.
+- Spec impact: FR-133-08; both widths subtracted from the grid on desktop.
+- Pros: ✅ both visible at once.
+- Cons: ❌ the grid loses about 600 px with both open; ❌ narrow screens still need one at a time.
+
+**Option C: comments as an overlay.**
+- Idea: comments slide over the content from the left on every screen size; the tree is untouched.
+- Spec impact: FR-133-08 uses a slide-over everywhere.
+- Pros: ✅ no layout change to the album page.
+- Cons: ❌ hides photos while reading; ❌ differs from how the photo view shows it (beside the photo).
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-08, D16 (closing comments shows the tree again if it was open before), UI-133-01.
+
+### ~~Q-133-02~~ — Who reads comments
+
+**Context.** R2 says writing needs an account (guests only behind a setting). It does not say who reads. Comments carry author names; Lychee does not show user names to guests today.
+
+**Option A (recommended): reading follows writing.**
+- Idea: logged-in users who can open the album read; guests read only when `comments_guest_enabled` is on.
+- Spec impact: FR-133-07, NFR-133-06; `CAN_READ_COMMENTS` = access + logged in, or guest setting on.
+- Pros: ✅ no account names shown to the public by default; ✅ no extra setting.
+- Cons: ❌ guests of a public album do not see an existing discussion unless they may also write.
+
+**Option B: everyone who can open the album reads.**
+- Idea: comments are part of the album, like its description.
+- Spec impact: FR-133-07; `CAN_READ_COMMENTS` = access.
+- Pros: ✅ simplest rule; ✅ public albums show their discussion.
+- Cons: ❌ display names of commenting users become public on public albums.
+
+**Option C: a `comments_visibility` setting.**
+- Idea: `anonymous | authenticated | editor`, like `culling_visibility`; admins always read.
+- Spec impact: FR-133-02, FR-133-07; one more setting.
+- Pros: ✅ each instance chooses.
+- Cons: ❌ one more setting; ❌ `editor` level makes comments private to editors, which contradicts letting viewers write.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-07, NFR-133-06. ADR-133-01 is written once Q-133-03 is answered.
+
+### ~~Q-133-03~~ — Which logged-in users may write
+
+**Context.** "Comments require an account" (R2). The owner leaned to B and asked: "do we need the grants if we have the setting (Q-133-05)?" The two do different things. The switches (`comments_enabled`, the album's `is_comments_enabled`) decide *whether* an album takes comments. A share permission would decide *who*, among the people who can open that album, may write. With the album switch on and no permission, every logged-in user who can open the album writes. A permission only adds per-person control inside one album. Permissions live on shares (`access_permissions`), so on a public album a logged-in user without a share of it could never receive one.
+
+**Option A (recommended): no permission; the switches and access decide.**
+- Idea: `CAN_COMMENT` = album switch on + logged in + `CAN_ACCESS`.
+- Spec impact: FR-133-05 as written; nothing in sharing.
+- Pros: ✅ the album switch already chooses which albums are discussed; ✅ no migration, no sharing-dialog column, no default setting.
+- Cons: ❌ no way to let one viewer comment and not another.
+
+**Option B: a `grants_comment` share permission.**
+- Idea: owner and admins always write; anyone else needs `grants_comment` on a share of the album (user or group), default from a `grants_comment` setting as the other permissions; reading stays as Q-133-02 A.
+- Spec impact: FR-133-05, DO-133-05; `access_permissions.grants_comment`, sharing dialog column, `AccessPermission` defaults, `AlbumPolicy` check.
+- Pros: ✅ per user or group control.
+- Cons: ❌ on public albums, logged-in users without a share cannot write; ❌ migration and sharing UI for a choice most albums never make.
+
+**Option C: an audience on the album switch.**
+- Idea: `is_comments_enabled` becomes `comments_audience`: `off | viewers` (every logged-in user who can open the album) `| shared` (owner, admins and the users or groups it is shared with).
+- Spec impact: FR-133-03, FR-133-05, DO-133-05 (enum column instead of boolean), UI-133-06 (select instead of toggle).
+- Pros: ✅ invited-only discussion on a public album without a per-person permission; ✅ one control in the edit drawer.
+- Cons: ❌ still no per-person control; ❌ a three-value control instead of a toggle.
+
+Owner selected A on 2026-12-15, after the switches of Q-133-05 were explained as deciding which albums take comments. Normative outcome: spec FR-133-05; ADR-133-01 (with Q-133-02).
+
+### ~~Q-133-04~~ — Album kinds besides regular albums
+
+**Context.** Smart albums take no comments (R5). Tag albums and person albums are `BaseAlbum`s with an owner and settings, but their photos are computed: there is no `photo_album` row tying a photo to them, which FR-133-06 uses to check a reference.
+
+**Option A (recommended): regular albums only.**
+- Idea: only `Album`; tag and person albums behave like smart albums.
+- Spec impact: FR-133-04; FK on `albums.id`.
+- Pros: ✅ the photo check is one `photo_album` lookup; ✅ smallest surface.
+- Cons: ❌ no discussion on tag albums.
+
+**Option B: regular and tag albums.**
+- Idea: tag albums take comments; a reference is valid when the photo matches the tag album's tags at write time.
+- Spec impact: FR-133-04, FR-133-06; FK on `base_albums.id`; the reference check runs the tag-album query.
+- Pros: ✅ curated tag collections can be discussed.
+- Cons: ❌ a photo can drop out of a tag album silently (tag removed), leaving references to clean up (Q-133-08).
+
+**Option C: regular, tag and person albums.**
+- Idea: B plus person albums.
+- Spec impact: as B, plus the person-album query.
+- Pros: ✅ every owned album kind.
+- Cons: ❌ as B, and person albums move with face recognition.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-04, N2, DO-133-01 (FK on `albums.id`).
+
+### ~~Q-133-05~~ — Settings shape
+
+**Context.** R4: each album turns comments on or off. R2: an instance setting for guests, off by default. Feature 129 added an instance switch `culling_enabled` (Pro, off by default); Feature 071 used a nullable per-album override of an instance default (`is_date_scrubber_enabled`).
+
+**Option A (recommended): instance switch + per-album boolean.**
+- Idea: `comments_enabled` (Pro, off by default) turns the feature off everywhere, stored comments kept; `comments_guest_enabled` requires it; `base_albums.is_comments_enabled` boolean, `false` by default, set by album editors.
+- Spec impact: FR-133-02, FR-133-03, FR-133-11; three keys in one migration.
+- Pros: ✅ an admin can stop all comments at once; ✅ albums opt in one by one, nothing opens by surprise.
+- Cons: ❌ comments need two switches before they show.
+
+**Option B: per-album override of an instance default.**
+- Idea: `comments_default_enabled` (off); `is_comments_enabled` nullable, `NULL` follows the default.
+- Spec impact: FR-133-02, FR-133-03; edit drawer offers Default / On / Off.
+- Pros: ✅ an instance can turn comments on for every album at once.
+- Cons: ❌ flipping the default opens comments on albums nobody chose; ❌ no global off switch for albums set to On.
+
+**Option C: per-album boolean only.**
+- Idea: no instance switch; Pro and the album switch decide.
+- Spec impact: FR-133-02 keeps only `comments_guest_enabled`.
+- Pros: ✅ fewest settings.
+- Cons: ❌ stopping comments everywhere means editing every album.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-02, FR-133-03, DO-133-05, DO-133-07. Owner asked whether a share permission is still needed with these switches: taken up in Q-133-03.
+
+### ~~Q-133-06~~ — Deleting and editing by non-admins
+
+**Context.** R8 covers admins. Authors and album owners are not mentioned.
+
+**Option A (recommended): authors delete their own, album owners delete any in their albums; nobody edits.**
+- Idea: `can_delete` = admin, or author, or owner of the album.
+- Spec impact: FR-133-10, DO-133-02.
+- Pros: ✅ people can take back what they wrote; ✅ owners moderate their own albums without an admin.
+- Cons: ❌ a typo means delete and rewrite.
+
+**Option B: only admins delete.**
+- Idea: R8 literally; no delete action for others.
+- Spec impact: FR-133-10.
+- Pros: ✅ simplest rule.
+- Cons: ❌ owners cannot remove spam on their albums; ❌ authors cannot retract.
+
+**Option C: A, plus authors edit their own comment.**
+- Idea: `PATCH /api/v2/Comment`, "edited" mark.
+- Spec impact: FR-133-10, a new route, `updated_at` shown.
+- Pros: ✅ fixes typos.
+- Cons: ❌ more surface; ❌ edits can change the meaning of a discussion after replies.
+
+Owner on 2026-12-15: "B admin/author delete + author edit": admins delete any comment, authors delete and edit their own, album owners get nothing extra, admins do not edit other people's comments. Normative outcome: spec FR-133-10, FR-133-13, D13 (guests cannot edit or delete), D14, N8.
+
+### ~~Q-133-07~~ — Where admins bulk-delete
+
+**Context.** R8: delete any comments, up to 500 at once, Shift multi-select. The v8 Moderation page (`views/admin/Moderation.vue`) already has tabs, a bulk bar and a table with checkboxes for photos.
+
+**Option A (recommended): a "Comments" tab on the Moderation page.**
+- Idea: every comment of the instance, newest first, filter by album, checkboxes with Shift range, "Delete selected" (≤ 500).
+- Spec impact: FR-133-12, API-133-04, UI-133-05.
+- Pros: ✅ spam across many albums cleared in one place; ✅ reuses the existing bulk bar.
+- Cons: ❌ an admin moderating one album must filter first.
+
+**Option B: a selection mode in the comment panel.**
+- Idea: "Select" in the panel header; click and Shift-click comments; delete selected.
+- Spec impact: FR-133-12 inside FR-133-08; no admin listing route.
+- Pros: ✅ moderation where the comments are.
+- Cons: ❌ one album (or photo) at a time; ❌ a narrow panel for 500 items.
+
+**Option C: both.**
+- Idea: A and B.
+- Spec impact: FR-133-12 twice.
+- Pros: ✅ both workflows.
+- Cons: ❌ twice the UI to build and test.
+
+Owner selected C on 2026-12-15. Normative outcome: spec FR-133-12, D15 (panel selection mode for admins only), UI-133-07, UI-133-08.
+
+### ~~Q-133-08~~ — When the referenced photo leaves the album
+
+**Context.** A photo can be in several albums (`photo_album`), be moved or removed from one, or be deleted (trash table, purged later, Feature 119). The comment belongs to the album (R5).
+
+**Option A (recommended): keep the comment, clear the reference.**
+- Idea: when the `photo_album` row for (album, photo) goes, `photo_id` is set to `NULL` on that album's comments; FK `ON DELETE SET NULL` covers the purge.
+- Spec impact: FR-133-06, DO-133-01; a hook where photos leave albums (`Trash`, move, remove).
+- Pros: ✅ no discussion lost; ✅ no dangling reference.
+- Cons: ❌ "this one is blurry" loses its photo.
+
+**Option B: delete the comments with the reference.**
+- Idea: same hooks, deleting instead of clearing; FK `ON DELETE CASCADE`.
+- Spec impact: FR-133-06, DO-133-01.
+- Pros: ✅ no comment out of context.
+- Cons: ❌ moving a photo by mistake deletes its discussion for good.
+
+**Option C: keep the reference until the photo is purged.**
+- Idea: no hook; the panel shows "photo no longer in this album" for such references; FK `ON DELETE SET NULL` at purge.
+- Spec impact: FR-133-06, FR-133-07 (resource flags the missing photo).
+- Pros: ✅ moving the photo back restores the link; ✅ no hooks.
+- Cons: ❌ references to photos the reader may not see elsewhere; ❌ the photo view in another album never shows them.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-06, NFR-133-07, S-133-18.
+
+### ~~Q-133-09~~ — Guest identity and abuse
+
+**Context.** Guests may write only when `comments_guest_enabled` is on (R2). The contact form throttles guests (`throttle:5,1440`). Lychee has no captcha.
+
+**Option A (recommended): required name, "guest" badge, throttle.**
+- Idea: guests type a name (1 … 50 characters), shown as "<name> (guest)"; guest posts throttled per IP (5 per 10 minutes); no IP stored.
+- Spec impact: FR-133-05, DO-133-01 `guest_name`, DO-133-03, UI-133-03.
+- Pros: ✅ readers can tell guests apart; ✅ a spam burst is cut off; ✅ no personal data kept.
+- Cons: ❌ anyone can type any name.
+
+**Option B: anonymous "Guest", throttle.**
+- Idea: no name field.
+- Spec impact: FR-133-05; no `guest_name`.
+- Pros: ✅ simplest form.
+- Cons: ❌ a discussion between several guests is unreadable.
+
+**Option C: A, plus approval before display.**
+- Idea: guest comments are hidden until the album owner or an admin approves them.
+- Spec impact: FR-133-05, a status column, an approval action, a pending view (N6 dropped).
+- Pros: ✅ no spam is ever shown.
+- Cons: ❌ a moderation workflow to build; ❌ guests see nothing happen after posting.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-05, D18 (logged-in writers not throttled), UI-133-04.
+
+### ~~Q-133-10~~ — What the album view's panel lists
+
+**Context.** R7: in the photo view, only the photo's comments. In the album view, R5/R6 leave it open whether comments that refer to a photo also show.
+
+**Option A (recommended): every comment of the album.**
+- Idea: comments that refer to a photo show its thumbnail (taken from the photos v8 already loaded for the album, an icon if not loaded); clicking opens the photo.
+- Spec impact: FR-133-07, UI-133-01.
+- Pros: ✅ one place to follow the whole discussion; ✅ a way to jump to the photo discussed.
+- Cons: ❌ busy albums mix album and photo talk.
+
+**Option B: only comments without a photo.**
+- Idea: album view = album talk, photo view = photo talk.
+- Spec impact: FR-133-07 filters `photo_id IS NULL`.
+- Pros: ✅ clean separation.
+- Cons: ❌ photo comments only found by opening each photo.
+
+**Option C: A with a filter.**
+- Idea: "All / Album only" toggle in the panel header, All by default.
+- Spec impact: FR-133-07 takes a filter parameter.
+- Pros: ✅ both views.
+- Cons: ❌ one more control in a narrow panel.
+
+Owner on 2026-12-15: "A + add toggle to filter out without reference + reply to photo with reference, makes it refered too". Read as: every comment listed; a toggle hides the comments without a photo ("Only comments on photos"); replying to a comment that refers to a photo makes the reply refer to that photo, also from the album view. Normative outcome: spec FR-133-07, FR-133-14, D6, D17. What a reply is beyond that: Q-133-11.
+
+### ~~Q-133-11~~ — What a reply is
+
+**Context.** Owner, answering Q-133-10: "reply to photo with reference, makes it refered too". Until now replies were out of scope (N4) and album-view comments referred to no photo (D6). The answer settles that a reply to a comment that refers to a photo refers to the same photo (FR-133-14). It does not say whether the reply is linked to the comment it answers, or where it is shown.
+
+**Option A (recommended): a flat comment that takes the photo.**
+- Idea: "Reply" only on comments that refer to a photo (album view; in the photo view every comment already does). The writing box shows an "About: [photo] ×" chip; the new comment refers to that photo. Nothing else is stored; the list stays in time order.
+- Spec impact: FR-133-14, UI-133-02; no column.
+- Pros: ✅ no schema or listing change; ✅ the reply shows in the photo view with the rest of that photo's talk.
+- Cons: ❌ nothing shows which comment was answered.
+
+**Option B: a flat comment with a link to the comment answered.**
+- Idea: "Reply" on every comment; `reply_to_id` (nullable, `ON DELETE SET NULL`) stored, the photo taken from the comment answered; the reply shows a one-line quote ("↪ Bob: The second one…") above its text, click scrolls to it; the list stays in time order.
+- Spec impact: FR-133-14, DO-133-01 (`reply_to_id`), DO-133-02 (quoted author and excerpt), DO-133-03.
+- Pros: ✅ readers see who answered what; ✅ still one flat list, one pagination.
+- Cons: ❌ a quote to render and a missing-parent case ("↪ deleted comment").
+
+**Option C: one level of threads.**
+- Idea: replies are listed indented under the comment they answer (one level), with the photo taken from it.
+- Spec impact: FR-133-07 (pagination by top-level comment, replies loaded with them), FR-133-14, DO-133-01, the panel layout.
+- Pros: ✅ readable conversations.
+- Cons: ❌ paging and "Show older" by thread; ❌ a busy narrow panel; ❌ deleting a parent needs a rule for its replies.
+
+Owner selected A on 2026-12-15. Normative outcome: spec FR-133-14, N4, UI-133-02.

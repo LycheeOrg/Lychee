@@ -14,6 +14,7 @@
 	<UMain>
 		<div class="flex">
 			<AlbumNavPanel />
+			<AlbumCommentColumn />
 			<div class="flex-1 flex-col min-w-0">
 				<template v-if="albumStore.album && albumStore.config && userStore.isLoaded">
 					<UContextMenu :items="menuSections" :disabled="noData" class="contents">
@@ -164,6 +165,7 @@ import AlbumHero from "@/v8/components/gallery/albumModule/AlbumHero.vue";
 import AlbumEdit from "@/v8/components/drawers/AlbumEdit.vue";
 import AlbumHeader from "@/v8/components/headers/AlbumHeader.vue";
 import AlbumNavPanel from "@/v8/components/gallery/albumModule/AlbumNavPanel.vue";
+import AlbumCommentColumn from "@/v8/components/comments/AlbumCommentColumn.vue";
 import TimelineDatesV3 from "@/v8/components/gallery/timelineModule/TimelineDatesV3.vue";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
 import { toRailBuckets, type DateScrubLayout } from "@/v8/utils/dateScrubber";

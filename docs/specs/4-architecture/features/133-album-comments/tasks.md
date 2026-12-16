@@ -1,0 +1,119 @@
+# Feature 133 Tasks – Album Comments
+
+_Status: Implemented (browser pass left)_  
+_Last updated: 2026-12-15_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+## Checklist
+
+### I1 – Schema, settings, model
+- [x] T-133-01 – Migrations `album_comments`, `is_comments_enabled`, comment configs; `ConfigIntegrity::PRO_FIELDS`, `SettingsController::V8_CONFIGS`, setting texts (FR-133-02, FR-133-03, DO-133-01, DO-133-05, DO-133-07). No migration test (owner convention): verified by `php artisan migrate` on the dev DB (no other migration pending, checked 2026-12-15) and the schema read back. Done 2026-12-15: the dev `.env` is SQLite (`database/database.sqlite`, shared with the tests); table, indexes, FKs (cascade / set null / cascade), settings rows (level 2, `Mod Pro`, 30 / 31, `required_keys`) and column checked; phpstan clean. Setting texts added to all 24 locales in English, translated at T-133-30.  
+  _Verification commands:_ `php artisan migrate`, `php artisan migrate:status`, `make phpstan`
+- [x] T-133-02 – `AlbumComment` model (relations, casts) and factory; `BaseAlbumImpl` attribute, default and cast. Exercised by the I2 … I8 tests.  
+  _Verification commands:_ `make phpstan`
+
+### I2 – Policy and rights
+- [x] T-133-03 – `CommentRightsTest` red: rights false on free edition, with either switch off, on smart / tag / person / root / Unsorted, for guests unless `comments_guest_enabled`, for users without access; true for logged-in users with access and admins (FR-133-01, FR-133-04, FR-133-11, S-133-04, S-133-06 … 08, S-133-23).  
+  _Verification commands:_ `php artisan test --filter=CommentRightsTest` (red)
+- [x] T-133-04 – `AlbumPolicy::CAN_READ_COMMENTS`, `CAN_COMMENT` (helper `takesComments`), `AlbumRightsResource::$can_read_comments`, `$can_comment`, `InitConfig::$is_comments_enabled` (ADR-133-01).  
+  _Verification commands:_ `php artisan test --filter=CommentRightsTest`, `make phpstan`
+
+### I3 – Album switch
+- [x] T-133-05 – `AlbumCommentsSwitchTest` red: editor sets / clears it, non-editor 403, free edition 422, field absent leaves it, editable resource returns it (FR-133-03).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentsSwitchTest` (red)
+- [x] T-133-06 – `RequestAttribute`, `UpdateAlbumRequest`, `AlbumController::updateAlbum`, `EditableBaseAlbumResource`.  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentsSwitchTest`, `make phpstan`
+
+### I4 – Read endpoint
+- [x] T-133-07 – `AlbumCommentListTest` red: oldest-first page of the 50 newest, cursor for older, `photo_id` filter, `has_photo`, 403 without right, 422 on smart album or foreign photo, `author_name` for guest vs user readers, `can_edit` / `can_delete`, fixed query count (FR-133-07, NFR-133-01, NFR-133-06, S-133-09, S-133-22, S-133-26).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentListTest` (red)
+- [x] T-133-08 – `GetAlbumCommentsRequest`, `AlbumCommentController::index`, `CommentResource`, `CommentPageResource`, v3 route (`support:pro`) (API-133-01, DO-133-02).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentListTest`, `make phpstan`
+
+### I5 – Write endpoint
+- [x] T-133-09 – `AlbumCommentStoreTest` red: writes with and without photo, foreign photo 422, content 0 / 2001 characters 422, guest name required for guests and refused for users, guests refused while the setting is off, 6th guest post in 10 minutes 429, logged-in not throttled, reply carries the photo (FR-133-05, FR-133-06, FR-133-14, S-133-01, S-133-02, S-133-05, S-133-10, S-133-27, S-133-28).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentStoreTest` (red)
+- [x] T-133-10 – `StoreCommentRequest`, controller `store`, `comments-guest` rate limiter, v2 route (API-133-02, DO-133-03, D18).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentStoreTest`, `make phpstan`
+
+### I6 – Edit and delete
+- [x] T-133-11 – `AlbumCommentUpdateTest` and `AlbumCommentDeleteTest` red: author edits (sets `edited_at`), admin / album owner / other 403, guest comment not editable; author deletes own, admin deletes any, album owner 403 on others, mixed ids 403 and nothing deleted, 0 / 501 / duplicate / unknown ids 422, 500 ids in one call (FR-133-10, FR-133-13, NFR-133-03, S-133-12 … 14, S-133-24, S-133-25).  
+  _Verification commands:_ `php artisan test --filter='AlbumCommentUpdateTest|AlbumCommentDeleteTest'` (red)
+- [x] T-133-12 – `UpdateCommentRequest`, `DeleteCommentsRequest`, controller `update` / `destroy`, log line TE-133-01, v2 routes (API-133-03, API-133-05).  
+  _Verification commands:_ same, green; `make phpstan`
+
+### I7 – Admin listing
+- [x] T-133-13 – `CommentModerationListTest` red: admin only, newest first, 100 per page, `album_id` filter, `album_title` (FR-133-12).  
+  _Verification commands:_ `php artisan test --filter=CommentModerationListTest` (red)
+- [x] T-133-14 – `ListCommentsRequest`, `CommentModerationController::index`, v3 route (API-133-04).  
+  _Verification commands:_ same, green; `make phpstan`
+
+### I8 – Reference lifecycle
+- [x] T-133-15 – `CommentReferenceLifecycleTest` red: photo removed from the album, deleted everywhere, moved out (references cleared in the origin only); copied, or "moved" within the same album (kept); albums merged (comments moved to the target); album deleted; user deleted; photo purged (FR-133-06, D9, D19, NFR-133-07, S-133-16 … 18, S-133-31).  
+  _Verification commands:_ `php artisan test --filter=CommentReferenceLifecycleTest` (red)
+- [x] T-133-16 – `App\Actions\Comment\CommentReferences`, hooks in `Trash::fromAlbum`, `Trash::everywhere`, `MoveOrDuplicate::do`, `Merge`.  
+  _Verification commands:_ `php artisan test --filter=CommentReferenceLifecycleTest`, neighbours `--filter='PhotoDelete|Trash|MoveOrDuplicate|Merge'`, `make phpstan`
+
+### I9 – Types and services
+- [x] T-133-17 – `php artisan typescript:transform`; check `lychee.d.ts` gains the comment types and rights.  
+  _Verification commands:_ `vp run typecheck`
+- [x] T-133-18 – `resources/js/services/comment-service.ts`, `album-service.ts` field `is_comments_enabled`.  
+  _Verification commands:_ `vp run typecheck`
+
+### I10 – Panel in the album view
+- [x] T-133-19 – Vitest red: left column tree ⇄ comments with restore (D16), list oldest first and "Show older" (D5), writing box limits, HTML as text, guest name field, reply chip sends the photo (FR-133-08, FR-133-14, S-133-19 … 21, S-133-27, S-133-30).  
+  _Verification commands:_ `vp test <files>` (red)
+- [x] T-133-20 – `useTogglablesStateStore` left-column state, comment store/composable (D7).  
+  _Verification commands:_ `vp test <files>`, `vp run typecheck`
+- [x] T-133-21 – `CommentPanel.vue`, `CommentItem.vue`, `CommentComposer.vue`; `AlbumNavPanel.vue` shares the column; album-header button (UI-133-01, UI-133-02, UI-133-04, UI-133-09, UI-133-10).  
+  _Verification commands:_ `vp test`, `vp run typecheck`, `vp check --fix <changed files>`
+
+### I11 – Edit, delete, toggle
+- [x] T-133-22 – Vitest red: edit mode saves and cancels, delete asks and removes, toggle reloads with `has_photo` (FR-133-10, FR-133-13, D17, S-133-26).  
+  _Verification commands:_ `vp test <files>` (red)
+- [x] T-133-23 – Actions in `CommentItem.vue`, header toggle (UI-133-05).  
+  _Verification commands:_ `vp test`, `vp run typecheck`, `vp check --fix <changed files>`
+
+### I12 – Photo view
+- [x] T-133-24 – Vitest red: list follows the open photo, writes carry its id (FR-133-09, S-133-02, S-133-03, S-133-19).  
+  _Verification commands:_ `vp test <files>` (red)
+- [x] T-133-25 – Dock button, panel on the start side of `PhotoPanel.vue` (UI-133-03, D8).  
+  _Verification commands:_ `vp test`, `vp run typecheck`, `vp check --fix <changed files>`
+
+### I13 – Bulk deletion, album toggle, translations
+- [x] T-133-26 – Vitest red: `v8/utils/shiftRangeSelection.ts` (click toggles, Shift range both directions, cap 500) (FR-133-12, S-133-15, S-133-29).  
+  _Verification commands:_ `vp test <file>` (red)
+- [x] T-133-27 – `shiftRangeSelection.ts`; panel selection mode for admins (D15, UI-133-07).  
+  _Verification commands:_ `vp test`, `vp run typecheck`
+- [x] T-133-28 – Moderation "Comments" tab (UI-133-08).  
+  _Verification commands:_ `vp test`, `vp run typecheck`, `vp check --fix <changed files>`
+- [x] T-133-29 – Album edit drawer toggle in `AlbumProperties.vue` (UI-133-06).  
+  _Verification commands:_ `vp run typecheck`
+- [x] T-133-30 – Strings in the other 23 locales (NFR-133-05).  
+  _Verification commands:_ `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`
+
+### I14 – Docs and drift gate
+- [x] T-133-31 – Knowledge map, roadmap, session file.
+- [x] T-133-32 – Drift gate report in plan.md; quality gate rerun.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, scoped PHP tests, `vp check --fix <changed files>`, `vp run typecheck`, `vp test`
+
+## Notes / TODOs
+
+- FR coverage: FR-133-01 T-03/04; 02 T-01, T-03 (settings read by the rights); 03 T-05/06, T-29; 04 T-03/04; 05 T-09/10; 06 T-09, T-15/16; 07 T-07/08; 08 T-19 … 21; 09 T-24/25; 10 T-11/12, T-22/23; 11 T-03/04; 12 T-13/14, T-26 … 28; 13 T-11/12, T-22/23; 14 T-09, T-19.
+- Run PHP tests one command at a time (shared SQLite database).
+- Local-only red, not this feature: `ScrubberLabelFormatsSettingsTest` free-instance cases (this checkout has a licence key, as noted in earlier sessions).
+- T-133-03/04 done 2026-12-15: `CommentRightsTest` 16 red then green; neighbours LightroomRightsTest, CullingRightsTest, ConfigTranslationKeysTest, LangTest green; phpstan clean.
+- T-133-07/08 done 2026-12-15: `AlbumCommentListTest` 13 red then green (first-request settings load excluded from the query count: 7 queries whatever the number of comments); 422 for non-regular albums and foreign photos via `exists` rules; phpstan `ignoreErrors` entry for `$author_name` (keyword `auth`, same as `$authors`).
+- T-133-30 … 32 done 2026-12-15: 51 strings translated in 23 locales by four parallel agents (JSON in the scratchpad, keys checked and applied by script, `php -l` clean); knowledge map, roadmap, session file; NFR-133-04 focus handling added test first (`useFocusReturn`); drift gate report in plan.md. Left: browser pass, commit.
+- T-133-26 … 29 done 2026-12-15: `shiftRangeSelection.test.ts` (6) and the two panel selection cases red then green; `CommentModerationTab.test.ts` (4) red then green; Moderation page tab shown on Pro (`computed` tab list); edit-drawer switch in `AlbumProperties.vue` (sent only while shown, `LycheeState.is_comments_enabled`) with 3 Vitest cases written after the switch, not red first; new strings in English in every locale. Typecheck, lint (changed files), full Vitest 818 green.
+- T-133-19 … 25 done 2026-12-15 (I10 … I12 in one pass, tests first): Vitest `leftColumn.test.ts` (6), `comments.test.ts` (7), `useComments.test.ts` (8), `CommentPanel.test.ts` (13) red then green; store `useTogglablesStateStore` left-column actions; components `CommentPanel`, `CommentItem`, `CommentComposer`, `AlbumCommentColumn`, `PhotoCommentDrawer`; album header button, dock button, tree opener hidden while comments are open, tile width counts the comment column (one line, not unit-tested: checked in the browser pass); `lang/*/comments.php` (English in every locale until T-133-30). Typecheck, lint (changed files), full Vitest 803 green.
+- T-133-17/18 done 2026-12-15: `typescript:transform` (output reformatted with `vp check --fix resources/js/lychee.d.ts`, 32 added lines only); `comment-service.ts` (GETs with `cache: false`); tile adapters (`adaptAlbumChildTile.ts`, `adaptCategoryTile.ts`) and the two `AlbumProperties.test.ts` fixtures gain the new fields; typecheck green.
+- T-133-15/16 done 2026-12-15: `CommentReferenceLifecycleTest` 3 red (one-album delete, move out, merge; the others already held through FKs and the sync-queue purge) then 9 green; `CommentReferences` injected into `Trash`, `MoveOrDuplicate`, `Merge`; tests building `new Trash()` switched to `resolve(Trash::class)` (TrashActionTest, PurgeTrashCommandTest, PurgeTrashMaintenanceTest, PurgeTrashServiceTest); 175 neighbour tests green; phpstan clean.
+- T-133-13/14 done 2026-12-15: `CommentModerationListTest` 6 red then green; album titles in one `pluck` per page; phpstan clean.
+- T-133-11/12 done 2026-12-15: `AlbumCommentUpdateTest` 7 + `AlbumCommentDeleteTest` 10 red then green; `CommentAuthorship::isAuthor` shared by the requests and `CommentResource`; D20 (admin moderation whatever the switches) added to the spec; log line TE-133-01 tested with `Log::spy()`.
+- T-133-09/10 done 2026-12-15: `AlbumCommentStoreTest` 14 red then green; named limiter `comments-guest` (`Limit::none()` for logged-in users); request property `comment_content` (`$content` clashes with Symfony's `Request`); phpstan clean.
+- T-133-05/06 done 2026-12-15: `AlbumCommentsSwitchTest` 6 red (403 case already held) then 7 green; turning on needs Pro and `comments_enabled` (spec FR-133-03 updated); AlbumUpdateTest, UpdateAlbumDateScrubberTest, AlbumUpdateFocusTest green; phpstan clean.

@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Установить режим временной шкалы альбома',
             'photo_timeline' => 'Установить режим временной шкалы фотографий',
             'date_scrubber' => 'Шкала дат',
+            'comments' => 'Комментарии',
+            'comments_help' => 'Все, кто видит этот альбом, могут комментировать его и его фотографии.',
             'date_scrubber_default' => 'По умолчанию',
             'date_scrubber_enabled' => 'Включена',
             'date_scrubber_disabled' => 'Отключена',

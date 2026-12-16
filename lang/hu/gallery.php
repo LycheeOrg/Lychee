@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Album idővonal módjának beállítása',
             'photo_timeline' => 'Fénykép idővonal módjának beállítása',
             'date_scrubber' => 'Dátumcsúszka',
+            'comments' => 'Hozzászólások',
+            'comments_help' => 'Akik látják ezt az albumot, hozzászólhatnak az albumhoz és a fényképeihez.',
             'date_scrubber_default' => 'Alapértelmezett',
             'date_scrubber_enabled' => 'Engedélyezve',
             'date_scrubber_disabled' => 'Letiltva',

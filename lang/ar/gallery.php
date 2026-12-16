@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'تعيين وضع الجدول الزمني للألبوم',
             'photo_timeline' => 'تعيين وضع الجدول الزمني للصورة',
             'date_scrubber' => 'شريط التنقل بالتاريخ',
+            'comments' => 'التعليقات',
+            'comments_help' => 'يمكن لمن يستطيع رؤية هذا الألبوم التعليق عليه وعلى صوره.',
             'date_scrubber_default' => 'افتراضي',
             'date_scrubber_enabled' => 'مُفعّل',
             'date_scrubber_disabled' => 'معطّل',

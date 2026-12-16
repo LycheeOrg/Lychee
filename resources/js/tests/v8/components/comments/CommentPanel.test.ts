@@ -1,0 +1,305 @@
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import CommentPanel from "@/v8/components/comments/CommentPanel.vue";
+import CommentService from "@/services/comment-service";
+import { useUserStore } from "@/stores/UserState";
+
+vi.mock("@/services/comment-service", () => ({
+	default: { list: vi.fn(), store: vi.fn(), update: vi.fn(), delete: vi.fn(), moderationList: vi.fn() },
+}));
+const { confirmed } = vi.hoisted(() => ({ confirmed: { value: true } }));
+vi.mock("@/v8/composables/useConfirmDialog", () => ({
+	useConfirmDialog: () => ({ confirm: vi.fn(() => Promise.resolve(confirmed.value)) }),
+}));
+vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
+vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
+
+function comment(id: number, extra: Partial<App.Http.Resources.Comment.CommentResource> = {}): App.Http.Resources.Comment.CommentResource {
+	return {
+		id,
+		album_id: "album",
+		photo_id: null,
+		author_name: "Alice",
+		is_guest: false,
+		content: "c" + id,
+		created_at: "2026-12-15T10:00:00+00:00",
+		edited_at: null,
+		can_edit: false,
+		can_delete: false,
+		...extra,
+	};
+}
+
+function listReturns(comments: App.Http.Resources.Comment.CommentResource[], next_cursor: number | null = null): void {
+	vi.mocked(CommentService.list).mockReturnValue(Promise.resolve({ data: { comments, next_cursor } }) as never);
+}
+
+const switchStub = {
+	props: ["modelValue", "label"],
+	emits: ["update:modelValue"],
+	template: '<input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
+};
+
+const stubs = {
+	UButton: { template: '<button type="button" @click="$emit(\'click\', $event)"><slot /></button>', emits: ["click"] },
+	UTextarea: {
+		props: ["modelValue"],
+		emits: ["update:modelValue"],
+		template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+	},
+	UInput: {
+		props: ["modelValue"],
+		emits: ["update:modelValue"],
+		template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+	},
+	USwitch: switchStub,
+	Switch: switchStub,
+	UTooltip: { template: "<span><slot /></span>" },
+	UIcon: true,
+	Thumb: true,
+	LycheeLoadingIcon: true,
+};
+
+function mountPanel(props: { photoId?: string | null; canComment?: boolean } = {}) {
+	return mount(CommentPanel, {
+		props: { albumId: "album", photoId: props.photoId ?? null, canComment: props.canComment ?? true, active: true },
+		global: { mocks: { $t: (key: string) => key }, stubs },
+	});
+}
+
+function loggedIn(admin = false): void {
+	useUserStore().user = { id: 7, may_administrate: admin } as unknown as App.Http.Resources.Models.UserResource;
+}
+
+/** Feature 133, FR-133-08, FR-133-09, FR-133-10, FR-133-13, FR-133-14, UI-133-01 … 05, UI-133-09, UI-133-10. */
+describe("CommentPanel", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		vi.mocked(CommentService.list).mockReset();
+		vi.mocked(CommentService.store).mockReset();
+		vi.mocked(CommentService.update).mockReset();
+		vi.mocked(CommentService.delete).mockReset();
+		confirmed.value = true;
+		loggedIn();
+	});
+
+	it("shows the content as text, never as HTML (NFR-133-02)", async () => {
+		listReturns([comment(1, { content: "<b>bold</b>\n<script>x()</script>" })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		const content = wrapper.find('[data-part="comment-content"]');
+		expect(content.text()).toContain("<b>bold</b>");
+		expect(content.find("b").exists()).toBe(false);
+		expect(content.find("script").exists()).toBe(false);
+	});
+
+	it("shows the empty state and the writing box", async () => {
+		listReturns([]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		expect(wrapper.find('[data-part="empty"]').exists()).toBe(true);
+		expect(wrapper.find('[data-part="composer-input"]').exists()).toBe(true);
+	});
+
+	it("is read-only without the right to write (UI-133-10)", async () => {
+		listReturns([comment(1)]);
+		const wrapper = mountPanel({ canComment: false });
+		await flushPromises();
+
+		expect(wrapper.find('[data-part="composer-input"]').exists()).toBe(false);
+		expect(wrapper.find('[data-part="read-only"]').exists()).toBe(true);
+	});
+
+	it("asks guests for a name, not users (Q-133-09 A)", async () => {
+		listReturns([]);
+		expect(mountPanel().find('[data-part="guest-name"]').exists()).toBe(false);
+
+		useUserStore().user = { id: null } as unknown as App.Http.Resources.Models.UserResource;
+		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(2, { is_guest: true, author_name: "Eve" }) }) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+		await wrapper.find('[data-part="guest-name"] input').setValue("Eve");
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("hello");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.store).toHaveBeenCalledWith({ album_id: "album", content: "hello", photo_id: null, guest_name: "Eve" });
+	});
+
+	it("loads older comments on demand (D5)", async () => {
+		listReturns([comment(3)], 3);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		listReturns([comment(1)]);
+		await wrapper.find('[data-part="show-older"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: false, cursor: 3 });
+		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(2);
+		expect(wrapper.find('[data-part="show-older"]').exists()).toBe(false);
+	});
+
+	it("filters to comments on photos with the toggle, album view only (D17)", async () => {
+		listReturns([]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.find('[data-part="only-photos"] input').setValue(true);
+		await flushPromises();
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: true });
+
+		expect(mountPanel({ photoId: "p9" }).find('[data-part="only-photos"]').exists()).toBe(false);
+	});
+
+	it("replies about the photo of the comment answered, from the album view (FR-133-14)", async () => {
+		listReturns([comment(1, { photo_id: "p1" }), comment(2)]);
+		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(3, { photo_id: "p1" }) }) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		const replies = wrapper.findAll('[data-part="reply"]');
+		expect(replies).toHaveLength(1);
+		await replies[0].trigger("click");
+		expect(wrapper.find('[data-part="reply-chip"]').exists()).toBe(true);
+
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("fine to me");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.store).toHaveBeenCalledWith({ album_id: "album", content: "fine to me", photo_id: "p1" });
+		expect(wrapper.find('[data-part="reply-chip"]').exists()).toBe(false);
+	});
+
+	it("drops the reply with the chip's close button", async () => {
+		listReturns([comment(1, { photo_id: "p1" })]);
+		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(3) }) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.find('[data-part="reply"]').trigger("click");
+		await wrapper.find('[data-part="reply-chip"] button').trigger("click");
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("about the album");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.store).toHaveBeenCalledWith({ album_id: "album", content: "about the album", photo_id: null });
+	});
+
+	it("writes about the open photo in the photo view, with no reply action (FR-133-09)", async () => {
+		listReturns([comment(1, { photo_id: "p9" })]);
+		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(2, { photo_id: "p9" }) }) as never);
+		const wrapper = mountPanel({ photoId: "p9" });
+		await flushPromises();
+
+		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: "p9", has_photo: false });
+		expect(wrapper.find('[data-part="reply"]').exists()).toBe(false);
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("blurry");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.store).toHaveBeenCalledWith({ album_id: "album", content: "blurry", photo_id: "p9" });
+	});
+
+	it("opens the photo a comment is about (FR-133-07)", async () => {
+		listReturns([comment(1, { photo_id: "p1" })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.find('[data-part="comment-photo"]').trigger("click");
+		expect(wrapper.emitted("openPhoto")).toEqual([["p1"]]);
+	});
+
+	it("marks edited comments and lets the author edit (FR-133-13)", async () => {
+		listReturns([comment(1, { can_edit: true, content: "Bluury", edited_at: null }), comment(2, { edited_at: "2026-12-15T11:00:00+00:00" })]);
+		vi.mocked(CommentService.update).mockReturnValue(
+			Promise.resolve({ data: comment(1, { can_edit: true, content: "Blurry", edited_at: "2026-12-15T12:00:00+00:00" }) }) as never,
+		);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-part="edited"]')).toHaveLength(1);
+		expect(wrapper.findAll('[data-part="edit"]')).toHaveLength(1);
+		await wrapper.find('[data-part="edit"]').trigger("click");
+		await wrapper.find('[data-part="edit-input"] textarea').setValue("Blurry");
+		await wrapper.find('[data-part="save"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.update).toHaveBeenCalledWith(1, "Blurry");
+		expect(wrapper.find('[data-part="edit-input"]').exists()).toBe(false);
+		expect(wrapper.findAll('[data-part="comment-content"]')[0].text()).toBe("Blurry");
+		expect(wrapper.findAll('[data-part="edited"]')).toHaveLength(2);
+	});
+
+	it("deletes after confirmation only (FR-133-10)", async () => {
+		listReturns([comment(1, { can_delete: true }), comment(2)]);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-part="delete"]')).toHaveLength(1);
+		confirmed.value = false;
+		await wrapper.find('[data-part="delete"]').trigger("click");
+		await flushPromises();
+		expect(CommentService.delete).not.toHaveBeenCalled();
+
+		confirmed.value = true;
+		await wrapper.find('[data-part="delete"]').trigger("click");
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenCalledWith([1]);
+		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
+	});
+
+	it("names guests with a badge and users without a name generically (NFR-133-06)", async () => {
+		listReturns([comment(1, { is_guest: true, author_name: "Eve" }), comment(2, { author_name: null })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		const authors = wrapper.findAll('[data-part="author"]').map((a) => a.text());
+		expect(authors[0]).toContain("Eve");
+		expect(authors[0]).toContain("comments.guest");
+		expect(authors[1]).toContain("comments.unknown_author");
+	});
+
+	it("offers selection to admins only (D15)", async () => {
+		listReturns([comment(1)]);
+		const wrapper = mountPanel();
+		await flushPromises();
+		expect(wrapper.find('[data-part="select-mode"]').exists()).toBe(false);
+
+		loggedIn(true);
+		const admin = mountPanel();
+		await flushPromises();
+		expect(admin.find('[data-part="select-mode"]').exists()).toBe(true);
+	});
+
+	it("lets admins select a range with Shift and delete it at once (FR-133-12, UI-133-07)", async () => {
+		loggedIn(true);
+		listReturns([comment(1), comment(2), comment(3), comment(4)]);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.find('[data-part="select-mode"]').trigger("click");
+		const boxes = wrapper.findAll('[data-part="select"]');
+		expect(boxes).toHaveLength(4);
+		await boxes[0].trigger("click");
+		await boxes[2].trigger("click", { shiftKey: true });
+		expect(wrapper.find('[data-part="selected-count"]').text()).toContain("3");
+
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenCalledWith([1, 2, 3]);
+		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
+		expect(wrapper.find('[data-part="select"]').exists()).toBe(false);
+	});
+});

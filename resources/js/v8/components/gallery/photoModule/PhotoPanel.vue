@@ -27,6 +27,8 @@
 				>
 					<PhotoDetails v-if="!is_exif_disabled && !isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<LightroomEditDrawer v-if="!isLeftToRight" />
+					<!-- Feature 133, D8: comments on the start side. -->
+					<PhotoCommentDrawer v-if="isLeftToRight" />
 					<div class="w-0 flex-auto relative">
 						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
 						     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
@@ -82,6 +84,7 @@
 					</div>
 					<PhotoDetails v-if="!is_exif_disabled && isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<LightroomEditDrawer v-if="isLeftToRight" />
+					<PhotoCommentDrawer v-if="!isLeftToRight" />
 				</UDashboardGroup>
 			</UMain>
 		</template>
@@ -100,6 +103,7 @@ import PhotoCullBadge from "./PhotoCullBadge.vue";
 import PhotoDetails from "@/v8/components/drawers/PhotoDetails.vue";
 import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
 import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
+import PhotoCommentDrawer from "@/v8/components/comments/PhotoCommentDrawer.vue";
 import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import Dock from "./Dock.vue";
 import { shouldIgnoreKeystroke } from "@/utils/keybindings-utils";

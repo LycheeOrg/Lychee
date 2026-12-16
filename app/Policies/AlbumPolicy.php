@@ -66,6 +66,8 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_SEE_HIGHLIGHT = 'canSeeHighlight';
 	public const CAN_SEE_LIGHTROOM = 'canSeeLightroom';
 	public const CAN_EXPORT_LIGHTROOM_PRESET = 'canExportLightroomPreset';
+	public const CAN_READ_COMMENTS = 'canReadComments';
+	public const CAN_COMMENT = 'canComment';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
 	public const CAN_TRIGGER_SCAN_ON_ALBUM = 'canTriggerScanOnAlbum';
 	public const CAN_ASSIGN_FACE_IN_ALBUM = 'canAssignFaceInAlbum';
@@ -761,6 +763,12 @@ class AlbumPolicy extends BasePolicy
 			return null;
 		}
 
+		// Feature 133: Pro, the instance switch and the album switch stop
+		// admins too (FR-133-01, D10).
+		if (in_array($ability, [self::CAN_READ_COMMENTS, self::CAN_COMMENT], true)) {
+			return null;
+		}
+
 		return parent::before($user, $ability);
 	}
 
@@ -1038,6 +1046,56 @@ class AlbumPolicy extends BasePolicy
 	private function isPro(): bool
 	{
 		return app(VerifyInterface::class)->is_pro();
+	}
+
+	// ── Album comments (Feature 133, ADR-133-01) ─────────────────────────
+
+	/**
+	 * Whether the user may read the comments of the album (FR-133-07).
+	 */
+	public function canReadComments(?User $user, ?AbstractAlbum $album): bool
+	{
+		return $this->takesComments($album) && $this->mayJoinComments($user, $album);
+	}
+
+	/**
+	 * Whether the user may write a comment in the album (FR-133-05): the
+	 * same people who read them (ADR-133-01).
+	 */
+	public function canComment(?User $user, ?AbstractAlbum $album): bool
+	{
+		return $this->takesComments($album) && $this->mayJoinComments($user, $album);
+	}
+
+	/**
+	 * A regular album with comments turned on, on Pro with the instance
+	 * switch on (FR-133-01 … 04).
+	 *
+	 * @phpstan-assert-if-true Album $album
+	 */
+	private function takesComments(?AbstractAlbum $album): bool
+	{
+		return $album instanceof Album &&
+			$album->is_comments_enabled &&
+			$this->isPro() &&
+			app(ConfigManager::class)->getValueAsBool('comments_enabled');
+	}
+
+	/**
+	 * Admins; logged-in users who may access the album; guests who may
+	 * access it while guest comments are on (Q-133-02, Q-133-03).
+	 */
+	private function mayJoinComments(?User $user, Album $album): bool
+	{
+		if ($user?->may_administrate === true) {
+			return true;
+		}
+
+		if ($user === null && !app(ConfigManager::class)->getValueAsBool('comments_guest_enabled')) {
+			return false;
+		}
+
+		return $this->canAccess($user, $album);
 	}
 
 	/**

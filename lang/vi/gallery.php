@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Đặt chế độ dòng thời gian cho album',
             'photo_timeline' => 'Đặt chế độ dòng thời gian cho ảnh',
             'date_scrubber' => 'Thanh điều hướng ngày',
+            'comments' => 'Bình luận',
+            'comments_help' => 'Những người có thể xem album này có thể bình luận về album và các ảnh trong album.',
             'date_scrubber_default' => 'Mặc định',
             'date_scrubber_enabled' => 'Đã bật',
             'date_scrubber_disabled' => 'Đã tắt',

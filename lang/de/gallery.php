@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Zeitstrahl-Modus des Albums festlegen',
             'photo_timeline' => 'Zeitstrahl-Modus der Fotos festlegen',
             'date_scrubber' => 'Datumsleiste',
+            'comments' => 'Kommentare',
+            'comments_help' => 'Personen, die dieses Album sehen können, können das Album und seine Fotos kommentieren.',
             'date_scrubber_default' => 'Standard',
             'date_scrubber_enabled' => 'Aktiviert',
             'date_scrubber_disabled' => 'Deaktiviert',

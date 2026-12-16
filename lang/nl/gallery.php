@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Stel album tijdlijnmodus in',
             'photo_timeline' => 'Stel foto tijdlijnmodus in',
             'date_scrubber' => 'Datumnavigatie',
+            'comments' => 'Reacties',
+            'comments_help' => 'Wie dit album kan zien, kan reageren op het album en de foto’s ervan.',
             'date_scrubber_default' => 'Standaard',
             'date_scrubber_enabled' => 'Ingeschakeld',
             'date_scrubber_disabled' => 'Uitgeschakeld',

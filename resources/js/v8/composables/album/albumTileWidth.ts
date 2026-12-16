@@ -1,4 +1,5 @@
 import { computed, type Ref } from "vue";
+import { useAlbumStore } from "@/stores/AlbumState";
 import { storeToRefs } from "pinia";
 import { useBreakpoints, useWindowSize, breakpointsTailwind } from "@vueuse/core";
 import { isTouchDevice } from "@/utils/keybindings-utils";
@@ -178,7 +179,8 @@ export type AlbumTileWidthResult = {
 export function useAlbumTileWidth(withDateScrubber: boolean = false): AlbumTileWidthResult {
 	// Stored values, or the live drawer's while it is open (Feature 110, FR-110-14).
 	const { minWidth, perRowMobile, gap: gapSetting } = useEffectiveAlbumTileSettings();
-	const { isNavOpen } = storeToRefs(useTogglablesStateStore());
+	const { isNavOpen, isCommentsOpen } = storeToRefs(useTogglablesStateStore());
+	const albumStore = useAlbumStore();
 	const { isAvailable: isDateScrubberAvailable, isHidden: isDateScrubberHidden } = useAlbumDateScrubberState();
 	const isNavPanelInline = useBreakpoints(breakpointsTailwind).greaterOrEqual("lg");
 
@@ -221,7 +223,10 @@ export function useAlbumTileWidth(withDateScrubber: boolean = false): AlbumTileW
 	// The scrubber counts even while a photo is open (and the rail hidden), so opening a photo
 	// does not relayout the grid underneath.
 	const sideChromeWidth = computed(() => {
-		const nav = isNavOpen.value && isNavPanelInline.value ? getNavBarWidthPx() : 0;
+		// Feature 133, D16: AlbumPanel.vue's grids (the ones with the scrubber) sit beside the comment
+		// column too, which takes the tree's place and width when the album's comments are open.
+		const comments = withDateScrubber && isCommentsOpen.value && albumStore.rights?.can_read_comments === true;
+		const nav = (isNavOpen.value || comments) && isNavPanelInline.value ? getNavBarWidthPx() : 0;
 		const scrubber = withDateScrubber && isDateScrubberAvailable.value && !isDateScrubberHidden.value ? DATE_SCRUBBER_WIDTH_PX : 0;
 		return nav + scrubber;
 	});

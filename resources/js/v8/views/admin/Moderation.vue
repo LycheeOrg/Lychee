@@ -112,6 +112,10 @@
 			<template #history>
 				<ModerationHistoryTable @open-photo="openPhoto" />
 			</template>
+			<!-- Feature 133, FR-133-12: every stored comment, Pro only (D20). -->
+			<template #comments>
+				<CommentModerationTab />
+			</template>
 		</UTabs>
 	</UCard>
 
@@ -127,6 +131,8 @@ import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import PhotoBox from "@/v8/components/gallery/photoModule/PhotoBox.vue";
 import ModerationHistoryTable from "@/v8/components/admin/moderation/ModerationHistoryTable.vue";
+import CommentModerationTab from "@/v8/components/comments/CommentModerationTab.vue";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import ModerationService from "@/services/moderation-service";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useAppToast } from "@/v8/composables/useAppToast";
@@ -146,10 +152,12 @@ const photoStore = usePhotoStore();
 const { isLTR } = useLtRorRtL();
 
 const activeTab = ref("pending");
-const tabItems: TabsItem[] = [
+const lycheeStore = useLycheeStateStore();
+const tabItems = computed<TabsItem[]>(() => [
 	{ label: trans("moderation.tab_pending"), value: "pending", icon: "lucide:clock", slot: "pending" },
 	{ label: trans("moderation.tab_history"), value: "history", icon: "lucide:history", slot: "history" },
-];
+	...(lycheeStore.is_pro_enabled ? [{ label: trans("comments.title"), value: "comments", icon: "lucide:message-square", slot: "comments" }] : []),
+]);
 
 const loading = ref(false);
 const photoVisible = ref(false);

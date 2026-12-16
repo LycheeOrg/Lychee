@@ -255,6 +255,8 @@ return [
             'album_timeline' => '設定相簿時間軸模式',
             'photo_timeline' => '設定照片時間軸模式',
             'date_scrubber' => '日期導覽列',
+            'comments' => '留言',
+            'comments_help' => '能看到此相簿的人都可以對相簿及其照片留言。',
             'date_scrubber_default' => '預設',
             'date_scrubber_enabled' => '已啟用',
             'date_scrubber_disabled' => '已停用',

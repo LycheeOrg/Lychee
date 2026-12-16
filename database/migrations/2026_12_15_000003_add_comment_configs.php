@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+use App\Models\Extensions\BaseConfigMigration;
+
+/**
+ * Feature 133 (FR-133-02, Q-133-05 A): the comment switches, Pro, v8 only.
+ * `comments_enabled` turns comments off for every album, reading included,
+ * stored comments and album switches kept (D10). `comments_guest_enabled`
+ * lets guests read and write where comments are on (R2, ADR-133-01).
+ */
+return new class() extends BaseConfigMigration {
+	public const CAT = 'Mod Pro';
+
+	public function getConfigs(): array
+	{
+		return [
+			[
+				'key' => 'comments_enabled',
+				'value' => '0',
+				'cat' => self::CAT,
+				'type_range' => self::BOOL,
+				'description' => 'Enable album comments',
+				'details' => 'Logged-in users who can open an album comment on it and on its photos, once the album turns comments on in its settings. When off, nobody can read or write comments; stored comments are kept.',
+				'is_expert' => false,
+				'is_secret' => false,
+				'level' => 2,
+				'order' => 30,
+				'required_keys' => null,
+			],
+			[
+				'key' => 'comments_guest_enabled',
+				'value' => '0',
+				'cat' => self::CAT,
+				'type_range' => self::BOOL,
+				'description' => 'Allow guests to comment',
+				'details' => 'Guests who can open an album with comments turned on read them and write under a name they type. Their posts are limited to five per ten minutes.',
+				'is_expert' => false,
+				'is_secret' => false,
+				'level' => 2,
+				'order' => 31,
+				'required_keys' => 'comments_enabled',
+			],
+		];
+	}
+};

@@ -62,6 +62,9 @@ class SettingsController extends Controller
 		// and can_cull (FR-129-21).
 		'highlight_visibility',
 		'culling_enabled',
+		// Feature 133, FR-133-11: the album rights carry can_read_comments and can_comment.
+		'comments_enabled',
+		'comments_guest_enabled',
 	];
 
 	/**
@@ -259,6 +262,9 @@ class SettingsController extends Controller
 		'lightroom_visibility',
 		'lightroom_preset_export',
 		'xmp_backfill_rating',
+		// Feature 133 (FR-133-02, R9): comments are v8 only.
+		'comments_enabled',
+		'comments_guest_enabled',
 	];
 
 	/**

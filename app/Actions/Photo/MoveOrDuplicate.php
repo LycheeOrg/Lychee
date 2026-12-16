@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Comment\CommentReferences;
 use App\Actions\Shop\PurchasableService;
 use App\Actions\User\Notify;
 use App\Constants\PhotoAlbum as PA;
@@ -35,6 +36,7 @@ readonly class MoveOrDuplicate
 		private Notify $notify,
 		private AlbumRowValues $row_values,
 		private PhotoHighlightSync $highlight_sync,
+		private CommentReferences $comment_references,
 	) {
 	}
 
@@ -70,6 +72,12 @@ readonly class MoveOrDuplicate
 				->whereIn(PA::PHOTO_ID, $photos_ids)
 				->where(PA::ALBUM_ID, '=', $from_album->id)
 				->delete();
+
+			// Feature 133, FR-133-06: comments of the origin lose their reference
+			// to the photos, unless they come straight back to it.
+			if ($from_album instanceof Album && $from_album->id !== $to_album?->id) {
+				$this->comment_references->clearForLinks($from_album->id, $photos_ids);
+			}
 
 			// Dispatch event for origin album (photos moved out)
 			if ($from_album instanceof Album) {

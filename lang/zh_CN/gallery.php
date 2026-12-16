@@ -255,6 +255,8 @@ return [
             'album_timeline' => '设置相册时间线模式',
             'photo_timeline' => '设置照片时间线模式',
             'date_scrubber' => '日期导航栏',
+            'comments' => '评论',
+            'comments_help' => '能看到此相册的人都可以对相册及其照片发表评论。',
             'date_scrubber_default' => '默认',
             'date_scrubber_enabled' => '启用',
             'date_scrubber_disabled' => '禁用',

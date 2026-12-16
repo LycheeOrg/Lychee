@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Ange tidslinjeläge för album',
             'photo_timeline' => 'Ange tidslinjeläge för foton',
             'date_scrubber' => 'Datumnavigering',
+            'comments' => 'Kommentarer',
+            'comments_help' => 'De som kan se detta album kan kommentera det och dess foton.',
             'date_scrubber_default' => 'Standard',
             'date_scrubber_enabled' => 'Aktiverad',
             'date_scrubber_disabled' => 'Inaktiverad',

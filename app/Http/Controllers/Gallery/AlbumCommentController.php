@@ -1,0 +1,123 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+namespace App\Http\Controllers\Gallery;
+
+use App\Actions\Comment\CommentAuthorship;
+use App\Http\Requests\Comment\DeleteCommentsRequest;
+use App\Http\Requests\Comment\GetAlbumCommentsRequest;
+use App\Http\Requests\Comment\StoreCommentRequest;
+use App\Http\Requests\Comment\UpdateCommentRequest;
+use App\Http\Resources\Comment\CommentPageResource;
+use App\Http\Resources\Comment\CommentResource;
+use App\Models\AlbumComment;
+use App\Models\User;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Album comments (Feature 133). Pro: `support:pro` on the routes.
+ */
+class AlbumCommentController extends Controller
+{
+	/** Comments per page (D5). */
+	public const PAGE_SIZE = 50;
+
+	/**
+	 * A page of the album's comments, or of one photo's, oldest first
+	 * (FR-133-07): the newest page first, older ones through the cursor.
+	 */
+	public function index(GetAlbumCommentsRequest $request): CommentPageResource
+	{
+		$rows = AlbumComment::query()
+			->with(['user:id,username,display_name'])
+			->where('album_id', '=', $request->album?->id)
+			->when($request->photo_id !== null, fn ($q) => $q->where('photo_id', '=', $request->photo_id))
+			->when($request->photo_id === null && $request->has_photo, fn ($q) => $q->whereNotNull('photo_id'))
+			->when($request->cursor !== null, fn ($q) => $q->where('id', '<', $request->cursor))
+			->orderByDesc('id')
+			->limit(self::PAGE_SIZE + 1)
+			->get();
+
+		$has_older = $rows->count() > self::PAGE_SIZE;
+		$page = $rows->take(self::PAGE_SIZE)->reverse()->values();
+
+		/** @var User|null $reader */
+		$reader = Auth::user();
+
+		return new CommentPageResource(
+			comments: $page->map(fn (AlbumComment $c): CommentResource => CommentResource::fromModel($c, $reader))->all(),
+			next_cursor: $has_older ? $page->first()?->id : null,
+		);
+	}
+
+	/**
+	 * Write a comment (FR-133-05): about a photo when one is given
+	 * (FR-133-06, FR-133-14), under the guest's name for a guest.
+	 */
+	public function store(StoreCommentRequest $request): CommentResource
+	{
+		/** @var User|null $writer */
+		$writer = Auth::user();
+
+		$comment = AlbumComment::query()->create([
+			'album_id' => $request->album?->id,
+			'photo_id' => $request->photo_id,
+			'user_id' => $writer?->id,
+			'guest_name' => $writer === null ? $request->guest_name : null,
+			'content' => $request->comment_content,
+		]);
+		$comment->load(['user:id,username,display_name']);
+
+		return CommentResource::fromModel($comment, $writer);
+	}
+
+	/**
+	 * The author changes the content (FR-133-13, D14).
+	 */
+	public function update(UpdateCommentRequest $request): CommentResource
+	{
+		$comment = $request->comment;
+		$comment->content = $request->comment_content;
+		$comment->edited_at = Carbon::now();
+		$comment->save();
+		$comment->load(['user:id,username,display_name']);
+
+		/** @var User $author */
+		$author = Auth::user();
+
+		return CommentResource::fromModel($comment, $author);
+	}
+
+	/**
+	 * Delete 1 … 500 comments in one transaction (FR-133-10, NFR-133-03).
+	 */
+	public function destroy(DeleteCommentsRequest $request): Response
+	{
+		$ids = $request->comments->pluck('id')->all();
+		DB::transaction(fn () => AlbumComment::query()->whereIn('id', $ids)->delete());
+
+		/** @var User $user */
+		$user = Auth::user();
+		$others = $request->comments->reject(fn (AlbumComment $c): bool => CommentAuthorship::isAuthor($user, $c));
+		if ($others->isNotEmpty()) {
+			// TE-133-01: who, how many, where; never the content or guest names.
+			Log::info('Album comments deleted by an admin', [
+				'user_id' => $user->id,
+				'count' => $others->count(),
+				'album_ids' => $others->pluck('album_id')->unique()->sort()->values()->all(),
+			]);
+		}
+
+		return response()->noContent();
+	}
+}

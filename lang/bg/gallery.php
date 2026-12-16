@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Задай времева линия за албума',
             'photo_timeline' => 'Задай времева линия за снимките',
             'date_scrubber' => 'Навигация по дати',
+            'comments' => 'Коментари',
+            'comments_help' => 'Хората, които виждат този албум, могат да коментират албума и снимките в него.',
             'date_scrubber_default' => 'По подразбиране',
             'date_scrubber_enabled' => 'Включена',
             'date_scrubber_disabled' => 'Изключена',

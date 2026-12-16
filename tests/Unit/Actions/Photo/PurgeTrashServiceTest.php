@@ -81,7 +81,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
 		PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => ['Exposure2012' => '+0.50']]);
 
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 		$this->assertDatabaseHas('photo_lightroom_edits', ['photo_id' => $photo->id]);
 
 		new PurgeTrash()->run();
@@ -203,7 +203,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$sold = SizeVariant::query()->where('photo_id', '=', $photo->id)->firstOrFail();
 		$order = Order::factory()->create(['user_id' => $this->owner->id]);
 		OrderItem::factory()->create(['order_id' => $order->id, 'photo_id' => $photo->id, 'size_variant_id' => $sold->id, 'title' => 'sold']);
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 
 		new PurgeTrash()->run();
 
@@ -238,7 +238,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedPhoto(): Photo
 	{
 		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 
 		return $photo;
 	}
@@ -249,7 +249,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedBulkPhotos(int $count): array
 	{
 		$ids = $this->bulkPhotos($this->owner, $count, [$this->album->id]);
-		new Trash()->everywhere($ids);
+		resolve(Trash::class)->everywhere($ids);
 
 		return $ids;
 	}

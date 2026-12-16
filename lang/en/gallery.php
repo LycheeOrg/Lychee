@@ -256,6 +256,8 @@ return [
             'album_timeline' => 'Set album timeline mode',
             'photo_timeline' => 'Set photo timeline mode',
             'date_scrubber' => 'Date scrubber',
+            'comments' => 'Comments',
+            'comments_help' => 'People who can see this album can comment on it and on its photos.',
             'date_scrubber_default' => 'Default',
             'date_scrubber_enabled' => 'Enabled',
             'date_scrubber_disabled' => 'Disabled',

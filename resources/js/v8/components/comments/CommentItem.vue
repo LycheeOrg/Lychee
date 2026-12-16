@@ -1,0 +1,138 @@
+<template>
+	<li class="flex flex-col gap-1" data-part="comment">
+		<div class="flex items-baseline justify-between gap-2 text-xs">
+			<button
+				v-if="selectable"
+				type="button"
+				role="checkbox"
+				class="shrink-0 cursor-pointer self-center"
+				:aria-checked="selected"
+				:aria-label="$t('comments.select_one')"
+				data-part="select"
+				@click="(event: MouseEvent) => emits('select', event.shiftKey)"
+			>
+				<UIcon :name="selected ? 'lucide:square-check' : 'lucide:square'" class="size-4" :class="selected ? 'text-primary' : 'text-muted'" />
+			</button>
+			<span class="min-w-0 flex-1 truncate font-semibold text-highlighted" data-part="author">
+				{{ comment.author_name ?? $t("comments.unknown_author") }}
+				<span v-if="comment.is_guest" class="font-normal text-muted">({{ $t("comments.guest") }})</span>
+			</span>
+			<span class="shrink-0 text-muted">
+				<time :datetime="comment.created_at">{{ date }}</time>
+				<span v-if="comment.edited_at !== null" class="ms-1" data-part="edited">({{ $t("comments.edited") }})</span>
+			</span>
+		</div>
+		<div class="flex items-start gap-2">
+			<button
+				v-if="showPhoto && comment.photo_id !== null"
+				type="button"
+				class="size-10 shrink-0 cursor-pointer overflow-hidden rounded"
+				:aria-label="$t('comments.open_photo')"
+				data-part="comment-photo"
+				@click="openPhoto"
+			>
+				<Thumb :album-id="albumId" :photo-id="comment.photo_id" type="thumb" class="size-full object-cover" />
+			</button>
+			<div v-if="editing" class="flex-1">
+				<div data-part="edit-input">
+					<UTextarea v-model="editDraft" autoresize :rows="2" :maxrows="8" class="w-full" :aria-label="$t('comments.edit')" />
+				</div>
+				<div class="mt-1 flex justify-end gap-1">
+					<UButton size="xs" variant="ghost" color="neutral" data-part="cancel" @click="emits('cancelEdit')">
+						{{ $t("dialogs.button.cancel") }}
+					</UButton>
+					<UButton size="xs" :disabled="!canSave" data-part="save" @click="emits('save', editDraft)">{{ $t("comments.save") }}</UButton>
+				</div>
+			</div>
+			<!-- D2, NFR-133-02: text interpolation only, never HTML. -->
+			<p v-else class="flex-1 text-sm break-words whitespace-pre-line" data-part="comment-content">{{ comment.content }}</p>
+		</div>
+		<div v-if="!editing && !selectable && (canReplyHere || comment.can_edit || comment.can_delete)" class="flex justify-end gap-1">
+			<UButton v-if="canReplyHere" size="xs" variant="ghost" color="neutral" icon="lucide:reply" data-part="reply" @click="reply">
+				{{ $t("comments.reply") }}
+			</UButton>
+			<UButton
+				v-if="comment.can_edit"
+				size="xs"
+				variant="ghost"
+				color="neutral"
+				icon="lucide:pencil"
+				square
+				:aria-label="$t('comments.edit')"
+				data-part="edit"
+				@click="emits('startEdit')"
+			/>
+			<UButton
+				v-if="comment.can_delete"
+				size="xs"
+				variant="ghost"
+				color="error"
+				icon="lucide:trash"
+				square
+				:aria-label="$t('comments.delete')"
+				data-part="delete"
+				@click="emits('delete')"
+			/>
+		</div>
+	</li>
+</template>
+
+<script setup lang="ts">
+/**
+ * Feature 133: one comment of the panel (UI-133-01, UI-133-05). Only the
+ * author edits (FR-133-13), the author and admins delete (FR-133-10); the
+ * album view offers "Reply" on comments about a photo (FR-133-14).
+ */
+import { computed, ref, watch } from "vue";
+import Thumb from "@/v8/components/thumbs/Thumb.vue";
+import { canSend } from "@/v8/utils/comments";
+
+const props = defineProps<{
+	comment: App.Http.Resources.Comment.CommentResource;
+	albumId: string;
+	/** Album view: the comment's photo shows and opens it. */
+	showPhoto: boolean;
+	/** Album view, with the right to write. */
+	canReply: boolean;
+	editing: boolean;
+	/** Admin selection mode (D15). */
+	selectable?: boolean;
+	selected?: boolean;
+}>();
+
+const emits = defineEmits<{
+	reply: [photoId: string];
+	openPhoto: [photoId: string];
+	startEdit: [];
+	cancelEdit: [];
+	save: [content: string];
+	delete: [];
+	/** `shift`: Shift was held, select the range (FR-133-12). */
+	select: [shift: boolean];
+}>();
+
+const canReplyHere = computed(() => props.canReply && props.comment.photo_id !== null);
+const date = computed(() =>
+	new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(props.comment.created_at)),
+);
+
+const editDraft = ref("");
+const canSave = computed(() => canSend(editDraft.value, null));
+watch(
+	() => props.editing,
+	(editing) => editing && (editDraft.value = props.comment.content),
+	{ immediate: true },
+);
+
+function reply(): void {
+	if (props.comment.photo_id !== null) {
+		emits("reply", props.comment.photo_id);
+	}
+}
+
+function openPhoto(): void {
+	if (props.comment.photo_id !== null) {
+		emits("openPhoto", props.comment.photo_id);
+	}
+}
+</script>

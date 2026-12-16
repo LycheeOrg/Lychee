@@ -95,6 +95,10 @@ Route::get('/Albums/{album_id}/Photos/urls', [Gallery\AlbumListing\PhotoChildren
 Route::get('/Albums/{album_id}/Photos/placeholders', [Gallery\AlbumListing\PhotoChildrenController::class, 'placeholders']);
 // EXIF counts of the album's direct photos for the statistics drawer (Feature 122, ADR-122-01).
 Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoChildrenController::class, 'statistics'])->middleware(['support:se']);
+// Comments of a regular album, or of one of its photos (Feature 133, FR-133-07). Pro.
+Route::get('/Albums/{album_id}/comments', [Gallery\AlbumCommentController::class, 'index'])->middleware(['support:pro']);
+// Every stored comment, for the admins' Moderation page (Feature 133, FR-133-12, D20). Pro.
+Route::get('/Comments', [Admin\CommentModerationController::class, 'index'])->middleware(['support:pro']);
 // Lightroom develop edit of a photo of the album, for the v8 drawer (Feature 132, FR-132-10).
 // Four segments ending in `lightroom`: no collision with the `/Photos/<literal>` routes above.
 Route::get('/Albums/{album_id}/{photo_id}/lightroom', [Gallery\LightroomController::class, 'show'])->middleware(['support:se']);

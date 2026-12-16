@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Nastavit režim časové osy alba',
             'photo_timeline' => 'Nastavit režim časové osy fotografií',
             'date_scrubber' => 'Časová osa',
+            'comments' => 'Komentáře',
+            'comments_help' => 'Lidé, kteří vidí toto album, mohou komentovat album i jeho fotografie.',
             'date_scrubber_default' => 'Výchozí',
             'date_scrubber_enabled' => 'Zapnuto',
             'date_scrubber_disabled' => 'Vypnuto',

@@ -256,6 +256,8 @@ return [
 			'album_timeline' => 'Atur mode garis waktu album',
 			'photo_timeline' => 'Atur mode garis waktu foto',
 			'date_scrubber' => 'Penggeser tanggal',
+			'comments' => 'Komentar',
+			'comments_help' => 'Orang yang dapat melihat album ini dapat mengomentari album ini beserta foto-fotonya.',
 			'date_scrubber_default' => 'Bawaan',
 			'date_scrubber_enabled' => 'Diaktifkan',
 			'date_scrubber_disabled' => 'Dinonaktifkan',

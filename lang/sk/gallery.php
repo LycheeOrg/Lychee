@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Nastaviť režim časovej osi albumov',
             'photo_timeline' => 'Nastaviť režim časovej osi fotografií',
             'date_scrubber' => 'Dátumový posuvník',
+            'comments' => 'Komentáre',
+            'comments_help' => 'Ľudia, ktorí vidia tento album, môžu komentovať album aj jeho fotografie.',
             'date_scrubber_default' => 'Predvolené',
             'date_scrubber_enabled' => 'Zapnuté',
             'date_scrubber_disabled' => 'Vypnuté',

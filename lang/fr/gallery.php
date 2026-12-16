@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Mode chronologique de l’album',
             'photo_timeline' => 'Mode chronologique des photos',
             'date_scrubber' => 'Barre de navigation par date',
+            'comments' => 'Commentaires',
+            'comments_help' => 'Les personnes qui peuvent voir cet album peuvent commenter l’album et ses photos.',
             'date_scrubber_default' => 'Par défaut',
             'date_scrubber_enabled' => 'Activée',
             'date_scrubber_disabled' => 'Désactivée',

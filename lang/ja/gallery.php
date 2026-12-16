@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'アルバムのタイムラインモードを設定',
             'photo_timeline' => '写真のタイムラインモードを設定',
             'date_scrubber' => '日付スクラバー',
+            'comments' => 'コメント',
+            'comments_help' => 'このアルバムを見られる人は、アルバムとその写真にコメントできます。',
             'date_scrubber_default' => 'デフォルト',
             'date_scrubber_enabled' => '有効',
             'date_scrubber_disabled' => '無効',

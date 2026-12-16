@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Albüm zaman çizelgesi modunu ayarla',
             'photo_timeline' => 'Fotoğraf zaman çizelgesi modunu ayarla',
             'date_scrubber' => 'Tarih kaydırıcısı',
+            'comments' => 'Yorumlar',
+            'comments_help' => 'Bu albümü görebilenler albüme ve fotoğraflarına yorum yapabilir.',
             'date_scrubber_default' => 'Varsayılan',
             'date_scrubber_enabled' => 'Etkin',
             'date_scrubber_disabled' => 'Devre dışı',

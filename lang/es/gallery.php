@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Establecer el modo de línea de tiempo del álbum',
             'photo_timeline' => 'Establecer el modo de línea de tiempo de fotos',
             'date_scrubber' => 'Barra de navegación por fecha',
+            'comments' => 'Comentarios',
+            'comments_help' => 'Quienes pueden ver este álbum pueden comentar en él y en sus fotos.',
             'date_scrubber_default' => 'Predeterminado',
             'date_scrubber_enabled' => 'Activada',
             'date_scrubber_disabled' => 'Desactivada',

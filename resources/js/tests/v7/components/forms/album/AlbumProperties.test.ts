@@ -41,6 +41,7 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	album_timeline: null,
 	photo_timeline: null,
 	is_date_scrubber_enabled: null,
+	is_comments_enabled: false,
 	published_at: null,
 	tags: [],
 	persons: [],

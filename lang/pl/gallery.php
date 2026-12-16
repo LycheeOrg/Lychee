@@ -255,6 +255,8 @@ return [
             'album_timeline' => 'Ustawianie trybu osi czasu albumu',
             'photo_timeline' => 'Ustawianie trybu osi czasu zdjęć',
             'date_scrubber' => 'Pasek nawigacji po datach',
+            'comments' => 'Komentarze',
+            'comments_help' => 'Osoby, które widzą ten album, mogą komentować album i jego zdjęcia.',
             'date_scrubber_default' => 'Domyślnie',
             'date_scrubber_enabled' => 'Włączony',
             'date_scrubber_disabled' => 'Wyłączony',
