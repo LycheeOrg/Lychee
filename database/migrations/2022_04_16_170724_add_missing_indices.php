@@ -52,14 +52,14 @@ return new class() extends Migration {
 
 	public function down(): void
 	{
-		$descriptionSQL = match ($this->driverName) {
+		$description_s_q_l = match ($this->driverName) {
 			'mysql' => 'description(128)',
 			default => 'description',
 		};
 
-		Schema::table('photos', function (Blueprint $table) use ($descriptionSQL): void {
+		Schema::table('photos', function (Blueprint $table) use ($description_s_q_l): void {
 			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_title_index');
-			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_' . $descriptionSQL . '_index');
+			$this->optimize->dropIndexIfExists($table, 'photos_album_id_is_starred_' . $description_s_q_l . '_index');
 		});
 	}
 };

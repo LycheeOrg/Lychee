@@ -53,7 +53,7 @@ return new class() extends Migration {
 					DB::table('photo_album')->where('photo_id', '=', $photo_id)->whereNotIn('album_id', $album_ids)->update(['photo_id' => $photo_to_keep]);
 					// update the link
 					DB::commit();
-				} catch (QueryException $e) {
+				} catch (QueryException) {
 					// If this crashes this means that the link already exists between the photo and the album.
 					// We ignore it.
 					// So we rollback this part
@@ -65,7 +65,7 @@ return new class() extends Migration {
 				try {
 					DB::table('purchasables')->where('photo_id', '=', $photo_id)->whereNotIn('album_id', $album_ids)->update(['photo_id' => $photo_to_keep]);
 					DB::commit();
-				} catch (QueryException $e) {
+				} catch (QueryException) {
 					// Same shit as above. :)
 					DB::rollBack();
 				}

@@ -43,15 +43,15 @@ return new class() extends Migration {
 		/** @var User $user */
 		/** @phpstan-ignore varTag.type (false positive: https://github.com/phpstan/phpstan/issues/11805) */
 		foreach (DB::table('users')->orderByDesc('id')->get() as $user) {
-			$oldID = $user->id;
-			$newID = $oldID + 1;
-			DB::table('users')->where('id', '=', $oldID)->update(['id' => $newID]);
+			$old_i_d = $user->id;
+			$new_i_d = $old_i_d + 1;
+			DB::table('users')->where('id', '=', $old_i_d)->update(['id' => $new_i_d]);
 			// update other columns referencing user ID
-			DB::table('base_albums')->where('owner_id', '=', $oldID)->update(['owner_id' => $newID]);
-			DB::table('photos')->where('owner_id', '=', $oldID)->update(['owner_id' => $newID]);
-			DB::table('user_base_album')->where('user_id', '=', $oldID)->update(['user_id' => $newID]);
-			DB::table('webauthn_credentials')->where('authenticatable_id', '=', $oldID)->update(['authenticatable_id' => $newID]);
-			DB::table('users')->delete($oldID);
+			DB::table('base_albums')->where('owner_id', '=', $old_i_d)->update(['owner_id' => $new_i_d]);
+			DB::table('photos')->where('owner_id', '=', $old_i_d)->update(['owner_id' => $new_i_d]);
+			DB::table('user_base_album')->where('user_id', '=', $old_i_d)->update(['user_id' => $new_i_d]);
+			DB::table('webauthn_credentials')->where('authenticatable_id', '=', $old_i_d)->update(['authenticatable_id' => $new_i_d]);
+			DB::table('users')->delete($old_i_d);
 		}
 
 		if (DB::getDriverName() === 'pgsql' && DB::table('users')->count() > 0) {
@@ -59,8 +59,8 @@ return new class() extends Migration {
 			// the sequence is called `users_id_seq1`
 			/** @var User $lastUser */
 			/** @phpstan-ignore varTag.type (false positive: https://github.com/phpstan/phpstan/issues/11805) */
-			$lastUser = DB::table('users')->orderByDesc('id')->first();
-			DB::statement('ALTER SEQUENCE users_id_seq1 RESTART WITH ' . strval($lastUser->id + 1));
+			$last_user = DB::table('users')->orderByDesc('id')->first();
+			DB::statement('ALTER SEQUENCE users_id_seq1 RESTART WITH ' . strval($last_user->id + 1));
 		}
 		if (!App::runningUnitTests()) {
 			DB::commit();
@@ -88,17 +88,17 @@ return new class() extends Migration {
 
 		/** @var User $user */
 		foreach (User::query()->orderBy('id')->get() as $user) {
-			$oldID = $user->id;
-			$newID = $oldID - 1;
-			$user->id = $newID;
+			$old_i_d = $user->id;
+			$new_i_d = $old_i_d - 1;
+			$user->id = $new_i_d;
 			$user->incrementing = false;
 			$user->save();
 			// update other columns referencing user ID
-			DB::table('base_albums')->where('owner_id', '=', $oldID)->update(['owner_id' => $newID]);
-			DB::table('photos')->where('owner_id', '=', $oldID)->update(['owner_id' => $newID]);
-			DB::table('user_base_album')->where('user_id', '=', $oldID)->update(['user_id' => $newID]);
-			DB::table('webauthn_credentials')->where('authenticatable_id', '=', $oldID)->update(['authenticatable_id' => $newID]);
-			DB::table('users')->delete($oldID);
+			DB::table('base_albums')->where('owner_id', '=', $old_i_d)->update(['owner_id' => $new_i_d]);
+			DB::table('photos')->where('owner_id', '=', $old_i_d)->update(['owner_id' => $new_i_d]);
+			DB::table('user_base_album')->where('user_id', '=', $old_i_d)->update(['user_id' => $new_i_d]);
+			DB::table('webauthn_credentials')->where('authenticatable_id', '=', $old_i_d)->update(['authenticatable_id' => $new_i_d]);
+			DB::table('users')->delete($old_i_d);
 		}
 		if (!App::runningUnitTests()) {
 			DB::commit();
@@ -109,8 +109,8 @@ return new class() extends Migration {
 	/**
 	 * Defer a foreign key evalation to the end of a transaction in pgsql.
 	 */
-	private function defer(string $tableName, string $fkName): void
+	private function defer(string $table_name, string $fk_name): void
 	{
-		DB::select('ALTER TABLE ' . $tableName . ' ALTER CONSTRAINT ' . $fkName . ' DEFERRABLE INITIALLY DEFERRED;');
+		DB::select('ALTER TABLE ' . $table_name . ' ALTER CONSTRAINT ' . $fk_name . ' DEFERRABLE INITIALLY DEFERRED;');
 	}
 };
