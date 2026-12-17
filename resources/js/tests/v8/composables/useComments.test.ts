@@ -120,7 +120,7 @@ describe("useComments", () => {
 
 	it("reports a failed send and keeps the list", async () => {
 		vi.mocked(CommentService.list).mockReturnValue(page([1]) as never);
-		vi.mocked(CommentService.store).mockReturnValue(Promise.reject(new Error("no")) as never);
+		vi.mocked(CommentService.store).mockRejectedValue(new Error("no"));
 		const c = useComments(() => scope);
 		await flushPromises();
 
