@@ -261,6 +261,8 @@ return [
             'comments_default' => 'За замовчуванням',
             'comments_enabled' => 'Увімкнено',
             'comments_disabled' => 'Вимкнено',
+            'guest_comments' => 'Коментарі гостей',
+            'guest_comments_help' => 'Дозволяє відвідувачам, які не ввійшли, читати й писати тут коментарі під ім’ям, яке вводять самі.',
             'date_scrubber_default' => 'За замовчуванням',
             'date_scrubber_enabled' => 'Увімкнено',
             'date_scrubber_disabled' => 'Вимкнено',

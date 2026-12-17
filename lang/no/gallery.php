@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Standard',
             'comments_enabled' => 'Aktivert',
             'comments_disabled' => 'Deaktivert',
+            'guest_comments' => 'Gjestekommentarer',
+            'guest_comments_help' => 'Lar besøkende som ikke er logget inn lese og skrive kommentarer her under et navn de selv skriver inn.',
             'date_scrubber_default' => 'Standard',
             'date_scrubber_enabled' => 'Aktivert',
             'date_scrubber_disabled' => 'Deaktivert',

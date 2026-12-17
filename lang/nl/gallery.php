@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Standaard',
             'comments_enabled' => 'Ingeschakeld',
             'comments_disabled' => 'Uitgeschakeld',
+            'guest_comments' => 'Reacties van gasten',
+            'guest_comments_help' => 'Laat bezoekers die niet zijn ingelogd hier reacties lezen en schrijven onder een naam die ze invullen.',
             'date_scrubber_default' => 'Standaard',
             'date_scrubber_enabled' => 'Ingeschakeld',
             'date_scrubber_disabled' => 'Uitgeschakeld',

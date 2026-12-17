@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Standard',
             'comments_enabled' => 'Aktiviert',
             'comments_disabled' => 'Deaktiviert',
+            'guest_comments' => 'Gastkommentare',
+            'guest_comments_help' => 'Erlaubt nicht angemeldeten Besuchern, hier Kommentare unter einem selbst eingegebenen Namen zu lesen und zu schreiben.',
             'date_scrubber_default' => 'Standard',
             'date_scrubber_enabled' => 'Aktiviert',
             'date_scrubber_disabled' => 'Deaktiviert',

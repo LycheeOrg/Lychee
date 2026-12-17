@@ -261,6 +261,8 @@ return [
 			'comments_default' => 'Bawaan',
 			'comments_enabled' => 'Diaktifkan',
 			'comments_disabled' => 'Dinonaktifkan',
+			'guest_comments' => 'Komentar tamu',
+			'guest_comments_help' => 'Memungkinkan pengunjung yang belum masuk membaca dan menulis komentar di sini dengan nama yang mereka ketik.',
 			'date_scrubber_default' => 'Bawaan',
 			'date_scrubber_enabled' => 'Diaktifkan',
 			'date_scrubber_disabled' => 'Dinonaktifkan',

@@ -260,6 +260,8 @@ return [
             'comments_default' => 'پیش‌فرض',
             'comments_enabled' => 'فعال',
             'comments_disabled' => 'غیرفعال',
+            'guest_comments' => 'نظرات مهمانان',
+            'guest_comments_help' => 'به بازدیدکنندگانی که وارد نشده‌اند اجازه می‌دهد اینجا با نامی که وارد می‌کنند نظرات را بخوانند و بنویسند.',
             'date_scrubber_default' => 'پیش‌فرض',
             'date_scrubber_enabled' => 'فعال',
             'date_scrubber_disabled' => 'غیرفعال',

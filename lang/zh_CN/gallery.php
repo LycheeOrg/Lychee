@@ -260,6 +260,8 @@ return [
             'comments_default' => '默认',
             'comments_enabled' => '启用',
             'comments_disabled' => '禁用',
+            'guest_comments' => '访客评论',
+            'guest_comments_help' => '允许未登录的访问者在此以自己输入的名字查看和发表评论。',
             'date_scrubber_default' => '默认',
             'date_scrubber_enabled' => '启用',
             'date_scrubber_disabled' => '禁用',

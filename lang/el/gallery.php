@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Προεπιλογή',
             'comments_enabled' => 'Ενεργοποιημένα',
             'comments_disabled' => 'Απενεργοποιημένα',
+            'guest_comments' => 'Σχόλια επισκεπτών',
+            'guest_comments_help' => 'Επιτρέπει σε επισκέπτες που δεν έχουν συνδεθεί να διαβάζουν και να γράφουν σχόλια εδώ, με ένα όνομα που πληκτρολογούν.',
             'date_scrubber_default' => 'Προεπιλογή',
             'date_scrubber_enabled' => 'Ενεργοποιημένη',
             'date_scrubber_disabled' => 'Απενεργοποιημένη',

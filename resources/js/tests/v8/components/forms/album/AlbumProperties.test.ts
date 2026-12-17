@@ -42,6 +42,7 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	photo_timeline: null,
 	is_date_scrubber_enabled: null,
 	is_comments_enabled: null,
+	is_guest_comments_enabled: null,
 	published_at: null,
 	tags: [],
 	persons: [],
@@ -52,9 +53,9 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 
 type OverrideOption = { value: string };
 
-/** The comment choice's `USelectMenu` stub, with its props typed. */
-function commentsSelect(wrapper: VueWrapper) {
-	const select = wrapper.findComponent('[data-part="comments-select"]') as VueWrapper;
+/** A Default / Enabled / Disabled choice's `USelectMenu` stub (comments by default), with its props typed. */
+function commentsSelect(wrapper: VueWrapper, part = "comments-select") {
+	const select = wrapper.findComponent(`[data-part="${part}"]`) as VueWrapper;
 	const props = () => select.props() as unknown as { modelValue: OverrideOption; items: OverrideOption[] };
 	return { select, props };
 }
@@ -160,5 +161,63 @@ describe("v8 AlbumProperties", () => {
 		await flushPromises();
 
 		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).not.toHaveProperty("is_comments_enabled");
+	});
+
+	/** Feature 133, FR-133-03, UI-133-06, Q-133-13 A. */
+	it("shows the guest choice only while guest comments are on for the instance, on Default for an album on Default", async () => {
+		useLycheeStateStore().is_comments_enabled = true;
+		expect(mountWithAlbum(false).find('[data-part="guest-comments-select"]').exists()).toBe(false);
+
+		useLycheeStateStore().is_guest_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+		const { select, props } = commentsSelect(wrapper, "guest-comments-select");
+		expect(select.exists()).toBe(true);
+		expect(props().modelValue).toMatchObject({ value: "default" });
+	});
+
+	it.each([
+		["enabled", true],
+		["disabled", false],
+		["default", null],
+	])("saves the guest choice %s as %s (S-133-39)", async (choice, sent) => {
+		useLycheeStateStore().is_comments_enabled = true;
+		useLycheeStateStore().is_guest_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+
+		const { select, props } = commentsSelect(wrapper, "guest-comments-select");
+		// Moving off Default first, so that choosing Default is a change too.
+		const items = props().items;
+		select.vm.$emit(
+			"update:modelValue",
+			items.find((o) => o.value === (choice === "default" ? "enabled" : choice)),
+		);
+		await flushPromises();
+		if (choice === "default") {
+			select.vm.$emit(
+				"update:modelValue",
+				items.find((o) => o.value === "default"),
+			);
+			await flushPromises();
+		}
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+
+		const calls = vi.mocked(AlbumService.updateAlbum).mock.calls;
+		expect(calls[calls.length - 1][0]).toMatchObject({ is_guest_comments_enabled: sent });
+	});
+
+	it("leaves guest comments as they are while the guest choice is hidden", async () => {
+		useLycheeStateStore().is_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+
+		(wrapper.findComponent("#title") as VueWrapper).vm.$emit("update:modelValue", "Holidays 2026");
+		await flushPromises();
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+
+		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).not.toHaveProperty("is_guest_comments_enabled");
 	});
 });

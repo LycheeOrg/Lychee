@@ -260,6 +260,8 @@ return [
             'comments_default' => '預設',
             'comments_enabled' => '已啟用',
             'comments_disabled' => '已停用',
+            'guest_comments' => '訪客留言',
+            'guest_comments_help' => '允許未登入的訪客在此以自行輸入的名字閱讀及發表留言。',
             'date_scrubber_default' => '預設',
             'date_scrubber_enabled' => '已啟用',
             'date_scrubber_disabled' => '已停用',

@@ -261,6 +261,8 @@ return [
             'comments_default' => 'Default',
             'comments_enabled' => 'Enabled',
             'comments_disabled' => 'Disabled',
+            'guest_comments' => 'Guest comments',
+            'guest_comments_help' => 'Lets visitors who are not logged in read and write comments here, under a name they type.',
             'date_scrubber_default' => 'Default',
             'date_scrubber_enabled' => 'Enabled',
             'date_scrubber_disabled' => 'Disabled',

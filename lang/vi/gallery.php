@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Mặc định',
             'comments_enabled' => 'Đã bật',
             'comments_disabled' => 'Đã tắt',
+            'guest_comments' => 'Bình luận của khách',
+            'guest_comments_help' => 'Cho phép khách truy cập chưa đăng nhập đọc và viết bình luận tại đây dưới một tên do họ tự nhập.',
             'date_scrubber_default' => 'Mặc định',
             'date_scrubber_enabled' => 'Đã bật',
             'date_scrubber_disabled' => 'Đã tắt',

@@ -184,6 +184,7 @@ class ConfigIntegrity
 		'comments_enabled',
 		'comments_default',
 		'comments_guest_enabled',
+		'comments_guest_default',
 	];
 
 	/**

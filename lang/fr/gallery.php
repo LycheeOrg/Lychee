@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Par défaut',
             'comments_enabled' => 'Activés',
             'comments_disabled' => 'Désactivés',
+            'guest_comments' => 'Commentaires des invités',
+            'guest_comments_help' => 'Permet aux visiteurs non connectés de lire et d’écrire des commentaires ici, sous un nom qu’ils saisissent.',
             'date_scrubber_default' => 'Par défaut',
             'date_scrubber_enabled' => 'Activée',
             'date_scrubber_disabled' => 'Désactivée',

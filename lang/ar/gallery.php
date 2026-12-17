@@ -260,6 +260,8 @@ return [
             'comments_default' => 'افتراضي',
             'comments_enabled' => 'مُفعّلة',
             'comments_disabled' => 'معطّلة',
+            'guest_comments' => 'تعليقات الضيوف',
+            'guest_comments_help' => 'يسمح للزوار غير المسجّلين بقراءة التعليقات وكتابتها هنا باسم يُدخلونه.',
             'date_scrubber_default' => 'افتراضي',
             'date_scrubber_enabled' => 'مُفعّل',
             'date_scrubber_disabled' => 'معطّل',

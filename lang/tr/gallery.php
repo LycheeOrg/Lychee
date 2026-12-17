@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Varsayılan',
             'comments_enabled' => 'Etkin',
             'comments_disabled' => 'Devre dışı',
+            'guest_comments' => 'Misafir yorumları',
+            'guest_comments_help' => 'Oturum açmamış ziyaretçilerin burada girdikleri bir adla yorum okumasına ve yazmasına izin verir.',
             'date_scrubber_default' => 'Varsayılan',
             'date_scrubber_enabled' => 'Etkin',
             'date_scrubber_disabled' => 'Devre dışı',

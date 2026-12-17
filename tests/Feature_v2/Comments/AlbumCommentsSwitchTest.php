@@ -37,11 +37,13 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 		parent::setUp();
 		$this->requirePro();
 		Configs::set('comments_enabled', true);
+		Configs::set('comments_guest_enabled', true);
 	}
 
 	public function tearDown(): void
 	{
 		Configs::set('comments_enabled', false);
+		Configs::set('comments_guest_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -147,9 +149,58 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 		self::assertNull($this->stored());
 	}
 
-	private function stored(): ?bool
+	/**
+	 * Q-133-13 A, S-133-39: the guest choice, Default (`null`) / On / Off, as the comments choice.
+	 */
+	public function testOwnerChoosesGuestComments(): void
 	{
-		$value = DB::table('base_albums')->where('id', '=', $this->album1->id)->value('is_comments_enabled');
+		self::assertNull($this->stored('is_guest_comments_enabled'));
+
+		foreach ([true, false, null] as $choice) {
+			$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_guest_comments_enabled' => $choice]));
+			$this->assertOk($response);
+			self::assertSame($choice, $response->json('is_guest_comments_enabled'));
+			self::assertSame($choice, $this->stored('is_guest_comments_enabled'));
+		}
+	}
+
+	public function testAbsentGuestFieldKeepsTheStoredValue(): void
+	{
+		DB::table('base_albums')->where('id', '=', $this->album1->id)->update(['is_guest_comments_enabled' => true]);
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => false]));
+		$this->assertOk($response);
+		self::assertTrue($this->stored('is_guest_comments_enabled'));
+	}
+
+	/**
+	 * S-133-39: letting guests in needs Pro, `comments_enabled` and `comments_guest_enabled`; Default and Off do not.
+	 */
+	public function testGuestCommentsOnNeedProAndBothSwitches(): void
+	{
+		foreach (['comments_guest_enabled', 'comments_enabled', 'pro'] as $missing) {
+			if ($missing === 'pro') {
+				$this->resetPro();
+			} else {
+				Configs::set($missing, false);
+			}
+
+			$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_guest_comments_enabled' => true]));
+			$this->assertUnprocessable($response);
+			$response->assertJsonValidationErrors(['is_guest_comments_enabled']);
+			self::assertNull($this->stored('is_guest_comments_enabled'), $missing);
+
+			$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_guest_comments_enabled' => false]));
+			$this->assertOk($response);
+			$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_guest_comments_enabled' => null]));
+			$this->assertOk($response);
+			self::assertNull($this->stored('is_guest_comments_enabled'), $missing);
+		}
+	}
+
+	private function stored(string $column = 'is_comments_enabled'): ?bool
+	{
+		$value = DB::table('base_albums')->where('id', '=', $this->album1->id)->value($column);
 
 		return $value === null ? null : DbBool::parse($value);
 	}

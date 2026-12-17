@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Alapértelmezett',
             'comments_enabled' => 'Engedélyezve',
             'comments_disabled' => 'Letiltva',
+            'guest_comments' => 'Vendéghozzászólások',
+            'guest_comments_help' => 'Lehetővé teszi, hogy a be nem jelentkezett látogatók itt hozzászólásokat olvassanak és írjanak egy általuk beírt néven.',
             'date_scrubber_default' => 'Alapértelmezett',
             'date_scrubber_enabled' => 'Engedélyezve',
             'date_scrubber_disabled' => 'Letiltva',

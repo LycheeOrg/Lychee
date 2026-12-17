@@ -16,7 +16,7 @@ Affected modules: `AlbumPolicy`, `AlbumRightsResource`, the comment requests and
 Two switches decide **which albums** take comments; access and login decide **who**:
 
 1. An album takes comments when it is a regular album, the instance has Pro, `comments_enabled` is on, and the album's `is_comments_enabled` is On, or Default (`NULL`) while `comments_default` is on (Q-133-05 A, amended by Q-133-12 B on 2026-12-17).
-2. **Read** (`AlbumPolicy::CAN_READ_COMMENTS`): a logged-in user who may access the album; a guest who may access it only while `comments_guest_enabled` is on (Q-133-02 A).
+2. **Read** (`AlbumPolicy::CAN_READ_COMMENTS`): a logged-in user who may access the album; a guest who may access it only while `comments_guest_enabled` is on and the album lets guests in: its `is_guest_comments_enabled` is On, or Default (`NULL`) while `comments_guest_default` is on (Q-133-02 A, amended by Q-133-13 A on 2026-12-17).
 3. **Write** (`AlbumPolicy::CAN_COMMENT`): the same people. No share permission is involved (Q-133-03 A). Guests give a name and are throttled per IP (Q-133-09 A).
 4. **Edit**: the logged-in author only. **Delete**: the logged-in author, or an admin; album owners have no extra right; guests cannot edit or delete (Q-133-06).
 5. Admins pass every read and write check where the album takes comments (`BasePolicy::before`), but never edit other people's comments.
@@ -30,7 +30,7 @@ Two switches decide **which albums** take comments; access and login decide **wh
 
 ### Negative
 - An album owner cannot let one viewer comment and not another: the only control is the album switch.
-- Guests of a public album do not see an existing discussion while guest comments are off.
+- Guests of a public album do not see an existing discussion while guest comments are off for the instance or for the album.
 - Album owners need an admin to remove someone else's comment from their album.
 
 ## Alternatives Considered
@@ -43,7 +43,7 @@ Two switches decide **which albums** take comments; access and login decide **wh
 ## Security / Privacy Impact
 
 - `CommentResource::author_name` is the display name, falling back to the username for logged-in readers only (NFR-133-06); no comment data reaches a reader who fails `CAN_READ_COMMENTS`.
-- Guests are an attack surface only when an admin turns them on; their posts are throttled, their names and content are stored as text and never rendered as HTML; no IP address is stored.
+- Guests are an attack surface only when an admin turns them on (`comments_guest_enabled`, which also stops every album set to On for guests); their posts are throttled, their names and content are stored as text and never rendered as HTML; no IP address is stored.
 
 ## Operational Impact
 

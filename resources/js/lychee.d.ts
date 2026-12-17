@@ -576,6 +576,7 @@ declare namespace App {
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 					is_date_scrubber_enabled: boolean | null;
 					is_comments_enabled: boolean | null;
+					is_guest_comments_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];
 					persons: App.Http.Resources.Models.Utils.PersonNameResource[];
@@ -879,6 +880,7 @@ declare namespace App {
 					expert_album_settings: boolean;
 					is_culling_enabled: boolean;
 					is_comments_enabled: boolean;
+					is_guest_comments_enabled: boolean;
 					is_album_enhanced_display_enabled: boolean;
 					album_header_size: App.Enum.AlbumHeaderSize;
 					is_album_header_landing_title_enabled: boolean;

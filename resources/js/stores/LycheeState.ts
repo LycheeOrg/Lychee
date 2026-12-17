@@ -140,6 +140,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		is_culling_enabled: false,
 		// Feature 133, FR-133-03: Pro with comments on; v8 shows the album's comment switch.
 		is_comments_enabled: false,
+		// Feature 133, Q-133-13 A: guest comments on too; v8 shows the album's guest choice.
+		is_guest_comments_enabled: false,
 		is_se_info_hidden: false,
 		is_se_expired: false,
 		// Feature 132 (Q-132-18 A): who sees Lightroom edits, applied per photo in smart albums.
@@ -265,6 +267,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.is_culling_enabled = data.is_culling_enabled;
 					this.is_comments_enabled = data.is_comments_enabled;
+					this.is_guest_comments_enabled = data.is_guest_comments_enabled;
 
 					this.is_album_enhanced_display_enabled = data.is_album_enhanced_display_enabled;
 					this.album_header_size = data.album_header_size;

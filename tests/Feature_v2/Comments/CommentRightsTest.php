@@ -32,8 +32,8 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * Feature 133, FR-133-01, FR-133-04, FR-133-11, ADR-133-01, T-133-03: who
- * reads and writes comments in an album.
+ * Feature 133, FR-133-01, FR-133-04, FR-133-11, ADR-133-01, T-133-03,
+ * T-133-42: who reads and writes comments in an album.
  */
 class CommentRightsTest extends BaseApiWithDataTest
 {
@@ -54,6 +54,7 @@ class CommentRightsTest extends BaseApiWithDataTest
 		Configs::set('comments_enabled', false);
 		Configs::set('comments_default', false);
 		Configs::set('comments_guest_enabled', false);
+		Configs::set('comments_guest_default', false);
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -96,15 +97,67 @@ class CommentRightsTest extends BaseApiWithDataTest
 		$this->assertRights(null, $this->album4, false);
 	}
 
-	public function testGuestReadsAndWritesWhenGuestCommentsAreOn(): void
+	/**
+	 * Q-133-13 A, S-133-38: an album left on Default for guests follows `comments_guest_default`.
+	 */
+	public function testGuestOnDefaultFollowsTheGuestDefault(): void
 	{
 		Configs::set('comments_guest_enabled', true);
+		$this->assertRights(null, $this->album4, false);
+
+		Configs::set('comments_guest_default', true);
 		$this->assertRights(null, $this->album4, true);
+	}
+
+	/**
+	 * Q-133-13 A, S-133-38: the album's guest On and Off win over the guest default.
+	 */
+	public function testGuestOnAndOffOverrideTheGuestDefault(): void
+	{
+		Configs::set('comments_guest_enabled', true);
+		$this->letGuests($this->album4, true);
+		$this->assertRights(null, $this->album4, true);
+
+		Configs::set('comments_guest_default', true);
+		$this->letGuests($this->album4, false);
+		$this->assertRights(null, $this->album4, false);
+	}
+
+	/**
+	 * Q-133-13 A, S-133-38: `comments_guest_enabled` off keeps guests out, whatever the album says.
+	 */
+	public function testGuestSwitchOffKeepsGuestsOutOfAlbumsSetToOn(): void
+	{
+		Configs::set('comments_guest_default', true);
+		$this->letGuests($this->album4, true);
+		$this->assertRights(null, $this->album4, false);
+	}
+
+	/**
+	 * Q-133-13 A, S-133-38: the guest choice concerns guests only.
+	 */
+	public function testLoggedInUsersIgnoreTheGuestChoice(): void
+	{
+		Configs::set('comments_guest_enabled', true);
+		$this->letGuests($this->album4, false);
+		$this->assertRights($this->userMayUpload1, $this->album4, true);
+	}
+
+	/**
+	 * Q-133-13 A: the album comments Off stops guests even when it lets them in.
+	 */
+	public function testAlbumSwitchOffStopsGuestsTheAlbumLetsIn(): void
+	{
+		Configs::set('comments_guest_enabled', true);
+		$this->letGuests($this->album4, true);
+		$this->turnOn($this->album4, false);
+		$this->assertRights(null, $this->album4, false);
 	}
 
 	public function testGuestWithoutAccessHasNothingEvenWhenGuestCommentsAreOn(): void
 	{
 		Configs::set('comments_guest_enabled', true);
+		Configs::set('comments_guest_default', true);
 		$this->assertRights(null, $this->album1, false);
 	}
 
@@ -230,6 +283,31 @@ class CommentRightsTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->getJson('Gallery::Init');
 		$this->assertOk($response);
 		self::assertFalse($response->json('is_comments_enabled'));
+	}
+
+	/**
+	 * Q-133-13 A: v8 shows the album's guest choice only while guests may comment on the instance.
+	 */
+	public function testInitConfigTellsWhetherGuestCommentsAreOn(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Gallery::Init');
+		$this->assertOk($response);
+		self::assertFalse($response->json('is_guest_comments_enabled'));
+
+		Configs::set('comments_guest_enabled', true);
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Gallery::Init');
+		$this->assertOk($response);
+		self::assertTrue($response->json('is_guest_comments_enabled'));
+
+		Configs::set('comments_enabled', false);
+		$response = $this->actingAs($this->userMayUpload1)->getJson('Gallery::Init');
+		$this->assertOk($response);
+		self::assertFalse($response->json('is_guest_comments_enabled'));
+	}
+
+	private function letGuests(Album $album, ?bool $on): void
+	{
+		DB::table('base_albums')->where('id', '=', $album->id)->update(['is_guest_comments_enabled' => $on]);
 	}
 
 	private function turnOn(Album $album, ?bool $on = true): void

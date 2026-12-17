@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Predefinito',
             'comments_enabled' => 'Attivati',
             'comments_disabled' => 'Disattivati',
+            'guest_comments' => 'Commenti degli ospiti',
+            'guest_comments_help' => 'Consente ai visitatori non connessi di leggere e scrivere commenti qui, con un nome da loro inserito.',
             'date_scrubber_default' => 'Predefinito',
             'date_scrubber_enabled' => 'Attivato',
             'date_scrubber_disabled' => 'Disattivato',

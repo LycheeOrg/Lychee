@@ -18,6 +18,7 @@ Open questions for [Feature 133](spec.md). Log every high- and medium-impact que
 | ~~Q-133-10~~ | 133 | Medium | What the album view's panel lists: every comment, photo ones marked with a thumbnail that opens the photo (A); only comments without a photo (B); A with an "all / album only" filter (C) | Resolved (A + a toggle that hides comments without a photo + a reply to a photo comment refers to the same photo; follow-up Q-133-11; owner 2026-12-15, spec FR-133-07, FR-133-14, D6, D17) | 2026-12-15 | 2026-12-15 |
 | ~~Q-133-11~~ | 133 | Medium | What a reply is: a flat comment that takes the photo of the comment answered, nothing else stored (A); a flat comment that also stores and shows a link to the comment answered (B); one level of threads under the comment answered (C) | Resolved (A; owner 2026-12-15, spec FR-133-14, N4, UI-133-02) | 2026-12-15 | 2026-12-15 |
 | ~~Q-133-12~~ | 133 | High | Album switch with three values, Default (`NULL`) / On / Off (owner 2026-12-17): `comments_enabled` becomes the default the album overrides both ways, as `is_date_scrubber_enabled` (A); `comments_enabled` stays the instance off switch and a new `comments_default` gives the default (B); A, but only admins set On while the default is Off (C) | Resolved (B; owner 2026-12-17, spec R12, FR-133-02, FR-133-03, FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06, ADR-133-01) | 2026-12-17 | 2026-12-17 |
+| ~~Q-133-13~~ | 133 | High | Guest comments per album (owner 2026-12-17): `comments_guest_enabled` stays the instance off switch for guests, a new `comments_guest_default` gives the value of albums on Default, albums choose Default / On / Off (A); albums may only turn guests off, `comments_guest_enabled` stays switch and default (B); `comments_guest_enabled` becomes the default the album overrides both ways, no instance off switch for guests (C) | Resolved (A; owner 2026-12-17, spec R16, G3, D10, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06, S-133-38, S-133-39, ADR-133-01) | 2026-12-17 | 2026-12-17 |
 
 ## Question Details
 
@@ -308,3 +309,27 @@ Owner selected A on 2026-12-15. Normative outcome: spec FR-133-14, N4, UI-133-02
 - Cons: ❌ an extra rule to explain; ❌ On and Default look the same to non-admins while the default is on.
 
 Owner selected B on 2026-12-17 (first "A", then "B"). This replaces the per-album boolean of Q-133-05 A; the instance off switch stays. Normative outcome: spec R12, FR-133-02 (`comments_default`), FR-133-03 (Default / On / Off), FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06; ADR-133-01 decision 1.
+
+### ~~Q-133-13~~ — Guest comments per album
+
+**Context.** Owner, 2026-12-17: "we want to be able to control the guest comment availability per album too." Today `comments_guest_enabled` (off by default, requires `comments_enabled`) decides for the whole instance: while it is on, guests who can open an album that takes comments read and write there (`AlbumPolicy::mayJoinComments`); while it is off, guests see no comments anywhere. Albums have no say. Q-133-12 B gave comments themselves this shape: an instance off switch (`comments_enabled`), a default (`comments_default`), and an album choice Default / On / Off (`base_albums.is_comments_enabled`, nullable). The comment migrations are not released yet, so `2026_12_15_000002` (album column) and `2026_12_15_000003` (settings) can be edited in place, as for Q-133-12. In every option below: the choice is made by the users who may edit the album, in the v8 edit drawer next to the comments choice (as FR-133-03); it covers guests reading and writing together, as today; guests still need access to the album; an album whose comments are off takes no guest comments whatever it says.
+
+**Option A (recommended): same shape as the comments choice.**
+- Idea: `comments_guest_enabled` stays the instance off switch for guests. A new `comments_guest_default` (`0|1`, off, requires `comments_guest_enabled`) gives the value of albums on Default. A nullable `base_albums.is_guest_comments_enabled`: Default (`NULL`) follows `comments_guest_default`, On and Off win over it. The edit drawer shows a "Guest comments" select (Default / Enabled / Disabled) on Pro while `comments_enabled` and `comments_guest_enabled` are on; Enabled refused (422) otherwise.
+- Spec impact: R16, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06; `AlbumPolicy::mayJoinComments`; `UpdateAlbumRequest` (`_provided` flag), `AlbumController`, `EditableBaseAlbumResource`, v8 types and `AlbumProperties.vue`; migrations 000002 and 000003 edited in place; `SettingsController`, `ConfigIntegrity`, translations in every locale; ADR-133-01 decision on guests.
+- Pros: ✅ the pattern chosen in Q-133-12, same form control; ✅ admins keep one switch that stops every guest post (spam); ✅ albums choose both ways.
+- Cons: ❌ a fourth setting; ❌ guests need two instance settings before albums on Default take their comments.
+
+**Option B: albums may only turn guests off.**
+- Idea: `comments_guest_enabled` stays as today, both switch and default: while it is on, every album takes guest comments unless it opts out. A boolean `base_albums.is_guest_comments_enabled`, `true` by default; the edit drawer shows "Allow guests to comment" while `comments_guest_enabled` is on.
+- Spec impact: as A, without the new setting.
+- Pros: ✅ no new setting; ✅ admins keep the switch; ✅ the simplest form control.
+- Cons: ❌ to have guests on a few albums only, every other album must opt out, and new albums start open to guests while the setting is on; ❌ not the Default / On / Off shape used for comments.
+
+**Option C: the instance setting becomes the default, albums override it both ways.**
+- Idea: as A without the new setting: Default follows `comments_guest_enabled`, and On opens an album to guests even while it is off.
+- Spec impact: as A, without the new setting; `comments_guest_enabled` loses its "instance off switch" meaning in its description.
+- Pros: ✅ two settings only; ✅ fully per album.
+- Cons: ❌ no single switch stops guest posts on albums set to On (admins can still delete comments, D20); ❌ any user who may edit an album can open it to anonymous posts while the admin left guests off.
+
+Owner selected A on 2026-12-17. `comments_guest_enabled` stays the instance off switch for guests, `comments_guest_default` gives the value of albums on Default, and `base_albums.is_guest_comments_enabled` lets album editors choose Default / On / Off for guests. Normative outcome: spec R16, G3, D10, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06, S-133-38, S-133-39; ADR-133-01 decision 2.

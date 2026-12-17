@@ -79,6 +79,7 @@ class RequestAttribute
 	public const ALBUM_TIMELINE_PHOTO = 'photo_timeline';
 	public const ALBUM_DATE_SCRUBBER = 'is_date_scrubber_enabled';
 	public const ALBUM_COMMENTS_ENABLED = 'is_comments_enabled';
+	public const ALBUM_GUEST_COMMENTS_ENABLED = 'is_guest_comments_enabled';
 	// Feature 133: album comments
 	public const COMMENT_ID_ATTRIBUTE = 'comment_id';
 	public const COMMENT_IDS_ATTRIBUTE = 'comment_ids';

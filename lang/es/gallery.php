@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Predeterminado',
             'comments_enabled' => 'Activados',
             'comments_disabled' => 'Desactivados',
+            'guest_comments' => 'Comentarios de invitados',
+            'guest_comments_help' => 'Permite que los visitantes que no han iniciado sesión lean y escriban comentarios aquí con un nombre que ellos mismos introducen.',
             'date_scrubber_default' => 'Predeterminado',
             'date_scrubber_enabled' => 'Activada',
             'date_scrubber_disabled' => 'Desactivada',

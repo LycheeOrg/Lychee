@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Domyślnie',
             'comments_enabled' => 'Włączone',
             'comments_disabled' => 'Wyłączone',
+            'guest_comments' => 'Komentarze gości',
+            'guest_comments_help' => 'Pozwala niezalogowanym odwiedzającym czytać i pisać tu komentarze pod wpisanym przez siebie imieniem.',
             'date_scrubber_default' => 'Domyślnie',
             'date_scrubber_enabled' => 'Włączony',
             'date_scrubber_disabled' => 'Wyłączony',

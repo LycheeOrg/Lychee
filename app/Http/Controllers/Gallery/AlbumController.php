@@ -146,6 +146,9 @@ class AlbumController extends Controller
 		if ($request->is_comments_enabled_provided) {
 			$album->is_comments_enabled = $request->is_comments_enabled;
 		}
+		if ($request->is_guest_comments_enabled_provided) {
+			$album->is_guest_comments_enabled = $request->is_guest_comments_enabled;
+		}
 
 		if ($request->tags_provided) {
 			$tag_models = Tag::from($request->tags);

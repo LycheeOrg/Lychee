@@ -41,6 +41,8 @@ class AlbumCommentListTest extends BaseApiWithDataTest
 		$this->requirePro();
 		Configs::set('comments_enabled', true);
 		Configs::set('comments_guest_enabled', false);
+		// Q-133-13 A: albums on Default let guests in once guest comments are on.
+		Configs::set('comments_guest_default', true);
 		$this->turnOn($this->album1);
 		$this->turnOn($this->album4);
 	}
@@ -49,6 +51,7 @@ class AlbumCommentListTest extends BaseApiWithDataTest
 	{
 		Configs::set('comments_enabled', false);
 		Configs::set('comments_guest_enabled', false);
+		Configs::set('comments_guest_default', false);
 		$this->resetPro();
 		parent::tearDown();
 	}

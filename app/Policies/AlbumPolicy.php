@@ -1086,7 +1086,7 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Admins; logged-in users who may access the album; guests who may
-	 * access it while guest comments are on (Q-133-02, Q-133-03).
+	 * access it while the album lets them in (Q-133-02, Q-133-03, Q-133-13).
 	 */
 	private function mayJoinComments(?User $user, Album $album): bool
 	{
@@ -1094,11 +1094,24 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		if ($user === null && !app(ConfigManager::class)->getValueAsBool('comments_guest_enabled')) {
+		if ($user === null && !$this->letsGuestsIn($album)) {
 			return false;
 		}
 
 		return $this->canAccess($user, $album);
+	}
+
+	/**
+	 * `comments_guest_enabled` is the guests' off switch; an album on Default
+	 * (`null`) follows `comments_guest_default`, On and Off win over it
+	 * (Q-133-13 A).
+	 */
+	private function letsGuestsIn(Album $album): bool
+	{
+		$configs = app(ConfigManager::class);
+
+		return $configs->getValueAsBool('comments_guest_enabled') &&
+			($album->is_guest_comments_enabled ?? $configs->getValueAsBool('comments_guest_default'));
 	}
 
 	/**

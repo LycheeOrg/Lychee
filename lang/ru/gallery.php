@@ -260,6 +260,8 @@ return [
             'comments_default' => 'По умолчанию',
             'comments_enabled' => 'Включены',
             'comments_disabled' => 'Отключены',
+            'guest_comments' => 'Комментарии гостей',
+            'guest_comments_help' => 'Позволяет посетителям, не вошедшим в систему, читать и писать здесь комментарии под указанным ими именем.',
             'date_scrubber_default' => 'По умолчанию',
             'date_scrubber_enabled' => 'Включена',
             'date_scrubber_disabled' => 'Отключена',

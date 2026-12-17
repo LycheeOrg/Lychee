@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Výchozí',
             'comments_enabled' => 'Zapnuto',
             'comments_disabled' => 'Vypnuto',
+            'guest_comments' => 'Komentáře hostů',
+            'guest_comments_help' => 'Umožní nepřihlášeným návštěvníkům číst a psát zde komentáře pod jménem, které zadají.',
             'date_scrubber_default' => 'Výchozí',
             'date_scrubber_enabled' => 'Zapnuto',
             'date_scrubber_disabled' => 'Vypnuto',

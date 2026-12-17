@@ -193,6 +193,17 @@
 					<template #item-label="{ item }">{{ $t(item.label) }}</template>
 				</USelectMenu>
 			</UFormField>
+			<!-- Feature 133, FR-133-03 (UI-133-06, Q-133-13 A): the same, for guests, while guest comments are on for the instance. -->
+			<UFormField
+				v-if="is_model_album && is_comments_enabled && is_guest_comments_enabled"
+				:label="$t('gallery.album.properties.guest_comments')"
+				:description="$t('gallery.album.properties.guest_comments_help')"
+			>
+				<USelectMenu v-model="guestComments" :items="commentsOptions" label-key="label" class="w-72" data-part="guest-comments-select">
+					<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+					<template #item-label="{ item }">{{ $t(item.label) }}</template>
+				</USelectMenu>
+			</UFormField>
 
 			<div v-if="!is_person_album && (!is_model_album || is_expert_mode)" class="flex flex-col gap-2">
 				<UFormField :label="$t(is_model_album ? 'gallery.album.properties.tags' : 'gallery.album.properties.show_tags')">
@@ -275,7 +286,7 @@ const props = defineProps<{
 const LycheeState = useLycheeStateStore();
 const albumStore = useAlbumStore();
 const albumListStore = useAlbumListStore();
-const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy, is_comments_enabled } = storeToRefs(LycheeState);
+const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy, is_comments_enabled, is_guest_comments_enabled } = storeToRefs(LycheeState);
 
 const photosStore = usePhotosStore();
 const tileUrlsStore = useTileUrlsStore();
@@ -382,6 +393,8 @@ const commentsOptions: SelectOption<OverrideChoice>[] = [
 	{ value: "disabled", label: "gallery.album.properties.comments_disabled" },
 ];
 const comments = ref<SelectOption<OverrideChoice> | undefined>(undefined);
+// Feature 133, FR-133-03 (Q-133-13 A): the same choices for guests; Default follows `comments_guest_default`.
+const guestComments = ref<SelectOption<OverrideChoice> | undefined>(undefined);
 function toOverrideChoice(value: boolean | null | undefined): OverrideChoice {
 	if (value === true) {
 		return "enabled";
@@ -553,6 +566,7 @@ function load(editable: App.Http.Resources.Editable.EditableBaseAlbumResource, p
 	photoTimeline.value = optionFor(timelineSelectOptions(timelinePhotoGranularityOptions), editable.photo_timeline);
 	dateScrubber.value = dateScrubberOptions.find((o) => o.value === toOverrideChoice(editable.is_date_scrubber_enabled));
 	comments.value = commentsOptions.find((o) => o.value === toOverrideChoice(editable.is_comments_enabled));
+	guestComments.value = commentsOptions.find((o) => o.value === toOverrideChoice(editable.is_guest_comments_enabled));
 	header_id.value = buildHeaderId(editable.header_id, photos);
 	cover_id.value = buildCoverId(editable.cover_id, photos);
 	tags.value = editable.tags;
@@ -626,6 +640,9 @@ function saveAlbum() {
 		is_date_scrubber_enabled: fromOverrideChoice(dateScrubber.value?.value),
 		// Sent only while the switch is shown: otherwise the server keeps the stored value (FR-133-03).
 		...(is_comments_enabled.value ? { is_comments_enabled: fromOverrideChoice(comments.value?.value) } : {}),
+		...(is_comments_enabled.value && is_guest_comments_enabled.value
+			? { is_guest_comments_enabled: fromOverrideChoice(guestComments.value?.value) }
+			: {}),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		published_at:
 			is_published_at_enabled.value && publishedAtDate.value !== undefined
@@ -725,6 +742,7 @@ watch(
 		albumTimeline,
 		dateScrubber,
 		comments,
+		guestComments,
 		license,
 		copyright,
 		aspectRatio,

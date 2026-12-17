@@ -260,6 +260,8 @@ return [
             'comments_default' => 'デフォルト',
             'comments_enabled' => '有効',
             'comments_disabled' => '無効',
+            'guest_comments' => 'ゲストのコメント',
+            'guest_comments_help' => 'ログインしていない訪問者が、入力した名前でここのコメントを読み書きできるようにします。',
             'date_scrubber_default' => 'デフォルト',
             'date_scrubber_enabled' => '有効',
             'date_scrubber_disabled' => '無効',

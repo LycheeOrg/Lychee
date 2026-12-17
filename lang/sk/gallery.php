@@ -260,6 +260,8 @@ return [
             'comments_default' => 'Predvolené',
             'comments_enabled' => 'Zapnuté',
             'comments_disabled' => 'Vypnuté',
+            'guest_comments' => 'Komentáre hostí',
+            'guest_comments_help' => 'Umožní neprihláseným návštevníkom čítať a písať tu komentáre pod menom, ktoré zadajú.',
             'date_scrubber_default' => 'Predvolené',
             'date_scrubber_enabled' => 'Zapnuté',
             'date_scrubber_disabled' => 'Vypnuté',
