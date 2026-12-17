@@ -8,5 +8,5 @@
 # is not sustainable for us.
 
 # No fix yet on Frankenphp
-CVE-2026-97044
-CVE-2026-97047
+# CVE-2026-97044
+# CVE-2026-97047
