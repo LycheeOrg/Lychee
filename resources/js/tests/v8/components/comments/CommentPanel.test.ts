@@ -218,6 +218,17 @@ describe("CommentPanel", () => {
 		expect(wrapper.find('[data-part="reply-chip"]').exists()).toBe(false);
 	});
 
+	it("puts the focus in the writing box when replying", async () => {
+		listReturns([comment(1, { photo_id: "p1" })]);
+		const wrapper = mountPanel({}, document.body);
+		await flushPromises();
+
+		await wrapper.find('[data-part="reply"]').trigger("click");
+
+		expect(document.activeElement).toBe(wrapper.find('[data-part="composer-input"] textarea').element);
+		wrapper.unmount();
+	});
+
 	it("drops the reply with the chip's close button", async () => {
 		listReturns([comment(1, { photo_id: "p1" })]);
 		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(3) }) as never);

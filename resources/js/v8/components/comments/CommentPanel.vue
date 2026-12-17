@@ -82,6 +82,7 @@
 		</div>
 		<CommentComposer
 			v-if="canComment"
+			ref="composer"
 			v-model:content="draft"
 			v-model:guest-name="guestName"
 			:album-id="albumId"
@@ -103,7 +104,7 @@
  * about the photo of a comment (FR-133-14); the photo view writes about its
  * photo (D6).
  */
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { trans } from "laravel-vue-i18n";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import CommentItem from "@/v8/components/comments/CommentItem.vue";
@@ -166,8 +167,12 @@ function failure(detail: string): void {
 	toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans(detail), life: 3000 });
 }
 
+const composer = useTemplateRef<InstanceType<typeof CommentComposer>>("composer");
+
+// A reply is written at once: the focus goes to the writing box.
 function reply(photoId: string): void {
 	replyPhotoId.value = photoId;
+	composer.value?.focus();
 }
 
 async function sendDraft(): Promise<void> {
