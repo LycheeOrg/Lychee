@@ -32,7 +32,7 @@ class VersionRangeCheckerTest extends AbstractTestCase
 {
 	private VersionRangeChecker $checker;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->checker = new VersionRangeChecker();

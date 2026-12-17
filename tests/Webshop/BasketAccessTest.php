@@ -39,7 +39,7 @@ class BasketAccessTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -50,7 +50,7 @@ class BasketAccessTest extends BaseApiWithDataTest
 		Purchasable::factory()->forAlbum($this->subAlbum4->id)->withPrices()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

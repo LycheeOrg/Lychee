@@ -39,7 +39,7 @@ class PhotoAutoResizeTest extends BaseApiWithDataTest
 	use RequireSE;
 	use UploadsPhotoModel;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Before any request: the request scopes the licence it resolves.
@@ -50,7 +50,7 @@ class PhotoAutoResizeTest extends BaseApiWithDataTest
 		Configs::set('auto_resize_original_max_short_edge', 150);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('auto_resize_original_enabled', false);
 		Configs::set('auto_resize_original_max_long_edge', 3840);

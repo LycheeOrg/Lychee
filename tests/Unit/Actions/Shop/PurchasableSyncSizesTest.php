@@ -44,7 +44,7 @@ class PurchasableSyncSizesTest extends BaseApiWithDataTest
 	private MoneyService $money_service;
 	private Purchasable $purchasable;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -55,7 +55,7 @@ class PurchasableSyncSizesTest extends BaseApiWithDataTest
 		$this->purchasable = Purchasable::factory()->forPhoto($this->photo1->id, $this->album1->id)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

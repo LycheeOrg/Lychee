@@ -28,13 +28,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class RatingSmartAlbumsIntegrationTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

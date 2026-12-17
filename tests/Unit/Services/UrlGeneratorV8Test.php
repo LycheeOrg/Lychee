@@ -38,7 +38,7 @@ class UrlGeneratorV8Test extends AbstractTestCase
 
 	private const SHORT_PATH = 'medium/ab/cd/stem.jpg';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.v8' => true]);

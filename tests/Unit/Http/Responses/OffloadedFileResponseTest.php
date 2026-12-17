@@ -37,7 +37,7 @@ class OffloadedFileResponseTest extends AbstractTestCase
 	private string $dir;
 	private string $file;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->dir = sys_get_temp_dir() . '/lychee-xaccel-' . bin2hex(random_bytes(4));
@@ -46,7 +46,7 @@ class OffloadedFileResponseTest extends AbstractTestCase
 		file_put_contents($this->file, self::CONTENT);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach (glob($this->dir . '/*') as $path) {
 			unlink($path);

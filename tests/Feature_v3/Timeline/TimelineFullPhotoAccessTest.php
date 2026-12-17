@@ -28,7 +28,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class TimelineFullPhotoAccessTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');

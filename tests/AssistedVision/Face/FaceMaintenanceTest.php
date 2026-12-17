@@ -26,7 +26,7 @@ class FaceMaintenanceTest extends BaseApiTest
 	protected User $nonAdmin;
 	protected Photo $photo;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -39,7 +39,7 @@ class FaceMaintenanceTest extends BaseApiTest
 		$this->photo = Photo::factory()->create(['owner_id' => $this->admin->id]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		parent::tearDown();
 	}

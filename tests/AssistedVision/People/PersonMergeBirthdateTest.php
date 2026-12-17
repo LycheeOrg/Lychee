@@ -26,7 +26,7 @@ class PersonMergeBirthdateTest extends BaseApiWithDataTest
 {
 	private Person $source;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
@@ -39,7 +39,7 @@ class PersonMergeBirthdateTest extends BaseApiWithDataTest
 		$this->source = Person::factory()->with_name('Source')->with_birthdate('1990')->birthdate_hidden()->age_hidden()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();

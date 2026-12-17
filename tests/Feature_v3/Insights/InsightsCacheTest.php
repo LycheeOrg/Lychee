@@ -43,7 +43,7 @@ class InsightsCacheTest extends BaseApiWithDataTest
 	/** @var array<int,int[]|null> */
 	private array $known_years = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -66,7 +66,7 @@ class InsightsCacheTest extends BaseApiWithDataTest
 		});
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

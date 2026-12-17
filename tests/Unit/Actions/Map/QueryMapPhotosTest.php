@@ -30,7 +30,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class QueryMapPhotosTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		request()->attributes->set('configs', app(ConfigManager::class));

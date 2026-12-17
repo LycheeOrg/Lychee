@@ -29,7 +29,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class UserRightsManagementTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('grant_new_user_upload_rights', '0');
 		Configs::set('grant_new_user_share_rights', '0');

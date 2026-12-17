@@ -31,14 +31,14 @@ class AdminUpdateStatusControllerTest extends BaseApiWithDataTest
 		'latest_version' => null,
 	];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Config::set('features.update-check', true);
 		Configs::set('check_for_updates', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('check_for_updates', '0');
 		parent::tearDown();

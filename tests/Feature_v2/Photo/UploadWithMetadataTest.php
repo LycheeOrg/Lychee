@@ -29,7 +29,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class UploadWithMetadataTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Force the queue to be synchronous so the photo is fully processed

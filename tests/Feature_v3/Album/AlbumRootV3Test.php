@@ -39,7 +39,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class AlbumRootV3Test extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		DB::table('configs')->where('key', '=', 'sorting_albums_col')->update(['value' => 'created_at']);

@@ -40,7 +40,7 @@ class LocalGeoDecodingServiceCheckTest extends AbstractTestCase
 		$this->next = fn (array $data): array => $data;
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Mockery::close();
 		parent::tearDown();

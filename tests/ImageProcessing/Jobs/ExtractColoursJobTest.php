@@ -28,13 +28,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class ExtractColoursJobTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->catchFailureSilence = [];
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('colour_extraction_driver', 'farzai');
 

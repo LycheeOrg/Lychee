@@ -33,7 +33,7 @@ class LandingFeaturedItemsAutomaticTest extends BaseApiWithDataTest
 
 	private array $original = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (['landing_featured_items_enabled', 'landing_featured_items_mode', 'landing_featured_items_count'] as $key) {
@@ -44,7 +44,7 @@ class LandingFeaturedItemsAutomaticTest extends BaseApiWithDataTest
 		$this->requireSe();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->original as $key => $value) {
 			if ($value !== null) {

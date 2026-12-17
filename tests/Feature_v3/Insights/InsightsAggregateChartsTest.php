@@ -31,14 +31,14 @@ class InsightsAggregateChartsTest extends BaseApiWithDataTest
 {
 	use InsightsDataset;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 		$this->seedInsightsDataset();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

@@ -21,12 +21,12 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class ScanFacesCommandTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

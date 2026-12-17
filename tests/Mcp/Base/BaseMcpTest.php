@@ -34,7 +34,7 @@ abstract class BaseMcpTest extends BaseApiWithDataTest
 
 	private int $rpc_id = 0;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.mcp' => true]);

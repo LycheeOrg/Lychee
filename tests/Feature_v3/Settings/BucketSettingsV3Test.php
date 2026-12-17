@@ -40,7 +40,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class BucketSettingsV3Test extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.enable-caching' => true]);

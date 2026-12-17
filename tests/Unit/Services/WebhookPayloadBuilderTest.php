@@ -36,7 +36,7 @@ class WebhookPayloadBuilderTest extends AbstractTestCase
 	/** @var array<int,array{type:string,url:string}> */
 	private array $allVariants;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

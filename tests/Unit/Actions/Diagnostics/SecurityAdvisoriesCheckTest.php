@@ -49,7 +49,7 @@ class SecurityAdvisoriesCheckTest extends AbstractTestCase
 		Config::set('features.vulnerability-check', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Mockery::close();
 		parent::tearDown();

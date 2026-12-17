@@ -28,13 +28,13 @@ class CheckoutControllerTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

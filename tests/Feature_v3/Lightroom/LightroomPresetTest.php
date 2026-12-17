@@ -36,7 +36,7 @@ class LightroomPresetTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -46,7 +46,7 @@ class LightroomPresetTest extends BaseApiWithDataTest
 		$this->photo4->save();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('lightroom_visibility', 'owner');
 		Configs::set('lightroom_preset_export', 'owner');

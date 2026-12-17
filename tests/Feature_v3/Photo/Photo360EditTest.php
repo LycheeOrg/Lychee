@@ -37,7 +37,7 @@ class Photo360EditTest extends BaseApiWithDataTest
 	/** @var array<string,string> */
 	private array $cache_configs = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Configs::set() is not rolled back with the test transaction: restore them in tearDown().
@@ -49,7 +49,7 @@ class Photo360EditTest extends BaseApiWithDataTest
 		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create(['is_360' => false]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->cache_configs as $key => $value) {
 			Configs::set($key, $value);

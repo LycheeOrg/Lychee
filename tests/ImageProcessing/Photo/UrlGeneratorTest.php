@@ -27,7 +27,7 @@ class UrlGeneratorTest extends BaseApiWithDataTest
 {
 	private UrlGenerator $urlGenerator;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -36,7 +36,7 @@ class UrlGeneratorTest extends BaseApiWithDataTest
 		Configs::set('temporary_image_link_when_admin', false);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', false);
 		Configs::set('temporary_image_link_when_logged_in', false);

@@ -36,7 +36,7 @@ class AutoResizeSettingsTest extends BaseApiWithDataTest
 		'auto_resize_original_existing_enabled',
 	];
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

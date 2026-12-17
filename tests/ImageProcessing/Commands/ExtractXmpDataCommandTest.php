@@ -36,7 +36,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class ExtractXmpDataCommandTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('maintenance_processing_limit', 1000);
 		config(['queue.default' => 'sync']);

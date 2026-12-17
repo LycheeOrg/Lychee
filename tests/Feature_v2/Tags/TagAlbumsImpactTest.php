@@ -29,7 +29,7 @@ class TagAlbumsImpactTest extends BaseApiWithDataTest
 	protected Tag $destination_tag;
 	protected TagAlbum $tagAlbum2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

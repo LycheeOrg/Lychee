@@ -42,7 +42,7 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 	/** @var string[] */
 	private array $cleanup = [];
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->cleanup as $path) {
 			if (is_link($path) || is_file($path)) {

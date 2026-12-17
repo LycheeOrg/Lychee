@@ -41,13 +41,13 @@ class SyncTest extends BaseApiWithDataTest
 
 	public const COMMAND = 'lychee:sync';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createImportTree();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->removeImportTree();
 		parent::tearDown();

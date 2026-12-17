@@ -22,7 +22,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class TimelineAvailabilityInitTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('timeline_page_enabled', '1');
 		Configs::set('timeline_photos_public', '0');

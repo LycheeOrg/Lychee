@@ -27,7 +27,7 @@ class FaceBatchTest extends BaseApiWithDataTest
 	private Face $face2;
 	private Face $face3;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -42,7 +42,7 @@ class FaceBatchTest extends BaseApiWithDataTest
 		$this->face3 = Face::factory()->for_photo($this->photo2)->without_crop()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();

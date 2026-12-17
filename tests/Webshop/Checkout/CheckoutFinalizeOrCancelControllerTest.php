@@ -558,7 +558,7 @@ class CheckoutFinalizeOrCancelControllerTest extends BaseCheckoutControllerTest
 		$response->assertRedirect(route('shop.checkout.complete'));
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Mockery::close();
 		parent::tearDown();

@@ -33,7 +33,7 @@ class Detect360Test extends BaseApiWithDataTest
 {
 	private Album $album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The shared fixture photos have no file on disk: mark them checked

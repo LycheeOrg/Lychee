@@ -34,14 +34,14 @@ class PhotoDetailsLightroomFlagTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1->id, 'settings' => ['ProcessVersion' => '15.4', 'Exposure2012' => '+0.47']]);
 		PhotoLightroomEdit::query()->create(['photo_id' => $this->photo1b->id, 'settings' => null]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('lightroom_enabled', true);
 		$this->resetSe();

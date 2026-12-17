@@ -39,7 +39,7 @@ class PurchasablePriceWithSizesTest extends BaseApiWithDataTest
 	private PixelSize $pixel_size1;
 	private PixelSize $pixel_size2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -55,7 +55,7 @@ class PurchasablePriceWithSizesTest extends BaseApiWithDataTest
 		$this->pixel_size2 = PixelSize::factory()->create(['is_active' => true]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		PrintSize::query()->delete();
 		PixelSize::query()->delete();

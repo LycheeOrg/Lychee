@@ -26,7 +26,7 @@ class LandingLinkCrudTest extends BaseApiWithDataTest
 
 	private array $validPayload;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

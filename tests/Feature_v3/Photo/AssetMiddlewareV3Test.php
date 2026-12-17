@@ -53,13 +53,13 @@ class AssetMiddlewareV3Test extends BaseApiWithDataTest
 {
 	private const PREVIOUS_URL = 'https://lychee.test/gallery';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Storage::fake(StorageDiskType::LOCAL->value);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', '0');
 		parent::tearDown();

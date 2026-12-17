@@ -56,7 +56,7 @@ class ModerationHistoryNsfwTest extends BaseApiWithDataTest
 	/** @var array<string,string|null> */
 	private array $saved_configs = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::CONFIGS as $key) {
@@ -70,7 +70,7 @@ class ModerationHistoryNsfwTest extends BaseApiWithDataTest
 		config(['services.nsfw_detection.api_key' => self::API_KEY]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		foreach ($this->saved_configs as $key => $value) {

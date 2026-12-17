@@ -25,14 +25,14 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class RenamerRulesTestTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 		Configs::set('renamer_enabled', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

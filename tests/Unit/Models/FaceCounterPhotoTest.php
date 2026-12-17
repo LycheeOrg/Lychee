@@ -34,7 +34,7 @@ class FaceCounterPhotoTest extends AbstractTestCase
 	private User $user;
 	private Photo $photo;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->user = User::factory()->may_upload()->create();

@@ -30,7 +30,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class OnThisDayAlbumTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->travelTo(new \DateTimeImmutable('2026-11-01 12:00:00'));

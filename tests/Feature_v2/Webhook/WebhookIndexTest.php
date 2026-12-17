@@ -30,7 +30,7 @@ class WebhookIndexTest extends BaseApiWithDataTest
 {
 	use RequiresEmptyWebhooks;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Config::set('features.webhook', true);

@@ -59,7 +59,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 	protected Album $parentAlbum;
 	protected AlbumRepository $repository;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.enable-caching' => true]);
@@ -69,7 +69,7 @@ class AlbumRepositoryTest extends AbstractTestCase
 		$this->repository = resolve(AlbumRepository::class);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		// This test class does not run inside a DB transaction (see
 		// RequiresEmptyAlbums/RequiresEmptyUsers), so any config toggled by

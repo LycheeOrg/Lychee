@@ -28,7 +28,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class IndexTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Config::set('features.vulnerability-check', true);

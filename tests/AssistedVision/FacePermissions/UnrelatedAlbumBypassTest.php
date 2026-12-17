@@ -43,7 +43,7 @@ class UnrelatedAlbumBypassTest extends BaseApiWithDataTest
 	private Face $victim_face;
 	private Face $attacker_face;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -57,7 +57,7 @@ class UnrelatedAlbumBypassTest extends BaseApiWithDataTest
 		$this->attacker_face = Face::factory()->for_photo($this->photo2)->without_crop()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

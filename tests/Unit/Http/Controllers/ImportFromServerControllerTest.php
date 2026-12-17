@@ -50,7 +50,7 @@ class ImportFromServerControllerTest extends AbstractTestCase
 	private User $admin;
 	private string $valid_dir;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -66,7 +66,7 @@ class ImportFromServerControllerTest extends AbstractTestCase
 		Configs::set('owner_id', $this->admin->id);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		// Cleanup
 		rmdir($this->valid_dir);

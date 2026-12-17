@@ -33,13 +33,13 @@ class Photo360UploadTest extends BaseApiWithDataTest
 {
 	use RequiresExifTool;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->setUpRequiresExifTool();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->tearDownRequiresExifTool();
 		parent::tearDown();

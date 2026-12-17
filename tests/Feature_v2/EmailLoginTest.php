@@ -29,7 +29,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class EmailLoginTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The login route is throttled per IP; the array cache store is per test
@@ -37,7 +37,7 @@ class EmailLoginTest extends BaseApiWithDataTest
 		Cache::flush();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('email_login_enabled', '0');
 		parent::tearDown();

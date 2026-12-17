@@ -13,7 +13,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class AlbumPhotosFilterTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		// Clean up tags created during tests
 		Tag::where('name', 'Landscape')->delete();

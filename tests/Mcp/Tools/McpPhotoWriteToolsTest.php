@@ -27,7 +27,7 @@ use Tests\Mcp\Base\BaseMcpTest;
  */
 class McpPhotoWriteToolsTest extends BaseMcpTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('rating_enabled', '1');
 		parent::tearDown();
