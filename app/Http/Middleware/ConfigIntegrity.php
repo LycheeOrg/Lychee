@@ -182,6 +182,7 @@ class ConfigIntegrity
 		'rejected_photos_visibility',
 		// Feature 133: album comments (FR-133-02)
 		'comments_enabled',
+		'comments_default',
 		'comments_guest_enabled',
 	];
 

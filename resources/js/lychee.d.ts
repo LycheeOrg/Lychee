@@ -507,6 +507,7 @@ declare namespace App {
 					photo_id: string | null;
 					author_name: string | null;
 					is_guest: boolean;
+					is_own: boolean;
 					content: string;
 					created_at: string;
 					edited_at: string | null;
@@ -574,7 +575,7 @@ declare namespace App {
 					album_timeline: App.Enum.TimelineAlbumGranularity | null;
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 					is_date_scrubber_enabled: boolean | null;
-					is_comments_enabled: boolean;
+					is_comments_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];
 					persons: App.Http.Resources.Models.Utils.PersonNameResource[];

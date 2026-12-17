@@ -1069,16 +1069,19 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * A regular album with comments turned on, on Pro with the instance
-	 * switch on (FR-133-01 … 04).
+	 * switch on (FR-133-01 … 04). An album on Default (`null`) follows
+	 * `comments_default`; On and Off win over it (Q-133-12 B).
 	 *
 	 * @phpstan-assert-if-true Album $album
 	 */
 	private function takesComments(?AbstractAlbum $album): bool
 	{
+		$configs = app(ConfigManager::class);
+
 		return $album instanceof Album &&
-			$album->is_comments_enabled &&
 			$this->isPro() &&
-			app(ConfigManager::class)->getValueAsBool('comments_enabled');
+			$configs->getValueAsBool('comments_enabled') &&
+			($album->is_comments_enabled ?? $configs->getValueAsBool('comments_default'));
 	}
 
 	/**

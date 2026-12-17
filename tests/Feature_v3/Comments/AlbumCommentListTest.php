@@ -211,6 +211,26 @@ class AlbumCommentListTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * D22: `is_own` marks the logged-in reader's own comments, never a guest's.
+	 */
+	public function testOwnFlag(): void
+	{
+		Configs::set('comments_guest_enabled', true);
+		AlbumComment::factory()->in($this->album4)->by($this->userMayUpload2)->create();
+		AlbumComment::factory()->in($this->album4)->byGuest()->create();
+
+		$author = $this->actingAs($this->userMayUpload2)->getJsonV3($this->uri($this->album4))->json('comments');
+		self::assertSame([true, false], array_column($author, 'is_own'));
+
+		$admin = $this->actingAs($this->admin)->getJsonV3($this->uri($this->album4))->json('comments');
+		self::assertSame([false, false], array_column($admin, 'is_own'));
+
+		Auth::logout();
+		$guest = $this->getJsonV3($this->uri($this->album4))->json('comments');
+		self::assertSame([false, false], array_column($guest, 'is_own'));
+	}
+
+	/**
 	 * NFR-133-01: the query count does not grow with the comments.
 	 */
 	public function testQueryCountDoesNotGrowWithComments(): void

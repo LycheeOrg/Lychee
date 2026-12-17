@@ -15,7 +15,7 @@ Affected modules: `AlbumPolicy`, `AlbumRightsResource`, the comment requests and
 
 Two switches decide **which albums** take comments; access and login decide **who**:
 
-1. An album takes comments when it is a regular album, the instance has Pro, `comments_enabled` is on and the album's `is_comments_enabled` is on (Q-133-05 A).
+1. An album takes comments when it is a regular album, the instance has Pro, `comments_enabled` is on, and the album's `is_comments_enabled` is On, or Default (`NULL`) while `comments_default` is on (Q-133-05 A, amended by Q-133-12 B on 2026-12-17).
 2. **Read** (`AlbumPolicy::CAN_READ_COMMENTS`): a logged-in user who may access the album; a guest who may access it only while `comments_guest_enabled` is on (Q-133-02 A).
 3. **Write** (`AlbumPolicy::CAN_COMMENT`): the same people. No share permission is involved (Q-133-03 A). Guests give a name and are throttled per IP (Q-133-09 A).
 4. **Edit**: the logged-in author only. **Delete**: the logged-in author, or an admin; album owners have no extra right; guests cannot edit or delete (Q-133-06).

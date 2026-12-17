@@ -45,3 +45,32 @@ export function removeComments(current: Comment[], ids: number[]): Comment[] {
 	const gone = new Set(ids);
 	return current.filter((c) => !gone.has(c.id));
 }
+
+/** What a panel lists (FR-133-07): one photo's comments, or the album's, maybe only those on photos (D17); nothing while hidden. */
+export type CommentScope = {
+	albumId: string | undefined;
+	photoId: string | undefined;
+	hasPhoto: boolean;
+	active: boolean;
+};
+
+/** D21: a write made in one panel, applied to the other panels of the album. */
+export type CommentChange = { kind: "added" | "edited"; comment: Comment } | { kind: "removed"; ids: number[] };
+
+export function isListed(comment: Comment, scope: CommentScope): boolean {
+	const inAlbum = scope.active && comment.album_id === scope.albumId;
+	const onPhoto = scope.photoId === undefined ? !scope.hasPhoto || comment.photo_id !== null : comment.photo_id === scope.photoId;
+	return inAlbum && onPhoto;
+}
+
+/** An edit never moves a comment to another photo (D14), so only additions check the scope. */
+export function applyChange(current: Comment[], change: CommentChange, scope: CommentScope): Comment[] {
+	if (change.kind === "removed") {
+		return removeComments(current, change.ids);
+	}
+	if (change.kind === "edited") {
+		return replaceComment(current, change.comment);
+	}
+	const isNew = isListed(change.comment, scope) && current.every((c) => c.id !== change.comment.id);
+	return isNew ? appendComment(current, change.comment) : current;
+}

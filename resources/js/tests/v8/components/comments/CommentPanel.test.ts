@@ -28,6 +28,7 @@ function comment(id: number, extra: Partial<App.Http.Resources.Comment.CommentRe
 		photo_id: null,
 		author_name: "Alice",
 		is_guest: false,
+		is_own: false,
 		content: "c" + id,
 		created_at: "2026-12-15T10:00:00+00:00",
 		edited_at: null,
@@ -257,6 +258,13 @@ describe("CommentPanel", () => {
 		await flushPromises();
 		expect(CommentService.delete).toHaveBeenCalledWith([1]);
 		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
+	});
+
+	it("shows own comments as end-side bubbles, other people's and guests' as start-side ones (D22)", async () => {
+		listReturns([comment(1, { is_own: true }), comment(2), comment(3, { is_guest: true, author_name: "Eve" })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+		expect(wrapper.findAll('[data-part="comment"]').map((c) => c.attributes("data-side"))).toEqual(["end", "start", "start"]);
 	});
 
 	it("names guests with a badge and users without a name generically (NFR-133-06)", async () => {

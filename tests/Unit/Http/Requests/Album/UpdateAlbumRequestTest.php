@@ -137,7 +137,7 @@ class UpdateAlbumRequestTest extends BaseRequestTest
 			RequestAttribute::ALBUM_TIMELINE_ALBUM => ['present', 'nullable', new Enum(TimelineAlbumGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->mock_verify)],
 			RequestAttribute::ALBUM_TIMELINE_PHOTO => ['present', 'nullable', new Enum(TimelinePhotoGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->mock_verify)],
 			RequestAttribute::ALBUM_DATE_SCRUBBER => ['sometimes', 'nullable', 'boolean'],
-			RequestAttribute::ALBUM_COMMENTS_ENABLED => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->mock_verify, Status::PRO_EDITION), new BooleanRequireConfigRule('comments_enabled', resolve(ConfigManager::class))],
+			RequestAttribute::ALBUM_COMMENTS_ENABLED => ['sometimes', 'nullable', 'boolean', new BooleanRequireSupportRule(false, $this->mock_verify, Status::PRO_EDITION), new BooleanRequireConfigRule('comments_enabled', resolve(ConfigManager::class))],
 			RequestAttribute::SLUG_ATTRIBUTE => ['sometimes', 'nullable', new StringRequireSupportRule(null, $this->mock_verify), new SlugRule($request->input(RequestAttribute::ALBUM_ID_ATTRIBUTE))],
 			RequestAttribute::PUBLISHED_AT_ATTRIBUTE => ['sometimes', 'nullable', 'date'],
 		];

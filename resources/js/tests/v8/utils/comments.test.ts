@@ -23,6 +23,7 @@ function comment(id: number, content = "c" + id): App.Http.Resources.Comment.Com
 		photo_id: null,
 		author_name: "Alice",
 		is_guest: false,
+		is_own: false,
 		content,
 		created_at: "2026-12-15T10:00:00+00:00",
 		edited_at: null,

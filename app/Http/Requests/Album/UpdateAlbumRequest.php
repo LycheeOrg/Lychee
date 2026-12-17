@@ -76,9 +76,10 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 	public protected(set) ?bool $is_date_scrubber_enabled = null;
 	public protected(set) bool $is_date_scrubber_enabled_provided = false;
 	/**
-	 * @var bool|null Feature 133 (FR-133-03): comments on this album; null when not sent
+	 * @var bool|null Feature 133 (FR-133-03, Q-133-12 B): comments on this album; null is Default (follows `comments_default`)
 	 */
 	public protected(set) ?bool $is_comments_enabled = null;
+	public protected(set) bool $is_comments_enabled_provided = false;
 	public protected(set) bool $is_pinned;
 	public protected(set) ?Carbon $published_at = null;
 	public protected(set) bool $published_at_provided = false;
@@ -170,8 +171,8 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 			RequestAttribute::ALBUM_TIMELINE_ALBUM => ['present', 'nullable', new Enum(TimelineAlbumGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->verify())],
 			RequestAttribute::ALBUM_TIMELINE_PHOTO => ['present', 'nullable', new Enum(TimelinePhotoGranularity::class), new EnumRequireSupportRule(TimelinePhotoGranularity::class, [TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED], $this->verify())],
 			RequestAttribute::ALBUM_DATE_SCRUBBER => ['sometimes', 'nullable', 'boolean'],
-			// Feature 133 (FR-133-03): turning comments on needs Pro and the instance switch.
-			RequestAttribute::ALBUM_COMMENTS_ENABLED => ['sometimes', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new BooleanRequireConfigRule('comments_enabled', $this->configs())],
+			// Feature 133 (FR-133-03): turning comments on needs Pro and the instance switch; Default (null) and Off do not.
+			RequestAttribute::ALBUM_COMMENTS_ENABLED => ['sometimes', 'nullable', 'boolean', new BooleanRequireSupportRule(false, $this->verify(), Status::PRO_EDITION), new BooleanRequireConfigRule('comments_enabled', $this->configs())],
 			RequestAttribute::SLUG_ATTRIBUTE => ['sometimes', 'nullable', new StringRequireSupportRule(null, $this->verify()), new SlugRule($this->input(RequestAttribute::ALBUM_ID_ATTRIBUTE))],
 			// Feature 068 (FR-068-13): `sometimes`, not `present` - confirmed via
 			// the existing AlbumUpdateTest/AlbumUpdateFocusTest regression suite
@@ -225,6 +226,7 @@ class UpdateAlbumRequest extends BaseApiRequest implements HasAlbum, HasTitle, H
 		$this->is_date_scrubber_enabled_provided = array_key_exists(RequestAttribute::ALBUM_DATE_SCRUBBER, $values);
 		$date_scrubber = $values[RequestAttribute::ALBUM_DATE_SCRUBBER] ?? null;
 		$this->is_date_scrubber_enabled = $date_scrubber === null ? null : static::toBoolean($date_scrubber);
+		$this->is_comments_enabled_provided = array_key_exists(RequestAttribute::ALBUM_COMMENTS_ENABLED, $values);
 		$comments = $values[RequestAttribute::ALBUM_COMMENTS_ENABLED] ?? null;
 		$this->is_comments_enabled = $comments === null ? null : static::toBoolean($comments);
 

@@ -25,8 +25,8 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * Feature 133, FR-133-03, T-133-05: album editors turn comments on or off
- * for their album.
+ * Feature 133, FR-133-03, T-133-05, T-133-38: album editors choose Default
+ * (`null`), On or Off for their album (Q-133-12 B).
  */
 class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 {
@@ -59,6 +59,22 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 		self::assertFalse($this->stored());
 	}
 
+	/**
+	 * S-133-35: Default is stored as `null`, and a new album starts on it.
+	 */
+	public function testOwnerChoosesDefault(): void
+	{
+		self::assertNull($this->stored());
+
+		$this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
+		self::assertTrue($this->stored());
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => null]));
+		$this->assertOk($response);
+		self::assertNull($response->json('is_comments_enabled'));
+		self::assertNull($this->stored());
+	}
+
 	public function testEditGrantTurnsCommentsOn(): void
 	{
 		$response = $this->actingAs($this->userMayUpload2)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
@@ -80,7 +96,7 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 	{
 		$response = $this->actingAs($this->userNoUpload)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
 		$this->assertForbidden($response);
-		self::assertFalse($this->stored());
+		self::assertNull($this->stored());
 	}
 
 	public function testNonBooleanIsRefused(): void
@@ -91,7 +107,7 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * FR-133-01: turning comments on needs Pro; turning them off does not.
+	 * FR-133-01: turning comments on needs Pro; Default and Off do not.
 	 */
 	public function testWithoutProCommentsCannotBeTurnedOn(): void
 	{
@@ -100,14 +116,18 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
 		$this->assertUnprocessable($response);
 		$response->assertJsonValidationErrors(['is_comments_enabled']);
-		self::assertFalse($this->stored());
+		self::assertNull($this->stored());
 
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => false]));
 		$this->assertOk($response);
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => null]));
+		$this->assertOk($response);
+		self::assertNull($this->stored());
 	}
 
 	/**
-	 * FR-133-03: turning comments on needs the instance switch.
+	 * FR-133-03: turning comments on needs the instance switch; Default and Off do not.
 	 */
 	public function testInstanceSwitchOffRefusesTurningOn(): void
 	{
@@ -116,12 +136,22 @@ class AlbumCommentsSwitchTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => true]));
 		$this->assertUnprocessable($response);
 		$response->assertJsonValidationErrors(['is_comments_enabled']);
+		self::assertNull($this->stored());
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => false]));
+		$this->assertOk($response);
 		self::assertFalse($this->stored());
+
+		$response = $this->actingAs($this->userMayUpload1)->patchJson('Album', $this->payload(['is_comments_enabled' => null]));
+		$this->assertOk($response);
+		self::assertNull($this->stored());
 	}
 
-	private function stored(): bool
+	private function stored(): ?bool
 	{
-		return DbBool::parse(DB::table('base_albums')->where('id', '=', $this->album1->id)->value('is_comments_enabled'));
+		$value = DB::table('base_albums')->where('id', '=', $this->album1->id)->value('is_comments_enabled');
+
+		return $value === null ? null : DbBool::parse($value);
 	}
 
 	/**

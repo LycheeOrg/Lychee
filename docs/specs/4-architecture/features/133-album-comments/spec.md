@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Implemented |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-17 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -13,9 +13,9 @@
 
 ## Overview
 
-Users discuss an album through comments. A comment always belongs to one regular album and may refer to one photo of that album. In the v8 album view the comments open in the left column, in place of the album tree, closed by default; in the photo view the same panel shows only the comments that refer to the open photo. Comments are a Pro feature, turned on for the instance and then per album, written by logged-in users (guests only behind a setting, off by default). Authors edit and delete their own comments; admins delete any comment, up to 500 at once, with Shift range selection, from the Moderation page or from the panel. Layers: a migration (table, album column, settings), a model, `AlbumPolicy` and the album rights resource, API v3 read endpoints, API v2 write endpoints, the v8 album view, photo view, album edit drawer and Moderation page. v7, API v2 resources and MCP tools are unchanged.
+Users discuss an album through comments. A comment always belongs to one regular album and may refer to one photo of that album. In the v8 album view the comments open in the left column, in place of the album tree, closed by default; in the photo view the same panel shows only the comments that refer to the open photo. Comments are a Pro feature, turned on for the instance, then for every album by default or per album, written by logged-in users (guests only behind a setting, off by default). Authors edit and delete their own comments; admins delete any comment, up to 500 at once, with Shift range selection, from the Moderation page or from the panel. Layers: a migration (table, album column, settings), a model, `AlbumPolicy` and the album rights resource, API v3 read endpoints, API v2 write endpoints, the v8 album view, photo view, album edit drawer and Moderation page. v7, API v2 resources and MCP tools are unchanged.
 
-All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their history is in [open-questions.md](open-questions.md). Who reads and who writes is recorded in [ADR-133-01](../../../6-decisions/ADR-133-01-comment-read-write-rights.md).
+Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); their history is in [open-questions.md](open-questions.md). Who reads and who writes is recorded in [ADR-133-01](../../../6-decisions/ADR-133-01-comment-read-write-rights.md).
 
 ## Owner requirements (2026-12-15)
 
@@ -29,11 +29,17 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 - R8: an admin can delete any comment, several at once (up to 500), choosing them with Shift range selection.
 - R9: v8 only.
 
+## Owner requirements (2026-12-17)
+
+- R10: a comment written on a photo also shows in the album view when going back to it.
+- R11: the comment list looks like a chat: bubbles pointing right for the current user's comments, left for other people's.
+- R12: the album setting takes three values, Default (`NULL`), On, Off: an instance toggle and a per-album override. `comments_enabled` stays the instance off switch; a new `comments_default` gives the value of albums on Default (Q-133-12 B).
+
 ## Goals
 
 - G1: users with access to an album where comments are on read and write comments in the left column of the v8 album view.
 - G2: with a photo open, the panel lists and writes the comments of that photo.
-- G3: admins turn comments and guest comments on or off for the instance; album editors turn comments on or off per album.
+- G3: admins turn comments and guest comments on or off for the instance and choose whether albums take comments by default; album editors choose Default, On or Off per album.
 - G4: authors edit and delete their own comments; admins delete any comments, one or up to 500 at once.
 - G5: the album rights tell v8 whether the user may read and write comments in the album.
 
@@ -59,7 +65,7 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 - D7: one open state for the comment panel, shared by the album view and the photo view: open it on the album and it is still open when a photo opens, and the other way round. A page load starts closed (R3).
 - D8: "left" is the start side: mirrored for right-to-left locales, as `AlbumNavPanel` uses `inset-s`. In the photo view the panel sits on the start side, the details and Lightroom drawers stay on the end side.
 - D9: deleting an album deletes its comments; deleting a user deletes the comments they wrote (foreign keys `ON DELETE CASCADE`). The album delete runs with foreign key checks off, which on MySQL/MariaDB also turns the cascade off, so it deletes the album's comments explicitly (`AlbumsToBeDeletedDTO::executeDelete`, as for `tracks`).
-- D10: turning comments off for an album, or for the instance, hides its comments (read and write) and keeps them; turning them on again shows them.
+- D10: turning comments off for an album, or for the instance, hides its comments (read and write) and keeps them; turning them on again shows them. Turning `comments_default` off does the same for the albums left on Default.
 - D11: the panel opens from a button in the album header and from a dock button in the photo view; no keyboard shortcut in this feature.
 - D12: the delete endpoint takes 1 … 500 distinct ids; 501 or more is a validation error (422), nothing deleted.
 - D13: guests cannot edit or delete their comments (nothing ties a guest to a comment across requests); only admins delete them.
@@ -70,14 +76,16 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 - D18: only guest posts are throttled (FR-133-05); logged-in writers are not.
 - D20: admins list (API-133-04) and delete every stored comment on Pro, whatever `comments_enabled` and the album switches, so spam can be cleared after comments are turned off; authors edit and delete only while they may still write in the album (FR-133-10, FR-133-13).
 - D19: merging albums moves the comments of the merged albums to the target album (the merge deletes them, D9 would delete their comments); their photo references stay valid, the photos move along.
+- D21: the panels of one album share their writes (R10). The album column stays mounted under the photo view, so a comment written, edited or deleted in one panel is applied at once to every other panel of the same album, without a request; each keeps only what its scope lists (that photo's comments, or "Only comments on photos").
+- D22: comments are chat bubbles (R11). The reader's own comments (`CommentResource::$is_own`: the logged-in author) sit on the end side with their tail pointing to the end; other people's sit on the start side, tail to the start. Mirrored in right-to-left locales, as D8. A guest's comments are always other people's, as nothing ties a guest to a comment (D13). The author line and the actions sit with their bubble.
 
 ## Functional Requirements
 
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
 | FR-133-01 | Edition. | Every comment endpoint carries `support:pro`; the album rights (FR-133-11) are false without Pro; the comment settings are level 2 (D1). | — | Without Pro the endpoints answer as `support:pro` does for other Pro routes. | — | R1. |
-| FR-133-02 | Instance settings. | Category `Mod Pro`, level 2, in `SettingsController::V8_CONFIGS` (R9). `comments_enabled` (`0\|1`, default `0`): off turns comments off for every album, reading included, stored comments and album switches kept (D10). `comments_guest_enabled` (`0\|1`, default `0`, `required_keys = comments_enabled`): guests may read and write where comments are on (FR-133-05, FR-133-07). | `type_range` checked by `Configs::sanity()`. | — | — | R2; Q-133-05 A. |
-| FR-133-03 | Album switch. | `base_albums.is_comments_enabled` boolean, default `false`. Users who may edit the album (`AlbumPolicy::CAN_EDIT`) set it in the v8 album edit drawer through `PATCH /api/v2/Album` (`UpdateAlbumRequest`, applied only when provided, as `is_date_scrubber_enabled`); `EditableBaseAlbumResource` returns it. The toggle is shown for regular albums only, on Pro with `comments_enabled` on. Off: comments hidden and kept (D10). | Boolean. Turning it on needs Pro (`BooleanRequireSupportRule`) and `comments_enabled` (`BooleanRequireConfigRule`), else 422; turning it off is always allowed. Only the regular-album update request takes it (FR-133-04). | — | — | R4; Q-133-05 A. |
+| FR-133-02 | Instance settings. | Category `Mod Pro`, level 2, in `SettingsController::V8_CONFIGS` (R9). `comments_enabled` (`0\|1`, default `0`): off turns comments off for every album, reading included, stored comments and album switches kept (D10). `comments_default` (`0\|1`, default `0`, `required_keys = comments_enabled`): albums on Default take comments when on (FR-133-03). `comments_guest_enabled` (`0\|1`, default `0`, `required_keys = comments_enabled`): guests may read and write where comments are on (FR-133-05, FR-133-07). | `type_range` checked by `Configs::sanity()`. | — | — | R2, R12; Q-133-05 A; Q-133-12 B. |
+| FR-133-03 | Album switch. | `base_albums.is_comments_enabled` nullable boolean, default `NULL`: Default (`NULL`) follows `comments_default`, On (`true`) and Off (`false`) override it; `comments_enabled` off still stops every album (FR-133-02). Users who may edit the album (`AlbumPolicy::CAN_EDIT`) choose Default / On / Off in the v8 album edit drawer through `PATCH /api/v2/Album` (`UpdateAlbumRequest`, applied only when the key is sent, `null` included, as `is_date_scrubber_enabled`); `EditableBaseAlbumResource` returns it. The choice is shown for regular albums only, on Pro with `comments_enabled` on. Off, or Default with `comments_default` off: comments hidden and kept (D10). | Boolean or `null`. On needs Pro (`BooleanRequireSupportRule`) and `comments_enabled` (`BooleanRequireConfigRule`), else 422; Default and Off are always allowed. Only the regular-album update request takes it (FR-133-04). | — | — | R4, R12; Q-133-05 A; Q-133-12 B. |
 | FR-133-04 | Album kinds. | Only regular albums (`Album`) take comments. Smart albums, the root, Unsorted, tag albums and person albums never do: no switch, no rights, endpoints answer 422 for their ids. | `album_id` must name a regular album. | — | — | R5; Q-133-04 A. |
 | FR-133-05 | Writing a comment (`POST /api/v2/Comment`, API-133-02). | Allowed when the album is a regular album, `comments_enabled` and its switch are on, and the user passes `AlbumPolicy::CAN_COMMENT`: a logged-in user who may access the album, no share permission involved (Q-133-03 A, ADR-133-01); a guest only when `comments_guest_enabled` is on and the guest may access the album. A guest gives a name, 1 … 50 characters after trim, stored in `guest_name`, shown as "<name> (guest)"; no IP address is stored. Guest posts are throttled per IP, 5 per 10 minutes (D18). The row stores the album, the optional photo (FR-133-06), the author (`user_id`, `NULL` for guests), the content (D2). Answers the new comment (DO-133-02). | Content 1 … 2000 characters after trim; `photo_id` per FR-133-06; `guest_name` required for guests and refused (422) from logged-in users. | 403 when the right fails; 422 on validation; 429 when a guest is throttled. | — | R2, R4; Q-133-03 A; Q-133-09 A; ADR-133-01. |
 | FR-133-06 | Photo reference. | Optional `photo_id`, which must be a photo of the album (a `photo_album` row for this album and photo) at write time. Set by v8 from the photo view (D6) and by replies (FR-133-14). When the photo leaves the album (moved, removed from it, deleted: every path that deletes its `photo_album` row for this album), the comment is kept and its `photo_id` set to `NULL`; FK `photo_id → photos.id ON DELETE SET NULL` covers the purge of the photo row. | Unknown photo, or photo not in the album → 422. | — | — | R6; Q-133-08 A. |
@@ -85,7 +93,7 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 | FR-133-08 | Comment panel in the v8 album view. | Shown in the left column in place of the album tree (D16), on the start side (D8), closed on page load (R3, D7), opened and closed from an album-header button (D11). Lists comments (FR-133-07) with author, date, "(edited)" mark and content; header with the "Only comments on photos" toggle; a writing box at the bottom when the user may write; an empty state otherwise. Shown only when the user may read comments in the album (FR-133-11). On narrow screens it is a slide-over from the start side, like the album tree. | Writing box: submit disabled while empty or over 2000 characters, counter shown near the limit; guest name field for guests (FR-133-05). | Failed load or post: toast, content kept in the box. | — | R3; Q-133-01 A. |
 | FR-133-09 | Comment panel in the v8 photo view. | Same panel, same open state (D7), on the start side of `PhotoPanel` (details and Lightroom drawers stay on the end side, D8), opened from a dock button. Lists only the comments of the open photo (R7) and writes comments that refer to it (D6). Moving to the next or previous photo reloads the list for that photo. No toggle (D17). | As FR-133-08. | As FR-133-08. | — | R7. |
 | FR-133-10 | Deleting comments (`DELETE /api/v2/Comment`, API-133-03). | Takes 1 … 500 comment ids (D12) and deletes them in one transaction. Admins may delete any comment, whatever the switches (R8, D20); a logged-in author may delete their own while they may still write in the album (Q-133-06); nobody else, album owners included (N8); guests never (D13). All ids must pass, else nothing is deleted. In the panel each comment the user may delete has a delete action, with confirmation. | 0 or more than 500 ids, duplicates, unknown ids → 422. | 403 if one id fails the check; nothing deleted. | TE-133-01. | R8; Q-133-06 B + author delete. |
-| FR-133-11 | Rights sent to v8. | `AlbumRightsResource` gains `can_read_comments` and `can_comment` (`AlbumPolicy::CAN_READ_COMMENTS`, `CAN_COMMENT`): both false without Pro, for album kinds without comments, and when `comments_enabled` or the album switch is off. `CommentResource::$can_edit` and `$can_delete` tell v8 per comment whether to show the edit and delete actions. | — | — | — | G5. |
+| FR-133-11 | Rights sent to v8. | `AlbumRightsResource` gains `can_read_comments` and `can_comment` (`AlbumPolicy::CAN_READ_COMMENTS`, `CAN_COMMENT`): both false without Pro, for album kinds without comments, when `comments_enabled` is off, and when the album is Off, or on Default while `comments_default` is off. `CommentResource::$can_edit` and `$can_delete` tell v8 per comment whether to show the edit and delete actions. | — | — | — | G5. |
 | FR-133-12 | Admin bulk deletion, two places (Q-133-07 C). **Moderation page:** a "Comments" tab on the v8 Moderation page lists every comment of the instance, newest first, filterable by album: clicking a row's album title shows only that album's comments, a chip clears the filter (`GET /api/v3/Comments`, API-133-04, 100 per page, "Load more"). **Comment panel:** a "Select" action in the panel header (admins only, D15) turns on selection mode for the loaded comments. In both, a click toggles one comment and Shift-click selects the range between the last clicked one and this one (R8); a selection is capped at 500 (further items disabled, the bar says so); "Delete selected" asks for confirmation and calls API-133-03. | Selection over 500 refused in the UI (D12). | Failed delete: toast, selection kept. | TE-133-01. | R8; Q-133-07 C. |
 | FR-133-13 | Editing a comment (`PATCH /api/v2/Comment`, API-133-05). | The logged-in author changes the content of their own comment (D14): `content` replaced, `edited_at` set to now; answers the updated comment. In the panel an "Edit" action turns the comment into a text box with Save and Cancel. Admins do not edit other people's comments (N8); guests never (D13). Allowed only while the album still takes comments (FR-133-07 conditions). | Content per D2. | 403 when not the author or when comments are off; 404 unknown id. | — | Q-133-06 (author edit). |
 | FR-133-14 | Replying. | A "Reply" action, in the album view, on a comment that refers to a photo (in the photo view every comment already refers to it), for users who may write. It shows an "About: [photo] ×" chip above the writing box (× drops it); the comment sent carries that `photo_id`. A reply is a plain comment: nothing links it to the comment answered and the list stays in time order. | As FR-133-05 and FR-133-06 (the photo must still be in the album). | As FR-133-05. | — | Owner 2026-12-15 (Q-133-10); Q-133-11 A. |
@@ -109,24 +117,30 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 ```
 +--------------------------------------------------------------------------------+
 | ◂  Summer 2026                         [🔍] [💬 Comments] [✎] [⋯]             |
-+---------------------------+----------------------------------------------------+
-| Comments      [Select][⇤] |  Summer 2026                                       |
-| [ ] Only comments on photos| 42 photos · 3 albums                              |
-| ------------------------- |                                                    |
-| [Show older]              |  [ album ] [ album ] [ album ]                     |
-|                           |                                                    |
-| Alice · 12 Dec            |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]                |
-| Lovely light on these.    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]                |
-|                  [✎] [🗑] |                                                    |
-| Bob · 13 Dec  (edited)    |                                                    |
-| [▣] The second one is     |                                                    |
-|     blurry       [↩ Reply]|                                                    |
-| ------------------------- |                                                    |
-| ┌───────────────────────┐ |                                                    |
-| │ Write a comment…      │ |                                                    |
-| └───────────────────────┘ |                                                    |
-|               [ Send ➤ ]  |                                                    |
-+---------------------------+----------------------------------------------------+
++-----------------------------+--------------------------------------------------+
+| Comments        [Select][⇤] |  Summer 2026                                     |
+| [ ] Only comments on photos |  42 photos · 3 albums                            |
+| --------------------------- |                                                  |
+|        [Show older]         |  [ album ] [ album ] [ album ]                   |
+| Bob · 13 Dec                |                                                  |
+| ◤──────────────────────┐    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
+| │ [▣] The second one   │    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
+| │     is blurry        │    |                                                  |
+| └──────────────────────┘    |                                                  |
+| [↩ Reply]                   |                                                  |
+|      Alice · 14 Dec (edited)|                                                  |
+|    ┌──────────────────────◥ |                                                  |
+|    │ Lovely light on these│ |                                                  |
+|    └──────────────────────┘ |                                                  |
+|                     [✎] [🗑] |                                                  |
+| --------------------------- |                                                  |
+| ┌─────────────────────────┐ |                                                  |
+| │ Write a comment…        │ |                                                  |
+| └─────────────────────────┘ |                                                  |
+|                 [ Send ➤ ]  |                                                  |
++-----------------------------+--------------------------------------------------+
+  Reader = Alice. Own comments on the end side, tail ◥ to the end; others on the
+  start side, tail ◤ to the start (D22); mirrored right-to-left.
   The column shows comments in place of the album tree (D16); [⇤] closes it.
   [▣] = the comment refers to a photo; click opens it (FR-133-07).
   [↩ Reply] only on comments that refer to a photo (FR-133-14).
@@ -192,9 +206,15 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 ### UI-133-06 – Album edit drawer
 
 ```
-| Comments                          [  ●○ ]  Off  |
-|   Let people who can see this album comment.  |
-  Regular albums only, on Pro with comments enabled for the instance.
+| Comments                                       |
+| [ Default            ▾ ]                       |
+|   ┌──────────┐                                 |
+|   │ Default  │  follows `comments_default`     |
+|   │ Enabled  │  On                             |
+|   │ Disabled │  Off                            |
+|   └──────────┘                                 |
+  Regular albums only, on Pro with comments enabled for the instance (Q-133-12 B).
+  Same control as the date scrubber's.
 ```
 
 ### UI-133-07 – Panel selection mode (admins)
@@ -269,6 +289,10 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 | S-133-29 | Admin selection mode in the panel: Shift range, delete selected (FR-133-12). |
 | S-133-30 | Comments opened while the album tree is open: tree replaced; comments closed: tree back (D16). |
 | S-133-31 | Albums merged into a target: their comments now belong to the target, references kept (D19). |
+| S-133-32 | Album panel open, a photo opened, a comment written, edited or deleted there, photo closed: the album list shows the change without a reload; with "Only comments on photos" on, a comment without a photo written elsewhere is not added (D21). |
+| S-133-33 | The reader's own comments are end-side bubbles, other people's and guests' start-side bubbles; `is_own` true only for the logged-in author (D22). |
+| S-133-34 | Album on Default: comments follow `comments_default`. On while `comments_default` is off: comments shown. Off while it is on: none. `comments_enabled` off: none, whatever the album says (Q-133-12 B). |
+| S-133-35 | Edit drawer: Default is sent as `null`, Enabled as `true`, Disabled as `false`; the key left out keeps the stored value; On refused (422) without Pro or with `comments_enabled` off, Default and Off accepted. |
 
 ## Test Strategy
 
@@ -285,12 +309,12 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 | ID | Description | Modules |
 |----|-------------|---------|
 | DO-133-01 | Table `album_comments`: `id` bigint auto-increment; `album_id` char(24) FK `albums.id` cascade; `photo_id` char(24) nullable FK `photos.id` set null; `user_id` int nullable FK `users.id` cascade (`NULL` for guests); `guest_name` string(50) nullable; `content` text; `edited_at` timestamp nullable; timestamps. Indexes `(album_id, id)`, `(album_id, photo_id, id)`, `(user_id)`. Model `App\Models\AlbumComment`. | migration, model |
-| DO-133-02 | `CommentResource`: `id`, `album_id`, `photo_id` (nullable), `author_name` (NFR-133-06), `is_guest`, `content`, `created_at`, `edited_at` (nullable), `can_edit`, `can_delete`. `CommentPageResource`: `comments` (oldest first), `next_cursor`. Admin listing: `CommentModerationPageResource` with `items` (`comment`, `album_title`), `current_page`, `last_page`, `total`. | API v3 resources |
+| DO-133-02 | `CommentResource`: `id`, `album_id`, `photo_id` (nullable), `author_name` (NFR-133-06), `is_guest`, `is_own` (the reader wrote it, D22), `content`, `created_at`, `edited_at` (nullable), `can_edit`, `can_delete`. `CommentPageResource`: `comments` (oldest first), `next_cursor`. Admin listing: `CommentModerationPageResource` with `items` (`comment`, `album_title`), `current_page`, `last_page`, `total`. | API v3 resources |
 | DO-133-03 | `StoreCommentRequest`: `album_id` (required), `photo_id` (nullable), `content` (string, 1 … 2000 after trim), `guest_name` (guests only, 1 … 50 after trim). | API v2 request |
 | DO-133-04 | `DeleteCommentsRequest`: `comment_ids` (array of 1 … 500 distinct integers). | API v2 request |
-| DO-133-05 | `base_albums.is_comments_enabled` boolean default `false`; `UpdateAlbumRequest` / `EditableBaseAlbumResource` field; `AlbumRightsResource::$can_read_comments`, `$can_comment`. | migration, requests, resources |
+| DO-133-05 | `base_albums.is_comments_enabled` nullable boolean, default `NULL` (Default); `UpdateAlbumRequest` (`?bool` + `_provided`) / `EditableBaseAlbumResource` (`?bool`) field; `AlbumRightsResource::$can_read_comments`, `$can_comment`. | migration, requests, resources |
 | DO-133-06 | `UpdateCommentRequest`: `comment_id` (integer), `content` (as DO-133-03). | API v2 request |
-| DO-133-07 | Settings `comments_enabled`, `comments_guest_enabled` (FR-133-02). | migration, config |
+| DO-133-07 | Settings `comments_enabled`, `comments_default`, `comments_guest_enabled` (FR-133-02). | migration, config |
 
 ### API Routes / Services
 
@@ -374,7 +398,7 @@ domain_objects:
     name: UpdateCommentRequest
   - id: DO-133-07
     name: comment settings
-    keys: [comments_enabled, comments_guest_enabled]
+    keys: [comments_enabled, comments_default, comments_guest_enabled]
 routes:
   - { id: API-133-01, method: GET, path: "/api/v3/Albums/{album_id}/comments" }
   - { id: API-133-02, method: POST, path: /api/v2/Comment }

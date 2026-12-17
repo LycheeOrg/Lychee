@@ -52,6 +52,7 @@ class CommentRightsTest extends BaseApiWithDataTest
 	public function tearDown(): void
 	{
 		Configs::set('comments_enabled', false);
+		Configs::set('comments_default', false);
 		Configs::set('comments_guest_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
@@ -128,6 +129,42 @@ class CommentRightsTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * Q-133-12 B, S-133-34: an album left on Default follows `comments_default`.
+	 */
+	public function testDefaultFollowsTheInstanceDefault(): void
+	{
+		$this->turnOn($this->album1, null);
+		$this->assertRights($this->userMayUpload1, $this->album1, false);
+
+		Configs::set('comments_default', true);
+		$this->assertRights($this->userMayUpload1, $this->album1, true);
+	}
+
+	/**
+	 * Q-133-12 B, S-133-34: On and Off win over the default.
+	 */
+	public function testOnAndOffOverrideTheDefault(): void
+	{
+		Configs::set('comments_default', false);
+		$this->assertRights($this->userMayUpload1, $this->album1, true);
+
+		Configs::set('comments_default', true);
+		$this->turnOn($this->album1, false);
+		$this->assertRights($this->userMayUpload1, $this->album1, false);
+	}
+
+	/**
+	 * Q-133-12 B, D10: the instance switch off stops albums on Default too.
+	 */
+	public function testInstanceSwitchOffStopsDefaultAlbums(): void
+	{
+		Configs::set('comments_default', true);
+		Configs::set('comments_enabled', false);
+		$this->turnOn($this->album1, null);
+		$this->assertRights($this->userMayUpload1, $this->album1, false);
+	}
+
+	/**
 	 * FR-133-01, D1: Pro only, admins included.
 	 */
 	public function testWithoutProNobody(): void
@@ -195,7 +232,7 @@ class CommentRightsTest extends BaseApiWithDataTest
 		self::assertFalse($response->json('is_comments_enabled'));
 	}
 
-	private function turnOn(Album $album, bool $on = true): void
+	private function turnOn(Album $album, ?bool $on = true): void
 	{
 		DB::table('base_albums')->where('id', '=', $album->id)->update(['is_comments_enabled' => $on]);
 	}

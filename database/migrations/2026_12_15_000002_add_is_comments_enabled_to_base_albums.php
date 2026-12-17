@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Feature 133 (FR-133-03, Q-133-05 A): comments are turned on per album,
- * off by default. Only regular albums use it (FR-133-04).
+ * Feature 133 (FR-133-03, Q-133-12 B): comments per album, Default (`NULL`,
+ * follows `comments_default`), On or Off. Only regular albums use it (FR-133-04).
  */
 return new class() extends Migration {
 	public function up(): void
@@ -22,7 +22,7 @@ return new class() extends Migration {
 		}
 
 		Schema::table('base_albums', function (Blueprint $table): void {
-			$table->boolean('is_comments_enabled')->nullable(false)->default(false);
+			$table->boolean('is_comments_enabled')->nullable(true)->default(null);
 		});
 	}
 

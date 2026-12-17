@@ -1,6 +1,11 @@
 <template>
-	<li class="flex flex-col gap-1" data-part="comment">
-		<div class="flex items-baseline justify-between gap-2 text-xs">
+	<li
+		class="flex flex-col gap-1"
+		:class="comment.is_own ? 'items-end' : 'items-start'"
+		:data-side="comment.is_own ? 'end' : 'start'"
+		data-part="comment"
+	>
+		<div class="flex max-w-full items-baseline gap-2 px-1 text-xs">
 			<button
 				v-if="selectable"
 				type="button"
@@ -13,7 +18,7 @@
 			>
 				<UIcon :name="selected ? 'lucide:square-check' : 'lucide:square'" class="size-4" :class="selected ? 'text-primary' : 'text-muted'" />
 			</button>
-			<span class="min-w-0 flex-1 truncate font-semibold text-highlighted" data-part="author">
+			<span class="min-w-0 truncate font-semibold text-highlighted" data-part="author">
 				{{ comment.author_name ?? $t("comments.unknown_author") }}
 				<span v-if="comment.is_guest" class="font-normal text-muted">({{ $t("comments.guest") }})</span>
 			</span>
@@ -22,7 +27,21 @@
 				<span v-if="comment.edited_at !== null" class="ms-1" data-part="edited">({{ $t("comments.edited") }})</span>
 			</span>
 		</div>
-		<div class="flex items-start gap-2">
+		<!-- D22: a chat bubble, its tail pointing to the end for the reader's own comments, to the start for others'. -->
+		<div
+			class="relative flex max-w-[85%] items-start gap-2 rounded-lg px-3 py-2"
+			:class="[comment.is_own ? 'rounded-se-none bg-primary/15' : 'rounded-ss-none bg-elevated', { 'w-[85%]': editing }]"
+			data-part="bubble"
+		>
+			<span
+				aria-hidden="true"
+				class="absolute top-0 size-0 border-t-8"
+				:class="
+					comment.is_own
+						? '-end-2 border-e-8 border-e-transparent border-t-primary/15'
+						: '-start-2 border-s-8 border-s-transparent border-t-(--ui-bg-elevated)'
+				"
+			/>
 			<button
 				v-if="showPhoto && comment.photo_id !== null"
 				type="button"
@@ -47,7 +66,7 @@
 			<!-- D2, NFR-133-02: text interpolation only, never HTML. -->
 			<p v-else class="flex-1 text-sm break-words whitespace-pre-line" data-part="comment-content">{{ comment.content }}</p>
 		</div>
-		<div v-if="!editing && !selectable && (canReplyHere || comment.can_edit || comment.can_delete)" class="flex justify-end gap-1">
+		<div v-if="!editing && !selectable && (canReplyHere || comment.can_edit || comment.can_delete)" class="flex gap-1">
 			<UButton v-if="canReplyHere" size="xs" variant="ghost" color="neutral" icon="lucide:reply" data-part="reply" @click="reply">
 				{{ $t("comments.reply") }}
 			</UButton>
@@ -79,9 +98,11 @@
 
 <script setup lang="ts">
 /**
- * Feature 133: one comment of the panel (UI-133-01, UI-133-05). Only the
- * author edits (FR-133-13), the author and admins delete (FR-133-10); the
- * album view offers "Reply" on comments about a photo (FR-133-14).
+ * Feature 133: one comment of the panel (UI-133-01, UI-133-05), a chat bubble
+ * on the end side for the reader's own comments, the start side for others'
+ * (D22). Only the author edits (FR-133-13), the author and admins delete
+ * (FR-133-10); the album view offers "Reply" on comments about a photo
+ * (FR-133-14).
  */
 import { computed, ref, watch } from "vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";

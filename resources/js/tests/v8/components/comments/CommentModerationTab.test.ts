@@ -29,6 +29,7 @@ function item(id: number, album_id = "a1", album_title = "Summer"): App.Http.Res
 			photo_id: null,
 			author_name: "Alice",
 			is_guest: false,
+			is_own: false,
 			content: "c" + id,
 			created_at: "2026-12-15T10:00:00+00:00",
 			edited_at: null,

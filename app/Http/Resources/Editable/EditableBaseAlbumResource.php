@@ -40,8 +40,8 @@ class EditableBaseAlbumResource extends Data
 	public ?TimelineAlbumGranularity $album_timeline;
 	public ?TimelinePhotoGranularity $photo_timeline;
 	public ?bool $is_date_scrubber_enabled;
-	// Feature 133 (FR-133-03): comments on this album.
-	public bool $is_comments_enabled;
+	// Feature 133 (FR-133-03, Q-133-12 B): comments on this album; null is Default.
+	public ?bool $is_comments_enabled;
 	// Feature 068 (FR-068-15): ISO-8601 string with offset, or null. Only ever
 	// set for a real Album (Flow/Landing Page both only ever query Album, never
 	// TagAlbum/PersonAlbum) - null for the other two, same as license/header_id/etc above.

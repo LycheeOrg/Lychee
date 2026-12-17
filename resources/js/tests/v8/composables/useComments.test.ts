@@ -6,7 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { flushPromises } from "@vue/test-utils";
-import { reactive } from "vue";
+import { effectScope, reactive } from "vue";
 import CommentService from "@/services/comment-service";
 import { useComments, type CommentScopeState } from "@/v8/composables/comments/useComments";
 
@@ -21,6 +21,7 @@ function comment(id: number, photo_id: string | null = null): App.Http.Resources
 		photo_id,
 		author_name: "Alice",
 		is_guest: false,
+		is_own: false,
 		content: "c" + id,
 		created_at: "2026-12-15T10:00:00+00:00",
 		edited_at: null,
@@ -140,5 +141,74 @@ describe("useComments", () => {
 		expect(await c.remove([2])).toBe(true);
 		expect(CommentService.delete).toHaveBeenCalledWith([2]);
 		expect(c.comments.value.map((x) => x.id)).toEqual([1]);
+	});
+
+	/** D21, S-133-32: the album column stays mounted under the photo view. */
+	describe("shares writes between the panels of one album", () => {
+		function panels() {
+			const ids = (c: ReturnType<typeof useComments>) => c.comments.value.map((x) => x.id);
+			const run = effectScope();
+			const made = run.run(() => ({
+				album: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: true })),
+				albumPhotos: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: true, active: true })),
+				photo1: useComments(() => ({ albumId: "album", photoId: "p1", hasPhoto: false, active: true })),
+				photo2: useComments(() => ({ albumId: "album", photoId: "p2", hasPhoto: false, active: true })),
+				hidden: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: false })),
+				other: useComments(() => ({ albumId: "other", photoId: undefined, hasPhoto: false, active: true })),
+			}))!;
+			return { ...made, ids, run };
+		}
+
+		beforeEach(() => {
+			vi.mocked(CommentService.list).mockImplementation(() => page([]) as never);
+		});
+
+		it("adds a sent comment to every panel whose scope lists it", async () => {
+			const p = panels();
+			await flushPromises();
+
+			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(2, "p1") }) as never);
+			await p.photo1.send("about p1", null, "p1");
+			expect(p.ids(p.album)).toEqual([2]);
+			expect(p.ids(p.albumPhotos)).toEqual([2]);
+			expect(p.ids(p.photo1)).toEqual([2]);
+			expect(p.ids(p.photo2)).toEqual([]);
+			expect(p.ids(p.hidden)).toEqual([]);
+			expect(p.ids(p.other)).toEqual([]);
+
+			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(3) }) as never);
+			await p.album.send("about the album", null, null);
+			expect(p.ids(p.album)).toEqual([2, 3]);
+			expect(p.ids(p.albumPhotos)).toEqual([2]);
+			expect(p.ids(p.photo1)).toEqual([2]);
+			p.run.stop();
+		});
+
+		it("applies edits and deletions to the other panels", async () => {
+			vi.mocked(CommentService.list).mockImplementation(() => page([1, 2]) as never);
+			const p = panels();
+			await flushPromises();
+
+			vi.mocked(CommentService.update).mockReturnValueOnce(Promise.resolve({ data: { ...comment(1), content: "new" } }) as never);
+			await p.photo1.edit(1, "new");
+			expect(p.album.comments.value[0].content).toBe("new");
+
+			vi.mocked(CommentService.delete).mockReturnValueOnce(Promise.resolve({}) as never);
+			await p.photo1.remove([2]);
+			expect(p.ids(p.album)).toEqual([1]);
+			p.run.stop();
+		});
+
+		it("stops sharing with a panel once it is gone", async () => {
+			const p = panels();
+			await flushPromises();
+			p.run.stop();
+
+			const writer = useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: true }));
+			await flushPromises();
+			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(4) }) as never);
+			await writer.send("later", null, null);
+			expect(p.ids(p.album)).toEqual([]);
+		});
 	});
 });

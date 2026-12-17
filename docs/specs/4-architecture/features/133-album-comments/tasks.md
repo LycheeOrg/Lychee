@@ -101,8 +101,29 @@ _Last updated: 2026-12-15_
 - [x] T-133-32 – Drift gate report in plan.md; quality gate rerun.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, scoped PHP tests, `vp check --fix <changed files>`, `vp run typecheck`, `vp test`
 
+### I15 – Shared writes and chat bubbles
+- [x] T-133-33 – `AlbumCommentListTest::testOwnFlag` (red), then `CommentResource::$is_own`, `typescript:transform` (DO-133-02, D22).  
+  _Verification commands:_ `php artisan test --filter=AlbumCommentListTest`, `make phpstan`, `vendor/bin/php-cs-fixer fix`
+- [x] T-133-34 – `useComments.test.ts`: two instances of one album share sent, edited and deleted comments within their scopes (red), then the change channel in `useComments.ts` (D21, S-133-32).  
+  _Verification commands:_ `vp test resources/js/tests/v8/composables/useComments.test.ts`
+- [x] T-133-35 – `CommentPanel.test.ts`: own comments on the end side, others and guests on the start side (red), then the bubbles in `CommentItem.vue` (D22, S-133-33, UI-133-01).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/comments`, `vp run typecheck`, `vp check --fix <changed files>`
+
+### I16 – Album switch Default / On / Off
+- [x] T-133-36 – Migrations 000002 (nullable, default `NULL`) and 000003 (`comments_default`) edited in place; SQLite test database recreated (DO-133-05, DO-133-07).
+- [x] T-133-37 – `CommentRightsTest` cases for Default / On / Off against `comments_default` and `comments_enabled` (red), then `AlbumPolicy::takesComments` (FR-133-03, FR-133-11, S-133-34).  
+  _Verification commands:_ `php artisan test --filter=CommentRightsTest`
+- [x] T-133-38 – `AlbumCommentsSwitchTest` and `UpdateAlbumRequestTest` for `null` (red), then `UpdateAlbumRequest`, `AlbumController`, `BaseAlbumImpl`, `EditableBaseAlbumResource`, `typescript:transform` (FR-133-03, S-133-35).  
+  _Verification commands:_ `php artisan test --filter='AlbumCommentsSwitchTest|UpdateAlbumRequestTest'`, `make phpstan`
+- [x] T-133-39 – `comments_default` in `ConfigIntegrity`, both `SettingsController` lists, `all_settings.php` in every locale (FR-133-02, NFR-133-05).  
+  _Verification commands:_ `php artisan test --filter='ConfigTranslationKeysTest|LangTest'`
+- [x] T-133-40 – v8 `AlbumProperties.test.ts` select cases (red), then the Default / Enabled / Disabled select in `AlbumProperties.vue`, strings in every locale (UI-133-06).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/forms/album`, `vp run typecheck`, `vp check --fix <changed files>`
+
 ## Notes / TODOs
 
+- T-133-36 … 40 done 2026-12-17 (Q-133-12 B): migrations 000002 (nullable, `NULL`) and 000003 (`comments_default`, guests moved to order 32) edited in place, SQLite test database recreated; `CommentRightsTest` +3 (1 red: Default ignored `comments_default`), `AlbumCommentsSwitchTest` (3 red) and `UpdateAlbumRequestTest` (red) then green; `AlbumPolicy::takesComments`, request `nullable` + `_provided`, `BaseAlbumImpl` default `null`, `EditableBaseAlbumResource` `?bool`, `comments_default` in `ConfigIntegrity` and both `SettingsController` lists; 2 setting strings + 3 select labels in 25 locales (French `comments_enabled` / `comments_guest_enabled` title and details were swapped, fixed); v8 select (4 cases red then green). 156 PHP tests, phpstan, php-cs-fixer, typecheck, lint, Vitest 825 green.
+- T-133-33 … 35 done 2026-12-17: `AlbumCommentListTest::testOwnFlag` red then green (14 tests), `CommentResource::$is_own`, `typescript:transform` (one line after `vp check --fix`); `useComments.test.ts` 3 shared-write cases (2 red, the unregister case green before and after), `CommentPanel.test.ts` bubble side red then green; phpstan, php-cs-fixer, typecheck, lint on changed files, Vitest 823 green. Not checked in a browser: the dev MySQL database has not run the comment migrations.
 - FR coverage: FR-133-01 T-03/04; 02 T-01, T-03 (settings read by the rights); 03 T-05/06, T-29; 04 T-03/04; 05 T-09/10; 06 T-09, T-15/16; 07 T-07/08; 08 T-19 … 21; 09 T-24/25; 10 T-11/12, T-22/23; 11 T-03/04; 12 T-13/14, T-26 … 28; 13 T-11/12, T-22/23; 14 T-09, T-19.
 - Run PHP tests one command at a time (shared SQLite database).
 - Local-only red, not this feature: `ScrubberLabelFormatsSettingsTest` free-instance cases (this checkout has a licence key, as noted in earlier sessions).

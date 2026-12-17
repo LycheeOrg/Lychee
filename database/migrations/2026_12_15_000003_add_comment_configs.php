@@ -9,10 +9,11 @@
 use App\Models\Extensions\BaseConfigMigration;
 
 /**
- * Feature 133 (FR-133-02, Q-133-05 A): the comment switches, Pro, v8 only.
- * `comments_enabled` turns comments off for every album, reading included,
- * stored comments and album switches kept (D10). `comments_guest_enabled`
- * lets guests read and write where comments are on (R2, ADR-133-01).
+ * Feature 133 (FR-133-02, Q-133-05 A, Q-133-12 B): the comment switches, Pro,
+ * v8 only. `comments_enabled` turns comments off for every album, reading
+ * included, stored comments and album switches kept (D10). `comments_default`
+ * is the value of the albums left on Default. `comments_guest_enabled` lets
+ * guests read and write where comments are on (R2, ADR-133-01).
  */
 return new class() extends BaseConfigMigration {
 	public const CAT = 'Mod Pro';
@@ -34,6 +35,19 @@ return new class() extends BaseConfigMigration {
 				'required_keys' => null,
 			],
 			[
+				'key' => 'comments_default',
+				'value' => '0',
+				'cat' => self::CAT,
+				'type_range' => self::BOOL,
+				'description' => 'Comments on by default',
+				'details' => 'Albums left on Default in their settings take comments when this is on. Albums set to Enabled or Disabled ignore it.',
+				'is_expert' => false,
+				'is_secret' => false,
+				'level' => 2,
+				'order' => 31,
+				'required_keys' => 'comments_enabled',
+			],
+			[
 				'key' => 'comments_guest_enabled',
 				'value' => '0',
 				'cat' => self::CAT,
@@ -43,7 +57,7 @@ return new class() extends BaseConfigMigration {
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 2,
-				'order' => 31,
+				'order' => 32,
 				'required_keys' => 'comments_enabled',
 			],
 		];

@@ -19,8 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  *
  * `author_name` is the guest's typed name, else the user's display name,
  * else their username for logged-in readers only; `null` tells v8 to show a
- * generic name (NFR-133-06). Only the logged-in author edits (D14); the
- * author and admins delete (FR-133-10, D13).
+ * generic name (NFR-133-06). `is_own` marks the logged-in reader's own
+ * comments, shown as end-side bubbles (D22). Only the logged-in author edits
+ * (D14); the author and admins delete (FR-133-10, D13).
  */
 #[TypeScript()]
 class CommentResource extends Data
@@ -31,6 +32,7 @@ class CommentResource extends Data
 		public ?string $photo_id,
 		public ?string $author_name,
 		public bool $is_guest,
+		public bool $is_own,
 		public string $content,
 		public string $created_at,
 		public ?string $edited_at,
@@ -53,6 +55,7 @@ class CommentResource extends Data
 			photo_id: $comment->photo_id,
 			author_name: self::authorName($comment, $reader),
 			is_guest: $is_guest,
+			is_own: $is_author,
 			content: $comment->content,
 			created_at: $comment->created_at->toIso8601String(),
 			edited_at: $comment->edited_at?->toIso8601String(),

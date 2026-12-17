@@ -41,7 +41,7 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	album_timeline: null,
 	photo_timeline: null,
 	is_date_scrubber_enabled: null,
-	is_comments_enabled: false,
+	is_comments_enabled: null,
 	published_at: null,
 	tags: [],
 	persons: [],
@@ -49,6 +49,15 @@ const EDITABLE: App.Http.Resources.Editable.EditableBaseAlbumResource = {
 	is_model_album: true,
 	is_pinned: false,
 };
+
+type OverrideOption = { value: string };
+
+/** The comment choice's `USelectMenu` stub, with its props typed. */
+function commentsSelect(wrapper: VueWrapper) {
+	const select = wrapper.findComponent('[data-part="comments-select"]') as VueWrapper;
+	const props = () => select.props() as unknown as { modelValue: OverrideOption; items: OverrideOption[] };
+	return { select, props };
+}
 
 function mountWithAlbum(expert_mode: boolean) {
 	const lychee = useLycheeStateStore();
@@ -98,30 +107,50 @@ describe("v8 AlbumProperties", () => {
 		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ title: "Holidays 2026", copyright: "© Jane Doe" });
 	});
 
-	/** Feature 133, FR-133-03, UI-133-06. */
-	it("shows the comment switch only on Pro with comments on for the instance", async () => {
-		expect(mountWithAlbum(false).find('[data-part="comments-switch"]').exists()).toBe(false);
+	/** Feature 133, FR-133-03, UI-133-06, Q-133-12 B. */
+	it("shows the comment choice only on Pro with comments on for the instance, on Default for an album on Default", async () => {
+		expect(mountWithAlbum(false).find('[data-part="comments-select"]').exists()).toBe(false);
 
 		useLycheeStateStore().is_comments_enabled = true;
 		const wrapper = mountWithAlbum(false);
 		await flushPromises();
-		expect(wrapper.find('[data-part="comments-switch"]').exists()).toBe(true);
+		const { select, props } = commentsSelect(wrapper);
+		expect(select.exists()).toBe(true);
+		expect(props().modelValue).toMatchObject({ value: "default" });
 	});
 
-	it("saves the comment switch", async () => {
+	it.each([
+		["enabled", true],
+		["disabled", false],
+		["default", null],
+	])("saves the comment choice %s as %s (S-133-35)", async (choice, sent) => {
 		useLycheeStateStore().is_comments_enabled = true;
 		const wrapper = mountWithAlbum(false);
 		await flushPromises();
 
-		(wrapper.findComponent('[data-part="comments-switch"]') as VueWrapper).vm.$emit("update:modelValue", true);
+		const { select, props } = commentsSelect(wrapper);
+		// Moving off Default first, so that choosing Default is a change too.
+		const items = props().items;
+		select.vm.$emit(
+			"update:modelValue",
+			items.find((o) => o.value === (choice === "default" ? "enabled" : choice)),
+		);
 		await flushPromises();
+		if (choice === "default") {
+			select.vm.$emit(
+				"update:modelValue",
+				items.find((o) => o.value === "default"),
+			);
+			await flushPromises();
+		}
 		vi.advanceTimersByTime(1000);
 		await flushPromises();
 
-		expect(vi.mocked(AlbumService.updateAlbum).mock.calls[0][0]).toMatchObject({ is_comments_enabled: true });
+		const calls = vi.mocked(AlbumService.updateAlbum).mock.calls;
+		expect(calls[calls.length - 1][0]).toMatchObject({ is_comments_enabled: sent });
 	});
 
-	it("leaves comments as they are while the switch is hidden", async () => {
+	it("leaves comments as they are while the choice is hidden", async () => {
 		const wrapper = mountWithAlbum(false);
 		await flushPromises();
 

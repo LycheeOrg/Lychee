@@ -64,6 +64,7 @@ class SettingsController extends Controller
 		'culling_enabled',
 		// Feature 133, FR-133-11: the album rights carry can_read_comments and can_comment.
 		'comments_enabled',
+		'comments_default',
 		'comments_guest_enabled',
 	];
 
@@ -264,6 +265,7 @@ class SettingsController extends Controller
 		'xmp_backfill_rating',
 		// Feature 133 (FR-133-02, R9): comments are v8 only.
 		'comments_enabled',
+		'comments_default',
 		'comments_guest_enabled',
 	];
 

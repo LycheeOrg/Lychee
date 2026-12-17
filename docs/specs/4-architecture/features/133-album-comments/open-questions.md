@@ -17,6 +17,7 @@ Open questions for [Feature 133](spec.md). Log every high- and medium-impact que
 | ~~Q-133-09~~ | 133 | Medium | Guest identity and abuse: required name + "guest" badge + per-IP throttle (A); anonymous "Guest" + throttle (B); A plus approval before display (C) | Resolved (A; owner 2026-12-15, spec FR-133-05, D18, UI-133-04) | 2026-12-15 | 2026-12-15 |
 | ~~Q-133-10~~ | 133 | Medium | What the album view's panel lists: every comment, photo ones marked with a thumbnail that opens the photo (A); only comments without a photo (B); A with an "all / album only" filter (C) | Resolved (A + a toggle that hides comments without a photo + a reply to a photo comment refers to the same photo; follow-up Q-133-11; owner 2026-12-15, spec FR-133-07, FR-133-14, D6, D17) | 2026-12-15 | 2026-12-15 |
 | ~~Q-133-11~~ | 133 | Medium | What a reply is: a flat comment that takes the photo of the comment answered, nothing else stored (A); a flat comment that also stores and shows a link to the comment answered (B); one level of threads under the comment answered (C) | Resolved (A; owner 2026-12-15, spec FR-133-14, N4, UI-133-02) | 2026-12-15 | 2026-12-15 |
+| ~~Q-133-12~~ | 133 | High | Album switch with three values, Default (`NULL`) / On / Off (owner 2026-12-17): `comments_enabled` becomes the default the album overrides both ways, as `is_date_scrubber_enabled` (A); `comments_enabled` stays the instance off switch and a new `comments_default` gives the default (B); A, but only admins set On while the default is Off (C) | Resolved (B; owner 2026-12-17, spec R12, FR-133-02, FR-133-03, FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06, ADR-133-01) | 2026-12-17 | 2026-12-17 |
 
 ## Question Details
 
@@ -283,3 +284,27 @@ Owner on 2026-12-15: "A + add toggle to filter out without reference + reply to 
 - Cons: ❌ paging and "Show older" by thread; ❌ a busy narrow panel; ❌ deleting a parent needs a rule for its replies.
 
 Owner selected A on 2026-12-15. Normative outcome: spec FR-133-14, N4, UI-133-02.
+
+### ~~Q-133-12~~ — Album switch with three values
+
+**Context.** Owner, 2026-12-17: "The setup per album should be: default (null), true, false. so that there is a global toggle and per album override." Today (Q-133-05 A) `comments_enabled` is an instance off switch and `base_albums.is_comments_enabled` a boolean, `false` by default: comments show only where both are on. Q-133-05 option B was this shape. `is_date_scrubber_enabled` (Feature 071) already works this way: a nullable album column, `NULL` follows the instance setting `album_date_scrubber_enabled`, and the v8 edit form offers Default / On / Off. The comment migrations are not released, and the dev MySQL database has not run them yet, so migration `2026_12_15_000002` can be edited in place. What is open is whether the instance setting stays an off switch for every album.
+
+**Option A (recommended): the instance setting is the default, the album overrides it both ways.**
+- Idea: `is_comments_enabled` nullable, `NULL` by default. `NULL` follows `comments_enabled`, On and Off win over it. Pro is still required everywhere. Album editors pick Default (shows the instance value, "Default (Off)") / On / Off in the edit drawer, shown on Pro whatever `comments_enabled` says. `comments_guest_enabled` no longer requires `comments_enabled`, since an album can be On while the default is Off.
+- Spec impact: FR-133-02, FR-133-03, FR-133-11, D10, DO-133-05, UI-133-06; `AlbumPolicy::areCommentsOn()`; `UpdateAlbumRequest` (nullable, `_provided` flag as for the date scrubber, the `BooleanRequireConfigRule` dropped); `EditableBaseAlbumResource` and v8 types `?bool`; migrations 000002 (nullable, default `NULL`) and 000003 (`required_keys` dropped), edited in place.
+- Pros: ✅ what the request says; ✅ the same pattern and form control as the date scrubber; ✅ still two settings.
+- Cons: ❌ turning the default on opens comments on every album left on Default; ❌ no single switch stops comments on albums set to On (admins can still delete comments, D20).
+
+**Option B: keep the instance off switch, add a default.**
+- Idea: `comments_enabled` stays as today: off means no comments anywhere. A new `comments_default` (`0|1`, off, requires `comments_enabled`) gives the value of albums on Default; album On/Off override only that default.
+- Spec impact: as A, plus a third setting (migration 000003, `V8_CONFIGS`, `ConfigIntegrity`, translations in every locale); the album form shown only while `comments_enabled` is on.
+- Pros: ✅ admins keep one switch that stops every comment; ✅ albums still choose.
+- Cons: ❌ three settings; ❌ comments need two instance settings before they show on Default albums.
+
+**Option C: as A, but only admins set On while the default is Off.**
+- Idea: as A; album editors who are not admins may choose Default or Off, and On only when the default is on (422 otherwise; the choice is disabled in the form).
+- Spec impact: as A, plus a rule in `UpdateAlbumRequest` and a disabled state in the form.
+- Pros: ✅ admins decide where comments open while the default is off; ✅ owners can still opt out.
+- Cons: ❌ an extra rule to explain; ❌ On and Default look the same to non-admins while the default is on.
+
+Owner selected B on 2026-12-17 (first "A", then "B"). This replaces the per-album boolean of Q-133-05 A; the instance off switch stays. Normative outcome: spec R12, FR-133-02 (`comments_default`), FR-133-03 (Default / On / Off), FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06; ADR-133-01 decision 1.
