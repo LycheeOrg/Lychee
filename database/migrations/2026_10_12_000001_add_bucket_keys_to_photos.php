@@ -6,11 +6,13 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 /**
  * Feature 092 (FR-092-01, FR-092-02): row-intrinsic bucket keys on
@@ -19,7 +21,7 @@ require_once 'TemporaryModels/OptimizeTables.php';
  * is the leading date of the title as `Y-m-d`.
  */
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

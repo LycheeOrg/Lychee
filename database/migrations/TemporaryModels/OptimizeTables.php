@@ -14,9 +14,9 @@ use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 class OptimizeTables
 {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msgSection;
-	private string $driverName;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msgSection;
+	private readonly string $driverName;
 
 	public function __construct()
 	{
@@ -62,40 +62,40 @@ class OptimizeTables
 	/**
 	 * A helper function that allows to drop an index if exists.
 	 *
-	 * @param string|string[] $indexName
+	 * @param string|string[] $index_name
 	 */
-	public function dropIndexIfExists(Blueprint $table, string|array $indexName): void
+	public function dropIndexIfExists(Blueprint $table, string|array $index_name): void
 	{
-		$indexTableName = !is_array($indexName) ? $indexName : ($table->getTable() . '_' . implode('_', $indexName) . '_index');
+		$index_table_name = !is_array($index_name) ? $index_name : ($table->getTable() . '_' . implode('_', $index_name) . '_index');
 		$indexes = collect(Schema::getIndexes($table->getTable()))->map(fn ($a) => $a['name'])->all();
-		if (in_array($indexTableName, $indexes, true)) {
-			$table->dropIndex($indexTableName);
+		if (in_array($index_table_name, $indexes, true)) {
+			$table->dropIndex($index_table_name);
 		}
 	}
 
 	/**
 	 * A helper function that allows to drop an unique constraint if exists.
 	 */
-	public function dropUniqueIfExists(Blueprint $table, string $indexName): void
+	public function dropUniqueIfExists(Blueprint $table, string $index_name): void
 	{
 		$indexes = collect(Schema::getIndexes($table->getTable()))->map(fn ($a) => $a['name'])->all();
-		if (in_array($indexName, $indexes, true)) {
-			$table->dropUnique($indexName);
+		if (in_array($index_name, $indexes, true)) {
+			$table->dropUnique($index_name);
 		}
 	}
 
 	/**
 	 * A helper function that allows to drop an foreign key if exists.
 	 */
-	public function dropForeignIfExists(Blueprint $table, string $indexName): void
+	public function dropForeignIfExists(Blueprint $table, string $index_name): void
 	{
 		if ($this->driverName === 'sqlite') {
 			return;
 		}
 
 		$fk = collect(Schema::getForeignKeys($table->getTable()))->map(fn ($a) => $a['name'])->all();
-		if (in_array($indexName, $fk, true)) {
-			$table->dropForeign($indexName);
+		if (in_array($index_name, $fk, true)) {
+			$table->dropForeign($index_name);
 		}
 	}
 }

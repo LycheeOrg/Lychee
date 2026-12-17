@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +15,8 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 return new class() extends Migration {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msg_section;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msg_section;
 
 	public function __construct()
 	{

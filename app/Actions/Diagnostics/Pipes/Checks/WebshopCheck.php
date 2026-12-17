@@ -53,7 +53,7 @@ readonly class WebshopCheck implements DiagnosticPipe
 			$data[] = DiagnosticData::warn(
 				'Webshop is running in test mode.',
 				self::class,
-				['This means that payments won\'t be executed.', 'Users may use it to get free content.']
+				["This means that payments won't be executed.", 'Users may use it to get free content.']
 			);
 		}
 

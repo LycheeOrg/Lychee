@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use App\Models\Extensions\BaseConfigMigration;
 
 return new class() extends BaseConfigMigration {
@@ -163,7 +165,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::MOD_WELCOME,
 				'type_range' => self::STRING,
 				'description' => 'Primary call-to-action text override',
-				'details' => 'Leave empty to use each layout\'s default label.',
+				'details' => "Leave empty to use each layout's default label.",
 				'is_secret' => false,
 				'is_expert' => false,
 				'level' => 0,

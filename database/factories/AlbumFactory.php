@@ -54,7 +54,7 @@ class AlbumFactory extends Factory
 	public function children_of(Album $parent): static
 	{
 		return $this->afterMaking(
-			fn (Album $album) => $parent->appendNode($album)
+			fn (Album $album): bool => $parent->appendNode($album)
 		)
 			->afterCreating(function (Album $album) use ($parent): void {
 				$parent->load('children');

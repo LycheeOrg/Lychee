@@ -6,12 +6,14 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

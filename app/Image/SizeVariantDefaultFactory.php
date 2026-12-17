@@ -63,7 +63,7 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 			// Ensure that the naming strategy is linked to this photo
 			$this->naming_strategy->setPhoto($this->photo);
 		} catch (BindingResolutionException $e) {
-			throw new FrameworkException('Laravel\'s container component', $e);
+			throw new FrameworkException("Laravel's container component", $e);
 		}
 	}
 

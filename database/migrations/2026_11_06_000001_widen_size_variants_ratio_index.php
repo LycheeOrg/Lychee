@@ -6,11 +6,13 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 /**
  * Feature 108 (NFR-108-06, Q-108-05 A): widens the `(photo_id, type, ratio)`
@@ -22,7 +24,7 @@ return new class() extends Migration {
 	private const NARROW = 'size_variants_photo_id_type_ratio_index';
 	private const WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

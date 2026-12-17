@@ -12,9 +12,11 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassLike\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveArgumentFromDefaultParentCallRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
@@ -25,12 +27,14 @@ use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\PrivateMethodReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\CodingStyle\Rector\FuncCall\ClosureFromCallableToFirstClassCallableRector;
 use Rector\Php84\Rector\MethodCall\NewMethodCallWithoutParenthesesRector;
 use Rector\Php84\Rector\Foreach_\ForeachToArrayAnyRector;
+use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
@@ -62,6 +66,7 @@ $rectorConfig = RectorConfig::configure()
         __DIR__ . '/app',
         __DIR__ . '/bootstrap',
         __DIR__ . '/config',
+        __DIR__ . '/database',
         __DIR__ . '/lang',
         __DIR__ . '/public',
         __DIR__ . '/resources',
@@ -70,6 +75,8 @@ $rectorConfig = RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPhpSets(php80: true)
+    // match .php-cs-fixer.php, so reprinted docblocks keep their tabs
+    ->withIndent("\t", 1)
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)
     ->withCodeQualityLevel(0);
@@ -77,6 +84,7 @@ $rectorConfig = RectorConfig::configure()
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,
+	AbsolutizeRequireAndIncludePathRector::class,
 	SafeDeclareStrictTypesRector::class,
 	RemoveUselessParamTagRector::class,
 	RemoveUselessReturnTagRector::class,
@@ -89,6 +97,7 @@ $rectorConfig->withRules([
 	RemoveArgumentFromDefaultParentCallRector::class,
 	SimplifyUselessVariableRector::class,
 	RemoveConcatAutocastRector::class,
+	SimplifyQuoteEscapeRector::class,
 	SimplifyBoolIdenticalTrueRector::class,
 	RemoveDoubleAssignRector::class,
 	RemoveDeadCatchRector::class,
@@ -99,12 +108,14 @@ $rectorConfig->withRules([
 	PrivateMethodReturnTypeFromStrictNewArrayRector::class,
 	ReturnNeverTypeRector::class,
 	FunctionFirstClassCallableRector::class,
+	PrivatizeFinalClassPropertyRector::class,
 	ClosureFromCallableToFirstClassCallableRector::class,
 	NewMethodCallWithoutParenthesesRector::class,
 	ForeachToArrayAnyRector::class,
 	ReturnTypeFromReturnDirectArrayRector::class,
 	ReturnTypeFromReturnNewRector::class,
 	ReturnTypeFromStrictFluentReturnRector::class,
+	NegatedAndsToPositiveOrsRector::class,
 	ReturnTypeFromStrictNewArrayRector::class,
 	ClosureReturnTypeRector::class,
 	AddFunctionVoidReturnTypeWhereNoReturnRector::class,
@@ -148,6 +159,8 @@ $rectorConfig->withRules([
 	SafeDeclareStrictTypesRector::class => [
 		__DIR__ . '/lang',
 	],
-
+	SimplifyQuoteEscapeRector::class => [
+		__DIR__ . '/lang'
+	],
 ]);
 return $rectorConfig;

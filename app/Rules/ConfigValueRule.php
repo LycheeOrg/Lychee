@@ -26,7 +26,7 @@ final class ConfigValueRule implements DataAwareRule, ValidationRule
 	 *
 	 * @var array<mixed>
 	 */
-	protected $data = [];
+	private array $data = [];
 
 	public function __construct()
 	{

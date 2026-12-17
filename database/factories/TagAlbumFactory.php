@@ -46,8 +46,6 @@ class TagAlbumFactory extends Factory
 	 * Define tags for that picture.
 	 *
 	 * @param array<int,Tag> $tags
-	 *
-	 * @return TagAlbumFactory
 	 */
 	public function of_tags(array $tags): self
 	{

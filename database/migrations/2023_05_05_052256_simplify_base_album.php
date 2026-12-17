@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
 	private const TABLE_NAME = 'access_permissions';
@@ -25,7 +25,7 @@ return new class() extends Migration {
 	private const IS_SHARE_BUTTON_VISIBLE = 'is_share_button_visible';
 	private const IS_PUBLIC = 'is_public';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

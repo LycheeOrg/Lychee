@@ -27,7 +27,7 @@ class AutoRenamer extends AbstractStandalonePipe
 		// Skip if the caller explicitly provided a title at upload time (FR-041-06).
 		// User-supplied titles take precedence and must not be overwritten by renamer rules.
 		if ($state->title !== null) {
-			Log::debug('Photo has a title, we don\'t rename it, skipping');
+			Log::debug("Photo has a title, we don't rename it, skipping");
 
 			return $next($state);
 		}

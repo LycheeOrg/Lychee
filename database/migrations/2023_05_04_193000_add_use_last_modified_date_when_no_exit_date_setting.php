@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use App\Legacy\BaseConfigMigration;
 
 return new class() extends BaseConfigMigration {
@@ -18,7 +20,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => 'Image Processing',
 				'type_range' => '0|1',
 				'confidentiality' => '0',
-				'description' => 'Use the file\'s last modified time when Exif data has no creation date',
+				'description' => "Use the file's last modified time when Exif data has no creation date",
 			],
 		];
 	}

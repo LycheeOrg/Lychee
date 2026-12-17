@@ -35,7 +35,7 @@ class SetPhotoTagsTool extends BaseTool
 		return [
 			'photo_ids' => $schema->array()->items($schema->string())->min(1)->required()->description('Photo ids.'),
 			'tags' => $schema->array()->items($schema->string())->required()->description('Tag names. Missing tags are created.'),
-			'shall_override' => $schema->boolean()->required()->description('true: replace the photos\' tags; false: add to them.'),
+			'shall_override' => $schema->boolean()->required()->description("true: replace the photos' tags; false: add to them."),
 		];
 	}
 

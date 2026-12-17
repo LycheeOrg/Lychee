@@ -16,8 +16,8 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 return new class() extends Migration {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msgSection;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msgSection;
 
 	/**
 	 * Outputs an error message.

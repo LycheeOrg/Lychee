@@ -77,7 +77,7 @@ class Rotate
 			$this->naming_strategy = resolve(AbstractSizeVariantNamingStrategy::class);
 			$this->naming_strategy->setPhoto($this->photo);
 		} catch (BindingResolutionException $e) {
-			throw new FrameworkException('Laravel\'s container component', $e);
+			throw new FrameworkException("Laravel's container component", $e);
 		}
 	}
 

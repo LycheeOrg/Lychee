@@ -37,11 +37,11 @@ use Illuminate\Support\Facades\Log;
  * run (NFR-132-01); the result tells the backfill whether to keep the photo
  * for another run.
  */
-class ApplyXmpMapping
+readonly class ApplyXmpMapping
 {
 	public function __construct(
-		private readonly WriteRating $write_rating,
-		private readonly ConfigManager $config_manager,
+		private WriteRating $write_rating,
+		private ConfigManager $config_manager,
 	) {
 	}
 

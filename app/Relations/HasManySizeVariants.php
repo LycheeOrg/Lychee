@@ -141,7 +141,7 @@ class HasManySizeVariants extends HasMany
 			$model->setRelation('photo', $this->parent);
 		} catch (EncryptException|InvalidCastException|JsonEncodingException $e) {
 			// thrown by Eloquent\Model::setAttribute
-			throw new FrameworkException('Eloquent\'s model', $e);
+			throw new FrameworkException("Eloquent's model", $e);
 		}
 	}
 }

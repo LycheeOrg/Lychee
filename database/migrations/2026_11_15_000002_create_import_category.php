@@ -62,7 +62,7 @@ return new class() extends Migration {
 				'value' => '1',
 				'cat' => self::CAT,
 				'type_range' => '0|1',
-				'description' => 'Only reuse and delete the importer\'s own albums and photos',
+				'description' => "Only reuse and delete the importer's own albums and photos",
 				'details' => 'When enabled, an import never merges into, nor deletes, albums and photos owned by another user.',
 				'is_secret' => false,
 				'level' => 0,

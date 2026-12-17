@@ -54,7 +54,7 @@ class IsInstalled implements MiddlewareCheck
 			}
 			throw $e;
 		} catch (BindingResolutionException|NotFoundExceptionInterface|ContainerExceptionInterface $e) {
-			throw new FrameworkException('Laravel\'s container component', $e);
+			throw new FrameworkException("Laravel's container component", $e);
 		}
 	}
 }

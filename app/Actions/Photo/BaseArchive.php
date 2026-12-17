@@ -162,7 +162,7 @@ abstract class BaseArchive
 
 			return $response;
 		} catch (\InvalidArgumentException $e) {
-			throw new FrameworkException('Symfony\'s response component', $e);
+			throw new FrameworkException("Symfony's response component", $e);
 		}
 	}
 
@@ -238,7 +238,7 @@ abstract class BaseArchive
 			$response->headers->set('Pragma', 'no-cache');
 			$response->headers->set('Expires', '0');
 		} catch (\InvalidArgumentException $e) {
-			throw new FrameworkException('Symfony\'s response component', $e);
+			throw new FrameworkException("Symfony's response component", $e);
 		}
 
 		return $response;
@@ -438,7 +438,7 @@ abstract class BaseArchive
 			$response->headers->set('Pragma', 'no-cache');
 			$response->headers->set('Expires', '0');
 		} catch (\InvalidArgumentException $e) {
-			throw new FrameworkException('Symfony\'s response component', $e);
+			throw new FrameworkException("Symfony's response component", $e);
 		}
 
 		return $response;
