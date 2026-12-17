@@ -28,8 +28,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 {
 	public const NAME = 'Lychee/license_header_before_declare';
-	private const LICENSE_MARKER = 'SPDX-License-Identifier';
-	private const BLANK_LINE = "\n\n";
+	private const string LICENSE_MARKER = 'SPDX-License-Identifier';
+	private const string BLANK_LINE = "\n\n";
 
 	public function getName(): string
 	{

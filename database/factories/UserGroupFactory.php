@@ -25,7 +25,7 @@ class UserGroupFactory extends Factory
 	 */
 	protected $model = UserGroup::class;
 
-	public function definition()
+	public function definition(): array
 	{
 		return [
 			'name' => $this->faker->unique()->word(),
