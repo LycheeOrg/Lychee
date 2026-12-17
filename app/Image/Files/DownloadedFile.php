@@ -364,6 +364,6 @@ final class DownloadedFile extends TemporaryLocalFile
 			PREG_UNMATCHED_AS_NULL
 		);
 
-		return count($matches) === 2 && !is_null($matches[1]) ? $matches[1] : null;
+		return count($matches) === 2 && $matches[1] !== null ? $matches[1] : null;
 	}
 }

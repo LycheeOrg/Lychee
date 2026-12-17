@@ -74,7 +74,7 @@ readonly class ImagickPdfCheck implements DiagnosticPipe
 			}
 
 			$imagic_policy = file_get_contents($found_location);
-			if (1 === preg_match('/<policy domain="coder" rights="none" pattern="PDF"/', $imagic_policy)) {
+			if (preg_match('/<policy domain="coder" rights="none" pattern="PDF"/', $imagic_policy) === 1) {
 				$data[] = DiagnosticData::warn('Imagick is not allowed to create thumbs for pdf files.', self::class,
 					['Verify that the ' . $found_location . ' file contains the line <policy domain="coder" rights="read|write" pattern="PDF"/> .']);
 			}
