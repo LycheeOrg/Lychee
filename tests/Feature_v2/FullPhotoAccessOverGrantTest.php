@@ -40,7 +40,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class FullPhotoAccessOverGrantTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The config says "yes" throughout; only the real grant varies. That is

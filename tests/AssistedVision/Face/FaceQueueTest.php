@@ -24,7 +24,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class FaceQueueTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -34,7 +34,7 @@ class FaceQueueTest extends BaseApiWithDataTest
 		Configs::set('ai_vision_face_queue_limit', '500');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('persons')->update(['representative_face_id' => null]);
 		DB::table('face_suggestions')->delete();

@@ -48,7 +48,7 @@ class AlbumHeadPhotoCostTest extends BaseApiWithDataTest
 
 	private int $photos_retrieved = 0;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::KEYS as $key) {
@@ -64,7 +64,7 @@ class AlbumHeadPhotoCostTest extends BaseApiWithDataTest
 		});
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->initial_values as $key => $value) {
 			Configs::query()->where('key', '=', $key)->update(['value' => $value]);

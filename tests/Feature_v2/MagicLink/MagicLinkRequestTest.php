@@ -36,7 +36,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 {
 	use ConfiguresMagicLink;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The endpoint is throttled per IP and the cooldown lives in the cache.
@@ -45,7 +45,7 @@ class MagicLinkRequestTest extends BaseApiWithDataTest
 		$this->configureMagicLink();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('magic_link_enabled', '0');
 		$this->resetPro();

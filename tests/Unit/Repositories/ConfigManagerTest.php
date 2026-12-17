@@ -24,7 +24,7 @@ use Tests\AbstractTestCase;
 
 class ConfigManagerTest extends AbstractTestCase
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		// AbstractTestCase does not wrap tests in a DB transaction, so restore defaults explicitly.
 		Configs::set('zip_bomb_max_file_size', '5GB');

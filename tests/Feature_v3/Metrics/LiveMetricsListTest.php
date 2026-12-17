@@ -34,14 +34,14 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class LiveMetricsListTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 		Configs::set('live_metrics_enabled', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('live_metrics_enabled', false);
 		Configs::set('live_metrics_access', LiveMetricsAccess::ADMIN);

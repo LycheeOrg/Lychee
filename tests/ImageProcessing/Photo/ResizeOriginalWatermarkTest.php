@@ -32,7 +32,7 @@ class ResizeOriginalWatermarkTest extends BaseApiWithDataTest
 {
 	use UploadsPhotoModel;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		if (!extension_loaded('imagick')) {
@@ -45,7 +45,7 @@ class ResizeOriginalWatermarkTest extends BaseApiWithDataTest
 		Configs::set('watermark_original', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('watermark_enabled', false);
 		Configs::set('watermark_photo_id', '');

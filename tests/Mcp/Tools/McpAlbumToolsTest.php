@@ -27,7 +27,7 @@ use Tests\Mcp\Base\BaseMcpTest;
  */
 class McpAlbumToolsTest extends BaseMcpTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('photos_per_page', 100);
 		Configs::set('albums_per_page', 30);

@@ -31,7 +31,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class PhotoUnownedDuplicateTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('skip_duplicates_not_owned', true);
 		parent::tearDown();

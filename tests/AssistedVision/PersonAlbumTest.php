@@ -26,7 +26,7 @@ class PersonAlbumTest extends BaseApiWithDataTest
 	protected Person $person1;
 	protected Person $person2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -38,7 +38,7 @@ class PersonAlbumTest extends BaseApiWithDataTest
 		$this->person2 = Person::factory()->create(['name' => 'Bob', 'is_searchable' => true]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('person_albums_persons')->delete();
 		DB::table('persons')->delete();

@@ -42,7 +42,7 @@ class HighlightVisibilityTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('highlight_visibility', 'editor');
 		$this->resetPro();

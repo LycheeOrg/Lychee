@@ -27,7 +27,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class ProfileEmailLoginTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('allow_username_change', '1');
@@ -40,7 +40,7 @@ class ProfileEmailLoginTest extends BaseApiWithDataTest
 		$this->userMayUpload2->save();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('email_login_enabled', '0');
 

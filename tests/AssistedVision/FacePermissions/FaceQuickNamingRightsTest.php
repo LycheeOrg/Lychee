@@ -21,7 +21,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class FaceQuickNamingRightsTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('ai_vision_enabled', '1');

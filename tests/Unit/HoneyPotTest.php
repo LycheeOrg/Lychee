@@ -32,7 +32,7 @@ class HoneyPotTest extends AbstractTestCase
 {
 	use DatabaseTransactions;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Create an admin user so that the check does not complain admin is not found.

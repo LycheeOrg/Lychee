@@ -38,7 +38,7 @@ class OrderShippingAddressDisplayTest extends BaseApiWithDataTest
 	private Order $order_with_shipping;
 	private Order $order_without_shipping;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -67,7 +67,7 @@ class OrderShippingAddressDisplayTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

@@ -25,7 +25,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class MetricsGetTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('live_metrics_enabled', false);
 		parent::tearDown();

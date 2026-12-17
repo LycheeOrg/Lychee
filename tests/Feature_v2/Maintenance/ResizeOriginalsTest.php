@@ -38,7 +38,7 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Before any request: the request scopes the licence it resolves.
@@ -50,7 +50,7 @@ class ResizeOriginalsTest extends BaseApiWithDataTest
 		Configs::set('auto_resize_original_max_short_edge', 0);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('auto_resize_original_enabled', false);
 		Configs::set('auto_resize_original_existing_enabled', false);

@@ -26,7 +26,7 @@ use Tests\Mcp\Base\BaseMcpTest;
  */
 class McpSearchToolTest extends BaseMcpTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('search_result_limit', 300);
 		parent::tearDown();

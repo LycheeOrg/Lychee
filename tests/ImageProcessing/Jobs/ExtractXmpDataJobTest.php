@@ -41,7 +41,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class ExtractXmpDataJobTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('xmp_import_rating', true);
 		Configs::set('xmp_import_colour_label', true);

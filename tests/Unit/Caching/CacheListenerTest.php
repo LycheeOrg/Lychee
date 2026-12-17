@@ -29,7 +29,7 @@ use Tests\AbstractTestCase;
 
 class CacheListenerTest extends AbstractTestCase
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('cache_event_logging', '0');
 

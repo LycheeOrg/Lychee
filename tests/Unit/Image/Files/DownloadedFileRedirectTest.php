@@ -50,7 +50,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 	private string $router = '';
 	private int $port = 0;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -61,7 +61,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->startServer();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		if ($this->server !== null) {
 			proc_terminate($this->server);

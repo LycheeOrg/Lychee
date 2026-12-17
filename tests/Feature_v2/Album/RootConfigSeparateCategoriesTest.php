@@ -31,7 +31,7 @@ class RootConfigSeparateCategoriesTest extends BaseApiWithDataTest
 	/** @var array<string,string> */
 	private array $saved_configs = [];
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		try {
 			foreach ($this->saved_configs as $key => $value) {

@@ -43,7 +43,7 @@ class TitleSplitIntegrityTest extends BaseApiWithDataTest
 	/** @var string[] */
 	private array $touched_album_ids = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['queue.default' => 'sync']);

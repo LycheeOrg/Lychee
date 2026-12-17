@@ -63,13 +63,13 @@ class WebAuthTest extends BaseApiWithDataTest
 	private const REGISTER_ATTESTATION_OBJECT = 'o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVjESZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NBAAAAAAAAAAAAAAAAAAAAAAAAAAAAQJLnWwafI0lH4aOpLMlD4TzjLAtmS15lCYJMb2Xdc4vAFzunZ133EUIPcW0zQOTy3KCG59GUG7I-A3um70cvwoKlAQIDJiABIVggG6db341aZsq7-N1jdp54dhYwnUu7yVwq11480ItZ9bUiWCB9Eo20Bxc5uzrA4l8Ch97AG0P2zpmUTzmGx9YaJ3z7gg';
 	private const REGISTER_CLIENT_DATA_JSON = 'eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiWTdDVlV1ajJhQmZaM25LUF90UzNZUSIsIm9yaWdpbiI6Imh0dHBzOi8vbG9jYWxob3N0IiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['app.url' => 'https://localhost', 'webauthn.relying_party.id' => null, 'webauthn.challenge.timeout' => 60]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Session::flush();
 		parent::tearDown();

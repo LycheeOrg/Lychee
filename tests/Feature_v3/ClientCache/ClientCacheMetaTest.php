@@ -25,7 +25,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class ClientCacheMetaTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		config(['features.client-cache' => true]);
 		parent::tearDown();

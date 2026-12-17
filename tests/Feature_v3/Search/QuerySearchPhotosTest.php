@@ -45,7 +45,7 @@ class QuerySearchPhotosTest extends BaseApiWithDataTest
 		);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Auth::logout();
 		parent::tearDown();

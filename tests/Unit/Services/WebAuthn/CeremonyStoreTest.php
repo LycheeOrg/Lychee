@@ -32,14 +32,14 @@ use Webauthn\PublicKeyCredentialUserEntity;
  */
 class CeremonyStoreTest extends AbstractTestCase
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['webauthn.challenge.timeout' => 60]);
 		session()->flush();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		session()->flush();
 		parent::tearDown();

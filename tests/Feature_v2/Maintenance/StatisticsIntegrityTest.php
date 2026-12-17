@@ -24,13 +24,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class StatisticsIntegrityTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('metrics_enabled', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('metrics_enabled', false);
 

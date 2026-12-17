@@ -35,7 +35,7 @@ class FacePhotoAssetTest extends BaseApiWithDataTest
 {
 	private Face $face;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Storage::fake(StorageDiskType::LOCAL->value);
@@ -49,7 +49,7 @@ class FacePhotoAssetTest extends BaseApiWithDataTest
 		$this->putBytes($this->variantOf($this->photo1, SizeVariantType::MEDIUM), 'medium-bytes');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

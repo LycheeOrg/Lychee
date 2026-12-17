@@ -36,7 +36,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class AlbumKeysWriteTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['queue.default' => 'sync']);
@@ -60,7 +60,7 @@ class AlbumKeysWriteTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Configs::set('renamer_enabled', false);
 		$this->resetSe();

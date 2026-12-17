@@ -50,7 +50,7 @@ class RatingSmartAlbumsTest extends BaseApiWithDataTest
 	protected Photo $ratedPhoto4;
 	protected Photo $ratedPhoto5;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

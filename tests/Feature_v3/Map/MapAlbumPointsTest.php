@@ -35,7 +35,7 @@ class MapAlbumPointsTest extends BaseApiWithDataTest
 	/** @var array<string,string> */
 	private array $initial_values = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::KEYS as $key) {
@@ -46,7 +46,7 @@ class MapAlbumPointsTest extends BaseApiWithDataTest
 		Configs::set('map_include_subalbums', '0');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->initial_values as $key => $value) {
 			Configs::query()->where('key', '=', $key)->update(['value' => $value]);

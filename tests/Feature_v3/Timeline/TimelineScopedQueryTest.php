@@ -27,7 +27,7 @@ class TimelineScopedQueryTest extends BaseApiWithDataTest
 {
 	private Photo $twice;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

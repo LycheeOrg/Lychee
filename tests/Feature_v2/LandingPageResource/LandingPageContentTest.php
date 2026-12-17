@@ -32,7 +32,7 @@ class LandingPageContentTest extends BaseApiWithDataTest
 		'landing_hero_text_opacity', 'landing_about_enabled', 'landing_about_text', 'landing_cta_text',
 	];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::KEYS as $key) {
@@ -40,7 +40,7 @@ class LandingPageContentTest extends BaseApiWithDataTest
 		}
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->original as $key => $value) {
 			if ($value !== null) {

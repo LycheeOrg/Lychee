@@ -23,7 +23,7 @@ class PersonClaimTest extends BaseApiWithDataTest
 	private Person $person1;
 	private Person $person2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -36,7 +36,7 @@ class PersonClaimTest extends BaseApiWithDataTest
 		$this->person2 = Person::factory()->with_name('Bob')->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

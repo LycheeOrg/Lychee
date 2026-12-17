@@ -18,14 +18,14 @@ class ImportFromServerOptionsTest extends BaseApiWithDataTest
 {
 	use CreatesImportTree;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createImportTree();
 		$this->admin = $this->grantFullAccess($this->admin);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->removeImportTree();
 		parent::tearDown();

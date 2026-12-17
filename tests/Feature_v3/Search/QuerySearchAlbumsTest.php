@@ -40,7 +40,7 @@ class QuerySearchAlbumsTest extends BaseApiWithDataTest
 		return resolve(QuerySearchAlbumRights::class)->do(SearchTokenParser::parse($raw), $origin, Auth::user());
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Auth::logout();
 		parent::tearDown();

@@ -37,14 +37,14 @@ class LightroomEditTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 		$this->storeEdit($this->photo4);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('lightroom_enabled', true);
 		Configs::set('lightroom_visibility', 'owner');

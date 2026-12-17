@@ -51,7 +51,7 @@ class UploadAlbumHydrationTest extends BaseApiWithDataTest
 	/** @var array<string,true> */
 	private array $retrieved_album_ids = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

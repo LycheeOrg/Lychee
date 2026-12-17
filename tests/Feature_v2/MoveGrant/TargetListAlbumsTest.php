@@ -31,7 +31,7 @@ class TargetListAlbumsTest extends BaseApiWithDataTest
 	private Album $victim_editable;
 	private Album $victim_readonly;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createMoveGrantFixture();

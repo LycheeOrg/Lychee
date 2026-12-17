@@ -41,7 +41,7 @@ class PhotoCullTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// FR-129-21: culling is off by default (Q-129-42).
@@ -49,7 +49,7 @@ class PhotoCullTest extends BaseApiWithDataTest
 		$this->requirePro();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('culling_enabled', false);
 		$this->resetPro();

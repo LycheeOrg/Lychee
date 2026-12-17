@@ -36,7 +36,7 @@ class ImportPathGuardTest extends AbstractTestCase
 	private string $root;
 	private string $outside;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$tmp = sys_get_temp_dir() . '/lychee-guard-' . bin2hex(random_bytes(4));
@@ -53,7 +53,7 @@ class ImportPathGuardTest extends AbstractTestCase
 		symlink($this->outside . '/secret.jpg', $this->root . '/file-outside.jpg');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		exec('rm -rf ' . escapeshellarg($this->base));
 		parent::tearDown();

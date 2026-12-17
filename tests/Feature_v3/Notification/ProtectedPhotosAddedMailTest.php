@@ -36,7 +36,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class ProtectedPhotosAddedMailTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');
@@ -48,7 +48,7 @@ class ProtectedPhotosAddedMailTest extends BaseApiWithDataTest
 		$this->userMayUpload1->notify(new PhotoAdded($this->subPhoto4));
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('new_photos_notification', '0');
 		parent::tearDown();

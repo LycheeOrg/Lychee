@@ -45,7 +45,7 @@ class EditRightTest extends BaseApiWithDataTest
 	private Photo $editor_photo;
 	private Photo $editor_photo_bis;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->editor = User::factory()->may_edit()->create();
@@ -58,7 +58,7 @@ class EditRightTest extends BaseApiWithDataTest
 		$this->editor_photo_bis = Photo::factory()->owned_by($this->editor)->in($this->editor_album)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

@@ -35,7 +35,7 @@ class WebhookUpdateTest extends BaseApiWithDataTest
 	/** @var array<string,mixed> */
 	private array $validPayload;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Config::set('features.webhook', true);
