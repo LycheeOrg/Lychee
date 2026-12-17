@@ -23,11 +23,11 @@ class TypeScriptTransformerServiceProvider extends BaseTypeScriptTransformerServ
 	protected function configure(TypeScriptTransformerConfigFactory $config): void
 	{
 		$config->extension(new LaravelDataTypeScriptTransformerExtension())
-				->transformer(AttributedClassTransformer::class)
-				->transformer(EnumTransformer::class)
-				->transformDirectories(app_path())
-				->outputDirectory(resource_path('js'))
-				->writer(new GlobalNamespaceWriter('lychee.d.ts'))
-				->formatter(PrettierFormatter::class);
+			->transformer(AttributedClassTransformer::class)
+			->transformer(EnumTransformer::class)
+			->transformDirectories(app_path())
+			->outputDirectory(resource_path('js'))
+			->writer(new GlobalNamespaceWriter('lychee.d.ts'))
+			->formatter(PrettierFormatter::class);
 	}
 }

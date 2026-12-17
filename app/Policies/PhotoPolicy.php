@@ -211,30 +211,30 @@ class PhotoPolicy extends BasePolicy
 			->whereIn(PA::PHOTO_ID, $photo_ids)
 			->where(
 				fn ($q) => $q
-				->when($owned_album_counts, fn ($q1) => $q1->orWhere('base_albums.owner_id', '=', $user->id))
-				->orWhereExists(
-					fn ($q2) => $q2
-					->from(APC::ACCESS_PERMISSIONS, 'grant_perm')
-					->selectRaw('1')
-					->whereColumn('grant_perm.' . APC::BASE_ALBUM_ID, '=', PA::ALBUM_ID)
-					->where('grant_perm.' . $grant, '=', true)
-					->where(
-						fn ($q3) => $q3
-						->where('grant_perm.' . APC::USER_ID, '=', $user->id)
-						->orWhereIn('grant_perm.' . APC::USER_GROUP_ID, $group_ids)
-						->when($public_counts, fn ($q4) => $q4->orWhere(
-							fn ($q5) => $q5
-							->whereNull('grant_perm.' . APC::USER_ID)
-							->whereNull('grant_perm.' . APC::USER_GROUP_ID)
-							// Like AlbumPolicy::canAccess(): a password-protected public share counts only once unlocked.
+					->when($owned_album_counts, fn ($q1) => $q1->orWhere('base_albums.owner_id', '=', $user->id))
+					->orWhereExists(
+						fn ($q2) => $q2
+							->from(APC::ACCESS_PERMISSIONS, 'grant_perm')
+							->selectRaw('1')
+							->whereColumn('grant_perm.' . APC::BASE_ALBUM_ID, '=', PA::ALBUM_ID)
+							->where('grant_perm.' . $grant, '=', true)
 							->where(
-								fn ($q6) => $q6
-								->whereNull('grant_perm.' . APC::PASSWORD)
-								->orWhereIn('grant_perm.' . APC::BASE_ALBUM_ID, $unlocked_ids)
+								fn ($q3) => $q3
+									->where('grant_perm.' . APC::USER_ID, '=', $user->id)
+									->orWhereIn('grant_perm.' . APC::USER_GROUP_ID, $group_ids)
+									->when($public_counts, fn ($q4) => $q4->orWhere(
+										fn ($q5) => $q5
+											->whereNull('grant_perm.' . APC::USER_ID)
+											->whereNull('grant_perm.' . APC::USER_GROUP_ID)
+										// Like AlbumPolicy::canAccess(): a password-protected public share counts only once unlocked.
+											->where(
+												fn ($q6) => $q6
+													->whereNull('grant_perm.' . APC::PASSWORD)
+													->orWhereIn('grant_perm.' . APC::BASE_ALBUM_ID, $unlocked_ids)
+											)
+									))
 							)
-						))
 					)
-				)
 			)
 			->distinct()
 			->count(PA::PHOTO_ID);
@@ -255,9 +255,9 @@ class PhotoPolicy extends BasePolicy
 		// If there are any photos which are not validated at this point, we fail.
 		if (
 			Photo::query()
-			->whereIn('id', $photo_ids)
-			->where('is_validated', false)
-			->count() > 0
+				->whereIn('id', $photo_ids)
+				->where('is_validated', false)
+				->count() > 0
 		) {
 			return false;
 		}
@@ -265,9 +265,9 @@ class PhotoPolicy extends BasePolicy
 		if (
 			$user->may_edit &&
 			Photo::query()
-			->whereIn('id', $photo_ids)
-			->where('owner_id', $user->id)
-			->count() === count($photo_ids)
+				->whereIn('id', $photo_ids)
+				->where('owner_id', $user->id)
+				->count() === count($photo_ids)
 		) {
 			return true;
 		}
@@ -278,10 +278,10 @@ class PhotoPolicy extends BasePolicy
 		// Better safe than sorry.
 		if (
 			Photo::query()
-			->leftJoin(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)
-			->whereNull('album_id')
-			->whereIn('photos.id', $photo_ids)
-			->count() > 0
+				->leftJoin(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)
+				->whereNull('album_id')
+				->whereIn('photos.id', $photo_ids)
+				->count() > 0
 		) {
 			return false;
 		}

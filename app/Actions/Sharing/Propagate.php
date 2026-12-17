@@ -43,8 +43,8 @@ final class Propagate
 		$descendants = $album->descendants()->getQuery()->select('id')->pluck('id');
 		$permissions = $album->access_permissions()->where(
 			fn ($q) => $q
-			->whereNotNull(APC::USER_ID)
-			->orWhereNotNull(APC::USER_GROUP_ID)
+				->whereNotNull(APC::USER_ID)
+				->orWhereNotNull(APC::USER_GROUP_ID)
 		)->get();
 
 		// This is super inefficient.
@@ -100,8 +100,8 @@ final class Propagate
 		DB::table(APC::ACCESS_PERMISSIONS)
 			->where(
 				fn ($q) => $q
-				->whereNotNull(APC::USER_ID)
-				->orWhereNotNull(APC::USER_GROUP_ID)
+					->whereNotNull(APC::USER_ID)
+					->orWhereNotNull(APC::USER_GROUP_ID)
 			)
 			->whereIn(
 				'base_album_id',
@@ -125,8 +125,8 @@ final class Propagate
 
 		$access_permissions = $album->access_permissions()->where(
 			fn ($q) => $q
-			->whereNotNull(APC::USER_ID)
-			->orWhereNotNull(APC::USER_GROUP_ID)
+				->whereNotNull(APC::USER_ID)
+				->orWhereNotNull(APC::USER_GROUP_ID)
 		)->get();
 
 		$new_perm = $access_permissions->reduce(

@@ -236,9 +236,9 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 								MoneyBuilder::init($currency, $money_service->toDecimal($item->price_cents))->build(),
 								'1'
 							)
-							->description('')
-							->sku(($item->purchasable_id ?? 'No-longer-existing') . '-' . $item->size_variant_type->value . '-' . $item->license_type->value)
-							->build()
+								->description('')
+								->sku(($item->purchasable_id ?? 'No-longer-existing') . '-' . $item->size_variant_type->value . '-' . $item->license_type->value)
+								->build()
 						)->all()
 					)
 					->build(),

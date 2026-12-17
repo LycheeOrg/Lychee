@@ -51,27 +51,27 @@ readonly class PlaceholderExistsCheck implements DiagnosticPipe
 		/** @var object{num_placeholder:int,max_num_placeholder:int,num_unencoded_placeholder:int} $result */
 		/** @phpstan-ignore varTag.type */
 		$result = DB::query()
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::PLACEHOLDER),
-			'num_placeholder'
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::ORIGINAL),
-			'max_num_placeholder'
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->where('short_path', 'LIKE', '%placeholder/%'),
-			'num_unencoded_placeholder'
-		)
-		->first();
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::PLACEHOLDER),
+				'num_placeholder'
+			)
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::ORIGINAL),
+				'max_num_placeholder'
+			)
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->where('short_path', 'LIKE', '%placeholder/%'),
+				'num_unencoded_placeholder'
+			)
+			->first();
 
 		$num = $result->num_unencoded_placeholder;
 		if ($num > 0) {

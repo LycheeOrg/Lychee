@@ -51,83 +51,83 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 		/** @var object{num_small:int,num_medium:int,num_small2x:int,num_medium2x:int,max_num_small:int,max_num_medium:int,max_num_small2x:int,max_num_medium2x:int} $result */
 		/** @phpstan-ignore varTag.type */
 		$result = DB::query()
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::SMALL),
-			self::NUM_SMALL
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::SMALL2X),
-			self::NUM_SMALL2X
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::MEDIUM),
-			self::NUM_MEDIUM
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where('type', '=', SizeVariantType::MEDIUM2X),
-			self::NUM_MEDIUM2X
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where(
-				fn ($q) => $q
-				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
-				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL)))
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::SMALL),
+				self::NUM_SMALL
 			)
-			->where('type', '=', SizeVariantType::ORIGINAL),
-			self::MAX_NUM_SMALL
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where(
-				fn ($q) => $q
-				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
-				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X)))
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::SMALL2X),
+				self::NUM_SMALL2X
 			)
-			->where('type', '=', SizeVariantType::ORIGINAL),
-			self::MAX_NUM_SMALL2X
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where(
-				fn ($q) => $q
-				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
-				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM)))
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::MEDIUM),
+				self::NUM_MEDIUM
 			)
-			->where('type', '=', SizeVariantType::ORIGINAL),
-			self::MAX_NUM_MEDIUM
-		)
-		->selectSub(
-			SizeVariant::query()
-			->selectRaw('COUNT(*)')
-			->whereIsImage()
-			->where(
-				fn ($q) => $q
-				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))
-				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X)))
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where('type', '=', SizeVariantType::MEDIUM2X),
+				self::NUM_MEDIUM2X
 			)
-			->where('type', '=', SizeVariantType::ORIGINAL),
-			self::MAX_NUM_MEDIUM2X
-		)
-		->first();
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where(
+						fn ($q) => $q
+							->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
+							->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL)))
+					)
+					->where('type', '=', SizeVariantType::ORIGINAL),
+				self::MAX_NUM_SMALL
+			)
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where(
+						fn ($q) => $q
+							->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
+							->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X)))
+					)
+					->where('type', '=', SizeVariantType::ORIGINAL),
+				self::MAX_NUM_SMALL2X
+			)
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where(
+						fn ($q) => $q
+							->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
+							->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM)))
+					)
+					->where('type', '=', SizeVariantType::ORIGINAL),
+				self::MAX_NUM_MEDIUM
+			)
+			->selectSub(
+				SizeVariant::query()
+					->selectRaw('COUNT(*)')
+					->whereIsImage()
+					->where(
+						fn ($q) => $q
+							->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))
+							->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X)))
+					)
+					->where('type', '=', SizeVariantType::ORIGINAL),
+				self::MAX_NUM_MEDIUM2X
+			)
+			->first();
 
 		$num = $result->{self::MAX_NUM_SMALL} - $result->{self::NUM_SMALL};
 		if ($num > 0) {

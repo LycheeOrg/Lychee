@@ -59,8 +59,8 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 		}
 
 		$num_albums = DB::table('base_albums')->leftJoin('statistics', 'base_albums.id', '=', 'statistics.album_id')
-				->whereNull('statistics.id')
-				->count();
+			->whereNull('statistics.id')
+			->count();
 		$num_photos = NotTrashedScope::exclude(DB::table('photos'), 'photos.id')->leftJoin('statistics', 'photos.id', '=', 'statistics.photo_id')
 			->whereNull('statistics.id')
 			->count();
