@@ -54,8 +54,6 @@ class AddAlbumToBasketRequest extends BaseBasketRequest
 	}
 
 	/**
-	 * Process the validated values.
-	 *
 	 * @param array<string,mixed>        $values
 	 * @param array<string,UploadedFile> $files
 	 *

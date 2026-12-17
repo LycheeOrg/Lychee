@@ -212,8 +212,6 @@ class PaypalGatewayTest extends AbstractTestCase
 	}
 
 	/**
-	 * Test getOrderDetails with multiple items.
-	 *
 	 * @return void
 	 */
 	public function testGetOrderDetailsWithMultipleItems(): void

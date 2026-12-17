@@ -130,8 +130,6 @@ class CaptureFailedResponseTest extends AbstractTestCase
 	}
 
 	/**
-	 * Test inheritance from OrderFailedResponse.
-	 *
 	 * @return void
 	 */
 	public function testInheritanceFromOrderFailedResponse(): void

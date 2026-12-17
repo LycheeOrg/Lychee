@@ -78,8 +78,6 @@ readonly class BasketService
 	}
 
 	/**
-	 * Add a photo to the basket.
-	 *
 	 * @param Order                      $basket       The basket to add to
 	 * @param Photo                      $photo        The photo to add
 	 * @param string                     $album_id     The album ID the photo belongs to
@@ -113,8 +111,6 @@ readonly class BasketService
 	}
 
 	/**
-	 * Add an album to the basket.
-	 *
 	 * @param Order                      $basket            The basket to add to
 	 * @param Album                      $album             The album to add
 	 * @param PurchasableSizeVariantType $size_variant      The size variant
