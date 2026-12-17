@@ -499,9 +499,9 @@ class AlbumPolicy extends BasePolicy
 
 		if (
 			BaseAlbumImpl::query()
-			->whereIn('id', $album_ids)
-			->where('owner_id', '=', $user->id)
-			->count() === $num_albums
+				->whereIn('id', $album_ids)
+				->where('owner_id', '=', $user->id)
+				->count() === $num_albums
 		) {
 			return $user->may_edit;
 		}

@@ -276,7 +276,7 @@ final class Spaces
 				operator: '=',
 				second: 'albums.id'
 			)
-			->where('base_albums.owner_id', '=', $owner_id))
+				->where('base_albums.owner_id', '=', $owner_id))
 			->leftJoin('album_size_statistics', 'album_size_statistics.album_id', '=', 'albums.id')
 			->select(
 				'albums.id',

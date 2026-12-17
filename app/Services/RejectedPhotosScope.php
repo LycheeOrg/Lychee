@@ -75,8 +75,8 @@ readonly class RejectedPhotosScope
 			// Keep the row unless it is rejected in an album this viewer may not edit (guests: `1 = 0`).
 			VisibilityLevel::EDITOR => $base->where(
 				fn (QueryBuilder $q) => $q
-				->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)
-				->orWhere(fn (QueryBuilder $editable) => $this->album_query_policy->appendEditableCondition($editable, $user, PA::ALBUM_ID))
+					->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value)
+					->orWhere(fn (QueryBuilder $editable) => $this->album_query_policy->appendEditableCondition($editable, $user, PA::ALBUM_ID))
 			),
 		};
 	}
