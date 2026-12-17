@@ -223,6 +223,18 @@ Test commands run one at a time (shared SQLite test database). Test classes in `
 
 - [x] T-126-50 – Docs: knowledge map, roadmap, plan, `_current-session.md` (Q-126-16 logged and resolved, spec and ADR-126-04 amended before the code).
 
+- [x] T-126-51 – `TagCopier` passes `-api IgnoreGroups=JSON` (FR-126-03, CVE-2026-151084).  
+  _Intent:_ test first in `TagCopierTest::testArguments` (red on the missing option), then the two arguments after the binary.  
+  _Verification commands:_ `php artisan test --filter=TagCopierTest`, `php artisan test --filter=ResizeOriginalMetadataTest`, `make phpstan`
+
+- [x] T-126-52 – Docker images ship ExifTool 13.68 from CPAN (CVE-2026-151084).  
+  _Intent:_ an `exiftool` stage in `Dockerfile` and `Dockerfile-legacy` downloads `Image-ExifTool-13.68.tar.gz`, checks its SHA-256 and keeps `exiftool` and `lib/` in `/opt/exiftool`; the runtime stage copies it, links `/usr/local/bin/exiftool` and drops `libimage-exiftool-perl`.  
+  _Verification commands:_ hadolint on both Dockerfiles (`docker run --rm -i hadolint/hadolint < Dockerfile`), a scratch build of the stage on each base image that runs `exiftool -ver`
+
+- [x] T-126-53 – Diagnostics warning for exiftool 13.20 to 13.67 (CVE-2026-151084), logged-in administrators only.  
+  _Intent:_ tests first in `ExiftoolVersionCheckTest` (affected and unaffected versions, configured path, no exiftool, non-admin, guest, failure, unparsable output, process error), then `ExiftoolVersionCheck` in `Errors`. `ExiftoolVersionDiagnosticTest` checks the public `GET /api/v2/Diagnostics`: no line for a guest or a non-admin, one for the admin.  
+  _Verification commands:_ `php artisan test --filter=ExiftoolVersionCheckTest`, `php artisan test --filter=ExiftoolVersionDiagnosticTest`, `php artisan test --filter=ErrorsTest`, `make phpstan`, `php8.4 vendor/bin/phpstan analyze --memory-limit 512M`
+
 ## Notes / TODOs
 - Tests that upload and then expect a Supporter Edition licence must call `requireSe()` before the first request: `ResolveVerify` scopes `VerifyInterface` to the licence it resolves, and that scope outlives the request in a test.
 - About 9 date/bucket tests fail locally on a clean tree (`.env` `TIMEZONE=Europe/Paris`); not part of these classes. Quick check: rerun with `TIMEZONE=UTC`.
