@@ -43,7 +43,7 @@ class DeepNestingPropagationTest extends BasePrecomputingTest
 		$albums[0] = Album::factory()->as_root()->owned_by($user)->create(['title' => 'Level 0 (Root)']);
 
 		for ($i = 1; $i <= 4; $i++) {
-			$albums[$i] = Album::factory()->children_of($albums[$i - 1])->owned_by($user)->create(['title' => "Level $i"]);
+			$albums[$i] = Album::factory()->children_of($albums[$i - 1])->owned_by($user)->create(['title' => "Level {$i}"]);
 		}
 
 		// Add photo to leaf album (Level 4)
@@ -76,11 +76,11 @@ class DeepNestingPropagationTest extends BasePrecomputingTest
 		// Verify parent levels updated correctly
 		for ($i = 3; $i >= 0; $i--) {
 			$albums[$i]->refresh();
-			$this->assertEquals(0, $albums[$i]->num_photos, "Level $i should have 0 direct photos");
-			$this->assertEquals(1, $albums[$i]->num_children, "Level $i should have 1 direct child");
-			$this->assertNotNull($albums[$i]->max_taken_at, "Level $i should have max_taken_at from descendants");
-			$this->assertNotNull($albums[$i]->min_taken_at, "Level $i should have min_taken_at from descendants");
-			$this->assertEquals($photo->id, $albums[$i]->auto_cover_id_max_privilege, "Level $i max cover should propagate from leaf");
+			$this->assertEquals(0, $albums[$i]->num_photos, "Level {$i} should have 0 direct photos");
+			$this->assertEquals(1, $albums[$i]->num_children, "Level {$i} should have 1 direct child");
+			$this->assertNotNull($albums[$i]->max_taken_at, "Level {$i} should have max_taken_at from descendants");
+			$this->assertNotNull($albums[$i]->min_taken_at, "Level {$i} should have min_taken_at from descendants");
+			$this->assertEquals($photo->id, $albums[$i]->auto_cover_id_max_privilege, "Level {$i} max cover should propagate from leaf");
 		}
 	}
 

@@ -248,17 +248,17 @@ class MyBestPicturesAlbumTest extends BaseApiWithDataTest
 
 		// Verify all 5★ photos are included
 		foreach ($fiveStarPhotos as $photoId) {
-			$this->assertContains($photoId, $photoIds, "5★ photo $photoId should be included");
+			$this->assertContains($photoId, $photoIds, "5★ photo {$photoId} should be included");
 		}
 
 		// Verify all 4★ photos are included
 		foreach ($fourStarPhotos as $photoId) {
-			$this->assertContains($photoId, $photoIds, "4★ photo $photoId should be included (tie)");
+			$this->assertContains($photoId, $photoIds, "4★ photo {$photoId} should be included (tie)");
 		}
 
 		// Verify 3★ photos are NOT included
 		foreach ($threeStarPhotos as $photoId) {
-			$this->assertNotContains($photoId, $photoIds, "3★ photo $photoId should NOT be included");
+			$this->assertNotContains($photoId, $photoIds, "3★ photo {$photoId} should NOT be included");
 		}
 	}
 
