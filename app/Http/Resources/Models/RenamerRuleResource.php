@@ -43,7 +43,7 @@ class RenamerRuleResource extends Data
 		$this->is_album_rule = $renamer_rule->is_album_rule;
 	}
 
-	public static function fromModel(RenamerRule $renamer_rule): RenamerRuleResource
+	public static function fromModel(RenamerRule $renamer_rule): self
 	{
 		return new self($renamer_rule);
 	}

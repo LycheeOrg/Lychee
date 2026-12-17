@@ -469,7 +469,7 @@ class ImagickHandler extends BaseImageHandler
 
 	public function cloneAndCompose(ImageHandlerInterface $watermark_handler, int $x, int $y): ImageHandlerInterface
 	{
-		if (!$watermark_handler instanceof ImagickHandler) {
+		if (!$watermark_handler instanceof self) {
 			throw new \InvalidArgumentException('Watermark handler must be an instance of ImagickHandler');
 		}
 

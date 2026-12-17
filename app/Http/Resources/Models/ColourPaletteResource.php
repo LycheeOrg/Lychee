@@ -30,7 +30,7 @@ class ColourPaletteResource extends Data
 		$this->colour_5 = Palette::toHex($palette->colour_5);
 	}
 
-	public static function fromModel(?Palette $p): ?ColourPaletteResource
+	public static function fromModel(?Palette $p): ?self
 	{
 		if ($p === null) {
 			return null;

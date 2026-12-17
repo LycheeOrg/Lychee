@@ -35,7 +35,7 @@ class ConfigCategoryResource extends Data
 		$this->configs = ConfigResource::collect($c->configs);
 	}
 
-	public static function fromModel(ConfigCategory $c): ConfigCategoryResource
+	public static function fromModel(ConfigCategory $c): self
 	{
 		return new self($c);
 	}

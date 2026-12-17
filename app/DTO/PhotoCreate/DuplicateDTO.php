@@ -47,9 +47,9 @@ class DuplicateDTO implements PhotoDTO
 		$this->tags = $this->photo->tags;
 	}
 
-	public static function ofInit(InitDTO $init_dto): DuplicateDTO
+	public static function ofInit(InitDTO $init_dto): self
 	{
-		return new DuplicateDTO(
+		return new self(
 			shall_resync_metadata: $init_dto->import_mode->shall_resync_metadata,
 			shall_skip_duplicates: $init_dto->import_mode->shall_skip_duplicates,
 			shall_scope_to_owner: $init_dto->import_mode->shall_scope_to_owner,

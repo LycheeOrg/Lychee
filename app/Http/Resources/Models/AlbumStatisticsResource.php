@@ -22,7 +22,7 @@ class AlbumStatisticsResource extends Data
 	) {
 	}
 
-	public static function fromModel(Statistics $stats): AlbumStatisticsResource
+	public static function fromModel(Statistics $stats): self
 	{
 		return new self(
 			$stats->visit_count,

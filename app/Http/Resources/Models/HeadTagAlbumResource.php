@@ -71,7 +71,7 @@ class HeadTagAlbumResource extends Data
 		}
 	}
 
-	public static function fromModel(TagAlbum $tag_album): HeadTagAlbumResource
+	public static function fromModel(TagAlbum $tag_album): self
 	{
 		return new self($tag_album);
 	}

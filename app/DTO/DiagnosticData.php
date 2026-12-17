@@ -32,9 +32,9 @@ class DiagnosticData
 	 * @param class-string $from
 	 * @param string[]     $details
 	 */
-	public static function error(string $message, string $from, array $details = []): DiagnosticData
+	public static function error(string $message, string $from, array $details = []): self
 	{
-		return new DiagnosticData(MessageType::ERROR, $message, $from, $details);
+		return new self(MessageType::ERROR, $message, $from, $details);
 	}
 
 	/**
@@ -43,9 +43,9 @@ class DiagnosticData
 	 * @param class-string $from
 	 * @param string[]     $details
 	 */
-	public static function warn(string $message, string $from, array $details = []): DiagnosticData
+	public static function warn(string $message, string $from, array $details = []): self
 	{
-		return new DiagnosticData(MessageType::WARNING, $message, $from, $details);
+		return new self(MessageType::WARNING, $message, $from, $details);
 	}
 
 	/**
@@ -54,8 +54,8 @@ class DiagnosticData
 	 * @param class-string $from
 	 * @param string[]     $details
 	 */
-	public static function info(string $message, string $from, array $details = []): DiagnosticData
+	public static function info(string $message, string $from, array $details = []): self
 	{
-		return new DiagnosticData(MessageType::INFO, $message, $from, $details);
+		return new self(MessageType::INFO, $message, $from, $details);
 	}
 }

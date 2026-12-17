@@ -116,7 +116,7 @@ class HeadAlbumResource extends Data
 	/**
 	 * @param BreadcrumbItemResource[] $breadcrumb
 	 */
-	public static function fromModel(Album $album, array $breadcrumb = []): HeadAlbumResource
+	public static function fromModel(Album $album, array $breadcrumb = []): self
 	{
 		return new self($album, $breadcrumb);
 	}

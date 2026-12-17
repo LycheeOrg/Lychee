@@ -38,9 +38,9 @@ class VideoPartnerDTO implements PhotoDTO
 		return $this->photo->tags;
 	}
 
-	public static function ofInit(InitDTO $init_dto): VideoPartnerDTO
+	public static function ofInit(InitDTO $init_dto): self
 	{
-		return new VideoPartnerDTO(
+		return new self(
 			video_file: $init_dto->source_file,
 			photo: $init_dto->live_partner,
 			shall_import_via_symlink: $init_dto->import_mode->shall_import_via_symlink,

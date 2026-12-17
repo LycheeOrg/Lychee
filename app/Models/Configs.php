@@ -226,7 +226,7 @@ class Configs extends Model
 	{
 		try {
 			/** @var Configs $config */
-			$config = Configs::query()
+			$config = self::query()
 				->where('key', '=', $key)
 				->firstOrFail();
 

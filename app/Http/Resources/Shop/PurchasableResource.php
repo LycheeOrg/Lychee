@@ -30,7 +30,7 @@ class PurchasableResource extends Data
 	) {
 	}
 
-	public static function fromModel(Purchasable $item): PurchasableResource
+	public static function fromModel(Purchasable $item): self
 	{
 		return new self(
 			purchasable_id: $item->id,

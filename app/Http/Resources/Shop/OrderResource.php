@@ -52,7 +52,7 @@ class OrderResource extends Data
 	) {
 	}
 
-	public static function fromModel(Order $order): OrderResource
+	public static function fromModel(Order $order): self
 	{
 		$money_service = resolve(MoneyService::class);
 

@@ -111,7 +111,7 @@ class ThumbAlbumResource extends Data
 		$this->rights = new AlbumRightsResource($data);
 	}
 
-	public static function fromModel(AbstractAlbum $album): ThumbAlbumResource
+	public static function fromModel(AbstractAlbum $album): self
 	{
 		return new self($album);
 	}

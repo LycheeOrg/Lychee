@@ -67,9 +67,9 @@ class StandaloneDTO implements PhotoDTO
 		$this->tags = new Collection();
 	}
 
-	public static function ofInit(InitDTO $init_dto): StandaloneDTO
+	public static function ofInit(InitDTO $init_dto): self
 	{
-		$dto = new StandaloneDTO(
+		$dto = new self(
 			photo: new Photo(),
 			source_file: $init_dto->source_file,
 			exif_info: $init_dto->exif_info,
