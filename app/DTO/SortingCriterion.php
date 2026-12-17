@@ -23,7 +23,7 @@ class SortingCriterion extends Data
 	 */
 	public function __construct(
 		public ColumnSortingType $column,
-		public OrderSortingType $order)
-	{
+		public OrderSortingType $order,
+	) {
 	}
 }

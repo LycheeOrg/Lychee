@@ -39,8 +39,9 @@ class BaseToolTest extends AbstractTestCase
 	private function toolThrowing(\Throwable $e): BaseTool
 	{
 		return new class($e) extends BaseTool {
-			public function __construct(private \Throwable $e)
-			{
+			public function __construct(
+				private \Throwable $e,
+			) {
 			}
 
 			protected function run(Request $request): Response|ResponseFactory

@@ -31,7 +31,8 @@ class AlbumComputedDataUpdated
 	 *
 	 * @param string $album_id The ID of the album whose computed data was updated
 	 */
-	public function __construct(public string $album_id)
-	{
+	public function __construct(
+		public string $album_id,
+	) {
 	}
 }

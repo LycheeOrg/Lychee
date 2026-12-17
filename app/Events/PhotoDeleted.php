@@ -23,7 +23,8 @@ class PhotoDeleted
 	 *
 	 * @param string $album_id The ID of the album that contained the deleted photo
 	 */
-	public function __construct(public string $album_id)
-	{
+	public function __construct(
+		public string $album_id,
+	) {
 	}
 }

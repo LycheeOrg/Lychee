@@ -84,8 +84,10 @@ class ImportFromServerControllerTest extends AbstractTestCase
 			private array $params;
 			private ?Album $targetAlbum;
 
-			public function __construct(array $params, ?Album $album = null)
-			{
+			public function __construct(
+				array $params,
+				?Album $album = null,
+			) {
 				$this->params = $params;
 				$this->targetAlbum = $album;
 
@@ -129,8 +131,9 @@ class ImportFromServerControllerTest extends AbstractTestCase
 		}
 
 		return new class($exec) extends ImportFromServerController {
-			public function __construct(private Exec $exec)
-			{
+			public function __construct(
+				private Exec $exec,
+			) {
 			}
 
 			protected function get_exec(ImportFromServerRequest $request): Exec

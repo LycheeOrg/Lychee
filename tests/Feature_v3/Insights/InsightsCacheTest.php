@@ -52,8 +52,9 @@ class InsightsCacheTest extends BaseApiWithDataTest
 
 		$test = $this;
 		$this->app->instance(ComputeInsights::class, new class($test) extends ComputeInsights {
-			public function __construct(private InsightsCacheTest $test)
-			{
+			public function __construct(
+				private InsightsCacheTest $test,
+			) {
 				parent::__construct();
 			}
 

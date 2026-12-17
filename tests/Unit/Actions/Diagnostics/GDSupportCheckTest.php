@@ -38,8 +38,10 @@ class GDSupportCheckTest extends AbstractTestCase
 		$config_manager->invalidateCache();
 
 		return new class($config_manager, $supports_lossless_webp) extends GDSupportCheck {
-			public function __construct(ConfigManager $config_manager, private bool $supports)
-			{
+			public function __construct(
+				ConfigManager $config_manager,
+				private bool $supports,
+			) {
 				parent::__construct($config_manager);
 			}
 

@@ -34,8 +34,10 @@ class AlbumFieldLikeStrategy implements AlbumSearchTokenStrategy
 	 *                                  album's own tags (Feature 050). Must be `false` for
 	 *                                  {@link \App\Models\TagAlbum} queries (NFR-050-01).
 	 */
-	public function __construct(private readonly ?string $column = null, private readonly bool $include_tags = false)
-	{
+	public function __construct(
+		private readonly ?string $column = null,
+		private readonly bool $include_tags = false,
+	) {
 	}
 
 	/**

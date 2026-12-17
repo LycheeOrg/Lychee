@@ -16,7 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript()]
 class RegisterData extends Data
 {
-	public function __construct(public bool $success)
-	{
+	public function __construct(
+		public bool $success,
+	) {
 	}
 }

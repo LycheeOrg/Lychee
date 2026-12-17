@@ -28,7 +28,9 @@ class PhotoTagsChanged
 	 *                                     `photos_tags` state after the fact would miss a tag that was just removed
 	 *                                     — mirrors {@see PhotoPersonsChanged::$person_ids} exactly.
 	 */
-	public function __construct(public array $photo_ids, public array $tag_ids)
-	{
+	public function __construct(
+		public array $photo_ids,
+		public array $tag_ids,
+	) {
 	}
 }

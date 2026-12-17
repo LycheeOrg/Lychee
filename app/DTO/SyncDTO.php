@@ -20,8 +20,8 @@ class SyncDTO
 	 */
 	public function __construct(
 		public array $files,
-		public array $directories)
-	{
+		public array $directories,
+	) {
 	}
 
 	/**

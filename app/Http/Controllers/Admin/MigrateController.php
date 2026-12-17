@@ -21,8 +21,9 @@ use Illuminate\View\View;
  */
 class MigrateController extends Controller
 {
-	public function __construct(protected ApplyMigration $apply_migration)
-	{
+	public function __construct(
+		protected ApplyMigration $apply_migration,
+	) {
 	}
 
 	public function migrate(MigrateRequest $request): View

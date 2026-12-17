@@ -39,8 +39,10 @@ class ImagickJxlCheckTest extends AbstractTestCase
 		$config_manager->invalidateCache();
 
 		return new class($config_manager, $supports_jxl) extends ImagickJxlCheck {
-			public function __construct(ConfigManager $config_manager, private bool $supports)
-			{
+			public function __construct(
+				ConfigManager $config_manager,
+				private bool $supports,
+			) {
 				parent::__construct($config_manager);
 			}
 

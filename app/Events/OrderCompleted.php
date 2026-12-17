@@ -33,7 +33,8 @@ class OrderCompleted
 	 *
 	 * @param int $order_id The ID of the completed order
 	 */
-	public function __construct(public int $order_id)
-	{
+	public function __construct(
+		public int $order_id,
+	) {
 	}
 }

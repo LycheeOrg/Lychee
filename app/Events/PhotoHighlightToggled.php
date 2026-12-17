@@ -25,7 +25,9 @@ class PhotoHighlightToggled
 	 * @param string|null       $album_id  the album whose rows were toggled (Feature 129), or null when only the derived
 	 *                                     `photos.is_highlighted` changed (move, merge, trash, album delete)
 	 */
-	public function __construct(public array $photo_ids, public ?string $album_id = null)
-	{
+	public function __construct(
+		public array $photo_ids,
+		public ?string $album_id = null,
+	) {
 	}
 }

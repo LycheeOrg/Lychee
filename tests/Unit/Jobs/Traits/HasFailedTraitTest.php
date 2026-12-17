@@ -33,8 +33,9 @@ class HasFailedTraitTest extends AbstractTestCase
 			use HasFailedTrait;
 			use InteractsWithQueue;
 
-			public function __construct(public JobHistory $history)
-			{
+			public function __construct(
+				public JobHistory $history,
+			) {
 			}
 		};
 	}

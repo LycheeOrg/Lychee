@@ -21,7 +21,8 @@ class PhotoRatingChanged
 	/**
 	 * Create a new event instance.
 	 */
-	public function __construct(public string $photo_id)
-	{
+	public function __construct(
+		public string $photo_id,
+	) {
 	}
 }

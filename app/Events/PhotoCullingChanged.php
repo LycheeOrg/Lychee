@@ -26,7 +26,9 @@ class PhotoCullingChanged
 	 * @param array<int,string> $photo_ids
 	 * @param string            $album_id  the album whose rows changed
 	 */
-	public function __construct(public array $photo_ids, public string $album_id)
-	{
+	public function __construct(
+		public array $photo_ids,
+		public string $album_id,
+	) {
 	}
 }

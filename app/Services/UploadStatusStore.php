@@ -31,8 +31,9 @@ class UploadStatusStore
 	/** A `processing` write prunes expired rows of a `database` store once in this many (FR-116-10). */
 	public const PRUNE_ODDS = 50;
 
-	public function __construct(private readonly SharedCacheStore $shared_cache_store)
-	{
+	public function __construct(
+		private readonly SharedCacheStore $shared_cache_store,
+	) {
 	}
 
 	public function record(string $provisional_id, UploadStatusEntry $entry): void
