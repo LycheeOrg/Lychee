@@ -28,7 +28,7 @@ class CreateTagAlbum
 	 */
 	public function create(string $title, array $tags, bool $is_and): TagAlbum
 	{
-		/** @var int */
+		/** @var int $user_id */
 		$user_id = Auth::id() ?? throw new UnauthenticatedException();
 
 		$album = new TagAlbum();

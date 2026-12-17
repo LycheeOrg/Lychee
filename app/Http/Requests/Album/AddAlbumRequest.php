@@ -49,7 +49,7 @@ class AddAlbumRequest extends BaseApiRequest implements HasTitle, HasParentAlbum
 	 */
 	protected function processValidatedValues(array $values, array $files): void
 	{
-		/** @var string|null */
+		/** @var string|null $parent_album_id */
 		$parent_album_id = $values[RequestAttribute::PARENT_ID_ATTRIBUTE];
 		$this->parent_album = $parent_album_id === null ?
 			null :

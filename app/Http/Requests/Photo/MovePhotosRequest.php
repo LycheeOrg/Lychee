@@ -74,7 +74,7 @@ class MovePhotosRequest extends BaseApiRequest implements HasPhotos, HasAlbum, H
 		$photos_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE];
 		$this->photos = Photo::query()->findOrFail($photos_ids);
 
-		/** @var string|null */
+		/** @var string|null $target_album_id */
 		$target_album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
 		$this->album = $target_album_id === null ? null : Album::query()->findOrFail($target_album_id);
 

@@ -72,7 +72,7 @@ class LangFilesToJson extends Command
 			}
 
 			$language_dir = $source_dir . $language . '/';
-			/** @var string[] */
+			/** @var string[] $files */
 			$files = array_diff(scandir($language_dir), ['.', '..']);
 
 			$translations = [];

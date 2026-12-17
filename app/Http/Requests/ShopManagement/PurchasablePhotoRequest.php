@@ -96,7 +96,7 @@ class PurchasablePhotoRequest extends BaseApiRequest implements HasPhotos, HasAl
 		$photos_ids = $values[RequestAttribute::PHOTO_IDS_ATTRIBUTE];
 		$this->photos = Photo::query()->findOrFail($photos_ids);
 
-		/** @var string */
+		/** @var string $target_album_id */
 		$target_album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
 		$this->album = Album::query()->findOrFail($target_album_id);
 
