@@ -20,8 +20,13 @@ class ImportEventReport
 	protected string $message;
 	protected ?\Throwable $throwable;
 
-	protected function __construct(string $subtype, SeverityType $severity, ?string $path, string $message, ?\Throwable $throwable = null)
-	{
+	protected function __construct(
+		string $subtype,
+		SeverityType $severity,
+		?string $path,
+		string $message,
+		?\Throwable $throwable = null,
+	) {
 		$this->subtype = $subtype;
 		$this->severity = $severity;
 		$this->path = $path;

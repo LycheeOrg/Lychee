@@ -70,8 +70,8 @@ class Renamer
 		int $user_id,
 		?bool $is_photo = null,
 		?bool $is_album = null,
-		?array $rule_ids = null)
-	{
+		?array $rule_ids = null,
+	) {
 		$verify = app(VerifyInterface::class);
 		$config_manager = app(ConfigManager::class);
 
