@@ -28,8 +28,6 @@ readonly class MustNotSetCast implements CastsInboundAttributes
 	private ?string $alternative;
 
 	/**
-	 * MustNotSetCast constructor.
-	 *
 	 * @param string|null $alternative the name of an optional alternative for
 	 *                                 the attribute which must not be set;
 	 *                                 the name of the alternative is included

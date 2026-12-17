@@ -22,8 +22,6 @@ class BacktraceRecord
 	protected string $function;
 
 	/**
-	 * Constructor.
-	 *
 	 * @param string $file     the filename
 	 * @param int    $line     the line (0 indicates "unknown")
 	 * @param string $class    the class name

@@ -17,8 +17,6 @@ class StringRule implements ValidationRule
 	use ValidateTrait;
 
 	/**
-	 * Constructor.
-	 *
 	 * @param bool $is_nullable determines whether `null` is acceptable
 	 * @param int  $limit       the maximum number of allowed characters; `0` means unlimited
 	 */
