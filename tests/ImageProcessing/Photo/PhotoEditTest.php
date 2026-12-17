@@ -143,7 +143,8 @@ class PhotoEditTest extends BaseApiWithDataTest
 	public function testEditPhotoAuthorizedOwnerNullTakenDate(): void
 	{
 		DB::table('photos')->where('id', $this->photo1->id)->update(
-			['taken_at' => null, 'initial_taken_at' => null, 'taken_at_orig_tz' => null, 'initial_taken_at_orig_tz' => null]);
+			['taken_at' => null, 'initial_taken_at' => null, 'taken_at_orig_tz' => null, 'initial_taken_at_orig_tz' => null]
+		);
 
 		$response = $this->actingAs($this->userMayUpload1)->patchJson('Photo', [
 			'photo_id' => $this->photo1->id,

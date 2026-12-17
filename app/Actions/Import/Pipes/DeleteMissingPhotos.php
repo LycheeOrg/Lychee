@@ -132,8 +132,11 @@ class DeleteMissingPhotos implements ImportPipe
 		$this->report(ImportEventReport::createInfo('dry_run', $node->name, "Dry run - would delete {$count} photos"));
 
 		foreach ($photos_to_delete as $photo) {
-			$this->report(ImportEventReport::createDebug('dry_run_photo', $node->name,
-				sprintf('Would delete %s (ID: %s)', $photo->title, $photo->id)));
+			$this->report(ImportEventReport::createDebug(
+				'dry_run_photo',
+				$node->name,
+				sprintf('Would delete %s (ID: %s)', $photo->title, $photo->id)
+			));
 		}
 	}
 
@@ -148,8 +151,11 @@ class DeleteMissingPhotos implements ImportPipe
 		$count = $photos_to_delete->count();
 
 		foreach ($photos_to_delete as $photo) {
-			$this->report(ImportEventReport::createWarning('delete_photo', $node->name,
-				sprintf('Deleting %s (ID: %s)', $photo->title, $photo->id)));
+			$this->report(ImportEventReport::createWarning(
+				'delete_photo',
+				$node->name,
+				sprintf('Deleting %s (ID: %s)', $photo->title, $photo->id)
+			));
 		}
 
 		// Execute the deletion

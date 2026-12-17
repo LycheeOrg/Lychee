@@ -397,7 +397,9 @@ class ImagickHandler extends BaseImageHandler
 		try {
 			$clone = clone $this;
 			if (!$clone->im_image->scaleImage(
-				$dst_dim->width, $dst_dim->height, $dst_dim->width !== 0 && $dst_dim->height !== 0
+				$dst_dim->width,
+				$dst_dim->height,
+				$dst_dim->width !== 0 && $dst_dim->height !== 0
 			)) {
 				throw new \ImagickException('Failed to scale image');
 			}
@@ -478,7 +480,8 @@ class ImagickHandler extends BaseImageHandler
 			$clone->im_image->compositeImage(
 				$watermark_handler->im_image,
 				\Imagick::COMPOSITE_OVER,
-				$x, $y
+				$x,
+				$y
 			);
 
 			return $clone;

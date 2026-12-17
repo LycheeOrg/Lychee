@@ -116,13 +116,19 @@ class FixPermissions extends Command
 
 				if ($this->is_dry_run) {
 					$this->info(sprintf(
-						'  => Would change permissions of %s from %04o to %04o', $path, $actual_perm, $expected_perm
+						'  => Would change permissions of %s from %04o to %04o',
+						$path,
+						$actual_perm,
+						$expected_perm
 					));
 					$this->changes_expected++;
 				} else {
 					if ($owner_id === $this->eff_user_id) {
 						$this->info(sprintf(
-							'  => Changing permissions of %s from %04o to %04o', $path, $actual_perm, $expected_perm
+							'  => Changing permissions of %s from %04o to %04o',
+							$path,
+							$actual_perm,
+							$expected_perm
 						));
 						chmod($path, $expected_perm);
 					} else {

@@ -53,7 +53,8 @@ return new class() extends Migration {
 		// Copy the filesize from photo to the original size variant
 		DB::table(self::VAR_TAB)
 			->where(self::VAR_TAB . '.' . self::TYPE_COL, '=', self::TYPE_ORIGINAL)
-			->update([self::SIZE_COL => DB::raw('(' .
+			->update([self::SIZE_COL => DB::raw(
+				'(' .
 				DB::table(self::PHOTOS_TAB)
 					->select([self::SIZE_COL])
 					->whereColumn(self::PHOTOS_TAB . '.' . self::ID_COL, '=', self::VAR_TAB . '.' . self::PHOTO_FK)
@@ -101,7 +102,8 @@ return new class() extends Migration {
 		// Copy the filesize from the original size variant (if it exists) to photos
 		DB::table(self::PHOTOS_TAB)
 			->addBinding(self::TYPE_ORIGINAL) // we must add the binding of the sub-query below as it is wrapped in a raw statement
-			->update([self::SIZE_COL => DB::raw('COALESCE((' .
+			->update([self::SIZE_COL => DB::raw(
+				'COALESCE((' .
 				DB::table(self::VAR_TAB)
 					->select([self::SIZE_COL])
 					->where(self::VAR_TAB . '.' . self::TYPE_COL, ' = ', self::TYPE_ORIGINAL)

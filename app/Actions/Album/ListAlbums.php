@@ -50,16 +50,20 @@ readonly class ListAlbums
 			// We remove all sub albums
 			// Otherwise it would create cyclic dependency
 			Album::query()
-				->when($owner_id !== null,
-					fn ($q) => $q->where('owner_id', '=', $owner_id))
-				->when($albums_filtering->count() > 0,
+				->when(
+					$owner_id !== null,
+					fn ($q) => $q->where('owner_id', '=', $owner_id)
+				)
+				->when(
+					$albums_filtering->count() > 0,
 					function ($q) use ($albums_filtering) {
 						$albums_filtering->each(
 							fn ($a) => $q->whereNot(fn ($q1) => $q1->where('_lft', '>=', $a->_lft)->where('_rgt', '<=', $a->_rgt))
 						);
 
 						return $q;
-					}),
+					}
+				),
 			$user,
 			$unlocked_album_ids
 		);

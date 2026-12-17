@@ -147,7 +147,8 @@ final class Spaces
 			->whereNull(PA::ALBUM_ID)
 			// Photos waiting in the trash are not counted (Feature 119, FR-119-03).
 			->whereNotExists(fn ($trashed) => $trashed->select(DB::raw(1))->from(NotTrashedScope::TABLE)->whereColumn(NotTrashedScope::TABLE . '.photo_id', '=', 'size_variants.photo_id'))
-			->when($owner_id !== null,
+			->when(
+				$owner_id !== null,
 				fn ($query) => $query->joinSub(
 					query: DB::table('photos')
 						->select(['photos.id', 'photos.owner_id'])

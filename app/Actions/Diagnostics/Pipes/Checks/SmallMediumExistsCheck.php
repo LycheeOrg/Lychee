@@ -83,7 +83,8 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
 			->whereIsImage()
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL)))
 				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL)))
 			)
@@ -94,7 +95,8 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
 			->whereIsImage()
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->when($this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::SMALL2X)))
 				->when($this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::SMALL2X)))
 			)
@@ -105,7 +107,8 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
 			->whereIsImage()
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM)))
 				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM)))
 			)
@@ -116,7 +119,8 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 			SizeVariant::query()
 			->selectRaw('COUNT(*)')
 			->whereIsImage()
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->when($this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X) !== 0, fn ($q1) => $q1->where('width', '>', $this->sv_helpers->getMaxWidth(SizeVariantType::MEDIUM2X)))
 				->when($this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X) !== 0, fn ($q2) => $q2->orWhere('height', '>', $this->sv_helpers->getMaxHeight(SizeVariantType::MEDIUM2X)))
 			)

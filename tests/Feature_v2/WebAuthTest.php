@@ -976,7 +976,8 @@ class WebAuthTest extends BaseApiWithDataTest
 			rpId: 'localhost',
 			allowCredentials: array_map(
 				fn (string $id): PublicKeyCredentialDescriptor => PublicKeyCredentialDescriptor::create('public-key', Base64UrlSafe::decodeNoPadding($id)),
-				$credential_ids),
+				$credential_ids
+			),
 			userVerification: PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_PREFERRED,
 			timeout: 60000,
 		);

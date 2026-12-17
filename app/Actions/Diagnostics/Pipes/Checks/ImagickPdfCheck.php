@@ -68,15 +68,19 @@ readonly class ImagickPdfCheck implements DiagnosticPipe
 				$data[] = DiagnosticData::warn(
 					message: 'The policy.xml file does not exist at the expected location: ' . implode(' or ', self::IMAGICK_POLICY_LOCATIONS) . '.',
 					from: self::class,
-					details: self::DETAILS);
+					details: self::DETAILS
+				);
 
 				return $next($data);
 			}
 
 			$imagic_policy = file_get_contents($found_location);
 			if (preg_match('/<policy domain="coder" rights="none" pattern="PDF"/', $imagic_policy) === 1) {
-				$data[] = DiagnosticData::warn('Imagick is not allowed to create thumbs for pdf files.', self::class,
-					['Verify that the ' . $found_location . ' file contains the line <policy domain="coder" rights="read|write" pattern="PDF"/> .']);
+				$data[] = DiagnosticData::warn(
+					'Imagick is not allowed to create thumbs for pdf files.',
+					self::class,
+					['Verify that the ' . $found_location . ' file contains the line <policy domain="coder" rights="read|write" pattern="PDF"/> .']
+				);
 			}
 		} catch (FilesystemException) {
 			$data[] = DiagnosticData::warn('Could not determine whether Imagick is allowed to work with pdf files.', self::class, self::DETAILS);

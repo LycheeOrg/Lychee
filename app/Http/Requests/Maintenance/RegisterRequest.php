@@ -28,8 +28,8 @@ class RegisterRequest extends BaseApiRequest
 	protected function processValidatedValues(
 		#[\SensitiveParameter]
 		array $values,
-		array $files): void
-	{
+		array $files,
+	): void {
 		$this->key = new \SensitiveParameterValue($values['key']);
 	}
 

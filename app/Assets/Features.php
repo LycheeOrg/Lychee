@@ -55,7 +55,8 @@ final class Features
 		return array_reduce(
 			$feature_names,
 			fn (bool $bool, string $feature_name): bool => $bool && self::active($feature_name),
-			true);
+			true
+		);
 	}
 
 	/**
@@ -70,7 +71,8 @@ final class Features
 		return array_reduce(
 			$feature_names,
 			fn (bool $bool, string $feature_name): bool => $bool || self::active($feature_name),
-			false);
+			false
+		);
 	}
 
 	/**
@@ -85,7 +87,8 @@ final class Features
 		return array_reduce(
 			$feature_names,
 			fn (bool $bool, string $feature_name): bool => $bool && self::inactive($feature_name),
-			true);
+			true
+		);
 	}
 
 	/**
@@ -100,7 +103,8 @@ final class Features
 		return array_reduce(
 			$feature_names,
 			fn (bool $bool, string $feature_name): bool => $bool || self::inactive($feature_name),
-			false);
+			false
+		);
 	}
 
 	/**

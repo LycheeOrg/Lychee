@@ -162,20 +162,21 @@ class Generate
 					->whereColumn(PA::PHOTO_ID, 'photos.id');
 				resolve(RejectedPhotosScope::class)->apply($q, $user);
 			})
-			->select([
-				'photos.id',
-				'photos.owner_id',
-				'photos.title',
-				'photos.description',
-				'photos.mime_type',
-				'photos.created_at',
-				'photos.updated_at',
-				'size_variants.short_path',
-				'size_variants.filesize',
-				'size_variants.storage_disk',
-				'users.username',
-				'users.display_name',
-			]
+			->select(
+				[
+					'photos.id',
+					'photos.owner_id',
+					'photos.title',
+					'photos.description',
+					'photos.mime_type',
+					'photos.created_at',
+					'photos.updated_at',
+					'size_variants.short_path',
+					'size_variants.filesize',
+					'size_variants.storage_disk',
+					'users.username',
+					'users.display_name',
+				]
 			)
 			// distinct() collapses the photo_album fan-out that
 			// applySearchabilityFilter's internal left-join introduces, so each

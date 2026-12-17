@@ -41,7 +41,8 @@ final class Propagate
 		// for each descendant, create a new permission if it does not exist.
 		// or update the existing permission.
 		$descendants = $album->descendants()->getQuery()->select('id')->pluck('id');
-		$permissions = $album->access_permissions()->where(fn ($q) => $q
+		$permissions = $album->access_permissions()->where(
+			fn ($q) => $q
 			->whereNotNull(APC::USER_ID)
 			->orWhereNotNull(APC::USER_GROUP_ID)
 		)->get();
@@ -97,7 +98,8 @@ final class Propagate
 		// 2. applying the new permissions.
 
 		DB::table(APC::ACCESS_PERMISSIONS)
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->whereNotNull(APC::USER_ID)
 				->orWhereNotNull(APC::USER_GROUP_ID)
 			)
@@ -121,7 +123,8 @@ final class Propagate
 		// re-inserting the ancestor's (see PurgeAlbumUserThumbs).
 		resolve(PurgeAlbumUserThumbs::class)->forBaseAlbums($descendant_ids);
 
-		$access_permissions = $album->access_permissions()->where(fn ($q) => $q
+		$access_permissions = $album->access_permissions()->where(
+			fn ($q) => $q
 			->whereNotNull(APC::USER_ID)
 			->orWhereNotNull(APC::USER_GROUP_ID)
 		)->get();

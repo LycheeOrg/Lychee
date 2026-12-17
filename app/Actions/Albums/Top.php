@@ -146,7 +146,8 @@ readonly class Top
 				person_albums: $person_albums,
 				pinned_albums: $pinned_albums,
 				albums: $a->values(),
-				shared_albums: $b->values());
+				shared_albums: $b->values()
+			);
 		}
 
 		return new TopAlbumDTO(
@@ -154,7 +155,8 @@ readonly class Top
 			tag_albums: $tag_albums,
 			person_albums: $person_albums,
 			pinned_albums: $pinned_albums,
-			albums: $albums);
+			albums: $albums
+		);
 	}
 
 	/**

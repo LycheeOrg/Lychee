@@ -35,9 +35,13 @@ class AlbumPeopleController extends Controller
 		$user = Auth::user();
 
 		$query = Person::query()
-			->whereHas('faces', fn ($q) => $q
+			->whereHas(
+				'faces',
+				fn ($q) => $q
 				->where('is_dismissed', false)
-				->whereHas('photo', fn ($qp) => $qp
+				->whereHas(
+					'photo',
+					fn ($qp) => $qp
 					->whereHas('albums', fn ($qa) => $qa->where('albums.id', $album->id))
 				)
 			)

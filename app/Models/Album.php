@@ -657,7 +657,8 @@ class Album extends BaseAlbum implements Node
 			null :
 			new AlbumSortingCriterion(
 				ColumnSortingType::from($sorting_column),
-				OrderSortingType::from($sorting_order));
+				OrderSortingType::from($sorting_order)
+			);
 	}
 
 	protected function setAlbumSortingAttribute(?AlbumSortingCriterion $sorting): void

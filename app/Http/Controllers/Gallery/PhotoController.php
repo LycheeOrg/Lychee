@@ -141,7 +141,8 @@ class PhotoController extends Controller
 				$request->album,
 				$request->file_last_modified_time(),
 				$request->apply_watermark,
-				$meta);
+				$meta
+			);
 		});
 	}
 
@@ -154,13 +155,15 @@ class PhotoController extends Controller
 		?bool $apply_watermark,
 		UploadMetaResource $meta,
 	): UploadMetaResource {
-		return $this->trace->traceMethod('photo.process', function () use ($verify,
+		return $this->trace->traceMethod('photo.process', function () use (
+			$verify,
 			$config_manager,
 			$final,
 			$album,
 			$file_last_modified_time,
 			$apply_watermark,
-			$meta): UploadMetaResource {
+			$meta
+		): UploadMetaResource {
 			$processable_file = new ProcessableJobFile(
 				$final->getOriginalExtension(),
 				$meta->file_name
@@ -185,10 +188,13 @@ class PhotoController extends Controller
 				return $meta;
 			}
 
-			$this->trace->traceMethod('photo.dispatch', function () use ($processable_file,
+			$this->trace->traceMethod('photo.dispatch', function () use (
+				$processable_file,
 				$album,
 				$file_last_modified_time,
-				$apply_watermark, $meta): void {
+				$apply_watermark,
+				$meta
+			): void {
 				ProcessImageJob::dispatch($processable_file, $album, $file_last_modified_time, $apply_watermark, $meta->expected_id, $meta->title, $meta->description);
 				$meta->stage = config('queue.default') === 'sync' ? FileStatus::DONE : FileStatus::READY;
 			});

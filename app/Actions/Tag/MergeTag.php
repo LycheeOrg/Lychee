@@ -67,7 +67,8 @@ class MergeTag
 			->when(
 				$user->may_administrate === false,
 				fn ($q) => $q
-					->whereExists(fn (Builder $query) => $query->select(DB::raw(1))
+					->whereExists(
+						fn (Builder $query) => $query->select(DB::raw(1))
 							->from('photos')
 							->whereColumn('photos.id', 'photos_tags.photo_id')
 							->where('photos.owner_id', $user->id)
@@ -111,7 +112,8 @@ class MergeTag
 			->when(
 				$user->may_administrate === false,
 				fn ($q) => $q
-					->whereExists(fn (Builder $query) => $query->select(DB::raw(1))
+					->whereExists(
+						fn (Builder $query) => $query->select(DB::raw(1))
 							->from('base_albums')
 							->whereColumn('base_albums.id', 'tag_albums_tags.album_id')
 							->where('base_albums.owner_id', $user->id)
@@ -161,7 +163,8 @@ class MergeTag
 			->when(
 				$user->may_administrate === false,
 				fn ($q) => $q
-					->whereExists(fn (Builder $query) => $query->select(DB::raw(1))
+					->whereExists(
+						fn (Builder $query) => $query->select(DB::raw(1))
 							->from('base_albums')
 							->whereColumn('base_albums.id', 'albums_tags.album_id')
 							->where('base_albums.owner_id', $user->id)
