@@ -43,7 +43,7 @@ class Migrate extends MigrateCommand
 	 */
 	public function handle(): int
 	{
-		$current_php_version = floatval(phpversion());
+		$current_php_version = floatval(PHP_VERSION);
 		if ($current_php_version <= PHPVersionCheck::PHP_ERROR) {
 			throw new RuntimeException(sprintf('PHP %01.1f is out of date, please update first to at least %01.1f.', $current_php_version, PHPVersionCheck::PHP_WARNING));
 		}
