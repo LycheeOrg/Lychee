@@ -17,9 +17,6 @@ use Illuminate\Support\Facades\Log;
 
 class RecomputeAlbumStatsOnAlbumChange
 {
-	/**
-	 * Handle AlbumSaved event.
-	 */
 	public function handleAlbumSaved(AlbumSaved $event): void
 	{
 		// When albums are saved, recompute their stats
@@ -29,9 +26,6 @@ class RecomputeAlbumStatsOnAlbumChange
 		}
 	}
 
-	/**
-	 * Handle AlbumDeleted event.
-	 */
 	public function handleAlbumDeleted(AlbumDeleted $event): void
 	{
 		// Dispatch job only if album had a parent
