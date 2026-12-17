@@ -12,6 +12,7 @@ namespace Database\Factories;
 
 use App\Models\UserGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<UserGroup>
@@ -27,8 +28,10 @@ class UserGroupFactory extends Factory
 
 	public function definition()
 	{
+		// Faker's unique() only lasts one test, while the shared fixtures (ADR-120-02)
+		// stay committed for the whole process: the suffix keeps the name unique.
 		return [
-			'name' => $this->faker->unique()->word(),
+			'name' => $this->faker->unique()->word() . ' ' . Str::lower(Str::random(6)),
 			'description' => $this->faker->sentence(),
 		];
 	}
