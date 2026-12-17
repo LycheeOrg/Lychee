@@ -29,7 +29,7 @@ People with access to a regular album where comments are on discuss it, and each
 
 ## Assumptions & Risks
 
-- **Assumptions:** SQLite tests enforce foreign keys (`config/database.php` `foreign_key_constraints`), so cascades and `SET NULL` are testable. Shared Feature_v2 fixtures roll back per test; the new table starts empty.
+- **Assumptions:** SQLite tests enforce foreign keys (`config/database.php` `foreign_key_constraints`), so cascades and `SET NULL` are testable, except where the code turns the checks off: the album delete (`AlbumsToBeDeletedDTO::executeDelete`) disables them, which on MySQL/MariaDB also disables the cascade, while SQLite ignores the pragma inside the transaction. That path deletes the comments explicitly, and only the MariaDB CI job can catch a miss there. Shared Feature_v2 fixtures roll back per test; the new table starts empty.
 - **Risks / Mitigations:**
   - The left column already holds the album tree: one state in `useTogglablesStateStore` for both (D16), tested in Vitest before the components change.
   - Reference clearing on every path a photo leaves an album: one service called from the three paths (`Trash`, `MoveOrDuplicate`, `Merge`), each covered by a red test first; one query per album touched (NFR-133-07).
@@ -161,3 +161,4 @@ Run 2026-12-15 by the agent, before implementation.
 ## Intent Log
 
 - 2026-12-15: owner request (R1 … R9), spec draft, Q-133-01 … 10; answers "A A (B?) A A (B + author delete/edit) C A A (A + toggle + reply)"; Q-133-03 reworded after the owner asked whether a grant is needed given Q-133-05, Q-133-11 logged; answers "A A". ADR-133-01, this plan, tasks, analysis gate. Code read for the plan: `AlbumPolicy`, `AlbumRightsResource`, `UpdateAlbumRequest` / `AlbumController` (date scrubber pattern), `Trash`, `MoveOrDuplicate`, `Merge`, `GetLightroomEditRequest` (v3 request pattern), `RequirePro`, `BaseApiWithDataTest` fixtures, `AlbumNavPanel.vue`, `Moderation.vue`, `Dock.vue`.
+- 2026-12-17: MariaDB CI failed `CommentReferenceLifecycleTest::testAlbumDeletedDeletesItsComments` (comments survived the album delete). Cause: `executeDelete` runs with foreign key checks off, so the `album_id` cascade never fires on MySQL/MariaDB; PostgreSQL and SQLite still cascade. Fix: delete `album_comments` explicitly next to `tracks`; spec D9 and the assumptions above updated. Not reproducible locally (SQLite test DB).

@@ -58,7 +58,7 @@ All clarifications (Q-133-01 … 11) are resolved (owner 2026-12-15); their hist
 - D6: a comment written from the photo view refers to the open photo. One written from the album view refers to none, unless it is a reply to a comment that refers to a photo (FR-133-14, Q-133-10). There is no photo picker.
 - D7: one open state for the comment panel, shared by the album view and the photo view: open it on the album and it is still open when a photo opens, and the other way round. A page load starts closed (R3).
 - D8: "left" is the start side: mirrored for right-to-left locales, as `AlbumNavPanel` uses `inset-s`. In the photo view the panel sits on the start side, the details and Lightroom drawers stay on the end side.
-- D9: deleting an album deletes its comments; deleting a user deletes the comments they wrote (foreign keys `ON DELETE CASCADE`).
+- D9: deleting an album deletes its comments; deleting a user deletes the comments they wrote (foreign keys `ON DELETE CASCADE`). The album delete runs with foreign key checks off, which on MySQL/MariaDB also turns the cascade off, so it deletes the album's comments explicitly (`AlbumsToBeDeletedDTO::executeDelete`, as for `tracks`).
 - D10: turning comments off for an album, or for the instance, hides its comments (read and write) and keeps them; turning them on again shows them.
 - D11: the panel opens from a button in the album header and from a dock button in the photo view; no keyboard shortcut in this feature.
 - D12: the delete endpoint takes 1 … 500 distinct ids; 501 or more is a validation error (422), nothing deleted.
