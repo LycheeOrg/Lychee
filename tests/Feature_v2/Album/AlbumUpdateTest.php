@@ -758,17 +758,17 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$response->assertSee($this->album1->id);
 		$albums = $response->json('albums');
 		$idx = array_search($this->album1->id, array_column($albums, 'id'), true);
-		$response->assertJsonPath("albums.$idx.id", $this->album1->id);
-		$response->assertJsonPath("albums.$idx.title", $this->album1->title);
-		$response->assertJsonPath("albums.$idx.description", null);
-		$response->assertJsonPath("albums.$idx.thumb.id", $this->photo1->id);
-		$response->assertJsonPath("albums.$idx.is_nsfw", true);
-		$response->assertJsonPath("albums.$idx.is_pinned", false);
-		$response->assertJsonPath("albums.$idx.is_public", true);
-		$response->assertJsonPath("albums.$idx.is_link_required", false);
-		$response->assertJsonPath("albums.$idx.is_password_required", false);
-		$response->assertJsonPath("albums.$idx.is_tag_album", false);
-		$response->assertJsonPath("albums.$idx.has_subalbum", true);
+		$response->assertJsonPath("albums.{$idx}.id", $this->album1->id);
+		$response->assertJsonPath("albums.{$idx}.title", $this->album1->title);
+		$response->assertJsonPath("albums.{$idx}.description", null);
+		$response->assertJsonPath("albums.{$idx}.thumb.id", $this->photo1->id);
+		$response->assertJsonPath("albums.{$idx}.is_nsfw", true);
+		$response->assertJsonPath("albums.{$idx}.is_pinned", false);
+		$response->assertJsonPath("albums.{$idx}.is_public", true);
+		$response->assertJsonPath("albums.{$idx}.is_link_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_password_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_tag_album", false);
+		$response->assertJsonPath("albums.{$idx}.has_subalbum", true);
 		// Set as hidden
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
 			'grants_highlight' => false,
@@ -837,17 +837,17 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$response->assertSee($this->album1->id);
 		$albums = $response->json('albums');
 		$idx = array_search($this->album1->id, array_column($albums, 'id'), true);
-		$response->assertJsonPath("albums.$idx.id", $this->album1->id);
-		$response->assertJsonPath("albums.$idx.title", $this->album1->title);
-		$response->assertJsonPath("albums.$idx.description", null);
-		$response->assertJsonPath("albums.$idx.thumb.id", null);
-		$response->assertJsonPath("albums.$idx.is_nsfw", false);
-		$response->assertJsonPath("albums.$idx.is_pinned", false);
-		$response->assertJsonPath("albums.$idx.is_public", true);
-		$response->assertJsonPath("albums.$idx.is_link_required", false);
-		$response->assertJsonPath("albums.$idx.is_password_required", true);
-		$response->assertJsonPath("albums.$idx.is_tag_album", false);
-		$response->assertJsonPath("albums.$idx.has_subalbum", true);
+		$response->assertJsonPath("albums.{$idx}.id", $this->album1->id);
+		$response->assertJsonPath("albums.{$idx}.title", $this->album1->title);
+		$response->assertJsonPath("albums.{$idx}.description", null);
+		$response->assertJsonPath("albums.{$idx}.thumb.id", null);
+		$response->assertJsonPath("albums.{$idx}.is_nsfw", false);
+		$response->assertJsonPath("albums.{$idx}.is_pinned", false);
+		$response->assertJsonPath("albums.{$idx}.is_public", true);
+		$response->assertJsonPath("albums.{$idx}.is_link_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_password_required", true);
+		$response->assertJsonPath("albums.{$idx}.is_tag_album", false);
+		$response->assertJsonPath("albums.{$idx}.has_subalbum", true);
 	}
 
 	// ── published_at (Feature 068, FR-068-13, S-068-10/S-068-12) ────

@@ -246,7 +246,7 @@ class UrlValidation
 		if (ctype_xdigit(substr($ip_part, 2))) {
 			return true;
 		}
-		throw new LycheeInvalidArgumentException("Invalid hexadecimal IP part: $ip_part");
+		throw new LycheeInvalidArgumentException("Invalid hexadecimal IP part: {$ip_part}");
 	}
 
 	/**
@@ -265,7 +265,7 @@ class UrlValidation
 		if (ctype_digit(substr($ip_part, 1)) && !str_contains($ip_part, '8') && !str_contains($ip_part, '9')) {
 			return true;
 		}
-		throw new LycheeInvalidArgumentException("Invalid octal IP part: $ip_part");
+		throw new LycheeInvalidArgumentException("Invalid octal IP part: {$ip_part}");
 	}
 
 	/**
@@ -301,7 +301,7 @@ class UrlValidation
 		// An IPv4 address holds 32 bits. A larger number would wrap around in long2ip() on 64-bit PHP
 		// and fail the conversion on 32-bit PHP, so the two would disagree: reject it on both.
 		if ((float) $ip_number > 4294967295) {
-			throw new LycheeInvalidArgumentException("Invalid IP number: $ip_number");
+			throw new LycheeInvalidArgumentException("Invalid IP number: {$ip_number}");
 		}
 
 		// 32 bit integer architecture work around.

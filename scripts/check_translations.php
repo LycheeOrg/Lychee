@@ -40,7 +40,7 @@ function checkFile(string $filename, array $languages, string $lang_dir): array
 {
 	$en_file = $lang_dir . '/en/' . $filename;
 	if (!file_exists($en_file)) {
-		return ["Error: English file not found: $en_file"];
+		return ["Error: English file not found: {$en_file}"];
 	}
 
 	$en_keys = getKeys(require $en_file);
@@ -48,7 +48,7 @@ function checkFile(string $filename, array $languages, string $lang_dir): array
 
 	$report = [];
 	$report[] = "\n" . str_repeat('=', 80);
-	$report[] = "Checking: $filename";
+	$report[] = "Checking: {$filename}";
 	$report[] = str_repeat('=', 80);
 	$report[] = 'Total keys in English: ' . count($en_keys);
 
@@ -61,7 +61,7 @@ function checkFile(string $filename, array $languages, string $lang_dir): array
 
 		$lang_file = $lang_dir . '/' . $lang . '/' . $filename;
 		if (!file_exists($lang_file)) {
-			$report[] = "\n[$lang] ❌ FILE MISSING: $lang_file";
+			$report[] = "\n[{$lang}] ❌ FILE MISSING: {$lang_file}";
 			$all_missing[$lang] = $en_keys;
 			continue;
 		}
@@ -71,23 +71,23 @@ function checkFile(string $filename, array $languages, string $lang_dir): array
 		$extra = array_diff($lang_keys, $en_keys);
 
 		if (count($missing) > 0 || count($extra) > 0) {
-			$report[] = "\n[$lang] Issues found:";
+			$report[] = "\n[{$lang}] Issues found:";
 			if (count($missing) > 0) {
 				$report[] = '  ❌ Missing ' . count($missing) . ' keys:';
-				array_push($report, ...array_map(fn (string $key): string => "     - $key", $missing));
+				array_push($report, ...array_map(fn (string $key): string => "     - {$key}", $missing));
 				$all_missing[$lang] = $missing;
 			}
 			if (count($extra) > 0) {
 				$report[] = '  ⚠️  Extra ' . count($extra) . ' keys (not in English):';
-				array_push($report, ...array_map(fn (string $key): string => "     + $key", $extra));
+				array_push($report, ...array_map(fn (string $key): string => "     + {$key}", $extra));
 			}
 		} else {
-			$report[] = "[$lang] ✅ All keys present (" . count($lang_keys) . ' keys)';
+			$report[] = "[{$lang}] ✅ All keys present (" . count($lang_keys) . ' keys)';
 		}
 	}
 
 	if (count($all_missing) === 0) {
-		$report[] = "\n🎉 All languages complete for $filename!";
+		$report[] = "\n🎉 All languages complete for {$filename}!";
 	} else {
 		$report[] = "\n⚠️  " . count($all_missing) . ' languages have missing keys';
 	}

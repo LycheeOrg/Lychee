@@ -68,12 +68,12 @@ class ManagedCacheMapListingInvalidatorTest extends AbstractTestCase
 
 	private function assertEvicted(string $key): void
 	{
-		self::assertNull(Cache::get($key), "expected key [$key] to have been evicted");
+		self::assertNull(Cache::get($key), "expected key [{$key}] to have been evicted");
 	}
 
 	private function assertNotEvicted(string $key): void
 	{
-		self::assertNotNull(Cache::get($key), "expected key [$key] to still be cached");
+		self::assertNotNull(Cache::get($key), "expected key [{$key}] to still be cached");
 	}
 
 	// ── PhotoSaved / PhotoMoved (S-067-10) ───────────────────────────

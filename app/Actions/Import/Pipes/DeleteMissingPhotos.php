@@ -77,7 +77,7 @@ class DeleteMissingPhotos implements ImportPipe
 			return;
 		}
 
-		$this->report(ImportEventReport::createWarning('found_missing', $node->name, "Found $count missing photos"));
+		$this->report(ImportEventReport::createWarning('found_missing', $node->name, "Found {$count} missing photos"));
 
 		// Handle dry run mode
 		if ($this->state->is_dry_run) {
@@ -129,7 +129,7 @@ class DeleteMissingPhotos implements ImportPipe
 	private function handleDryRun(Collection $photos_to_delete, FolderNode $node): void
 	{
 		$count = $photos_to_delete->count();
-		$this->report(ImportEventReport::createInfo('dry_run', $node->name, "Dry run - would delete $count photos"));
+		$this->report(ImportEventReport::createInfo('dry_run', $node->name, "Dry run - would delete {$count} photos"));
 
 		foreach ($photos_to_delete as $photo) {
 			$this->report(ImportEventReport::createDebug('dry_run_photo', $node->name,
@@ -156,6 +156,6 @@ class DeleteMissingPhotos implements ImportPipe
 		$delete = resolve(Delete::class);
 		$delete->do($photos_to_delete->pluck('id')->all(), $node->album->id);
 
-		$this->report(ImportEventReport::createError('deleted_missing', $node->name, "Deleted $count missing photos"));
+		$this->report(ImportEventReport::createError('deleted_missing', $node->name, "Deleted {$count} missing photos"));
 	}
 }

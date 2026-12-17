@@ -33,6 +33,6 @@ class OptimizeTablesTest extends AbstractTestCase
 		$target = [59, 60];
 		$optimize = new OptimizeTables();
 		$output = count($optimize->do());
-		self::assertContains($output, $target, "OptimizeTables should return either ($target[0]) (pgsql) or {$target[1]} (mysql): {$output}");
+		self::assertContains($output, $target, "OptimizeTables should return either ({$target[0]}) (pgsql) or {$target[1]} (mysql): {$output}");
 	}
 }
