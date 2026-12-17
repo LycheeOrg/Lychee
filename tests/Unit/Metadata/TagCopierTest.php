@@ -44,6 +44,8 @@ class TagCopierTest extends AbstractTestCase
 			self::assertIsArray($command);
 			self::assertSame([
 				self::EXIFTOOL_PATH,
+				'-api',
+				'IgnoreGroups=JSON',
 				'-overwrite_original',
 				'-TagsFromFile',
 				$from->getRealPath(),
