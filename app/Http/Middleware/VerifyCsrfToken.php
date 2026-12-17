@@ -62,7 +62,7 @@ class VerifyCsrfToken extends Middleware
 	 */
 	protected function isReading($request)
 	{
-		if (str_starts_with($request->route()->uri, 'api/v2') && false === config('features.vite-http-proxy')) {
+		if (str_starts_with($request->route()->uri, 'api/v2') && config('features.vite-http-proxy') === false) {
 			return false;
 		}
 

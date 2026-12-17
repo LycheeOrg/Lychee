@@ -64,7 +64,7 @@ class HasManySizeVariants extends HasMany
 		$parent = $this->parent;
 
 		return new SizeVariants($parent,
-			is_null($this->getParentKey()) ?
+			$this->getParentKey() === null ?
 				$this->related->newCollection() :
 				$this->query->get()
 		);

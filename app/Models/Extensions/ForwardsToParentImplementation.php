@@ -446,7 +446,7 @@ trait ForwardsToParentImplementation
 			return $this;
 		}
 
-		if (!is_null($value) && $this->isJsonCastable($key)) {
+		if ($value !== null && $this->isJsonCastable($key)) {
 			$value = $this->castAttributeAsJson($key, $value);
 		}
 
@@ -457,7 +457,7 @@ trait ForwardsToParentImplementation
 			return $this->fillJsonAttribute($key, $value);
 		}
 
-		if (!is_null($value) && $this->isEncryptedCastable($key)) {
+		if ($value !== null && $this->isEncryptedCastable($key)) {
 			$value = $this->castAttributeAsEncryptedString($key, $value);
 		}
 

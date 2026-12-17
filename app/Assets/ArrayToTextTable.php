@@ -82,7 +82,7 @@ class ArrayToTextTable implements \Stringable
 	 */
 	public function getTable(?array $rawData = null): string
 	{
-		if (!is_null($rawData)) {
+		if ($rawData !== null) {
 			// @codeCoverageIgnoreStart
 			$this->setData($rawData);
 			// @codeCoverageIgnoreEnd
