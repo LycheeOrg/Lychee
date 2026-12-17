@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Bu fotoğraftaki yorumlar',
     'toggle' => 'Yorumlar',
     'close' => 'Yorumları kapat',
-    'only_photos' => 'Yalnızca fotoğraf yorumları',
+    'only_without_photo' => 'Yalnızca fotoğrafsız yorumlar',
     'show_older' => 'Daha eski yorumları göster',
     'loading' => 'Yorumlar yükleniyor…',
     'load_failed' => 'Yorumlar yüklenemedi.',

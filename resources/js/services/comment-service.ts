@@ -8,10 +8,10 @@ import axios, { type AxiosResponse } from "axios";
 import { AxiosCacheInstance } from "axios-cache-interceptor";
 import Constants from "./constants";
 
-/** What a comment page is asked for (FR-133-07): the album's, a photo's, or only those about a photo. */
+/** What a comment page is asked for (FR-133-07): the album's, a photo's, or only the album's without a photo. */
 export type CommentScope = {
 	photo_id?: string;
-	has_photo?: boolean;
+	without_photo?: boolean;
 	cursor?: number;
 };
 
@@ -28,7 +28,7 @@ const CommentService = {
 	list(album_id: string, scope: CommentScope = {}): Promise<AxiosResponse<App.Http.Resources.Comment.CommentPageResource>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/comments`, {
-			params: { photo_id: scope.photo_id, has_photo: scope.has_photo === true ? 1 : undefined, cursor: scope.cursor },
+			params: { photo_id: scope.photo_id, without_photo: scope.without_photo === true ? 1 : undefined, cursor: scope.cursor },
 			data: {},
 			cache: false,
 		});

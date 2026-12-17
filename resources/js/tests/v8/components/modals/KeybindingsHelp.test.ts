@@ -85,3 +85,14 @@ describe("KeybindingsHelp Lightroom row (Feature 132, FR-132-13, FR-132-19)", ()
 		expect(actions()).toContain("dialogs.keybindings.lightroom");
 	});
 });
+
+describe("KeybindingsHelp comments row (Feature 133, D11)", () => {
+	it("lists c in the album and photo lists where comments exist (Pro with comments on), not otherwise", () => {
+		const store = useLycheeStateStore();
+		store.is_comments_enabled = false;
+		expect(actions()).not.toContain("dialogs.keybindings.toggle_comments");
+
+		store.is_comments_enabled = true;
+		expect(actions().filter((action) => action === "dialogs.keybindings.toggle_comments")).toHaveLength(2);
+	});
+});

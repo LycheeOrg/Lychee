@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Komentáre k tejto fotografii',
     'toggle' => 'Komentáre',
     'close' => 'Zavrieť komentáre',
-    'only_photos' => 'Iba komentáre k fotografiám',
+    'only_without_photo' => 'Iba komentáre bez fotografie',
     'show_older' => 'Zobraziť staršie komentáre',
     'loading' => 'Načítavajú sa komentáre…',
     'load_failed' => 'Komentáre sa nepodarilo načítať.',

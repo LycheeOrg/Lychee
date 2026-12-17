@@ -47,7 +47,7 @@ export function useComments(scope: () => CommentScopeState) {
 
 	function listScope() {
 		const s = scope();
-		return { photo_id: s.photoId, has_photo: s.photoId === undefined && s.hasPhoto };
+		return { photo_id: s.photoId, without_photo: s.photoId === undefined && s.withoutPhoto };
 	}
 
 	async function load(): Promise<void> {
@@ -142,7 +142,7 @@ export function useComments(scope: () => CommentScopeState) {
 	watch(
 		() => {
 			const s = scope();
-			return `${s.active}|${s.albumId ?? ""}|${s.photoId ?? ""}|${s.hasPhoto}`;
+			return `${s.active}|${s.albumId ?? ""}|${s.photoId ?? ""}|${s.withoutPhoto}`;
 		},
 		() => void load(),
 		{ immediate: true },

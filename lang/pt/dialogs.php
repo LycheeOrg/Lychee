@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Iniciar/parar apresentação',
         'toggle' => 'Alternar painel',
         'toggle_date_scrubber' => 'Mostrar/ocultar navegador de datas',
+        'toggle_comments' => 'Mostrar/ocultar comentários',
         'photo' => 'Atalhos de foto',
         'previous' => 'Foto anterior',
         'next' => 'Foto seguinte',

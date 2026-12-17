@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Kommentarer på detta foto',
     'toggle' => 'Kommentarer',
     'close' => 'Stäng kommentarer',
-    'only_photos' => 'Endast kommentarer på foton',
+    'only_without_photo' => 'Endast kommentarer utan foto',
     'show_older' => 'Visa äldre kommentarer',
     'loading' => 'Läser in kommentarer…',
     'load_failed' => 'Kommentarerna kunde inte läsas in.',

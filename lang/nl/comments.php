@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Reacties op deze foto',
     'toggle' => 'Reacties',
     'close' => 'Reacties sluiten',
-    'only_photos' => 'Alleen reacties op foto’s',
+    'only_without_photo' => 'Alleen reacties zonder foto',
     'show_older' => 'Oudere reacties tonen',
     'loading' => 'Reacties laden…',
     'load_failed' => 'De reacties konden niet worden geladen.',

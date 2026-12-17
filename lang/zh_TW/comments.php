@@ -10,7 +10,7 @@ return [
     'title_photo' => '此照片的留言',
     'toggle' => '留言',
     'close' => '關閉留言',
-    'only_photos' => '僅顯示照片留言',
+    'only_without_photo' => '僅顯示無照片的留言',
     'show_older' => '顯示較早的留言',
     'loading' => '正在載入留言…',
     'load_failed' => '無法載入留言。',

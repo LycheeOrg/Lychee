@@ -84,7 +84,7 @@ class RequestAttribute
 	public const COMMENT_IDS_ATTRIBUTE = 'comment_ids';
 	public const COMMENT_CONTENT_ATTRIBUTE = 'content';
 	public const COMMENT_GUEST_NAME_ATTRIBUTE = 'guest_name';
-	public const COMMENT_HAS_PHOTO_ATTRIBUTE = 'has_photo';
+	public const COMMENT_WITHOUT_PHOTO_ATTRIBUTE = 'without_photo';
 	public const COMMENT_CURSOR_ATTRIBUTE = 'cursor';
 	public const ALBUM_TITLE_COLOR_ATTRIBUTE = 'title_color';
 	public const ALBUM_TITLE_POSITION_ATTRIBUTE = 'title_position';

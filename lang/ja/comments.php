@@ -10,7 +10,7 @@ return [
     'title_photo' => 'この写真へのコメント',
     'toggle' => 'コメント',
     'close' => 'コメントを閉じる',
-    'only_photos' => '写真へのコメントのみ',
+    'only_without_photo' => '写真のないコメントのみ',
     'show_older' => '古いコメントを表示',
     'loading' => 'コメントを読み込み中…',
     'load_failed' => 'コメントを読み込めませんでした。',

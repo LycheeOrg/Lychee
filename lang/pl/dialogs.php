@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Uruchamianie/zatrzymywanie pokazu slajdów',
         'toggle' => 'Przełącz panel',
         'toggle_date_scrubber' => 'Pokaż/ukryj pasek nawigacji dat',
+        'toggle_comments' => 'Pokaż/ukryj komentarze',
         'photo' => 'Skróty do zdjęć',
         'previous' => 'Poprzednie zdjęcie',
         'next' => 'Następne zdjęcie',

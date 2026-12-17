@@ -20,6 +20,7 @@
 				:placeholder="$t('comments.your_name')"
 				:aria-label="$t('comments.your_name')"
 				class="w-full"
+				@keydown.esc="blurOnEscape"
 			/>
 		</div>
 		<div data-part="composer-input">
@@ -33,6 +34,7 @@
 				class="w-full"
 				@keydown.enter.ctrl.prevent="send"
 				@keydown.enter.meta.prevent="send"
+				@keydown.esc="blurOnEscape"
 			/>
 		</div>
 		<div class="flex items-center justify-between gap-2">
@@ -51,11 +53,11 @@
 /**
  * Feature 133: the writing box (UI-133-01, UI-133-02, UI-133-04). Guests type
  * a name (Q-133-09 A); a reply shows the photo it is about, × drops it.
- * Ctrl or Cmd + Enter sends.
+ * Ctrl or Cmd + Enter sends, Escape leaves the box.
  */
 import { computed } from "vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
-import { canSend, commentLength, MAX_COMMENT_LENGTH, MAX_GUEST_NAME_LENGTH, showCounter } from "@/v8/utils/comments";
+import { blurOnEscape, canSend, commentLength, MAX_COMMENT_LENGTH, MAX_GUEST_NAME_LENGTH, showCounter } from "@/v8/utils/comments";
 
 const props = defineProps<{
 	albumId: string;

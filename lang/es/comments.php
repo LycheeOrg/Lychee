@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Comentarios de esta foto',
     'toggle' => 'Comentarios',
     'close' => 'Cerrar comentarios',
-    'only_photos' => 'Solo comentarios sobre fotos',
+    'only_without_photo' => 'Solo comentarios sin foto',
     'show_older' => 'Mostrar comentarios anteriores',
     'loading' => 'Cargando comentarios…',
     'load_failed' => 'No se han podido cargar los comentarios.',

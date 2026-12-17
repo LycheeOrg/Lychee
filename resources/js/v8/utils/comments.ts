@@ -46,11 +46,11 @@ export function removeComments(current: Comment[], ids: number[]): Comment[] {
 	return current.filter((c) => !gone.has(c.id));
 }
 
-/** What a panel lists (FR-133-07): one photo's comments, or the album's, maybe only those on photos (D17); nothing while hidden. */
+/** What a panel lists (FR-133-07): one photo's comments, or the album's, maybe only those without a photo (D17); nothing while hidden. */
 export type CommentScope = {
 	albumId: string | undefined;
 	photoId: string | undefined;
-	hasPhoto: boolean;
+	withoutPhoto: boolean;
 	active: boolean;
 };
 
@@ -59,7 +59,7 @@ export type CommentChange = { kind: "added" | "edited"; comment: Comment } | { k
 
 export function isListed(comment: Comment, scope: CommentScope): boolean {
 	const inAlbum = scope.active && comment.album_id === scope.albumId;
-	const onPhoto = scope.photoId === undefined ? !scope.hasPhoto || comment.photo_id !== null : comment.photo_id === scope.photoId;
+	const onPhoto = scope.photoId === undefined ? !scope.withoutPhoto || comment.photo_id === null : comment.photo_id === scope.photoId;
 	return inAlbum && onPhoto;
 }
 
@@ -73,4 +73,17 @@ export function applyChange(current: Comment[], change: CommentChange, scope: Co
 	}
 	const isNew = isListed(change.comment, scope) && current.every((c) => c.id !== change.comment.id);
 	return isNew ? appendComment(current, change.comment) : current;
+}
+
+/**
+ * Escape in a comment box leaves it, and stops there: the page would
+ * otherwise see the key as its own Escape (back, close the slide-over).
+ * An Escape that ends an input method composition stays with the box.
+ */
+export function blurOnEscape(event: KeyboardEvent): void {
+	if (event.isComposing) {
+		return;
+	}
+	event.stopPropagation();
+	(event.target as HTMLElement | null)?.blur();
 }

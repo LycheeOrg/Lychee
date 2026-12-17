@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Komentarze do tego zdjęcia',
     'toggle' => 'Komentarze',
     'close' => 'Zamknij komentarze',
-    'only_photos' => 'Tylko komentarze do zdjęć',
+    'only_without_photo' => 'Tylko komentarze bez zdjęcia',
     'show_older' => 'Pokaż starsze komentarze',
     'loading' => 'Wczytywanie komentarzy…',
     'load_failed' => 'Nie udało się wczytać komentarzy.',

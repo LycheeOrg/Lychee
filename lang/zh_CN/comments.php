@@ -10,7 +10,7 @@ return [
     'title_photo' => '此照片的评论',
     'toggle' => '评论',
     'close' => '关闭评论',
-    'only_photos' => '仅显示照片评论',
+    'only_without_photo' => '仅显示无照片的评论',
     'show_older' => '显示更早的评论',
     'loading' => '正在加载评论…',
     'load_failed' => '无法加载评论。',

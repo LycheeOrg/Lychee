@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Start/Stopp lysbildefremvisning',
         'toggle' => 'Toggle albumpreferanser',
         'toggle_date_scrubber' => 'Vis/skjul datonavigasjon',
+        'toggle_comments' => 'Vis/skjul kommentarer',
         'photo' => 'Bildesnarveier',
         'previous' => 'Forrige bilde',
         'next' => 'Neste bilde',

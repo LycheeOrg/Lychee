@@ -54,7 +54,15 @@
 			</button>
 			<div v-if="editing" class="flex-1">
 				<div data-part="edit-input">
-					<UTextarea v-model="editDraft" autoresize :rows="2" :maxrows="8" class="w-full" :aria-label="$t('comments.edit')" />
+					<UTextarea
+						v-model="editDraft"
+						autoresize
+						:rows="2"
+						:maxrows="8"
+						class="w-full"
+						:aria-label="$t('comments.edit')"
+						@keydown.esc="blurOnEscape"
+					/>
 				</div>
 				<div class="mt-1 flex justify-end gap-1">
 					<UButton size="xs" variant="ghost" color="neutral" data-part="cancel" @click="emits('cancelEdit')">
@@ -102,11 +110,11 @@
  * on the end side for the reader's own comments, the start side for others'
  * (D22). Only the author edits (FR-133-13), the author and admins delete
  * (FR-133-10); the album view offers "Reply" on comments about a photo
- * (FR-133-14).
+ * (FR-133-14). Escape leaves the edit box, as the writing box.
  */
 import { computed, ref, watch } from "vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
-import { canSend } from "@/v8/utils/comments";
+import { blurOnEscape, canSend } from "@/v8/utils/comments";
 
 const props = defineProps<{
 	comment: App.Http.Resources.Comment.CommentResource;

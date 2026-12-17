@@ -52,6 +52,7 @@ return [
 		'slideshow' => 'Mulai/Hentikan Slideshow',
 		'toggle' => 'Alihkan panel',
 		'toggle_date_scrubber' => 'Tampilkan/sembunyikan penggeser tanggal',
+		'toggle_comments' => 'Tampilkan/sembunyikan komentar',
 		'photo' => 'Pintasan Foto',
 		'previous' => 'Foto sebelumnya',
 		'next' => 'Foto berikutnya',

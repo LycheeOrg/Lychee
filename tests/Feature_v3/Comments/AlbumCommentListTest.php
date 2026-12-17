@@ -104,17 +104,30 @@ class AlbumCommentListTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * D17: "Only comments on photos".
+	 * D17: "Only comments without a photo".
 	 */
-	public function testHasPhotoFilter(): void
+	public function testWithoutPhotoFilter(): void
 	{
-		$a = AlbumComment::factory()->in($this->album1)->about($this->photo1)->by($this->userMayUpload1)->create();
-		AlbumComment::factory()->in($this->album1)->by($this->userMayUpload1)->create();
-		$b = AlbumComment::factory()->in($this->album1)->about($this->photo1b)->by($this->userMayUpload1)->create();
+		$a = AlbumComment::factory()->in($this->album1)->by($this->userMayUpload1)->create();
+		AlbumComment::factory()->in($this->album1)->about($this->photo1)->by($this->userMayUpload1)->create();
+		$b = AlbumComment::factory()->in($this->album1)->by($this->userMayUpload1)->create();
 
-		$response = $this->actingAs($this->userMayUpload1)->getJsonV3($this->uri($this->album1), ['has_photo' => '1']);
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3($this->uri($this->album1), ['without_photo' => '1']);
 		$this->assertOk($response);
 		self::assertSame([$a->id, $b->id], array_column($response->json('comments'), 'id'));
+	}
+
+	/**
+	 * D17: the filter applies to the album list only, a photo's list stays whole.
+	 */
+	public function testWithoutPhotoIsIgnoredWithPhoto(): void
+	{
+		$about_photo1 = AlbumComment::factory()->in($this->album1)->about($this->photo1)->by($this->userMayUpload1)->create();
+		AlbumComment::factory()->in($this->album1)->by($this->userMayUpload1)->create();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3($this->uri($this->album1), ['photo_id' => $this->photo1->id, 'without_photo' => '1']);
+		$this->assertOk($response);
+		self::assertSame([$about_photo1->id], array_column($response->json('comments'), 'id'));
 	}
 
 	public function testPhotoOfAnotherAlbumIsRefused(): void

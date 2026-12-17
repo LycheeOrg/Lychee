@@ -43,7 +43,7 @@ describe("useComments", () => {
 		vi.mocked(CommentService.store).mockReset();
 		vi.mocked(CommentService.update).mockReset();
 		vi.mocked(CommentService.delete).mockReset();
-		scope = reactive({ albumId: "album", photoId: undefined, hasPhoto: false, active: true });
+		scope = reactive({ albumId: "album", photoId: undefined, withoutPhoto: false, active: true });
 	});
 
 	it("loads the album's comments, then the older page through the cursor", async () => {
@@ -52,29 +52,29 @@ describe("useComments", () => {
 			.mockReturnValueOnce(page([1, 2]) as never);
 		const c = useComments(() => scope);
 		await flushPromises();
-		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: undefined, has_photo: false });
+		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: undefined, without_photo: false });
 		expect(c.comments.value.map((x) => x.id)).toEqual([3, 4]);
 		expect(c.nextCursor.value).toBe(3);
 
 		await c.loadOlder();
-		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: false, cursor: 3 });
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, without_photo: false, cursor: 3 });
 		expect(c.comments.value.map((x) => x.id)).toEqual([1, 2, 3, 4]);
 		expect(c.nextCursor.value).toBeNull();
 	});
 
-	it("follows the open photo (R7) and the photo toggle (D17)", async () => {
+	it("follows the open photo (R7) and the without-photo toggle (D17)", async () => {
 		vi.mocked(CommentService.list).mockImplementation(() => page([1]) as never);
 		useComments(() => scope);
 		await flushPromises();
 
 		scope.photoId = "p1";
 		await flushPromises();
-		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: "p1", has_photo: false });
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: "p1", without_photo: false });
 
 		scope.photoId = undefined;
-		scope.hasPhoto = true;
+		scope.withoutPhoto = true;
 		await flushPromises();
-		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: true });
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, without_photo: true });
 	});
 
 	it("ignores the reply for a photo the user has left", async () => {
@@ -149,12 +149,12 @@ describe("useComments", () => {
 			const ids = (c: ReturnType<typeof useComments>) => c.comments.value.map((x) => x.id);
 			const run = effectScope();
 			const made = run.run(() => ({
-				album: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: true })),
-				albumPhotos: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: true, active: true })),
-				photo1: useComments(() => ({ albumId: "album", photoId: "p1", hasPhoto: false, active: true })),
-				photo2: useComments(() => ({ albumId: "album", photoId: "p2", hasPhoto: false, active: true })),
-				hidden: useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: false })),
-				other: useComments(() => ({ albumId: "other", photoId: undefined, hasPhoto: false, active: true })),
+				album: useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: false, active: true })),
+				albumOnly: useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: true, active: true })),
+				photo1: useComments(() => ({ albumId: "album", photoId: "p1", withoutPhoto: false, active: true })),
+				photo2: useComments(() => ({ albumId: "album", photoId: "p2", withoutPhoto: false, active: true })),
+				hidden: useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: false, active: false })),
+				other: useComments(() => ({ albumId: "other", photoId: undefined, withoutPhoto: false, active: true })),
 			}))!;
 			return { ...made, ids, run };
 		}
@@ -170,7 +170,7 @@ describe("useComments", () => {
 			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(2, "p1") }) as never);
 			await p.photo1.send("about p1", null, "p1");
 			expect(p.ids(p.album)).toEqual([2]);
-			expect(p.ids(p.albumPhotos)).toEqual([2]);
+			expect(p.ids(p.albumOnly)).toEqual([]);
 			expect(p.ids(p.photo1)).toEqual([2]);
 			expect(p.ids(p.photo2)).toEqual([]);
 			expect(p.ids(p.hidden)).toEqual([]);
@@ -179,7 +179,7 @@ describe("useComments", () => {
 			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(3) }) as never);
 			await p.album.send("about the album", null, null);
 			expect(p.ids(p.album)).toEqual([2, 3]);
-			expect(p.ids(p.albumPhotos)).toEqual([2]);
+			expect(p.ids(p.albumOnly)).toEqual([3]);
 			expect(p.ids(p.photo1)).toEqual([2]);
 			p.run.stop();
 		});
@@ -204,7 +204,7 @@ describe("useComments", () => {
 			await flushPromises();
 			p.run.stop();
 
-			const writer = useComments(() => ({ albumId: "album", photoId: undefined, hasPhoto: false, active: true }));
+			const writer = useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: false, active: true }));
 			await flushPromises();
 			vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: comment(4) }) as never);
 			await writer.send("later", null, null);

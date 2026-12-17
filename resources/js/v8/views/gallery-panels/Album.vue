@@ -185,6 +185,7 @@ import { useRating } from "@/composables/photo/useRating";
 import { useAdvisoryModal } from "@/composables/modals/useAdvisoryModal";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
+import { useCommentsShortcut } from "@/v8/composables/comments/useCommentsShortcut";
 import { CullStatus } from "@/utils/cullStatus";
 
 const { isLTR } = useLtRorRtL();
@@ -420,6 +421,8 @@ useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined 
 
 // Feature 071 (FR-071-07): keyboard counterpart of the header's date scrubber toggle.
 const { isAvailable: isDateScrubberAvailable, toggleHidden: toggleDateScrubberHidden } = useAlbumDateScrubberState();
+// Feature 133 (D11): `c` opens and closes the comments, album view and photo view.
+useCommentsShortcut();
 
 definePanelShortcuts({
 	h: () => {

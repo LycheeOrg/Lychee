@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Hozzászólások ehhez a fényképhez',
     'toggle' => 'Hozzászólások',
     'close' => 'Hozzászólások bezárása',
-    'only_photos' => 'Csak a fényképekhez írt hozzászólások',
+    'only_without_photo' => 'Csak a fénykép nélküli hozzászólások',
     'show_older' => 'Korábbi hozzászólások megjelenítése',
     'loading' => 'Hozzászólások betöltése…',
     'load_failed' => 'A hozzászólásokat nem sikerült betölteni.',

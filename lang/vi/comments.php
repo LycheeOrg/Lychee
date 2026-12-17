@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Bình luận về ảnh này',
     'toggle' => 'Bình luận',
     'close' => 'Đóng bình luận',
-    'only_photos' => 'Chỉ bình luận về ảnh',
+    'only_without_photo' => 'Chỉ bình luận không kèm ảnh',
     'show_older' => 'Hiển thị bình luận cũ hơn',
     'loading' => 'Đang tải bình luận…',
     'load_failed' => 'Không thể tải các bình luận.',

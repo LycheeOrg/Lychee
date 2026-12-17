@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Kommentarer til dette bildet',
     'toggle' => 'Kommentarer',
     'close' => 'Lukk kommentarer',
-    'only_photos' => 'Bare kommentarer på bilder',
+    'only_without_photo' => 'Bare kommentarer uten bilde',
     'show_older' => 'Vis eldre kommentarer',
     'loading' => 'Laster kommentarer…',
     'load_failed' => 'Kommentarene kunne ikke lastes inn.',

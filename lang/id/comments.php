@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Komentar pada foto ini',
     'toggle' => 'Komentar',
     'close' => 'Tutup komentar',
-    'only_photos' => 'Hanya komentar pada foto',
+    'only_without_photo' => 'Hanya komentar tanpa foto',
     'show_older' => 'Tampilkan komentar sebelumnya',
     'loading' => 'Memuat komentar…',
     'load_failed' => 'Komentar tidak dapat dimuat.',

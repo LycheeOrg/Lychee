@@ -10,7 +10,7 @@ return [
     'title_photo' => 'Comments on this photo',
     'toggle' => 'Comments',
     'close' => 'Close comments',
-    'only_photos' => 'Only comments on photos',
+    'only_without_photo' => 'Only comments without a photo',
     'show_older' => 'Show older comments',
     'loading' => 'Loading comments…',
     'load_failed' => 'The comments could not be loaded.',

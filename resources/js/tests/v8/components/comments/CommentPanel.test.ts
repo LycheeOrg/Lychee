@@ -45,7 +45,8 @@ function listReturns(comments: App.Http.Resources.Comment.CommentResource[], nex
 const switchStub = {
 	props: ["modelValue", "label"],
 	emits: ["update:modelValue"],
-	template: '<input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
+	template:
+		'<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />{{ label }}</label>',
 };
 
 const stubs = {
@@ -68,11 +69,22 @@ const stubs = {
 	LycheeLoadingIcon: true,
 };
 
-function mountPanel(props: { photoId?: string | null; canComment?: boolean } = {}) {
+function mountPanel(props: { photoId?: string | null; canComment?: boolean } = {}, attachTo?: HTMLElement) {
 	return mount(CommentPanel, {
 		props: { albumId: "album", photoId: props.photoId ?? null, canComment: props.canComment ?? true, active: true },
 		global: { mocks: { $t: (key: string) => key }, stubs },
+		attachTo,
 	});
+}
+
+/** Escape in a box: does the box keep the focus, and does the page (its shortcuts, the slide-over) see the key? */
+function pressEscape(element: Element, isComposing = false): { focused: boolean; reachedPage: boolean } {
+	const page = vi.fn();
+	window.addEventListener("keydown", page);
+	(element as HTMLElement).focus();
+	element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, isComposing }));
+	window.removeEventListener("keydown", page);
+	return { focused: document.activeElement === element, reachedPage: page.mock.calls.length > 0 };
 }
 
 function loggedIn(admin = false): void {
@@ -136,6 +148,30 @@ describe("CommentPanel", () => {
 		expect(CommentService.store).toHaveBeenCalledWith({ album_id: "album", content: "hello", photo_id: null, guest_name: "Eve" });
 	});
 
+	it("leaves the writing box and the edit box on Escape, without the page seeing the key", async () => {
+		listReturns([comment(1, { can_edit: true })]);
+		const wrapper = mountPanel({}, document.body);
+		await flushPromises();
+		const box = wrapper.find('[data-part="composer-input"] textarea').element;
+
+		expect(pressEscape(box, true)).toEqual({ focused: true, reachedPage: true });
+		expect(pressEscape(box)).toEqual({ focused: false, reachedPage: false });
+
+		await wrapper.find('[data-part="edit"]').trigger("click");
+		expect(pressEscape(wrapper.find('[data-part="edit-input"] textarea').element)).toEqual({ focused: false, reachedPage: false });
+		wrapper.unmount();
+	});
+
+	it("leaves the guest name box on Escape", async () => {
+		listReturns([]);
+		useUserStore().user = { id: null } as unknown as App.Http.Resources.Models.UserResource;
+		const wrapper = mountPanel({}, document.body);
+		await flushPromises();
+
+		expect(pressEscape(wrapper.find('[data-part="guest-name"] input').element)).toEqual({ focused: false, reachedPage: false });
+		wrapper.unmount();
+	});
+
 	it("loads older comments on demand (D5)", async () => {
 		listReturns([comment(3)], 3);
 		const wrapper = mountPanel();
@@ -145,21 +181,22 @@ describe("CommentPanel", () => {
 		await wrapper.find('[data-part="show-older"]').trigger("click");
 		await flushPromises();
 
-		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: false, cursor: 3 });
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, without_photo: false, cursor: 3 });
 		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(2);
 		expect(wrapper.find('[data-part="show-older"]').exists()).toBe(false);
 	});
 
-	it("filters to comments on photos with the toggle, album view only (D17)", async () => {
+	it("filters to comments without a photo with the toggle, album view only (D17)", async () => {
 		listReturns([]);
 		const wrapper = mountPanel();
 		await flushPromises();
 
-		await wrapper.find('[data-part="only-photos"] input').setValue(true);
+		expect(wrapper.find('[data-part="without-photo"]').text()).toContain("comments.only_without_photo");
+		await wrapper.find('[data-part="without-photo"] input').setValue(true);
 		await flushPromises();
-		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, has_photo: true });
+		expect(CommentService.list).toHaveBeenLastCalledWith("album", { photo_id: undefined, without_photo: true });
 
-		expect(mountPanel({ photoId: "p9" }).find('[data-part="only-photos"]').exists()).toBe(false);
+		expect(mountPanel({ photoId: "p9" }).find('[data-part="without-photo"]').exists()).toBe(false);
 	});
 
 	it("replies about the photo of the comment answered, from the album view (FR-133-14)", async () => {
@@ -202,7 +239,7 @@ describe("CommentPanel", () => {
 		const wrapper = mountPanel({ photoId: "p9" });
 		await flushPromises();
 
-		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: "p9", has_photo: false });
+		expect(CommentService.list).toHaveBeenCalledWith("album", { photo_id: "p9", without_photo: false });
 		expect(wrapper.find('[data-part="reply"]').exists()).toBe(false);
 		await wrapper.find('[data-part="composer-input"] textarea').setValue("blurry");
 		await wrapper.find('[data-part="send"]').trigger("click");

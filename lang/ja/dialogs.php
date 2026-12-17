@@ -52,6 +52,7 @@ return [
         'slideshow' => 'スライドショーの開始/停止',
         'toggle' => 'パネルの切り替え',
         'toggle_date_scrubber' => '日付スクラバーの表示/非表示',
+        'toggle_comments' => 'コメントの表示/非表示',
         'photo' => '写真のショートカット',
         'previous' => '前の写真',
         'next' => '次の写真',

@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Starta/stoppa bildspel',
         'toggle' => 'Visa/dölj panel',
         'toggle_date_scrubber' => 'Visa/dölj datumreglage',
+        'toggle_comments' => 'Visa/dölj kommentarer',
         'photo' => 'Kortkommandon för foton',
         'previous' => 'Föregående foto',
         'next' => 'Nästa foto',

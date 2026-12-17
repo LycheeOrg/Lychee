@@ -29,7 +29,7 @@ class GetAlbumCommentsRequest extends BaseApiRequest implements HasAbstractAlbum
 {
 	public protected(set) ?AbstractAlbum $album = null;
 	public protected(set) ?string $photo_id = null;
-	public protected(set) bool $has_photo = false;
+	public protected(set) bool $without_photo = false;
 	public protected(set) ?int $cursor = null;
 
 	/**
@@ -50,7 +50,7 @@ class GetAlbumCommentsRequest extends BaseApiRequest implements HasAbstractAlbum
 			RequestAttribute::ALBUM_ID_ATTRIBUTE => ['required', new RandomIDRule(false), Rule::exists('albums', 'id')],
 			RequestAttribute::PHOTO_ID_ATTRIBUTE => ['sometimes', 'nullable', new RandomIDRule(true),
 				Rule::exists(PA::PHOTO_ALBUM, PA::PHOTO_ID)->where(PA::ALBUM_ID, $this->albumIdInput())],
-			RequestAttribute::COMMENT_HAS_PHOTO_ATTRIBUTE => ['sometimes', 'boolean'],
+			RequestAttribute::COMMENT_WITHOUT_PHOTO_ATTRIBUTE => ['sometimes', 'boolean'],
 			RequestAttribute::COMMENT_CURSOR_ATTRIBUTE => ['sometimes', 'integer', 'min:1'],
 		];
 	}
@@ -75,7 +75,7 @@ class GetAlbumCommentsRequest extends BaseApiRequest implements HasAbstractAlbum
 		$album_id = $values[RequestAttribute::ALBUM_ID_ATTRIBUTE];
 		$this->album = $this->album_factory->findAbstractAlbumForAccessCheckOrFail($album_id);
 		$this->photo_id = $values[RequestAttribute::PHOTO_ID_ATTRIBUTE] ?? null;
-		$this->has_photo = static::toBoolean($values[RequestAttribute::COMMENT_HAS_PHOTO_ATTRIBUTE] ?? false);
+		$this->without_photo = static::toBoolean($values[RequestAttribute::COMMENT_WITHOUT_PHOTO_ATTRIBUTE] ?? false);
 		$cursor = $values[RequestAttribute::COMMENT_CURSOR_ATTRIBUTE] ?? null;
 		$this->cursor = $cursor === null ? null : intval($cursor);
 	}

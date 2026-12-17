@@ -117,6 +117,11 @@ function cullingRows(isPhotoView: boolean): { action: string; key: string }[] {
 	];
 }
 
+/** Feature 133, D11: `c` opens and closes the comments, where albums may have them (Pro with comments on). */
+function commentsRows(): { action: string; key: string }[] {
+	return LycheeState.is_comments_enabled ? [{ action: trans("dialogs.keybindings.toggle_comments"), key: "c" }] : [];
+}
+
 const shortcutsList = ref([
 	{
 		id: "site",
@@ -155,6 +160,7 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.delete_selection"), key: "BckSpace" },
 			{ action: trans("dialogs.keybindings.toggle"), key: "i" },
 			{ action: trans("dialogs.keybindings.toggle_date_scrubber"), key: "d" },
+			...commentsRows(),
 			// Feature 129, FR-129-12: culling keys on a selection (Pro).
 			...cullingRows(false),
 		],
@@ -172,6 +178,7 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.delete"), key: "BckSpace" },
 			{ action: trans("dialogs.keybindings.edit"), key: "e" },
 			{ action: trans("dialogs.keybindings.show_hide_meta"), key: "i" },
+			...commentsRows(),
 			{ action: trans("dialogs.keybindings.toggle_face_overlay"), key: "shift f" },
 			{ action: trans("dialogs.keybindings.toggle_sphere"), key: "v" },
 			// Feature 132, FR-132-13: the Lightroom drawer (Supporter Edition), and its SE preview (FR-132-19).

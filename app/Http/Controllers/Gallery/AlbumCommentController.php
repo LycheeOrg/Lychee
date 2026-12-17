@@ -42,7 +42,7 @@ class AlbumCommentController extends Controller
 			->with(['user:id,username,display_name'])
 			->where('album_id', '=', $request->album?->id)
 			->when($request->photo_id !== null, fn ($q) => $q->where('photo_id', '=', $request->photo_id))
-			->when($request->photo_id === null && $request->has_photo, fn ($q) => $q->whereNotNull('photo_id'))
+			->when($request->photo_id === null && $request->without_photo, fn ($q) => $q->whereNull('photo_id'))
 			->when($request->cursor !== null, fn ($q) => $q->where('id', '<', $request->cursor))
 			->orderByDesc('id')
 			->limit(self::PAGE_SIZE + 1)

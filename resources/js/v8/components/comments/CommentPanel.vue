@@ -44,8 +44,8 @@
 				{{ $t("comments.delete_selected") }}
 			</UButton>
 		</div>
-		<div v-if="!isPhotoView" class="shrink-0 border-b border-default px-3 py-2" data-part="only-photos">
-			<USwitch v-model="onlyPhotos" size="sm" :label="$t('comments.only_photos')" />
+		<div v-if="!isPhotoView" class="shrink-0 border-b border-default px-3 py-2" data-part="without-photo">
+			<USwitch v-model="withoutPhoto" size="sm" :label="$t('comments.only_without_photo')" />
 		</div>
 		<div class="min-h-0 flex-1 overflow-y-auto px-3 py-2" data-part="comment-list">
 			<div v-if="nextCursor !== null" class="pb-2 text-center">
@@ -99,7 +99,7 @@
 /**
  * Feature 133 (FR-133-08, FR-133-09): the comments of an album, or of one of
  * its photos when `photoId` is set, oldest first (D5), with the writing box.
- * The album view adds the "Only comments on photos" toggle (D17) and replies
+ * The album view adds the "Only comments without a photo" toggle (D17) and replies
  * about the photo of a comment (FR-133-14); the photo view writes about its
  * photo (D6).
  */
@@ -134,11 +134,11 @@ const isPhotoView = computed(() => props.photoId !== null);
 const isGuest = computed(() => !userStore.isLoggedIn);
 const title = computed(() => (isPhotoView.value ? trans("comments.title_photo") : trans("comments.title")));
 
-const onlyPhotos = ref(false);
+const withoutPhoto = ref(false);
 const { comments, nextCursor, loading, failed, loadOlder, send, edit, remove } = useComments(() => ({
 	albumId: props.albumId,
 	photoId: props.photoId ?? undefined,
-	hasPhoto: onlyPhotos.value,
+	withoutPhoto: withoutPhoto.value,
 	active: props.active,
 }));
 
