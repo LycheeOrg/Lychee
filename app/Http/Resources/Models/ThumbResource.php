@@ -21,8 +21,13 @@ class ThumbResource extends Data
 	public ?string $thumb2x;
 	public ?string $placeholder;
 
-	public function __construct(string $id, string $mime_type, string $thumb_url, ?string $thumb2x_url = null, ?string $placeholder_url = null)
-	{
+	public function __construct(
+		string $id,
+		string $mime_type,
+		string $thumb_url,
+		?string $thumb2x_url = null,
+		?string $placeholder_url = null,
+	) {
 		$this->id = $id;
 		$this->mime_type = $mime_type;
 		$this->thumb = $thumb_url;

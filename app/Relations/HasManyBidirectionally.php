@@ -28,8 +28,13 @@ class HasManyBidirectionally extends HasMany implements BidirectionalRelation
 	 * @param Builder<TRelatedModel> $query
 	 * @param TDeclaringModel        $parent
 	 */
-	public function __construct(Builder $query, Model $parent, string $foreign_key, string $local_key, string $foreign_method_name)
-	{
+	public function __construct(
+		Builder $query,
+		Model $parent,
+		string $foreign_key,
+		string $local_key,
+		string $foreign_method_name,
+	) {
 		parent::__construct($query, $parent, $foreign_key, $local_key);
 		$this->foreign_method_name = $foreign_method_name;
 	}

@@ -30,8 +30,9 @@ trait RequireSE
 	protected function requireSe(Status $status = Status::SUPPORTER_EDITION): Verify
 	{
 		$fake_verify = new class($status) extends Verify {
-			public function __construct(private Status $status)
-			{
+			public function __construct(
+				private Status $status,
+			) {
 				// We need to call the parent constructor with at least those two parameters so that no query to the DB are done.
 				parent::__construct(config_email: '', license_key: '');
 			}

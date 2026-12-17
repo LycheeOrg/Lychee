@@ -24,7 +24,8 @@ class TaggedRouteCacheUpdated
 	/**
 	 * Create a new event instance.
 	 */
-	public function __construct(public CacheTag $tag)
-	{
+	public function __construct(
+		public CacheTag $tag,
+	) {
 	}
 }

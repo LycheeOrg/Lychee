@@ -24,8 +24,9 @@ final class LandingFeaturedItemExistsRule implements DataAwareRule, ValidationRu
 	/** @var array<string,mixed> */
 	private array $data = [];
 
-	public function __construct(private readonly ?string $fallback_item_type = null)
-	{
+	public function __construct(
+		private readonly ?string $fallback_item_type = null,
+	) {
 	}
 
 	/**

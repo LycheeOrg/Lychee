@@ -30,8 +30,8 @@ readonly class UnlockWithPassword
 
 	public function __construct(
 		private AlbumFactory $album_factory,
-		private Unlock $unlock)
-	{
+		private Unlock $unlock,
+	) {
 	}
 
 	/**

@@ -38,8 +38,9 @@ use Illuminate\Validation\ValidationException;
  */
 readonly class ColourStrategy implements PhotoSearchTokenStrategy
 {
-	public function __construct(private ConfigManager $config_manager)
-	{
+	public function __construct(
+		private ConfigManager $config_manager,
+	) {
 	}
 
 	/**

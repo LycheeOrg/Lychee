@@ -14,8 +14,9 @@ use App\Metadata\DiskUsage;
 
 readonly class Space
 {
-	public function __construct(private DiskUsage $disk_usage)
-	{
+	public function __construct(
+		private DiskUsage $disk_usage,
+	) {
 	}
 
 	/**

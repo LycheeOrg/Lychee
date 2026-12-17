@@ -24,8 +24,8 @@ class StringRule implements ValidationRule
 	 */
 	public function __construct(
 		protected bool $is_nullable,
-		protected int $limit = 0)
-	{
+		protected int $limit = 0,
+	) {
 	}
 
 	/**

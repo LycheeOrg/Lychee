@@ -99,8 +99,9 @@ class IndexTest extends BaseApiWithDataTest
 		$this->instance(
 			SecurityAdvisoriesService::class,
 			new class($advisory) extends SecurityAdvisoriesService {
-				public function __construct(private SecurityAdvisory $advisory)
-				{
+				public function __construct(
+					private SecurityAdvisory $advisory,
+				) {
 				}
 
 				public function getMatchingAdvisories(): array
@@ -138,8 +139,9 @@ class IndexTest extends BaseApiWithDataTest
 		$this->instance(
 			SecurityAdvisoriesService::class,
 			new class($advisory) extends SecurityAdvisoriesService {
-				public function __construct(private SecurityAdvisory $advisory)
-				{
+				public function __construct(
+					private SecurityAdvisory $advisory,
+				) {
 				}
 
 				public function getMatchingAdvisories(): array

@@ -23,7 +23,8 @@ class BaseAlbumRemoved
 	 *
 	 * @param string[] $base_album_ids The IDs of the removed tag and/or person albums
 	 */
-	public function __construct(public array $base_album_ids)
-	{
+	public function __construct(
+		public array $base_album_ids,
+	) {
 	}
 }

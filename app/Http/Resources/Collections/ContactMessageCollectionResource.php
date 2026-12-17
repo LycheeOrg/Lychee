@@ -30,8 +30,12 @@ class ContactMessageCollectionResource extends Data
 	/**
 	 * @param Collection<int,ContactMessageResource> $data
 	 */
-	public function __construct(Collection $data, int $total, int $per_page, int $current_page)
-	{
+	public function __construct(
+		Collection $data,
+		int $total,
+		int $per_page,
+		int $current_page,
+	) {
 		$this->data = $data;
 		$this->total = $total;
 		$this->per_page = $per_page;

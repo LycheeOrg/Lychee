@@ -34,8 +34,8 @@ readonly class InstallationStatus
 	public const INCOMPLETE = 'incomplete';
 
 	public function __construct(
-		private IsInstalled $is_installed)
-	{
+		private IsInstalled $is_installed,
+	) {
 	}
 
 	/**

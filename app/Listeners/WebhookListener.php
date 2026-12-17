@@ -27,8 +27,9 @@ use Illuminate\Support\Facades\Log;
  */
 readonly class WebhookListener
 {
-	public function __construct(private WebhookPayloadBuilder $builder)
-	{
+	public function __construct(
+		private WebhookPayloadBuilder $builder,
+	) {
 	}
 
 	/**

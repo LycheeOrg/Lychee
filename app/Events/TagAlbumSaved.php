@@ -23,7 +23,8 @@ class TagAlbumSaved
 	 *
 	 * @param array<int,string> $tag_album_ids IDs of the saved tag albums, batched so listeners can act once per call instead of once per tag album
 	 */
-	public function __construct(public array $tag_album_ids)
-	{
+	public function __construct(
+		public array $tag_album_ids,
+	) {
 	}
 }

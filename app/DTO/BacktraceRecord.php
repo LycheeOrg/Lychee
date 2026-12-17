@@ -29,8 +29,12 @@ class BacktraceRecord
 	 * @param string $class    the class name
 	 * @param string $function the function name
 	 */
-	public function __construct(string $file = '', int $line = 0, string $class = '', string $function = '')
-	{
+	public function __construct(
+		string $file = '',
+		int $line = 0,
+		string $class = '',
+		string $function = '',
+	) {
 		$this->base_path = base_path();
 		$this->file = $file;
 		$this->line = $line;

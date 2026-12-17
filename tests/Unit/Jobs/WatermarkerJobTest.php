@@ -36,8 +36,11 @@ class WatermarkerJobTest extends AbstractTestCase
 	private function makeJob(SizeVariant $variant, int $owner_id, Watermarker $watermarker): WatermarkerJob
 	{
 		return new class($variant, $owner_id, $watermarker) extends WatermarkerJob {
-			public function __construct(SizeVariant $variant, int $owner_id, private Watermarker $watermarker)
-			{
+			public function __construct(
+				SizeVariant $variant,
+				int $owner_id,
+				private Watermarker $watermarker,
+			) {
 				parent::__construct($variant, $owner_id);
 			}
 

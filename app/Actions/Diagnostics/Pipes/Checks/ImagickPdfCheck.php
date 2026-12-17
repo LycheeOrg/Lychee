@@ -22,8 +22,9 @@ use function Safe\preg_match;
  */
 readonly class ImagickPdfCheck implements DiagnosticPipe
 {
-	public function __construct(private ConfigManager $config_manager)
-	{
+	public function __construct(
+		private ConfigManager $config_manager,
+	) {
 	}
 
 	public const IMAGICK_POLICY_LOCATIONS = [
