@@ -29,11 +29,11 @@ class Duplicate extends Data
 	/**
 	 * @param object{album_id:string,album_title:string,photo_id:string,photo_title:string,checksum:string,short_path:string|null,storage_disk:string|null} $model
 	 */
-	public static function fromModel(object $model): Duplicate
+	public static function fromModel(object $model): self
 	{
 		$url_generator = new UrlGenerator(request()->configs());
 
-		return new Duplicate(
+		return new self(
 			album_id: $model->album_id,
 			album_title: $model->album_title,
 			photo_id: $model->photo_id,

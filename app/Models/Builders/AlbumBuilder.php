@@ -50,7 +50,7 @@ class AlbumBuilder extends NSQueryBuilder
 	 *
 	 * @return AlbumBuilder<TModelClass>
 	 */
-	public function whereIsRoot(): AlbumBuilder
+	public function whereIsRoot(): self
 	{
 		$this->query->whereNull($this->model->getParentIdName());
 

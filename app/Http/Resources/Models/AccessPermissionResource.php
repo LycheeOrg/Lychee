@@ -34,9 +34,9 @@ class AccessPermissionResource extends Data
 	) {
 	}
 
-	public static function fromModel(AccessPermission $access_permission): AccessPermissionResource
+	public static function fromModel(AccessPermission $access_permission): self
 	{
-		return new AccessPermissionResource(
+		return new self(
 			id: $access_permission->id,
 			user_id: $access_permission->user?->id,
 			username: $access_permission->user?->name,

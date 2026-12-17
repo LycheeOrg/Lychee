@@ -51,7 +51,7 @@ class OrderItemResource extends Data
 	/**
 	 * @param bool $is_protected the item's photo is protected for the viewer, so on v8 the thumb hides its path (Feature 121, FR-121-08 C8)
 	 */
-	public static function fromModel(OrderItem $item, bool $is_protected): OrderItemResource
+	public static function fromModel(OrderItem $item, bool $is_protected): self
 	{
 		$money_service = resolve(MoneyService::class);
 

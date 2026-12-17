@@ -27,7 +27,7 @@ class FolderNode
 	/** @var ?FolderNode Parent folder node */
 	public ?FolderNode $parent = null;
 
-	public function __construct(string $name, string $path, ?FolderNode $parent = null)
+	public function __construct(string $name, string $path, ?self $parent = null)
 	{
 		$this->name = $name;
 		$this->path = $path;

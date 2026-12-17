@@ -50,12 +50,12 @@ class StreamStat implements StreamStats
 	 *
 	 * @throws MediaFileOperationException
 	 */
-	public static function createFromLocalFile(NativeLocalFile $file): StreamStat
+	public static function createFromLocalFile(NativeLocalFile $file): self
 	{
 		try {
 			$checksum = hash_file(StreamStatFilter::HASH_ALGO_NAME, $file->getPath());
 
-			return new StreamStat($file->getFilesize(), $checksum);
+			return new self($file->getFilesize(), $checksum);
 			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);

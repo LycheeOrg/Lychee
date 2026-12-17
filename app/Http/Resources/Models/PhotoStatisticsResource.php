@@ -25,7 +25,7 @@ class PhotoStatisticsResource extends Data
 	) {
 	}
 
-	public static function fromModel(Statistics|null $stats): PhotoStatisticsResource|null
+	public static function fromModel(Statistics|null $stats): self|null
 	{
 		if ($stats === null) {
 			return null;

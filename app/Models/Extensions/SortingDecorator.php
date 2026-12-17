@@ -53,7 +53,7 @@ class SortingDecorator
 	 *
 	 * @throws InvalidOrderDirectionException
 	 */
-	public function orderBy(ColumnSortingType $column, OrderSortingType $direction): SortingDecorator
+	public function orderBy(ColumnSortingType $column, OrderSortingType $direction): self
 	{
 		$this->order_by[] = [
 			'column' => $column->value,
@@ -76,7 +76,7 @@ class SortingDecorator
 	 *
 	 * @throws InvalidOrderDirectionException
 	 */
-	public function orderPhotosBy(ColumnSortingType $column, OrderSortingType $direction): SortingDecorator
+	public function orderPhotosBy(ColumnSortingType $column, OrderSortingType $direction): self
 	{
 		$this->order_by[] = [
 			'column' => 'photos.' . $column->value,
@@ -95,7 +95,7 @@ class SortingDecorator
 	 *
 	 * @return SortingDecorator<TModelClass>
 	 */
-	public function orderAlbumPhotosBy(ColumnSortingType $column, OrderSortingType $direction): SortingDecorator
+	public function orderAlbumPhotosBy(ColumnSortingType $column, OrderSortingType $direction): self
 	{
 		if ($column !== ColumnSortingType::IS_HIGHLIGHTED) {
 			return $this->orderPhotosBy($column, $direction);
