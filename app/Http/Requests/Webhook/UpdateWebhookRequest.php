@@ -35,7 +35,7 @@ class UpdateWebhookRequest extends BaseApiRequest
 			return false;
 		}
 
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		return $user?->may_administrate === true;

@@ -22,7 +22,7 @@ class PatchLandingLinkRequest extends BaseApiRequest
 
 	public function authorize(): bool
 	{
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		return $user?->may_administrate === true;

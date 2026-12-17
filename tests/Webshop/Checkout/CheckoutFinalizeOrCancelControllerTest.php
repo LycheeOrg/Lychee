@@ -250,8 +250,6 @@ class CheckoutFinalizeOrCancelControllerTest extends BaseCheckoutControllerTest
 	}
 
 	/**
-	 * Test complete checkout flow.
-	 *
 	 * @return void
 	 */
 	public function testCompleteCheckoutFlow(): void

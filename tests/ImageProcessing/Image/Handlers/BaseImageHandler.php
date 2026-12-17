@@ -576,8 +576,6 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 	}
 
 	/**
-	 * Tests Google Motion Photo upload.
-	 *
 	 * @return void
 	 */
 	public function testGoogleMotionPhotoUpload(): void

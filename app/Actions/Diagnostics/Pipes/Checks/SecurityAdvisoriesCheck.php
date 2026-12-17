@@ -41,7 +41,7 @@ readonly class SecurityAdvisoriesCheck implements DiagnosticPipe
 			return $next($data);
 		}
 
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		if ($user?->may_administrate !== true) {

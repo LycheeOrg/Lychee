@@ -96,8 +96,6 @@ class CapturedResponseTest extends AbstractTestCase
 	}
 
 	/**
-	 * Test inheritance from OrderCreatedResponse.
-	 *
 	 * @return void
 	 */
 	public function testInheritanceFromOrderCreatedResponse(): void

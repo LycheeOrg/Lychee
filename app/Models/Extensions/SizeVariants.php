@@ -42,8 +42,6 @@ class SizeVariants
 	private ?SizeVariant $placeholder = null;
 
 	/**
-	 * SizeVariants constructor.
-	 *
 	 * @param Photo                                            $photo         the parent object this object is tied to
 	 * @param Collection<array-key,covariant SizeVariant>|null $size_variants a collection of size variants
 	 *

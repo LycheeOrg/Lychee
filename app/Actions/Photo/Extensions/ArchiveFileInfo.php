@@ -42,8 +42,6 @@ use App\Image\Files\BaseMediaFile;
 final readonly class ArchiveFileInfo
 {
 	/**
-	 * ArchiveFileInfo constructor.
-	 *
 	 * The base file name should be used to create a "meaningful" filename
 	 * which is offered to the client for download or put into the archive.
 	 *

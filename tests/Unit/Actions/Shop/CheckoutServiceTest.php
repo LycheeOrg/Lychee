@@ -468,8 +468,6 @@ class CheckoutServiceTest extends AbstractTestCase
 	}
 
 	/**
-	 * Test processPayment with additional data.
-	 *
 	 * @return void
 	 */
 	public function testProcessPaymentWithAdditionalData(): void

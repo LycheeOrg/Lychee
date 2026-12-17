@@ -239,8 +239,6 @@ class Sync extends Command
 	}
 
 	/**
-	 * Validate the import settings.
-	 *
 	 * @return ImportMode|null Array of import settings or false on validation failure
 	 */
 	private function validateImportSettings(): ?ImportMode

@@ -27,8 +27,6 @@ use Illuminate\Support\Facades\URL;
 class CheckoutController extends Controller
 {
 	/**
-	 * Constructor.
-	 *
 	 * @param CheckoutService $checkout_service The checkout service
 	 */
 	public function __construct(

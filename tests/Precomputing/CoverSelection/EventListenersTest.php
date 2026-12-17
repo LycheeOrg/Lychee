@@ -126,8 +126,6 @@ class EventListenersTest extends BasePrecomputingTest
 	}
 
 	/**
-	 * Test AlbumDeleted event dispatches job for parent.
-	 *
 	 * @return void
 	 */
 	public function testAlbumDeletedDispatchesJobForParent(): void

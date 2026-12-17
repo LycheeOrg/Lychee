@@ -27,7 +27,7 @@ class MarkAsDeliveredOrderRequest extends BaseApiRequest
 
 	public function authorize(): bool
 	{
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		if ($user?->may_administrate !== true) {
