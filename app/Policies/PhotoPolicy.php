@@ -209,21 +209,26 @@ class PhotoPolicy extends BasePolicy
 		return DB::table(PA::PHOTO_ALBUM)
 			->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
 			->whereIn(PA::PHOTO_ID, $photo_ids)
-			->where(fn ($q) => $q
+			->where(
+				fn ($q) => $q
 				->when($owned_album_counts, fn ($q1) => $q1->orWhere('base_albums.owner_id', '=', $user->id))
-				->orWhereExists(fn ($q2) => $q2
+				->orWhereExists(
+					fn ($q2) => $q2
 					->from(APC::ACCESS_PERMISSIONS, 'grant_perm')
 					->selectRaw('1')
 					->whereColumn('grant_perm.' . APC::BASE_ALBUM_ID, '=', PA::ALBUM_ID)
 					->where('grant_perm.' . $grant, '=', true)
-					->where(fn ($q3) => $q3
+					->where(
+						fn ($q3) => $q3
 						->where('grant_perm.' . APC::USER_ID, '=', $user->id)
 						->orWhereIn('grant_perm.' . APC::USER_GROUP_ID, $group_ids)
-						->when($public_counts, fn ($q4) => $q4->orWhere(fn ($q5) => $q5
+						->when($public_counts, fn ($q4) => $q4->orWhere(
+							fn ($q5) => $q5
 							->whereNull('grant_perm.' . APC::USER_ID)
 							->whereNull('grant_perm.' . APC::USER_GROUP_ID)
 							// Like AlbumPolicy::canAccess(): a password-protected public share counts only once unlocked.
-							->where(fn ($q6) => $q6
+							->where(
+								fn ($q6) => $q6
 								->whereNull('grant_perm.' . APC::PASSWORD)
 								->orWhereIn('grant_perm.' . APC::BASE_ALBUM_ID, $unlocked_ids)
 							)

@@ -22,11 +22,13 @@ return new class() extends Migration {
 		$username = DB::table('configs')->select('value')->where('key', 'username')->first();
 		$password = DB::table('configs')->select('value')->where('key', 'password')->first();
 
-		DB::table('users')->updateOrInsert(['id' => 0],
+		DB::table('users')->updateOrInsert(
+			['id' => 0],
 			[
 				'username' => $username->value ?? '',
 				'password' => $password->value ?? '',
-			]);
+			]
+		);
 	}
 
 	/**

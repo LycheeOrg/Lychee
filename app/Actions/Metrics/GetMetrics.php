@@ -43,7 +43,9 @@ readonly class GetMetrics
 			->where('live_metrics.created_at', '>', $this->cleanup_metrics->threshold())
 
 			// Owner check (if not admin)
-			->when(!$user->may_administrate, fn ($q_owner) => $q_owner
+			->when(
+				!$user->may_administrate,
+				fn ($q_owner) => $q_owner
 				->where(fn ($q) => $q
 					->where('base_albums.owner_id', '=', $user->id)
 					->orWhere('photos.owner_id', '=', $user->id))

@@ -329,7 +329,8 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 			null :
 			new PhotoSortingCriterion(
 				ColumnSortingType::from($sorting_column),
-				OrderSortingType::from($sorting_order));
+				OrderSortingType::from($sorting_order)
+			);
 	}
 
 	protected function setPhotoSortingAttribute(?PhotoSortingCriterion $sorting): void

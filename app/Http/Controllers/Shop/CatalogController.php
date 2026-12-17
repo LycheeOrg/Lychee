@@ -50,7 +50,8 @@ class CatalogController extends Controller
 				user: $request->user(),
 				unlocked_album_ids: $unlocked_album_ids,
 				origin_left: $album->_lft,
-				origin_right: $album->_rgt))
+				origin_right: $album->_rgt
+			))
 			->where('is_active', true)
 			->get();
 

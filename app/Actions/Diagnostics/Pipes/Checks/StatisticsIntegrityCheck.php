@@ -33,13 +33,19 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 		$check = $this->get();
 
 		if ($check->missing_albums > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d albums without statistics.', $check->missing_albums), self::class,
-				['Go to the maintenance page to fix this.']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d albums without statistics.', $check->missing_albums),
+				self::class,
+				['Go to the maintenance page to fix this.']
+			);
 		}
 
 		if ($check->missing_albums > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d photos without statistics.', $check->missing_photos), self::class,
-				['Go to the maintenance page to fix this.']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d photos without statistics.', $check->missing_photos),
+				self::class,
+				['Go to the maintenance page to fix this.']
+			);
 		}
 
 		return $next($data);

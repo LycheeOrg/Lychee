@@ -25,22 +25,23 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		DB::table('configs')->insert([
+		DB::table('configs')->insert(
 			[
-				'key' => 'username',
-				'value' => '',
-				'confidentiality' => '4',
-				'cat' => 'Admin',
-				'type_range' => 'string_required',
-			],
-			[
-				'key' => 'password',
-				'value' => '',
-				'confidentiality' => '4',
-				'cat' => 'Admin',
-				'type_range' => 'string_required',
-			],
-		]
+				[
+					'key' => 'username',
+					'value' => '',
+					'confidentiality' => '4',
+					'cat' => 'Admin',
+					'type_range' => 'string_required',
+				],
+				[
+					'key' => 'password',
+					'value' => '',
+					'confidentiality' => '4',
+					'cat' => 'Admin',
+					'type_range' => 'string_required',
+				],
+			]
 		);
 	}
 };

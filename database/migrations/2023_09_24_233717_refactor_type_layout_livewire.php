@@ -21,10 +21,11 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		DB::table('configs')->where('key', '=', 'layout')->update([
-			'type_range' => self::SQUARE . '|' . self::JUSTIFIED . '|' . self::MASONRY . '|' . self::GRID,
-			'description' => 'Layout for pictures',
-		],
+		DB::table('configs')->where('key', '=', 'layout')->update(
+			[
+				'type_range' => self::SQUARE . '|' . self::JUSTIFIED . '|' . self::MASONRY . '|' . self::GRID,
+				'description' => 'Layout for pictures',
+			],
 		);
 	}
 
@@ -33,10 +34,11 @@ return new class() extends Migration {
 	 */
 	public function down(): void
 	{
-		DB::table('configs')->where('key', '=', 'layout')->update([
-			'type_range' => self::SQUARE . '|' . self::JUSTIFIED . '|' . self::UNJUSTIFIED,
-			'description' => 'Layout for pictures',
-		],
+		DB::table('configs')->where('key', '=', 'layout')->update(
+			[
+				'type_range' => self::SQUARE . '|' . self::JUSTIFIED . '|' . self::UNJUSTIFIED,
+				'description' => 'Layout for pictures',
+			],
 		);
 	}
 };

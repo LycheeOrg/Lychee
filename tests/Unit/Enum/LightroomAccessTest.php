@@ -32,7 +32,8 @@ class LightroomAccessTest extends AbstractTestCase
 	{
 		$this->assertSame(
 			['guest', 'authenticated', 'owner', 'admin', 'none'],
-			array_map(fn (LightroomAccess $l) => $l->value, LightroomAccess::cases()));
+			array_map(fn (LightroomAccess $l) => $l->value, LightroomAccess::cases())
+		);
 	}
 
 	/**

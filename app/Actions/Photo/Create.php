@@ -91,9 +91,11 @@ class Create
 	{
 		$this->is_duplicate = false;
 
-		return $this->trace->traceMethod('photo.create.add', function () use ($source_file,
+		return $this->trace->traceMethod('photo.create.add', function () use (
+			$source_file,
 			$album,
-			$file_last_modified_time): Photo {
+			$file_last_modified_time
+		): Photo {
 			$this->checkQuota($source_file);
 
 			$init_dto = new InitDTO(

@@ -25,11 +25,13 @@ class SetUpAdminController extends Controller
 	 */
 	public function init(): View
 	{
-		return view('install.setup-admin',
+		return view(
+			'install.setup-admin',
 			[
 				'title' => 'Lychee-installer',
 				'step' => 5,
-			]);
+			]
+		);
 	}
 
 	/**

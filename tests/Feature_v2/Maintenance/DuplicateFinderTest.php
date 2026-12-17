@@ -139,7 +139,8 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 		$collection = $duplicate_finder->search(
 			must_be_within_same_album: true,
 			must_have_same_checksum: true,
-			must_have_same_title: false);
+			must_have_same_title: false
+		);
 
 		// We have 2 checksum duplicates in the same album: 1,2
 		self::assertTrue($collection->contains('photo_id', $photo1->id));
@@ -150,7 +151,8 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 		$collection = $duplicate_finder->search(
 			must_be_within_same_album: true,
 			must_have_same_checksum: true,
-			must_have_same_title: true);
+			must_have_same_title: true
+		);
 
 		// We have 0 checksum duplicates in the same album with the same title
 		self::assertFalse($collection->contains('photo_id', $photo1->id));
@@ -161,7 +163,8 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 		$collection = $duplicate_finder->search(
 			must_be_within_same_album: true,
 			must_have_same_checksum: false,
-			must_have_same_title: true);
+			must_have_same_title: true
+		);
 
 		// We have 2 title duplicates in the same album: 2,4
 		self::assertFalse($collection->contains('photo_id', $photo1->id));
@@ -174,7 +177,8 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 		$collection = $duplicate_finder->search(
 			must_be_within_same_album: true,
 			must_have_same_checksum: true,
-			must_have_same_title: true);
+			must_have_same_title: true
+		);
 
 		// We have 1 checksum duplicates in the same album with the same title: 1,5
 		self::assertTrue($collection->contains('photo_id', $photo1->id));

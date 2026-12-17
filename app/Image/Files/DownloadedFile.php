@@ -61,7 +61,8 @@ final class DownloadedFile extends TemporaryLocalFile
 		Features::when(
 			'use_fopen_for_url_imports',
 			fn () => $this->downloadWithFopen($url),
-			fn () => $this->downloadWithCurl($url));
+			fn () => $this->downloadWithCurl($url)
+		);
 	}
 
 	/**

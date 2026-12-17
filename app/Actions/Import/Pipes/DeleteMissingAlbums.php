@@ -128,8 +128,11 @@ class DeleteMissingAlbums implements ImportPipe
 		$this->report(ImportEventReport::createInfo('dry_run_albums', $node->name, "Dry run - would delete {$count} albums"));
 
 		foreach ($albums_to_delete as $album) {
-			$this->report(ImportEventReport::createDebug('dry_run_album', $node->name,
-				sprintf('Would delete album %s (ID: %s)', $album->title, $album->id)));
+			$this->report(ImportEventReport::createDebug(
+				'dry_run_album',
+				$node->name,
+				sprintf('Would delete album %s (ID: %s)', $album->title, $album->id)
+			));
 		}
 	}
 
@@ -143,8 +146,11 @@ class DeleteMissingAlbums implements ImportPipe
 	{
 		$count = $albums_to_delete->count();
 		foreach ($albums_to_delete as $album) {
-			$this->report(ImportEventReport::createWarning('delete_album', $node->name,
-				sprintf('Deleting album %s (ID: %s)', $album->title, $album->id)));
+			$this->report(ImportEventReport::createWarning(
+				'delete_album',
+				$node->name,
+				sprintf('Deleting album %s (ID: %s)', $album->title, $album->id)
+			));
 		}
 
 		// Execute the deletion
