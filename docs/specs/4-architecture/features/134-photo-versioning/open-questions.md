@@ -11,7 +11,7 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-03~~ | 134 | High | Who creates a version: the uploader owns the matched photo and the upload is trusted, else a new photo as today (A); also users with edit rights on the album (B); anyone who may upload into the album (C) | Resolved (A; owner 2026-12-15, `trusted` trust level only; spec FR-134-03, S-134-13 … 15) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-04~~ | 134 | High | What a new version changes on the photo: file-derived fields and derived data (faces, NSFW, palette, Lightroom edit) refreshed, user-set fields kept (A); only checksums, type and size variants (B); everything as a fresh upload, except id and albums (C) | Resolved (A; owner 2026-12-15, spec FR-134-11, FR-134-12, S-134-18) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-05~~ | 134 | High | Older versions in the UI: a v8 Versions section with download, make current and delete (A); stored only, no UI or API yet (B); listed and downloadable, no restore or delete (C) | Resolved (A; owner 2026-12-15, spec FR-134-15 … 18, API-134-01 … 04, UI-134-02 … 04) | 2026-12-15 | 2026-12-15 |
-| ~~Q-134-06~~ | 134 | High | Edition of the setting: Pro (A); Supporter Edition (B); every edition (C) | Resolved (A; owner 2026-12-15, spec FR-134-01, DO-134-02) | 2026-12-15 | 2026-12-15 |
+| ~~Q-134-06~~ | 134 | High | Edition of the setting: Pro (A); Supporter Edition (B); every edition (C) | Resolved (B; owner 2026-12-18, replacing A of 2026-12-15; spec FR-134-01, FR-134-15 … 18, DO-134-02) | 2026-12-15 | 2026-12-18 |
 | ~~Q-134-07~~ | 134 | Medium | Several photos in the album share the name: no version, a new photo as today (A); the most recently uploaded one gets the version (B); the upload fails (C) | Resolved (A; owner 2026-12-15, spec FR-134-04, S-134-16) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-08~~ | 134 | Medium | Retention: every version kept (A); a setting caps the number kept, oldest deleted at the shift (B); only one previous version (C) | Resolved (A; owner 2026-12-15, spec N8) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-09~~ | 134 | Medium | Older versions in storage figures: counted in quota, user and album statistics (A); in quota and per-user totals only (B); never counted (C) | Resolved (A; owner 2026-12-15, spec FR-134-12, S-134-28) | 2026-12-15 | 2026-12-15 |
@@ -158,6 +158,8 @@ Owner selected A on 2026-12-15. Restore reads the photo metadata from the restor
 - Cons: no edition incentive.
 
 Owner selected A on 2026-12-15. Normative outcome: spec FR-134-01.
+
+Owner changed the answer to B on 2026-12-18 ("let's downgrade to SE instead of Pro"): the setting is level 1, creating and managing versions need SE (Pro and Signature included). Normative outcome: spec FR-134-01, FR-134-15 … 18, DO-134-02; plan I15.
 
 ### ~~Q-134-07~~ — Several photos in the album share the name
 

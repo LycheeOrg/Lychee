@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
-use Tests\Traits\RequirePro;
+use Tests\Traits\RequireSE;
 
 /**
  * Feature 134 (FR-134-02 … 05, FR-134-08, FR-134-10 … 13): an upload into an
@@ -45,14 +45,14 @@ use Tests\Traits\RequirePro;
  */
 class PhotoVersionUploadTest extends BaseApiWithDataTest
 {
-	use RequirePro;
+	use RequireSE;
 
 	private Album $album;
 
 	protected function setUp(): void
 	{
 		parent::setUp();
-		$this->requirePro();
+		$this->requireSe();
 		Configs::set('photo_versioning_enabled', '1');
 		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 	}
@@ -60,7 +60,7 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 	protected function tearDown(): void
 	{
 		Configs::set('photo_versioning_enabled', '0');
-		$this->resetPro();
+		$this->resetSe();
 		parent::tearDown();
 	}
 

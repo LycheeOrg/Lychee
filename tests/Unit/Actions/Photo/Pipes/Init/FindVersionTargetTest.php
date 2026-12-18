@@ -36,7 +36,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LycheeVerify\Contract\VerifyInterface;
 use Tests\AbstractTestCase;
 use Tests\Constants\FreeVerifyier;
-use Tests\Constants\ProVerifyier;
+use Tests\Constants\SupporterVerifyier;
 
 /**
  * Feature 134 (FR-134-01 … 04, S-134-05 … 07, S-134-09, S-134-13 … 16).
@@ -67,7 +67,8 @@ class FindVersionTargetTest extends AbstractTestCase
 		self::assertNull($this->run_pipe($this->state('IMG_1'), enabled: false));
 	}
 
-	public function testNothingWithoutPro(): void
+	/** SE is enough (Q-134-06 B): every other case runs on SE. */
+	public function testNothingOnTheFreeEdition(): void
 	{
 		self::assertNull($this->run_pipe($this->state('IMG_1'), verify: new FreeVerifyier()));
 	}
@@ -124,7 +125,7 @@ class FindVersionTargetTest extends AbstractTestCase
 
 	public function testATrashedPhotoIsNoCandidate(): void
 	{
-		new Trash()->everywhere([$this->photo->id]);
+		resolve(Trash::class)->everywhere([$this->photo->id]);
 
 		self::assertNull($this->run_pipe($this->state('IMG_1')));
 	}
@@ -181,7 +182,7 @@ class FindVersionTargetTest extends AbstractTestCase
 	{
 		$config_manager = \Mockery::mock(ConfigManager::class);
 		$config_manager->shouldReceive('getValueAsBool')->with('photo_versioning_enabled')->andReturn($enabled);
-		$pipe = new FindVersionTarget($config_manager, $verify ?? new ProVerifyier(), resolve(FileExtensionService::class), resolve(TraceService::class));
+		$pipe = new FindVersionTarget($config_manager, $verify ?? new SupporterVerifyier(), resolve(FileExtensionService::class), resolve(TraceService::class));
 
 		return $pipe->handle($state, fn (InitDTO $s): InitDTO => $s)->version_target;
 	}

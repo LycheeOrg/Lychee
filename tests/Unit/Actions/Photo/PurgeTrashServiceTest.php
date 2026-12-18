@@ -248,7 +248,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$pending = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(SizeVariant::PENDING_VERSION)->create();
 		$order = Order::factory()->create(['user_id' => $this->owner->id]);
 		OrderItem::factory()->create(['order_id' => $order->id, 'photo_id' => $photo->id, 'size_variant_id' => $sold_older->id, 'title' => 'sold']);
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 
 		new PurgeTrash()->run();
 

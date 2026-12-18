@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (I11 waits on Q-134-12; I14 version comparison)  
+_Status:_ In progress (I11 waits on Q-134-12; I15 SE instead of Pro)  
 _Last updated:_ 2026-12-18
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -12,7 +12,7 @@ _Last updated:_ 2026-12-18
 A photographer re-uploads an edited file under the same name into the album and the photo keeps everything around it (ratings, culling, tags, shares, purchases) while showing the new image; the previous image stays available as a version they can download, restore or delete.
 
 Success signals:
-- With the setting off or without Pro, every existing upload test passes unchanged (NFR-134-04).
+- With the setting off or without SE, every existing upload test passes unchanged (NFR-134-04).
 - No reader outside the all-version list ever returns a variant with `version ≠ 0` (guard test, NFR-134-05).
 - No `MAX(` in the version statements; three versions on SQLite give 0, 1, 2 (NFR-134-01).
 - A failed version leaves the photo untouched (S-134-10).
@@ -52,7 +52,7 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
-| FR-134-01 setting, Pro | migration `2026_12_15_000002`, `ConfigIntegrity::PRO_FIELDS`, `FindVersionTarget::isEnabled()` | `FindVersionTargetTest` (setting off, not Pro), `PhotoVersionUploadTest` (setting off), `ConfigIntegrityTest`, `ConfigTranslationKeysTest` |
+| FR-134-01 setting, SE (I15) | migration `2026_12_15_000002`, `ConfigIntegrity::SE_FIELDS`, `FindVersionTarget::isEnabled()` | `FindVersionTargetTest` (setting off, free edition, SE enough), `PhotoVersionUploadTest` (setting off), `ConfigIntegrityTest`, `ConfigTranslationKeysTest` |
 | FR-134-02 … 04 matching | `Init\FindVersionTarget` | `FindVersionTargetTest` (17 cases), `PhotoVersionUploadTest` (video, duplicate) |
 | FR-134-05 pending set, switch, failure | `Version\*` pipes, `Create::handleVersion()`, `VersionShifter`, `DiscardPendingVersion` | `VersionShifterTest`, `PhotoVersionUploadTest` (versions, failure, busy lock, leftovers), `PhotoVersionRawTest` |
 | FR-134-06 current-version reads | `CurrentVersionScope`, helper in 11 raw readers, opt-outs | `CurrentVersionScopeTest`, `PhotoVersionReadsTest` (mutation-checked both ways), `SizeVariantVersionGuardTest` |
@@ -85,7 +85,7 @@ Findings fixed during the gate or implementation:
 - `lychee:ghostbuster` deleted the whole photo for a broken file: for older versions it now deletes that variant only.
 - Pre-existing, not changed: `--removeZombiePhotos` drops every encoded placeholder (its `short_path` holds base64, not a file).
 
-Lessons: the shared test DB was stale (Feature 129 migration edited after it ran); every run used a scratch SQLite file (`DB_DATABASE=…`). Pre-existing local failures seen and left: `SearchV3ParityTest` (timezone), `PhotoZipUploadTest` and `SafeZipExtractorTest` (zip extraction).
+Lessons: the shared test DB was stale (Feature 129 migration edited after it ran); every run used a scratch SQLite file (`DB_DATABASE=…`). I15 (2026-12-18): upload tests failed at random with `mkdir(): Permission denied` because 16 first-level folders of `public/uploads/*` belong to `www-data` (made by the Docker dev app); runs used `LYCHEE_UPLOADS=<scratch dir>/` instead. The local test DB row of `photo_versioning_enabled` was set to level 1 by hand (migration edited in place), as a fresh migration gives. Pre-existing local failures seen and left: `SearchV3ParityTest` (timezone), `PhotoZipUploadTest` and `SafeZipExtractorTest` (zip extraction).
 
 ## Increment Map
 
@@ -177,6 +177,12 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
       - I14d view: `PhotoVersionCompare.test.ts` and compare cases in `PhotoPanel.test.ts` first (two selects labelled, both files fetched through the service, ✕ ends; while comparing the panel renders neither `PhotoBox`, previous/next, overlays, dock nor context menu; photo change and unmount end it; panel shortcuts reduced to Escape); then `PhotoVersionCompare.vue`, the `PhotoPanel.vue` wiring, the gate in `definePanelShortcuts`, the wheel guard, the drawer closed below `lg`; translations in every locale.
     - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`; `vp test resources/js/tests/v8/components/ImageCompare.test.ts` (and each new or touched test file); `vp check --fix <changed paths>`; `vp run typecheck`; `make phpstan`; `php8.4 vendor/bin/phpstan`; `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed PHP files>`; `php artisan test --filter=LangTest`.
     - _Exit:_ listed tests green; manual browser pass (pointer, touch, narrow screen) listed for the operator.
+
+15. **I15 – SE instead of Pro (Q-134-06 B, owner 2026-12-18)**
+    - _Goal:_ creating and managing versions need SE (Pro and Signature included) instead of Pro (FR-134-01, FR-134-15 … 18, DO-134-02).
+    - _Steps:_ tests first: `FindVersionTargetTest` (SE finds the photo, free finds none), `PhotoVersionRoutesTest` (setUp on SE; the 402 cases pinned to the free edition with `requireSe(Status::FREE_EDITION)`, since `resetSe()` picks up a local licence), `PhotoVersionUploadTest`, `PhotoVersionRawTest` and the `SyncTest` version case on SE. Then the four routes `support:se`, `FindVersionTarget::isEnabled()` on `is_supporter()`, `photo_versioning_enabled` moved from `ConfigIntegrity::PRO_FIELDS` to `SE_FIELDS` (the middleware sets the level of existing rows on every request), the setting migration edited in place (level 1, unreleased), `PhotoDetails.vue` on `is_se_enabled`, comments.
+    - _Commands:_ `php artisan test --filter=FindVersionTargetTest`, `--filter=PhotoVersionRoutesTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRawTest`, `--filter=SyncTest`, one at a time; `vendor/bin/php-cs-fixer fix <changed PHP files>`; `make phpstan`; `vp check --fix <changed paths>`; `vp run typecheck`.
+    - _Exit:_ listed tests green; no `support:pro` or `is_pro` left in Feature 134 code.
 
 ## Scenario Tracking
 

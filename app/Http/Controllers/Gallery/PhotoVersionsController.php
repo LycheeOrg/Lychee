@@ -36,7 +36,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Feature 134 (FR-134-15 … 17): the versions of a photo, for users who may
- * edit it, on Pro.
+ * edit it, on SE.
  */
 class PhotoVersionsController extends Controller
 {

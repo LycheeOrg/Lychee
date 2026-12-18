@@ -21,7 +21,7 @@ use App\Rules\RandomIDRule;
  * Feature 134 (FR-134-16, API-134-03): `POST /api/v2/Photo::restoreVersion`.
  *
  * The body of `Photo::rotate` with `version` (≥ 1) instead of `direction`.
- * Users who may edit the photo; Pro is checked by the route middleware.
+ * Users who may edit the photo; SE is checked by the route middleware.
  */
 class RestorePhotoVersionRequest extends BaseApiRequest implements HasPhoto, HasFromAlbum
 {

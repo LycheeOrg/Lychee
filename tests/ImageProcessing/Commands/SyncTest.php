@@ -36,12 +36,12 @@ use function Safe\unlink;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\CreatesImportTree;
-use Tests\Traits\RequirePro;
+use Tests\Traits\RequireSE;
 
 class SyncTest extends BaseApiWithDataTest
 {
 	use CreatesImportTree;
-	use RequirePro;
+	use RequireSE;
 
 	public const COMMAND = 'lychee:sync';
 
@@ -691,7 +691,7 @@ class SyncTest extends BaseApiWithDataTest
 	 */
 	public function testAChangedFileBecomesANewVersion(): void
 	{
-		$this->requirePro();
+		$this->requireSe();
 		Configs::set('photo_versioning_enabled', '1');
 		try {
 			$file = $this->import_root . '/IMG_9.jpg';
@@ -707,7 +707,7 @@ class SyncTest extends BaseApiWithDataTest
 			self::assertSame([0, 1], SizeVariant::allVersions()->where('photo_id', '=', $ids[0])->distinct()->orderBy('version')->pluck('version')->map(fn ($v): int => (int) $v)->all());
 		} finally {
 			Configs::set('photo_versioning_enabled', '0');
-			$this->resetPro();
+			$this->resetSe();
 		}
 	}
 

@@ -1,5 +1,5 @@
 <template>
-	<!-- Feature 134 (FR-134-18, UI-134-02): older versions of the photo, for its editors, on Pro.
+	<!-- Feature 134 (FR-134-18, UI-134-02): older versions of the photo, for its editors, on SE.
 	     Hidden while there is only the current version, and when the server refuses (no edit right). -->
 	<div v-if="versions.length > 1" id="photo-details-versions">
 		<h2 class="text-highlighted text-base font-bold mt-4 mb-2">
@@ -119,7 +119,7 @@ function load(photoId: string) {
 				});
 		})
 		.catch(() => {
-			// No edit right, or not Pro: the section stays hidden.
+			// No edit right, or not SE: the section stays hidden.
 			if (cachedPhotoId === photoId) {
 				versionsStore.setVersions(photoId, []);
 			}

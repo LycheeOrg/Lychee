@@ -19,7 +19,7 @@ use App\Rules\RandomIDRule;
  * Feature 134 (FR-134-17, API-134-04): `DELETE /api/v2/Photo::version`.
  *
  * `version` is ≥ 1: the current version goes with the photo only.
- * Users who may edit the photo; Pro is checked by the route middleware.
+ * Users who may edit the photo; SE is checked by the route middleware.
  */
 class DeletePhotoVersionRequest extends BaseApiRequest implements HasPhoto
 {

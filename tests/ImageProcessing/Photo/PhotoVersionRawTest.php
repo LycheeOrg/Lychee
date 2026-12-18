@@ -25,7 +25,7 @@ use App\Models\SizeVariant;
 use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
-use Tests\Traits\RequirePro;
+use Tests\Traits\RequireSE;
 use Tests\Traits\RequiresImageHandler;
 
 /**
@@ -35,7 +35,7 @@ use Tests\Traits\RequiresImageHandler;
  */
 class PhotoVersionRawTest extends BaseApiWithDataTest
 {
-	use RequirePro;
+	use RequireSE;
 	use RequiresImageHandler;
 
 	private Album $album;
@@ -44,7 +44,7 @@ class PhotoVersionRawTest extends BaseApiWithDataTest
 	{
 		parent::setUp();
 		$this->setUpRequiresImagick();
-		$this->requirePro();
+		$this->requireSe();
 		Configs::set('photo_versioning_enabled', '1');
 		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 	}
@@ -52,7 +52,7 @@ class PhotoVersionRawTest extends BaseApiWithDataTest
 	protected function tearDown(): void
 	{
 		Configs::set('photo_versioning_enabled', '0');
-		$this->resetPro();
+		$this->resetSe();
 		$this->tearDownRequiresImageHandler();
 		parent::tearDown();
 	}

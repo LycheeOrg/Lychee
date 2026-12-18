@@ -215,7 +215,18 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Intent:_ the 18 `gallery.photo.versions` strings and the two `photo_versioning_enabled` setting strings in the 24 locales other than `en`, with each locale's existing terms; French setting strings placed by section name.  
   _Verification commands:_ `php -l lang/*/gallery.php lang/*/all_settings.php`, `php artisan test --filter=LangTest`, `php artisan test --filter=ConfigTranslationKeysTest`.
 
+- [x] T-134-44 – Failing edition tests (F-134-01, F-134-15 … 17, S-134-01, S-134-24).  
+  _Intent:_ `FindVersionTargetTest`: SE finds the photo, the free edition finds none; `PhotoVersionRoutesTest` set up on SE, its 402 cases on the free edition (`requireSe(Status::FREE_EDITION)`); `PhotoVersionUploadTest`, `PhotoVersionRawTest`, `SyncTest` version case on SE.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`, `php artisan test --filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-45 – SE gate (F-134-01, F-134-15 … 18, DO-134-02).  
+  _Intent:_ four routes `support:se`; `FindVersionTarget::isEnabled()` on `is_supporter()`; `photo_versioning_enabled` in `ConfigIntegrity::SE_FIELDS`; setting migration level 1 (edited in place); `PhotoDetails.vue` on `is_se_enabled`; comments that said Pro.  
+  _Verification commands:_ the five test classes of T-134-44, one at a time.
+
+- [x] T-134-46 – I15 quality gate.  
+  _Intent:_ `vendor/bin/php-cs-fixer fix <changed PHP files>`, `make phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`; spec, Q-134-06, ADR-134-01, knowledge map and roadmap say SE.
+
 ## Notes / TODOs
 
-- Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on Pro and non-Pro (upload a version, list, download, make current, delete, compare with mouse, touch and keyboard, compare on a narrow screen).
+- Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version, list, download, make current, delete, compare with mouse, touch and keyboard, compare on a narrow screen).
 - Known local noise: date/bucket and Zip extraction tests fail on a clean tree (see memory), not related to this feature.

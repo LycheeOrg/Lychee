@@ -52,7 +52,7 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
 
 ## Security / Privacy Impact
 
-- Older versions are reachable only through the version routes, which require Pro and `PhotoPolicy::CAN_EDIT`. Every other route serves version `0`, so a replaced image is no longer visible to visitors, including through `/Asset`, `/image` or ZIP downloads.
+- Older versions are reachable only through the version routes, which require SE (Q-134-06 B, 2026-12-18) and `PhotoPolicy::CAN_EDIT`. Every other route serves version `0`, so a replaced image is no longer visible to visitors, including through `/Asset`, `/image` or ZIP downloads.
 - Only the owner of a photo (or an admin), with a `trusted` upload, can create a version: guest uploads with `grants_upload` and moderated uploads cannot replace an image.
 
 ## Operational Impact

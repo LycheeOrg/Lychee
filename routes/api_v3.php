@@ -154,7 +154,7 @@ Route::get('/Faces/{face_id}/photo/{variant}', [AiVision\FacePhotoAssetControlle
 	])
 	->middleware(['json_errors', ReadOnlyStartSession::class]);
 // A file of a version of a photo (Feature 134, FR-134-15): binary passthrough
-// like `/Asset`, for the photo's editors, on Pro (so the edition is resolved).
+// like `/Asset`, for the photo's editors, on SE (so the edition is resolved).
 Route::get('/Photo/{photo_id}/versions/{version}/{size_variant}', [Gallery\PhotoVersionsController::class, 'file'])
 	->withoutMiddleware([
 		'accept_content_type:json',
@@ -164,4 +164,4 @@ Route::get('/Photo/{photo_id}/versions/{version}/{size_variant}', [Gallery\Photo
 		ShareErrorsFromSession::class,
 		VerifyCsrfToken::class,
 	])
-	->middleware(['json_errors', ReadOnlyStartSession::class, 'support:pro']);
+	->middleware(['json_errors', ReadOnlyStartSession::class, 'support:se']);

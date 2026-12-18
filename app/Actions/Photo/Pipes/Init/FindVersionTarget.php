@@ -24,7 +24,7 @@ use LycheeVerify\Contract\VerifyInterface;
  * a new version of.
  *
  * Runs after duplicate and live-partner detection: a byte-identical file or
- * a live partner never becomes a version. On Pro with
+ * a live partner never becomes a version. On SE with
  * `photo_versioning_enabled`, when the target is a regular album, the
  * candidates are its direct photos whose title equals the upload's file name,
  * both without a trailing media file extension, compared exactly, and whose
@@ -82,7 +82,7 @@ class FindVersionTarget extends AbstractInitPipe
 
 	private function isEnabled(): bool
 	{
-		return $this->verify->is_pro() && $this->config_manager->getValueAsBool('photo_versioning_enabled');
+		return $this->verify->is_supporter() && $this->config_manager->getValueAsBool('photo_versioning_enabled');
 	}
 
 	/**

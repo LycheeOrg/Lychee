@@ -22,7 +22,7 @@ use Illuminate\Validation\Rule;
  * Feature 134 (FR-134-15, API-134-02):
  * `GET /api/v3/Photo/{photo_id}/versions/{version}/{size_variant}`.
  *
- * Users who may edit the photo; Pro is checked by the route middleware. The
+ * Users who may edit the photo; SE is checked by the route middleware. The
  * variant itself is looked up by the controller, after authorization, so a
  * user who may not edit the photo cannot tell which versions exist.
  */

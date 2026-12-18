@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Feature 134 (FR-134-15, API-134-01): `GET /api/v2/Photo/{photo_id}/versions`.
  *
- * Users who may edit the photo; Pro is checked by the route middleware.
+ * Users who may edit the photo; SE is checked by the route middleware.
  */
 class ListPhotoVersionsRequest extends BaseApiRequest implements HasPhoto
 {

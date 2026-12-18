@@ -26,15 +26,16 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use LycheeVerify\Contract\Status;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
-use Tests\Traits\RequirePro;
+use Tests\Traits\RequireSE;
 
 /**
  * Feature 134 (FR-134-15 … 17, S-134-24 … 27, S-134-29): the version routes.
  */
 class PhotoVersionRoutesTest extends BaseApiWithDataTest
 {
-	use RequirePro;
+	use RequireSE;
 
 	private Album $album;
 	private Photo $photo;
@@ -46,7 +47,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	protected function setUp(): void
 	{
 		parent::setUp();
-		$this->requirePro();
+		$this->requireSe();
 		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 		$this->photo = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create();
 		// Version 1: original and thumb; version 2: original and its own RAW.
@@ -59,7 +60,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	protected function tearDown(): void
 	{
 		Storage::disk(StorageDiskType::LOCAL->value)->delete($this->written);
-		$this->resetPro();
+		$this->resetSe();
 		parent::tearDown();
 	}
 
@@ -118,9 +119,9 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		$this->assertUnauthorized($this->getJsonWithData("Photo/{$this->photo->id}/versions"));
 	}
 
-	public function testTheVersionsNeedPro(): void
+	public function testTheVersionsNeedSe(): void
 	{
-		$this->resetPro();
+		$this->requireSe(Status::FREE_EDITION);
 
 		$this->assertStatus($this->actingAs($this->userMayUpload1)->getJsonWithData("Photo/{$this->photo->id}/versions"), 402);
 	}
@@ -151,9 +152,9 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		$this->assertForbidden($this->actingAs($this->userMayUpload2)->getV3("Photo/{$this->photo->id}/versions/9/original"));
 	}
 
-	public function testAFileOfAVersionNeedsPro(): void
+	public function testAFileOfAVersionNeedsSe(): void
 	{
-		$this->resetPro();
+		$this->requireSe(Status::FREE_EDITION);
 
 		$this->assertStatus($this->actingAs($this->userMayUpload1)->getV3("Photo/{$this->photo->id}/versions/1/original"), 402);
 	}
@@ -164,9 +165,9 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		$this->assertForbidden($this->actingAs($this->userMayUpload2)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]));
 	}
 
-	public function testRestoreAndDeleteNeedPro(): void
+	public function testRestoreAndDeleteNeedSe(): void
 	{
-		$this->resetPro();
+		$this->requireSe(Status::FREE_EDITION);
 
 		$this->assertStatus($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 1, 'from_id' => null]), 402);
 		$this->assertStatus($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]), 402);

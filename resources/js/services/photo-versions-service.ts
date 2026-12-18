@@ -12,7 +12,7 @@ import { assetBlobToUrl } from "./asset-url";
 export type PhotoVersionFile = "raw" | "original" | "medium2x" | "medium" | "small2x" | "small" | "thumb2x" | "thumb";
 
 /**
- * Feature 134 (FR-134-15 … 17): the versions of a photo, for its editors, on Pro.
+ * Feature 134 (FR-134-15 … 17): the versions of a photo, for its editors, on SE.
  */
 const PhotoVersionsService = {
 	list(photoId: string): Promise<AxiosResponse<App.Http.Resources.Models.PhotoVersionsResource>> {

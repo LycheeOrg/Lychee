@@ -144,6 +144,8 @@ class ConfigIntegrity
 		'lightroom_enabled',
 		'lightroom_visibility',
 		'lightroom_preset_export',
+		// Feature 134: versions of re-uploaded photos (SE, Q-134-06 B)
+		'photo_versioning_enabled',
 	];
 
 	public const PRO_FIELDS = [
@@ -185,8 +187,6 @@ class ConfigIntegrity
 		'comments_default',
 		'comments_guest_enabled',
 		'comments_guest_default',
-		// Feature 134: versions of re-uploaded photos
-		'photo_versioning_enabled',
 	];
 
 	/**
