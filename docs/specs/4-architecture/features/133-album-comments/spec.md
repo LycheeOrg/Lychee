@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Implemented |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -38,6 +38,7 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 - R14: in the album view and the photo view, `c` opens and closes the comments.
 - R15: the album view toggle keeps only the comments without a photo (it kept only those on photos).
 - R16: guest comments can be controlled per album too: the instance keeps its guest off switch, a new `comments_guest_default` gives the value of albums on Default, and albums choose Default / On / Off for guests (Q-133-13 A).
+- R17: authors edit and delete their own comments only during the 10 minutes after posting; admins delete any comment at any time.
 
 ## Goals
 
@@ -73,15 +74,16 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 - D11: the panel opens from a button in the album header and from a dock button in the photo view, and with `c` in both views (R14) where the reader may read comments. Like the other panel keys, `c` waits while a box is typed in or a modal is open. The keyboard help lists it in the album and photo lists where albums may have comments (Pro with `comments_enabled` on).
 - D12: the delete endpoint takes 1 … 500 distinct ids; 501 or more is a validation error (422), nothing deleted.
 - D13: guests cannot edit or delete their comments (nothing ties a guest to a comment across requests); only admins delete them.
-- D14: only the author edits a comment, and only its content (the photo reference never changes). `edited_at` is set and v8 shows "(edited)". No time limit.
+- D14: only the author edits a comment, and only its content (the photo reference never changes). `edited_at` is set and v8 shows "(edited)". Only during the 10 minutes after posting (D23).
 - D15: the panel's selection mode (FR-133-12) is shown to admins only and selects among the comments loaded in the panel.
 - D16: the left column shows the album tree or the comments, never both (Q-133-01). Opening comments replaces the tree; closing comments shows the tree again if it was open before; opening the tree closes comments.
 - D17: the "Only comments without a photo" toggle (FR-133-07, R15) keeps the comments that refer to no photo. It filters on the server, so paging stays right; it is off on every panel open and does not exist in the photo view.
 - D18: only guest posts are throttled (FR-133-05); logged-in writers are not.
-- D20: admins list (API-133-04) and delete every stored comment on Pro, whatever `comments_enabled` and the album switches, so spam can be cleared after comments are turned off; authors edit and delete only while they may still write in the album (FR-133-10, FR-133-13).
+- D20: admins list (API-133-04) and delete every stored comment on Pro, whatever `comments_enabled` and the album switches, so spam can be cleared after comments are turned off; authors edit and delete only while they may still write in the album, and only during the 10 minutes after posting (D23, FR-133-10, FR-133-13).
 - D19: merging albums moves the comments of the merged albums to the target album (the merge deletes them, D9 would delete their comments); their photo references stay valid, the photos move along.
 - D21: the panels of one album share their writes (R10). The album column stays mounted under the photo view, so a comment written, edited or deleted in one panel is applied at once to every other panel of the same album, without a request; each keeps only what its scope lists (that photo's comments, or "Only comments without a photo").
-- D22: comments are chat bubbles (R11). The reader's own comments (`CommentResource::$is_own`: the logged-in author) sit on the end side with their tail pointing to the end; other people's sit on the start side, tail to the start. Mirrored in right-to-left locales, as D8. A guest's comments are always other people's, as nothing ties a guest to a comment (D13). The author line and the actions sit with their bubble.
+- D22: comments are chat bubbles (R11). The reader's own comments (`CommentResource::$is_own`: the logged-in author) sit on the end side with their tail pointing to the end; other people's sit on the start side, tail to the start. Mirrored in right-to-left locales, as D8. A guest's comments are always other people's, as nothing ties a guest to a comment (D13). The author line and the actions sit with their bubble. The photo of a comment (FR-133-07) sits beside its bubble on the side away from the tail: before the reader's own bubbles, after other people's.
+- D23: the author's 10 minutes (R17). A logged-in author edits and deletes their comment during the 10 minutes after its `created_at`; an edit does not restart them. The 10 minutes are fixed in the code (`CommentAuthorship::CHANGE_MINUTES`), not a setting. Admins delete any comment at any time (D20), their own included; they edit their own only during the 10 minutes, like every author. `CommentResource::$changeable_until` gives v8 the end of the 10 minutes on the reader's own comments (`null` on the others): the edit action, and for non-admins the delete action, go away at that moment without a reload. An editor already open stays; a save after the end is refused (403) and shows the usual save error.
 
 ## Functional Requirements
 
@@ -96,10 +98,10 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 | FR-133-07 | Reading comments (`GET /api/v3/Albums/{album_id}/comments`, API-133-01). | Allowed when the album is a regular album, `comments_enabled` and its switch are on, and the user passes `AlbumPolicy::CAN_READ_COMMENTS`: a logged-in user who may access the album, or a guest who may access it while the album lets guests in (FR-133-05). With `photo_id`: only the comments that refer to that photo (R7). Without it: every comment of the album; those that refer to a photo carry its id, and v8 shows its thumbnail (taken from the photos it already loaded for the album, an icon otherwise), a click opening the photo. `without_photo=1` keeps only comments that refer to no photo: the album-view toggle "Only comments without a photo" (D17). Oldest first on screen, newest page first on the wire (D5): cursor pagination, 50 per page. | `photo_id` must be a photo of the album, else 422; `without_photo` boolean, ignored with `photo_id`. | 403 when the right fails. | — | R7, R15; Q-133-02 A; Q-133-10 A + toggle; ADR-133-01. |
 | FR-133-08 | Comment panel in the v8 album view. | Shown in the left column in place of the album tree (D16), on the start side (D8), closed on page load (R3, D7), opened and closed from an album-header button or `c` (D11). Lists comments (FR-133-07) with author, date, "(edited)" mark and content; header with the "Only comments without a photo" toggle; a writing box at the bottom when the user may write; an empty state otherwise. Shown only when the user may read comments in the album (FR-133-11). On narrow screens it is a slide-over from the start side, like the album tree. | Writing box: submit disabled while empty or over 2000 characters, counter shown near the limit; guest name field for guests (FR-133-05). | Failed load or post: toast, content kept in the box. | — | R3; Q-133-01 A. |
 | FR-133-09 | Comment panel in the v8 photo view. | Same panel, same open state (D7), on the start side of `PhotoPanel` (details and Lightroom drawers stay on the end side, D8), opened from a dock button or `c` (D11). Lists only the comments of the open photo (R7) and writes comments that refer to it (D6). Moving to the next or previous photo reloads the list for that photo. No toggle (D17). | As FR-133-08. | As FR-133-08. | — | R7. |
-| FR-133-10 | Deleting comments (`DELETE /api/v2/Comment`, API-133-03). | Takes 1 … 500 comment ids (D12) and deletes them in one transaction. Admins may delete any comment, whatever the switches (R8, D20); a logged-in author may delete their own while they may still write in the album (Q-133-06); nobody else, album owners included (N8); guests never (D13). All ids must pass, else nothing is deleted. In the panel each comment the user may delete has a delete action, with confirmation. | 0 or more than 500 ids, duplicates, unknown ids → 422. | 403 if one id fails the check; nothing deleted. | TE-133-01. | R8; Q-133-06 B + author delete. |
-| FR-133-11 | Rights sent to v8. | `AlbumRightsResource` gains `can_read_comments` and `can_comment` (`AlbumPolicy::CAN_READ_COMMENTS`, `CAN_COMMENT`): both false without Pro, for album kinds without comments, when `comments_enabled` is off, and when the album is Off, or on Default while `comments_default` is off; for guests, also while `comments_guest_enabled` is off or the album does not let guests in (FR-133-05). `CommentResource::$can_edit` and `$can_delete` tell v8 per comment whether to show the edit and delete actions. | — | — | — | G5. |
+| FR-133-10 | Deleting comments (`DELETE /api/v2/Comment`, API-133-03). | Takes 1 … 500 comment ids (D12) and deletes them in one transaction. Admins may delete any comment, whatever the switches (R8, D20); a logged-in author may delete their own while they may still write in the album and during the 10 minutes after posting (Q-133-06, D23); nobody else, album owners included (N8); guests never (D13). All ids must pass, else nothing is deleted. In the panel each comment the user may delete has a delete action, with confirmation. | 0 or more than 500 ids, duplicates, unknown ids → 422. | 403 if one id fails the check; nothing deleted. | TE-133-01. | R8, R17; Q-133-06 B + author delete. |
+| FR-133-11 | Rights sent to v8. | `AlbumRightsResource` gains `can_read_comments` and `can_comment` (`AlbumPolicy::CAN_READ_COMMENTS`, `CAN_COMMENT`): both false without Pro, for album kinds without comments, when `comments_enabled` is off, and when the album is Off, or on Default while `comments_default` is off; for guests, also while `comments_guest_enabled` is off or the album does not let guests in (FR-133-05). `CommentResource::$can_edit` and `$can_delete` tell v8 per comment whether to show the edit and delete actions, and `$changeable_until` when the author's 10 minutes end (D23). | — | — | — | G5. |
 | FR-133-12 | Admin bulk deletion, two places (Q-133-07 C). **Moderation page:** a "Comments" tab on the v8 Moderation page lists every comment of the instance, newest first, filterable by album: clicking a row's album title shows only that album's comments, a chip clears the filter (`GET /api/v3/Comments`, API-133-04, 100 per page, "Load more"). **Comment panel:** a "Select" action in the panel header (admins only, D15) turns on selection mode for the loaded comments. In both, a click toggles one comment and Shift-click selects the range between the last clicked one and this one (R8); a selection is capped at 500 (further items disabled, the bar says so); "Delete selected" asks for confirmation and calls API-133-03. | Selection over 500 refused in the UI (D12). | Failed delete: toast, selection kept. | TE-133-01. | R8; Q-133-07 C. |
-| FR-133-13 | Editing a comment (`PATCH /api/v2/Comment`, API-133-05). | The logged-in author changes the content of their own comment (D14): `content` replaced, `edited_at` set to now; answers the updated comment. In the panel an "Edit" action turns the comment into a text box with Save and Cancel. Admins do not edit other people's comments (N8); guests never (D13). Allowed only while the album still takes comments (FR-133-07 conditions). | Content per D2. | 403 when not the author or when comments are off; 404 unknown id. | — | Q-133-06 (author edit). |
+| FR-133-13 | Editing a comment (`PATCH /api/v2/Comment`, API-133-05). | The logged-in author changes the content of their own comment (D14): `content` replaced, `edited_at` set to now; answers the updated comment. In the panel an "Edit" action turns the comment into a text box with Save and Cancel. Admins do not edit other people's comments (N8); guests never (D13). Allowed only while the album still takes comments (FR-133-07 conditions) and during the 10 minutes after posting (D23). | Content per D2. | 403 when not the author, after the 10 minutes, or when comments are off; 404 unknown id. | — | Q-133-06 (author edit); R17. |
 | FR-133-14 | Replying. | A "Reply" action, in the album view, on a comment that refers to a photo (in the photo view every comment already refers to it), for users who may write. It shows an "About: [photo] ×" chip above the writing box (× drops it); the comment sent carries that `photo_id`. A reply is a plain comment: nothing links it to the comment answered and the list stays in time order. | As FR-133-05 and FR-133-06 (the photo must still be in the album). | As FR-133-05. | — | Owner 2026-12-15 (Q-133-10); Q-133-11 A. |
 
 ## Non-Functional Requirements
@@ -127,10 +129,10 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 | --------------------------- |                                                  |
 |        [Show older]         |  [ album ] [ album ] [ album ]                   |
 | Bob · 13 Dec                |                                                  |
-| ◤──────────────────────┐    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
-| │ [▣] The second one   │    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
-| │     is blurry        │    |                                                  |
-| └──────────────────────┘    |                                                  |
+| ◤──────────────────┐ [▣]    |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
+| │ The second one   │        |  [ ph ] [ ph ] [ ph ] [ ph ] [ ph ]              |
+| │ is blurry        │        |                                                  |
+| └──────────────────┘        |                                                  |
 | [↩ Reply]                   |                                                  |
 |      Alice · 14 Dec (edited)|                                                  |
 |    ┌──────────────────────◥ |                                                  |
@@ -146,9 +148,11 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
   Reader = Alice. Own comments on the end side, tail ◥ to the end; others on the
   start side, tail ◤ to the start (D22); mirrored right-to-left.
   The column shows comments in place of the album tree (D16); [⇤] closes it.
-  [▣] = the comment refers to a photo; click opens it (FR-133-07).
+  [▣] = the comment refers to a photo, beside the bubble away from its tail (D22);
+  click opens it (FR-133-07).
   [↩ Reply] only on comments that refer to a photo (FR-133-14).
-  [✎] own comments only (FR-133-13); [🗑] own comments, or any for admins.
+  [✎] own comments, for 10 minutes (FR-133-13, D23); [🗑] own comments for 10
+  minutes, or any for admins.
   [Select] admins only (FR-133-12).
 ```
 
@@ -305,6 +309,7 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 | S-133-37 | Escape in the writing box, the guest-name box or the edit box: the box loses the focus, the page neither goes back nor closes the slide-over; the next Escape does (NFR-133-04). |
 | S-133-38 | Guests and the album's guest choice: Default follows `comments_guest_default`; On while it is off lets guests read and write; Off while it is on keeps them out; `comments_guest_enabled` off keeps guests out whatever the album says; logged-in users follow the comments choice alone (Q-133-13 A). |
 | S-133-39 | Edit drawer guest choice: Default sent as `null`, Enabled as `true`, Disabled as `false`, the key left out keeps the stored value; On refused (422) without Pro, `comments_enabled` or `comments_guest_enabled`, Default and Off accepted; shown only with `comments_enabled` and `comments_guest_enabled` on. |
+| S-133-40 | Author edits or deletes their comment 9 minutes after posting: allowed; 11 minutes after: 403, nothing changed; an admin deletes it at any time. v8 hides the author's edit action, and a non-admin's delete action, when the 10 minutes end (D23). |
 
 ## Test Strategy
 
@@ -321,7 +326,7 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 | ID | Description | Modules |
 |----|-------------|---------|
 | DO-133-01 | Table `album_comments`: `id` bigint auto-increment; `album_id` char(24) FK `albums.id` cascade; `photo_id` char(24) nullable FK `photos.id` set null; `user_id` int nullable FK `users.id` cascade (`NULL` for guests); `guest_name` string(50) nullable; `content` text; `edited_at` timestamp nullable; timestamps. Indexes `(album_id, id)`, `(album_id, photo_id, id)`, `(user_id)`. Model `App\Models\AlbumComment`. | migration, model |
-| DO-133-02 | `CommentResource`: `id`, `album_id`, `photo_id` (nullable), `author_name` (NFR-133-06), `is_guest`, `is_own` (the reader wrote it, D22), `content`, `created_at`, `edited_at` (nullable), `can_edit`, `can_delete`. `CommentPageResource`: `comments` (oldest first), `next_cursor`. Admin listing: `CommentModerationPageResource` with `items` (`comment`, `album_title`), `current_page`, `last_page`, `total`. | API v3 resources |
+| DO-133-02 | `CommentResource`: `id`, `album_id`, `photo_id` (nullable), `author_name` (NFR-133-06), `is_guest`, `is_own` (the reader wrote it, D22), `content`, `created_at`, `edited_at` (nullable), `can_edit`, `can_delete`, `changeable_until` (nullable, D23). `CommentPageResource`: `comments` (oldest first), `next_cursor`. Admin listing: `CommentModerationPageResource` with `items` (`comment`, `album_title`), `current_page`, `last_page`, `total`. | API v3 resources |
 | DO-133-03 | `StoreCommentRequest`: `album_id` (required), `photo_id` (nullable), `content` (string, 1 … 2000 after trim), `guest_name` (guests only, 1 … 50 after trim). | API v2 request |
 | DO-133-04 | `DeleteCommentsRequest`: `comment_ids` (array of 1 … 500 distinct integers). | API v2 request |
 | DO-133-05 | `base_albums.is_comments_enabled` and `base_albums.is_guest_comments_enabled`, nullable booleans, default `NULL` (Default); `UpdateAlbumRequest` (`?bool` + `_provided`) / `EditableBaseAlbumResource` (`?bool`) fields; `InitConfig::$is_guest_comments_enabled` (Pro, `comments_enabled` and `comments_guest_enabled` on) for the edit drawer; `AlbumRightsResource::$can_read_comments`, `$can_comment`. | migration, requests, resources |

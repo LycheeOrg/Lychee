@@ -27,6 +27,7 @@ function comment(id: number, photo_id: string | null = null): App.Http.Resources
 		edited_at: null,
 		can_edit: true,
 		can_delete: true,
+		changeable_until: null,
 	};
 }
 

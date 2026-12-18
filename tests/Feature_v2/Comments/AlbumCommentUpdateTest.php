@@ -69,6 +69,19 @@ class AlbumCommentUpdateTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * D23: the author edits during the 10 minutes after posting; an edit does not restart them.
+	 */
+	public function testAuthorEditsOnlyDuringTenMinutes(): void
+	{
+		$this->travel(9)->minutes();
+		$this->assertOk($this->actingAs($this->userMayUpload2)->patchJson('Comment', ['comment_id' => $this->comment->id, 'content' => 'Blurry']));
+
+		$this->travel(2)->minutes();
+		$this->assertForbidden($this->actingAs($this->userMayUpload2)->patchJson('Comment', ['comment_id' => $this->comment->id, 'content' => 'Sharp']));
+		self::assertSame('Blurry', $this->comment->fresh()->content);
+	}
+
+	/**
 	 * N8: nobody else edits, admins and album owners included.
 	 */
 	public function testOthersCannotEdit(): void

@@ -513,6 +513,7 @@ declare namespace App {
 					edited_at: string | null;
 					can_edit: boolean;
 					can_delete: boolean;
+					changeable_until: string | null;
 				};
 			}
 			namespace Diagnostics {

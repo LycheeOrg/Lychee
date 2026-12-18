@@ -43,7 +43,7 @@
 		<template v-if="showPhoto && comment.photo_id !== null" #leading>
 			<button
 				type="button"
-				class="size-10 shrink-0 cursor-pointer overflow-hidden rounded"
+				class="size-6 shrink-0 cursor-pointer overflow-hidden rounded"
 				:aria-label="$t('comments.open_photo')"
 				data-part="comment-photo"
 				@click="openPhoto"
@@ -89,7 +89,7 @@
 				{{ $t("comments.reply") }}
 			</UButton>
 			<UButton
-				v-if="comment.can_edit"
+				v-if="canEdit"
 				size="xs"
 				variant="ghost"
 				color="neutral"
@@ -100,7 +100,7 @@
 				@click="emits('startEdit')"
 			/>
 			<UButton
-				v-if="comment.can_delete"
+				v-if="canDelete"
 				size="xs"
 				variant="ghost"
 				color="error"
@@ -119,11 +119,14 @@
  * Feature 133: one comment of the panel (UI-133-01, UI-133-05), Nuxt UI's
  * chat message: on the end side for the reader's own comments, the start side for others'
  * (D22). Only the author edits (FR-133-13), the author and admins delete
- * (FR-133-10); the album view offers "Reply" on comments about a photo
- * (FR-133-14). Escape leaves the edit box, as the writing box.
+ * (FR-133-10), the author only during the 10 minutes after posting (D23);
+ * the album view offers "Reply" on comments about a photo (FR-133-14).
+ * Escape leaves the edit box, as the writing box.
  */
 import { computed, ref, watch } from "vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
+import { useAuthorTime } from "@/v8/composables/comments/useAuthorTime";
+import { useUserStore } from "@/stores/UserState";
 import { blurOnEscape, canSend } from "@/v8/utils/comments";
 
 const props = defineProps<{
@@ -150,10 +153,17 @@ const emits = defineEmits<{
 	select: [shift: boolean];
 }>();
 
+const userStore = useUserStore();
 const canReplyHere = computed(() => props.canReply && props.comment.photo_id !== null);
-const hasActions = computed(() => !props.editing && !props.selectable && (canReplyHere.value || props.comment.can_edit || props.comment.can_delete));
+// D23: the author's actions go when their 10 minutes end, even with the panel left open; admins keep delete.
+const authorTime = useAuthorTime(() => props.comment.changeable_until);
+const canEdit = computed(() => props.comment.can_edit && authorTime.value);
+const canDelete = computed(() => props.comment.can_delete && (userStore.isAdmin || authorTime.value));
+const hasActions = computed(() => !props.editing && !props.selectable && (canReplyHere.value || canEdit.value || canDelete.value));
 // The bubble keeps the panel's colours and the corner its tail leaves; an edit takes the full width.
+// The photo goes on the side away from the tail: before the reader's own bubbles, after others'.
 const ui = computed(() => ({
+	leading: props.comment.is_own ? "" : "order-last",
 	content: props.comment.is_own ? "rounded-se-none bg-primary/15 text-default" : "rounded-ss-none bg-elevated",
 	body: props.editing ? "w-full" : "",
 }));

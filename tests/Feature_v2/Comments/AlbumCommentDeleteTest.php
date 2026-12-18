@@ -63,6 +63,25 @@ class AlbumCommentDeleteTest extends BaseApiWithDataTest
 		$this->assertKept($this->by_owner);
 	}
 
+	/**
+	 * D23: the author deletes during the 10 minutes after posting, admins at any time.
+	 */
+	public function testAuthorDeletesOnlyDuringTenMinutes(): void
+	{
+		$second = AlbumComment::factory()->in($this->album1)->by($this->userMayUpload2)->create();
+
+		$this->travel(9)->minutes();
+		$this->assertNoContent($this->actingAs($this->userMayUpload2)->deleteJson('Comment', ['comment_ids' => [$this->by_user2->id]]));
+		$this->assertGone($this->by_user2);
+
+		$this->travel(2)->minutes();
+		$this->assertForbidden($this->actingAs($this->userMayUpload2)->deleteJson('Comment', ['comment_ids' => [$second->id]]));
+		$this->assertKept($second);
+
+		$this->assertNoContent($this->actingAs($this->admin)->deleteJson('Comment', ['comment_ids' => [$second->id]]));
+		$this->assertGone($second);
+	}
+
 	public function testAdminDeletesAny(): void
 	{
 		$this->assertNoContent($this->actingAs($this->admin)->deleteJson('Comment', ['comment_ids' => [$this->by_user2->id, $this->by_guest->id]]));

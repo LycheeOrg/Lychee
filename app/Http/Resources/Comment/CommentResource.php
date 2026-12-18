@@ -38,6 +38,8 @@ class CommentResource extends Data
 		public ?string $edited_at,
 		public bool $can_edit,
 		public bool $can_delete,
+		/** D23: the end of the author's 10 minutes, on the reader's own comments only. */
+		public ?string $changeable_until,
 	) {
 	}
 
@@ -48,6 +50,7 @@ class CommentResource extends Data
 	{
 		$is_guest = $comment->user_id === null;
 		$is_author = CommentAuthorship::isAuthor($reader, $comment);
+		$may_change = CommentAuthorship::mayChange($reader, $comment);
 
 		return new self(
 			id: $comment->id,
@@ -59,8 +62,9 @@ class CommentResource extends Data
 			content: $comment->content,
 			created_at: $comment->created_at->toIso8601String(),
 			edited_at: $comment->edited_at?->toIso8601String(),
-			can_edit: $is_author,
-			can_delete: $is_author || $reader?->may_administrate === true,
+			can_edit: $may_change,
+			can_delete: $may_change || $reader?->may_administrate === true,
+			changeable_until: $is_author ? CommentAuthorship::changeableUntil($comment)->toIso8601String() : null,
 		);
 	}
 

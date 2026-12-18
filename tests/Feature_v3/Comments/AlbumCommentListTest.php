@@ -227,6 +227,29 @@ class AlbumCommentListTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * D23: the author's flags end with the 10 minutes after posting, which
+	 * `changeable_until` gives on the reader's own comments only.
+	 */
+	public function testAuthorFlagsEndAfterTenMinutes(): void
+	{
+		$comment = AlbumComment::factory()->in($this->album1)->by($this->userMayUpload2)->create();
+		AlbumComment::factory()->in($this->album1)->byGuest()->create();
+		$end = $comment->fresh()->created_at->addMinutes(10)->toIso8601String();
+
+		$author = $this->actingAs($this->userMayUpload2)->getJsonV3($this->uri($this->album1))->json('comments');
+		self::assertSame([$end, null], array_column($author, 'changeable_until'));
+		$admin = $this->actingAs($this->admin)->getJsonV3($this->uri($this->album1))->json('comments');
+		self::assertSame([null, null], array_column($admin, 'changeable_until'));
+
+		$this->travel(11)->minutes();
+		$author = $this->actingAs($this->userMayUpload2)->getJsonV3($this->uri($this->album1))->json('comments');
+		self::assertSame([false, false], array_column($author, 'can_edit'));
+		self::assertSame([false, false], array_column($author, 'can_delete'));
+		$admin = $this->actingAs($this->admin)->getJsonV3($this->uri($this->album1))->json('comments');
+		self::assertSame([true, true], array_column($admin, 'can_delete'));
+	}
+
+	/**
 	 * D22: `is_own` marks the logged-in reader's own comments, never a guest's.
 	 */
 	public function testOwnFlag(): void

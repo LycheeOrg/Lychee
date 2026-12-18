@@ -38,7 +38,7 @@ class UpdateCommentRequest extends BaseApiRequest
 		$user = Auth::user();
 
 		return config('features.v8') === true &&
-			CommentAuthorship::isAuthor($user, $this->comment) &&
+			CommentAuthorship::mayChange($user, $this->comment) &&
 			Gate::check(AlbumPolicy::CAN_COMMENT, [AbstractAlbum::class, $this->album]);
 	}
 

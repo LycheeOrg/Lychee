@@ -29,6 +29,7 @@ function comment(id: number, content = "c" + id): App.Http.Resources.Comment.Com
 		edited_at: null,
 		can_edit: true,
 		can_delete: true,
+		changeable_until: null,
 	};
 }
 

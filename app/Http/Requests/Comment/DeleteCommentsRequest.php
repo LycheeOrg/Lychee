@@ -48,7 +48,7 @@ class DeleteCommentsRequest extends BaseApiRequest
 			return true;
 		}
 
-		return $this->comments->every(fn (AlbumComment $comment): bool => CommentAuthorship::isAuthor($user, $comment)) &&
+		return $this->comments->every(fn (AlbumComment $comment): bool => CommentAuthorship::mayChange($user, $comment)) &&
 			$this->comments->pluck('album_id')->unique()->every(fn (string $album_id): bool => Gate::check(
 				AlbumPolicy::CAN_COMMENT,
 				[AbstractAlbum::class, $this->album_factory->findAbstractAlbumForAccessCheckOrFail($album_id)],
@@ -77,7 +77,7 @@ class DeleteCommentsRequest extends BaseApiRequest
 		/** @var int[] $ids */
 		$ids = array_map('intval', $values[RequestAttribute::COMMENT_IDS_ATTRIBUTE]);
 		// Every id is looked up at once; an unknown one fails the whole list.
-		$this->comments = AlbumComment::query()->whereIn('id', $ids)->get(['id', 'album_id', 'user_id']);
+		$this->comments = AlbumComment::query()->whereIn('id', $ids)->get(['id', 'album_id', 'user_id', 'created_at']);
 		if ($this->comments->count() !== count($ids)) {
 			throw ValidationException::withMessages([RequestAttribute::COMMENT_IDS_ATTRIBUTE => 'Every comment must exist.']);
 		}

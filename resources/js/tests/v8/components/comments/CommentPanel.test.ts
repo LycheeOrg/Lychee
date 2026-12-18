@@ -4,7 +4,7 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import CommentPanel from "@/v8/components/comments/CommentPanel.vue";
@@ -34,8 +34,14 @@ function comment(id: number, extra: Partial<App.Http.Resources.Comment.CommentRe
 		edited_at: null,
 		can_edit: false,
 		can_delete: false,
+		changeable_until: null,
 		...extra,
 	};
+}
+
+/** D23: the end of an author's 10 minutes, still ahead. */
+function minutesAhead(minutes: number): string {
+	return new Date(Date.now() + minutes * 60_000).toISOString();
 }
 
 function listReturns(comments: App.Http.Resources.Comment.CommentResource[], next_cursor: number | null = null): void {
@@ -110,6 +116,10 @@ describe("CommentPanel", () => {
 		loggedIn();
 	});
 
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	it("shows the content as text, never as HTML (NFR-133-02)", async () => {
 		listReturns([comment(1, { content: "<b>bold</b>\n<script>x()</script>" })]);
 		const wrapper = mountPanel();
@@ -156,7 +166,7 @@ describe("CommentPanel", () => {
 	});
 
 	it("leaves the writing box and the edit box on Escape, without the page seeing the key", async () => {
-		listReturns([comment(1, { can_edit: true })]);
+		listReturns([comment(1, { can_edit: true, changeable_until: minutesAhead(10) })]);
 		const wrapper = mountPanel({}, document.body);
 		await flushPromises();
 		const box = wrapper.find('[data-part="composer-input"] textarea').element;
@@ -307,9 +317,14 @@ describe("CommentPanel", () => {
 	});
 
 	it("marks edited comments and lets the author edit (FR-133-13)", async () => {
-		listReturns([comment(1, { can_edit: true, content: "Bluury", edited_at: null }), comment(2, { edited_at: "2026-12-15T11:00:00+00:00" })]);
+		listReturns([
+			comment(1, { can_edit: true, changeable_until: minutesAhead(10), content: "Bluury", edited_at: null }),
+			comment(2, { edited_at: "2026-12-15T11:00:00+00:00" }),
+		]);
 		vi.mocked(CommentService.update).mockReturnValue(
-			Promise.resolve({ data: comment(1, { can_edit: true, content: "Blurry", edited_at: "2026-12-15T12:00:00+00:00" }) }) as never,
+			Promise.resolve({
+				data: comment(1, { can_edit: true, changeable_until: minutesAhead(10), content: "Blurry", edited_at: "2026-12-15T12:00:00+00:00" }),
+			}) as never,
 		);
 		const wrapper = mountPanel();
 		await flushPromises();
@@ -329,7 +344,8 @@ describe("CommentPanel", () => {
 
 	it("closes only the editor of the comment saved", async () => {
 		let saved: (v: unknown) => void = () => {};
-		listReturns([comment(1, { can_edit: true }), comment(2, { can_edit: true })]);
+		const open = { can_edit: true, changeable_until: minutesAhead(10) };
+		listReturns([comment(1, open), comment(2, open)]);
 		vi.mocked(CommentService.update).mockReturnValue(new Promise((r) => (saved = r)) as never);
 		const wrapper = mountPanel();
 		await flushPromises();
@@ -338,7 +354,7 @@ describe("CommentPanel", () => {
 		await wrapper.find('[data-part="edit-input"] textarea').setValue("one");
 		await wrapper.find('[data-part="save"]').trigger("click");
 		await wrapper.findAll('[data-part="edit"]')[0].trigger("click");
-		saved({ data: comment(1, { can_edit: true, content: "one" }) });
+		saved({ data: comment(1, { ...open, content: "one" }) });
 		await flushPromises();
 
 		const items = wrapper.findAll('[data-part="comment"]');
@@ -347,7 +363,7 @@ describe("CommentPanel", () => {
 	});
 
 	it("deletes after confirmation only (FR-133-10)", async () => {
-		listReturns([comment(1, { can_delete: true }), comment(2)]);
+		listReturns([comment(1, { can_delete: true, changeable_until: minutesAhead(10) }), comment(2)]);
 		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
 		const wrapper = mountPanel();
 		await flushPromises();
@@ -365,11 +381,53 @@ describe("CommentPanel", () => {
 		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
 	});
 
+	it("takes the author's edit and delete away when their 10 minutes end (D23)", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date("2026-12-15T10:05:00Z") });
+		listReturns([comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_until: "2026-12-15T10:10:00+00:00" })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		vi.advanceTimersByTime(5 * 60_000 - 1000);
+		await flushPromises();
+		expect(wrapper.find('[data-part="edit"]').exists()).toBe(true);
+		expect(wrapper.find('[data-part="delete"]').exists()).toBe(true);
+
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+		expect(wrapper.find('[data-part="edit"]').exists()).toBe(false);
+		expect(wrapper.find('[data-part="delete"]').exists()).toBe(false);
+	});
+
+	it("leaves admins their delete when their own 10 minutes end (D20, D23)", async () => {
+		loggedIn(true);
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date("2026-12-15T10:05:00Z") });
+		listReturns([
+			comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_until: "2026-12-15T10:10:00+00:00" }),
+			comment(2, { can_delete: true }),
+		]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		vi.advanceTimersByTime(5 * 60_000);
+		await flushPromises();
+		expect(wrapper.findAll('[data-part="edit"]')).toHaveLength(0);
+		expect(wrapper.findAll('[data-part="delete"]')).toHaveLength(2);
+	});
+
 	it("shows own comments as end-side bubbles, other people's and guests' as start-side ones (D22)", async () => {
 		listReturns([comment(1, { is_own: true }), comment(2), comment(3, { is_guest: true, author_name: "Eve" })]);
 		const wrapper = mountPanel();
 		await flushPromises();
 		expect(wrapper.findAll('[data-part="comment"]').map((c) => c.attributes("data-side"))).toEqual(["end", "start", "start"]);
+	});
+
+	it("puts the photo of a comment on the side away from the bubble's tail (D22)", async () => {
+		listReturns([comment(1, { is_own: true, photo_id: "p1" }), comment(2, { photo_id: "p2" })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		const lastInRow = wrapper.findAll('[data-part="comment"] [data-slot="leading"]').map((slot) => slot.classes().includes("order-last"));
+		expect(lastInRow).toEqual([false, true]);
 	});
 
 	it("names guests with a badge and users without a name generically (NFR-133-06)", async () => {
