@@ -114,7 +114,7 @@ class Thumb
 	 * @throws InvalidPropertyException thrown, if $sortingOrder neither
 	 *                                  equals `desc` nor `asc`
 	 */
-	public static function createFromQueryable(Relation|Builder $photo_queryable, SortingCriterion $sorting, ?string $album_id = null): ?Thumb
+	public static function createFromQueryable(Relation|Builder $photo_queryable, SortingCriterion $sorting, ?string $album_id = null): ?self
 	{
 		try {
 			$photo_queryable = $photo_queryable->withOnly(['size_variants' => (fn ($r): HasMany => self::sizeVariantsFilter($r))]);
@@ -161,7 +161,7 @@ class Thumb
 	 * @codeCoverageIgnore We don't need to test that one.
 	 * Note that the inRandomOrder maybe slower than fetching length + random int.
 	 */
-	public static function createFromRandomQueryable(Relation|Builder $photo_queryable): ?Thumb
+	public static function createFromRandomQueryable(Relation|Builder $photo_queryable): ?self
 	{
 		try {
 			/** @var Photo|null $cover */
@@ -184,7 +184,7 @@ class Thumb
 	 *
 	 * @return Thumb|null the created thumbnail or null if null has been passed
 	 */
-	public static function createFromPhoto(?Photo $photo): ?Thumb
+	public static function createFromPhoto(?Photo $photo): ?self
 	{
 		if ($photo === null) {
 			// @codeCoverageIgnoreStart

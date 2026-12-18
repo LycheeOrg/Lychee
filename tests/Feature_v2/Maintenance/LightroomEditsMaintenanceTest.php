@@ -35,7 +35,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class LightroomEditsMaintenanceTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('maintenance_processing_limit', 1000);
 		parent::tearDown();

@@ -29,7 +29,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class RecomputeBucketsTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Queue::fake([RecomputeAllAlbumBucketsJob::class, RecomputeAllPhotoBucketsJob::class]);

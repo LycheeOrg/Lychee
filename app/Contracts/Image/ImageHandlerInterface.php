@@ -79,7 +79,7 @@ interface ImageHandlerInterface
 	 * @throws ImageProcessingException
 	 * @throws LycheeDomainException
 	 */
-	public function cloneAndScale(ImageDimension $dst_dim): ImageHandlerInterface;
+	public function cloneAndScale(ImageDimension $dst_dim): self;
 
 	/**
 	 * Clones and changes the opacity multiplicatively.
@@ -91,7 +91,7 @@ interface ImageHandlerInterface
 	 * @throws LycheeDomainException    if $opacity is out of bounds
 	 * @throws ImageProcessingException on processing failure
 	 */
-	public function cloneAndChangeOpacity(float $opacity): ImageHandlerInterface;
+	public function cloneAndChangeOpacity(float $opacity): self;
 
 	/**
 	 * Clones and crops the image to the designated dimensions.
@@ -102,7 +102,7 @@ interface ImageHandlerInterface
 	 *
 	 * @throws ImageProcessingException
 	 */
-	public function cloneAndCrop(ImageDimension $dst_dim): ImageHandlerInterface;
+	public function cloneAndCrop(ImageDimension $dst_dim): self;
 
 	/**
 	 * Rotates the imaged based on the given angle.

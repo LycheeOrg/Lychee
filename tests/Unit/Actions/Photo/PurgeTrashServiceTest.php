@@ -50,7 +50,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private User $owner;
 	private Album $album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Bus::fake();

@@ -30,7 +30,7 @@ class PersonPhotosAgeTest extends BaseApiWithDataTest
 {
 	private Person $person;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
@@ -51,7 +51,7 @@ class PersonPhotosAgeTest extends BaseApiWithDataTest
 		$this->subPhoto4->save();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

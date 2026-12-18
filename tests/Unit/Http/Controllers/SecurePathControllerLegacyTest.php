@@ -49,7 +49,7 @@ class SecurePathControllerLegacyTest extends AbstractTestCase
 
 	private SecurePathControllerLegacy $controller;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->controller = new SecurePathControllerLegacy(new DockerVersionInfo());

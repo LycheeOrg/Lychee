@@ -35,14 +35,14 @@ class NsfwFindingsDeleteTest extends BaseApiWithDataTest
 
 	private ?string $saved_album_action = null;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 		$this->saved_album_action = Configs::query()->where('key', '=', 'ai_vision_nsfw_sensitive_album_action')->value('value');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		Configs::set('ai_vision_nsfw_sensitive_album_action', $this->saved_album_action ?? '');

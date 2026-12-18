@@ -43,8 +43,6 @@ class GetCatalogRequest extends BaseApiRequest implements HasAlbum
 	}
 
 	/**
-	 * Process the validated values.
-	 *
 	 * @param array<string,mixed>        $values
 	 * @param array<string,UploadedFile> $files
 	 */

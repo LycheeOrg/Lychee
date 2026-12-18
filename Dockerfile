@@ -79,7 +79,7 @@ RUN npm run build
 # ============================================================================
 # Debian's ImageMagick is built without JPEG XL, so we build our own (ADR-101-01).
 # Bump IMAGEMAGICK_VERSION/IMAGEMAGICK_SHA256 on ImageMagick security releases.
-FROM dunglas/frankenphp:1.14.1-php8.5-trixie@sha256:94e4b93b374810913d093166f516a04622bb93129808e6fa7ebbe1f20a2e6a7b AS imagemagick
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS imagemagick
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
@@ -137,9 +137,30 @@ RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK
     && cp modules/imagick.so /opt/imagemagick/php/imagick.so
 
 # ============================================================================
-# Stage 4: Production FrankenPHP Image
+# Stage 4: ExifTool from upstream
 # ============================================================================
-FROM dunglas/frankenphp:1.14.1-php8.5-trixie@sha256:94e4b93b374810913d093166f516a04622bb93129808e6fa7ebbe1f20a2e6a7b
+# Debian trixie ships ExifTool 13.25, affected by CVE-2026-151084 (code
+# execution from crafted metadata, fixed in 13.68): use the CPAN release.
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS exiftool
+
+ARG EXIFTOOL_VERSION=13.68
+ARG EXIFTOOL_SHA256=5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef
+
+# Fail on the checksum pipe below, not only on its last command
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+WORKDIR /build/exiftool
+RUN curl -fsSL -o /build/exiftool.tar.gz "https://cpan.metacpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-${EXIFTOOL_VERSION}.tar.gz" \
+    && echo "${EXIFTOOL_SHA256}  /build/exiftool.tar.gz" | sha256sum -c - \
+    && tar -xzf /build/exiftool.tar.gz --strip-components=1 \
+    # Only the script and its modules: no docs, tests or build files
+    && mkdir -p /opt/exiftool \
+    && cp -R exiftool lib /opt/exiftool/
+
+# ============================================================================
+# Stage 5: Production FrankenPHP Image
+# ============================================================================
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c
 
 ARG USER=appuser
 
@@ -158,13 +179,15 @@ LABEL org.opencontainers.image.base.name="dunglas/frankenphp:php8.5-trixie"
 COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
 ENV PATH="/opt/imagemagick/bin:${PATH}"
 
+# ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
+COPY --from=exiftool /opt/exiftool /opt/exiftool
+
 # Install system utilities and PHP extensions
 # hadolint ignore=DL3008,DL3009
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     apt \
     linux-libc-dev \
-    libimage-exiftool-perl \
     ffmpeg \
     jpegoptim \
     procps \
@@ -209,6 +232,8 @@ RUN apt-get update \
 	&& sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml \
     && echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf \
     && ldconfig \
+    && ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool \
+    && exiftool -ver \
     && cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" \
     && docker-php-ext-enable imagick \
     && install-php-extensions \

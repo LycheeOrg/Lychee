@@ -22,7 +22,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class PhotoNsfwDetectionsTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -30,7 +30,7 @@ class PhotoNsfwDetectionsTest extends BaseApiWithDataTest
 		Configs::set('ai_vision_nsfw_enabled', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		parent::tearDown();

@@ -26,7 +26,7 @@ class UserGroupFactory extends Factory
 	 */
 	protected $model = UserGroup::class;
 
-	public function definition()
+	public function definition(): array
 	{
 		// Faker's unique() only lasts one test, while the shared fixtures (ADR-120-02)
 		// stay committed for the whole process: the suffix keeps the name unique.

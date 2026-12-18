@@ -35,7 +35,7 @@ class Configuration
 		$settings = Schema::hasColumn('configs', 'is_secret') ? $this->withIsSecret() : $this->withConfidentiality();
 
 		return $settings->map(function (Configs $setting): string {
-			if (is_null($setting->value)) {
+			if ($setting->value === null) {
 				// @codeCoverageIgnoreStart
 				return 'Error: ' . $setting->key . ' has a NULL value!';
 				// @codeCoverageIgnoreEnd

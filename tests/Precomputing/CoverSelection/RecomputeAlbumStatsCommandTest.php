@@ -87,9 +87,6 @@ class RecomputeAlbumStatsCommandTest extends BasePrecomputingTest
 		$this->assertEquals(1, $album->num_photos);
 	}
 
-	/**
-	 * Test command works with nested albums.
-	 */
 	public function testCommandWorksWithNestedAlbums(): void
 	{
 		$user = User::factory()->create();
@@ -116,9 +113,6 @@ class RecomputeAlbumStatsCommandTest extends BasePrecomputingTest
 		$this->assertEquals('2023-11-25', $child->min_taken_at->toDateString());
 	}
 
-	/**
-	 * Test command can be used for manual recovery.
-	 */
 	public function testCommandCanBeUsedForManualRecovery(): void
 	{
 		$user = User::factory()->create();
@@ -323,9 +317,6 @@ class RecomputeAlbumStatsCommandTest extends BasePrecomputingTest
 		Queue::assertNothingPushed();
 	}
 
-	/**
-	 * Test invalid chunk size is rejected.
-	 */
 	public function testInvalidChunkSizeIsRejected(): void
 	{
 		$this->artisan('lychee:recompute-album-stats', ['--chunk' => 0])

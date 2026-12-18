@@ -38,7 +38,7 @@ class SecurePathControllerTest extends BaseApiWithDataTest
 	private const FILE = 'test121/ab/cd/file.jpg';
 	private const CONTENT = '0123456789';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Storage::fake(StorageDiskType::LOCAL->value);
@@ -46,7 +46,7 @@ class SecurePathControllerTest extends BaseApiWithDataTest
 		$this->setLinks(secure: false, temporary: false);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->setLinks(secure: false, temporary: false);
 		Configs::set('temporary_image_link_when_logged_in', '0');

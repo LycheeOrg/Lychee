@@ -47,7 +47,7 @@ class SecurityAdvisoriesServiceTest extends AbstractTestCase
 	/** @var array<int,object> fixture data decoded from JSON */
 	private array $fixture_data;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -62,7 +62,7 @@ class SecurityAdvisoriesServiceTest extends AbstractTestCase
 		Config::set('features.vulnerability-check', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Mockery::close();
 		parent::tearDown();

@@ -48,7 +48,7 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 	private User $viewer;
 	private Album $y;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// FR-129-21: culling is off by default (Q-129-42).
@@ -64,7 +64,7 @@ class RejectedPhotosVisibilityV3Test extends BaseApiWithDataTest
 		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo1->id)->where(PA::ALBUM_ID, '=', $this->album1->id)->update(['cull_status' => CullStatus::REJECTED->value]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);

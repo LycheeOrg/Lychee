@@ -29,7 +29,7 @@ class PhotoRatingResource extends Data
 		Statistics $stats,
 		PhotoRating|null $rating,
 		ConfigManager $config_manager,
-	): PhotoRatingResource|null {
+	): self|null {
 		// If user is not authenticated
 		// We return rating stats only (we are already allowed to see them)
 		if (Auth::guest()) {

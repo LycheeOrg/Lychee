@@ -41,15 +41,15 @@ class PHPVersionCheck implements DiagnosticPipe
 	{
 		// As we cannot test this as those are just raising warnings which we cannot check via CICD.
 		// I hereby solemnly declare this code as covered !
-		if (floatval(phpversion()) <= self::PHP_ERROR) {
+		if (floatval(PHP_VERSION) <= self::PHP_ERROR) {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error('Upgrade to PHP ' . self::PHP_WARNING . ' or higher', self::class);
 		// @codeCoverageIgnoreEnd
-		} elseif (floatval(phpversion()) < self::PHP_WARNING) {
+		} elseif (floatval(PHP_VERSION) < self::PHP_WARNING) {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('Upgrade to PHP ' . self::PHP_LATEST . ' or higher', self::class);
 		// @codeCoverageIgnoreEnd
-		} elseif (floatval(phpversion()) < self::PHP_LATEST) {
+		} elseif (floatval(PHP_VERSION) < self::PHP_LATEST) {
 			$data[] = DiagnosticData::info('Latest version of PHP is ' . self::PHP_LATEST, self::class);
 		}
 	}

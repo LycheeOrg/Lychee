@@ -39,7 +39,9 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRe
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrowFunctionParamArrayWhereDimFetchRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
@@ -54,6 +56,7 @@ use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\NarrowObjectReturnTypeRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Scripts\Rector\VariableCasingRector;
@@ -116,11 +119,14 @@ $rectorConfig->withRules([
 	ReturnTypeFromStrictNewArrayRector::class,
 	ClosureReturnTypeRector::class,
 	AddFunctionVoidReturnTypeWhereNoReturnRector::class,
+	StringReturnTypeFromStrictStringReturnsRector::class,
 	TypedPropertyFromAssignsRector::class,
 	ReadOnlyPropertyRector::class,
 	RemoveAlwaysElseRector::class,
+	AddArrowFunctionParamArrayWhereDimFetchRector::class,
 	SimplifyIfReturnBoolRector::class,
 	ExplicitReturnNullRector::class,
+	MergePhpstanDocTagIntoNativeRector::class,
 	RemoveReadonlyPropertyVisibilityOnReadonlyClassRector::class,
 	RepeatedOrEqualToInArrayRector::class,
 	RestoreDefaultNullToNullableTypePropertyRector::class,

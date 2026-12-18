@@ -36,14 +36,14 @@ class CatalogControllerTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
 		$this->requirePro();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();
@@ -435,7 +435,7 @@ class CatalogControllerTest extends BaseApiWithDataTest
 
 		// Verify types
 		$data = $response->json();
-		$this->assertTrue(is_null($data['album_purchasable']) || is_array($data['album_purchasable']));
+		$this->assertTrue($data['album_purchasable'] === null || is_array($data['album_purchasable']));
 		$this->assertIsArray($data['children_purchasables']);
 		$this->assertIsArray($data['photo_purchasables']);
 	}

@@ -39,7 +39,7 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 
 	private const COMMAND = 'lychee:resize-originals';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -51,7 +51,7 @@ class ResizeOriginalsCommandTest extends BaseApiWithDataTest
 		Bus::fake([ResizeOriginalJob::class]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('auto_resize_original_enabled', false);
 		Configs::set('auto_resize_original_existing_enabled', false);

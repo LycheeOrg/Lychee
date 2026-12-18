@@ -34,8 +34,9 @@ class RecomputeQueueCheckTest extends AbstractTestCase
 	private function makeCheck(bool $is_lychee_org_image): RecomputeQueueCheck
 	{
 		return new class($is_lychee_org_image) extends RecomputeQueueCheck {
-			public function __construct(private bool $is_lychee_org_image)
-			{
+			public function __construct(
+				private bool $is_lychee_org_image,
+			) {
 			}
 
 			protected function isLycheeOrgImage(): bool

@@ -23,7 +23,8 @@ class AlbumChildrenChanged
 	 *
 	 * @param array<int,string|null> $parent_ids IDs of the parent albums whose set of direct children changed (`null` for root), batched so listeners can act once per call instead of once per parent
 	 */
-	public function __construct(public array $parent_ids)
-	{
+	public function __construct(
+		public array $parent_ids,
+	) {
 	}
 }

@@ -31,7 +31,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class PhotoTitleSyncTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['queue.default' => 'sync']);

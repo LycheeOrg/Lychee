@@ -45,7 +45,7 @@ class DeletePurchasedPhotoTest extends BaseApiWithDataTest
 
 	private Purchasable $purchasable1;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -58,7 +58,7 @@ class DeletePurchasedPhotoTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

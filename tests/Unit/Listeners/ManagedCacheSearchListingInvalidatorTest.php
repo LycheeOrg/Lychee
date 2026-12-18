@@ -114,11 +114,11 @@ class ManagedCacheSearchListingInvalidatorTest extends AbstractTestCase
 		$dispatcher = Event::getFacadeRoot();
 		$raw_listeners = $dispatcher->getRawListeners();
 
-		self::assertArrayHasKey($event_class, $raw_listeners, "no listener at all is registered for [$event_class]");
+		self::assertArrayHasKey($event_class, $raw_listeners, "no listener at all is registered for [{$event_class}]");
 		self::assertContains(
 			ManagedCacheSearchListingInvalidator::class . '@handle',
 			$raw_listeners[$event_class],
-			"[$event_class] does not evict the v3 search cache"
+			"[{$event_class}] does not evict the v3 search cache"
 		);
 	}
 

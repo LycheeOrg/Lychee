@@ -87,8 +87,6 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
-	 * Download with fopen.
-	 *
 	 * The request goes to the IP address that passed validation, not to a fresh
 	 * lookup of the host by the system resolver.
 	 *
@@ -153,8 +151,6 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
-	 * Download with curl.
-	 *
 	 * Redirects are followed here instead of by curl, so that each target goes
 	 * through the same validation as the imported URL and the request is pinned
 	 * to the address that passed it.
@@ -368,6 +364,6 @@ final class DownloadedFile extends TemporaryLocalFile
 			PREG_UNMATCHED_AS_NULL
 		);
 
-		return count($matches) === 2 && !is_null($matches[1]) ? $matches[1] : null;
+		return count($matches) === 2 && $matches[1] !== null ? $matches[1] : null;
 	}
 }

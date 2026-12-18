@@ -60,7 +60,7 @@ class AlbumFactoryTest extends BaseApiWithDataTest
 			SmartAlbumType::FOUR_STARS->value,
 			SmartAlbumType::FIVE_STARS->value,
 		] as $id) {
-			$this->assertContains($id, $smartAlbums, "Smart album $id should be registered and enabled");
+			$this->assertContains($id, $smartAlbums, "Smart album {$id} should be registered and enabled");
 		}
 		// Optionally check best_pictures if SE is active
 		if (resolve('config')->get('lychee.se_active', false)) {

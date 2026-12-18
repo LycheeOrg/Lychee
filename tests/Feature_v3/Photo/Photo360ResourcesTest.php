@@ -38,7 +38,7 @@ class Photo360ResourcesTest extends BaseApiWithDataTest
 	private Photo $flat;
 	private Photo $unchecked;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

@@ -23,13 +23,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class RegisterTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('user_registration_enabled', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('user_registration_enabled', '1');
 

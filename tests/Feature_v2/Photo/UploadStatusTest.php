@@ -40,7 +40,7 @@ class UploadStatusTest extends BaseApiWithDataTest
 
 	private UploadStatusStore $store;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->store = resolve(UploadStatusStore::class);

@@ -44,7 +44,7 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('lightroom_enabled', true);
 		$this->resetSe();

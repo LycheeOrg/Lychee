@@ -130,7 +130,7 @@ function read_pixel_gain_map(string $path): string
 	$bytes = file_get_contents($path);
 	$gain_map = substr($bytes, -(PIXEL_VIDEO_LENGTH + PIXEL_GAIN_MAP_LENGTH), PIXEL_GAIN_MAP_LENGTH);
 	if (!str_starts_with($gain_map, "\xFF\xD8") || !str_ends_with($gain_map, "\xFF\xD9")) {
-		fwrite(STDERR, "Unexpected layout of $path\n");
+		fwrite(STDERR, "Unexpected layout of {$path}\n");
 		exit(1);
 	}
 

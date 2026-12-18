@@ -25,9 +25,6 @@ class InstalledVersion
 	private readonly bool $is_git;
 	private readonly bool $php_unit;
 
-	/**
-	 * Base constructor.
-	 */
 	public function __construct()
 	{
 		$this->is_git = File::exists(base_path('.git'));

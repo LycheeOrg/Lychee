@@ -36,7 +36,7 @@ class UploadRightTest extends BaseApiWithDataTest
 	private User $owner_without_upload;
 	private Album $own_album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->owner_without_upload = User::factory()->may_share()->may_edit()->create();

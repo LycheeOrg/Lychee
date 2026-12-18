@@ -27,7 +27,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class McpRightManagementTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('user_registration_enabled', '0');
 		parent::tearDown();

@@ -96,9 +96,9 @@ class Geodecoder
 			return null;
 		}
 
-		$cached_provider = Geodecoder::getGeocoderProvider();
+		$cached_provider = self::getGeocoderProvider();
 
-		return Geodecoder::decodeLocation_core($latitude, $longitude, $cached_provider);
+		return self::decodeLocation_core($latitude, $longitude, $cached_provider);
 	}
 
 	/**

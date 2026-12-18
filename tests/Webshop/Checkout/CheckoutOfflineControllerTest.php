@@ -33,14 +33,14 @@ use App\Models\Configs;
  */
 class CheckoutOfflineControllerTest extends BaseCheckoutControllerTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
 		Configs::set('webshop_offline', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('webshop_offline', false);
 

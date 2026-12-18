@@ -27,7 +27,7 @@ class LiveMetricsResource extends Data
 	) {
 	}
 
-	public static function fromModel(LiveMetrics $a): LiveMetricsResource
+	public static function fromModel(LiveMetrics $a): self
 	{
 		$title = $a->photo_id !== null ? $a->photo->title : $a->album_impl->title;
 		$url = $a->photo_id !== null ? $a->photo->size_variants?->getThumb()?->url : $a->album?->thumb?->thumbUrl;

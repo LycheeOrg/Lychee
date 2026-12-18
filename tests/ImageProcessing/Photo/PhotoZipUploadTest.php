@@ -31,7 +31,7 @@ class PhotoZipUploadTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -39,7 +39,7 @@ class PhotoZipUploadTest extends BaseApiWithDataTest
 		config(['queue.default' => 'sync']);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		try {
 			unlink(TestConstants::SAMPLE_TEST_ZIP);

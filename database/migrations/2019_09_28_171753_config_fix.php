@@ -59,7 +59,7 @@ return new class() extends Migration {
 	 */
 	private function cleanup(array &$values): void
 	{
-		$keys = array_map(fn ($v) => $v['key'], $values);
+		$keys = array_map(fn (array $v) => $v['key'], $values);
 
 		try {
 			DB::table('configs')->whereNotIn('key', $keys)->delete();

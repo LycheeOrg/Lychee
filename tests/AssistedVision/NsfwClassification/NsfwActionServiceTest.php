@@ -34,7 +34,7 @@ class NsfwActionServiceTest extends BaseApiWithDataTest
 {
 	private NsfwActionService $service;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -48,7 +48,7 @@ class NsfwActionServiceTest extends BaseApiWithDataTest
 		$this->service = resolve(NsfwActionService::class);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		parent::tearDown();

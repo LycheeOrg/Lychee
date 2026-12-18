@@ -51,8 +51,8 @@ class ModelDBException extends BaseLycheeException
 	 *                                        "updating", "deleting", ...
 	 * @param \Throwable|null $previous       an optional previous exception
 	 */
-	public static function create(string $model_name, string $operation_name, ?\Throwable $previous = null): ModelDBException
+	public static function create(string $model_name, string $operation_name, ?\Throwable $previous = null): self
 	{
-		return new ModelDBException(Str::ucfirst($operation_name) . ' ' . $model_name . ' failed', $previous);
+		return new self(Str::ucfirst($operation_name) . ' ' . $model_name . ' failed', $previous);
 	}
 }

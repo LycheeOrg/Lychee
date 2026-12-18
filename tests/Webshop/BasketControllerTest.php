@@ -47,7 +47,7 @@ class BasketControllerTest extends BaseApiWithDataTest
 	private Purchasable $purchasable1;
 	private Purchasable $purchasable2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -69,7 +69,7 @@ class BasketControllerTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

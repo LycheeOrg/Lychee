@@ -24,7 +24,7 @@ class FaceDismissTest extends BaseApiWithDataTest
 	private Face $face1;
 	private Face $face2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -36,7 +36,7 @@ class FaceDismissTest extends BaseApiWithDataTest
 		$this->face2 = Face::factory()->for_photo($this->photo1)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

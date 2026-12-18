@@ -38,7 +38,7 @@ class ProtectedOrderThumbTest extends BaseApiWithDataTest
 
 	private AccessPermission $public_album1;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -49,7 +49,7 @@ class ProtectedOrderThumbTest extends BaseApiWithDataTest
 		Purchasable::factory()->forPhoto($this->photo1->id, $this->album1->id)->withPrices()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

@@ -40,7 +40,7 @@ class ModerationHistoryApproveTest extends BaseApiWithDataTest
 	/** @var array<string,string|null> */
 	private array $saved_configs = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::CONFIGS as $key) {
@@ -48,7 +48,7 @@ class ModerationHistoryApproveTest extends BaseApiWithDataTest
 		}
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->saved_configs as $key => $value) {
 			Configs::set($key, $value ?? '');

@@ -44,8 +44,9 @@ class PocAmountOverrideTest extends BaseCheckoutControllerTest
 
 		// Bind a factory that always returns the spy gateway.
 		$this->app->instance(OmnipayFactory::class, new class($spy) extends OmnipayFactory {
-			public function __construct(private GatewayInterface $spy)
-			{
+			public function __construct(
+				private GatewayInterface $spy,
+			) {
 			}
 
 			public function create_gateway(OmnipayProviderType $provider): GatewayInterface

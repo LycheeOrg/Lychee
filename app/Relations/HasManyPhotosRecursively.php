@@ -31,8 +31,10 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 	/**
 	 * @param bool $include_nsfw if false, photos in sensitive albums below the owning album are left out
 	 */
-	public function __construct(Album $owning_album, protected bool $include_nsfw = true)
-	{
+	public function __construct(
+		Album $owning_album,
+		protected bool $include_nsfw = true,
+	) {
 		// Sic! We must initialize attributes of this class before we call
 		// the parent constructor.
 		// The parent constructor calls `addConstraints` and thus our own

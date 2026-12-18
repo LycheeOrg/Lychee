@@ -36,7 +36,7 @@ class ShareRightTest extends BaseApiWithDataTest
 	private User $sharer;
 	private Album $sharer_album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->sharer = User::factory()->may_share()->create();

@@ -33,8 +33,8 @@ class EmbedController extends Controller
 {
 	public function __construct(
 		protected PhotoQueryPolicy $photo_query_policy,
-		protected GalleryLockState $gallery_lock)
-	{
+		protected GalleryLockState $gallery_lock,
+	) {
 	}
 
 	/**

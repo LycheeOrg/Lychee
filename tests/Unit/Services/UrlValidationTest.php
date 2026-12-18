@@ -27,7 +27,7 @@ class UrlValidationTest extends AbstractTestCase
 {
 	private UrlValidation $url_validation;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->url_validation = $this->makeUrlValidation();
@@ -38,7 +38,7 @@ class UrlValidationTest extends AbstractTestCase
 		Configs::set('import_via_url_forbidden_localhost', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('import_via_url_require_https', '1');
 		Configs::set('import_via_url_forbidden_ports', '1');

@@ -43,7 +43,7 @@ class InsightsCacheTest extends BaseApiWithDataTest
 	/** @var array<int,int[]|null> */
 	private array $known_years = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -52,8 +52,9 @@ class InsightsCacheTest extends BaseApiWithDataTest
 
 		$test = $this;
 		$this->app->instance(ComputeInsights::class, new class($test) extends ComputeInsights {
-			public function __construct(private InsightsCacheTest $test)
-			{
+			public function __construct(
+				private InsightsCacheTest $test,
+			) {
 				parent::__construct();
 			}
 
@@ -66,7 +67,7 @@ class InsightsCacheTest extends BaseApiWithDataTest
 		});
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

@@ -43,7 +43,7 @@ class CullingSwitchV3Test extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -54,7 +54,7 @@ class CullingSwitchV3Test extends BaseApiWithDataTest
 			->update(['cull_status' => CullStatus::REJECTED->value, 'colour_label' => 'green']);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('culling_enabled', false);
 		Configs::set('culling_visibility', 'editor');

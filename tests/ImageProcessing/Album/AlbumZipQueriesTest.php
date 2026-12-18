@@ -45,7 +45,7 @@ class AlbumZipQueriesTest extends BaseApiWithDataTest
 {
 	private Album $sub_album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->sub_album = Album::factory()->children_of($this->album5)->owned_by($this->admin)->create();

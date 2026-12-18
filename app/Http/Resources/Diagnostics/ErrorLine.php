@@ -43,7 +43,7 @@ class ErrorLine extends Data
 		$this->details = $details;
 	}
 
-	public static function fromObject(DiagnosticData $line): ErrorLine
+	public static function fromObject(DiagnosticData $line): self
 	{
 		return new self(
 			$line->type,

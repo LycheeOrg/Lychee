@@ -39,9 +39,6 @@ class CheckoutService
 
 	private GatewayInterface $gateway;
 
-	/**
-	 * CheckoutService constructor.
-	 */
 	public function __construct(
 		private readonly OmnipayFactory $omnipay_factory,
 		private readonly MoneyService $money_service,

@@ -32,7 +32,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class PhotoPolicyFaceTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -40,7 +40,7 @@ class PhotoPolicyFaceTest extends BaseApiWithDataTest
 		Configs::set('ai_vision_face_enabled', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

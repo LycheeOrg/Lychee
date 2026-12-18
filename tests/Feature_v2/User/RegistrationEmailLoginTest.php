@@ -28,13 +28,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class RegistrationEmailLoginTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('user_registration_enabled', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('email_login_enabled', '0');
 		Configs::set('user_registration_enabled', '0');

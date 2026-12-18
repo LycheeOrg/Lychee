@@ -32,7 +32,7 @@ class SitemapLastmodTest extends AbstractTestCase
 
 	private SitemapLastmod $lastmod;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->lastmod = new SitemapLastmod();

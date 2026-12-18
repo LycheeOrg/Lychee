@@ -43,7 +43,7 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 
 	private FilesystemAdapter $disk;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->disk = Storage::fake('colour-extraction');

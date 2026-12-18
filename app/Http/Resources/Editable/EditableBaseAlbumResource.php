@@ -108,7 +108,7 @@ class EditableBaseAlbumResource extends Data
 		}
 	}
 
-	public static function fromModel(Album|TagAlbum|PersonAlbum $album): EditableBaseAlbumResource
+	public static function fromModel(Album|TagAlbum|PersonAlbum $album): self
 	{
 		return new self($album);
 	}

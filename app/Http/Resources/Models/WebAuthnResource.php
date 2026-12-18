@@ -28,7 +28,7 @@ class WebAuthnResource extends Data
 	}
 
 	/** @phpstan-ignore sensitiveParameter.missing (nothing secret here) */
-	public static function fromModel(WebAuthnCredential $credential): WebAuthnResource
+	public static function fromModel(WebAuthnCredential $credential): self
 	{
 		return new self($credential);
 	}

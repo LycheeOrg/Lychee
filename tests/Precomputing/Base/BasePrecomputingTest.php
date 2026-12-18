@@ -44,7 +44,7 @@ abstract class BasePrecomputingTest extends BaseApiTest
 
 	public User $admin;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// This admin user is super important, As without it we cannot compute max access right.

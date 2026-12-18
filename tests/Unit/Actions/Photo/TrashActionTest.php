@@ -40,7 +40,7 @@ class TrashActionTest extends AbstractTestCase
 
 	private User $owner;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->owner = User::factory()->create();

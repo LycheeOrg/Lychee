@@ -319,9 +319,7 @@ class BasicPermissionCheck implements DiagnosticPipe
 	}
 
 	/**
-	 * @param string $type either 'dir' or 'file'
-	 *
-	 * @phpstan-param 'dir'|'file' $type
+	 * @param 'dir'|'file' $type either 'dir' or 'file'
 	 *
 	 * @throws InvalidConfigOption
 	 */

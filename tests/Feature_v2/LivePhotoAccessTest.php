@@ -32,7 +32,7 @@ class LivePhotoAccessTest extends BaseApiWithDataTest
 {
 	private const LIVE_PATH = 'original/ab/cd/stem.mov';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');

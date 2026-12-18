@@ -30,7 +30,7 @@ class SearchV3CacheTest extends BaseApiWithDataTest
 {
 	private CacheKeyProvider $keys;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->keys = resolve(CacheKeyProvider::class);

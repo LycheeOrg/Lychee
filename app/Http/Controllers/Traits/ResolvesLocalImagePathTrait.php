@@ -74,7 +74,7 @@ trait ResolvesLocalImagePathTrait
 	 */
 	private function prevalidation_path(?string $path): void
 	{
-		if (is_null($path)) {
+		if ($path === null) {
 			throw new WrongPathException();
 		}
 

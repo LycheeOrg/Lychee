@@ -33,7 +33,7 @@ class PurgeTrashMaintenanceTest extends BaseApiWithDataTest
 {
 	use CreatesBulkFixtures;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Bus::fake();

@@ -209,7 +209,7 @@ class Extractor
 			$taken_at === null &&
 			$config_manager->getValueAsBool('use_last_modified_date_when_no_exif_date')
 		) {
-			$taken_at = DateTime::createFromFormat('U', "$file_last_modified_time");
+			$taken_at = DateTime::createFromFormat('U', "{$file_last_modified_time}");
 		}
 
 		if ($taken_at !== null) {

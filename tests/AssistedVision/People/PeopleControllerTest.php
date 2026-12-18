@@ -25,7 +25,7 @@ class PeopleControllerTest extends BaseApiWithDataTest
 	private Person $person2;
 	private Person $personHidden;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -38,7 +38,7 @@ class PeopleControllerTest extends BaseApiWithDataTest
 		$this->personHidden = Person::factory()->with_name('Hidden')->not_searchable()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

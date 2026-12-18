@@ -24,7 +24,7 @@ class AlbumTree extends Data
 	) {
 	}
 
-	public static function FromModel(Album $album): AlbumTree
+	public static function FromModel(Album $album): self
 	{
 		return new self(
 			$album->id,

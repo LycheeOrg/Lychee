@@ -81,9 +81,6 @@ class AlbumController extends Controller
 	public const COMPACT_HEADER = 'compact';
 	public const MAP_HEADER = 'map';
 
-	/**
-	 * Create an album.
-	 */
 	public function createAlbum(AddAlbumRequest $request): string
 	{
 		$owner_id = Auth::id() ?? throw new UnauthenticatedException();
@@ -92,9 +89,6 @@ class AlbumController extends Controller
 		return $create->create($request->title, $request->parent_album)->id;
 	}
 
-	/**
-	 * Create a tag album.
-	 */
 	public function createTagAlbum(AddTagAlbumRequest $request, CreateTagAlbum $create): string
 	{
 		// Root
@@ -103,9 +97,6 @@ class AlbumController extends Controller
 		return $create->create($request->title, $request->tags, $request->is_and)->id;
 	}
 
-	/**
-	 * Create a person album.
-	 */
 	public function createPersonAlbum(AddPersonAlbumRequest $request, CreatePersonAlbum $create): string
 	{
 		AlbumRouteCacheUpdated::dispatch('');

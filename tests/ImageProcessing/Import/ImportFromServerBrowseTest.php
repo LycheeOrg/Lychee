@@ -19,7 +19,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 
 	private User $alice;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createImportTree();
@@ -27,7 +27,7 @@ class ImportFromServerBrowseTest extends BaseApiWithDataTest
 		$this->alice = $this->restrictTo($this->userMayUpload1, $this->import_root);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->removeImportTree();
 		parent::tearDown();

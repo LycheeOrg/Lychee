@@ -19,8 +19,9 @@ use Illuminate\Routing\Controller;
  */
 class FlushOldOrders extends Controller
 {
-	public function __construct(protected OrderService $order_service)
-	{
+	public function __construct(
+		protected OrderService $order_service,
+	) {
 	}
 
 	/**

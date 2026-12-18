@@ -31,7 +31,7 @@ class InsightsTimelineTest extends BaseApiWithDataTest
 	/** @var array<int,array{kind:string,category:string,date:string,subject:string|null,value:float|int|null,photo_id:string|null}> */
 	private array $events;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -42,7 +42,7 @@ class InsightsTimelineTest extends BaseApiWithDataTest
 		$this->events = $response->json('timeline');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

@@ -41,7 +41,7 @@ class PhotoHighlightSyncTest extends AbstractTestCase
 	private User $owner;
 	private PhotoHighlightSync $sync;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->owner = User::factory()->create();

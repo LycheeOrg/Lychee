@@ -36,7 +36,7 @@ class ProtectedOpenGraphTest extends BaseApiWithDataTest
 	/** @var array<string,string|null> */
 	private array $original = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (self::KEYS as $key) {
@@ -50,7 +50,7 @@ class ProtectedOpenGraphTest extends BaseApiWithDataTest
 		$this->setAlbumGrant(false);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->original as $key => $value) {
 			if ($value !== null) {

@@ -46,7 +46,7 @@ class OrderServiceAddSizeItemsTest extends BaseApiWithDataTest
 	private PrintSize $print_size;
 	private PixelSize $pixel_size;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -88,7 +88,7 @@ class OrderServiceAddSizeItemsTest extends BaseApiWithDataTest
 		$this->order = Order::factory()->pending()->withEmail('test@example.com')->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		PurchasablePrintSize::query()->delete();
 		PurchasablePixelSize::query()->delete();

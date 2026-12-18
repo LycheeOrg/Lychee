@@ -36,7 +36,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class SecureImageLinksTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', '0');
 		Configs::set('temporary_image_link_when_logged_in', '0');

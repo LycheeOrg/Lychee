@@ -30,7 +30,7 @@ class PhotoFacesAgeTest extends BaseApiWithDataTest
 {
 	private Person $person;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
@@ -47,7 +47,7 @@ class PhotoFacesAgeTest extends BaseApiWithDataTest
 		$this->takenAt('2024-03-12 00:30:00');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

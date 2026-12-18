@@ -77,8 +77,14 @@ class PhotoResource extends Data
 	 *                                          (`AlbumPolicy::CAN_SEE_CULLING`), decided by the producer
 	 *                                          (Q-129-29); off by default
 	 */
-	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false, ?PhotoAlbumRow $album_row = null, bool $shows_culling = false)
-	{
+	public function __construct(
+		Photo $photo,
+		?string $album_id,
+		bool $should_downgrade_size_variants,
+		bool $is_smart_album = false,
+		?PhotoAlbumRow $album_row = null,
+		bool $shows_culling = false,
+	) {
 		$this->id = $photo->id;
 		$this->album_id = $album_id;
 		$this->checksum = $photo->checksum;

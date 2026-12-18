@@ -36,7 +36,7 @@ class ConfigTranslationKeysTest extends AbstractTestCase
 
 	private array $dictionary;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->dictionary = include base_path('lang/en/all_settings.php');

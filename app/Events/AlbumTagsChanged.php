@@ -23,7 +23,8 @@ class AlbumTagsChanged
 	 *
 	 * @param array<int,int> $tag_ids batched so listeners can resolve affected tag-page caches once per call instead of once per tag
 	 */
-	public function __construct(public array $tag_ids)
-	{
+	public function __construct(
+		public array $tag_ids,
+	) {
 	}
 }

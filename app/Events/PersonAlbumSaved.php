@@ -22,7 +22,8 @@ class PersonAlbumSaved
 	/**
 	 * Create a new event instance.
 	 */
-	public function __construct(public PersonAlbum $person_album)
-	{
+	public function __construct(
+		public PersonAlbum $person_album,
+	) {
 	}
 }

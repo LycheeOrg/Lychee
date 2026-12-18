@@ -21,6 +21,7 @@ use App\Actions\Diagnostics\Pipes\Checks\ConfigSanityCheck;
 use App\Actions\Diagnostics\Pipes\Checks\CountSizeVariantsCheck;
 use App\Actions\Diagnostics\Pipes\Checks\DBIntegrityCheck;
 use App\Actions\Diagnostics\Pipes\Checks\DBSupportCheck;
+use App\Actions\Diagnostics\Pipes\Checks\ExiftoolVersionCheck;
 use App\Actions\Diagnostics\Pipes\Checks\ForeignKeyListInfo;
 use App\Actions\Diagnostics\Pipes\Checks\GDSupportCheck;
 use App\Actions\Diagnostics\Pipes\Checks\HashCheck;
@@ -86,6 +87,7 @@ class Errors
 		SupporterCheck::class,
 		ImagickPdfCheck::class,
 		ImagickJxlCheck::class,
+		ExiftoolVersionCheck::class,
 		WatermarkerEnabledCheck::class,
 		AiVisionFaceRecognitionServiceCheck::class,
 		AiVisionFaceRecognitionServiceConfigCheck::class,

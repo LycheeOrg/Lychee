@@ -39,14 +39,14 @@ class PhotoRatiosCullingV3Test extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// FR-129-21: culling is off by default (Q-129-42).
 		Configs::set('culling_enabled', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', 'shown');

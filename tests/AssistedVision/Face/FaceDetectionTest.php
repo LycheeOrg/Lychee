@@ -26,7 +26,7 @@ class FaceDetectionTest extends BaseApiWithDataTest
 {
 	private string $api_key;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -38,7 +38,7 @@ class FaceDetectionTest extends BaseApiWithDataTest
 		config(['services.face_recognition.api_key' => $this->api_key]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

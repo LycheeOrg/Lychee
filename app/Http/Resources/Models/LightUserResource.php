@@ -24,7 +24,7 @@ class LightUserResource extends Data
 		$this->username = $user->username;
 	}
 
-	public static function fromModel(User $c): LightUserResource
+	public static function fromModel(User $c): self
 	{
 		return new self($c);
 	}

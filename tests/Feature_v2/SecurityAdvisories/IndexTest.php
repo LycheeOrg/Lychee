@@ -28,7 +28,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class IndexTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Config::set('features.vulnerability-check', true);
@@ -99,8 +99,9 @@ class IndexTest extends BaseApiWithDataTest
 		$this->instance(
 			SecurityAdvisoriesService::class,
 			new class($advisory) extends SecurityAdvisoriesService {
-				public function __construct(private SecurityAdvisory $advisory)
-				{
+				public function __construct(
+					private SecurityAdvisory $advisory,
+				) {
 				}
 
 				public function getMatchingAdvisories(): array
@@ -138,8 +139,9 @@ class IndexTest extends BaseApiWithDataTest
 		$this->instance(
 			SecurityAdvisoriesService::class,
 			new class($advisory) extends SecurityAdvisoriesService {
-				public function __construct(private SecurityAdvisory $advisory)
-				{
+				public function __construct(
+					private SecurityAdvisory $advisory,
+				) {
 				}
 
 				public function getMatchingAdvisories(): array

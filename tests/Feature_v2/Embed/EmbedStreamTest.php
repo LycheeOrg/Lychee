@@ -182,9 +182,6 @@ class EmbedStreamTest extends BaseApiWithDataTest
 		Configs::set('site_title', 'Lychee');
 	}
 
-	/**
-	 * Test NSFW filtering when enabled.
-	 */
 	public function testNsfwFilteringWhenEnabled(): void
 	{
 		// Create a new public NSFW album with a photo

@@ -29,7 +29,7 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 	private Person $unlinked;
 	private Person $linked;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
@@ -43,7 +43,7 @@ class PersonBirthdateUpdateTest extends BaseApiWithDataTest
 		$this->linked = Person::factory()->with_name('Linked')->linked_to($this->userMayUpload1)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Carbon::setTestNow();
 		DB::table('faces')->delete();

@@ -27,7 +27,7 @@ class GalleryPasswordWebTest extends BaseApiWithDataTest
 	private string $initial_value = '';
 	private string $stored_hash = '';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->initial_value = strval(Configs::query()->where('key', '=', 'gallery_password')->value('value'));
@@ -35,7 +35,7 @@ class GalleryPasswordWebTest extends BaseApiWithDataTest
 		Configs::set('gallery_password', $this->stored_hash);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::query()->where('key', '=', 'gallery_password')->update(['value' => $this->initial_value]);
 		resolve(ConfigManager::class)->invalidateCache();

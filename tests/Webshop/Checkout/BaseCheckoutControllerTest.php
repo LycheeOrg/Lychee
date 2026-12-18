@@ -47,7 +47,7 @@ class BaseCheckoutControllerTest extends BaseApiWithDataTest
 	public const VALID_CARD_NUMBER_SUCCESS = '4111111111111152'; // Visa test card number that passes Luhn check
 	public const VALID_CARD_NUMBER_FAIL = '4111111111111145'; // Visa test card number that fails Luhn check
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -73,7 +73,7 @@ class BaseCheckoutControllerTest extends BaseApiWithDataTest
 		$this->requirePro();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

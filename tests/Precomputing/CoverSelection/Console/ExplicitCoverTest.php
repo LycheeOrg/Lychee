@@ -108,9 +108,6 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$this->assertNull($album->auto_cover_id_least_privilege);
 	}
 
-	/**
-	 * Test clearing explicit cover reverts to automatic.
-	 */
 	public function testClearingExplicitCoverRevertsToAutomatic(): void
 	{
 		$user = User::factory()->create();
@@ -151,9 +148,6 @@ class ExplicitCoverTest extends BasePrecomputingTest
 		$this->assertEquals($photo1->id, $album->auto_cover_id_max_privilege);
 	}
 
-	/**
-	 * Test explicit cover persists across recomputation.
-	 */
 	public function testExplicitCoverPersistsAcrossRecomputation(): void
 	{
 		$user = User::factory()->create();

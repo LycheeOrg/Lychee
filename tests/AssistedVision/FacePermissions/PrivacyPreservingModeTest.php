@@ -48,7 +48,7 @@ class PrivacyPreservingModeTest extends BaseApiWithDataTest
 	private Person $person2;
 	private Face $face1;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -62,7 +62,7 @@ class PrivacyPreservingModeTest extends BaseApiWithDataTest
 		$this->face1 = Face::factory()->for_photo($this->photo1)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

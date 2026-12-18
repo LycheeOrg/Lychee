@@ -25,7 +25,7 @@ class PhotoFacesTest extends BaseApiWithDataTest
 	private Person $searchable_person;
 	private Person $hidden_person;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -43,7 +43,7 @@ class PhotoFacesTest extends BaseApiWithDataTest
 		]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

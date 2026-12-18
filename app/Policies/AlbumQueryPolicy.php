@@ -147,7 +147,6 @@ class AlbumQueryPolicy
 	 * An album is reachable, if the user is able to see the album
 	 * within its parent album and has the privilege to enter it.
 	 *
-	 *
 	 * The combination of both sets of conditions yields that an album is
 	 * _reachable_, if any of the following conditions hold
 	 * (OR-clause)
