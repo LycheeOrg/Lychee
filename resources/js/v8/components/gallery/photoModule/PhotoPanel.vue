@@ -167,16 +167,12 @@ const labelFrameClass = computed(() => {
 });
 
 /**
- * Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons;
- * comment readers the comments button (Feature 133, FR-133-09).
+ * Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons.
+ * The comments button is in the header (Feature 133, FR-133-09).
  */
 const isDockShown = computed(
 	() =>
-		(canEditCurrentPhoto.value ||
-			canHighlightCurrentPhoto.value ||
-			canCull.value ||
-			photoStore.live_photo_controls !== undefined ||
-			albumStore.rights?.can_read_comments === true) &&
+		(canEditCurrentPhoto.value || canHighlightCurrentPhoto.value || canCull.value || photoStore.live_photo_controls !== undefined) &&
 		!is_photo_edit_open.value &&
 		!photoStore.is_zoomed &&
 		photoStore.imageViewMode !== ImageViewMode.Pdf,

@@ -93,6 +93,18 @@
 						"
 					/>
 				</UTooltip>
+				<!-- Feature 133, FR-133-09: the comments of this photo, on the start side. -->
+				<UTooltip v-if="albumStore.rights?.can_read_comments" :text="$t('comments.title_photo')">
+					<UButton
+						variant="ghost"
+						icon="lucide:message-square"
+						color="neutral"
+						:class="{ 'text-primary': isCommentsOpen }"
+						:aria-label="$t('comments.title_photo')"
+						:aria-pressed="isCommentsOpen"
+						@click="togglableStore.toggleComments()"
+					/>
+				</UTooltip>
 				<UTooltip v-if="!is_exif_disabled" :text="$t('dialogs.keybindings.show_hide_meta')">
 					<UButton
 						variant="ghost"
@@ -197,7 +209,8 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const userStore = useUserStore();
 const togglableStore = useTogglablesStateStore();
-const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active, is_download_photo_visible } = storeToRefs(togglableStore);
+const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active, is_download_photo_visible, isCommentsOpen } =
+	storeToRefs(togglableStore);
 // The download flag is shared (right-click menu): a dialog left open must not outlive the photo.
 onUnmounted(() => (is_download_photo_visible.value = false));
 const isShareOpen = ref(false);

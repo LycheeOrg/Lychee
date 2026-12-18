@@ -55,7 +55,7 @@ All T-133-* tasks checked. Quality gate rerun: php-cs-fixer (0 fixes left), `mak
 | FR-133-06 reference | `exists:photo_album` rule, `CommentReferences` hooks, FK set null | `AlbumCommentStoreTest`, `CommentReferenceLifecycleTest` (9) |
 | FR-133-07 read | `GetAlbumCommentsRequest`, `AlbumCommentController::index` | `AlbumCommentListTest` (13), `useComments.test.ts` |
 | FR-133-08 album panel | `AlbumCommentColumn`, `CommentPanel`, header button, store left column | `CommentPanel.test.ts`, `leftColumn.test.ts`; layout in the browser pass |
-| FR-133-09 photo view | `PhotoCommentDrawer`, dock button | `CommentPanel.test.ts` photo case, `useComments.test.ts`; layout in the browser pass |
+| FR-133-09 photo view | `PhotoCommentDrawer`, photo-header button | `CommentPanel.test.ts` photo case, `useComments.test.ts`, `PhotoHeader.test.ts`; layout in the browser pass |
 | FR-133-10 delete | `DeleteCommentsRequest`, `destroy` | `AlbumCommentDeleteTest` (10), `CommentPanel.test.ts` |
 | FR-133-11 rights | `AlbumRightsResource`, `InitConfig` | `CommentRightsTest::testAlbumHeadCarriesTheRights`, `testInitConfigTellsWhetherCommentsAreOn` |
 | FR-133-12 bulk | `CommentModerationController`, `CommentModerationTab`, panel selection | `CommentModerationListTest` (6), `CommentModerationTab.test.ts` (4), `shiftRangeSelection.test.ts` (6), panel selection (2) |

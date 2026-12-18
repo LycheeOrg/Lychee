@@ -385,11 +385,11 @@ describe("PhotoPanel dock (Feature 133)", () => {
 		wrapper = undefined;
 	});
 
-	it("shows the dock to a reader who may only read comments: it holds their comments button", () => {
+	it("has no dock for a reader who may only read comments: their button is in the header", () => {
 		setup({ canEdit: false });
 		useAlbumStore().modelAlbum!.rights.can_read_comments = true;
 
-		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(true);
+		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
 	});
 
 	it("has no dock for a viewer with nothing to do in it", () => {

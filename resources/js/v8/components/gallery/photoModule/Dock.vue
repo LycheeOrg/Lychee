@@ -35,16 +35,6 @@
 					@click="toggleLightroom"
 				/>
 			</UTooltip>
-			<!-- Feature 133, FR-133-09: the comments of this photo, on the start side. -->
-			<UTooltip v-if="albumStore.rights?.can_read_comments" :text="$t('comments.title_photo')">
-				<DockButton
-					pi="lucide:message-square"
-					:aria-label="$t('comments.title_photo')"
-					:aria-pressed="isCommentsOpen"
-					:class="isCommentsOpen ? 'text-primary-500' : 'text-white lg:hover:text-primary-500'"
-					@click="togglableStore.toggleComments()"
-				/>
-			</UTooltip>
 			<!-- Feature 129, FR-129-12: highlight and culling for whoever holds the right, editor or not. -->
 			<template v-if="props.canHighlight">
 				<UTooltip v-if="photoStore.photo.is_highlighted" :text="$t('gallery.photo.actions.unhighlight')">
@@ -172,7 +162,7 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const { rights } = useGlobalRights();
 const togglableStore = useTogglablesStateStore();
-const { is_slideshow_active, are_details_open, is_lightroom_open, isCommentsOpen } = storeToRefs(togglableStore);
+const { is_slideshow_active, are_details_open, is_lightroom_open } = storeToRefs(togglableStore);
 const { controls: lightroomControls, toggle: toggleLightroom } = useLightroomControls();
 
 // The dock zone ignores pointer events so clicks reach the face overlay below; only the buttons are interactive.
