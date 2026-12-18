@@ -37,6 +37,15 @@ final class CommentAuthorship
 	}
 
 	/**
+	 * The whole seconds left until {@see self::changeableUntil()}, 0 once it
+	 * has passed. v8 counts them down on its own clock (Q-133-15 A).
+	 */
+	public static function secondsLeft(AlbumComment $comment): int
+	{
+		return max(0, (int) floor(Carbon::now()->diffInSeconds(self::changeableUntil($comment), false)));
+	}
+
+	/**
 	 * An edit does not move it: it counts from the post.
 	 */
 	public static function changeableUntil(AlbumComment $comment): Carbon

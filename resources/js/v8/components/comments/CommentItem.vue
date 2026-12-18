@@ -127,10 +127,10 @@ import { computed, ref, watch } from "vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
 import { useAuthorTime } from "@/v8/composables/comments/useAuthorTime";
 import { useUserStore } from "@/stores/UserState";
-import { blurOnEscape, canSend } from "@/v8/utils/comments";
+import { blurOnEscape, canSend, type Comment } from "@/v8/utils/comments";
 
 const props = defineProps<{
-	comment: App.Http.Resources.Comment.CommentResource;
+	comment: Comment;
 	albumId: string;
 	/** Album view: the comment's photo shows and opens it. */
 	showPhoto: boolean;

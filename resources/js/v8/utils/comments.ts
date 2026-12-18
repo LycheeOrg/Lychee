@@ -4,7 +4,25 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-type Comment = App.Http.Resources.Comment.CommentResource;
+type WireComment = App.Http.Resources.Comment.CommentResource;
+
+/**
+ * A comment as v8 keeps it. D23 (Q-133-15 A): the server sends the seconds
+ * left of the author's 10 minutes; they become a deadline on this browser's
+ * clock when the comment arrives ({@link received}), so an error in that
+ * clock does not count, and a write replayed later in another panel (D21)
+ * keeps the deadline it got on arrival.
+ */
+export type Comment = Omit<WireComment, "changeable_seconds"> & {
+	/** Milliseconds since the epoch, on this browser's clock; `null` on comments that are not the reader's. */
+	changeable_until: number | null;
+};
+
+/** A comment just received from the server, at `now` on this browser's clock. */
+export function received(comment: WireComment, now: number): Comment {
+	const { changeable_seconds, ...rest } = comment;
+	return { ...rest, changeable_until: changeable_seconds === null ? null : now + changeable_seconds * 1000 };
+}
 
 /** Feature 133, D2: the server's limits (`StoreCommentRequest`). */
 export const MAX_COMMENT_LENGTH = 2000;

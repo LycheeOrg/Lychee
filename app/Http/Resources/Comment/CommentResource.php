@@ -40,8 +40,12 @@ class CommentResource extends Data
 		public ?string $edited_at,
 		public bool $can_edit,
 		public bool $can_delete,
-		/** D23: the end of the author's 10 minutes, on the reader's own comments only. */
-		public ?string $changeable_until,
+		/**
+		 * D23, Q-133-15 A: the whole seconds left of the author's 10 minutes when
+		 * the response is built, on the reader's own comments only. v8 counts
+		 * them down from the moment the response arrives, whatever its clock.
+		 */
+		public ?int $changeable_seconds,
 	) {
 	}
 
@@ -67,7 +71,7 @@ class CommentResource extends Data
 			edited_at: $comment->edited_at?->toIso8601String(),
 			can_edit: $may_change,
 			can_delete: $may_change || $reader?->may_administrate === true,
-			changeable_until: $is_author ? CommentAuthorship::changeableUntil($comment)->toIso8601String() : null,
+			changeable_seconds: $is_author ? CommentAuthorship::secondsLeft($comment) : null,
 		);
 	}
 

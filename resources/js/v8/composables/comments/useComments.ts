@@ -7,9 +7,15 @@
 import { ref, watch } from "vue";
 import { tryOnScopeDispose } from "@vueuse/core";
 import CommentService, { type NewComment } from "@/services/comment-service";
-import { applyChange, type CommentChange, type CommentScope, prependOlder } from "@/v8/utils/comments";
+import { applyChange, type Comment, type CommentChange, type CommentScope, prependOlder, received } from "@/v8/utils/comments";
 
-type Comment = App.Http.Resources.Comment.CommentResource;
+type WireComment = App.Http.Resources.Comment.CommentResource;
+
+/** D23: what the server sent, with the author's time left turned into a deadline now (Q-133-15 A). */
+function arrived(list: WireComment[]): Comment[] {
+	const now = Date.now();
+	return list.map((comment) => received(comment, now));
+}
 
 /** Which comments the panel shows (FR-133-07): the album's, or one photo's; nothing while hidden. */
 export type CommentScopeState = CommentScope;
@@ -79,7 +85,7 @@ export function useComments(scope: () => CommentScopeState) {
 			if (current !== generation) {
 				return;
 			}
-			comments.value = withChanges(response.data.comments);
+			comments.value = withChanges(arrived(response.data.comments));
 			nextCursor.value = response.data.next_cursor;
 		} catch {
 			if (current === generation) {
@@ -107,7 +113,7 @@ export function useComments(scope: () => CommentScopeState) {
 			if (current !== generation) {
 				return;
 			}
-			comments.value = withChanges(prependOlder(comments.value, response.data.comments));
+			comments.value = withChanges(prependOlder(comments.value, arrived(response.data.comments)));
 			nextCursor.value = response.data.next_cursor;
 		} finally {
 			if (current === generation) {
@@ -135,7 +141,7 @@ export function useComments(scope: () => CommentScopeState) {
 		}
 		try {
 			const response = await CommentService.store(comment);
-			write({ kind: "added", comment: response.data });
+			write({ kind: "added", comment: received(response.data, Date.now()) });
 			return true;
 		} catch {
 			return false;
@@ -145,7 +151,7 @@ export function useComments(scope: () => CommentScopeState) {
 	async function edit(id: number, content: string): Promise<boolean> {
 		try {
 			const response = await CommentService.update(id, content);
-			write({ kind: "edited", comment: response.data });
+			write({ kind: "edited", comment: received(response.data, Date.now()) });
 			return true;
 		} catch {
 			return false;

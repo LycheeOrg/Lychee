@@ -27,7 +27,7 @@ function comment(id: number, photo_id: string | null = null): App.Http.Resources
 		edited_at: null,
 		can_edit: true,
 		can_delete: true,
-		changeable_until: null,
+		changeable_seconds: null,
 	};
 }
 
@@ -212,6 +212,30 @@ describe("useComments", () => {
 		await loading;
 		expect(reader.comments.value.map((x) => x.id)).toEqual([3, 5]);
 		run.stop();
+	});
+
+	/** D21, D23, Q-133-15 A: a write replayed over a late page keeps the deadline it got on arrival. */
+	it("keeps the deadline a write got on arrival when a late page replays it", async () => {
+		vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-15T10:00:00Z") });
+		let late: (v: unknown) => void = () => {};
+		const run = effectScope();
+		vi.mocked(CommentService.list).mockReturnValueOnce(page([]) as never);
+		const writer = run.run(() => useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: false, active: true })))!;
+		await flushPromises();
+		vi.mocked(CommentService.list).mockReturnValueOnce(new Promise((r) => (late = r)) as never);
+		const reader = run.run(() => useComments(() => scope))!;
+
+		vi.mocked(CommentService.store).mockReturnValueOnce(Promise.resolve({ data: { ...comment(7), changeable_seconds: 600 } }) as never);
+		await writer.send("hello", null, null);
+		vi.setSystemTime(new Date("2026-12-15T10:05:00Z"));
+		late({ data: { comments: [], next_cursor: null } });
+		await flushPromises();
+
+		const end = Date.parse("2026-12-15T10:10:00Z");
+		expect(writer.comments.value[0].changeable_until).toBe(end);
+		expect(reader.comments.value.map((x) => x.changeable_until)).toEqual([end]);
+		run.stop();
+		vi.useRealTimers();
 	});
 
 	/** D21, S-133-32: the album column stays mounted under the photo view. */

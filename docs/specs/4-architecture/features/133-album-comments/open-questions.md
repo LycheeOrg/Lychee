@@ -20,8 +20,8 @@ Open questions for [Feature 133](spec.md). Log every high- and medium-impact que
 | ~~Q-133-12~~ | 133 | High | Album switch with three values, Default (`NULL`) / On / Off (owner 2026-12-17): `comments_enabled` becomes the default the album overrides both ways, as `is_date_scrubber_enabled` (A); `comments_enabled` stays the instance off switch and a new `comments_default` gives the default (B); A, but only admins set On while the default is Off (C) | Resolved (B; owner 2026-12-17, spec R12, FR-133-02, FR-133-03, FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06, ADR-133-01) | 2026-12-17 | 2026-12-17 |
 | ~~Q-133-13~~ | 133 | High | Guest comments per album (owner 2026-12-17): `comments_guest_enabled` stays the instance off switch for guests, a new `comments_guest_default` gives the value of albums on Default, albums choose Default / On / Off (A); albums may only turn guests off, `comments_guest_enabled` stays switch and default (B); `comments_guest_enabled` becomes the default the album overrides both ways, no instance off switch for guests (C) | Resolved (A; owner 2026-12-17, spec R16, G3, D10, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06, S-133-38, S-133-39, ADR-133-01) | 2026-12-17 | 2026-12-17 |
 | Q-133-14 | 133 | Medium | Comments about a photo the reader cannot see (a reject hidden from them, FR-129-18, or another user's unvalidated upload): listed without the photo, and the photo refused as a filter or a subject (A); not listed for that reader (B); listed with the photo as today, the image itself stays protected (C) | Open (raised by the PR #5132 review, 2026-12-18) | 2026-12-18 | 2026-12-18 |
-| Q-133-15 | 133 | Medium | The author's 10 minutes (D23) are measured against the browser's clock, so a skewed clock hides or keeps the edit and delete actions at the wrong moment: the server sends the time left and v8 counts it down from receipt (A); responses carry the server's clock and v8 corrects by the offset (B); keep it, the server stays the only authority (C) | Open (raised by the PR #5132 review, 2026-12-18) | 2026-12-18 | 2026-12-18 |
-| Q-133-16 | 133 | Medium | The album drawer's field help (?) is a tooltip, which a tap does not open, so touch-only users lose the comment fields' help: a toggletip that opens on tap, click and keyboard and still on mouse hover (A); keep the tooltip and open it on tap by hand (B); show the help as text under the field on touch screens (C) | Open (raised by the PR #5132 review, 2026-12-18) | 2026-12-18 | 2026-12-18 |
+| ~~Q-133-15~~ | 133 | Medium | The author's 10 minutes (D23) are measured against the browser's clock, so a skewed clock hides or keeps the edit and delete actions at the wrong moment: the server sends the time left and v8 counts it down from receipt (A); responses carry the server's clock and v8 corrects by the offset (B); keep it, the server stays the only authority (C) | Resolved (A; owner 2026-12-18, spec D23, FR-133-11, DO-133-02) | 2026-12-18 | 2026-12-18 |
+| ~~Q-133-16~~ | 133 | Medium | The album drawer's field help (?) is a tooltip, which a tap does not open, so touch-only users lose the comment fields' help: a toggletip that opens on tap, click and keyboard and still on mouse hover (A); keep the tooltip and open it on tap by hand (B); show the help as text under the field on touch screens (C) | Resolved (A; owner 2026-12-18, spec UI-133-06) | 2026-12-18 | 2026-12-18 |
 
 ## Question Details
 
@@ -359,7 +359,7 @@ Owner selected A on 2026-12-17. `comments_guest_enabled` stays the instance off 
 - Pros: ✅ no work; ✅ one conversation for everyone.
 - Cons: ❌ hidden photos are hidden from the grid but not from the comments: their existence and their discussion show; ❌ a thumbnail that never loads, and Open leads nowhere for that reader.
 
-### Q-133-15 — The author's 10 minutes and the browser's clock
+### ~~Q-133-15~~ — The author's 10 minutes and the browser's clock
 
 **Context.** Raised by the automated review of PR #5132 (2026-12-18). D23: `CommentResource::$changeable_until` gives the end of the author's 10 minutes in server time, and `useAuthorTime` compares it with the browser's `Date.now()`. A browser clock 10 minutes ahead hides edit and delete as soon as the comment is posted, while the server allows both for 10 minutes. A clock behind keeps them shown after the server refuses: a late save or delete gets a 403 and shows the usual error (D23 already accepts this for an editor left open). The server stays the authority in every option. Comments reach v8 from list pages, from the replies to a send or an edit, and from other panels replaying those writes (D21), sometimes after a delay.
 
@@ -381,7 +381,9 @@ Owner selected A on 2026-12-17. `comments_guest_enabled` stays the instance off 
 - Pros: ✅ no work; ✅ no security impact either way.
 - Cons: ❌ an author whose clock runs 10 minutes ahead never sees edit or delete on their own comments; ❌ a clock behind offers actions that fail.
 
-### Q-133-16 — Field help on touch screens
+Owner selected A on 2026-12-18. `CommentResource::$changeable_seconds` replaces `$changeable_until`; v8 turns it into a deadline on its own clock when a comment arrives (`received` in `utils/comments.ts`, applied by `useComments`). Normative outcome: spec D23, FR-133-11, DO-133-02.
+
+### ~~Q-133-16~~ — Field help on touch screens
 
 **Context.** Raised by the automated review of PR #5132 (2026-12-18). Commit `cf08a172b` (owner request) put the album drawer's "Comments" and "Guest comments" choices on one row and moved their descriptions into a (?) tooltip (`FieldHelp.vue`, Nuxt UI `UTooltip`). Reka UI's tooltip trigger does not open on a tap and closes on click, so on a touch-only device the help never shows. Screen readers still read it (the button carries the text), and hover and keyboard focus open it on desktop. `FieldHelp` is used by these two fields only.
 
@@ -402,3 +404,5 @@ Owner selected A on 2026-12-17. `comments_guest_enabled` stays the instance off 
 - Spec impact: UI-133-06 shows both layouts.
 - Pros: ✅ nothing to discover on touch; ✅ no interaction code.
 - Cons: ❌ two layouts to keep; ❌ on touch the row the owner asked for gets taller again.
+
+Owner selected A on 2026-12-18. Built with Nuxt UI's `UPopover` in `hover` mode with `enable-touch` (Reka UI's hover card): a tap toggles it, mouse hover and keyboard focus open it, Escape and a tap outside close it, so keyboard focus still opens it (the second con of A does not apply). Normative outcome: spec UI-133-06.

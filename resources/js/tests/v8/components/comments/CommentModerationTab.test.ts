@@ -35,7 +35,7 @@ function item(id: number, album_id = "a1", album_title = "Summer"): App.Http.Res
 			edited_at: null,
 			can_edit: false,
 			can_delete: true,
-			changeable_until: null,
+			changeable_seconds: null,
 		},
 	};
 }

@@ -11,7 +11,10 @@ import { useAuthorTime } from "@/v8/composables/comments/useAuthorTime";
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
-function start(end: () => string | null) {
+/** A deadline on this browser's clock (Q-133-15 A). */
+const at = (iso: string): number => Date.parse(iso);
+
+function start(end: () => number | null) {
 	const scope = effectScope();
 	const open = scope.run(() => useAuthorTime(end))!;
 	return { open, scope };
@@ -32,11 +35,11 @@ describe("useAuthorTime", () => {
 	});
 
 	it("is closed when the end has passed", () => {
-		expect(start(() => "2026-12-15T09:59:59Z").open.value).toBe(false);
+		expect(start(() => at("2026-12-15T09:59:59Z")).open.value).toBe(false);
 	});
 
 	it("closes at the end", () => {
-		const { open } = start(() => "2026-12-15T10:10:00Z");
+		const { open } = start(() => at("2026-12-15T10:10:00Z"));
 		vi.advanceTimersByTime(10 * MINUTE - 1);
 		expect(open.value).toBe(true);
 		vi.advanceTimersByTime(1);
@@ -44,7 +47,7 @@ describe("useAuthorTime", () => {
 	});
 
 	it("stays open until an end further off than a timer can wait", () => {
-		const { open } = start(() => "2027-01-14T10:00:00Z");
+		const { open } = start(() => at("2027-01-14T10:00:00Z"));
 		vi.advanceTimersByTime(29 * DAY);
 		expect(open.value).toBe(true);
 		vi.advanceTimersByTime(DAY);
@@ -52,9 +55,9 @@ describe("useAuthorTime", () => {
 	});
 
 	it("follows a new end", async () => {
-		const end = ref<string | null>("2026-12-15T10:10:00Z");
+		const end = ref<number | null>(at("2026-12-15T10:10:00Z"));
 		const { open } = start(() => end.value);
-		end.value = "2026-12-15T10:20:00Z";
+		end.value = at("2026-12-15T10:20:00Z");
 		await nextTick();
 		vi.advanceTimersByTime(15 * MINUTE);
 		expect(open.value).toBe(true);
@@ -65,7 +68,7 @@ describe("useAuthorTime", () => {
 	});
 
 	it("leaves no timer behind", () => {
-		const { scope } = start(() => "2026-12-15T10:10:00Z");
+		const { scope } = start(() => at("2026-12-15T10:10:00Z"));
 		expect(vi.getTimerCount()).toBe(1);
 		scope.stop();
 		expect(vi.getTimerCount()).toBe(0);

@@ -11,12 +11,14 @@ import {
 	commentLength,
 	MAX_COMMENT_LENGTH,
 	prependOlder,
+	received,
 	removeComments,
 	replaceComment,
 	showCounter,
+	type Comment,
 } from "@/v8/utils/comments";
 
-function comment(id: number, content = "c" + id): App.Http.Resources.Comment.CommentResource {
+function fields(id: number, content = "c" + id) {
 	return {
 		id,
 		album_id: "a",
@@ -29,12 +31,26 @@ function comment(id: number, content = "c" + id): App.Http.Resources.Comment.Com
 		edited_at: null,
 		can_edit: true,
 		can_delete: true,
-		changeable_until: null,
 	};
+}
+
+function comment(id: number, content = "c" + id): Comment {
+	return { ...fields(id, content), changeable_until: null };
+}
+
+/** As the server sends it. */
+function wire(id: number, changeable_seconds: number | null): App.Http.Resources.Comment.CommentResource {
+	return { ...fields(id), changeable_seconds };
 }
 
 /** Feature 133, D2, D5, Q-133-09 A. */
 describe("comment helpers", () => {
+	// D23, Q-133-15 A: the browser's clock does not count, only the time since the comment arrived.
+	it("turns the seconds left into a deadline on this browser's clock when a comment arrives", () => {
+		expect(received(wire(1, 600), 1_000_000)).toEqual({ ...comment(1), changeable_until: 1_600_000 });
+		expect(received(wire(1, null), 1_000_000)).toEqual(comment(1));
+	});
+
 	it("counts characters after trimming, an emoji as one", () => {
 		expect(commentLength("  hé 🙂  ")).toBe(4);
 	});

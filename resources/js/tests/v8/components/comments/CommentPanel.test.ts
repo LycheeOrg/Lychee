@@ -35,14 +35,9 @@ function comment(id: number, extra: Partial<App.Http.Resources.Comment.CommentRe
 		edited_at: null,
 		can_edit: false,
 		can_delete: false,
-		changeable_until: null,
+		changeable_seconds: null,
 		...extra,
 	};
-}
-
-/** D23: the end of an author's 10 minutes, still ahead. */
-function minutesAhead(minutes: number): string {
-	return new Date(Date.now() + minutes * 60_000).toISOString();
 }
 
 function listReturns(comments: App.Http.Resources.Comment.CommentResource[], next_cursor: number | null = null): void {
@@ -167,7 +162,7 @@ describe("CommentPanel", () => {
 	});
 
 	it("leaves the writing box and the edit box on Escape, without the page seeing the key", async () => {
-		listReturns([comment(1, { can_edit: true, changeable_until: minutesAhead(10) })]);
+		listReturns([comment(1, { can_edit: true, changeable_seconds: 600 })]);
 		const wrapper = mountPanel({}, document.body);
 		await flushPromises();
 		const box = wrapper.find('[data-part="composer-input"] textarea').element;
@@ -338,12 +333,12 @@ describe("CommentPanel", () => {
 
 	it("marks edited comments and lets the author edit (FR-133-13)", async () => {
 		listReturns([
-			comment(1, { can_edit: true, changeable_until: minutesAhead(10), content: "Bluury", edited_at: null }),
+			comment(1, { can_edit: true, changeable_seconds: 600, content: "Bluury", edited_at: null }),
 			comment(2, { edited_at: "2026-12-15T11:00:00+00:00" }),
 		]);
 		vi.mocked(CommentService.update).mockReturnValue(
 			Promise.resolve({
-				data: comment(1, { can_edit: true, changeable_until: minutesAhead(10), content: "Blurry", edited_at: "2026-12-15T12:00:00+00:00" }),
+				data: comment(1, { can_edit: true, changeable_seconds: 600, content: "Blurry", edited_at: "2026-12-15T12:00:00+00:00" }),
 			}) as never,
 		);
 		const wrapper = mountPanel();
@@ -364,7 +359,7 @@ describe("CommentPanel", () => {
 
 	it("closes only the editor of the comment saved", async () => {
 		let saved: (v: unknown) => void = () => {};
-		const open = { can_edit: true, changeable_until: minutesAhead(10) };
+		const open = { can_edit: true, changeable_seconds: 600 };
 		listReturns([comment(1, open), comment(2, open)]);
 		vi.mocked(CommentService.update).mockReturnValue(new Promise((r) => (saved = r)) as never);
 		const wrapper = mountPanel();
@@ -383,7 +378,7 @@ describe("CommentPanel", () => {
 	});
 
 	it("deletes after confirmation only (FR-133-10)", async () => {
-		listReturns([comment(1, { can_delete: true, changeable_until: minutesAhead(10) }), comment(2)]);
+		listReturns([comment(1, { can_delete: true, changeable_seconds: 600 }), comment(2)]);
 		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
 		const wrapper = mountPanel();
 		await flushPromises();
@@ -403,7 +398,7 @@ describe("CommentPanel", () => {
 
 	it("takes the author's edit and delete away when their 10 minutes end (D23)", async () => {
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date("2026-12-15T10:05:00Z") });
-		listReturns([comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_until: "2026-12-15T10:10:00+00:00" })]);
+		listReturns([comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_seconds: 300 })]);
 		const wrapper = mountPanel();
 		await flushPromises();
 
@@ -418,13 +413,26 @@ describe("CommentPanel", () => {
 		expect(wrapper.find('[data-part="delete"]').exists()).toBe(false);
 	});
 
+	// Q-133-15 A: the time the server gives counts from the comment's arrival, not by the browser's clock.
+	it("keeps the author's actions for the time the server gives, whatever the browser's clock says (D23)", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date("2031-06-01T00:00:00Z") });
+		listReturns([comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_seconds: 600 })]);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		vi.advanceTimersByTime(10 * 60_000 - 1000);
+		await flushPromises();
+		expect(wrapper.find('[data-part="edit"]').exists()).toBe(true);
+
+		vi.advanceTimersByTime(1000);
+		await flushPromises();
+		expect(wrapper.find('[data-part="edit"]').exists()).toBe(false);
+	});
+
 	it("leaves admins their delete when their own 10 minutes end (D20, D23)", async () => {
 		loggedIn(true);
 		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], now: new Date("2026-12-15T10:05:00Z") });
-		listReturns([
-			comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_until: "2026-12-15T10:10:00+00:00" }),
-			comment(2, { can_delete: true }),
-		]);
+		listReturns([comment(1, { is_own: true, can_edit: true, can_delete: true, changeable_seconds: 300 }), comment(2, { can_delete: true })]);
 		const wrapper = mountPanel();
 		await flushPromises();
 
