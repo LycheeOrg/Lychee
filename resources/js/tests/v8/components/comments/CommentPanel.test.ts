@@ -49,7 +49,13 @@ const switchStub = {
 		'<label><input type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />{{ label }}</label>',
 };
 
+/** Nuxt UI's chat list scrolls with `scrollTo`, which jsdom lacks: a list that records the scrolls. */
+const scrollToBottom = vi.fn();
+const chatMessages = { template: '<div role="log"><slot /></div>', methods: { scrollToBottom } };
+
 const stubs = {
+	UChatMessages: chatMessages,
+	ChatMessages: chatMessages,
 	UButton: { template: '<button type="button" @click="$emit(\'click\', $event)"><slot /></button>', emits: ["click"] },
 	UTextarea: {
 		props: ["modelValue"],
@@ -100,6 +106,7 @@ describe("CommentPanel", () => {
 		vi.mocked(CommentService.update).mockReset();
 		vi.mocked(CommentService.delete).mockReset();
 		confirmed.value = true;
+		scrollToBottom.mockReset();
 		loggedIn();
 	});
 
@@ -229,6 +236,37 @@ describe("CommentPanel", () => {
 		wrapper.unmount();
 	});
 
+	it("shows the comment just sent, at the bottom of the list", async () => {
+		listReturns([comment(1)]);
+		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(2, { is_own: true }) }) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("hello");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(2);
+		expect(scrollToBottom).toHaveBeenCalled();
+	});
+
+	it("keeps what is typed while a comment is on its way", async () => {
+		let stored: (v: unknown) => void = () => {};
+		listReturns([]);
+		vi.mocked(CommentService.store).mockReturnValue(new Promise((r) => (stored = r)) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+		const box = wrapper.find('[data-part="composer-input"] textarea');
+
+		await box.setValue("first");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		await box.setValue("second");
+		stored({ data: comment(1, { content: "first" }) });
+		await flushPromises();
+
+		expect((box.element as HTMLTextAreaElement).value).toBe("second");
+	});
+
 	it("drops the reply with the chip's close button", async () => {
 		listReturns([comment(1, { photo_id: "p1" })]);
 		vi.mocked(CommentService.store).mockReturnValue(Promise.resolve({ data: comment(3) }) as never);
@@ -287,6 +325,25 @@ describe("CommentPanel", () => {
 		expect(wrapper.find('[data-part="edit-input"]').exists()).toBe(false);
 		expect(wrapper.findAll('[data-part="comment-content"]')[0].text()).toBe("Blurry");
 		expect(wrapper.findAll('[data-part="edited"]')).toHaveLength(2);
+	});
+
+	it("closes only the editor of the comment saved", async () => {
+		let saved: (v: unknown) => void = () => {};
+		listReturns([comment(1, { can_edit: true }), comment(2, { can_edit: true })]);
+		vi.mocked(CommentService.update).mockReturnValue(new Promise((r) => (saved = r)) as never);
+		const wrapper = mountPanel();
+		await flushPromises();
+
+		await wrapper.findAll('[data-part="edit"]')[0].trigger("click");
+		await wrapper.find('[data-part="edit-input"] textarea').setValue("one");
+		await wrapper.find('[data-part="save"]').trigger("click");
+		await wrapper.findAll('[data-part="edit"]')[0].trigger("click");
+		saved({ data: comment(1, { can_edit: true, content: "one" }) });
+		await flushPromises();
+
+		const items = wrapper.findAll('[data-part="comment"]');
+		expect(items[0].find('[data-part="edit-input"]').exists()).toBe(false);
+		expect(items[1].find('[data-part="edit-input"]').exists()).toBe(true);
 	});
 
 	it("deletes after confirmation only (FR-133-10)", async () => {
@@ -357,5 +414,28 @@ describe("CommentPanel", () => {
 		expect(CommentService.delete).toHaveBeenCalledWith([1, 2, 3]);
 		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
 		expect(wrapper.find('[data-part="select"]').exists()).toBe(false);
+	});
+
+	it("drops from the selection a comment deleted in another panel (D21)", async () => {
+		loggedIn(true);
+		listReturns([comment(1, { can_delete: true }), comment(2), comment(3)]);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const selecting = mountPanel();
+		const other = mountPanel();
+		await flushPromises();
+
+		await selecting.find('[data-part="select-mode"]').trigger("click");
+		const boxes = selecting.findAll('[data-part="select"]');
+		await boxes[0].trigger("click");
+		await boxes[1].trigger("click", { shiftKey: true });
+		await other.find('[data-part="delete"]').trigger("click");
+		await flushPromises();
+		expect(selecting.find('[data-part="selected-count"]').text()).toContain("1");
+
+		await selecting.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenLastCalledWith([2]);
+		selecting.unmount();
+		other.unmount();
 	});
 });

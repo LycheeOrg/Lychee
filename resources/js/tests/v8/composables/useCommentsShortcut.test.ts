@@ -9,6 +9,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
 import { mount } from "@vue/test-utils";
 import { useCommentsShortcut } from "@/v8/composables/comments/useCommentsShortcut";
+import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 
@@ -16,11 +17,15 @@ function album(rights: Partial<App.Http.Resources.Rights.AlbumRightsResource>): 
 	useAlbumStore().modelAlbum = { id: "a1", rights } as unknown as App.Http.Resources.Models.HeadAlbumResource;
 }
 
-function mountShortcut() {
+/** As the album view does: `c` joins its one registration of panel keys. */
+function mountShortcut(register: boolean = true) {
 	return mount(
 		defineComponent({
 			setup() {
-				useCommentsShortcut();
+				const shortcut = useCommentsShortcut();
+				if (register) {
+					definePanelShortcuts({ ...shortcut });
+				}
 				return () => h("div", [h("textarea", { id: "box" })]);
 			},
 		}),
@@ -52,6 +57,17 @@ describe("useCommentsShortcut", () => {
 	it("does nothing without the right to read comments", () => {
 		album({ can_read_comments: false });
 		const wrapper = mountShortcut();
+
+		pressC();
+
+		expect(useTogglablesStateStore().isCommentsOpen).toBe(false);
+		wrapper.unmount();
+	});
+
+	// A second registration would add the photo keys twice: `v` would switch the sphere and back.
+	it("registers no keys of its own", () => {
+		album({ can_read_comments: true });
+		const wrapper = mountShortcut(false);
 
 		pressC();
 

@@ -9,6 +9,8 @@
 namespace App\Http\Controllers\Gallery;
 
 use App\Actions\Comment\CommentAuthorship;
+use App\Constants\PhotoAlbum as PA;
+use App\Contracts\Http\Requests\RequestAttribute;
 use App\Http\Requests\Comment\DeleteCommentsRequest;
 use App\Http\Requests\Comment\GetAlbumCommentsRequest;
 use App\Http\Requests\Comment\StoreCommentRequest;
@@ -23,6 +25,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Album comments (Feature 133). Pro: `support:pro` on the routes.
@@ -69,13 +72,17 @@ class AlbumCommentController extends Controller
 		/** @var User|null $writer */
 		$writer = Auth::user();
 
-		$comment = AlbumComment::query()->create([
-			'album_id' => $request->album?->id,
-			'photo_id' => $request->photo_id,
-			'user_id' => $writer?->id,
-			'guest_name' => $writer === null ? $request->guest_name : null,
-			'content' => $request->comment_content,
-		]);
+		$comment = DB::transaction(function () use ($request, $writer): AlbumComment {
+			$this->holdPhotoInAlbum($request->album?->id, $request->photo_id);
+
+			return AlbumComment::query()->create([
+				'album_id' => $request->album?->id,
+				'photo_id' => $request->photo_id,
+				'user_id' => $writer?->id,
+				'guest_name' => $writer === null ? $request->guest_name : null,
+				'content' => $request->comment_content,
+			]);
+		});
 		$comment->load(['user:id,username,display_name']);
 
 		return CommentResource::fromModel($comment, $writer);
@@ -119,5 +126,28 @@ class AlbumCommentController extends Controller
 		}
 
 		return response()->noContent();
+	}
+
+	/**
+	 * FR-133-06: the photo is still in the album as the comment goes in. Its
+	 * link stays locked until the comment is stored, so a photo that leaves
+	 * the album meanwhile either refuses the comment or clears it on leaving.
+	 *
+	 * @throws ValidationException
+	 */
+	private function holdPhotoInAlbum(?string $album_id, ?string $photo_id): void
+	{
+		if ($photo_id === null) {
+			return;
+		}
+
+		$link = DB::table(PA::PHOTO_ALBUM)
+			->where(PA::ALBUM_ID, '=', $album_id)
+			->where(PA::PHOTO_ID, '=', $photo_id)
+			->sharedLock()
+			->first([PA::PHOTO_ID]);
+		if ($link === null) {
+			throw ValidationException::withMessages([RequestAttribute::PHOTO_ID_ATTRIBUTE => 'The photo is no longer in the album.']);
+		}
 	}
 }

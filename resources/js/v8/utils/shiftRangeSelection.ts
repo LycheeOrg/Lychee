@@ -59,3 +59,12 @@ function addUpTo(order: readonly number[], selected: number[], ids: number[], ma
 	}
 	return order.filter((id) => result.has(id));
 }
+
+/** Keeps the selected ids still listed, in list order; the anchor goes with its comment. */
+export function keepListed(state: RangeSelection, order: readonly number[]): RangeSelection {
+	const listed = new Set(order);
+	return {
+		selected: state.selected.filter((id) => listed.has(id)),
+		anchor: state.anchor !== null && listed.has(state.anchor) ? state.anchor : null,
+	};
+}

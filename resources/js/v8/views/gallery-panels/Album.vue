@@ -422,9 +422,10 @@ useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined 
 // Feature 071 (FR-071-07): keyboard counterpart of the header's date scrubber toggle.
 const { isAvailable: isDateScrubberAvailable, toggleHidden: toggleDateScrubberHidden } = useAlbumDateScrubberState();
 // Feature 133 (D11): `c` opens and closes the comments, album view and photo view.
-useCommentsShortcut();
+const commentsShortcut = useCommentsShortcut();
 
 definePanelShortcuts({
+	...commentsShortcut,
 	h: () => {
 		if (photoStore.isLoaded && lycheeStore.is_nsfw_classifier_enabled) {
 			lycheeStore.cycleNsfwOverlayMode(nsfwDetectionsStore.get(photoStore.photo?.id ?? "").detections);

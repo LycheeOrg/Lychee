@@ -131,6 +131,16 @@ _Last updated: 2026-12-15_
 - [x] T-133-45 – v8 `AlbumProperties.test.ts` guest select cases (red), then the select in `AlbumProperties.vue`, strings in every locale (UI-133-06).  
   _Verification commands:_ `vp test resources/js/tests/v8/components/forms/album`, `vp run typecheck`, `vp check --fix <changed files>`.
 
+### I18 – PR #5132 review fixes
+- [x] T-133-46 – `RandomIDRuleTest`, `AlbumCommentStoreTest` (non-string ids, UTC times) and `AlbumCommentDeleteTest` (oversized list unread, ids looked up at once) red, then `RandomIDRule`, `DeleteCommentsRequest`, `AlbumComment` with `UTCBasedTimes` (D12, NFR-133-03).  
+  _Verification commands:_ `php artisan test --filter='RandomIDRuleTest|AlbumCommentStoreTest|AlbumCommentDeleteTest'`.
+- [x] T-133-47 – `CommentReferenceLifecycleTest` (model-level photo delete, comment written during a merge) and `AlbumCommentStoreTest` (photo leaving before the write) red, then `Photo::performDeleteOnModel`, `Merge`, `MoveOrDuplicate` (cleanup last), `AlbumCommentController::store` (shared lock on the link) (FR-133-06, D19).  
+  _Verification commands:_ `php artisan test --filter='CommentReferenceLifecycleTest|AlbumCommentStoreTest'`.
+- [x] T-133-48 – v8 tests red (`useCommentsShortcut`, `wheelTarget`, `PhotoPanel` dock, `KeybindingsHelp` late settings, `AlbumCommentColumn` side, `leftColumn` `areCommentsShown`), then the `c` key in the album view's one registration, the wheel guard, the dock, the reactive help, the start-side slide-over, the tree opener (D11, FR-133-08, FR-133-09).  
+  _Verification commands:_ `vp test run resources/js/tests/v8`.
+- [x] T-133-49 – v8 tests red (`useComments` scope of own sends, one older page, late pages; `CommentPanel` draft, editor, selection; `CommentModerationTab` delete and filter; `keepListed`), then `useComments`, `CommentPanel`, `CommentModerationTab`, `shiftRangeSelection` (FR-133-07, FR-133-10, FR-133-12, D21).  
+  _Verification commands:_ `vp test run resources/js/tests/v8`, `vp run typecheck`, `vp check --fix <changed files>`.
+
 ## Notes / TODOs
 
 - T-133-41 … 45 done 2026-12-17 (Q-133-13 A): migrations 000002 (`is_guest_comments_enabled`, the column loop keeps it re-runnable) and 000003 (`comments_guest_default`, order 33) edited in place, SQLite test database recreated; `CommentRightsTest` 3 red then 24 green (guest Default / On / Off, the guest switch wins, logged-in users ignore the guest choice, init flag); `AlbumCommentListTest`, `AlbumCommentStoreTest`, `AlbumCommentUpdateTest` turn `comments_guest_default` on in `setUp` (5 red before); `AlbumCommentsSwitchTest` + `UpdateAlbumRequestTest` 3 red then 13 green; settings tests 3 red then 18 green; v8 `AlbumProperties.test.ts` 4 red then 12 green, reusing the comments select labels; v7 fixture given the field for `vue-tsc`. 25 locales: `comments_guest_default` title and details, new `comments_guest_enabled` details, drawer label and help. Green: 173 PHP tests, phpstan, php-cs-fixer, typecheck, lint, Vitest 836.

@@ -143,6 +143,76 @@ describe("useComments", () => {
 		expect(c.comments.value.map((x) => x.id)).toEqual([1]);
 	});
 
+	it("keeps a comment sent from a photo out of the next photo's list", async () => {
+		let stored: (v: unknown) => void = () => {};
+		vi.mocked(CommentService.list).mockImplementation(() => page([9]) as never);
+		vi.mocked(CommentService.store).mockReturnValueOnce(new Promise((r) => (stored = r)) as never);
+		scope.photoId = "p1";
+		const run = effectScope();
+		const c = run.run(() => useComments(() => scope))!;
+		await flushPromises();
+
+		const sent = c.send("about p1", null, "p1");
+		scope.photoId = "p2";
+		await flushPromises();
+		stored({ data: comment(2, "p1") });
+
+		expect(await sent).toBe(true);
+		expect(c.comments.value.map((x) => x.id)).toEqual([9]);
+		run.stop();
+	});
+
+	it("asks for an older page once while it is on its way", async () => {
+		let older: (v: unknown) => void = () => {};
+		vi.mocked(CommentService.list)
+			.mockReturnValueOnce(page([3, 4], 3) as never)
+			.mockReturnValueOnce(new Promise((r) => (older = r)) as never);
+		const run = effectScope();
+		const c = run.run(() => useComments(() => scope))!;
+		await flushPromises();
+
+		const first = c.loadOlder();
+		const second = c.loadOlder();
+		expect(c.loadingOlder.value).toBe(true);
+		older({ data: { comments: [comment(1), comment(2)], next_cursor: null } });
+		await Promise.all([first, second]);
+
+		expect(CommentService.list).toHaveBeenCalledTimes(2);
+		expect(c.comments.value.map((x) => x.id)).toEqual([1, 2, 3, 4]);
+		expect(c.loadingOlder.value).toBe(false);
+		run.stop();
+	});
+
+	/** D21: a page read before another panel's write must not bring the old state back. */
+	it("keeps the changes shared while a page is on its way", async () => {
+		let first: (v: unknown) => void = () => {};
+		let older: (v: unknown) => void = () => {};
+		const run = effectScope();
+		vi.mocked(CommentService.list).mockReturnValueOnce(page([5, 6]) as never);
+		const writer = run.run(() => useComments(() => ({ albumId: "album", photoId: undefined, withoutPhoto: false, active: true })))!;
+		await flushPromises();
+		vi.mocked(CommentService.list)
+			.mockReturnValueOnce(new Promise((r) => (first = r)) as never)
+			.mockReturnValueOnce(new Promise((r) => (older = r)) as never);
+		const reader = run.run(() => useComments(() => scope))!;
+
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		vi.mocked(CommentService.update).mockReturnValueOnce(Promise.resolve({ data: { ...comment(5), content: "new" } }) as never);
+		await writer.remove([6]);
+		await writer.edit(5, "new");
+		first({ data: { comments: [comment(5), comment(6)], next_cursor: 5 } });
+		await flushPromises();
+		expect(reader.comments.value.map((x) => x.id)).toEqual([5]);
+		expect(reader.comments.value[0].content).toBe("new");
+
+		const loading = reader.loadOlder();
+		await writer.remove([4]);
+		older({ data: { comments: [comment(3), comment(4)], next_cursor: null } });
+		await loading;
+		expect(reader.comments.value.map((x) => x.id)).toEqual([3, 5]);
+		run.stop();
+	});
+
 	/** D21, S-133-32: the album column stays mounted under the photo view. */
 	describe("shares writes between the panels of one album", () => {
 		function panels() {

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { clickSelect, EMPTY_SELECTION, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
+import { clickSelect, EMPTY_SELECTION, keepListed, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
 
 const order = [10, 20, 30, 40, 50, 60];
 
@@ -45,5 +45,16 @@ describe("clickSelect", () => {
 		const full: RangeSelection = { selected: [10, 20, 30], anchor: 30 };
 		expect(pick(full, 40, false, 3).selected).toEqual([10, 20, 30]);
 		expect(pick(full, 20, false, 3).selected).toEqual([10, 30]);
+	});
+});
+
+/** D21: comments deleted elsewhere leave the selection. */
+describe("keepListed", () => {
+	it("keeps the ids still listed and the anchor while its comment stays", () => {
+		const state: RangeSelection = { selected: [10, 20, 30], anchor: 30 };
+
+		expect(keepListed(state, [20, 30, 40])).toEqual({ selected: [20, 30], anchor: 30 });
+		expect(keepListed(state, [10, 20])).toEqual({ selected: [10, 20], anchor: null });
+		expect(keepListed(EMPTY_SELECTION, order)).toEqual(EMPTY_SELECTION);
 	});
 });

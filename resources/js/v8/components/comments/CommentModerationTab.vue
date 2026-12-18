@@ -164,9 +164,13 @@ async function load(next: number = 1): Promise<void> {
 	}
 }
 
+// Nothing of the previous list stays under the new filter, even if its first page fails.
 function filterBy(album: { id: string; title: string } | null): void {
 	albumFilter.value = album;
 	selection.value = EMPTY_SELECTION;
+	items.value = [];
+	page.value = 1;
+	lastPage.value = 1;
 	void load(1);
 }
 
@@ -200,6 +204,8 @@ async function deleteSelected(): Promise<void> {
 	items.value = items.value.filter((row) => !gone.has(row.comment.id));
 	selection.value = EMPTY_SELECTION;
 	toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("comments.deleted"), life: 3000 });
+	// The deleted rows shift the pages: start again from the first one, which also drops any page read before.
+	void load(1);
 }
 
 onMounted(() => void load(1));

@@ -105,7 +105,8 @@ class AlbumCommentDeleteTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * NFR-133-03: 500 comments in one call.
+	 * NFR-133-03: 500 comments in one call, looked up at once rather than one
+	 * query per id.
 	 */
 	public function testFiveHundredAtOnce(): void
 	{
@@ -118,8 +119,34 @@ class AlbumCommentDeleteTest extends BaseApiWithDataTest
 		$ids = AlbumComment::query()->pluck('id')->all();
 		self::assertCount(500, $ids);
 
-		$this->assertNoContent($this->actingAs($this->admin)->deleteJson('Comment', ['comment_ids' => $ids]));
+		$queries = $this->commentQueriesOf(fn () => $this->assertNoContent($this->actingAs($this->admin)->deleteJson('Comment', ['comment_ids' => $ids])));
 		self::assertSame(0, AlbumComment::query()->count());
+		self::assertLessThanOrEqual(3, $queries);
+	}
+
+	/**
+	 * D12: a list over the limit is refused before any id is looked up.
+	 */
+	public function testOversizedListIsRefusedUnread(): void
+	{
+		$queries = $this->commentQueriesOf(fn () => $this->assertUnprocessable($this->actingAs($this->admin)->deleteJson('Comment', ['comment_ids' => range(1, 2000)])));
+		self::assertSame(0, $queries);
+	}
+
+	/**
+	 * @param \Closure(): void $request
+	 *
+	 * @return int the queries on the comments table while it runs
+	 */
+	private function commentQueriesOf(\Closure $request): int
+	{
+		DB::flushQueryLog();
+		DB::enableQueryLog();
+		$request();
+		$count = count(array_filter(DB::getQueryLog(), fn (array $q): bool => str_contains($q['query'], 'album_comments')));
+		DB::disableQueryLog();
+
+		return $count;
 	}
 
 	/**

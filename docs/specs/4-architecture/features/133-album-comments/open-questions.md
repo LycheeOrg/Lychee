@@ -19,6 +19,7 @@ Open questions for [Feature 133](spec.md). Log every high- and medium-impact que
 | ~~Q-133-11~~ | 133 | Medium | What a reply is: a flat comment that takes the photo of the comment answered, nothing else stored (A); a flat comment that also stores and shows a link to the comment answered (B); one level of threads under the comment answered (C) | Resolved (A; owner 2026-12-15, spec FR-133-14, N4, UI-133-02) | 2026-12-15 | 2026-12-15 |
 | ~~Q-133-12~~ | 133 | High | Album switch with three values, Default (`NULL`) / On / Off (owner 2026-12-17): `comments_enabled` becomes the default the album overrides both ways, as `is_date_scrubber_enabled` (A); `comments_enabled` stays the instance off switch and a new `comments_default` gives the default (B); A, but only admins set On while the default is Off (C) | Resolved (B; owner 2026-12-17, spec R12, FR-133-02, FR-133-03, FR-133-11, D10, DO-133-05, DO-133-07, UI-133-06, ADR-133-01) | 2026-12-17 | 2026-12-17 |
 | ~~Q-133-13~~ | 133 | High | Guest comments per album (owner 2026-12-17): `comments_guest_enabled` stays the instance off switch for guests, a new `comments_guest_default` gives the value of albums on Default, albums choose Default / On / Off (A); albums may only turn guests off, `comments_guest_enabled` stays switch and default (B); `comments_guest_enabled` becomes the default the album overrides both ways, no instance off switch for guests (C) | Resolved (A; owner 2026-12-17, spec R16, G3, D10, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06, S-133-38, S-133-39, ADR-133-01) | 2026-12-17 | 2026-12-17 |
+| Q-133-14 | 133 | Medium | Comments about a photo the reader cannot see (a reject hidden from them, FR-129-18, or another user's unvalidated upload): listed without the photo, and the photo refused as a filter or a subject (A); not listed for that reader (B); listed with the photo as today, the image itself stays protected (C) | Open (raised by the PR #5132 review, 2026-12-18) | 2026-12-18 | 2026-12-18 |
 
 ## Question Details
 
@@ -333,3 +334,26 @@ Owner selected B on 2026-12-17 (first "A", then "B"). This replaces the per-albu
 - Cons: ❌ no single switch stops guest posts on albums set to On (admins can still delete comments, D20); ❌ any user who may edit an album can open it to anonymous posts while the admin left guests off.
 
 Owner selected A on 2026-12-17. `comments_guest_enabled` stays the instance off switch for guests, `comments_guest_default` gives the value of albums on Default, and `base_albums.is_guest_comments_enabled` lets album editors choose Default / On / Off for guests. Normative outcome: spec R16, G3, D10, FR-133-02, FR-133-03, FR-133-05, FR-133-07, FR-133-11, DO-133-05, DO-133-07, UI-133-06, S-133-38, S-133-39; ADR-133-01 decision 2.
+
+### Q-133-14 — Comments about a photo the reader cannot see
+
+**Context.** Raised by the automated review of PR #5132 (2026-12-18). The album's comments are read by everyone who may read them in the album (FR-133-04), and each one carries the id of the photo it is about (FR-133-06). Some readers do not see every photo of the album: a reject is hidden from viewers below the `rejected_photos_visibility` level (Feature 129, FR-129-18, `RejectedPhotosScope`), and a photo not yet validated is hidden from everyone but its owner and admins (`FiltersUploadValidation`). Today `GET /Comment` lists the comments about such a photo with its id, the album panel shows its thumbnail and offers Reply and Open, and the photo-filtered list and the post only check that the photo is linked to the album. The image stays protected: the photo routes apply their own rules, so the thumbnail and the photo do not load for that reader. What leaks is that the photo exists, its id, and what people wrote about it. In every option below: admins see everything, and nothing changes for readers who see the photo.
+
+**Option A (recommended): listed without the photo.**
+- Idea: `GET /Comment` keeps the comment and returns `photo_id: null` for a photo hidden from the reader, checked with the album listing's own rules (`RejectedPhotosScope`, `FiltersUploadValidation`) in one query per page. A hidden photo is refused (422) as the filter of `GET /Comment` and as the subject of `POST /Comment`, as a photo of another album is.
+- Spec impact: FR-133-06, FR-133-07, API-133-01, API-133-02, NFR-133-07 (one query per page), S-133 scenarios; `AlbumCommentController::index`, `GetAlbumCommentsRequest`, `StoreCommentRequest`; feature tests for rejects and unvalidated uploads.
+- Pros: ✅ the conversation stays whole, every reader sees every message; ✅ nothing about the hidden photo reaches the reader; ✅ reuses Feature 129's rules, so the two stay in step.
+- Cons: ❌ the comment reads as an album comment for that reader ("this one is blurry" without its photo); ❌ the "only without photo" toggle (D17) still leaves it out, since the server stores a photo.
+
+**Option B: not listed for that reader.**
+- Idea: `GET /Comment` leaves out the comments about photos hidden from the reader (a `whereNotIn` on the same rules); the filter and the post are refused as in A.
+- Spec impact: as A.
+- Pros: ✅ nothing about the hidden photo reaches the reader; ✅ no comment shows without the photo it is about.
+- Cons: ❌ readers see different conversations, and a reply can answer a message they do not see; ❌ a rejected photo silences its discussion for most readers.
+
+**Option C: keep it as it is.**
+- Idea: the album's discussion is album content; the spec states that comment text and photo ids reach every reader of the album's comments, while the photo routes keep protecting the image.
+- Spec impact: FR-133-06 and ADR-133-01 state the exception to Feature 129's hiding.
+- Pros: ✅ no work; ✅ one conversation for everyone.
+- Cons: ❌ hidden photos are hidden from the grid but not from the comments: their existence and their discussion show; ❌ a thumbnail that never loads, and Open leads nowhere for that reader.
+

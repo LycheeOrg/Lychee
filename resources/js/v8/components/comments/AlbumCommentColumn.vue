@@ -15,7 +15,7 @@
 				@open-photo="openPhoto"
 			/>
 		</div>
-		<USlideover v-else :open="true" side="left" @update:open="(open: boolean) => !open && close()">
+		<USlideover v-else :open="true" :side="isLTR() ? 'left' : 'right'" @update:open="(open: boolean) => !open && close()">
 			<template #content>
 				<CommentPanel
 					class="h-full"
@@ -46,7 +46,10 @@ import { useAlbumStore } from "@/stores/AlbumState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import { useFocusReturn } from "@/v8/composables/comments/useFocusReturn";
+import { areCommentsShown } from "@/v8/utils/leftColumn";
+import { useLtRorRtL } from "@/utils/Helpers";
 
+const { isLTR } = useLtRorRtL();
 const router = useRouter();
 const route = useRoute();
 const albumStore = useAlbumStore();
@@ -57,7 +60,7 @@ const isDesktop = useBreakpoints(breakpointsTailwind).greaterOrEqual("lg");
 
 const albumId = computed(() => albumStore.album?.id);
 const canComment = computed(() => albumStore.rights?.can_comment === true);
-const isShown = computed(() => isCommentsOpen.value && albumStore.rights?.can_read_comments === true);
+const isShown = computed(() => areCommentsShown(isCommentsOpen.value, albumStore.rights));
 
 // NFR-133-04: the inline column takes the focus and gives it back; the slide-over does so itself.
 const panel = useTemplateRef<{ $el: HTMLElement }>("panel");

@@ -6,6 +6,7 @@ import { isTouchDevice } from "@/utils/keybindings-utils";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
 import { resolveCssLengthPx } from "@/v8/utils/resolveCssLengthPx";
+import { areCommentsShown } from "@/v8/utils/leftColumn";
 import { useEffectiveAlbumTileSettings } from "@/v8/composables/gallerySizes/gallerySizesLive";
 
 /**
@@ -225,7 +226,7 @@ export function useAlbumTileWidth(withDateScrubber: boolean = false): AlbumTileW
 	const sideChromeWidth = computed(() => {
 		// Feature 133, D16: AlbumPanel.vue's grids (the ones with the scrubber) sit beside the comment
 		// column too, which takes the tree's place and width when the album's comments are open.
-		const comments = withDateScrubber && isCommentsOpen.value && albumStore.rights?.can_read_comments === true;
+		const comments = withDateScrubber && areCommentsShown(isCommentsOpen.value, albumStore.rights);
 		const nav = (isNavOpen.value || comments) && isNavPanelInline.value ? getNavBarWidthPx() : 0;
 		const scrubber = withDateScrubber && isDateScrubberAvailable.value && !isDateScrubberHidden.value ? DATE_SCRUBBER_WIDTH_PX : 0;
 		return nav + scrubber;

@@ -18,6 +18,7 @@ use App\Policies\AlbumPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * `DELETE /Comment` (Feature 133, FR-133-10, DO-133-04): 1 … 500 comments
@@ -59,10 +60,13 @@ class DeleteCommentsRequest extends BaseApiRequest
 	 */
 	public function rules(): array
 	{
-		return [
-			RequestAttribute::COMMENT_IDS_ATTRIBUTE => ['required', 'array', 'min:1', 'max:' . self::MAX_IDS],
-			RequestAttribute::COMMENT_IDS_ATTRIBUTE . '.*' => ['required', 'integer', 'distinct', 'exists:album_comments,id'],
-		];
+		$rules = [RequestAttribute::COMMENT_IDS_ATTRIBUTE => ['required', 'array', 'min:1', 'max:' . self::MAX_IDS]];
+		// A longer list fails above: its ids are not read one by one.
+		if ($this->isWithinLimit()) {
+			$rules[RequestAttribute::COMMENT_IDS_ATTRIBUTE . '.*'] = ['required', 'integer', 'distinct'];
+		}
+
+		return $rules;
 	}
 
 	/**
@@ -72,6 +76,17 @@ class DeleteCommentsRequest extends BaseApiRequest
 	{
 		/** @var int[] $ids */
 		$ids = array_map('intval', $values[RequestAttribute::COMMENT_IDS_ATTRIBUTE]);
+		// Every id is looked up at once; an unknown one fails the whole list.
 		$this->comments = AlbumComment::query()->whereIn('id', $ids)->get(['id', 'album_id', 'user_id']);
+		if ($this->comments->count() !== count($ids)) {
+			throw ValidationException::withMessages([RequestAttribute::COMMENT_IDS_ATTRIBUTE => 'Every comment must exist.']);
+		}
+	}
+
+	private function isWithinLimit(): bool
+	{
+		$ids = $this->input(RequestAttribute::COMMENT_IDS_ATTRIBUTE);
+
+		return !is_array($ids) || count($ids) <= self::MAX_IDS;
 	}
 }

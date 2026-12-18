@@ -75,7 +75,9 @@ describe("CommentModerationTab", () => {
 	});
 
 	it("selects a range with Shift and deletes it after confirmation", async () => {
-		vi.mocked(CommentService.moderationList).mockReturnValue(pageOf([item(4), item(3), item(2), item(1)]) as never);
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(4), item(3), item(2), item(1)]) as never)
+			.mockReturnValueOnce(pageOf([item(4)]) as never);
 		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
 		const wrapper = mountTab();
 		await flushPromises();
@@ -98,6 +100,44 @@ describe("CommentModerationTab", () => {
 		expect(wrapper.find('[data-part="selected-count"]').text()).toContain("0");
 	});
 
+	// The deleted rows shift the pages: the next page asked for would skip as many rows.
+	it("starts again from the first page after a delete", async () => {
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(4), item(3)], 1, 2) as never)
+			.mockReturnValueOnce(pageOf([item(3), item(2)], 1, 2) as never);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.moderationList).toHaveBeenLastCalledWith(1, undefined);
+		expect(wrapper.findAll('[data-part="row"]').map((row) => row.text())).toEqual([expect.stringContaining("c3"), expect.stringContaining("c2")]);
+		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(true);
+	});
+
+	it("drops a page read before a delete", async () => {
+		let late: (v: unknown) => void = () => {};
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(4)], 1, 2) as never)
+			.mockReturnValueOnce(new Promise((r) => (late = r)) as never)
+			.mockReturnValueOnce(pageOf([item(3)], 1, 1) as never);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+
+		await wrapper.find('[data-part="load-more"]').trigger("click");
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+		late({ data: { items: [item(4), item(2)], current_page: 2, last_page: 2, total: 2 } });
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-part="row"]').map((row) => row.text())).toEqual([expect.stringContaining("c3")]);
+	});
+
 	it("filters by the album of a row, and clears the filter", async () => {
 		vi.mocked(CommentService.moderationList).mockReturnValue(pageOf([item(3), item(2, "a2", "Wedding")]) as never);
 		const wrapper = mountTab();
@@ -111,6 +151,20 @@ describe("CommentModerationTab", () => {
 		await wrapper.find('[data-part="album-chip"] button').trigger("click");
 		await flushPromises();
 		expect(CommentService.moderationList).toHaveBeenLastCalledWith(1, undefined);
+	});
+
+	it("shows nothing of the unfiltered list when the filtered one fails", async () => {
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(3), item(2, "a2", "Wedding")], 1, 2) as never)
+			.mockRejectedValueOnce(new Error("no"))
+			.mockReturnValueOnce(pageOf([item(2, "a2", "Wedding")]) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+
+		await wrapper.findAll('[data-part="album-filter"]')[1].trigger("click");
+		await flushPromises();
+		expect(wrapper.findAll('[data-part="row"]')).toHaveLength(0);
+		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(false);
 	});
 
 	it("loads the next page below", async () => {

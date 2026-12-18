@@ -166,10 +166,17 @@ const labelFrameClass = computed(() => {
 		: `after:pointer-events-none after:absolute after:inset-0 after:z-50 after:shadow-[inset_0_0_24px_6px] ${COLOUR_LABEL_FRAME[label]}`;
 });
 
-/** Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons. */
+/**
+ * Editors get the edit buttons; any viewer of a live photo gets its play button (FR-100-06); highlight and cull holders their buttons;
+ * comment readers the comments button (Feature 133, FR-133-09).
+ */
 const isDockShown = computed(
 	() =>
-		(canEditCurrentPhoto.value || canHighlightCurrentPhoto.value || canCull.value || photoStore.live_photo_controls !== undefined) &&
+		(canEditCurrentPhoto.value ||
+			canHighlightCurrentPhoto.value ||
+			canCull.value ||
+			photoStore.live_photo_controls !== undefined ||
+			albumStore.rights?.can_read_comments === true) &&
 		!is_photo_edit_open.value &&
 		!photoStore.is_zoomed &&
 		photoStore.imageViewMode !== ImageViewMode.Pdf,

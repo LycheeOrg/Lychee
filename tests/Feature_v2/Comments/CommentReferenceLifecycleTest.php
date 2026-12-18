@@ -19,11 +19,13 @@
 namespace Tests\Feature_v2\Comments;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Events\PhotoSaved;
 use App\Models\Album;
 use App\Models\AlbumComment;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -81,6 +83,22 @@ class CommentReferenceLifecycleTest extends BaseApiWithDataTest
 		$this->assertCleared($in_sub);
 	}
 
+	/**
+	 * A photo deleted as a model (Ghostbuster, a live photo's video
+	 * partner) leaves every album: every reference goes.
+	 */
+	public function testPhotoModelDeleted(): void
+	{
+		$this->link($this->photo1, $this->subAlbum1);
+		$in_album1 = $this->commentAbout($this->album1, $this->photo1);
+		$in_sub = $this->commentAbout($this->subAlbum1, $this->photo1);
+
+		$this->photo1->delete();
+
+		$this->assertCleared($in_album1);
+		$this->assertCleared($in_sub);
+	}
+
 	public function testPhotoMovedOut(): void
 	{
 		$in_origin = $this->commentAbout($this->album1, $this->photo1);
@@ -116,6 +134,25 @@ class CommentReferenceLifecycleTest extends BaseApiWithDataTest
 		self::assertSame($target->id, $about_photo->fresh()->album_id);
 		self::assertSame($target->id, $plain->fresh()->album_id);
 		$this->assertReferences($about_photo, $this->photo1);
+	}
+
+	/**
+	 * D19: a comment written to a merged album while the merge finishes (its
+	 * listeners run before the albums are deleted) still reaches the target.
+	 */
+	public function testCommentWrittenDuringTheMergeFollows(): void
+	{
+		$target = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$late = null;
+		Event::listen(PhotoSaved::class, function () use (&$late): void {
+			$late ??= AlbumComment::factory()->in($this->album1)->by($this->userMayUpload2)->create();
+		});
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::merge', ['album_id' => $target->id, 'album_ids' => [$this->album1->id]]);
+		self::assertLessThan(300, $response->getStatusCode(), $response->getContent());
+
+		self::assertNotNull($late, 'the comment was written during the merge');
+		self::assertSame($target->id, $late->fresh()?->album_id);
 	}
 
 	/**

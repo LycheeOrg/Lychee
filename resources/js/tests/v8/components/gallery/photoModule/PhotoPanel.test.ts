@@ -373,3 +373,28 @@ describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
 		).toEqual([]);
 	});
 });
+
+describe("PhotoPanel dock (Feature 133)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+	});
+
+	it("shows the dock to a reader who may only read comments: it holds their comments button", () => {
+		setup({ canEdit: false });
+		useAlbumStore().modelAlbum!.rights.can_read_comments = true;
+
+		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(true);
+	});
+
+	it("has no dock for a viewer with nothing to do in it", () => {
+		setup({ canEdit: false });
+
+		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
+	});
+});

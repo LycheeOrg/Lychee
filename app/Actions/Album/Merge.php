@@ -85,6 +85,10 @@ readonly class Merge
 		AlbumListingCacheFlushRequested::dispatchIf($outcome->children->moved_descendants);
 		AlbumChildrenChanged::dispatchIf($outcome->children->target_gains_children, [$target_album->id]);
 
+		// Feature 133, D19: a comment written to an origin since the transaction
+		// (the listeners above take time) follows too, rather than being deleted.
+		$this->comment_references->moveAlbums($origin_ids, $target_album->id);
+
 		// Now we delete the source albums
 		// We must use the special `Delete` action in order to not break the
 		// tree.

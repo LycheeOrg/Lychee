@@ -8,6 +8,7 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 
 vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 vi.mock("@/services/settings-service", () => ({ default: { setConfigs: vi.fn(() => Promise.resolve()) } }));
@@ -20,8 +21,8 @@ const modal = { props: ["open"], template: '<div v-if="open"><slot name="body" /
 const table = { props: ["data"], template: '<ul><li v-for="row in data" :key="row.action">{{ row.action }}</li></ul>' };
 const empty = { template: "<span />" };
 
-function actions(): string[] {
-	const wrapper = mount(KeybindingsHelp, {
+function mountHelp() {
+	return mount(KeybindingsHelp, {
 		props: { open: true },
 		global: {
 			// Nuxt UI components resolve with and without their `U` prefix, so both names are stubbed.
@@ -29,7 +30,12 @@ function actions(): string[] {
 			mocks: { $t: (key: string) => key },
 		},
 	});
-	return wrapper.findAll("li").map((li) => li.text());
+}
+
+function actions(): string[] {
+	return mountHelp()
+		.findAll("li")
+		.map((li) => li.text());
 }
 
 beforeEach(() => {
@@ -94,5 +100,17 @@ describe("KeybindingsHelp comments row (Feature 133, D11)", () => {
 
 		store.is_comments_enabled = true;
 		expect(actions().filter((action) => action === "dialogs.keybindings.toggle_comments")).toHaveLength(2);
+	});
+
+	// The help can mount before the instance settings arrive.
+	it("adds the rows once the settings turn comments on", async () => {
+		const store = useLycheeStateStore();
+		store.is_comments_enabled = false;
+		const wrapper = mountHelp();
+
+		store.is_comments_enabled = true;
+		await nextTick();
+
+		expect(wrapper.findAll("li").filter((li) => li.text() === "dialogs.keybindings.toggle_comments")).toHaveLength(2);
 	});
 });

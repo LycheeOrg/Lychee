@@ -34,3 +34,11 @@ export function closeComments(column: LeftColumn): LeftColumn {
 export function openNav(_column: LeftColumn): LeftColumn {
 	return { isNavOpen: true, isCommentsOpen: false, navOpenBeforeComments: false };
 }
+
+/**
+ * The comments hold the column only where the reader may read them; in
+ * another album they stay open (D7) but hidden, and the tree's opener shows.
+ */
+export function areCommentsShown(isCommentsOpen: boolean, rights: { can_read_comments: boolean } | undefined): boolean {
+	return isCommentsOpen && rights?.can_read_comments === true;
+}

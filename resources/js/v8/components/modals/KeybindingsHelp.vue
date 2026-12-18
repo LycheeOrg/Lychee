@@ -122,7 +122,8 @@ function commentsRows(): { action: string; key: string }[] {
 	return LycheeState.is_comments_enabled ? [{ action: trans("dialogs.keybindings.toggle_comments"), key: "c" }] : [];
 }
 
-const shortcutsList = ref([
+// Computed: the help can mount before the instance settings (Pro, culling, comments, SE) arrive.
+const shortcutsList = computed(() => [
 	{
 		id: "site",
 		header: trans("dialogs.keybindings.side_wide"),

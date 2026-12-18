@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { closeComments, openComments, openNav, type LeftColumn } from "@/v8/utils/leftColumn";
+import { areCommentsShown, closeComments, openComments, openNav, type LeftColumn } from "@/v8/utils/leftColumn";
 
 /** Feature 133, D16: the left column shows the album tree or the comments, never both. */
 const closed: LeftColumn = { isNavOpen: false, isCommentsOpen: false, navOpenBeforeComments: false };
@@ -37,5 +37,15 @@ describe("left column", () => {
 	it("closing comments that are not open changes nothing", () => {
 		expect(closeComments(tree)).toEqual(tree);
 		expect(closeComments(closed)).toEqual(closed);
+	});
+});
+
+/** An album whose comments the reader may not read keeps the tree's opener, comments open or not. */
+describe("areCommentsShown", () => {
+	it("is true only with comments open in an album whose comments the reader may read", () => {
+		expect(areCommentsShown(true, { can_read_comments: true })).toBe(true);
+		expect(areCommentsShown(true, { can_read_comments: false })).toBe(false);
+		expect(areCommentsShown(true, undefined)).toBe(false);
+		expect(areCommentsShown(false, { can_read_comments: true })).toBe(false);
 	});
 });

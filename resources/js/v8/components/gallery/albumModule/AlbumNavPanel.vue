@@ -1,6 +1,6 @@
 <template>
 	<UButton
-		v-if="!isNavOpen && !isCommentsOpen"
+		v-if="!isNavOpen && !commentsShown"
 		icon="lucide:folder-tree"
 		color="neutral"
 		variant="soft"
@@ -47,12 +47,14 @@
 </template>
 
 <script setup lang="ts">
-import { watch, watchEffect } from "vue";
+import { computed, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import { breakpointsTailwind, useBreakpoints } from "@vueuse/core";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import AlbumNavTree from "@/v8/components/gallery/albumModule/AlbumNavTree.vue";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { useAlbumStore } from "@/stores/AlbumState";
+import { areCommentsShown } from "@/v8/utils/leftColumn";
 import { storeToRefs } from "pinia";
 
 const route = useRoute();
@@ -62,6 +64,9 @@ const togglablesStateStore = useTogglablesStateStore();
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const isDesktop = breakpoints.greaterOrEqual("lg");
 const { isNavOpen, isCommentsOpen } = storeToRefs(togglablesStateStore);
+const albumStore = useAlbumStore();
+// Feature 133, D16: the opener steps aside only for comments that show.
+const commentsShown = computed(() => areCommentsShown(isCommentsOpen.value, albumStore.rights));
 
 // Matches `UDashboardSidebar`'s own default `autoClose` behavior it replaces: close the mobile
 // off-canvas drawer on any navigation, not just an album change.

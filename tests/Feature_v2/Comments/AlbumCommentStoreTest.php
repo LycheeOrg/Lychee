@@ -18,9 +18,12 @@
 
 namespace Tests\Feature_v2\Comments;
 
+use App\Constants\PhotoAlbum as PA;
+use App\Http\Requests\Comment\StoreCommentRequest;
 use App\Models\Album;
 use App\Models\AlbumComment;
 use App\Models\Configs;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
@@ -199,6 +202,56 @@ class AlbumCommentStoreTest extends BaseApiWithDataTest
 			$response = $this->actingAs($this->admin)->postJson('Comment', ['album_id' => $album_id, 'content' => 'x']);
 			$this->assertUnprocessable($response);
 			$response->assertJsonValidationErrors(['album_id']);
+		}
+	}
+
+	/**
+	 * An id that is not a string is a validation error, not a crash.
+	 */
+	public function testIdsThatAreNotStringsAreRefused(): void
+	{
+		foreach (['album_id', 'photo_id'] as $key) {
+			$values = ['album_id' => $this->album1->id, 'content' => 'x', $key => [$this->photo1->id]];
+			$response = $this->actingAs($this->userMayUpload2)->postJson('Comment', $values);
+			$this->assertUnprocessable($response);
+			$response->assertJsonValidationErrors([$key]);
+		}
+	}
+
+	/**
+	 * FR-133-06: a photo that leaves the album between the checks and the
+	 * write takes no comment along: nothing is stored.
+	 */
+	public function testPhotoLeavingBeforeTheWriteIsRefused(): void
+	{
+		$this->app->afterResolving(StoreCommentRequest::class, function (): void {
+			DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $this->album1->id)->where(PA::PHOTO_ID, '=', $this->photo1->id)->delete();
+		});
+
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Comment', ['album_id' => $this->album1->id, 'photo_id' => $this->photo1->id, 'content' => 'Blurry']);
+		$this->assertUnprocessable($response);
+		$response->assertJsonValidationErrors(['photo_id']);
+		self::assertSame(0, AlbumComment::query()->count());
+	}
+
+	/**
+	 * Times are stored in UTC, whatever the server's zone, as for photos.
+	 */
+	public function testTimesAreStoredInUtc(): void
+	{
+		$zone = date_default_timezone_get();
+		try {
+			date_default_timezone_set('Europe/Berlin');
+			Carbon::setTestNow(Carbon::parse('2026-01-15 13:00:00', 'Europe/Berlin'));
+
+			$response = $this->actingAs($this->userMayUpload2)->postJson('Comment', ['album_id' => $this->album1->id, 'content' => 'x']);
+			$this->assertCreated($response);
+
+			$stored = DB::table('album_comments')->where('id', '=', $response->json('id'))->value('created_at');
+			self::assertStringStartsWith('2026-01-15 12:00:00', (string) $stored);
+		} finally {
+			Carbon::setTestNow();
+			date_default_timezone_set($zone);
 		}
 	}
 

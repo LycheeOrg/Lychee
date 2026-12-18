@@ -47,38 +47,44 @@
 		<div v-if="!isPhotoView" class="shrink-0 border-b border-default px-3 py-2" data-part="without-photo">
 			<USwitch v-model="withoutPhoto" size="sm" :label="$t('comments.only_without_photo')" />
 		</div>
-		<div class="min-h-0 flex-1 overflow-y-auto px-3 py-2" data-part="comment-list">
-			<div v-if="nextCursor !== null" class="pb-2 text-center">
-				<UButton size="xs" variant="ghost" color="neutral" data-part="show-older" @click="loadOlder">{{ $t("comments.show_older") }}</UButton>
+		<!-- Positioned but not scrolling: the "scroll to the newest" button stays at the bottom of the visible list. -->
+		<div class="relative flex min-h-0 flex-1 flex-col">
+			<div class="min-h-0 flex-1 overflow-y-auto px-3 py-2" data-part="comment-list">
+				<div v-if="nextCursor !== null" class="pb-2 text-center">
+					<UButton size="xs" variant="ghost" color="neutral" :loading="loadingOlder" data-part="show-older" @click="loadOlder">{{
+						$t("comments.show_older")
+					}}</UButton>
+				</div>
+				<div v-if="loading" class="flex items-center gap-2 text-sm text-muted">
+					<LycheeLoadingIcon fast class="inline-block" />
+					{{ $t("comments.loading") }}
+				</div>
+				<p v-else-if="failed" class="text-sm text-warning-600">⚠ {{ $t("comments.load_failed") }}</p>
+				<p v-else-if="comments.length === 0" class="text-sm text-muted" data-part="empty">
+					{{ canComment ? $t("comments.empty_write") : $t("comments.empty") }}
+				</p>
+				<!-- Nuxt UI's chat list: it opens on the newest comment and offers a button back to it. -->
+				<UChatMessages v-else ref="list" :ui="{ root: 'px-0' }" data-part="comments">
+					<CommentItem
+						v-for="comment in comments"
+						:key="comment.id"
+						:comment="comment"
+						:album-id="albumId"
+						:show-photo="!isPhotoView"
+						:can-reply="canComment && !isPhotoView"
+						:editing="editingId === comment.id"
+						:selectable="selecting"
+						:selected="selection.selected.includes(comment.id)"
+						@select="(shift: boolean) => select(comment.id, shift)"
+						@reply="reply"
+						@open-photo="(photoId) => emits('openPhoto', photoId)"
+						@start-edit="editingId = comment.id"
+						@cancel-edit="editingId = null"
+						@save="(content) => save(comment.id, content)"
+						@delete="removeOne(comment.id)"
+					/>
+				</UChatMessages>
 			</div>
-			<div v-if="loading" class="flex items-center gap-2 text-sm text-muted">
-				<LycheeLoadingIcon fast class="inline-block" />
-				{{ $t("comments.loading") }}
-			</div>
-			<p v-else-if="failed" class="text-sm text-warning-600">⚠ {{ $t("comments.load_failed") }}</p>
-			<p v-else-if="comments.length === 0" class="text-sm text-muted" data-part="empty">
-				{{ canComment ? $t("comments.empty_write") : $t("comments.empty") }}
-			</p>
-			<ul v-else class="flex flex-col gap-3">
-				<CommentItem
-					v-for="comment in comments"
-					:key="comment.id"
-					:comment="comment"
-					:album-id="albumId"
-					:show-photo="!isPhotoView"
-					:can-reply="canComment && !isPhotoView"
-					:editing="editingId === comment.id"
-					:selectable="selecting"
-					:selected="selection.selected.includes(comment.id)"
-					@select="(shift: boolean) => select(comment.id, shift)"
-					@reply="reply"
-					@open-photo="(photoId) => emits('openPhoto', photoId)"
-					@start-edit="editingId = comment.id"
-					@cancel-edit="editingId = null"
-					@save="(content) => save(comment.id, content)"
-					@delete="removeOne(comment.id)"
-				/>
-			</ul>
 		</div>
 		<CommentComposer
 			v-if="canComment"
@@ -104,7 +110,7 @@
  * about the photo of a comment (FR-133-14); the photo view writes about its
  * photo (D6).
  */
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { trans } from "laravel-vue-i18n";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import CommentItem from "@/v8/components/comments/CommentItem.vue";
@@ -114,7 +120,7 @@ import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
 import { useUserStore } from "@/stores/UserState";
 import { canSend } from "@/v8/utils/comments";
-import { clickSelect, EMPTY_SELECTION, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
+import { clickSelect, EMPTY_SELECTION, keepListed, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
 
 const props = defineProps<{
 	albumId: string;
@@ -136,7 +142,7 @@ const isGuest = computed(() => !userStore.isLoggedIn);
 const title = computed(() => (isPhotoView.value ? trans("comments.title_photo") : trans("comments.title")));
 
 const withoutPhoto = ref(false);
-const { comments, nextCursor, loading, failed, loadOlder, send, edit, remove } = useComments(() => ({
+const { comments, nextCursor, loading, loadingOlder, failed, loadOlder, send, edit, remove } = useComments(() => ({
 	albumId: props.albumId,
 	photoId: props.photoId ?? undefined,
 	withoutPhoto: withoutPhoto.value,
@@ -163,11 +169,18 @@ watch(
 	},
 );
 
+// A comment deleted here or in another panel (D21) leaves the selection.
+watch(comments, (list) => {
+	const listed = list.map((c) => c.id);
+	selection.value = keepListed(selection.value, listed);
+});
+
 function failure(detail: string): void {
 	toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans(detail), life: 3000 });
 }
 
 const composer = useTemplateRef<InstanceType<typeof CommentComposer>>("composer");
+const list = useTemplateRef<{ scrollToBottom: (smooth?: boolean) => void }>("list");
 
 // A reply is written at once: the focus goes to the writing box.
 function reply(photoId: string): void {
@@ -175,28 +188,41 @@ function reply(photoId: string): void {
 	composer.value?.focus();
 }
 
+// What is typed or picked while the comment is on its way stays for the next one.
 async function sendDraft(): Promise<void> {
 	const name = isGuest.value ? guestName.value.trim() : null;
 	if (!canSend(draft.value, name)) {
 		return;
 	}
+	const submitted = draft.value;
+	const replyTo = replyPhotoId.value;
 	sending.value = true;
-	const sent = await send(draft.value.trim(), name, props.photoId ?? replyPhotoId.value);
+	const sent = await send(submitted.trim(), name, props.photoId ?? replyTo);
 	sending.value = false;
 	if (!sent) {
 		failure("comments.send_failed");
 		return;
 	}
-	draft.value = "";
-	replyPhotoId.value = null;
+	if (draft.value === submitted) {
+		draft.value = "";
+	}
+	if (replyPhotoId.value === replyTo) {
+		replyPhotoId.value = null;
+	}
+	// The comment just sent is the newest: the list shows it.
+	await nextTick();
+	list.value?.scrollToBottom();
 }
 
+// The save closes its own editor only: another one may have opened meanwhile.
 async function save(id: number, content: string): Promise<void> {
 	if (!canSend(content, null)) {
 		return;
 	}
 	if (await edit(id, content.trim())) {
-		editingId.value = null;
+		if (editingId.value === id) {
+			editingId.value = null;
+		}
 		return;
 	}
 	failure("comments.save_failed");

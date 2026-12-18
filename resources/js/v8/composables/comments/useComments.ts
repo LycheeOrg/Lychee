@@ -7,7 +7,7 @@
 import { ref, watch } from "vue";
 import { tryOnScopeDispose } from "@vueuse/core";
 import CommentService, { type NewComment } from "@/services/comment-service";
-import { appendComment, applyChange, type CommentChange, type CommentScope, prependOlder, removeComments, replaceComment } from "@/v8/utils/comments";
+import { applyChange, type CommentChange, type CommentScope, prependOlder } from "@/v8/utils/comments";
 
 type Comment = App.Http.Resources.Comment.CommentResource;
 
@@ -21,17 +21,27 @@ const panels = new Set<(change: CommentChange) => void>();
  * Feature 133: the comments of an album or photo, reloaded whenever the scope
  * changes. A reply for a scope the user has left is ignored. Writes return
  * whether they succeeded; the caller tells the user. A successful write is
- * also applied to the other panels of the album (D21).
+ * also applied to the other panels of the album (D21), each keeping what its
+ * scope lists. A page that arrives after a write gets the write applied again:
+ * it may have been read before it.
  */
 export function useComments(scope: () => CommentScopeState) {
 	const comments = ref<Comment[]>([]);
 	const nextCursor = ref<number | null>(null);
 	const loading = ref(false);
+	const loadingOlder = ref(false);
 	const failed = ref(false);
 	let generation = 0;
+	/** The writes since the list was loaded, this panel's and the shared ones. */
+	let changes: CommentChange[] = [];
 
 	function receive(change: CommentChange): void {
+		changes.push(change);
 		comments.value = applyChange(comments.value, change, scope());
+	}
+
+	function withChanges(list: Comment[]): Comment[] {
+		return changes.reduce((current, change) => applyChange(current, change, scope()), list);
 	}
 
 	function share(change: CommentChange): void {
@@ -54,9 +64,11 @@ export function useComments(scope: () => CommentScopeState) {
 		const current = ++generation;
 		const s = scope();
 		comments.value = [];
+		changes = [];
 		nextCursor.value = null;
 		failed.value = false;
 		loading.value = false;
+		loadingOlder.value = false;
 		if (!s.active || s.albumId === undefined) {
 			return;
 		}
@@ -67,7 +79,7 @@ export function useComments(scope: () => CommentScopeState) {
 			if (current !== generation) {
 				return;
 			}
-			comments.value = response.data.comments;
+			comments.value = withChanges(response.data.comments);
 			nextCursor.value = response.data.next_cursor;
 		} catch {
 			if (current === generation) {
@@ -80,20 +92,34 @@ export function useComments(scope: () => CommentScopeState) {
 		}
 	}
 
+	/** One older page at a time: two requests for one cursor would list its comments twice. */
 	async function loadOlder(): Promise<void> {
 		const albumId = scope().albumId;
 		const cursor = nextCursor.value;
-		if (albumId === undefined || cursor === null) {
+		if (albumId === undefined || cursor === null || loadingOlder.value) {
 			return;
 		}
 
 		const current = generation;
-		const response = await CommentService.list(albumId, { ...listScope(), cursor });
-		if (current !== generation) {
-			return;
+		loadingOlder.value = true;
+		try {
+			const response = await CommentService.list(albumId, { ...listScope(), cursor });
+			if (current !== generation) {
+				return;
+			}
+			comments.value = withChanges(prependOlder(comments.value, response.data.comments));
+			nextCursor.value = response.data.next_cursor;
+		} finally {
+			if (current === generation) {
+				loadingOlder.value = false;
+			}
 		}
-		comments.value = prependOlder(comments.value, response.data.comments);
-		nextCursor.value = response.data.next_cursor;
+	}
+
+	/** This panel's write: applied as a shared one would be, then shared. */
+	function write(change: CommentChange): void {
+		receive(change);
+		share(change);
 	}
 
 	/** `guestName` is `null` for a logged-in writer; `photoId` is the view's photo or the reply's. */
@@ -109,8 +135,7 @@ export function useComments(scope: () => CommentScopeState) {
 		}
 		try {
 			const response = await CommentService.store(comment);
-			comments.value = appendComment(comments.value, response.data);
-			share({ kind: "added", comment: response.data });
+			write({ kind: "added", comment: response.data });
 			return true;
 		} catch {
 			return false;
@@ -120,8 +145,7 @@ export function useComments(scope: () => CommentScopeState) {
 	async function edit(id: number, content: string): Promise<boolean> {
 		try {
 			const response = await CommentService.update(id, content);
-			comments.value = replaceComment(comments.value, response.data);
-			share({ kind: "edited", comment: response.data });
+			write({ kind: "edited", comment: response.data });
 			return true;
 		} catch {
 			return false;
@@ -131,8 +155,7 @@ export function useComments(scope: () => CommentScopeState) {
 	async function remove(ids: number[]): Promise<boolean> {
 		try {
 			await CommentService.delete(ids);
-			comments.value = removeComments(comments.value, ids);
-			share({ kind: "removed", ids });
+			write({ kind: "removed", ids });
 			return true;
 		} catch {
 			return false;
@@ -148,5 +171,5 @@ export function useComments(scope: () => CommentScopeState) {
 		{ immediate: true },
 	);
 
-	return { comments, nextCursor, loading, failed, load, loadOlder, send, edit, remove };
+	return { comments, nextCursor, loading, loadingOlder, failed, load, loadOlder, send, edit, remove };
 }
