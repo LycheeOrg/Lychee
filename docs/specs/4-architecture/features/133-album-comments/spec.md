@@ -214,18 +214,17 @@ Clarifications Q-133-01 … 12 are resolved (owner 2026-12-15 and 2026-12-17); t
 ### UI-133-06 – Album edit drawer
 
 ```
-| Comments                                       |
-| [ Default            ▾ ]                       |
+| Comments (?)             Guest comments (?)    |
+| [ Default       ▾ ]      [ Default       ▾ ]   |
 |   ┌──────────┐                                 |
 |   │ Default  │  follows `comments_default`     |
 |   │ Enabled  │  On                             |
 |   │ Disabled │  Off                            |
 |   └──────────┘                                 |
-| Guest comments                                 |
-| [ Default            ▾ ]                       |
-|   Default follows `comments_guest_default`     |
+  (?) = the help, in a tooltip on hover or keyboard focus.
   Regular albums only, on Pro with comments enabled for the instance (Q-133-12 B).
-  Guest comments: only while guest comments are on for the instance (Q-133-13 A).
+  Guest comments: beside Comments, only while guest comments are on for the
+  instance (Q-133-13 A); its Default follows `comments_guest_default`.
   Same control as the date scrubber's.
 ```
 

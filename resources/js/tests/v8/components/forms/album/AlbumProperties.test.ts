@@ -208,6 +208,22 @@ describe("v8 AlbumProperties", () => {
 		expect(calls[calls.length - 1][0]).toMatchObject({ is_guest_comments_enabled: sent });
 	});
 
+	it("puts the comment and guest choices on one row, each help behind a question mark (UI-133-06)", async () => {
+		useLycheeStateStore().is_comments_enabled = true;
+		useLycheeStateStore().is_guest_comments_enabled = true;
+		const wrapper = mountWithAlbum(false);
+		await flushPromises();
+
+		const comments = wrapper.find('[data-part="comments-field"]');
+		const guests = wrapper.find('[data-part="guest-comments-field"]');
+		expect(comments.element.parentElement?.getAttribute("data-part")).toBe("comments-row");
+		expect(guests.element.parentElement?.getAttribute("data-part")).toBe("comments-row");
+		expect(comments.attributes("hint")).toBe("gallery.album.properties.comments_help");
+		expect(guests.attributes("hint")).toBe("gallery.album.properties.guest_comments_help");
+		expect(comments.attributes("description")).toBeUndefined();
+		expect(guests.attributes("description")).toBeUndefined();
+	});
+
 	it("leaves guest comments as they are while the guest choice is hidden", async () => {
 		useLycheeStateStore().is_comments_enabled = true;
 		const wrapper = mountWithAlbum(false);

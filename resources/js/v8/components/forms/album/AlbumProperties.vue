@@ -182,28 +182,35 @@
 					<template #item-label="{ item }">{{ $t(item.label) }}</template>
 				</USelectMenu>
 			</UFormField>
-			<!-- Feature 133, FR-133-03 (UI-133-06, Q-133-12 B): regular albums, on Pro with comments on for the instance. -->
-			<UFormField
-				v-if="is_model_album && is_comments_enabled"
-				:label="$t('gallery.album.properties.comments')"
-				:description="$t('gallery.album.properties.comments_help')"
-			>
-				<USelectMenu v-model="comments" :items="commentsOptions" label-key="label" class="w-72" data-part="comments-select">
-					<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
-					<template #item-label="{ item }">{{ $t(item.label) }}</template>
-				</USelectMenu>
-			</UFormField>
-			<!-- Feature 133, FR-133-03 (UI-133-06, Q-133-13 A): the same, for guests, while guest comments are on for the instance. -->
-			<UFormField
-				v-if="is_model_album && is_comments_enabled && is_guest_comments_enabled"
-				:label="$t('gallery.album.properties.guest_comments')"
-				:description="$t('gallery.album.properties.guest_comments_help')"
-			>
-				<USelectMenu v-model="guestComments" :items="commentsOptions" label-key="label" class="w-72" data-part="guest-comments-select">
-					<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
-					<template #item-label="{ item }">{{ $t(item.label) }}</template>
-				</USelectMenu>
-			</UFormField>
+			<!-- Feature 133, FR-133-03 (UI-133-06): regular albums, on Pro with comments on for the instance (Q-133-12 B);
+			     the guest choice beside it while guest comments are on for the instance (Q-133-13 A). Each help sits behind a question mark. -->
+			<div v-if="is_model_album && is_comments_enabled" class="flex flex-wrap gap-4" data-part="comments-row">
+				<UFormField
+					:label="$t('gallery.album.properties.comments')"
+					:hint="$t('gallery.album.properties.comments_help')"
+					:ui="{ labelWrapper: 'justify-start' }"
+					data-part="comments-field"
+				>
+					<template #hint><FieldHelp :text="$t('gallery.album.properties.comments_help')" /></template>
+					<USelectMenu v-model="comments" :items="commentsOptions" label-key="label" class="w-72" data-part="comments-select">
+						<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+						<template #item-label="{ item }">{{ $t(item.label) }}</template>
+					</USelectMenu>
+				</UFormField>
+				<UFormField
+					v-if="is_guest_comments_enabled"
+					:label="$t('gallery.album.properties.guest_comments')"
+					:hint="$t('gallery.album.properties.guest_comments_help')"
+					:ui="{ labelWrapper: 'justify-start' }"
+					data-part="guest-comments-field"
+				>
+					<template #hint><FieldHelp :text="$t('gallery.album.properties.guest_comments_help')" /></template>
+					<USelectMenu v-model="guestComments" :items="commentsOptions" label-key="label" class="w-72" data-part="guest-comments-select">
+						<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+						<template #item-label="{ item }">{{ $t(item.label) }}</template>
+					</USelectMenu>
+				</UFormField>
+			</div>
 
 			<div v-if="!is_person_album && (!is_model_album || is_expert_mode)" class="flex flex-col gap-2">
 				<UFormField :label="$t(is_model_album ? 'gallery.album.properties.tags' : 'gallery.album.properties.show_tags')">
@@ -234,6 +241,7 @@
 <script setup lang="ts">
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
+import FieldHelp from "@/v8/components/forms/basic/FieldHelp.vue";
 import Constants from "@/services/constants";
 import { computed, onMounted, ref, watch, nextTick } from "vue";
 import { useDebounceFn } from "@vueuse/core";
