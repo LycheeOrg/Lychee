@@ -124,8 +124,9 @@ class Ghostbuster extends Command
 				$photos = Photo::query()
 					->where('live_photo_short_path', '=', $filename)
 					->get();
+				// Every version: files of older versions are not orphans (Feature 134, FR-134-06).
 				/** @var Collection<int,SizeVariant> $size_variants */
-				$size_variants = SizeVariant::query()
+				$size_variants = SizeVariant::allVersions()
 					->with('photo')
 					->where('short_path', '=', $filename)
 					->get();
@@ -141,7 +142,7 @@ class Ghostbuster extends Command
 						$total_db_entries += $size_variants->count() + $photos->count();
 						/** @var SizeVariant $size_variant */
 						foreach ($size_variants as $size_variant) {
-							$size_variant->photo->delete();
+							$this->removeOwnerOf($size_variant);
 						}
 						/** @var Photo $photo */
 						foreach ($photos as $photo) {
@@ -163,8 +164,10 @@ class Ghostbuster extends Command
 			$this->line('');
 
 			if ($remove_zombie_photos) {
-				$size_variants = SizeVariant::query()
+				// Older versions too; pending sets belong to a running upload (Feature 134).
+				$size_variants = SizeVariant::allVersions()
 					->with('photo')
+					->where('version', '>=', SizeVariant::CURRENT_VERSION)
 					->get();
 				/** @var SizeVariant $size_variant */
 				foreach ($size_variants as $size_variant) {
@@ -176,7 +179,7 @@ class Ghostbuster extends Command
 						$this->line(str_pad($size_variant->short_path, 50) . $this->col->red(' does not exist and photo would be removed') . '.');
 					} else {
 						if ($size_variant->type === SizeVariantType::ORIGINAL) {
-							$size_variant->photo->delete();
+							$this->removeOwnerOf($size_variant);
 						} else {
 							$size_variant->delete();
 						}
@@ -206,5 +209,20 @@ class Ghostbuster extends Command
 		} catch (SymfonyConsoleException|\LogicException $e) {
 			throw new UnexpectedException($e);
 		}
+	}
+
+	/**
+	 * A broken file of the current version removes its photo, as before;
+	 * one of an older version removes that variant only (Feature 134).
+	 */
+	private function removeOwnerOf(SizeVariant $size_variant): void
+	{
+		if ($size_variant->version === SizeVariant::CURRENT_VERSION) {
+			$size_variant->photo->delete();
+
+			return;
+		}
+
+		$size_variant->delete();
 	}
 }

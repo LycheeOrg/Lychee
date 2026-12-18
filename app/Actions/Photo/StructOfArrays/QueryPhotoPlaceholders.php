@@ -13,6 +13,7 @@ use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SizeVariantType;
 use App\Http\Resources\V3\PhotoPlaceholderResource;
 use App\Image\PlaceholderEncoder;
+use App\Models\Scopes\CurrentVersionScope;
 use App\Models\User;
 use Illuminate\Database\Query\JoinClause;
 
@@ -55,6 +56,7 @@ class QueryPhotoPlaceholders
 			$join->on('sv_placeholder.photo_id', '=', 'photos.id')
 				->where('sv_placeholder.type', '=', SizeVariantType::PLACEHOLDER->value)
 				->where('sv_placeholder.short_path', 'NOT LIKE', PlaceholderEncoder::UNENCODED_PATH_PATTERN);
+			CurrentVersionScope::only($join, 'sv_placeholder.version');
 		});
 		$this->orderByBucket($query, $album, $scheme, $sorting);
 

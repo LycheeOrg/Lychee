@@ -16,6 +16,7 @@ use App\Enum\SizeVariantType;
 use App\Exceptions\Internal\FrameworkException;
 use App\Models\Extensions\UTCBasedTimes;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
@@ -28,6 +29,7 @@ use Carbon\Exceptions\UnitException;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Query\Builder as BaseBuilder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -147,7 +149,11 @@ class Generate
 				unlocked_album_ids: $unlocked_album_ids,
 				include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_rss')
 			)
-			->join('size_variants', 'size_variants.photo_id', '=', 'photos.id')
+			// Feature 134 (FR-134-06): the current original only.
+			->join('size_variants', fn (JoinClause $join): JoinClause => CurrentVersionScope::only(
+				$join->on('size_variants.photo_id', '=', 'photos.id'),
+				'size_variants.version',
+			))
 			->join('users', 'users.id', '=', 'photos.owner_id')
 			->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)
 			// Require at least one album (needed for the item's link) without
@@ -242,7 +248,7 @@ class Generate
 		$downgraded_ids = array_keys(array_filter($downgrade_map));
 
 		/** @var Collection<string,Collection<int,TVariantRow>> $mediums_by_photo */
-		$mediums_by_photo = count($downgraded_ids) === 0 ? collect() : DB::table('size_variants')
+		$mediums_by_photo = count($downgraded_ids) === 0 ? collect() : CurrentVersionScope::only(DB::table('size_variants'), 'size_variants.version')
 			->whereIn('photo_id', $downgraded_ids)
 			->whereIn('type', [SizeVariantType::MEDIUM2X->value, SizeVariantType::MEDIUM->value])
 			// MEDIUM2X < MEDIUM, so the first variant per photo is the largest.

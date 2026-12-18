@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented |
+| Status | Implemented (#5132; ADR-133-01) |
 | Last updated | 2026-12-18 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |

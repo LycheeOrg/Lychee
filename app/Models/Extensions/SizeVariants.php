@@ -44,11 +44,13 @@ class SizeVariants
 	/**
 	 * @param Photo                                            $photo         the parent object this object is tied to
 	 * @param Collection<array-key,covariant SizeVariant>|null $size_variants a collection of size variants
+	 * @param int                                              $version       version the variants created by {@see self::create()} get:
+	 *                                                                        the current one, or the pending set of a new version (Feature 134, ADR-134-01)
 	 *
 	 * @throws LycheeInvalidArgumentException thrown if the photo and the collection of size variants don't
 	 *                                        belong together
 	 */
-	public function __construct(Photo $photo, ?Collection $size_variants = null)
+	public function __construct(Photo $photo, ?Collection $size_variants = null, private readonly int $version = SizeVariant::CURRENT_VERSION)
 	{
 		$this->photo = $photo;
 		if ($size_variants !== null) {
@@ -219,6 +221,7 @@ class SizeVariants
 				'photo_id' => $this->photo->id,
 				'storage_disk' => StorageDiskType::LOCAL,
 				'type' => $size_variant_type,
+				'version' => $this->version,
 				'short_path' => $short_path,
 				'width' => $dim->width,
 				'height' => $dim->height,
@@ -244,6 +247,14 @@ class SizeVariants
 	 * @throws ModelDBException
 	 * @throws MediaFileOperationException
 	 */
+	/**
+	 * The version the variants of this set belong to (Feature 134).
+	 */
+	public function getVersion(): int
+	{
+		return $this->version;
+	}
+
 	public function deleteAll(): void
 	{
 		$ids = [

@@ -106,6 +106,16 @@ class SizeVariantFactory extends Factory
 	}
 
 	/**
+	 * Set the version (Feature 134): 0 current, n ≥ 1 older, -1 pending.
+	 */
+	public function version(int $version): self
+	{
+		return $this->state([
+			'version' => $version,
+		]);
+	}
+
+	/**
 	 * Set the filesize.
 	 */
 	public function with_size(int $size): self

@@ -1,5 +1,6 @@
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotoStore, type ZoomControls } from "@/stores/PhotoState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import { defineShortcuts, type ShortcutsConfig, type ShortcutsOptions } from "@nuxt/ui/composables/defineShortcuts";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
@@ -45,9 +46,19 @@ function withSphereShortcut(shortcuts: ShortcutsConfig, isSphereCapable: boolean
 	return { ...shortcuts, v: toggle };
 }
 
+/**
+ * Feature 134 (FR-134-19): while two versions are compared, the view's keys
+ * pause; Escape ends the comparison, from its slider too, unless one of its
+ * version menus is open (Escape closes that menu first).
+ */
+function comparingShortcuts(isMenuOpen: boolean, close: () => void): ShortcutsConfig {
+	return isMenuOpen ? {} : { escape: { usingInput: true, handler: close } };
+}
+
 export function definePanelShortcuts(config: MaybeRefOrGetter<ShortcutsConfig>, options?: PanelShortcutsOptions) {
 	const togglableStore = useTogglablesStateStore();
 	const photoStore = usePhotoStore();
+	const versionsStore = usePhotoVersionsStore();
 
 	const { localSelection, extraModalOpen, ...shortcutsOptions } = options ?? {};
 
@@ -67,6 +78,9 @@ export function definePanelShortcuts(config: MaybeRefOrGetter<ShortcutsConfig>, 
 	const panelConfig = computed<ShortcutsConfig>(() => {
 		if (togglableStore.is_modal_open || toValue(extraModalOpen)) {
 			return {};
+		}
+		if (versionsStore.isComparing(photoStore.photo?.id)) {
+			return comparingShortcuts(versionsStore.is_menu_open, versionsStore.closeCompare);
 		}
 
 		const shortcuts = photoStore.isLoaded

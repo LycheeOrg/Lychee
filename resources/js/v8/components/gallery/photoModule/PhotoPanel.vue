@@ -30,57 +30,61 @@
 					<!-- Feature 133, D8: comments on the start side. -->
 					<PhotoCommentDrawer v-if="isLeftToRight" />
 					<div class="w-0 flex-auto relative">
-						<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
-						     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
-						     (merged after it) turns it back on, touch keeps the browser's menu. -->
-						<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
-							<div
-								class="animate-zoomIn w-full h-full"
-								:style="{ WebkitTouchCallout: 'default' }"
-								@pointerdown.capture="onPhotoPointerDown"
-								@contextmenu="onPhotoContextMenu"
-							>
-								<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
-									<PhotoBox
-										:key="photoStore.photo.id"
-										:is-zoom-enabled="true"
-										@go-back="emits('goBack')"
-										@next="emits('next')"
-										@previous="emits('previous')"
-										@rotate-overlay="emits('rotateOverlay')"
-									/>
-								</Transition>
-							</div>
-						</UContextMenu>
-						<NextPrevious
-							v-if="photoStore.photo.previous_photo_id !== null && !is_slideshow_active"
-							:photo-id="photoStore.photo.previous_photo_id"
-							:is_next="false"
-							:style="photoStore.previousStyle"
-						/>
-						<NextPrevious
-							v-if="photoStore.photo.next_photo_id !== null && !is_slideshow_active"
-							:photo-id="photoStore.photo.next_photo_id"
-							:is_next="true"
-							:style="photoStore.nextStyle"
-						/>
-						<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
-						<PhotoCullBadge />
-						<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
-						<Dock
-							v-if="isDockShown"
-							:can-edit="canEditCurrentPhoto"
-							:can-delete="props.canDelete !== false"
-							:can-highlight="canHighlightCurrentPhoto"
-							:can-cull="canCull"
-							@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
-							@toggle-highlight="emits('toggleHighlight')"
-							@set-album-header="emits('setAlbumHeader')"
-							@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
-							@rotate-photo-c-w="emits('rotatePhotoCW')"
-							@toggle-move="emits('toggleMove')"
-							@toggle-delete="emits('toggleDelete')"
-						/>
+						<!-- Feature 134 (FR-134-19): two versions compared in place of the photo, without what acts on it. -->
+						<PhotoVersionCompare v-if="isComparingVersions" />
+						<template v-else>
+							<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
+							     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
+							     (merged after it) turns it back on, touch keeps the browser's menu. -->
+							<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
+								<div
+									class="animate-zoomIn w-full h-full"
+									:style="{ WebkitTouchCallout: 'default' }"
+									@pointerdown.capture="onPhotoPointerDown"
+									@contextmenu="onPhotoContextMenu"
+								>
+									<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
+										<PhotoBox
+											:key="photoStore.photo.id"
+											:is-zoom-enabled="true"
+											@go-back="emits('goBack')"
+											@next="emits('next')"
+											@previous="emits('previous')"
+											@rotate-overlay="emits('rotateOverlay')"
+										/>
+									</Transition>
+								</div>
+							</UContextMenu>
+							<NextPrevious
+								v-if="photoStore.photo.previous_photo_id !== null && !is_slideshow_active"
+								:photo-id="photoStore.photo.previous_photo_id"
+								:is_next="false"
+								:style="photoStore.previousStyle"
+							/>
+							<NextPrevious
+								v-if="photoStore.photo.next_photo_id !== null && !is_slideshow_active"
+								:photo-id="photoStore.photo.next_photo_id"
+								:is_next="true"
+								:style="photoStore.nextStyle"
+							/>
+							<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
+							<PhotoCullBadge />
+							<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
+							<Dock
+								v-if="isDockShown"
+								:can-edit="canEditCurrentPhoto"
+								:can-delete="props.canDelete !== false"
+								:can-highlight="canHighlightCurrentPhoto"
+								:can-cull="canCull"
+								@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
+								@toggle-highlight="emits('toggleHighlight')"
+								@set-album-header="emits('setAlbumHeader')"
+								@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
+								@rotate-photo-c-w="emits('rotatePhotoCW')"
+								@toggle-move="emits('toggleMove')"
+								@toggle-delete="emits('toggleDelete')"
+							/>
+						</template>
 					</div>
 					<PhotoDetails v-if="!is_exif_disabled && isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<LightroomEditDrawer v-if="isLeftToRight" />
@@ -95,7 +99,7 @@ import { COLOUR_LABEL_FRAME, useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import NextPrevious from "./NextPrevious.vue";
 import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
@@ -110,6 +114,8 @@ import { shouldIgnoreKeystroke } from "@/utils/keybindings-utils";
 import { onUnmounted } from "vue";
 import { useDebounceFn } from "@vueuse/core";
 import PhotoBox from "./PhotoBox.vue";
+import PhotoVersionCompare from "./PhotoVersionCompare.vue";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";
@@ -124,7 +130,15 @@ const togglableStore = useTogglablesStateStore();
 const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const userStore = useUserStore();
+const versionsStore = usePhotoVersionsStore();
 const { isLTR } = useLtRorRtL();
+
+/** Feature 134 (FR-134-19): two versions of this photo are compared; another photo or closing the view ends it. */
+const isComparingVersions = computed(() => versionsStore.isComparing(photoStore.photo?.id));
+watch(
+	() => photoStore.photo?.id,
+	() => versionsStore.closeCompare(),
+);
 
 const { is_exif_disabled, is_scroll_to_navigate_photos_enabled, disable_swipe_effect } = storeToRefs(lycheeStore);
 const { is_photo_edit_open, is_slideshow_active, is_full_screen, is_download_photo_visible, is_photo_context_menu_open } =
@@ -226,7 +240,8 @@ function scrollTo(event: WheelEvent) {
 		return;
 	}
 
-	if (is_photo_edit_open.value || is_photo_context_menu_open.value) {
+	// Feature 134 (FR-134-19): the wheel never changes photo while two versions are compared.
+	if (is_photo_edit_open.value || is_photo_context_menu_open.value || isComparingVersions.value) {
 		// We do nothing! Otherwise we are switching photos without noticing.
 		// especially with trackpads.
 		return;
@@ -262,6 +277,7 @@ onMounted(() => {
 onUnmounted(() => {
 	window.removeEventListener("wheel", debouncedScrollTo);
 	is_photo_context_menu_open.value = false;
+	versionsStore.closeCompare();
 });
 
 // ---- Right-click menu ----

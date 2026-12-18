@@ -12,6 +12,7 @@ use App\Contracts\DiagnosticPipe;
 use App\DTO\DiagnosticData;
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -32,7 +33,8 @@ class DBIntegrityCheck implements DiagnosticPipe
 			return $next($data);
 		}
 
-		$sub_join = DB::table('size_variants')->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)->select('id', 'photo_id');
+		// A photo needs an original in its current version (Feature 134).
+		$sub_join = CurrentVersionScope::only(DB::table('size_variants'), 'size_variants.version')->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)->select('id', 'photo_id');
 		$photos = Photo::query()
 			->with(['albums'])
 			->select(['photos.id', 'title'])

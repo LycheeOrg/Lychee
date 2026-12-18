@@ -13,7 +13,9 @@ use App\Actions\Photo\Pipes\Init;
 use App\Actions\Photo\Pipes\PhotoPartner;
 use App\Actions\Photo\Pipes\Shared;
 use App\Actions\Photo\Pipes\Standalone;
+use App\Actions\Photo\Pipes\Version;
 use App\Actions\Photo\Pipes\VideoPartner;
+use App\Actions\Photo\Versions\DiscardPendingVersion;
 use App\Actions\Statistics\Spaces;
 use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractAlbum;
@@ -23,8 +25,10 @@ use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\InitDTO;
 use App\DTO\PhotoCreate\PhotoPartnerDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
+use App\DTO\PhotoCreate\VersionDTO;
 use App\DTO\PhotoCreate\VideoPartnerDTO;
 use App\Enum\UserUploadTrustLevel;
+use App\Exceptions\ConflictingPropertyException;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\PhotoRejectedException;
 use App\Exceptions\PhotoResyncedException;
@@ -35,6 +39,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Services\Image\FileExtensionService;
 use App\Services\Telemetry\TraceService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
 use LycheeVerify\Contract\VerifyInterface;
@@ -48,6 +53,9 @@ class Create
 
 	/** Whether the last {@see Create::add()} met an existing copy of the file (Feature 116). */
 	private bool $is_duplicate = false;
+
+	/** Whether the last {@see Create::add()} made a new version of an existing photo (Feature 134). */
+	private bool $is_version = false;
 
 	public function __construct(
 		?ImportMode $import_mode,
@@ -90,6 +98,7 @@ class Create
 	public function add(NativeLocalFile $source_file, ?AbstractAlbum $album, ?int $file_last_modified_time = null): Photo
 	{
 		$this->is_duplicate = false;
+		$this->is_version = false;
 
 		return $this->trace->traceMethod('photo.create.add', function () use ($source_file,
 			$album,
@@ -124,12 +133,18 @@ class Create
 				Init\InitParentAlbum::class,
 				Init\LoadFileMetadata::class,
 				Init\FindLivePartner::class,
+				// Feature 134: after the duplicate and live-partner checks, which win.
+				Init\FindVersionTarget::class,
 			];
 
 			$init_dto = app(Pipeline::class)
 				->send($init_dto)
 				->through($post_pipes)
 				->thenReturn();
+
+			if ($init_dto->version_target !== null) {
+				return $this->handleVersion($init_dto);
+			}
 
 			if ($init_dto->live_partner === null) {
 				return $this->handleStandalone($init_dto);
@@ -156,6 +171,15 @@ class Create
 	public function isDuplicate(): bool
 	{
 		return $this->is_duplicate;
+	}
+
+	/**
+	 * Whether the photo returned by the last {@see Create::add()} already
+	 * existed and got the file as a new version (Feature 134).
+	 */
+	public function isVersion(): bool
+	{
+		return $this->is_version;
 	}
 
 	/**
@@ -245,6 +269,101 @@ class Create
 
 			return $this->executePipeOnDTO($pipes, $dto)->getPhoto();
 		});
+	}
+
+	/**
+	 * Feature 134 (FR-134-05, ADR-134-01): the file becomes a new version of
+	 * an existing photo.
+	 *
+	 * The new variants are generated as the pending set and made current
+	 * under the photo's file lock. What follows dispatches jobs that take
+	 * that lock themselves (resize, S3 upload), so it runs once it is released.
+	 */
+	private function handleVersion(InitDTO $init_dto): Photo
+	{
+		$this->is_version = true;
+		$photo_id = $init_dto->version_target->id;
+
+		return $this->trace->traceMethod('photo.create_version', function () use ($init_dto, $photo_id): Photo {
+			try {
+				$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => $this->createVersionUnderLock($init_dto, $photo_id));
+			} catch (LockTimeoutException $e) {
+				throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
+			}
+
+			$pipes = [
+				Version\ForgetPreviousImageData::class,
+				Shared\StoreLightroomEdit::class,
+				Standalone\DispatchResizeOriginal::class,
+				Shared\UploadSizeVariantsToS3::class,
+				Shared\GeodecodeLocation::class,
+				Shared\ExtractColourPalette::class,
+				Version\AnnounceVersion::class,
+				Standalone\AutoScanFacesOnUpload::class,
+				Standalone\AutoScanNsfwOnUpload::class,
+			];
+
+			return app(Pipeline::class)
+				->send($dto)
+				->through($pipes)
+				->thenReturn()
+				->getPhoto();
+		});
+	}
+
+	/**
+	 * Generates the pending set and makes it current. A failure leaves the
+	 * photo on its current version and never deletes it (FR-134-05).
+	 */
+	private function createVersionUnderLock(InitDTO $init_dto, string $photo_id): VersionDTO
+	{
+		// Read again once the lock is held, like the other file writers.
+		$dto = VersionDTO::ofTarget($init_dto, Photo::query()->findOrFail($photo_id));
+
+		$pipes = [
+			Version\DiscardLeftoverPendingSet::class,
+			Version\StartPendingVersion::class,
+			Standalone\FixTimeStamps::class,
+			Standalone\InitNamingStrategy::class,
+			Version\RefreshFileMetadata::class,
+			Standalone\SetOriginalChecksum::class,
+			Standalone\FetchSourceImage::class,
+			Standalone\PlacePhoto::class,
+			Standalone\SetChecksum::class,
+			Standalone\CreateOriginalSizeVariant::class,
+			Standalone\CreateRawSizeVariant::class,
+			Standalone\CreateSizeVariants::class,
+			Standalone\ApplyWatermark::class,
+			Standalone\EncodePlaceholder::class,
+			Standalone\ReplaceOriginalWithBackup::class,
+			Version\PromoteVersion::class,
+		];
+
+		try {
+			return app(Pipeline::class)
+				->send($dto)
+				->through($pipes)
+				->thenReturn();
+		} catch (\Throwable $e) {
+			$this->discardFailedVersion($dto, $photo_id);
+			throw $e;
+		}
+	}
+
+	/**
+	 * The pending rows and their files go; an original placed before its row
+	 * was written goes too.
+	 */
+	private function discardFailedVersion(VersionDTO $dto, string $photo_id): void
+	{
+		try {
+			resolve(DiscardPendingVersion::class)->do($photo_id);
+			if (isset($dto->target_file)) {
+				$dto->target_file->delete();
+			}
+		} catch (\Throwable) {
+			// Sic! The original exception is the one to report; Ghostbuster finds what is left.
+		}
 	}
 
 	private function handleVideoLivePartner(InitDTO $init_dto): Photo

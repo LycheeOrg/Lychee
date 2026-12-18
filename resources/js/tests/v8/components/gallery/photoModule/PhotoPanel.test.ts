@@ -6,7 +6,7 @@
 
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h, type VNode } from "vue";
 import PhotoPanel from "@/v8/components/gallery/photoModule/PhotoPanel.vue";
@@ -14,6 +14,7 @@ import { usePhotoStore, type ZoomControls } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import type { ContextMenuItem } from "@nuxt/ui";
 
 /**
@@ -101,6 +102,8 @@ function mountPanel(props: Record<string, unknown> = {}) {
 				Overlay: true,
 				PhotoRatingOverlay: true,
 				Dock: true,
+				PhotoCullBadge: true,
+				PhotoVersionCompare: true,
 			},
 		},
 	});
@@ -396,5 +399,103 @@ describe("PhotoPanel dock (Feature 133)", () => {
 		setup({ canEdit: false });
 
 		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
+	});
+});
+
+describe("PhotoPanel comparing versions (Feature 134, FR-134-19, S-134-35)", () => {
+	type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
+
+	function version(number: number): PhotoVersion {
+		return {
+			version: number,
+			is_current: number === 0,
+			width: 1,
+			height: 1,
+			filesize: 1,
+			has_raw: false,
+			thumb_url: null,
+			compare_variant: "original",
+		};
+	}
+
+	/** Version 1 of the open photo compared with the current one. */
+	function compare() {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1)]);
+		store.openCompare(1);
+		return store;
+	}
+
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+		setup();
+		usePhotoStore().photo!.previous_photo_id = "p0";
+		usePhotoStore().photo!.next_photo_id = "p2";
+		useLycheeStateStore().is_exif_disabled = false;
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+		vi.useRealTimers();
+	});
+
+	it("shows the photo, its arrows, overlays and dock while nothing is compared", () => {
+		const panel = mountPanel();
+
+		expect(panel.findComponent({ name: "PhotoVersionCompare" }).exists()).toBe(false);
+		expect(panel.findComponent({ name: "PhotoBox" }).exists()).toBe(true);
+		expect(panel.findAllComponents({ name: "NextPrevious" })).toHaveLength(2);
+	});
+
+	it("shows the comparison in place of the photo, without arrows, overlays, dock or right-click menu", () => {
+		compare();
+		const panel = mountPanel();
+
+		expect(panel.findComponent({ name: "PhotoVersionCompare" }).exists()).toBe(true);
+		for (const name of ["PhotoBox", "NextPrevious", "Overlay", "PhotoCullBadge", "PhotoRatingOverlay", "Dock"]) {
+			expect(panel.findComponent({ name }).exists(), name).toBe(false);
+		}
+		expect(menu(panel).exists()).toBe(false);
+	});
+
+	it("ends the comparison when the photo changes", async () => {
+		const store = compare();
+		mountPanel();
+
+		usePhotoStore().photo = { ...usePhotoStore().photo!, id: "p2" };
+		await flushPromises();
+
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("ends the comparison when the photo view closes", () => {
+		const store = compare();
+		mountPanel().unmount();
+		wrapper = undefined;
+
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("does not change photo with the wheel while comparing", async () => {
+		vi.useFakeTimers();
+		compare();
+		const panel = mountPanel();
+
+		window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(panel.emitted("next")).toBeUndefined();
+	});
+
+	it("changes photo with the wheel when nothing is compared", async () => {
+		vi.useFakeTimers();
+		const panel = mountPanel();
+
+		window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(panel.emitted("next")).toHaveLength(1);
 	});
 });

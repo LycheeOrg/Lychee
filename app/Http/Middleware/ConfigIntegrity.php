@@ -185,6 +185,8 @@ class ConfigIntegrity
 		'comments_default',
 		'comments_guest_enabled',
 		'comments_guest_default',
+		// Feature 134: versions of re-uploaded photos
+		'photo_versioning_enabled',
 	];
 
 	/**

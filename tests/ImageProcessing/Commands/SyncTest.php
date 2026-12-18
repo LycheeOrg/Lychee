@@ -24,6 +24,7 @@ use App\Jobs\ImportImageJob;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -32,12 +33,15 @@ use function Safe\file_put_contents;
 use function Safe\mkdir;
 use function Safe\symlink;
 use function Safe\unlink;
+use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\CreatesImportTree;
+use Tests\Traits\RequirePro;
 
 class SyncTest extends BaseApiWithDataTest
 {
 	use CreatesImportTree;
+	use RequirePro;
 
 	public const COMMAND = 'lychee:sync';
 
@@ -680,4 +684,43 @@ class SyncTest extends BaseApiWithDataTest
 		$this->artisan(self::COMMAND, ['--owner_id' => $this->admin->id])->assertExitCode(1);
 		Configs::set('sync_users_server_paths', '0');
 	}
+
+	/**
+	 * Feature 134 (FR-134-10, CLI-134-02): a file synced again with other
+	 * content becomes a new version of the photo it made.
+	 */
+	public function testAChangedFileBecomesANewVersion(): void
+	{
+		$this->requirePro();
+		Configs::set('photo_versioning_enabled', '1');
+		try {
+			$file = $this->import_root . '/IMG_9.jpg';
+			copy(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE), $file);
+			$this->syncIntoAlbum5($file);
+			$ids = DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $this->album5->id)->pluck(PA::PHOTO_ID)->all();
+			self::assertCount(1, $ids);
+
+			copy(base_path(TestConstants::SAMPLE_FILE_TRAIN_IMAGE), $file);
+			$this->syncIntoAlbum5($file);
+
+			self::assertSame($ids, DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $this->album5->id)->pluck(PA::PHOTO_ID)->all());
+			self::assertSame([0, 1], SizeVariant::allVersions()->where('photo_id', '=', $ids[0])->distinct()->orderBy('version')->pluck('version')->map(fn ($v): int => (int) $v)->all());
+		} finally {
+			Configs::set('photo_versioning_enabled', '0');
+			$this->resetPro();
+		}
+	}
+
+	private function syncIntoAlbum5(string $path): void
+	{
+		$this->artisan(self::COMMAND, [
+			'--import_via_symlink' => '0',
+			'--skip_duplicates' => '0',
+			'--delete_imported' => '0',
+			'--owner_id' => $this->admin->id,
+			'--album_id' => $this->album5->id,
+			'paths' => [$path],
+		])->assertSuccessful();
+	}
 }
+

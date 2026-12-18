@@ -11,6 +11,7 @@ namespace App\Models;
 use App\Casts\MoneyCast;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -160,12 +161,14 @@ class OrderItem extends Model
 	 *
 	 * This relationship provides access to the specific size variant
 	 * being purchased. May be null for custom sizes or album purchases.
+	 * The bought variant is reached whatever its version: a buyer keeps the
+	 * file they bought after a new version arrives (Feature 134, FR-134-14).
 	 *
 	 * @return BelongsTo<SizeVariant,$this>
 	 */
 	public function size_variant(): BelongsTo
 	{
-		return $this->belongsTo(SizeVariant::class);
+		return $this->belongsTo(SizeVariant::class)->withoutGlobalScope(CurrentVersionScope::class);
 	}
 
 	/**

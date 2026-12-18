@@ -99,7 +99,8 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	 */
 	private function upload(): JobStatus
 	{
-		$variant = SizeVariant::query()->find($this->variant_id);
+		// By id: a variant that became an older version since the dispatch still moves (Feature 134).
+		$variant = SizeVariant::allVersions()->find($this->variant_id);
 		if ($variant === null || $variant->storage_disk === StorageDiskType::S3) {
 			return JobStatus::SKIPPED;
 		}

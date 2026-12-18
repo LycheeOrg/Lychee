@@ -169,6 +169,7 @@ The actual pipeline varies based on the type of photo being processed:
 3. **Paired Files**: It depends whether the file is a photo or video:
    - Video (photo already in Database): InitPipe → VideoPartnerPipe → PhotoPipe
    - Photo (video already in Database): InitPipe → StandalonePipe → VideoPartnerPipe → PhotoPartnerPipe → PhotoPipe
+4. **New versions** (Feature 134, ADR-134-01): InitPipe (`FindVersionTarget` finds one photo of the same name in the target album) → under the photo's file lock: `Version\DiscardLeftoverPendingSet`, `Version\StartPendingVersion` (the photo's `size_variants` relation becomes an empty set at version -1), the standalone generation pipes, `Version\PromoteVersion` (one transaction: photo saved, versions shifted by `VersionShifter`) → after the lock: `Version\ForgetPreviousImageData`, the shared S3/geodecode/palette pipes, `Version\AnnounceVersion`, the scans. A failure discards the pending set and never deletes the photo. `Shared\Save` is not used: it would sync the photo's tags to the (empty) pipeline tags.
 
 During the pipeline execution, when an operation is shared between the different Pipes, the `SharedPipe` can be used at any stage for common logic.
 

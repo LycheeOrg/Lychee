@@ -47,6 +47,9 @@ class InitDTO
 	// During initial steps if liveParner is found, it will be placed here.
 	public Photo|null $live_partner = null;
 
+	// Feature 134: the photo of the target album this upload becomes a new version of.
+	public Photo|null $version_target = null;
+
 	// Optional last modified data if known.
 	public int|null $file_last_modified_time = null;
 
