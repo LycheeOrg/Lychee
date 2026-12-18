@@ -8,6 +8,7 @@
 
 namespace App\Models;
 
+use App\Actions\Comment\CommentReferences;
 use App\Actions\Photo\Delete;
 use App\Casts\DateTimeWithTimezoneCast;
 use App\Casts\MustNotSetCast;
@@ -587,6 +588,8 @@ class Photo extends Model implements HasUTCBasedTimes
 	{
 		// Delete all the links to the photo.
 		DB::table(PA::PHOTO_ALBUM)->where('photo_id', $this->id)->delete();
+		// Feature 133, FR-133-06: no album holds it any more.
+		resolve(CommentReferences::class)->clearForPhotos([$this->id]);
 		// Clean up the files.
 		resolve(Delete::class)->do([$this->id], SmartAlbumType::UNSORTED->value);
 		$this->exists = false;

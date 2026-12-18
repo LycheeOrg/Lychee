@@ -215,6 +215,10 @@ class InitConfig extends Data
 	public bool $expert_album_settings;
 	// Feature 129, FR-129-21: culling and colour labels on; setting them also needs Pro.
 	public bool $is_culling_enabled;
+	// Feature 133, FR-133-03: Pro with comments on, so v8 shows the album toggle.
+	public bool $is_comments_enabled;
+	// Feature 133, Q-133-13 A: guest comments on too, so v8 shows the album's guest choice.
+	public bool $is_guest_comments_enabled;
 
 	// Enhanced Album Display
 	public bool $is_album_enhanced_display_enabled;
@@ -527,6 +531,8 @@ class InitConfig extends Data
 		$verify = request()->verify();
 		$this->is_se_enabled = $verify instanceof Verify && $verify->validate() && $is_supporter;
 		$this->is_pro_enabled = $this->is_se_enabled && $is_pro;
+		$this->is_comments_enabled = $this->is_pro_enabled && request()->configs()->getValueAsBool('comments_enabled');
+		$this->is_guest_comments_enabled = $this->is_comments_enabled && request()->configs()->getValueAsBool('comments_guest_enabled');
 
 		// We disable preview if we are already a supporter.
 		$this->is_se_preview_enabled = !$is_supporter && request()->configs()->getValueAsBool('enable_se_preview');

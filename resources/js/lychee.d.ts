@@ -486,6 +486,36 @@ declare namespace App {
 					can_create_delete_user_groups: boolean;
 				};
 			}
+			namespace Comment {
+				export type CommentModerationItemResource = {
+					comment: App.Http.Resources.Comment.CommentResource;
+					album_title: string;
+				};
+				export type CommentModerationPageResource = {
+					items: App.Http.Resources.Comment.CommentModerationItemResource[];
+					current_page: number;
+					last_page: number;
+					total: number;
+				};
+				export type CommentPageResource = {
+					comments: App.Http.Resources.Comment.CommentResource[];
+					next_cursor: number | null;
+				};
+				export type CommentResource = {
+					id: number;
+					album_id: string;
+					photo_id: string | null;
+					author_name: string | null;
+					is_guest: boolean;
+					is_own: boolean;
+					content: string;
+					created_at: string;
+					edited_at: string | null;
+					can_edit: boolean;
+					can_delete: boolean;
+					changeable_seconds: number | null;
+				};
+			}
 			namespace Diagnostics {
 				export type AlbumTree = {
 					id: string;
@@ -546,6 +576,8 @@ declare namespace App {
 					album_timeline: App.Enum.TimelineAlbumGranularity | null;
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 					is_date_scrubber_enabled: boolean | null;
+					is_comments_enabled: boolean | null;
+					is_guest_comments_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];
 					persons: App.Http.Resources.Models.Utils.PersonNameResource[];
@@ -848,6 +880,8 @@ declare namespace App {
 					default_album_protection: App.Enum.DefaultAlbumProtectionType;
 					expert_album_settings: boolean;
 					is_culling_enabled: boolean;
+					is_comments_enabled: boolean;
+					is_guest_comments_enabled: boolean;
 					is_album_enhanced_display_enabled: boolean;
 					album_header_size: App.Enum.AlbumHeaderSize;
 					is_album_header_landing_title_enabled: boolean;
@@ -1871,6 +1905,8 @@ declare namespace App {
 					can_see_highlight: boolean;
 					can_see_lightroom: boolean;
 					can_export_lightroom_preset: boolean;
+					can_read_comments: boolean;
+					can_comment: boolean;
 				};
 				export type GlobalRightsResource = {
 					root_album: App.Http.Resources.Rights.RootAlbumRightsResource;

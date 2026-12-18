@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Slayt Gösterisini Başlat/Durdur',
         'toggle' => 'Paneli aç/kapat',
         'toggle_date_scrubber' => 'Tarih kaydırıcısını göster/gizle',
+        'toggle_comments' => 'Yorumları göster/gizle',
         'photo' => 'Fotoğraf Kısayolları',
         'previous' => 'Önceki fotoğraf',
         'next' => 'Sonraki fotoğraf',

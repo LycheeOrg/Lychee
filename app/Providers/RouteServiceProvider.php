@@ -69,5 +69,10 @@ class RouteServiceProvider extends ServiceProvider
 			return Limit::perMinute(60);
 			// @codeCoverageIgnoreEnd
 		});
+
+		// Feature 133, D18: guest comments, five per ten minutes per IP; logged-in writers are not limited.
+		RateLimiter::for('comments-guest', fn (Request $request): Limit => $request->user() === null ?
+			Limit::perMinutes(10, 5)->by('comments-guest|' . $request->ip()) :
+			Limit::none());
 	}
 }

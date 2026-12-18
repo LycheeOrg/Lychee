@@ -51,6 +51,7 @@ return [
         'slideshow' => '开始/停止幻灯片',
         'toggle' => '切换面板',
         'toggle_date_scrubber' => '显示/隐藏日期导航条',
+        'toggle_comments' => '显示/隐藏评论',
         'photo' => '照片快捷键',
         'previous' => '上一张',
         'next' => '下一张',

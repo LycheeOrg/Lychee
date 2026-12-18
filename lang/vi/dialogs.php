@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Bắt đầu/Dừng trình chiếu',
         'toggle' => 'Bật/tắt bảng',
         'toggle_date_scrubber' => 'Hiện/ẩn thanh điều hướng ngày',
+        'toggle_comments' => 'Hiện/ẩn bình luận',
         'photo' => 'Phím tắt ảnh',
         'previous' => 'Ảnh trước',
         'next' => 'Ảnh tiếp theo',

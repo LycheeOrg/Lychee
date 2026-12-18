@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Iniciar/Detener presentación de diapositivas',
         'toggle' => 'Panel de alternancia',
         'toggle_date_scrubber' => 'Mostrar/ocultar la barra de navegación por fecha',
+        'toggle_comments' => 'Mostrar/ocultar los comentarios',
         'photo' => 'Atajos de fotos',
         'previous' => 'Foto anterior',
         'next' => 'Siguiente foto',

@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Diavetítés indítása/leállítása',
         'toggle' => 'Panel be/ki',
         'toggle_date_scrubber' => 'Dátumsáv megjelenítése/elrejtése',
+        'toggle_comments' => 'Hozzászólások megjelenítése/elrejtése',
         'photo' => 'Fénykép billentyűparancsai',
         'previous' => 'Előző fénykép',
         'next' => 'Következő fénykép',

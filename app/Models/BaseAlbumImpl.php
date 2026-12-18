@@ -115,6 +115,8 @@ use Illuminate\Support\Facades\Auth;
  * @property User                             $owner
  * @property bool                             $is_nsfw
  * @property bool|null                        $is_date_scrubber_enabled
+ * @property bool|null                        $is_comments_enabled
+ * @property bool|null                        $is_guest_comments_enabled
  * @property bool                             $is_pinned
  * @property Collection<int,User>             $shared_with
  * @property int|null                         $shared_with_count
@@ -203,6 +205,8 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 		'is_pinned' => false,
 		'photo_layout' => null,
 		'is_date_scrubber_enabled' => null,
+		'is_comments_enabled' => null,
+		'is_guest_comments_enabled' => null,
 		// 'statistics' => null,
 	];
 
@@ -219,6 +223,8 @@ class BaseAlbumImpl extends Model implements HasRandomID, HasUTCBasedTimes
 		'is_nsfw' => 'boolean',
 		'is_pinned' => 'boolean',
 		'is_date_scrubber_enabled' => 'boolean',
+		'is_comments_enabled' => 'boolean',
+		'is_guest_comments_enabled' => 'boolean',
 		'owner_id' => 'integer',
 		'photo_layout' => PhotoLayoutType::class,
 	];

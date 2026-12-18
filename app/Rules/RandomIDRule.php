@@ -30,7 +30,7 @@ final class RandomIDRule implements ValidationRule
 			(
 				$value === null &&
 				$this->is_nullable
-			) || preg_match('/^[-_a-zA-Z0-9]{' . RandomID::ID_LENGTH . '}$/', $value) === 1;
+			) || (is_string($value) && preg_match('/^[-_a-zA-Z0-9]{' . RandomID::ID_LENGTH . '}$/', $value) === 1);
 	}
 
 	/**

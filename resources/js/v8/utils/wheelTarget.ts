@@ -10,12 +10,12 @@
  */
 export const SCROLLING_DRAWER_CLASS = "lychee-scrolling-drawer";
 
-/** Drawers beside the photo whose content scrolls with the wheel, on wide and narrow screens. */
-const SCROLLING_DRAWERS = `#lychee_lightroom_container, .${SCROLLING_DRAWER_CLASS}`;
+/** Drawers beside the photo whose content scrolls with the wheel (Lightroom, comments), on wide and narrow screens. */
+const SCROLLING_DRAWERS = `#lychee_lightroom_container, #lychee_comments_container, .${SCROLLING_DRAWER_CLASS}`;
 
 /**
  * Whether a wheel event starts inside a drawer whose content scrolls: there
- * the wheel scrolls the drawer and never changes photo (Feature 132).
+ * the wheel scrolls the drawer and never changes photo (Features 132, 133).
  */
 export function isInScrollingDrawer(target: EventTarget | null): boolean {
 	return target instanceof Element && target.closest(SCROLLING_DRAWERS) !== null;

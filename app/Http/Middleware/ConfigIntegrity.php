@@ -180,6 +180,11 @@ class ConfigIntegrity
 		'culling_visibility',
 		'highlight_visibility',
 		'rejected_photos_visibility',
+		// Feature 133: album comments (FR-133-02)
+		'comments_enabled',
+		'comments_default',
+		'comments_guest_enabled',
+		'comments_guest_default',
 	];
 
 	/**

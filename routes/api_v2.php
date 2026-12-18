@@ -39,6 +39,11 @@ Route::post('/Admin::Setup', [ProfileController::class, 'store']);
  */
 Route::get('/Contact::Init', [Contact\ContactController::class, 'init'])->middleware(['cache_control', 'support:se']);
 Route::post('/Contact', [Contact\ContactController::class, 'store'])->middleware(['throttle:5,1440', 'support:se']);
+
+// Album comments (Feature 133): write, edit, delete. Pro.
+Route::post('/Comment', [Gallery\AlbumCommentController::class, 'store'])->middleware(['throttle:comments-guest', 'support:pro']);
+Route::patch('/Comment', [Gallery\AlbumCommentController::class, 'update'])->middleware('support:pro');
+Route::delete('/Comment', [Gallery\AlbumCommentController::class, 'destroy'])->middleware('support:pro');
 Route::get('/Contact', [Contact\ContactController::class, 'index'])->middleware('support:se');
 Route::patch('/Contact', [Contact\ContactController::class, 'update'])->middleware('support:se');
 Route::delete('/Contact', [Contact\ContactController::class, 'destroy'])->middleware('support:se');

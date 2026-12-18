@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Start/Stop Prohlížení',
         'toggle' => 'Přepnout panel',
         'toggle_date_scrubber' => 'Zobrazit/skrýt časový posuvník',
+        'toggle_comments' => 'Zobrazit/skrýt komentáře',
         'photo' => 'Zkratky pro foto',
         'previous' => 'Předchozí foto',
         'next' => 'Další foto',

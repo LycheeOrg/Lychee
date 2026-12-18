@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Spustiť/zastaviť prezentáciu',
         'toggle' => 'Prepnúť panel',
         'toggle_date_scrubber' => 'Zobraziť/skryť dátumovú lištu',
+        'toggle_comments' => 'Zobraziť/skryť komentáre',
         'photo' => 'Skratky pre fotografiu',
         'previous' => 'Predchádzajúca fotografia',
         'next' => 'Nasledujúca fotografia',

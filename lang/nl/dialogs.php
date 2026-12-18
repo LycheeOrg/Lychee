@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Diavoorstelling starten/stoppen',
         'toggle' => 'Paneel in-/uitschakelen',
         'toggle_date_scrubber' => 'Datumnavigatie tonen/verbergen',
+        'toggle_comments' => 'Reacties tonen/verbergen',
         'photo' => 'Foto sneltoetsen',
         'previous' => 'Vorige foto',
         'next' => 'Volgende foto',

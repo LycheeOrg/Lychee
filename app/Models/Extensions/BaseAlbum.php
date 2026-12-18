@@ -47,6 +47,8 @@ use Illuminate\Support\Carbon;
  * @property string|null                      $description
  * @property bool                             $is_nsfw
  * @property bool|null                        $is_date_scrubber_enabled
+ * @property bool|null                        $is_comments_enabled
+ * @property bool|null                        $is_guest_comments_enabled
  * @property bool                             $is_pinned
  * @property string|null                      $copyright
  * @property PhotoLayoutType|null             $photo_layout

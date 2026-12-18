@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Start/Stop Slideshow',
         'toggle' => 'Toggle panel',
         'toggle_date_scrubber' => 'Show/hide date scrubber',
+        'toggle_comments' => 'Show/hide comments',
         'photo' => 'Photo Shortcuts',
         'previous' => 'Previous photo',
         'next' => 'Next photo',

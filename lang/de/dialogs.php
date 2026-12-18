@@ -51,6 +51,7 @@ return [
         'slideshow' => 'Diashow starten/stoppen',
         'toggle' => 'Panel umschalten',
         'toggle_date_scrubber' => 'Datumsleiste ein-/ausblenden',
+        'toggle_comments' => 'Kommentare ein-/ausblenden',
         'photo' => 'Foto Tastaturkürzel',
         'previous' => 'Vorheriges Foto',
         'next' => 'Nächstes Foto',

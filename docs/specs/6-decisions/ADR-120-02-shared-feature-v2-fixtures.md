@@ -39,6 +39,7 @@ A Feature_v2 run is a single PHPUnit process with a single database. Only 4 Feat
 - Changes that keep every row count and every `updated_at` are not detected, for example raw updates committed by an implicit commit. They are rare in Feature_v2, and the pre-feature design did not detect them either between tests.
 - Rows created by a test get IDs above the fixture IDs for the whole process, instead of fresh per-test IDs.
 - A new Feature_v2 class that changes the schema must opt out. This is documented in the coding conventions.
+- Faker's `unique()` state lives in the test's container, which every test rebuilds, so it does not see the committed fixture rows. A factory column with a unique index therefore adds a random suffix to its Faker value (`UserFactory` username and email, `UserGroupFactory` name). Without one, a test that creates many users can draw a fixture user's email, as a CI run on 2026-12-17 did.
 - Application code that commits a caller's transaction now leaks into the shared fixtures instead of being cleaned up silently. The first CI run found one such call, a stray `DB::commit()` in `PhotoController::tags()`, removed by FR-120-14 (Q-120-06 A).
 
 ## Alternatives Considered

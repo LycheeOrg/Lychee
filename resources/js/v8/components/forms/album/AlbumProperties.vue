@@ -182,6 +182,35 @@
 					<template #item-label="{ item }">{{ $t(item.label) }}</template>
 				</USelectMenu>
 			</UFormField>
+			<!-- Feature 133, FR-133-03 (UI-133-06): regular albums, on Pro with comments on for the instance (Q-133-12 B);
+			     the guest choice beside it while guest comments are on for the instance (Q-133-13 A). Each help sits behind a question mark. -->
+			<div v-if="is_model_album && is_comments_enabled" class="flex flex-wrap gap-4" data-part="comments-row">
+				<UFormField
+					:label="$t('gallery.album.properties.comments')"
+					:hint="$t('gallery.album.properties.comments_help')"
+					:ui="{ labelWrapper: 'justify-start' }"
+					data-part="comments-field"
+				>
+					<template #hint><FieldHelp :text="$t('gallery.album.properties.comments_help')" /></template>
+					<USelectMenu v-model="comments" :items="commentsOptions" label-key="label" class="w-72" data-part="comments-select">
+						<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+						<template #item-label="{ item }">{{ $t(item.label) }}</template>
+					</USelectMenu>
+				</UFormField>
+				<UFormField
+					v-if="is_guest_comments_enabled"
+					:label="$t('gallery.album.properties.guest_comments')"
+					:hint="$t('gallery.album.properties.guest_comments_help')"
+					:ui="{ labelWrapper: 'justify-start' }"
+					data-part="guest-comments-field"
+				>
+					<template #hint><FieldHelp :text="$t('gallery.album.properties.guest_comments_help')" /></template>
+					<USelectMenu v-model="guestComments" :items="commentsOptions" label-key="label" class="w-72" data-part="guest-comments-select">
+						<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
+						<template #item-label="{ item }">{{ $t(item.label) }}</template>
+					</USelectMenu>
+				</UFormField>
+			</div>
 
 			<div v-if="!is_person_album && (!is_model_album || is_expert_mode)" class="flex flex-col gap-2">
 				<UFormField :label="$t(is_model_album ? 'gallery.album.properties.tags' : 'gallery.album.properties.show_tags')">
@@ -212,6 +241,7 @@
 <script setup lang="ts">
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
+import FieldHelp from "@/v8/components/forms/basic/FieldHelp.vue";
 import Constants from "@/services/constants";
 import { computed, onMounted, ref, watch, nextTick } from "vue";
 import { useDebounceFn } from "@vueuse/core";
@@ -264,7 +294,7 @@ const props = defineProps<{
 const LycheeState = useLycheeStateStore();
 const albumStore = useAlbumStore();
 const albumListStore = useAlbumListStore();
-const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy } = storeToRefs(LycheeState);
+const { is_se_enabled, is_se_preview_enabled, is_flow_opt_in_strategy, is_comments_enabled, is_guest_comments_enabled } = storeToRefs(LycheeState);
 
 const photosStore = usePhotosStore();
 const tileUrlsStore = useTileUrlsStore();
@@ -356,20 +386,30 @@ const albumSortingColumnModel = computed<SelectOption<App.Enum.ColumnSortingAlbu
 });
 
 // Feature 071 (FR-071-02): per-album date scrubber override — Default follows the gallery setting.
-type DateScrubberChoice = "default" | "enabled" | "disabled";
-const dateScrubberOptions: SelectOption<DateScrubberChoice>[] = [
+/** A per-album override of an instance setting: Default (`null`), Enabled (`true`) or Disabled (`false`). */
+type OverrideChoice = "default" | "enabled" | "disabled";
+const dateScrubberOptions: SelectOption<OverrideChoice>[] = [
 	{ value: "default", label: "gallery.album.properties.date_scrubber_default" },
 	{ value: "enabled", label: "gallery.album.properties.date_scrubber_enabled" },
 	{ value: "disabled", label: "gallery.album.properties.date_scrubber_disabled" },
 ];
-const dateScrubber = ref<SelectOption<DateScrubberChoice> | undefined>(undefined);
-function toDateScrubberChoice(value: boolean | null | undefined): DateScrubberChoice {
+const dateScrubber = ref<SelectOption<OverrideChoice> | undefined>(undefined);
+// Feature 133, FR-133-03 (Q-133-12 B): Default follows `comments_default`.
+const commentsOptions: SelectOption<OverrideChoice>[] = [
+	{ value: "default", label: "gallery.album.properties.comments_default" },
+	{ value: "enabled", label: "gallery.album.properties.comments_enabled" },
+	{ value: "disabled", label: "gallery.album.properties.comments_disabled" },
+];
+const comments = ref<SelectOption<OverrideChoice> | undefined>(undefined);
+// Feature 133, FR-133-03 (Q-133-13 A): the same choices for guests; Default follows `comments_guest_default`.
+const guestComments = ref<SelectOption<OverrideChoice> | undefined>(undefined);
+function toOverrideChoice(value: boolean | null | undefined): OverrideChoice {
 	if (value === true) {
 		return "enabled";
 	}
 	return value === false ? "disabled" : "default";
 }
-function fromDateScrubberChoice(choice: DateScrubberChoice | undefined): boolean | null {
+function fromOverrideChoice(choice: OverrideChoice | undefined): boolean | null {
 	if (choice === "enabled") {
 		return true;
 	}
@@ -532,7 +572,9 @@ function load(editable: App.Http.Resources.Editable.EditableBaseAlbumResource, p
 	// Looked up in the full lists: a granularity the visible list lacks (SE off) stays shown and is sent unchanged (FR-105-06).
 	albumTimeline.value = optionFor(timelineSelectOptions(timelineAlbumGranularityOptions), editable.album_timeline);
 	photoTimeline.value = optionFor(timelineSelectOptions(timelinePhotoGranularityOptions), editable.photo_timeline);
-	dateScrubber.value = dateScrubberOptions.find((o) => o.value === toDateScrubberChoice(editable.is_date_scrubber_enabled));
+	dateScrubber.value = dateScrubberOptions.find((o) => o.value === toOverrideChoice(editable.is_date_scrubber_enabled));
+	comments.value = commentsOptions.find((o) => o.value === toOverrideChoice(editable.is_comments_enabled));
+	guestComments.value = commentsOptions.find((o) => o.value === toOverrideChoice(editable.is_guest_comments_enabled));
 	header_id.value = buildHeaderId(editable.header_id, photos);
 	cover_id.value = buildCoverId(editable.cover_id, photos);
 	tags.value = editable.tags;
@@ -603,7 +645,12 @@ function saveAlbum() {
 		photo_layout: photoLayout.value?.value ?? null,
 		album_timeline: albumTimeline.value?.value ?? null,
 		photo_timeline: photoTimeline.value?.value ?? null,
-		is_date_scrubber_enabled: fromDateScrubberChoice(dateScrubber.value?.value),
+		is_date_scrubber_enabled: fromOverrideChoice(dateScrubber.value?.value),
+		// Sent only while the switch is shown: otherwise the server keeps the stored value (FR-133-03).
+		...(is_comments_enabled.value ? { is_comments_enabled: fromOverrideChoice(comments.value?.value) } : {}),
+		...(is_comments_enabled.value && is_guest_comments_enabled.value
+			? { is_guest_comments_enabled: fromOverrideChoice(guestComments.value?.value) }
+			: {}),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		published_at:
 			is_published_at_enabled.value && publishedAtDate.value !== undefined
@@ -635,7 +682,7 @@ function saveTagAlbum() {
 		copyright: copyright.value ?? null,
 		photo_layout: photoLayout.value?.value ?? null,
 		photo_timeline: photoTimeline.value?.value ?? null,
-		is_date_scrubber_enabled: fromDateScrubberChoice(dateScrubber.value?.value),
+		is_date_scrubber_enabled: fromOverrideChoice(dateScrubber.value?.value),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		is_and: is_and.value,
 	};
@@ -663,7 +710,7 @@ function savePersonAlbum() {
 		copyright: copyright.value ?? null,
 		photo_layout: photoLayout.value?.value ?? null,
 		photo_timeline: photoTimeline.value?.value ?? null,
-		is_date_scrubber_enabled: fromDateScrubberChoice(dateScrubber.value?.value),
+		is_date_scrubber_enabled: fromOverrideChoice(dateScrubber.value?.value),
 		is_pinned: albumStore.tagOrModelAlbum?.editable?.is_pinned ?? false,
 		is_and: is_and.value,
 	};
@@ -702,6 +749,8 @@ watch(
 		photoTimeline,
 		albumTimeline,
 		dateScrubber,
+		comments,
+		guestComments,
 		license,
 		copyright,
 		aspectRatio,

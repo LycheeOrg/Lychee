@@ -52,6 +52,7 @@ return [
         'slideshow' => 'Avvia/ferma presentazione',
         'toggle' => 'Mostra/nascondi pannello',
         'toggle_date_scrubber' => 'Mostra/nascondi navigatore date',
+        'toggle_comments' => 'Mostra/nascondi commenti',
         'photo' => 'Scorciatoie foto',
         'previous' => 'Foto precedente',
         'next' => 'Foto successiva',

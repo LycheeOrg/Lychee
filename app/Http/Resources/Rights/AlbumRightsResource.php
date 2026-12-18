@@ -44,6 +44,9 @@ class AlbumRightsResource extends Data
 	// Feature 132 (FR-132-09): Lightroom edits of the album's photos.
 	public bool $can_see_lightroom = false;
 	public bool $can_export_lightroom_preset = false;
+	// Feature 133 (FR-133-11): album comments.
+	public bool $can_read_comments = false;
+	public bool $can_comment = false;
 
 	/**
 	 * Given an album, returns the access rights associated to it.
@@ -78,6 +81,8 @@ class AlbumRightsResource extends Data
 		$this->can_see_highlight = Gate::check(AlbumPolicy::CAN_SEE_HIGHLIGHT, [AbstractAlbum::class, $abstract_album]);
 		$this->can_see_lightroom = Gate::check(AlbumPolicy::CAN_SEE_LIGHTROOM, [AbstractAlbum::class, $abstract_album]);
 		$this->can_export_lightroom_preset = Gate::check(AlbumPolicy::CAN_EXPORT_LIGHTROOM_PRESET, [AbstractAlbum::class, $abstract_album]);
+		$this->can_read_comments = Gate::check(AlbumPolicy::CAN_READ_COMMENTS, [AbstractAlbum::class, $abstract_album]);
+		$this->can_comment = Gate::check(AlbumPolicy::CAN_COMMENT, [AbstractAlbum::class, $abstract_album]);
 
 		if (Features::active('ai-vision')) {
 			$this->can_view_album_people = Gate::check(AlbumPolicy::CAN_VIEW_ALBUM_PEOPLE, [AbstractAlbum::class, $abstract_album]);
