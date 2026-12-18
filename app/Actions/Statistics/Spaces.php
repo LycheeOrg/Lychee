@@ -394,7 +394,9 @@ final class Spaces
 			->orderBy('albums._lft', 'asc');
 
 		$albums = $query->get()->values();
-		$lefts = $albums->map(fn ($item): int => intval($item->_lft))->all();
+		// Below an album, only the listed sub-albums are counted, as the hidden
+		// ones must not be. Otherwise every descendant counts, as in the totals.
+		$lefts = $album_id === null ? null : $albums->map(fn ($item): int => intval($item->_lft))->all();
 
 		return $albums
 			->map(fn ($item, int $index): AlbumPhotoCount => new AlbumPhotoCount(
@@ -405,7 +407,9 @@ final class Spaces
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
 				num_photos: intval($item->num_photos),
-				num_descendants: self::countListedDescendants($lefts, $index, intval($item->_rgt)),
+				num_descendants: $lefts === null
+					? intdiv(intval($item->_rgt) - intval($item->_lft) - 1, 2)
+					: self::countListedDescendants($lefts, $index, intval($item->_rgt)),
 			));
 	}
 
