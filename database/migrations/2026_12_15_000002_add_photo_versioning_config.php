@@ -26,7 +26,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::CAT,
 				'type_range' => self::BOOL,
 				'description' => 'Keep versions of re-uploaded photos',
-				'details' => 'An upload into an album that holds one photo with the same name (file name without extension, compared with the title) replaces that photo\'s image and keeps the previous one as a version. Only the owner of the photo or an administrator, with a trusted upload, creates versions.',
+				'details' => "An upload into an album that holds one photo with the same name (file name without extension, compared with the title) replaces that photo's image and keeps the previous one as a version. Only the owner of the photo or an administrator, with a trusted upload, creates versions.",
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 2,
