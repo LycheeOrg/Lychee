@@ -154,9 +154,16 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $album->public_permissions() !== null &&
-			($album->public_permissions()->password === null ||
-				$this->isUnlocked($album));
+		return $album->public_permissions() !== null && $this->isPubliclyOpen($album);
+	}
+
+	/**
+	 * The public permission of the album has no password, or the album has
+	 * been unlocked: only then do the public grants count.
+	 */
+	private function isPubliclyOpen(BaseAlbum $album): bool
+	{
+		return $album->public_permissions()?->password === null || $this->isUnlocked($album);
 	}
 
 	/**
@@ -273,11 +280,12 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * A user, group or public permission on the album grants upload.
+	 * The public one counts only once a password-protected album is unlocked.
 	 */
 	private function hasUploadGrant(BaseAlbum $album): bool
 	{
 		return $album->current_user_permissions()?->grants_upload === true ||
-			$album->public_permissions()?->grants_upload === true;
+			($album->public_permissions()?->grants_upload === true && $this->isPubliclyOpen($album));
 	}
 
 	/**
