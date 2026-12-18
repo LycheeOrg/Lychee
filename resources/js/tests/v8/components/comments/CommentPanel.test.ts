@@ -14,7 +14,8 @@ import { useUserStore } from "@/stores/UserState";
 vi.mock("@/services/comment-service", () => ({
 	default: { list: vi.fn(), store: vi.fn(), update: vi.fn(), delete: vi.fn(), moderationList: vi.fn() },
 }));
-const { confirmed } = vi.hoisted(() => ({ confirmed: { value: true } }));
+/** The answer to the next confirmation; a pending promise keeps the dialog open. */
+const { confirmed } = vi.hoisted(() => ({ confirmed: { value: true as boolean | Promise<boolean> } }));
 vi.mock("@/v8/composables/useConfirmDialog", () => ({
 	useConfirmDialog: () => ({ confirm: vi.fn(() => Promise.resolve(confirmed.value)) }),
 }));
@@ -260,6 +261,25 @@ describe("CommentPanel", () => {
 		expect(scrollToBottom).toHaveBeenCalled();
 	});
 
+	it("leaves the list of another photo where it is when a comment sent before arrives", async () => {
+		let stored: (v: unknown) => void = () => {};
+		listReturns([comment(1, { photo_id: "pA" })]);
+		vi.mocked(CommentService.store).mockReturnValue(new Promise((r) => (stored = r)) as never);
+		const wrapper = mountPanel({ photoId: "pA" });
+		await flushPromises();
+
+		await wrapper.find('[data-part="composer-input"] textarea').setValue("hello");
+		await wrapper.find('[data-part="send"]').trigger("click");
+		listReturns([comment(3, { photo_id: "pB" })]);
+		await wrapper.setProps({ photoId: "pB" });
+		await flushPromises();
+		stored({ data: comment(2, { is_own: true, photo_id: "pA" }) });
+		await flushPromises();
+
+		expect(wrapper.findAll('[data-part="comment"]')).toHaveLength(1);
+		expect(scrollToBottom).not.toHaveBeenCalled();
+	});
+
 	it("keeps what is typed while a comment is on its way", async () => {
 		let stored: (v: unknown) => void = () => {};
 		listReturns([]);
@@ -493,6 +513,59 @@ describe("CommentPanel", () => {
 		await selecting.find('[data-part="delete-selected"]').trigger("click");
 		await flushPromises();
 		expect(CommentService.delete).toHaveBeenLastCalledWith([2]);
+		selecting.unmount();
+		other.unmount();
+	});
+
+	it("deletes only what is still listed when another panel deletes part of the selection during the confirmation (D21)", async () => {
+		loggedIn(true);
+		listReturns([comment(1, { can_delete: true }), comment(2), comment(3)]);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const selecting = mountPanel();
+		const other = mountPanel();
+		await flushPromises();
+
+		await selecting.find('[data-part="select-mode"]').trigger("click");
+		const boxes = selecting.findAll('[data-part="select"]');
+		await boxes[0].trigger("click");
+		await boxes[1].trigger("click", { shiftKey: true });
+		let accept: (value: boolean) => void = () => {};
+		confirmed.value = new Promise<boolean>((resolve) => (accept = resolve));
+		await selecting.find('[data-part="delete-selected"]').trigger("click");
+
+		confirmed.value = true;
+		await other.find('[data-part="delete"]').trigger("click");
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenLastCalledWith([1]);
+
+		accept(true);
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenLastCalledWith([2]);
+		selecting.unmount();
+		other.unmount();
+	});
+
+	it("sends nothing when another panel deletes the whole selection during the confirmation (D21)", async () => {
+		loggedIn(true);
+		listReturns([comment(1, { can_delete: true }), comment(2)]);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const selecting = mountPanel();
+		const other = mountPanel();
+		await flushPromises();
+
+		await selecting.find('[data-part="select-mode"]').trigger("click");
+		await selecting.findAll('[data-part="select"]')[0].trigger("click");
+		let accept: (value: boolean) => void = () => {};
+		confirmed.value = new Promise<boolean>((resolve) => (accept = resolve));
+		await selecting.find('[data-part="delete-selected"]').trigger("click");
+
+		confirmed.value = true;
+		await other.find('[data-part="delete"]').trigger("click");
+		await flushPromises();
+
+		accept(true);
+		await flushPromises();
+		expect(CommentService.delete).toHaveBeenCalledTimes(1);
 		selecting.unmount();
 		other.unmount();
 	});

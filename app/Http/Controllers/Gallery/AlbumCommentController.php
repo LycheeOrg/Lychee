@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Gallery;
 use App\Actions\Comment\CommentAuthorship;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Http\Requests\RequestAttribute;
+use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\Comment\DeleteCommentsRequest;
 use App\Http\Requests\Comment\GetAlbumCommentsRequest;
 use App\Http\Requests\Comment\StoreCommentRequest;
@@ -19,11 +20,13 @@ use App\Http\Resources\Comment\CommentPageResource;
 use App\Http\Resources\Comment\CommentResource;
 use App\Models\AlbumComment;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
@@ -56,9 +59,10 @@ class AlbumCommentController extends Controller
 
 		/** @var User|null $reader */
 		$reader = Auth::user();
+		$may_comment = Gate::check(AlbumPolicy::CAN_COMMENT, [AbstractAlbum::class, $request->album]);
 
 		return new CommentPageResource(
-			comments: $page->map(fn (AlbumComment $c): CommentResource => CommentResource::fromModel($c, $reader))->all(),
+			comments: $page->map(fn (AlbumComment $c): CommentResource => CommentResource::fromModel($c, $reader, $may_comment))->all(),
 			next_cursor: $has_older ? $page->first()?->id : null,
 		);
 	}
@@ -85,7 +89,8 @@ class AlbumCommentController extends Controller
 		});
 		$comment->load(['user:id,username,display_name']);
 
-		return CommentResource::fromModel($comment, $writer);
+		// The request checked `CAN_COMMENT`.
+		return CommentResource::fromModel($comment, $writer, may_comment: true);
 	}
 
 	/**
@@ -102,7 +107,8 @@ class AlbumCommentController extends Controller
 		/** @var User $author */
 		$author = Auth::user();
 
-		return CommentResource::fromModel($comment, $author);
+		// The request checked `CAN_COMMENT`.
+		return CommentResource::fromModel($comment, $author, may_comment: true);
 	}
 
 	/**

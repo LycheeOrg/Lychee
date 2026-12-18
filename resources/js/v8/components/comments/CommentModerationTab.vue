@@ -35,8 +35,8 @@
 			<LycheeLoadingIcon fast class="inline-block" />
 			{{ $t("comments.loading") }}
 		</div>
-		<p v-else-if="items.length === 0" class="py-8 text-center text-muted">{{ $t("comments.empty") }}</p>
-		<div v-else class="max-h-[65vh] overflow-y-auto">
+		<p v-else-if="items.length === 0 && !failed" class="py-8 text-center text-muted">{{ $t("comments.empty") }}</p>
+		<div v-else-if="items.length > 0" class="max-h-[65vh] overflow-y-auto">
 			<table class="w-full text-sm">
 				<thead class="sticky top-0 bg-default text-start text-xs text-muted">
 					<tr>
@@ -97,7 +97,14 @@
 				</tbody>
 			</table>
 		</div>
-		<div v-if="page < lastPage" class="text-center">
+		<!-- The first page failed: only it may be asked for again, the rows shown may stand on old offsets. -->
+		<div v-if="failed" class="flex flex-col items-center gap-2 py-2" data-part="load-failed">
+			<p class="text-sm text-warning-600">⚠ {{ $t("comments.load_failed") }}</p>
+			<UButton size="sm" variant="ghost" color="neutral" icon="lucide:rotate-cw" :loading="loading" data-part="retry" @click="load(1)">
+				{{ $t("comments.retry") }}
+			</UButton>
+		</div>
+		<div v-else-if="page < lastPage" class="text-center">
 			<UButton size="sm" variant="ghost" color="neutral" :loading="loading" data-part="load-more" @click="load(page + 1)">
 				{{ $t("comments.load_more") }}
 			</UButton>
@@ -112,14 +119,14 @@
  * range from the last clicked one, at most 500 (D12); clicking an album
  * title shows that album's comments only.
  */
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { trans } from "laravel-vue-i18n";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import Thumb from "@/v8/components/thumbs/Thumb.vue";
 import CommentService from "@/services/comment-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
-import { clickSelect, EMPTY_SELECTION, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
+import { clickSelect, EMPTY_SELECTION, keepListed, MAX_SELECTION, type RangeSelection } from "@/v8/utils/shiftRangeSelection";
 
 type Item = App.Http.Resources.Comment.CommentModerationItemResource;
 
@@ -130,9 +137,19 @@ const items = ref<Item[]>([]);
 const page = ref(1);
 const lastPage = ref(1);
 const loading = ref(false);
+/** The first page failed to load: a retry is offered in place of "Load more". */
+const failed = ref(false);
 const albumFilter = ref<{ id: string; title: string } | null>(null);
 const selection = ref<RangeSelection>(EMPTY_SELECTION);
 let generation = 0;
+
+// Rows the first page replaces leave the selection, even those selected while it was on its way.
+watch(items, (list) => {
+	selection.value = keepListed(
+		selection.value,
+		list.map((row) => row.comment.id),
+	);
+});
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -147,6 +164,9 @@ function isSelected(id: number): boolean {
 async function load(next: number = 1): Promise<void> {
 	const current = ++generation;
 	loading.value = true;
+	if (next === 1) {
+		failed.value = false;
+	}
 	try {
 		const response = await CommentService.moderationList(next, albumFilter.value?.id);
 		if (current !== generation) {
@@ -156,6 +176,10 @@ async function load(next: number = 1): Promise<void> {
 		page.value = response.data.current_page;
 		lastPage.value = response.data.last_page;
 	} catch {
+		if (current !== generation) {
+			return;
+		}
+		failed.value = next === 1;
 		toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("comments.load_failed"), life: 3000 });
 	} finally {
 		if (current === generation) {
@@ -205,6 +229,9 @@ async function deleteSelected(): Promise<void> {
 	selection.value = EMPTY_SELECTION;
 	toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("comments.deleted"), life: 3000 });
 	// The deleted rows shift the pages: start again from the first one, which also drops any page read before.
+	// Until it is back (or if it fails) no "Load more" may ask for a page by the old offsets.
+	page.value = 1;
+	lastPage.value = 1;
 	void load(1);
 }
 

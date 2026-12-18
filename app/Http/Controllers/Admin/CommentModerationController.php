@@ -8,15 +8,19 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\Comment\ListCommentsRequest;
 use App\Http\Resources\Comment\CommentModerationItemResource;
 use App\Http\Resources\Comment\CommentModerationPageResource;
 use App\Http\Resources\Comment\CommentResource;
+use App\Models\Album;
 use App\Models\AlbumComment;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Admin listing of album comments for the Moderation page (Feature 133,
@@ -38,16 +42,20 @@ class CommentModerationController extends Controller
 		/** @var AlbumComment[] $comments */
 		$comments = $page->items();
 		$album_ids = array_values(array_unique(array_map(fn (AlbumComment $c): string => $c->album_id, $comments)));
-		/** @var array<string,string> $titles */
-		$titles = DB::table('base_albums')->whereIn('id', $album_ids)->pluck('title', 'id')->all();
+		// The album's defaults ($with) are dropped; its base record holds the title and the comment switch.
+		// Every comment's album is a regular album (`album_comments.album_id` references `albums`, cascading).
+		$base_class = ['base_class' => fn (BelongsTo $query) => $query->without(['owner', 'statistics'])];
+		$albums = Album::query()->setEagerLoads($base_class)->findMany($album_ids)->mapWithKeys(fn (Album $album): array => [$album->id => $album])->all();
+		// D23: an admin edits their own comment only where the album takes comments, as PATCH checks.
+		$may_comment = array_map(fn (Album $album): bool => Gate::check(AlbumPolicy::CAN_COMMENT, [AbstractAlbum::class, $album]), $albums);
 
 		/** @var User $admin */
 		$admin = Auth::user();
 
 		return new CommentModerationPageResource(
 			items: array_map(fn (AlbumComment $c): CommentModerationItemResource => new CommentModerationItemResource(
-				comment: CommentResource::fromModel($c, $admin),
-				album_title: $titles[$c->album_id] ?? '',
+				comment: CommentResource::fromModel($c, $admin, $may_comment[$c->album_id]),
+				album_title: $albums[$c->album_id]->title,
 			), $comments),
 			current_page: $page->currentPage(),
 			last_page: $page->lastPage(),

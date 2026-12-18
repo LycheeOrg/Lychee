@@ -56,4 +56,5 @@ return [
     'photo' => '写真',
     'author' => '投稿者',
     'load_more' => 'さらに読み込む',
+    'retry' => '再試行',
 ];

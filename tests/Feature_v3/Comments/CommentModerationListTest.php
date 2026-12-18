@@ -41,6 +41,7 @@ class CommentModerationListTest extends BaseApiWithDataTest
 
 	public function tearDown(): void
 	{
+		Configs::set('comments_enabled', false);
 		$this->resetPro();
 		parent::tearDown();
 	}
@@ -102,6 +103,27 @@ class CommentModerationListTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->admin)->getJsonV3('Comments');
 		$this->assertOk($response);
 		self::assertCount(1, $response->json('items'));
+	}
+
+	/**
+	 * D20, D23: an admin edits their own comment during the 10 minutes only
+	 * where the album takes comments, as PATCH checks; they delete it anywhere.
+	 */
+	public function testOwnCommentIsEditableOnlyWhereTheAlbumTakesComments(): void
+	{
+		Configs::set('comments_enabled', true);
+		DB::table('base_albums')->where('id', '=', $this->album1->id)->update(['is_comments_enabled' => true]);
+		DB::table('base_albums')->where('id', '=', $this->album2->id)->update(['is_comments_enabled' => false]);
+		$open = AlbumComment::factory()->in($this->album1)->by($this->admin)->create();
+		$closed = AlbumComment::factory()->in($this->album2)->by($this->admin)->create();
+
+		$response = $this->actingAs($this->admin)->getJsonV3('Comments');
+		$this->assertOk($response);
+		$comments = array_column(array_column($response->json('items'), 'comment'), null, 'id');
+		self::assertTrue($comments[$open->id]['can_edit']);
+		self::assertTrue($comments[$open->id]['can_delete']);
+		self::assertFalse($comments[$closed->id]['can_edit']);
+		self::assertTrue($comments[$closed->id]['can_delete']);
 	}
 
 	public function testOnlyAdmins(): void

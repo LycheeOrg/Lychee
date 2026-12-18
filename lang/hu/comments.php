@@ -56,4 +56,5 @@ return [
     'photo' => 'Fénykép',
     'author' => 'Szerző',
     'load_more' => 'Továbbiak betöltése',
+    'retry' => 'Újra',
 ];

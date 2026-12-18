@@ -56,4 +56,5 @@ return [
     'photo' => '照片',
     'author' => '作者',
     'load_more' => '加载更多',
+    'retry' => '重试',
 ];

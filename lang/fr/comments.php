@@ -56,4 +56,5 @@ return [
     'photo' => 'Photo',
     'author' => 'Auteur',
     'load_more' => 'Charger plus',
+    'retry' => 'Réessayer',
 ];

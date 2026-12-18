@@ -21,7 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * else their username for logged-in readers only; `null` tells v8 to show a
  * generic name (NFR-133-06). `is_own` marks the logged-in reader's own
  * comments, shown as end-side bubbles (D22). Only the logged-in author edits
- * (D14); the author and admins delete (FR-133-10, D13).
+ * (D14); the author and admins delete (FR-133-10, D13). The author does so
+ * while they may still write in the album, as the PATCH and DELETE requests
+ * check.
  */
 #[TypeScript()]
 class CommentResource extends Data
@@ -44,13 +46,14 @@ class CommentResource extends Data
 	}
 
 	/**
-	 * The comment's `user` relation must be loaded.
+	 * The comment's `user` relation must be loaded. `$may_comment`: the reader
+	 * passes `AlbumPolicy::CAN_COMMENT` on the comment's album.
 	 */
-	public static function fromModel(AlbumComment $comment, ?User $reader): self
+	public static function fromModel(AlbumComment $comment, ?User $reader, bool $may_comment): self
 	{
 		$is_guest = $comment->user_id === null;
 		$is_author = CommentAuthorship::isAuthor($reader, $comment);
-		$may_change = CommentAuthorship::mayChange($reader, $comment);
+		$may_change = $may_comment && CommentAuthorship::mayChange($reader, $comment);
 
 		return new self(
 			id: $comment->id,

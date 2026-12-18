@@ -142,6 +142,8 @@ const isGuest = computed(() => !userStore.isLoggedIn);
 const title = computed(() => (isPhotoView.value ? trans("comments.title_photo") : trans("comments.title")));
 
 const withoutPhoto = ref(false);
+/** The list shown: a send that ends after the reader moved on (another photo, the toggle) leaves the new list alone. */
+const listKey = (): string => `${props.albumId}|${props.photoId ?? ""}|${withoutPhoto.value}`;
 const { comments, nextCursor, loading, loadingOlder, failed, loadOlder, send, edit, remove } = useComments(() => ({
 	albumId: props.albumId,
 	photoId: props.photoId ?? undefined,
@@ -196,6 +198,7 @@ async function sendDraft(): Promise<void> {
 	}
 	const submitted = draft.value;
 	const replyTo = replyPhotoId.value;
+	const sentFrom = listKey();
 	sending.value = true;
 	const sent = await send(submitted.trim(), name, props.photoId ?? replyTo);
 	sending.value = false;
@@ -209,9 +212,11 @@ async function sendDraft(): Promise<void> {
 	if (replyPhotoId.value === replyTo) {
 		replyPhotoId.value = null;
 	}
-	// The comment just sent is the newest: the list shows it.
+	// The comment just sent is the newest: the list it was sent from shows it.
 	await nextTick();
-	list.value?.scrollToBottom();
+	if (listKey() === sentFrom) {
+		list.value?.scrollToBottom();
+	}
 }
 
 // The save closes its own editor only: another one may have opened meanwhile.
@@ -244,14 +249,15 @@ function select(id: number, shift: boolean): void {
 }
 
 async function deleteSelected(): Promise<void> {
-	const ids = selection.value.selected;
 	const confirmed = await confirm({
 		title: trans("comments.delete_selected"),
 		message: trans("comments.delete_selected_confirm"),
 		acceptLabel: trans("comments.delete"),
 		severity: "danger",
 	});
-	if (!confirmed) {
+	// Read once confirmed: another panel may have deleted some of them meanwhile (D21), and one unknown id fails the whole list.
+	const ids = selection.value.selected;
+	if (!confirmed || ids.length === 0) {
 		return;
 	}
 	if (!(await remove(ids))) {

@@ -56,4 +56,5 @@ return [
     'photo' => 'Bilde',
     'author' => 'Forfatter',
     'load_more' => 'Last mer',
+    'retry' => 'Prøv igjen',
 ];

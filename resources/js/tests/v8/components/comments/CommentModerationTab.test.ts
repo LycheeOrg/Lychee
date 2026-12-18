@@ -119,6 +119,99 @@ describe("CommentModerationTab", () => {
 		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(true);
 	});
 
+	it("offers no next page on the old offsets while the first page reloads after a delete", async () => {
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(6), item(5)], 1, 3) as never)
+			.mockReturnValueOnce(pageOf([item(4), item(3)], 2, 3) as never)
+			.mockReturnValueOnce(new Promise(() => {}) as never);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+		await wrapper.find('[data-part="load-more"]').trigger("click");
+		await flushPromises();
+
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.moderationList).toHaveBeenLastCalledWith(1, undefined);
+		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(false);
+	});
+
+	it("offers no next page on the old offsets when the first page fails to reload after a delete", async () => {
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(6), item(5)], 1, 3) as never)
+			.mockReturnValueOnce(pageOf([item(4), item(3)], 2, 3) as never)
+			.mockRejectedValueOnce(new Error("no"));
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+		await wrapper.find('[data-part="load-more"]').trigger("click");
+		await flushPromises();
+
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+
+		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(false);
+		expect(wrapper.find('[data-part="load-failed"]').exists()).toBe(true);
+	});
+
+	it("retries the first page after a failed reload", async () => {
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(6), item(5)], 1, 3) as never)
+			.mockRejectedValueOnce(new Error("no"))
+			.mockReturnValueOnce(pageOf([item(5), item(4)], 1, 3) as never);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+
+		await wrapper.find('[data-part="retry"]').trigger("click");
+		await flushPromises();
+
+		expect(CommentService.moderationList).toHaveBeenLastCalledWith(1, undefined);
+		expect(wrapper.findAll('[data-part="row"]').map((row) => row.text())).toEqual([expect.stringContaining("c5"), expect.stringContaining("c4")]);
+		expect(wrapper.find('[data-part="load-failed"]').exists()).toBe(false);
+		expect(wrapper.find('[data-part="load-more"]').exists()).toBe(true);
+	});
+
+	it("shows the failure and a retry, not the empty state, when the first page fails", async () => {
+		vi.mocked(CommentService.moderationList).mockRejectedValueOnce(new Error("no"));
+		const wrapper = mountTab();
+		await flushPromises();
+
+		expect(wrapper.text()).not.toContain("comments.empty");
+		expect(wrapper.find('[data-part="load-failed"]').text()).toContain("comments.load_failed");
+		expect(wrapper.find('[data-part="retry"]').exists()).toBe(true);
+	});
+
+	it("keeps in the selection only the rows the reload after a delete lists", async () => {
+		let reload: (v: unknown) => void = () => {};
+		vi.mocked(CommentService.moderationList)
+			.mockReturnValueOnce(pageOf([item(6), item(5)], 1, 2) as never)
+			.mockReturnValueOnce(pageOf([item(4), item(3)], 2, 2) as never)
+			.mockReturnValueOnce(new Promise((r) => (reload = r)) as never);
+		vi.mocked(CommentService.delete).mockReturnValue(Promise.resolve({}) as never);
+		const wrapper = mountTab();
+		await flushPromises();
+		await wrapper.find('[data-part="load-more"]').trigger("click");
+		await flushPromises();
+		await wrapper.findAll('[data-part="select"]')[0].trigger("click");
+		await wrapper.find('[data-part="delete-selected"]').trigger("click");
+		await flushPromises();
+
+		// Rows 5, 4 and 3 still show while the first page reloads: select 3, which the reload leaves out.
+		await wrapper.findAll('[data-part="select"]')[2].trigger("click");
+		expect(wrapper.find('[data-part="selected-count"]').text()).toContain("1");
+		reload({ data: { items: [item(5), item(4)], current_page: 1, last_page: 2, total: 3 } });
+		await flushPromises();
+
+		expect(wrapper.find('[data-part="selected-count"]').text()).toContain("0");
+	});
+
 	it("drops a page read before a delete", async () => {
 		let late: (v: unknown) => void = () => {};
 		vi.mocked(CommentService.moderationList)
