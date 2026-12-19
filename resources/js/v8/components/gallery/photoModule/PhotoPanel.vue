@@ -226,9 +226,10 @@ function scrollTo(event: WheelEvent) {
 		return;
 	}
 
-	if (is_photo_edit_open.value || is_photo_context_menu_open.value) {
-		// We do nothing! Otherwise we are switching photos without noticing.
-		// especially with trackpads.
+	// Like the panel shortcuts, the wheel waits while a dialog, the help or the
+	// right-click menu is open: otherwise the photo behind changes without
+	// anyone noticing, especially with trackpads.
+	if (togglableStore.is_modal_open) {
 		return;
 	}
 

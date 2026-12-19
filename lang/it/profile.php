@@ -18,7 +18,7 @@ return [
         'new_password' => 'Nuova password',
         'confirm_new_password' => 'Conferma nuova password',
         'password_strength_info' => 'La robustezza della password è una stima calcolata con l\'<a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">algoritmo zxcvbn</a>.',
-        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
         'display_name' => 'Display name',
         'email_instruction' => 'Aggiungi la tua email qui sotto per ricevere notifiche via email. Per non riceverle più, rimuovi semplicemente la tua email.',
         'email' => 'Email',

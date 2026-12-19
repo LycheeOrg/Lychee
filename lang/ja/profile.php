@@ -18,7 +18,7 @@ return [
         'new_password' => '新しいパスワード',
         'confirm_new_password' => '新しいパスワード（確認）',
         'password_strength_info' => 'パスワード強度は <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn アルゴリズム</a>による推定値です。',
-        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
         'display_name' => 'Display name',
         'email_instruction' => 'メール通知を受け取るには、以下にメールアドレスを追加してください。メールの受信を停止するには、以下のメールアドレスを削除してください。',
         'email' => 'メールアドレス',

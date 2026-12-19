@@ -18,7 +18,7 @@ return [
         'new_password' => 'Nytt lösenord',
         'confirm_new_password' => 'Bekräfta nytt lösenord',
         'password_strength_info' => 'Lösenordsstyrkan är en uppskattning som görs med <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn-algoritmen</a>.',
-        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
         'display_name' => 'Display name',
         'email_instruction' => 'Lägg till din e-postadress nedan för att få e-postaviseringar. Ta bort e-postadressen nedan om du inte längre vill få e-post.',
         'email' => 'E-post',

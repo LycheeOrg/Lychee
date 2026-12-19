@@ -18,7 +18,7 @@ return [
         'new_password' => 'رمزعبور جدید',
         'confirm_new_password' => 'تأیید رمزعبور جدید',
         'password_strength_info' => 'قدرت رمز عبور تخمینی است که با استفاده از <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">الگوریتم zxcvbn</a> محاسبه می‌شود.',
-        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
         'display_name' => 'Display name',
         'email_instruction' => 'برای فعال سازی دریافت اعلان‌های ایمیلی، ایمیل خود را وارد کنید. برای توقف دریافت ایمیل، کافی است ایمیل خود را حذف کنید.',
         'email' => 'ایمیل',

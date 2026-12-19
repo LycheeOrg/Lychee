@@ -18,7 +18,7 @@ return [
         'new_password' => 'Nieuw wachtwoord',
         'confirm_new_password' => 'Bevestig nieuw wachtwoord',
         'password_strength_info' => 'De wachtwoordsterkte is een schatting op basis van het <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn-algoritme</a>.',
-        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
         'display_name' => 'Display name',
         'email_instruction' => 'Voeg hieronder uw e-mailadres toe om e-mailmeldingen te ontvangen. Om geen e-mails meer te ontvangen, verwijdert u eenvoudig uw e-mailadres hieronder.',
         'email' => 'E-mail',

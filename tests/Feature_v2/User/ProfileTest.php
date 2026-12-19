@@ -273,4 +273,30 @@ class ProfileTest extends BaseApiWithDataTest
 		$this->assertForbidden($response);
 		self::assertSame('From LDAP', $ldapUser->fresh()->display_name);
 	}
+
+	/**
+	 * Admins skip the user policy, which is where LDAP users are refused:
+	 * the profile of an LDAP admin is still managed by the directory.
+	 */
+	public function testLdapAdminCannotUpdateProfile(): void
+	{
+		$ldapAdmin = User::factory()->may_administrate()->create([
+			'username' => 'ldapadmin',
+			'password' => bcrypt('password'),
+			'display_name' => 'From LDAP',
+			'email' => 'admin@ldap.test',
+			'is_ldap' => true,
+		]);
+
+		$response = $this->actingAs($ldapAdmin)->postJson('Profile::update', [
+			'old_password' => 'password',
+			'username' => 'ldapadmin',
+			'email' => 'changed@example.com',
+			'display_name' => 'Changed',
+		]);
+		$this->assertForbidden($response);
+		$fresh = $ldapAdmin->fresh();
+		self::assertSame('From LDAP', $fresh->display_name);
+		self::assertSame('admin@ldap.test', $fresh->email);
+	}
 }

@@ -21,9 +21,9 @@ const modal = { props: ["open"], template: '<div v-if="open"><slot name="body" /
 const table = { props: ["data"], template: '<ul><li v-for="row in data" :key="row.action">{{ row.action }}</li></ul>' };
 const empty = { template: "<span />" };
 
-function mountHelp() {
+function mountHelp(only?: string) {
 	return mount(KeybindingsHelp, {
-		props: { open: true },
+		props: { open: true, only },
 		global: {
 			// Nuxt UI components resolve with and without their `U` prefix, so both names are stubbed.
 			stubs: { Modal: modal, UModal: modal, Table: table, UTable: table, Checkbox: empty, UCheckbox: empty, Kbd: empty, UKbd: empty },
@@ -32,8 +32,8 @@ function mountHelp() {
 	});
 }
 
-function actions(): string[] {
-	return mountHelp()
+function actions(only?: string): string[] {
+	return mountHelp(only)
 		.findAll("li")
 		.map((li) => li.text());
 }
@@ -138,5 +138,12 @@ describe("KeybindingsHelp section headings", () => {
 
 	it("titles the single section it is limited to", () => {
 		expect(headings("quick_naming")).toEqual(["dialogs.keybindings.quick_naming"]);
+	});
+});
+
+describe("KeybindingsHelp Space rows", () => {
+	it("lists Space as the slideshow in the photo list only: in the album grid it clears the selection", () => {
+		expect(actions("album")).not.toContain("dialogs.keybindings.slideshow");
+		expect(actions("photo")).toContain("dialogs.keybindings.slideshow");
 	});
 });

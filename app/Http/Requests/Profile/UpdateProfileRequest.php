@@ -17,6 +17,7 @@ use App\Providers\AuthServiceProvider;
 use App\Rules\CurrentPasswordRule;
 use App\Rules\PasswordRule;
 use App\Rules\UsernameRule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class UpdateProfileRequest extends BaseApiRequest implements HasPassword
@@ -42,6 +43,15 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 	 */
 	public function authorize(): bool
 	{
+		/** @var User|null $user */
+		$user = Auth::user();
+
+		// The directory manages the profile of an LDAP user, admins included:
+		// they skip the user policy, which is where LDAP users are refused.
+		if ($user?->is_ldap === true) {
+			return false;
+		}
+
 		return Gate::check(UserPolicy::CAN_EDIT, [User::class]);
 	}
 
