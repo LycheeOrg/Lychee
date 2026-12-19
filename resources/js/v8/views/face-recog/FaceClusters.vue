@@ -21,7 +21,8 @@
 
 		<div v-if="isForbidden" class="text-muted text-center mt-20 p-4">{{ $t("people.quick_naming.forbidden") }}</div>
 
-		<div v-else-if="loading" class="flex justify-center items-center mt-20">
+		<!-- Until the rights arrive nothing is loaded: show the spinner, not an empty result. -->
+		<div v-else-if="loading || rights === undefined" class="flex justify-center items-center mt-20">
 			<LycheeLoadingIcon fast class="text-3xl" />
 		</div>
 
