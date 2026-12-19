@@ -5,7 +5,7 @@
 		:dismissible="true"
 		:ui="{
 			overlay: 'backdrop-blur-sm',
-			content: 'max-w-xl top-4 sm:top-[15dvh] translate-y-0 max-h-[calc(100dvh-2rem)] sm:max-h-[80dvh]',
+			content: 'max-w-xl top-4 sm:top-[25dvh] translate-y-0 max-h-[calc(100dvh-2rem)] sm:max-h-[70dvh]',
 		}"
 	>
 		<template #content>
