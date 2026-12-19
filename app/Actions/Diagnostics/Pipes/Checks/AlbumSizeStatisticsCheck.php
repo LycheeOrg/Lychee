@@ -31,8 +31,11 @@ class AlbumSizeStatisticsCheck implements DiagnosticPipe
 
 		$missing = $this->count();
 		if ($missing > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d albums without size statistics.', $missing), self::class,
-				['Go to the maintenance page to compute the album sizes, or run: php artisan lychee:recompute-album-sizes']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d albums without size statistics.', $missing),
+				self::class,
+				['Go to the maintenance page to compute the album sizes, or run: php artisan lychee:recompute-album-sizes']
+			);
 		}
 
 		return $next($data);

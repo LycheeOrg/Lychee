@@ -492,7 +492,8 @@ class AlbumQueryPolicy
 		$model = $query->getModel();
 		$table = $query->getQuery()->from;
 		if (
-			!($model instanceof Album ||
+			!(
+				$model instanceof Album ||
 				$model instanceof TagAlbum ||
 				$model instanceof PersonAlbum ||
 				$model instanceof BaseAlbumImpl
@@ -630,12 +631,13 @@ class AlbumQueryPolicy
 			return;
 		}
 
-		$query->where(fn ($q) => $q
-			->when(
-				$user->may_edit,
-				fn ($q1) => $q1->orWhereIn($album_id_column, fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user->id))
-			)
-			->orWhereExists(fn ($q3): BaseBuilder => $this->editGrantQuery($q3, $user, $album_id_column))
+		$query->where(
+			fn ($q) => $q
+				->when(
+					$user->may_edit,
+					fn ($q1) => $q1->orWhereIn($album_id_column, fn ($q2) => $q2->select('id')->from('base_albums')->where('owner_id', '=', $user->id))
+				)
+				->orWhereExists(fn ($q3): BaseBuilder => $this->editGrantQuery($q3, $user, $album_id_column))
 		);
 	}
 
@@ -654,10 +656,11 @@ class AlbumQueryPolicy
 			->selectRaw('1')
 			->whereColumn('edit_perm.' . APC::BASE_ALBUM_ID, '=', $album_id_column)
 			->where('edit_perm.' . APC::GRANTS_EDIT, '=', true)
-			->where(fn ($q) => $q
-				->where('edit_perm.' . APC::USER_ID, '=', $user->id)
-				->orWhereIn('edit_perm.' . APC::USER_GROUP_ID, $user_groups)
-				->orWhere(fn ($q2) => $q2->whereNull('edit_perm.' . APC::USER_ID)->whereNull('edit_perm.' . APC::USER_GROUP_ID))
+			->where(
+				fn ($q) => $q
+					->where('edit_perm.' . APC::USER_ID, '=', $user->id)
+					->orWhereIn('edit_perm.' . APC::USER_GROUP_ID, $user_groups)
+					->orWhere(fn ($q2) => $q2->whereNull('edit_perm.' . APC::USER_ID)->whereNull('edit_perm.' . APC::USER_GROUP_ID))
 			);
 	}
 

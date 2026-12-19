@@ -106,7 +106,8 @@ class FlowItemResource extends Data
 			$this->photos = $this->toPhotoResources(
 				photos: $album->all_photos,
 				album_id: $album->id,
-				should_downgrade: $this->resolveDowngradeMap($album->all_photos));
+				should_downgrade: $this->resolveDowngradeMap($album->all_photos)
+			);
 
 			return;
 			// @codeCoverageIgnoreEnd

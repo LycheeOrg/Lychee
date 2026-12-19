@@ -75,9 +75,9 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 		$tag_ids = $album->relationLoaded('tags')
 			? $album->tags->pluck('id')->all()
 			: DB::table('tag_albums_tags')
-			->where('album_id', '=', $album->id)
-			->pluck('tag_id')
-			->all();
+				->where('album_id', '=', $album->id)
+				->pluck('tag_id')
+				->all();
 		$tag_ids = array_values(array_unique($tag_ids));
 
 		$user = $this->resolveUser();

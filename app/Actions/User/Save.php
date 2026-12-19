@@ -31,7 +31,8 @@ readonly class Save
 	 * @throws InvalidPropertyException
 	 * @throws ModelDBException
 	 */
-	public function do(User $user,
+	public function do(
+		User $user,
 		string $username,
 		#[\SensitiveParameter] ?string $password,
 		bool $may_upload,

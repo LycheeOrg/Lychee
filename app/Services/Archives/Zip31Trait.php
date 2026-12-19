@@ -28,10 +28,13 @@ trait Zip31Trait
 			$config_manager = resolve(ConfigManager::class);
 
 			/** @disregard */
-			return new ZipStream(defaultCompressionMethod: $this->deflate_level === -1 ? ZipMethod::STORE : ZipMethod::DEFLATE,
+			return new ZipStream(
+				defaultCompressionMethod: $this->deflate_level === -1 ? ZipMethod::STORE : ZipMethod::DEFLATE,
 				defaultDeflateLevel: $this->deflate_level,
 				enableZip64: $config_manager->getValueAsBool('zip64'),
-				defaultEnableZeroHeader: true, sendHttpHeaders: false);
+				defaultEnableZeroHeader: true,
+				sendHttpHeaders: false
+			);
 		}
 
 		throw new LycheeLogicException('Unsupported version of maennchen/zipstream-php');

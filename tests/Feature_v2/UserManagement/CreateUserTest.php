@@ -85,6 +85,7 @@ class CreateUserTest extends BaseApiWithDataTest
 				'may_edit' => false,
 				'may_use_mcp' => false,
 				'may_edit_own_settings' => false,
-			]);
+			]
+		);
 	}
 }

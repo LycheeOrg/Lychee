@@ -169,7 +169,8 @@ class NsfwFindingsListTest extends BaseApiWithDataTest
 	{
 		DB::table(PhotoAlbum::PHOTO_ALBUM)->insert(array_map(
 			fn (Photo $photo): array => ['album_id' => $album->id, 'photo_id' => $photo->id],
-			$photos));
+			$photos
+		));
 	}
 
 	private function countQueries(): int

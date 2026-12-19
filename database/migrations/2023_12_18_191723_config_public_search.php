@@ -19,7 +19,8 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		DB::table('configs')->where('key', 'public_search')->update(
-			['key' => 'search_public', 'cat' => self::MOD_SEARCH]);
+			['key' => 'search_public', 'cat' => self::MOD_SEARCH]
+		);
 		DB::table('configs')->where('key', 'public_photos_hidden')->delete();
 	}
 
@@ -29,7 +30,8 @@ return new class() extends Migration {
 	public function down(): void
 	{
 		DB::table('configs')->where('key', 'search_public')->update(
-			['key' => 'public_search', 'cat' => 'config']);
+			['key' => 'public_search', 'cat' => 'config']
+		);
 		DB::table('configs')->insert([
 			[
 				'key' => 'public_photos_hidden',

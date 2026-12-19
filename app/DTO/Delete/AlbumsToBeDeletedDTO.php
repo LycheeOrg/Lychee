@@ -58,7 +58,8 @@ final class AlbumsToBeDeletedDTO
 			$purchasable_service = resolve(PurchasableService::class);
 			collect($this->album_ids)
 				->chunk(QueryLimits::ID_CHUNK_SIZE)
-				->each(fn ($chunk) => $purchasable_service->deleteMultipleAlbumPurchasables($chunk->all())
+				->each(
+					fn ($chunk) => $purchasable_service->deleteMultipleAlbumPurchasables($chunk->all())
 				);
 
 			// For the albums table we must delete leaves before their parents to respect

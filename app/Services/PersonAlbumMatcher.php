@@ -55,8 +55,8 @@ readonly class PersonAlbumMatcher
 			->when(
 				!$can_see_all_persons,
 				fn (BaseBuilder $q) => $q
-				->join('persons', PersonAlbumPersons::PERSON_ID, '=', 'persons.id')
-				->where('persons.is_searchable', '=', true)
+					->join('persons', PersonAlbumPersons::PERSON_ID, '=', 'persons.id')
+					->where('persons.is_searchable', '=', true)
 			)
 			->pluck('person_id')
 			->all();

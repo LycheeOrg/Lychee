@@ -100,7 +100,8 @@ class HasManyChildAlbums extends HasManyBidirectionally
 		return $sorting_decorator
 			->orderBy(
 				$album_sorting->column,
-				$album_sorting->order)
+				$album_sorting->order
+			)
 			->get();
 	}
 

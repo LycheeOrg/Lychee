@@ -84,14 +84,16 @@ readonly class Oauth
 			may_upload: $this->config_manager->getValueAsBool('grant_new_user_upload_rights'),
 			may_edit_own_settings: $this->config_manager->getValueAsBool('grant_new_user_modification_rights'),
 			may_share: $this->config_manager->getValueAsBool('grant_new_user_share_rights'),
-			may_edit: $this->config_manager->getValueAsBool('grant_new_user_edit_rights'));
+			may_edit: $this->config_manager->getValueAsBool('grant_new_user_edit_rights')
+		);
 
 		Auth::login($new_user);
 
 		$this->saveOauth(
 			provider: $provider,
 			authed_user_id: $new_user->id,
-			oauth_id: $user->getId());
+			oauth_id: $user->getId()
+		);
 
 		return true;
 	}
@@ -161,7 +163,8 @@ readonly class Oauth
 		$this->saveOauth(
 			provider: $provider,
 			authed_user_id: $authed_user->id,
-			oauth_id: $user->getId());
+			oauth_id: $user->getId()
+		);
 
 		return true;
 	}

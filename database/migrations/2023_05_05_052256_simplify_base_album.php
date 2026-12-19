@@ -108,14 +108,14 @@ return new class() extends Migration {
 		$publics = DB::table(self::TABLE_NAME)->whereNull('user_id')->get();
 		foreach ($publics as $public) {
 			DB::table(self::TABLE_BASE_ALBUMS)
-			->where('id', '=', $public->base_album_id)
-			->update([
-				self::IS_PUBLIC => true, // Duh !
-				self::IS_LINK_REQUIRED => $public->is_link_required,
-				self::PASSWORD => $public->password,
-				self::GRANTS_FULL_PHOTO_ACCESS => $public->grants_full_photo_access,
-				self::GRANTS_DOWNLOAD => $public->grants_download,
-			]);
+				->where('id', '=', $public->base_album_id)
+				->update([
+					self::IS_PUBLIC => true, // Duh !
+					self::IS_LINK_REQUIRED => $public->is_link_required,
+					self::PASSWORD => $public->password,
+					self::GRANTS_FULL_PHOTO_ACCESS => $public->grants_full_photo_access,
+					self::GRANTS_DOWNLOAD => $public->grants_download,
+				]);
 		}
 	}
 };

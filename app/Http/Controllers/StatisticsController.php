@@ -56,7 +56,8 @@ class StatisticsController extends Controller
 		);
 		$count_data = $spaces->getPhotoCountPerAlbum(
 			album_id: $album_id,
-			owner_id: $owner_id);
+			owner_id: $owner_id
+		);
 
 		return self::albums($space_data, $count_data);
 	}
@@ -77,7 +78,8 @@ class StatisticsController extends Controller
 		);
 		$count_data = $spaces->getTotalPhotoCountPerAlbum(
 			album_id: $album_id,
-			owner_id: $owner_id);
+			owner_id: $owner_id
+		);
 
 		return self::albums($space_data, $count_data);
 	}

@@ -37,8 +37,11 @@ class AlbumTakenAtRangeCheck implements DiagnosticPipe
 
 		$count = $this->count();
 		if ($count > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d albums with dated photos but no taken date range.', $count), self::class,
-				['Go to the maintenance page to recompute them, or run: php artisan lychee:recompute-album-stats']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d albums with dated photos but no taken date range.', $count),
+				self::class,
+				['Go to the maintenance page to recompute them, or run: php artisan lychee:recompute-album-stats']
+			);
 		}
 
 		return $next($data);

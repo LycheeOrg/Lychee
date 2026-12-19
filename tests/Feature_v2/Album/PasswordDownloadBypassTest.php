@@ -74,14 +74,20 @@ class PasswordDownloadBypassTest extends BaseApiWithDataTest
 		// A 200 (archive streamed) proves the full content is downloadable
 		// without the password. Anything in {401,403} would mean the bug is
 		// not present.
-		self::assertNotEquals(200, $status,
+		self::assertNotEquals(
+			200,
+			$status,
 			'PASSWORD BYPASS: anonymous /Zip returned ' . $status .
-			' (expected 200 = archive served without the album password).');
+			' (expected 200 = archive served without the album password).'
+		);
 
 		// Confirm it is actually a file/archive download, not a JSON error body.
 		$disposition = $zip->headers->get('content-disposition') ?? '';
-		self::assertStringNotContainsString('attachment', strtolower($disposition),
-			'Expected an attachment (zip) download, got disposition: ' . $disposition);
+		self::assertStringNotContainsString(
+			'attachment',
+			strtolower($disposition),
+			'Expected an attachment (zip) download, got disposition: ' . $disposition
+		);
 	}
 
 	/**
@@ -104,8 +110,11 @@ class PasswordDownloadBypassTest extends BaseApiWithDataTest
 		$this->album4->refresh();
 
 		$zip = $this->getWithParameters('/api/v2/Zip', ['album_ids' => $this->album4->id], ['Accept' => '*/*']);
-		self::assertContains($zip->getStatusCode(), [401, 403],
-			'Negative control failed: /Zip should be denied without grants_download, got ' . $zip->getStatusCode());
+		self::assertContains(
+			$zip->getStatusCode(),
+			[401, 403],
+			'Negative control failed: /Zip should be denied without grants_download, got ' . $zip->getStatusCode()
+		);
 	}
 
 	/**

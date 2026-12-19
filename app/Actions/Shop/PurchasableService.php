@@ -142,9 +142,9 @@ class PurchasableService
 		// Ensure the photo actually belongs to the target album
 		if (
 			DB::table(PA::PHOTO_ALBUM)
-			->where(PA::PHOTO_ID, $photo->id)
-			->where(PA::ALBUM_ID, $album_id)
-			->exists() === false
+				->where(PA::PHOTO_ID, $photo->id)
+				->where(PA::ALBUM_ID, $album_id)
+				->exists() === false
 		) {
 			throw new LycheeLogicException('Photo does not belong to the given album_id');
 		}

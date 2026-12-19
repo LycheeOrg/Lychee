@@ -35,11 +35,15 @@ class AlbumPeopleController extends Controller
 		$user = Auth::user();
 
 		$query = Person::query()
-			->whereHas('faces', fn ($q) => $q
-				->where('is_dismissed', false)
-				->whereHas('photo', fn ($qp) => $qp
-					->whereHas('albums', fn ($qa) => $qa->where('albums.id', $album->id))
-				)
+			->whereHas(
+				'faces',
+				fn ($q) => $q
+					->where('is_dismissed', false)
+					->whereHas(
+						'photo',
+						fn ($qp) => $qp
+							->whereHas('albums', fn ($qa) => $qa->where('albums.id', $album->id))
+					)
 			)
 			// Non-admin: only show searchable persons, plus the person linked to the current user
 			->when($user?->may_administrate !== true, fn ($q) => $q->searchable($user?->id))
