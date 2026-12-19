@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Les utilisateurs anonymes ont besoin d’un lien direct pour accéder à cet album.',
         'downloadable' => 'Téléchargeable',
         'downloadable_expl' => 'Les utilisateurs anonymes peuvent télécharger cet album.',
+        'downloadable_original_expl' => 'Les utilisateurs anonymes peuvent télécharger cet album en pleine résolution, même si Original est désactivé.',
+        'downloadable_capped_expl' => 'Les utilisateurs anonymes peuvent télécharger cet album. Si Original est désactivé, les téléchargements s’arrêtent à la taille moyenne.',
         'upload' => 'Autoriser les téléversements',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Les utilisateurs anonymes peuvent téléverser des photos dans cet album.',
         'highlight' => 'Les visiteurs peuvent mettre en favori',

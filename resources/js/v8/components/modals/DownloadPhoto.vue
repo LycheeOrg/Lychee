@@ -36,6 +36,7 @@ import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useRouter } from "vue-router";
+import { computed } from "vue";
 
 const router = useRouter();
 const { getParentId } = usePhotoRoute(router);
@@ -43,6 +44,7 @@ const { getParentId } = usePhotoRoute(router);
 const lycheeState = useLycheeStateStore();
 const {
 	is_raw_download_enabled,
+	is_download_following_full_photo_access,
 	is_thumb_download_enabled,
 	is_thum2x_download_enabled,
 	is_small_download_enabled,
@@ -56,6 +58,12 @@ const toast = useAppToast();
 const photoStore = usePhotoStore();
 
 const visible = defineModel<boolean>("open", { default: false });
+
+// The original comes without url when the photo view downgrades the photo:
+// when downloads follow the full photo access, the server then serves the medium size instead of RAW and Original.
+const is_original_downloadable = computed(
+	() => !is_download_following_full_photo_access.value || photoStore.photo?.size_variants.original?.url !== null,
+);
 
 function closeCallback() {
 	visible.value = false;
@@ -79,8 +87,8 @@ function svtoVariant(sv: number): App.Enum.DownloadVariantType {
 // prettier-ignore
 function isDownloadable(sv: number): boolean {
 	switch (sv) {
-		case 0: return is_raw_download_enabled.value;
-		case 1: return true;
+		case 0: return is_raw_download_enabled.value && is_original_downloadable.value;
+		case 1: return is_original_downloadable.value;
 		case 2: return is_medium2x_download_enabled.value;
 		case 3: return is_medium_download_enabled.value;
 		case 4: return is_small2x_download_enabled.value;

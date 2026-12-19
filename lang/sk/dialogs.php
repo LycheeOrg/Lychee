@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Anonymní používatelia potrebujú na prístup k tomuto albumu priamy odkaz.',
         'downloadable' => 'Na stiahnutie',
         'downloadable_expl' => 'Anonymní používatelia môžu tento album stiahnuť.',
+        'downloadable_original_expl' => 'Anonymní používatelia môžu tento album stiahnuť v plnom rozlíšení, aj keď je Original vypnutý.',
+        'downloadable_capped_expl' => 'Anonymní používatelia môžu tento album stiahnuť. Keď je Original vypnutý, sťahovanie končí pri strednej veľkosti.',
         'upload' => 'Povoliť nahrávanie',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonymní používatelia môžu do tohto albumu nahrávať fotografie.',
         'highlight' => 'Návštevníci môžu zvýrazňovať',

@@ -816,6 +816,7 @@ declare namespace App {
 					date_scrubber_format_hour: string;
 					album_layout: App.Enum.AlbumLayoutType;
 					is_raw_download_enabled: boolean;
+					is_download_following_full_photo_access: boolean;
 					is_thumb_download_enabled: boolean;
 					is_thum2x_download_enabled: boolean;
 					is_small_download_enabled: boolean;

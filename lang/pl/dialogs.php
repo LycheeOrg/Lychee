@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Anonimowi użytkownicy potrzebują bezpośredniego linku, aby uzyskać dostęp do tego albumu.',
         'downloadable' => 'Do pobrania',
         'downloadable_expl' => 'Anonimowi użytkownicy mogą pobrać ten album.',
+        'downloadable_original_expl' => 'Anonimowi użytkownicy mogą pobrać ten album w pełnej rozdzielczości, nawet gdy Oryginał jest wyłączony.',
+        'downloadable_capped_expl' => 'Anonimowi użytkownicy mogą pobrać ten album. Gdy Oryginał jest wyłączony, pobieranie kończy się na średnim rozmiarze.',
         'upload' => 'Zezwól na przesyłanie',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonimowi użytkownicy mogą przesyłać zdjęcia do tego albumu.',
         'highlight' => 'Odwiedzający mogą wyróżniać',

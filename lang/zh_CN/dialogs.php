@@ -181,6 +181,8 @@ return [
         'hidden_expl' => '匿名用户需要直接链接才能访问此相册。',
         'downloadable' => '可下载',
         'downloadable_expl' => '匿名用户可以下载此相册。',
+        'downloadable_original_expl' => '匿名用户可以下载此相册的完整分辨率版本，即使关闭了“原图”。',
+        'downloadable_capped_expl' => '匿名用户可以下载此相册。关闭“原图”时，下载最大为中等尺寸。',
         'upload' => '允许上传',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> 匿名用户可向此相册上传照片。',
         'highlight' => '访客可以标星',

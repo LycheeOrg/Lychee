@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Os utilizadores anónimos precisam de uma ligação direta para aceder a este álbum.',
         'downloadable' => 'Transferível',
         'downloadable_expl' => 'Os utilizadores anónimos podem transferir este álbum.',
+        'downloadable_original_expl' => 'Os utilizadores anónimos podem transferir este álbum em resolução total, mesmo com Original desativado.',
+        'downloadable_capped_expl' => 'Os utilizadores anónimos podem transferir este álbum. Com Original desativado, as transferências ficam limitadas ao tamanho médio.',
         'upload' => 'Permitir carregamentos',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Os utilizadores anónimos podem carregar fotos para este álbum.',
         'highlight' => 'Os visitantes podem destacar',

@@ -24,6 +24,7 @@ use App\Repositories\ConfigManager;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Safe\Exceptions\InfoException;
 use function Safe\fclose;
@@ -46,6 +47,13 @@ abstract class BaseArchive
 	];
 
 	protected int $deflate_level = -1;
+
+	/**
+	 * Keyed by photo id: whether the downloads of the photo are capped for the user.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $capped = [];
 
 	/**
 	 * @throws ConfigurationKeyMissingException
@@ -92,6 +100,8 @@ abstract class BaseArchive
 	 */
 	public function do(Collection $photos, DownloadVariantType $download_variant, ?ChunkSlice $slice = null): StreamedResponse
 	{
+		$this->capped = resolve(DownloadVariantCap::class)->cappedMap($photos, Auth::user());
+
 		if ($slice !== null) {
 			return $this->zipSliced($photos, $download_variant, $slice);
 		}
@@ -447,6 +457,9 @@ abstract class BaseArchive
 	/**
 	 * Creates a {@link ArchiveFileInfo} for the indicated photo and variant.
 	 *
+	 * A user without full photo access may get a smaller variant than the one requested:
+	 * see {@link DownloadVariantCap}.
+	 *
 	 * @param Photo               $photo            the photo whose archive information shall be returned
 	 * @param DownloadVariantType $download_variant the desired variant of the photo
 	 *
@@ -459,6 +472,7 @@ abstract class BaseArchive
 		$valid_filename = str_replace(self::BAD_CHARS, '', $photo->title);
 		$base_filename = $valid_filename !== '' ? $valid_filename : 'Untitled';
 		$base_filename = pathinfo($base_filename, PATHINFO_FILENAME);
+		$download_variant = DownloadVariantCap::variantFor($download_variant, $photo, $this->capped[$photo->id] ?? false);
 
 		if ($download_variant === DownloadVariantType::LIVEPHOTOVIDEO) {
 			$disk = $photo->size_variants->getSizeVariant(SizeVariantType::ORIGINAL)->storage_disk->value;
