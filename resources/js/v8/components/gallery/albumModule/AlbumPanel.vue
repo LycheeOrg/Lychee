@@ -206,6 +206,7 @@ import BuyMeDialog from "@/v8/components/forms/gallery-dialogs/BuyMeDialog.vue";
 import ApplyRenamerDialog from "@/v8/components/forms/album/ApplyRenamerDialog.vue";
 import WatermarkConfirmDialog from "@/v8/components/forms/album/WatermarkConfirmDialog.vue";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
+import { canAccessOriginalOf } from "@/v8/utils/originalAccess";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import Pagination from "@/v8/components/pagination/Pagination.vue";
 import { trans } from "laravel-vue-i18n";
@@ -508,7 +509,12 @@ const photoCallbacks = {
 		downloadPhotoIds.value = [...selectedPhotosIds.value];
 		can_access_selected_original.value = selectedPhotos.value.some((photo) => photo.size_variants.original?.url !== null);
 		downloadFromId.value = getParentId() ?? null;
-		is_download_photo_visible.value = true;
+		const photo_ids = downloadPhotoIds.value;
+		const loadDetails = () => (albumStore.isPhotoSoaActive ? albumStore.loadPhotoDetails(photo_ids) : Promise.resolve(true));
+		void canAccessOriginalOf(selectedPhotos.value, loadDetails).then((can_access_original) => {
+			can_access_selected_original.value = can_access_original;
+			is_download_photo_visible.value = true;
+		});
 	},
 	toggleApplyRenamer: toggleApplyRenamer,
 	toggleScanFaces: () => {
