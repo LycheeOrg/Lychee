@@ -206,6 +206,7 @@ import BuyMeDialog from "@/v8/components/forms/gallery-dialogs/BuyMeDialog.vue";
 import ApplyRenamerDialog from "@/v8/components/forms/album/ApplyRenamerDialog.vue";
 import WatermarkConfirmDialog from "@/v8/components/forms/album/WatermarkConfirmDialog.vue";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
+import { canAccessOriginalOf } from "@/v8/utils/originalAccess";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import Pagination from "@/v8/components/pagination/Pagination.vue";
 import { trans } from "laravel-vue-i18n";
@@ -357,8 +358,6 @@ const downloadFromId = ref<string | null>(null);
 // The rights of this album say nothing of the sub-albums selected for download.
 const is_current_album_download = computed(() => downloadAlbumIds.value.length === 1 && downloadAlbumIds.value[0] === albumStore.album?.id);
 const can_access_original = computed(() => albumStore.rights?.can_access_original !== false);
-// Whether a selected photo gives its original, whichever album grants the access:
-// the original comes without url when the photo view downgrades the photo.
 const can_access_selected_original = ref(true);
 
 function toggleDownloadAlbumFromHero() {
@@ -506,9 +505,13 @@ const photoCallbacks = {
 	toggleDelete: toggleDelete,
 	toggleDownload: () => {
 		downloadPhotoIds.value = [...selectedPhotosIds.value];
-		can_access_selected_original.value = selectedPhotos.value.some((photo) => photo.size_variants.original?.url !== null);
 		downloadFromId.value = getParentId() ?? null;
-		is_download_photo_visible.value = true;
+		const photo_ids = downloadPhotoIds.value;
+		const loadDetails = () => (albumStore.isPhotoSoaActive ? albumStore.loadPhotoDetails(photo_ids) : Promise.resolve(true));
+		void canAccessOriginalOf(selectedPhotos.value, loadDetails).then((can_access_original) => {
+			can_access_selected_original.value = can_access_original;
+			is_download_photo_visible.value = true;
+		});
 	},
 	toggleApplyRenamer: toggleApplyRenamer,
 	toggleScanFaces: () => {
