@@ -77,6 +77,7 @@ return [
 		'matrix_approve' => 'Setujui',
 		'matrix_mark_album' => 'Tandai album',
 		'matrix_nothing' => 'Tidak ada',
+		'action_skip' => 'Skip',
 		'legend_block' => 'Foto dihapus secara permanen.',
 		'legend_moderate' => 'Foto ditahan untuk ditinjau admin.',
 		'legend_approve' => 'Foto diterima, temuan dicatat.',

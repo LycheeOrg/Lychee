@@ -135,4 +135,32 @@ class LandingFeaturedItemCrudTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->deleteJson("LandingFeaturedItem/{$item->id}");
 		$this->assertForbidden($response);
 	}
+
+	public function testIndexNamesEachFeaturedPhotoAndAlbum(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->admin)->create(['title' => 'Featured album']);
+		$photo = Photo::factory()->owned_by($this->admin)->in($album)->create(['title' => 'Featured photo']);
+		LandingFeaturedItem::factory()->create(['item_type' => 'photo', 'item_id' => $photo->id, 'sort_order' => 0]);
+		LandingFeaturedItem::factory()->create(['item_type' => 'album', 'item_id' => $album->id, 'sort_order' => 1]);
+		// Its album was deleted since: no title to show.
+		LandingFeaturedItem::factory()->create(['sort_order' => 2]);
+
+		$response = $this->actingAs($this->admin)->getJson('LandingFeaturedItem');
+		$this->assertOk($response);
+		$response->assertJsonPath('landing_featured_items.0.title', 'Featured photo');
+		$response->assertJsonPath('landing_featured_items.1.title', 'Featured album');
+		$response->assertJsonPath('landing_featured_items.2.title', null);
+	}
+
+	public function testStoreReturnsTheTitle(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->admin)->create(['title' => 'Featured album']);
+
+		$response = $this->actingAs($this->admin)->postJson('LandingFeaturedItem', [
+			'item_type' => 'album',
+			'item_id' => $album->id,
+		]);
+		$this->assertCreated($response);
+		$response->assertJsonPath('title', 'Featured album');
+	}
 }

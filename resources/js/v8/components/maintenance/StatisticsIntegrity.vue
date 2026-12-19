@@ -1,5 +1,5 @@
 <template>
-	<MaintenanceRow v-if="data !== undefined && data.missing_albums !== 0 && data.missing_photos !== 0">
+	<MaintenanceRow v-if="data !== undefined && (data.missing_albums !== 0 || data.missing_photos !== 0)">
 		<template #title>{{ $t("maintenance.statistics-check.title") }}</template>
 		<span v-if="!loading"
 			>{{ sprintf($t("maintenance.statistics-check.missing_albums"), data.missing_albums) }} ·

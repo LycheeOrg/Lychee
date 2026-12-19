@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Goedkeuren',
         'matrix_mark_album' => 'Album markeren',
         'matrix_nothing' => 'Niets',
+        'action_skip' => 'Skip',
         'legend_block' => 'Foto wordt permanent verwijderd.',
         'legend_moderate' => 'Foto wordt vastgehouden voor beoordeling door een beheerder.',
         'legend_approve' => 'Foto wordt geaccepteerd, bevinding wordt vastgelegd.',

@@ -78,6 +78,7 @@ return [
         'matrix_approve' => '核准',
         'matrix_mark_album' => '標記相簿',
         'matrix_nothing' => '不處理',
+        'action_skip' => 'Skip',
         'legend_block' => '照片會被永久刪除。',
         'legend_moderate' => '照片會暫留等待管理員審核。',
         'legend_approve' => '照片會被接受，並記錄偵測結果。',

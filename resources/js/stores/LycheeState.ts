@@ -108,6 +108,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 		// menu stuff
 		clockwork_url: "" as null | string,
+		// LOG_VIEWER_ENABLED: "Show Logs" links to a page that exists only then.
+		is_log_viewer_enabled: false,
 
 		// Timeline settings
 		is_timeline_left_border_visible: true,
@@ -275,6 +277,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.is_album_header_landing_title_enabled = data.is_album_header_landing_title_enabled;
 
 					this.clockwork_url = data.clockwork_url;
+					this.is_log_viewer_enabled = data.is_log_viewer_enabled;
 
 					this.slideshow_timeout = data.slideshow_timeout;
 					this.is_slideshow_enabled = data.is_slideshow_enabled;

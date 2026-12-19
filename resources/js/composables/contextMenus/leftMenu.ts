@@ -47,9 +47,9 @@ export function useLeftMenu(
 		use_admin_dashboard,
 		is_embed_enabled,
 		is_white_label_enabled,
+		is_log_viewer_enabled,
 	} = storeToRefs(lycheeStore);
 	const openLycheeAbout = ref(false);
-	const logsEnabled = ref(true);
 
 	const canSeeAdmin = computed(() => {
 		return (
@@ -217,12 +217,7 @@ export function useLeftMenu(
 									label: "left-menu.logs",
 									icon: "excerpt",
 									url: Constants.BASE_URL + "/Logs",
-									access: (rights.value.settings.can_see_logs ?? false) && logsEnabled.value,
-								},
-								{
-									label: "left-menu.logs",
-									icon: "excerpt",
-									access: (rights.value.settings.can_see_logs ?? false) && !logsEnabled.value,
+									access: (rights.value.settings.can_see_logs ?? false) && (is_log_viewer_enabled.value ?? false),
 								},
 								{
 									label: "left-menu.jobs",

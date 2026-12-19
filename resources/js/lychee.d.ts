@@ -825,6 +825,7 @@ declare namespace App {
 					is_medium2x_download_enabled: boolean;
 					is_download_archive_chunked: boolean;
 					clockwork_url: string | null;
+					is_log_viewer_enabled: boolean;
 					slideshow_timeout: number;
 					is_slideshow_enabled: boolean;
 					is_timeline_left_border_visible: boolean;
@@ -1461,6 +1462,7 @@ declare namespace App {
 					id: string;
 					item_type: App.Enum.LandingFeaturedItemType;
 					item_id: string;
+					title: string | null;
 					sort_order: number;
 					enabled: boolean;
 					created_at: string;

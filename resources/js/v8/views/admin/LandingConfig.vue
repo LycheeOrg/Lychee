@@ -526,7 +526,9 @@
 										<span class="text-xs uppercase text-muted w-14">{{
 											$t(`landing_featured_item.type_${item.item_type}`)
 										}}</span>
-										<span class="flex-1 truncate font-mono text-xs">{{ item.item_id }}</span>
+										<!-- A photo or album deleted since has no title: its id is all that is left. -->
+										<span v-if="item.title !== null" class="flex-1 truncate">{{ item.title }}</span>
+										<span v-else class="flex-1 truncate font-mono text-xs text-muted">{{ item.item_id }}</span>
 										<USwitch :model-value="item.enabled" @update:model-value="() => toggleFeaturedEnabled(item)" />
 										<UButton icon="lucide:trash" color="error" variant="ghost" size="sm" @click="deleteFeatured(item)" />
 									</div>
@@ -1144,7 +1146,7 @@ function toggleFeaturedEnabled(item: App.Http.Resources.Models.LandingFeaturedIt
 function deleteFeatured(item: App.Http.Resources.Models.LandingFeaturedItemResource): void {
 	confirm({
 		title: trans("landing_featured_item.confirm_delete_header"),
-		message: trans("landing_featured_item.confirm_delete_message", { title: item.item_id }),
+		message: trans("landing_featured_item.confirm_delete_message", { title: item.title ?? item.item_id }),
 		severity: "danger",
 	}).then((accepted) => {
 		if (!accepted) {

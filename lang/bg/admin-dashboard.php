@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Одобряване',
         'matrix_mark_album' => 'Отбелязване на албума',
         'matrix_nothing' => 'Нищо',
+        'action_skip' => 'Skip',
         'legend_block' => 'Снимката се изтрива окончателно.',
         'legend_moderate' => 'Снимката се задържа за преглед от администратор.',
         'legend_approve' => 'Снимката се приема, находката се записва.',

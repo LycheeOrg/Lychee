@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'تأیید',
         'matrix_mark_album' => 'علامت‌گذاری آلبوم',
         'matrix_nothing' => 'هیچ',
+        'action_skip' => 'Skip',
         'legend_block' => 'عکس برای همیشه حذف می‌شود.',
         'legend_moderate' => 'عکس برای بررسی توسط مدیر نگه داشته می‌شود.',
         'legend_approve' => 'عکس پذیرفته می‌شود و یافته ثبت می‌گردد.',

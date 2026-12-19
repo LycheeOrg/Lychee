@@ -122,6 +122,9 @@ class InitConfig extends Data
 	// Clockwork
 	public ?string $clockwork_url;
 
+	// Log viewer (LOG_VIEWER_ENABLED): the menus link to it only when it is on.
+	public bool $is_log_viewer_enabled;
+
 	// Slideshow setting
 	public int $slideshow_timeout;
 	public bool $is_slideshow_enabled;
@@ -325,6 +328,7 @@ class InitConfig extends Data
 
 		// Clockwork
 		$this->has_clockwork_in_menu();
+		$this->is_log_viewer_enabled = Features::active('log-viewer');
 
 		// Slideshow settings
 		$this->slideshow_timeout = request()->configs()->getValueAsInt('slideshow_timeout');

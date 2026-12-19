@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Onayla',
         'matrix_mark_album' => 'Albümü işaretle',
         'matrix_nothing' => 'Hiçbir şey',
+        'action_skip' => 'Skip',
         'legend_block' => 'Fotoğraf kalıcı olarak silinir.',
         'legend_moderate' => 'Fotoğraf yönetici incelemesi için bekletilir.',
         'legend_approve' => 'Fotoğraf kabul edilir, bulgu kaydedilir.',
