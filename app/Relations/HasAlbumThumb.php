@@ -130,7 +130,8 @@ class HasAlbumThumb extends Relation
 						user: $user,
 						unlocked_album_ids: $unlocked_album_ids,
 						origin: $album,
-						include_nsfw: $album->is_nsfw);
+						include_nsfw: $album->is_nsfw
+					);
 			}
 		}
 	}

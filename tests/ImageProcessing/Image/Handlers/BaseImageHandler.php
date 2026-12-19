@@ -77,7 +77,13 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		 */
 		/** @var Carbon $taken_at */
 		$taken_at = Carbon::create(
-			2019, 6, 1, 1, 28, 25, '+02:00'
+			2019,
+			6,
+			1,
+			1,
+			28,
+			25,
+			'+02:00'
 		);
 		$photo = $response->json('photos.0');
 		self::assertEquals('2.8', $photo['preformatted']['aperture']);
@@ -414,7 +420,8 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 	{
 		self::assertTrue(
 			str_starts_with($content, FileExtensionService::JXL_SIGNATURES[0]) || str_starts_with($content, FileExtensionService::JXL_SIGNATURES[1]),
-			$message);
+			$message
+		);
 	}
 
 	/**
@@ -428,7 +435,8 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertStringEndsWith('.jxl', $photo['size_variants']['original']['url']);
 		self::assertSame(
 			file_get_contents(base_path(TestConstants::SAMPLE_FILE_JXL)),
-			file_get_contents(public_path($this->dropUrlPrefix($photo['size_variants']['original']['url']))));
+			file_get_contents(public_path($this->dropUrlPrefix($photo['size_variants']['original']['url'])))
+		);
 		foreach ($this->generatedVariantFiles($photo) as $variant => $content) {
 			self::assertStringEndsWith('.webp', $photo['size_variants'][$variant]['url'], $variant);
 			self::assertEquals('WEBP', substr($content, 8, 4), $variant);

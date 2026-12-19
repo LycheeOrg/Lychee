@@ -148,7 +148,8 @@ readonly class BasketService
 				user: Auth::user(),
 				unlocked_album_ids: AlbumPolicy::getUnlockedAlbumIDs(),
 				origin_left: $album->_lft,
-				origin_right: $album->_rgt)->pluck('id')->toArray();
+				origin_right: $album->_rgt
+			)->pluck('id')->toArray();
 		} else {
 			$albums_ids = [$album->id];
 		}

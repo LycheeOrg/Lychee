@@ -134,7 +134,8 @@ class OauthController extends Controller
 				name: 'oauth-register',
 				parameters: ['provider' => $provider->value],
 				expiration: now()->addMinutes(5),
-				absolute: false);
+				absolute: false
+			);
 
 			$oauth_data[] = new OauthRegistrationData(
 				provider_type: $provider,

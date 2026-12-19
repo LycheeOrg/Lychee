@@ -288,8 +288,8 @@ class AlbumController extends Controller
 		AlbumProtectionPolicy $protection_policy,
 		bool $shall_set_password,
 		#[\SensitiveParameter] ?string $password,
-		SetProtectionPolicy $set_protection_policy): AlbumProtectionPolicy
-	{
+		SetProtectionPolicy $set_protection_policy,
+	): AlbumProtectionPolicy {
 		$set_protection_policy->do(
 			$album,
 			$protection_policy,

@@ -34,7 +34,10 @@ class CleanupOrphanedPersonAlbumsJob implements ShouldQueue
 		$orphaned_ids = DB::table('person_albums')
 			->leftJoin(
 				PersonAlbumPersons::PERSON_ALBUM_PERSONS,
-				'person_albums.id', '=', PersonAlbumPersons::ALBUM_ID)
+				'person_albums.id',
+				'=',
+				PersonAlbumPersons::ALBUM_ID
+			)
 			->whereNull('person_albums_persons.id')
 			->pluck('person_albums.id')
 			->all();

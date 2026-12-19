@@ -175,7 +175,8 @@ class VersionController extends Controller
 		return new ChangeLogInfo(
 			version: str_replace('v', '', $data[0]),
 			date: $data[2],
-			changes: $this->converter->convert($prep_changes)->getContent());
+			changes: $this->converter->convert($prep_changes)->getContent()
+		);
 	}
 
 	/**

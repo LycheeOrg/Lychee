@@ -163,11 +163,14 @@ abstract class BaseArchive
 			// The only reason why we don't use the path directly is that
 			// we must avoid illegal characters like `/` and md5 returns a
 			// hexadecimal string.
-			$response->headers->set('ETag', md5(
-				$archive_file_info->file->getBasename() .
+			$response->headers->set(
+				'ETag',
+				md5(
+					$archive_file_info->file->getBasename() .
 				$download_variant->value .
 				$photo->updated_at->toAtomString() .
-				$archive_file_info->file->getFilesize())
+				$archive_file_info->file->getFilesize()
+				)
 			);
 			$response->headers->set('Last-Modified', $photo->updated_at->format(\DateTimeInterface::RFC7231));
 

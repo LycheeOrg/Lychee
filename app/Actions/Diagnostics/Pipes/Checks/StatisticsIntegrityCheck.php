@@ -33,13 +33,19 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 		$check = $this->get();
 
 		if ($check->missing_albums > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d albums without statistics.', $check->missing_albums), self::class,
-				['Go to the maintenance page to fix this.']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d albums without statistics.', $check->missing_albums),
+				self::class,
+				['Go to the maintenance page to fix this.']
+			);
 		}
 
 		if ($check->missing_photos > 0) {
-			$data[] = DiagnosticData::warn(sprintf('There are %d photos without statistics.', $check->missing_photos), self::class,
-				['Go to the maintenance page to fix this.']);
+			$data[] = DiagnosticData::warn(
+				sprintf('There are %d photos without statistics.', $check->missing_photos),
+				self::class,
+				['Go to the maintenance page to fix this.']
+			);
 		}
 
 		return $next($data);
@@ -53,8 +59,8 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 		}
 
 		$num_albums = DB::table('base_albums')->leftJoin('statistics', 'base_albums.id', '=', 'statistics.album_id')
-				->whereNull('statistics.id')
-				->count();
+			->whereNull('statistics.id')
+			->count();
 		$num_photos = NotTrashedScope::exclude(DB::table('photos'), 'photos.id')->leftJoin('statistics', 'photos.id', '=', 'statistics.photo_id')
 			->whereNull('statistics.id')
 			->count();

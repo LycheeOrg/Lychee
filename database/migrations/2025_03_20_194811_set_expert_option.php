@@ -16,7 +16,8 @@ return new class() extends Migration {
 	 */
 	public function up(): void
 	{
-		DB::table('configs')->whereIn('key',
+		DB::table('configs')->whereIn(
+			'key',
 			[
 				'zip_deflate_level',
 				'zip64',
@@ -69,7 +70,8 @@ return new class() extends Migration {
 				'new_photos_notification',
 				'version',
 				'hide_version_number',
-			])->update([self::COL => true]);
+			]
+		)->update([self::COL => true]);
 
 		DB::table('configs')->whereIn('key', ['swipe_tolerance_x', 'swipe_tolerance_y', 'current_job_processing_visible', 'job_processing_queue_visible'])->delete();
 	}

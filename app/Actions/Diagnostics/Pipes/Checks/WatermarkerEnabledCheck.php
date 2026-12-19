@@ -92,9 +92,9 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 		}
 
 		$watermark = SizeVariant::query()
-				->where('photo_id', '=', $watermark_photo_id)
-				->where('type', '=', SizeVariantType::ORIGINAL->value)
-				->first();
+			->where('photo_id', '=', $watermark_photo_id)
+			->where('type', '=', SizeVariantType::ORIGINAL->value)
+			->first();
 		if ($watermark === null) {
 			// If no watermark is found, we cannot watermark
 			$data[] = DiagnosticData::error(

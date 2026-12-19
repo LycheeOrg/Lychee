@@ -83,12 +83,13 @@ class GenSizeVariants extends Controller
 
 		$num_generated = SizeVariant::query()->whereIsImage()->where('type', '=', $request->kind)->count();
 
-		$total_to_have = SizeVariant::query()->whereIsImage()->where(fn ($q) => $q
+		$total_to_have = SizeVariant::query()->whereIsImage()->where(
+			fn ($q) => $q
 				->when($sv_helpers->getMaxWidth($request->kind) !== 0, fn ($q1) => $q1->where('width', '>', $sv_helpers->getMaxWidth($request->kind)))
 				->when($sv_helpers->getMaxHeight($request->kind) !== 0, fn ($q2) => $q2->orWhere('height', '>', $sv_helpers->getMaxHeight($request->kind)))
 		)
-		->where('type', '=', SizeVariantType::ORIGINAL)
-		->count();
+			->where('type', '=', SizeVariantType::ORIGINAL)
+			->count();
 
 		return $total_to_have - $num_generated;
 	}

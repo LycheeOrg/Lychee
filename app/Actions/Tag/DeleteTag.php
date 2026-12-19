@@ -46,9 +46,9 @@ class DeleteTag
 				$user->may_administrate === false,
 				fn ($q) => $q
 					->whereExists(fn (Builder $query) => $query->select(DB::raw(1))
-							->from('photos')
-							->whereColumn('photos.id', 'photos_tags.photo_id')
-							->where('photos.owner_id', $user->id))
+						->from('photos')
+						->whereColumn('photos.id', 'photos_tags.photo_id')
+						->where('photos.owner_id', $user->id))
 			)
 			->delete();
 
@@ -58,9 +58,9 @@ class DeleteTag
 				$user->may_administrate === false,
 				fn ($q) => $q
 					->whereExists(fn (Builder $query) => $query->select(DB::raw(1))
-							->from('base_albums')
-							->whereColumn('base_albums.id', 'albums_tags.album_id')
-							->where('base_albums.owner_id', $user->id))
+						->from('base_albums')
+						->whereColumn('base_albums.id', 'albums_tags.album_id')
+						->where('base_albums.owner_id', $user->id))
 			)
 			->delete();
 

@@ -379,7 +379,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_MOVE, '=', true)
@@ -407,7 +408,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_DELETE, '=', true)
@@ -497,9 +499,9 @@ class AlbumPolicy extends BasePolicy
 
 		if (
 			BaseAlbumImpl::query()
-			->whereIn('id', $album_ids)
-			->where('owner_id', '=', $user->id)
-			->count() === $num_albums
+				->whereIn('id', $album_ids)
+				->where('owner_id', '=', $user->id)
+				->count() === $num_albums
 		) {
 			return $user->may_edit;
 		}
@@ -661,7 +663,8 @@ class AlbumPolicy extends BasePolicy
 		foreach (array_chunk(array_values(array_unique($album_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			$count += AccessPermission::query()
 				->whereIn(APC::BASE_ALBUM_ID, $chunk)
-				->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+				->where(
+					fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 						->orWhereIn(APC::USER_GROUP_ID, fn ($groups) => $groups
 							->select('user_group_id')
 							->from('users_user_groups')
