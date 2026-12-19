@@ -135,7 +135,7 @@
 					<ShareDialog v-model:open="is_share_album_visible" :title="albumStore.album.title" />
 					<ApplyRenamerDialog
 						v-model:open="is_apply_renamer_visible"
-						:album-id="albumStore.album.id"
+						:album-id="renamerAlbumId"
 						:photo-ids="selectedPhotosIds"
 						:album-ids="selectedAlbumsIds"
 						@applied="emits('refresh')"
@@ -196,6 +196,7 @@ import { useRouter } from "vue-router";
 import SelectDrag from "@/v8/components/forms/album/SelectDrag.vue";
 import { useOrderManagementStore } from "@/stores/OrderManagement";
 import { useBuyMeActions } from "@/composables/album/buyMeActions";
+import { useRenamerAlbum } from "@/composables/album/renamerAlbum";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
@@ -324,6 +325,7 @@ const {
 } = useGalleryModals(togglableStore);
 
 const { toggleBuyMe } = useBuyMeActions(albumStore, photosStore, orderManagement, catalogStore, toast);
+const { renamerAlbumId, openForAlbum: openRenamerForAlbum } = useRenamerAlbum(() => albumStore.album?.id, is_apply_renamer_visible);
 
 const { selectedPhoto, selectedAlbum, selectedPhotos, selectedAlbums, selectedPhotosIds, selectedAlbumsIds, photoSelect, albumSelect, unselect } =
 	useSelection(photosStore, albumsStore, togglableStore);
@@ -577,7 +579,7 @@ const albumCallbacks = {
 		toggleDownloadAlbumFromSelection();
 	},
 	togglePin: togglePin,
-	toggleApplyRenamer: toggleApplyRenamer,
+	toggleApplyRenamer: () => openRenamerForAlbum(selectedAlbum.value?.id, toggleApplyRenamer),
 	toggleScanFaces: () => {
 		if (selectedAlbum.value === undefined) return;
 		void scanAlbumFaces(selectedAlbum.value.id);

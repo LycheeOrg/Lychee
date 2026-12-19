@@ -101,6 +101,7 @@ import Panel from "primevue/panel";
 import Toolbar from "primevue/toolbar";
 import Card from "primevue/card";
 import { useToast } from "primevue/usetoast";
+import { useConfirm } from "primevue/useconfirm";
 import CreateEditUser from "@/v7/components/forms/users/CreateEditUser.vue";
 import ListUser from "@/v7/components/forms/users/ListUser.vue";
 import OpenLeftMenu from "@/v7/components/headers/OpenLeftMenu.vue";
@@ -120,6 +121,7 @@ const isInviteUserVisible = ref(false);
 const totalUsedSpace = ref(0);
 
 const toast = useToast();
+const confirm = useConfirm();
 
 const selectedUser = ref<App.Http.Resources.Models.UserManagementResource | undefined>(undefined);
 const isEdit = ref(false);
@@ -136,14 +138,37 @@ function inviteUser() {
 	isInviteUserVisible.value = true;
 }
 
+/** Deleting a user cannot be undone, and their albums and photos move to the admin deleting them. */
 function deleteUser(id: number) {
-	UserManagementService.delete({ id: id }).then(() => {
-		toast.add({ severity: "success", summary: "Success", detail: trans("users.user_deleted") });
+	const user = users.value.find((u) => u.id === id);
+	if (user === undefined) {
+		return;
+	}
+	confirm.require({
+		header: trans("users.confirm_delete.header"),
+		message: trans("users.confirm_delete.message", { username: user.username }),
+		icon: "pi pi-exclamation-triangle before:text-orange-500",
+		rejectProps: {
+			label: trans("dialogs.button.cancel"),
+			severity: "secondary",
+			class: "border-none",
+			outlined: true,
+		},
+		acceptProps: {
+			label: trans("dialogs.button.delete"),
+			severity: "danger",
+			class: "border-none",
+		},
+		accept: () => {
+			UserManagementService.delete({ id: id }).then(() => {
+				toast.add({ severity: "success", summary: "Success", detail: trans("users.user_deleted") });
 
-		// Clear user count as it is cachable.
-		UsersService.clearCount();
+				// Clear user count as it is cachable.
+				UsersService.clearCount();
 
-		load();
+				load();
+			});
+		},
 	});
 }
 
