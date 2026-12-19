@@ -36,4 +36,15 @@ describe("v8 PersonCard", () => {
 	it("shows nothing without birthdate or age", () => {
 		expect(mountCard({}).find('[data-testid="person-card-birthdate"]').exists()).toBe(false);
 	});
+
+	// A long name is cut to the card's width: the full name stays readable on hover.
+	it("keeps a long name within the card", () => {
+		const name = "Alexandrina Victoria of Saxe-Coburg and Gotha";
+		const wrapper = mountCard({ name });
+		const label = wrapper.find('[data-testid="person-card-name"]');
+
+		expect(label.classes()).toContain("max-w-full");
+		expect(label.find("span").classes()).toContain("truncate");
+		expect(label.find("span").attributes("title")).toBe(name);
+	});
 });
