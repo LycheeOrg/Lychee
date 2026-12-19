@@ -9,6 +9,8 @@
 				<UButton
 					v-if="rights?.modules.can_quick_name_faces"
 					:label="$t('people.quick_naming.button')"
+					:aria-label="$t('people.quick_naming.button')"
+					:ui="iconOnlyOnPhones"
 					color="neutral"
 					variant="outline"
 					icon="lucide:keyboard"
@@ -21,6 +23,8 @@
 				<UButton
 					v-if="userStore.isAdmin"
 					:label="$t('maintenance.face_quality.title')"
+					:aria-label="$t('maintenance.face_quality.title')"
+					:ui="iconOnlyOnPhones"
 					color="neutral"
 					variant="outline"
 					icon="lucide:filter"
@@ -32,6 +36,8 @@
 				/>
 				<UButton
 					:label="$t('people.clusters_title')"
+					:aria-label="$t('people.clusters_title')"
+					:ui="iconOnlyOnPhones"
 					color="neutral"
 					variant="outline"
 					icon="lucide:list-tree"
@@ -112,6 +118,9 @@ import UserManagementService from "@/services/user-management-service";
 import { useGlobalRights } from "@/composables/useGlobalRights";
 import { useUserStore } from "@/stores/UserState";
 import type { ContextMenuItem, InputMenuItem } from "@nuxt/ui";
+
+// The three header buttons do not fit next to the title on a phone: icons only below `sm`.
+const iconOnlyOnPhones = { label: "hidden sm:inline" };
 
 const toast = useAppToast();
 const { rights } = useGlobalRights();

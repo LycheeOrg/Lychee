@@ -15,7 +15,7 @@ function mountCard(fields: Partial<App.Http.Resources.Models.PersonResource>) {
 	const person = { id: "alice", name: "Alice", photo_count: 3, is_searchable: true, birthdate: null, current_age: null, ...fields };
 	return shallowMount(PersonCard, {
 		props: { person: person as App.Http.Resources.Models.PersonResource },
-		global: { mocks: { $t: (key: string) => key, $router: { push: vi.fn() } }, renderStubDefaultSlot: true },
+		global: { mocks: { $t: (key: string) => key, $tChoice: (key: string) => key, $router: { push: vi.fn() } }, renderStubDefaultSlot: true },
 	});
 }
 

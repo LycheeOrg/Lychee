@@ -30,7 +30,7 @@ function mountModal() {
 	return mount(SelfieClaimModal, {
 		props: { visible: true },
 		global: {
-			mocks: { $t: (key: string) => key },
+			mocks: { $t: (key: string) => key, $tChoice: (key: string) => key },
 			stubs: { UModal: modal, Modal: modal, UButton: button, Button: button, UIcon: true, Icon: true },
 		},
 	});

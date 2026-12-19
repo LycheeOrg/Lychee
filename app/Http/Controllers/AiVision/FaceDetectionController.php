@@ -64,7 +64,7 @@ class FaceDetectionController extends Controller
 
 		$this->service->dispatchPhotos($photo_ids, $album_id, $force);
 
-		return response()->noContent(202);
+		return response()->noContent();
 	}
 
 	/**
@@ -105,7 +105,7 @@ class FaceDetectionController extends Controller
 
 		$this->service->dispatchUnscanedPhotos($album_id);
 
-		return response()->noContent(202);
+		return response()->noContent();
 	}
 
 	/**
@@ -188,7 +188,7 @@ class FaceDetectionController extends Controller
 
 		Log::info('FaceDetectionController::clusterResults — updated ' . count($request->labels) . ' cluster labels.');
 
-		return response()->noContent(202);
+		return response()->noContent();
 	}
 
 	/**

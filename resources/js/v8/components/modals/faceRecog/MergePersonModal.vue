@@ -16,7 +16,7 @@
 					<UIcon v-else name="lucide:user" class="w-10 h-10 flex items-center justify-center text-xl text-muted shrink-0" />
 					<div>
 						<div class="font-semibold">{{ sourcePerson.name }}</div>
-						<div class="text-xs text-muted">{{ sourcePerson.face_count }} {{ $t("people.faces_label") }}</div>
+						<div class="text-xs text-muted">{{ $tChoice("people.faces_count", sourcePerson.face_count) }}</div>
 					</div>
 				</div>
 

@@ -34,7 +34,7 @@ x-common-env: &common-env
   APP_KEY: "base64:ucMiFCbfQZUFOxrQz1x9C0OBJeLCCCAieZmnEHXmyGI="
   APP_NAME: "${APP_NAME:-Lychee}"
   APP_ENV: "${APP_ENV:-production}"
-  APP_TIMEZONE: "${TIMEZONE:-UTC}"
+  TIMEZONE: "${TIMEZONE:-UTC}"
   APP_URL: "${APP_URL:-http://localhost:8000}"
   APP_FORCE_HTTPS: "${APP_FORCE_HTTPS:-false}"
   DB_CONNECTION: "${DB_CONNECTION:-mysql}"
@@ -149,7 +149,8 @@ services:
       lychee_api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      # The image ships no curl or wget: probe with Python instead.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3

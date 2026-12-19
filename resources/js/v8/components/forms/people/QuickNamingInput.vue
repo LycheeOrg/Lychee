@@ -44,7 +44,7 @@
 						<UIcon name="lucide:user" class="text-muted" />
 					</span>
 					<span class="grow truncate">{{ entry.person.name }}</span>
-					<span class="text-sm text-muted shrink-0">{{ entry.person.faceCount }} {{ $t("people.faces_label") }}</span>
+					<span class="text-sm text-muted shrink-0">{{ $tChoice("people.faces_count", entry.person.faceCount) }}</span>
 				</template>
 				<template v-else>
 					<span class="w-8 h-8 rounded-full bg-elevated flex items-center justify-center shrink-0">

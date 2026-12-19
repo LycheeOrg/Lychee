@@ -1,5 +1,13 @@
 <template>
-	<UModal v-model:open="open" :dismissible="true" :ui="{ overlay: 'backdrop-blur-sm', content: 'max-w-xl' }">
+	<!-- Pinned near the top, not centred: a centred dialog jumps as the result list grows or shrinks while typing. -->
+	<UModal
+		v-model:open="open"
+		:dismissible="true"
+		:ui="{
+			overlay: 'backdrop-blur-sm',
+			content: 'max-w-xl top-4 sm:top-[15dvh] translate-y-0 max-h-[calc(100dvh-2rem)] sm:max-h-[80dvh]',
+		}"
+	>
 		<template #content>
 			<UCommandPalette
 				v-model:search-term="searchTerm"

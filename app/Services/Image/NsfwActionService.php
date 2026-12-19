@@ -216,7 +216,8 @@ readonly class NsfwActionService
 
 	/**
 	 * Log detection results to the nsfw_detections table.
-	 * Deduplicated by photo_id+label+bbox.
+	 * Deduplicated by photo_id+label+bbox. A scan replaces the findings of
+	 * the photo's previous scan, so a rescan does not list them twice.
 	 *
 	 * @param NsfwDetectionItemData[] $block_detected
 	 * @param NsfwDetectionItemData[] $review_detected
@@ -244,9 +245,12 @@ readonly class NsfwActionService
 			$merged[$key]['is_sensitive'] = true;
 		}
 
-		foreach ($merged as $data) {
-			NsfwDetection::create($data);
-		}
+		DB::transaction(function () use ($photo_id, $merged): void {
+			NsfwDetection::query()->where('photo_id', '=', $photo_id)->delete();
+			foreach ($merged as $data) {
+				NsfwDetection::create($data);
+			}
+		});
 	}
 
 	private function getBlockAction(?UserUploadTrustLevel $trust_level): NsfwBlockFindingAction
