@@ -21,6 +21,13 @@ return [
         'mine' => '自分のライブラリ',
         'whole_instance' => 'インスタンス全体',
     ],
+    'public' => [
+        'title' => '公開インサイト',
+        'description' => 'このギャラリーで誰でも閲覧できる写真の統計です。',
+        'eyebrow' => '公開ギャラリー',
+        'albums_library' => '公開アルバム',
+        'albums_period' => 'この期間に写真がある公開アルバム',
+    ],
     'period' => [
         'library' => 'ライブラリ',
         'year' => '年',

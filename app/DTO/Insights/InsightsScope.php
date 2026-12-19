@@ -12,7 +12,8 @@ namespace App\DTO\Insights;
  * Whose photos Insights cover (Feature 085, DO-085-01, ADR-085-02): one
  * owner, every owner when `owner_id` is null, or every photo of one album
  * tree (the album and its descendants, nested-set bounds `album_left` …
- * `album_right`).
+ * `album_right`); or the public gallery, the photos a guest can find
+ * (Feature 135, DO-135-02, ADR-135-01).
  */
 final readonly class InsightsScope
 {
@@ -21,6 +22,7 @@ final readonly class InsightsScope
 		public ?string $album_id = null,
 		public int $album_left = 0,
 		public int $album_right = 0,
+		public bool $is_public = false,
 	) {
 	}
 
@@ -39,14 +41,25 @@ final readonly class InsightsScope
 		return new self(null, $album_id, $left, $right);
 	}
 
+	public static function publicGallery(): self
+	{
+		return new self(null, is_public: true);
+	}
+
 	public function isAlbum(): bool
 	{
 		return $this->album_id !== null;
 	}
 
+	public function isPublic(): bool
+	{
+		return $this->is_public;
+	}
+
 	public function cacheKey(): string
 	{
 		return match (true) {
+			$this->is_public => 'public',
 			$this->album_id !== null => 'album-' . $this->album_id,
 			$this->owner_id !== null => 'owner-' . $this->owner_id,
 			default => 'all',

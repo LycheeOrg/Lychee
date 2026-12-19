@@ -21,6 +21,13 @@ return [
         'mine' => 'Ma bibliothèque',
         'whole_instance' => 'Toute l’instance',
     ],
+    'public' => [
+        'title' => 'Insights publics',
+        'description' => 'Chiffres sur les photos que tout le monde peut parcourir dans cette galerie.',
+        'eyebrow' => 'Galerie publique',
+        'albums_library' => 'Albums publics',
+        'albums_period' => 'Albums publics avec une photo dans cette période',
+    ],
     'period' => [
         'library' => 'Bibliothèque',
         'year' => 'Année',

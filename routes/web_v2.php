@@ -80,6 +80,8 @@ Route::get('/tag/{tagId}/{photoId?}', VueController::class)->middleware(['migrat
 Route::get('/diagnostics', VueController::class)->middleware(['migration:complete']);
 Route::get('/statistics', VueController::class)->middleware(['migration:complete', 'login_required:always']);
 Route::get('/insights', VueController::class)->middleware(['migration:complete', 'login_required:always']);
+// Public insights (Feature 135): guests too, the API decides.
+Route::get('/insights/public', VueController::class)->middleware(['migration:complete']);
 Route::get('/people/{cluster?}', VueController::class)->middleware(['migration:complete', 'feature:ai-vision']);
 Route::get('/changelogs', VueController::class)->middleware(['migration:complete']);
 Route::get('/login', VueController::class)->middleware(['migration:complete']);

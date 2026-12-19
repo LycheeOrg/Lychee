@@ -21,6 +21,13 @@ return [
         'mine' => 'My library',
         'whole_instance' => 'Whole instance',
     ],
+    'public' => [
+        'title' => 'Public insights',
+        'description' => 'Figures over the photos anyone can browse in this gallery.',
+        'eyebrow' => 'Public gallery',
+        'albums_library' => 'Public albums',
+        'albums_period' => 'Public albums with a photo in this period',
+    ],
     'period' => [
         'library' => 'Library',
         'year' => 'Year',

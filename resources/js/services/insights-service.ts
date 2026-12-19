@@ -16,9 +16,19 @@ export type InsightsQuery = {
 	album_id?: string;
 };
 
+/**
+ * Query of `GET /api/v3/Insights/public` (Feature 135, API-135-01): guests
+ * may only ask for the Library period.
+ */
+export type PublicInsightsQuery = Pick<InsightsQuery, "period" | "year" | "from" | "to">;
+
 const InsightsService = {
 	get(query: InsightsQuery): Promise<AxiosResponse<App.Http.Resources.Insights.InsightsResource>> {
 		return axios.get(`${Constants.getApiUrlV3()}Insights`, { params: query, data: {} });
+	},
+
+	getPublic(query: PublicInsightsQuery): Promise<AxiosResponse<App.Http.Resources.Insights.InsightsResource>> {
+		return axios.get(`${Constants.getApiUrlV3()}Insights/public`, { params: query, data: {} });
 	},
 };
 

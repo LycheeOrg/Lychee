@@ -21,6 +21,13 @@ return [
         'mine' => 'Kütüphanem',
         'whole_instance' => 'Tüm sunucu',
     ],
+    'public' => [
+        'title' => 'Herkese açık analizler',
+        'description' => 'Bu galeride herkesin göz atabildiği fotoğraflarla ilgili rakamlar.',
+        'eyebrow' => 'Herkese açık galeri',
+        'albums_library' => 'Herkese açık albümler',
+        'albums_period' => 'Bu dönemde fotoğrafı olan herkese açık albümler',
+    ],
     'period' => [
         'library' => 'Kütüphane',
         'year' => 'Yıl',

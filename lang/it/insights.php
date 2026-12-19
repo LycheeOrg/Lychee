@@ -21,6 +21,13 @@ return [
         'mine' => 'La mia libreria',
         'whole_instance' => 'Intera istanza',
     ],
+    'public' => [
+        'title' => 'Statistiche pubbliche',
+        'description' => 'Dati sulle foto che chiunque può sfogliare in questa galleria.',
+        'eyebrow' => 'Galleria pubblica',
+        'albums_library' => 'Album pubblici',
+        'albums_period' => 'Album pubblici con una foto in questo periodo',
+    ],
     'period' => [
         'library' => 'Libreria',
         'year' => 'Anno',

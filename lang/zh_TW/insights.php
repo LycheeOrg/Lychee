@@ -21,6 +21,13 @@ return [
         'mine' => '我的媒體庫',
         'whole_instance' => '整個站台',
     ],
+    'public' => [
+        'title' => '公開洞察',
+        'description' => '關於本圖庫中任何人都可瀏覽的照片的統計。',
+        'eyebrow' => '公開圖庫',
+        'albums_library' => '公開相簿',
+        'albums_period' => '本期間內有照片的公開相簿',
+    ],
     'period' => [
         'library' => '媒體庫',
         'year' => '年',

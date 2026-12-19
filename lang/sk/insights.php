@@ -21,6 +21,13 @@ return [
         'mine' => 'Moja knižnica',
         'whole_instance' => 'Celá inštancia',
     ],
+    'public' => [
+        'title' => 'Verejné prehľady',
+        'description' => 'Údaje o fotografiách, ktoré si v tejto galérii môže prezrieť ktokoľvek.',
+        'eyebrow' => 'Verejná galéria',
+        'albums_library' => 'Verejné albumy',
+        'albums_period' => 'Verejné albumy s fotografiou v tomto období',
+    ],
     'period' => [
         'library' => 'Knižnica',
         'year' => 'Rok',

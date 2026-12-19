@@ -21,6 +21,13 @@ return [
         'mine' => 'Mitt bibliotek',
         'whole_instance' => 'Hela instansen',
     ],
+    'public' => [
+        'title' => 'Offentliga insikter',
+        'description' => 'Siffror om de foton som alla kan bläddra bland i det här galleriet.',
+        'eyebrow' => 'Offentligt galleri',
+        'albums_library' => 'Offentliga album',
+        'albums_period' => 'Offentliga album med ett foto under den här perioden',
+    ],
     'period' => [
         'library' => 'Bibliotek',
         'year' => 'År',

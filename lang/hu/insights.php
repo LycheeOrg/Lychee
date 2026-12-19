@@ -21,6 +21,13 @@ return [
         'mine' => 'Saját könyvtár',
         'whole_instance' => 'Teljes példány',
     ],
+    'public' => [
+        'title' => 'Nyilvános elemzések',
+        'description' => 'Adatok azokról a fotókról, amelyeket bárki böngészhet ebben a galériában.',
+        'eyebrow' => 'Nyilvános galéria',
+        'albums_library' => 'Nyilvános albumok',
+        'albums_period' => 'Nyilvános albumok fotóval ebben az időszakban',
+    ],
     'period' => [
         'library' => 'Könyvtár',
         'year' => 'Év',

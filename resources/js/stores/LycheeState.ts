@@ -121,6 +121,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		dropbox_api_key: "disabled",
 		default_homepage: "gallery",
 		is_timeline_page_enabled: false,
+		is_insights_public_enabled: false,
 		is_contact_form_enabled: false,
 		is_contact_form_enabled_on_gallery: false,
 		is_contact_form_enabled_on_album: false,
@@ -371,6 +372,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.default_homepage = data.default_homepage;
 					this.is_timeline_page_enabled = data.is_timeline_page_enabled;
+					this.is_insights_public_enabled = data.is_insights_public_enabled;
 					this.is_contact_form_enabled = data.is_contact_form_enabled;
 					this.is_contact_form_enabled_on_gallery = data.is_contact_form_enabled_on_gallery;
 					this.is_contact_form_enabled_on_album = data.is_contact_form_enabled_on_album;
