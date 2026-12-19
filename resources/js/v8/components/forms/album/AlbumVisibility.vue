@@ -129,6 +129,7 @@ import SETag from "@/v8/components/icons/SETag.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import { useHeldGrants } from "@/composables/useHeldGrants";
+import { protectionPasswordPayload } from "@/utils/albumPassword";
 
 defineProps<{
 	legendIcon: string;
@@ -174,7 +175,7 @@ function save() {
 		grants_highlight: grants_highlight.value,
 		// Feature 129, Q-129-25, FR-129-21: without Pro or with culling off, a stored guest cull grant is cleared.
 		grants_cull: is_pro_enabled.value && is_culling_enabled.value && grants_cull.value,
-		password: is_password_required.value ? password.value : undefined,
+		password: protectionPasswordPayload(is_password_required.value, password.value),
 	};
 
 	AlbumService.updateProtectionPolicy(data).then(() => {
