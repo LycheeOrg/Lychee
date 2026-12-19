@@ -1,0 +1,370 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Photo;
+
+use App\Actions\Photo\PhotoFileLock;
+use App\Actions\Photo\Pipes\Standalone\AbstractStandalonePipe;
+use App\Actions\Photo\Pipes\Standalone\CreateSizeVariants;
+use App\DTO\PhotoCreate\StandaloneDTO;
+use App\Enum\SizeVariantType;
+use App\Events\PhotoSaved;
+use App\Exceptions\MediaFileOperationException;
+use App\Models\Album;
+use App\Models\Configs;
+use App\Models\Face;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
+use Tests\Constants\TestConstants;
+use Tests\Feature_v2\Base\BaseApiWithDataTest;
+use Tests\Traits\RequireSE;
+
+/**
+ * Feature 134 (FR-134-02 … 05, FR-134-08, FR-134-10 … 13): an upload into an
+ * album holding a photo of the same name becomes a new version of it.
+ */
+class PhotoVersionUploadTest extends BaseApiWithDataTest
+{
+	use RequireSE;
+
+	private Album $album;
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+		$this->requireSe();
+		Configs::set('photo_versioning_enabled', '1');
+		$this->album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+	}
+
+	protected function tearDown(): void
+	{
+		Configs::set('photo_versioning_enabled', '0');
+		$this->resetSe();
+		parent::tearDown();
+	}
+
+	/** S-134-01 */
+	public function testWithTheSettingOffASecondPhotoIsMade(): void
+	{
+		Configs::set('photo_versioning_enabled', '0');
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		self::assertCount(2, $this->photoIds());
+	}
+
+	/** S-134-02 */
+	public function testANewVersionKeepsThePhotoAndItsPreviousVariants(): void
+	{
+		$photo = $this->firstPhoto();
+		$before = $this->variants($photo->id, 0);
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		// The previous variants keep their rows and paths, one version up.
+		self::assertSame($before, $this->variants($photo->id, 1));
+		$current = $this->variants($photo->id, 0);
+		self::assertNotEmpty($current);
+		self::assertSame([], array_intersect(array_values($current), array_values($before)), 'new paths');
+		foreach ([...array_values($before), ...array_values($current)] as $path) {
+			self::assertTrue(Storage::disk('images')->exists($path), $path);
+		}
+		$original = SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail();
+		self::assertSame([4032, 3024], [$original->width, $original->height]);
+	}
+
+	/** S-134-03 */
+	public function testAThirdUploadGivesThreeVersions(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_NIGHT_IMAGE, 'IMG_1.jpg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0, 1, 2], $this->versions($photo->id));
+	}
+
+	/** S-134-04 */
+	public function testTheSameFileAgainIsADuplicate(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0], $this->versions($photo->id));
+	}
+
+	/**
+	 * S-134-40 (N6, Q-134-18 B): duplicate detection reads the current version only, so the file of an
+	 * older version uploaded again becomes the current version, the image then stored twice.
+	 */
+	public function testTheFileOfAnOlderVersionBecomesANewVersion(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0, 1, 2], $this->versions($photo->id));
+		$originals = SizeVariant::allVersions()
+			->where('photo_id', '=', $photo->id)
+			->where('type', '=', SizeVariantType::ORIGINAL)
+			->get()
+			->keyBy(fn (SizeVariant $variant): int => (int) $variant->version);
+		self::assertSame([4032, 3024], [$originals[1]->width, $originals[1]->height], 'the train in between');
+		self::assertSame([$originals[2]->width, $originals[2]->height], [$originals[0]->width, $originals[0]->height], 'the first image is current again');
+		self::assertNotSame($originals[2]->short_path, $originals[0]->short_path, 'stored twice');
+	}
+
+	/** S-134-07 */
+	public function testAVideoOfTheSameNameIsANewPhoto(): void
+	{
+		$this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_VIDEO, 'IMG_1.mov');
+
+		self::assertCount(2, $this->photoIds());
+	}
+
+	/** S-134-14 */
+	public function testAnAdminCreatesAVersionInAnotherUsersAlbum(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->admin, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0, 1], $this->versions($photo->id));
+		self::assertSame($this->userMayUpload1->id, Photo::query()->findOrFail($photo->id)->owner_id);
+	}
+
+	/** S-134-02, FR-134-09 */
+	public function testTheUploadIsReportedAsVersioned(): void
+	{
+		$photo = $this->firstPhoto();
+
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album->id, file_name: 'IMG_1.jpg');
+		$this->assertCreated($response);
+		$expected_id = $response->json('expected_id');
+		self::assertIsString($expected_id);
+
+		$status = $this->actingAs($this->userMayUpload1)->getJsonWithData('Photo::uploadStatus', ['photo_ids' => [$expected_id]]);
+		$this->assertOk($status);
+		self::assertSame('versioned', $status->json('0.status'));
+		self::assertSame($photo->id, $status->json('0.photo_id'));
+	}
+
+	/** FR-134-13 */
+	public function testTheAlbumsAreToldOfTheNewVersion(): void
+	{
+		$photo = $this->firstPhoto();
+		$previous_taken_key = $photo->taken_key;
+		Event::fake([PhotoSaved::class]);
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$photo->id] &&
+			($event->previous_dates[$photo->id]['taken_key'] ?? null) === $previous_taken_key);
+		self::assertNotSame($previous_taken_key, Photo::query()->findOrFail($photo->id)->taken_key);
+	}
+
+	/** S-134-26 */
+	public function testMakingAnOlderVersionCurrentDescribesItAgain(): void
+	{
+		$photo = $this->firstPhoto();
+		$mongolia = $this->variants($photo->id, 0);
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$train = $this->variants($photo->id, 0);
+		self::assertSame('Apple', Photo::query()->findOrFail($photo->id)->make);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]);
+		self::assertContains($response->getStatusCode(), [200, 201]);
+		self::assertSame($photo->id, $response->json('id'));
+
+		self::assertSame($mongolia, $this->variants($photo->id, 0));
+		self::assertSame($train, $this->variants($photo->id, 1));
+		$restored = Photo::query()->findOrFail($photo->id);
+		self::assertSame('NIKON CORPORATION', $restored->make);
+		self::assertSame(\Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE)), $restored->checksum);
+	}
+
+	/** S-134-10 */
+	public function testAFailedVersionLeavesThePhotoAsItWas(): void
+	{
+		$photo = $this->firstPhoto();
+		$before = $this->variants($photo->id, 0);
+		$checksum = $photo->checksum;
+		$this->app->bind(CreateSizeVariants::class, fn () => new class() extends AbstractStandalonePipe {
+			protected function execute(StandaloneDTO $state, \Closure $next): StandaloneDTO
+			{
+				throw new MediaFileOperationException('size variants failed on purpose');
+			}
+
+			protected function getSpanName(): string
+			{
+				return 'test.failing_size_variants';
+			}
+		});
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg', expect_created: false);
+		$this->app->terminate();
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0], $this->versions($photo->id));
+		self::assertSame($before, $this->variants($photo->id, 0));
+		self::assertSame($checksum, Photo::query()->findOrFail($photo->id)->checksum);
+		foreach ($before as $path) {
+			self::assertTrue(Storage::disk('images')->exists($path), $path);
+		}
+	}
+
+	/** S-134-22 */
+	public function testRotatingReplacesTheCurrentVersionOnly(): void
+	{
+		Configs::set('editor_enabled', '1');
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$older = $this->variants($photo->id, 1);
+		$current = $this->variants($photo->id, 0);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
+		$this->assertCreated($response);
+
+		self::assertSame($older, $this->variants($photo->id, 1));
+		self::assertNotSame($current, $this->variants($photo->id, 0));
+		self::assertSame([0, 1], $this->versions($photo->id));
+	}
+
+	/** S-134-29 */
+	public function testAPhotoWhoseFilesAreBusyGetsNoVersion(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(0));
+		$lock = Cache::lock(PhotoFileLock::key($photo->id), 60);
+		self::assertTrue($lock->get());
+
+		try {
+			$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg', expect_created: false);
+		} finally {
+			$lock->release();
+		}
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0], $this->versions($photo->id));
+	}
+
+	/** S-134-30 */
+	public function testLeftoverPendingRowsAreRemoved(): void
+	{
+		$photo = $this->firstPhoto();
+		$leftover = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(SizeVariant::PENDING_VERSION)->create();
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		self::assertNull(SizeVariant::allVersions()->find($leftover->id));
+		self::assertSame([0, 1], $this->versions($photo->id));
+	}
+
+	/** S-134-17, S-134-18 */
+	public function testTheFileFieldsAreRefreshedAndTheUserFieldsKept(): void
+	{
+		$photo = $this->firstPhoto();
+		self::assertSame('NIKON D5000', $photo->model);
+		$photo->description = 'my description';
+		$photo->license = \App\Enum\LicenseType::CC0;
+		$photo->live_photo_short_path = 'live/kept.mov';
+		$photo->save();
+		$face = Face::factory()->for_photo($photo)->create();
+		DB::table('nsfw_detections')->insert(['photo_id' => $photo->id, 'label' => 'x', 'confidence' => 0.9, 'bbox_x' => 0, 'bbox_y' => 0, 'bbox_width' => 1, 'bbox_height' => 1]);
+		// The upload stored the (empty) edit of the first file; it gets one.
+		DB::table('photo_lightroom_edits')->updateOrInsert(['photo_id' => $photo->id], ['settings' => '{"Exposure2012":"+0.5"}', 'created_at' => now(), 'updated_at' => now()]);
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		$photo = Photo::query()->findOrFail($photo->id);
+		self::assertSame('iPhone 6s', $photo->model);
+		self::assertSame('Apple', $photo->make);
+		self::assertSame('2021-04-10', $photo->taken_at?->format('Y-m-d'));
+		self::assertSame('IMG_1.jpeg', $photo->title);
+		self::assertSame('my description', $photo->description);
+		self::assertSame(\App\Enum\LicenseType::CC0, $photo->license);
+		self::assertSame('live/kept.mov', $photo->live_photo_short_path);
+		self::assertNull(Face::query()->find($face->id));
+		self::assertSame(0, DB::table('nsfw_detections')->where('photo_id', '=', $photo->id)->count());
+		self::assertNull(DB::table('photo_lightroom_edits')->where('photo_id', '=', $photo->id)->value('settings'));
+	}
+
+	/**
+	 * Uploads the first photo, `IMG_1.jpeg`, into the album.
+	 */
+	private function firstPhoto(): Photo
+	{
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+		$ids = $this->photoIds();
+		self::assertCount(1, $ids);
+		$photo = Photo::query()->findOrFail($ids[0]);
+		// A web upload keeps the extension in the title; versions match without it.
+		self::assertSame('IMG_1.jpeg', $photo->title);
+
+		return $photo;
+	}
+
+	private function uploadAs(User $user, string $sample, string $name, bool $expect_created = true): void
+	{
+		$response = $this->actingAs($user)->upload('Photo', filename: $sample, album_id: $this->album->id, file_name: $name);
+		if ($expect_created) {
+			$this->assertCreated($response);
+		}
+	}
+
+	/**
+	 * @return string[]
+	 */
+	private function photoIds(): array
+	{
+		return DB::table('photo_album')->where('album_id', '=', $this->album->id)->orderBy('photo_id')->pluck('photo_id')->all();
+	}
+
+	/**
+	 * @return int[]
+	 */
+	private function versions(string $photo_id): array
+	{
+		return SizeVariant::allVersions()->where('photo_id', '=', $photo_id)->distinct()->orderBy('version')->pluck('version')->map(fn ($v): int => (int) $v)->all();
+	}
+
+	/**
+	 * @return array<int,string> type → short path of the file-backed variants of a version
+	 */
+	private function variants(string $photo_id, int $version): array
+	{
+		return SizeVariant::allVersions()
+			->where('photo_id', '=', $photo_id)
+			->where('version', '=', $version)
+			->where('type', '<>', SizeVariantType::PLACEHOLDER)
+			->orderBy('type')
+			->get()
+			->mapWithKeys(fn (SizeVariant $v): array => [$v->type->value => $v->short_path])
+			->all();
+	}
+}

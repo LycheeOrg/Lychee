@@ -2,8 +2,8 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ Implemented, drift gate passed 2026-12-06, I22 (Q-129-22) and I23 (Q-129-23) done (manual MySQL and browser checks pending)  
-_Last updated:_ 2026-12-06
+_Status:_ Complete (#5078 merged 2026-12-09, owner closed the feature 2026-12-18)  
+_Last updated:_ 2026-12-18
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 

@@ -13,6 +13,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 
 /**
  * The photo header shares the photo with a button just before the QR
@@ -212,5 +213,58 @@ describe("PhotoHeader comments button (Feature 133)", () => {
 		setupReader(false);
 
 		expect(icons(mountHeader())).not.toContain("lucide:message-square");
+	});
+});
+
+describe("PhotoHeader versions button (Feature 134, FR-134-18, UI-134-06)", () => {
+	type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
+
+	function version(number: number): PhotoVersion {
+		return {
+			version: number,
+			is_current: number === 0,
+			width: 1,
+			height: 1,
+			filesize: 1,
+			has_raw: false,
+			thumb_url: null,
+			compare_variant: "original",
+		};
+	}
+
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		setup(false);
+	});
+
+	it("is not shown while the photo has a single version, or none was read", () => {
+		expect(icons(mountHeader())).not.toContain("lucide:columns-2");
+
+		usePhotoVersionsStore().setVersions("p1", [version(0)]);
+		expect(icons(mountHeader())).not.toContain("lucide:columns-2");
+	});
+
+	it("is not shown for the versions of another photo", () => {
+		usePhotoVersionsStore().setVersions("p2", [version(0), version(1)]);
+
+		expect(icons(mountHeader())).not.toContain("lucide:columns-2");
+	});
+
+	it("opens the versions drawer with the comparison, shows pressed, and closes both when pressed again", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1)]);
+		const wrapper = mountHeader();
+		expect(tooltipOf(wrapper, "lucide:columns-2")).toBe("gallery.photo.versions.title");
+		const control = () => wrapper.find('[data-icon="lucide:columns-2"]');
+		expect(control().attributes("aria-pressed")).toBe("false");
+
+		await control().trigger("click");
+		expect(store.is_open).toBe(true);
+		expect(store.compared).toEqual({ left: 1, right: 0 });
+		expect(control().attributes("aria-pressed")).toBe("true");
+
+		await control().trigger("click");
+		expect(store.is_open).toBe(false);
+		expect(store.compared).toBeUndefined();
 	});
 });

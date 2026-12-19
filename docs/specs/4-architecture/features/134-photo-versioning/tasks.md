@@ -1,0 +1,259 @@
+# Feature 134 Tasks – Photo Versioning
+
+_Status: Draft_  
+_Last updated: 2026-12-18_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>` (pass file lists through `xargs` in zsh, never `lang/` files). Static analysis: `make phpstan` and `php8.4 vendor/bin/phpstan`. Frontend: `vp check --fix <changed paths>` (never the whole tree), `vp run typecheck`.
+
+## Checklist
+
+### I1 – Schema, setting, model
+
+- [x] T-134-01 – Setting `photo_versioning_enabled` (F-134-01, DO-134-02).  
+  _Intent:_ config migration (`BaseConfigMigration`, bool, default `0`, level 2, Image Processing, after the Feature 132 settings); key in `ConfigIntegrity::PRO_FIELDS`.  
+  _Verification commands:_  
+  - `php artisan test --filter=ConfigIntegrityTest`  
+  - `make phpstan`
+
+- [x] T-134-02 – `size_variants.version` migration (DO-134-01, NFR-134-06, S-134-31).  
+  _Intent:_ signed int default 0; unique (`photo_id`, `type`, `version`) replaces (`photo_id`, `type`); `version` in the ratio covering index; `down()` deletes rows with `version ≠ 0`, restores both indexes, drops the column.  
+  _Verification commands:_  
+  - `DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate`  
+  - `DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate:rollback --step=2`, then `migrate` again  
+  _Notes:_ no migration test. Never `migrate:fresh`/`reset`.
+
+- [x] T-134-03 – Version-aware `SizeVariant`/`SizeVariants` (DO-134-01, F-134-01).  
+  _Intent:_ `version` fillable and cast; `SizeVariants` carries a version (default 0) used by `create()`; `SizeVariantFactory::version()` state; new unit test `SizeVariantsVersionTest` (a set at -1 creates rows at -1).  
+  _Verification commands:_  
+  - `php artisan test --filter=SizeVariantsVersionTest`  
+  - `make phpstan`
+
+### I2 – Current-version scope and all-version readers
+
+- [x] T-134-04 – Failing tests for the scope and all-version readers (F-134-06, F-134-07, F-134-12, F-134-14, S-134-19, S-134-21, S-134-23, S-134-28).  
+  _Intent:_ `CurrentVersionScopeTest` (relation and query hide 1 and -1; raw helper); `OrderItemTest` (version-1 variant delivered); `GhostbusterTest` (older and pending files kept); `PhotoDeleteTest` (all versions purged, sold detached); storage figures count every version (new `VersionStorageFiguresTest` for `Spaces` and quota; `RecomputeAlbumSizeJobTest` extended for album size statistics).  
+  _Verification commands:_  
+  - `php artisan test --filter=CurrentVersionScopeTest` (red)  
+  - `php artisan test --filter=OrderItemTest`, `--filter=GhostbusterTest`, `--filter=PhotoDeleteTest`, `--filter=VersionStorageFiguresTest`, `--filter=RecomputeAlbumSizeJobTest`
+
+- [x] T-134-05 – `CurrentVersionScope` and opt-outs (F-134-06, F-134-07, F-134-12, F-134-14).  
+  _Intent:_ scope plus static helper; registered in `SizeVariant::booted()`; `withoutGlobalScope` in `OrderItem`, `Ghostbuster`, `PhotosToBeDeletedDTO`, `SizeVariant\Delete`, `DBIntegrityCheck`, `Spaces`, `RecomputeAlbumSizeJob`.  
+  _Verification commands:_ the T-134-04 classes (green); `make phpstan`.
+
+### I3 – Raw-join audit and guard
+
+- [x] T-134-06 – Failing `SizeVariantVersionGuardTest` (NFR-134-05).  
+  _Intent:_ scan `app/` for raw `size_variants` reads and scope opt-outs; allow-list of all-version readers.  
+  _Verification commands:_ `php artisan test --filter=SizeVariantVersionGuardTest` (red).
+
+- [x] T-134-07 – Failing `PhotoVersionReadsTest` (F-134-06, F-134-08, S-134-20).  
+  _Intent:_ Feature_v2 with factory-made version-1 rows: album photos, ratios, placeholders, urls, details, timeline, search, RSS, covers, `/Asset`, ZIP, map, MCP `get_photo` return version 0 only.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionReadsTest` (red).
+
+- [x] T-134-08 – Helper in every raw listing/serving join (F-134-06).  
+  _Intent:_ `HasHeaderUrl`, `RSS\Generate`, `JoinsRatioSizeVariants`, `ResolveProtectedPhotos`, `OversizedOriginalsQuery`, `DuplicateFinder`, `ResolvesSizeVariantAssetTrait`, `QueryPhotoPlaceholders`, `CountSizeVariantsCheck`, `ComputeInsights` (storage parts all versions).  
+  _Verification commands:_ `--filter=SizeVariantVersionGuardTest`, `--filter=PhotoVersionReadsTest`, plus the existing class of each touched reader; `make phpstan`.  
+  _Notes:_ split along I3a/I3b if over 90 minutes.
+
+### I4 – VersionShifter
+
+- [x] T-134-09 – `VersionShifter`, tests first (DO-134-04, NFR-134-01, S-134-03, S-134-26, S-134-27, S-134-30).  
+  _Intent:_ `VersionShifterTest` red: promote with and without RAW kept, restore k with and without its own RAW, close gap, discard pending, three promotes give 0/1/2, no `MAX(` in the query log. Then `promotePending()`, `restore()`, `closeGap()` per ADR-134-01.  
+  _Verification commands:_ `php artisan test --filter=VersionShifterTest`; `make phpstan`.
+
+### I5 – Matching
+
+- [x] T-134-10 – Failing `FindVersionTargetTest` (F-134-01 … 04, S-134-05 … 07, S-134-09, S-134-13 … 16).  
+  _Intent:_ setting off / non-Pro; Unsorted, smart album; exact case-sensitive name, RAW name source, 100-character cut; trashed excluded; kind filter; two candidates; other owner; admin; non-`trusted`.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest` (red).
+
+- [x] T-134-11 – `Init\FindVersionTarget` pipe (F-134-01 … 04, TE-134-01).  
+  _Intent:_ `InitDTO::$version_target`; helpers `uploadName()`, `sameKind()`, `mayVersion()`; span `photo.find_version_target`; not wired yet.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`; `make phpstan`.
+
+### I6 – Version branch of Create (core)
+
+- [x] T-134-12 – Failing `PhotoVersionUploadTest` core (F-134-05, S-134-01 … 10, S-134-13 … 16, S-134-22, S-134-29, S-134-30).  
+  _Intent:_ ImageProcessing, `BaseApiWithDataTest`, two samples under one temporary name (FX-134-01).  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-13 – `Create::handleVersion()` (F-134-05, F-134-08, F-134-10, NFR-134-02, TE-134-02).  
+  _Intent:_ wire the pipe after `FindLivePartner`; `PhotoFileLock`; `DiscardPendingVersion`, `StartPendingVersion` (`setRelation` with a set at -1), generation pipes, `PromoteVersion` (transaction, row lock, `promotePending()`, photo save); own executor (discard pending on failure, never delete the photo); span `photo.create_version`.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest`, `--filter=PhotoAddTest`, `--filter=PhotoRotateTest`; `make phpstan`.
+
+- [x] T-134-14 – Refresh after a version (F-134-13).  
+  _Intent:_ `PhotoSaved` with previous `created_at`/`taken_key`; `Create::isVersion()`; test that the album cover and listing cache follow.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest`; `make phpstan`.
+
+### I7 – Metadata and derived data
+
+- [x] T-134-15 – Failing metadata and derived-data tests (F-134-11, F-134-12, S-134-17, S-134-18).  
+  _Intent:_ EXIF fields and checksums from the new file, kept fields untouched, faces and NSFW findings deleted, Lightroom edit replaced, palette made again, live video kept.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-16 – Failing `PhotoVersionRawTest` (F-134-05, S-134-11, S-134-12, FX-134-02).  
+  _Intent:_ HEIC sample: JPEG over HEIC keeps the RAW at 0; HEIC over HEIC shifts the RAW.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRawTest` (red).
+
+- [x] T-134-17 – `Version\ResetFileMetadata` and skipped pipes (F-134-11).  
+  _Intent:_ clear the FR-134-11 fields before `HydrateMetadata`; skip `ApplyUserProvidedMetadata`, `ApplyXmpData`, tags, Motion Photo extraction.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRawTest`; `make phpstan`.
+
+- [x] T-134-18 – `Version\ResetDerivedData` and post-switch pipes (F-134-12).  
+  _Intent:_ faces through a helper shared with photo delete (embeddings, person statistics), NSFW findings, statuses; `StoreLightroomEdit` replace or delete; `ExtractColourPalette`, auto-scan, `GeodecodeLocation`, `UploadSizeVariantsToS3`, `DispatchResizeOriginal` after the switch.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest`, `--filter=ImportLightroomEditTest`, `--filter=PhotoDeleteTest`; `make phpstan`.
+
+### I8 – Upload status
+
+- [x] T-134-19 – Failing upload status test (F-134-09, S-134-02).  
+  _Intent:_ sync response and `GET /api/v2/Photo::uploadStatus` give `versioned` with the existing photo id.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-20 – `UploadStatus::VERSIONED` (F-134-09, DO-134-05).  
+  _Intent:_ enum case, `UploadStatusEntry::ofPhoto()` outcome, `ProcessImageJob`, sync path; `php artisan typescript:transform`.  
+  _Verification commands:_ `--filter=PhotoVersionUploadTest`, `--filter=UploadStatusEntryTest`, `--filter=UploadStatusTest`, `--filter=UploadStatusJobTest`; `make phpstan`.
+
+### I9 – Version list and file routes
+
+- [x] T-134-21 – Failing `PhotoVersionRoutesTest` list and file (F-134-15, S-134-24, S-134-25).  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-22 – API-134-01, API-134-02 (F-134-15, DO-134-06).  
+  _Intent:_ requests (`CAN_EDIT`), controller, `PhotoVersionsResource`/`PhotoVersionResource`, routes with `support:pro`; file route served like `/Faces/{face_id}/photo/{variant}`; `typescript:transform`.  
+  _Verification commands:_ `--filter=PhotoVersionRoutesTest`; `make phpstan`.
+
+### I10 – Restore and delete routes
+
+- [x] T-134-23 – Failing restore and delete tests (F-134-16, F-134-17, S-134-26, S-134-27, S-134-29).  
+  _Verification commands:_ `--filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-24 – `RestoreVersion` and API-134-03 (F-134-16, TE-134-03).  
+  _Intent:_ lock, `restore()`, metadata from the restored original (local copy for S3), I7 resets and derived data, `PhotoSaved`; returns `PhotoResource`; 409 on lock timeout.  
+  _Verification commands:_ `--filter=PhotoVersionRoutesTest`; `make phpstan`.
+
+- [x] T-134-25 – `DeleteVersion` and API-134-04 (F-134-17, TE-134-04).  
+  _Intent:_ lock, `SizeVariant\Delete` for version k, `closeGap()`, `PhotoSaved`; 204; 422 for version 0.  
+  _Verification commands:_ `--filter=PhotoVersionRoutesTest`; `make phpstan`.
+
+### I11 – v8 upload list
+
+- [ ] T-134-26 – "New version" upload row (F-134-09, UI-134-01, S-134-32).  
+  _Intent:_ `versioned` as a finished state in `uploadList.ts` and the row; translation key translated in every locale.  
+  _Verification commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
+
+### I12 – v8 Versions section
+
+- [x] T-134-27 – `photo-versions-service.ts` (F-134-18).  
+  _Intent:_ list, file URL, restore, delete; types from `typescript:transform`.  
+  _Verification commands:_ `vp run typecheck`.
+
+- [x] T-134-28 – Versions section in `PhotoDetails.vue` (F-134-18, UI-134-02 … 04, S-134-32).  
+  _Intent:_ `PhotoVersions.vue`: shown on Pro, `can_edit`, more than one version; thumbnails through `services/asset-url.ts`; download; confirm dialogs; toasts; photo view updated after restore.  
+  _Verification commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
+
+- [x] T-134-29 – Translations of the Versions section (NFR-134-07).  
+  _Intent:_ keys in every locale, English copies outside `en` (translated later by T-134-43).  
+  _Verification commands:_ lang key check; `vp run typecheck`.
+
+### I13 – Channels, docs, drift gate
+
+- [x] T-134-30 – `lychee:sync` makes a version (F-134-10, CLI-134-02).  
+  _Intent:_ case added to `tests/ImageProcessing/Commands/SyncTest.php`: sync a folder, change a file, sync again → a version.  
+  _Verification commands:_ `php artisan test --filter=SyncTest`.
+
+- [x] T-134-31 – Knowledge map and `app/Actions/Photo/README.md`.  
+  _Intent:_ `version` column, `CurrentVersionScope`, the version branch, the routes.
+
+- [x] T-134-32 – Quality gate and roadmap.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`, every test class above one at a time.
+
+- [ ] T-134-33 – Implementation drift gate recorded in plan.md. Rerun once I11 and I14 are done.
+
+### I14 – Version comparison (Q-134-13 B, Q-134-14 A)
+
+- [x] T-134-34 – Failing `compare_variant` cases in `PhotoVersionRoutesTest` (F-134-15, S-134-33).  
+  _Intent:_ medium when the version has one; original for an image version without; null for every version of a video; null for a RAW version without a medium.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-35 – `compare_variant` in the version list (F-134-15, DO-134-06).  
+  _Intent:_ `ListPhotoVersions::do(Photo)`, pure `compareVariantOf()`, resource field typed `'medium' | 'original' | null`; `php artisan typescript:transform`.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest`, `make phpstan`.
+
+- [x] T-134-36 – Failing `ImageCompare.test.ts` (F-134-19, NFR-134-08, S-134-34).  
+  _Intent:_ both slots rendered, the second clipped at 50 %; an input event moves the clip; the range has the given label and min 0, max 100; the root is laid out left to right.  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/ImageCompare.test.ts` (red).
+
+- [x] T-134-37 – `ImageCompare.vue` (F-134-19, NFR-134-08).  
+  _Intent:_ port of PrimeVue's structure with Tailwind; handle line with a grip; `focus()` exposed.  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/ImageCompare.test.ts`.
+
+- [x] T-134-38 – Failing `PhotoVersionsState.test.ts` (F-134-19, S-134-34).  
+  _Intent:_ open on `k` → `k` left, current right; side options exclude the other side and versions without `compare_variant`; close; another photo's list ends the comparison.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts` (red).
+
+- [x] T-134-39 – `PhotoVersionsState` store and the ⇆ button (F-134-18, F-134-19, DO-134-07).  
+  _Intent:_ `PhotoVersions.vue` keeps its list in the store; ⇆ on older versions when both have a `compare_variant`; delete and restore end the comparison.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts`, `vp run typecheck`.
+
+- [x] T-134-40 – Failing view tests (F-134-19, S-134-34, S-134-35).  
+  _Intent:_ `PhotoVersionCompare.test.ts` (two selects labelled, both files fetched through the service, ✕ ends) and compare cases in `PhotoPanel.test.ts` (no `PhotoBox`, previous/next, overlays, dock or context menu while comparing; photo change and unmount end it; only Escape left in the panel shortcuts).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/gallery/photoModule/PhotoVersionCompare.test.ts`, `vp test resources/js/tests/v8/components/gallery/photoModule/PhotoPanel.test.ts` (red).
+
+- [x] T-134-41 – `PhotoVersionCompare.vue` and the photo view wiring (F-134-19, UI-134-05, NFR-134-07).  
+  _Intent:_ comparison in place of the photo in `PhotoPanel.vue`; gate in `definePanelShortcuts`; wheel guard; drawer closed below `lg`; keys in every locale (translated by T-134-43).  
+  _Verification commands:_ the two test files above, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
+- [x] T-134-42 – I14 quality gate and docs.  
+  _Intent:_ knowledge map entry; roadmap; `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed PHP files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`, every touched test file.
+
+- [x] T-134-43 – Translate the Feature 134 strings (NFR-134-07).  
+  _Intent:_ the 18 `gallery.photo.versions` strings and the two `photo_versioning_enabled` setting strings in the 24 locales other than `en`, with each locale's existing terms; French setting strings placed by section name.  
+  _Verification commands:_ `php -l lang/*/gallery.php lang/*/all_settings.php`, `php artisan test --filter=LangTest`, `php artisan test --filter=ConfigTranslationKeysTest`.
+
+- [x] T-134-44 – Failing edition tests (F-134-01, F-134-15 … 17, S-134-01, S-134-24).  
+  _Intent:_ `FindVersionTargetTest`: SE finds the photo, the free edition finds none; `PhotoVersionRoutesTest` set up on SE, its 402 cases on the free edition (`requireSe(Status::FREE_EDITION)`); `PhotoVersionUploadTest`, `PhotoVersionRawTest`, `SyncTest` version case on SE.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`, `php artisan test --filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-45 – SE gate (F-134-01, F-134-15 … 18, DO-134-02).  
+  _Intent:_ four routes `support:se`; `FindVersionTarget::isEnabled()` on `is_supporter()`; `photo_versioning_enabled` in `ConfigIntegrity::SE_FIELDS`; setting migration level 1 (edited in place); `PhotoDetails.vue` on `is_se_enabled`; comments that said Pro.  
+  _Verification commands:_ the five test classes of T-134-44, one at a time.
+
+- [x] T-134-46 – I15 quality gate.  
+  _Intent:_ `vendor/bin/php-cs-fixer fix <changed PHP files>`, `make phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`; spec, Q-134-06, ADR-134-01, knowledge map and roadmap say SE.
+
+- [x] T-134-47 – Comparison tweaks (owner 2026-12-19; F-134-19, S-134-34, S-134-35).  
+  _Intent:_ Close written beside ✕; dark bar and knob in dark mode; ⇆ again on the version compared ends the comparison (`toggleCompare`); the wheel moves the handle; a vertical or horizontal divider (`separator`), four keys in every locale.  
+  _Verification commands:_ `vp test` on `ImageCompare.test.ts`, `PhotoVersionCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`; `vp check --fix <changed paths>`; `vp run typecheck`; `php artisan test --filter=LangTest`.
+
+- [x] T-134-48 – Failing state tests for the versions drawer (F-134-18, S-134-36, S-134-37).  
+  _Intent:_ `PhotoVersionsState.test.ts`: `load` asks once per photo, ignores a stale answer, takes a refusal as no versions, keeps the drawer on a reload; `hasVersions`; `openVersions` compares the newest older version with a `compare_variant`, or opens the drawer alone; `toggleVersions` and `closeVersions` end both; one version left closes the drawer; `reset`.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts` (red).
+
+- [x] T-134-49 – Versions drawer state (F-134-18, DO-134-07).  
+  _Intent:_ `PhotoVersionsState`: `is_open`, `pointed`, `load`, `reset`, `hasVersions`, `openVersions`, `closeVersions`, `toggleVersions`.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts`, `vp run typecheck`.
+
+- [x] T-134-50 – Failing drawer and wiring tests (F-134-18, F-134-19, S-134-32, S-134-35 … 39).  
+  _Intent:_ `PhotoVersionsDrawer.test.ts` (title, ✕ ends both, list inside, scrolling-drawer class, the row under the comparison's pointer tinted); `PhotoHeader.test.ts` (`[ | ]` only with versions, pressed while open, toggles); `PhotoPanel.test.ts` (list asked for an editor on SE only and per photo; drawer beside or below; one end-side drawer at a time; reset on close); `usePanelShortcuts.test.ts` (Escape ends both, or closes the drawer); `PhotoVersionCompare.test.ts` (✕ Close ends both; the side under the pointer told).  
+  _Verification commands:_ `vp test` on those five files (red).
+
+- [x] T-134-51 – Versions drawer, header button and wiring (F-134-18, F-134-19, UI-134-02, UI-134-05, UI-134-06).  
+  _Intent:_ `PhotoVersionsDrawer.vue`; `PhotoVersions.vue` as the list; `PhotoDetails.vue` without versions; `PhotoHeader.vue` button; `PhotoPanel.vue` (load per photo, placement, one end-side drawer at a time, reset); `definePanelShortcuts`; highlight in `PhotoVersionCompare.vue`.  
+  _Verification commands:_ the five test files of T-134-50, `vp run typecheck`.
+
+- [x] T-134-52 – I16 quality gate and docs.  
+  _Intent:_ `vp check --fix <changed paths>`, `vp run typecheck`, every touched test file; knowledge map entry; roadmap progress line; manual pass (side and bottom placement, turning a phone, hover, Escape) listed for the operator.
+
+- [x] T-134-53 – Pin an upload identical to an older version (N6, S-134-40, Q-134-18 B).  
+  _Intent:_ `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`: Mongolia, then the train, then Mongolia again under the same name → versions 0, 1, 2, version 0 the same image as version 2 with its own files. Pins today's behaviour, so it passed at once.  
+  _Verification commands:_ `LARAVEL_STORAGE_PATH=<scratch> LYCHEE_UPLOADS=<scratch> php artisan test --filter=PhotoVersionUploadTest` (local permissions only), `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+## Notes / TODOs
+
+- Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).
+- Known local noise: date/bucket and Zip extraction tests fail on a clean tree (see memory), not related to this feature.

@@ -21,6 +21,7 @@ namespace Tests\Unit\Actions\Photo;
 use App\Actions\Photo\PurgeTrash;
 use App\Actions\Photo\PurgeTrashResult;
 use App\Actions\Photo\Trash;
+use App\Enum\SizeVariantType;
 use App\Jobs\FileDeleterJob;
 use App\Jobs\PurgeTrashJob;
 use App\Models\Album;
@@ -233,6 +234,28 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		self::assertFalse(PurgeTrashJob::shouldContinue(new PurgeTrashResult(100, 0, 5, true), sync: true));
 		self::assertFalse(PurgeTrashJob::shouldContinue(new PurgeTrashResult(100, 0, 5, false), sync: false));
 		self::assertFalse(PurgeTrashJob::shouldContinue(new PurgeTrashResult(100, 0, 0, true), sync: false));
+	}
+
+	/**
+	 * Feature 134 (FR-134-07, S-134-19): the purge removes every version,
+	 * pending sets included; a sold older variant is kept, detached.
+	 */
+	public function testPurgeRemovesEveryVersionAndKeepsASoldOlderVariant(): void
+	{
+		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
+		$older = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(1)->create();
+		$sold_older = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::THUMB)->version(1)->create();
+		$pending = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(SizeVariant::PENDING_VERSION)->create();
+		$order = Order::factory()->create(['user_id' => $this->owner->id]);
+		OrderItem::factory()->create(['order_id' => $order->id, 'photo_id' => $photo->id, 'size_variant_id' => $sold_older->id, 'title' => 'sold']);
+		resolve(Trash::class)->everywhere([$photo->id]);
+
+		new PurgeTrash()->run();
+
+		$this->assertDatabaseMissing('size_variants', ['photo_id' => $photo->id]);
+		$this->assertDatabaseMissing('size_variants', ['id' => $older->id]);
+		$this->assertDatabaseMissing('size_variants', ['id' => $pending->id]);
+		$this->assertDatabaseHas('size_variants', ['id' => $sold_older->id, 'photo_id' => null]);
 	}
 
 	private function trashedPhoto(): Photo

@@ -13,6 +13,7 @@ namespace App\Actions\Photo\StructOfArrays;
 use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Database\Query\JoinClause;
 
 /**
@@ -46,12 +47,15 @@ trait JoinsRatioSizeVariants
 	{
 		$query->leftJoin('size_variants as sv_original', function (JoinClause $join): void {
 			$join->on('sv_original.photo_id', '=', 'photos.id')->where('sv_original.type', '=', SizeVariantType::ORIGINAL->value);
+			CurrentVersionScope::only($join, 'sv_original.version');
 		});
 		$query->leftJoin('size_variants as sv_medium', function (JoinClause $join): void {
 			$join->on('sv_medium.photo_id', '=', 'photos.id')->where('sv_medium.type', '=', SizeVariantType::MEDIUM->value);
+			CurrentVersionScope::only($join, 'sv_medium.version');
 		});
 		$query->leftJoin('size_variants as sv_small', function (JoinClause $join): void {
 			$join->on('sv_small.photo_id', '=', 'photos.id')->where('sv_small.type', '=', SizeVariantType::SMALL->value);
+			CurrentVersionScope::only($join, 'sv_small.version');
 		});
 	}
 }

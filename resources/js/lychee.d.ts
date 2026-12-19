@@ -303,7 +303,7 @@ declare namespace App {
 			| "last_capture";
 		export type TimelinePhotoGranularity = "default" | "disabled" | "year" | "month" | "day" | "hour";
 		export type TitleBucketMode = "date_prefix" | "alphabetical";
-		export type UploadStatus = "processing" | "completed" | "duplicate" | "skipped" | "failed" | "unknown";
+		export type UploadStatus = "processing" | "completed" | "duplicate" | "versioned" | "skipped" | "failed" | "unknown";
 		export type UserGroupRole = "member" | "admin";
 		export type UserSharedAlbumsVisibility = "default" | "show" | "separate" | "separate_shared_only" | "hide";
 		export type UserUploadTrustLevel = "check" | "monitor" | "trust_but_verify" | "trusted";
@@ -1623,6 +1623,20 @@ declare namespace App {
 					shared_count: number;
 					rating_count: number;
 					rating_avg: number | null;
+				};
+				export type PhotoVersionResource = {
+					version: number;
+					is_current: boolean;
+					width: number;
+					height: number;
+					filesize: number;
+					has_raw: boolean;
+					thumb_url: string | null;
+					compare_variant: "medium" | "original" | null;
+				};
+				export type PhotoVersionsResource = {
+					photo_id: string;
+					versions: App.Http.Resources.Models.PhotoVersionResource[];
 				};
 				export type RenamerPreviewResource = {
 					id: string;

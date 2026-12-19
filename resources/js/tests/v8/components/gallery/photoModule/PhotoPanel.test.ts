@@ -6,7 +6,7 @@
 
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h, type VNode } from "vue";
 import PhotoPanel from "@/v8/components/gallery/photoModule/PhotoPanel.vue";
@@ -14,6 +14,9 @@ import { usePhotoStore, type ZoomControls } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
+import { useUserStore } from "@/stores/UserState";
+import PhotoVersionsService from "@/services/photo-versions-service";
 import type { ContextMenuItem } from "@nuxt/ui";
 
 /**
@@ -23,6 +26,7 @@ import type { ContextMenuItem } from "@nuxt/ui";
 const { globalRights } = vi.hoisted(() => ({ globalRights: { value: undefined as unknown } }));
 vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: globalRights }) }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
+vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(() => new Promise(() => {})) } }));
 
 /** Props given to the element the menu wraps (its trigger, as-child). */
 let triggerProps: Record<string, unknown> | null = null;
@@ -101,6 +105,11 @@ function mountPanel(props: Record<string, unknown> = {}) {
 				Overlay: true,
 				PhotoRatingOverlay: true,
 				Dock: true,
+				PhotoCullBadge: true,
+				PhotoVersionCompare: true,
+				PhotoVersionsDrawer: true,
+				PhotoCommentDrawer: true,
+				LightroomEditDrawer: true,
 			},
 		},
 	});
@@ -396,5 +405,263 @@ describe("PhotoPanel dock (Feature 133)", () => {
 		setup({ canEdit: false });
 
 		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
+	});
+});
+
+describe("PhotoPanel comparing versions (Feature 134, FR-134-19, S-134-35)", () => {
+	type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
+
+	function version(number: number): PhotoVersion {
+		return {
+			version: number,
+			is_current: number === 0,
+			width: 1,
+			height: 1,
+			filesize: 1,
+			has_raw: false,
+			thumb_url: null,
+			compare_variant: "original",
+		};
+	}
+
+	/** Version 1 of the open photo compared with the current one. */
+	function compare() {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1)]);
+		store.openCompare(1);
+		return store;
+	}
+
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+		setup();
+		usePhotoStore().photo!.previous_photo_id = "p0";
+		usePhotoStore().photo!.next_photo_id = "p2";
+		useLycheeStateStore().is_exif_disabled = false;
+		// An editor on SE: the panel asks the list, which holds the versions compared.
+		useLycheeStateStore().is_se_enabled = true;
+		useUserStore().user = { id: 1 } as unknown as App.Http.Resources.Models.UserResource;
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0), version(1)] } } as never);
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+		vi.useRealTimers();
+	});
+
+	it("shows the photo, its arrows, overlays and dock while nothing is compared", () => {
+		const panel = mountPanel();
+
+		expect(panel.findComponent({ name: "PhotoVersionCompare" }).exists()).toBe(false);
+		expect(panel.findComponent({ name: "PhotoBox" }).exists()).toBe(true);
+		expect(panel.findAllComponents({ name: "NextPrevious" })).toHaveLength(2);
+	});
+
+	it("shows the comparison in place of the photo, without arrows, overlays, dock or right-click menu", () => {
+		compare();
+		const panel = mountPanel();
+
+		expect(panel.findComponent({ name: "PhotoVersionCompare" }).exists()).toBe(true);
+		for (const name of ["PhotoBox", "NextPrevious", "Overlay", "PhotoCullBadge", "PhotoRatingOverlay", "Dock"]) {
+			expect(panel.findComponent({ name }).exists(), name).toBe(false);
+		}
+		expect(menu(panel).exists()).toBe(false);
+	});
+
+	it("ends the comparison when the photo changes", async () => {
+		const store = compare();
+		mountPanel();
+
+		usePhotoStore().photo = { ...usePhotoStore().photo!, id: "p2" };
+		await flushPromises();
+
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("ends the comparison when the photo view closes", () => {
+		const store = compare();
+		mountPanel().unmount();
+		wrapper = undefined;
+
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("does not change photo with the wheel while comparing", async () => {
+		vi.useFakeTimers();
+		compare();
+		const panel = mountPanel();
+
+		window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(panel.emitted("next")).toBeUndefined();
+	});
+
+	it("changes photo with the wheel when nothing is compared", async () => {
+		vi.useFakeTimers();
+		const panel = mountPanel();
+
+		window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(panel.emitted("next")).toHaveLength(1);
+	});
+});
+
+describe("PhotoPanel versions drawer (Feature 134, FR-134-18, S-134-36 … 38)", () => {
+	type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
+
+	function version(number: number): PhotoVersion {
+		return {
+			version: number,
+			is_current: number === 0,
+			width: 1,
+			height: 1,
+			filesize: 1,
+			has_raw: false,
+			thumb_url: null,
+			compare_variant: "original",
+		};
+	}
+
+	/** The screen: `narrow` below `lg`, `portrait` taller than wide. */
+	function screen(options: { narrow: boolean; portrait: boolean }) {
+		window.matchMedia = vi.fn((query: string) => ({
+			matches: (query.includes("max-width") && options.narrow) || (query.includes("orientation: portrait") && options.portrait),
+			media: query,
+			onchange: null,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+			addListener: vi.fn(),
+			removeListener: vi.fn(),
+			dispatchEvent: vi.fn(),
+		})) as unknown as typeof window.matchMedia;
+	}
+
+	function asEditorOnSe() {
+		useLycheeStateStore().is_se_enabled = true;
+		useUserStore().user = { id: 1 } as unknown as App.Http.Resources.Models.UserResource;
+	}
+
+	function drawer(panel: VueWrapper) {
+		return panel.findComponent({ name: "PhotoVersionsDrawer" });
+	}
+
+	/** The drawer of the open photo, open, with version 1 compared. */
+	async function openDrawer() {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1)]);
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0), version(1)] } } as never);
+		const panel = mountPanel();
+		await flushPromises();
+		store.openVersions();
+		await flushPromises();
+		return { panel, store };
+	}
+
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+		setup();
+		useLycheeStateStore().is_exif_disabled = false;
+		asEditorOnSe();
+		vi.mocked(PhotoVersionsService.list).mockReset();
+		vi.mocked(PhotoVersionsService.list).mockReturnValue(new Promise(() => {}));
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+		delete (window as { matchMedia?: unknown }).matchMedia;
+	});
+
+	it("asks the versions of the photo for an editor on SE, and again for the next photo", async () => {
+		mountPanel();
+		expect(PhotoVersionsService.list).toHaveBeenCalledWith("p1");
+
+		usePhotoStore().photo = { ...usePhotoStore().photo!, id: "p2" };
+		await flushPromises();
+
+		expect(PhotoVersionsService.list).toHaveBeenLastCalledWith("p2");
+		expect(PhotoVersionsService.list).toHaveBeenCalledTimes(2);
+	});
+
+	it("asks nothing for a guest, a user who may not edit the photo, or the free edition", () => {
+		useUserStore().user = undefined;
+		mountPanel().unmount();
+
+		asEditorOnSe();
+		useLycheeStateStore().is_se_enabled = false;
+		mountPanel().unmount();
+
+		setup({ canEdit: false });
+		asEditorOnSe();
+		mountPanel().unmount();
+		wrapper = undefined;
+
+		expect(PhotoVersionsService.list).not.toHaveBeenCalled();
+	});
+
+	it("shows no drawer while it is closed", async () => {
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0), version(1)] } } as never);
+		const panel = mountPanel();
+		await flushPromises();
+
+		expect(drawer(panel).exists()).toBe(false);
+	});
+
+	it("puts the open drawer beside the photo", async () => {
+		const { panel } = await openDrawer();
+
+		expect(drawer(panel).props("placement")).toBe("side");
+		expect(drawer(panel).props("photoId")).toBe("p1");
+	});
+
+	it("brings the drawer from the bottom on a screen taller than wide and narrower than lg, beside the photo when held sideways", async () => {
+		screen({ narrow: true, portrait: true });
+		const { panel } = await openDrawer();
+		expect(drawer(panel).props("placement")).toBe("bottom");
+		panel.unmount();
+		wrapper = undefined;
+
+		setActivePinia(createPinia());
+		setup();
+		asEditorOnSe();
+		screen({ narrow: true, portrait: false });
+		const sideways = await openDrawer();
+		expect(drawer(sideways.panel).props("placement")).toBe("side");
+	});
+
+	it("keeps one drawer at a time on the end side", async () => {
+		const togglables = useTogglablesStateStore();
+		const { store } = await openDrawer();
+		togglables.are_details_open = true;
+		await flushPromises();
+		expect(store.is_open).toBe(false);
+		expect(store.compared).toBeUndefined();
+
+		store.openVersions();
+		await flushPromises();
+		expect(togglables.are_details_open).toBe(false);
+
+		togglables.is_lightroom_open = true;
+		await flushPromises();
+		expect(store.is_open).toBe(false);
+
+		store.openVersions();
+		await flushPromises();
+		expect(togglables.is_lightroom_open).toBe(false);
+	});
+
+	it("forgets the versions when the photo view closes", async () => {
+		const { panel, store } = await openDrawer();
+
+		panel.unmount();
+		wrapper = undefined;
+
+		expect(store.photo_id).toBeUndefined();
+		expect(store.is_open).toBe(false);
 	});
 });

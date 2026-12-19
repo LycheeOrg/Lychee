@@ -103,7 +103,8 @@ class Delete
 		// split into bounded jobs (FR-112-03).
 		$jobs = [];
 		foreach (StorageDiskType::cases() as $disk) {
-			$size_variants = SizeVariant::query()
+			// By id, whatever the version (Feature 134, FR-134-07).
+			$size_variants = SizeVariant::allVersions()
 				->from('size_variants as sv')
 				->select(['sv.short_path', 'sv.short_path_watermarked'])
 				->join('photos as p', 'p.id', '=', 'sv.photo_id')

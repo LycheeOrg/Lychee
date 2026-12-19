@@ -1,0 +1,279 @@
+# Feature Plan 134 – Photo Versioning
+
+_Linked specification:_ [spec.md](spec.md)  
+_Linked tasks:_ [tasks.md](tasks.md)  
+_Status:_ In progress (I11 waits on Q-134-12; I16 versions drawer)  
+_Last updated:_ 2026-12-19
+
+> Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
+
+## Vision & Success Criteria
+
+A photographer re-uploads an edited file under the same name into the album and the photo keeps everything around it (ratings, culling, tags, shares, purchases) while showing the new image; the previous image stays available as a version they can download, restore or delete.
+
+Success signals:
+- With the setting off or without SE, every existing upload test passes unchanged (NFR-134-04).
+- No reader outside the all-version list ever returns a variant with `version ≠ 0` (guard test, NFR-134-05).
+- No `MAX(` in the version statements; three versions on SQLite give 0, 1, 2 (NFR-134-01).
+- A failed version leaves the photo untouched (S-134-10).
+
+## Scope Alignment
+
+- **In scope:** migration and setting; `CurrentVersionScope` and the raw-join audit; `VersionShifter`; matching and the version branch of `Photo\Create`; derived-data refresh; upload status `versioned`; all-version readers (delete, purge, ghostbuster, storage, orders); four API routes; v8 upload list, Versions section and version comparison in the photo view (I14); translations; knowledge map, README, roadmap.
+- **Out of scope:** v7 UI (N4); retention limits (N8); webhooks and notifications for versions (N5); per-version dates (N9); matching outside the target album (N3).
+
+## Dependencies & Interfaces
+
+- `size_variants` schema and its indexes (migrations `2021_12_04_181200`, `2026_11_06_000001`).
+- `SizeVariant`, `SizeVariants`, `HasManySizeVariants`, `SizeVariantGroupedWithRandomSuffixNamingStrategy`.
+- `Photo\Create` and its pipes (`Init`, `Standalone`, `Shared`), `InitDTO`, `StandaloneDTO`.
+- `PhotoFileLock` (Feature 126, ADR-126-04); `NotTrashedScope` pattern (Feature 119, ADR-119-01).
+- `SizeVariant\Delete`, `PhotosToBeDeletedDTO` (faces cleanup), `Ghostbuster`, `Spaces`, `RecomputeAlbumSizeJob`, `OrderItem`.
+- `UploadStatus`, `UploadStatusEntry`, `ProcessImageJob` (Feature 116).
+- `PhotoSaved` and its listeners (covers, album size, managed cache).
+- `ServesSizeVariantAssetTrait`, `ResolvesSizeVariantAssetTrait` (binary passthrough, Feature 056/113).
+- `ConfigIntegrity::PRO_FIELDS`, `support:pro` middleware.
+- v8: `resources/js/v8/utils/uploadList.ts` and the upload modal, `resources/js/v8/components/drawers/PhotoDetails.vue`, `services/asset-url.ts`.
+- v8 photo view (I14): `PhotoPanel.vue` (what it shows in place of the photo), `definePanelShortcuts` (`usePanelShortcuts.ts`, shared by every gallery view), `USidebar` (slide-over below `lg`), `utils/photoView.ts` (`imageViewModeOf`, the rule `compare_variant` mirrors). Reference for the slider: PrimeVue 4.5.5 `ImageCompare` (already in `node_modules` for v7; OpenVue is its fork), ported, not imported (NFR-134-08).
+
+## Assumptions & Risks
+
+- **Assumptions:** the SQLite test DB can be migrated up and down locally; `tests/Samples/classic-car.heic` converts on the local Imagick (as `RawUploadImagickTest`); upload trust level defaults to `trusted`.
+- **Risks / Mitigations:**
+  - A raw `size_variants` join is missed → old image shown. Mitigation: guard test first (I3), audit list in the spec appendix.
+  - An all-version reader goes through the scope by mistake → orphaned files or a buyer losing a file. Mitigation: tests for delete, purge, ghostbuster, orders (I2).
+  - Pipes reload `$photo->size_variants` from the DB during the pending phase → they would see version 0. Mitigation: the pending set is installed with `setRelation()`; I6 test asserts the new original is the pending one; any pipe that calls `load()`/`refresh()` is moved after the switch.
+  - Unique index violations during a shift on MySQL/PostgreSQL. Mitigation: scratch negative values (ADR-134-01); operator runs the version tests on MySQL before merge.
+  - `executePipeOnDTO()` deletes the photo on failure. Mitigation: the version branch has its own executor (I6).
+
+## Implementation Drift Gate
+
+Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v8 upload row label) waits on Q-134-12, so the gate is partial and is rerun once it is answered.
+
+| Requirement | Code | Tests |
+|-------------|------|-------|
+| FR-134-01 setting, SE (I15) | migration `2026_12_15_000002`, `ConfigIntegrity::SE_FIELDS`, `FindVersionTarget::isEnabled()` | `FindVersionTargetTest` (setting off, free edition, SE enough), `PhotoVersionUploadTest` (setting off), `ConfigIntegrityTest`, `ConfigTranslationKeysTest` |
+| FR-134-02 … 04 matching | `Init\FindVersionTarget` | `FindVersionTargetTest` (17 cases), `PhotoVersionUploadTest` (video, duplicate) |
+| FR-134-05 pending set, switch, failure | `Version\*` pipes, `Create::handleVersion()`, `VersionShifter`, `DiscardPendingVersion` | `VersionShifterTest`, `PhotoVersionUploadTest` (versions, failure, busy lock, leftovers), `PhotoVersionRawTest` |
+| FR-134-06 current-version reads | `CurrentVersionScope`, helper in 11 raw readers, opt-outs | `CurrentVersionScopeTest`, `PhotoVersionReadsTest` (mutation-checked both ways), `SizeVariantVersionGuardTest` |
+| FR-134-07 delete | raw purge (unchanged), `SizeVariant\Delete::allVersions()` | `PurgeTrashServiceTest` (versions, pending, sold) |
+| FR-134-08 operations on version 0 | relation scope, `OversizedOriginalsQuery` | `PhotoVersionUploadTest` (rotate), existing resize tests |
+| FR-134-09 `versioned` status | `UploadStatus::VERSIONED`, `UploadStatusEntry`, `ProcessImageJob` | `UploadStatusEntryTest`, `PhotoVersionUploadTest` (status query); v8 label pending Q-134-12 |
+| FR-134-10 channels | `Create::add()` | `PhotoVersionUploadTest` (web), `SyncTest` (`lychee:sync`) |
+| FR-134-11 photo row | `Version\RefreshFileMetadata`, `PromoteVersion` | `PhotoVersionUploadTest` (fields refreshed and kept) |
+| FR-134-12 derived data, storage | `ForgetImageData`, raw storage readers | `PhotoVersionUploadTest`, `VersionStorageFiguresTest` |
+| FR-134-13 `PhotoSaved` | `Version\AnnounceVersion`, `DeleteVersion` | `PhotoVersionUploadTest` (event and previous dates) |
+| FR-134-14 orders | `OrderItem::size_variant()` | `OrderItemTest` |
+| FR-134-15 list and file | `PhotoVersionsController`, `ListPhotoVersions` (`compareVariantOf()`), requests | `PhotoVersionRoutesTest` (incl. `compare_variant`, 2026-12-18) |
+| FR-134-16 restore | `RestoreVersion` | `PhotoVersionRoutesTest`, `PhotoVersionUploadTest` (restore with real files) |
+| FR-134-17 delete a version | `DeleteVersion` | `PhotoVersionRoutesTest` |
+| FR-134-18 v8 versions drawer (I16, 2026-12-19) | `PhotoVersionsDrawer.vue`, `PhotoVersions.vue` (the list), `PhotoHeader.vue` (`[ \| ]`), `PhotoPanel.vue` (list asked per photo, drawer placed beside or below, one end-side drawer at a time), `PhotoVersionsState`, `definePanelShortcuts` | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`; manual browser pass left to the operator |
+| FR-134-19 comparison (2026-12-18) | `ImageCompare.vue`, `PhotoVersionCompare.vue`, `PhotoVersionsState`, `PhotoPanel.vue`, `definePanelShortcuts`, `PhotoVersions.vue` (⇆, drawer closed below `lg`) | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts`, `usePanelShortcuts.test.ts`, `PhotoPanel.test.ts`; touch and narrow screen left to the operator |
+| NFR-134-01 no `MAX` | `VersionShifter` | `VersionShifterTest::testShiftsNeverComputeAMaximum` |
+| NFR-134-02 atomic switch | `PromoteVersion::switchVersion()`, `PhotoFileLock` | failure and busy-lock tests |
+| NFR-134-03 indexes | migration `2026_12_15_000001` | MySQL `EXPLAIN` left to the operator |
+| NFR-134-05 guard | `SizeVariantVersionGuardTest` | self-test of the scanner |
+| NFR-134-06 migration | up and down | run on the SQLite test DB (2026-12-17) |
+| NFR-134-07 translations | `lang/*/all_settings.php`, `lang/*/gallery.php` (Ukrainian added after the rebase, all 24 locales translated 2026-12-18) | `LangTest`, `ConfigTranslationKeysTest` |
+| NFR-134-08 no dependency | `ImageCompare.vue` | `package.json` unchanged |
+
+Findings fixed during the gate or implementation:
+- A web upload keeps the extension in the title, an import does not: names are compared without a media extension on both sides (spec FR-134-02, Q-134-02 note).
+- `Shared\Save` syncs tags to the pipeline's empty list: not used for versions.
+- `ServesSizeVariantAssetTrait::fallback()` reads the current version: the version file route serves the exact variant only.
+- Model lookups run before authorization in `BaseApiRequest`: the version file route resolves the variant in the controller, so a user without edit right gets 403 for any version.
+- `lychee:ghostbuster` deleted the whole photo for a broken file: for older versions it now deletes that variant only.
+- Pre-existing, not changed: `--removeZombiePhotos` drops every encoded placeholder (its `short_path` holds base64, not a file).
+
+Lessons: the shared test DB was stale (Feature 129 migration edited after it ran); every run used a scratch SQLite file (`DB_DATABASE=…`). I15 (2026-12-18): upload tests failed at random with `mkdir(): Permission denied` because 16 first-level folders of `public/uploads/*` belong to `www-data` (made by the Docker dev app); runs used `LYCHEE_UPLOADS=<scratch dir>/` instead. The local test DB row of `photo_versioning_enabled` was set to level 1 by hand (migration edited in place), as a fresh migration gives. Pre-existing local failures seen and left: `SearchV3ParityTest` (timezone), `PhotoZipUploadTest` and `SafeZipExtractorTest` (zip extraction).
+
+## Increment Map
+
+1. **I1 – Schema, setting, model**
+   - _Goal:_ `size_variants.version` with its indexes; `photo_versioning_enabled`; model aware of versions (DO-134-01, DO-134-02).
+   - _Preconditions:_ spec Ready, ADR-134-01.
+   - _Steps:_ migration `2026_12_15_000001_add_version_to_size_variants` (column signed int default 0, unique (`photo_id`, `type`, `version`) replacing (`photo_id`, `type`), covering index with `version`; `down()` per NFR-134-06); config migration `2026_12_15_000002_add_photo_versioning_config` (`BaseConfigMigration`, level 2, Image Processing); `ConfigIntegrity::PRO_FIELDS`; `SizeVariant` fillable and cast; `SizeVariants` gets a version (default 0) used by `create()`; `SizeVariantFactory` state `version(int)`.
+   - _Commands:_ `DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate`, then `… php artisan migrate:rollback --step=2` and `migrate` again; `php artisan test --filter=SizeVariantsVersionTest`; `make phpstan`.
+   - _Exit:_ up and down run clean on SQLite; existing size variant tests green.
+
+2. **I2 – Current-version scope and all-version readers**
+   - _Goal:_ `CurrentVersionScope` on `SizeVariant`; every all-version reader opts out (FR-134-06, 07, 12, 14).
+   - _Steps:_ tests first: `CurrentVersionScopeTest` (relation and `SizeVariant::query()` hide version 1 and -1; helper on a raw join), `OrderItemTest` (variant of version 1 still delivered, S-134-23), `GhostbusterTest` (older and pending files kept, S-134-21), `PhotoDeleteTest`/purge (every version removed, sold kept, S-134-19), `Spaces`/album size (S-134-28). Then the scope, `withoutGlobalScope` in `OrderItem::size_variant()`, `Ghostbuster`, `PhotosToBeDeletedDTO`, `SizeVariant\Delete`, `DBIntegrityCheck`, `Spaces`, `RecomputeAlbumSizeJob`.
+   - _Commands:_ `php artisan test --filter=CurrentVersionScopeTest`, `--filter=OrderItemTest`, `--filter=GhostbusterTest`, `--filter=PhotoDeleteTest`, `--filter=VersionStorageFiguresTest`, `--filter=RecomputeAlbumSizeJobTest`; `make phpstan`.
+   - _Exit:_ listed tests green.
+
+3. **I3 – Raw-join audit and guard**
+   - _Goal:_ every raw listing/serving join filters `version = 0` (FR-134-06, NFR-134-05).
+   - _Steps:_ `SizeVariantVersionGuardTest` first (scans `app/` for raw `size_variants` reads; allow-list of all-version readers; fails today). Then the helper in `HasHeaderUrl`, `RSS\Generate`, `JoinsRatioSizeVariants`, `ResolveProtectedPhotos`, `OversizedOriginalsQuery`, `DuplicateFinder`, `ResolvesSizeVariantAssetTrait`, `QueryPhotoPlaceholders`, `CountSizeVariantsCheck`, `ComputeInsights` (storage parts all versions, Q-134-09), relations `HasAlbumThumb`/`Thumb` if raw. Feature_v2 `PhotoVersionReadsTest` with factory-made version 1 rows: album photos, ratio, placeholders, urls, details, timeline, search, RSS, covers, `/Asset`, ZIP, map, MCP `get_photo` (S-134-20).
+   - _Commands:_ `php artisan test --filter=SizeVariantVersionGuardTest`, `--filter=PhotoVersionReadsTest`, plus the existing classes of each touched reader; `make phpstan`.
+   - _Exit:_ guard and reads tests green. Split into I3a (guard, listing tier) and I3b (others) if over 90 minutes.
+
+4. **I4 – VersionShifter**
+   - _Goal:_ the shift statements of ADR-134-01 in one class (DO-134-04, NFR-134-01).
+   - _Steps:_ `VersionShifterTest` first (Unit with DB): promote pending with and without RAW kept; restore k with and without RAW of its own; close gap after delete; discard pending; query log has no `MAX(`; three successive promotes give 0, 1, 2. Then `App\Actions\Photo\Versions\VersionShifter` (`promotePending()`, `restore()`, `closeGap()`), statements only, no branching beyond the RAW predicate helper.
+   - _Commands:_ `php artisan test --filter=VersionShifterTest`; `make phpstan`.
+   - _Exit:_ green.
+
+5. **I5 – Matching**
+   - _Goal:_ decide the version target (FR-134-01 … 04).
+   - _Steps:_ `FindVersionTargetTest` first (Unit with DB, `InitDTO` stub): setting off / non-Pro → none; Unsorted and smart album → none; name exact and case-sensitive; RAW name source; trashed excluded; kind filter; two candidates → none; other owner → none; admin → target; non-`trusted` → none. Then `Init\FindVersionTarget` pipe (small pure helpers: `uploadName()`, `sameKind()`, `mayVersion()`), `InitDTO::$version_target`, span `photo.find_version_target`.
+   - _Commands:_ `php artisan test --filter=FindVersionTargetTest`; `make phpstan`.
+   - _Exit:_ green; pipe not yet wired.
+
+6. **I6 – Version branch of Create (core)**
+   - _Goal:_ pending set, switch, failure handling (FR-134-05, 10, 13, NFR-134-02).
+   - _Steps:_ `PhotoVersionUploadTest` (ImageProcessing, `BaseApiWithDataTest`) first: S-134-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 13 … 16, 22, 29, 30. Then `Create::add()` wires `FindVersionTarget` after `FindLivePartner` and calls `handleVersion()` under `PhotoFileLock`; `VersionDTO` (or `StandaloneDTO` with the existing photo); pipes `Version\DiscardPendingVersion`, `Version\StartPendingVersion` (`setRelation('size_variants', SizeVariants` at -1`)`), then the standalone generation pipes, `Version\PromoteVersion` (transaction, row lock, `VersionShifter::promotePending()`, photo save, `PhotoSaved` with previous dates); own executor that discards the pending set on failure and never deletes the photo; `Create::isVersion()`.
+   - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=PhotoAddTest`, `--filter=PhotoRotateTest`; `make phpstan`.
+   - _Exit:_ green; no metadata refresh yet beyond checksums.
+
+7. **I7 – Metadata and derived data**
+   - _Goal:_ FR-134-11, FR-134-12 on a new version.
+   - _Steps:_ tests first in `PhotoVersionUploadTest` (S-134-17, 18) and `PhotoVersionRawTest` with the HEIC sample (S-134-11, 12). Then `Version\ResetFileMetadata` (clears the FR-134-11 fields before `HydrateMetadata`), skip of `ApplyUserProvidedMetadata`, `ApplyXmpData`, tags and Motion Photo pipes; `Version\ResetDerivedData` after the switch (faces through a helper extracted from `PhotosToBeDeletedDTO::collectFacesOfChunk()` and the delete path, NSFW findings, statuses), `StoreLightroomEdit` replace/delete, `ExtractColourPalette` overwrite, auto-scan pipes, `GeodecodeLocation`, `UploadSizeVariantsToS3`, `DispatchResizeOriginal` after the switch.
+   - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRawTest`, `--filter=ImportLightroomEditTest`; `make phpstan`.
+   - _Exit:_ green.
+
+8. **I8 – Upload status**
+   - _Goal:_ `versioned` outcome (FR-134-09, DO-134-05).
+   - _Steps:_ test first (`PhotoVersionUploadTest`: sync response and `GET /api/v2/Photo::uploadStatus` give `versioned` with the existing id). Then `UploadStatus::VERSIONED`, `UploadStatusEntry::ofPhoto()` takes an outcome, `ProcessImageJob`, the sync upload path; `php artisan typescript:transform`.
+   - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=UploadStatusEntryTest`, `--filter=UploadStatusTest`; `make phpstan`.
+   - _Exit:_ green.
+
+9. **I9 – Version list and file routes**
+   - _Goal:_ API-134-01, API-134-02 (FR-134-15).
+   - _Steps:_ `PhotoVersionRoutesTest` first (S-134-24, 25: owner, admin, viewer 403, guest 401, non-Pro 402, missing version/variant 404). Then requests (`CAN_EDIT`), `PhotoVersionsController::index()`/`file()`, `PhotoVersionsResource`/`PhotoVersionResource`, routes with `support:pro` (the file route without the JSON content-type middleware, like `/Faces/{face_id}/photo/{variant}`), `typescript:transform`.
+   - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`; `make phpstan`.
+   - _Exit:_ green.
+
+10. **I10 – Restore and delete routes**
+    - _Goal:_ API-134-03, API-134-04 (FR-134-16, 17).
+    - _Steps:_ tests first in `PhotoVersionRoutesTest` (S-134-26, 27, 29). Then `Photo\Versions\RestoreVersion` (lock, `VersionShifter::restore()`, metadata read from the restored original through a local copy, I7 resets and derived data, `PhotoSaved`) and `Photo\Versions\DeleteVersion` (lock, `SizeVariant\Delete`, `closeGap()`, `PhotoSaved`); requests and controller actions; 409 on lock timeout as in `PhotoController::rotateLocked()`.
+    - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`; `make phpstan`.
+    - _Exit:_ green.
+
+11. **I11 – v8 upload list**
+    - _Goal:_ UI-134-01.
+    - _Steps:_ map `versioned` to a finished row labelled "New version" in `uploadList.ts` and the upload row; translation key translated in every locale.
+    - _Commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
+    - _Exit:_ typecheck green.
+
+12. **I12 – v8 Versions section**
+    - _Goal:_ UI-134-02 … 04 (FR-134-18).
+    - _Steps:_ `photo-versions-service.ts` (list, file URL, restore, delete); a `PhotoVersions.vue` section in `PhotoDetails.vue` shown on Pro with `can_edit` and more than one version; thumbnails through `services/asset-url.ts`; confirm dialogs; toasts; translations in every locale.
+    - _Commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
+    - _Exit:_ typecheck green; manual browser pass listed for the operator.
+
+13. **I13 – Channels, docs, drift gate**
+    - _Goal:_ FR-134-10 coverage and documentation.
+    - _Steps:_ `lychee:sync` re-run case in `SyncTest` (CLI-134-02); knowledge map entries; `app/Actions/Photo/README.md`; roadmap row; drift gate report below; `vendor/bin/php-cs-fixer fix` on changed PHP files; `make phpstan` and `php8.4 vendor/bin/phpstan`.
+    - _Commands:_ `php artisan test --filter=SyncTest` and every class above, one at a time.
+    - _Exit:_ drift gate recorded.
+
+14. **I14 – Version comparison (FR-134-19, Q-134-13 B, Q-134-14 A)**
+    - _Goal:_ compare two versions with a before/after slider in place of the photo (UI-134-05, DO-134-07), no new dependency (NFR-134-08).
+    - _Steps:_
+      - I14a server: `compare_variant` cases in `PhotoVersionRoutesTest` first (S-134-33: medium, original fallback, video null, RAW without medium null); then `ListPhotoVersions::do(Photo)` with a small pure `compareVariantOf()` and the resource field (`LiteralTypeScriptType`); `php artisan typescript:transform`.
+      - I14b slider: `ImageCompare.test.ts` first (handle at 50 %, input moves the clip, label, left to right, slots); then `resources/js/v8/components/ImageCompare.vue` (the PrimeVue structure: both images stacked, the second clipped with `clip-path` at the value, a transparent full-height `input[type=range]` whose thumb is the handle; Tailwind classes, a lucide grip on the handle line).
+      - I14c state: `PhotoVersionsState.test.ts` first (open on `k` gives `k` left and current right; side options exclude the other side and versions without `compare_variant`; close; loading another photo ends it); then the Pinia store `stores/PhotoVersionsState.ts`; `PhotoVersions.vue` reads its list from the store and gains the ⇆ button; delete and restore end the comparison.
+      - I14d view: `PhotoVersionCompare.test.ts` and compare cases in `PhotoPanel.test.ts` first (two selects labelled, both files fetched through the service, ✕ ends; while comparing the panel renders neither `PhotoBox`, previous/next, overlays, dock nor context menu; photo change and unmount end it; panel shortcuts reduced to Escape); then `PhotoVersionCompare.vue`, the `PhotoPanel.vue` wiring, the gate in `definePanelShortcuts`, the wheel guard, the drawer closed below `lg`; translations in every locale.
+    - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`; `vp test resources/js/tests/v8/components/ImageCompare.test.ts` (and each new or touched test file); `vp check --fix <changed paths>`; `vp run typecheck`; `make phpstan`; `php8.4 vendor/bin/phpstan`; `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed PHP files>`; `php artisan test --filter=LangTest`.
+    - _Exit:_ listed tests green; manual browser pass (pointer, touch, narrow screen) listed for the operator.
+
+15. **I15 – SE instead of Pro (Q-134-06 B, owner 2026-12-18)**
+    - _Goal:_ creating and managing versions need SE (Pro and Signature included) instead of Pro (FR-134-01, FR-134-15 … 18, DO-134-02).
+    - _Steps:_ tests first: `FindVersionTargetTest` (SE finds the photo, free finds none), `PhotoVersionRoutesTest` (setUp on SE; the 402 cases pinned to the free edition with `requireSe(Status::FREE_EDITION)`, since `resetSe()` picks up a local licence), `PhotoVersionUploadTest`, `PhotoVersionRawTest` and the `SyncTest` version case on SE. Then the four routes `support:se`, `FindVersionTarget::isEnabled()` on `is_supporter()`, `photo_versioning_enabled` moved from `ConfigIntegrity::PRO_FIELDS` to `SE_FIELDS` (the middleware sets the level of existing rows on every request), the setting migration edited in place (level 1, unreleased), `PhotoDetails.vue` on `is_se_enabled`, comments.
+    - _Commands:_ `php artisan test --filter=FindVersionTargetTest`, `--filter=PhotoVersionRoutesTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRawTest`, `--filter=SyncTest`, one at a time; `vendor/bin/php-cs-fixer fix <changed PHP files>`; `make phpstan`; `vp check --fix <changed paths>`; `vp run typecheck`.
+    - _Exit:_ listed tests green; no `support:pro` or `is_pro` left in Feature 134 code.
+
+16. **I16 – Versions drawer (FR-134-18, FR-134-19; Q-134-15 A, Q-134-16 A, Q-134-17 A; owner 2026-12-19)**
+    - _Goal:_ the versions leave the details drawer for a drawer of their own, opened with the comparison from a `[ | ]` button in the photo header (UI-134-02, UI-134-05, UI-134-06); from the bottom on screens taller than wide below `lg`; the pointer over a side of the comparison tints that version's row.
+    - _Steps:_
+      - I16a state: `PhotoVersionsState.test.ts` first (list asked per photo, a stale answer ignored, a refusal is no versions, a reload keeps the drawer; `hasVersions`; `openVersions` compares the newest older version with a `compare_variant` or opens the drawer alone; `toggleVersions`, `closeVersions` end both; one version left closes the drawer; `pointed` cleared with the comparison; `reset`); then the store.
+      - I16b drawer: `PhotoVersionsDrawer.test.ts` first (title, ✕ ends both, the list inside, the scrolling-drawer class, the pointed row tinted, ⇆ toggles); then `PhotoVersionsDrawer.vue` (a shell placed beside or below) around `PhotoVersions.vue` (now the list only: reads the store, thumbnails when shown, no own loading, no drawer closing); `PhotoDetails.vue` without versions.
+      - I16c wiring: `PhotoHeader.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`, `PhotoVersionCompare.test.ts` cases first (the button only with versions, pressed while open, toggles; the list asked for an editor on SE only, again on another photo; the drawer beside or below by orientation and width; one end-side drawer at a time; Escape ends both, or closes the drawer when nothing is compared; ✕ Close ends both; the side under the pointer told, for the row); then the header button, the panel wiring, the shortcuts and the highlight.
+    - _Commands:_ `vp test <each new or touched test file>`; `vp check --fix <changed paths>`; `vp run typecheck`.
+    - _Exit:_ listed tests green; manual browser pass (side and bottom placement, hover, Escape) listed for the operator.
+
+## Scenario Tracking
+
+| Scenario ID | Increment / Task reference | Notes |
+|-------------|---------------------------|-------|
+| S-134-01 | I6 / T-134-13 | `PhotoVersionUploadTest` |
+| S-134-02 | I6, I8 / T-134-13, T-134-19 | status `versioned` in I8 |
+| S-134-03 | I4, I6 / T-134-09, T-134-13 | |
+| S-134-04 | I6 / T-134-13 | |
+| S-134-05 | I5, I6 / T-134-11, T-134-13 | |
+| S-134-06 | I5, I6 / T-134-11, T-134-13 | |
+| S-134-07 | I5, I6 / T-134-11, T-134-13 | |
+| S-134-08 | I6 / T-134-13 | |
+| S-134-09 | I5 / T-134-11 | |
+| S-134-10 | I6 / T-134-13 | |
+| S-134-11 | I7 / T-134-16 | `PhotoVersionRawTest` (HEIC) |
+| S-134-12 | I7 / T-134-16 | |
+| S-134-13 | I5, I6 / T-134-11, T-134-13 | |
+| S-134-14 | I5, I6 / T-134-11, T-134-13 | |
+| S-134-15 | I5 / T-134-11 | |
+| S-134-16 | I5 / T-134-11 | |
+| S-134-17 | I7 / T-134-15 | |
+| S-134-18 | I7 / T-134-15 | |
+| S-134-19 | I2 / T-134-04 | |
+| S-134-20 | I3 / T-134-07 | `PhotoVersionReadsTest` |
+| S-134-21 | I2 / T-134-04 | `GhostbusterTest` |
+| S-134-22 | I6 / T-134-13 | |
+| S-134-23 | I2 / T-134-04 | `OrderItemTest` |
+| S-134-24 | I9 / T-134-21 | `PhotoVersionRoutesTest` |
+| S-134-25 | I9 / T-134-21 | |
+| S-134-26 | I4, I10 / T-134-09, T-134-23 | |
+| S-134-27 | I4, I10 / T-134-09, T-134-23 | |
+| S-134-28 | I2 / T-134-04 | |
+| S-134-29 | I6, I10 / T-134-13, T-134-23 | |
+| S-134-30 | I4, I6 / T-134-09, T-134-13 | |
+| S-134-31 | I1 / T-134-02 | manual up/down |
+| S-134-32 | I11, I12 / T-134-26 … 29 | manual browser pass |
+| S-134-33 | I14 / T-134-34, T-134-35 | `PhotoVersionRoutesTest` |
+| S-134-34 | I14 / T-134-36 … 41 | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts` |
+| S-134-35 | I14 / T-134-40, T-134-41; I16 / T-134-50, T-134-51 | `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`, manual narrow-screen pass |
+| S-134-36 | I16 / T-134-48 … 51 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `PhotoPanel.test.ts` |
+| S-134-37 | I16 / T-134-48, T-134-50 | `PhotoVersionsState.test.ts`, `PhotoPanel.test.ts` |
+| S-134-38 | I16 / T-134-50, T-134-51 | `PhotoPanel.test.ts`, manual pass turning a phone |
+| S-134-39 | I16 / T-134-49 … 51 | `PhotoVersionsDrawer.test.ts`, `PhotoVersionCompare.test.ts` |
+| S-134-40 | T-134-53 | `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion` |
+
+## Analysis Gate
+
+Run 2026-12-15 by the agent, after spec, ADR-134-01, plan and tasks were written.
+
+1. **Specification completeness** – pass. Goals, FR-134-01 … 18, NFR-134-01 … 07 filled; Q-134-01 … 11 folded into FR/NFR/N sections; ASCII mock-ups for UI-134-01 … 04.
+2. **Open questions review** – pass. No open entry in `open-questions.md`; ADR-134-01 records the storage and read decisions and is linked from the spec. Local adjustments made without a new question, all deriving from answers: restore uses the Q-134-01 RAW rule; delete closes the gap; the setting governs creation only; `trusted` read strictly; order items read every version; Motion Photo extraction skipped (Q-134-10).
+3. **Plan alignment** – pass. Plan links spec and tasks; dependencies and success criteria use the spec wording.
+4. **Tasks coverage** – pass. FR-134-01 → T-134-01, 03; FR-134-02 … 04 → T-134-10, 11; FR-134-05 → T-134-12 … 14; FR-134-06 → T-134-04 … 08; FR-134-07 → T-134-04, 05; FR-134-08 → T-134-07, 13; FR-134-09 → T-134-19, 20; FR-134-10 → T-134-30; FR-134-11, 12 → T-134-15 … 18 and T-134-04, 05 (storage); FR-134-13 → T-134-14; FR-134-14 → T-134-04, 05; FR-134-15 → T-134-21, 22; FR-134-16, 17 → T-134-23 … 25; FR-134-18 → T-134-27 … 29. Every implementation task follows its test task; increments sized ≤ 90 minutes, I3 with a planned split.
+5. **Working-agreement compliance** – pass. No new dependency; matching split into small pure helpers; shifts in one class without branching beyond the RAW predicate; ADR-119-01, ADR-126-04, ADR-132-01 reviewed (trash scope pattern, file lock, XMP mapping that versions skip).
+6. **Tooling readiness** – pass. Commands listed per increment; migration verification uses the SQLite test DB with explicit env, never `migrate:fresh`/`reset`.
+
+Result: ready for implementation once the owner says so.
+
+Addendum 2026-12-18 for I14, after Q-134-13 (B) and Q-134-14 (A) were answered: spec FR-134-19, NFR-134-08, UI-134-05 (mock-up), S-134-33 … 35, DO-134-07 written; FR-134-15 gains `compare_variant`. Tasks T-134-34 … 42 cover them, each test task before its code. Local decisions recorded in FR-134-19 without a new question: which file each side shows (the photo view's own rule), both sides fitted in one frame, the slider laid out left to right in every locale, the drawer closed below `lg` (answers the phone con of Q-134-13 B). No new dependency. Pass.
+
+## Exit Criteria
+
+- T-134-01 … 43 checked; every listed test class green, run one at a time.
+- `vendor/bin/php-cs-fixer fix` on changed PHP files, `make phpstan`, `php8.4 vendor/bin/phpstan`, `vp check --fix <changed paths>`, `vp run typecheck` green.
+- `php artisan typescript:transform` rerun after resource changes.
+- Migrations run up and down on SQLite; operator runs them and the version tests on MySQL.
+- Knowledge map, README, roadmap updated; drift gate recorded here.
+
+## Follow-ups / Backlog
+
+- Retention cap if disk use becomes a problem (Q-134-08 option B).
+- An upload identical to an older version makes that version current instead of storing the image twice (Q-134-18 option A: a nullable checksum on each version's original, written at creation; owner chose B "for now" on 2026-12-19).
+- A webhook for new versions, if a Lightroom publish service needs it (`pro.md` §6).
+- Per-version upload date, if users ask (N9).
+
+## Intent Log
+
+- 2026-12-19: owner asked, one message at a time, for: Close written next to the comparison's ✕; the slider's bar not white in dark mode; compare pressed again ends the comparison; the wheel moving the divider; a vertical or horizontal divider. Each was a small, clear UI change, done test-first without a question (T-134-47), recorded in FR-134-19, UI-134-05 and S-134-34, 35. Defaults picked without asking and stated in chat: wheel down or right moves the handle right; stacked versions put the left select's version on top; the divider choice lasts until reload. Owner also asked for the versions in a drawer of their own with a `[ | ]` header button, a bottom sheet in portrait, and hovering a row to highlight its side; Q-134-15 … 17 logged, owner answered `A A A`, folded into FR-134-18, FR-134-19, UI-134-02, 05, 06 and S-134-32, 35 … 39; I16 planned. Choices made without asking: `PhotoVersions.vue` kept as the list (no file deleted) inside a new `PhotoVersionsDrawer.vue`; ⇆ pressed again ends the comparison only, the drawer staying open; the drawer is a panel in the photo view's layout, never an overlay, so the comparison stays usable at every size. Then "hovering a picture should emphasise the version on the right": the slider tells which side is under the pointer (not while dragging), the store keeps it apart from the row hover (`pointed`, so the picture itself does not glow), and the row gets a primary ring; done test-first as part of I16. Owner then: "remove the shadow when hovering on the drawer, it is broken": the row-hover glow on the comparison (`hovered`, an inset shadow on `::after`) and its two tests were removed with it; the pointer-to-row ring stays. Owner asked what an upload identical to an older version does; the code was read (`FindDuplicate` checks the current version's checksums only; older versions keep none), Q-134-18 logged, owner answered B "for now": pinned by a test (T-134-53), option A in the backlog. Running it locally needed `LARAVEL_STORAGE_PATH` and `LYCHEE_UPLOADS` in the scratchpad (today's logs and the uploads folders belong to `www-data` from the Docker app) and two orphan pending orders (ids 1 and 2, no user) deleted from the SQLite test DB, left by an earlier run. A slip: `php-cs-fixer fix lang/` re-indented 938 language files (a path argument bypasses the config's finder); restored with `git checkout -- lang/` (only this session's changes were there) and the new keys re-added.
+- 2026-12-18: owner said "add the translations too", then "and commit". The 18 `gallery.photo.versions` strings and the two `photo_versioning_enabled` setting strings, English copies until then, were translated in the 24 other locales (T-134-43) by a script that only replaced values still equal to the English ones, inside the versions block and by value for the setting (so the reversed French sections stay right). Terms reused from each locale's existing strings (download, delete, upload, trusted users); `RAW` kept everywhere. NFR-134-07 now asks for translations, and I11's key will be translated too. Checked with `php -l`, `LangTest`, `ConfigTranslationKeysTest`. Committed with I14 on the owner's request.
+- 2026-12-18: owner said "commit"; the I1 … I13 work was committed (`e084eded1`, later rebased by the owner onto master as `ae144cc0a`). Owner then asked to support OpenVue's ImageCompare (https://openvue.dev/imagecompare), "converted in nuxtui". Read the page (a PrimeVue 4.5.5 fork; `left`/`right` slots, native range input) and PrimeVue's source in `node_modules`; logged Q-134-13 and Q-134-14; owner answered `B A`. Spec, plan (I14) and tasks updated before code. I14 then ran test-first: each test file was run red before its code (`compare_variant` red on 3 cases, the video case made to check the key exists so it could not pass on a missing field; the slider, store and view tests red on the missing modules, the PhotoPanel and shortcut cases red on behaviour while their baselines passed). Rebase fallout fixed in the same increment: master added Ukrainian (#5133) after Feature 134's strings, so `LangTest` failed until the Versions block and the setting strings were added there as English copies; master made every test `setUp()`/`tearDown()` protected (#5143, by hand, no rule), so the seven Feature 134 tests were aligned. Two choices made while building, not asked: pointer drags are handled on the slider itself (iOS moves a native range only from its thumb), and the comparison's controls are written out in visual order so Tab follows them.
+
+- 2026-12-17: owner said "Implement". I1 … I10 and I12, I13 done (see tasks.md). In I2, I3 and I5 the code was written in the same step as its tests rather than strictly after a red run; the reads test was mutation-checked instead (scope removed, helper emptied: both made it fail). I11 stopped on Q-134-12 (v8 never queries upload statuses). Nothing committed.
+
+- 2026-12-15: owner asked for opt-in photo versioning by same-name upload, `size_variants.version` with shift on insert. Explored the create pipeline, naming strategy, raw `size_variants` joins, delete and order paths; drafted spec and Q-134-01 … 11. Owner answered `B A A A A A A A A A A`; folded into the spec, ADR-134-01 written, this plan and tasks drafted, analysis gate run.

@@ -23,6 +23,7 @@ use App\Models\Extensions\HasBidirectionalRelationships;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Models\Extensions\UTCBasedTimes;
+use App\Models\Scopes\CurrentVersionScope;
 use App\Services\UrlGenerator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null          $photo_id
  * @property Photo|null           $photo
  * @property SizeVariantType      $type
+ * @property int                  $version                0 current, n ≥ 1 the n-th previous version, -1 pending (Feature 134, DO-134-01)
  * @property string               $short_path
  * @property string|null          $short_path_watermarked
  * @property string               $url
@@ -86,12 +88,19 @@ class SizeVariant extends Model
 	 */
 	public $timestamps = false;
 
+	/** Version of the variants every reader shows (Feature 134, DO-134-01). */
+	public const CURRENT_VERSION = 0;
+
+	/** Version of the variants of a new version while they are generated, read by nobody (ADR-134-01). */
+	public const PENDING_VERSION = -1;
+
 	/**
 	 * @var array<string,string>
 	 */
 	protected $casts = [
 		'id' => 'integer',
 		'type' => SizeVariantType::class,
+		'version' => 'integer',
 		'url' => MustNotSetCast::class . ':short_path',
 		'width' => 'integer',
 		'height' => 'integer',
@@ -127,7 +136,27 @@ class SizeVariant extends Model
 	 *
 	 * @var list<string>
 	 */
-	protected $fillable = ['photo_id', 'storage_disk', 'type', 'short_path', 'width', 'height', 'filesize', 'ratio'];
+	protected $fillable = ['photo_id', 'storage_disk', 'type', 'version', 'short_path', 'width', 'height', 'filesize', 'ratio'];
+
+	/**
+	 * Only the current version is read by default (Feature 134, FR-134-06).
+	 */
+	protected static function booted(): void
+	{
+		static::addGlobalScope(new CurrentVersionScope());
+	}
+
+	/**
+	 * Every version of every photo, pending sets included (Feature 134,
+	 * ADR-134-01): for delete, cleanup, storage figures, orders and the
+	 * version routes only. `SizeVariantVersionGuardTest` lists the callers.
+	 *
+	 * @return SizeVariantBuilder<SizeVariant>
+	 */
+	public static function allVersions(): SizeVariantBuilder
+	{
+		return self::query()->withoutGlobalScope(CurrentVersionScope::class);
+	}
 
 	/**
 	 * @return SizeVariantBuilder<SizeVariant>

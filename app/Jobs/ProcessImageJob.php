@@ -196,7 +196,7 @@ class ProcessImageJob implements ShouldQueue
 			// Once the job has finished, set history status to 1.
 			$this->history->status = JobStatus::SUCCESS;
 			$this->history->save();
-			$this->recordUploadStatus(UploadStatusEntry::ofPhoto($this->uploader_id, $photo->id, $create->isDuplicate()));
+			$this->recordUploadStatus(UploadStatusEntry::ofPhoto($this->uploader_id, $photo->id, $create->isDuplicate(), $create->isVersion()));
 
 			return $photo;
 		});

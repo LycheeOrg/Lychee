@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+namespace App\Actions\Photo\Pipes\Version;
+
+use App\Actions\Photo\Versions\VersionShifter;
+use App\DTO\PhotoCreate\VersionDTO;
+use App\Models\Photo;
+use App\Services\MonthDayKey;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Feature 134 (FR-134-05, NFR-134-02, ADR-134-01): makes the pending set the
+ * current version.
+ *
+ * One short transaction, photo row locked: the photo row is saved with the
+ * new file's fields and the versions are shifted, so a reader sees either
+ * the previous image with its fields or the new one with its own.
+ */
+class PromoteVersion extends AbstractVersionPipe
+{
+	public function __construct(
+		private readonly VersionShifter $shifter,
+	) {
+	}
+
+	protected function execute(VersionDTO $state, \Closure $next): VersionDTO
+	{
+		self::switchVersion($state->photo, fn () => $this->shifter->promotePending($state->photo->id));
+
+		return $next($state);
+	}
+
+	/**
+	 * Saves the photo row and runs `$shift` in one transaction, photo row
+	 * locked, then reloads the current variants. Shared with making an older
+	 * version current (FR-134-16).
+	 *
+	 * @param \Closure(): void $shift
+	 */
+	public static function switchVersion(Photo $photo, \Closure $shift): void
+	{
+		DB::transaction(function () use ($photo, $shift): void {
+			// The photo may have gone to the trash meanwhile: the switch fails then.
+			Photo::query()->whereKey($photo->id)->lockForUpdate()->firstOrFail();
+			// FR-106-03: assigned at every write of `taken_at`.
+			$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at ?? now());
+			$photo->save();
+			$shift();
+		});
+		$photo->unsetRelation('size_variants');
+		$photo->load('size_variants');
+	}
+
+	protected function getSpanName(): string
+	{
+		return 'photo.version.promote';
+	}
+}

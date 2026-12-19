@@ -14,6 +14,7 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\SizeVariantType;
 use App\Http\Controllers\Gallery\AlbumController;
 use App\Models\Album;
+use App\Models\Scopes\CurrentVersionScope;
 use App\Models\SizeVariant;
 use App\Policies\AlbumPolicy;
 use Illuminate\Database\Query\Builder as BaseBuilder;
@@ -105,6 +106,7 @@ trait HasHeaderUrl
 		$query = $album->photos()->toBase()
 			->whereExists(fn (BaseBuilder $query) => $query
 				->from('size_variants')
+				->where(fn (BaseBuilder $current): BaseBuilder => CurrentVersionScope::only($current, 'size_variants.version'))
 				->whereColumn('size_variants.photo_id', '=', 'photos.id')
 				->whereIn('size_variants.type', [SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM, SizeVariantType::SMALL2X, SizeVariantType::SMALL])
 				->when($landscape, fn (BaseBuilder $q) => $q->where('size_variants.ratio', '>', 1)));

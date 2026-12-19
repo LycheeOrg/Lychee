@@ -46,6 +46,9 @@ class RequestAttribute
 	public const DENSITY_ATTRIBUTE = 'density';
 	public const PUBLISHED_AT_ATTRIBUTE = 'published_at';
 	public const SIZE_VARIANT_TOKEN_ATTRIBUTE = 'size_variant';
+
+	/** Feature 134: a version of a photo's size variants (0 current, n ≥ 1 older). */
+	public const VERSION_ATTRIBUTE = 'version';
 	public const HEADER_ID_ATTRIBUTE = 'header_id';
 	public const COVER_ID_ATTRIBUTE = 'cover_id';
 
