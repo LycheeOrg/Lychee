@@ -145,8 +145,17 @@
 						:album-id="albumStore.album.id"
 						@watermarked="emits('refresh')"
 					/>
-					<DownloadAlbum v-model:open="is_download_album_visible" :album-ids="downloadAlbumIds" />
-					<DownloadAlbum v-model:open="is_download_photo_visible" :photo-ids="downloadPhotoIds" :from-id="downloadFromId" />
+					<DownloadAlbum
+						v-model:open="is_download_album_visible"
+						:album-ids="downloadAlbumIds"
+						:can-access-original="!is_current_album_download || can_access_original"
+					/>
+					<DownloadAlbum
+						v-model:open="is_download_photo_visible"
+						:photo-ids="downloadPhotoIds"
+						:from-id="downloadFromId"
+						:can-access-original="can_access_selected_original"
+					/>
 				</template>
 				<GalleryFooter v-if="albumStore.album" v-once context="album" />
 			</div>
@@ -345,6 +354,12 @@ const downloadAlbumIds = ref<string[]>([]);
 const is_download_photo_visible = ref(false);
 const downloadPhotoIds = ref<string[]>([]);
 const downloadFromId = ref<string | null>(null);
+// The rights of this album say nothing of the sub-albums selected for download.
+const is_current_album_download = computed(() => downloadAlbumIds.value.length === 1 && downloadAlbumIds.value[0] === albumStore.album?.id);
+const can_access_original = computed(() => albumStore.rights?.can_access_original !== false);
+// Whether a selected photo gives its original, whichever album grants the access:
+// the original comes without url when the photo view downgrades the photo.
+const can_access_selected_original = ref(true);
 
 function toggleDownloadAlbumFromHero() {
 	if (albumStore.album === undefined) return;
@@ -491,6 +506,7 @@ const photoCallbacks = {
 	toggleDelete: toggleDelete,
 	toggleDownload: () => {
 		downloadPhotoIds.value = [...selectedPhotosIds.value];
+		can_access_selected_original.value = selectedPhotos.value.some((photo) => photo.size_variants.original?.url !== null);
 		downloadFromId.value = getParentId() ?? null;
 		is_download_photo_visible.value = true;
 	},

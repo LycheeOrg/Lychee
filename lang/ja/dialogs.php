@@ -182,6 +182,8 @@ return [
         'hidden_expl' => '匿名ユーザーがこのアルバムにアクセスするには直接リンクが必要です。',
         'downloadable' => 'ダウンロード可能',
         'downloadable_expl' => '匿名ユーザーはこのアルバムをダウンロードできます。',
+        'downloadable_original_expl' => '匿名ユーザーは、Original がオフでも、このアルバムをフル解像度でダウンロードできます。',
+        'downloadable_capped_expl' => '匿名ユーザーはこのアルバムをダウンロードできます。Original がオフの場合、ダウンロードは中サイズまでに制限されます。',
         'upload' => 'アップロードを許可',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> 匿名ユーザーはこのアルバムに写真をアップロードできます。',
         'highlight' => '訪問者がスターを付けられる',

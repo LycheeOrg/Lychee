@@ -181,6 +181,8 @@ return [
         'hidden_expl' => '匿名使用者需要直接連結才可以存取此相簿。',
         'downloadable' => '可下載的',
         'downloadable_expl' => '匿名使用者可以下載此相簿。',
+        'downloadable_original_expl' => '匿名使用者可以下載此相簿的完整解析度版本，即使關閉了「原本的」。',
+        'downloadable_capped_expl' => '匿名使用者可以下載此相簿。關閉「原本的」時，下載最大為中等尺寸。',
         'upload' => '允許上傳',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> 匿名使用者可以上傳相片到此相簿。',
         'highlight' => '訪客可以加星號',

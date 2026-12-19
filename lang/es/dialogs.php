@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Los usuarios anónimos necesitan un enlace directo para acceder a este álbum.',
         'downloadable' => 'Descargable',
         'downloadable_expl' => 'Los usuarios anónimos pueden descargar este álbum.',
+        'downloadable_original_expl' => 'Los usuarios anónimos pueden descargar este álbum en resolución completa, incluso si Original está desactivado.',
+        'downloadable_capped_expl' => 'Los usuarios anónimos pueden descargar este álbum. Si Original está desactivado, las descargas se limitan al tamaño mediano.',
         'upload' => 'Permitir subidas',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Los usuarios anónimos pueden subir fotos a este álbum.',
         'highlight' => 'Los visitantes pueden marcar',

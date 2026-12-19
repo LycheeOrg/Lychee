@@ -32,7 +32,11 @@
 					v-model="grants_download"
 					class="my-4"
 					:label="$t('dialogs.visibility.downloadable')"
-					:description="$t('dialogs.visibility.downloadable_expl')"
+					:description="
+						is_download_following_full_photo_access
+							? $t('dialogs.visibility.downloadable_capped_expl')
+							: $t('dialogs.visibility.downloadable_original_expl')
+					"
 					:ui="{ label: `font-bold` }"
 					@change="save"
 				/>
@@ -153,7 +157,8 @@ const grants_highlight = ref<boolean>(albumStore.album?.policy.grants_highlight 
 const grants_cull = ref<boolean>(albumStore.album?.policy.grants_cull ?? false);
 
 const lycheeStore = useLycheeStateStore();
-const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled } = storeToRefs(lycheeStore);
+const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled, is_download_following_full_photo_access } =
+	storeToRefs(lycheeStore);
 
 const publicStateTextClass = computed(() => (is_public.value ? "text-highlighted" : "text-muted"));
 

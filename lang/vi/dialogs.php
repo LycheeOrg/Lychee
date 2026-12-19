@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Người dùng ẩn danh cần liên kết trực tiếp để truy cập album này.',
         'downloadable' => 'Cho phép tải xuống',
         'downloadable_expl' => 'Người dùng ẩn danh có thể tải xuống album này.',
+        'downloadable_original_expl' => 'Người dùng ẩn danh có thể tải xuống album này ở độ phân giải đầy đủ, ngay cả khi Original bị tắt.',
+        'downloadable_capped_expl' => 'Người dùng ẩn danh có thể tải xuống album này. Khi Original bị tắt, bản tải xuống chỉ ở kích thước trung bình.',
         'upload' => 'Cho phép tải lên',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Người dùng ẩn danh có thể tải ảnh lên album này.',
         'highlight' => 'Khách có thể đánh dấu nổi bật',

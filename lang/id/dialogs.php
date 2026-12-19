@@ -182,6 +182,8 @@ return [
 		'hidden_expl' => 'Pengguna anonim memerlukan tautan langsung untuk mengakses album ini.',
 		'downloadable' => 'Dapat Diunduh',
 		'downloadable_expl' => 'Pengguna anonim dapat mengunduh album ini.',
+		'downloadable_original_expl' => 'Pengguna anonim dapat mengunduh album ini dalam resolusi penuh, meskipun Asli dinonaktifkan.',
+		'downloadable_capped_expl' => 'Pengguna anonim dapat mengunduh album ini. Jika Asli dinonaktifkan, unduhan dibatasi pada ukuran sedang.',
 		'upload' => 'Izinkan unggahan',
 		'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Pengguna anonim dapat mengunggah foto ke album ini.',
 		'highlight' => 'Pengunjung boleh menyorot',

@@ -110,6 +110,7 @@ class InitConfig extends Data
 
 	// Download configuration
 	public bool $is_raw_download_enabled;
+	public bool $is_download_following_full_photo_access;
 	public bool $is_thumb_download_enabled;
 	public bool $is_thum2x_download_enabled;
 	public bool $is_small_download_enabled;
@@ -313,6 +314,7 @@ class InitConfig extends Data
 
 		// Download configuration
 		$this->is_raw_download_enabled = request()->configs()->getValueAsBool('raw_download_enabled');
+		$this->is_download_following_full_photo_access = request()->configs()->getValueAsBool('download_follows_full_photo_access');
 		$this->is_thumb_download_enabled = request()->configs()->getValueAsBool('disable_thumb_download') === false;
 		$this->is_thum2x_download_enabled = request()->configs()->getValueAsBool('disable_thumb2x_download') === false;
 		$this->is_small_download_enabled = request()->configs()->getValueAsBool('disable_small_download') === false;

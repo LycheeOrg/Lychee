@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Anonyme Benutzer benötigen einen direkten Link, um auf dieses Album zuzugreifen.',
         'downloadable' => 'Herunterladbar',
         'downloadable_expl' => 'Anonyme Benutzer können dieses Album herunterladen.',
+        'downloadable_original_expl' => 'Anonyme Benutzer können dieses Album in voller Auflösung herunterladen, auch wenn Original deaktiviert ist.',
+        'downloadable_capped_expl' => 'Anonyme Benutzer können dieses Album herunterladen. Ist Original deaktiviert, enden Downloads bei der mittleren Größe.',
         'upload' => 'Hochladen zulassen',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonyme Benutzer können Fotos in dieses Album hochladen.',
         'highlight' => 'Besucher dürfen als Favorit markieren',

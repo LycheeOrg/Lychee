@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Anonieme gebruikers hebben een directe link nodig om toegang te krijgen tot dit album.',
         'downloadable' => 'Downloadbaar',
         'downloadable_expl' => 'Anonieme gebruikers kunnen dit album downloaden.',
+        'downloadable_original_expl' => 'Anonieme gebruikers kunnen dit album in volledige resolutie downloaden, ook als Origineel uit staat.',
+        'downloadable_capped_expl' => 'Anonieme gebruikers kunnen dit album downloaden. Als Origineel uit staat, gaan downloads niet verder dan het middelgrote formaat.',
         'upload' => 'Uploads toestaan',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonieme gebruikers kunnen foto’s uploaden naar dit album.',
         'highlight' => 'Bezoekers mogen een ster geven',
