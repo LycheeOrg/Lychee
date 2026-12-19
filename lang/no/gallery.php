@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Fold ut alle',
         'collapse_all' => 'Fold sammen alle',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Sett fokus',
     'set_header_focus' => 'Angi fokus for overskrift',

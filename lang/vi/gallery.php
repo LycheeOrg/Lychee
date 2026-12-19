@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Mở rộng tất cả',
         'collapse_all' => 'Thu gọn tất cả',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Đặt tiêu điểm',
     'set_header_focus' => 'Đặt tiêu điểm ảnh đầu trang',

@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Összes kibontása',
         'collapse_all' => 'Összes összecsukása',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Fókusz beállítása',
     'set_header_focus' => 'Fejléc fókuszának beállítása',

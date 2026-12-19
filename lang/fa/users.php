@@ -24,6 +24,10 @@ return [
     'user_created' => 'کاربر ایجاد شد',
     'user_updated' => 'کاربر به‌روزرسانی شد',
     'change_saved' => 'تغییر ذخیره شد!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'مسیر ورود از سرور',
         'server_path_hint' => 'خالی: ورود از سرور غیرفعال است. «/»: کل سرور. در غیر این صورت: فقط این پوشه و زیرپوشه‌های آن.',

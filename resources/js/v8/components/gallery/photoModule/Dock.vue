@@ -102,18 +102,22 @@
 					/>
 				</UTooltip>
 				<template v-if="lycheeStore.can_rotate && !photoStore.photo.precomputed.is_360">
-					<DockButton
-						icon="counterclockwise"
-						:aria-label="$t('gallery.photo.actions.rotate_ccw')"
-						class="fill-white lg:hover:fill-primary-500"
-						@click="emits('rotatePhotoCCW')"
-					/>
-					<DockButton
-						icon="clockwise"
-						:aria-label="$t('gallery.photo.actions.rotate_cw')"
-						class="fill-white lg:hover:fill-primary-500"
-						@click="emits('rotatePhotoCW')"
-					/>
+					<UTooltip :text="$t('gallery.photo.actions.rotate_ccw')">
+						<DockButton
+							icon="counterclockwise"
+							:aria-label="$t('gallery.photo.actions.rotate_ccw')"
+							class="fill-white lg:hover:fill-primary-500"
+							@click="emits('rotatePhotoCCW')"
+						/>
+					</UTooltip>
+					<UTooltip :text="$t('gallery.photo.actions.rotate_cw')">
+						<DockButton
+							icon="clockwise"
+							:aria-label="$t('gallery.photo.actions.rotate_cw')"
+							class="fill-white lg:hover:fill-primary-500"
+							@click="emits('rotatePhotoCW')"
+						/>
+					</UTooltip>
 				</template>
 				<UTooltip v-if="albumStore.rights?.can_move_content" :text="$t('gallery.photo.actions.move')">
 					<DockButton

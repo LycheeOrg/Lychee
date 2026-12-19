@@ -23,6 +23,10 @@ return [
     'user_created' => 'Користувача створено',
     'user_updated' => 'Користувача оновлено',
     'change_saved' => 'Зміну збережено!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Шлях імпорту з сервера',
         'server_path_hint' => 'Порожньо: імпорт із сервера вимкнено. «/»: увесь сервер. Інакше: лише ця папка та вкладені.',

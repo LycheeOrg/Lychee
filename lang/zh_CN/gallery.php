@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => '展开全部',
         'collapse_all' => '折叠全部',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => '设置焦点',
     'set_header_focus' => '设置头图焦点',

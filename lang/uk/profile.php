@@ -18,6 +18,8 @@ return [
         'new_password' => 'Новий пароль',
         'confirm_new_password' => 'Підтвердіть новий пароль',
         'password_strength_info' => 'Надійність пароля оцінюється за допомогою <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">алгоритму zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Додайте свій email нижче, щоб отримувати сповіщення електронною поштою. Щоб припинити отримувати листи, просто видаліть свій email нижче.',
         'email' => 'Email',
         'change' => 'Змінити дані входу',

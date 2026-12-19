@@ -18,6 +18,8 @@ return [
         'new_password' => 'Нова парола',
         'confirm_new_password' => 'Потвърдете новата парола',
         'password_strength_info' => 'Силата на паролата е приблизителна оценка, използваща <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">алгоритъма zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Добавете вашия имейл по-долу, за да получавате известия по имейл. За да спрете получаването на имейли, просто премахнете имейла си по-долу.',
         'email' => 'Имейл',
         'change' => 'Промени данните за вход',

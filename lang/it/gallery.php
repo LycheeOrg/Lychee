@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Espandi tutto',
         'collapse_all' => 'Comprimi tutto',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Imposta punto focale',
     'set_header_focus' => 'Imposta punto focale dell\'intestazione',

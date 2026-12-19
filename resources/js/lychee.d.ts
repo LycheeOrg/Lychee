@@ -1750,6 +1750,7 @@ declare namespace App {
 					has_token: boolean | null;
 					username: string | null;
 					email: string | null;
+					display_name: string | null;
 					is_ldap: boolean;
 					may_administrate: boolean;
 					shared_albums_visibility: App.Enum.UserSharedAlbumsVisibility;

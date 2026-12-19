@@ -81,6 +81,7 @@
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 							@click="openEmbedCode"
+							:aria-label="$t('gallery.album.hero.embed')"
 						>
 							<UIcon name="lucide:code" />
 						</a>
@@ -90,12 +91,13 @@
 							<a
 								class="shrink-0 px-3 cursor-pointer inline-block transform duration-300 hover:scale-150 hover:text-default"
 								@click="openStatistics"
+								:aria-label="$t('statistics.title')"
 							>
 								<UIcon name="lucide:chart-scatter" class="text-primary" />
 							</a>
 						</UTooltip>
 						<UTooltip v-else-if="is_se_preview_enabled && userStore.isLoggedIn" :text="$t('gallery.album.hero.stats_only_se')">
-							<a class="shrink-0 px-3 cursor-not-allowed text-primary">
+							<a class="shrink-0 px-3 cursor-not-allowed text-primary" :aria-label="$t('gallery.album.hero.stats_only_se')">
 								<UIcon name="lucide:chart-scatter" />
 							</a>
 						</UTooltip>
@@ -104,6 +106,7 @@
 						<RouterLink
 							:to="{ name: 'frame', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('left-menu.frame')"
 						>
 							<UIcon name="lucide:monitor" />
 						</RouterLink>
@@ -112,6 +115,7 @@
 						<RouterLink
 							:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('left-menu.map')"
 						>
 							<UIcon name="lucide:map" />
 						</RouterLink>
@@ -119,6 +123,7 @@
 					<UTooltip v-if="photosStore.photos.length > 0 && is_slideshow_enabled" :text="$t('gallery.album.hero.slideshow')">
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
+							:aria-label="$t('gallery.album.hero.slideshow')"
 							@click="emits('toggleSlideShow')"
 						>
 							<UIcon name="lucide:play" />
@@ -128,6 +133,7 @@
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 							@click="emits('toggleApplyRenamer')"
+							:aria-label="$t('gallery.album.hero.apply_renamer')"
 						>
 							<UIcon name="lucide:pencil" />
 						</a>
@@ -136,6 +142,7 @@
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 							@click="emits('toggleWatermarkConfirm')"
+							:aria-label="$t('gallery.album.hero.watermark')"
 						>
 							<UIcon name="lucide:barcode" />
 						</a>
@@ -144,6 +151,7 @@
 						<a
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 							@click="emits('toggleScanFaces')"
+							:aria-label="$t('people.scan_faces')"
 						>
 							<UIcon name="lucide:smile" />
 						</a>
@@ -151,10 +159,22 @@
 
 					<!-- Album view toggle buttons -->
 					<UTooltip v-if="lycheeStore.album_view_mode === 'list' && albumsStore.albums.length > 0" :text="$t('gallery.menus.view_grid')">
-						<UButton icon="lucide:layout-grid" color="neutral" variant="ghost" @click="toggleAlbumView('grid')" />
+						<UButton
+							icon="lucide:layout-grid"
+							color="neutral"
+							variant="ghost"
+							:aria-label="$t('gallery.menus.view_grid')"
+							@click="toggleAlbumView('grid')"
+						/>
 					</UTooltip>
 					<UTooltip v-else-if="albumsStore.albums.length > 0" :text="$t('gallery.menus.view_list')">
-						<UButton icon="lucide:list" color="neutral" variant="ghost" @click="toggleAlbumView('list')" />
+						<UButton
+							icon="lucide:list"
+							color="neutral"
+							variant="ghost"
+							:aria-label="$t('gallery.menus.view_list')"
+							@click="toggleAlbumView('list')"
+						/>
 					</UTooltip>
 
 					<template v-if="isTouchDevice() && userStore.isLoggedIn">
@@ -162,6 +182,7 @@
 							<a
 								class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 								@click="are_nsfw_visible = false"
+								:aria-label="$t('gallery.menus.hide_nsfw')"
 							>
 								<UIcon name="lucide:eye-off" />
 							</a>
@@ -170,6 +191,7 @@
 							<a
 								class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
 								@click="are_nsfw_visible = true"
+								:aria-label="$t('gallery.menus.show_nsfw')"
 							>
 								<UIcon name="lucide:eye" />
 							</a>

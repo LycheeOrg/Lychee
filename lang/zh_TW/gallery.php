@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => '展開全部',
         'collapse_all' => '摺疊全部',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => '設定焦點',
     'set_header_focus' => '設定頁首焦點',

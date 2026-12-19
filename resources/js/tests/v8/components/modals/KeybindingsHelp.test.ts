@@ -114,3 +114,29 @@ describe("KeybindingsHelp comments row (Feature 133, D11)", () => {
 		expect(wrapper.findAll("li").filter((li) => li.text() === "dialogs.keybindings.toggle_comments")).toHaveLength(2);
 	});
 });
+
+describe("KeybindingsHelp section headings", () => {
+	function headings(only?: string): string[] {
+		const wrapper = mount(KeybindingsHelp, {
+			props: { open: true, only },
+			global: {
+				stubs: { Modal: modal, UModal: modal, Table: table, UTable: table, Checkbox: empty, UCheckbox: empty, Kbd: empty, UKbd: empty },
+				mocks: { $t: (key: string) => key },
+			},
+		});
+		return wrapper.findAll("h3").map((h) => h.text());
+	}
+
+	it("titles each table of keys", () => {
+		expect(headings()).toEqual([
+			"dialogs.keybindings.side_wide",
+			"dialogs.keybindings.albums",
+			"dialogs.keybindings.album",
+			"dialogs.keybindings.photo",
+		]);
+	});
+
+	it("titles the single section it is limited to", () => {
+		expect(headings("quick_naming")).toEqual(["dialogs.keybindings.quick_naming"]);
+	});
+});

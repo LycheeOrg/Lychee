@@ -183,7 +183,7 @@
 						:disabled="row.original.is_owner"
 						icon="lucide:user-minus"
 						:label="$t('users.line.delete')"
-						@click="deleteUser(row.original.id)"
+						@click="deleteUser(row.original)"
 					/>
 				</div>
 			</template>
@@ -201,6 +201,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { trans } from "laravel-vue-i18n";
 import InviteUser from "@/v8/components/modals/InviteUser.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
 import { useSizeVariantStats } from "@/v8/composables/useSizeVariantStats";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UTooltip from "@nuxt/ui/components/Tooltip.vue";
@@ -223,6 +224,7 @@ const isLegendOpen = ref(false);
 const totalUsedSpace = ref(0);
 
 const toast = useAppToast();
+const { confirm } = useConfirmDialog();
 
 const selectedUser = ref<User | undefined>(undefined);
 const isEdit = ref(false);
@@ -305,14 +307,26 @@ function inviteUser() {
 	isInviteUserVisible.value = true;
 }
 
-function deleteUser(id: number) {
-	UserManagementService.delete({ id: id }).then(() => {
-		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("users.user_deleted") });
+/** Deleting a user cannot be undone, and their albums and photos move to the admin deleting them. */
+function deleteUser(user: User) {
+	confirm({
+		title: trans("users.confirm_delete.header"),
+		message: trans("users.confirm_delete.message", { username: user.username }),
+		acceptLabel: trans("dialogs.button.delete"),
+		rejectLabel: trans("dialogs.button.cancel"),
+		severity: "danger",
+	}).then((confirmed) => {
+		if (!confirmed) {
+			return;
+		}
+		UserManagementService.delete({ id: user.id }).then(() => {
+			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("users.user_deleted") });
 
-		// Clear user count as it is cachable.
-		UsersService.clearCount();
+			// Clear user count as it is cachable.
+			UsersService.clearCount();
 
-		load();
+			load();
+		});
 	});
 }
 

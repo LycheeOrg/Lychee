@@ -18,6 +18,8 @@ return [
         'new_password' => 'New password',
         'confirm_new_password' => 'Confirm new password',
         'password_strength_info' => 'The password strength is an estimate using the <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn algorithm</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Add your email below to enable receiving email notifications. To stop receiving emails, simply remove your email below.',
         'email' => 'Email',
         'change' => 'Change Login',

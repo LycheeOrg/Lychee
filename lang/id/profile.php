@@ -18,6 +18,8 @@ return [
 		'new_password' => 'Kata sandi baru',
 		'confirm_new_password' => 'Konfirmasi kata sandi baru',
 		'password_strength_info' => 'Kekuatan kata sandi adalah perkiraan menggunakan <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">algoritma zxcvbn</a>.',
+		'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+		'display_name' => 'Display name',
 		'email_instruction' => 'Tambahkan email Anda di bawah ini untuk mengaktifkan penerimaan notifikasi email. Untuk berhenti menerima email, cukup hapus email Anda di bawah.',
 		'email' => 'Email',
 		'change' => 'Ubah Login',

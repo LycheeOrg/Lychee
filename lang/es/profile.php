@@ -17,6 +17,8 @@ return [
         'new_password' => 'Nueva contraseña',
         'confirm_new_password' => 'Confirmar nueva contraseña',
         'password_strength_info' => 'La seguridad de la contraseña es una estimación calculada con el <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">algoritmo zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments. Leave it empty to show your username to logged-in users only.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Añade tu correo electrónico a continuación para recibir notificaciones por correo electrónico. Para dejar de recibir correos electrónicos, simplemente elimina tu correo electrónico a continuación.',
         'email' => 'Correo electrónico',
         'change' => 'Cambiar inicio de sesión',

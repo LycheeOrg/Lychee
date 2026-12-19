@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Rozwiń wszystko',
         'collapse_all' => 'Zwiń wszystko',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Ustaw punkt ostrości',
     'set_header_focus' => 'Ustaw punkt ostrości nagłówka',

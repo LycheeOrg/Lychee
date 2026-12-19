@@ -23,6 +23,10 @@ return [
     'user_created' => 'User created',
     'user_updated' => 'User updated',
     'change_saved' => 'Change saved!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Server import path',
         'server_path_hint' => 'Empty: import from server disabled. "/": the whole server. Otherwise: only this folder and below.',

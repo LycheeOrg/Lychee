@@ -103,6 +103,10 @@ class ProfileController extends Controller
 			$request->email
 		);
 
+		if ($request->has_display_name) {
+			$current_user->display_name = $request->display_name;
+		}
+
 		$current_user->save();
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::USER);

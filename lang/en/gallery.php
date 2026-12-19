@@ -20,6 +20,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Expand all',
         'collapse_all' => 'Collapse all',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'tabs' => [
         'my_albums' => 'My Albums',
