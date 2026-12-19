@@ -73,7 +73,8 @@ class ListUserTest extends BaseApiWithDataTest
 					'may_upload' => $this->userLocked->may_upload,
 					'may_edit_own_settings' => $this->userLocked->may_edit_own_settings,
 				],
-			]);
+			]
+		);
 	}
 
 	public function testListUsersAdminWithSE(): void
@@ -118,7 +119,8 @@ class ListUserTest extends BaseApiWithDataTest
 					'may_upload' => $this->userLocked->may_upload,
 					'may_edit_own_settings' => $this->userLocked->may_edit_own_settings,
 				],
-			]);
+			]
+		);
 		$this->requireSe(Status::FREE_EDITION);
 	}
 }

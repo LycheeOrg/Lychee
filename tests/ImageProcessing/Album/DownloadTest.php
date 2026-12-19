@@ -226,7 +226,8 @@ class DownloadTest extends BaseApiWithDataTest
 			'Photo',
 			filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE,
 			album_id: $this->album5->id,
-			file_name: TestConstants::PHOTO_NIGHT_TITLE . '.jpeg');
+			file_name: TestConstants::PHOTO_NIGHT_TITLE . '.jpeg'
+		);
 		$this->assertCreated($response);
 
 		$response = $this->patchJson('Photo::rename', [

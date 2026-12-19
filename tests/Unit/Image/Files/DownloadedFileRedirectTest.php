@@ -161,7 +161,8 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
-			'Exceeded the maximum allowed file size (1048576)');
+			'Exceeded the maximum allowed file size (1048576)'
+		);
 	}
 
 	public function testFopenDownloadAboveMaxSizeIsRefused(): void
@@ -172,7 +173,8 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
-			'The remote file is too large (> 1.00 MB).');
+			'The remote file is too large (> 1.00 MB).'
+		);
 	}
 
 	public function testFopenDownloadBelowMaxSizeIsAccepted(): void

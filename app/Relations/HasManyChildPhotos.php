@@ -162,7 +162,8 @@ class HasManyChildPhotos extends BelongsToMany
 			if (isset($dictionary[$key])) {
 				$children_of_model = $this->related->newCollection($dictionary[$key])->values();
 				$model->setRelation(
-					$relation, $children_of_model
+					$relation,
+					$children_of_model
 				);
 			}
 		}

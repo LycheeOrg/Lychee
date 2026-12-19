@@ -146,7 +146,8 @@ readonly class Top
 				person_albums: $person_albums,
 				pinned_albums: $pinned_albums,
 				albums: $a->values(),
-				shared_albums: $b->values());
+				shared_albums: $b->values()
+			);
 		}
 
 		return new TopAlbumDTO(
@@ -154,7 +155,8 @@ readonly class Top
 			tag_albums: $tag_albums,
 			person_albums: $person_albums,
 			pinned_albums: $pinned_albums,
-			albums: $albums);
+			albums: $albums
+		);
 	}
 
 	/**
@@ -190,7 +192,7 @@ readonly class Top
 	{
 		$pinned_album_query = $this->album_query_policy
 			->applyVisibilityFilter(Album::query()->with(['access_permissions', 'owner'])
-			->joinSub(DB::table('base_albums')->select(['id', 'is_pinned'])->where('is_pinned', '=', true), 'pinned', 'pinned.id', '=', 'albums.id'), $user);
+				->joinSub(DB::table('base_albums')->select(['id', 'is_pinned'])->where('is_pinned', '=', true), 'pinned', 'pinned.id', '=', 'albums.id'), $user);
 
 		return new SortingDecorator($pinned_album_query)
 			->orderBy($pinned_col, $pinned_order)
@@ -205,11 +207,11 @@ readonly class Top
 		/** @var AlbumBuilder<Album> $query */
 		$query = $this->album_query_policy
 			->applyVisibilityFilter(Album::query()->with(['access_permissions', 'owner'])->whereIsRoot()
-			->when(
-				$this->config_manager->getValueAsBool('deduplicate_pinned_albums'),
-				fn ($q) => $q
-					->joinSub(DB::table('base_albums')->select(['id', 'is_pinned'])->where('is_pinned', '=', false), 'not_pinned', 'not_pinned.id', '=', 'albums.id')
-			), $user);
+				->when(
+					$this->config_manager->getValueAsBool('deduplicate_pinned_albums'),
+					fn ($q) => $q
+						->joinSub(DB::table('base_albums')->select(['id', 'is_pinned'])->where('is_pinned', '=', false), 'not_pinned', 'not_pinned.id', '=', 'albums.id')
+				), $user);
 
 		if ($user_id !== null) {
 			// For authenticated users we group albums by ownership.

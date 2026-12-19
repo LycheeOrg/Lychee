@@ -52,8 +52,8 @@ class AlbumRightsResource extends Data
 	 * Given an album, returns the access rights associated to it.
 	 */
 	public function __construct(
-		?AbstractAlbum $abstract_album)
-	{
+		?AbstractAlbum $abstract_album,
+	) {
 		$this->can_edit = Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $abstract_album]);
 		$this->can_share = Gate::check(AlbumPolicy::CAN_SHARE, [AbstractAlbum::class, $abstract_album]);
 		$this->can_share_with_users = Gate::check(AlbumPolicy::CAN_SHARE_WITH_USERS, [AbstractAlbum::class, $abstract_album]);

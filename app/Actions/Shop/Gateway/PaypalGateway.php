@@ -170,7 +170,8 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 				)
 			)
 			->environment(
-				config('omnipay.testMode', false) === true ? Environment::SANDBOX : Environment::PRODUCTION)
+				config('omnipay.testMode', false) === true ? Environment::SANDBOX : Environment::PRODUCTION
+			)
 			->build();
 
 		return $this;
@@ -229,14 +230,15 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 				)
 					// lookup item details in `cart` from database
 					->items(
-						$order->items->map(fn (OrderItem $item): ItemRequest => ItemRequestBuilder::init(
-							$item->title,
-							MoneyBuilder::init($currency, $money_service->toDecimal($item->price_cents))->build(),
-							'1'
-						)
-							->description('')
-							->sku(($item->purchasable_id ?? 'No-longer-existing') . '-' . $item->size_variant_type->value . '-' . $item->license_type->value)
-							->build()
+						$order->items->map(
+							fn (OrderItem $item): ItemRequest => ItemRequestBuilder::init(
+								$item->title,
+								MoneyBuilder::init($currency, $money_service->toDecimal($item->price_cents))->build(),
+								'1'
+							)
+								->description('')
+								->sku(($item->purchasable_id ?? 'No-longer-existing') . '-' . $item->size_variant_type->value . '-' . $item->license_type->value)
+								->build()
 						)->all()
 					)
 					->build(),

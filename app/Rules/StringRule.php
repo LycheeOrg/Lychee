@@ -33,7 +33,8 @@ class StringRule implements ValidationRule
 	{
 		return ($value === null &&
 			$this->is_nullable
-		) || (is_string($value) &&
+		) || (
+			is_string($value) &&
 			strlen($value) !== 0 &&
 			($this->limit === 0 || strlen($value) <= $this->limit)
 		);

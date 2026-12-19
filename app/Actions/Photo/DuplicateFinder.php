@@ -78,7 +78,11 @@ class DuplicateFinder
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
 			->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
 			->join(
-				'size_variants', 'size_variants.photo_id', '=', 'photos.id', 'left'
+				'size_variants',
+				'size_variants.photo_id',
+				'=',
+				'photos.id',
+				'left'
 			)
 			->whereIn('photos.id', $this->getDuplicatesIdsQuery($must_be_within_same_album, $must_have_same_checksum, $must_have_same_title))
 			->where('size_variants.type', '=', 4)
