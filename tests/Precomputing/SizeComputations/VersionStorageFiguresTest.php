@@ -58,7 +58,7 @@ class VersionStorageFiguresTest extends BasePrecomputingTest
 		$current = SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail();
 		SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(1)->with_size(self::OLDER_SIZE)->create();
 
-		$original = new Spaces()->getSpacePerSizeVariantTypePerUser($user->id)
+		$original = resolve(Spaces::class)->getSpacePerSizeVariantTypePerUser($user->id)
 			->first(fn (SizeVariantSpace $space): bool => $space->type === SizeVariantType::ORIGINAL);
 
 		self::assertNotNull($original);
