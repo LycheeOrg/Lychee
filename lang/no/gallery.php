@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Steng sammenligningen',
             'compare_left' => 'Versjon til venstre',
             'compare_right' => 'Versjon til høyre',
+            'compare_top' => 'Versjon øverst',
+            'compare_bottom' => 'Versjon nederst',
+            'compare_top_bottom' => 'Vis over hverandre',
+            'compare_side_by_side' => 'Vis side om side',
             'compare_slider' => 'Sammenligning av to versjoner',
         ],
         'details' => [

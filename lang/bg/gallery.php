@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Затвори сравнението',
             'compare_left' => 'Версия отляво',
             'compare_right' => 'Версия отдясно',
+            'compare_top' => 'Версия отгоре',
+            'compare_bottom' => 'Версия отдолу',
+            'compare_top_bottom' => 'Покажи една над друга',
+            'compare_side_by_side' => 'Покажи една до друга',
             'compare_slider' => 'Сравнение на две версии',
         ],
         'details' => [

@@ -316,6 +316,10 @@ return [
             'compare_close' => 'Закрити порівняння',
             'compare_left' => 'Версія ліворуч',
             'compare_right' => 'Версія праворуч',
+            'compare_top' => 'Версія вгорі',
+            'compare_bottom' => 'Версія внизу',
+            'compare_top_bottom' => 'Показати одну над одною',
+            'compare_side_by_side' => 'Показати поруч',
             'compare_slider' => 'Порівняння двох версій',
         ],
         'details' => [

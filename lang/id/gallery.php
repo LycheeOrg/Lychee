@@ -316,6 +316,10 @@ return [
 			'compare_close' => 'Tutup perbandingan',
 			'compare_left' => 'Versi di kiri',
 			'compare_right' => 'Versi di kanan',
+			'compare_top' => 'Versi di atas',
+			'compare_bottom' => 'Versi di bawah',
+			'compare_top_bottom' => 'Tampilkan atas-bawah',
+			'compare_side_by_side' => 'Tampilkan berdampingan',
 			'compare_slider' => 'Perbandingan dua versi',
 		],
 		'details' => [

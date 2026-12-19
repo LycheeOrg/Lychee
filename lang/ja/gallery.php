@@ -315,6 +315,10 @@ return [
             'compare_close' => '比較を閉じる',
             'compare_left' => '左のバージョン',
             'compare_right' => '右のバージョン',
+            'compare_top' => '上のバージョン',
+            'compare_bottom' => '下のバージョン',
+            'compare_top_bottom' => '上下に表示',
+            'compare_side_by_side' => '左右に並べて表示',
             'compare_slider' => '2 つのバージョンの比較',
         ],
         'details' => [

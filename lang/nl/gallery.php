@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Vergelijking sluiten',
             'compare_left' => 'Versie links',
             'compare_right' => 'Versie rechts',
+            'compare_top' => 'Versie boven',
+            'compare_bottom' => 'Versie onder',
+            'compare_top_bottom' => 'Boven elkaar tonen',
+            'compare_side_by_side' => 'Naast elkaar tonen',
             'compare_slider' => 'Vergelijking van twee versies',
         ],
         'details' => [

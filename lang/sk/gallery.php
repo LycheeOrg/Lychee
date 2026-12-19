@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Zavrieť porovnanie',
             'compare_left' => 'Verzia vľavo',
             'compare_right' => 'Verzia vpravo',
+            'compare_top' => 'Verzia hore',
+            'compare_bottom' => 'Verzia dole',
+            'compare_top_bottom' => 'Zobraziť nad sebou',
+            'compare_side_by_side' => 'Zobraziť vedľa seba',
             'compare_slider' => 'Porovnanie dvoch verzií',
         ],
         'details' => [

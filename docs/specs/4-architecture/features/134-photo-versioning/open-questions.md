@@ -20,6 +20,10 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | Q-134-12 | 134 | Medium | How the v8 upload row learns it became a version (v8 never queries upload statuses): the last chunk's answer carries the outcome when the queue is `sync`, async uploads show Done (A); finished rows ask `Photo::uploadStatus` in batches and relabel (B); no label in the upload list (C) | Open | 2026-12-17 | 2026-12-17 |
 | ~~Q-134-13~~ | 134 | Medium | Where the before/after comparison of versions shows: a full-screen modal opened from a Compare button on an older version (A); in the photo view, in place of the photo (B); inline in the drawer, at drawer width (C) | Resolved (B; owner 2026-12-18, spec FR-134-19, UI-134-05, S-134-34, S-134-35) | 2026-12-18 | 2026-12-18 |
 | ~~Q-134-14~~ | 134 | Medium | Which versions the comparison shows: the chosen version against the current one, each side switchable to any version (A); always the chosen version against the current one (B); the chosen version against the next newer one (C) | Resolved (A; owner 2026-12-18, spec FR-134-19, UI-134-05, S-134-34) | 2026-12-18 | 2026-12-18 |
+| ~~Q-134-15~~ | 134 | Medium | How the photo view knows a photo has several versions, for the header's compare button: it asks the version list when an editor opens the photo on SE (A); `PhotoResource` carries a count of older versions (B); the button shows for every editor on SE (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, S-134-32, S-134-37, UI-134-06) | 2026-12-19 | 2026-12-19 |
+| ~~Q-134-16~~ | 134 | Medium | How the versions drawer and the comparison open and close: together, the header button, ✕ Close, Escape and closing the drawer end both (A); opened together, closed apart (B); the drawer alone, the comparison from ⇆ on a row (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, FR-134-19, S-134-35, S-134-36, UI-134-05) | 2026-12-19 | 2026-12-19 |
+| ~~Q-134-17~~ | 134 | Medium | When the versions drawer comes up from the bottom: the screen is taller than wide and narrower than `lg` (A); narrower than `lg`, any orientation (B); taller than wide, any width (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, S-134-38, UI-134-02) | 2026-12-19 | 2026-12-19 |
+| ~~Q-134-18~~ | 134 | Medium | An upload byte-identical to an older version (N6 today: a new version, the image stored twice): it makes that older version current, no new files (A); kept as is, pinned by a test (B); refused as a duplicate (C) | Resolved (B for now; owner 2026-12-19, spec N6, S-134-40; A kept in the plan's backlog) | 2026-12-19 | 2026-12-19 |
 
 ## Question Details
 
@@ -333,3 +337,100 @@ Owner selected B on 2026-12-18. The comparison replaces the photo in the photo v
 - Cons: comparing an old version with the current one takes several steps.
 
 Owner selected A on 2026-12-18. Normative outcome: spec FR-134-19, UI-134-05, S-134-34.
+
+
+### ~~Q-134-15~~ — How the photo view knows a photo has several versions
+
+**Context.** Owner 2026-12-19: the Versions section leaves the details drawer for a drawer of its own, and the photo header gets a compare button `[ | ]` when the photo has several versions; it switches to the comparison at once, the versions listed beside it. Today the list is asked only when the details drawer opens (FR-134-18) and `PhotoResource` says nothing about versions, so the header cannot tell.
+
+**Option A (recommended): the photo view asks the version list when an editor opens the photo.**
+- Idea: on SE, for a logged-in user who may edit the photo (the header's `canEditCurrentPhoto`, a hint: the server still decides), the photo view calls `GET /Photo/{id}/versions` once per photo; the button shows when it lists more than one version, a refusal hides it. Thumbnails are read only when the drawer opens.
+- Spec impact: FR-134-18, UI-134-02, UI-134-05, `PhotoVersionsState`, `PhotoHeader.vue`.
+- Pros: no server change; the rule stays in one place (the list endpoint); the list is ready when the button is pressed.
+- Cons: one more request per photo an editor opens, versions or not.
+
+**Option B: `PhotoResource` carries a count of older versions.**
+- Idea: a `version_count` (older versions) on the photo, filled for users who may edit it on SE, from a count subquery.
+- Spec impact: FR-134-15, FR-134-18, `PhotoResource`, the generated TS types, album and photo queries.
+- Pros: no extra request; the button shows with the photo.
+- Cons: a subquery on every photo list (album pages, search, timeline) for a field few photos use; rights logic in the resource.
+
+**Option C: the button shows for every editor on SE.**
+- Idea: no lookup; the drawer says when the photo has no older version.
+- Spec impact: FR-134-18, UI-134-05.
+- Pros: nothing to fetch.
+- Cons: the button shows on photos without versions, which the owner did not ask for.
+
+Owner selected A on 2026-12-19. Normative outcome: spec FR-134-18, S-134-32, S-134-37, UI-134-06.
+
+### ~~Q-134-16~~ — How the versions drawer and the comparison open and close
+
+**Context.** Owner 2026-12-19: the header button "switches immediately to the comparison mode with the versions listed on the right". The comparison already has ✕ Close and Escape (FR-134-19), and the drawer can be closed on its own. Owner, same day: pressing the compare button again closes the comparison (done for ⇆ on a row; the header button follows). Whatever the option, the button compares the newest older version that has a file to compare with the current one (Q-134-14 A), and opens the drawer alone when no version can be compared (videos, RAW versions without a medium), so their versions keep download, make current and delete.
+
+**Option A (recommended): together.**
+- Idea: one mode. The header button opens the drawer and the comparison, and pressed again ends both; ✕ Close, Escape and closing the drawer end both too. ⇆ on a row puts that version on the left.
+- Spec impact: FR-134-18, FR-134-19, UI-134-02, UI-134-05, S-134-34, S-134-35.
+- Pros: one way in, one way out; nothing left half open.
+- Cons: the list cannot be hidden to see the comparison wider, except on narrow screens where it comes up from the bottom (Q-134-17).
+
+**Option B: opened together, closed apart.**
+- Idea: the button opens both; ✕ Close and Escape end the comparison and leave the drawer; closing the drawer leaves the comparison; ⇆ on a row starts it again.
+- Spec impact: same sections, plus the drawer following the photo when it changes.
+- Pros: the list can be hidden while comparing, and kept while looking at the photo.
+- Cons: two states to track; the header button means two things.
+
+**Option C: the drawer alone.**
+- Idea: the button opens the drawer; the comparison starts from ⇆ on a row, as today.
+- Spec impact: FR-134-18, UI-134-02.
+- Pros: closest to today.
+- Cons: not the "switches immediately to the comparison" the owner asked for.
+
+Owner selected A on 2026-12-19. Normative outcome: spec FR-134-18, FR-134-19, S-134-35, S-134-36, UI-134-05; ⇆ pressed again on the version compared ends the comparison only, the drawer staying open.
+
+### ~~Q-134-17~~ — When the versions drawer comes up from the bottom
+
+**Context.** Owner 2026-12-19: "in portrait mode (phone/narrow) the drawer pops from under". Below `lg` the drawers of the photo view are slide-overs that cover the photo (Nuxt UI `USidebar`); a bottom sheet (Nuxt UI `UDrawer`, bottom) keeps the comparison visible above it.
+
+**Option A (recommended): taller than wide and narrower than `lg`.**
+- Idea: a bottom sheet up to half the screen high, the comparison usable above it; a phone held sideways keeps the side drawer, which there leaves more of the photo visible than a sheet would.
+- Spec impact: UI-134-02, UI-134-05, S-134-35.
+- Pros: fits each way of holding the device.
+- Cons: turning the device swaps the drawer's place.
+
+**Option B: narrower than `lg`, any orientation.**
+- Idea: the bottom sheet wherever the side drawer would cover the photo today.
+- Spec impact: same sections.
+- Pros: one breakpoint, like the other drawers.
+- Cons: on a phone held sideways the sheet leaves a thin strip of photo.
+
+**Option C: taller than wide, any width.**
+- Idea: the bottom sheet on any portrait screen, a tablet included; landscape keeps the side drawer.
+- Spec impact: same sections.
+- Pros: the comparison keeps the full width on portrait tablets.
+- Cons: a portrait tablet has room beside the photo; the sheet hides part of it.
+
+Owner selected A on 2026-12-19. Normative outcome: spec FR-134-18, S-134-38, UI-134-02.
+
+### ~~Q-134-18~~ — An upload identical to an older version
+
+**Context.** Owner asked on 2026-12-19 what happens when someone uploads a photo that is an older version. Today (N6, 2026-12-15): `FindDuplicate` compares the upload's checksum with `photos.checksum`, `original_checksum` and `live_photo_checksum`, which describe the current version only; older versions keep no checksum (`size_variants` has none). So a file identical to the current version is a duplicate, and one identical to an older version goes on to `FindVersionTarget`: with the same name in the same album, by the owner (trusted), it becomes a new current version, and the same image is then stored twice (as version 0 and as an older version). Elsewhere or under another name it is a new photo, as today. No test pins the older-version case (`testTheSameFileAgainIsADuplicate` covers the current one).
+
+**Option A (recommended): the upload makes that older version current.**
+- Idea: the checksum of each version's original is kept (a nullable `checksum` on the original's `size_variants` row, written when a version is created; the Feature 134 migration is unreleased and can be edited in place). After `FindVersionTarget` matches, an older version with the same checksum is made current as by ⟲ (FR-134-16): no new files, the upload reported as `versioned`.
+- Spec impact: N6, FR-134-05, FR-134-09, FR-134-16, DO-134 entries, new scenario; migration and `PromoteVersion`.
+- Pros: what the user means (put that image back); no double storage; the version list stays clean.
+- Cons: a schema column and a second path in the version branch (~2 increments).
+
+**Option B: keep N6, pin it with a test.**
+- Idea: no change; `PhotoVersionUploadTest` gains the case (upload of version 1's file → version 0 is that image, version 2 holds the same).
+- Spec impact: a scenario for N6.
+- Pros: nothing to build; simple rule.
+- Cons: the image is stored twice and listed twice.
+
+**Option C: refuse it as a duplicate.**
+- Idea: like A, the checksums are kept, but a match skips the upload (or follows the duplicate settings); the user makes the older version current with ⟲.
+- Spec impact: N6, FR-134-02, the checksum column.
+- Pros: no double storage.
+- Cons: same schema cost as A, and the upload looks like it did nothing.
+
+Owner selected B "for now" on 2026-12-19. Normative outcome: spec N6, S-134-40 (`PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`); option A stays in the plan's backlog.

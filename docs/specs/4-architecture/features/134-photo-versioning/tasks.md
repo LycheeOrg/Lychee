@@ -226,7 +226,34 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-46 – I15 quality gate.  
   _Intent:_ `vendor/bin/php-cs-fixer fix <changed PHP files>`, `make phpstan`, `vp check --fix <changed paths>`, `vp run typecheck`; spec, Q-134-06, ADR-134-01, knowledge map and roadmap say SE.
 
+- [x] T-134-47 – Comparison tweaks (owner 2026-12-19; F-134-19, S-134-34, S-134-35).  
+  _Intent:_ Close written beside ✕; dark bar and knob in dark mode; ⇆ again on the version compared ends the comparison (`toggleCompare`); the wheel moves the handle; a vertical or horizontal divider (`separator`), four keys in every locale.  
+  _Verification commands:_ `vp test` on `ImageCompare.test.ts`, `PhotoVersionCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`; `vp check --fix <changed paths>`; `vp run typecheck`; `php artisan test --filter=LangTest`.
+
+- [x] T-134-48 – Failing state tests for the versions drawer (F-134-18, S-134-36, S-134-37).  
+  _Intent:_ `PhotoVersionsState.test.ts`: `load` asks once per photo, ignores a stale answer, takes a refusal as no versions, keeps the drawer on a reload; `hasVersions`; `openVersions` compares the newest older version with a `compare_variant`, or opens the drawer alone; `toggleVersions` and `closeVersions` end both; one version left closes the drawer; `reset`.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts` (red).
+
+- [x] T-134-49 – Versions drawer state (F-134-18, DO-134-07).  
+  _Intent:_ `PhotoVersionsState`: `is_open`, `pointed`, `load`, `reset`, `hasVersions`, `openVersions`, `closeVersions`, `toggleVersions`.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts`, `vp run typecheck`.
+
+- [x] T-134-50 – Failing drawer and wiring tests (F-134-18, F-134-19, S-134-32, S-134-35 … 39).  
+  _Intent:_ `PhotoVersionsDrawer.test.ts` (title, ✕ ends both, list inside, scrolling-drawer class, the row under the comparison's pointer tinted); `PhotoHeader.test.ts` (`[ | ]` only with versions, pressed while open, toggles); `PhotoPanel.test.ts` (list asked for an editor on SE only and per photo; drawer beside or below; one end-side drawer at a time; reset on close); `usePanelShortcuts.test.ts` (Escape ends both, or closes the drawer); `PhotoVersionCompare.test.ts` (✕ Close ends both; the side under the pointer told).  
+  _Verification commands:_ `vp test` on those five files (red).
+
+- [x] T-134-51 – Versions drawer, header button and wiring (F-134-18, F-134-19, UI-134-02, UI-134-05, UI-134-06).  
+  _Intent:_ `PhotoVersionsDrawer.vue`; `PhotoVersions.vue` as the list; `PhotoDetails.vue` without versions; `PhotoHeader.vue` button; `PhotoPanel.vue` (load per photo, placement, one end-side drawer at a time, reset); `definePanelShortcuts`; highlight in `PhotoVersionCompare.vue`.  
+  _Verification commands:_ the five test files of T-134-50, `vp run typecheck`.
+
+- [x] T-134-52 – I16 quality gate and docs.  
+  _Intent:_ `vp check --fix <changed paths>`, `vp run typecheck`, every touched test file; knowledge map entry; roadmap progress line; manual pass (side and bottom placement, turning a phone, hover, Escape) listed for the operator.
+
+- [x] T-134-53 – Pin an upload identical to an older version (N6, S-134-40, Q-134-18 B).  
+  _Intent:_ `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`: Mongolia, then the train, then Mongolia again under the same name → versions 0, 1, 2, version 0 the same image as version 2 with its own files. Pins today's behaviour, so it passed at once.  
+  _Verification commands:_ `LARAVEL_STORAGE_PATH=<scratch> LYCHEE_UPLOADS=<scratch> php artisan test --filter=PhotoVersionUploadTest` (local permissions only), `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
 ## Notes / TODOs
 
-- Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version, list, download, make current, delete, compare with mouse, touch and keyboard, compare on a narrow screen).
+- Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).
 - Known local noise: date/bucket and Zip extraction tests fail on a clean tree (see memory), not related to this feature.

@@ -2,8 +2,8 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (I11 waits on Q-134-12; I15 SE instead of Pro)  
-_Last updated:_ 2026-12-18
+_Status:_ In progress (I11 waits on Q-134-12; I16 versions drawer)  
+_Last updated:_ 2026-12-19
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -67,7 +67,7 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | FR-134-15 list and file | `PhotoVersionsController`, `ListPhotoVersions` (`compareVariantOf()`), requests | `PhotoVersionRoutesTest` (incl. `compare_variant`, 2026-12-18) |
 | FR-134-16 restore | `RestoreVersion` | `PhotoVersionRoutesTest`, `PhotoVersionUploadTest` (restore with real files) |
 | FR-134-17 delete a version | `DeleteVersion` | `PhotoVersionRoutesTest` |
-| FR-134-18 v8 section | `PhotoVersions.vue`, `photo-versions-service.ts`, `PhotoVersionsState` | `vp run typecheck`; manual browser pass left to the operator |
+| FR-134-18 v8 versions drawer (I16, 2026-12-19) | `PhotoVersionsDrawer.vue`, `PhotoVersions.vue` (the list), `PhotoHeader.vue` (`[ \| ]`), `PhotoPanel.vue` (list asked per photo, drawer placed beside or below, one end-side drawer at a time), `PhotoVersionsState`, `definePanelShortcuts` | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`; manual browser pass left to the operator |
 | FR-134-19 comparison (2026-12-18) | `ImageCompare.vue`, `PhotoVersionCompare.vue`, `PhotoVersionsState`, `PhotoPanel.vue`, `definePanelShortcuts`, `PhotoVersions.vue` (⇆, drawer closed below `lg`) | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts`, `usePanelShortcuts.test.ts`, `PhotoPanel.test.ts`; touch and narrow screen left to the operator |
 | NFR-134-01 no `MAX` | `VersionShifter` | `VersionShifterTest::testShiftsNeverComputeAMaximum` |
 | NFR-134-02 atomic switch | `PromoteVersion::switchVersion()`, `PhotoFileLock` | failure and busy-lock tests |
@@ -184,6 +184,15 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Commands:_ `php artisan test --filter=FindVersionTargetTest`, `--filter=PhotoVersionRoutesTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRawTest`, `--filter=SyncTest`, one at a time; `vendor/bin/php-cs-fixer fix <changed PHP files>`; `make phpstan`; `vp check --fix <changed paths>`; `vp run typecheck`.
     - _Exit:_ listed tests green; no `support:pro` or `is_pro` left in Feature 134 code.
 
+16. **I16 – Versions drawer (FR-134-18, FR-134-19; Q-134-15 A, Q-134-16 A, Q-134-17 A; owner 2026-12-19)**
+    - _Goal:_ the versions leave the details drawer for a drawer of their own, opened with the comparison from a `[ | ]` button in the photo header (UI-134-02, UI-134-05, UI-134-06); from the bottom on screens taller than wide below `lg`; the pointer over a side of the comparison tints that version's row.
+    - _Steps:_
+      - I16a state: `PhotoVersionsState.test.ts` first (list asked per photo, a stale answer ignored, a refusal is no versions, a reload keeps the drawer; `hasVersions`; `openVersions` compares the newest older version with a `compare_variant` or opens the drawer alone; `toggleVersions`, `closeVersions` end both; one version left closes the drawer; `pointed` cleared with the comparison; `reset`); then the store.
+      - I16b drawer: `PhotoVersionsDrawer.test.ts` first (title, ✕ ends both, the list inside, the scrolling-drawer class, the pointed row tinted, ⇆ toggles); then `PhotoVersionsDrawer.vue` (a shell placed beside or below) around `PhotoVersions.vue` (now the list only: reads the store, thumbnails when shown, no own loading, no drawer closing); `PhotoDetails.vue` without versions.
+      - I16c wiring: `PhotoHeader.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`, `PhotoVersionCompare.test.ts` cases first (the button only with versions, pressed while open, toggles; the list asked for an editor on SE only, again on another photo; the drawer beside or below by orientation and width; one end-side drawer at a time; Escape ends both, or closes the drawer when nothing is compared; ✕ Close ends both; the side under the pointer told, for the row); then the header button, the panel wiring, the shortcuts and the highlight.
+    - _Commands:_ `vp test <each new or touched test file>`; `vp check --fix <changed paths>`; `vp run typecheck`.
+    - _Exit:_ listed tests green; manual browser pass (side and bottom placement, hover, Escape) listed for the operator.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -222,7 +231,12 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-32 | I11, I12 / T-134-26 … 29 | manual browser pass |
 | S-134-33 | I14 / T-134-34, T-134-35 | `PhotoVersionRoutesTest` |
 | S-134-34 | I14 / T-134-36 … 41 | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts` |
-| S-134-35 | I14 / T-134-40, T-134-41 | `PhotoPanel.test.ts`, manual narrow-screen pass |
+| S-134-35 | I14 / T-134-40, T-134-41; I16 / T-134-50, T-134-51 | `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`, manual narrow-screen pass |
+| S-134-36 | I16 / T-134-48 … 51 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `PhotoPanel.test.ts` |
+| S-134-37 | I16 / T-134-48, T-134-50 | `PhotoVersionsState.test.ts`, `PhotoPanel.test.ts` |
+| S-134-38 | I16 / T-134-50, T-134-51 | `PhotoPanel.test.ts`, manual pass turning a phone |
+| S-134-39 | I16 / T-134-49 … 51 | `PhotoVersionsDrawer.test.ts`, `PhotoVersionCompare.test.ts` |
+| S-134-40 | T-134-53 | `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion` |
 
 ## Analysis Gate
 
@@ -250,11 +264,13 @@ Addendum 2026-12-18 for I14, after Q-134-13 (B) and Q-134-14 (A) were answered: 
 ## Follow-ups / Backlog
 
 - Retention cap if disk use becomes a problem (Q-134-08 option B).
+- An upload identical to an older version makes that version current instead of storing the image twice (Q-134-18 option A: a nullable checksum on each version's original, written at creation; owner chose B "for now" on 2026-12-19).
 - A webhook for new versions, if a Lightroom publish service needs it (`pro.md` §6).
 - Per-version upload date, if users ask (N9).
 
 ## Intent Log
 
+- 2026-12-19: owner asked, one message at a time, for: Close written next to the comparison's ✕; the slider's bar not white in dark mode; compare pressed again ends the comparison; the wheel moving the divider; a vertical or horizontal divider. Each was a small, clear UI change, done test-first without a question (T-134-47), recorded in FR-134-19, UI-134-05 and S-134-34, 35. Defaults picked without asking and stated in chat: wheel down or right moves the handle right; stacked versions put the left select's version on top; the divider choice lasts until reload. Owner also asked for the versions in a drawer of their own with a `[ | ]` header button, a bottom sheet in portrait, and hovering a row to highlight its side; Q-134-15 … 17 logged, owner answered `A A A`, folded into FR-134-18, FR-134-19, UI-134-02, 05, 06 and S-134-32, 35 … 39; I16 planned. Choices made without asking: `PhotoVersions.vue` kept as the list (no file deleted) inside a new `PhotoVersionsDrawer.vue`; ⇆ pressed again ends the comparison only, the drawer staying open; the drawer is a panel in the photo view's layout, never an overlay, so the comparison stays usable at every size. Then "hovering a picture should emphasise the version on the right": the slider tells which side is under the pointer (not while dragging), the store keeps it apart from the row hover (`pointed`, so the picture itself does not glow), and the row gets a primary ring; done test-first as part of I16. Owner then: "remove the shadow when hovering on the drawer, it is broken": the row-hover glow on the comparison (`hovered`, an inset shadow on `::after`) and its two tests were removed with it; the pointer-to-row ring stays. Owner asked what an upload identical to an older version does; the code was read (`FindDuplicate` checks the current version's checksums only; older versions keep none), Q-134-18 logged, owner answered B "for now": pinned by a test (T-134-53), option A in the backlog. Running it locally needed `LARAVEL_STORAGE_PATH` and `LYCHEE_UPLOADS` in the scratchpad (today's logs and the uploads folders belong to `www-data` from the Docker app) and two orphan pending orders (ids 1 and 2, no user) deleted from the SQLite test DB, left by an earlier run. A slip: `php-cs-fixer fix lang/` re-indented 938 language files (a path argument bypasses the config's finder); restored with `git checkout -- lang/` (only this session's changes were there) and the new keys re-added.
 - 2026-12-18: owner said "add the translations too", then "and commit". The 18 `gallery.photo.versions` strings and the two `photo_versioning_enabled` setting strings, English copies until then, were translated in the 24 other locales (T-134-43) by a script that only replaced values still equal to the English ones, inside the versions block and by value for the setting (so the reversed French sections stay right). Terms reused from each locale's existing strings (download, delete, upload, trusted users); `RAW` kept everywhere. NFR-134-07 now asks for translations, and I11's key will be translated too. Checked with `php -l`, `LangTest`, `ConfigTranslationKeysTest`. Committed with I14 on the owner's request.
 - 2026-12-18: owner said "commit"; the I1 … I13 work was committed (`e084eded1`, later rebased by the owner onto master as `ae144cc0a`). Owner then asked to support OpenVue's ImageCompare (https://openvue.dev/imagecompare), "converted in nuxtui". Read the page (a PrimeVue 4.5.5 fork; `left`/`right` slots, native range input) and PrimeVue's source in `node_modules`; logged Q-134-13 and Q-134-14; owner answered `B A`. Spec, plan (I14) and tasks updated before code. I14 then ran test-first: each test file was run red before its code (`compare_variant` red on 3 cases, the video case made to check the key exists so it could not pass on a missing field; the slider, store and view tests red on the missing modules, the PhotoPanel and shortcut cases red on behaviour while their baselines passed). Rebase fallout fixed in the same increment: master added Ukrainian (#5133) after Feature 134's strings, so `LangTest` failed until the Versions block and the setting strings were added there as English copies; master made every test `setUp()`/`tearDown()` protected (#5143, by hand, no rule), so the seven Feature 134 tests were aligned. Two choices made while building, not asked: pointer drags are handled on the slider itself (iOS moves a native range only from its thumb), and the comparison's controls are written out in visual order so Tab follows them.
 

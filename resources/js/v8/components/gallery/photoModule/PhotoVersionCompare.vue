@@ -2,34 +2,55 @@
 	<div class="relative w-full h-full flex flex-col gap-2 p-2 dark:bg-black" dir="ltr">
 		<!-- Feature 134 (FR-134-19, UI-134-05): two versions of the photo in a before/after slider, in place
 		     of the photo (Q-134-13 B). A select above each side shows any version with a file to compare
-		     but the other side's (Q-134-14 A). Left to right in every locale, like the slider. -->
+		     but the other side's (Q-134-14 A). Left to right in every locale, like the slider.
+		     The versions sit side by side or one above the other (owner 2026-12-19): the left select
+		     then picks the top one. -->
 		<!-- In the order they are seen, so Tab follows them. -->
 		<div class="flex items-center justify-between gap-2">
 			<USelect
 				:model-value="compared?.left"
 				:items="itemsFor('left')"
-				:aria-label="$t('gallery.photo.versions.compare_left')"
+				:aria-label="$t(layout.firstLabel)"
 				class="w-44"
 				@update:model-value="(value: unknown) => pick('left', value)"
 				@update:open="onMenuOpenChange"
 			/>
-			<UButton
-				icon="lucide:x"
-				color="neutral"
-				variant="ghost"
-				:aria-label="$t('gallery.photo.versions.compare_close')"
-				@click="versionsStore.closeCompare()"
-			/>
+			<div class="flex items-center gap-1">
+				<UTooltip :text="$t(layout.toggleLabel)">
+					<UButton
+						:icon="layout.toggleIcon"
+						color="neutral"
+						variant="ghost"
+						:aria-label="$t(layout.toggleLabel)"
+						@click="versionsStore.toggleSeparator()"
+					/>
+				</UTooltip>
+				<UButton
+					icon="lucide:x"
+					:label="$t('dialogs.button.close')"
+					color="neutral"
+					variant="ghost"
+					:aria-label="$t('gallery.photo.versions.compare_close')"
+					@click="versionsStore.closeVersions()"
+				/>
+			</div>
 			<USelect
 				:model-value="compared?.right"
 				:items="itemsFor('right')"
-				:aria-label="$t('gallery.photo.versions.compare_right')"
+				:aria-label="$t(layout.secondLabel)"
 				class="w-44"
 				@update:model-value="(value: unknown) => pick('right', value)"
 				@update:open="onMenuOpenChange"
 			/>
 		</div>
-		<ImageCompare v-if="compared !== undefined" ref="slider" class="grow min-h-0" :label="$t('gallery.photo.versions.compare_slider')">
+		<ImageCompare
+			v-if="compared !== undefined"
+			ref="slider"
+			class="grow min-h-0"
+			:label="$t('gallery.photo.versions.compare_slider')"
+			:separator="separator"
+			@hover="onHover"
+		>
 			<template v-for="side in SIDES" :key="side" #[side]>
 				<img
 					v-if="urls[compared[side]] !== undefined"
@@ -46,18 +67,35 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import ImageCompare from "@/v8/components/ImageCompare.vue";
 import PhotoVersionsService from "@/services/photo-versions-service";
 import { isObjectUrl } from "@/services/asset-url";
-import { usePhotoVersionsStore, type CompareSide } from "@/stores/PhotoVersionsState";
+import { usePhotoVersionsStore, type CompareSeparator, type CompareSide } from "@/stores/PhotoVersionsState";
 
 const SIDES: CompareSide[] = ["left", "right"];
 
+/** The selects' names, and the button that switches to the other layout. */
+const LAYOUTS: Record<CompareSeparator, { firstLabel: string; secondLabel: string; toggleLabel: string; toggleIcon: string }> = {
+	vertical: {
+		firstLabel: "gallery.photo.versions.compare_left",
+		secondLabel: "gallery.photo.versions.compare_right",
+		toggleLabel: "gallery.photo.versions.compare_top_bottom",
+		toggleIcon: "lucide:square-split-vertical",
+	},
+	horizontal: {
+		firstLabel: "gallery.photo.versions.compare_top",
+		secondLabel: "gallery.photo.versions.compare_bottom",
+		toggleLabel: "gallery.photo.versions.compare_side_by_side",
+		toggleIcon: "lucide:square-split-horizontal",
+	},
+};
+
 const versionsStore = usePhotoVersionsStore();
-const { compared, photo_id } = storeToRefs(versionsStore);
+const { compared, photo_id, separator } = storeToRefs(versionsStore);
+const layout = computed(() => LAYOUTS[separator.value]);
 
 /** Files read so far, by version number. */
 const urls = ref<Record<number, string>>({});
@@ -140,9 +178,15 @@ onMounted(() => {
 	nextTick(() => slider.value?.focus());
 });
 
+/** The version under the pointer, for its row in the versions drawer (FR-134-19). */
+function onHover(side: CompareSide | undefined) {
+	versionsStore.pointed = side === undefined ? undefined : compared.value?.[side];
+}
+
 onUnmounted(() => {
 	isClosed = true;
 	versionsStore.is_menu_open = false;
+	versionsStore.pointed = undefined;
 	Object.values(urls.value).forEach(forget);
 });
 </script>

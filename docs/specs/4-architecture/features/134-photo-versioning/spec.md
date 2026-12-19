@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | In progress (Q-134-12 open: upload row label) |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -37,7 +37,7 @@ Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns 
 - N3: no matching across albums or in sub-albums: only the photos directly in the target album are candidates.
 - N4: v7 gets no version UI; the upload status `versioned` is read by v8 only (v7 does not query upload statuses).
 - N5: a new version, a restore or a version delete sends no webhook (Feature 031) and no new-photos e-mail (`PhotosAddedNotification`): no photo is added or removed.
-- N6: duplicate detection keeps comparing with the current file only. A file byte-identical to the current version is a duplicate as today; one identical to an older version becomes a new version.
+- N6: duplicate detection keeps comparing with the current file only. A file byte-identical to the current version is a duplicate as today; one identical to an older version becomes a new version, the image then stored twice (confirmed for now, Q-134-18 B, S-134-40).
 - N7: no per-album override: the setting is instance-wide.
 - N8: no limit on the number of versions kept (Q-134-08); older versions are deleted only by hand (FR-134-17) or with the photo.
 - N9: no per-version date: `size_variants` has no timestamps and none is added.
@@ -63,8 +63,8 @@ Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns 
 | FR-134-15 | List and download versions (API-134-01, API-134-02), SE only, for users who may edit the photo (`PhotoPolicy::CAN_EDIT`). The list gives each version (current first): number, dimensions and file size of its original, whether it holds a RAW of its own, the URL of its thumbnail, and the file the comparison shows (`compare_variant`, FR-134-19): none when the photo is a video, else the version's medium when it has one, else its original when the photo is an image, else none (a RAW or PDF version without a medium); the rule of the photo view (`imageViewModeOf`), and versions share the photo's media kind (FR-134-02). A version's variant (original, RAW, thumb, …) is served like `/Asset` (local file, or S3 URL as JSON, Feature 113). | — | Unknown photo → 404; version or variant absent → 404; not SE → 402; no edit right → 403 (401 for guests). | — | — | Q-134-05 |
 | FR-134-16 | Make a version current (API-134-03), SE, `CAN_EDIT`, under the photo's file lock, in one transaction: version `k` (≥ 1) moves to `0`, versions `0 … k-1` move up by one, versions above `k` stay. The RAW at `0` stays at `0` when version `k` holds no RAW of its own (the same rule as FR-134-05). The photo row and the derived data are then refreshed from the restored original as on a new version (FR-134-11, FR-134-12): its metadata is read from the file (a local copy for S3), `checksum` and `original_checksum` both set to that file's checksum. Returns the photo like `Photo::rotate`. | — | `version` < 1 or absent → 422 / 404; not SE → 402; no edit right → 403. | Lock timeout → 409 "The files of this photo are being changed, please retry." | Span `photo.restore_version`. | Q-134-05 |
 | FR-134-17 | Delete an older version (API-134-04), SE, `CAN_EDIT`, under the photo's file lock: the rows and files of version `k` (≥ 1) are deleted (sold variants detached and kept, as on photo delete), and the versions above `k` move down by one so numbers stay contiguous. The current version cannot be deleted: deleting the photo does that. | 204. | `version` < 1 → 422; absent → 404; not SE → 402; no edit right → 403. | Lock timeout → 409. | Span `photo.delete_version`. | Q-134-05 |
-| FR-134-18 | v8 photo details drawer: on SE, for logged-in users, the drawer asks for the version list when it opens (the server checks the edit right; a refusal hides the section, so the rule lives in one place) and shows a Versions section when the photo has more than one version (UI-134-02). Each older version has compare (FR-134-19), download, make current (with confirmation) and delete (with confirmation). After make current, the photo view shows the returned photo; after delete, the list is reloaded. | — | — | Errors shown as toasts. | — | Q-134-05 |
-| FR-134-19 | Compare two versions in the v8 photo view (UI-134-05), with the rights of FR-134-18. An older version with a `compare_variant` has a Compare button while the current version has one too. Compare turns the photo view into a before/after slider in place of the photo (Q-134-13): the chosen version on the left, the current version on the right (Q-134-14), the handle in the middle. A select above each side switches that side to any version with a `compare_variant` except the one on the other side. Each side shows its version's `compare_variant` file, both fitted in the same frame, so versions of different shapes stay centred. The slider is a native range input (arrows, Home, End, Page Up/Down, mouse, touch), focused when the comparison opens and laid out left to right in every locale. While comparing, the photo view's zoom, swipe, wheel and key navigation, overlays, dock, previous/next arrows and right-click menu are off; Escape and a close button end the comparison and do nothing else, and so do changing photo, leaving the photo view, making a version current and deleting a version. The details drawer stays open where it sits beside the photo (`lg` and wider); where it covers the photo it closes when the comparison opens. | The two images meet at the handle; moving it shows more of one side. | — | A side whose file fails to load shows an image icon. | — | Q-134-13, Q-134-14 |
+| FR-134-18 | v8 versions drawer (owner 2026-12-19; Q-134-15 A, Q-134-16 A, Q-134-17 A): on SE, for a logged-in user who may edit the photo (`canEditCurrentPhoto`, a hint: the server checks the edit right, and a refusal counts as no versions, so the rule lives in one place), the photo view asks the version list once per photo when it opens it; an answer for another photo than the open one is ignored. With more than one version, the photo header shows a Versions button `[ \| ]` (UI-134-06), pressed while the drawer is open. The button opens the versions drawer and, when an older version has a `compare_variant` while the current version has one too, the comparison of the newest such version with the current one (FR-134-19); pressed again, it closes both. The drawer lists the versions, current first, with thumbnails (read when the drawer opens), dimensions, size and RAW; each older version has compare (FR-134-19), download, make current (with confirmation) and delete (with confirmation). It sits on the end side, beside the photo, which narrows to make room (the drawer never covers it); when the screen is taller than wide and narrower than `lg` it comes up from the bottom instead, at most half the screen high, the photo or comparison above it (UI-134-02). One end-side drawer at a time: opening the versions drawer closes the details and Lightroom drawers, and opening either of them closes the versions drawer and ends the comparison. Its ✕, Escape (when no comparison is shown), changing photo and leaving the view close the drawer and end the comparison. The wheel over the drawer scrolls it and never changes photo. After make current, the photo view shows the returned photo; after delete, the list is reloaded and the drawer closes once a single version is left. The details drawer lists no versions. | — | — | Errors shown as toasts. | — | Q-134-05, Q-134-15, Q-134-16, Q-134-17 |
+| FR-134-19 | Compare two versions in the v8 photo view (UI-134-05), with the rights of FR-134-18. An older version with a `compare_variant` has a Compare button while the current version has one too. Compare turns the photo view into a before/after slider in place of the photo (Q-134-13): the chosen version on the left, the current version on the right (Q-134-14), the handle in the middle. A select above each side switches that side to any version with a `compare_variant` except the one on the other side. Each side shows its version's `compare_variant` file, both fitted in the same frame, so versions of different shapes stay centred. The slider is a native range input (arrows, Home, End, Page Up/Down, mouse, touch), focused when the comparison opens and laid out left to right in every locale; the wheel moves the handle too, by the distance scrolled, down or right moving it right (owner 2026-12-19). A button beside Close puts the versions side by side (the default) or one above the other, the left select's version on top and the range then vertical, counted from the bottom so the up key moves the handle up; the choice holds for the next comparisons until the page reloads (owner 2026-12-19). While comparing, the photo view's zoom, swipe, wheel and key navigation, overlays, dock, previous/next arrows and right-click menu are off; Escape and a close button labelled Close end the comparison and close the versions drawer, and do nothing else (Q-134-16 A); Compare pressed again on the version compared ends the comparison only, the drawer staying open (owner 2026-12-19); changing photo and leaving the photo view end both (FR-134-18); making a version current and deleting a version end the comparison. The pointer over one side of the comparison (the top one when stacked) emphasises that version's row in the versions drawer with a primary-tinted background (no ring, owner 2026-12-19), until it leaves the comparison; it follows the handle when the wheel or a key moves it under a pointer at rest; while a press drags the handle nothing changes, and on release the side under the pointer counts (owner 2026-12-19). Hovering a row does not mark the comparison (tried, then removed by the owner the same day). | The two images meet at the handle; moving it shows more of one side. | — | A side whose file fails to load shows an image icon. | — | Q-134-13, Q-134-14, Q-134-16 |
 
 ## Non-Functional Requirements
 
@@ -91,12 +91,18 @@ Upload list (v8), a row that became a version (UI-134-01):
 └─────────────────────────────────────────────────────┘
 ```
 
-Photo details drawer (v8), Versions section, SE, user who may edit the photo, photo with three versions (UI-134-02):
+Photo header (v8), photo with versions, SE, user who may edit it (UI-134-06):
 
 ```
-┌ Details ─────────────────────────────────────┐
-│ …                                             │
-│ Versions                                      │
+┌ ← IMG_1234 ─────────────────── ⤓ ✎ 💬 [ | ] ⓘ ⤴ ┐
+```
+
+`[ | ]` opens the versions drawer and the comparison (FR-134-18), pressed again closes both; it shows pressed while the drawer is open.
+
+Versions drawer (v8), beside the photo on the end side, photo with three versions (UI-134-02):
+
+```
+┌ Versions ──────────────────────────────── ✕ ─┐
 │  ┌──┐ Current  6000×4000  12.1 MB  RAW        │
 │  └──┘                                         │
 │  ┌──┐ 1        6000×4000  11.8 MB   ⇆ ⤓ ⟲ 🗑   │
@@ -107,21 +113,39 @@ Photo details drawer (v8), Versions section, SE, user who may edit the photo, ph
 └───────────────────────────────────────────────┘
 ```
 
-Photo view while comparing (UI-134-05), after ⇆ on version 1; the drawer stays beside it from `lg` up and closes on narrower screens:
+Screen taller than wide and narrower than `lg`: the drawer comes up from the bottom, at most half the screen high (UI-134-02):
 
 ```
-┌ ← IMG_1234 ──────────────────────────────────────────────┐┌ Details ─────────┐
-│  [ Version 1 ▾ ]               ✕          [ Current ▾ ]  ││ …                │
-│ ┌──────────────────────────────┃───────────────────────┐ ││ Versions         │
-│ │                              ┃                       │ ││ ┌┐ Current       │
-│ │   version 1                 ◀┃▶    current version   │ ││ ┌┐ 1  ⇆ ⤓ ⟲ 🗑   │
-│ │   (left of the handle)       ┃  (right of the handle)│ ││ ┌┐ 2  ⇆ ⤓ ⟲ 🗑   │
+┌ ← IMG_1234 ─ [ | ] ⓘ ┐
+│ [V1 ▾] ⬓ ✕ [Cur. ▾]  │
+│ ┌─────────┃────────┐ │
+│ │ version ┃ current│ │
+│ │ 1       ┃        │ │
+│ └─────────┃────────┘ │
+├ Versions ──────── ✕ ─┤
+│ ┌┐ Current           │
+│ ┌┐ 1      ⇆ ⤓ ⟲ 🗑   │
+│ ┌┐ 2      ⇆ ⤓ ⟲ 🗑   │
+└──────────────────────┘
+```
+
+Photo view while comparing (UI-134-05), after `[ | ]` in the header (version 1 being the newest older version), the versions drawer beside it:
+
+```
+┌ ← IMG_1234 ───────────────────────────────── [▣] ⓘ ──────┐┌ Versions ───── ✕ ┐
+│  [ Version 1 ▾ ]          ⬓  ✕ Close      [ Current ▾ ]  ││                  │
+│ ┌──────────────────────────────┃───────────────────────┐ ││ ┌┐ Current       │
+│ │                              ┃                       │ ││ ┌┐ 1  ⇆ ⤓ ⟲ 🗑   │
+│ │   version 1                 ◀┃▶    current version   │ ││ ┌┐ 2  ⇆ ⤓ ⟲ 🗑   │
+│ │   (left of the handle)       ┃  (right of the handle)│ ││                  │
 │ │                              ┃                       │ ││                  │
 │ └──────────────────────────────┃───────────────────────┘ ││                  │
 └──────────────────────────────────────────────────────────┘└──────────────────┘
-  ◀┃▶ handle: drag, tap, or arrows / Home / End / Page Up / Page Down
-  ✕ or Esc ends the comparison; zoom, swipe, wheel, dock, overlays and previous/next are off
+  ◀┃▶ handle: drag, tap, wheel, or arrows / Home / End / Page Up / Page Down
+  ⬓ one above the other (the handle then lies across, the left select's version on top); pressed again, side by side
+  ✕ Close (written next to the icon), Esc or [▣] (the header's `[ | ]`, pressed) end the comparison and close the drawer; zoom, swipe, wheel, dock, overlays and previous/next are off
   Each select lists the versions with an image, minus the one on the other side
+  The pointer over the left side tints the row of version 1
 ```
 
 Confirmation before make current (UI-134-03) and delete (UI-134-04):
@@ -173,10 +197,15 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | S-134-29 | Upload while a rotate holds the file lock longer than 10 s → upload fails with the retry message; restore or delete → 409. |
 | S-134-30 | Leftover pending rows (interrupted upload) → removed with their files before the next version of that photo. |
 | S-134-31 | Migration up on a filled DB → every row `version = 0`; down after versions exist → older rows gone, unique index back on (`photo_id`, `type`). |
-| S-134-32 | v8: upload row shows "New version"; details drawer shows the Versions section only with more than one version, on SE, with edit right. |
+| S-134-32 | v8: upload row shows "New version"; the header shows `[ \| ]` only with more than one version, on SE, with edit right (a refused list hides it); the details drawer lists no versions. |
 | S-134-33 | Version list `compare_variant`: `medium` for a version with a medium, `original` for an image version without one, null for every version of a video, null for a RAW version without a medium. |
-| S-134-34 | v8: ⇆ on version 1 → the photo view shows version 1 left and the current version right, handle at 50 %; moving the handle (keys or pointer) moves the boundary; each select lists every version with a `compare_variant` but the other side's; switching a side loads that version's file. No ⇆ when the current version or that version has no `compare_variant`. |
-| S-134-35 | v8: while comparing, arrows, space, zoom keys, wheel and swipe neither change photo nor zoom; Escape or ✕ ends the comparison only; changing photo, leaving the view, making a version current or deleting one ends it; below `lg` the drawer closes when the comparison opens. |
+| S-134-34 | v8: ⇆ on version 1 → the photo view shows version 1 left and the current version right, handle at 50 %; moving the handle (keys or pointer) moves the boundary; each select lists every version with a `compare_variant` but the other side's; switching a side loads that version's file; the wheel moves the handle; ⬓ puts version 1 on top and the current version below, the handle across, the selects named top and bottom, and holds for the next comparison. No ⇆ when the current version or that version has no `compare_variant`. |
+| S-134-35 | v8: while comparing, arrows, space, zoom keys, wheel and swipe neither change photo nor zoom; Escape and ✕ Close end the comparison and close the versions drawer, and nothing else; ⇆ again on the version compared ends the comparison only, the drawer staying open; changing photo or leaving the view ends both; making a version current or deleting one ends the comparison. |
+| S-134-36 | v8: `[ \| ]` opens the versions drawer and compares the newest older version having a `compare_variant` with the current one; pressed again it closes both; on a video (no `compare_variant`) it opens the drawer alone; the drawer's ✕, and Escape with no comparison shown, close it; opening the details or Lightroom drawer closes the versions drawer and ends the comparison, and opening the versions drawer closes them; the wheel over the drawer scrolls it and never changes photo; after a delete that leaves one version the drawer closes. |
+| S-134-37 | v8: an editor opening a photo on SE asks its version list once; a guest, a user without edit right or the free edition asks nothing; an answer arriving after another photo was opened is ignored; a refused list hides `[ \| ]`. |
+| S-134-38 | v8: a screen taller than wide and narrower than `lg` shows the drawer from the bottom, at most half the screen high, the comparison above it; otherwise it sits on the end side; turning the device moves it. |
+| S-134-39 | v8: the pointer over the left (top) side of the comparison emphasises that version's row in the drawer, over the right (bottom) side the other row; the handle moved by wheel or keys past a pointer at rest moves the emphasis to the other row; leaving the comparison or closing it removes the emphasis; hovering a row leaves the comparison unchanged. |
+| S-134-40 | Upload byte-identical to an older version (same name, same album, by the owner) → a new current version; the photo then holds the image twice, as version 0 and as the older version, each with its own files (N6, Q-134-18 B). |
 
 ## Test Strategy
 
@@ -184,7 +213,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 - **REST API:** upload through `POST /api/v2/Photo` with the setting on and off (S-134-01 … 18, 29); listing endpoints after a version (S-134-20); upload status query (S-134-02); version routes (S-134-24 … 27, 29, 33).
 - **Guard:** `SizeVariantVersionGuardTest` (NFR-134-05).
 - **Artisan commands:** `lychee:sync` re-run on a folder whose file changed → a version (FR-134-10).
-- **Frontend (v8):** upload row status and Versions section (S-134-32); Vitest (`vp test`) for `ImageCompare.vue`, the comparison state, `PhotoVersionCompare.vue` and the paused panel shortcuts (S-134-34, 35); `vp run typecheck`, `vp check --fix` on the changed paths; manual browser pass (pointer, touch, narrow screen).
+- **Frontend (v8):** upload row status, Versions button and versions drawer (S-134-32, S-134-36 … 39, `PhotoVersionsDrawer.test.ts`, `PhotoHeader`/`PhotoPanel` cases); Vitest (`vp test`) for `ImageCompare.vue`, the comparison state, `PhotoVersionCompare.vue` and the paused panel shortcuts (S-134-34, 35); `vp run typecheck`, `vp check --fix` on the changed paths; manual browser pass (pointer, touch, narrow screen).
 - **Migrations:** run up and down on the SQLite test DB (S-134-31), no migration test.
 
 ## Interface & Contract Catalogue
@@ -238,10 +267,11 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | ID | State | Trigger / Expected outcome |
 |----|-------|---------------------------|
 | UI-134-01 | Upload row "New version" | Upload status `versioned`; pending Q-134-12. |
-| UI-134-02 | Versions section in the details drawer | SE, `can_edit`, more than one version. |
+| UI-134-02 | Versions drawer | `[ \| ]` in the photo header; beside the photo on the end side, from the bottom when taller than wide and narrower than `lg`. |
 | UI-134-03 | Make-current confirmation | ⟲ on an older version. |
 | UI-134-04 | Delete confirmation | 🗑 on an older version. |
-| UI-134-05 | Comparison in the photo view | ⇆ on an older version; ✕, Escape, another photo, leaving the view, make current or delete end it. |
+| UI-134-05 | Comparison in the photo view | `[ \| ]` in the header or ⇆ on an older version; ✕ Close, Escape, `[ \| ]`, another photo, leaving the view, make current or delete end it. |
+| UI-134-06 | Versions button in the photo header | SE, `can_edit`, more than one version; pressed while the drawer is open. |
 
 ## Telemetry & Observability
 
@@ -316,13 +346,15 @@ ui_states:
   - id: UI-134-01
     description: Upload row "New version"
   - id: UI-134-02
-    description: Versions section in the details drawer
+    description: Versions drawer, beside the photo or from the bottom
   - id: UI-134-03
     description: Make-current confirmation
   - id: UI-134-04
     description: Delete confirmation
   - id: UI-134-05
     description: Comparison of two versions in the photo view
+  - id: UI-134-06
+    description: Versions button in the photo header
 ```
 
 ## Appendix

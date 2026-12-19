@@ -116,6 +116,28 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertSame([0], $this->versions($photo->id));
 	}
 
+	/**
+	 * S-134-40 (N6, Q-134-18 B): duplicate detection reads the current version only, so the file of an
+	 * older version uploaded again becomes the current version, the image then stored twice.
+	 */
+	public function testTheFileOfAnOlderVersionBecomesANewVersion(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0, 1, 2], $this->versions($photo->id));
+		$originals = SizeVariant::allVersions()
+			->where('photo_id', '=', $photo->id)
+			->where('type', '=', SizeVariantType::ORIGINAL)
+			->get()
+			->keyBy(fn (SizeVariant $variant): int => (int) $variant->version);
+		self::assertSame([4032, 3024], [$originals[1]->width, $originals[1]->height], 'the train in between');
+		self::assertSame([$originals[2]->width, $originals[2]->height], [$originals[0]->width, $originals[0]->height], 'the first image is current again');
+		self::assertNotSame($originals[2]->short_path, $originals[0]->short_path, 'stored twice');
+	}
+
 	/** S-134-07 */
 	public function testAVideoOfTheSameNameIsANewPhoto(): void
 	{

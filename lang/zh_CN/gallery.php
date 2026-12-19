@@ -315,6 +315,10 @@ return [
             'compare_close' => '关闭比较',
             'compare_left' => '左侧版本',
             'compare_right' => '右侧版本',
+            'compare_top' => '上方版本',
+            'compare_bottom' => '下方版本',
+            'compare_top_bottom' => '上下显示',
+            'compare_side_by_side' => '并排显示',
             'compare_slider' => '两个版本的比较',
         ],
         'details' => [

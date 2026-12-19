@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Fechar a comparação',
             'compare_left' => 'Versão à esquerda',
             'compare_right' => 'Versão à direita',
+            'compare_top' => 'Versão em cima',
+            'compare_bottom' => 'Versão em baixo',
+            'compare_top_bottom' => 'Mostrar uma acima da outra',
+            'compare_side_by_side' => 'Mostrar lado a lado',
             'compare_slider' => 'Comparação de duas versões',
         ],
         'details' => [

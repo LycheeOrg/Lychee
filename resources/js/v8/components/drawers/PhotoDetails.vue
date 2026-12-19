@@ -126,13 +126,6 @@
 
 		<PhotoModerationHistory v-if="userStore.isAdmin" :photo-id="photoStore.photo?.id" :is-open="are_details_open" />
 
-		<PhotoVersions
-			v-if="is_se_enabled && userStore.isLoggedIn"
-			:photo-id="photoStore.photo?.id"
-			:album-id="photoStore.photo?.album_id ?? null"
-			:is-open="are_details_open"
-		/>
-
 		<!-- Exif stuff -->
 		<div v-if="photoStore.photo!.precomputed.has_exif">
 			<h2 class="text-highlighted text-base font-bold mt-4 mb-1">
@@ -295,7 +288,6 @@ import PhotoRatingWidget from "@/v8/components/gallery/photoModule/PhotoRatingWi
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import LinksInclude from "@/v8/components/gallery/photoModule/LinksInclude.vue";
 import PhotoModerationHistory from "@/v8/components/gallery/photoModule/PhotoModerationHistory.vue";
-import PhotoVersions from "@/v8/components/gallery/photoModule/PhotoVersions.vue";
 import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { formatPersonAge } from "@/utils/personAge";
 import { storeToRefs } from "pinia";
@@ -325,7 +317,7 @@ const props = defineProps<{
 const { are_details_open, is_full_screen, is_face_assignment_visible, face_for_assignment } = storeToRefs(togglableStore);
 
 const lycheeState = useLycheeStateStore();
-const { is_details_links_enabled, is_face_recognition_enabled, is_se_enabled } = storeToRefs(lycheeState);
+const { is_details_links_enabled, is_face_recognition_enabled } = storeToRefs(lycheeState);
 
 // Albums section state
 const albums = ref<App.Http.Resources.Models.PhotoAlbumResource[]>([]);

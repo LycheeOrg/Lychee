@@ -315,6 +315,10 @@ return [
             'compare_close' => 'بستن مقایسه',
             'compare_left' => 'نسخه سمت چپ',
             'compare_right' => 'نسخه سمت راست',
+            'compare_top' => 'نسخه بالا',
+            'compare_bottom' => 'نسخه پایین',
+            'compare_top_bottom' => 'نمایش یکی بالای دیگری',
+            'compare_side_by_side' => 'نمایش کنار هم',
             'compare_slider' => 'مقایسه دو نسخه',
         ],
         'details' => [

@@ -75,6 +75,31 @@ describe("definePanelShortcuts while comparing versions", () => {
 		expect(store.compared).toBeUndefined();
 	});
 
+	it("ends the comparison and closes the versions drawer with Escape (Q-134-16 A)", () => {
+		const store = usePhotoVersionsStore();
+		store.openVersions();
+
+		(panelKeys().escape as { handler: () => void }).handler();
+
+		expect(store.compared).toBeUndefined();
+		expect(store.is_open).toBe(false);
+	});
+
+	it("closes the versions drawer with Escape when nothing is compared, keeping the view's other keys", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [
+			{ ...version(0), compare_variant: null },
+			{ ...version(1), compare_variant: null },
+		]);
+		store.openVersions();
+
+		const keys = panelKeys();
+		expect(Object.keys(keys)).toEqual(expect.arrayContaining(["arrowleft", "arrowright", " ", "escape"]));
+		(keys.escape as () => void)();
+
+		expect(store.is_open).toBe(false);
+	});
+
 	it("leaves Escape to an open version menu of the comparison", () => {
 		const store = usePhotoVersionsStore();
 		store.openCompare(1);

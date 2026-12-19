@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Đóng so sánh',
             'compare_left' => 'Phiên bản bên trái',
             'compare_right' => 'Phiên bản bên phải',
+            'compare_top' => 'Phiên bản ở trên',
+            'compare_bottom' => 'Phiên bản ở dưới',
+            'compare_top_bottom' => 'Hiển thị trên dưới',
+            'compare_side_by_side' => 'Hiển thị cạnh nhau',
             'compare_slider' => 'So sánh hai phiên bản',
         ],
         'details' => [

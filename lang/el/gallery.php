@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Κλείσιμο της σύγκρισης',
             'compare_left' => 'Έκδοση στα αριστερά',
             'compare_right' => 'Έκδοση στα δεξιά',
+            'compare_top' => 'Έκδοση επάνω',
+            'compare_bottom' => 'Έκδοση κάτω',
+            'compare_top_bottom' => 'Εμφάνιση τη μία πάνω από την άλλη',
+            'compare_side_by_side' => 'Εμφάνιση δίπλα-δίπλα',
             'compare_slider' => 'Σύγκριση δύο εκδόσεων',
         ],
         'details' => [

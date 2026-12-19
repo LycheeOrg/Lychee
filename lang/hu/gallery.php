@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Összehasonlítás bezárása',
             'compare_left' => 'Bal oldali verzió',
             'compare_right' => 'Jobb oldali verzió',
+            'compare_top' => 'Felső verzió',
+            'compare_bottom' => 'Alsó verzió',
+            'compare_top_bottom' => 'Megjelenítés egymás alatt',
+            'compare_side_by_side' => 'Megjelenítés egymás mellett',
             'compare_slider' => 'Két verzió összehasonlítása',
         ],
         'details' => [

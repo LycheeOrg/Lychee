@@ -315,6 +315,10 @@ return [
             'compare_close' => 'Karşılaştırmayı kapat',
             'compare_left' => 'Soldaki sürüm',
             'compare_right' => 'Sağdaki sürüm',
+            'compare_top' => 'Üstteki sürüm',
+            'compare_bottom' => 'Alttaki sürüm',
+            'compare_top_bottom' => 'Üst üste göster',
+            'compare_side_by_side' => 'Yan yana göster',
             'compare_slider' => 'İki sürümün karşılaştırması',
         ],
         'details' => [

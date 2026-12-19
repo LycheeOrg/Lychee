@@ -29,63 +29,89 @@
 					<LightroomEditDrawer v-if="!isLeftToRight" />
 					<!-- Feature 133, D8: comments on the start side. -->
 					<PhotoCommentDrawer v-if="isLeftToRight" />
-					<div class="w-0 flex-auto relative">
-						<!-- Feature 134 (FR-134-19): two versions compared in place of the photo, without what acts on it. -->
-						<PhotoVersionCompare v-if="isComparingVersions" />
-						<template v-else>
-							<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
-							     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
-							     (merged after it) turns it back on, touch keeps the browser's menu. -->
-							<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
-								<div
-									class="animate-zoomIn w-full h-full"
-									:style="{ WebkitTouchCallout: 'default' }"
-									@pointerdown.capture="onPhotoPointerDown"
-									@contextmenu="onPhotoContextMenu"
-								>
-									<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
-										<PhotoBox
-											:key="photoStore.photo.id"
-											:is-zoom-enabled="true"
-											@go-back="emits('goBack')"
-											@next="emits('next')"
-											@previous="emits('previous')"
-											@rotate-overlay="emits('rotateOverlay')"
-										/>
-									</Transition>
-								</div>
-							</UContextMenu>
-							<NextPrevious
-								v-if="photoStore.photo.previous_photo_id !== null && !is_slideshow_active"
-								:photo-id="photoStore.photo.previous_photo_id"
-								:is_next="false"
-								:style="photoStore.previousStyle"
+					<!-- Feature 134 (FR-134-18, Q-134-17 A): the versions drawer comes up below the photo on a screen taller
+					     than wide and narrower than `lg`, beside it otherwise; the photo or comparison narrows, never covered. -->
+					<div class="w-0 flex-auto relative flex flex-col">
+						<div class="relative flex-1 min-h-0">
+							<!-- Feature 134 (FR-134-19): two versions compared in place of the photo, without what acts on it. -->
+							<PhotoVersionCompare v-if="isComparingVersions" />
+							<template v-else>
+								<!-- Right-click menu, at fit only: once zoomed in the browser's own menu is back.
+								     The trigger turns the iOS long-press callout off, even disabled: the photo's own style
+								     (merged after it) turns it back on, touch keeps the browser's menu. -->
+								<UContextMenu :items="contextMenuItems" :disabled="!isContextMenuEnabled" @update:open="onContextMenuOpenChange">
+									<div
+										class="animate-zoomIn w-full h-full"
+										:style="{ WebkitTouchCallout: 'default' }"
+										@pointerdown.capture="onPhotoPointerDown"
+										@contextmenu="onPhotoContextMenu"
+									>
+										<Transition :name="disable_swipe_effect ? '' : photoStore.transition">
+											<PhotoBox
+												:key="photoStore.photo.id"
+												:is-zoom-enabled="true"
+												@go-back="emits('goBack')"
+												@next="emits('next')"
+												@previous="emits('previous')"
+												@rotate-overlay="emits('rotateOverlay')"
+											/>
+										</Transition>
+									</div>
+								</UContextMenu>
+								<NextPrevious
+									v-if="photoStore.photo.previous_photo_id !== null && !is_slideshow_active"
+									:photo-id="photoStore.photo.previous_photo_id"
+									:is_next="false"
+									:style="photoStore.previousStyle"
+								/>
+								<NextPrevious
+									v-if="photoStore.photo.next_photo_id !== null && !is_slideshow_active"
+									:photo-id="photoStore.photo.next_photo_id"
+									:is_next="true"
+									:style="photoStore.nextStyle"
+								/>
+								<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
+								<PhotoCullBadge />
+								<PhotoRatingOverlay
+									:can-cull="canCull"
+									@set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)"
+								/>
+								<Dock
+									v-if="isDockShown"
+									:can-edit="canEditCurrentPhoto"
+									:can-delete="props.canDelete !== false"
+									:can-highlight="canHighlightCurrentPhoto"
+									:can-cull="canCull"
+									@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
+									@toggle-highlight="emits('toggleHighlight')"
+									@set-album-header="emits('setAlbumHeader')"
+									@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
+									@rotate-photo-c-w="emits('rotatePhotoCW')"
+									@toggle-move="emits('toggleMove')"
+									@toggle-delete="emits('toggleDelete')"
+								/>
+							</template>
+						</div>
+						<Transition
+							enter-active-class="transition-transform duration-200 ease-out"
+							enter-from-class="translate-y-full"
+							leave-active-class="transition-transform duration-150 ease-in"
+							leave-to-class="translate-y-full"
+						>
+							<PhotoVersionsDrawer
+								v-if="isVersionsDrawerShown && versionsPlacement === 'bottom'"
+								placement="bottom"
+								:photo-id="photoStore.photo.id"
+								:album-id="photoStore.photo.album_id ?? null"
 							/>
-							<NextPrevious
-								v-if="photoStore.photo.next_photo_id !== null && !is_slideshow_active"
-								:photo-id="photoStore.photo.next_photo_id"
-								:is_next="true"
-								:style="photoStore.nextStyle"
-							/>
-							<Overlay v-if="!is_exif_disabled && photoStore.imageViewMode !== ImageViewMode.Pdf" />
-							<PhotoCullBadge />
-							<PhotoRatingOverlay :can-cull="canCull" @set-colour-label="(label) => setColourLabel([photoStore.photo!.id], label)" />
-							<Dock
-								v-if="isDockShown"
-								:can-edit="canEditCurrentPhoto"
-								:can-delete="props.canDelete !== false"
-								:can-highlight="canHighlightCurrentPhoto"
-								:can-cull="canCull"
-								@set-cull-status="(status) => setCullStatus([photoStore.photo!.id], status)"
-								@toggle-highlight="emits('toggleHighlight')"
-								@set-album-header="emits('setAlbumHeader')"
-								@rotate-photo-c-c-w="emits('rotatePhotoCCW')"
-								@rotate-photo-c-w="emits('rotatePhotoCW')"
-								@toggle-move="emits('toggleMove')"
-								@toggle-delete="emits('toggleDelete')"
-							/>
-						</template>
+						</Transition>
 					</div>
+					<PhotoVersionsDrawer
+						v-if="isVersionsDrawerShown && versionsPlacement === 'side'"
+						placement="side"
+						:photo-id="photoStore.photo.id"
+						:album-id="photoStore.photo.album_id ?? null"
+					/>
 					<PhotoDetails v-if="!is_exif_disabled && isLeftToRight" :is-map-visible="props.isMapVisible" />
 					<LightroomEditDrawer v-if="isLeftToRight" />
 					<PhotoCommentDrawer v-if="!isLeftToRight" />
@@ -99,7 +125,7 @@ import { COLOUR_LABEL_FRAME, useCulling } from "@/v8/composables/photo/culling";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { storeToRefs } from "pinia";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref } from "vue";
 import NextPrevious from "./NextPrevious.vue";
 import Overlay from "./Overlay.vue";
 import PhotoRatingOverlay from "./PhotoRatingOverlay.vue";
@@ -115,7 +141,9 @@ import { onUnmounted } from "vue";
 import { useDebounceFn } from "@vueuse/core";
 import PhotoBox from "./PhotoBox.vue";
 import PhotoVersionCompare from "./PhotoVersionCompare.vue";
+import PhotoVersionsDrawer from "./PhotoVersionsDrawer.vue";
 import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
+import { useVersionsDrawer } from "@/v8/composables/photo/useVersionsDrawer";
 import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";
@@ -133,12 +161,8 @@ const userStore = useUserStore();
 const versionsStore = usePhotoVersionsStore();
 const { isLTR } = useLtRorRtL();
 
-/** Feature 134 (FR-134-19): two versions of this photo are compared; another photo or closing the view ends it. */
+/** Feature 134 (FR-134-19): two versions of this photo are compared; another photo or closing the view ends it (FR-134-18). */
 const isComparingVersions = computed(() => versionsStore.isComparing(photoStore.photo?.id));
-watch(
-	() => photoStore.photo?.id,
-	() => versionsStore.closeCompare(),
-);
 
 const { is_exif_disabled, is_scroll_to_navigate_photos_enabled, disable_swipe_effect } = storeToRefs(lycheeStore);
 const { is_photo_edit_open, is_slideshow_active, is_full_screen, is_download_photo_visible, is_photo_context_menu_open } =
@@ -167,6 +191,12 @@ const canEditCurrentPhoto = computed(() => {
 	}
 	return true;
 });
+
+/** Feature 134 (FR-134-18, Q-134-15 A): the versions of the photo are asked for its editors on SE; the server decides. */
+const { placement: versionsPlacement, isShown: isVersionsDrawerShown } = useVersionsDrawer(
+	() => photoStore.photo?.id,
+	() => lycheeStore.is_se_enabled && userStore.isLoggedIn && canEditCurrentPhoto.value,
+);
 
 // Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
 const { canCull, setCullStatus, setColourLabel } = useCulling();
@@ -277,7 +307,6 @@ onMounted(() => {
 onUnmounted(() => {
 	window.removeEventListener("wheel", debouncedScrollTo);
 	is_photo_context_menu_open.value = false;
-	versionsStore.closeCompare();
 });
 
 // ---- Right-click menu ----

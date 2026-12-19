@@ -10,6 +10,7 @@ import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
 import PhotoVersionCompare from "@/v8/components/gallery/photoModule/PhotoVersionCompare.vue";
+import ImageCompare from "@/v8/components/ImageCompare.vue";
 import PhotoVersionsService from "@/services/photo-versions-service";
 import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 
@@ -43,10 +44,11 @@ const button = defineComponent({
 	name: "ButtonStub",
 	emits: ["click"],
 	setup(_props, { attrs, emit }) {
-		return () => h("button", { "aria-label": attrs["aria-label"], onClick: () => emit("click") });
+		return () => h("button", { "aria-label": attrs["aria-label"], onClick: () => emit("click") }, attrs.label as string | undefined);
 	},
 });
 const icon = { props: ["name"], template: '<i :data-icon="name" />' };
+const tooltip = { template: "<slot />" };
 
 let wrapper: VueWrapper | undefined;
 
@@ -55,7 +57,7 @@ function mountCompare() {
 		attachTo: document.body,
 		global: {
 			mocks: { $t: (key: string) => key },
-			stubs: { USelect: select, Select: select, UButton: button, Button: button, UIcon: icon, Icon: icon },
+			stubs: { USelect: select, Select: select, UButton: button, Button: button, UIcon: icon, Icon: icon, UTooltip: tooltip, Tooltip: tooltip },
 		},
 	});
 	return wrapper;
@@ -123,12 +125,59 @@ describe("PhotoVersionCompare", () => {
 		expect(imageOn(compare, "right").attributes("src")).toBe("blob:p1/2/original");
 	});
 
-	it("ends the comparison with its close button", async () => {
+	it("ends the comparison and closes the versions drawer with its close button", async () => {
+		usePhotoVersionsStore().is_open = true;
 		const compare = mountCompare();
 
 		await compare.find('button[aria-label="gallery.photo.versions.compare_close"]').trigger("click");
 
 		expect(usePhotoVersionsStore().compared).toBeUndefined();
+		expect(usePhotoVersionsStore().is_open).toBe(false);
+	});
+
+	it("writes Close on its close button, so the way out is clear", () => {
+		const compare = mountCompare();
+
+		expect(compare.find('button[aria-label="gallery.photo.versions.compare_close"]').text()).toBe("dialogs.button.close");
+	});
+
+	it("switches between side by side and one above the other, the selects named to match", async () => {
+		const compare = mountCompare();
+		expect(compare.findComponent(ImageCompare).props("separator")).toBe("vertical");
+		expect(selects(compare).map((entry) => entry.attributes("aria-label"))).toEqual([
+			"gallery.photo.versions.compare_left",
+			"gallery.photo.versions.compare_right",
+		]);
+
+		await compare.find('button[aria-label="gallery.photo.versions.compare_top_bottom"]').trigger("click");
+
+		expect(usePhotoVersionsStore().separator).toBe("horizontal");
+		expect(compare.findComponent(ImageCompare).props("separator")).toBe("horizontal");
+		expect(selects(compare).map((entry) => entry.attributes("aria-label"))).toEqual([
+			"gallery.photo.versions.compare_top",
+			"gallery.photo.versions.compare_bottom",
+		]);
+
+		await compare.find('button[aria-label="gallery.photo.versions.compare_side_by_side"]').trigger("click");
+		expect(usePhotoVersionsStore().separator).toBe("vertical");
+	});
+
+	it("points out the version under the pointer, for its row in the drawer, until the comparison closes", async () => {
+		const store = usePhotoVersionsStore();
+		const compare = mountCompare();
+		const slider = compare.findComponent(ImageCompare);
+
+		slider.vm.$emit("hover", "left");
+		expect(store.pointed).toBe(1);
+		slider.vm.$emit("hover", "right");
+		expect(store.pointed).toBe(0);
+		slider.vm.$emit("hover", undefined);
+		expect(store.pointed).toBeUndefined();
+
+		slider.vm.$emit("hover", "left");
+		compare.unmount();
+		wrapper = undefined;
+		expect(store.pointed).toBeUndefined();
 	});
 
 	it("shows an image icon on a side whose file fails to load", async () => {
