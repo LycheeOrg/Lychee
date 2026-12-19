@@ -8,8 +8,8 @@
 			<img v-if="person.representative_crop_url" :src="person.representative_crop_url" :alt="person.name" class="w-full h-full object-cover" />
 			<UIcon v-else name="lucide:user" class="text-6xl text-muted" />
 		</div>
-		<div class="flex items-center gap-2 justify-center">
-			<span class="text-lg truncate font-semibold text-default">{{ person.name }}</span>
+		<div data-testid="person-card-name" class="flex items-center gap-2 justify-center max-w-full">
+			<span class="text-lg truncate font-semibold text-default" :title="person.name">{{ person.name }}</span>
 		</div>
 		<!-- Birthdate and current age (Feature 128, FR-128-14) -->
 		<div
