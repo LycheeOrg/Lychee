@@ -152,9 +152,10 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 		if ($variant !== null) { // NOT LIVE PHOTO
 			// If a proper size variant is requested, eagerly load the size
 			// variants but only the requested type due to efficiency reasons,
-			// and the medium sizes a capped download serves instead (see DownloadVariantCap)
+			// and the sizes a capped download serves instead (see DownloadVariantCap):
+			// a medium, or the original when the photo has no medium.
 			$photo_query = $photo_query->with([
-				'size_variants' => fn ($r) => $r->whereIn('type', [$variant, SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM]),
+				'size_variants' => fn ($r) => $r->whereIn('type', [$variant, SizeVariantType::ORIGINAL, SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM]),
 			]);
 		}
 

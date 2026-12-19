@@ -13,6 +13,9 @@
 						<UIcon name="lucide:cloud-download" /> {{ sv?.locale }} - {{ sv?.width }}x{{ sv?.height }} ({{ sv?.filesize }})
 					</UButton>
 				</template>
+				<UButton v-if="is_capped_download_only" variant="solid" color="neutral" class="w-full justify-center" @click="download(1)">
+					<UIcon name="lucide:cloud-download" /> {{ $t("gallery.menus.download") }}
+				</UButton>
 				<template v-if="photoStore.photo.precomputed.is_livephoto">
 					<UButton variant="solid" color="neutral" class="w-full justify-center" @click="downloadVariant('LIVEPHOTOVIDEO')">
 						<UIcon name="lucide:cloud-download" /> {{ $t("gallery.live_video") }} - {{ photoStore.photo.preformatted.resolution }}
@@ -64,6 +67,15 @@ const visible = defineModel<boolean>("open", { default: false });
 const is_original_downloadable = computed(
 	() => !is_download_following_full_photo_access.value || photoStore.photo?.size_variants.original?.url !== null,
 );
+
+// With Original hidden and every smaller size turned off, one button still asks for the original: the server serves the medium size.
+const is_capped_download_only = computed(() => {
+	const size_variants = photoStore.photo?.size_variants;
+	if (is_original_downloadable.value || size_variants === undefined) {
+		return false;
+	}
+	return !Object.values(size_variants).some((sv) => sv?.locale && isDownloadable(sv.type));
+});
 
 function closeCallback() {
 	visible.value = false;

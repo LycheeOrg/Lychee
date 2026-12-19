@@ -10,6 +10,7 @@ import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import DownloadPhoto from "@/v8/components/modals/DownloadPhoto.vue";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 
 /**
  * A viewer without full-photo access receives `is_livephoto = false`, so the
@@ -50,5 +51,64 @@ describe("DownloadPhoto: live video entry", () => {
 
 	it("offers no live video to a viewer without full-photo access", () => {
 		expect(mountFor(false).text()).not.toContain("gallery.live_video");
+	});
+});
+
+/**
+ * With `download_follows_full_photo_access` on, the original of a downgraded photo comes without url:
+ * the modal hides it, and keeps one Download button when no smaller size is left.
+ */
+function mountCapped(isFollowingFullPhotoAccess: boolean, isMediumDownloadEnabled: boolean) {
+	const lychee_state = useLycheeStateStore();
+	lychee_state.is_download_following_full_photo_access = isFollowingFullPhotoAccess;
+	lychee_state.is_raw_download_enabled = false;
+	lychee_state.is_medium2x_download_enabled = false;
+	lychee_state.is_medium_download_enabled = isMediumDownloadEnabled;
+	lychee_state.is_small2x_download_enabled = false;
+	lychee_state.is_small_download_enabled = false;
+	lychee_state.is_thum2x_download_enabled = false;
+	lychee_state.is_thumb_download_enabled = false;
+
+	usePhotoStore().photo = {
+		id: "p1",
+		size_variants: {
+			original: { type: 1, locale: "Original", url: null, width: 4032, height: 3024, filesize: "4 MB" },
+			medium: { type: 3, locale: "Medium", url: "medium.jpg", width: 1440, height: 1080, filesize: "300 KB" },
+		},
+		precomputed: { is_video: false, is_raw: false, is_livephoto: false, is_360: false },
+		preformatted: { resolution: "4032 x 3024" },
+	} as unknown as App.Http.Resources.Models.PhotoResource;
+
+	return mount(DownloadPhoto, {
+		props: { open: true },
+		global: {
+			mocks: { $t: (key: string) => key },
+			stubs: { UModal: modal, Modal: modal, UButton: button, Button: button, UIcon: true, Icon: true },
+		},
+	});
+}
+
+describe("DownloadPhoto: downloads following the full photo access", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("offers the original when downloads serve originals", () => {
+		const text = mountCapped(false, false).text();
+		expect(text).toContain("Original");
+		expect(text).not.toContain("gallery.menus.download");
+	});
+
+	it("hides the original and offers the medium size", () => {
+		const text = mountCapped(true, true).text();
+		expect(text).not.toContain("Original");
+		expect(text).toContain("Medium");
+		expect(text).not.toContain("gallery.menus.download");
+	});
+
+	it("keeps one Download button when every smaller size is turned off", () => {
+		const text = mountCapped(true, false).text();
+		expect(text).not.toContain("Original");
+		expect(text).toContain("gallery.menus.download");
 	});
 });

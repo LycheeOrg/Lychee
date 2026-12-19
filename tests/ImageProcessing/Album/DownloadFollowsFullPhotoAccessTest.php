@@ -40,6 +40,7 @@ class DownloadFollowsFullPhotoAccessTest extends BaseApiWithDataTest
 	{
 		Configs::set('download_follows_full_photo_access', false);
 		Configs::set('raw_download_enabled', false);
+		Configs::set('size_variant_format', 'original');
 		parent::tearDown();
 	}
 
@@ -144,6 +145,36 @@ class DownloadFollowsFullPhotoAccessTest extends BaseApiWithDataTest
 		$download = $this->download(photo_ids: [$photo->id], from_id: $this->album5->id, kind: DownloadVariantType::ORIGINAL);
 
 		$download->assertHeader('Content-Length', filesize(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE)));
+	}
+
+	public function testRawOfPhotoWithoutMediumServesTheOriginal(): void
+	{
+		Configs::set('download_follows_full_photo_access', true);
+		Configs::set('raw_download_enabled', true);
+		$photo = $this->uploadPhoto(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, $this->album5, 'mongolia.jpeg');
+		self::assertFalse($photo->size_variants->hasMedium(), 'The sample must be smaller than the medium size.');
+		$this->sharePublicly($this->album5, grants_full_photo_access: false);
+		Auth::logout();
+
+		$download = $this->download(photo_ids: [$photo->id], from_id: $this->album5->id, kind: DownloadVariantType::RAW);
+
+		$download->assertHeader('Content-Length', filesize(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE)));
+	}
+
+	public function testCappedDownloadDeclaresTheServedFormat(): void
+	{
+		Configs::set('download_follows_full_photo_access', true);
+		Configs::set('size_variant_format', 'webp');
+		$photo = $this->uploadPhoto(TestConstants::SAMPLE_FILE_NIGHT_IMAGE, $this->album5, 'night.jpg');
+		$medium = $this->largestMedium($photo);
+		self::assertStringEndsWith('.webp', $medium->short_path, 'The medium must be generated as WebP.');
+		$this->sharePublicly($this->album5, grants_full_photo_access: false);
+		Auth::logout();
+
+		$download = $this->download(photo_ids: [$photo->id], from_id: $this->album5->id, kind: DownloadVariantType::ORIGINAL);
+
+		$download->assertHeader('Content-Length', $medium->filesize);
+		$download->assertHeader('Content-Type', 'image/webp');
 	}
 
 	public function testFullPhotoAccessServesTheOriginal(): void

@@ -34,6 +34,16 @@
 					</UButton>
 					<UButton
 						variant="solid"
+						v-if="is_capped_download_only"
+						color="neutral"
+						class="w-full justify-center"
+						icon="lucide:cloud-download"
+						@click="download('ORIGINAL')"
+					>
+						{{ $t("gallery.menus.download") }}
+					</UButton>
+					<UButton
+						variant="solid"
 						v-if="is_medium2x_download_enabled"
 						color="neutral"
 						class="w-full justify-center"
@@ -141,6 +151,18 @@ const props = withDefaults(
 
 // When downloads follow the full photo access, the server serves the medium size instead of RAW and Original.
 const is_original_downloadable = computed(() => !is_download_following_full_photo_access.value || props.canAccessOriginal);
+
+// With Original hidden and every smaller size turned off, one button still asks for the original: the server serves the medium size.
+const is_capped_download_only = computed(
+	() =>
+		!is_original_downloadable.value &&
+		!is_medium2x_download_enabled.value &&
+		!is_medium_download_enabled.value &&
+		!is_small2x_download_enabled.value &&
+		!is_small_download_enabled.value &&
+		!is_thum2x_download_enabled.value &&
+		!is_thumb_download_enabled.value,
+);
 
 const is_photo_mode = computed(() => (props.photoIds?.length ?? 0) > 0);
 

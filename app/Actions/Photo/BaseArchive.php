@@ -34,6 +34,7 @@ use function Safe\set_time_limit;
 use function Safe\stream_copy_to_stream;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Mime\MimeTypes;
 use ZipStream\ZipStream;
 
 abstract class BaseArchive
@@ -151,7 +152,7 @@ abstract class BaseArchive
 				$archive_file_info->getFilename(),
 				mb_check_encoding($archive_file_info->getFilename(), 'ASCII') ? '' : 'Photo' . $archive_file_info->file->getExtension()
 			);
-			$response->headers->set('Content-Type', $photo->mime_type);
+			$response->headers->set('Content-Type', self::contentTypeOf($archive_file_info, $photo));
 			$response->headers->set('Content-Disposition', $disposition);
 			$response->headers->set('Content-Length', strval($archive_file_info->file->getFilesize()));
 			// Note: Using insecure hashing algorithm is fine here.
@@ -174,6 +175,18 @@ abstract class BaseArchive
 		} catch (\InvalidArgumentException $e) {
 			throw new FrameworkException("Symfony's response component", $e);
 		}
+	}
+
+	/**
+	 * The MIME type of the file served: a smaller size variant, or the medium
+	 * of a capped download, may have another format than the original
+	 * (see `size_variant_format`).
+	 */
+	private static function contentTypeOf(ArchiveFileInfo $archive_file_info, Photo $photo): string
+	{
+		$extension = ltrim($archive_file_info->file->getExtension(), '.');
+
+		return MimeTypes::getDefault()->getMimeTypes($extension)[0] ?? $photo->mime_type;
 	}
 
 	/**
