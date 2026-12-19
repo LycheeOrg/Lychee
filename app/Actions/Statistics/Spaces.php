@@ -16,17 +16,30 @@ use App\DTO\SizeVariantSpace;
 use App\DTO\UserSpaceUsage;
 use App\Enum\SizeVariantType;
 use App\Models\Scopes\NotTrashedScope;
+use App\Policies\AlbumPolicy;
+use App\Policies\AlbumQueryPolicy;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
  * We compute the size usage from the size variants.
  * Do note that this number may be slightly off due to the way we store pictures in the database:
  * row are duplicates for pictures, but the file is stored only once.
+ *
+ * The statistics of an album only cover the album and the sub-albums the
+ * current user can browse to from it: access to an album never spills over
+ * to its sub-albums.
  */
 final class Spaces
 {
+	public function __construct(
+		private AlbumQueryPolicy $album_query_policy,
+	) {
+	}
+
 	/**
 	 * Return the amount of data stored on the server (optionally for a user).
 	 *
@@ -192,7 +205,7 @@ final class Spaces
 		$query = DB::table('albums')
 			->where('albums.id', '=', $album_id)
 			->joinSub(
-				query: DB::table('albums', 'descendants')->select('descendants.id', 'descendants._lft', 'descendants._rgt'),
+				query: $this->descendants($album_id, ['albums.id', 'albums._lft', 'albums._rgt']),
 				as: 'descendants',
 				first: function (JoinClause $join): void {
 					$join->on('albums._lft', '<=', 'descendants._lft')
@@ -254,18 +267,7 @@ final class Spaces
 	public function getSpacePerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
 		$query = DB::table('albums')
-			->when($album_id !== null,
-				fn ($query) => $query
-					->joinSub(
-						query: DB::table('albums', 'parent')->select('parent.id', 'parent._lft', 'parent._rgt'),
-						as: 'parent',
-						first: function (JoinClause $join): void {
-							$join->on('albums._lft', '>=', 'parent._lft')
-								->on('albums._rgt', '<=', 'parent._rgt');
-						}
-					)
-					->where('parent.id', '=', $album_id)
-			)
+			->when($album_id !== null, fn (Builder $query): Builder => $this->restrictToBrowsableSubtree($query, $album_id))
 			->when($owner_id !== null, fn ($query) => $query->joinSub(
 				query: DB::table('base_albums')->select(['base_albums.id', 'base_albums.owner_id']),
 				as: 'base_albums',
@@ -321,7 +323,7 @@ final class Spaces
 			)
 				->where('base_albums.owner_id', '=', $owner_id))
 			->joinSub(
-				query: DB::table('albums', 'descendants')->select('descendants.id', 'descendants._lft', 'descendants._rgt'),
+				query: $this->descendants($album_id, ['albums.id', 'albums._lft', 'albums._rgt']),
 				as: 'descendants',
 				first: function (JoinClause $join): void {
 					$join->on('albums._lft', '<=', 'descendants._lft')
@@ -364,18 +366,7 @@ final class Spaces
 	public function getPhotoCountPerAlbum(?string $album_id = null, ?int $owner_id = null)
 	{
 		$query = DB::table('albums')
-			->when($album_id !== null,
-				fn ($query) => $query
-					->joinSub(
-						query: DB::table('albums', 'parent')->select('parent.id', 'parent._lft', 'parent._rgt'),
-						as: 'parent',
-						first: function (JoinClause $join): void {
-							$join->on('albums._lft', '>=', 'parent._lft')
-								->on('albums._rgt', '<=', 'parent._rgt');
-						}
-					)
-					->where('parent.id', '=', $album_id)
-			)
+			->when($album_id !== null, fn (Builder $query): Builder => $this->restrictToBrowsableSubtree($query, $album_id))
 			->joinSub(
 				query: DB::table('base_albums')->select(['base_albums.id', 'base_albums.owner_id', 'base_albums.title', 'base_albums.is_nsfw']),
 				as: 'base_albums',
@@ -402,9 +393,13 @@ final class Spaces
 			)
 			->orderBy('albums._lft', 'asc');
 
-		return $query
-			->get()
-			->map(fn ($item): AlbumPhotoCount => new AlbumPhotoCount(
+		$albums = $query->get()->values();
+		// Below an album, only the listed sub-albums are counted, as the hidden
+		// ones must not be. Otherwise every descendant counts, as in the totals.
+		$lefts = $album_id === null ? null : $albums->map(fn ($item): int => intval($item->_lft))->all();
+
+		return $albums
+			->map(fn ($item, int $index): AlbumPhotoCount => new AlbumPhotoCount(
 				id: strval($item->id),
 				username: strval($item->username),
 				title: strval($item->title),
@@ -412,7 +407,9 @@ final class Spaces
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
 				num_photos: intval($item->num_photos),
-				num_descendants: intval(($item->_rgt - $item->_lft - 1) / 2),
+				num_descendants: $lefts === null
+					? intdiv(intval($item->_rgt) - intval($item->_lft) - 1, 2)
+					: self::countListedDescendants($lefts, $index, intval($item->_rgt)),
 			));
 	}
 
@@ -437,7 +434,7 @@ final class Spaces
 			)
 			->when($owner_id !== null, fn ($query) => $query->where('base_albums.owner_id', '=', $owner_id))
 			->joinSub(
-				query: DB::table('albums', 'descendants')->select('descendants.id', 'descendants._lft', 'descendants._rgt', 'descendants.num_photos'),
+				query: $this->descendants($album_id, ['albums.id', 'albums._lft', 'albums._rgt', 'albums.num_photos']),
 				as: 'descendants',
 				first: function (JoinClause $join): void {
 					$join->on('albums._lft', '<=', 'descendants._lft')
@@ -458,7 +455,9 @@ final class Spaces
 				'base_albums.is_nsfw',
 				'albums._lft',
 				'albums._rgt',
-				DB::raw('SUM(descendants.num_photos) as num_photos')
+				DB::raw('SUM(descendants.num_photos) as num_photos'),
+				// The album itself is among its descendants.
+				DB::raw('COUNT(descendants.id) - 1 as num_descendants')
 			)->groupBy(
 				'albums.id',
 				'username',
@@ -479,7 +478,76 @@ final class Spaces
 				left: intval($item->_lft),
 				right: intval($item->_rgt),
 				num_photos: intval($item->num_photos),
-				num_descendants: intval(($item->_rgt - $item->_lft - 1) / 2),
+				num_descendants: intval($item->num_descendants),
 			));
+	}
+
+	/**
+	 * The albums whose statistics add up to the totals of the album
+	 * `$album_id`, with the given columns: the album and the sub-albums the
+	 * current user can browse to from it.
+	 * Without an album, every album is returned.
+	 *
+	 * @param string[] $columns columns of `albums`
+	 */
+	private function descendants(?string $album_id, array $columns): Builder
+	{
+		return DB::table('albums')
+			->select($columns)
+			->when($album_id !== null, fn (Builder $query): Builder => $this->restrictToBrowsableSubtree($query, $album_id));
+	}
+
+	/**
+	 * Restricts a query on `albums` to the album `$album_id` and the
+	 * sub-albums the current user can browse to from it: every album on the
+	 * path below the album must be reachable on its own, as a grant never
+	 * spills over to sub-albums. The user's own albums are always reachable,
+	 * and admins skip the check.
+	 * The album itself is not checked: the request already authorised it.
+	 */
+	private function restrictToBrowsableSubtree(Builder $query, string $album_id): Builder
+	{
+		$user = Auth::user();
+
+		return $query
+			->joinSub(
+				query: DB::table('albums', 'parent')->select('parent.id', 'parent._lft', 'parent._rgt'),
+				as: 'parent',
+				first: function (JoinClause $join): void {
+					$join->on('albums._lft', '>=', 'parent._lft')
+						->on('albums._rgt', '<=', 'parent._rgt');
+				}
+			)
+			->where('parent.id', '=', $album_id)
+			->when($user?->may_administrate !== true, fn (Builder $query): Builder => $query->whereNotExists(
+				fn (Builder $unreachable): Builder => $this->album_query_policy->appendUnreachableAlbumsCondition($unreachable, 'parent._lft', 'parent._rgt', $user, AlbumPolicy::getUnlockedAlbumIDs())
+			));
+	}
+
+	/**
+	 * Number of descendants of the album at `$index` among the listed albums,
+	 * so that sub-albums left out of the list are not counted either.
+	 *
+	 * The descendants are the albums listed right after it whose `_lft` is
+	 * below its `_rgt`.
+	 *
+	 * @param array<int,int> $lefts `_lft` of the listed albums, sorted ascending
+	 * @param int            $index position of the album in `$lefts`
+	 * @param int            $right `_rgt` of the album
+	 */
+	private static function countListedDescendants(array $lefts, int $index, int $right): int
+	{
+		$low = $index + 1;
+		$high = count($lefts);
+		while ($low < $high) {
+			$middle = intdiv($low + $high, 2);
+			if ($lefts[$middle] < $right) {
+				$low = $middle + 1;
+			} else {
+				$high = $middle;
+			}
+		}
+
+		return $low - $index - 1;
 	}
 }
