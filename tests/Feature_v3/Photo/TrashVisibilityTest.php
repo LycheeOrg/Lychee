@@ -161,7 +161,7 @@ class TrashVisibilityTest extends BaseApiWithDataTest
 
 	private function spaceOf(User $user): int
 	{
-		return intval(new Spaces()->getSpacePerSizeVariantTypePerUser($user->id)->sum('size'));
+		return intval(resolve(Spaces::class)->getSpacePerSizeVariantTypePerUser($user->id)->sum('size'));
 	}
 
 	private function findDuplicate(string $checksum): ?Photo

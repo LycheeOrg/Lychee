@@ -405,7 +405,7 @@ class Create
 			return;
 		}
 
-		$spaces = new Spaces()->getFullSpacePerUser($user->id);
+		$spaces = resolve(Spaces::class)->getFullSpacePerUser($user->id);
 		$used = $spaces[0]->size;
 
 		if (($user->quota_kb * 1024) <= $used + $source_file->getFilesize()) {

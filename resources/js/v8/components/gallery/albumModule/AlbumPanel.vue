@@ -358,6 +358,8 @@ const downloadFromId = ref<string | null>(null);
 // The rights of this album say nothing of the sub-albums selected for download.
 const is_current_album_download = computed(() => downloadAlbumIds.value.length === 1 && downloadAlbumIds.value[0] === albumStore.album?.id);
 const can_access_original = computed(() => albumStore.rights?.can_access_original !== false);
+// Whether a selected photo gives its original, whichever album grants the access:
+// the original comes without url when the photo view downgrades the photo.
 const can_access_selected_original = ref(true);
 
 function toggleDownloadAlbumFromHero() {
@@ -505,6 +507,7 @@ const photoCallbacks = {
 	toggleDelete: toggleDelete,
 	toggleDownload: () => {
 		downloadPhotoIds.value = [...selectedPhotosIds.value];
+		can_access_selected_original.value = selectedPhotos.value.some((photo) => photo.size_variants.original?.url !== null);
 		downloadFromId.value = getParentId() ?? null;
 		const photo_ids = downloadPhotoIds.value;
 		const loadDetails = () => (albumStore.isPhotoSoaActive ? albumStore.loadPhotoDetails(photo_ids) : Promise.resolve(true));
