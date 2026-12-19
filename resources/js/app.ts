@@ -21,6 +21,7 @@ import LycheePrimeVueConfig from "./v7/style/preset";
 import FocusTrap from "primevue/focustrap";
 import Tooltip from "primevue/tooltip";
 import "../sass/app.css";
+import { mountOnFirstLoad } from "@/utils/mountOnFirstLoad";
 
 declare global {
 	var assets_url: string;
@@ -75,12 +76,9 @@ app.use(i18nVue, {
 		}
 		return await loader();
 	},
+	onLoad: mountOnFirstLoad(() => app.mount("#app")),
 });
 
 AxiosConfig.axiosSetUp();
 
-/**
- * Finally, we will attach the application instance to a HTML element with
- * an "id" attribute of "app".
- */
-app.mount("#app");
+// The app is attached to #app by the i18nVue onLoad callback above, once the first language bundle is in.

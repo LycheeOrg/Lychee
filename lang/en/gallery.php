@@ -151,7 +151,7 @@ return [
         'shutter_aperture' => ':shutter at ƒ / :aperture',
     ],
     'timeline' => [
-        'title' => 'Timelime',
+        'title' => 'Timeline',
         'load_previous' => 'Load previous',
         'default' => 'default',
         'disabled' => 'disabled',

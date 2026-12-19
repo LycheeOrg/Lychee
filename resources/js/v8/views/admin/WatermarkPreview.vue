@@ -266,7 +266,13 @@
 						</div>
 
 						<!-- Watermark overlay -->
-						<img :src="watermarkImageUrl" class="absolute pointer-events-none" :style="watermarkStyle" alt="Watermark" />
+						<img
+							:src="watermarkImageUrl"
+							class="absolute pointer-events-none"
+							:style="watermarkStyle"
+							alt="Watermark"
+							@error="onWatermarkImageError"
+						/>
 					</div>
 
 					<p class="text-muted text-xs text-center">{{ $t("watermark.preview.disclaimer") }}</p>
@@ -428,14 +434,8 @@ function loadWatermarkImage() {
 	watermarkLoadError.value = false;
 	ModerationService.getPhoto(id)
 		.then((resp) => {
-			const photo = resp.data;
-			const url =
-				photo.size_variants.medium?.url ??
-				photo.size_variants.small?.url ??
-				photo.size_variants.thumb2x?.url ??
-				photo.size_variants.thumb?.url ??
-				photo.size_variants.original?.url ??
-				null;
+			// The Watermarker stamps the original: a smaller variant may be a square, opaque thumb crop.
+			const url = resp.data.size_variants.original?.url ?? null;
 			watermarkImageUrl.value = url;
 			if (!url) {
 				watermarkLoadError.value = true;
@@ -445,6 +445,12 @@ function loadWatermarkImage() {
 			watermarkImageUrl.value = null;
 			watermarkLoadError.value = true;
 		});
+}
+
+/** A format the browser cannot decode (e.g. JPEG XL) fails like a missing image instead of showing a broken one. */
+function onWatermarkImageError() {
+	watermarkImageUrl.value = null;
+	watermarkLoadError.value = true;
 }
 
 function loadPreviewPhoto() {

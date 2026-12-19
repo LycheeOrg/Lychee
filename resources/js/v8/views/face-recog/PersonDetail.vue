@@ -47,7 +47,7 @@
 						@blur="saveEditIfChanged"
 					/>
 					<div class="text-muted text-sm">
-						{{ person.photo_count }} {{ $t("people.photos_label") }} &bull; {{ person.face_count }} {{ $t("people.faces_label") }}
+						{{ $tChoice("people.photos_count", person.photo_count) }} &bull; {{ $tChoice("people.faces_count", person.face_count) }}
 					</div>
 					<!-- Birthdate and current age (Feature 128, FR-128-13) -->
 					<div

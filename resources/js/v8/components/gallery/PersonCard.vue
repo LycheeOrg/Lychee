@@ -21,7 +21,7 @@
 			<span class="truncate">{{ birthdateText }}</span>
 		</div>
 		<div class="flex gap-2 items-center justify-center">
-			<div class="text-sm text-muted">{{ person.photo_count }} {{ $t("people.photos_label") }}</div>
+			<div class="text-sm text-muted">{{ $tChoice("people.photos_count", person.photo_count) }}</div>
 			<UBadge v-if="!person.is_searchable" color="neutral" variant="soft" class="text-xs">{{ $t("people.not_searchable") }}</UBadge>
 		</div>
 	</div>

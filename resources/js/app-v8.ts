@@ -15,6 +15,7 @@ import ui from "@nuxt/ui/vue-plugin";
 import { registerIconCollections } from "@/v8/icons";
 import { applyStoredDarkModePreference } from "@/v8/composables/useDarkMode";
 import { resolveLocale } from "@/v8/i18n";
+import { mountOnFirstLoad } from "@/utils/mountOnFirstLoad";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import "../sass/app-v8.css";
 
@@ -38,11 +39,11 @@ app.use(pinia);
 useLycheeStateStore(pinia).is_struct_of_array_enabled = true;
 app.use(router);
 app.use(ui);
-app.use(i18nVue, { resolve: resolveLocale });
+app.use(i18nVue, { resolve: resolveLocale, onLoad: mountOnFirstLoad(() => app.mount("#app")) });
 
 registerIconCollections();
 applyStoredDarkModePreference();
 
 AxiosConfig.axiosSetUp();
 
-app.mount("#app");
+// The app is mounted by the i18nVue onLoad callback above, once the first language bundle is in.
