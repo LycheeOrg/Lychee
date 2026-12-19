@@ -34,6 +34,7 @@ return [
         'range' => 'Periode',
         'from' => 'Fra',
         'to' => 'Til',
+        'incomplete' => 'Velg en startdato og en sluttdato samme dag eller senere.',
     ],
     'overview' => [
         'eyebrow' => 'Dine medier',

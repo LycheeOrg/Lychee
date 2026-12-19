@@ -27,15 +27,19 @@ function insights(total: number): App.Http.Resources.Insights.InsightsResource {
 	return { years: [2024, 2025], overview: { total }, storage: null } as unknown as App.Http.Resources.Insights.InsightsResource;
 }
 
+function mountPage() {
+	return shallowMount(PublicInsights, {
+		global: { mocks: { $t: (key: string) => key }, renderStubDefaultSlot: true },
+	});
+}
+
 function mountAs(user_id: number | null) {
 	setActivePinia(createPinia());
 	const lycheeStore = useLycheeStateStore();
 	lycheeStore.load = vi.fn(() => Promise.resolve());
 	useUserStore().user = { id: user_id } as unknown as App.Http.Resources.Models.UserResource;
 
-	return shallowMount(PublicInsights, {
-		global: { mocks: { $t: (key: string) => key }, renderStubDefaultSlot: true },
-	});
+	return mountPage();
 }
 
 describe("v8 PublicInsights (Feature 135, S-135-12)", () => {
@@ -79,5 +83,43 @@ describe("v8 PublicInsights (Feature 135, S-135-12)", () => {
 
 		expect(wrapper.findComponent(InsightsSections).exists()).toBe(false);
 		expect(wrapper.text()).toContain("insights.empty");
+	});
+
+	it("hides the previous figures while a range is incomplete", async () => {
+		const wrapper = mountAs(1);
+		await flushPromises();
+
+		wrapper.findComponent(InsightsPeriodControls).vm.$emit("update:period", "range");
+		await flushPromises();
+
+		expect(InsightsService.getPublic).toHaveBeenCalledTimes(1);
+		expect(wrapper.findComponent(InsightsSections).exists()).toBe(false);
+		expect(wrapper.text()).toContain("insights.period.incomplete");
+	});
+
+	it("drops a pending response once the range is incomplete", async () => {
+		let resolve: (value: { data: App.Http.Resources.Insights.InsightsResource }) => void = () => {};
+		vi.mocked(InsightsService.getPublic).mockReturnValueOnce(new Promise((r) => (resolve = r)) as never);
+		const wrapper = mountAs(1);
+		await flushPromises();
+
+		wrapper.findComponent(InsightsPeriodControls).vm.$emit("update:period", "range");
+		await flushPromises();
+		resolve({ data: insights(4) });
+		await flushPromises();
+
+		expect(wrapper.findComponent(InsightsSections).exists()).toBe(false);
+		expect(wrapper.text()).toContain("insights.period.incomplete");
+	});
+
+	it("shows the error when the user cannot be loaded", async () => {
+		setActivePinia(createPinia());
+		useLycheeStateStore().load = vi.fn(() => Promise.resolve());
+		useUserStore().load = vi.fn(() => Promise.reject(new Error("offline")));
+		const wrapper = mountPage();
+		await flushPromises();
+
+		expect(InsightsService.getPublic).not.toHaveBeenCalled();
+		expect(wrapper.text()).toContain("insights.error");
 	});
 });

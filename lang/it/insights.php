@@ -34,6 +34,7 @@ return [
         'range' => 'Intervallo',
         'from' => 'Da',
         'to' => 'A',
+        'incomplete' => 'Scegli una data di inizio e una data di fine uguale o successiva.',
     ],
     'overview' => [
         'eyebrow' => 'I tuoi media',

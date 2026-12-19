@@ -34,6 +34,7 @@ return [
         'range' => 'Intervalo',
         'from' => 'De',
         'to' => 'Até',
+        'incomplete' => 'Escolha uma data de início e uma data de fim igual ou posterior.',
     ],
     'overview' => [
         'eyebrow' => 'Os seus ficheiros multimédia',

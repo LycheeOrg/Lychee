@@ -15,14 +15,14 @@ Insights are login-only and scoped to one owner, the whole instance (administrat
 - The public scope counts only the photos a guest can find: not trashed, validated, with at least one link to an album a guest can browse (every album on its path public, not link-required, no password) with no sensitive album on that path, the link not being a reject hidden from guests. Album and highlight counts read those public links only. Password-protected albums never count, even once unlocked.
 - The public response has no Storage figures; the page shows no scope or album selector.
 - Guests cannot choose the period: they get Library only, the API refuses other periods from them. Logged-in users choose any period on the public page.
-- The public scope is cached under `public` per period and revision; its revision also fingerprints the public access permissions. Thumbnails are checked against the viewer's visibility on every request.
+- The public scope is cached under `public` per period and revision; its revision fingerprints the public links (so highlights and rejects on them count), the public access permissions and the settings that hide rejects from guests. Thumbnails are checked against the viewer's visibility on every request.
 - ADR-085-02 still governs every other scope; this ADR adds the public scope beside them.
 
 ## Consequences
 
 ### Positive
 - Nothing reaches a visitor that a guest could not already open; thumbnails and timeline photo IDs are public by construction.
-- One cache entry for every guest: a gallery revision costs one computation.
+- One cache entry for every guest: the aggregate is computed again when the gallery changes or the one-hour entry expires, not per visitor.
 - Same shape as the map, timeline and flow switches.
 
 ### Negative
@@ -40,11 +40,11 @@ Insights are login-only and scoped to one owner, the whole instance (administrat
 
 ## Security / Privacy Impact
 
-Guests gain read access to aggregates over the public gallery only. No Storage figures, album titles or owner names are exposed. A permission change alters the revision, so cached figures follow it; thumbnails are re-checked per request against the viewer's visibility.
+Guests gain read access to aggregates over the public gallery only. No Storage figures, album titles or owner names are exposed. A permission change, a highlight or reject on a public link, or a change of the reject-hiding settings alters the revision, so cached figures follow it; thumbnails are re-checked per request against the viewer's visibility.
 
 ## Operational Impact
 
-One more cache entry family (`insights:public:*`). Guest requests cost at most one computation per revision of the public gallery; logged-in users may compute Year and Range aggregates as on their own scope.
+One more cache entry family (`insights:public:*`). Guest requests share one Library entry per revision of the public gallery: it is computed again when the gallery changes or the one-hour entry expires, and requests that miss it together each compute it. Logged-in users may compute Year and Range aggregates as on their own scope.
 
 ## Links
 

@@ -34,6 +34,7 @@ return [
         'range' => 'Range',
         'from' => 'From',
         'to' => 'To',
+        'incomplete' => 'Choose a start date and an end date on or after it.',
     ],
     'overview' => [
         'eyebrow' => 'Your media',

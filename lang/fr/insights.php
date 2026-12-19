@@ -34,6 +34,7 @@ return [
         'range' => 'Plage',
         'from' => 'Du',
         'to' => 'Au',
+        'incomplete' => 'Choisissez une date de début et une date de fin égale ou postérieure.',
     ],
     'overview' => [
         'eyebrow' => 'Vos médias',

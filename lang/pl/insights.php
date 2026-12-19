@@ -34,6 +34,7 @@ return [
         'range' => 'Zakres',
         'from' => 'Od',
         'to' => 'Do',
+        'incomplete' => 'Wybierz datę początkową i datę końcową tego samego dnia lub późniejszą.',
     ],
     'overview' => [
         'eyebrow' => 'Twoje multimedia',

@@ -34,6 +34,7 @@ return [
         'range' => 'Zeitraum',
         'from' => 'Von',
         'to' => 'Bis',
+        'incomplete' => 'Wähle ein Startdatum und ein Enddatum am selben oder einem späteren Tag.',
     ],
     'overview' => [
         'eyebrow' => 'Ihre Medien',

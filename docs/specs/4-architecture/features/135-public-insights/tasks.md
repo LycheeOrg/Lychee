@@ -1,7 +1,7 @@
 # Feature 135 Tasks – Public Insights
 
 _Status: Done_  
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -58,6 +58,20 @@ _Last updated: 2026-12-19_
 
 - [x] T-135-10 – Knowledge map, roadmap, drift gate.  
   _Verification commands:_ full quality gate (plan Exit Criteria).
+
+### I6 – Review follow-ups (PR #5155)
+
+- [x] T-135-11 – Public revision follows highlights, rejects and `culling_visibility` (NFR-135-02, S-135-08).  
+  _Intent:_ red tests `testHighlightInAPublicAlbumRefreshesTheFigures`, `testCullingVisibilityRefreshesTheFigures`; `InsightsRevision` fingerprints the public links (photo count, latest `updated_at`, link and highlighted-link counts) and `culling_visibility`.  
+  _Verification commands:_ `php artisan test --filter='Tests\\Feature_v3\\Insights'`, `make phpstan`.
+
+- [x] T-135-12 – Public page: incomplete Range and failed user load (S-135-13, UI-135-04, NFR-135-04).  
+  _Intent:_ three red Vitest cases; `PublicInsights.vue` drops figures and pending answers on every change and shows `insights.period.incomplete`; `onMounted` catches the user load; the string in 25 locales.  
+  _Verification commands:_ `vp test resources/js/tests/v8/views/insights/PublicInsights.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`, `php artisan test --filter=LangTest`.
+
+- [x] T-135-13 – French setting strings and the stated load bound (NFR-135-04, G3, N5).  
+  _Intent:_ swap `insights_public` between `details` and `documentation` in `lang/fr/all_settings.php`; spec G3, N5, NFR-135-02 and ADR-135-01 describe the one-hour entry and concurrent misses.  
+  _Verification commands:_ `php artisan test --filter=LangTest`.
 
 ## Notes / TODOs
 - Uploads under `public/uploads` may fail in tests (folders owned by `www-data`): build photos with factories.

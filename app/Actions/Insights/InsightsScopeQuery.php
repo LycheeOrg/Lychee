@@ -132,9 +132,10 @@ final class InsightsScopeQuery
 	/**
 	 * Links over `photo_album` of an album or public scope, trashed photos
 	 * left out (Feature 119, FR-119-03: a trashed photo linked again stays
-	 * hidden until the purge).
+	 * hidden until the purge). In public scope the query is joined to
+	 * `photos`.
 	 */
-	private static function scopeLinks(InsightsScope $scope): Builder
+	public static function scopeLinks(InsightsScope $scope): Builder
 	{
 		$links = NotTrashedScope::exclude(DB::table('photo_album'), 'photo_album.photo_id');
 		if ($scope->isPublic()) {

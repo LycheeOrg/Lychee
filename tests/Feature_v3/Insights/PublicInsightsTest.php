@@ -22,11 +22,13 @@ use App\Actions\Insights\CachedInsights;
 use App\Actions\Insights\ComputeInsights;
 use App\Actions\Insights\InsightsRevision;
 use App\Actions\Insights\ResolveInsightsThumbs;
+use App\Actions\Photo\SetHighlighted;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\Insights\InsightsPeriod;
 use App\DTO\Insights\InsightsScope;
 use App\Enum\CullStatus;
 use App\Enum\RejectedPhotosVisibility;
+use App\Enum\VisibilityLevel;
 use App\Http\Resources\Insights\CapturePointData;
 use App\Http\Resources\Insights\InsightsResource;
 use App\Http\Resources\Insights\TimeSpanData;
@@ -121,6 +123,7 @@ class PublicInsightsTest extends BaseApiWithDataTest
 		Configs::set('login_required', false);
 		Configs::set('culling_enabled', false);
 		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::SHOWN->value);
+		Configs::set('culling_visibility', VisibilityLevel::EDITOR->value);
 		$this->resetSe();
 		parent::tearDown();
 	}
@@ -311,6 +314,37 @@ class PublicInsightsTest extends BaseApiWithDataTest
 		AccessPermission::factory()->public()->for_album($empty)->create();
 
 		self::assertNotSame($before, $revision->of(InsightsScope::publicGallery()));
+	}
+
+	public function testHighlightInAPublicAlbumRefreshesTheFigures(): void
+	{
+		$this->getJsonV3('Insights/public', ['period' => 'library'])->assertJsonPath('overview.highlighted', 1);
+
+		// Writes `photo_album` and `photos.is_highlighted`, never `updated_at`.
+		resolve(SetHighlighted::class)->do(collect([$this->q2]), $this->pub, true);
+
+		$this->getJsonV3('Insights/public', ['period' => 'library'])->assertJsonPath('overview.highlighted', 2);
+	}
+
+	public function testCullingVisibilityRefreshesTheFigures(): void
+	{
+		// q2 stays public through pub; its link to `$second` is highlighted and rejected.
+		$second = $this->album(public: true);
+		$this->q2->albums()->attach($second->id);
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->q2->id)->where(PA::ALBUM_ID, '=', $second->id)->update(['is_highlighted' => true, 'cull_status' => CullStatus::REJECTED->value]);
+		// No other reject: hiding rejects removes no photo from the public set.
+		DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '<>', $second->id)->where('cull_status', '=', CullStatus::REJECTED->value)->update(['cull_status' => CullStatus::UNFLAGGED->value]);
+		Configs::set('culling_enabled', true);
+		Configs::set('rejected_photos_visibility', RejectedPhotosVisibility::HIDDEN_FROM_EVERYONE->value);
+		Configs::set('culling_visibility', VisibilityLevel::ANONYMOUS->value);
+
+		$this->getJsonV3('Insights/public', ['period' => 'library'])->assertJsonPath('overview.highlighted', 2);
+
+		Configs::set('culling_visibility', VisibilityLevel::EDITOR->value);
+
+		$response = $this->getJsonV3('Insights/public', ['period' => 'library']);
+		$response->assertJsonPath('overview.total', 6);
+		$response->assertJsonPath('overview.highlighted', 1);
 	}
 
 	public function testSmallPagesGiveTheSameAggregate(): void

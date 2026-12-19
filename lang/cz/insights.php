@@ -34,6 +34,7 @@ return [
         'range' => 'Rozsah',
         'from' => 'Od',
         'to' => 'Do',
+        'incomplete' => 'Zvolte počáteční datum a koncové datum ve stejný nebo pozdější den.',
     ],
     'overview' => [
         'eyebrow' => 'Vaše média',

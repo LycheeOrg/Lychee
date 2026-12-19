@@ -34,6 +34,7 @@ return [
 		'range' => 'Rentang',
 		'from' => 'Dari',
 		'to' => 'Hingga',
+		'incomplete' => 'Pilih tanggal mulai dan tanggal akhir pada hari yang sama atau sesudahnya.',
 	],
 	'overview' => [
 		'eyebrow' => 'Media Anda',

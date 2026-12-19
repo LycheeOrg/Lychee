@@ -15,13 +15,14 @@
 		</template>
 		<UCard v-else-if="insights !== undefined" class="text-center text-muted">{{ $t("insights.empty") }}</UCard>
 		<UCard v-else-if="failed" class="text-center text-muted">{{ $t("insights.error") }}</UCard>
+		<UCard v-else-if="incomplete" class="text-center text-muted">{{ $t("insights.period.incomplete") }}</UCard>
 		<div v-else class="flex justify-center py-24" role="status" :aria-label="$t('insights.public.title')">
 			<LycheeLoadingIcon class="text-6xl" />
 		</div>
 	</div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import InsightsService from "@/services/insights-service";
 import { useUserStore } from "@/stores/UserState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -42,18 +43,21 @@ lycheeStore.load();
 const { period, year, from, to, years, periodQuery } = useInsightsPeriod();
 const insights = ref<App.Http.Resources.Insights.InsightsResource | undefined>(undefined);
 const failed = ref(false);
+/** A Range without both dates, or reversed: nothing to ask for. */
+const incomplete = computed(() => periodQuery() === undefined);
 
 let request = 0;
 
+/** Every change drops the figures shown and any pending answer, an incomplete Range included. */
 function load() {
 	const params = periodQuery();
+	const current = ++request;
+	insights.value = undefined;
+	failed.value = false;
 	if (params === undefined) {
 		return;
 	}
 
-	const current = ++request;
-	insights.value = undefined;
-	failed.value = false;
 	InsightsService.getPublic(params)
 		.then((response) => {
 			if (current !== request) {
@@ -72,8 +76,12 @@ function load() {
 
 watch([period, year, from, to], load);
 
-onMounted(async () => {
-	await userStore.load();
-	load();
+onMounted(() => {
+	userStore
+		.load()
+		.then(() => load())
+		.catch(() => {
+			failed.value = true;
+		});
 });
 </script>

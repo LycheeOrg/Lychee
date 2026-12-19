@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Implemented |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -31,7 +31,7 @@ Layers: one config row; `InsightsScope::publicGallery()` and its branch in `Insi
 
 - G1: an administrator publishes Insights to visitors with one SE setting.
 - G2: a visitor never learns anything about photos a guest could not open.
-- G3: an anonymous visitor cannot make the server compute more than one aggregate per gallery revision.
+- G3: the work done for anonymous visitors does not grow with their number: they share one Library aggregate, computed again only when the gallery changes or its one-hour cache entry expires.
 
 ## Non-Goals
 
@@ -39,7 +39,7 @@ Layers: one config row; `InsightsScope::publicGallery()` and its branch in `Insi
 - N2: changes to the owner, whole-instance and album scopes of Feature 085, or to `/insights`.
 - N3: new Insights sections; per-album or per-user publication (Q-135-01 B, C).
 - N4: password-protected albums, even once unlocked by the visitor (Q-135-02 C).
-- N5: a rate limiter for the public API (Q-135-05 D makes the guest work one entry per revision).
+- N5: a rate limiter for the public API (Q-135-05 D: guests share one Library cache entry, G3).
 - N6: an SE preview of the public page.
 
 ## Functional Requirements
@@ -59,7 +59,7 @@ Layers: one config row; `InsightsScope::publicGallery()` and its branch in `Insi
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
 | NFR-135-01 | Public aggregates never include a photo outside the public set (FR-135-03). | Privacy (G2). | Feature tests with private, link-required, password-protected, sensitive, sensitive-parent, private-parent, unvalidated, trashed, unsorted and hidden-reject photos (S-135-03). | `AlbumQueryPolicy::appendUnreachableAlbumsCondition`, `appendRecursiveSensitiveAlbumsCondition`, `RejectedPhotosScope` | Q-135-02, ADR-135-01 |
-| NFR-135-02 | The public scope is cached like the others (NFR-085-06) under (`public`, period, revision); its revision also covers the public permissions (count and latest `updated_at` of `access_permissions` rows with `user_id` and `user_group_id` NULL), so publishing or hiding an album recomputes it. | Load (G3); freshness after a permission change. | Feature tests: second guest request served from the cache; a newly public album changes the figures. | Laravel cache | Q-135-05 |
+| NFR-135-02 | The public scope is cached like the others (NFR-085-06) under (`public`, period, revision), one hour per entry; requests that miss the cache together each compute the aggregate. Its revision fingerprints the public links instead of the photos (number of public photos and their latest `updated_at`, number of public links, number of highlighted public links), the public permissions (count and latest `updated_at` of `access_permissions` rows with `user_id` and `user_group_id` NULL) and the settings that hide rejects from guests (`culling_enabled`, `rejected_photos_visibility`, `culling_visibility`), so publishing or hiding an album, a highlight or a reject on a public link, or a change of those settings recomputes it. | Load (G3); freshness after a permission, highlight, reject or setting change. | Feature tests: second guest request served from the cache; a newly public album, a highlight in a public album and a `culling_visibility` change alter the figures. | Laravel cache | Q-135-05 |
 | NFR-135-03 | The public set is streamed like an album scope (NFR-108-01): pages of photo IDs over `photo_album`, the album condition as an uncorrelated `IN (public album IDs)` subquery, each page loaded by ID. Memory stays flat in the library size. | Large libraries (Feature 108). | Feature test with a chunk smaller than the photo count. | — | ADR-135-01 |
 | NFR-135-04 | New strings in every locale; RTL layout unchanged. | i18n. | `php artisan lang:json` (if used), Vitest, visual check. | — | Coding conventions |
 
@@ -109,17 +109,18 @@ Left menu, profile section (users only):    … Sharing · 📊 Insights
 | S-135-05 | Album count: public albums only (Library); public albums with a photo of the period (Year). |
 | S-135-06 | Guest `period=year` or `range` → 422; logged-in user gets the Year and Range aggregates of the public set. |
 | S-135-07 | The response has `storage: null`. |
-| S-135-08 | Second guest request with an unchanged gallery is served from the cache; after an album is made public the figures change. |
+| S-135-08 | Second guest request with an unchanged gallery is served from the cache; after an album is made public, a photo is highlighted in a public album, or `culling_visibility` hides a reject on a public link, the figures change. |
 | S-135-09 | SE disabled: 402. `login_required` on: guest → 401. |
 | S-135-10 | Time-span thumbnails present for public photos, missing for a photo the viewer cannot open. |
 | S-135-11 | Public stream in pages smaller than the public set returns the same aggregate. |
 | S-135-12 | v8: guest menu shows "Public insights" only when the flag is on; the guest page has no period selector and no Storage section. |
+| S-135-13 | v8: a logged-in user picks Range without both dates, or with the start after the end: no request, the previous figures and any pending answer are dropped, a hint asks for the dates. A failed user load shows the error message instead of loading forever. |
 
 ## Test Strategy
 
 - **REST API (v3):** `tests/Feature_v3/Insights/PublicInsightsTest.php` for S-135-01 … S-135-11 (red first), on `BaseApiWithDataTest` fixtures plus photos placed in purpose-built albums.
 - **Gallery::Init:** flag in an existing `InitConfig` test or a new case in `PublicInsightsTest`.
-- **Frontend (v8):** Vitest for the left-menu rule and the public view (guest: no period selector, no Storage); `vp run typecheck`; browser pass as guest, user and admin.
+- **Frontend (v8):** Vitest for the left-menu rule and the public view (guest: no period selector, no Storage; incomplete Range; failed user load); `vp run typecheck`; browser pass as guest, user and admin.
 - **Unchanged scopes:** existing `Feature_v3` Insights tests stay green.
 
 ## Interface & Contract Catalogue
@@ -143,6 +144,7 @@ Left menu, profile section (users only):    … Sharing · 📊 Insights
 | UI-135-01 | Guest view | Flag on, guest: public scope, Library, no controls. |
 | UI-135-02 | Logged-in view | Flag on, logged in: public scope with the period selector. |
 | UI-135-03 | Menu entry | "Public insights" in the main section, after Map, shown while `is_insights_public_enabled`. |
+| UI-135-04 | Incomplete Range | Logged in, Range without both dates or reversed: no figures, the hint `insights.period.incomplete` in their place. |
 
 ## Documentation Deliverables
 

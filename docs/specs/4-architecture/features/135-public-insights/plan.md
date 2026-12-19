@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Status:_ Implemented  
-_Last updated:_ 2026-12-19
+_Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -51,6 +51,19 @@ Environment notes (not caused by this feature): the local `database/database.sql
 
 Not run: browser pass (guest, user, admin; switch on and off; RTL).
 
+### Drift gate addendum (2026-12-20, agent, PR #5155 review)
+
+| Requirement | Code | Tests |
+|-------------|------|-------|
+| NFR-135-02 | `InsightsRevision::linksFingerprint()` over `InsightsScopeQuery::scopeLinks()` (now public) in public scope; `REJECT_SETTINGS` adds `culling_visibility` | `testHighlightInAPublicAlbumRefreshesTheFigures`, `testCullingVisibilityRefreshesTheFigures` (both red first: stale cached figures) |
+| S-135-13, UI-135-04 | `PublicInsights.vue`: `incomplete` computed, every `load()` drops figures and pending answers before the early return; `onMounted` catches a failed `userStore.load()` | Vitest `PublicInsights.test.ts` (three new cases, red first) |
+| NFR-135-04 | `insights.period.incomplete` in 25 locales; `lang/fr/all_settings.php` `insights_public` swapped (the French file lists `details` first) | `LangTest` |
+| G3, N5 | spec and ADR-135-01 state the bound as it is: one shared entry, recomputed on change or after an hour, concurrent misses compute each | — |
+
+Quality gate: php-cs-fixer (0 fixes), `make phpstan` (no errors), `vp check --fix` on the 2 changed frontend files, `vp run typecheck`, Vitest 902 green; PHP 8.4: Feature_v3 Insights classes and `LangTest` 108 green, 1 red (`InsightsRightsTest::testWithoutSupporterEditionPaymentIsRequired`, the local `license_key` noted above; green in CI).
+
+Not changed (Feature 085 behaviour, outside this feature): the owner, whole-instance and album scopes also miss highlight changes in their revision (`PhotoHighlightSync` writes `photos.is_highlighted` without `updated_at`), and `/insights` keeps the incomplete-Range early return.
+
 ## Increment Map
 
 1. **I1 – Public scope (backend core)**
@@ -71,6 +84,10 @@ Not run: browser pass (guest, user, admin; switch on and off; RTL).
    - _Commands:_ `php artisan test --filter=LangTest` (or the locale key test in use), `vendor/bin/php-cs-fixer fix`.
 5. **I5 – Docs and drift gate**
    - _Goal:_ knowledge map, roadmap, drift gate record.
+6. **I6 – Review follow-ups (PR #5155)**
+   - _Goal:_ the public revision follows highlights, rejects and `culling_visibility` (NFR-135-02); the public page drops stale figures on an incomplete Range and shows the error when the user cannot be loaded (S-135-13, UI-135-04); French setting label and help text in their arrays; the load bound stated as it is (G3, ADR-135-01).
+   - _Steps:_ red tests (two in `PublicInsightsTest`, three in `PublicInsights.test.ts`); then code, string in 25 locales, docs.
+   - _Commands:_ as I1 and I3.
 
 ## Scenario Tracking
 
@@ -116,6 +133,7 @@ Not run: browser pass (guest, user, admin; switch on and off; RTL).
 - Browser pass (guest, user, admin; switch on and off; RTL) listed as left for the owner if not run.
 
 ## Intent Log
+- 2026-12-20: owner pointed at PR #5155. CodeRabbit raised six findings; each was checked against the code and all six held: public highlights and `culling_visibility` missing from the revision, stale figures on an incomplete Range, endless loading on a failed user load, the "one computation per revision" claim (the entry lasts an hour), French label and help text swapped. Fixed test-first (I6). The links fingerprint replaces the photos fingerprint in public scope, so the revision costs one scan of the public links, not two. CI was green on 3f8c22bf8 before the fixes.
 - 2026-12-19: implemented I1 … I5 test-first (PHP red: missing `insights_public`; Vitest red: missing entry and view). Q-135-04 C placed the menu entry in the main section after Map (guests see no profile section). The owner page and the public page share the section list and period controls (`InsightsSections.vue`, `InsightsPeriodControls.vue`, `useInsightsPeriod`) so they stay in step. Translations of the 7 new strings written for the 25 locales in one script.
 - 2026-12-19: owner request "make it possible for the insight to be made public"; Q-135-01 … 05 logged, answered "A A A C D: guest can't choose". Q-135-05 D read as: guests get Library only with no selector, logged-in users choose any period on the public page, no throttle (recorded in the spec FR-135-06, N5).
 

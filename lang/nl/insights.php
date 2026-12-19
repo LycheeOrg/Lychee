@@ -34,6 +34,7 @@ return [
         'range' => 'Bereik',
         'from' => 'Van',
         'to' => 'Tot',
+        'incomplete' => 'Kies een begindatum en een einddatum op of na die dag.',
     ],
     'overview' => [
         'eyebrow' => 'Uw media',

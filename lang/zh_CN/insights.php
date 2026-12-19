@@ -34,6 +34,7 @@ return [
         'range' => '区间',
         'from' => '从',
         'to' => '至',
+        'incomplete' => '请选择开始日期，以及同一天或之后的结束日期。',
     ],
     'overview' => [
         'eyebrow' => '您的媒体',

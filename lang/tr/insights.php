@@ -34,6 +34,7 @@ return [
         'range' => 'Aralık',
         'from' => 'Başlangıç',
         'to' => 'Bitiş',
+        'incomplete' => 'Bir başlangıç tarihi ve aynı gün ya da sonrasına denk gelen bir bitiş tarihi seçin.',
     ],
     'overview' => [
         'eyebrow' => 'Medyanız',

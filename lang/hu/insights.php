@@ -34,6 +34,7 @@ return [
         'range' => 'Időszak',
         'from' => 'Ettől',
         'to' => 'Eddig',
+        'incomplete' => 'Válassz kezdő dátumot és egy ugyanarra vagy későbbi napra eső záró dátumot.',
     ],
     'overview' => [
         'eyebrow' => 'Az Ön médiái',

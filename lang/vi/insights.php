@@ -34,6 +34,7 @@ return [
         'range' => 'Khoảng thời gian',
         'from' => 'Từ',
         'to' => 'Đến',
+        'incomplete' => 'Chọn ngày bắt đầu và ngày kết thúc cùng ngày hoặc sau đó.',
     ],
     'overview' => [
         'eyebrow' => 'Phương tiện của bạn',
