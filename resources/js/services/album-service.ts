@@ -94,7 +94,8 @@ export type UpdatePersonAlbumData = {
 
 export type UpdateProtectionPolicyData = {
 	album_id: string;
-	password: string | undefined;
+	// null removes the stored password; undefined (key left out) keeps it.
+	password: string | null | undefined;
 	is_public: boolean;
 	is_link_required: boolean;
 	is_nsfw: boolean;
