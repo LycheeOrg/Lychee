@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'نمایش یکی بالای دیگری',
             'compare_side_by_side' => 'نمایش کنار هم',
             'compare_slider' => 'مقایسه دو نسخه',
+            'upload' => 'بارگذاری نسخهٔ جدید',
+            'processing' => 'در حال پردازش…',
+            'upload_duplicate' => 'این فایل از قبل در کتابخانه هست: هیچ نسخه‌ای ساخته نشد.',
+            'upload_failed' => 'نسخهٔ جدید ساخته نشد.',
         ],
         'details' => [
             'exif_data' => 'داده‌های EXIF',

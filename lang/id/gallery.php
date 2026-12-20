@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Tampilkan atas-bawah',
             'compare_side_by_side' => 'Tampilkan berdampingan',
             'compare_slider' => 'Perbandingan dua versi',
+            'upload' => 'Unggah versi baru',
+            'processing' => 'Memproses…',
+            'upload_duplicate' => 'File ini sudah ada di pustaka: tidak ada versi yang dibuat.',
+            'upload_failed' => 'Versi baru tidak dapat dibuat.',
         ],
         'details' => [
             'exif_data' => 'Data EXIF',

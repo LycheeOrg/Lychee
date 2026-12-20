@@ -163,6 +163,10 @@ Route::get('/Photo/{photo_id}/albums', [Gallery\PhotoController::class, 'albums'
 Route::get('/Photo/{photo_id}/versions', [Gallery\PhotoVersionsController::class, 'index'])->middleware('support:se');
 Route::post('/Photo::restoreVersion', [Gallery\PhotoVersionsController::class, 'restore'])->middleware('support:se');
 Route::delete('/Photo::version', [Gallery\PhotoVersionsController::class, 'delete'])->middleware('support:se');
+// Feature 134 (FR-134-20): a file uploaded on purpose as a new version, chunked like `POST /Photo`.
+Route::post('/Photo::version', [Gallery\PhotoVersionsController::class, 'upload'])
+	->withoutMiddleware(['content_type:json'])
+	->middleware(['content_type:multipart', 'support:se']);
 Route::delete('/Photo', [Gallery\PhotoController::class, 'delete']);
 
 // Route::get('/Photo::getArchive', [PhotoController::class, 'getArchive'])

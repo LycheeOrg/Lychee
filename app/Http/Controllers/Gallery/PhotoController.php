@@ -20,7 +20,6 @@ use App\Actions\Photo\SetColourLabel;
 use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
 use App\Actions\Photo\SetTags;
-use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Enum\SizeVariantType;
@@ -29,6 +28,7 @@ use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
+use App\Http\Controllers\Traits\ReceivesUploadChunks;
 use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Http\Requests\Photo\DeletePhotosRequest;
 use App\Http\Requests\Photo\EditPhotoRequest;
@@ -51,7 +51,6 @@ use App\Http\Resources\Models\PhotoAlbumResource;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\UploadStatusResource;
 use App\Image\Files\NativeLocalFile;
-use App\Image\Files\ProcessableJobFile;
 use App\Image\Files\UploadedFile;
 use App\Jobs\EmbedMetadataJob;
 use App\Jobs\ExtractZip;
@@ -77,7 +76,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use LycheeVerify\Contract\VerifyInterface;
 
 /**
@@ -85,6 +83,8 @@ use LycheeVerify\Contract\VerifyInterface;
  */
 class PhotoController extends Controller
 {
+	use ReceivesUploadChunks;
+
 	public function __construct(
 		private readonly TraceService $trace,
 	) {
@@ -104,19 +104,9 @@ class PhotoController extends Controller
 			$this->trace->addEventWithMemToCurrentSpan('Upload photo');
 
 			$meta = $request->meta;
-			$file = new UploadedFile($request->file_chunk);
+			$final = $this->appendChunk($meta, new UploadedFile($request->file_chunk), $request->completeChunkUpload(...));
 
-			// Set up meta data if not already present
-			$meta->extension ??= '.' . pathinfo($meta->file_name, PATHINFO_EXTENSION);
-			$meta->uuid_name ??= strtr(base64_encode(random_bytes(12)), '+/', '-_') . $meta->extension;
-
-			$is_last_chunk = $meta->chunk_number >= $meta->total_chunks;
-
-			$final = new NativeLocalFile(Storage::disk(FileSystem::IMAGE_UPLOAD)->path($meta->uuid_name));
-			$final->append($file->read());
-			$request->completeChunkUpload($meta->uuid_name, $meta->chunk_number, $is_last_chunk);
-
-			if (!$is_last_chunk) {
+			if ($final === null) {
 				// Not the last chunk
 				return $meta;
 			}
@@ -164,16 +154,7 @@ class PhotoController extends Controller
 			$apply_watermark,
 			$meta
 		): UploadMetaResource {
-			$processable_file = new ProcessableJobFile(
-				$final->getOriginalExtension(),
-				$meta->file_name
-			);
-			$processable_file->write($final->read());
-
-			$final->close();
-			$final->delete();
-			$processable_file->close();
-			// End of work-around
+			$processable_file = $this->toJobFile($final, $meta->file_name);
 
 			$is_zip = strtolower(pathinfo($meta->file_name, PATHINFO_EXTENSION)) === 'zip';
 			$is_se = $verify->is_supporter();

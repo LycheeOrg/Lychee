@@ -244,6 +244,18 @@ describe("PhotoHeader versions button (Feature 134, FR-134-18, UI-134-06)", () =
 		expect(icons(mountHeader())).not.toContain("lucide:columns-2");
 	});
 
+	it("is shown for a single version when the reader may upload a version (Q-134-19 A), and opens the drawer alone", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0)], true);
+		const wrapper = mountHeader();
+		expect(icons(wrapper)).toContain("lucide:columns-2");
+
+		await wrapper.find('[data-icon="lucide:columns-2"]').trigger("click");
+
+		expect(store.is_open).toBe(true);
+		expect(store.compared).toBeUndefined();
+	});
+
 	it("is not shown for the versions of another photo", () => {
 		usePhotoVersionsStore().setVersions("p2", [version(0), version(1)]);
 

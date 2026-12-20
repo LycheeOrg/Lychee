@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-15
 - **Related features/specs:** Feature 134 (docs/specs/4-architecture/features/134-photo-versioning/spec.md), Feature 119 (`NotTrashedScope`), Feature 126 (`PhotoFileLock`), Feature 112 (sold variants)
-- **Related open questions:** Q-134-01, Q-134-05, Q-134-09
+- **Related open questions:** Q-134-01, Q-134-05, Q-134-09, Q-134-20
 
 ## Context
 
@@ -54,6 +54,7 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
 
 - Older versions are reachable only through the version routes, which require SE (Q-134-06 B, 2026-12-18) and `PhotoPolicy::CAN_EDIT`. Every other route serves version `0`, so a replaced image is no longer visible to visitors, including through `/Asset`, `/image` or ZIP downloads.
 - Only the owner of a photo (or an admin), with a `trusted` upload, can create a version: guest uploads with `grants_upload` and moderated uploads cannot replace an image.
+- Amended 2026-12-20 (Q-134-20 B): a version uploaded on purpose (`POST /api/v2/Photo::version`, FR-134-20) follows the same rule, plus SE and `photo_versioning_enabled`; editors who hold the edit right through a share may list, restore and delete versions but not upload one. The rule lives in `VersionUploadRight` and is checked when the upload is received and again when the job runs.
 
 ## Operational Impact
 
@@ -62,5 +63,5 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
 
 ## Links
 
-- Related spec sections: `docs/specs/4-architecture/features/134-photo-versioning/spec.md` FR-134-05, FR-134-06, FR-134-16, FR-134-17, NFR-134-01, NFR-134-02, NFR-134-05
+- Related spec sections: `docs/specs/4-architecture/features/134-photo-versioning/spec.md` FR-134-05, FR-134-06, FR-134-16, FR-134-17, FR-134-20, NFR-134-01, NFR-134-02, NFR-134-05
 - Related ADRs: ADR-119-01 (trash scope pattern), ADR-126-04 (photo file lock)

@@ -22,6 +22,8 @@ import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
 vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), fileUrl: vi.fn() } }));
 vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 vi.mock("@/v8/composables/useConfirmDialog", () => ({ useConfirmDialog: () => ({ confirm: vi.fn() }) }));
+const pick = vi.hoisted(() => vi.fn());
+vi.mock("@/v8/composables/photo/useVersionUpload", () => ({ useVersionUpload: () => ({ pick }) }));
 vi.mock("laravel-vue-i18n", () => ({
 	trans: (key: string, params?: Record<string, string>) => (params?.number !== undefined ? `${key}:${params.number}` : key),
 }));
@@ -45,11 +47,12 @@ const button = defineComponent({
 	name: "ButtonStub",
 	emits: ["click"],
 	setup(_props, { attrs, emit }) {
-		return () => h("button", { "aria-label": attrs["aria-label"], onClick: () => emit("click") });
+		return () => h("button", { "aria-label": attrs["aria-label"], disabled: attrs.disabled === true, onClick: () => emit("click") });
 	},
 });
 const tooltip = { template: "<div><slot /></div>" };
 const icon = { props: ["name"], template: '<i :data-icon="name" />' };
+const progress = { props: ["modelValue"], template: '<div role="progressbar" :aria-valuenow="modelValue" />' };
 
 let wrapper: VueWrapper | undefined;
 
@@ -59,7 +62,16 @@ function mountDrawer(placement: "side" | "bottom" = "side") {
 		attachTo: document.body,
 		global: {
 			mocks: { $t: (key: string) => key },
-			stubs: { UButton: button, Button: button, UTooltip: tooltip, Tooltip: tooltip, UIcon: icon, Icon: icon },
+			stubs: {
+				UButton: button,
+				Button: button,
+				UTooltip: tooltip,
+				Tooltip: tooltip,
+				UIcon: icon,
+				Icon: icon,
+				UProgress: progress,
+				Progress: progress,
+			},
 		},
 	});
 	return wrapper;
@@ -143,5 +155,46 @@ describe("PhotoVersionsDrawer", () => {
 
 		expect(store.compared).toBeUndefined();
 		expect(store.is_open).toBe(true);
+	});
+});
+
+describe("PhotoVersionsDrawer upload of a version (Feature 134, FR-134-21, UI-134-07, S-134-46, S-134-47)", () => {
+	const UPLOAD = 'button[aria-label="gallery.photo.versions.upload"]';
+
+	it("shows the upload button to a reader who may upload a version, which asks for a file", async () => {
+		usePhotoVersionsStore().setVersions("p1", [version(0), version(1), version(2)], true);
+		const drawer = mountDrawer();
+
+		await drawer.find(UPLOAD).trigger("click");
+
+		expect(pick).toHaveBeenCalledWith("p1", "a1");
+	});
+
+	it("hides the upload button from a reader who may not upload a version", () => {
+		expect(mountDrawer().find(UPLOAD).exists()).toBe(false);
+	});
+
+	it("shows the file being sent, then processed, the upload button disabled meanwhile", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1), version(2)], true);
+		const drawer = mountDrawer();
+		expect(drawer.find("[data-upload]").exists()).toBe(false);
+
+		store.upload = { photo_id: "p1", file_name: "edit-final.jpg", progress: 40, stage: "uploading" };
+		await flushPromises();
+		const row = drawer.find("[data-upload]");
+		expect(row.text()).toContain("edit-final.jpg");
+		expect(row.text()).toContain("40%");
+		expect(row.find('[role="progressbar"]').attributes("aria-valuenow")).toBe("40");
+		expect(drawer.find(UPLOAD).attributes("disabled")).toBeDefined();
+
+		store.upload = { ...store.upload, stage: "processing" };
+		await flushPromises();
+		expect(drawer.find("[data-upload]").text()).toContain("gallery.photo.versions.processing");
+
+		store.upload = undefined;
+		await flushPromises();
+		expect(drawer.find("[data-upload]").exists()).toBe(false);
+		expect(drawer.find(UPLOAD).attributes("disabled")).toBeUndefined();
 	});
 });

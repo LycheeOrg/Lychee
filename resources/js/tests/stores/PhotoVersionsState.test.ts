@@ -4,12 +4,12 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import PhotoVersionsService from "@/services/photo-versions-service";
 
-vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn() } }));
+vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), upload: vi.fn(), uploadStatus: vi.fn() } }));
 
 /**
  * Feature 134 (FR-134-19, Q-134-14 A, S-134-34): the versions of the open
@@ -40,6 +40,8 @@ function numbers(list: PhotoVersion[]): number[] {
 beforeEach(() => {
 	setActivePinia(createPinia());
 	vi.mocked(PhotoVersionsService.list).mockReset();
+	vi.mocked(PhotoVersionsService.upload).mockReset();
+	vi.mocked(PhotoVersionsService.uploadStatus).mockReset();
 });
 
 /** The list endpoint answers with these versions, now or when `answer` is called. */
@@ -312,5 +314,216 @@ describe("PhotoVersionsState versions drawer (FR-134-18, Q-134-15 A, Q-134-16 A)
 		expect(store.photo_id).toBeUndefined();
 		expect(store.versions).toEqual([]);
 		expect(store.is_open).toBe(false);
+	});
+});
+
+describe("PhotoVersionsState uploads on purpose (FR-134-18, FR-134-21, Q-134-19 A, S-134-46)", () => {
+	it("keeps whether the reader may upload a version, and offers the drawer for a single version then", async () => {
+		const store = usePhotoVersionsStore();
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0, "medium")], can_upload: true } } as never);
+
+		store.load("p1");
+		await flush();
+
+		expect(store.can_upload).toBe(true);
+		expect(store.hasVersions("p1")).toBe(false);
+		expect(store.hasVersionsEntry("p1")).toBe(true);
+		expect(store.hasVersionsEntry("p2")).toBe(false);
+	});
+
+	it("offers no drawer for a single version when the reader may not upload, or the list is refused", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0, "medium")], false);
+		expect(store.hasVersionsEntry("p1")).toBe(false);
+
+		store.setVersions("p1", VERSIONS, true);
+		vi.mocked(PhotoVersionsService.list).mockRejectedValue(new Error("403"));
+		store.load("p1");
+		await flush();
+		expect(store.can_upload).toBe(false);
+		expect(store.hasVersionsEntry("p1")).toBe(false);
+	});
+
+	it("opens the drawer alone for a single version when the reader may upload", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0, "medium")], true);
+
+		store.openVersions();
+
+		expect(store.is_open).toBe(true);
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("opens the drawer without comparing, for the right-click entry", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+
+		store.openDrawer();
+
+		expect(store.is_open).toBe(true);
+		expect(store.compared).toBeUndefined();
+	});
+
+	it("keeps the drawer open once a single version is left, while the reader may upload", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		store.openVersions();
+
+		store.setVersions("p1", [version(0, "medium")], true);
+
+		expect(store.is_open).toBe(true);
+	});
+});
+
+describe("PhotoVersionsState upload flow (FR-134-21, Q-134-22 A, S-134-47)", () => {
+	const FILE = new File(["bytes"], "edit-final.jpg", { type: "image/jpeg" });
+
+	/** Lets the promises of the flow run, timers being fake. */
+	async function settle() {
+		for (let i = 0; i < 10; i++) {
+			await Promise.resolve();
+		}
+	}
+
+	type Status = App.Http.Resources.Models.UploadStatusResource;
+
+	function status(value: Status["status"], photo_id: string | null = null, message: string | null = null): Status {
+		return { expected_id: "e1", status: value, photo_id, message };
+	}
+
+	function statusAnswers(...answers: Status[]) {
+		for (const answer of answers) {
+			vi.mocked(PhotoVersionsService.uploadStatus).mockResolvedValueOnce({ data: [answer] } as never);
+		}
+	}
+
+	/** The chunks are sent and the last one answered at once. */
+	function uploadAnswers() {
+		vi.mocked(PhotoVersionsService.upload).mockResolvedValueOnce({ expected_id: "e1" } as never);
+	}
+
+	/** The chunks are sent; `progress` reports a share, `done` answers the last chunk. */
+	function deferredUpload(): { progress: (percent: number) => void; done: () => void; refuse: (code: number, message: string) => void } {
+		let onProgress: (percent: number) => void = () => {};
+		let resolve: (meta: App.Http.Resources.Editable.UploadMetaResource) => void = () => {};
+		let reject: (error: unknown) => void = () => {};
+		vi.mocked(PhotoVersionsService.upload).mockImplementationOnce((_photoId, _file, _chunkSize, progress) => {
+			onProgress = progress;
+			return new Promise((res, rej) => {
+				resolve = res;
+				reject = rej;
+			});
+		});
+		return {
+			progress: (percent) => onProgress(percent),
+			done: () => resolve({ expected_id: "e1" } as App.Http.Resources.Editable.UploadMetaResource),
+			refuse: (code, message) => reject({ response: { status: code, data: { message } } }),
+		};
+	}
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("shows the file being sent, then processing, and asks the status at once, then every 2 s, until the version is made", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const chunks = deferredUpload();
+		statusAnswers(status("processing"), status("versioned", "p1"));
+
+		const outcome = store.uploadVersion("p1", FILE, 1024);
+
+		expect(PhotoVersionsService.upload).toHaveBeenCalledWith("p1", FILE, 1024, expect.any(Function));
+		expect(store.upload).toEqual({ photo_id: "p1", file_name: "edit-final.jpg", progress: 0, stage: "uploading" });
+		chunks.progress(40);
+		expect(store.upload?.progress).toBe(40);
+
+		chunks.done();
+		await settle();
+		expect(store.upload?.stage).toBe("processing");
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledTimes(1);
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledWith("e1");
+
+		await vi.advanceTimersByTimeAsync(1999);
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledTimes(1);
+		await vi.advanceTimersByTimeAsync(1);
+		await settle();
+
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledTimes(2);
+		await expect(outcome).resolves.toEqual({ kind: "versioned", photo_id: "p1" });
+		expect(store.upload).toBeUndefined();
+	});
+
+	it("reports a duplicate, with the server's message when it was skipped", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+
+		uploadAnswers();
+		statusAnswers(status("duplicate", "p9"));
+		await expect(store.uploadVersion("p1", FILE, 1024)).resolves.toEqual({ kind: "duplicate", message: null });
+
+		uploadAnswers();
+		statusAnswers(status("skipped", "p9", "Skipped"));
+		await expect(store.uploadVersion("p1", FILE, 1024)).resolves.toEqual({ kind: "duplicate", message: "Skipped" });
+		expect(store.upload).toBeUndefined();
+	});
+
+	it("reports a failure from the status, an unknown upload, or a refused chunk; a conflict as a duplicate", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+
+		uploadAnswers();
+		statusAnswers(status("failed", null, "A new version must be of the same media kind as the photo."));
+		await expect(store.uploadVersion("p1", FILE, 1024)).resolves.toEqual({
+			kind: "failed",
+			message: "A new version must be of the same media kind as the photo.",
+		});
+
+		uploadAnswers();
+		statusAnswers(status("unknown"));
+		await expect(store.uploadVersion("p1", FILE, 1024)).resolves.toEqual({ kind: "failed", message: null });
+
+		let chunks = deferredUpload();
+		let outcome = store.uploadVersion("p1", FILE, 1024);
+		chunks.refuse(422, "Wrong file");
+		await expect(outcome).resolves.toEqual({ kind: "failed", message: "Wrong file" });
+
+		chunks = deferredUpload();
+		outcome = store.uploadVersion("p1", FILE, 1024);
+		chunks.refuse(409, "Duplicate");
+		await expect(outcome).resolves.toEqual({ kind: "duplicate", message: "Duplicate" });
+		expect(store.upload).toBeUndefined();
+	});
+
+	it("stops following when another photo opens, or on reset, the chunks going on", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		let chunks = deferredUpload();
+		statusAnswers(status("processing"));
+
+		let outcome = store.uploadVersion("p1", FILE, 1024);
+		chunks.done();
+		await settle();
+		store.setVersions("p2", VERSIONS, true);
+		await vi.advanceTimersByTimeAsync(5000);
+
+		await expect(outcome).resolves.toEqual({ kind: "stopped" });
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledTimes(1);
+		expect(store.upload).toBeUndefined();
+
+		chunks = deferredUpload();
+		outcome = store.uploadVersion("p2", FILE, 1024);
+		store.reset();
+		chunks.progress(50);
+		chunks.done();
+		await settle();
+
+		await expect(outcome).resolves.toEqual({ kind: "stopped" });
+		expect(store.upload).toBeUndefined();
+		expect(PhotoVersionsService.uploadStatus).toHaveBeenCalledTimes(1);
 	});
 });

@@ -13,6 +13,7 @@ use App\Http\Resources\Models\PhotoVersionResource;
 use App\Http\Resources\Models\PhotoVersionsResource;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,11 +21,17 @@ use Illuminate\Support\Collection;
  *
  * A version is listed when it has an original; pending sets are not versions.
  * Versions share the photo's media kind (FR-134-02), so the photo tells which
- * file of each version the comparison shows (FR-134-19).
+ * file of each version the comparison shows (FR-134-19). The list also tells
+ * whether the reader may upload a version (FR-134-20), for the drawer.
  */
 class ListPhotoVersions
 {
-	public function do(Photo $photo): PhotoVersionsResource
+	public function __construct(
+		private readonly VersionUploadRight $upload_right,
+	) {
+	}
+
+	public function do(Photo $photo, ?User $user): PhotoVersionsResource
 	{
 		$photo_id = $photo->id;
 		$is_video = $photo->isVideo();
@@ -40,7 +47,7 @@ class ListPhotoVersions
 			->values()
 			->all();
 
-		return new PhotoVersionsResource($photo_id, $versions);
+		return new PhotoVersionsResource($photo_id, $this->upload_right->allows($user, $photo), $versions);
 	}
 
 	/**

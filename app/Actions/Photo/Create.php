@@ -64,6 +64,7 @@ class Create
 		?string $title = null,
 		?string $description = null,
 		?string $preallocated_id = null,
+		?string $version_of = null,
 	) {
 		$this->strategy_parameters = new ImportParam(
 			$import_mode,
@@ -72,6 +73,7 @@ class Create
 			description: $description,
 			preallocated_id: $preallocated_id,
 			upload_trust_level: $upload_trust_level,
+			version_of: $version_of,
 		);
 		$this->trace = app(TraceService::class);
 	}
@@ -134,7 +136,8 @@ class Create
 			$post_pipes = [
 				Init\InitParentAlbum::class,
 				Init\LoadFileMetadata::class,
-				Init\FindLivePartner::class,
+				// Feature 134 (FR-134-20): a file uploaded for a given photo is never a live partner.
+				...($init_dto->version_of === null ? [Init\FindLivePartner::class] : []),
 				// Feature 134: after the duplicate and live-partner checks, which win.
 				Init\FindVersionTarget::class,
 			];
@@ -146,6 +149,11 @@ class Create
 
 			if ($init_dto->version_target !== null) {
 				return $this->handleVersion($init_dto);
+			}
+
+			// Feature 134 (FR-134-20): a version uploaded on purpose never becomes a new photo.
+			if ($init_dto->version_of !== null) {
+				throw new LycheeLogicException('A version upload found no photo to version.');
 			}
 
 			if ($init_dto->live_partner === null) {

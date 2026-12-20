@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Zobraziť nad sebou',
             'compare_side_by_side' => 'Zobraziť vedľa seba',
             'compare_slider' => 'Porovnanie dvoch verzií',
+            'upload' => 'Nahrať novú verziu',
+            'processing' => 'Spracúva sa…',
+            'upload_duplicate' => 'Tento súbor už v knižnici je: žiadna verzia nevznikla.',
+            'upload_failed' => 'Novú verziu sa nepodarilo vytvoriť.',
         ],
         'details' => [
             'exif_data' => 'EXIF údaje',

@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Mostrar una encima de la otra',
             'compare_side_by_side' => 'Mostrar lado a lado',
             'compare_slider' => 'Comparación de dos versiones',
+            'upload' => 'Subir una nueva versión',
+            'processing' => 'Procesando…',
+            'upload_duplicate' => 'Este archivo ya está en la biblioteca: no se ha creado ninguna versión.',
+            'upload_failed' => 'No se ha podido crear la nueva versión.',
         ],
         'details' => [
             'exif_data' => 'Datos EXIF',

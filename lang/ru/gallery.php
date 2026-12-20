@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Показать одну над другой',
             'compare_side_by_side' => 'Показать рядом',
             'compare_slider' => 'Сравнение двух версий',
+            'upload' => 'Загрузить новую версию',
+            'processing' => 'Обработка…',
+            'upload_duplicate' => 'Этот файл уже есть в библиотеке: версия не создана.',
+            'upload_failed' => 'Не удалось создать новую версию.',
         ],
         'details' => [
             'exif_data' => 'Данные EXIF',

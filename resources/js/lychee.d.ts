@@ -1639,6 +1639,7 @@ declare namespace App {
 				};
 				export type PhotoVersionsResource = {
 					photo_id: string;
+					can_upload: boolean;
 					versions: App.Http.Resources.Models.PhotoVersionResource[];
 				};
 				export type RenamerPreviewResource = {

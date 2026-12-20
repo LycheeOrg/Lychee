@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => '上下显示',
             'compare_side_by_side' => '并排显示',
             'compare_slider' => '两个版本的比较',
+            'upload' => '上传新版本',
+            'processing' => '正在处理…',
+            'upload_duplicate' => '该文件已在图库中：未创建版本。',
+            'upload_failed' => '无法创建新版本。',
         ],
         'details' => [
             'exif_data' => 'EXIF 数据',

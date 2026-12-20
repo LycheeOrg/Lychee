@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Üst üste göster',
             'compare_side_by_side' => 'Yan yana göster',
             'compare_slider' => 'İki sürümün karşılaştırması',
+            'upload' => 'Yeni sürüm yükle',
+            'processing' => 'İşleniyor…',
+            'upload_duplicate' => 'Bu dosya zaten kitaplıkta: sürüm oluşturulmadı.',
+            'upload_failed' => 'Yeni sürüm oluşturulamadı.',
         ],
         'details' => [
             'exif_data' => 'EXIF verileri',

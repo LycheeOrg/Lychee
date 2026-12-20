@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | In progress (Q-134-12 open: upload row label) |
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -17,9 +17,11 @@ Re-uploading an edited photo today creates a second photo, so ratings, tags, cul
 
 `size_variants` gains a `version` column. `0` is the current version, `1` the one before it, and so on. A new version shifts the existing versions of the photo up by one and inserts the new size variants at `0`, so the current version is always `version = 0` and no `MAX(version)` is ever computed (owner, 2026-12-15). The RAW variant stays current when the new upload brings none (Q-134-01). The storage model and the read rule are recorded in [ADR-134-01](../../../6-decisions/ADR-134-01-size-variant-versions.md).
 
-Layers: a migration and a setting, the `SizeVariant` model and a current-version read scope, the photo create pipeline, photo delete and `lychee:ghostbuster`, orders, the upload status (Feature 116), four API routes, the v8 upload list, photo details drawer and photo view. v7 is unchanged.
+Layers: a migration and a setting, the `SizeVariant` model and a current-version read scope, the photo create pipeline, photo delete and `lychee:ghostbuster`, orders, the upload status (Feature 116), five API routes, the v8 upload list, photo view and versions drawer. v7 is unchanged.
 
-Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns the outcome) is open. History in [open-questions.md](open-questions.md).
+Q-134-01 … 11 and 13 … 22 are resolved; Q-134-12 (how the v8 upload row learns the outcome) is open. History in [open-questions.md](open-questions.md).
+
+Since 2026-12-20 (owner) a version can also be added on purpose: from the versions drawer or the photo's right-click menu, the owner uploads any file of the photo's media kind as its new version, whatever its name (FR-134-20, FR-134-21; Q-134-19 … 22). It goes through the same pipeline as a same-name upload (FR-134-05, FR-134-11 … 13).
 
 ## Goals
 
@@ -29,12 +31,13 @@ Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns 
 - G4: everything that lists, shows or serves a photo reads only version `0`; older versions are read only by the code that deletes, cleans up, measures storage, delivers orders or manages versions.
 - G5: on v8, users who may edit a photo list, compare, download, make current and delete its older versions.
 - G6: deleting a photo deletes every version's files.
+- G7: on v8, the owner of a photo (or an admin) uploads a file as its new version from the versions drawer or the right-click menu, whatever the file's name, and sees the new image once it is processed.
 
 ## Non-Goals
 
 - N1: other changes to the image (rotate, resize original from Feature 126, metadata write-back from Feature 059, `lychee:generate_thumbs`) do not create versions: they keep acting on version `0` in place.
-- N2: uploads to Unsorted, smart albums, tag albums and person albums keep today's behaviour.
-- N3: no matching across albums or in sub-albums: only the photos directly in the target album are candidates.
+- N2: same-name uploads to Unsorted, smart albums, tag albums and person albums keep today's behaviour (a version uploaded on purpose, FR-134-20, needs no album).
+- N3: no same-name matching across albums or in sub-albums: only the photos directly in the target album are candidates.
 - N4: v7 gets no version UI; the upload status `versioned` is read by v8 only (v7 does not query upload statuses).
 - N5: a new version, a restore or a version delete sends no webhook (Feature 031) and no new-photos e-mail (`PhotosAddedNotification`): no photo is added or removed.
 - N6: duplicate detection keeps comparing with the current file only. A file byte-identical to the current version is a duplicate as today; one identical to an older version becomes a new version, the image then stored twice (confirmed for now, Q-134-18 B, S-134-40).
@@ -46,7 +49,7 @@ Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns 
 
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
-| FR-134-01 | Setting `photo_versioning_enabled` (bool, default `0`, level 1 = SE, category Image Processing, instance-wide). It governs the creation of versions only (FR-134-02); listing, downloading, restoring and deleting existing versions need SE, not the setting (owner 2026-12-18: SE instead of Pro, Q-134-06). | On, on SE (Pro and Signature included): uploads are checked for a same-name photo. | Standard config validation (bool); listed in `ConfigIntegrity::SE_FIELDS`, so it reads as off on other editions. | — | — | Owner 2026-12-15; Q-134-06 |
+| FR-134-01 | Setting `photo_versioning_enabled` (bool, default `0`, level 1 = SE, category Image Processing, instance-wide). It governs the creation of versions, by a same-name upload (FR-134-02) or on purpose (FR-134-20, Q-134-20 B); listing, downloading, restoring and deleting existing versions need SE, not the setting (owner 2026-12-18: SE instead of Pro, Q-134-06). | On, on SE (Pro and Signature included): uploads are checked for a same-name photo, and owners may upload versions on purpose. | Standard config validation (bool); listed in `ConfigIntegrity::SE_FIELDS`, so it reads as off on other editions. | — | — | Owner 2026-12-15; Q-134-06 |
 | FR-134-02 | Matching. With the setting on and a regular `Album` as target, after duplicate detection (checksum, `FindDuplicate`) and live-partner detection (`FindLivePartner`, no partner found), the pipeline reads the photos directly in that album (`photo_album`), not in the trash, whose title equals the upload's name: the original file name (of the RAW file when the upload is one), cut to 100 characters like a title, both without a trailing media file extension (image, video, convertible RAW or accepted raw format; `Holiday.2024` keeps its suffix). The extension is dropped on both sides because a web upload keeps it in the title (`IMG_1.jpeg`) while an import does not (`IMG_1`), so `DSC1.NEF` and its export `DSC1.jpg` match on every channel (found during implementation, 2026-12-17; follows Q-134-02 A "whatever the extensions"). Equality is exact and case-sensitive, checked in PHP after the SQL lookup so every database agrees. Candidates keep only photos of the same media kind as the upload (image, video, or other, from the MIME type). | Exactly one candidate → FR-134-03. | Zero candidates, or the target is Unsorted or not a regular album → a new photo as today. A checksum duplicate or a live partner never reaches this step. | — | Span `photo.find_version_target`. | Owner 2026-12-15; Q-134-02 |
 | FR-134-03 | Who may create a version: the uploading user (the import's intended owner) owns the candidate or is an administrator, and the upload's trust level is `trusted`. | → FR-134-05. | Otherwise → a new photo as today. | — | — | Q-134-03 |
 | FR-134-04 | Two or more candidates → no version, a new photo as today. | — | — | — | — | Q-134-07 |
@@ -60,11 +63,13 @@ Q-134-01 … 11, 13 and 14 are resolved; Q-134-12 (how the v8 upload row learns 
 | FR-134-12 | Data derived from the image on a new version: the Lightroom edit (Feature 132) is replaced from the new file (deleted when it has none); the colour palette and the placeholder are made again; the photo's faces are deleted as on photo delete (embeddings, person statistics) and its NSFW findings deleted; then the face and NSFW scans run as on a new upload when their auto-scan settings are on. Storage figures count every version: the quota check, `Spaces` (user and album sizes) and `album_size_statistics`. | — | — | — | — | Q-134-04, Q-134-09 |
 | FR-134-13 | After a new version, a restore or a version delete, `PhotoSaved` is dispatched for the photo with its previous `created_at`/`taken_key`, so every album holding it has its listing caches flushed and its covers and size statistics recomputed. | Visitors see the current image on their next load. | — | — | — | G2 |
 | FR-134-14 | Order items reach their size variant whatever its version: a buyer keeps the file they bought after a new version arrives. | — | — | — | — | G4 |
-| FR-134-15 | List and download versions (API-134-01, API-134-02), SE only, for users who may edit the photo (`PhotoPolicy::CAN_EDIT`). The list gives each version (current first): number, dimensions and file size of its original, whether it holds a RAW of its own, the URL of its thumbnail, and the file the comparison shows (`compare_variant`, FR-134-19): none when the photo is a video, else the version's medium when it has one, else its original when the photo is an image, else none (a RAW or PDF version without a medium); the rule of the photo view (`imageViewModeOf`), and versions share the photo's media kind (FR-134-02). A version's variant (original, RAW, thumb, …) is served like `/Asset` (local file, or S3 URL as JSON, Feature 113). | — | Unknown photo → 404; version or variant absent → 404; not SE → 402; no edit right → 403 (401 for guests). | — | — | Q-134-05 |
+| FR-134-15 | List and download versions (API-134-01, API-134-02), SE only, for users who may edit the photo (`PhotoPolicy::CAN_EDIT`). The list gives each version (current first): number, dimensions and file size of its original, whether it holds a RAW of its own, the URL of its thumbnail, and the file the comparison shows (`compare_variant`, FR-134-19): none when the photo is a video, else the version's medium when it has one, else its original when the photo is an image, else none (a RAW or PDF version without a medium); the rule of the photo view (`imageViewModeOf`), and versions share the photo's media kind (FR-134-02). The list also tells whether the reader may upload a version on purpose (`can_upload`, the rule of FR-134-20), so the drawer shows its upload button to them only. A version's variant (original, RAW, thumb, …) is served like `/Asset` (local file, or S3 URL as JSON, Feature 113). | — | Unknown photo → 404; version or variant absent → 404; not SE → 402; no edit right → 403 (401 for guests). | — | — | Q-134-05 |
 | FR-134-16 | Make a version current (API-134-03), SE, `CAN_EDIT`, under the photo's file lock, in one transaction: version `k` (≥ 1) moves to `0`, versions `0 … k-1` move up by one, versions above `k` stay. The RAW at `0` stays at `0` when version `k` holds no RAW of its own (the same rule as FR-134-05). The photo row and the derived data are then refreshed from the restored original as on a new version (FR-134-11, FR-134-12): its metadata is read from the file (a local copy for S3), `checksum` and `original_checksum` both set to that file's checksum. Returns the photo like `Photo::rotate`. | — | `version` < 1 or absent → 422 / 404; not SE → 402; no edit right → 403. | Lock timeout → 409 "The files of this photo are being changed, please retry." | Span `photo.restore_version`. | Q-134-05 |
 | FR-134-17 | Delete an older version (API-134-04), SE, `CAN_EDIT`, under the photo's file lock: the rows and files of version `k` (≥ 1) are deleted (sold variants detached and kept, as on photo delete), and the versions above `k` move down by one so numbers stay contiguous. The current version cannot be deleted: deleting the photo does that. | 204. | `version` < 1 → 422; absent → 404; not SE → 402; no edit right → 403. | Lock timeout → 409. | Span `photo.delete_version`. | Q-134-05 |
-| FR-134-18 | v8 versions drawer (owner 2026-12-19; Q-134-15 A, Q-134-16 A, Q-134-17 A): on SE, for a logged-in user who may edit the photo (`canEditCurrentPhoto`, a hint: the server checks the edit right, and a refusal counts as no versions, so the rule lives in one place), the photo view asks the version list once per photo when it opens it; an answer for another photo than the open one is ignored. With more than one version, the photo header shows a Versions button `[ \| ]` (UI-134-06), pressed while the drawer is open. The button opens the versions drawer and, when an older version has a `compare_variant` while the current version has one too, the comparison of the newest such version with the current one (FR-134-19); pressed again, it closes both. The drawer lists the versions, current first, with thumbnails (read when the drawer opens), dimensions, size and RAW; each older version has compare (FR-134-19), download, make current (with confirmation) and delete (with confirmation). It sits on the end side, beside the photo, which narrows to make room (the drawer never covers it); when the screen is taller than wide and narrower than `lg` it comes up from the bottom instead, at most half the screen high, the photo or comparison above it (UI-134-02). One end-side drawer at a time: opening the versions drawer closes the details and Lightroom drawers, and opening either of them closes the versions drawer and ends the comparison. Its ✕, Escape (when no comparison is shown), changing photo and leaving the view close the drawer and end the comparison. The wheel over the drawer scrolls it and never changes photo. After make current, the photo view shows the returned photo; after delete, the list is reloaded and the drawer closes once a single version is left. The details drawer lists no versions. | — | — | Errors shown as toasts. | — | Q-134-05, Q-134-15, Q-134-16, Q-134-17 |
+| FR-134-18 | v8 versions drawer (owner 2026-12-19; Q-134-15 A, Q-134-16 A, Q-134-17 A): on SE, for a logged-in user who may edit the photo (`canEditCurrentPhoto`, a hint: the server checks the edit right, and a refusal counts as no versions, so the rule lives in one place), the photo view asks the version list once per photo when it opens it; an answer for another photo than the open one is ignored. With more than one version, or when the list says the reader may upload a version (`can_upload`, Q-134-19 A), the photo header shows a Versions button `[ \| ]` (UI-134-06), pressed while the drawer is open. The button opens the versions drawer and, when an older version has a `compare_variant` while the current version has one too, the comparison of the newest such version with the current one (FR-134-19); pressed again, it closes both. The drawer lists the versions, current first, with thumbnails (read when the drawer opens), dimensions, size and RAW; each older version has compare (FR-134-19), download, make current (with confirmation) and delete (with confirmation). It sits on the end side, beside the photo, which narrows to make room (the drawer never covers it); when the screen is taller than wide and narrower than `lg` it comes up from the bottom instead, at most half the screen high, the photo or comparison above it (UI-134-02). One end-side drawer at a time: opening the versions drawer closes the details and Lightroom drawers, and opening either of them closes the versions drawer and ends the comparison. Its ✕, Escape (when no comparison is shown), changing photo and leaving the view close the drawer and end the comparison. The wheel over the drawer scrolls it and never changes photo. After make current, the photo view shows the returned photo; after delete, the list is reloaded and the drawer closes once a single version is left, unless the reader may upload a version. With a single version, `[ \| ]` opens the drawer alone. The drawer header holds the upload button of FR-134-21. The details drawer lists no versions. | — | — | Errors shown as toasts. | — | Q-134-05, Q-134-15, Q-134-16, Q-134-17 |
 | FR-134-19 | Compare two versions in the v8 photo view (UI-134-05), with the rights of FR-134-18. An older version with a `compare_variant` has a Compare button while the current version has one too. Compare turns the photo view into a before/after slider in place of the photo (Q-134-13): the chosen version on the left, the current version on the right (Q-134-14), the handle in the middle. A select above each side switches that side to any version with a `compare_variant` except the one on the other side. Each side shows its version's `compare_variant` file, both fitted in the same frame, so versions of different shapes stay centred. The slider is a native range input (arrows, Home, End, Page Up/Down, mouse, touch), focused when the comparison opens and laid out left to right in every locale; the wheel moves the handle too, by the distance scrolled, down or right moving it right (owner 2026-12-19). A button beside Close puts the versions side by side (the default) or one above the other, the left select's version on top and the range then vertical, counted from the bottom so the up key moves the handle up; the choice holds for the next comparisons until the page reloads (owner 2026-12-19). While comparing, the photo view's zoom, swipe, wheel and key navigation, overlays, dock, previous/next arrows and right-click menu are off; Escape and a close button labelled Close end the comparison and close the versions drawer, and do nothing else (Q-134-16 A); Compare pressed again on the version compared ends the comparison only, the drawer staying open (owner 2026-12-19); changing photo and leaving the photo view end both (FR-134-18); making a version current and deleting a version end the comparison. The pointer over one side of the comparison (the top one when stacked) emphasises that version's row in the versions drawer with a primary-tinted background (no ring, owner 2026-12-19), until it leaves the comparison; it follows the handle when the wheel or a key moves it under a pointer at rest; while a press drags the handle nothing changes, and on release the side under the pointer counts (owner 2026-12-19). Hovering a row does not mark the comparison (tried, then removed by the owner the same day). | The two images meet at the handle; moving it shows more of one side. | — | A side whose file fails to load shows an image icon. | — | Q-134-13, Q-134-14, Q-134-16 |
+| FR-134-20 | Manual version upload (owner 2026-12-20; Q-134-20 B, Q-134-21 B): `POST /api/v2/Photo::version` (API-134-05) takes a file for a given photo, in chunks like `POST /api/v2/Photo`, and answers the upload's provisional id (`expected_id`). Allowed on SE with `photo_versioning_enabled` on, to the photo's owner whose upload trust level is `trusted`, or to an administrator (the rule of FR-134-03, ADR-134-01). After the last chunk the file is processed by `ProcessImageJob`, with no album, through `Create::add()`: duplicate detection first, as for any upload (a checksum duplicate of any photo, this one included, follows today's duplicate rule: `duplicate`, or `skipped` with `skip_duplicates` on; no album is linked and no version made); no live-partner pairing and no name matching: the given photo is the target, read again in the job, which checks the rights again and that the file has the photo's media kind (image, video or other, from the MIME type after RAW conversion, as FR-134-02). Then the version branch of FR-134-05 and FR-134-11 … 13 runs unchanged (RAW rule included). The outcome is recorded under the provisional id: `versioned` with the photo id, `duplicate`/`skipped`, or `failed` with its message (FR-134-09, Feature 116). A manual upload never creates a photo. | The photo has a new current version; the file's name plays no part. | Not SE → 402; guest → 401; setting off, not owner (shared `grants_edit` editors included) and not admin, or owner not `trusted` → 403; unknown or trashed photo → 404; chunk fields as `POST /api/v2/Photo` → 422. | Other media kind → `failed`, "A new version must be of the same media kind as the photo." (422 on a `sync` queue); rights lost before the job runs → `failed`; lock timeout and failures as FR-134-05. | Span `photo.upload_version` (request), `photo.create_version` (job). | Owner 2026-12-20; Q-134-20, Q-134-21 |
+| FR-134-21 | v8 manual upload (Q-134-19 A, Q-134-22 A): when the version list says `can_upload`, the versions drawer header shows an upload button (UI-134-07) and the photo view's right-click menu an "Upload a new version" entry, which opens the drawer and the file picker. One file is picked (any file the browser offers); a progress row at the top of the drawer shows its name and the sent share, then "Processing…"; the upload button is disabled meanwhile. After the last chunk the drawer asks `GET /api/v2/Photo::uploadStatus` for the provisional id at once, then every 2 s while it is `processing` (on a `sync` queue the first answer is final). `versioned`: the album's cache is cleared and the page reloads, as after make current, so the photo and its tiles show the new image. `duplicate` or `skipped`: a warning toast "This file is already in the library: no version was made." (or the server's message for `skipped`); a 409 answer to a chunk (on a `sync` queue a skipped duplicate is answered so, as for `POST /Photo`; also a busy photo): a warning toast with the server's message. `failed` or `unknown`, or another error answer to a chunk: an error toast with the server's message, else "The new version could not be made." The row then goes. Changing photo or leaving the photo view stops the following (the row and the status questions); chunks already being sent keep going, so the version may still arrive. | — | — | Errors shown as toasts. | — | Q-134-19, Q-134-22 |
 
 ## Non-Functional Requirements
 
@@ -148,6 +153,38 @@ Photo view while comparing (UI-134-05), after `[ | ]` in the header (version 1 b
   The pointer over the left side tints the row of version 1
 ```
 
+Versions drawer with its upload button, a version being uploaded on purpose (UI-134-07, FR-134-21):
+
+```
+┌ Versions ─────────────────────────── ⤒ ✕ ─┐
+│  ⤒ IMG_1234-edit.jpg   ▓▓▓▓▓▓░░░░  62 %     │
+│  ┌──┐ Current  6000×4000  12.1 MB  RAW      │
+│  └──┘                                       │
+│  ┌──┐ 1        6000×4000  11.8 MB ⇆ ⤓ ⟲ 🗑  │
+│  └──┘                                       │
+└─────────────────────────────────────────────┘
+  ⤒ upload a new version (shown with `can_upload`, disabled while a row is shown):
+    picks one file; the row then shows "Processing…" and, once `versioned`,
+    the page reloads on the new image
+```
+
+Right-click menu of the photo view, `can_upload` (UI-134-08):
+
+```
+┌──────────────────────────┐
+│ ⤓ Download               │
+│ ⧉ Copy to …              │
+├──────────────────────────┤
+│ ↻ Rotate clockwise       │
+│ ↺ Rotate anticlockwise   │
+│ ⤒ Upload a new version   │
+├──────────────────────────┤
+│ …                        │
+└──────────────────────────┘
+```
+
+A photo with a single version, owner on SE with the setting on: `[ | ]` shows and opens the drawer alone, listing the current version under the upload button.
+
 Confirmation before make current (UI-134-03) and delete (UI-134-04):
 
 ```
@@ -206,14 +243,21 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | S-134-38 | v8: a screen taller than wide and narrower than `lg` shows the drawer from the bottom, at most half the screen high, the comparison above it; otherwise it sits on the end side; turning the device moves it. |
 | S-134-39 | v8: the pointer over the left (top) side of the comparison emphasises that version's row in the drawer, over the right (bottom) side the other row; the handle moved by wheel or keys past a pointer at rest moves the emphasis to the other row; leaving the comparison or closing it removes the emphasis; hovering a row leaves the comparison unchanged. |
 | S-134-40 | Upload byte-identical to an older version (same name, same album, by the owner) → a new current version; the photo then holds the image twice, as version 0 and as the older version, each with its own files (N6, Q-134-18 B). |
+| S-134-41 | Owner (trusted) on SE, setting on, uploads `edit-final.jpg` through `Photo::version` for photo `IMG_1` → same photo id, versions 0 and 1, the name unused; status `versioned` with the photo id; works for a photo in no album too. |
+| S-134-42 | `Photo::version`: free edition → 402; guest → 401; setting off → 403; a user with `grants_edit` on the album who does not own the photo → 403; owner not `trusted` → 403; admin on another user's photo → a version; unknown or trashed photo → 404. |
+| S-134-43 | `Photo::version` with a video for an image photo → `failed` with the media-kind message (422 on `sync`), photo unchanged, no pending row left. |
+| S-134-44 | `Photo::version` with the current version's file → `duplicate` (with `skip_duplicates`: `skipped`, the last chunk answered 409 on a `sync` queue), one version; with another photo's file → `duplicate`, no version, that photo linked to no new album. |
+| S-134-45 | Version list `can_upload`: true for the trusted owner and for an admin, setting on; false with the setting off, for a shared editor, for an owner not `trusted`. |
+| S-134-46 | v8: with `can_upload`, `[ \| ]` shows for a single version and opens the drawer alone; the drawer header shows ⤒ and the right-click menu "Upload a new version" (which opens the drawer and the picker); without it neither shows; a delete leaving one version keeps the drawer open. |
+| S-134-47 | v8: picking a file shows the progress row (name, share sent), then Processing…, ⤒ disabled; the status is asked after the last chunk, then every 2 s while `processing`; `versioned` → cache cleared and page reloaded; `duplicate`/`skipped` or a 409 chunk answer → warning toast; `failed`, `unknown` or another chunk error → error toast; another photo or leaving the view stops the questions and removes the row. |
 
 ## Test Strategy
 
 - **Models / Actions (Unit, Feature_v2):** version shift helper (new version, restore, delete) on SQLite with RAW kept or not (S-134-03, 11, 12, 26, 27, 30); current-version scope and raw helper; delete and purge with several versions (S-134-19); `Ghostbuster` (S-134-21); rotate (S-134-22); orders (S-134-23); storage figures (S-134-28).
-- **REST API:** upload through `POST /api/v2/Photo` with the setting on and off (S-134-01 … 18, 29); listing endpoints after a version (S-134-20); upload status query (S-134-02); version routes (S-134-24 … 27, 29, 33).
+- **REST API:** upload through `POST /api/v2/Photo` with the setting on and off (S-134-01 … 18, 29); listing endpoints after a version (S-134-20); upload status query (S-134-02); version routes (S-134-24 … 27, 29, 33, 45); manual upload through `POST /api/v2/Photo::version` (`PhotoVersionManualUploadTest`, S-134-41 … 44).
 - **Guard:** `SizeVariantVersionGuardTest` (NFR-134-05).
 - **Artisan commands:** `lychee:sync` re-run on a folder whose file changed → a version (FR-134-10).
-- **Frontend (v8):** upload row status, Versions button and versions drawer (S-134-32, S-134-36 … 39, `PhotoVersionsDrawer.test.ts`, `PhotoHeader`/`PhotoPanel` cases); Vitest (`vp test`) for `ImageCompare.vue`, the comparison state, `PhotoVersionCompare.vue` and the paused panel shortcuts (S-134-34, 35); `vp run typecheck`, `vp check --fix` on the changed paths; manual browser pass (pointer, touch, narrow screen).
+- **Frontend (v8):** upload row status, Versions button and versions drawer (S-134-32, S-134-36 … 39, S-134-46, S-134-47: `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `photoViewContextMenu` cases, `PhotoVersionsDrawer.test.ts`, `PhotoHeader`/`PhotoPanel` cases); Vitest (`vp test`) for `ImageCompare.vue`, the comparison state, `PhotoVersionCompare.vue` and the paused panel shortcuts (S-134-34, 35); `vp run typecheck`, `vp check --fix` on the changed paths; manual browser pass (pointer, touch, narrow screen).
 - **Migrations:** run up and down on the SQLite test DB (S-134-31), no migration test.
 
 ## Interface & Contract Catalogue
@@ -227,7 +271,8 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | DO-134-03 | `App\Models\Scopes\CurrentVersionScope`: global scope on `SizeVariant` (`version = 0`) with a static helper for raw joins. | models, actions |
 | DO-134-04 | `App\Actions\Photo\Versions\VersionShifter` (name indicative): the shift statements for a new version, a restore and a delete (NFR-134-01). | actions |
 | DO-134-05 | `UploadStatus::VERSIONED = 'versioned'`; `UploadStatusEntry` outcome from `Create`. | enum, DTO, TS types |
-| DO-134-06 | `PhotoVersionResource` { `version`, `is_current`, `width`, `height`, `filesize`, `has_raw`, `thumb_url`, `compare_variant` (`'medium' \| 'original' \| null`, FR-134-15) } inside `PhotoVersionsResource` { `photo_id`, `versions[]` }. | resources, TS types |
+| DO-134-06 | `PhotoVersionResource` { `version`, `is_current`, `width`, `height`, `filesize`, `has_raw`, `thumb_url`, `compare_variant` (`'medium' \| 'original' \| null`, FR-134-15) } inside `PhotoVersionsResource` { `photo_id`, `can_upload` (FR-134-20 rule), `versions[]` }. | resources, TS types |
+| DO-134-08 | `ImportParam::$version_of` / `InitDTO::$version_of` (photo id of a manual upload) and `ProcessImageJob`'s `version_of`; `App\Actions\Photo\Versions\VersionUploadRight` (who may upload a version, FR-134-20); `App\Actions\Photo\Versions\MediaKind` (image, video or other, shared by FR-134-02 and FR-134-20). | DTO, jobs, actions |
 | DO-134-07 | v8 `ImageCompare.vue` (generic before/after slider, NFR-134-08), `PhotoVersionCompare.vue` (the comparison in the photo view) and the Pinia store `PhotoVersionsState` (the version list of the open photo and the compared pair, shared by the drawer section and the photo view). | v8 components, stores |
 
 ### API Routes / Services
@@ -238,6 +283,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | API-134-02 | REST GET `/api/v3/Photo/{photo_id}/versions/{version}/{size_variant}` | A version's file (FR-134-15) | `support:pro`, `CAN_EDIT`; binary passthrough like `/Faces/{face_id}/photo/{variant}`, S3 as JSON URL |
 | API-134-03 | REST POST `/api/v2/Photo::restoreVersion` | Make a version current (FR-134-16) | body `photo_id`, `version`, optional `from_id`; returns `PhotoResource` like `Photo::rotate` |
 | API-134-04 | REST DELETE `/api/v2/Photo::version` | Delete an older version (FR-134-17) | body `photo_id`, `version`; 204 |
+| API-134-05 | REST POST `/api/v2/Photo::version` | Upload a file as a new version of a photo (FR-134-20) | `support:se`, multipart, chunked like `POST /api/v2/Photo`: `photo_id`, `file`, `file_name`, `uuid_name`, `extension`, `chunk_number`, `total_chunks`, `file_last_modified_time`; returns `UploadMetaResource` with `expected_id` on the last chunk |
 
 ### CLI Commands / Flags
 
@@ -254,6 +300,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | TE-134-02 | span `photo.create_version` | Photo id. |
 | TE-134-03 | span `photo.restore_version` | Photo id, version. |
 | TE-134-04 | span `photo.delete_version` | Photo id, version. |
+| TE-134-05 | span `photo.upload_version` | Photo id. No file names. |
 
 ### Fixtures & Sample Data
 
@@ -271,11 +318,13 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | UI-134-03 | Make-current confirmation | ⟲ on an older version. |
 | UI-134-04 | Delete confirmation | 🗑 on an older version. |
 | UI-134-05 | Comparison in the photo view | `[ \| ]` in the header or ⇆ on an older version; ✕ Close, Escape, `[ \| ]`, another photo, leaving the view, make current or delete end it. |
-| UI-134-06 | Versions button in the photo header | SE, `can_edit`, more than one version; pressed while the drawer is open. |
+| UI-134-06 | Versions button in the photo header | SE, `can_edit`, more than one version or `can_upload`; pressed while the drawer is open. |
+| UI-134-07 | Upload button and progress row of the versions drawer | `can_upload`; ⤒ picks a file; the row shows the sent share, then Processing…, until the outcome (FR-134-21). |
+| UI-134-08 | "Upload a new version" in the photo view's right-click menu | `can_upload`; opens the drawer and the file picker. |
 
 ## Telemetry & Observability
 
-Four trace spans (TE-134-01 … 04) through `TraceService`, like the other pipes. No new log events beyond the existing failure logging.
+Five trace spans (TE-134-01 … 05) through `TraceService`, like the other pipes. No new log events beyond the existing failure logging.
 
 ## Documentation Deliverables
 
@@ -310,6 +359,8 @@ domain_objects:
     name: PhotoVersionResource
   - id: DO-134-07
     name: ImageCompare / PhotoVersionCompare / PhotoVersionsState
+  - id: DO-134-08
+    name: version_of / VersionUploadRight / MediaKind
 routes:
   - id: API-134-01
     method: GET
@@ -322,6 +373,9 @@ routes:
     path: /api/v2/Photo::restoreVersion
   - id: API-134-04
     method: DELETE
+    path: /api/v2/Photo::version
+  - id: API-134-05
+    method: POST
     path: /api/v2/Photo::version
 cli_commands:
   - id: CLI-134-01
@@ -337,6 +391,8 @@ telemetry_events:
     event: photo.restore_version
   - id: TE-134-04
     event: photo.delete_version
+  - id: TE-134-05
+    event: photo.upload_version
 fixtures:
   - id: FX-134-01
     path: tests/Samples/
@@ -355,6 +411,10 @@ ui_states:
     description: Comparison of two versions in the photo view
   - id: UI-134-06
     description: Versions button in the photo header
+  - id: UI-134-07
+    description: Upload button and progress row of the versions drawer
+  - id: UI-134-08
+    description: Upload a new version in the photo view's right-click menu
 ```
 
 ## Appendix

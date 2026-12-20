@@ -1,7 +1,7 @@
 # Feature 134 Tasks – Photo Versioning
 
 _Status: Draft_  
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-20_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -252,6 +252,63 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-53 – Pin an upload identical to an older version (N6, S-134-40, Q-134-18 B).  
   _Intent:_ `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`: Mongolia, then the train, then Mongolia again under the same name → versions 0, 1, 2, version 0 the same image as version 2 with its own files. Pins today's behaviour, so it passed at once.  
   _Verification commands:_ `LARAVEL_STORAGE_PATH=<scratch> LYCHEE_UPLOADS=<scratch> php artisan test --filter=PhotoVersionUploadTest` (local permissions only), `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+### I17 – Manual upload: route, rights, list flag
+
+- [x] T-134-54 – Failing rights tests for `Photo::version` (F-134-20, S-134-42).  
+  _Intent:_ `tests/ImageProcessing/Photo/PhotoVersionManualUploadTest`: free edition 402, guest 401, setting off 403, shared editor (`grants_edit`, not owner) 403, untrusted owner 403, unknown and trashed photo 404.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionManualUploadTest` (red).
+
+- [x] T-134-55 – Failing `can_upload` tests (F-134-15, F-134-20, S-134-45).  
+  _Intent:_ `PhotoVersionRoutesTest`: true for the trusted owner and an admin with the setting on; false with the setting off, for a shared editor, for an untrusted owner.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red).
+
+- [x] T-134-56 – Route, request, controller, list flag (F-134-15, F-134-20, API-134-05, DO-134-06, DO-134-08).  
+  _Intent:_ `VersionUploadRight`; `PhotoVersionsResource::$can_upload`; `ListPhotoVersions::do(Photo, ?User)`; request trait `HasChunkSequence` and controller trait `ReceivesUploadChunks` shared with `POST /Photo`; `UploadPhotoVersionRequest`; `PhotoVersionsController::upload` (span `photo.upload_version`); route `support:se`, multipart; `ProcessImageJob` `version_of`; `php artisan typescript:transform`.  
+  _Verification commands:_ T-134-54 and T-134-55 classes, the `POST /Photo` upload classes, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I18 – Manual upload: the job makes the version
+
+- [x] T-134-57 – Shared media kind (F-134-02, F-134-20, DO-134-08).  
+  _Intent:_ `MediaKind` from `FindVersionTarget::kindOf()`, used by the same-name path; no behaviour change.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`, `--filter=PhotoVersionUploadTest`.
+
+- [x] T-134-58 – Failing outcome tests (F-134-20, S-134-41, S-134-43, S-134-44).  
+  _Intent:_ `PhotoVersionManualUploadTest`: another name gives versions 0 and 1 and `versioned`; a photo in no album; admin on another's photo; a video for an image photo fails, photo unchanged, no pending row; the current file is `duplicate` (`skipped` with `skip_duplicates`); another photo's file is `duplicate`, no album linked, no version.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionManualUploadTest` (red).
+
+- [x] T-134-59 – Forced version target (F-134-20, DO-134-08).  
+  _Intent:_ `ImportParam::$version_of`, `InitDTO::$version_of`; `Create::add()` skips `FindLivePartner` for it and never falls through to a new photo; `FindVersionTarget` reads the given photo, checks the rights again and the media kind (`VersionMediaKindException`, 422).  
+  _Verification commands:_ `PhotoVersionManualUploadTest`, `PhotoVersionUploadTest`, `FindVersionTargetTest`, `SizeVariantVersionGuardTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I19 – v8 state: entry rule and upload flow
+
+- [x] T-134-60 – Failing store tests (F-134-18, F-134-21, S-134-46, S-134-47).  
+  _Intent:_ `PhotoVersionsState.test.ts`: `can_upload`, `hasVersionsEntry`, the drawer for one version, kept open after a delete with `can_upload`; the upload flow with fake timers and a mocked service (progress, Processing…, status at once then every 2 s, each outcome, `reset` and another photo stop it).  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts` (red).
+
+- [x] T-134-61 – Service and store (F-134-21, API-134-05).  
+  _Intent:_ `PhotoVersionsService.upload` (chunks to `Photo::version`, progress) and `uploadStatus`; store `can_upload`, `upload`, `hasVersionsEntry`, `startUpload`.  
+  _Verification commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts`; `vp run typecheck`.
+
+### I20 – v8 UI
+
+- [x] T-134-62 – Failing UI tests (F-134-18, F-134-21, UI-134-06 … 08, S-134-46, S-134-47).  
+  _Intent:_ `PhotoVersionsDrawer.test.ts` (⤒ with `can_upload` only, disabled during an upload, progress row), `PhotoHeader.test.ts` (`[ | ]` for one version with `can_upload`), `photoViewContextMenu.test.ts` (entry with `can_upload_version` only), `PhotoPanel.test.ts` (the drawer for one version, the entry opens the drawer and asks for a file, no entry while uploading), `useVersionUpload.test.ts` (file picker, chunk size, outcome toasts, reload).  
+  _Verification commands:_ `vp test` on the five files (red).
+
+- [x] T-134-63 – Drawer, header, menu, panel (F-134-18, F-134-21, UI-134-06 … 08).  
+  _Intent:_ `useVersionUpload` (file picker, toasts, cache clear and reload); `PhotoVersionsDrawer.vue` ⤒ and progress row; `PhotoHeader.vue` on `hasVersionsEntry`; `photoViewContextMenu.ts` `upload_version`; `PhotoPanel.vue` wiring.  
+  _Verification commands:_ the five test files of T-134-62; `vp run typecheck`.
+
+- [x] T-134-64 – Translations (NFR-134-07).  
+  _Intent:_ `gallery.photo.versions.upload`, `processing`, `upload_duplicate`, `upload_failed` in 25 locales.  
+  _Verification commands:_ `php -l` on each file; `php artisan test --filter=LangTest`.
+
+### I21 – Quality gate and docs
+
+- [x] T-134-65 – Gate and docs.  
+  _Intent:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, every touched test class, `vp check --fix <changed paths>`, `vp run typecheck`; knowledge map, `app/Actions/Photo/README.md`, roadmap; manual pass for the operator (drawer and menu upload, duplicate, video on a photo, async queue).
 
 ## Notes / TODOs
 

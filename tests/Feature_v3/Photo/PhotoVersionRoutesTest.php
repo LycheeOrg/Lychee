@@ -21,7 +21,9 @@ namespace Tests\Feature_v3\Photo;
 use App\Actions\Photo\PhotoFileLock;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
+use App\Enum\UserUploadTrustLevel;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
@@ -60,6 +62,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	protected function tearDown(): void
 	{
 		Storage::disk(StorageDiskType::LOCAL->value)->delete($this->written);
+		Configs::set('photo_versioning_enabled', '0');
 		$this->resetSe();
 		parent::tearDown();
 	}
@@ -117,6 +120,55 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	public function testGuestsCannotListTheVersions(): void
 	{
 		$this->assertUnauthorized($this->getJsonWithData("Photo/{$this->photo->id}/versions"));
+	}
+
+	/** S-134-45 (FR-134-20, Q-134-20 B): the owner, trusted, may upload a version while the setting is on. */
+	public function testTheListTellsTheOwnerTheyMayUploadAVersion(): void
+	{
+		Configs::set('photo_versioning_enabled', '1');
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData("Photo/{$this->photo->id}/versions");
+		$this->assertOk($response);
+		self::assertTrue($response->json('can_upload'));
+	}
+
+	/** S-134-45 */
+	public function testTheListTellsAnAdminTheyMayUploadAVersion(): void
+	{
+		Configs::set('photo_versioning_enabled', '1');
+
+		self::assertTrue($this->actingAs($this->admin)->getJsonWithData("Photo/{$this->photo->id}/versions")->json('can_upload'));
+	}
+
+	/** S-134-45 */
+	public function testWithTheSettingOffTheListTellsNobodyMayUploadAVersion(): void
+	{
+		Configs::set('photo_versioning_enabled', '0');
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonWithData("Photo/{$this->photo->id}/versions");
+		$this->assertOk($response);
+		self::assertFalse($response->json('can_upload'));
+	}
+
+	/** S-134-45: `userMayUpload2` edits the photos of `album1` through a share, so lists them, but may not upload. */
+	public function testTheListTellsASharedEditorTheyMayNotUploadAVersion(): void
+	{
+		Configs::set('photo_versioning_enabled', '1');
+		$shared = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album1)->create();
+
+		$response = $this->actingAs($this->userMayUpload2)->getJsonWithData("Photo/{$shared->id}/versions");
+		$this->assertOk($response);
+		self::assertFalse($response->json('can_upload'));
+	}
+
+	/** S-134-45 */
+	public function testTheListTellsAnOwnerWhoseUploadsAreCheckedTheyMayNotUploadAVersion(): void
+	{
+		Configs::set('photo_versioning_enabled', '1');
+		$this->userMayUpload1->upload_trust_level = UserUploadTrustLevel::CHECK;
+		$this->userMayUpload1->save();
+
+		self::assertFalse($this->actingAs($this->userMayUpload1)->getJsonWithData("Photo/{$this->photo->id}/versions")->json('can_upload'));
 	}
 
 	public function testTheVersionsNeedSe(): void

@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Boven elkaar tonen',
             'compare_side_by_side' => 'Naast elkaar tonen',
             'compare_slider' => 'Vergelijking van twee versies',
+            'upload' => 'Nieuwe versie uploaden',
+            'processing' => 'Bezig met verwerken…',
+            'upload_duplicate' => 'Dit bestand staat al in de bibliotheek: er is geen versie gemaakt.',
+            'upload_failed' => 'De nieuwe versie kon niet worden gemaakt.',
         ],
         'details' => [
             'exif_data' => 'EXIF-gegevens',

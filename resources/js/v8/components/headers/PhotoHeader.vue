@@ -105,8 +105,9 @@
 						@click="togglableStore.toggleComments()"
 					/>
 				</UTooltip>
-				<!-- Feature 134 (FR-134-18, UI-134-06): the versions drawer and the comparison, opened and closed together. -->
-				<UTooltip v-if="versionsStore.hasVersions(photoStore.photo!.id)" :text="$t('gallery.photo.versions.title')">
+				<!-- Feature 134 (FR-134-18, UI-134-06): the versions drawer and the comparison, opened and closed together;
+				     also for a single version when the reader may upload one (Q-134-19 A). -->
+				<UTooltip v-if="versionsStore.hasVersionsEntry(photoStore.photo!.id)" :text="$t('gallery.photo.versions.title')">
 					<UButton
 						variant="ghost"
 						icon="lucide:columns-2"

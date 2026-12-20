@@ -12,21 +12,29 @@ use App\Actions\Photo\Versions\DeleteVersion;
 use App\Actions\Photo\Versions\ListPhotoVersions;
 use App\Actions\Photo\Versions\RestoreVersion;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\FileStatus;
 use App\Exceptions\ConflictingPropertyException;
+use App\Factories\IdFactory;
+use App\Http\Controllers\Traits\ReceivesUploadChunks;
 use App\Http\Controllers\Traits\ServesSizeVariantAssetTrait;
 use App\Http\Requests\Photo\Versions\DeletePhotoVersionRequest;
 use App\Http\Requests\Photo\Versions\GetPhotoVersionFileRequest;
 use App\Http\Requests\Photo\Versions\ListPhotoVersionsRequest;
 use App\Http\Requests\Photo\Versions\RestorePhotoVersionRequest;
+use App\Http\Requests\Photo\Versions\UploadPhotoVersionRequest;
+use App\Http\Resources\Editable\UploadMetaResource;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\PhotoVersionsResource;
+use App\Image\Files\UploadedFile;
 use App\Image\Watermarker;
+use App\Jobs\ProcessImageJob;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
 use App\Services\AlbumRowValues;
+use App\Services\Telemetry\TraceService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -41,13 +49,17 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class PhotoVersionsController extends Controller
 {
 	use ServesSizeVariantAssetTrait;
+	use ReceivesUploadChunks;
 
 	/**
 	 * API-134-01: the versions, current first.
 	 */
 	public function index(ListPhotoVersionsRequest $request, ListPhotoVersions $list): PhotoVersionsResource
 	{
-		return $list->do($request->photo);
+		/** @var User|null $user */
+		$user = Auth::user();
+
+		return $list->do($request->photo, $user);
 	}
 
 	/**
@@ -85,6 +97,40 @@ class PhotoVersionsController extends Controller
 			album_row: $row_values->of([$photo->id], $request->from_album?->id)[$photo->id] ?? null,
 			shows_culling: Gate::check(AlbumPolicy::CAN_SEE_CULLING, [AbstractAlbum::class, $request->from_album]),
 		);
+	}
+
+	/**
+	 * Feature 134 (FR-134-20, API-134-05): a chunk of a file uploaded as the
+	 * photo's new version. The last chunk hands the file to `ProcessImageJob`
+	 * with the photo as its target and no album; the outcome is recorded
+	 * under the returned provisional ID (Feature 116).
+	 */
+	public function upload(UploadPhotoVersionRequest $request, TraceService $trace, IdFactory $id_factory): UploadMetaResource
+	{
+		return $trace->traceMethod('photo.upload_version', function () use ($request, $trace, $id_factory): UploadMetaResource {
+			$photo_id = $request->photo->id;
+			$trace->addAttributeToCurrentSpan('lychee.photo_id', $photo_id);
+
+			$meta = $request->meta;
+			$final = $this->appendChunk($meta, new UploadedFile($request->file_chunk), $request->completeChunkUpload(...));
+			if ($final === null) {
+				return $meta;
+			}
+
+			$meta->stage = FileStatus::PROCESSING;
+			$meta->expected_id = $id_factory->createRandomID();
+			ProcessImageJob::dispatch(
+				$this->toJobFile($final, $meta->file_name),
+				null,
+				$request->file_last_modified_time(),
+				null,
+				$meta->expected_id,
+				version_of: $photo_id,
+			);
+			$meta->stage = config('queue.default') === 'sync' ? FileStatus::DONE : FileStatus::READY;
+
+			return $meta;
+		});
 	}
 
 	/**

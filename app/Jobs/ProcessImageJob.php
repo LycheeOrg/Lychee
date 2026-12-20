@@ -66,6 +66,8 @@ class ProcessImageJob implements ShouldQueue
 	public ?string $expected_id;
 	public ?string $title;
 	public ?string $description;
+	/** Feature 134 (FR-134-20): the photo this file becomes a version of, uploaded on purpose. */
+	public ?string $version_of;
 	/** Authenticated uploader, null for a guest (Feature 116, ADR-116-01). */
 	public ?int $uploader_id = null;
 
@@ -80,6 +82,7 @@ class ProcessImageJob implements ShouldQueue
 		?string $expected_id = null,
 		?string $title = null,
 		?string $description = null,
+		?string $version_of = null,
 	) {
 		$this->file_path = $file->getPath();
 		$this->original_base_name = $file->getOriginalBasename();
@@ -127,11 +130,14 @@ class ProcessImageJob implements ShouldQueue
 		$this->expected_id = $expected_id;
 		$this->title = $title;
 		$this->description = $description;
+		$this->version_of = $version_of;
 
 		// Set up our new history record.
 		$this->history = new JobHistory();
 		$this->history->owner_id = $this->user_id;
-		$this->history->job = Str::limit(sprintf('Process Image: %s added to %s.', $this->original_base_name, $album_name), 200);
+		$this->history->job = Str::limit($version_of === null ?
+			sprintf('Process Image: %s added to %s.', $this->original_base_name, $album_name) :
+			sprintf('Process Image: %s added as a new version of photo %s.', $this->original_base_name, $version_of), 200);
 		$this->history->status = JobStatus::READY;
 
 		$this->history->save();
@@ -177,6 +183,7 @@ class ProcessImageJob implements ShouldQueue
 				title: $this->title,
 				description: $this->description,
 				preallocated_id: $this->expected_id,
+				version_of: $this->version_of,
 			);
 
 			$album = null;

@@ -323,6 +323,10 @@ return [
             'compare_top_bottom' => 'Show one above the other',
             'compare_side_by_side' => 'Show side by side',
             'compare_slider' => 'Comparison of two versions',
+            'upload' => 'Upload a new version',
+            'processing' => 'Processing…',
+            'upload_duplicate' => 'This file is already in the library: no version was made.',
+            'upload_failed' => 'The new version could not be made.',
         ],
         'details' => [
             'exif_data' => 'EXIF data',

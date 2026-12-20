@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Megjelenítés egymás alatt',
             'compare_side_by_side' => 'Megjelenítés egymás mellett',
             'compare_slider' => 'Két verzió összehasonlítása',
+            'upload' => 'Új verzió feltöltése',
+            'processing' => 'Feldolgozás…',
+            'upload_duplicate' => 'Ez a fájl már szerepel a könyvtárban: nem készült verzió.',
+            'upload_failed' => 'Az új verziót nem sikerült létrehozni.',
         ],
         'details' => [
             'exif_data' => 'EXIF adatok',

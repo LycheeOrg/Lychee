@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => '上下に表示',
             'compare_side_by_side' => '左右に並べて表示',
             'compare_slider' => '2 つのバージョンの比較',
+            'upload' => '新しいバージョンをアップロード',
+            'processing' => '処理中…',
+            'upload_duplicate' => 'このファイルはすでにライブラリにあります。バージョンは作成されませんでした。',
+            'upload_failed' => '新しいバージョンを作成できませんでした。',
         ],
         'details' => [
             'exif_data' => 'EXIFデータ',

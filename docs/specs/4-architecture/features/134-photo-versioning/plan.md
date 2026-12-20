@@ -2,8 +2,8 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (I11 waits on Q-134-12; I16 versions drawer)  
-_Last updated:_ 2026-12-19
+_Status:_ In progress (I11 waits on Q-134-12; I17 … I21 manual version upload done 2026-12-20, uncommitted)  
+_Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -69,6 +69,8 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | FR-134-17 delete a version | `DeleteVersion` | `PhotoVersionRoutesTest` |
 | FR-134-18 v8 versions drawer (I16, 2026-12-19) | `PhotoVersionsDrawer.vue`, `PhotoVersions.vue` (the list), `PhotoHeader.vue` (`[ \| ]`), `PhotoPanel.vue` (list asked per photo, drawer placed beside or below, one end-side drawer at a time), `PhotoVersionsState`, `definePanelShortcuts` | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `PhotoPanel.test.ts`, `usePanelShortcuts.test.ts`; manual browser pass left to the operator |
 | FR-134-19 comparison (2026-12-18) | `ImageCompare.vue`, `PhotoVersionCompare.vue`, `PhotoVersionsState`, `PhotoPanel.vue`, `definePanelShortcuts`, `PhotoVersions.vue` (⇆, drawer closed below `lg`) | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts`, `usePanelShortcuts.test.ts`, `PhotoPanel.test.ts`; touch and narrow screen left to the operator |
+| FR-134-20 manual upload (I17, I18, 2026-12-20) | `POST /api/v2/Photo::version`, `UploadPhotoVersionRequest`, `PhotoVersionsController::upload`, `HasChunkSequence`, `ReceivesUploadChunks`, `VersionUploadRight`, `ProcessImageJob::$version_of`, `Create::add()`, `FindVersionTarget::givenTarget()`, `MediaKind`, `VersionMediaKindException` | `PhotoVersionManualUploadTest` (14: rights, other name, no album, admin, video, duplicates), `PhotoVersionRoutesTest` (`can_upload`, 5), `ChunkedUploadReplayTest`, `UploadStatusJobTest`, `PhotoAddTest` unchanged |
+| FR-134-21 v8 manual upload (I19, I20, 2026-12-20) | `PhotoVersionsState` (`can_upload`, `hasVersionsEntry`, `openDrawer`, `uploadVersion`), `photo-versions-service.ts`, `useVersionUpload.ts`, `PhotoVersionsDrawer.vue`, `PhotoHeader.vue`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, `useVersionsDrawer.ts` | `PhotoVersionsState.test.ts`, `useVersionUpload.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `photoViewContextMenu.test.ts`, `PhotoPanel.test.ts`; browser pass left to the operator |
 | NFR-134-01 no `MAX` | `VersionShifter` | `VersionShifterTest::testShiftsNeverComputeAMaximum` |
 | NFR-134-02 atomic switch | `PromoteVersion::switchVersion()`, `PhotoFileLock` | failure and busy-lock tests |
 | NFR-134-03 indexes | migration `2026_12_15_000001` | MySQL `EXPLAIN` left to the operator |
@@ -78,6 +80,7 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | NFR-134-08 no dependency | `ImageCompare.vue` | `package.json` unchanged |
 
 Findings fixed during the gate or implementation:
+- 2026-12-20 (I18): on a `sync` queue a skipped duplicate answers the last chunk 409, as for `POST /Photo`, so no status can be read: the drawer shows a 409 as a warning with the server's message (FR-134-21, S-134-44).
 - A web upload keeps the extension in the title, an import does not: names are compared without a media extension on both sides (spec FR-134-02, Q-134-02 note).
 - `Shared\Save` syncs tags to the pipeline's empty list: not used for versions.
 - `ServesSizeVariantAssetTrait::fallback()` reads the current version: the version file route serves the exact variant only.
@@ -193,6 +196,35 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Commands:_ `vp test <each new or touched test file>`; `vp check --fix <changed paths>`; `vp run typecheck`.
     - _Exit:_ listed tests green; manual browser pass (side and bottom placement, hover, Escape) listed for the operator.
 
+17. **I17 – Manual upload: route, rights, list flag (FR-134-15, FR-134-20; Q-134-20 B)**
+    - _Goal:_ `POST /api/v2/Photo::version` receives a file in chunks for a photo, for the rule of FR-134-20 only, and hands it to `ProcessImageJob` with `version_of`; the version list says `can_upload`.
+    - _Steps:_ tests first: `PhotoVersionManualUploadTest` rights cases (S-134-42: 402, 401, 403 setting off, 403 shared editor, 403 untrusted owner, 404 unknown and trashed photo) and `PhotoVersionRoutesTest` `can_upload` cases (S-134-45), run red. Then `VersionUploadRight` (one pure rule), `PhotoVersionsResource::$can_upload`, `ListPhotoVersions::do(Photo, ?User)`, the chunk handling shared with `POST /api/v2/Photo` (request trait `HasChunkSequence`, controller trait `ReceivesUploadChunks`, `PhotoController::upload` moved onto them unchanged), `UploadPhotoVersionRequest`, `PhotoVersionsController::upload` (span `photo.upload_version`), the route with `support:se` and multipart; `ProcessImageJob` takes `version_of` (stored, not yet used); `php artisan typescript:transform`.
+    - _Commands:_ `php artisan test --filter=PhotoVersionManualUploadTest`, `--filter=PhotoVersionRoutesTest`, `--filter=UploadPhotoTest` (or the upload classes touching `POST /Photo`), one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ listed tests green; `POST /api/v2/Photo` tests unchanged and green.
+
+18. **I18 – Manual upload: the job makes the version (FR-134-20; Q-134-21 B)**
+    - _Goal:_ a manual upload becomes a version of the given photo whatever its name, follows today's duplicate rule, keeps the media kind, never creates a photo.
+    - _Steps:_ tests first: `PhotoVersionManualUploadTest` S-134-41 (another name, versions 0 and 1, status `versioned`, a photo in no album, admin on another's photo), S-134-43 (video for an image photo: `failed`, photo unchanged, no pending row), S-134-44 (the current file: `duplicate`; with `skip_duplicates`: `skipped`; another photo's file: `duplicate`, no album linked, no version), run red. Then `ImportParam::$version_of`, `InitDTO::$version_of`, `Create::add()` without `FindLivePartner` for a manual upload and refusing to fall through to a new photo, `FindVersionTarget` reading the given photo (rights again, `MediaKind`), `MediaKind` shared with the same-name path, `VersionMediaKindException` (422).
+    - _Commands:_ `php artisan test --filter=PhotoVersionManualUploadTest`, `--filter=PhotoVersionUploadTest`, `--filter=FindVersionTargetTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`; `SizeVariantVersionGuardTest`.
+    - _Exit:_ listed tests green.
+
+19. **I19 – v8 state: entry rule and upload flow (FR-134-18, FR-134-21; Q-134-19 A, Q-134-22 A)**
+    - _Goal:_ the store knows `can_upload`, opens the drawer for a single version when uploading is allowed, and runs one manual upload: chunks with progress, then the status asked until an outcome.
+    - _Steps:_ tests first in `PhotoVersionsState.test.ts` (S-134-46: `can_upload` kept from the list, `hasVersionsEntry`, `openVersions` with one version opens the drawer alone, a delete leaving one version keeps the drawer with `can_upload`; S-134-47 with fake timers and a mocked service: progress, Processing…, status asked at once then every 2 s while `processing`, `versioned` → reload callback, `duplicate`/`skipped` → warning, `failed`/`unknown`/chunk error → error, `reset` or another photo stops it), run red. Then `PhotoVersionsService.upload` (chunked, `Photo::version`) and `uploadStatus`, the store state and actions.
+    - _Commands:_ `vp test resources/js/tests/stores/PhotoVersionsState.test.ts`; `vp run typecheck`.
+    - _Exit:_ store tests green.
+
+20. **I20 – v8 UI: drawer button, progress row, header, right-click entry, translations (FR-134-18, FR-134-21, UI-134-06 … 08)**
+    - _Goal:_ the drawer header ⤒ and progress row, `[ | ]` for a single version with `can_upload`, the right-click entry opening the drawer and the file picker, four strings in every locale.
+    - _Steps:_ tests first: `PhotoVersionsDrawer.test.ts` (⤒ only with `can_upload`, disabled during an upload, the progress row's name, share and Processing…), `PhotoHeader.test.ts` (`[ | ]` with one version and `can_upload`), `photoViewContextMenu.test.ts` (the entry with `can_upload_version` only), `PhotoPanel.test.ts` (the entry opens the drawer and asks for a file), run red. Then `PhotoVersionsDrawer.vue`, `PhotoHeader.vue`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, a `useVersionUpload` composable (file picker, toasts, reload), `gallery.photo.versions.upload`, `processing`, `upload_duplicate`, `upload_failed` in 25 locales.
+    - _Commands:_ `vp test` on the four files; `vp check --fix <changed paths>`; `vp run typecheck`; `php artisan test --filter=LangTest`.
+    - _Exit:_ listed tests green.
+
+21. **I21 – Quality gate and docs**
+    - _Goal:_ the extension leaves the build green and documented.
+    - _Steps:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, every touched test class one at a time, `vp check --fix <changed paths>`, `vp run typecheck`; knowledge map entry, `app/Actions/Photo/README.md`, roadmap progress line; manual browser pass (upload from the drawer and from the menu, a duplicate, a video on a photo, an async queue) listed for the operator.
+    - _Exit:_ gate green; drift recorded below.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -237,6 +269,13 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-38 | I16 / T-134-50, T-134-51 | `PhotoPanel.test.ts`, manual pass turning a phone |
 | S-134-39 | I16 / T-134-49 … 51 | `PhotoVersionsDrawer.test.ts`, `PhotoVersionCompare.test.ts` |
 | S-134-40 | T-134-53 | `PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion` |
+| S-134-41 | I18 / T-134-58, T-134-59 | `PhotoVersionManualUploadTest` |
+| S-134-42 | I17 / T-134-54, T-134-56 | `PhotoVersionManualUploadTest` |
+| S-134-43 | I18 / T-134-58, T-134-59 | `PhotoVersionManualUploadTest` |
+| S-134-44 | I18 / T-134-58, T-134-59 | `PhotoVersionManualUploadTest` |
+| S-134-45 | I17 / T-134-55, T-134-56 | `PhotoVersionRoutesTest` |
+| S-134-46 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `photoViewContextMenu.test.ts`, `PhotoPanel.test.ts` |
+| S-134-47 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`; manual pass on an async queue |
 
 ## Analysis Gate
 
@@ -252,6 +291,8 @@ Run 2026-12-15 by the agent, after spec, ADR-134-01, plan and tasks were written
 Result: ready for implementation once the owner says so.
 
 Addendum 2026-12-18 for I14, after Q-134-13 (B) and Q-134-14 (A) were answered: spec FR-134-19, NFR-134-08, UI-134-05 (mock-up), S-134-33 … 35, DO-134-07 written; FR-134-15 gains `compare_variant`. Tasks T-134-34 … 42 cover them, each test task before its code. Local decisions recorded in FR-134-19 without a new question: which file each side shows (the photo view's own rule), both sides fitted in one frame, the slider laid out left to right in every locale, the drawer closed below `lg` (answers the phone con of Q-134-13 B). No new dependency. Pass.
+
+Addendum 2026-12-20 for I17 … I21, after Q-134-19 (A), Q-134-20 (B), Q-134-21 (B) and Q-134-22 (A) were answered: spec FR-134-01, 15, 18 amended, FR-134-20, 21, API-134-05, DO-134-08, UI-134-07, 08 (mock-ups), TE-134-05, S-134-41 … 47 written; N2, N3 narrowed to same-name matching; ADR-134-01 security note amended. Tasks T-134-54 … 65 cover them, each test task before its code. Local decisions recorded in the spec without a new question: the route of its own (API-134-05) because `POST /Photo` authorizes on the album; no album passed to the job, so a duplicate links no album; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so it is reported as `failed` and not refused at the request; after `versioned` the page reloads, as make current does; leaving the photo stops following but not the chunks already sent. No new dependency. Pass.
 
 ## Exit Criteria
 
@@ -270,6 +311,8 @@ Addendum 2026-12-18 for I14, after Q-134-13 (B) and Q-134-14 (A) were answered: 
 
 ## Intent Log
 
+- 2026-12-20 (later): owner answered `A B B A` (Q-134-19 … 22). Spec, ADR-134-01 note, plan I17 … I21 and tasks T-134-54 … 65 written before code; each test task run red first (rights 406 on the missing route, `can_upload` null, outcomes making a second photo, store and UI cases on missing behaviour), then code to green. Choices made while building, not asked: the chunk handling of `POST /Photo` moved into two traits rather than copied; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so a wrong kind reaches the client as `failed` (422 on `sync`); the progress written `40%`; duplicate warnings titled with the drawer's name (no warning summary key exists); the file picker an input added to the page for the click and removed after. `php artisan typescript:transform` reformats `lychee.d.ts` wholesale: `vp check --fix` on it brings the diff back to the one field.
+- 2026-12-20: master merged into `feat/v8/versions` (conflicts in `ComputeInsights`, `DuplicateFinder`, `PhotoPanel.vue`, `lang/id/gallery.php`, roadmap and ADR index resolved; the version guard test green over master's new code). Owner then asked to add new versions by uploading a file on purpose. Read the upload route, `ProcessImageJob`, the version branch of `Create`, `FindVersionTarget` and the v8 drawer and menus; logged Q-134-19 … 22 (entry point and progress, who may, which files, how the view learns the outcome) and a pending FR-134-20 with a draft mock-up and API-134-05. Chosen without a question, open to change: a route of its own, `POST /api/v2/Photo::version`, rather than a `photo_id` field on `POST /api/v2/Photo` (whose authorization is about the album). No increment planned until the answers.
 - 2026-12-19: owner asked, one message at a time, for: Close written next to the comparison's ✕; the slider's bar not white in dark mode; compare pressed again ends the comparison; the wheel moving the divider; a vertical or horizontal divider. Each was a small, clear UI change, done test-first without a question (T-134-47), recorded in FR-134-19, UI-134-05 and S-134-34, 35. Defaults picked without asking and stated in chat: wheel down or right moves the handle right; stacked versions put the left select's version on top; the divider choice lasts until reload. Owner also asked for the versions in a drawer of their own with a `[ | ]` header button, a bottom sheet in portrait, and hovering a row to highlight its side; Q-134-15 … 17 logged, owner answered `A A A`, folded into FR-134-18, FR-134-19, UI-134-02, 05, 06 and S-134-32, 35 … 39; I16 planned. Choices made without asking: `PhotoVersions.vue` kept as the list (no file deleted) inside a new `PhotoVersionsDrawer.vue`; ⇆ pressed again ends the comparison only, the drawer staying open; the drawer is a panel in the photo view's layout, never an overlay, so the comparison stays usable at every size. Then "hovering a picture should emphasise the version on the right": the slider tells which side is under the pointer (not while dragging), the store keeps it apart from the row hover (`pointed`, so the picture itself does not glow), and the row gets a primary ring; done test-first as part of I16. Owner then: "remove the shadow when hovering on the drawer, it is broken": the row-hover glow on the comparison (`hovered`, an inset shadow on `::after`) and its two tests were removed with it; the pointer-to-row ring stays. Owner asked what an upload identical to an older version does; the code was read (`FindDuplicate` checks the current version's checksums only; older versions keep none), Q-134-18 logged, owner answered B "for now": pinned by a test (T-134-53), option A in the backlog. Running it locally needed `LARAVEL_STORAGE_PATH` and `LYCHEE_UPLOADS` in the scratchpad (today's logs and the uploads folders belong to `www-data` from the Docker app) and two orphan pending orders (ids 1 and 2, no user) deleted from the SQLite test DB, left by an earlier run. A slip: `php-cs-fixer fix lang/` re-indented 938 language files (a path argument bypasses the config's finder); restored with `git checkout -- lang/` (only this session's changes were there) and the new keys re-added.
 - 2026-12-18: owner said "add the translations too", then "and commit". The 18 `gallery.photo.versions` strings and the two `photo_versioning_enabled` setting strings, English copies until then, were translated in the 24 other locales (T-134-43) by a script that only replaced values still equal to the English ones, inside the versions block and by value for the setting (so the reversed French sections stay right). Terms reused from each locale's existing strings (download, delete, upload, trusted users); `RAW` kept everywhere. NFR-134-07 now asks for translations, and I11's key will be translated too. Checked with `php -l`, `LangTest`, `ConfigTranslationKeysTest`. Committed with I14 on the owner's request.
 - 2026-12-18: owner said "commit"; the I1 … I13 work was committed (`e084eded1`, later rebased by the owner onto master as `ae144cc0a`). Owner then asked to support OpenVue's ImageCompare (https://openvue.dev/imagecompare), "converted in nuxtui". Read the page (a PrimeVue 4.5.5 fork; `left`/`right` slots, native range input) and PrimeVue's source in `node_modules`; logged Q-134-13 and Q-134-14; owner answered `B A`. Spec, plan (I14) and tasks updated before code. I14 then ran test-first: each test file was run red before its code (`compare_variant` red on 3 cases, the video case made to check the key exists so it could not pass on a missing field; the slider, store and view tests red on the missing modules, the PhotoPanel and shortcut cases red on behaviour while their baselines passed). Rebase fallout fixed in the same increment: master added Ukrainian (#5133) after Feature 134's strings, so `LangTest` failed until the Versions block and the setting strings were added there as English copies; master made every test `setUp()`/`tearDown()` protected (#5143, by hand, no rule), so the seven Feature 134 tests were aligned. Two choices made while building, not asked: pointer drags are handled on the slider itself (iOS moves a native range only from its thumb), and the comparison's controls are written out in visual order so Tab follows them.

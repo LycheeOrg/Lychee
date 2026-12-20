@@ -8,9 +8,12 @@
 
 namespace App\Actions\Photo\Pipes\Init;
 
+use App\Actions\Photo\Versions\MediaKind;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoCreate\InitDTO;
 use App\Enum\UserUploadTrustLevel;
+use App\Exceptions\UnauthorizedException;
+use App\Exceptions\VersionMediaKindException;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
@@ -34,11 +37,16 @@ use LycheeVerify\Contract\VerifyInterface;
  * Exactly one candidate, owned by the uploader (or the uploader is an
  * admin), with a trusted upload, becomes the target; anything else leaves
  * it null and the upload makes a new photo as before.
+ *
+ * A file uploaded for a given photo (FR-134-20) skips the matching: that
+ * photo is the target, or the upload fails.
  */
 class FindVersionTarget extends AbstractInitPipe
 {
 	/** Titles are cut to this length when taken from the file name ({@see LoadFileMetadata}). */
 	private const NAME_LENGTH = 100;
+
+	private readonly MediaKind $media_kind;
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,
@@ -46,16 +54,23 @@ class FindVersionTarget extends AbstractInitPipe
 		private readonly FileExtensionService $file_extension_service,
 		private readonly TraceService $trace,
 	) {
+		$this->media_kind = new MediaKind($file_extension_service);
 	}
 
 	protected function execute(InitDTO $state, \Closure $next): InitDTO
 	{
+		if ($state->version_of !== null) {
+			$state->version_target = $this->givenTarget($state);
+
+			return $next($state);
+		}
+
 		if (!$this->isEnabled() || !$state->album instanceof Album || $state->live_partner !== null || $state->exif_info === null) {
 			return $next($state);
 		}
 
 		$name = $this->uploadName($state);
-		$kind = $this->kindOf($state->exif_info->mime_type);
+		$kind = $this->media_kind->of($state->exif_info->mime_type);
 		$candidates = Photo::query()
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
 			->where(PA::ALBUM_ID, '=', $state->album->id)
@@ -63,7 +78,7 @@ class FindVersionTarget extends AbstractInitPipe
 			->select('photos.*')
 			->get()
 			// Exact comparison in PHP: MySQL compares titles case-insensitively.
-			->filter(fn (Photo $photo): bool => $this->stem($photo->title ?? '') === $name && $this->kindOf($photo->mime_type) === $kind)
+			->filter(fn (Photo $photo): bool => $this->stem($photo->title ?? '') === $name && $this->media_kind->of($photo->mime_type) === $kind)
 			->values();
 
 		$this->trace->addAttributeToCurrentSpan('lychee.album_id', $state->album->id);
@@ -73,6 +88,27 @@ class FindVersionTarget extends AbstractInitPipe
 		$state->version_target = $candidate !== null && $this->mayVersion($state, $candidate) ? $candidate : null;
 
 		return $next($state);
+	}
+
+	/**
+	 * FR-134-20: the photo a file was uploaded for, read again in the job.
+	 * The rights are checked again (they may have changed since the upload
+	 * was received), and the file must be of the photo's media kind.
+	 *
+	 * @throws UnauthorizedException
+	 * @throws VersionMediaKindException
+	 */
+	private function givenTarget(InitDTO $state): Photo
+	{
+		$photo = Photo::query()->findOrFail($state->version_of);
+		if (!$this->isEnabled() || !$this->mayVersion($state, $photo)) {
+			throw new UnauthorizedException();
+		}
+		if ($this->media_kind->of($state->exif_info?->mime_type) !== $this->media_kind->of($photo->mime_type)) {
+			throw new VersionMediaKindException();
+		}
+
+		return $photo;
 	}
 
 	protected function getSpanName(): string
@@ -142,19 +178,6 @@ class FindVersionTarget extends AbstractInitPipe
 			...FileExtensionService::CONVERTIBLE_RAW_EXTENSIONS,
 			...$this->file_extension_service->getSanitizedAcceptedRawFileExtensions(),
 		]));
-	}
-
-	/**
-	 * Image, video or anything else (PDF, accepted raw formats).
-	 */
-	private function kindOf(?string $mime_type): string
-	{
-		return match (true) {
-			$mime_type === null => 'other',
-			$this->file_extension_service->isSupportedVideoMimeType($mime_type) => 'video',
-			$this->file_extension_service->isSupportedImageMimeType($mime_type) => 'image',
-			default => 'other',
-		};
 	}
 
 	/**

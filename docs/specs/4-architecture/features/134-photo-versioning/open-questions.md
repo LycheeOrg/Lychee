@@ -24,6 +24,10 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-16~~ | 134 | Medium | How the versions drawer and the comparison open and close: together, the header button, ✕ Close, Escape and closing the drawer end both (A); opened together, closed apart (B); the drawer alone, the comparison from ⇆ on a row (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, FR-134-19, S-134-35, S-134-36, UI-134-05) | 2026-12-19 | 2026-12-19 |
 | ~~Q-134-17~~ | 134 | Medium | When the versions drawer comes up from the bottom: the screen is taller than wide and narrower than `lg` (A); narrower than `lg`, any orientation (B); taller than wide, any width (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, S-134-38, UI-134-02) | 2026-12-19 | 2026-12-19 |
 | ~~Q-134-18~~ | 134 | Medium | An upload byte-identical to an older version (N6 today: a new version, the image stored twice): it makes that older version current, no new files (A); kept as is, pinned by a test (B); refused as a duplicate (C) | Resolved (B for now; owner 2026-12-19, spec N6, S-134-40; A kept in the plan's backlog) | 2026-12-19 | 2026-12-19 |
+| ~~Q-134-19~~ | 134 | High | Where a manual version upload starts and shows progress: the versions drawer, its `[ \| ]` button shown to editors even with one version, plus a right-click shortcut (A); a menu entry sending the file through the upload panel (B); dropping a file on the open photo (C) | Resolved (A; owner 2026-12-20, spec FR-134-18, FR-134-21, UI-134-06 … 08, S-134-46) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-20~~ | 134 | High | Who may upload a version by hand: SE, owner or admin, trusted, without `photo_versioning_enabled` (A); the same, and the setting also gates it (B); anyone with edit right on the photo, trusted (C) | Resolved (B; owner 2026-12-20, spec FR-134-01, FR-134-15, FR-134-20, S-134-42, S-134-45, ADR-134-01) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-21~~ | 134 | Medium | Which files a manual version accepts: any name, same media kind, identical to the current version refused, duplicates of other photos accepted (A); same media kind, every checksum duplicate refused as today (B); any media kind (C) | Resolved (B; owner 2026-12-20, spec FR-134-20, S-134-43, S-134-44) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-22~~ | 134 | Medium | How the photo view learns the manual version is ready: the drawer polls `Photo::uploadStatus` for that upload on async queues (A); reload on `sync` only, async waits for the next visit (B); manual versions processed in the request whatever the queue (C) | Resolved (A; owner 2026-12-20, spec FR-134-21, S-134-47) | 2026-12-20 | 2026-12-20 |
 
 ## Question Details
 
@@ -434,3 +438,99 @@ Owner selected A on 2026-12-19. Normative outcome: spec FR-134-18, S-134-38, UI-
 - Cons: same schema cost as A, and the upload looks like it did nothing.
 
 Owner selected B "for now" on 2026-12-19. Normative outcome: spec N6, S-134-40 (`PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`); option A stays in the plan's backlog.
+
+### ~~Q-134-19~~ — Where a manual version upload starts and shows progress
+
+**Context.** Owner asked on 2026-12-20 to add a new version by uploading a file on purpose, not only through a same-name upload into the album (FR-134-02). The versions drawer and its `[ | ]` header button exist only for a photo with more than one version (FR-134-18, Q-134-15 A), so they cannot start a photo's first version. The photo view's right-click menu answers the mouse only: a touch long-press keeps the browser's menu. Dropping files on the v8 album view already uploads new photos (`Album.vue`).
+
+**Option A (recommended): the versions drawer is the place.**
+- Idea: `[ | ]` shows for every editor of the photo on SE once the version list is granted, even with a single version (then it opens the drawer alone, nothing to compare). The drawer header gets an "Upload a new version" button; the right-click menu gets the same entry as a shortcut (it opens the drawer and the file picker). One file is picked; a progress row at the top of the list shows the upload, then the processing; once done the photo view shows the new image and the list reloads.
+- Spec impact: FR-134-18 (the button no longer needs more than one version), new FR-134-20, UI-134-02, UI-134-06, new UI-134-07, S-134-32, S-134-36, S-134-37.
+- Pros: one place for everything about versions; reachable on touch; progress next to the list it changes.
+- Cons: `[ | ]` shows on every photo an editor opens on SE, even where versions were never used; reverses part of Q-134-15 A.
+
+**Option B: a menu entry that sends the file through the upload panel.**
+- Idea: "Upload a new version…" in the photo view's right-click menu and in the album grid's menu for one photo; the file goes through the existing upload panel, its row labelled "New version of IMG_1"; `[ | ]` unchanged.
+- Spec impact: new FR-134-20, the two menus, `UploadPanel.vue` and `UploadingLine.vue`; Q-134-12 decides how the row learns the outcome.
+- Pros: reuses the panel's progress, cancel and retry; works from the album grid without opening the photo.
+- Cons: no entry on touch; the photo view does not refresh by itself; the panel is built around an album target.
+
+**Option C: drop a file on the open photo.**
+- Idea: dropping one file onto the photo view (or the drawer) makes it a new version after a confirmation; progress as in A; `[ | ]` unchanged.
+- Spec impact: new FR-134-20, a drop zone in `PhotoPanel.vue`.
+- Pros: fastest on a desktop; no new button.
+- Cons: hidden, nobody guesses it; no touch; dropping on the album view means "new photos", easy to confuse.
+
+Owner selected A on 2026-12-20. Normative outcome: spec FR-134-18 (`[ | ]` also with `can_upload`, the drawer kept open with one version), FR-134-21, UI-134-06 … 08, S-134-46.
+
+### ~~Q-134-20~~ — Who may upload a version by hand
+
+**Context.** Automatic versions need SE, `photo_versioning_enabled`, an uploader who owns the photo or is an admin, and a `trusted` upload (FR-134-01, FR-134-03; ADR-134-01 security note: guests with `grants_upload` and moderated users cannot replace an image). Listing, downloading, restoring and deleting versions need SE and the edit right on the photo (`PhotoPolicy::CAN_EDIT`, shared `grants_edit` included), not the setting (FR-134-15 … 17).
+
+**Option A (recommended): SE, owner or admin, trusted; the setting not required.**
+- Idea: the rule of automatic versions without the instance switch, which keeps governing same-name matching only. The version list tells whether the reader may upload (`can_upload`), so other editors see no upload button; the server checks again.
+- Spec impact: FR-134-01 wording, new FR-134-20, DO-134-06 (`can_upload`), ADR-134-01 security note.
+- Pros: a deliberate action needs no instance opt-in; only those who may already replace an image by upload can; moderation cannot be bypassed.
+- Cons: an admin cannot turn manual versions off on an SE instance; shared editors see the drawer without the button.
+
+**Option B: the same, and the setting also gates it.**
+- Idea: as A, with `photo_versioning_enabled` required too.
+- Spec impact: FR-134-01, new FR-134-20, DO-134-06.
+- Pros: one switch says "this instance creates versions".
+- Cons: whoever wants only deliberate versions must accept same-name matching on every upload.
+
+**Option C: anyone with edit right on the photo, trusted.**
+- Idea: `CAN_EDIT` like the other version actions, a `trusted` upload, no setting.
+- Spec impact: new FR-134-20, ADR-134-01 security note widened.
+- Pros: the same rights as list, restore and delete; no extra flag.
+- Cons: a shared editor can put new content into the owner's photo, where today they can only go back to images the owner uploaded.
+
+Owner selected B on 2026-12-20. Normative outcome: spec FR-134-01 (the setting governs both ways of creating a version), FR-134-15 (`can_upload`), FR-134-20, S-134-42, S-134-45; ADR-134-01 security note amended.
+
+### ~~Q-134-21~~ — Which files a manual version accepts
+
+**Context.** The target is explicit, so no name check is needed. Automatic versions keep the photo's media kind (FR-134-02), which the comparison relies on (`compare_variant`, FR-134-15). Today a checksum duplicate anywhere in the library (`FindDuplicate`) and a live partner (`FindLivePartner`) win over a version; a file identical to an older version becomes a new version (N6).
+
+**Option A (recommended): any name, same media kind, only a no-op refused.**
+- Idea: the file must be of the photo's media kind (image, video, other), else refused with a message; a file identical to the current version is refused ("already the current version"); a file identical to another photo of the library is accepted anyway, that photo left untouched; identical to an older version → a new version as N6; never paired as a live partner; a RAW upload follows the RAW rule (FR-134-05).
+- Spec impact: new FR-134-20 validation path, scenarios.
+- Pros: does what the user asked whatever the library holds; versions keep one media kind; a clear message when nothing would change.
+- Cons: the same image may then sit in two photos.
+
+**Option B: same media kind, every checksum duplicate refused.**
+- Idea: as A, but a file matching any photo of the library follows today's duplicate rule and makes no version.
+- Spec impact: new FR-134-20.
+- Pros: one duplicate rule for every upload.
+- Cons: a file also kept in another photo cannot become a version; the duplicate path may resync or add that other photo, surprising from the photo view.
+
+**Option C: any media kind.**
+- Idea: an image photo may get a video version and the other way round.
+- Spec impact: new FR-134-20, FR-134-02 and FR-134-15 assumptions dropped.
+- Pros: nothing refused.
+- Cons: the photo view, the comparison and thumbnails mix kinds within one photo.
+
+Owner selected B on 2026-12-20. Normative outcome: spec FR-134-20 (same media kind; every checksum duplicate follows today's duplicate rule, no album linked), S-134-43, S-134-44.
+
+### ~~Q-134-22~~ — How the photo view learns the manual version is ready
+
+**Context.** The upload is processed by `ProcessImageJob`: on a `sync` queue it has run when the last chunk is answered (`stage` done), on other queues it runs later (`stage` ready). Feature 116's `GET /api/v2/Photo::uploadStatus` reports the outcome by the upload's provisional id, `versioned` for a version (FR-134-09). Q-134-12 (the upload panel's label) is a related, separate question.
+
+**Option A (recommended): the drawer asks the upload status until the version is ready.**
+- Idea: on `sync` the last chunk's answer means finished; otherwise the progress row asks `Photo::uploadStatus` for that one upload every 2 s until `versioned` or `failed`, and stops when the photo is left. Then the photo view shows the returned photo and the list reloads, or the error shows.
+- Spec impact: new FR-134-20, UI-134-07, the drawer's progress row.
+- Pros: right on every queue; one small request every 2 s for one upload; the outcome API clients already read.
+- Cons: a polling loop to build and test; on a busy queue the row waits.
+
+**Option B: reload on `sync` only.**
+- Idea: on `sync` the view reloads after the last chunk; on other queues the row says "Processing, the new version shows once done" and nothing reloads.
+- Spec impact: new FR-134-20, UI-134-07.
+- Pros: no polling.
+- Cons: async instances keep showing the old image until the photo is opened again; a failure goes unseen.
+
+**Option C: process manual versions in the request.**
+- Idea: the last chunk runs the version pipeline before answering, whatever the queue.
+- Spec impact: new FR-134-20, a second processing path in the controller.
+- Pros: one answer carries the outcome.
+- Cons: a large video can exceed request time limits; ignores the queue the admin chose.
+
+Owner selected A on 2026-12-20. Normative outcome: spec FR-134-21 (status asked after the last chunk, then every 2 s while processing; `versioned` reloads as make current does), S-134-47.

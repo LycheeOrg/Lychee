@@ -48,7 +48,7 @@ export function useVersionsDrawer(photoId: MaybeRefOrGetter<string | undefined>,
 	const isNarrow = useBreakpoints(breakpointsTailwind).smaller("lg");
 	const isPortrait = useMediaQuery("(orientation: portrait)");
 	const placement = computed<VersionsDrawerPlacement>(() => (isNarrow.value && isPortrait.value ? "bottom" : "side"));
-	const isShown = computed(() => is_open.value && versionsStore.hasVersions(toValue(photoId)));
+	const isShown = computed(() => is_open.value && versionsStore.hasVersionsEntry(toValue(photoId)));
 
 	onUnmounted(() => versionsStore.reset());
 

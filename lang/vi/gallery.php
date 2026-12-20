@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Hiển thị trên dưới',
             'compare_side_by_side' => 'Hiển thị cạnh nhau',
             'compare_slider' => 'So sánh hai phiên bản',
+            'upload' => 'Tải lên phiên bản mới',
+            'processing' => 'Đang xử lý…',
+            'upload_duplicate' => 'Tệp này đã có trong thư viện: không có phiên bản nào được tạo.',
+            'upload_failed' => 'Không thể tạo phiên bản mới.',
         ],
         'details' => [
             'exif_data' => 'Dữ liệu EXIF',

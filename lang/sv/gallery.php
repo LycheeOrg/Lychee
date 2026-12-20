@@ -322,6 +322,10 @@ return [
             'compare_top_bottom' => 'Visa ovanför varandra',
             'compare_side_by_side' => 'Visa sida vid sida',
             'compare_slider' => 'Jämförelse av två versioner',
+            'upload' => 'Ladda upp en ny version',
+            'processing' => 'Bearbetar…',
+            'upload_duplicate' => 'Den här filen finns redan i biblioteket: ingen version skapades.',
+            'upload_failed' => 'Den nya versionen kunde inte skapas.',
         ],
         'details' => [
             'exif_data' => 'EXIF-data',

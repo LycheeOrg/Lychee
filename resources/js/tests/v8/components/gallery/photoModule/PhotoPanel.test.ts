@@ -27,6 +27,8 @@ const { globalRights } = vi.hoisted(() => ({ globalRights: { value: undefined as
 vi.mock("@/composables/useGlobalRights", () => ({ useGlobalRights: () => ({ rights: globalRights }) }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(() => new Promise(() => {})) } }));
+const pickVersionFile = vi.hoisted(() => vi.fn());
+vi.mock("@/v8/composables/photo/useVersionUpload", () => ({ useVersionUpload: () => ({ pick: pickVersionFile }) }));
 
 /** Props given to the element the menu wraps (its trigger, as-child). */
 let triggerProps: Record<string, unknown> | null = null;
@@ -659,6 +661,44 @@ describe("PhotoPanel versions drawer (Feature 134, FR-134-18, S-134-36 … 38)",
 		await flushPromises();
 
 		expect(drawer(panel).exists()).toBe(false);
+	});
+
+	it("shows the drawer for a single version when the reader may upload one (Q-134-19 A)", async () => {
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0)], can_upload: true } } as never);
+		const panel = mountPanel();
+		await flushPromises();
+
+		usePhotoVersionsStore().openVersions();
+		await flushPromises();
+
+		expect(drawer(panel).exists()).toBe(true);
+	});
+
+	it("offers to upload a new version from the right-click menu, which opens the drawer and asks for a file (UI-134-08)", async () => {
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0)], can_upload: true } } as never);
+		const panel = mountPanel();
+		await flushPromises();
+
+		const upload = entry(panel, "gallery.photo.versions.upload");
+		expect(upload).toBeDefined();
+		(upload!.onSelect as () => void)();
+		await flushPromises();
+
+		expect(usePhotoVersionsStore().is_open).toBe(true);
+		expect(pickVersionFile).toHaveBeenCalledWith("p1", null);
+	});
+
+	it("offers no upload of a version to a reader who may not, nor while one is sent", async () => {
+		vi.mocked(PhotoVersionsService.list).mockResolvedValue({ data: { versions: [version(0), version(1)], can_upload: false } } as never);
+		const panel = mountPanel();
+		await flushPromises();
+		expect(entry(panel, "gallery.photo.versions.upload")).toBeUndefined();
+
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", [version(0), version(1)], true);
+		store.upload = { photo_id: "p1", file_name: "edit.jpg", progress: 10, stage: "uploading" };
+		await flushPromises();
+		expect(entry(panel, "gallery.photo.versions.upload")).toBeUndefined();
 	});
 
 	it("puts the open drawer beside the photo", async () => {

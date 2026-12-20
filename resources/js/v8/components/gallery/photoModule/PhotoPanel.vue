@@ -144,6 +144,7 @@ import PhotoVersionCompare from "./PhotoVersionCompare.vue";
 import PhotoVersionsDrawer from "./PhotoVersionsDrawer.vue";
 import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import { useVersionsDrawer } from "@/v8/composables/photo/useVersionsDrawer";
+import { useVersionUpload } from "@/v8/composables/photo/useVersionUpload";
 import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";
@@ -314,7 +315,15 @@ onUnmounted(() => {
 
 /** Everything but Zoom is off where the view wires no photo action. */
 function withoutActions(state: PhotoViewMenuState): PhotoViewMenuState {
-	return { ...state, can_edit: false, can_highlight: false, can_download: false, header_id: undefined, cover_id: undefined };
+	return {
+		...state,
+		can_edit: false,
+		can_highlight: false,
+		can_download: false,
+		can_upload_version: false,
+		header_id: undefined,
+		cover_id: undefined,
+	};
 }
 
 const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
@@ -331,11 +340,20 @@ const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
 		can_download: albumStore.rights?.can_download ?? false,
 		can_move: albumStore.rights?.can_move_content ?? false,
 		can_delete: props.canDelete !== false,
+		// Feature 134 (FR-134-21): the list said so for this photo, and no upload is being sent.
+		can_upload_version: versionsStore.photo_id === photo.id && versionsStore.can_upload && versionsStore.upload === undefined,
 		header_id: props.inAlbum ? albumStore.modelAlbum?.header_id : undefined,
 		cover_id: props.inAlbum ? (albumStore.modelAlbum ?? albumStore.tagAlbum)?.cover_id : undefined,
 	};
 	return props.noPhotoActions ? withoutActions(state) : state;
 });
+
+/** Feature 134 (FR-134-21, UI-134-08): the drawer opens where the upload shows, then the browser asks for the file. */
+const { pick: pickVersionFile } = useVersionUpload();
+function uploadVersion() {
+	versionsStore.openDrawer();
+	pickVersionFile(photoStore.photo?.id, photoStore.photo?.album_id ?? null);
+}
 
 /** Viewport point of the last right-click: the Zoom entry zooms there. */
 let contextMenuPoint = { x: 0, y: 0 };
@@ -347,6 +365,7 @@ const contextMenuActions: Record<PhotoViewAction, () => void> = {
 	move: () => emits("toggleMove"),
 	rotate_cw: () => emits("rotatePhotoCW"),
 	rotate_ccw: () => emits("rotatePhotoCCW"),
+	upload_version: () => uploadVersion(),
 	header: () => emits("setAlbumHeader"),
 	cover: () => emits("setAlbumCover"),
 	highlight: () => emits("toggleHighlight"),

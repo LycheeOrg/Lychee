@@ -25,6 +25,8 @@ class PhotoVersionsResource extends Data
 	 */
 	public function __construct(
 		public string $photo_id,
+		/** Whether the reader may upload a file as a new version (FR-134-20). */
+		public bool $can_upload,
 		#[LiteralTypeScriptType('App.Http.Resources.Models.PhotoVersionResource[]')]
 		public array $versions,
 	) {
