@@ -19,12 +19,16 @@ const map = vi.hoisted(() => ({
 	element: undefined as HTMLElement | undefined,
 	resolve: undefined as (() => void) | undefined,
 	is_deferred: false,
+	is_failing: false,
 }));
 
 vi.mock("@/services/location-picker-map", () => ({
 	createLocationPickerMap: (element: HTMLElement, on_pick: (position: Position) => void) => {
 		map.element = element;
 		map.on_pick = on_pick;
+		if (map.is_failing) {
+			return Promise.reject(new Error("No tile provider"));
+		}
 		if (!map.is_deferred) {
 			return Promise.resolve(map);
 		}
@@ -67,6 +71,7 @@ function removeButton(wrapper: Wrapper) {
 describe("v8 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
 	beforeEach(() => {
 		map.is_deferred = false;
+		map.is_failing = false;
 	});
 
 	afterEach(() => {
@@ -176,6 +181,18 @@ describe("v8 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
 		await wrapper.setProps({ disabled: true });
 
 		expect(map.element!.classList.contains("leaflet-container")).toBe(true);
+	});
+
+	it("keeps the fields working when the map cannot be built", async () => {
+		map.is_failing = true;
+		const wrapper = mountPicker();
+		await flushPromises();
+
+		await type(wrapper, "gpsLatitude", "35.6586");
+
+		expect(map.setEnabled).not.toHaveBeenCalled();
+		expect(map.setMarker).not.toHaveBeenCalled();
+		expect(wrapper.props("modelValue")).toEqual({ latitude: "35.6586", longitude: "2.2945", altitude: "35" });
 	});
 
 	it("removes the map with the row", async () => {

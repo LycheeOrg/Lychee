@@ -24,9 +24,10 @@ use Illuminate\Support\Facades\Log;
  * for the old one. A null edit (the request did not send `is_gps_modified`)
  * leaves the photo untouched. `initial_*` is never changed here.
  *
- * {@see SetPosition::decodeLocation()} runs after the save, so the job reads
- * the new position: it queues the decoding of the new place name, and gives
- * the photo the name the job already wrote when it ran on the sync queue.
+ * {@see SetPosition::afterSave()} runs after the save, so the job reads the
+ * new position: it makes sure the old place name is gone, queues the
+ * decoding of the new one, and gives the photo the name the job already
+ * wrote when it ran on the sync queue.
  */
 readonly class SetPosition
 {
@@ -51,18 +52,24 @@ readonly class SetPosition
 	}
 
 	/**
-	 * Queues {@see GeodecodeLocationJob} when the saved photo moved to a new
-	 * position and `location_decoding` is on. A dispatch failure is logged,
-	 * as in the upload pipe, and never fails the edit.
+	 * When the saved photo moved or lost its position (FR-131-04):
 	 *
-	 * The job writes through its own query: the place name is read back so
-	 * the response shows it when the job already ran (sync queue), and stays
-	 * null while it is pending (FR-131-04).
+	 * - clears `location` by query: the save writes changed attributes only,
+	 *   so a `location` loaded as null was not written, and a decode of the
+	 *   old position may have stored its name since the photo was loaded;
+	 * - queues {@see GeodecodeLocationJob} for a new position while
+	 *   `location_decoding` is on. A dispatch failure is logged, as in the
+	 *   upload pipe, and never fails the edit.
 	 */
-	public function decodeLocation(Photo $photo): void
+	public function afterSave(Photo $photo): void
 	{
-		$shall_decode = $photo->wasChanged(['latitude', 'longitude']) &&
-			$photo->latitude !== null &&
+		if (!$photo->wasChanged(['latitude', 'longitude'])) {
+			return;
+		}
+
+		Photo::query()->where('id', '=', $photo->id)->update(['location' => null]);
+
+		$shall_decode = $photo->latitude !== null &&
 			$photo->longitude !== null &&
 			$this->config_manager->getValueAsBool('location_decoding');
 
@@ -78,7 +85,20 @@ readonly class SetPosition
 			// @codeCoverageIgnoreEnd
 		}
 
-		$photo->location = $photo->fresh()?->location;
+		$photo->location = $this->decodedLocation($photo);
 		$photo->syncOriginalAttribute('location');
+	}
+
+	/**
+	 * The job writes through its own query: the place name it already wrote
+	 * (sync queue), null while it is pending. Only for the position just
+	 * saved: a concurrent edit may have stored another one with its name.
+	 */
+	private function decodedLocation(Photo $photo): ?string
+	{
+		$stored = $photo->fresh();
+		$is_saved_position = $stored?->latitude === $photo->latitude && $stored?->longitude === $photo->longitude;
+
+		return $is_saved_position ? $stored?->location : null;
 	}
 }

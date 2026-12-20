@@ -111,7 +111,25 @@ _Last updated: 2026-12-20_
 - [x] T-131-34 – Quality gate for I9.  
   _Verification commands:_ as T-131-29
 
+### I10 – Second review fixes
+
+- [x] T-131-35 – Failing tests: stale name of the old position cleared by the save (`PhotoGpsEditTest`); no place name in the response when the stored position moved meanwhile (`PhotoGpsEditTest`); `lychee:video_data` keeps a removed position and backs up a position it fills (`VideoDataTest`); `GpsModification::fillFromFile()` (`GpsModificationTest`) (FR-131-02, FR-131-04, S-131-07, S-131-10).  
+  _Verification commands:_ `php artisan test --filter='PhotoGpsEditTest|VideoDataTest|GpsModificationTest'` (red 2026-12-20: 10 failures, each on the reviewed defect)
+- [x] T-131-36 – `SetPosition::afterSave()` (was `decodeLocation()`): clear by query, dispatch, read back only for the same position; `PhotoController::update()` call site (FR-131-04).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
+- [x] T-131-37 – `GpsModification::fillFromFile()`; `HydrateMetadata` and `VideoData` use it (FR-131-02).  
+  _Verification commands:_ `php artisan test --filter='GpsModificationTest|PhotoGpsHydrationTest|VideoDataTest'`
+- [x] T-131-38 – `useLocationPicker` without `async`/`await`; a test for a failed map build first (NFR-131-03, coding conventions v7).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/forms/basic/LocationPicker.test.ts resources/js/tests/v7/components/forms/basic/LocationPicker.test.ts` (the failed-build test passed before and after the rewrite, as intended for a refactor)
+- [x] T-131-39 – Knowledge map and ADR-131-01 match FR-131-01/02/04/05/09/10 (done with the spec update).  
+  _Verification commands:_ review
+- [x] T-131-40 – Quality gate for I10.  
+  _Verification commands:_ as T-131-29
+- Held until answered: Q-131-14 (caches a GPS change does not reach), Q-131-15 (draft kept when the v8 details arrive).
+
 ## Notes / TODOs
+
+- I10 (2026-12-20): second CodeRabbit review on 036493cef. New tests red (10: 6 `fillFromFile` cases, 2 `PhotoGpsEditTest`, 2 `VideoDataTest` on `train.mov`, which carries GPS; ffmpeg present locally), then green. The stale-name race is simulated by a `Photo::saving` listener writing the old name before the update; the concurrent edit by the `Bus::map()` decode handler moving the photo. `SetPosition::decodeLocation()` renamed `afterSave()` (one caller, `PhotoController::update()`). `VideoData` now also fills the altitude and the backup, through the same `GpsModification::fillFromFile()` as `HydrateMetadata`. Gate: `php-cs-fixer` (8 files, 0 fixed), `vp check --fix` on the 2 changed frontend files (clean), `vp run typecheck` (pass), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1007 passed). PHP on the scratch SQLite DB, I8 list plus `VideoDataTest|TakeDateTest|PhotoAddTest|UploadVideoTest`: 198 passed, 2 failed, the known `ImageProcessing\PhotoEditTest` `created_at` timezone cases (5/5 with `TIMEZONE=UTC`).
 
 - I9 (2026-12-20): owner answered Q-131-11 A, Q-131-12 B, Q-131-13 A. New tests red (2 PHP, 2 Vitest), then green. The v8 signal is the existing `PhotoState.isDetailPending` (FR-103-07), so no store changed; the `PhotoEdit.test.ts` fixture gained `size_variants` (merged by default, `pending` for a placeholder tile). Gate: `php-cs-fixer` (4 files, 0 fixed), `vp check --fix` on the 2 changed frontend files (clean), `vp run typecheck` (pass), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1006 passed). PHP on the scratch SQLite DB, I8 list plus `ConfigTest|MagicLinkInitConfigTest|PlaceholderInitTest|PanZoomConfigTest|PhotoBucketsV3Test|PhotoDeleteFanOutTest`: 265 passed, 3 failed, all known local-timezone failures (`PhotoBucketsV3Test::testCacheInvalidatedOnAlbumPhotoSortingChange`, the two `ImageProcessing\PhotoEditTest` `created_at` cases), 42/42 with `TIMEZONE=UTC`.
 

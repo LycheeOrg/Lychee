@@ -11,9 +11,9 @@ namespace App\Actions\Photo\Pipes\Shared;
 use App\Contracts\PhotoCreate\SharedPipe;
 use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
-use App\Models\Photo;
 use App\Models\Tag;
 use App\Services\BucketKeys;
+use App\Services\GpsModification;
 
 /**
  * Hydrates meta-info of the media file from the
@@ -57,18 +57,9 @@ class HydrateMetadata implements SharedPipe
 		}
 		// FR-092-01: assigned at every write of `taken_at`.
 		$state->photo->taken_key = BucketKeys::takenKey($state->photo->taken_at);
-		// FR-131-02: the file's position and its backup are written together,
-		// and only to a photo that has neither, so a resync never refills a
-		// position the user edited or removed (ADR-131-01). The altitude counts
-		// too: a file with an altitude and no coordinates backs up only that.
-		if ($this->hasNoPosition($state->photo)) {
-			$state->photo->latitude = $state->exif_info->latitude;
-			$state->photo->longitude = $state->exif_info->longitude;
-			$state->photo->altitude = $state->exif_info->altitude;
-			$state->photo->initial_latitude = $state->exif_info->latitude;
-			$state->photo->initial_longitude = $state->exif_info->longitude;
-			$state->photo->initial_altitude = $state->exif_info->altitude;
-		}
+		// FR-131-02: the file's position and its backup, only to a photo that
+		// has neither, so a resync never refills an edited or removed position.
+		GpsModification::fillFromFile($state->photo, $state->exif_info->latitude, $state->exif_info->longitude, $state->exif_info->altitude);
 		$state->photo->img_direction ??= $state->exif_info->img_direction;
 		$state->photo->location ??= $state->exif_info->location;
 		$state->photo->live_photo_content_id ??= $state->exif_info->live_photo_content_id;
@@ -81,16 +72,5 @@ class HydrateMetadata implements SharedPipe
 		}
 
 		return $next($state);
-	}
-
-	/**
-	 * Neither a current position nor its backup (FR-131-02).
-	 */
-	private function hasNoPosition(Photo $photo): bool
-	{
-		return $photo->latitude === null &&
-			$photo->initial_latitude === null &&
-			$photo->altitude === null &&
-			$photo->initial_altitude === null;
 	}
 }

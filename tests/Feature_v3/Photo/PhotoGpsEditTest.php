@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Jobs\GeodecodeLocationJob;
 use App\Models\Album;
@@ -278,6 +279,50 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * S-131-07 (PR #5116 second review): a concurrent edit stores another
+	 * position and its name between the save and the read-back. That name
+	 * is not the one of the position in the response.
+	 */
+	public function testResponseHasNoPlaceNameWhenPositionMovedMeanwhile(): void
+	{
+		Configs::set('location_decoding', '1');
+		$this->app->instance('test.geodecode-handler', new class() {
+			public function handle(GeodecodeLocationJob $job): void
+			{
+				Photo::query()->where('id', '=', $job->photo_id)->update(['latitude' => 10.5, 'longitude' => 20.5, 'location' => 'Elsewhere']);
+			}
+		});
+		Bus::map([GeodecodeLocationJob::class => 'test.geodecode-handler']);
+
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]);
+
+		$this->assertOk($response);
+		$response->assertJsonPath('preformatted.location', null);
+	}
+
+	/**
+	 * S-131-07 (PR #5116 second review): the photo is loaded without a place
+	 * name, and a decode of its old position stores one before the save. The
+	 * save writes changed attributes only, so the name must be cleared
+	 * explicitly, or it stays on the new position (and on a removed one).
+	 */
+	public function testNameOfOldPositionStoredBeforeTheSaveIsCleared(): void
+	{
+		Configs::set('location_decoding', '0');
+		$this->photo->forceFill(['location' => null])->save();
+		$id = $this->photo->id;
+		Photo::saving(function (Photo $photo) use ($id): void {
+			if ($photo->id === $id) {
+				Photo::query()->where('id', '=', $id)->update(['location' => 'Old place']);
+			}
+		});
+
+		$this->assertOk($this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]));
+
+		self::assertNull($this->photo->fresh()->location);
+	}
+
+	/**
 	 * S-131-07: a reset to the file position is a position change too.
 	 */
 	public function testResetQueuesDecodingWhenEnabled(): void
@@ -365,6 +410,25 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 
 		$this->assertOk($this->edit($this->photo, $gps));
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$this->photo->id]);
+	}
+
+	/**
+	 * S-131-17 (Q-131-14 A): the caches `PhotoSaved` does not reach.
+	 *
+	 * @param array<string,mixed> $gps
+	 */
+	#[DataProvider('positionChanges')]
+	public function testPositionChangeDispatchesPhotoPositionChanged(array $gps): void
+	{
+		$this->photo->forceFill(['created_at' => '2021-01-01 00:00:00'])->save();
+		$this->assertOk($this->edit($this->photo, []));
+		Event::fake([PhotoPositionChanged::class]);
+
+		$this->assertOk($this->edit($this->photo, ['title' => 'Another title', 'is_gps_modified' => false]));
+		Event::assertNotDispatched(PhotoPositionChanged::class);
+
+		$this->assertOk($this->edit($this->photo, $gps));
+		Event::assertDispatched(PhotoPositionChanged::class, fn (PhotoPositionChanged $event): bool => $event->photo_ids === [$this->photo->id]);
 	}
 
 	/**

@@ -20,6 +20,7 @@ namespace Tests\Unit\Services;
 
 use App\Models\Photo;
 use App\Services\GpsModification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 /**
@@ -92,6 +93,47 @@ class GpsModificationTest extends AbstractTestCase
 		self::assertNull(GpsModification::roundLatitude(null));
 		self::assertNull(GpsModification::roundLongitude(null));
 		self::assertNull(GpsModification::roundAltitude(null));
+	}
+
+	// ── fillFromFile (FR-131-02): one rule for the upload, a resync and `lychee:video_data` ──
+
+	public function testFillFromFileWritesPositionAndBackupToPhotoWithNeither(): void
+	{
+		$photo = $this->photo([null, null, null], [null, null, null]);
+
+		GpsModification::fillFromFile($photo, 46.898392, 102.76863098, 1633.0);
+
+		self::assertSame([46.898392, 102.76863098, 1633.0], [$photo->latitude, $photo->longitude, $photo->altitude]);
+		self::assertSame([46.898392, 102.76863098, 1633.0], [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude]);
+	}
+
+	/**
+	 * @param array{0:?float,1:?float,2:?float} $current
+	 * @param array{0:?float,1:?float,2:?float} $initial
+	 */
+	#[DataProvider('photosWithPositionOrBackup')]
+	public function testFillFromFileLeavesPhotoWithPositionOrBackup(array $current, array $initial): void
+	{
+		$photo = $this->photo($current, $initial);
+
+		GpsModification::fillFromFile($photo, 46.898392, 102.76863098, 1633.0);
+
+		self::assertSame($current, [$photo->latitude, $photo->longitude, $photo->altitude]);
+		self::assertSame($initial, [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude]);
+	}
+
+	/**
+	 * @return array<string,array{0:array{0:?float,1:?float,2:?float},1:array{0:?float,1:?float,2:?float}}>
+	 */
+	public static function photosWithPositionOrBackup(): array
+	{
+		return [
+			'edited' => [[10.5, 20.5, null], [51.81738, 5.86694306, 83.1]],
+			'removed' => [[null, null, null], [51.81738, 5.86694306, 83.1]],
+			'set by hand on a photo without file position' => [[10.5, 20.5, null], [null, null, null]],
+			'altitude only' => [[null, null, 83.1], [null, null, 83.1]],
+			'altitude only, removed' => [[null, null, null], [null, null, 83.1]],
+		];
 	}
 
 	/**

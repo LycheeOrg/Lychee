@@ -25,6 +25,7 @@ use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Enum\SizeVariantType;
+use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
@@ -298,7 +299,10 @@ class PhotoController extends Controller
 		);
 
 		// Feature 131 (FR-131-04): after the save, so the job reads the new position.
-		$set_position->decodeLocation($photo);
+		$set_position->afterSave($photo);
+
+		// Feature 131 (FR-131-06, Q-131-14): the listings PhotoSaved does not reach.
+		PhotoPositionChanged::dispatchIf($photo->wasChanged(['latitude', 'longitude', 'altitude']), [$photo->id]);
 
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);
 

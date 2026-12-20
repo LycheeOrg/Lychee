@@ -17,8 +17,8 @@ Affected modules: `photos` schema, `HydrateMetadata` pipe, `EditPhotoRequest`/`P
 
 ## Decision
 
-1. Add `initial_latitude` decimal(10,8), `initial_longitude` decimal(11,8), `initial_altitude` decimal(10,4) to `photos`, nullable, backfilled from the current columns in the migration (one `UPDATE`, as `2025_01_24_200235_add_initial_taken_at.php`).
-2. `HydrateMetadata` writes the current and `initial_*` values together, and only while both `latitude` and `initial_latitude` are null, so a duplicate upload with metadata resync never refills an edited or removed position.
+1. Add `initial_latitude` decimal(10,8), `initial_longitude` decimal(11,8), `initial_altitude` decimal(10,4) to `photos`, nullable, backfilled from the current columns in the migration (one `UPDATE` over the rows with a position, as `2025_01_24_200235_add_initial_taken_at.php`).
+2. `HydrateMetadata` (and `lychee:video_data`) write the current and `initial_*` values together, and only while `latitude`, `altitude` and their `initial_*` copies are all null (`GpsModification::fillFromFile()`), so a duplicate upload with metadata resync never refills an edited or removed position, nor an altitude read from a file without coordinates.
 3. `PATCH /api/v2/Photo` takes an optional `is_gps_modified`:
    - absent → GPS columns, `initial_*` and `location` untouched;
    - `false` → reset the three columns to `initial_*`;
@@ -48,7 +48,7 @@ Affected modules: `photos` schema, `HydrateMetadata` pipe, `EditPhotoRequest`/`P
 
 ## Operational Impact
 
-- Migration cost: one `UPDATE` over `photos`.
+- Migration cost: one `UPDATE` over the `photos` rows with a position.
 - No new jobs; `GeodecodeLocationJob` is re-queued on position changes when `location_decoding` is on, through its existing rate limiter.
 
 ## Links

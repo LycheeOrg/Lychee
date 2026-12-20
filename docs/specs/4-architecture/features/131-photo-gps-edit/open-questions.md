@@ -19,6 +19,8 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 | ~~Q-131-11~~ | 131 | High | The v8 form loads the placeholder tile (`is_gps_modified: false`, no coordinates) and is not reloaded when the details are merged into it, so a title-only save resets an edited position (PR #5116 review): reload the form once the open photo's details are merged and send no GPS fields before that (A); reload only (B); disable Save until the details are merged (C) | Resolved (A, owner 2026-12-20, spec FR-131-10, S-131-16, ADR-131-01) | 2026-12-20 | 2026-12-20 |
 | ~~Q-131-12~~ | 131 | High | With `display_exif_data` off the v2 photo resource sends no coordinates and `is_gps_modified: false`, yet the GPS row is shown, so a v7 save (and a v8 save after the first one) resets the position (PR #5116 review): drop the EXIF gate from the v2 coordinates so v2 matches v3 (A); also require `display_exif_data` for the GPS row (B); keep the gates and make the forms omit GPS while the resource holds no coordinates (C) | Resolved (B, owner 2026-12-20, spec FR-131-09, N7, S-131-13, ADR-131-01) | 2026-12-20 | 2026-12-20 |
 | ~~Q-131-13~~ | 131 | Medium | ID-scoped Timeline details (`/Albums/timeline/Photos/details?photo_ids[]`, what v8 requests) carry only the coarse Timeline tag, which `PhotoLocationDecoded` does not evict, so they keep the blank place name until expiry (PR #5116 review): evict the coarse Timeline tag on `PhotoLocationDecoded` (A); tag ID-scoped details with their photos' bucket tags, which also fixes ordinary edits (B); accept, follow-up under Feature 066 (C) | Resolved (A, owner 2026-12-20, spec FR-131-05, S-131-09) | 2026-12-20 | 2026-12-20 |
+| Q-131-14 | 131 | Medium | Caches a GPS change does not reach (PR #5116 second review): after an edit, Timeline details requested by photo id (so a removed position is served up to `managed_cache_ttl`, 3600 s by default); after an edit or a decode, smart, tag and person album listings. Evict exactly those on GPS changes and decodes (A); flush every photo listing (global tag) on GPS changes and decodes (B); leave it to a Feature 066 fix for all edits (C) | Open | 2026-12-20 | 2026-12-20 |
+| Q-131-15 | 131 | Medium | The v8 form reloads every field when the open photo's details are merged (Q-131-11 A), discarding what was typed before they arrived (PR #5116 second review): on a same-photo merge refresh only the fields the user has not changed (A); refresh only the fields the placeholder tile lacks: GPS, license, taken-date flag (B); keep the full reload (C) | Open | 2026-12-20 | 2026-12-20 |
 
 ## Question Details
 
@@ -231,3 +233,46 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 - Cons: the place name shows in v8 Timeline details only after the cache expires.
 
 **Resolution.** Option A (owner 2026-12-20): `handlePhotoLocationDecoded()` also evicts the coarse Timeline tag (FR-131-05, S-131-09). The same gap for ordinary edits stays a Feature 066 follow-up.
+
+### Q-131-14 — Caches a GPS change does not reach
+
+**Context.** Raised by the second PR #5116 review (CodeRabbit, `PhotoController.php` and `ManagedCachePhotoListingInvalidator.php`), confirmed 2026-12-20. `PhotoSaved`, dispatched by every edit that changes the position, reaches through `ManagedCachePhotoListingInvalidator::handlePhotoSaved()` the regular albums of the photo (`photo_album`) and its Timeline bucket (fine tag, buckets tier). `PhotoLocationDecoded` reaches the same plus the coarse Timeline tag (Q-131-13 A). Not reached:
+- Timeline details requested by photo id (what v8 sends) after an edit: they carry the coarse tag only, so a **removed** position keeps being served from them until `managed_cache_ttl` (3600 s by default), to the viewers who could see it before.
+- Smart albums (highlighted, recent, starred, unsorted, rating albums …), tag albums and person albums, after an edit or a decode: no invalidation reaches their photo listings, so their details keep the old coordinates or the blank place name until expiry.
+
+Ordinary edits (title, description …) have both gaps already (Feature 066, managed cache); this feature adds coordinates and the place name to what goes stale, and removal is a privacy-motivated edit.
+
+**Option A (recommended): evict exactly those caches on GPS changes and decodes.**
+- Idea: when `update()` changed latitude, longitude or altitude, and on `PhotoLocationDecoded`, `ManagedCachePhotoListingInvalidator` also evicts the coarse Timeline tag, the photo-listing tags of every smart album, of the tag albums whose tags overlap the photo's (as `handlePhotoTagsChanged()`), and of the person albums of the photo's faces. A narrow signal (for example a `PhotoPositionChanged` event, or a flag on `PhotoSaved`) carries "the position changed".
+- Spec impact: FR-131-05/FR-131-06 list the caches; new scenarios.
+- Pros: closes both gaps for GPS without flushing unrelated albums; ordinary edits unchanged.
+- Cons: more code in the invalidator (tag and person album lookup); a GPS edit evicts every smart album listing.
+
+**Option B: flush every photo listing on GPS changes and decodes.**
+- Idea: evict `photoListingGlobalTag()`, which every listing entry carries.
+- Pros: one line each, nothing can be missed.
+- Cons: each GPS edit and each decoded upload (at most about one per second on public Nominatim) empties every cached photo listing for everyone.
+
+**Option C: leave it to a Feature 066 fix for all edits.**
+- Idea: per-photo dependency tags on cached listings, or membership resolution on `PhotoSaved`, as its own change.
+- Pros: one mechanism for every edit, not GPS only.
+- Cons: removed positions and new place names stay stale up to the TTL until then.
+
+### Q-131-15 — Draft kept when the v8 details arrive
+
+**Context.** Raised by the second PR #5116 review (CodeRabbit, `PhotoEdit.vue`), confirmed 2026-12-20. Q-131-11 A makes the v8 form load the open photo again when its details are merged (`PhotoState.isDetailPending` turns false). The editor can be opened before that (`e` and the header button only need `photoStore.isLoaded`), and the reload then replaces whatever was typed. The placeholder tile lacks the position (row hidden until the merge), the license (`"none"`) and the taken-date flag (`false`); title, description, tags and dates come from the tile and are real.
+
+**Option A (recommended): refresh only the untouched fields on a same-photo merge.**
+- Idea: the form keeps the values it last loaded; when the details of the same photo arrive, each field still equal to its loaded value takes the new one, an edited field is kept. Another photo still loads everything.
+- Spec impact: FR-131-10 and S-131-16 reworded.
+- Pros: no draft lost; the placeholders are still replaced.
+- Cons: a snapshot and a per-field comparison in the form.
+
+**Option B: refresh only the fields the tile lacks.**
+- Idea: on a same-photo merge, load the GPS row, the license and the taken-date flag, never title, description, tags or dates.
+- Pros: a fixed, short list.
+- Cons: a license or taken date changed before the merge is still overwritten; the list must follow `adaptPhotoTile()`.
+
+**Option C: keep the full reload.**
+- Pros: no change.
+- Cons: a draft typed before the details arrive is lost (needs a slow details request and a quick user).

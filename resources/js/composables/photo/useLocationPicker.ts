@@ -69,20 +69,14 @@ export function useLocationPicker(fields: Ref<GpsFields>, isDisabled: () => bool
 		}
 	}
 
-	async function build(element: HTMLElement): Promise<LocationPickerMap | null> {
-		try {
-			return await createLocationPickerMap(element, onPick);
-		} catch {
-			// Without a tile provider the fields still work on their own.
+	function build(element: HTMLElement): Promise<LocationPickerMap | null> {
+		// Without a tile provider the fields still work on their own.
+		return createLocationPickerMap(element, onPick).catch(function () {
 			return null;
-		}
+		});
 	}
 
-	onMounted(async () => {
-		if (mapElement.value === undefined) {
-			return;
-		}
-		const created = await build(mapElement.value);
+	function attach(created: LocationPickerMap | null) {
 		if (created === null) {
 			return;
 		}
@@ -98,6 +92,13 @@ export function useLocationPicker(fields: Ref<GpsFields>, isDisabled: () => bool
 		} else {
 			picker.setMarker(position, true);
 		}
+	}
+
+	onMounted(function () {
+		if (mapElement.value === undefined) {
+			return;
+		}
+		build(mapElement.value).then(attach);
 	});
 
 	onBeforeUnmount(() => {
