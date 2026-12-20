@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Imposta data di scatto',
             'set_taken_at_info' => 'Se impostata, verrà mostrata una stella %s per indicare che questa data non è la data EXIF originale.<br>Deseleziona la casella e salva per ripristinare la data originale.',
             'modify_taken_at' => 'Modifica data di scatto',
+            'set_location' => 'Imposta luogo',
+            'modify_location' => 'Modifica luogo',
+            'remove_location' => 'Rimuovi luogo',
+            'set_location_info' => 'Se impostato, verrà mostrata una stella %s per indicare che questo luogo non è quello del file.<br>Deseleziona la casella e salva per ripristinare il luogo originale.',
         ],
         'rating' => [
             'header' => 'Valutazione',

@@ -360,6 +360,10 @@ return [
             'set_taken_at' => 'Set Taken Date',
             'set_taken_at_info' => 'When set, a star %s will be displayed to indicate that this date is not the original EXIF date.<br>Untick the checkbox and save to reset to the original date.',
             'modify_taken_at' => 'Modify taken date',
+            'set_location' => 'Set Location',
+            'modify_location' => 'Modify location',
+            'remove_location' => 'Remove location',
+            'set_location_info' => 'When set, a star %s will be displayed to indicate that this location is not the one from the file.<br>Untick the checkbox and save to reset to the original location.',
         ],
         'rating' => [
             'header' => 'Rating',

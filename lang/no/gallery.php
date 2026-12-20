@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Angi opptaksdato',
             'set_taken_at_info' => 'Når dette er angitt, vises en stjerne %s for å indikere at denne datoen ikke er den opprinnelige EXIF-datoen.<br>Fjern haken og lagre for å tilbakestille til opprinnelig dato.',
             'modify_taken_at' => 'Endre opptaksdato',
+            'set_location' => 'Angi sted',
+            'modify_location' => 'Endre sted',
+            'remove_location' => 'Fjern sted',
+            'set_location_info' => 'Når dette er satt, vises en stjerne %s for å vise at dette stedet ikke er det fra filen.<br>Fjern avkrysningen og lagre for å tilbakestille til det opprinnelige stedet.',
         ],
         'rating' => [
             'header' => 'Vurdering',

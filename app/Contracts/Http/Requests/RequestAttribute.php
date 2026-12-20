@@ -57,6 +57,10 @@ class RequestAttribute
 	public const DESCRIPTION_ATTRIBUTE = 'description';
 	public const LICENSE_ATTRIBUTE = 'license';
 	public const IS_360_ATTRIBUTE = 'is_360';
+	public const IS_GPS_MODIFIED_ATTRIBUTE = 'is_gps_modified';
+	public const LATITUDE_ATTRIBUTE = 'latitude';
+	public const LONGITUDE_ATTRIBUTE = 'longitude';
+	public const ALTITUDE_ATTRIBUTE = 'altitude';
 	public const ASPECT_RATIO_ATTRIBUTE = 'aspect_ratio';
 	public const ALBUM_ASPECT_RATIO_ATTRIBUTE = 'album_aspect_ratio';
 

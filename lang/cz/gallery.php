@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Nastavit datum pořízení',
             'set_taken_at_info' => 'Pokud je tato možnost nastavena, zobrazí se hvězdička %s, která označuje, že toto datum není původním datem EXIF. <br>Zrušte zaškrtnutí políčka a uložte, aby se obnovilo původní datum.',
             'modify_taken_at' => 'Upravit datum pořízení',
+            'set_location' => 'Nastavit lokaci',
+            'modify_location' => 'Upravit lokaci',
+            'remove_location' => 'Odstranit lokaci',
+            'set_location_info' => 'Pokud je nastaveno, zobrazí se hvězdička %s, která označuje, že tato lokace nepochází ze souboru.<br>Zrušte zaškrtnutí a uložte pro obnovení původní lokace.',
         ],
         'rating' => [
             'header' => 'Hodnocení',

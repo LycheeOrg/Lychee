@@ -15,6 +15,7 @@ use App\Enum\SizeVariantType;
 use App\Exceptions\UnexpectedException;
 use App\Metadata\Extractor;
 use App\Models\Photo;
+use App\Services\GpsModification;
 use App\Services\Image\FileExtensionService;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,8 +97,8 @@ class VideoData extends Command
 				}
 				$photo->focal ??= $info->focal;
 				$photo->aperture ??= $info->aperture;
-				$photo->latitude ??= $info->latitude;
-				$photo->longitude ??= $info->longitude;
+				// Feature 131 (FR-131-02): never refills a position the user edited or removed.
+				GpsModification::fillFromFile($photo, $info->latitude, $info->longitude, $info->altitude);
 				if ($photo->isDirty()) {
 					$this->line('Updated metadata');
 				}

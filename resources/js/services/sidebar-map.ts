@@ -75,7 +75,8 @@ export function useSidebarMap(latitudeValue: number | null, longitudeValue: numb
 	}
 
 	function load() {
-		if (latitude.value && longitude.value && map.value && map_provider.value) {
+		// Null checks, not truthiness: 0° (equator, prime meridian) is a position (Feature 131).
+		if (latitude.value !== null && longitude.value !== null && map.value !== undefined && map_provider.value !== undefined) {
 			map.value.displayOnMap(latitude.value, longitude.value, map_provider.value.layer, map_provider.value.attribution);
 		}
 	}

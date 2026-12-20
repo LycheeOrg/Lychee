@@ -18,8 +18,10 @@ use App\Events\PhotoCullingChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
 use App\Events\PhotoListingCacheFlushRequested;
+use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
+use App\Events\PhotoPositionChanged;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
@@ -57,12 +59,75 @@ readonly class ManagedCachePhotoListingInvalidator
 	 */
 	public function handlePhotoSaved(PhotoSaved $event): void
 	{
+		$this->evictPhotos($event->photo_ids, $event->previous_dates);
+	}
+
+	/**
+	 * The place name is part of the cached details of every album the
+	 * photo is in and of its Timeline bucket (Feature 131, FR-131-05), and
+	 * of the listings that select it by a condition (Q-131-13, Q-131-14).
+	 */
+	public function handlePhotoLocationDecoded(PhotoLocationDecoded $event): void
+	{
 		if ($event->photo_ids === []) {
 			return;
 		}
 
+		$this->evictPhotos($event->photo_ids);
+		$this->evictSmartTagAndPersonAlbums($event->photo_ids);
+	}
+
+	/**
+	 * A GPS edit, next to {@see PhotoSaved} which reaches the photo's
+	 * regular albums and Timeline bucket only (Feature 131, FR-131-06,
+	 * Q-131-14 A).
+	 */
+	public function handlePhotoPositionChanged(PhotoPositionChanged $event): void
+	{
+		if ($event->photo_ids === []) {
+			return;
+		}
+
+		$this->evictSmartTagAndPersonAlbums($event->photo_ids);
+	}
+
+	/**
+	 * The listings that select the photos by a condition, not by a
+	 * `photo_album` row: every smart album (Timeline's coarse tag, which the
+	 * ID-scoped Timeline details carry, included), the tag albums sharing a
+	 * tag with them and the person albums of the persons of their faces.
+	 * Smart albums are all evicted: which ones hold a photo depends on the
+	 * viewer and on conditions not worth resolving here.
+	 *
+	 * @param array<int,string> $photo_ids
+	 */
+	private function evictSmartTagAndPersonAlbums(array $photo_ids): void
+	{
+		$tag_ids = DB::table('photos_tags')->whereIn('photo_id', $photo_ids)->distinct()->pluck('tag_id')->all();
+		$tag_album_ids = DB::table('tag_albums_tags')->whereIn('tag_id', $tag_ids)->distinct()->pluck('album_id')->all();
+
+		$person_ids = DB::table('faces')->whereIn('photo_id', $photo_ids)->whereNotNull('person_id')->distinct()->pluck('person_id')->all();
+		$person_album_ids = DB::table(PAP::PERSON_ALBUM_PERSONS)->whereIn(PAP::PERSON_ID, $person_ids)->distinct()->pluck('album_id')->all();
+
+		$smart_album_ids = array_map(fn (SmartAlbumType $type): string => $type->value, SmartAlbumType::cases());
+
+		$this->cache->forgetTags($this->cache_key_provider->photoListingTags([...$smart_album_ids, ...$tag_album_ids, ...$person_album_ids]));
+	}
+
+	/**
+	 * Evicts every album the photos are linked into, and their Timeline buckets.
+	 *
+	 * @param array<int,string>                                           $photo_ids
+	 * @param array<string,array{created_at?:?string,taken_key?:?string}> $previous_dates see {@see PhotoSaved::$previous_dates}
+	 */
+	private function evictPhotos(array $photo_ids, array $previous_dates = []): void
+	{
+		if ($photo_ids === []) {
+			return;
+		}
+
 		$album_ids = DB::table('photo_album')
-			->whereIn('photo_id', $event->photo_ids)
+			->whereIn('photo_id', $photo_ids)
 			->distinct()
 			->pluck('album_id')
 			->all();
@@ -71,7 +136,7 @@ readonly class ManagedCachePhotoListingInvalidator
 			$this->cache->forgetTags($this->cache_key_provider->photoListingTags($album_ids));
 		}
 
-		$this->evictTimelineBucketsFor($event->photo_ids, $event->previous_dates);
+		$this->evictTimelineBucketsFor($photo_ids, $previous_dates);
 	}
 
 	/**

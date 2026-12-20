@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Aufnahmedatum festlegen',
             'set_taken_at_info' => 'Wenn diese Option aktiviert ist, wird ein Sternchen %s angezeigt, um darauf hinzuweisen, dass es sich bei diesem Datum nicht um das ursprüngliche EXIF-Datum handelt.<br>Deaktivieren des Kontrollkästchens und speichern stellt das ursprüngliche Datum wieder her.',
             'modify_taken_at' => 'Aufnahmedatum ändern',
+            'set_location' => 'Ort festlegen',
+            'modify_location' => 'Ort ändern',
+            'remove_location' => 'Ort entfernen',
+            'set_location_info' => 'Wenn diese Option aktiviert ist, wird ein Sternchen %s angezeigt, um darauf hinzuweisen, dass dieser Ort nicht aus der Datei stammt.<br>Deaktivieren des Kontrollkästchens und speichern stellt den ursprünglichen Ort wieder her.',
         ],
         'rating' => [
             'header' => 'Bewertung',

@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Ustaw datę wykonania',
             'set_taken_at_info' => 'Po ustawieniu wyświetlona zostanie gwiazdka %s wskazująca, że ta data nie jest oryginalną datą EXIF.<br>Zaznacz pole wyboru i zapisz, aby zresetować do oryginalnej daty.',
             'modify_taken_at' => 'Zmień datę wykonania',
+            'set_location' => 'Ustaw lokalizację',
+            'modify_location' => 'Zmień lokalizację',
+            'remove_location' => 'Usuń lokalizację',
+            'set_location_info' => 'Po ustawieniu wyświetlana będzie gwiazdka %s wskazująca, że ta lokalizacja nie pochodzi z pliku.<br>Odznacz pole i zapisz, aby przywrócić pierwotną lokalizację.',
         ],
         'rating' => [
             'header' => 'Ocena',

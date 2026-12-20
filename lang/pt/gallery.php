@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Definir data de captura',
             'set_taken_at_info' => 'Quando definida, será apresentada uma estrela %s para indicar que esta data não é a data EXIF original.<br>Desmarque a caixa e guarde para repor a data original.',
             'modify_taken_at' => 'Modificar data de captura',
+            'set_location' => 'Definir localização',
+            'modify_location' => 'Modificar localização',
+            'remove_location' => 'Remover localização',
+            'set_location_info' => 'Quando definida, será exibida uma estrela %s para indicar que esta localização não é a do ficheiro.<br>Desmarque a caixa e guarde para repor a localização original.',
         ],
         'rating' => [
             'header' => 'Classificação',

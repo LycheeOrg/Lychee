@@ -56,6 +56,23 @@
 						v-html="sprintf($t('gallery.photo.edit.set_taken_at_info'), '<span class=\'text-warning-600\'>*</span>')"
 					></div>
 
+					<template v-if="is_gps_shown">
+						<label for="isGpsModified" class="font-bold mt-4 md:mt-0">{{ $t("gallery.photo.edit.set_location") }}</label>
+						<div class="flex">
+							<div class="flex items-start pr-2 pt-7">
+								<UTooltip :text="$t('gallery.photo.edit.modify_location')">
+									<UCheckbox id="isGpsModified" v-model="is_gps_modified" />
+								</UTooltip>
+							</div>
+							<LocationPicker :key="photo_id" v-model="gpsFields" :disabled="!is_gps_modified" />
+						</div>
+						<div></div>
+						<div
+							class="mt-0 md:-mt-2 text-sm text-muted"
+							v-html="sprintf($t('gallery.photo.edit.set_location_info'), '<span class=\'text-warning-600\'>*</span>')"
+						></div>
+					</template>
+
 					<template v-if="!is_video">
 						<label for="is360" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.is_360") }}</label>
 						<UCheckbox id="is360" v-model="is_360" class="self-center" />
@@ -87,12 +104,16 @@ import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import TagsInput from "@/v8/components/forms/basic/TagsInput.vue";
 import DescriptionCounter from "@/v8/components/forms/basic/DescriptionCounter.vue";
 import InputDatePicker from "@/v8/components/forms/basic/InputDatePicker.vue";
+import LocationPicker from "@/v8/components/forms/basic/LocationPicker.vue";
 import TagsService from "@/services/tags-service";
 import AlbumService from "@/services/album-service";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
+import { buildGpsPayload, copySavedPosition, gpsFieldsOf, type GpsFields } from "@/utils/gpsInput";
 
 const photoStore = usePhotoStore();
+const lycheeStore = useLycheeStateStore();
 
 const { photo } = storeToRefs(photoStore);
 
@@ -116,6 +137,12 @@ const tags = ref<string[]>([]);
 const is_taken_at_modified = ref<boolean>(false);
 const is_360 = ref<boolean>(false);
 const is_video = ref<boolean>(false);
+
+// Feature 131: without the coordinates on display the form does not know them, and leaves them untouched.
+// Q-131-11 A: a struct-of-arrays tile carries no position until its details are merged into it.
+const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled && !photoStore.isDetailPending);
+const is_gps_modified = ref<boolean>(false);
+const gpsFields = ref<GpsFields>({ latitude: "", longitude: "", altitude: "" });
 function selectedLabel<T>(option: SelectOption<T> | undefined): string {
 	// A single space (matching USelectMenu's own placeholder fallback) keeps the
 	// trigger's line box at its normal height; an empty string collapses it.
@@ -183,29 +210,99 @@ function wallClockString(value: DateValue): string {
 	return toCalendarDateTime(value).toString();
 }
 
-function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
-	photo_id.value = photoToEdit.id;
-	title.value = photoToEdit.title;
-	description.value = photoToEdit.description;
-	tags.value = photoToEdit.tags.map((t) => t.name);
+// What the form edits, as read from a photo.
+type FormValues = {
+	title: string | undefined;
+	description: string | undefined;
+	tags: string[];
+	uploadDate: DateValue | undefined;
+	uploadTz: string | undefined;
+	is_taken_at_modified: boolean;
+	takenAtDate: DateValue | undefined;
+	takenAtTz: string | undefined;
+	license: SelectOption<App.Enum.LicenseType> | undefined;
+	is_360: boolean;
+	is_video: boolean;
+	is_gps_modified: boolean;
+	gpsFields: GpsFields;
+};
 
+const form: { [K in keyof FormValues]: Ref<FormValues[K]> } = {
+	title,
+	description,
+	tags,
+	uploadDate,
+	uploadTz,
+	is_taken_at_modified,
+	takenAtDate,
+	takenAtTz,
+	license,
+	is_360,
+	is_video,
+	is_gps_modified,
+	gpsFields,
+};
+const FORM_KEYS = Object.keys(form) as (keyof FormValues)[];
+
+// Q-131-15 A: each field as last loaded, serialized, so a field the user changed can be told apart.
+let loaded: Partial<Record<keyof FormValues, string>> = {};
+
+function formValuesOf(photoToEdit: App.Http.Resources.Models.PhotoResource): FormValues {
 	// A v3 upload date in the viewer's zone, as the v3 sidebar shows it; a v3 taken date in the photo's own.
 	const upload = editableDate(photoToEdit.created_at, getLocalTimeZone());
-	uploadDate.value = upload?.wallClock;
-	uploadTz.value = upload?.offset;
-	is_taken_at_modified.value = photoToEdit.precomputed.is_taken_at_modified;
-
 	const taken = photoToEdit.taken_at === null ? undefined : editableDate(photoToEdit.taken_at, photoToEdit.taken_at_orig_tz ?? "UTC");
-	takenAtDate.value = taken?.wallClock;
-	takenAtTz.value = taken?.offset;
 
-	license.value = SelectBuilders.buildLicense(photoToEdit.license);
-	is_360.value = photoToEdit.precomputed.is_360;
-	is_video.value = photoToEdit.precomputed.is_video;
+	return {
+		title: photoToEdit.title,
+		description: photoToEdit.description,
+		tags: photoToEdit.tags.map((t) => t.name),
+		uploadDate: upload?.wallClock,
+		uploadTz: upload?.offset,
+		is_taken_at_modified: photoToEdit.precomputed.is_taken_at_modified,
+		takenAtDate: taken?.wallClock,
+		takenAtTz: taken?.offset,
+		license: SelectBuilders.buildLicense(photoToEdit.license),
+		is_360: photoToEdit.precomputed.is_360,
+		is_video: photoToEdit.precomputed.is_video,
+		is_gps_modified: photoToEdit.precomputed.is_gps_modified,
+		gpsFields: gpsFieldsOf(photoToEdit),
+	};
+}
+
+function serialized(value: unknown): string {
+	return JSON.stringify(value) ?? "";
+}
+
+function setField<K extends keyof FormValues>(key: K, values: FormValues) {
+	form[key].value = values[key];
+}
+
+function remember(values: FormValues) {
+	loaded = Object.fromEntries(FORM_KEYS.map((key) => [key, serialized(values[key])]));
+}
+
+// Every field: another photo, or the one just saved.
+function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
+	photo_id.value = photoToEdit.id;
+	const values = formValuesOf(photoToEdit);
+	FORM_KEYS.forEach((key) => setField(key, values));
+	remember(values);
+}
+
+// Q-131-15 A: the details merged into the photo being edited fill the fields the user has not changed.
+function refresh(photoToEdit: App.Http.Resources.Models.PhotoResource) {
+	const values = formValuesOf(photoToEdit);
+	FORM_KEYS.filter((key) => serialized(form[key].value) === loaded[key]).forEach((key) => setField(key, values));
+	remember(values);
 }
 
 function save() {
 	if (!photo_id.value || !title.value || !uploadDate.value) {
+		return;
+	}
+
+	const gps = buildGpsPayload({ is_shown: is_gps_shown.value, is_modified: is_gps_modified.value, fields: gpsFields.value });
+	if (gps === null) {
 		return;
 	}
 
@@ -222,6 +319,7 @@ function save() {
 		upload_date: wallClockString(uploadDate.value) + (uploadTz.value ?? ""),
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
+		...gps,
 	}).then((response) => {
 		toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
 		// Clear cache of tags just in case we added any.
@@ -238,6 +336,7 @@ function save() {
 		// Feature 082: switch the open photo (and its thumb) to or from the sphere view right away.
 		photo.value.precomputed.is_360 = response.data.precomputed.is_360;
 		photo.value.panorama = response.data.panorama;
+		copySavedPosition(photo.value, response.data);
 		load(response.data);
 	});
 }
@@ -249,12 +348,15 @@ onMounted(() => {
 });
 
 watch(
-	() => photo.value,
-	(newPhoto: App.Http.Resources.Models.PhotoResource | undefined, _oldPhoto) => {
-		if (newPhoto) {
-			load(newPhoto);
-		} else {
+	// Also once the details are merged into the open photo: the same object, read again (Q-131-11 A, Q-131-15 A).
+	() => [photo.value, photoStore.isDetailPending] as const,
+	([newPhoto], [oldPhoto]) => {
+		if (newPhoto === undefined) {
 			photo_id.value = undefined;
+		} else if (newPhoto === oldPhoto) {
+			refresh(newPhoto);
+		} else {
+			load(newPhoto);
 		}
 	},
 );

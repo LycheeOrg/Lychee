@@ -359,6 +359,10 @@ return [
             'set_taken_at' => 'Ange fotodatum',
             'set_taken_at_info' => 'När detta är angivet visas en stjärna %s för att markera att datumet inte är det ursprungliga EXIF-datumet.<br>Avmarkera kryssrutan och spara för att återställa till det ursprungliga datumet.',
             'modify_taken_at' => 'Ändra fotodatum',
+            'set_location' => 'Ange plats',
+            'modify_location' => 'Ändra plats',
+            'remove_location' => 'Ta bort plats',
+            'set_location_info' => 'När detta är angivet visas en stjärna %s för att visa att platsen inte är den från filen.<br>Avmarkera rutan och spara för att återställa den ursprungliga platsen.',
         ],
         'rating' => [
             'header' => 'Betyg',
