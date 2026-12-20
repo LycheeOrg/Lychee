@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Anonyma användare behöver en direktlänk för att komma åt det här albumet.',
         'downloadable' => 'Nedladdningsbart',
         'downloadable_expl' => 'Anonyma användare kan ladda ner det här albumet.',
+        'downloadable_original_expl' => 'Anonyma användare kan ladda ner det här albumet i full upplösning, även när Original är avstängt.',
+        'downloadable_capped_expl' => 'Anonyma användare kan ladda ner det här albumet. När Original är avstängt stannar nedladdningar vid mellanstorleken.',
         'upload' => 'Tillåt uppladdningar',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonyma användare kan ladda upp foton till det här albumet.',
         'highlight' => 'Besökare får markera',

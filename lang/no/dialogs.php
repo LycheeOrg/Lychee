@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Anonyme brukere trenger en direkte lenke for å få tilgang til dette albumet.',
         'downloadable' => 'Nedlastbar',
         'downloadable_expl' => 'Anonyme brukere kan laste ned dette albumet.',
+        'downloadable_original_expl' => 'Anonyme brukere kan laste ned dette albumet i full oppløsning, selv når Original er slått av.',
+        'downloadable_capped_expl' => 'Anonyme brukere kan laste ned dette albumet. Når Original er slått av, stopper nedlastinger ved mellomstørrelsen.',
         'upload' => 'Tillat opplastinger',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonyme brukere kan laste opp bilder til dette albumet.',
         'highlight' => 'Besøkende kan stjernemerke',

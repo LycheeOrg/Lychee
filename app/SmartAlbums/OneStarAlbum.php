@@ -33,9 +33,9 @@ class OneStarAlbum extends BaseSmartAlbum
 		parent::__construct(
 			id: SmartAlbumType::ONE_STAR,
 			smart_condition: fn (Builder $q) => $q
-				   ->where('photos.rating_avg', '>=', 1.0)
-				   ->where('photos.rating_avg', '<', 2.0)
-				   ->whereNotNull('photos.rating_avg')
+				->where('photos.rating_avg', '>=', 1.0)
+				->where('photos.rating_avg', '<', 2.0)
+				->whereNotNull('photos.rating_avg')
 		);
 	}
 

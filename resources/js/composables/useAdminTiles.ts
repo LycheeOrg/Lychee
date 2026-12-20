@@ -23,7 +23,7 @@ export type AdminTile = {
 };
 
 export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: GlobalRightsStore): AdminTile[] {
-	const { clockwork_url } = storeToRefs(lycheeStore);
+	const { clockwork_url, is_log_viewer_enabled } = storeToRefs(lycheeStore);
 	const { rights } = storeToRefs(globalRightsStore);
 
 	return [
@@ -159,7 +159,7 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			icon: "excerpt",
 			to: "/Logs",
 			isExternal: true,
-			visible: computed(() => rights.value?.settings.can_see_logs ?? false),
+			visible: computed(() => is_log_viewer_enabled.value && (rights.value?.settings.can_see_logs ?? false)),
 		},
 		{
 			key: "clockwork",

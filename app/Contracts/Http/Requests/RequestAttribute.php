@@ -23,6 +23,7 @@ class RequestAttribute
 	public const ROLE_ATTRIBUTE = 'role';
 
 	public const EMAIL_ATTRIBUTE = 'email';
+	public const DISPLAY_NAME_ATTRIBUTE = 'display_name';
 	public const ALIAS_ATTRIBUTE = 'alias';
 	public const PROVIDER_ATTRIBUTE = 'provider';
 	public const TERM_ATTRIBUTE = 'terms';

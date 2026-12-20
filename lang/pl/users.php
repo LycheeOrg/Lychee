@@ -24,6 +24,10 @@ return [
     'user_created' => 'Uzytkownik utworzony',
     'user_updated' => 'Aktualizacja użytkownika',
     'change_saved' => 'Zmiana zapisana!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Ścieżka importu z serwera',
         'server_path_hint' => 'Puste: import z serwera wyłączony. „/”: cały serwer. W przeciwnym razie: tylko ten folder i jego zawartość.',

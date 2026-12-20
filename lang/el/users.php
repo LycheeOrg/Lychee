@@ -24,6 +24,10 @@ return [
     'user_created' => 'Ο χρήστης δημιουργήθηκε',
     'user_updated' => 'Ο χρήστης ενημερώθηκε',
     'change_saved' => 'Η αλλαγή αποθηκεύτηκε!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Διαδρομή εισαγωγής από τον διακομιστή',
         'server_path_hint' => 'Κενό: η εισαγωγή από τον διακομιστή είναι απενεργοποιημένη. «/»: όλος ο διακομιστής. Αλλιώς: μόνο αυτός ο φάκελος και το περιεχόμενό του.',

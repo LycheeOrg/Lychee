@@ -18,6 +18,8 @@ return [
         'new_password' => 'Новый пароль',
         'confirm_new_password' => 'Подтвердите новый пароль',
         'password_strength_info' => 'Надёжность пароля — это оценка, рассчитанная с помощью <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">алгоритма zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Добавьте ваш email ниже, чтобы получать уведомления по электронной почте. Чтобы прекратить получение писем, просто удалите ваш email ниже.',
         'email' => 'Эл. почта',
         'change' => 'Изменить логин',

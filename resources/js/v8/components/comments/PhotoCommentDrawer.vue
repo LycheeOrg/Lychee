@@ -10,10 +10,12 @@
 				(is_full_screen ? '' : ' top-(--ui-header-height) h-[calc(100%-var(--ui-header-height))]'),
 			gap: 'h-[calc(100%-var(--ui-header-height))]',
 			body: 'p-0 sm:p-0 gap-0',
+			header: 'hidden',
 		}"
 		:aria-label="$t('comments.title_photo')"
 		:menu="{ ui: { content: SCROLLING_DRAWER_CLASS } }"
 	>
+		<!-- `ui.header` is hidden: on phones the sidebar adds a header with a second close button, and the panel has its own. -->
 		<CommentPanel
 			v-if="albumId !== undefined && photoId !== undefined"
 			ref="panel"

@@ -54,6 +54,7 @@ class ConfigIntegrity
 		'low_number_of_shoots_per_day',
 		'medium_number_of_shoots_per_day',
 		'high_number_of_shoots_per_day',
+		'insights_public',
 		'metrics_enabled',
 		'metrics_logged_in_users_enabed',
 		'metrics_access',

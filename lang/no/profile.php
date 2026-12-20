@@ -18,6 +18,8 @@ return [
         'new_password' => 'Nytt passord',
         'confirm_new_password' => 'Bekreft nytt passord',
         'password_strength_info' => 'Passordstyrken er et estimat basert på <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn-algoritmen</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Legg til e-postadressen din nedenfor for å aktivere mottak av e-postvarsler. For å slutte å motta e-poster, fjern ganske enkelt e-postadressen din nedenfor.',
         'email' => 'Epostadresse',
         'change' => 'Endre pålogging',

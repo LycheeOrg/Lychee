@@ -270,10 +270,11 @@ function scrollTo(event: WheelEvent) {
 		return;
 	}
 
+	// Like the panel shortcuts, the wheel waits while a dialog, the help or the
+	// right-click menu is open: otherwise the photo behind changes without
+	// anyone noticing, especially with trackpads.
 	// Feature 134 (FR-134-19): the wheel never changes photo while two versions are compared.
-	if (is_photo_edit_open.value || is_photo_context_menu_open.value || isComparingVersions.value) {
-		// We do nothing! Otherwise we are switching photos without noticing.
-		// especially with trackpads.
+	if (togglableStore.is_modal_open || isComparingVersions.value) {
 		return;
 	}
 

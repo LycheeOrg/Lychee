@@ -53,7 +53,7 @@ function face(person_id: string) {
 function mountPerson(person_id: string) {
 	return shallowMount(PersonDetail, {
 		props: { personId: person_id },
-		global: { mocks: { $t: (key: string) => key, $router: { push: vi.fn() } }, renderStubDefaultSlot: true },
+		global: { mocks: { $t: (key: string) => key, $tChoice: (key: string) => key, $router: { push: vi.fn() } }, renderStubDefaultSlot: true },
 	});
 }
 

@@ -32,7 +32,11 @@
 					v-model="grants_download"
 					class="my-4"
 					:label="$t('dialogs.visibility.downloadable')"
-					:description="$t('dialogs.visibility.downloadable_expl')"
+					:description="
+						is_download_following_full_photo_access
+							? $t('dialogs.visibility.downloadable_capped_expl')
+							: $t('dialogs.visibility.downloadable_original_expl')
+					"
 					:ui="{ label: `font-bold` }"
 					@change="save"
 				/>
@@ -125,6 +129,7 @@ import SETag from "@/v8/components/icons/SETag.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useAlbumListStore } from "@/stores/AlbumListState";
 import { useHeldGrants } from "@/composables/useHeldGrants";
+import { protectionPasswordPayload } from "@/utils/albumPassword";
 
 defineProps<{
 	legendIcon: string;
@@ -153,7 +158,8 @@ const grants_highlight = ref<boolean>(albumStore.album?.policy.grants_highlight 
 const grants_cull = ref<boolean>(albumStore.album?.policy.grants_cull ?? false);
 
 const lycheeStore = useLycheeStateStore();
-const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled } = storeToRefs(lycheeStore);
+const { is_se_enabled, is_se_preview_enabled, is_pro_enabled, is_culling_enabled, is_download_following_full_photo_access } =
+	storeToRefs(lycheeStore);
 
 const publicStateTextClass = computed(() => (is_public.value ? "text-highlighted" : "text-muted"));
 
@@ -169,7 +175,7 @@ function save() {
 		grants_highlight: grants_highlight.value,
 		// Feature 129, Q-129-25, FR-129-21: without Pro or with culling off, a stored guest cull grant is cleared.
 		grants_cull: is_pro_enabled.value && is_culling_enabled.value && grants_cull.value,
-		password: is_password_required.value ? password.value : undefined,
+		password: protectionPasswordPayload(is_password_required.value, password.value),
 	};
 
 	AlbumService.updateProtectionPolicy(data).then(() => {

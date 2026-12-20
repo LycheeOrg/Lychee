@@ -20,6 +20,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Expand all',
         'collapse_all' => 'Collapse all',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'tabs' => [
         'my_albums' => 'My Albums',
@@ -151,7 +153,7 @@ return [
         'shutter_aperture' => ':shutter at ƒ / :aperture',
     ],
     'timeline' => [
-        'title' => 'Timelime',
+        'title' => 'Timeline',
         'load_previous' => 'Load previous',
         'default' => 'default',
         'disabled' => 'disabled',

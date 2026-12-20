@@ -14,7 +14,7 @@
 					</p>
 					<UButton
 						variant="solid"
-						v-if="is_raw_download_enabled"
+						v-if="is_raw_download_enabled && is_original_downloadable"
 						color="neutral"
 						class="w-full justify-center"
 						icon="lucide:cloud-download"
@@ -22,8 +22,25 @@
 					>
 						{{ $t("gallery.raw") }}
 					</UButton>
-					<UButton variant="solid" color="neutral" class="w-full justify-center" icon="lucide:cloud-download" @click="download('ORIGINAL')">
+					<UButton
+						variant="solid"
+						v-if="is_original_downloadable"
+						color="neutral"
+						class="w-full justify-center"
+						icon="lucide:cloud-download"
+						@click="download('ORIGINAL')"
+					>
 						{{ $t("gallery.original") }}
+					</UButton>
+					<UButton
+						variant="solid"
+						v-if="is_capped_download_only"
+						color="neutral"
+						class="w-full justify-center"
+						icon="lucide:cloud-download"
+						@click="download('ORIGINAL')"
+					>
+						{{ $t("gallery.menus.download") }}
 					</UButton>
 					<UButton
 						variant="solid"
@@ -107,6 +124,7 @@ import { computed, ref } from "vue";
 const lycheeState = useLycheeStateStore();
 const {
 	is_raw_download_enabled,
+	is_download_following_full_photo_access,
 	is_thumb_download_enabled,
 	is_thum2x_download_enabled,
 	is_small_download_enabled,
@@ -120,11 +138,31 @@ const toast = useAppToast();
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = defineProps<{
-	albumIds?: string[];
-	photoIds?: string[];
-	fromId?: string | null;
-}>();
+const props = withDefaults(
+	defineProps<{
+		albumIds?: string[];
+		photoIds?: string[];
+		fromId?: string | null;
+		// False when the user is known to lack full photo access to what is downloaded.
+		canAccessOriginal?: boolean;
+	}>(),
+	{ canAccessOriginal: true },
+);
+
+// When downloads follow the full photo access, the server serves the medium size instead of RAW and Original.
+const is_original_downloadable = computed(() => !is_download_following_full_photo_access.value || props.canAccessOriginal);
+
+// With Original hidden and every smaller size turned off, one button still asks for the original: the server serves the medium size.
+const is_capped_download_only = computed(
+	() =>
+		!is_original_downloadable.value &&
+		!is_medium2x_download_enabled.value &&
+		!is_medium_download_enabled.value &&
+		!is_small2x_download_enabled.value &&
+		!is_small_download_enabled.value &&
+		!is_thum2x_download_enabled.value &&
+		!is_thumb_download_enabled.value,
+);
 
 const is_photo_mode = computed(() => (props.photoIds?.length ?? 0) > 0);
 

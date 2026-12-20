@@ -110,6 +110,7 @@ class InitConfig extends Data
 
 	// Download configuration
 	public bool $is_raw_download_enabled;
+	public bool $is_download_following_full_photo_access;
 	public bool $is_thumb_download_enabled;
 	public bool $is_thum2x_download_enabled;
 	public bool $is_small_download_enabled;
@@ -120,6 +121,9 @@ class InitConfig extends Data
 
 	// Clockwork
 	public ?string $clockwork_url;
+
+	// Log viewer (LOG_VIEWER_ENABLED): the menus link to it only when it is on.
+	public bool $is_log_viewer_enabled;
 
 	// Slideshow setting
 	public int $slideshow_timeout;
@@ -198,6 +202,8 @@ class InitConfig extends Data
 	// Homepage
 	public string $default_homepage;
 	public bool $is_timeline_page_enabled = false;
+	// Public insights page (Feature 135, FR-135-05).
+	public bool $is_insights_public_enabled = false;
 	public bool $is_contact_form_enabled = false;
 	public bool $is_contact_form_enabled_on_gallery = false;
 	public bool $is_contact_form_enabled_on_album = false;
@@ -313,6 +319,7 @@ class InitConfig extends Data
 
 		// Download configuration
 		$this->is_raw_download_enabled = request()->configs()->getValueAsBool('raw_download_enabled');
+		$this->is_download_following_full_photo_access = request()->configs()->getValueAsBool('download_follows_full_photo_access');
 		$this->is_thumb_download_enabled = request()->configs()->getValueAsBool('disable_thumb_download') === false;
 		$this->is_thum2x_download_enabled = request()->configs()->getValueAsBool('disable_thumb2x_download') === false;
 		$this->is_small_download_enabled = request()->configs()->getValueAsBool('disable_small_download') === false;
@@ -323,6 +330,7 @@ class InitConfig extends Data
 
 		// Clockwork
 		$this->has_clockwork_in_menu();
+		$this->is_log_viewer_enabled = Features::active('log-viewer');
 
 		// Slideshow settings
 		$this->slideshow_timeout = request()->configs()->getValueAsInt('slideshow_timeout');
@@ -541,6 +549,11 @@ class InitConfig extends Data
 		$this->is_se_info_hidden = $is_supporter || request()->configs()->getValueAsBool('disable_se_call_for_actions');
 
 		$this->is_live_metrics_enabled = $this->is_se_enabled && request()->configs()->getValueAsBool('live_metrics_enabled');
+
+		// Mirrors GetPublicInsightsRequest and `login_required:root` on its route (Feature 135, FR-135-05).
+		$this->is_insights_public_enabled = $this->is_se_enabled &&
+			request()->configs()->getValueAsBool('insights_public') &&
+			(Auth::check() || !request()->configs()->getValueAsBool('login_required'));
 
 		$this->is_white_label_enabled = $this->is_se_enabled && Features::active('white_label_enabled');
 

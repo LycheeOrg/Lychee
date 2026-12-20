@@ -66,8 +66,8 @@ class SyncTest extends BaseApiWithDataTest
 			'-v' => '1',
 			'paths' => ['.'],
 		])
-		->assertFailed()
-		->assertExitCode(1);
+			->assertFailed()
+			->assertExitCode(1);
 	}
 
 	// S-024-01: directory sync behaviour unchanged
@@ -84,7 +84,7 @@ class SyncTest extends BaseApiWithDataTest
 			'--owner_id' => $this->admin->id,
 			'paths' => ['./tests/Samples/sync'],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		$album = DB::table('base_albums')->select('id')->where('title', 'sync')->first();
 		$this->assertNotNull($album, 'Album "sync" should have been created.');
@@ -101,7 +101,7 @@ class SyncTest extends BaseApiWithDataTest
 			'--owner_id' => $this->admin->id,
 			'paths' => ['./tests/Samples/sync'],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		$this->assertEquals(1, DB::table('base_albums')->select('id')->where('title', 'sync')->count());
 		$this->assertEquals(1, DB::table('photos')->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')->where(PA::ALBUM_ID, $album->id)->count());
@@ -122,7 +122,7 @@ class SyncTest extends BaseApiWithDataTest
 			'--album_id' => $this->album5->id,
 			'paths' => ['./tests/Samples/png.png'],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		$photo = DB::table('photos')
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
@@ -143,7 +143,7 @@ class SyncTest extends BaseApiWithDataTest
 			'--album_id' => $this->album5->id,
 			'paths' => ['./tests/Samples/xcf.xcf'],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		$count = DB::table('photos')
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
@@ -159,8 +159,8 @@ class SyncTest extends BaseApiWithDataTest
 			'--owner_id' => $this->admin->id,
 			'paths' => ['/nonexistent/path/to/file.jpg'],
 		])
-		->assertFailed()
-		->assertExitCode(1);
+			->assertFailed()
+			->assertExitCode(1);
 	}
 
 	// S-024-05 / S-024-08: multiple file paths are all imported
@@ -177,7 +177,7 @@ class SyncTest extends BaseApiWithDataTest
 				'./tests/Samples/gif.gif',
 			],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		$count = DB::table('photos')
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
@@ -200,7 +200,7 @@ class SyncTest extends BaseApiWithDataTest
 				'./tests/Samples/png.png',
 			],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		// Directory sync should have created a "sync" sub-album under album5
 		$sub_album = DB::table('albums')
@@ -230,7 +230,7 @@ class SyncTest extends BaseApiWithDataTest
 			'--album_id' => $this->album5->id,
 			'paths' => ['./tests/Samples/gif.gif'],
 		])
-		->assertSuccessful();
+			->assertSuccessful();
 
 		// Verify the file was imported (command ran successfully despite delete_missing_photos=1)
 		$count = DB::table('photos')

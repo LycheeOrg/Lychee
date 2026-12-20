@@ -46,7 +46,7 @@ class UnsortedAlbum extends BaseSmartAlbum
 	{
 		if ($this->public_permissions !== null && ($this->resolveUser() === null || !$this->config_manager->getValueAsBool('enable_smart_album_per_owner'))) {
 			return Photo::query()->leftJoin(PA::PHOTO_ALBUM, 'photos.id', '=', PA::PHOTO_ID)->with(['size_variants', 'statistics', 'palette', 'tags', 'rating'])
-			->where($this->smart_photo_condition);
+				->where($this->smart_photo_condition);
 		}
 
 		return parent::photos();

@@ -22,6 +22,7 @@ class UserResource extends Data
 	public ?bool $has_token;
 	public ?string $username;
 	public ?string $email;
+	public ?string $display_name;
 	public bool $is_ldap;
 	public bool $may_administrate;
 	public UserSharedAlbumsVisibility $shared_albums_visibility;
@@ -34,6 +35,7 @@ class UserResource extends Data
 		$this->has_token = $user?->token !== null;
 		$this->username = $user?->username;
 		$this->email = $user?->email;
+		$this->display_name = $user?->display_name;
 		$this->is_ldap = $user->is_ldap ?? false;
 		$this->may_administrate = $user->may_administrate ?? false;
 		$this->shared_albums_visibility = $user->shared_albums_visibility ?? UserSharedAlbumsVisibility::DEFAULT;

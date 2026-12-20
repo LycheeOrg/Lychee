@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'A névtelen felhasználóknak közvetlen hivatkozásra van szükségük az album eléréséhez.',
         'downloadable' => 'Letölthető',
         'downloadable_expl' => 'A névtelen felhasználók letölthetik ezt az albumot.',
+        'downloadable_original_expl' => 'A névtelen felhasználók teljes felbontásban letölthetik ezt az albumot, akkor is, ha az Original ki van kapcsolva.',
+        'downloadable_capped_expl' => 'A névtelen felhasználók letölthetik ezt az albumot. Ha az Original ki van kapcsolva, a letöltés a közepes méretnél áll meg.',
         'upload' => 'Feltöltés engedélyezése',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> A névtelen felhasználók fényképeket tölthetnek fel ebbe az albumba.',
         'highlight' => 'A látogatók kiemelhetnek',

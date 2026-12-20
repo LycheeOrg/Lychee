@@ -260,7 +260,8 @@ function applyRules() {
 			summary: trans("dialogs.apply_renamer.success"),
 			life: 3000,
 		});
-		AlbumService.clearCache(props.albumId);
+		// The renamed titles can be in the album shown, a sub-album and their descendants: drop every cached album.
+		AlbumService.clearCache();
 		close();
 		emits("applied");
 	});

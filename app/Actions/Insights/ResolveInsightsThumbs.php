@@ -10,15 +10,25 @@ namespace App\Actions\Insights;
 
 use App\Http\Resources\Insights\TimeSpanData;
 use App\Models\Photo;
+use App\Policies\AlbumPolicy;
+use App\Policies\PhotoQueryPolicy;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Fills the thumbnail URLs of the time-span photos (Feature 085, FR-085-09).
  *
- * Runs on every request, after the cache: URLs may be signed and expire.
+ * Runs on every request, after the cache: URLs may be signed and expire, and
+ * with `$visible_only` a photo the viewer can no longer open gets none
+ * (Feature 135, FR-135-07).
  */
 class ResolveInsightsThumbs
 {
-	public function apply(TimeSpanData $time_span): void
+	public function __construct(
+		private readonly PhotoQueryPolicy $photo_query_policy,
+	) {
+	}
+
+	public function apply(TimeSpanData $time_span, bool $visible_only = false): void
 	{
 		$ids = array_values(array_filter([
 			$time_span->first?->photo_id,
@@ -30,9 +40,12 @@ class ResolveInsightsThumbs
 			return;
 		}
 
-		$urls = Photo::query()
-			->with('size_variants')
-			->whereIn('id', $ids)
+		$query = Photo::query()->with('size_variants')->whereIn('photos.id', $ids);
+		if ($visible_only) {
+			$this->photo_query_policy->applyVisibilityFilter($query, Auth::user(), AlbumPolicy::getUnlockedAlbumIDs());
+		}
+
+		$urls = $query
 			->get()
 			->mapWithKeys(fn (Photo $photo): array => [$photo->id => $photo->size_variants->getThumb()?->url])
 			->all();

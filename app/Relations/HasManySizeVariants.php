@@ -63,7 +63,8 @@ class HasManySizeVariants extends HasMany
 		/** @var Photo $parent */
 		$parent = $this->parent;
 
-		return new SizeVariants($parent,
+		return new SizeVariants(
+			$parent,
 			$this->getParentKey() === null ?
 				$this->related->newCollection() :
 				$this->query->get()

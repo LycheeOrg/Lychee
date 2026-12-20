@@ -181,6 +181,8 @@ return [
         'hidden_expl' => 'Nepřihlášení uživatelé potřebují přímý odkaz na toto album.',
         'downloadable' => 'Stažitelné',
         'downloadable_expl' => 'Nepřihlášení uživatelé si mohou stáhnout toto Album.',
+        'downloadable_original_expl' => 'Nepřihlášení uživatelé si mohou stáhnout toto album v plném rozlišení, i když je Originál vypnutý.',
+        'downloadable_capped_expl' => 'Nepřihlášení uživatelé si mohou stáhnout toto album. Když je Originál vypnutý, stahování končí u střední velikosti.',
         'upload' => 'Povolit nahrávání',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Nepřihlášení uživatelé mohou nahrávat fotografie do tohoto alba.',
         'highlight' => 'Návštěvníci mohou označit hvězdičkou',

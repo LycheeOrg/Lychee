@@ -4,6 +4,8 @@
 	<!-- Modals Upload, login, Create -->
 	<UploadPanel v-if="albumStore.rights?.can_upload" key="upload_modal" @refresh="refresh" />
 	<CameraCapture v-if="albumStore.rights?.can_upload" key="camera_capture_modal" />
+	<!-- `?` opens the keyboard help here too: its album and photo sections are about this view. -->
+	<KeybindingsHelp v-if="userStore.isLoggedIn" v-model:open="is_keybindings_help_open" />
 	<LoginModal v-if="!userStore.isLoggedIn" @logged-in="refresh" />
 	<WebauthnModal v-if="!userStore.isLoggedIn" @logged-in="refresh" />
 	<AlbumCreateDialog v-if="albumStore.rights?.can_upload && albumStore.config?.is_model_album" key="create_album_modal" />
@@ -149,6 +151,7 @@ import PhotoCopyDialog from "@/v8/components/forms/photo/PhotoCopyDialog.vue";
 import SensitiveWarning from "@/v8/components/gallery/albumModule/SensitiveWarning.vue";
 import Unlock from "@/v8/components/forms/album/Unlock.vue";
 import LoginModal from "@/v8/components/modals/LoginModal.vue";
+import KeybindingsHelp from "@/v8/components/modals/KeybindingsHelp.vue";
 import { useMouseEvents } from "@/v8/composables/album/uploadEvents";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import UploadPanel from "@/v8/components/modals/UploadPanel.vue";
@@ -276,6 +279,7 @@ const {
 	is_create_album_visible,
 	is_album_edit_open,
 	is_import_from_link_open,
+	is_keybindings_help_open,
 	move_album_override,
 } = storeToRefs(togglableStore);
 

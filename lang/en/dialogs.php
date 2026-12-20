@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Anonymous users need a direct link to access this album.',
         'downloadable' => 'Downloadable',
         'downloadable_expl' => 'Anonymous users can download this album.',
+        'downloadable_original_expl' => 'Anonymous users can download this album in full resolution, even when Original is off.',
+        'downloadable_capped_expl' => 'Anonymous users can download this album. When Original is off, downloads stop at the medium size.',
         'upload' => 'Allow uploads',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonymous users can upload photos to this album.',
         'highlight' => 'Visitors may highlight',

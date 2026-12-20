@@ -16,6 +16,7 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\ChunkSlice;
 use App\Enum\DownloadVariantType;
+use App\Enum\SizeVariantType;
 use App\Http\Requests\BaseApiRequest;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
@@ -150,9 +151,11 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 		$variant = $this->size_variant?->getSizeVariantType();
 		if ($variant !== null) { // NOT LIVE PHOTO
 			// If a proper size variant is requested, eagerly load the size
-			// variants but only the requested type due to efficiency reasons
+			// variants but only the requested type due to efficiency reasons,
+			// and the sizes a capped download serves instead (see DownloadVariantCap):
+			// a medium, or the original when the photo has no medium.
 			$photo_query = $photo_query->with([
-				'size_variants' => fn ($r) => $r->where('type', '=', $variant),
+				'size_variants' => fn ($r) => $r->whereIn('type', [$variant, SizeVariantType::ORIGINAL, SizeVariantType::MEDIUM2X, SizeVariantType::MEDIUM]),
 			]);
 		}
 

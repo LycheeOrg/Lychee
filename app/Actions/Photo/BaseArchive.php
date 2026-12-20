@@ -24,6 +24,7 @@ use App\Repositories\ConfigManager;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Safe\Exceptions\InfoException;
 use function Safe\fclose;
@@ -33,6 +34,7 @@ use function Safe\set_time_limit;
 use function Safe\stream_copy_to_stream;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Mime\MimeTypes;
 use ZipStream\ZipStream;
 
 abstract class BaseArchive
@@ -46,6 +48,13 @@ abstract class BaseArchive
 	];
 
 	protected int $deflate_level = -1;
+
+	/**
+	 * Keyed by photo id: whether the downloads of the photo are capped for the user.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $capped = [];
 
 	/**
 	 * @throws ConfigurationKeyMissingException
@@ -92,6 +101,8 @@ abstract class BaseArchive
 	 */
 	public function do(Collection $photos, DownloadVariantType $download_variant, ?ChunkSlice $slice = null): StreamedResponse
 	{
+		$this->capped = resolve(DownloadVariantCap::class)->cappedMap($photos, Auth::user());
+
 		if ($slice !== null) {
 			return $this->zipSliced($photos, $download_variant, $slice);
 		}
@@ -141,7 +152,7 @@ abstract class BaseArchive
 				$archive_file_info->getFilename(),
 				mb_check_encoding($archive_file_info->getFilename(), 'ASCII') ? '' : 'Photo' . $archive_file_info->file->getExtension()
 			);
-			$response->headers->set('Content-Type', $photo->mime_type);
+			$response->headers->set('Content-Type', self::contentTypeOf($archive_file_info, $photo));
 			$response->headers->set('Content-Disposition', $disposition);
 			$response->headers->set('Content-Length', strval($archive_file_info->file->getFilesize()));
 			// Note: Using insecure hashing algorithm is fine here.
@@ -152,11 +163,14 @@ abstract class BaseArchive
 			// The only reason why we don't use the path directly is that
 			// we must avoid illegal characters like `/` and md5 returns a
 			// hexadecimal string.
-			$response->headers->set('ETag', md5(
-				$archive_file_info->file->getBasename() .
+			$response->headers->set(
+				'ETag',
+				md5(
+					$archive_file_info->file->getBasename() .
 				$download_variant->value .
 				$photo->updated_at->toAtomString() .
-				$archive_file_info->file->getFilesize())
+				$archive_file_info->file->getFilesize()
+				)
 			);
 			$response->headers->set('Last-Modified', $photo->updated_at->format(\DateTimeInterface::RFC7231));
 
@@ -164,6 +178,18 @@ abstract class BaseArchive
 		} catch (\InvalidArgumentException $e) {
 			throw new FrameworkException("Symfony's response component", $e);
 		}
+	}
+
+	/**
+	 * The MIME type of the file served: a smaller size variant, or the medium
+	 * of a capped download, may have another format than the original
+	 * (see `size_variant_format`).
+	 */
+	private static function contentTypeOf(ArchiveFileInfo $archive_file_info, Photo $photo): string
+	{
+		$extension = ltrim($archive_file_info->file->getExtension(), '.');
+
+		return MimeTypes::getDefault()->getMimeTypes($extension)[0] ?? $photo->mime_type;
 	}
 
 	/**
@@ -447,6 +473,9 @@ abstract class BaseArchive
 	/**
 	 * Creates a {@link ArchiveFileInfo} for the indicated photo and variant.
 	 *
+	 * A user without full photo access may get a smaller variant than the one requested:
+	 * see {@link DownloadVariantCap}.
+	 *
 	 * @param Photo               $photo            the photo whose archive information shall be returned
 	 * @param DownloadVariantType $download_variant the desired variant of the photo
 	 *
@@ -459,6 +488,7 @@ abstract class BaseArchive
 		$valid_filename = str_replace(self::BAD_CHARS, '', $photo->title);
 		$base_filename = $valid_filename !== '' ? $valid_filename : 'Untitled';
 		$base_filename = pathinfo($base_filename, PATHINFO_FILENAME);
+		$download_variant = DownloadVariantCap::variantFor($download_variant, $photo, $this->capped[$photo->id] ?? false);
 
 		if ($download_variant === DownloadVariantType::LIVEPHOTOVIDEO) {
 			$disk = $photo->size_variants->getSizeVariant(SizeVariantType::ORIGINAL)->storage_disk->value;

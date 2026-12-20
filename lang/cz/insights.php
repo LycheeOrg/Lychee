@@ -21,12 +21,20 @@ return [
         'mine' => 'Moje knihovna',
         'whole_instance' => 'Celá instance',
     ],
+    'public' => [
+        'title' => 'Veřejné přehledy',
+        'description' => 'Údaje o fotografiích, které si v této galerii může prohlédnout kdokoli.',
+        'eyebrow' => 'Veřejná galerie',
+        'albums_library' => 'Veřejná alba',
+        'albums_period' => 'Veřejná alba s fotografií v tomto období',
+    ],
     'period' => [
         'library' => 'Knihovna',
         'year' => 'Rok',
         'range' => 'Rozsah',
         'from' => 'Od',
         'to' => 'Do',
+        'incomplete' => 'Zvolte počáteční datum a koncové datum ve stejný nebo pozdější den.',
     ],
     'overview' => [
         'eyebrow' => 'Vaše média',

@@ -76,6 +76,7 @@ return [
         'matrix_approve' => 'Схвалити',
         'matrix_mark_album' => 'Позначити альбом',
         'matrix_nothing' => 'Нічого',
+        'action_skip' => 'Skip',
         'legend_block' => 'Фото остаточно видаляється.',
         'legend_moderate' => 'Фото затримується для перевірки адміністратором.',
         'legend_approve' => 'Фото приймається, знахідка записується в журнал.',

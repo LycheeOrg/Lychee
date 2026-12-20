@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'すべて展開',
         'collapse_all' => 'すべて折りたたむ',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'フォーカスを設定',
     'set_header_focus' => 'ヘッダーのフォーカスを設定',

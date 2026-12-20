@@ -91,7 +91,7 @@
 					</div>
 					<div class="text-center">
 						<div class="font-semibold text-lg">{{ matchedPerson.name }}</div>
-						<div class="text-sm text-muted">{{ matchedPerson.photo_count }} {{ $t("people.photos_label") }}</div>
+						<div class="text-sm text-muted">{{ $tChoice("people.photos_count", matchedPerson.photo_count) }}</div>
 					</div>
 					<div class="text-sm text-success">{{ $t("people.claims.success") }}</div>
 				</div>

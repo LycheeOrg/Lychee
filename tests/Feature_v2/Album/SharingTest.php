@@ -411,11 +411,13 @@ class SharingTest extends BaseApiWithDataTest
 		// subAlbum1 should only inherit album1's own permissions (perm1, perm11),
 		// not the unrelated group2 permission that lives on album2.
 		self::assertEquals(2, AccessPermission::where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)->count());
-		self::assertEquals(0,
+		self::assertEquals(
+			0,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_GROUP_ID, '=', $this->group2->id)
-				->count());
+				->count()
+		);
 	}
 
 	public function testOverride(): void
@@ -459,21 +461,27 @@ class SharingTest extends BaseApiWithDataTest
 			'shall_override' => true,
 		]);
 		$this->assertNoContent($response);
-		self::assertEquals(0,
+		self::assertEquals(
+			0,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userLocked->id)
-				->count());
-		self::assertEquals(1,
+				->count()
+		);
+		self::assertEquals(
+			1,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userMayUpload2->id)
-				->count());
-		self::assertEquals(1,
+				->count()
+		);
+		self::assertEquals(
+			1,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userNoUpload->id)
-				->count());
+				->count()
+		);
 	}
 
 	public function testOverrideMixed(): void
@@ -517,25 +525,33 @@ class SharingTest extends BaseApiWithDataTest
 			'shall_override' => true,
 		]);
 		$this->assertNoContent($response);
-		self::assertEquals(0,
+		self::assertEquals(
+			0,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_GROUP_ID, '=', $this->group2->id)
-				->count());
-		self::assertEquals(0,
+				->count()
+		);
+		self::assertEquals(
+			0,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userLocked->id)
-				->count());
-		self::assertEquals(1,
+				->count()
+		);
+		self::assertEquals(
+			1,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userMayUpload2->id)
-				->count());
-		self::assertEquals(1,
+				->count()
+		);
+		self::assertEquals(
+			1,
 			AccessPermission::query()
 				->where(APC::BASE_ALBUM_ID, '=', $this->subAlbum1->id)
 				->where(APC::USER_ID, '=', $this->userNoUpload->id)
-				->count());
+				->count()
+		);
 	}
 }

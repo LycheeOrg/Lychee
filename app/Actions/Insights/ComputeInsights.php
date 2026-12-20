@@ -71,7 +71,7 @@ class ComputeInsights
 		$formats = new FormatAccumulator();
 		$timeline = new TimelineAccumulator();
 
-		foreach ($this->stream($scope, fn (): Builder => $this->window($this->projection(), $period)) as $raw) {
+		foreach ($this->stream($scope, fn (): Builder => $this->window($this->projection($scope), $period)) as $raw) {
 			$row = PhotoRow::fromDatabase($raw);
 			$moment = $this->moment($row->taken_at, $row->taken_at_orig_tz);
 			if (!$this->belongs($period, $moment)) {
@@ -92,7 +92,7 @@ class ComputeInsights
 		return new InsightsResource(
 			years: $period->isLibrary() ? $time->years() : ($known_years ?? $this->years($scope)),
 			overview: $overview->toOverview($this->albums($scope, $period)),
-			storage: $overview->toStorage(),
+			storage: $scope->isPublic() ? null : $overview->toStorage(),
 			people: $overview->toPeople($this->hasFaces($scope), $this->people($scope, $period)),
 			places: $overview->toPlaces(),
 			time_span: $time_span,
@@ -139,29 +139,42 @@ class ComputeInsights
 	}
 
 	/**
-	 * The projection of NFR-085-06 over `photos`, without scope or period.
+	 * The projection of NFR-085-06 over `photos`, without scope or period
+	 * filter. In public scope a photo is highlighted when one of its public
+	 * links is (Feature 135, FR-135-03).
 	 */
-	private function projection(): Builder
+	private function projection(InsightsScope $scope): Builder
 	{
-		return DB::table('photos')
+		$query = DB::table('photos')
 			->select([
 				'photos.id', 'photos.taken_at', 'photos.taken_at_orig_tz', 'photos.mime_type',
 				'photos.make', 'photos.model', 'photos.lens', 'photos.iso', 'photos.aperture',
 				'photos.shutter', 'photos.focal', 'photos.duration', 'originals.filesize', 'originals.width', 'originals.height',
-				'photos.face_count', 'photos.latitude', 'photos.longitude', 'photos.is_highlighted',
+				'photos.face_count', 'photos.latitude', 'photos.longitude',
 			])
 			->selectRaw('EXISTS (SELECT 1 FROM photo_album WHERE photo_album.photo_id = photos.id) AS in_album')
 			// One row per photo: the current original (Feature 134, FR-134-06).
 			->leftJoin('size_variants as originals', fn (JoinClause $join): \Illuminate\Database\Query\Builder => CurrentVersionScope::only($join
 				->on('originals.photo_id', '=', 'photos.id')
 				->where('originals.type', '=', SizeVariantType::ORIGINAL->value), 'originals.version'));
+
+		if (!$scope->isPublic()) {
+			return $query->addSelect('photos.is_highlighted');
+		}
+
+		$highlighted = InsightsScopeQuery::publicLinks(DB::table('photo_album')
+			->select(DB::raw(1))
+			->whereColumn('photo_album.photo_id', '=', 'photos.id')
+			->where('photo_album.is_highlighted', '=', true));
+
+		return $query->selectRaw('EXISTS (' . $highlighted->toSql() . ') AS is_highlighted', $highlighted->getBindings());
 	}
 
 	/**
 	 * Rows of a query over `photos` restricted to the scope, by ascending
 	 * photo ID (Feature 108, NFR-108-01). Owner and whole-instance scopes page
-	 * with `lazyById`; an album scope pages the tree's photo IDs and loads
-	 * each page by ID.
+	 * with `lazyById`; album and public scopes page the scope's photo IDs and
+	 * load each page by ID (Feature 135, NFR-135-03).
 	 *
 	 * @param \Closure(): Builder $query a fresh query over `photos`, without the scope
 	 *
@@ -169,7 +182,7 @@ class ComputeInsights
 	 */
 	private function stream(InsightsScope $scope, \Closure $query): iterable
 	{
-		return $scope->isAlbum()
+		return $scope->isAlbum() || $scope->isPublic()
 			? $this->albumStream($scope, $query)
 			: InsightsScopeQuery::photos($query(), $scope)->lazyById($this->chunk, 'photos.id', 'id');
 	}
@@ -286,18 +299,15 @@ class ComputeInsights
 	}
 
 	/**
-	 * Album–photo links of the scope: the scope's photos in any album, or in
-	 * album scope the links to an album of the tree.
+	 * Album–photo links of the scope: the scope's photos in any album, in
+	 * album scope the links to an album of the tree, in public scope the
+	 * public links (Feature 135, FR-135-03).
 	 */
 	private function albumLinks(InsightsScope $scope): Builder
 	{
-		$query = DB::table('photo_album')
+		return InsightsScopeQuery::albumLinks(DB::table('photo_album')
 			->join('photos', 'photos.id', '=', 'photo_album.photo_id')
-			->join('albums', 'albums.id', '=', 'photo_album.album_id');
-
-		return $scope->isAlbum()
-			? $query->whereBetween('albums._lft', [$scope->album_left, $scope->album_right])
-			: InsightsScopeQuery::photos($query, $scope);
+			->join('albums', 'albums.id', '=', 'photo_album.album_id'), $scope);
 	}
 
 	private function window(Builder $query, InsightsPeriod $period): Builder

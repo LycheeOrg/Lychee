@@ -816,6 +816,7 @@ declare namespace App {
 					date_scrubber_format_hour: string;
 					album_layout: App.Enum.AlbumLayoutType;
 					is_raw_download_enabled: boolean;
+					is_download_following_full_photo_access: boolean;
 					is_thumb_download_enabled: boolean;
 					is_thum2x_download_enabled: boolean;
 					is_small_download_enabled: boolean;
@@ -824,6 +825,7 @@ declare namespace App {
 					is_medium2x_download_enabled: boolean;
 					is_download_archive_chunked: boolean;
 					clockwork_url: string | null;
+					is_log_viewer_enabled: boolean;
 					slideshow_timeout: number;
 					is_slideshow_enabled: boolean;
 					is_timeline_left_border_visible: boolean;
@@ -868,6 +870,7 @@ declare namespace App {
 					site_owner: string;
 					default_homepage: string;
 					is_timeline_page_enabled: boolean;
+					is_insights_public_enabled: boolean;
 					is_contact_form_enabled: boolean;
 					is_contact_form_enabled_on_gallery: boolean;
 					is_contact_form_enabled_on_album: boolean;
@@ -1119,7 +1122,7 @@ declare namespace App {
 				export type InsightsResource = {
 					years: number[];
 					overview: App.Http.Resources.Insights.OverviewData;
-					storage: App.Http.Resources.Insights.StorageData;
+					storage: App.Http.Resources.Insights.StorageData | null;
 					people: App.Http.Resources.Insights.PeopleData;
 					places: App.Http.Resources.Insights.PlacesData;
 					time_span: App.Http.Resources.Insights.TimeSpanData;
@@ -1460,6 +1463,7 @@ declare namespace App {
 					id: string;
 					item_type: App.Enum.LandingFeaturedItemType;
 					item_id: string;
+					title: string | null;
 					sort_order: number;
 					enabled: boolean;
 					created_at: string;
@@ -1763,6 +1767,7 @@ declare namespace App {
 					has_token: boolean | null;
 					username: string | null;
 					email: string | null;
+					display_name: string | null;
 					is_ldap: boolean;
 					may_administrate: boolean;
 					shared_albums_visibility: App.Enum.UserSharedAlbumsVisibility;

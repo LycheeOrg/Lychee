@@ -154,9 +154,16 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $album->public_permissions() !== null &&
-			($album->public_permissions()->password === null ||
-				$this->isUnlocked($album));
+		return $album->public_permissions() !== null && $this->isPubliclyOpen($album);
+	}
+
+	/**
+	 * The public permission of the album has no password, or the album has
+	 * been unlocked: only then do the public grants count.
+	 */
+	private function isPubliclyOpen(BaseAlbum $album): bool
+	{
+		return $album->public_permissions()?->password === null || $this->isUnlocked($album);
 	}
 
 	/**
@@ -273,11 +280,12 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * A user, group or public permission on the album grants upload.
+	 * The public one counts only once a password-protected album is unlocked.
 	 */
 	private function hasUploadGrant(BaseAlbum $album): bool
 	{
 		return $album->current_user_permissions()?->grants_upload === true ||
-			$album->public_permissions()?->grants_upload === true;
+			($album->public_permissions()?->grants_upload === true && $this->isPubliclyOpen($album));
 	}
 
 	/**
@@ -371,7 +379,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_MOVE, '=', true)
@@ -399,7 +408,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_DELETE, '=', true)
@@ -489,9 +499,9 @@ class AlbumPolicy extends BasePolicy
 
 		if (
 			BaseAlbumImpl::query()
-			->whereIn('id', $album_ids)
-			->where('owner_id', '=', $user->id)
-			->count() === $num_albums
+				->whereIn('id', $album_ids)
+				->where('owner_id', '=', $user->id)
+				->count() === $num_albums
 		) {
 			return $user->may_edit;
 		}
@@ -653,7 +663,8 @@ class AlbumPolicy extends BasePolicy
 		foreach (array_chunk(array_values(array_unique($album_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			$count += AccessPermission::query()
 				->whereIn(APC::BASE_ALBUM_ID, $chunk)
-				->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+				->where(
+					fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 						->orWhereIn(APC::USER_GROUP_ID, fn ($groups) => $groups
 							->select('user_group_id')
 							->from('users_user_groups')

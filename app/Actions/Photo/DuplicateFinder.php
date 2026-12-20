@@ -79,10 +79,13 @@ class DuplicateFinder
 		return Photo::query()
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
 			->join('base_albums', 'base_albums.id', '=', PA::ALBUM_ID)
-			->leftJoin('size_variants', fn (JoinClause $join): JoinClause => CurrentVersionScope::only(
-				$join->on('size_variants.photo_id', '=', 'photos.id'),
-				'size_variants.version',
-			))
+			->leftJoin(
+				'size_variants',
+				fn (JoinClause $join): JoinClause => CurrentVersionScope::only(
+					$join->on('size_variants.photo_id', '=', 'photos.id'),
+					'size_variants.version',
+				)
+			)
 			->whereIn('photos.id', $this->getDuplicatesIdsQuery($must_be_within_same_album, $must_have_same_checksum, $must_have_same_title))
 			->where('size_variants.type', '=', 4)
 			->select([

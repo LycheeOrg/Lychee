@@ -1,14 +1,16 @@
 <template>
-	<UButton
-		v-if="!isNavOpen && !commentsShown"
-		icon="lucide:folder-tree"
-		color="neutral"
-		variant="soft"
-		size="lg"
-		class="fixed bottom-4 inset-s-4 z-40 rounded-full shadow-lg"
-		square
-		@click="togglablesStateStore.openNav()"
-	/>
+	<UTooltip v-if="!isNavOpen && !commentsShown" :text="$t('gallery.nav_tree.show')">
+		<UButton
+			icon="lucide:folder-tree"
+			color="neutral"
+			variant="soft"
+			size="lg"
+			class="fixed bottom-4 inset-s-4 z-40 rounded-full shadow-lg"
+			square
+			:aria-label="$t('gallery.nav_tree.show')"
+			@click="togglablesStateStore.openNav()"
+		/>
+	</UTooltip>
 
 	<div
 		v-if="isDesktop"
@@ -19,7 +21,17 @@
 			<AlbumNavTree class="flex-1 min-h-0">
 				<template #collapse>
 					<!-- <div class="flex justify-end p-2 shrink-0"> -->
-					<UButton icon="lucide:panel-left-close" color="neutral" variant="ghost" size="sm" square @click="isNavOpen = false" />
+					<UTooltip :text="$t('gallery.nav_tree.hide')">
+						<UButton
+							icon="lucide:panel-left-close"
+							color="neutral"
+							variant="ghost"
+							size="sm"
+							square
+							:aria-label="$t('gallery.nav_tree.hide')"
+							@click="isNavOpen = false"
+						/>
+					</UTooltip>
 					<!-- </div> -->
 				</template>
 			</AlbumNavTree>

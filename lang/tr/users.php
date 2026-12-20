@@ -24,6 +24,10 @@ return [
     'user_created' => 'Kullanıcı oluşturuldu',
     'user_updated' => 'Kullanıcı güncellendi',
     'change_saved' => 'Değişiklik kaydedildi!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Sunucu içe aktarma yolu',
         'server_path_hint' => 'Boş: sunucudan içe aktarma kapalı. "/": tüm sunucu. Aksi halde: yalnızca bu klasör ve altındakiler.',

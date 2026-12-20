@@ -18,6 +18,8 @@ return [
         'new_password' => 'Νέος κωδικός πρόσβασης',
         'confirm_new_password' => 'Επιβεβαίωση νέου κωδικού',
         'password_strength_info' => 'Η ισχύς του κωδικού είναι εκτίμηση με χρήση του <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">αλγορίθμου zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Προσθέστε το email σας παρακάτω για να λαμβάνετε ειδοποιήσεις μέσω email. Για να σταματήσετε να λαμβάνετε email, απλώς αφαιρέστε το email σας παρακάτω.',
         'email' => 'Email',
         'change' => 'Αλλαγή στοιχείων σύνδεσης',

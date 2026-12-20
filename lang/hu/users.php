@@ -24,6 +24,10 @@ return [
     'user_created' => 'Felhasználó létrehozva',
     'user_updated' => 'Felhasználó frissítve',
     'change_saved' => 'Módosítás mentve!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Szerveres importálási útvonal',
         'server_path_hint' => 'Üres: a szerverről importálás ki van kapcsolva. „/”: a teljes szerver. Egyébként: csak ez a mappa és ami alatta van.',

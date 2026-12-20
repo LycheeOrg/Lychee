@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Approva',
         'matrix_mark_album' => 'Contrassegna album',
         'matrix_nothing' => 'Niente',
+        'action_skip' => 'Skip',
         'legend_block' => 'La foto viene eliminata definitivamente.',
         'legend_moderate' => 'La foto viene trattenuta per la revisione dell\'amministratore.',
         'legend_approve' => 'La foto viene accettata, il risultato viene registrato.',

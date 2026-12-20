@@ -42,6 +42,7 @@ const TagsManagement = () => import("@/v8/views/TagsManagement.vue");
 const Contact = () => import("@/v8/views/Contact.vue");
 const ChangeLogs = () => import("@/v8/views/ChangeLogs.vue");
 const Insights = () => import("@/v8/views/Insights.vue");
+const PublicInsights = () => import("@/v8/views/PublicInsights.vue");
 const Favourites = () => import("@/v8/views/gallery-panels/Favourites.vue");
 const Flow = () => import("@/v8/views/gallery-panels/Flow.vue");
 const Frame = () => import("@/v8/views/gallery-panels/Frame.vue");
@@ -104,6 +105,7 @@ const componentByName: Record<string, any> = {
 	contact: Contact,
 	changelogs: ChangeLogs,
 	insights: Insights,
+	"insights-public": PublicInsights,
 	favourites: Favourites,
 	flow: Flow,
 	frame: Frame,

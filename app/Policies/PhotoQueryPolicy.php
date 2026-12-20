@@ -339,7 +339,8 @@ class PhotoQueryPolicy
 				table: PA::PHOTO_ALBUM,
 				first: 'photos.id',
 				operator: '=',
-				second: PA::PHOTO_ID);
+				second: PA::PHOTO_ID
+			);
 		}
 
 		if ($add_albums) {
@@ -347,14 +348,16 @@ class PhotoQueryPolicy
 				table: 'albums',
 				first: 'albums.id',
 				operator: '=',
-				second: PA::ALBUM_ID);
+				second: PA::ALBUM_ID
+			);
 		}
 		if ($add_base_albums) {
 			$query->leftJoin(
 				table: 'base_albums',
 				first: 'base_albums.id',
 				operator: '=',
-				second: PA::ALBUM_ID);
+				second: PA::ALBUM_ID
+			);
 		}
 
 		// Necessary to apply the visibiliy/search conditions

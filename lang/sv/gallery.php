@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Expandera alla',
         'collapse_all' => 'Fäll ihop alla',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Ange fokus',
     'set_header_focus' => 'Ange fokus för sidhuvud',

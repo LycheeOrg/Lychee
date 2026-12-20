@@ -21,12 +21,20 @@ return [
         'mine' => 'Moja biblioteka',
         'whole_instance' => 'Cała instancja',
     ],
+    'public' => [
+        'title' => 'Statystyki publiczne',
+        'description' => 'Dane o zdjęciach, które każdy może przeglądać w tej galerii.',
+        'eyebrow' => 'Galeria publiczna',
+        'albums_library' => 'Albumy publiczne',
+        'albums_period' => 'Albumy publiczne ze zdjęciem w tym okresie',
+    ],
     'period' => [
         'library' => 'Biblioteka',
         'year' => 'Rok',
         'range' => 'Zakres',
         'from' => 'Od',
         'to' => 'Do',
+        'incomplete' => 'Wybierz datę początkową i datę końcową tego samego dnia lub późniejszą.',
     ],
     'overview' => [
         'eyebrow' => 'Twoje multimedia',

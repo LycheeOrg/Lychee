@@ -13,6 +13,9 @@
 						<UIcon name="lucide:cloud-download" /> {{ sv?.locale }} - {{ sv?.width }}x{{ sv?.height }} ({{ sv?.filesize }})
 					</UButton>
 				</template>
+				<UButton v-if="is_capped_download_only" variant="solid" color="neutral" class="w-full justify-center" @click="download(1)">
+					<UIcon name="lucide:cloud-download" /> {{ $t("gallery.menus.download") }}
+				</UButton>
 				<template v-if="photoStore.photo.precomputed.is_livephoto">
 					<UButton variant="solid" color="neutral" class="w-full justify-center" @click="downloadVariant('LIVEPHOTOVIDEO')">
 						<UIcon name="lucide:cloud-download" /> {{ $t("gallery.live_video") }} - {{ photoStore.photo.preformatted.resolution }}
@@ -36,6 +39,7 @@ import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useRouter } from "vue-router";
+import { computed } from "vue";
 
 const router = useRouter();
 const { getParentId } = usePhotoRoute(router);
@@ -43,6 +47,7 @@ const { getParentId } = usePhotoRoute(router);
 const lycheeState = useLycheeStateStore();
 const {
 	is_raw_download_enabled,
+	is_download_following_full_photo_access,
 	is_thumb_download_enabled,
 	is_thum2x_download_enabled,
 	is_small_download_enabled,
@@ -56,6 +61,21 @@ const toast = useAppToast();
 const photoStore = usePhotoStore();
 
 const visible = defineModel<boolean>("open", { default: false });
+
+// The original comes without url when the photo view downgrades the photo:
+// when downloads follow the full photo access, the server then serves the medium size instead of RAW and Original.
+const is_original_downloadable = computed(
+	() => !is_download_following_full_photo_access.value || photoStore.photo?.size_variants.original?.url !== null,
+);
+
+// With Original hidden and every smaller size turned off, one button still asks for the original: the server serves the medium size.
+const is_capped_download_only = computed(() => {
+	const size_variants = photoStore.photo?.size_variants;
+	if (is_original_downloadable.value || size_variants === undefined) {
+		return false;
+	}
+	return !Object.values(size_variants).some((sv) => sv?.locale && isDownloadable(sv.type));
+});
 
 function closeCallback() {
 	visible.value = false;
@@ -79,8 +99,8 @@ function svtoVariant(sv: number): App.Enum.DownloadVariantType {
 // prettier-ignore
 function isDownloadable(sv: number): boolean {
 	switch (sv) {
-		case 0: return is_raw_download_enabled.value;
-		case 1: return true;
+		case 0: return is_raw_download_enabled.value && is_original_downloadable.value;
+		case 1: return is_original_downloadable.value;
 		case 2: return is_medium2x_download_enabled.value;
 		case 3: return is_medium_download_enabled.value;
 		case 4: return is_small2x_download_enabled.value;

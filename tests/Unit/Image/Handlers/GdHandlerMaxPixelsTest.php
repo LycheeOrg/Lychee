@@ -48,7 +48,8 @@ class GdHandlerMaxPixelsTest extends AbstractTestCase
 		$this->assertThrows(
 			fn () => new GdHandler()->load(new NativeLocalFile(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE))),
 			MediaFileUnsupportedException::class,
-			'Image dimensions exceed the supported maximum');
+			'Image dimensions exceed the supported maximum'
+		);
 	}
 
 	public function testImageBelowLimitIsDecoded(): void

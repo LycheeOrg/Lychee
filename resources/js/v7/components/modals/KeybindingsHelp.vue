@@ -135,7 +135,6 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.new_album"), key: "n" },
 			{ action: trans("dialogs.keybindings.upload_photos"), key: "u" },
 			{ action: trans("dialogs.keybindings.search"), key: "/" },
-			{ action: trans("dialogs.keybindings.slideshow"), key: "Space" },
 			{ action: trans("dialogs.keybindings.select_all"), key: "ctrl/cmd a" },
 			{ action: trans("dialogs.keybindings.move_selection"), key: "m" },
 			{ action: trans("dialogs.keybindings.delete_selection"), key: "BckSpace" },

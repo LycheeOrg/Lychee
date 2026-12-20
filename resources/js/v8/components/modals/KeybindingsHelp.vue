@@ -12,27 +12,27 @@
 	>
 		<template #body>
 			<div class="flex flex-wrap gap-4 justify-center align-top">
-				<UTable
+				<section
 					v-for="(list, idx) in visibleShortcuts"
 					:key="`list-${idx}`"
-					:data="list.shortcuts"
-					:columns="columns"
 					class="w-full"
 					:class="props.only === undefined ? 'max-w-2xs' : 'max-w-xl'"
-					:ui="{ thead: 'hidden', td: 'px-2 py-1' }"
 				>
-					<template #key-cell="{ row }">
-						<div class="ltr:text-right rtl:text-left">
-							<UKbd
-								v-for="k in (row.original.key as string).split(' ')"
-								:key="`key-${idx}-${k}`"
-								variant="subtle"
-								class="ml-2"
-								:value="k"
-							/>
-						</div>
-					</template>
-				</UTable>
+					<h3 class="px-2 pb-1 font-bold border-b border-default">{{ list.header }}</h3>
+					<UTable :data="list.shortcuts" :columns="columns" class="w-full" :ui="{ thead: 'hidden', td: 'px-2 py-1 whitespace-normal' }">
+						<template #key-cell="{ row }">
+							<div class="ltr:text-right rtl:text-left whitespace-nowrap">
+								<UKbd
+									v-for="k in (row.original.key as string).split(' ')"
+									:key="`key-${idx}-${k}`"
+									variant="subtle"
+									class="ml-2"
+									:value="k"
+								/>
+							</div>
+						</template>
+					</UTable>
+				</section>
 				<div v-if="props.only === undefined" class="w-full flex flex-col justify-center items-center gap-2">
 					<UCheckbox v-model="doNotShowAgain" :ui="{ label: 'text-muted' }" :label="trans('dialogs.keybindings.don_t_show_again')" />
 					<UCheckbox v-model="hideHeaderButton" :ui="{ label: 'text-muted' }" :label="trans('dialogs.keybindings.hide_header_button')" />
@@ -155,7 +155,6 @@ const shortcutsList = computed(() => [
 			{ action: trans("dialogs.keybindings.new_album"), key: "n" },
 			{ action: trans("dialogs.keybindings.upload_photos"), key: "u" },
 			{ action: trans("dialogs.keybindings.search"), key: "/" },
-			{ action: trans("dialogs.keybindings.slideshow"), key: "Space" },
 			{ action: trans("dialogs.keybindings.select_all"), key: "meta a" },
 			{ action: trans("dialogs.keybindings.move_selection"), key: "m" },
 			{ action: trans("dialogs.keybindings.delete_selection"), key: "BckSpace" },

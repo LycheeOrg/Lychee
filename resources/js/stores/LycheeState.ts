@@ -97,6 +97,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 		// Download settings
 		is_raw_download_enabled: false,
+		is_download_following_full_photo_access: false,
 		is_thumb_download_enabled: false,
 		is_thum2x_download_enabled: false,
 		is_small_download_enabled: false,
@@ -107,6 +108,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 		// menu stuff
 		clockwork_url: "" as null | string,
+		// LOG_VIEWER_ENABLED: "Show Logs" links to a page that exists only then.
+		is_log_viewer_enabled: false,
 
 		// Timeline settings
 		is_timeline_left_border_visible: true,
@@ -120,6 +123,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		dropbox_api_key: "disabled",
 		default_homepage: "gallery",
 		is_timeline_page_enabled: false,
+		is_insights_public_enabled: false,
 		is_contact_form_enabled: false,
 		is_contact_form_enabled_on_gallery: false,
 		is_contact_form_enabled_on_album: false,
@@ -274,6 +278,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.is_album_header_landing_title_enabled = data.is_album_header_landing_title_enabled;
 
 					this.clockwork_url = data.clockwork_url;
+					this.is_log_viewer_enabled = data.is_log_viewer_enabled;
 
 					this.slideshow_timeout = data.slideshow_timeout;
 					this.is_slideshow_enabled = data.is_slideshow_enabled;
@@ -326,6 +331,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.album_view_mode = data.album_layout;
 
 					this.is_raw_download_enabled = data.is_raw_download_enabled;
+					this.is_download_following_full_photo_access = data.is_download_following_full_photo_access;
 					this.is_thumb_download_enabled = data.is_thumb_download_enabled;
 					this.is_thum2x_download_enabled = data.is_thum2x_download_enabled;
 					this.is_small_download_enabled = data.is_small_download_enabled;
@@ -369,6 +375,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.default_homepage = data.default_homepage;
 					this.is_timeline_page_enabled = data.is_timeline_page_enabled;
+					this.is_insights_public_enabled = data.is_insights_public_enabled;
 					this.is_contact_form_enabled = data.is_contact_form_enabled;
 					this.is_contact_form_enabled_on_gallery = data.is_contact_form_enabled_on_gallery;
 					this.is_contact_form_enabled_on_album = data.is_contact_form_enabled_on_album;

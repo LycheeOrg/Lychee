@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'باز کردن همه',
         'collapse_all' => 'بستن همه',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'تنظیم فوکوس',
     'set_header_focus' => 'تنظیم فوکوس هدر',

@@ -38,12 +38,12 @@ class LandingFeaturedItemController extends Controller
 		/** @var LandingFeaturedItem $landing_featured_item */
 		$landing_featured_item = LandingFeaturedItem::create($validated);
 
-		return new LandingFeaturedItemResource($landing_featured_item);
+		return LandingFeaturedItemResource::withTitle($landing_featured_item);
 	}
 
 	public function show(ShowLandingFeaturedItemRequest $request): LandingFeaturedItemResource
 	{
-		return new LandingFeaturedItemResource($request->landing_featured_item);
+		return LandingFeaturedItemResource::withTitle($request->landing_featured_item);
 	}
 
 	public function update(UpdateLandingFeaturedItemRequest $request): LandingFeaturedItemResource
@@ -52,7 +52,7 @@ class LandingFeaturedItemController extends Controller
 		unset($validated['landing_featured_item_id']);
 		$request->landing_featured_item->fill($validated)->save();
 
-		return new LandingFeaturedItemResource($request->landing_featured_item);
+		return LandingFeaturedItemResource::withTitle($request->landing_featured_item);
 	}
 
 	public function patch(PatchLandingFeaturedItemRequest $request): LandingFeaturedItemResource
@@ -61,7 +61,7 @@ class LandingFeaturedItemController extends Controller
 		unset($validated['landing_featured_item_id']);
 		$request->landing_featured_item->fill($validated)->save();
 
-		return new LandingFeaturedItemResource($request->landing_featured_item);
+		return LandingFeaturedItemResource::withTitle($request->landing_featured_item);
 	}
 
 	public function destroy(DestroyLandingFeaturedItemRequest $request): void

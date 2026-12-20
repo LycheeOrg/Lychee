@@ -18,6 +18,8 @@ return [
         'new_password' => '新密碼',
         'confirm_new_password' => '確認新密碼',
         'password_strength_info' => '密碼強度是使用 <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn 演算法</a>估算而得。',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => '請在下方新增您的電子郵件以接收電子郵件通知。若要停止接收，只需移除下方的電子郵件即可。',
         'email' => '電子郵件',
         'change' => '變更登入資訊',

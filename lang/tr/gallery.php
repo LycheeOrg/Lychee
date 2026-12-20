@@ -19,6 +19,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Tümünü genişlet',
         'collapse_all' => 'Tümünü daralt',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'tabs' => [
         'my_albums' => 'Albümlerim',

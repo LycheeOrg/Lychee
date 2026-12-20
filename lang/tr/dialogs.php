@@ -182,6 +182,8 @@ return [
         'hidden_expl' => 'Anonim kullanıcıların bu albüme erişmek için doğrudan bağlantıya ihtiyacı vardır.',
         'downloadable' => 'İndirilebilir',
         'downloadable_expl' => 'Anonim kullanıcılar bu albümü indirebilir.',
+        'downloadable_original_expl' => 'Anonim kullanıcılar, Original kapalı olsa bile bu albümü tam çözünürlükte indirebilir.',
+        'downloadable_capped_expl' => 'Anonim kullanıcılar bu albümü indirebilir. Original kapalıyken indirmeler orta boyutla sınırlıdır.',
         'upload' => 'Yüklemeye izin ver',
         'upload_expl' => '<i class="pi pi-exclamation-triangle text-warning-700 mr-1"></i> Anonim kullanıcılar bu albüme fotoğraf yükleyebilir.',
         'highlight' => 'Ziyaretçiler vurgulayabilir',

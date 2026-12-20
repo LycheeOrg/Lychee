@@ -307,4 +307,32 @@ class NsfwActionServiceTest extends BaseApiWithDataTest
 		self::assertTrue($detections->first()->is_block);
 		self::assertTrue($detections->first()->is_review);
 	}
+
+	public function testLogDetectionsReplacesThePreviousScanOfThePhoto(): void
+	{
+		$breast = new NsfwDetectionItemData(
+			label: NsfwDetectionLabel::FEMALE_BREAST_EXPOSED,
+			confidence: 0.95,
+			bbox: new NsfwBboxData(x: 10, y: 20, width: 30, height: 40),
+			area_pixels: 1200,
+			area_ratio: 0.05,
+		);
+		$buttocks = new NsfwDetectionItemData(
+			label: NsfwDetectionLabel::BUTTOCKS_EXPOSED,
+			confidence: 0.72,
+			bbox: new NsfwBboxData(x: 50, y: 60, width: 25, height: 35),
+			area_pixels: 875,
+			area_ratio: 0.03,
+		);
+		$this->service->logDetections($this->photo2->id, [$breast], [], []);
+
+		$this->service->logDetections($this->photo1->id, [$breast], [$buttocks], []);
+		// Rescan: the same finding again, and the other one no longer detected.
+		$this->service->logDetections($this->photo1->id, [$breast], [], []);
+
+		$detections = NsfwDetection::where('photo_id', $this->photo1->id)->get();
+		self::assertCount(1, $detections);
+		self::assertSame('FEMALE_BREAST_EXPOSED', $detections->first()->label->value);
+		self::assertCount(1, NsfwDetection::where('photo_id', $this->photo2->id)->get(), 'Other photos keep their findings.');
+	}
 }

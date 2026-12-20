@@ -24,6 +24,10 @@ return [
     'user_created' => 'Utilizador criado',
     'user_updated' => 'Utilizador atualizado',
     'change_saved' => 'Alteração guardada!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Caminho de importação do servidor',
         'server_path_hint' => 'Vazio: importação do servidor desativada. "/": todo o servidor. Caso contrário: apenas esta pasta e o seu conteúdo.',

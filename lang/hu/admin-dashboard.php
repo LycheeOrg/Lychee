@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Jóváhagyás',
         'matrix_mark_album' => 'Album megjelölése',
         'matrix_nothing' => 'Semmi',
+        'action_skip' => 'Skip',
         'legend_block' => 'A fénykép véglegesen törlődik.',
         'legend_moderate' => 'A fénykép adminisztrátori ellenőrzésre vár.',
         'legend_approve' => 'A fénykép elfogadásra kerül, a találat naplózódik.',

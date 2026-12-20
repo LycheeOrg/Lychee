@@ -18,6 +18,8 @@ return [
         'new_password' => 'Yeni parola',
         'confirm_new_password' => 'Yeni parolayı onayla',
         'password_strength_info' => 'Parola gücü, <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">zxcvbn algoritması</a> kullanılarak yapılan bir tahmindir.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'E-posta bildirimleri almak için e-posta adresinizi aşağıya ekleyin. E-posta almayı durdurmak için aşağıdaki e-posta adresinizi kaldırmanız yeterlidir.',
         'email' => 'E-posta',
         'change' => 'Oturum Bilgilerini Değiştir',

@@ -68,7 +68,8 @@ final class PurgeAlbumUserThumbs
 		}
 
 		DB::table('album_user_thumbs')
-			->whereIn('photo_id',
+			->whereIn(
+				'photo_id',
 				DB::table(PA::PHOTO_ALBUM)->select(PA::PHOTO_ID)->whereIn(PA::ALBUM_ID, $ids)
 			)
 			->delete();

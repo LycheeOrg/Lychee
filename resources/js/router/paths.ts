@@ -154,6 +154,10 @@ export const paths: RoutePath[] = [
 		path: "/insights",
 	},
 	{
+		name: "insights-public",
+		path: "/insights/public",
+	},
+	{
 		name: "users",
 		path: "/admin/users",
 	},
