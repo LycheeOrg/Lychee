@@ -21,12 +21,20 @@ return [
         'mine' => 'Thư viện của tôi',
         'whole_instance' => 'Toàn bộ máy chủ',
     ],
+    'public' => [
+        'title' => 'Thống kê công khai',
+        'description' => 'Số liệu về những ảnh mà ai cũng có thể xem trong thư viện này.',
+        'eyebrow' => 'Thư viện công khai',
+        'albums_library' => 'Album công khai',
+        'albums_period' => 'Album công khai có ảnh trong khoảng thời gian này',
+    ],
     'period' => [
         'library' => 'Thư viện',
         'year' => 'Năm',
         'range' => 'Khoảng thời gian',
         'from' => 'Từ',
         'to' => 'Đến',
+        'incomplete' => 'Chọn ngày bắt đầu và ngày kết thúc cùng ngày hoặc sau đó.',
     ],
     'overview' => [
         'eyebrow' => 'Phương tiện của bạn',

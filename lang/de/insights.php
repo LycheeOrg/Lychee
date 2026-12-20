@@ -21,12 +21,20 @@ return [
         'mine' => 'Meine Bibliothek',
         'whole_instance' => 'Gesamte Instanz',
     ],
+    'public' => [
+        'title' => 'Öffentliche Insights',
+        'description' => 'Zahlen zu den Fotos, die jeder in dieser Galerie durchsuchen kann.',
+        'eyebrow' => 'Öffentliche Galerie',
+        'albums_library' => 'Öffentliche Alben',
+        'albums_period' => 'Öffentliche Alben mit einem Foto in diesem Zeitraum',
+    ],
     'period' => [
         'library' => 'Bibliothek',
         'year' => 'Jahr',
         'range' => 'Zeitraum',
         'from' => 'Von',
         'to' => 'Bis',
+        'incomplete' => 'Wähle ein Startdatum und ein Enddatum am selben oder einem späteren Tag.',
     ],
     'overview' => [
         'eyebrow' => 'Ihre Medien',

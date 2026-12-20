@@ -21,12 +21,20 @@ return [
         'mine' => '我的图库',
         'whole_instance' => '整个实例',
     ],
+    'public' => [
+        'title' => '公开洞察',
+        'description' => '关于本图库中任何人都可浏览的照片的统计。',
+        'eyebrow' => '公开图库',
+        'albums_library' => '公开相册',
+        'albums_period' => '本期间内有照片的公开相册',
+    ],
     'period' => [
         'library' => '图库',
         'year' => '年份',
         'range' => '区间',
         'from' => '从',
         'to' => '至',
+        'incomplete' => '请选择开始日期，以及同一天或之后的结束日期。',
     ],
     'overview' => [
         'eyebrow' => '您的媒体',

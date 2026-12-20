@@ -21,12 +21,20 @@ return [
 		'mine' => 'Pustaka saya',
 		'whole_instance' => 'Seluruh instans',
 	],
+	'public' => [
+		'title' => 'Wawasan publik',
+		'description' => 'Angka tentang foto yang dapat dijelajahi siapa saja di galeri ini.',
+		'eyebrow' => 'Galeri publik',
+		'albums_library' => 'Album publik',
+		'albums_period' => 'Album publik dengan foto pada periode ini',
+	],
 	'period' => [
 		'library' => 'Pustaka',
 		'year' => 'Tahun',
 		'range' => 'Rentang',
 		'from' => 'Dari',
 		'to' => 'Hingga',
+		'incomplete' => 'Pilih tanggal mulai dan tanggal akhir pada hari yang sama atau sesudahnya.',
 	],
 	'overview' => [
 		'eyebrow' => 'Media Anda',

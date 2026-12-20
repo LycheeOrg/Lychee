@@ -21,12 +21,20 @@ return [
         'mine' => 'My library',
         'whole_instance' => 'Whole instance',
     ],
+    'public' => [
+        'title' => 'Public insights',
+        'description' => 'Figures over the photos anyone can browse in this gallery.',
+        'eyebrow' => 'Public gallery',
+        'albums_library' => 'Public albums',
+        'albums_period' => 'Public albums with a photo in this period',
+    ],
     'period' => [
         'library' => 'Library',
         'year' => 'Year',
         'range' => 'Range',
         'from' => 'From',
         'to' => 'To',
+        'incomplete' => 'Choose a start date and an end date on or after it.',
     ],
     'overview' => [
         'eyebrow' => 'Your media',

@@ -870,6 +870,7 @@ declare namespace App {
 					site_owner: string;
 					default_homepage: string;
 					is_timeline_page_enabled: boolean;
+					is_insights_public_enabled: boolean;
 					is_contact_form_enabled: boolean;
 					is_contact_form_enabled_on_gallery: boolean;
 					is_contact_form_enabled_on_album: boolean;
@@ -1121,7 +1122,7 @@ declare namespace App {
 				export type InsightsResource = {
 					years: number[];
 					overview: App.Http.Resources.Insights.OverviewData;
-					storage: App.Http.Resources.Insights.StorageData;
+					storage: App.Http.Resources.Insights.StorageData | null;
 					people: App.Http.Resources.Insights.PeopleData;
 					places: App.Http.Resources.Insights.PlacesData;
 					time_span: App.Http.Resources.Insights.TimeSpanData;

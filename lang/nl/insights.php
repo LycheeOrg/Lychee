@@ -21,12 +21,20 @@ return [
         'mine' => 'Mijn bibliotheek',
         'whole_instance' => 'Hele instantie',
     ],
+    'public' => [
+        'title' => 'Openbare inzichten',
+        'description' => 'Cijfers over de foto’s die iedereen in deze galerij kan bekijken.',
+        'eyebrow' => 'Openbare galerij',
+        'albums_library' => 'Openbare albums',
+        'albums_period' => 'Openbare albums met een foto in deze periode',
+    ],
     'period' => [
         'library' => 'Bibliotheek',
         'year' => 'Jaar',
         'range' => 'Bereik',
         'from' => 'Van',
         'to' => 'Tot',
+        'incomplete' => 'Kies een begindatum en een einddatum op of na die dag.',
     ],
     'overview' => [
         'eyebrow' => 'Uw media',

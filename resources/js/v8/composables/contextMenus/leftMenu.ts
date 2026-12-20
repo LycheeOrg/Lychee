@@ -61,6 +61,7 @@ export function useLeftMenu(
 		is_se_preview_enabled,
 		is_favourite_enabled,
 		is_timeline_page_enabled,
+		is_insights_public_enabled,
 		use_admin_dashboard,
 		is_embed_enabled,
 		is_log_viewer_enabled,
@@ -132,6 +133,13 @@ export function useLeftMenu(
 				icon: "lucide:map",
 				access: rights.value.modules.is_map_enabled ?? false,
 				route: "/map",
+			},
+			{
+				// Feature 135, FR-135-05: guests and logged-in users.
+				label: "insights.public.title",
+				icon: "lucide:chart-no-axes-column",
+				route: "/insights/public",
+				access: is_insights_public_enabled.value,
 			},
 			{
 				label: "webshop.orderList.orders",

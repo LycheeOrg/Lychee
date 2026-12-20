@@ -21,12 +21,20 @@ return [
         'mine' => 'Mi biblioteca',
         'whole_instance' => 'Toda la instancia',
     ],
+    'public' => [
+        'title' => 'Estadísticas públicas',
+        'description' => 'Cifras sobre las fotos que cualquiera puede explorar en esta galería.',
+        'eyebrow' => 'Galería pública',
+        'albums_library' => 'Álbumes públicos',
+        'albums_period' => 'Álbumes públicos con una foto en este periodo',
+    ],
     'period' => [
         'library' => 'Biblioteca',
         'year' => 'Año',
         'range' => 'Intervalo',
         'from' => 'Desde',
         'to' => 'Hasta',
+        'incomplete' => 'Elige una fecha de inicio y una fecha de fin igual o posterior.',
     ],
     'overview' => [
         'eyebrow' => 'Tus archivos multimedia',

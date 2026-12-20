@@ -202,6 +202,8 @@ class InitConfig extends Data
 	// Homepage
 	public string $default_homepage;
 	public bool $is_timeline_page_enabled = false;
+	// Public insights page (Feature 135, FR-135-05).
+	public bool $is_insights_public_enabled = false;
 	public bool $is_contact_form_enabled = false;
 	public bool $is_contact_form_enabled_on_gallery = false;
 	public bool $is_contact_form_enabled_on_album = false;
@@ -547,6 +549,11 @@ class InitConfig extends Data
 		$this->is_se_info_hidden = $is_supporter || request()->configs()->getValueAsBool('disable_se_call_for_actions');
 
 		$this->is_live_metrics_enabled = $this->is_se_enabled && request()->configs()->getValueAsBool('live_metrics_enabled');
+
+		// Mirrors GetPublicInsightsRequest and `login_required:root` on its route (Feature 135, FR-135-05).
+		$this->is_insights_public_enabled = $this->is_se_enabled &&
+			request()->configs()->getValueAsBool('insights_public') &&
+			(Auth::check() || !request()->configs()->getValueAsBool('login_required'));
 
 		$this->is_white_label_enabled = $this->is_se_enabled && Features::active('white_label_enabled');
 
