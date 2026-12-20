@@ -335,6 +335,16 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-70 – Gate and docs.  
   _Intent:_ formatter, phpstan, every touched class; knowledge map, `app/Actions/Photo/README.md`, roadmap; operator runs the migration on the dev MySQL.
 
+### I25 – Feature 131 position backups on versions
+
+- [x] T-134-71 – Failing position test (F-134-11, S-134-53).  
+  _Intent:_ `PhotoVersionUploadTest::testTheFilePositionAndItsBackupComeFromTheNewVersion`: train first, position edited, Mongolia as the new version → position and `initial_*` Mongolia's, not edited; restore of the train → its file's position in both.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-72 – Backups refreshed (F-134-11).  
+  _Intent:_ `RefreshFileMetadata::refresh()` sets `initial_latitude`, `initial_longitude`, `initial_altitude` with the position.  
+  _Verification commands:_ `PhotoVersionUploadTest`, `PhotoGpsHydrationTest`, `PhotoVersionChecksumsTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).

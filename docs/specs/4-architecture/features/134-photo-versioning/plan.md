@@ -242,6 +242,11 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 24. **I24 – Quality gate and docs**
     - _Steps:_ formatter, phpstan, every touched class; migration run on the SQLite test DB through the suite (no migration test); knowledge map, `app/Actions/Photo/README.md`, roadmap; the operator runs the migration on the dev MySQL.
 
+25. **I25 – Feature 131 position backups on versions (FR-134-11, S-134-53; owner 2026-12-20)**
+    - _Goal:_ master brought Feature 131 (GPS edit, #5116): a photo keeps its file's position in `initial_latitude`, `initial_longitude`, `initial_altitude`. A new version and a restore refresh the position from the file, so they refresh the backups too, as `initial_taken_at` already is.
+    - _Steps:_ test first in `PhotoVersionUploadTest` (edited position, new version, restore), run red; then `RefreshFileMetadata::refresh()` writes the three backups.
+    - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=PhotoGpsHydrationTest`, `--filter=PhotoVersionChecksumsTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -293,6 +298,7 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-45 | I17 / T-134-55, T-134-56 | `PhotoVersionRoutesTest` |
 | S-134-46 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `photoViewContextMenu.test.ts`, `PhotoPanel.test.ts` |
 | S-134-48 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
+| S-134-53 | I25 / T-134-71, T-134-72 | `PhotoVersionUploadTest` |
 | S-134-49 | I22 / T-134-66, T-134-67 | `PhotoVersionChecksumsTest` |
 | S-134-50 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
 | S-134-51 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |

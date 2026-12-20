@@ -31,6 +31,7 @@ use App\Models\Face;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
+use App\Services\GpsModification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -306,6 +307,39 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertNull(Face::query()->find($face->id));
 		self::assertSame(0, DB::table('nsfw_detections')->where('photo_id', '=', $photo->id)->count());
 		self::assertNull(DB::table('photo_lightroom_edits')->where('photo_id', '=', $photo->id)->value('settings'));
+	}
+
+	/**
+	 * S-134-53 (FR-134-11, Feature 131): the position and its `initial_*` backup both come from the new
+	 * version's file, so an edited position is replaced and no longer reads as edited; making the older
+	 * version current again reads its file's position back into both.
+	 */
+	public function testTheFilePositionAndItsBackupComeFromTheNewVersion(): void
+	{
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$photo = Photo::query()->findOrFail($this->photoIds()[0]);
+		$train = [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude];
+		// Edited from the form (Feature 131): the backup still holds the file's position.
+		$photo->latitude = 10.5;
+		$photo->longitude = 20.5;
+		$photo->altitude = 30.0;
+		$photo->save();
+		self::assertTrue(GpsModification::isModified($photo));
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+
+		$photo = Photo::query()->findOrFail($photo->id);
+		self::assertEqualsWithDelta(46.898392, $photo->latitude, 0.000001);
+		self::assertEqualsWithDelta(46.898392, $photo->initial_latitude, 0.000001);
+		self::assertSame([$photo->latitude, $photo->longitude, $photo->altitude], [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude]);
+		self::assertFalse(GpsModification::isModified($photo));
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]);
+		self::assertContains($response->getStatusCode(), [200, 201]);
+
+		$photo = Photo::query()->findOrFail($photo->id);
+		self::assertSame($train, [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude]);
+		self::assertSame($train, [$photo->latitude, $photo->longitude, $photo->altitude]);
 	}
 
 	/**

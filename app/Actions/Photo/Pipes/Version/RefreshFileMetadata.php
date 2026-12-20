@@ -54,6 +54,10 @@ class RefreshFileMetadata extends AbstractVersionPipe
 		$photo->latitude = $exif->latitude;
 		$photo->longitude = $exif->longitude;
 		$photo->altitude = $exif->altitude;
+		// Feature 131 (FR-131-02): the file's position is its backup too, so an edited one is replaced.
+		$photo->initial_latitude = $exif->latitude;
+		$photo->initial_longitude = $exif->longitude;
+		$photo->initial_altitude = $exif->altitude;
 		$photo->img_direction = $exif->img_direction;
 		// Decoded again from the position when location decoding is on.
 		$photo->location = $exif->location;
