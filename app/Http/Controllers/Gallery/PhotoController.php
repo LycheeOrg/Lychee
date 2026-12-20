@@ -30,7 +30,7 @@ use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
-use App\Http\Controllers\Traits\ReceivesUploadChunks;
+use App\Http\Controllers\Traits\ReceivesUploadChunksTrait;
 use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Http\Requests\Photo\DeletePhotosRequest;
 use App\Http\Requests\Photo\EditPhotoRequest;
@@ -85,7 +85,7 @@ use LycheeVerify\Contract\VerifyInterface;
  */
 class PhotoController extends Controller
 {
-	use ReceivesUploadChunks;
+	use ReceivesUploadChunksTrait;
 
 	public function __construct(
 		private readonly TraceService $trace,

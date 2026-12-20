@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
  * Chunked uploads (`POST /Photo`, `POST /Photo::version`): each chunk is
  * appended to a staging file; the last one hands the whole file to a job.
  */
-trait ReceivesUploadChunks
+trait ReceivesUploadChunksTrait
 {
 	/**
 	 * Appends a chunk to the staging file named in $meta (named on the first chunk).

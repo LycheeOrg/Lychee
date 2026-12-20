@@ -264,7 +264,7 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red).
 
 - [x] T-134-56 – Route, request, controller, list flag (F-134-15, F-134-20, API-134-05, DO-134-06, DO-134-08).  
-  _Intent:_ `VersionUploadRight`; `PhotoVersionsResource::$can_upload`; `ListPhotoVersions::do(Photo, ?User)`; request trait `HasChunkSequence` and controller trait `ReceivesUploadChunks` shared with `POST /Photo`; `UploadPhotoVersionRequest`; `PhotoVersionsController::upload` (span `photo.upload_version`); route `support:se`, multipart; `ProcessImageJob` `version_of`; `php artisan typescript:transform`.  
+  _Intent:_ `VersionUploadRight`; `PhotoVersionsResource::$can_upload`; `ListPhotoVersions::do(Photo, ?User)`; request trait `HasChunkSequenceTrait` and controller trait `ReceivesUploadChunksTrait` shared with `POST /Photo`; `UploadPhotoVersionRequest`; `PhotoVersionsController::upload` (span `photo.upload_version`); route `support:se`, multipart; `ProcessImageJob` `version_of`; `php artisan typescript:transform`.  
   _Verification commands:_ T-134-54 and T-134-55 classes, the `POST /Photo` upload classes, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
 
 ### I18 – Manual upload: the job makes the version

@@ -15,7 +15,7 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
-use App\Http\Controllers\Traits\ReceivesUploadChunks;
+use App\Http\Controllers\Traits\ReceivesUploadChunksTrait;
 use App\Http\Controllers\Traits\ServesSizeVariantAssetTrait;
 use App\Http\Requests\Photo\Versions\DeletePhotoVersionRequest;
 use App\Http\Requests\Photo\Versions\GetPhotoVersionFileRequest;
@@ -49,7 +49,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class PhotoVersionsController extends Controller
 {
 	use ServesSizeVariantAssetTrait;
-	use ReceivesUploadChunks;
+	use ReceivesUploadChunksTrait;
 
 	/**
 	 * API-134-01: the versions, current first.

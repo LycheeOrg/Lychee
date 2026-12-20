@@ -13,7 +13,7 @@ use App\Contracts\Http\Requests\HasPhoto;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\FileStatus;
 use App\Http\Requests\BaseApiRequest;
-use App\Http\Requests\Traits\HasChunkSequence;
+use App\Http\Requests\Traits\HasChunkSequenceTrait;
 use App\Http\Resources\Editable\UploadMetaResource;
 use App\Models\Photo;
 use App\Models\User;
@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class UploadPhotoVersionRequest extends BaseApiRequest implements HasPhoto
 {
-	use HasChunkSequence;
+	use HasChunkSequenceTrait;
 
 	public protected(set) ?Photo $photo = null;
 	public protected(set) UploadedFile $file_chunk;

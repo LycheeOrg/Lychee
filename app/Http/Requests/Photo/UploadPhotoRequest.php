@@ -15,7 +15,7 @@ use App\Enum\FileStatus;
 use App\Enum\SmartAlbumType;
 use App\Http\Requests\BaseApiRequest;
 use App\Http\Requests\Traits\Authorize\AuthorizeCanEditAlbumTrait;
-use App\Http\Requests\Traits\HasChunkSequence;
+use App\Http\Requests\Traits\HasChunkSequenceTrait;
 use App\Http\Resources\Editable\UploadMetaResource;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
@@ -31,7 +31,7 @@ use Illuminate\Validation\ValidationException;
 class UploadPhotoRequest extends BaseApiRequest implements HasAbstractAlbum
 {
 	use AuthorizeCanEditAlbumTrait;
-	use HasChunkSequence;
+	use HasChunkSequenceTrait;
 
 	public protected(set) ?AbstractAlbum $album = null;
 

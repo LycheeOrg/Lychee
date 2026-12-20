@@ -15,10 +15,10 @@ use Illuminate\Contracts\Validation\Validator;
  * Chunked uploads (`POST /Photo`, `POST /Photo::version`): the chunks of one
  * file arrive in order, one at a time (see {@link ChunkSequenceRule}).
  *
- * The class validates `uuid_name` with {@link HasChunkSequence::chunkSequenceRule()}
- * and calls {@link HasChunkSequence::completeChunkUpload()} once the chunk is appended.
+ * The class validates `uuid_name` with {@link HasChunkSequenceTrait::chunkSequenceRule()}
+ * and calls {@link HasChunkSequenceTrait::completeChunkUpload()} once the chunk is appended.
  */
-trait HasChunkSequence
+trait HasChunkSequenceTrait
 {
 	private ?ChunkSequenceRule $chunk_sequence_rule = null;
 
