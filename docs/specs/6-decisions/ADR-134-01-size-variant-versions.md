@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-15
 - **Related features/specs:** Feature 134 (docs/specs/4-architecture/features/134-photo-versioning/spec.md), Feature 119 (`NotTrashedScope`), Feature 126 (`PhotoFileLock`), Feature 112 (sold variants)
-- **Related open questions:** Q-134-01, Q-134-05, Q-134-09, Q-134-20
+- **Related open questions:** Q-134-01, Q-134-05, Q-134-09, Q-134-20, Q-134-23, Q-134-24
 
 ## Context
 
@@ -27,6 +27,7 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
    The photo row is saved in the same transaction.
 4. **Restore of version k** uses the same statements: version `k` first moves to `-1`, the first statement is bounded to `version < k`, and `R` means "except the RAW when version `k` has none". **Delete of version k** deletes its rows through `SizeVariant\Delete` (sold rows detached, Feature 112), then closes the gap: `version = -version - 1` where `version > k`, then `version = -version - 2` where `version <= -2`.
 5. **One writer at a time.** Version creation, restore and delete run under `PhotoFileLock` (Feature 126), like rotate, resize and S3 upload, so only one pending set can exist per photo. Pending rows found under the lock are leftovers of an interrupted upload: they are deleted with their files before a new pending set is written.
+7. **Hashes of older versions** (amended 2026-12-20, Q-134-24 A). The photo row's `checksum` (file as stored) and `original_checksum` (file as received) describe the current version only. When a version stops being current, that pair is kept in a narrow table `photo_version_checksums`, keyed by the version's original `size_variants` row (cascade on delete), each hash indexed; a restore takes it back onto the photo. Duplicate detection reads it too (Q-134-23 A): a file of any version is a duplicate of its photo, so an image is never stored twice through versions. Columns on `size_variants` were rejected: MySQL has no partial index, so two indexes would cover every row of the largest table for a few values.
 6. **Reads.** `CurrentVersionScope`, a global scope on `SizeVariant` (`version = 0`), plus a static helper for raw joins, as `NotTrashedScope` does for trashed photos. All-version readers opt out explicitly: photo delete and purge, `SizeVariant\Delete`, `lychee:ghostbuster`, DB integrity diagnostics, storage figures (quota, `Spaces`, `album_size_statistics`), order items, and the version routes. A guard test keeps the list of raw reads and all-version readers closed.
 
 ## Consequences

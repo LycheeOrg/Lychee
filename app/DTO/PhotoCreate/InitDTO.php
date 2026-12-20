@@ -44,6 +44,9 @@ class InitDTO
 	// During initial steps if a duplicate is found, it will be placed here.
 	public Photo|null $duplicate = null;
 
+	// Feature 134 (N6): the duplicate was found through one of its older versions, not its current files.
+	public bool $duplicate_is_older_version = false;
+
 	// During initial steps if liveParner is found, it will be placed here.
 	public Photo|null $live_partner = null;
 

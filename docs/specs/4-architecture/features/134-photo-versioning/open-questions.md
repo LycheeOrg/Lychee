@@ -28,6 +28,8 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-20~~ | 134 | High | Who may upload a version by hand: SE, owner or admin, trusted, without `photo_versioning_enabled` (A); the same, and the setting also gates it (B); anyone with edit right on the photo, trusted (C) | Resolved (B; owner 2026-12-20, spec FR-134-01, FR-134-15, FR-134-20, S-134-42, S-134-45, ADR-134-01) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-21~~ | 134 | Medium | Which files a manual version accepts: any name, same media kind, identical to the current version refused, duplicates of other photos accepted (A); same media kind, every checksum duplicate refused as today (B); any media kind (C) | Resolved (B; owner 2026-12-20, spec FR-134-20, S-134-43, S-134-44) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-22~~ | 134 | Medium | How the photo view learns the manual version is ready: the drawer polls `Photo::uploadStatus` for that upload on async queues (A); reload on `sync` only, async waits for the next visit (B); manual versions processed in the request whatever the queue (C) | Resolved (A; owner 2026-12-20, spec FR-134-21, S-134-47) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-23~~ | 134 | Medium | The file of an older version uploaded into another album (owner's scenario 4): it is a duplicate of its photo, which joins that album as for a current file (A); a new separate photo as today, the image stored twice (B); that version becomes current again and the photo joins the album (C) | Resolved (A; owner 2026-12-20, spec N6, FR-134-02, FR-134-20, DO-134-09, S-134-40, S-134-48 … 52, ADR-134-01 decision 7; supersedes Q-134-18 B) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-24~~ | 134 | Medium | Which hashes an older version keeps, and where (prerequisite of Q-134-23 A/C): both of the photo row's (as received, as stored) in a small table keyed by the version's original variant, current version left on `photos` (A); the same two as columns on `size_variants` (B); only the as-received hash, in the small table (C) | Resolved (A; owner 2026-12-20, spec DO-134-09, FR-134-05, FR-134-07, FR-134-16, FR-134-17, ADR-134-01 decision 7) | 2026-12-20 | 2026-12-20 |
 
 ## Question Details
 
@@ -439,6 +441,8 @@ Owner selected A on 2026-12-19. Normative outcome: spec FR-134-18, S-134-38, UI-
 
 Owner selected B "for now" on 2026-12-19. Normative outcome: spec N6, S-134-40 (`PhotoVersionUploadTest::testTheFileOfAnOlderVersionBecomesANewVersion`); option A stays in the plan's backlog.
 
+Superseded on 2026-12-20 by Q-134-23 A: the file of an older version is a duplicate of its photo (no new version, nothing stored twice); S-134-40 rewritten, the test renamed `testTheFileOfAnOlderVersionIsADuplicate`.
+
 ### ~~Q-134-19~~ — Where a manual version upload starts and shows progress
 
 **Context.** Owner asked on 2026-12-20 to add a new version by uploading a file on purpose, not only through a same-name upload into the album (FR-134-02). The versions drawer and its `[ | ]` header button exist only for a photo with more than one version (FR-134-18, Q-134-15 A), so they cannot start a photo's first version. The photo view's right-click menu answers the mouse only: a touch long-press keeps the browser's menu. Dropping files on the v8 album view already uploads new photos (`Album.vue`).
@@ -534,3 +538,53 @@ Owner selected B on 2026-12-20. Normative outcome: spec FR-134-20 (same media ki
 - Cons: a large video can exceed request time limits; ignores the queue the admin chose.
 
 Owner selected A on 2026-12-20. Normative outcome: spec FR-134-21 (status asked after the last chunk, then every 2 s while processing; `versioned` reloads as make current does), S-134-47.
+
+### ~~Q-134-23~~ — The file of an older version uploaded into another album
+
+**Context.** Owner's scenarios, 2026-12-20: (1) `photo_A.jpg`, then its edit, into album A → one photo, two versions; (2) the edit into album B instead → two photos; (3) after (1), the edit into album B → duplicate detection links photo A into B (with `skip_duplicates` on, the upload is skipped instead); (4) after (1), the **first** `photo_A.jpg` into album B → ? Today: `FindDuplicate` compares the upload with `photos.checksum`, `original_checksum` and `live_photo_checksum` across the library, and a new version rewrites both checksums from the edited file (FR-134-11), so no checksum of the first file is kept anywhere. Album B holds no `photo_A`, so no version either: a new, separate photo, the first image stored a second time. The outcome depends on order: the same upload into B *before* the edit would have linked photo A (scenario 3). Q-134-18 (B, "for now") covers the same file in the same album under the same name: it becomes a new version (N6, S-134-40); its option A (a checksum kept per version) is in the plan's backlog.
+
+**Option A (recommended): an older version's file is a duplicate of its photo, like the current file.**
+- Idea: `FindDuplicate` also matches the hashes kept for older versions (`photo_version_checksums`, Q-134-24 A), so scenario 4 follows today's duplicate rule: photo A joins album B (or the upload is skipped with `skip_duplicates`), showing its current version, nothing stored again. In album A the same file is a duplicate of a photo already there, so it no longer makes a new version: this replaces Q-134-18 B (S-134-40).
+- Spec impact: N6, FR-134-05, FR-134-11, FR-134-16, FR-134-20, S-134-40, new scenarios; DO-134-01, migration; an index on the new column.
+- Pros: one rule whatever the order of uploads; every file of photo A is photo A, as scenario 3 already says; no image stored twice.
+- Cons: album B shows the edit although the original was uploaded; the original cannot be had as a photo of its own; a column and index on `size_variants`, and a second lookup in duplicate detection (~2 increments).
+
+**Option B: keep today's rule, pinned by a test.**
+- Idea: only the current files are duplicates (N6); scenario 4 makes a new photo in album B.
+- Spec impact: N6 states the cross-album case; a scenario and a test.
+- Pros: nothing to build; album B shows what was uploaded.
+- Cons: the result depends on the order of uploads; the same image stored twice, as two unrelated photos.
+
+**Option C: the older version becomes current again, and the photo joins the album.**
+- Idea: as A, but a match on version k makes it current (as ⟲, FR-134-16) before photo A joins album B.
+- Spec impact: as A, plus FR-134-16 reused from the upload path.
+- Pros: album B shows what was uploaded; nothing stored twice.
+- Cons: an upload into album B changes what album A (and every other album) shows; a restore triggered by an upload is hard to foresee.
+
+Owner, 2026-12-20: first settle how the files are told apart and where their hashes live: Q-134-24.
+
+Owner selected A on 2026-12-20, after Q-134-24 A. Normative outcome: spec N6 (any version's file is a duplicate of its photo; no metadata resync on an older version's match), FR-134-02, FR-134-20, DO-134-09, S-134-40 (rewritten), S-134-48 … 52; ADR-134-01 decision 7. Supersedes Q-134-18 B.
+
+### ~~Q-134-24~~ — Which hashes an older version keeps, and where
+
+**Context.** Owner, 2026-12-20, before Q-134-23: how do we tell the files apart, how many hashes, stored where? Code facts: hashes are SHA-1, 40 hex characters (`StreamStatFilter`). The photo row holds two per photo, each with its own index: `original_checksum`, the file as received (for a convertible RAW, of the JPEG made from it: no hash of a RAW file is kept anywhere), and `checksum`, the original as stored, which differs after a rotation at placement or later, a resize (Feature 126) or a metadata write (Feature 059). `live_photo_checksum` is the live video's, which is not versioned (Q-134-10). Both describe the current version only: a new version rewrites them (FR-134-11), and a restore hashes the restored file into both (`RestoreVersion`). Older versions' files never change (FR-134-08), so their two hashes would be final once kept. `size_variants` has about eight rows per photo; a sold original is kept detached (`photo_id` null). A match on `photos` means the current version; a match in the new store means an older one, whose photo and number come from its variant row.
+
+**Option A (recommended): both hashes, in a small table keyed by the version's original.**
+- Idea: `photo_version_checksums` (`size_variant_id` primary key and foreign key to the version's original row, cascade on delete; `checksum` and `original_checksum`, `char(40)` like `photos`, each indexed). One row per older version, none for the current one. Written at the switch from the photo row's pair before it is refreshed; a restore of version k puts k's pair back on the photo (no rehash) and writes the replaced current pair; deleting a version or a photo removes rows by cascade; `VersionShifter` is untouched (ids do not move). Duplicate detection adds one indexed lookup joined to `size_variants` (photo set, not trashed).
+- Spec impact: DO-134 entry, FR-134-05, FR-134-11, FR-134-16, NFR-134-01 (shifts unchanged), the Feature 134 migration (unreleased, edited in place); versions made before on dev databases get no row.
+- Pros: rows only for older versions, so small indexes; the current-version columns and their writers (rotate, resize, metadata write) stay as they are; restores keep the exact pair.
+- Cons: a new table and model; a second lookup on every upload.
+
+**Option B: the same two hashes as columns on `size_variants`.**
+- Idea: nullable `checksum` and `original_checksum`, filled on the original row of each older version.
+- Spec impact: DO-134-01, the same FRs, the migration.
+- Pros: no new table; cascade and detach as for any variant.
+- Cons: MySQL has no partial index, so both indexes cover every row of the largest table (NULLs included) for a handful of values; the migration alters that table again.
+
+**Option C: as A, with only the as-received hash.**
+- Idea: `original_checksum` only, one index.
+- Spec impact: as A.
+- Pros: half the storage and one index.
+- Cons: the stored file of an older version (downloaded after a rotation, resize or metadata write, then uploaded again) is not recognised, while it is for the current version; restores keep hashing the file.
+
+Owner selected A on 2026-12-20. Normative outcome: spec DO-134-09 (`photo_version_checksums`), FR-134-05 (pair kept at the switch), FR-134-07, FR-134-16 (restore takes the pair back), FR-134-17; ADR-134-01 decision 7. Whether duplicate detection reads it stays with Q-134-23.

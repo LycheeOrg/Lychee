@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\Pipes\Version;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\Photo\Versions\VersionShifter;
 use App\DTO\PhotoCreate\VersionDTO;
 use App\Models\Photo;
@@ -48,6 +49,8 @@ class PromoteVersion extends AbstractVersionPipe
 		DB::transaction(function () use ($photo, $shift): void {
 			// The photo may have gone to the trash meanwhile: the switch fails then.
 			Photo::query()->whereKey($photo->id)->lockForUpdate()->firstOrFail();
+			// DO-134-09: the replaced version keeps the hashes the row was loaded with, before they are overwritten.
+			resolve(VersionChecksums::class)->keepCurrent($photo);
 			// FR-106-03: assigned at every write of `taken_at`.
 			$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at ?? now());
 			$photo->save();

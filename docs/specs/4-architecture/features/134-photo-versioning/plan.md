@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (I11 waits on Q-134-12; I17 … I21 manual version upload done 2026-12-20, uncommitted)  
+_Status:_ In progress (I11 waits on Q-134-12; I17 … I21 committed 7093bbe0a; I22 … I24 done 2026-12-20, uncommitted)  
 _Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -71,6 +71,7 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | FR-134-19 comparison (2026-12-18) | `ImageCompare.vue`, `PhotoVersionCompare.vue`, `PhotoVersionsState`, `PhotoPanel.vue`, `definePanelShortcuts`, `PhotoVersions.vue` (⇆, drawer closed below `lg`) | `ImageCompare.test.ts`, `PhotoVersionsState.test.ts`, `PhotoVersionCompare.test.ts`, `usePanelShortcuts.test.ts`, `PhotoPanel.test.ts`; touch and narrow screen left to the operator |
 | FR-134-20 manual upload (I17, I18, 2026-12-20) | `POST /api/v2/Photo::version`, `UploadPhotoVersionRequest`, `PhotoVersionsController::upload`, `HasChunkSequence`, `ReceivesUploadChunks`, `VersionUploadRight`, `ProcessImageJob::$version_of`, `Create::add()`, `FindVersionTarget::givenTarget()`, `MediaKind`, `VersionMediaKindException` | `PhotoVersionManualUploadTest` (14: rights, other name, no album, admin, video, duplicates), `PhotoVersionRoutesTest` (`can_upload`, 5), `ChunkedUploadReplayTest`, `UploadStatusJobTest`, `PhotoAddTest` unchanged |
 | FR-134-21 v8 manual upload (I19, I20, 2026-12-20) | `PhotoVersionsState` (`can_upload`, `hasVersionsEntry`, `openDrawer`, `uploadVersion`), `photo-versions-service.ts`, `useVersionUpload.ts`, `PhotoVersionsDrawer.vue`, `PhotoHeader.vue`, `photoViewContextMenu.ts`, `PhotoPanel.vue`, `useVersionsDrawer.ts` | `PhotoVersionsState.test.ts`, `useVersionUpload.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `photoViewContextMenu.test.ts`, `PhotoPanel.test.ts`; browser pass left to the operator |
+| N6, DO-134-09 kept hashes and older-version duplicates (I22, I23, 2026-12-20) | migration `2026_12_20_000001`, `VersionChecksums`, `PromoteVersion::switchVersion()`, `RestoreVersion`, `FindDuplicate`, `InitDTO::$duplicate_is_older_version`, `DuplicateDTO` | `PhotoVersionChecksumsTest` (9; restore and resync cases mutation-checked), `PhotoVersionUploadTest::testTheFileOfAnOlderVersionIsADuplicate` (S-134-40 rewritten) |
 | NFR-134-01 no `MAX` | `VersionShifter` | `VersionShifterTest::testShiftsNeverComputeAMaximum` |
 | NFR-134-02 atomic switch | `PromoteVersion::switchVersion()`, `PhotoFileLock` | failure and busy-lock tests |
 | NFR-134-03 indexes | migration `2026_12_15_000001` | MySQL `EXPLAIN` left to the operator |
@@ -80,6 +81,7 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | NFR-134-08 no dependency | `ImageCompare.vue` | `package.json` unchanged |
 
 Findings fixed during the gate or implementation:
+- 2026-12-20 (I22, I23): a test whose first file had equal hashes could not tell a kept pair from a rehash, and the resync pipes only fill empty fields, so a resync test on a full photo saw nothing; both tests now set up a difference and were run against the code without the change (red) and with it (green).
 - 2026-12-20 (I18): on a `sync` queue a skipped duplicate answers the last chunk 409, as for `POST /Photo`, so no status can be read: the drawer shows a 409 as a warning with the server's message (FR-134-21, S-134-44).
 - A web upload keeps the extension in the title, an import does not: names are compared without a media extension on both sides (spec FR-134-02, Q-134-02 note).
 - `Shared\Save` syncs tags to the pipeline's empty list: not used for versions.
@@ -225,6 +227,21 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Steps:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, every touched test class one at a time, `vp check --fix <changed paths>`, `vp run typecheck`; knowledge map entry, `app/Actions/Photo/README.md`, roadmap progress line; manual browser pass (upload from the drawer and from the menu, a duplicate, a video on a photo, an async queue) listed for the operator.
     - _Exit:_ gate green; drift recorded below.
 
+22. **I22 – Kept hashes of older versions (DO-134-09, FR-134-05, FR-134-16, FR-134-17; Q-134-24 A)**
+    - _Goal:_ a version that stops being current keeps the photo row's `checksum` and `original_checksum` in `photo_version_checksums`, keyed by its original; a restore takes them back; a version delete removes them.
+    - _Steps:_ tests first: `PhotoVersionChecksumsTest` (S-134-49: kept at a new version, given back and swapped at a restore, removed with a deleted version), run red. Then migration `2026_12_20_000001_create_photo_version_checksums_table`, `Photo\Versions\VersionChecksums` (`keepCurrent`, `kept`, `forget`, `photosWith`), `PromoteVersion::switchVersion()` keeps the replaced pair before saving the photo, `RestoreVersion` takes version `k`'s pair (rehash only when none was kept) and forgets it inside the switch, the guard's allow-list.
+    - _Commands:_ `php artisan test --filter=PhotoVersionChecksumsTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionRoutesTest`, `--filter=SizeVariantVersionGuardTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ listed tests green.
+
+23. **I23 – Older versions' files are duplicates (N6, FR-134-02, FR-134-20; Q-134-23 A)**
+    - _Goal:_ `FindDuplicate` also matches the kept hashes; such a match follows the duplicate rule without metadata resync.
+    - _Steps:_ tests first in `PhotoVersionChecksumsTest`: S-134-48 (scenario 4, and with `skip_duplicates`), S-134-50 (import with resync leaves the metadata), S-134-51 (trashed photo, detached original), S-134-52 (`Photo::version`); `PhotoVersionUploadTest::testTheFileOfAnOlderVersionIsADuplicate` replaces the S-134-40 test; run red. Then `FindDuplicate` (current hashes first, then `VersionChecksums::photosWith()` through `Photo::query()` so trashed photos stay out), `InitDTO::$duplicate_is_older_version`, `DuplicateDTO` without resync for it.
+    - _Commands:_ `php artisan test --filter=PhotoVersionChecksumsTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionManualUploadTest`, `--filter=SyncTest`, `--filter=PhotoAddTest`, `--filter=SizeVariantVersionGuardTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ listed tests green.
+
+24. **I24 – Quality gate and docs**
+    - _Steps:_ formatter, phpstan, every touched class; migration run on the SQLite test DB through the suite (no migration test); knowledge map, `app/Actions/Photo/README.md`, roadmap; the operator runs the migration on the dev MySQL.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -275,6 +292,11 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-44 | I18 / T-134-58, T-134-59 | `PhotoVersionManualUploadTest` |
 | S-134-45 | I17 / T-134-55, T-134-56 | `PhotoVersionRoutesTest` |
 | S-134-46 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`, `PhotoHeader.test.ts`, `photoViewContextMenu.test.ts`, `PhotoPanel.test.ts` |
+| S-134-48 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
+| S-134-49 | I22 / T-134-66, T-134-67 | `PhotoVersionChecksumsTest` |
+| S-134-50 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
+| S-134-51 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
+| S-134-52 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
 | S-134-47 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`; manual pass on an async queue |
 
 ## Analysis Gate
@@ -294,6 +316,8 @@ Addendum 2026-12-18 for I14, after Q-134-13 (B) and Q-134-14 (A) were answered: 
 
 Addendum 2026-12-20 for I17 … I21, after Q-134-19 (A), Q-134-20 (B), Q-134-21 (B) and Q-134-22 (A) were answered: spec FR-134-01, 15, 18 amended, FR-134-20, 21, API-134-05, DO-134-08, UI-134-07, 08 (mock-ups), TE-134-05, S-134-41 … 47 written; N2, N3 narrowed to same-name matching; ADR-134-01 security note amended. Tasks T-134-54 … 65 cover them, each test task before its code. Local decisions recorded in the spec without a new question: the route of its own (API-134-05) because `POST /Photo` authorizes on the album; no album passed to the job, so a duplicate links no album; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so it is reported as `failed` and not refused at the request; after `versioned` the page reloads, as make current does; leaving the photo stops following but not the chunks already sent. No new dependency. Pass.
 
+Addendum 2026-12-20 for I22 … I24, after Q-134-24 (A) and Q-134-23 (A): spec N6 rewritten, FR-134-02, 05, 07, 16, 17, 20 amended, DO-134-09, S-134-40 rewritten, S-134-48 … 52 added; ADR-134-01 decision 7; Q-134-18 B superseded and its backlog line removed. Tasks T-134-66 … 70 cover them, tests first. Local decisions recorded in the spec without a new question: a migration of its own rather than the Feature 134 one edited in place (the shared SQLite DB has run it), no metadata resync on an older version's match (it would write an old version's metadata onto the current one), trashed photos and detached sold originals match nothing. No new dependency. Pass.
+
 ## Exit Criteria
 
 - T-134-01 … 43 checked; every listed test class green, run one at a time.
@@ -305,7 +329,6 @@ Addendum 2026-12-20 for I17 … I21, after Q-134-19 (A), Q-134-20 (B), Q-134-21 
 ## Follow-ups / Backlog
 
 - Retention cap if disk use becomes a problem (Q-134-08 option B).
-- An upload identical to an older version makes that version current instead of storing the image twice (Q-134-18 option A: a nullable checksum on each version's original, written at creation; owner chose B "for now" on 2026-12-19).
 - A webhook for new versions, if a Lightroom publish service needs it (`pro.md` §6).
 - Per-version upload date, if users ask (N9).
 

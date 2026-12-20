@@ -8,15 +8,25 @@
 
 namespace App\Actions\Photo\Pipes\Init;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\PhotoCreate\InitDTO;
 use App\Image\StreamStat;
 use App\Models\Photo;
 
 /**
  * Look for duplicates of the file in the database.
+ *
+ * Feature 134 (N6, Q-134-23 A): a file of any version of a photo is a
+ * duplicate of that photo. The current files are looked up first; then the
+ * hashes kept for older versions (DO-134-09). Trashed photos match nothing.
  */
 class FindDuplicate extends AbstractInitPipe
 {
+	public function __construct(
+		private readonly VersionChecksums $version_checksums,
+	) {
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -29,6 +39,11 @@ class FindDuplicate extends AbstractInitPipe
 			->orWhere('original_checksum', '=', $checksum)
 			->orWhere('live_photo_checksum', '=', $checksum)
 			->first();
+
+		if ($state->duplicate === null) {
+			$state->duplicate = Photo::query()->whereIn('photos.id', $this->version_checksums->photosWith($checksum))->first();
+			$state->duplicate_is_older_version = $state->duplicate !== null;
+		}
 
 		return $next($state);
 	}

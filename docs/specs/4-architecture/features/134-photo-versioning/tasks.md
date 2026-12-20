@@ -310,6 +310,31 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-65 – Gate and docs.  
   _Intent:_ `vendor/bin/php-cs-fixer fix`, `make phpstan`, every touched test class, `vp check --fix <changed paths>`, `vp run typecheck`; knowledge map, `app/Actions/Photo/README.md`, roadmap; manual pass for the operator (drawer and menu upload, duplicate, video on a photo, async queue).
 
+### I22 – Kept hashes of older versions
+
+- [x] T-134-66 – Failing kept-hash tests (DO-134-09, F-134-05, F-134-16, F-134-17, S-134-49).  
+  _Intent:_ `tests/ImageProcessing/Photo/PhotoVersionChecksumsTest`: a new version keeps the replaced pair under its original; a restore puts version 1's pair back and keeps the replaced one; deleting a version removes its pair.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionChecksumsTest` (red).
+
+- [x] T-134-67 – Table and writers (DO-134-09, F-134-05, F-134-16, F-134-17).  
+  _Intent:_ migration `2026_12_20_000001`; `Photo\Versions\VersionChecksums`; `PromoteVersion::switchVersion()` keeps the pair; `RestoreVersion` takes it back; guard allow-list.  
+  _Verification commands:_ `PhotoVersionChecksumsTest`, `PhotoVersionUploadTest`, `PhotoVersionRoutesTest`, `SizeVariantVersionGuardTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I23 – Older versions' files are duplicates
+
+- [x] T-134-68 – Failing duplicate tests (N6, F-134-02, F-134-20, S-134-40, S-134-48 … 52).  
+  _Intent:_ `PhotoVersionChecksumsTest`: scenario 4 (and skipped), resync left out, trashed photo and detached original match nothing, `Photo::version` with an older file; `PhotoVersionUploadTest::testTheFileOfAnOlderVersionIsADuplicate` replaces the S-134-40 test.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionChecksumsTest`, `--filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-69 – Duplicate detection reads the kept hashes (N6, F-134-02).  
+  _Intent:_ `FindDuplicate` (current first, then older versions through `Photo::query()`), `InitDTO::$duplicate_is_older_version`, `DuplicateDTO` without resync for it.  
+  _Verification commands:_ the classes of I23 in the plan, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I24 – Quality gate and docs
+
+- [x] T-134-70 – Gate and docs.  
+  _Intent:_ formatter, phpstan, every touched class; knowledge map, `app/Actions/Photo/README.md`, roadmap; operator runs the migration on the dev MySQL.
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).

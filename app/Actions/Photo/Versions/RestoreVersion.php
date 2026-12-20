@@ -46,6 +46,7 @@ class RestoreVersion
 		private readonly VersionShifter $shifter,
 		private readonly DiscardPendingVersion $pending_cleanup,
 		private readonly TraceService $trace,
+		private readonly VersionChecksums $checksums,
 	) {
 	}
 
@@ -84,6 +85,19 @@ class RestoreVersion
 		});
 	}
 
+	/**
+	 * A version kept before its hashes were (DO-134-09): the file as received
+	 * is not known apart, so both are the restored original's.
+	 *
+	 * @return array{checksum:string,original_checksum:string}
+	 */
+	private static function hashesOf(NativeLocalFile $file): array
+	{
+		$checksum = StreamStat::createFromLocalFile($file)->checksum;
+
+		return ['checksum' => $checksum, 'original_checksum' => $checksum];
+	}
+
 	private function restoreUnderLock(string $photo_id, int $version, User $user): VersionDTO
 	{
 		$photo = Photo::query()->findOrFail($photo_id);
@@ -114,11 +128,15 @@ class RestoreVersion
 		]];
 
 		RefreshFileMetadata::refresh($photo, $exif);
-		// The file as it was uploaded is not kept apart: both checksums are the restored original's.
-		$checksum = StreamStat::createFromLocalFile($source)->checksum;
-		$photo->checksum = $checksum;
-		$photo->original_checksum = $checksum;
-		PromoteVersion::switchVersion($photo, fn () => $this->shifter->restore($photo_id, $version));
+		// FR-134-16, DO-134-09: the pair kept when this version stopped being current; the switch keeps the
+		// replaced one, and this version's leaves the table as it becomes current again.
+		$hashes = $this->checksums->kept($original->id) ?? self::hashesOf($source);
+		$photo->checksum = $hashes['checksum'];
+		$photo->original_checksum = $hashes['original_checksum'];
+		PromoteVersion::switchVersion($photo, function () use ($photo_id, $version, $original): void {
+			$this->checksums->forget($original->id);
+			$this->shifter->restore($photo_id, $version);
+		});
 
 		return $dto;
 	}

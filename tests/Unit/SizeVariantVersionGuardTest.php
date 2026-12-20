@@ -54,6 +54,8 @@ class SizeVariantVersionGuardTest extends TestCase
 		'app/Actions/Diagnostics/Pipes/Checks/CountSizeVariantsCheck.php',
 		// Moves rows between versions (ADR-134-01).
 		'app/Actions/Photo/Versions/VersionShifter.php',
+		// Hashes of older versions, read on purpose to find their photo (DO-134-09).
+		'app/Actions/Photo/Versions/VersionChecksums.php',
 	];
 
 	/**
