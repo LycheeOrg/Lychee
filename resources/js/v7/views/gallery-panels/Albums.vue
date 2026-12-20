@@ -203,6 +203,8 @@
 		"
 	/>
 	<DownloadAlbum v-model:visible="is_download_album_visible" :album-ids="downloadAlbumIds" />
+	<!-- The right-clicked album is both the selection (target: albums) and the container (target: photos). -->
+	<ApplyRenamerDialog v-model:visible="is_apply_renamer_visible" :album-id="selectedAlbum?.id" :album-ids="selectedAlbumsIds" @applied="refresh" />
 </template>
 <script setup lang="ts">
 import AlbumThumbPanel from "@/v7/components/gallery/albumModule/AlbumThumbPanel.vue";
@@ -253,6 +255,7 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useOrderManagementStore } from "@/stores/OrderManagement";
 import DownloadAlbum from "@/v7/components/modals/DownloadAlbum.vue";
+import ApplyRenamerDialog from "@/v7/components/forms/album/ApplyRenamerDialog.vue";
 import Tabs from "primevue/tabs";
 import TabList from "primevue/tablist";
 import Tab from "primevue/tab";
@@ -324,6 +327,8 @@ const {
 	toggleRename,
 	is_import_from_link_open,
 	is_import_from_dropbox_open,
+	is_apply_renamer_visible,
+	toggleApplyRenamer,
 } = useGalleryModals(togglableStore);
 
 function togglePin() {
@@ -350,7 +355,7 @@ const albumCallbacks = {
 		downloadAlbumIds.value = selectedAlbumsIds.value;
 		is_download_album_visible.value = true;
 	},
-	toggleApplyRenamer: () => {},
+	toggleApplyRenamer: toggleApplyRenamer,
 };
 
 const {

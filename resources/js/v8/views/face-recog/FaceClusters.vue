@@ -19,7 +19,10 @@
 
 		<FaceRecognitionWarning />
 
-		<div v-if="loading" class="flex justify-center items-center mt-20">
+		<div v-if="isForbidden" class="text-muted text-center mt-20 p-4">{{ $t("people.quick_naming.forbidden") }}</div>
+
+		<!-- Until the rights arrive nothing is loaded: show the spinner, not an empty result. -->
+		<div v-else-if="loading || rights === undefined" class="flex justify-center items-center mt-20">
 			<LycheeLoadingIcon fast class="text-3xl" />
 		</div>
 
@@ -271,7 +274,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch } from "vue";
+import { ref, reactive, computed, watch } from "vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useToast } from "@nuxt/ui/composables/useToast";
 import { trans } from "laravel-vue-i18n";
@@ -288,6 +291,8 @@ import { useGlobalRights } from "@/composables/useGlobalRights";
 const toast = useAppToast();
 const rawToast = useToast();
 const { rights } = useGlobalRights();
+// The cluster endpoints and quick naming share one gate (batch face operations, logged in).
+const isForbidden = computed(() => rights.value !== undefined && rights.value !== null && rights.value.modules.can_quick_name_faces === false);
 
 const clusters = ref<App.Http.Resources.Models.ClusterPreviewResource[]>([]);
 // Per-cluster selected person (string name or PersonResource)
@@ -831,8 +836,15 @@ function assignQueueCluster() {
 		});
 }
 
-onMounted(() => {
-	load();
-	loadAllPeople().catch(() => {});
-});
+// Load only once the global rights allow it: a visitor without them would only get refused requests.
+watch(
+	() => rights.value?.modules.can_quick_name_faces,
+	(allowed) => {
+		if (allowed === true) {
+			load();
+			loadAllPeople().catch(() => {});
+		}
+	},
+	{ immediate: true },
+);
 </script>

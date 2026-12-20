@@ -53,7 +53,7 @@ declare namespace App {
 		export type AspectRatioGroup = "1:1" | "5:4" | "4:3" | "3:2" | "16:9" | "2:1" | "panorama" | "other";
 		export type AspectRatioType = "5/4" | "3/2" | "1/1" | "2/3" | "4/5" | "16/9";
 		export type CacheTag = "gallery" | "auth" | "user" | "settings" | "statistics" | "users";
-		export type ColourLabel = "red" | "yellow" | "green" | "blue";
+		export type ColourLabel = "red" | "yellow" | "green" | "blue" | "purple";
 		export type ColumnSortingAlbumType = "created_at" | "title" | "min_taken_at" | "max_taken_at";
 		export type ColumnSortingPhotoType = "owner_id" | "created_at" | "title" | "taken_at" | "is_highlighted" | "mime_type" | "rating_avg";
 		export type ColumnSortingType =
@@ -144,6 +144,7 @@ declare namespace App {
 			| "CC-BY-NC-SA-2.5"
 			| "CC-BY-NC-SA-3.0"
 			| "CC-BY-NC-SA-4.0";
+		export type LightroomAccess = "guest" | "authenticated" | "owner" | "admin" | "none";
 		export type LiveMetricsAccess = "logged-in users" | "admin";
 		export type LiveMetricsCleanup = "deferred" | "sync" | "disabled";
 		export type MagicLinkRejection = "inactive" | "throttled" | "malformed" | "expired" | "unknown_user" | "ineligible" | "bad_mac";
@@ -313,6 +314,7 @@ declare namespace App {
 		export type WatermarkPosition = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
 		export type WebhookMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 		export type WebhookPayloadFormat = "json" | "query_string";
+		export type XmpReadFailure = "missing_file" | "unreadable";
 	}
 	namespace Http {
 		namespace Resources {
@@ -484,6 +486,36 @@ declare namespace App {
 					can_create_delete_user_groups: boolean;
 				};
 			}
+			namespace Comment {
+				export type CommentModerationItemResource = {
+					comment: App.Http.Resources.Comment.CommentResource;
+					album_title: string;
+				};
+				export type CommentModerationPageResource = {
+					items: App.Http.Resources.Comment.CommentModerationItemResource[];
+					current_page: number;
+					last_page: number;
+					total: number;
+				};
+				export type CommentPageResource = {
+					comments: App.Http.Resources.Comment.CommentResource[];
+					next_cursor: number | null;
+				};
+				export type CommentResource = {
+					id: number;
+					album_id: string;
+					photo_id: string | null;
+					author_name: string | null;
+					is_guest: boolean;
+					is_own: boolean;
+					content: string;
+					created_at: string;
+					edited_at: string | null;
+					can_edit: boolean;
+					can_delete: boolean;
+					changeable_seconds: number | null;
+				};
+			}
 			namespace Diagnostics {
 				export type AlbumTree = {
 					id: string;
@@ -544,6 +576,8 @@ declare namespace App {
 					album_timeline: App.Enum.TimelineAlbumGranularity | null;
 					photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 					is_date_scrubber_enabled: boolean | null;
+					is_comments_enabled: boolean | null;
+					is_guest_comments_enabled: boolean | null;
 					published_at: string | null;
 					tags: string[];
 					persons: App.Http.Resources.Models.Utils.PersonNameResource[];
@@ -782,6 +816,7 @@ declare namespace App {
 					date_scrubber_format_hour: string;
 					album_layout: App.Enum.AlbumLayoutType;
 					is_raw_download_enabled: boolean;
+					is_download_following_full_photo_access: boolean;
 					is_thumb_download_enabled: boolean;
 					is_thum2x_download_enabled: boolean;
 					is_small_download_enabled: boolean;
@@ -790,6 +825,7 @@ declare namespace App {
 					is_medium2x_download_enabled: boolean;
 					is_download_archive_chunked: boolean;
 					clockwork_url: string | null;
+					is_log_viewer_enabled: boolean;
 					slideshow_timeout: number;
 					is_slideshow_enabled: boolean;
 					is_timeline_left_border_visible: boolean;
@@ -805,6 +841,7 @@ declare namespace App {
 					is_se_preview_enabled: boolean;
 					is_se_info_hidden: boolean;
 					is_se_expired: boolean;
+					lightroom_visibility: App.Enum.LightroomAccess;
 					is_live_metrics_enabled: boolean;
 					is_white_label_enabled: boolean;
 					is_basic_auth_enabled: boolean;
@@ -834,6 +871,7 @@ declare namespace App {
 					site_owner: string;
 					default_homepage: string;
 					is_timeline_page_enabled: boolean;
+					is_insights_public_enabled: boolean;
 					is_contact_form_enabled: boolean;
 					is_contact_form_enabled_on_gallery: boolean;
 					is_contact_form_enabled_on_album: boolean;
@@ -846,6 +884,8 @@ declare namespace App {
 					default_album_protection: App.Enum.DefaultAlbumProtectionType;
 					expert_album_settings: boolean;
 					is_culling_enabled: boolean;
+					is_comments_enabled: boolean;
+					is_guest_comments_enabled: boolean;
 					is_album_enhanced_display_enabled: boolean;
 					album_header_size: App.Enum.AlbumHeaderSize;
 					is_album_header_landing_title_enabled: boolean;
@@ -1083,7 +1123,7 @@ declare namespace App {
 				export type InsightsResource = {
 					years: number[];
 					overview: App.Http.Resources.Insights.OverviewData;
-					storage: App.Http.Resources.Insights.StorageData;
+					storage: App.Http.Resources.Insights.StorageData | null;
 					people: App.Http.Resources.Insights.PeopleData;
 					places: App.Http.Resources.Insights.PlacesData;
 					time_span: App.Http.Resources.Insights.TimeSpanData;
@@ -1155,6 +1195,79 @@ declare namespace App {
 					subject: string | null;
 					value: number | null;
 					photo_id: string | null;
+				};
+			}
+			namespace Lightroom {
+				export type LightroomEditResource = {
+					camera_raw_version: string | null;
+					process_version: string | null;
+					camera_profile: string | null;
+					is_monochrome: boolean;
+					white_balance: string | null;
+					temperature: number | null;
+					tint: number | null;
+					incremental_temperature: number | null;
+					incremental_tint: number | null;
+					exposure: number | null;
+					contrast: number | null;
+					highlights: number | null;
+					shadows: number | null;
+					whites: number | null;
+					blacks: number | null;
+					texture: number | null;
+					clarity: number | null;
+					dehaze: number | null;
+					vibrance: number | null;
+					saturation: number | null;
+					tone_curve_name: string | null;
+					has_local_adjustments: boolean;
+					look: { name: string; amount: number } | null;
+					tone_curves: {
+						master: { input: number; output: number }[] | null;
+						red: { input: number; output: number }[] | null;
+						green: { input: number; output: number }[] | null;
+						blue: { input: number; output: number }[] | null;
+					} | null;
+					parametric_curve: Record<string, number | null> | null;
+					hsl: Record<
+						string,
+						{
+							hue: number | null;
+							saturation: number | null;
+							luminance: number | null;
+						} | null
+					> | null;
+					gray_mixer: Record<string, number | null> | null;
+					color_grading: Record<string, number | null> | null;
+					sharpening: Record<string, number | null> | null;
+					noise_reduction: Record<string, number | null> | null;
+					vignette: Record<string, number | null> | null;
+					grain: Record<string, number | null> | null;
+					lens_corrections: Record<string, number | string | boolean | null> | null;
+					transform: Record<string, number | null> | null;
+					calibration: Record<string, number | null> | null;
+					crop: {
+						top: number;
+						left: number;
+						bottom: number;
+						right: number;
+						angle: number;
+					} | null;
+					local_adjustments: {
+						mask_groups: Record<string, unknown>[];
+						brushes: Record<string, unknown>[];
+						linear_gradients: Record<string, unknown>[];
+						radial_gradients: Record<string, unknown>[];
+						spots: Record<string, unknown>[];
+					} | null;
+				};
+				export type LightroomEditResponse = {
+					edit: App.Http.Resources.Lightroom.LightroomEditResource | null;
+					can_export_preset: boolean;
+				};
+				export type LightroomEditsMaintenanceResource = {
+					unchecked: number;
+					failed: number;
 				};
 			}
 			namespace Models {
@@ -1283,6 +1396,7 @@ declare namespace App {
 					title: string;
 					slug: string | null;
 					owner_name: string | null;
+					owner_id: number | null;
 					description: string | null;
 					copyright: string | null;
 					track_url: string | null;
@@ -1350,6 +1464,7 @@ declare namespace App {
 					id: string;
 					item_type: App.Enum.LandingFeaturedItemType;
 					item_id: string;
+					title: string | null;
 					sort_order: number;
 					enabled: boolean;
 					created_at: string;
@@ -1477,6 +1592,7 @@ declare namespace App {
 					created_at: string;
 					description: string;
 					is_highlighted: boolean;
+					has_lightroom_edit: boolean;
 					license: App.Enum.LicenseType;
 					live_photo_checksum: string | null;
 					live_photo_content_id: string | null;
@@ -1638,6 +1754,7 @@ declare namespace App {
 					has_token: boolean | null;
 					username: string | null;
 					email: string | null;
+					display_name: string | null;
 					is_ldap: boolean;
 					may_administrate: boolean;
 					shared_albums_visibility: App.Enum.UserSharedAlbumsVisibility;
@@ -1793,6 +1910,10 @@ declare namespace App {
 					can_highlight: boolean;
 					can_cull: boolean;
 					can_see_highlight: boolean;
+					can_see_lightroom: boolean;
+					can_export_lightroom_preset: boolean;
+					can_read_comments: boolean;
+					can_comment: boolean;
 				};
 				export type GlobalRightsResource = {
 					root_album: App.Http.Resources.Rights.RootAlbumRightsResource;
@@ -2329,6 +2450,7 @@ declare namespace App {
 					altitudes?: (number | null)[];
 					is_gps_modifieds?: boolean[];
 					locations?: (string | null)[];
+					has_lightroom_edits: boolean[];
 				};
 				export type PhotoPlaceholderResource = {
 					ids: string[];

@@ -12,6 +12,7 @@ import PhotoHeader from "@/v8/components/headers/PhotoHeader.vue";
 import { usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useTogglablesStateStore } from "@/stores/ModalsState";
 
 /**
  * The photo header shares the photo with a button just before the QR
@@ -147,7 +148,7 @@ describe("PhotoHeader tooltips", () => {
 		photoStore.photo!.size_variants.original = { url: "https://example.com/original.jpg" } as App.Http.Resources.Models.SizeVariantResource;
 		useAlbumStore().modelAlbum = {
 			id: "a1",
-			rights: { can_share: true, can_edit: true, can_download: true, can_access_original: true },
+			rights: { can_share: true, can_edit: true, can_download: true, can_access_original: true, can_read_comments: true },
 		} as App.Http.Resources.Models.HeadAlbumResource;
 		const lycheeStore = useLycheeStateStore();
 		lycheeStore.is_slideshow_enabled = true;
@@ -158,8 +159,58 @@ describe("PhotoHeader tooltips", () => {
 		expect(tooltipOf(wrapper, "lucide:app-window")).toBe("gallery.photo.actions.open_original");
 		expect(tooltipOf(wrapper, "lucide:cloud-download")).toBe("gallery.menus.download");
 		expect(tooltipOf(wrapper, "lucide:pencil")).toBe("gallery.photo.edit.edit_title");
+		expect(tooltipOf(wrapper, "lucide:message-square")).toBe("comments.title_photo");
 		expect(tooltipOf(wrapper, "lucide:info")).toBe("dialogs.keybindings.show_hide_meta");
 		expect(tooltipOf(wrapper, "lucide:share-2")).toBe("gallery.photo.actions.share");
 		expect(tooltipOf(wrapper, "lucide:qr-code")).toBe("gallery.photo.actions.share_card");
+	});
+});
+
+describe("PhotoHeader comments button (Feature 133)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	function setupReader(canReadComments: boolean) {
+		setup(true);
+		useAlbumStore().modelAlbum = {
+			id: "a1",
+			rights: { can_share: true, can_read_comments: canReadComments },
+		} as App.Http.Resources.Models.HeadAlbumResource;
+		useLycheeStateStore().is_exif_disabled = false;
+	}
+
+	it("shows the comments button to a comment reader, just before the details button", () => {
+		setupReader(true);
+		const all = icons(mountHeader());
+
+		expect(all).toContain("lucide:message-square");
+		expect(all.indexOf("lucide:info")).toBe(all.indexOf("lucide:message-square") + 1);
+	});
+
+	it("opens and closes the comments, and shows when they are open", async () => {
+		setupReader(true);
+		const wrapper = mountHeader();
+		const togglableStore = useTogglablesStateStore();
+		const button = () => wrapper.find('[data-icon="lucide:message-square"]');
+
+		expect(button().attributes("aria-pressed")).toBe("false");
+		expect(button().classes()).not.toContain("text-primary");
+
+		await button().trigger("click");
+
+		expect(togglableStore.isCommentsOpen).toBe(true);
+		expect(button().attributes("aria-pressed")).toBe("true");
+		expect(button().classes()).toContain("text-primary");
+
+		await button().trigger("click");
+
+		expect(togglableStore.isCommentsOpen).toBe(false);
+	});
+
+	it("hides the comments button from a viewer who may not read them", () => {
+		setupReader(false);
+
+		expect(icons(mountHeader())).not.toContain("lucide:message-square");
 	});
 });

@@ -36,7 +36,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class SecureImageLinksLegacyTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.v8' => false]);
@@ -54,7 +54,7 @@ class SecureImageLinksLegacyTest extends BaseApiWithDataTest
 		Configs::set('temporary_image_link_enabled', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', '0');
 		Configs::set('secure_image_link_enabled', '0');

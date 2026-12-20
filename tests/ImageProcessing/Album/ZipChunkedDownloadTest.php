@@ -39,7 +39,7 @@ class ZipChunkedDownloadTest extends BaseApiWithDataTest
 		return $response;
 	}
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$response = $this->uploadImage(filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE, album_id: $this->album5->id);

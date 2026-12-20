@@ -121,7 +121,8 @@ class WebAuthnFactoryTest extends AbstractTestCase
 		$options = PublicKeyCredentialRequestOptions::create(challenge: random_bytes(32), rpId: $rp_id, userVerification: 'preferred');
 		$credential = $factory->fromJson(
 			json_encode($authenticator->assertion($options->challenge, origin: $origin, rp_id: $rp_id)),
-			PublicKeyCredential::class);
+			PublicKeyCredential::class
+		);
 		$response = $credential->response;
 		self::assertInstanceOf(AuthenticatorAssertionResponse::class, $response);
 

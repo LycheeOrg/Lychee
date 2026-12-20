@@ -23,7 +23,8 @@ class UserGroupMembershipChanged
 	 *
 	 * @param int $user_id The ID of the user whose group membership changed
 	 */
-	public function __construct(public int $user_id)
-	{
+	public function __construct(
+		public int $user_id,
+	) {
 	}
 }

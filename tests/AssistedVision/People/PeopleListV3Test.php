@@ -28,7 +28,7 @@ class PeopleListV3Test extends BaseApiWithDataTest
 	private Person $bob;
 	private Person $hidden;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -41,7 +41,7 @@ class PeopleListV3Test extends BaseApiWithDataTest
 		$this->hidden = Person::factory()->with_name('Hidden')->not_searchable()->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('persons')->update(['representative_face_id' => null]);
 		DB::table('face_suggestions')->delete();

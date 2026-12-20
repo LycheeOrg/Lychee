@@ -36,6 +36,10 @@ export type UpdateAbumData = {
 	photo_timeline: App.Enum.TimelinePhotoGranularity | null;
 	// Feature 071 (FR-071-02): optional - omitting leaves the existing override untouched; `null` follows the global setting.
 	is_date_scrubber_enabled?: boolean | null;
+	// Feature 133 (FR-133-03, Q-133-12 B): optional - omitting leaves comments as they are; `null` follows `comments_default`.
+	is_comments_enabled?: boolean | null;
+	// Feature 133 (FR-133-03, Q-133-13 A): optional - omitting leaves guest comments as they are; `null` follows `comments_guest_default`.
+	is_guest_comments_enabled?: boolean | null;
 	// Feature 068 (FR-068-13): optional - omitting leaves the existing value
 	// untouched; `null` clears it. ISO-8601 string with an explicit offset.
 	published_at?: string | null;
@@ -90,7 +94,8 @@ export type UpdatePersonAlbumData = {
 
 export type UpdateProtectionPolicyData = {
 	album_id: string;
-	password: string | undefined;
+	// null removes the stored password; undefined (key left out) keeps it.
+	password: string | null | undefined;
 	is_public: boolean;
 	is_link_required: boolean;
 	is_nsfw: boolean;

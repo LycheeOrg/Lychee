@@ -283,7 +283,7 @@ class AlbumSizePropagationTest extends BasePrecomputingTest
 		$albums[0] = Album::factory()->as_root()->owned_by($user)->create(['title' => 'Level 0 (Root)']);
 
 		for ($i = 1; $i <= 4; $i++) {
-			$albums[$i] = Album::factory()->children_of($albums[$i - 1])->owned_by($user)->create(['title' => "Level $i"]);
+			$albums[$i] = Album::factory()->children_of($albums[$i - 1])->owned_by($user)->create(['title' => "Level {$i}"]);
 		}
 
 		// Add photo to leaf album (Level 4)
@@ -304,8 +304,8 @@ class AlbumSizePropagationTest extends BasePrecomputingTest
 		// Verify all parent levels have statistics (with zero direct photo sizes)
 		for ($i = 3; $i >= 0; $i--) {
 			$stats = AlbumSizeStatistics::find($albums[$i]->id);
-			$this->assertNotNull($stats, "Level $i should have statistics");
-			$this->assertEquals(0, $stats->size_original, "Level $i should have no direct photos");
+			$this->assertNotNull($stats, "Level {$i} should have statistics");
+			$this->assertEquals(0, $stats->size_original, "Level {$i} should have no direct photos");
 		}
 	}
 }

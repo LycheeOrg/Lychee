@@ -34,7 +34,7 @@ class ProtectedPhotoUrlsTest extends BaseApiWithDataTest
 {
 	private const DERIVED = ['medium2x', 'medium', 'small2x', 'small', 'thumb2x', 'thumb'];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');
@@ -43,7 +43,7 @@ class ProtectedPhotoUrlsTest extends BaseApiWithDataTest
 		$this->setAlbumGrant(false);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('watermark_enabled', '0');
 		Configs::set('watermark_public', '0');

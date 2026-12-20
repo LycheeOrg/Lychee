@@ -35,7 +35,7 @@ class ScrubberLabelFormatsSettingsTest extends BaseApiWithDataTest
 	/** @var array<string,string> */
 	private array $initial_values = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach ([...self::SE_KEYS, self::FREE_KEY] as $key) {
@@ -43,7 +43,7 @@ class ScrubberLabelFormatsSettingsTest extends BaseApiWithDataTest
 		}
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->initial_values as $key => $value) {
 			Configs::query()->where('key', '=', $key)->update(['value' => $value]);

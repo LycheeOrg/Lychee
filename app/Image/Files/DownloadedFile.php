@@ -48,7 +48,7 @@ final class DownloadedFile extends TemporaryLocalFile
 	private const int DOWNLOAD_TIMEOUT = 60;
 	private const int MAX_REDIRECTS = 3;
 
-	protected ?string $originalMimeType = null;
+	private ?string $originalMimeType = null;
 
 	/**
 	 * @throws MediaFileOperationException
@@ -61,7 +61,8 @@ final class DownloadedFile extends TemporaryLocalFile
 		Features::when(
 			'use_fopen_for_url_imports',
 			fn () => $this->downloadWithFopen($url),
-			fn () => $this->downloadWithCurl($url));
+			fn () => $this->downloadWithCurl($url)
+		);
 	}
 
 	/**
@@ -87,8 +88,6 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
-	 * Download with fopen.
-	 *
 	 * The request goes to the IP address that passed validation, not to a fresh
 	 * lookup of the host by the system resolver.
 	 *
@@ -153,8 +152,6 @@ final class DownloadedFile extends TemporaryLocalFile
 	}
 
 	/**
-	 * Download with curl.
-	 *
 	 * Redirects are followed here instead of by curl, so that each target goes
 	 * through the same validation as the imported URL and the request is pinned
 	 * to the address that passed it.
@@ -368,6 +365,6 @@ final class DownloadedFile extends TemporaryLocalFile
 			PREG_UNMATCHED_AS_NULL
 		);
 
-		return count($matches) === 2 && !is_null($matches[1]) ? $matches[1] : null;
+		return count($matches) === 2 && $matches[1] !== null ? $matches[1] : null;
 	}
 }

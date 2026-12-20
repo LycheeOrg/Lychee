@@ -23,7 +23,8 @@ class AlbumDeleted
 	 *
 	 * @param string|null $parent_id The ID of the parent album (if any)
 	 */
-	public function __construct(public ?string $parent_id)
-	{
+	public function __construct(
+		public ?string $parent_id,
+	) {
 	}
 }

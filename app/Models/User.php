@@ -137,11 +137,13 @@ class User extends Authenticatable
 	/**
 	 * Default values of attributes not set on a new instance.
 	 * `server_path` is `null` (import from server disabled, Feature 115).
+	 * `display_name` is `null` (the username is shown where a name is shown), and readable before a reload.
 	 *
 	 * @var array<string,mixed>
 	 */
 	protected $attributes = [
 		'server_path' => null,
+		'display_name' => null,
 	];
 
 	/**

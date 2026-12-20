@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Schválit',
         'matrix_mark_album' => 'Označit album',
         'matrix_nothing' => 'Nic',
+        'action_skip' => 'Skip',
         'legend_block' => 'Fotografie je trvale smazána.',
         'legend_moderate' => 'Fotografie je zadržena ke kontrole administrátorem.',
         'legend_approve' => 'Fotografie je přijata, nález je zaznamenán.',

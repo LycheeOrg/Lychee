@@ -31,7 +31,8 @@ class PhotoBucketsRecomputed
 	/**
 	 * @param array<int,string> $album_ids IDs of the albums whose photo-listing cache is now stale, batched so listeners can act once per call
 	 */
-	public function __construct(public array $album_ids)
-	{
+	public function __construct(
+		public array $album_ids,
+	) {
 	}
 }

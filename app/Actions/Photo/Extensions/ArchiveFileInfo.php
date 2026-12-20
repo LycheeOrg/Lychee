@@ -42,8 +42,6 @@ use App\Image\Files\BaseMediaFile;
 final readonly class ArchiveFileInfo
 {
 	/**
-	 * ArchiveFileInfo constructor.
-	 *
 	 * The base file name should be used to create a "meaningful" filename
 	 * which is offered to the client for download or put into the archive.
 	 *
@@ -58,8 +56,8 @@ final readonly class ArchiveFileInfo
 	public function __construct(
 		private string $base_filename,
 		private string $base_filename_addon,
-		public BaseMediaFile $file)
-	{
+		public BaseMediaFile $file,
+	) {
 	}
 
 	/**

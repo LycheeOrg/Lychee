@@ -22,6 +22,10 @@ return [
     'user_created' => 'Benutzer erstellt',
     'user_updated' => 'Benutzer aktualisiert',
     'change_saved' => 'Änderung gespeichert!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Server-Importpfad',
         'server_path_hint' => 'Leer: Import vom Server deaktiviert. „/“: der ganze Server. Sonst: nur dieser Ordner und darunter.',

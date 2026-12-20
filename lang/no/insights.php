@@ -21,12 +21,20 @@ return [
         'mine' => 'Mitt bibliotek',
         'whole_instance' => 'Hele instansen',
     ],
+    'public' => [
+        'title' => 'Offentlig innsikt',
+        'description' => 'Tall om bildene alle kan bla gjennom i dette galleriet.',
+        'eyebrow' => 'Offentlig galleri',
+        'albums_library' => 'Offentlige album',
+        'albums_period' => 'Offentlige album med et bilde i denne perioden',
+    ],
     'period' => [
         'library' => 'Bibliotek',
         'year' => 'År',
         'range' => 'Periode',
         'from' => 'Fra',
         'to' => 'Til',
+        'incomplete' => 'Velg en startdato og en sluttdato samme dag eller senere.',
     ],
     'overview' => [
         'eyebrow' => 'Dine medier',

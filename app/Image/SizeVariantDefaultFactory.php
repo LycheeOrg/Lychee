@@ -63,7 +63,7 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 			// Ensure that the naming strategy is linked to this photo
 			$this->naming_strategy->setPhoto($this->photo);
 		} catch (BindingResolutionException $e) {
-			throw new FrameworkException('Laravel\'s container component', $e);
+			throw new FrameworkException("Laravel's container component", $e);
 		}
 	}
 
@@ -192,7 +192,8 @@ class SizeVariantDefaultFactory implements SizeVariantFactory
 
 		$sv_file = $this->naming_strategy->createFile(
 			$size_variant,
-			new CreateSizeVariantFlags(disk: $this->photo->size_variants->getOriginal()->storage_disk));
+			new CreateSizeVariantFlags(disk: $this->photo->size_variants->getOriginal()->storage_disk)
+		);
 		$sv_image->save($sv_file);
 
 		return $this->photo->size_variants->create(

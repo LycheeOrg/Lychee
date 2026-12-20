@@ -25,7 +25,7 @@ export type AdminTile = {
 };
 
 export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: GlobalRightsStore): AdminTile[] {
-	const { clockwork_url, is_se_enabled, is_se_preview_enabled, is_face_recognition_enabled } = storeToRefs(lycheeStore);
+	const { clockwork_url, is_log_viewer_enabled, is_se_enabled, is_se_preview_enabled, is_face_recognition_enabled } = storeToRefs(lycheeStore);
 	const { rights } = storeToRefs(globalRightsStore);
 	const breakpoints = useBreakpoints(breakpointsTailwind);
 	const isSmallScreen = breakpoints.smaller("lg");
@@ -247,7 +247,7 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			icon: "lucide:logs",
 			to: "/Logs",
 			isExternal: true,
-			visible: computed(() => rights.value?.settings.can_see_logs ?? false),
+			visible: computed(() => is_log_viewer_enabled.value && (rights.value?.settings.can_see_logs ?? false)),
 		},
 		{
 			key: "clockwork",

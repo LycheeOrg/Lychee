@@ -32,7 +32,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class PhotoUrlsProtectedV3Test extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');
@@ -41,7 +41,7 @@ class PhotoUrlsProtectedV3Test extends BaseApiWithDataTest
 		$this->setAlbumGrant(false);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('temporary_image_link_enabled', '0');
 		Configs::set('temporary_image_link_when_logged_in', '0');

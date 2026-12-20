@@ -45,7 +45,7 @@ class ConfigResource extends Data
 		$this->required_keys = $c->required_keys !== null && $c->required_keys !== '' ? explode(',', $c->required_keys) : [];
 	}
 
-	public static function fromModel(Configs $c): ConfigResource
+	public static function fromModel(Configs $c): self
 	{
 		return new self($c);
 	}

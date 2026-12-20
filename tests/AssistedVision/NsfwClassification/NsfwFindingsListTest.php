@@ -32,13 +32,13 @@ class NsfwFindingsListTest extends BaseApiWithDataTest
 
 	private const PAGING = ['page' => 1, 'per_page' => 30];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		$this->resetSe();
@@ -169,7 +169,8 @@ class NsfwFindingsListTest extends BaseApiWithDataTest
 	{
 		DB::table(PhotoAlbum::PHOTO_ALBUM)->insert(array_map(
 			fn (Photo $photo): array => ['album_id' => $album->id, 'photo_id' => $photo->id],
-			$photos));
+			$photos
+		));
 	}
 
 	private function countQueries(): int

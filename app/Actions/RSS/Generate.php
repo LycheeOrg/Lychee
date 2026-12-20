@@ -33,6 +33,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use function Safe\parse_url;
+use function Safe\preg_replace;
 use Spatie\Feed\FeedItem;
 
 /**
@@ -73,8 +74,8 @@ class Generate
 		$guid = sprintf('tag:%s,%s:photo/%s', $host, Carbon::parse($data->created_at)->format('Y-m-d'), $data->id);
 		$feed_item = [
 			'id' => $guid,
-			'title' => $data->title,
-			'summary' => Markdown::convert($data->description ?? '')->getContent(),
+			'title' => self::xmlText($data->title),
+			'summary' => self::xmlText(Markdown::convert($data->description ?? '')->getContent()),
 			'updated' => $this->asDateTime($data->updated_at),
 			'link' => $page_link,
 			// On v8, a photo protected for the reader hides its path (Feature 121, FR-121-08 C7).
@@ -84,13 +85,28 @@ class Generate
 			// type is unchanged when the enclosure is downgraded.
 			'enclosureType' => $data->mime_type,
 			'enclosureLength' => $variant->filesize,
-			'authorName' => ($data->display_name !== null && $data->display_name !== '')
+			'authorName' => self::xmlText(($data->display_name !== null && $data->display_name !== '')
 				? $data->display_name
-				: $data->username,
-			'category' => $categories,
+				: $data->username),
+			'category' => array_map(self::xmlText(...), $categories),
 		];
 
 		return FeedItem::create($feed_item);
+	}
+
+	/**
+	 * Removes the characters XML 1.0 forbids, most control characters among them:
+	 * titles, descriptions and names are user text that may hold them, and a
+	 * reader rejects the whole feed for a single one. Byte sequences that are
+	 * not UTF-8 are replaced first, so that the pattern can be applied.
+	 */
+	private static function xmlText(string $text): string
+	{
+		return preg_replace(
+			'/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
+			'',
+			mb_scrub($text, 'UTF-8')
+		);
 	}
 
 	/**
@@ -162,20 +178,21 @@ class Generate
 					->whereColumn(PA::PHOTO_ID, 'photos.id');
 				resolve(RejectedPhotosScope::class)->apply($q, $user);
 			})
-			->select([
-				'photos.id',
-				'photos.owner_id',
-				'photos.title',
-				'photos.description',
-				'photos.mime_type',
-				'photos.created_at',
-				'photos.updated_at',
-				'size_variants.short_path',
-				'size_variants.filesize',
-				'size_variants.storage_disk',
-				'users.username',
-				'users.display_name',
-			]
+			->select(
+				[
+					'photos.id',
+					'photos.owner_id',
+					'photos.title',
+					'photos.description',
+					'photos.mime_type',
+					'photos.created_at',
+					'photos.updated_at',
+					'size_variants.short_path',
+					'size_variants.filesize',
+					'size_variants.storage_disk',
+					'users.username',
+					'users.display_name',
+				]
 			)
 			// distinct() collapses the photo_album fan-out that
 			// applySearchabilityFilter's internal left-join introduces, so each

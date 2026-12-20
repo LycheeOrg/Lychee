@@ -17,8 +17,8 @@ use Farzai\ColorPalette\Contracts\ColorInterface;
 readonly class FarzaiExtractor implements ColourPaletteExtractorInterface
 {
 	public function __construct(
-		private ConfigManager $config_manager)
-	{
+		private ConfigManager $config_manager,
+	) {
 	}
 
 	/**

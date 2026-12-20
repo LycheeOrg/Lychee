@@ -44,7 +44,7 @@ class OrderListingAccessTest extends BaseApiWithDataTest
 	private string $transaction_id1;
 	private string $transaction_id2;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -80,7 +80,7 @@ class OrderListingAccessTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

@@ -57,6 +57,14 @@ return [
         'description' => '%d fehlende Paletten gefunden.',
         'button' => 'Fehlendes erstellen',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP-Daten',
+        'description' => '%d Fotos wurden noch nicht auf XMP-Daten geprüft.',
+        'note' => 'Ihre Lightroom-Bearbeitung wird gespeichert. Farbmarkierungen werden übernommen, wenn „XMP-Farbmarkierung importieren“ aktiviert ist; Bewertungen und Ablehnungen nur, wenn „XMP-Bewertung in der Wartung übernehmen“ aktiviert ist (standardmäßig aus). Jeder Durchlauf prüft bis zur Verarbeitungsgrenze der Wartung.',
+        'button' => 'Fotos prüfen',
+        'failed' => '%d Fotos konnten nicht gelesen werden (Datei fehlt oder ist nicht lesbar).',
+        'retry' => 'Fehlgeschlagene wiederholen',
+    ],
     'purge-trash' => [
         'title' => 'Ausstehende Löschungen',
         'description' => '%d Fotos sind ausgeblendet und warten auf das Löschen.<br/>Entspricht dem Befehl: php artisan lychee:purge-trash',

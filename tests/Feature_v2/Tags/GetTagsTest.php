@@ -26,7 +26,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class GetTagsTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The managed cache is gated behind this master switch (off by

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
 	private const TABLE_NAME = 'access_permissions';
@@ -25,7 +25,7 @@ return new class() extends Migration {
 	private const IS_SHARE_BUTTON_VISIBLE = 'is_share_button_visible';
 	private const IS_PUBLIC = 'is_public';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{
@@ -108,14 +108,14 @@ return new class() extends Migration {
 		$publics = DB::table(self::TABLE_NAME)->whereNull('user_id')->get();
 		foreach ($publics as $public) {
 			DB::table(self::TABLE_BASE_ALBUMS)
-			->where('id', '=', $public->base_album_id)
-			->update([
-				self::IS_PUBLIC => true, // Duh !
-				self::IS_LINK_REQUIRED => $public->is_link_required,
-				self::PASSWORD => $public->password,
-				self::GRANTS_FULL_PHOTO_ACCESS => $public->grants_full_photo_access,
-				self::GRANTS_DOWNLOAD => $public->grants_download,
-			]);
+				->where('id', '=', $public->base_album_id)
+				->update([
+					self::IS_PUBLIC => true, // Duh !
+					self::IS_LINK_REQUIRED => $public->is_link_required,
+					self::PASSWORD => $public->password,
+					self::GRANTS_FULL_PHOTO_ACCESS => $public->grants_full_photo_access,
+					self::GRANTS_DOWNLOAD => $public->grants_download,
+				]);
 		}
 	}
 };

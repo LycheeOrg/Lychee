@@ -97,6 +97,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 		// Download settings
 		is_raw_download_enabled: false,
+		is_download_following_full_photo_access: false,
 		is_thumb_download_enabled: false,
 		is_thum2x_download_enabled: false,
 		is_small_download_enabled: false,
@@ -107,6 +108,8 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 		// menu stuff
 		clockwork_url: "" as null | string,
+		// LOG_VIEWER_ENABLED: "Show Logs" links to a page that exists only then.
+		is_log_viewer_enabled: false,
 
 		// Timeline settings
 		is_timeline_left_border_visible: true,
@@ -120,6 +123,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		dropbox_api_key: "disabled",
 		default_homepage: "gallery",
 		is_timeline_page_enabled: false,
+		is_insights_public_enabled: false,
 		is_contact_form_enabled: false,
 		is_contact_form_enabled_on_gallery: false,
 		is_contact_form_enabled_on_album: false,
@@ -141,8 +145,14 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 		is_se_preview_enabled: false,
 		// Feature 129, FR-129-21: culling and colour labels on; setting them also needs Pro.
 		is_culling_enabled: false,
+		// Feature 133, FR-133-03: Pro with comments on; v8 shows the album's comment switch.
+		is_comments_enabled: false,
+		// Feature 133, Q-133-13 A: guest comments on too; v8 shows the album's guest choice.
+		is_guest_comments_enabled: false,
 		is_se_info_hidden: false,
 		is_se_expired: false,
+		// Feature 132 (Q-132-18 A): who sees Lightroom edits, applied per photo in smart albums.
+		lightroom_visibility: "owner" as App.Enum.LightroomAccess,
 		is_live_metrics_enabled: false,
 		is_white_label_enabled: false,
 
@@ -263,12 +273,15 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.album_decoration_orientation = data.album_decoration_orientation;
 
 					this.is_culling_enabled = data.is_culling_enabled;
+					this.is_comments_enabled = data.is_comments_enabled;
+					this.is_guest_comments_enabled = data.is_guest_comments_enabled;
 
 					this.is_album_enhanced_display_enabled = data.is_album_enhanced_display_enabled;
 					this.album_header_size = data.album_header_size;
 					this.is_album_header_landing_title_enabled = data.is_album_header_landing_title_enabled;
 
 					this.clockwork_url = data.clockwork_url;
+					this.is_log_viewer_enabled = data.is_log_viewer_enabled;
 
 					this.slideshow_timeout = data.slideshow_timeout;
 					this.is_slideshow_enabled = data.is_slideshow_enabled;
@@ -294,6 +307,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.is_se_preview_enabled = data.is_se_preview_enabled;
 					this.is_se_info_hidden = data.is_se_info_hidden;
 					this.is_se_expired = data.is_se_expired;
+					this.lightroom_visibility = data.lightroom_visibility;
 					this.is_live_metrics_enabled = data.is_live_metrics_enabled;
 					this.is_white_label_enabled = data.is_white_label_enabled;
 					this.number_albums_per_row_mobile = data.number_albums_per_row_mobile;
@@ -322,6 +336,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 					this.album_view_mode = data.album_layout;
 
 					this.is_raw_download_enabled = data.is_raw_download_enabled;
+					this.is_download_following_full_photo_access = data.is_download_following_full_photo_access;
 					this.is_thumb_download_enabled = data.is_thumb_download_enabled;
 					this.is_thum2x_download_enabled = data.is_thum2x_download_enabled;
 					this.is_small_download_enabled = data.is_small_download_enabled;
@@ -365,6 +380,7 @@ export const useLycheeStateStore = defineStore("lychee-store", {
 
 					this.default_homepage = data.default_homepage;
 					this.is_timeline_page_enabled = data.is_timeline_page_enabled;
+					this.is_insights_public_enabled = data.is_insights_public_enabled;
 					this.is_contact_form_enabled = data.is_contact_form_enabled;
 					this.is_contact_form_enabled_on_gallery = data.is_contact_form_enabled_on_gallery;
 					this.is_contact_form_enabled_on_album = data.is_contact_form_enabled_on_album;

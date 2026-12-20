@@ -31,7 +31,7 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 {
 	private const TERM = 'CR_';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->actingAs($this->userMayUpload1);

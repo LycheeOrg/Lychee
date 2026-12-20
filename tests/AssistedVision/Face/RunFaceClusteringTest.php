@@ -21,7 +21,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class RunFaceClusteringTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -32,7 +32,7 @@ class RunFaceClusteringTest extends BaseApiWithDataTest
 		config(['services.face_recognition.api_key' => 'test-api-key']);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();

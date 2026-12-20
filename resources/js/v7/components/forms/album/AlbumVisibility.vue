@@ -147,6 +147,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import SETag from "@/v7/components/icons/SETag.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
+import { protectionPasswordPayload } from "@/utils/albumPassword";
 
 // The public upload grant needs the owner's own upload right (Feature 118, FR-118-07).
 const { lockUpload } = useHeldGrants();
@@ -180,7 +181,7 @@ function save() {
 		// Feature 129, Q-129-24: v7 shows neither grant and sends both false.
 		grants_highlight: false,
 		grants_cull: false,
-		password: is_password_required.value ? password.value : undefined,
+		password: protectionPasswordPayload(is_password_required.value, password.value),
 	};
 
 	AlbumService.updateProtectionPolicy(data).then(() => {

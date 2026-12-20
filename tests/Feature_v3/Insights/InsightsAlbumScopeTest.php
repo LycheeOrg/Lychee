@@ -34,7 +34,7 @@ class InsightsAlbumScopeTest extends BaseApiWithDataTest
 	private Album $album_a1;
 	private Photo $p7;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -46,7 +46,7 @@ class InsightsAlbumScopeTest extends BaseApiWithDataTest
 		$this->p1->albums()->attach($this->album_a1->id);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

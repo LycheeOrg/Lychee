@@ -37,13 +37,13 @@ class SearchPhotoSourceTest extends BaseApiWithDataTest
 {
 	private SearchPhotoSource $source;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->source = resolve(SearchPhotoSource::class);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Auth::logout();
 		parent::tearDown();

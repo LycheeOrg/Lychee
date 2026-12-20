@@ -41,14 +41,14 @@ class MagicLinkSignerTest extends AbstractTestCase
 
 	private User $user;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->configureMagicLink();
 		$this->user = User::factory()->create(['email' => 'alice@example.com']);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

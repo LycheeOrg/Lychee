@@ -61,12 +61,12 @@ class Colour extends Model
 
 		$id = hexdec($hex); // Use the hex value as the ID
 
-		$c = Colour::where('id', '=', $id)->first();
+		$c = self::where('id', '=', $id)->first();
 		if ($c !== null) {
 			return $c; // Return existing colour if found
 		}
 
-		$colour = Colour::create(
+		$colour = self::create(
 			[
 				'id' => $id,
 				'R' => hexdec(substr($hex, 0, 2)),
@@ -77,6 +77,6 @@ class Colour extends Model
 		// Work around for MySQL id set up...
 		DB::table('colours')->where('id', $colour->id)->update(['id' => $id]);
 
-		return Colour::findOrFail($id);
+		return self::findOrFail($id);
 	}
 }

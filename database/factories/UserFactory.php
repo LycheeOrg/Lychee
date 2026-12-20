@@ -14,6 +14,7 @@ use App\Enum\UserUploadTrustLevel;
 use App\Models\User;
 use App\Models\UserGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
@@ -34,15 +35,19 @@ class UserFactory extends Factory
 	 */
 	public function definition(): array
 	{
+		// Faker's unique() only lasts one test, while the shared fixtures (ADR-120-02)
+		// stay committed for the whole process: the suffix keeps both columns unique.
+		$suffix = Str::lower(Str::random(6));
+
 		return [
-			'username' => $this->faker->unique()->name(),
+			'username' => $this->faker->unique()->name() . ' ' . $suffix,
 			'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
 			'may_administrate' => false,
 			'may_upload' => false,
 			'may_share' => false,
 			'may_edit' => false,
 			'may_use_mcp' => false,
-			'email' => $this->faker->unique()->email(),
+			'email' => $suffix . '.' . $this->faker->unique()->email(),
 			'token' => null,
 			'is_ldap' => false,
 			'remember_token' => null,

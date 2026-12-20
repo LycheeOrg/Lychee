@@ -38,7 +38,8 @@ class EmbedAlbumResource extends Data
 			fn ($photo): EmbedPhotoResource => EmbedPhotoResource::fromModel(
 				photo: $photo,
 				should_downgrade: !Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $album]),
-			));
+			)
+		);
 	}
 
 	/**

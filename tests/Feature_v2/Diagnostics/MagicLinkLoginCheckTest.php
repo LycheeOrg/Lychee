@@ -35,13 +35,13 @@ class MagicLinkLoginCheckTest extends BaseApiWithDataTest
 {
 	use ConfiguresMagicLink;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->configureMagicLink();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		// testMissingSettingAddsNothing deletes the row; the rollback brings it back.
 		if (resolve(ConfigManager::class)->hasKey('magic_link_enabled')) {

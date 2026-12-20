@@ -29,7 +29,7 @@ class PhotoUrlRuleTest extends AbstractTestCase
 	private bool $fail_called = false;
 	private string $fail_message = '';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->rule = new PhotoUrlRule();

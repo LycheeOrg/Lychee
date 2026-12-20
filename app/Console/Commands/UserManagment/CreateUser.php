@@ -83,7 +83,8 @@ class CreateUser extends Command
 			// Upload implies both (FR-118-22), enforced by Create.
 			may_share: $this->option('may-share') === true,
 			may_edit: $this->option('may-edit') === true,
-			may_use_mcp: $this->option('may-use-mcp') === true);
+			may_use_mcp: $this->option('may-use-mcp') === true
+		);
 		$user->may_administrate = $may_administrate;
 		$user->save();
 

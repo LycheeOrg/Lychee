@@ -32,7 +32,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class MapListingV3Test extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Configs::set('map_display', '1');

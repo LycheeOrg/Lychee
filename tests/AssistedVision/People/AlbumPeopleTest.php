@@ -28,7 +28,7 @@ class AlbumPeopleTest extends BaseApiWithDataTest
 	private Person $testPerson2;
 	private Person $testPerson3;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -62,7 +62,7 @@ class AlbumPeopleTest extends BaseApiWithDataTest
 		]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('faces')->delete();
 		DB::table('persons')->delete();

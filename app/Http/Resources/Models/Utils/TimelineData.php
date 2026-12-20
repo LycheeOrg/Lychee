@@ -53,7 +53,7 @@ class TimelineData extends Data
 			TimelinePhotoGranularity::HOUR => $photo->timeline_date_carbon()->format('Y-m-d H'),
 		};
 
-		return new TimelineData(time_date: $time_date, format: $format);
+		return new self(time_date: $time_date, format: $format);
 	}
 
 	/**
@@ -121,7 +121,7 @@ class TimelineData extends Data
 			TimelineAlbumGranularity::DAY => $date->format('Y-m-d'),
 		};
 
-		return new TimelineData(time_date: $time_date, format: $format);
+		return new self(time_date: $time_date, format: $format);
 	}
 
 	/**
@@ -152,7 +152,7 @@ class TimelineData extends Data
 		});
 	}
 
-	public static function fromDate(string $date): TimelineData
+	public static function fromDate(string $date): self
 	{
 		$granularity = request()->configs()->getValueAsEnum('timeline_photos_granularity', TimelinePhotoGranularity::class);
 		$timeline_date_format_year = request()->configs()->getValueAsString('timeline_quick_access_date_format_year');
@@ -172,6 +172,6 @@ class TimelineData extends Data
 
 		$time_date = $carbon->format($granularity->format());
 
-		return new TimelineData(time_date: $time_date, format: $format);
+		return new self(time_date: $time_date, format: $format);
 	}
 }

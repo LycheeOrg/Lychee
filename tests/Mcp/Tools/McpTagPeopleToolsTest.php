@@ -26,7 +26,7 @@ use Tests\Mcp\Base\BaseMcpTest;
  */
 class McpTagPeopleToolsTest extends BaseMcpTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('ai_vision_enabled', '0');
 		Configs::set('ai_vision_face_enabled', '0');

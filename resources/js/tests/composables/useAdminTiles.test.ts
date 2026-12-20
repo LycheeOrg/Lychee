@@ -40,4 +40,17 @@ describe("useAdminTiles (v7)", () => {
 		expect(tiles.map((tile) => tile.key)).not.toContain("nsfw-config");
 		expect(tiles.map((tile) => tile.to)).not.toContain("/admin/nsfw-config");
 	});
+
+	it("links to the log viewer only when it is enabled", () => {
+		const lycheeStore = useLycheeStateStore();
+		const globalRightsStore = useGlobalRightsStore();
+		globalRightsStore.rights = { settings: { can_see_logs: true } } as unknown as App.Http.Resources.Rights.GlobalRightsResource;
+		const logs = () => useAdminTiles(lycheeStore, globalRightsStore).find((tile) => tile.key === "logs")!;
+
+		lycheeStore.is_log_viewer_enabled = false;
+		expect(logs().visible.value).toBe(false);
+
+		lycheeStore.is_log_viewer_enabled = true;
+		expect(logs().visible.value).toBe(true);
+	});
 });

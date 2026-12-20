@@ -33,7 +33,7 @@ class Photo360RotateTest extends BaseApiWithDataTest
 {
 	private bool $editor_enabled;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Configs::set() is not rolled back with the test transaction: restore it in tearDown().
@@ -41,7 +41,7 @@ class Photo360RotateTest extends BaseApiWithDataTest
 		Configs::set('editor_enabled', true);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('editor_enabled', $this->editor_enabled);
 		parent::tearDown();

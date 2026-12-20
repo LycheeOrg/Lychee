@@ -34,7 +34,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 
 	private const EXIFTOOL_PATH = '/usr/bin/exiftool';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Imagick reads the metadata of the resized originals.
@@ -46,7 +46,7 @@ class ResizeOriginalMetadataTest extends BaseApiWithDataTest
 		Configs::set('exiftool_path', '');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('imagick', true);
 		Configs::set('has_exiftool', 1);

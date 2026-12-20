@@ -72,7 +72,7 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 	/** @var array<string,string[]> disk => paths the FileDeleterJobs must carry */
 	private array $expected_paths = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createFixture();

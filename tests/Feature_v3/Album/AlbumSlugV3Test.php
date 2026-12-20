@@ -47,7 +47,7 @@ class AlbumSlugV3Test extends BaseApiWithDataTest
 {
 	private const SLUG = 'my-vacation-photos';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

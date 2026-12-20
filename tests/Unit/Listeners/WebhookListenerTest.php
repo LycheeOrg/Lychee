@@ -46,7 +46,7 @@ class WebhookListenerTest extends AbstractTestCase
 
 	private WebhookListener $listener;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

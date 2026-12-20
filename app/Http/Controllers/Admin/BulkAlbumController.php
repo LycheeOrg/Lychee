@@ -64,7 +64,8 @@ class BulkAlbumController extends Controller
 					'base_albums',
 					'base_albums.id',
 					'=',
-					'albums.id'),
+					'albums.id'
+				),
 				new SearchToken(null, null, null, value: $search, is_prefix: false)
 			);
 		}

@@ -37,7 +37,7 @@
 				<p class="text-muted text-center">{{ $t("dialogs.about.description") }}</p>
 				<p v-if="is_se_enabled" class="text-muted text-center font-bold mt-8">{{ $t("dialogs.about.thank_you") }}</p>
 				<p v-if="!is_se_enabled && !is_se_info_hidden" class="text-muted text-center font-bold mt-8">
-					<span v-html="supporter" />
+					<span v-html="$t('dialogs.about.get_supporter_or_register')" />
 					<a class="text-primary underline cursor-pointer ltr:ml-1 rtl:mr-1" @click="toggleRegistration"> {{ $t("dialogs.about.here") }} </a
 					>.<br />
 				</p>
@@ -54,14 +54,12 @@
 <script setup lang="ts">
 import { Ref, ref } from "vue";
 import InitService from "@/services/init-service";
-import { trans } from "laravel-vue-i18n";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import RegisterLychee from "./RegisterLychee.vue";
 
 const visible = defineModel("open", { default: false }) as Ref<boolean>;
 const registerLycheeVisible = ref(false);
-const supporter = ref(trans("dialogs.about.get_supporter_or_register"));
 const version = ref<App.Http.Resources.Root.VersionResource | undefined>(undefined);
 const lycheeStore = useLycheeStateStore();
 

@@ -35,7 +35,7 @@ class Version implements \Stringable
 	 */
 	public static function createFromInt(int $version): self
 	{
-		if (10000 > $version || $version > 999999) {
+		if ($version < 10000 || $version > 999999) {
 			throw new LycheeInvalidArgumentException('unexpected version value');
 		}
 

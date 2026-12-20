@@ -4,6 +4,8 @@
 	<!-- Modals Upload, login, Create -->
 	<UploadPanel v-if="albumStore.rights?.can_upload" key="upload_modal" @refresh="refresh" />
 	<CameraCapture v-if="albumStore.rights?.can_upload" key="camera_capture_modal" />
+	<!-- `?` opens the keyboard help here too: its album and photo sections are about this view. -->
+	<KeybindingsHelp v-if="userStore.isLoggedIn" v-model:open="is_keybindings_help_open" />
 	<LoginModal v-if="!userStore.isLoggedIn" @logged-in="refresh" />
 	<WebauthnModal v-if="!userStore.isLoggedIn" @logged-in="refresh" />
 	<AlbumCreateDialog v-if="albumStore.rights?.can_upload && albumStore.config?.is_model_album" key="create_album_modal" />
@@ -149,6 +151,7 @@ import PhotoCopyDialog from "@/v8/components/forms/photo/PhotoCopyDialog.vue";
 import SensitiveWarning from "@/v8/components/gallery/albumModule/SensitiveWarning.vue";
 import Unlock from "@/v8/components/forms/album/Unlock.vue";
 import LoginModal from "@/v8/components/modals/LoginModal.vue";
+import KeybindingsHelp from "@/v8/components/modals/KeybindingsHelp.vue";
 import { useMouseEvents } from "@/v8/composables/album/uploadEvents";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import UploadPanel from "@/v8/components/modals/UploadPanel.vue";
@@ -185,6 +188,7 @@ import { useRating } from "@/composables/photo/useRating";
 import { useAdvisoryModal } from "@/composables/modals/useAdvisoryModal";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
+import { useCommentsShortcut } from "@/v8/composables/comments/useCommentsShortcut";
 import { CullStatus } from "@/utils/cullStatus";
 
 const { isLTR } = useLtRorRtL();
@@ -275,6 +279,7 @@ const {
 	is_create_album_visible,
 	is_album_edit_open,
 	is_import_from_link_open,
+	is_keybindings_help_open,
 	move_album_override,
 } = storeToRefs(togglableStore);
 
@@ -420,8 +425,11 @@ useColourLabelKeys(() => (photoStore.isLoaded && photoStore.photo !== undefined 
 
 // Feature 071 (FR-071-07): keyboard counterpart of the header's date scrubber toggle.
 const { isAvailable: isDateScrubberAvailable, toggleHidden: toggleDateScrubberHidden } = useAlbumDateScrubberState();
+// Feature 133 (D11): `c` opens and closes the comments, album view and photo view.
+const commentsShortcut = useCommentsShortcut();
 
 definePanelShortcuts({
+	...commentsShortcut,
 	h: () => {
 		if (photoStore.isLoaded && lycheeStore.is_nsfw_classifier_enabled) {
 			lycheeStore.cycleNsfwOverlayMode(nsfwDetectionsStore.get(photoStore.photo?.id ?? "").detections);
@@ -456,10 +464,7 @@ definePanelShortcuts({
 			stop();
 		}
 
-		if (are_details_open.value && lycheeStore.is_photo_details_always_open === false) {
-			are_details_open.value = false;
-			return;
-		}
+		// Feature 132 (Q-132-17 A): Escape never closes the details nor the Lightroom drawer; they stay as left for the next photo.
 
 		if (is_album_edit_open.value) {
 			is_album_edit_open.value = false;

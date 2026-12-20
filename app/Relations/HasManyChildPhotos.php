@@ -119,7 +119,7 @@ class HasManyChildPhotos extends BelongsToMany
 	 */
 	public function getResults(): Collection
 	{
-		if (is_null($this->parent->{$this->parentKey})) { // @phpstan-ignore property.dynamicName
+		if ($this->parent->{$this->parentKey} === null) { // @phpstan-ignore property.dynamicName
 			return $this->related->newCollection();
 		}
 
@@ -162,7 +162,8 @@ class HasManyChildPhotos extends BelongsToMany
 			if (isset($dictionary[$key])) {
 				$children_of_model = $this->related->newCollection($dictionary[$key])->values();
 				$model->setRelation(
-					$relation, $children_of_model
+					$relation,
+					$children_of_model
 				);
 			}
 		}

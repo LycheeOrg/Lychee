@@ -33,8 +33,10 @@ class WaitForRateLimit extends RateLimited
 	 * @param string $limiter_name     the rate limiter registered with RateLimiter::for()
 	 * @param int    $max_wait_seconds how long, in elapsed time (limiter probes included), to wait for a slot before giving up
 	 */
-	public function __construct(string $limiter_name, private readonly int $max_wait_seconds = 30)
-	{
+	public function __construct(
+		string $limiter_name,
+		private readonly int $max_wait_seconds = 30,
+	) {
 		parent::__construct($limiter_name);
 	}
 

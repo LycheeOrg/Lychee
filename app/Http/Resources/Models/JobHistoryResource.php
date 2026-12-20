@@ -32,7 +32,7 @@ class JobHistoryResource extends Data
 		$this->job = $job_history->job;
 	}
 
-	public static function fromModel(JobHistory $job_history): JobHistoryResource
+	public static function fromModel(JobHistory $job_history): self
 	{
 		return new self($job_history);
 	}

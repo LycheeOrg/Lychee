@@ -7,6 +7,8 @@ export type UpdateProfileRequest = {
 	password: string | null;
 	password_confirmation: string | null;
 	email: string | null;
+	/** The name others see; empty or null removes it. */
+	display_name: string | null;
 };
 
 const ProfileService = {

@@ -45,7 +45,7 @@ class MergeTagsTest extends BaseApiWithDataTest
 	protected Tag $source_tag;
 	protected Tag $destination_tag;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 

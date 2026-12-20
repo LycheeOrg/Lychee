@@ -37,7 +37,7 @@ class CanProcessPaymentPrintTest extends BaseApiWithDataTest
 
 	private Order $order;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -61,7 +61,7 @@ class CanProcessPaymentPrintTest extends BaseApiWithDataTest
 		$this->order->load('items');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetPro();
 		parent::tearDown();

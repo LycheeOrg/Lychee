@@ -96,15 +96,15 @@ class AlbumMoveTest extends BaseApiWithDataTest
 	public function testMoveAlbumAuthorizedUser(): void
 	{
 		AccessPermission::factory()
-		->for_user($this->userMayUpload2)
-		->for_album($this->subAlbum1)
-		->visible()
-		->grants_edit()
-		->grants_delete()
-		->grants_upload()
-		->grants_download()
-		->grants_full_photo()
-		->create();
+			->for_user($this->userMayUpload2)
+			->for_album($this->subAlbum1)
+			->visible()
+			->grants_edit()
+			->grants_delete()
+			->grants_upload()
+			->grants_download()
+			->grants_full_photo()
+			->create();
 
 		$response = $this->actingAs($this->userMayUpload2)->postJson('Album::move', [
 			'album_id' => null,

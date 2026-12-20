@@ -27,7 +27,7 @@ class RenamerRulesUpdateTest extends BaseApiWithDataTest
 	private RenamerRule $testRule;
 	private RenamerRule $otherUserRule;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -62,7 +62,7 @@ class RenamerRulesUpdateTest extends BaseApiWithDataTest
 		$this->requireSe();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

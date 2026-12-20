@@ -32,7 +32,7 @@ class GdHandlerAlphaTest extends AbstractTestCase
 	/** @var TemporaryLocalFile[] */
 	private array $files = [];
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->files as $file) {
 			$file->delete();

@@ -58,7 +58,8 @@ final class AlbumsToBeDeletedDTO
 			$purchasable_service = resolve(PurchasableService::class);
 			collect($this->album_ids)
 				->chunk(QueryLimits::ID_CHUNK_SIZE)
-				->each(fn ($chunk) => $purchasable_service->deleteMultipleAlbumPurchasables($chunk->all())
+				->each(
+					fn ($chunk) => $purchasable_service->deleteMultipleAlbumPurchasables($chunk->all())
 				);
 
 			// For the albums table we must delete leaves before their parents to respect
@@ -84,8 +85,10 @@ final class AlbumsToBeDeletedDTO
 				DB::table('statistics')->whereIn('album_id', $chunk->all())->delete();
 				DB::table('album_size_statistics')->whereIn('album_id', $chunk->all())->delete();
 				// FK cascade is inert here (foreign key constraints are disabled for the
-				// duration of this transaction), so `tracks` rows must be deleted explicitly.
+				// duration of this transaction), so `tracks` and `album_comments` rows must
+				// be deleted explicitly.
 				DB::table('tracks')->whereIn('album_id', $chunk->all())->delete();
+				DB::table('album_comments')->whereIn('album_id', $chunk->all())->delete();
 			});
 
 			// Delete albums leaf-first (sorted by _lft DESC) so parent_id FK constraints

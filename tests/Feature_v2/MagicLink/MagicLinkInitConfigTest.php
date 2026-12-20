@@ -29,13 +29,13 @@ class MagicLinkInitConfigTest extends BaseApiWithDataTest
 {
 	use ConfiguresMagicLink;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->configureMagicLink();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('magic_link_enabled', '0');
 		$this->resetPro();

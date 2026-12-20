@@ -18,6 +18,8 @@ return [
         'new_password' => 'Nouveau mot de passe',
         'confirm_new_password' => 'Confirmer le nouveau mot de passe',
         'password_strength_info' => 'La robustesse du mot de passe est une estimation calculée avec l’<a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">algorithme zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Ajoutez votre adresse e-mail ci-dessous pour recevoir des notifications par mail. Pour ne plus en recevoir, supprimez simplement votre adresse.',
         'email' => 'E-mail',
         'change' => 'Modifier l’identifiant',

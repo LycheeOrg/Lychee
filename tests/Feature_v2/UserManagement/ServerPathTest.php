@@ -32,7 +32,7 @@ class ServerPathTest extends BaseApiWithDataTest
 {
 	private string $base;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$tmp = sys_get_temp_dir() . '/lychee-server-path-' . bin2hex(random_bytes(4));
@@ -40,7 +40,7 @@ class ServerPathTest extends BaseApiWithDataTest
 		$this->base = realpath($tmp);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		exec('rm -rf ' . escapeshellarg($this->base));
 		parent::tearDown();

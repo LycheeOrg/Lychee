@@ -30,8 +30,6 @@ class UserPolicy extends BasePolicy
 	 * which is reserved to the server owner (Feature 115, FR-115-19).
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
 	public function before(?User $user, $ability): ?bool
 	{

@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Comment\CommentReferences;
 use App\Actions\Shop\PurchasableService;
 use App\Actions\User\Notify;
 use App\Constants\PhotoAlbum as PA;
@@ -35,6 +36,7 @@ readonly class MoveOrDuplicate
 		private Notify $notify,
 		private AlbumRowValues $row_values,
 		private PhotoHighlightSync $highlight_sync,
+		private CommentReferences $comment_references,
 	) {
 	}
 
@@ -108,6 +110,13 @@ readonly class MoveOrDuplicate
 
 			// Dispatch event for destination album (photos added)
 			AlbumSaved::dispatch([$to_album->id], [$to_album->parent_id]);
+		}
+
+		// Feature 133, FR-133-06: comments of the origin lose their reference
+		// to the photos, unless they come straight back to it. Last of the link
+		// changes, so a failure here never leaves a photo without its new album.
+		if ($from_album instanceof Album && $from_album->id !== $to_album?->id) {
+			$this->comment_references->clearForLinks($from_album->id, $photos_ids);
 		}
 
 		// photos.is_highlighted follows the rows (Feature 129, FR-129-09).

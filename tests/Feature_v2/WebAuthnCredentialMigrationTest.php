@@ -42,7 +42,7 @@ class WebAuthnCredentialMigrationTest extends BaseApiWithDataTest
 	 */
 	protected static bool $share_fixtures = false;
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		try {
 			// SQLite and PostgreSQL roll schema changes back with the test transaction, MySQL and

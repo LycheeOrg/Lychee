@@ -70,7 +70,7 @@ readonly class ManagedCacheService
 
 		try {
 			$value = Cache::get($key);
-			if (!is_null($value)) {
+			if ($value !== null) {
 				return $value;
 			}
 		} catch (\Exception $e) {
@@ -144,7 +144,7 @@ readonly class ManagedCacheService
 			return;
 		}
 
-		if (is_null(Cache::get($key))) {
+		if (Cache::get($key) === null) {
 			return;
 		}
 

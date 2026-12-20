@@ -239,7 +239,7 @@ class ImagickHandler extends BaseImageHandler
 			$offset = $matches[0][1] + \strlen($matches[0][0]);
 		}
 
-		throw new MediaFileUnsupportedException(\sprintf('PDF declares more than %d `/MediaBox` occurrences within the first %d bytes. If this is a legitimate large document, raise the \'pdf_mediabox_max_matches\' setting.', $max_matches, self::MEDIABOX_SCAN_LIMIT));
+		throw new MediaFileUnsupportedException(\sprintf("PDF declares more than %d `/MediaBox` occurrences within the first %d bytes. If this is a legitimate large document, raise the 'pdf_mediabox_max_matches' setting.", $max_matches, self::MEDIABOX_SCAN_LIMIT));
 	}
 
 	/**
@@ -397,7 +397,9 @@ class ImagickHandler extends BaseImageHandler
 		try {
 			$clone = clone $this;
 			if (!$clone->im_image->scaleImage(
-				$dst_dim->width, $dst_dim->height, $dst_dim->width !== 0 && $dst_dim->height !== 0
+				$dst_dim->width,
+				$dst_dim->height,
+				$dst_dim->width !== 0 && $dst_dim->height !== 0
 			)) {
 				throw new \ImagickException('Failed to scale image');
 			}
@@ -469,7 +471,7 @@ class ImagickHandler extends BaseImageHandler
 
 	public function cloneAndCompose(ImageHandlerInterface $watermark_handler, int $x, int $y): ImageHandlerInterface
 	{
-		if (!$watermark_handler instanceof ImagickHandler) {
+		if (!$watermark_handler instanceof self) {
 			throw new \InvalidArgumentException('Watermark handler must be an instance of ImagickHandler');
 		}
 
@@ -478,7 +480,8 @@ class ImagickHandler extends BaseImageHandler
 			$clone->im_image->compositeImage(
 				$watermark_handler->im_image,
 				\Imagick::COMPOSITE_OVER,
-				$x, $y
+				$x,
+				$y
 			);
 
 			return $clone;

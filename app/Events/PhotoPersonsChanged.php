@@ -28,7 +28,9 @@ class PhotoPersonsChanged
 	 *                                      from current `faces` table state after the fact would miss a person who
 	 *                                      no longer has any face on these photos.
 	 */
-	public function __construct(public array $photo_ids, public array $person_ids)
-	{
+	public function __construct(
+		public array $photo_ids,
+		public array $person_ids,
+	) {
 	}
 }

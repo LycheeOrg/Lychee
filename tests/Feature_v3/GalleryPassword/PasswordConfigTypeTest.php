@@ -26,13 +26,13 @@ class PasswordConfigTypeTest extends BaseApiWithDataTest
 {
 	private string $initial_value = '';
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->initial_value = strval(Configs::query()->where('key', '=', 'gallery_password')->value('value'));
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::query()->where('key', '=', 'gallery_password')->update(['value' => $this->initial_value]);
 		resolve(ConfigManager::class)->invalidateCache();

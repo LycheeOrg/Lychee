@@ -81,9 +81,6 @@ class AlbumController extends Controller
 	public const COMPACT_HEADER = 'compact';
 	public const MAP_HEADER = 'map';
 
-	/**
-	 * Create an album.
-	 */
 	public function createAlbum(AddAlbumRequest $request): string
 	{
 		$owner_id = Auth::id() ?? throw new UnauthenticatedException();
@@ -92,9 +89,6 @@ class AlbumController extends Controller
 		return $create->create($request->title, $request->parent_album)->id;
 	}
 
-	/**
-	 * Create a tag album.
-	 */
 	public function createTagAlbum(AddTagAlbumRequest $request, CreateTagAlbum $create): string
 	{
 		// Root
@@ -103,9 +97,6 @@ class AlbumController extends Controller
 		return $create->create($request->title, $request->tags, $request->is_and)->id;
 	}
 
-	/**
-	 * Create a person album.
-	 */
 	public function createPersonAlbum(AddPersonAlbumRequest $request, CreatePersonAlbum $create): string
 	{
 		AlbumRouteCacheUpdated::dispatch('');
@@ -142,6 +133,12 @@ class AlbumController extends Controller
 		$album->photo_timeline = $request->photo_timeline;
 		if ($request->is_date_scrubber_enabled_provided) {
 			$album->is_date_scrubber_enabled = $request->is_date_scrubber_enabled;
+		}
+		if ($request->is_comments_enabled_provided) {
+			$album->is_comments_enabled = $request->is_comments_enabled;
+		}
+		if ($request->is_guest_comments_enabled_provided) {
+			$album->is_guest_comments_enabled = $request->is_guest_comments_enabled;
 		}
 
 		if ($request->tags_provided) {
@@ -291,8 +288,8 @@ class AlbumController extends Controller
 		AlbumProtectionPolicy $protection_policy,
 		bool $shall_set_password,
 		#[\SensitiveParameter] ?string $password,
-		SetProtectionPolicy $set_protection_policy): AlbumProtectionPolicy
-	{
+		SetProtectionPolicy $set_protection_policy,
+	): AlbumProtectionPolicy {
 		$set_protection_policy->do(
 			$album,
 			$protection_policy,

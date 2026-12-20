@@ -39,7 +39,7 @@ class CatalogueSizesControllerTest extends BaseApiWithDataTest
 
 	private Purchasable $purchasable;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requirePro();
@@ -50,7 +50,7 @@ class CatalogueSizesControllerTest extends BaseApiWithDataTest
 			->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		PurchasablePrintSize::query()->delete();
 		PurchasablePixelSize::query()->delete();

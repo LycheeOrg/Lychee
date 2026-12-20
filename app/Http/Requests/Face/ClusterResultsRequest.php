@@ -50,10 +50,12 @@ class ClusterResultsRequest extends BaseApiRequest
 	{
 		$this->labels = $values['labels'] ?? [];
 		$this->suggestions = $values['suggestions'] ?? [];
-		Log::warning('Received face clustering results with ' . count($this->labels) . ' labels and ' . count($this->suggestions) . ' suggestions.',
+		Log::warning(
+			'Received face clustering results with ' . count($this->labels) . ' labels and ' . count($this->suggestions) . ' suggestions.',
 			[
 				'labels' => $this->labels,
 				'suggestions' => $this->suggestions,
-			]);
+			]
+		);
 	}
 }

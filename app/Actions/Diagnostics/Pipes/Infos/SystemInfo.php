@@ -32,7 +32,7 @@ class SystemInfo implements DiagnosticStringPipe
 
 		// Output system information
 		$data[] = Diagnostics::line('System:', PHP_OS);
-		$data[] = Diagnostics::line('PHP Version:', phpversion());
+		$data[] = Diagnostics::line('PHP Version:', PHP_VERSION);
 		$data[] = Diagnostics::line('PHP User agent:', ini_get('user_agent'));
 		$time_zone = CarbonTimeZone::create(config('app.timezone')) ?? null;
 		$data[] = Diagnostics::line('int size', $this->getByteSize());

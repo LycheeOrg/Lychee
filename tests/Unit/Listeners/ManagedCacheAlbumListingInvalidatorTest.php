@@ -85,12 +85,12 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 
 	private function assertEvicted(string $key): void
 	{
-		self::assertNull(Cache::get($key), "expected key [$key] to have been evicted");
+		self::assertNull(Cache::get($key), "expected key [{$key}] to have been evicted");
 	}
 
 	private function assertNotEvicted(string $key): void
 	{
-		self::assertNotNull(Cache::get($key), "expected key [$key] to still be cached");
+		self::assertNotNull(Cache::get($key), "expected key [{$key}] to still be cached");
 	}
 
 	// ── PhotoSaved, many photos ─────────────────────────────────
@@ -462,7 +462,7 @@ class ManagedCacheAlbumListingInvalidatorTest extends AbstractTestCase
 		foreach ($events as $name => $dispatch) {
 			$this->seedCache($key, $tags);
 			$dispatch();
-			self::assertNull(Cache::get($key), "expected [$name] to evict the sitemap entry");
+			self::assertNull(Cache::get($key), "expected [{$name}] to evict the sitemap entry");
 		}
 	}
 

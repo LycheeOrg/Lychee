@@ -42,7 +42,7 @@ class HeadSmartAlbumResource extends Data
 		$this->preFormattedData = new PreFormattedAlbumData($smart_album, $url);
 	}
 
-	public static function fromModel(BaseSmartAlbum $smart_album): HeadSmartAlbumResource
+	public static function fromModel(BaseSmartAlbum $smart_album): self
 	{
 		return new self($smart_album);
 	}

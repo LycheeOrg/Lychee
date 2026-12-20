@@ -32,7 +32,7 @@ trait HasBidirectionalRelationships
 		$relation = $this->$method(); // @phpstan-ignore-line, PhpStan does not like variadic calls
 
 		if (!$relation instanceof Relation) {
-			if (is_null($relation)) {
+			if ($relation === null) {
 				throw new \LogicException(sprintf('%s::%s must return a relationship instance, but "null" was returned. Was the "return" keyword used?', static::class, $method));
 			}
 			throw new \LogicException(sprintf('%s::%s must return a relationship instance.', static::class, $method));

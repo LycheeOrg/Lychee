@@ -33,14 +33,14 @@ class FixPermissionsTest extends BaseApiWithDataTest
 	use RequiresExifTool;
 	use RequiresFFMpeg;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->setUpRequiresExifTool();
 		$this->setUpRequiresFFMpeg();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->tearDownRequiresFFMpeg();
 		$this->tearDownRequiresExifTool();

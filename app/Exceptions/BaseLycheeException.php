@@ -51,8 +51,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 abstract class BaseLycheeException extends HttpException implements ExternalLycheeException
 {
 	/**
-	 * Constructor.
-	 *
 	 * @param int             $http_status_code the HTTP status code reported to
 	 *                                          the web-client
 	 * @param string          $message          the message (should be useful

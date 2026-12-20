@@ -46,7 +46,7 @@ class OrderFailedResponse implements ResponseInterface
 		return false;
 	}
 
-	public function getMessage()
+	public function getMessage(): string
 	{
 		return $this->message;
 	}

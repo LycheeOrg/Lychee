@@ -17,9 +17,6 @@ use Illuminate\Support\Facades\Log;
 
 class RecomputeAlbumStatsOnPhotoChange
 {
-	/**
-	 * Handle PhotoSaved event.
-	 */
 	public function handlePhotoSaved(PhotoSaved $event): void
 	{
 		if (count($event->photo_ids) === 0) {
@@ -44,9 +41,6 @@ class RecomputeAlbumStatsOnPhotoChange
 		}
 	}
 
-	/**
-	 * Handle PhotoDeleted event.
-	 */
 	public function handlePhotoDeleted(PhotoDeleted $event): void
 	{
 		Log::info("Photo deleted from album {$event->album_id}, dispatching recompute job");

@@ -58,6 +58,14 @@ return [
         'description' => 'Trovate %d palette mancanti.',
         'button' => 'Crea mancanti',
     ],
+    'lightroom-edits' => [
+        'title' => 'Dati XMP',
+        'description' => 'I dati XMP di %d foto non sono ancora stati controllati.',
+        'note' => 'La loro modifica Lightroom viene salvata. Le etichette colore vengono applicate quando “Importa l’etichetta colore XMP” è attivo; valutazioni e scarti solo quando “Applica la valutazione XMP nella manutenzione” è attivo (disattivato per impostazione predefinita). Ogni esecuzione controlla fino al limite di elaborazione della manutenzione.',
+        'button' => 'Controlla foto',
+        'failed' => 'Impossibile leggere %d foto (file mancante o illeggibile).',
+        'retry' => 'Riprova non riuscite',
+    ],
     'purge-trash' => [
         'title' => 'Eliminazioni in sospeso',
         'description' => '%d foto sono nascoste e in attesa di eliminazione.<br/>Equivale a eseguire: php artisan lychee:purge-trash',

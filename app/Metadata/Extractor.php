@@ -19,6 +19,7 @@ use Carbon\Exceptions\InvalidTimeZoneException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use PHPExif\Enum\ReaderType;
+use PHPExif\Exif;
 use PHPExif\Reader\PhpExifReaderException;
 use PHPExif\Reader\Reader;
 use Safe\DateTime;
@@ -66,6 +67,16 @@ class Extractor
 	public ?int $pano_full_height = null;
 	public ?int $pano_crop_left = null;
 	public ?int $pano_crop_top = null;
+	/** XMP rating: 1 to 5 stars, 0 unrated, -1 rejected (Feature 132, FR-132-01). */
+	public ?int $xmp_rating = null;
+	/** XMP colour label, as written, e.g. "Red" (Feature 132, FR-132-01). */
+	public ?string $xmp_label = null;
+	/**
+	 * Raw Lightroom develop settings, `PHPExif\LightroomEdit::$rawSettings` (Feature 132, FR-132-01).
+	 *
+	 * @var array<string,mixed>|null
+	 */
+	public ?array $lightroom_settings = null;
 
 	/**
 	 * Extracts metadata from a file.
@@ -84,6 +95,12 @@ class Extractor
 		$metadata = new self();
 		$is_supported_video = $file_extension_service->isSupportedVideo($file->getMimeType(), $file->getOriginalExtension());
 
+		// Feature 132, FR-132-01 (Q-132-06 A): every reader also reads the
+		// XMP sidecar next to the file (`photo.jpg.xmp` or `photo.xmp`),
+		// which wins over the XMP embedded in it, and reports what it
+		// recovers from to the Laravel log.
+		$logger = Log::channel();
+
 		try {
 			// Priority of EXIF data readers is
 			//  1. FFMpeg (only for videos)
@@ -91,10 +108,10 @@ class Extractor
 			//  3. Imagick (not for videos, i.e. for supported photos and accepted raw files only)
 			//  4. Native PHP exif reader (last resort)
 			$reader = match (true) {
-				($config_manager->hasFFmpeg() && $is_supported_video) => Reader::factory(ReaderType::FFPROBE, $config_manager->getValueAsString('ffprobe_path')),
-				($config_manager->hasExiftool()) => Reader::factory(ReaderType::EXIFTOOL, $config_manager->getValueAsString('exiftool_path')),
-				($config_manager->hasImagick() && !$is_supported_video) => Reader::factory(ReaderType::IMAGICK),
-				default => Reader::factory(ReaderType::NATIVE),
+				($config_manager->hasFFmpeg() && $is_supported_video) => Reader::factory(ReaderType::FFPROBE, $config_manager->getValueAsString('ffprobe_path'), xmpSidecar: true, logger: $logger),
+				($config_manager->hasExiftool()) => Reader::factory(ReaderType::EXIFTOOL, $config_manager->getValueAsString('exiftool_path'), xmpSidecar: true, logger: $logger),
+				($config_manager->hasImagick() && !$is_supported_video) => Reader::factory(ReaderType::IMAGICK, xmpSidecar: true, logger: $logger),
+				default => Reader::factory(ReaderType::NATIVE, xmpSidecar: true, logger: $logger),
 			};
 
 			// this can throw an exception in the case of Exiftool adapter!
@@ -117,7 +134,7 @@ class Extractor
 			try {
 				Log::notice(__METHOD__ . ':' . __LINE__ . ' Falling back to native adapter.');
 				// Use Php native tools
-				$reader = Reader::factory(ReaderType::NATIVE);
+				$reader = Reader::factory(ReaderType::NATIVE, xmpSidecar: true, logger: $logger);
 				$exif = $reader->read($file->getRealPath());
 			} catch (PhpExifReaderException $e) {
 				// thrown by $reader->read if EXIF could not be extracted,
@@ -138,15 +155,16 @@ class Extractor
 				// Don't use the same reader as the file in case it's a video
 				$sidecar_reader = Reader::factory(ReaderType::EXIFTOOL);
 				$side_car_exif_data = $sidecar_reader->read($sidecar_file->getRealPath());
-				$sidecar_data = $side_car_exif_data->getData();
+				$sidecar_data = $side_car_exif_data->toArray();
 
 				// We don't want to overwrite the media's type with the mimetype of the sidecar file
-				unset($sidecar_data['MimeType']);
+				unset($sidecar_data[Exif::MIMETYPE]);
 
 				if ($config_manager->getValueAsBool('prefer_available_xmp_metadata')) {
-					$exif->setData(array_merge($exif->getData(), $sidecar_data));
+					$exif = $exif->with($sidecar_data);
 				} else {
-					$exif->setData(array_merge($sidecar_data, $exif->getData()));
+					// Only fill the fields the media itself does not provide.
+					$exif = $exif->with(array_diff_key($sidecar_data, $exif->toArray()));
 				}
 			} catch (\Exception $e) {
 				Handler::reportSafely($e);
@@ -154,24 +172,29 @@ class Extractor
 			// @codeCoverageIgnoreEnd
 		}
 
-		$metadata->mime_type = ($exif->getMimeType() !== false) ? $exif->getMimeType() : $file->getMimeType();
-		$metadata->width = ($exif->getWidth() !== false) ? (int) $exif->getWidth() : 0;
-		$metadata->height = ($exif->getHeight() !== false) ? (int) $exif->getHeight() : 0;
-		$metadata->title = ($exif->getTitle() !== false) ? $exif->getTitle() : null;
-		$metadata->description = ($exif->getDescription() !== false) ? $exif->getDescription() : null;
-		$metadata->orientation = ($exif->getOrientation() !== false) ? (int) $exif->getOrientation() : 1;
-		$metadata->iso = ($exif->getIso() !== false) ? $exif->getIso() : null;
-		$metadata->make = ($exif->getMake() !== false) ? $exif->getMake() : null;
-		$metadata->model = ($exif->getCamera() !== false) ? $exif->getCamera() : null;
-		$metadata->shutter = ($exif->getExposure() !== false) ? $exif->getExposure() : null;
-		$metadata->lens = ($exif->getLens() !== false) ? $exif->getLens() : null;
-		$metadata->tags = ($exif->getKeywords() !== false) ? $exif->getKeywords() : [];
-		$metadata->latitude = ($exif->getLatitude() !== false) ? $exif->getLatitude() : null;
-		$metadata->longitude = ($exif->getLongitude() !== false) ? $exif->getLongitude() : null;
-		$metadata->altitude = ($exif->getAltitude() !== false) ? $exif->getAltitude() : null;
-		$metadata->img_direction = ($exif->getImgDirection() !== false) ? $exif->getImgDirection() : null;
-		$metadata->live_photo_content_id = ($exif->getContentIdentifier() !== false) ? $exif->getContentIdentifier() : null;
-		$metadata->micro_video_offset = ($exif->getMicroVideoOffset() !== false) ? (int) $exif->getMicroVideoOffset() : 0;
+		$metadata->mime_type = $exif->mimeType ?? $file->getMimeType();
+		$metadata->width = (int) ($exif->width ?? 0);
+		$metadata->height = (int) ($exif->height ?? 0);
+		$metadata->title = $exif->title;
+		$metadata->description = $exif->description;
+		$metadata->orientation = (int) ($exif->orientation ?? 1);
+		$metadata->iso = $exif->iso;
+		$metadata->make = $exif->make;
+		$metadata->model = $exif->camera;
+		$metadata->shutter = $exif->exposure;
+		$metadata->lens = $exif->lens;
+		$metadata->tags = $exif->keywords ?? [];
+		$metadata->latitude = $exif->latitude;
+		$metadata->longitude = $exif->longitude;
+		$metadata->altitude = $exif->altitude;
+		$metadata->img_direction = $exif->imgDirection;
+		$metadata->live_photo_content_id = $exif->contentIdentifier;
+		$metadata->micro_video_offset = (int) ($exif->microVideoOffset ?? 0);
+
+		// Feature 132, FR-132-01: the sidecar merge above keeps `$exif->xmp`.
+		$metadata->xmp_rating = $exif->xmp?->rating;
+		$metadata->xmp_label = $exif->xmp?->label;
+		$metadata->lightroom_settings = $exif->xmp?->lightroomEdit?->rawSettings;
 
 		$panorama = PanoramaDetector::detect($exif, $metadata->width);
 		$metadata->is_360 = $panorama->is_360;
@@ -180,16 +203,16 @@ class Extractor
 		$metadata->pano_crop_left = $panorama->crop_left;
 		$metadata->pano_crop_top = $panorama->crop_top;
 
-		$taken_at = $exif->getCreationDate();
+		$taken_at = $exif->creationDate;
 
 		if (
-			$taken_at === false &&
+			$taken_at === null &&
 			$config_manager->getValueAsBool('use_last_modified_date_when_no_exif_date')
 		) {
-			$taken_at = DateTime::createFromFormat('U', "$file_last_modified_time");
+			$taken_at = DateTime::createFromFormat('U', "{$file_last_modified_time}");
 		}
 
-		if ($taken_at !== false) {
+		if ($taken_at !== null) {
 			try {
 				$taken_at = Carbon::instance($taken_at);
 				// There are three different timezone which needs to considered:
@@ -434,24 +457,24 @@ class Extractor
 
 		// Position
 		$fields = [];
-		if ($exif->getCity() !== false) {
+		if ($exif->city !== null) {
 			// @codeCoverageIgnoreStart
-			$fields[] = trim($exif->getCity());
+			$fields[] = trim($exif->city);
 			// @codeCoverageIgnoreEnd
 		}
-		if ($exif->getSublocation() !== false) {
+		if ($exif->sublocation !== null) {
 			// @codeCoverageIgnoreStart
-			$fields[] = trim($exif->getSublocation());
+			$fields[] = trim($exif->sublocation);
 			// @codeCoverageIgnoreEnd
 		}
-		if ($exif->getState() !== false) {
+		if ($exif->state !== null) {
 			// @codeCoverageIgnoreStart
-			$fields[] = trim($exif->getState());
+			$fields[] = trim($exif->state);
 			// @codeCoverageIgnoreEnd
 		}
-		if ($exif->getCountry() !== false) {
+		if ($exif->country !== null) {
 			// @codeCoverageIgnoreStart
-			$fields[] = trim($exif->getCountry());
+			$fields[] = trim($exif->country);
 			// @codeCoverageIgnoreEnd
 		}
 		if (count($fields) !== 0) {
@@ -463,18 +486,18 @@ class Extractor
 		if (!$is_supported_video) {
 			// Media is either a supported photo or an accepted raw file:
 			// properly format aperture and focal
-			$metadata->aperture = ($exif->getAperture() !== false) ? $exif->getAperture() : null;
-			$metadata->focal = ($exif->getFocalLength() !== false) ? $exif->getFocalLength() : null;
+			$metadata->aperture = $exif->aperture;
+			$metadata->focal = $exif->focalLength;
 			if ($metadata->focal !== null) {
 				$metadata->focal = round(floatval($metadata->focal)) . self::SUFFIX_MM_UNIT;
 			}
 		} else {
-			$metadata->duration = ($exif->getDuration() !== false) ? $exif->getDuration() : null;
-			$metadata->fps = ($exif->getFramerate() !== false) ? $exif->getFramerate() : null;
+			$metadata->duration = $exif->duration;
+			$metadata->fps = $exif->framerate;
 		}
 
 		if ($metadata->title === null || $metadata->title === '') {
-			$metadata->title = ($exif->getHeadline() !== false) ? $exif->getHeadline() : null;
+			$metadata->title = $exif->headline;
 		}
 
 		if ($metadata->shutter !== null && $metadata->shutter !== '') {

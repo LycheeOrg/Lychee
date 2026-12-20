@@ -19,8 +19,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class HttpHoneyPotException extends HttpException
 {
 	/**
-	 * Basic constructor.
-	 *
 	 * @param string          $path     used by the attacker
 	 * @param \Throwable|null $previous exception
 	 */

@@ -34,7 +34,7 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 {
 	use RequirePro;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// FR-129-21: culling is off by default (Q-129-42).
@@ -42,7 +42,7 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 		$this->requirePro();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('culling_enabled', false);
 		$this->resetPro();
@@ -67,8 +67,18 @@ class PhotoColourLabelTest extends BaseApiWithDataTest
 
 	public function testInvalidValueIsRefused(): void
 	{
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'purple'));
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'orange'));
 		$this->assertUnprocessable($response);
+	}
+
+	/**
+	 * Feature 132, FR-132-17: purple is a colour label.
+	 */
+	public function testPurpleIsAccepted(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::colourLabel', $this->payload([$this->photo1], 'purple'));
+		$this->assertNoContent($response);
+		self::assertSame('purple', $this->label($this->photo1));
 	}
 
 	public function testWithoutRightIsForbidden(): void

@@ -35,6 +35,8 @@ class PhotoResource extends Data
 	public string $created_at;
 	public string $description;
 	public bool $is_highlighted;
+	// Feature 132, FR-132-18: filled by v8 from the details tier; v2 never computes it.
+	public bool $has_lightroom_edit = false;
 	public LicenseType $license;
 	public ?string $live_photo_checksum;
 	public ?string $live_photo_content_id;
@@ -75,8 +77,14 @@ class PhotoResource extends Data
 	 *                                          (`AlbumPolicy::CAN_SEE_CULLING`), decided by the producer
 	 *                                          (Q-129-29); off by default
 	 */
-	public function __construct(Photo $photo, ?string $album_id, bool $should_downgrade_size_variants, bool $is_smart_album = false, ?PhotoAlbumRow $album_row = null, bool $shows_culling = false)
-	{
+	public function __construct(
+		Photo $photo,
+		?string $album_id,
+		bool $should_downgrade_size_variants,
+		bool $is_smart_album = false,
+		?PhotoAlbumRow $album_row = null,
+		bool $shows_culling = false,
+	) {
 		$this->id = $photo->id;
 		$this->album_id = $album_id;
 		$this->checksum = $photo->checksum;

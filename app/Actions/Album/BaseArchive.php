@@ -8,6 +8,7 @@
 
 namespace App\Actions\Album;
 
+use App\Actions\Photo\DownloadVariantCap;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\ChunkSlice;
 use App\DTO\ZippablePhoto;
@@ -20,6 +21,7 @@ use App\Exceptions\InvalidOptionsException;
 use App\Models\Album;
 use App\Models\PersonAlbum;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Models\TagAlbum;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
@@ -29,6 +31,7 @@ use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Safe\Exceptions\InfoException;
 use function Safe\ini_get;
@@ -50,6 +53,7 @@ abstract class BaseArchive
 	protected int $deflate_level = -1;
 	protected DownloadVariantType $variant;
 	protected bool $should_drop_extension = true;
+	private DownloadVariantCap $download_variant_cap;
 
 	/**
 	 * @throws ConfigurationKeyMissingException
@@ -99,6 +103,7 @@ abstract class BaseArchive
 		$this->deflate_level = $config_manager->getValueAsInt('zip_deflate_level');
 		$this->should_drop_extension = $config_manager->getValueAsBool('download_archive_drop_extension_enabled');
 		$this->variant = $variant ?? DownloadVariantType::ORIGINAL;
+		$this->download_variant_cap = resolve(DownloadVariantCap::class);
 
 		if ($slice !== null) {
 			return $this->doSliced($albums, $slice);
@@ -210,10 +215,12 @@ abstract class BaseArchive
 			$full_name_of_directory = $full_name_of_parent . '/' . $full_name_of_directory;
 		}
 
+		$photos = $this->photosOf($album);
+		$capped = $this->download_variant_cap->cappedMap($photos, Auth::user());
 		$used_file_names = [];
-		foreach ($this->photosOf($album) as $photo) {
+		foreach ($photos as $photo) {
 			try {
-				$zippable_photo = $this->toZippablePhoto($photo, $album, $full_name_of_directory, $used_file_names);
+				$zippable_photo = $this->toZippablePhoto($photo, $album, $capped[$photo->id] ?? false, $full_name_of_directory, $used_file_names);
 				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				Handler::reportSafely($e);
@@ -294,20 +301,20 @@ abstract class BaseArchive
 	/**
 	 * Builds the archive entry of one photo, or null when it is skipped.
 	 *
+	 * @param bool          $is_capped       whether the user gets at most the largest medium size (see {@link DownloadVariantCap})
 	 * @param array<string> $used_file_names the file names already used in the directory (by reference)
 	 */
-	private function toZippablePhoto(Photo $photo, AbstractAlbum $album, string $full_name_of_directory, array &$used_file_names): ?ZippablePhoto
+	private function toZippablePhoto(Photo $photo, AbstractAlbum $album, bool $is_capped, string $full_name_of_directory, array &$used_file_names): ?ZippablePhoto
 	{
 		if (self::needsPhotoCheck($album) && !Gate::check(PhotoPolicy::CAN_DOWNLOAD, $photo)) {
 			return null;
 		}
 
-		// Use the requested size variant; fall back to ORIGINAL if unavailable
-		$size_variant_type = $this->variant->getSizeVariantType();
-		$size_variant = $size_variant_type !== null
-			? $photo->size_variants->getSizeVariant($size_variant_type)
-			: null;
-		$size_variant ??= $photo->size_variants->getOriginal();
+		// Use the requested size variant; fall back to ORIGINAL if unavailable,
+		// or to the largest medium size when the download is capped.
+		$variant = DownloadVariantCap::variantFor($this->variant, $photo, $is_capped);
+		$fallback = $is_capped ? DownloadVariantCap::largest($photo) : DownloadVariantType::ORIGINAL;
+		$size_variant = self::sizeVariantOf($photo, $variant) ?? self::sizeVariantOf($photo, $fallback);
 		if ($size_variant === null) {
 			return null;
 		}
@@ -321,6 +328,16 @@ abstract class BaseArchive
 			title: $photo->title,
 			last_modification_date_time: $photo->taken_at ?? $photo->created_at,
 		);
+	}
+
+	/**
+	 * The size variant of the photo for the download variant; null for the live photo video, which the album archive does not hold.
+	 */
+	private static function sizeVariantOf(Photo $photo, DownloadVariantType $variant): ?SizeVariant
+	{
+		$type = $variant->getSizeVariantType();
+
+		return $type === null ? null : $photo->size_variants->getSizeVariant($type);
 	}
 
 	/**
@@ -369,7 +386,7 @@ abstract class BaseArchive
 			$response->headers->set('Expires', '0');
 			// @codeCoverageIgnoreStart
 		} catch (\InvalidArgumentException $e) {
-			throw new FrameworkException('Symfony\'s response component', $e);
+			throw new FrameworkException("Symfony's response component", $e);
 		}
 		// @codeCoverageIgnoreEnd
 

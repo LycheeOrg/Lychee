@@ -50,7 +50,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 	private string $router = '';
 	private int $port = 0;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -61,7 +61,7 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->startServer();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		if ($this->server !== null) {
 			proc_terminate($this->server);
@@ -161,7 +161,8 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
-			'Exceeded the maximum allowed file size (1048576)');
+			'Exceeded the maximum allowed file size (1048576)'
+		);
 	}
 
 	public function testFopenDownloadAboveMaxSizeIsRefused(): void
@@ -172,7 +173,8 @@ class DownloadedFileRedirectTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): DownloadedFile => new DownloadedFile($this->firstHop('/photo')),
 			MediaFileOperationException::class,
-			'The remote file is too large (> 1.00 MB).');
+			'The remote file is too large (> 1.00 MB).'
+		);
 	}
 
 	public function testFopenDownloadBelowMaxSizeIsAccepted(): void

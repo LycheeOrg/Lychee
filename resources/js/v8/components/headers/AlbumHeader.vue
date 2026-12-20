@@ -83,6 +83,19 @@
 						@click="toggleDateScrubberHidden"
 					/>
 				</UTooltip>
+				<!-- Feature 133, FR-133-08: the album's comments, in the left column. -->
+				<UTooltip v-if="albumStore.rights?.can_read_comments" :text="$t('comments.toggle')">
+					<UButton
+						icon="lucide:message-square"
+						color="neutral"
+						variant="ghost"
+						:class="{ 'text-primary': isCommentsOpen }"
+						:aria-label="$t('comments.toggle')"
+						:aria-pressed="isCommentsOpen"
+						data-part="comments-toggle"
+						@click="togglableStore.toggleComments()"
+					/>
+				</UTooltip>
 				<UTooltip v-if="albumStore.config?.is_search_accessible" :text="$t('gallery.menus.search')">
 					<UButton
 						icon="lucide:search"
@@ -140,7 +153,8 @@ const { isAvailable: isDateScrubberAvailable, isHidden: isDateScrubberHidden, to
 
 const { dropbox_api_key, is_favourite_enabled, is_se_enabled } = storeToRefs(lycheeStore);
 const { canInteractPhoto } = useAlbumActions();
-const { is_album_edit_open, is_full_screen, is_touch_select_mode, selectedPhotosIds, selectedAlbumsIds } = storeToRefs(togglableStore);
+const { is_album_edit_open, is_full_screen, is_touch_select_mode, selectedPhotosIds, selectedAlbumsIds, isCommentsOpen } =
+	storeToRefs(togglableStore);
 
 const { toggleCreateAlbum, toggleImportFromLink, toggleImportFromDropbox, toggleUpload, toggleImportFromServer, toggleCameraCapture } =
 	useGalleryModals(togglableStore);

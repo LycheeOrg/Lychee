@@ -33,11 +33,11 @@ class PurgeTrashMaintenanceTest extends BaseApiWithDataTest
 {
 	use CreatesBulkFixtures;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Bus::fake();
-		new Trash()->everywhere([$this->photo1->id, $this->photo1b->id]);
+		resolve(Trash::class)->everywhere([$this->photo1->id, $this->photo1b->id]);
 	}
 
 	public function testGuestIsUnauthorized(): void

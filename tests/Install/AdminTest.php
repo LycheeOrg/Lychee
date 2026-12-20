@@ -28,12 +28,12 @@ class AdminTest extends AbstractTestCase
 {
 	use DatabaseTransactions;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		parent::tearDown();
 	}

@@ -29,7 +29,8 @@ class AlbumPhotoSortingChanged
 	/**
 	 * @param array<int,string> $album_ids IDs of the albums whose own photo-sort settings changed, batched so listeners can act once per call
 	 */
-	public function __construct(public array $album_ids)
-	{
+	public function __construct(
+		public array $album_ids,
+	) {
 	}
 }

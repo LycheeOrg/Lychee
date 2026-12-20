@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Http\Resources\Collections;
 
 use App\Http\Resources\Models\LandingFeaturedItemResource;
@@ -27,6 +29,6 @@ class LandingFeaturedItemCollection extends Data
 	 */
 	public function __construct(Collection $landing_featured_items)
 	{
-		$this->landing_featured_items = $landing_featured_items->map(fn (LandingFeaturedItem $item): LandingFeaturedItemResource => new LandingFeaturedItemResource($item));
+		$this->landing_featured_items = LandingFeaturedItemResource::withTitles($landing_featured_items);
 	}
 }

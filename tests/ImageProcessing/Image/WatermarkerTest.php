@@ -37,14 +37,14 @@ class WatermarkerTest extends BaseImageHandler
 	use RequiresImageHandler;
 	use RequireSE;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->setUpRequiresImagick();
 		$this->requireSe();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		$this->tearDownRequiresImageHandler();

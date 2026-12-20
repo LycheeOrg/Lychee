@@ -76,6 +76,7 @@ return [
         'matrix_approve' => 'Approve',
         'matrix_mark_album' => 'Mark album',
         'matrix_nothing' => 'Nothing',
+        'action_skip' => 'Skip',
         'legend_block' => 'Photo is permanently deleted.',
         'legend_moderate' => 'Photo is held for admin review.',
         'legend_approve' => 'Photo is accepted, finding is logged.',

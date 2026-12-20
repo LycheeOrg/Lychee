@@ -18,7 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  *
  * Aggregates over one scope (owner or whole instance) and one period, in the
  * local capture time of each photo. `years` lists the local years that have
- * photos in the scope, whatever the period.
+ * photos in the scope, whatever the period. `storage` is null for the public
+ * scope (Feature 135, FR-135-04).
  */
 #[TypeScript()]
 class InsightsResource extends Data
@@ -30,7 +31,7 @@ class InsightsResource extends Data
 	public function __construct(
 		public array $years,
 		public OverviewData $overview,
-		public StorageData $storage,
+		public ?StorageData $storage,
 		public PeopleData $people,
 		public PlacesData $places,
 		public TimeSpanData $time_span,

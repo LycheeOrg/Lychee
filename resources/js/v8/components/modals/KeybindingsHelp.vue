@@ -12,27 +12,27 @@
 	>
 		<template #body>
 			<div class="flex flex-wrap gap-4 justify-center align-top">
-				<UTable
+				<section
 					v-for="(list, idx) in visibleShortcuts"
 					:key="`list-${idx}`"
-					:data="list.shortcuts"
-					:columns="columns"
 					class="w-full"
 					:class="props.only === undefined ? 'max-w-2xs' : 'max-w-xl'"
-					:ui="{ thead: 'hidden', td: 'px-2 py-1' }"
 				>
-					<template #key-cell="{ row }">
-						<div class="ltr:text-right rtl:text-left">
-							<UKbd
-								v-for="k in (row.original.key as string).split(' ')"
-								:key="`key-${idx}-${k}`"
-								variant="subtle"
-								class="ml-2"
-								:value="k"
-							/>
-						</div>
-					</template>
-				</UTable>
+					<h3 class="px-2 pb-1 font-bold border-b border-default">{{ list.header }}</h3>
+					<UTable :data="list.shortcuts" :columns="columns" class="w-full" :ui="{ thead: 'hidden', td: 'px-2 py-1 whitespace-normal' }">
+						<template #key-cell="{ row }">
+							<div class="ltr:text-right rtl:text-left whitespace-nowrap">
+								<UKbd
+									v-for="k in (row.original.key as string).split(' ')"
+									:key="`key-${idx}-${k}`"
+									variant="subtle"
+									class="ml-2"
+									:value="k"
+								/>
+							</div>
+						</template>
+					</UTable>
+				</section>
 				<div v-if="props.only === undefined" class="w-full flex flex-col justify-center items-center gap-2">
 					<UCheckbox v-model="doNotShowAgain" :ui="{ label: 'text-muted' }" :label="trans('dialogs.keybindings.don_t_show_again')" />
 					<UCheckbox v-model="hideHeaderButton" :ui="{ label: 'text-muted' }" :label="trans('dialogs.keybindings.hide_header_button')" />
@@ -117,7 +117,13 @@ function cullingRows(isPhotoView: boolean): { action: string; key: string }[] {
 	];
 }
 
-const shortcutsList = ref([
+/** Feature 133, D11: `c` opens and closes the comments, where albums may have them (Pro with comments on). */
+function commentsRows(): { action: string; key: string }[] {
+	return LycheeState.is_comments_enabled ? [{ action: trans("dialogs.keybindings.toggle_comments"), key: "c" }] : [];
+}
+
+// Computed: the help can mount before the instance settings (Pro, culling, comments, SE) arrive.
+const shortcutsList = computed(() => [
 	{
 		id: "site",
 		header: trans("dialogs.keybindings.side_wide"),
@@ -149,12 +155,12 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.new_album"), key: "n" },
 			{ action: trans("dialogs.keybindings.upload_photos"), key: "u" },
 			{ action: trans("dialogs.keybindings.search"), key: "/" },
-			{ action: trans("dialogs.keybindings.slideshow"), key: "Space" },
 			{ action: trans("dialogs.keybindings.select_all"), key: "meta a" },
 			{ action: trans("dialogs.keybindings.move_selection"), key: "m" },
 			{ action: trans("dialogs.keybindings.delete_selection"), key: "BckSpace" },
 			{ action: trans("dialogs.keybindings.toggle"), key: "i" },
 			{ action: trans("dialogs.keybindings.toggle_date_scrubber"), key: "d" },
+			...commentsRows(),
 			// Feature 129, FR-129-12: culling keys on a selection (Pro).
 			...cullingRows(false),
 		],
@@ -172,8 +178,11 @@ const shortcutsList = ref([
 			{ action: trans("dialogs.keybindings.delete"), key: "BckSpace" },
 			{ action: trans("dialogs.keybindings.edit"), key: "e" },
 			{ action: trans("dialogs.keybindings.show_hide_meta"), key: "i" },
+			...commentsRows(),
 			{ action: trans("dialogs.keybindings.toggle_face_overlay"), key: "shift f" },
 			{ action: trans("dialogs.keybindings.toggle_sphere"), key: "v" },
+			// Feature 132, FR-132-13: the Lightroom drawer (Supporter Edition), and its SE preview (FR-132-19).
+			...(LycheeState.is_se_enabled || LycheeState.is_se_preview_enabled ? [{ action: trans("dialogs.keybindings.lightroom"), key: "d" }] : []),
 			// Feature 129, FR-129-12: culling keys on the open photo (Pro).
 			...cullingRows(true),
 			// Feature 129, Q-129-45: rating keys advance too, so on every edition.

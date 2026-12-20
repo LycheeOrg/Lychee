@@ -58,6 +58,14 @@ return [
         'description' => 'Encontradas %d paletas em falta.',
         'button' => 'Criar em falta',
     ],
+    'lightroom-edits' => [
+        'title' => 'Dados XMP',
+        'description' => '%d fotos ainda não foram verificadas quanto a dados XMP.',
+        'note' => 'A sua edição do Lightroom é guardada. As etiquetas de cor são aplicadas quando «Importar a etiqueta de cor XMP» está ativado; as classificações e rejeições apenas quando «Aplicar a classificação XMP na manutenção» está ativado (desativado por predefinição). Cada execução verifica até ao limite de processamento da manutenção.',
+        'button' => 'Verificar fotos',
+        'failed' => '%d fotos não puderam ser lidas (ficheiro em falta ou ilegível).',
+        'retry' => 'Repetir as falhadas',
+    ],
     'purge-trash' => [
         'title' => 'Eliminações pendentes',
         'description' => '%d fotos estão ocultas e aguardam eliminação.<br/>Equivale a executar: php artisan lychee:purge-trash',

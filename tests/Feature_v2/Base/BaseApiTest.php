@@ -200,9 +200,12 @@ abstract class BaseApiTest extends AbstractTestCase
 			$params = array_merge($params, $extra_params);
 		}
 
-		$response = $this->getWithParameters(self::API_PREFIX . 'Zip', $params, [
-			'Accept' => '*/*',
-		]
+		$response = $this->getWithParameters(
+			self::API_PREFIX . 'Zip',
+			$params,
+			[
+				'Accept' => '*/*',
+			]
 		);
 
 		$this->assertStatus($response, $expectedStatusCode);

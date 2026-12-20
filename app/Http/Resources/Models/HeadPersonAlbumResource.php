@@ -73,7 +73,7 @@ class HeadPersonAlbumResource extends Data
 		}
 	}
 
-	public static function fromModel(PersonAlbum $person_album): HeadPersonAlbumResource
+	public static function fromModel(PersonAlbum $person_album): self
 	{
 		return new self($person_album);
 	}

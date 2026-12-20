@@ -23,6 +23,7 @@ class RequestAttribute
 	public const ROLE_ATTRIBUTE = 'role';
 
 	public const EMAIL_ATTRIBUTE = 'email';
+	public const DISPLAY_NAME_ATTRIBUTE = 'display_name';
 	public const ALIAS_ATTRIBUTE = 'alias';
 	public const PROVIDER_ATTRIBUTE = 'provider';
 	public const TERM_ATTRIBUTE = 'terms';
@@ -82,6 +83,15 @@ class RequestAttribute
 	public const ALBUM_TIMELINE_ALBUM = 'album_timeline';
 	public const ALBUM_TIMELINE_PHOTO = 'photo_timeline';
 	public const ALBUM_DATE_SCRUBBER = 'is_date_scrubber_enabled';
+	public const ALBUM_COMMENTS_ENABLED = 'is_comments_enabled';
+	public const ALBUM_GUEST_COMMENTS_ENABLED = 'is_guest_comments_enabled';
+	// Feature 133: album comments
+	public const COMMENT_ID_ATTRIBUTE = 'comment_id';
+	public const COMMENT_IDS_ATTRIBUTE = 'comment_ids';
+	public const COMMENT_CONTENT_ATTRIBUTE = 'content';
+	public const COMMENT_GUEST_NAME_ATTRIBUTE = 'guest_name';
+	public const COMMENT_WITHOUT_PHOTO_ATTRIBUTE = 'without_photo';
+	public const COMMENT_CURSOR_ATTRIBUTE = 'cursor';
 	public const ALBUM_TITLE_COLOR_ATTRIBUTE = 'title_color';
 	public const ALBUM_TITLE_POSITION_ATTRIBUTE = 'title_position';
 	public const HEADER_PHOTO_FOCUS_ATTRIBUTE = 'header_photo_focus';

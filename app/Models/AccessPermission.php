@@ -152,7 +152,7 @@ class AccessPermission extends Model
 	 * - Password is NOT transfered
 	 * - base_album_id is NOT transfered.
 	 */
-	public static function ofAccessPermission(AccessPermission $access_permission): self
+	public static function ofAccessPermission(self $access_permission): self
 	{
 		return $access_permission->replicate([
 			APC::PASSWORD,
@@ -171,7 +171,7 @@ class AccessPermission extends Model
 	{
 		$config_manager = app(ConfigManager::class);
 
-		return new AccessPermission([
+		return new self([
 			APC::IS_LINK_REQUIRED => false,
 			APC::GRANTS_FULL_PHOTO_ACCESS => $config_manager->getValueAsBool('grants_full_photo_access'),
 			APC::GRANTS_DOWNLOAD => $config_manager->getValueAsBool('grants_download'),
@@ -194,7 +194,7 @@ class AccessPermission extends Model
 	{
 		$config_manager = app(ConfigManager::class);
 
-		return new AccessPermission([
+		return new self([
 			APC::IS_LINK_REQUIRED => true,
 			APC::GRANTS_FULL_PHOTO_ACCESS => $config_manager->getValueAsBool('grants_full_photo_access'),
 			APC::GRANTS_DOWNLOAD => $config_manager->getValueAsBool('grants_download'),
@@ -213,7 +213,7 @@ class AccessPermission extends Model
 	 */
 	public static function withGrantFullPermissionsToUser(int $user_id): self
 	{
-		return new AccessPermission([
+		return new self([
 			APC::USER_ID => $user_id,
 			APC::GRANTS_FULL_PHOTO_ACCESS => true,
 			APC::GRANTS_DOWNLOAD => true,

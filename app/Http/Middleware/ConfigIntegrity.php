@@ -54,6 +54,7 @@ class ConfigIntegrity
 		'low_number_of_shoots_per_day',
 		'medium_number_of_shoots_per_day',
 		'high_number_of_shoots_per_day',
+		'insights_public',
 		'metrics_enabled',
 		'metrics_logged_in_users_enabed',
 		'metrics_access',
@@ -140,6 +141,10 @@ class ConfigIntegrity
 		// Feature 128: birthdates and ages of people
 		'ai_vision_face_birthdate_display_enabled',
 		'ai_vision_face_age_display_enabled',
+		// Feature 132: who sees and exports Lightroom edits
+		'lightroom_enabled',
+		'lightroom_visibility',
+		'lightroom_preset_export',
 	];
 
 	public const PRO_FIELDS = [
@@ -176,6 +181,11 @@ class ConfigIntegrity
 		'culling_visibility',
 		'highlight_visibility',
 		'rejected_photos_visibility',
+		// Feature 133: album comments (FR-133-02)
+		'comments_enabled',
+		'comments_default',
+		'comments_guest_enabled',
+		'comments_guest_default',
 	];
 
 	/**

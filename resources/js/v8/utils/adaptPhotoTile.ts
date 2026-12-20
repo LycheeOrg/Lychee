@@ -130,6 +130,8 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		created_at: createdAt,
 		description: description ?? "",
 		is_highlighted: ratios.is_highlighteds[i],
+		// Feature 132: known once the details tier arrives (mergePhotoDetail).
+		has_lightroom_edit: false,
 		license: "none",
 		live_photo_checksum: null,
 		live_photo_content_id: null,
@@ -241,6 +243,8 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.palette = detail.palette[i];
 	photo.panorama = detail.panoramas[i];
 	photo.face_count = detail.face_counts[i] ?? 0;
+	// Feature 132, FR-132-18: sent only while Lightroom edits are shown.
+	photo.has_lightroom_edit = detail.has_lightroom_edits?.[i] ?? false;
 	photo.precomputed.is_camera_date = detail.is_camera_dates[i] ?? false;
 	photo.precomputed.is_taken_at_modified = detail.is_taken_at_modifieds[i] ?? false;
 	photo.statistics = detail.statistics[i];

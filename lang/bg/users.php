@@ -24,6 +24,10 @@ return [
     'user_created' => 'Потребителят е създаден',
     'user_updated' => 'Потребителят е обновен',
     'change_saved' => 'Промяната е запазена!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
 
     'create_edit' => [
         'server_path' => 'Път за импорт от сървъра',

@@ -63,8 +63,6 @@ class AlbumTagsController extends Controller
 	}
 
 	/**
-	 * Get tags for a regular album.
-	 *
 	 * @param Album $album the regular album
 	 *
 	 * @return array<int,array{id: int, name: string, description: string|null}>
@@ -91,8 +89,6 @@ class AlbumTagsController extends Controller
 	}
 
 	/**
-	 * Get tags for a tag album.
-	 *
 	 * @param TagAlbum $album the tag album
 	 *
 	 * @return array<int,array{id: int, name: string, description: string|null}>
@@ -123,8 +119,6 @@ class AlbumTagsController extends Controller
 	}
 
 	/**
-	 * Get tags for a smart album.
-	 *
 	 * @param BaseSmartAlbum $album the smart album
 	 *
 	 * @return array<int,array{id: int, name: string, description: string|null}>

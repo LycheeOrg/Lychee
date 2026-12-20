@@ -23,7 +23,8 @@ class AccessPermissionChanged
 	 *
 	 * @param string $base_album_id The ID of the album whose access permissions changed
 	 */
-	public function __construct(public string $base_album_id)
-	{
+	public function __construct(
+		public string $base_album_id,
+	) {
 	}
 }

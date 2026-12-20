@@ -56,8 +56,6 @@ class RecomputeAlbumSizeOnPhotoMutation
 	}
 
 	/**
-	 * Handle PhotoDeleted event.
-	 *
 	 * When a photo is deleted, the event contains the album_id that the photo belonged to.
 	 * Dispatch a recomputation job for that album.
 	 */

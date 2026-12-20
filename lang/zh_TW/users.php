@@ -24,6 +24,10 @@ return [
     'user_created' => '使用者已建立',
     'user_updated' => '使用者已更新',
     'change_saved' => '變更已儲存！',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => '伺服器匯入路徑',
         'server_path_hint' => '留空：停用從伺服器匯入。「/」：整個伺服器。否則：僅限此資料夾及其子資料夾。',

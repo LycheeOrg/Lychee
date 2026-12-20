@@ -22,6 +22,7 @@ use App\Http\Middleware\ResolveVerify;
 use App\Repositories\ConfigManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use LycheeVerify\Contract\VerifyInterface;
 use LycheeVerify\Verify;
 use Tests\AbstractTestCase;
 
@@ -53,5 +54,35 @@ class ResolveVerifyTest extends AbstractTestCase
 
 		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
 		self::assertInstanceOf(Verify::class, $request->attributes->get('verify'));
+	}
+
+	/**
+	 * Feature 132, I14: a constructor that injects `VerifyInterface` before the
+	 * route middleware run (a controller's dependencies) gets the very instance
+	 * `ResolveVerify` stores and every later lookup returns.
+	 */
+	public function testSharesTheInstanceBuiltBeforeTheMiddleware(): void
+	{
+		$early = app(VerifyInterface::class);
+
+		$request = Request::create('/');
+		$request->attributes->set('configs', $this->mock(ConfigManager::class));
+		new ResolveVerify()->handle($request, fn (): int => 1);
+
+		self::assertSame($early, $request->attributes->get('verify'));
+		self::assertSame($early, app(VerifyInterface::class));
+		self::assertSame($early, app(Verify::class));
+	}
+
+	/**
+	 * Feature 132, I14: Octane and queue workers flush scoped instances after
+	 * each operation; the next one builds its own `Verify`.
+	 */
+	public function testANewOperationGetsANewInstance(): void
+	{
+		$first = app(VerifyInterface::class);
+		app()->forgetScopedInstances();
+
+		self::assertNotSame($first, app(VerifyInterface::class));
 	}
 }

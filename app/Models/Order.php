@@ -211,7 +211,7 @@ class Order extends Model
 	 *
 	 * @return Order|null The matching order or null if not found
 	 */
-	public static function findByTransactionId(string $transaction_id): ?Order
+	public static function findByTransactionId(string $transaction_id): ?self
 	{
 		return self::where('transaction_id', $transaction_id)->first();
 	}

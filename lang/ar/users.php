@@ -24,6 +24,10 @@ return [
     'user_created' => 'تم إنشاء المستخدم',
     'user_updated' => 'تم تحديث المستخدم',
     'change_saved' => 'تم حفظ التغيير!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'مسار الاستيراد من الخادم',
         'server_path_hint' => 'فارغ: الاستيراد من الخادم معطل. "/": الخادم بأكمله. وإلا: هذا المجلد وما تحته فقط.',

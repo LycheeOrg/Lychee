@@ -37,14 +37,14 @@ class PhotoMoveGrantTest extends BaseApiWithDataTest
 
 	private Album $victim_other;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createMoveGrantFixture();
 		$this->victim_other = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('secure_image_link_enabled', '0');
 		parent::tearDown();

@@ -28,7 +28,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class KeepMetadataSaveTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('lossless_optimization', false);
 		parent::tearDown();

@@ -7,6 +7,7 @@
 		<router-link
 			:id="props.is_next ? 'nextButton' : 'previousButton'"
 			:to="photoRoute(props.photoId)"
+			:aria-label="props.is_next ? $t('dialogs.keybindings.next') : $t('dialogs.keybindings.previous')"
 			:class="{
 				'absolute top-1/2 border border-solid border-muted pointer-events-auto': true,
 				'-mt-5 transition-all bg-cover': true,

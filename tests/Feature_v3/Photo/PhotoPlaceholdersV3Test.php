@@ -40,7 +40,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class PhotoPlaceholdersV3Test extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('low_quality_image_placeholder', '1');
 		parent::tearDown();

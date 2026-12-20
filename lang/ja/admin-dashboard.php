@@ -78,6 +78,7 @@ return [
         'matrix_approve' => '承認',
         'matrix_mark_album' => 'アルバムをマーク',
         'matrix_nothing' => '何もしない',
+        'action_skip' => 'Skip',
         'legend_block' => '写真は完全に削除されます。',
         'legend_moderate' => '写真は管理者の確認待ちとして保留されます。',
         'legend_approve' => '写真は承認され、検出結果は記録されます。',

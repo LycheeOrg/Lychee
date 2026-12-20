@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v2\Statistics;
 
+use App\Models\Album;
 use App\Models\Configs;
 use Illuminate\Support\Facades\DB;
 use LycheeVerify\Http\Middleware\VerifySupporterStatus;
@@ -76,6 +77,24 @@ class AlbumSpaceTest extends BaseApiWithDataTest
 		$sizes = array_column($response->json(), 'size', 'id');
 		self::assertSame(3000, $sizes[$this->album1->id]);
 		self::assertSame(2000, $sizes[$this->subAlbum1->id]);
+	}
+
+	public function testDescendantCountWithoutAlbumMatchesTotal(): void
+	{
+		// A sub-album of album1 owned by someone else, as a move by an admin leaves it.
+		$foreign = Album::factory()->children_of($this->album1)->owned_by($this->userMayUpload1)->create();
+		DB::table('base_albums')->where('id', '=', $foreign->id)->update(['owner_id' => $this->userMayUpload2->id]);
+
+		$response = $this->withoutMiddleware(VerifySupporterStatus::class)->actingAs($this->userMayUpload1)->getJson('Statistics::albumSpace');
+		$this->assertOk($response);
+		$listed = array_column($response->json(), 'num_descendants', 'id');
+
+		$response = $this->withoutMiddleware(VerifySupporterStatus::class)->actingAs($this->userMayUpload1)->getJson('Statistics::totalAlbumSpace');
+		$this->assertOk($response);
+		$total = array_column($response->json(), 'num_descendants', 'id');
+
+		self::assertSame(2, $listed[$this->album1->id]);
+		self::assertSame($total[$this->album1->id], $listed[$this->album1->id]);
 	}
 
 	private function setAlbumSize(string $album_id, int $size): void

@@ -74,7 +74,7 @@ class DeleteMissingAlbums implements ImportPipe
 			return;
 		}
 
-		$this->report(ImportEventReport::createWarning('found_missing_albums', $node->name, "Found $count missing albums"));
+		$this->report(ImportEventReport::createWarning('found_missing_albums', $node->name, "Found {$count} missing albums"));
 
 		// Handle dry run mode
 		if ($this->state->is_dry_run) {
@@ -125,11 +125,14 @@ class DeleteMissingAlbums implements ImportPipe
 	private function handleDryRun(Collection $albums_to_delete, FolderNode $node): void
 	{
 		$count = $albums_to_delete->count();
-		$this->report(ImportEventReport::createInfo('dry_run_albums', $node->name, "Dry run - would delete $count albums"));
+		$this->report(ImportEventReport::createInfo('dry_run_albums', $node->name, "Dry run - would delete {$count} albums"));
 
 		foreach ($albums_to_delete as $album) {
-			$this->report(ImportEventReport::createDebug('dry_run_album', $node->name,
-				sprintf('Would delete album %s (ID: %s)', $album->title, $album->id)));
+			$this->report(ImportEventReport::createDebug(
+				'dry_run_album',
+				$node->name,
+				sprintf('Would delete album %s (ID: %s)', $album->title, $album->id)
+			));
 		}
 	}
 
@@ -143,14 +146,17 @@ class DeleteMissingAlbums implements ImportPipe
 	{
 		$count = $albums_to_delete->count();
 		foreach ($albums_to_delete as $album) {
-			$this->report(ImportEventReport::createWarning('delete_album', $node->name,
-				sprintf('Deleting album %s (ID: %s)', $album->title, $album->id)));
+			$this->report(ImportEventReport::createWarning(
+				'delete_album',
+				$node->name,
+				sprintf('Deleting album %s (ID: %s)', $album->title, $album->id)
+			));
 		}
 
 		// Execute the deletion
 		$delete = new Delete();
 		$delete->do($albums_to_delete->pluck('id')->all());
 
-		$this->report(ImportEventReport::createError('deleted_missing_albums', $node->name, "Deleted $count albums"));
+		$this->report(ImportEventReport::createError('deleted_missing_albums', $node->name, "Deleted {$count} albums"));
 	}
 }

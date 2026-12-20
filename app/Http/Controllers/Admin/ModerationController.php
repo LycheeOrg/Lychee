@@ -178,7 +178,8 @@ class ModerationController extends Controller
 
 		if ($config_manager->getValueAsEnum(
 			'ai_vision_nsfw_sensitive_album_action',
-			NsfwSensitiveAlbumAction::class)
+			NsfwSensitiveAlbumAction::class
+		)
 				!== NsfwSensitiveAlbumAction::MARK_ALBUM) {
 			return;
 		}

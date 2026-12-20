@@ -58,6 +58,14 @@ return [
         'description' => '%d eksik palet bulundu.',
         'button' => 'Eksikleri oluştur',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP verileri',
+        'description' => '%d fotoğraf henüz XMP verileri için denetlenmedi.',
+        'note' => 'Lightroom düzenlemeleri kaydedilir. Renk etiketleri “XMP renk etiketini içe aktar” açıkken uygulanır; puanlar ve retler yalnızca “XMP puanını bakımda uygula” açıkken uygulanır (varsayılan olarak kapalı). Her çalıştırma bakım işleme sınırına kadar fotoğraf denetler.',
+        'button' => 'Fotoğrafları denetle',
+        'failed' => '%d fotoğraf okunamadı (dosya eksik veya okunamıyor).',
+        'retry' => 'Başarısızları yeniden dene',
+    ],
     'purge-trash' => [
         'title' => 'Bekleyen silmeler',
         'description' => '%d fotoğraf gizlendi ve silinmeyi bekliyor.<br/>Şu komutla aynı: php artisan lychee:purge-trash',

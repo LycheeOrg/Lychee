@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Approuver',
         'matrix_mark_album' => 'Marquer l’album',
         'matrix_nothing' => 'Rien',
+        'action_skip' => 'Skip',
         'legend_block' => 'La photo est définitivement supprimée.',
         'legend_moderate' => 'La photo est mise en attente pour révision par un administrateur.',
         'legend_approve' => 'La photo est acceptée, la constatation est enregistrée.',

@@ -36,7 +36,7 @@ class HeldGrantTest extends BaseApiWithDataTest
 	private Album $sharer_album_bis;
 	private Album $editor_album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->sharer = User::factory()->may_share()->create();
@@ -46,7 +46,7 @@ class HeldGrantTest extends BaseApiWithDataTest
 		$this->editor_album = Album::factory()->as_root()->owned_by($this->sharer_editor)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		$this->resetSe();
 		parent::tearDown();

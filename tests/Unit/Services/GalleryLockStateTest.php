@@ -29,7 +29,7 @@ class GalleryLockStateTest extends AbstractTestCase
 
 	private GalleryLockState $gallery_lock;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->gallery_lock = resolve(GalleryLockState::class);

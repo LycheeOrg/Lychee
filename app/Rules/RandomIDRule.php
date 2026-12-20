@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 namespace App\Rules;
 
 use App\Constants\RandomID;
@@ -17,7 +19,7 @@ final class RandomIDRule implements ValidationRule
 	use ValidateTrait;
 
 	public function __construct(
-		protected bool $is_nullable,
+		private bool $is_nullable,
 	) {
 	}
 
@@ -30,7 +32,7 @@ final class RandomIDRule implements ValidationRule
 			(
 				$value === null &&
 				$this->is_nullable
-			) || preg_match('/^[-_a-zA-Z0-9]{' . RandomID::ID_LENGTH . '}$/', $value) === 1;
+			) || (is_string($value) && preg_match('/^[-_a-zA-Z0-9]{' . RandomID::ID_LENGTH . '}$/', $value) === 1);
 	}
 
 	/**

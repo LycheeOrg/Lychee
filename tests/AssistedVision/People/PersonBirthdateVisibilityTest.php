@@ -29,7 +29,7 @@ class PersonBirthdateVisibilityTest extends BaseApiWithDataTest
 {
 	private Person $person;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Birthdates and ages are a Supporter Edition feature (FR-128-17).
@@ -44,7 +44,7 @@ class PersonBirthdateVisibilityTest extends BaseApiWithDataTest
 		$this->person = Person::factory()->with_name('Alice')->with_birthdate('1990-03-12')->linked_to($this->userMayUpload1)->create();
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Carbon::setTestNow();
 		DB::table('faces')->delete();

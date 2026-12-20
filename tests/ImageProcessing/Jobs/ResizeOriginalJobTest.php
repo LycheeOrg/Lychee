@@ -44,7 +44,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 
 	private Photo $photo;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Before any request: the request scopes the licence it resolves.
@@ -57,7 +57,7 @@ class ResizeOriginalJobTest extends BaseApiWithDataTest
 		Configs::set('auto_resize_original_max_short_edge', 0);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('auto_resize_original_enabled', false);
 		Configs::set('auto_resize_original_max_long_edge', 3840);

@@ -28,36 +28,22 @@
 				class="w-64"
 				:aria-label="$t('insights.album.label')"
 			/>
-			<InsightsToggle v-model="period" :options="periods" />
-			<USelect v-if="period === 'year'" v-model="year" :items="yearItems" size="sm" class="w-28" :aria-label="$t('insights.period.year')" />
-			<template v-if="period === 'range'">
-				<UInput v-model="from" type="date" size="sm" :aria-label="$t('insights.period.from')" />
-				<span class="text-muted">–</span>
-				<UInput v-model="to" type="date" size="sm" :aria-label="$t('insights.period.to')" />
-			</template>
+			<InsightsPeriodControls v-model:period="period" v-model:year="year" v-model:from="from" v-model:to="to" :years="years" />
 		</div>
 		<template v-if="insights !== undefined && insights.overview.total > 0">
-			<OverviewSection :overview="insights.overview" :newest="insights.time_span.last" :is-library="period === 'library'" />
-			<StorageSection
-				:storage="insights.storage"
-				:show-details="showStorageDetails"
-				:album-id="albumId === ALL_ALBUMS ? null : albumId"
-				:by-owner="userStore.isAdmin && scope === ALL && albumId === ALL_ALBUMS"
-				:show-space="period === 'library' && !is_se_preview_enabled"
-				:space-owner="spaceOwner"
-			/>
-			<div class="grid gap-4 md:grid-cols-2">
-				<PeopleSection v-if="insights.people.has_faces" :people="insights.people" />
-				<PlacesSection :places="insights.places" :class="{ 'md:col-span-2': !insights.people.has_faces }" />
-			</div>
-			<TimeSpanSection :time-span="insights.time_span" />
-			<TimelineSection :timeline="insights.timeline" :calendar="insights.calendar" />
-			<CalendarSection :calendar="insights.calendar" :year="period === 'year' ? year : undefined" />
-			<RhythmSection :rhythm="insights.rhythm" />
-			<DevicesSection :devices="insights.devices" />
-			<FocalSection :focal="insights.exposure.focal" :per-device="insights.devices.focal_lengths" />
-			<ExposureSection :exposure="insights.exposure" />
-			<FormatsSection :formats="insights.formats" />
+			<InsightsSections :insights="insights" :period="period" :year="year">
+				<template #storage>
+					<StorageSection
+						v-if="insights.storage !== null"
+						:storage="insights.storage"
+						:show-details="showStorageDetails"
+						:album-id="albumId === ALL_ALBUMS ? null : albumId"
+						:by-owner="userStore.isAdmin && scope === ALL && albumId === ALL_ALBUMS"
+						:show-space="period === 'library' && !is_se_preview_enabled"
+						:space-owner="spaceOwner"
+					/>
+				</template>
+			</InsightsSections>
 		</template>
 		<UCard v-else-if="insights !== undefined" class="text-center text-muted">{{ $t("insights.empty") }}</UCard>
 		<UCard v-else-if="failed" class="text-center text-muted">{{ $t("insights.error") }}</UCard>
@@ -77,20 +63,11 @@ import { usePreviewData } from "@/composables/preview/getPreviewInfo";
 import { useUserStore } from "@/stores/UserState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
+import { useInsightsPeriod } from "@/v8/composables/insights/useInsightsPeriod";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
-import InsightsToggle from "@/v8/components/insights/InsightsToggle.vue";
-import OverviewSection from "@/v8/components/insights/OverviewSection.vue";
+import InsightsPeriodControls from "@/v8/components/insights/InsightsPeriodControls.vue";
+import InsightsSections from "@/v8/components/insights/InsightsSections.vue";
 import StorageSection from "@/v8/components/insights/StorageSection.vue";
-import PeopleSection from "@/v8/components/insights/PeopleSection.vue";
-import PlacesSection from "@/v8/components/insights/PlacesSection.vue";
-import TimeSpanSection from "@/v8/components/insights/TimeSpanSection.vue";
-import CalendarSection from "@/v8/components/insights/CalendarSection.vue";
-import RhythmSection from "@/v8/components/insights/RhythmSection.vue";
-import DevicesSection from "@/v8/components/insights/DevicesSection.vue";
-import ExposureSection from "@/v8/components/insights/ExposureSection.vue";
-import FocalSection from "@/v8/components/insights/FocalSection.vue";
-import FormatsSection from "@/v8/components/insights/FormatsSection.vue";
-import TimelineSection from "@/v8/components/insights/TimelineSection.vue";
 import LycheeLoadingIcon from "@/v8/components/LycheeLoadingIcon.vue";
 import StatisticsService from "@/services/statistics-service";
 
@@ -114,17 +91,7 @@ const albums = ref<App.Http.Resources.Statistics.Album[]>([]);
 const albumId = ref(ALL_ALBUMS);
 
 const scope = ref<Scope>(MINE);
-const period = ref<App.Enum.InsightsPeriodType>("library");
-const year = ref<number | undefined>(undefined);
-const from = ref("");
-const to = ref("");
-const years = ref<number[]>([]);
-
-const periods: { value: App.Enum.InsightsPeriodType; label: string }[] = [
-	{ value: "library", label: trans("insights.period.library") },
-	{ value: "year", label: trans("insights.period.year") },
-	{ value: "range", label: trans("insights.period.range") },
-];
+const { period, year, from, to, years, periodQuery } = useInsightsPeriod();
 
 const scopeItems = computed(() => {
 	if (!userStore.isAdmin || is_se_preview_enabled.value) {
@@ -158,8 +125,6 @@ const albumItems = computed(() => {
 	return [{ value: ALL_ALBUMS, label: trans("insights.album.all") }, ...items];
 });
 
-const yearItems = computed(() => [...years.value].reverse().map((y) => ({ value: y, label: String(y) })));
-
 /**
  * The storage meter, space diagram and album table answer for an album tree, the own library, or every owner when asked by an
  * administrator (FR-085-07, FR-085-20).
@@ -185,17 +150,9 @@ const spaceOwner = computed(() => {
 function query(): InsightsQuery | undefined {
 	const owner: Partial<InsightsQuery> = scope.value === ALL ? { whole_instance: 1 } : scope.value === MINE ? {} : { owner_id: Number(scope.value) };
 	const scoped: Partial<InsightsQuery> = albumId.value === ALL_ALBUMS ? owner : { album_id: albumId.value };
+	const span = periodQuery();
 
-	switch (period.value) {
-		case "library":
-			return { ...scoped, period: "library" };
-		case "year":
-			return year.value === undefined ? undefined : { ...scoped, period: "year", year: year.value };
-		case "range":
-			return from.value === "" || to.value === "" || from.value > to.value
-				? undefined
-				: { ...scoped, period: "range", from: from.value, to: to.value };
-	}
+	return span === undefined ? undefined : { ...scoped, ...span };
 }
 
 let request = 0;
@@ -230,12 +187,6 @@ function load() {
 			}
 		});
 }
-
-watch(period, (value) => {
-	if (value === "year" && year.value === undefined) {
-		year.value = years.value[years.value.length - 1] ?? new Date().getFullYear();
-	}
-});
 
 watch([scope, albumId, period, year, from, to], load);
 

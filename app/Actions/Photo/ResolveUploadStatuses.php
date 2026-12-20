@@ -22,8 +22,9 @@ use Illuminate\Support\Collection;
  */
 readonly class ResolveUploadStatuses
 {
-	public function __construct(private UploadStatusStore $store)
-	{
+	public function __construct(
+		private UploadStatusStore $store,
+	) {
 	}
 
 	/**

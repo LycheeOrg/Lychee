@@ -98,8 +98,6 @@ class PhotoFactory extends Factory
 
 	/**
 	 * Set a bunch of GPS coordinates (in Netherlands).
-	 *
-	 * @return PhotoFactory
 	 */
 	public function with_GPS_coordinates(): self
 	{
@@ -115,8 +113,6 @@ class PhotoFactory extends Factory
 
 	/**
 	 * Set a bunch of GPS coordinates (in Netherlands).
-	 *
-	 * @return PhotoFactory
 	 */
 	public function with_subGPS_coordinates(): self
 	{
@@ -134,8 +130,6 @@ class PhotoFactory extends Factory
 	 * Define tags for that picture.
 	 *
 	 * @param array<int,Tag> $tags
-	 *
-	 * @return PhotoFactory
 	 */
 	public function with_tags(array $tags): self
 	{

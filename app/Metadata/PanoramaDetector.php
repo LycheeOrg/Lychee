@@ -51,40 +51,40 @@ final class PanoramaDetector
 
 	private static function isEquirectangular(Exif $exif): bool
 	{
-		return $exif->getProjectionType() === self::EQUIRECTANGULAR && $exif->getUsePanoramaViewer() !== false;
+		return $exif->projectionType === self::EQUIRECTANGULAR && $exif->usePanoramaViewer !== false;
 	}
 
 	/**
-	 * @return array{full_width:int|false,full_height:int|false,left:int|false,top:int|false,width:int|false,height:int|false}
+	 * @return array{full_width:int|null,full_height:int|null,left:int|null,top:int|null,width:int|null,height:int|null}
 	 */
 	private static function readCrop(Exif $exif): array
 	{
 		return [
-			'full_width' => $exif->getFullPanoWidthPixels(),
-			'full_height' => $exif->getFullPanoHeightPixels(),
-			'left' => $exif->getCroppedAreaLeftPixels(),
-			'top' => $exif->getCroppedAreaTopPixels(),
-			'width' => $exif->getCroppedAreaImageWidthPixels(),
-			'height' => $exif->getCroppedAreaImageHeightPixels(),
+			'full_width' => $exif->fullPanoWidthPixels,
+			'full_height' => $exif->fullPanoHeightPixels,
+			'left' => $exif->croppedAreaLeftPixels,
+			'top' => $exif->croppedAreaTopPixels,
+			'width' => $exif->croppedAreaImageWidthPixels,
+			'height' => $exif->croppedAreaImageHeightPixels,
 		];
 	}
 
 	/**
-	 * @param array<string,int|false> $crop
+	 * @param array<string,int|null> $crop
 	 */
 	private static function isCropAbsent(array $crop): bool
 	{
-		return array_filter($crop, fn (int|false $value): bool => $value !== false) === [];
+		return array_filter($crop, fn (?int $value): bool => $value !== null) === [];
 	}
 
 	/**
-	 * @param array<string,int|false> $crop
+	 * @param array<string,int|null> $crop
 	 *
 	 * @phpstan-assert-if-true array{full_width:int,full_height:int,left:int,top:int,width:int,height:int} $crop
 	 */
 	private static function isCropValid(array $crop): bool
 	{
-		if (in_array(false, $crop, true)) {
+		if (in_array(null, $crop, true)) {
 			return false;
 		}
 

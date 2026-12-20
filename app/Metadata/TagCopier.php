@@ -23,6 +23,12 @@ use Illuminate\Support\Facades\Process;
  * pixel size of the new image.
  *
  * Arguments are passed as an array, never through a shell, as in {@see Writer}.
+ *
+ * The old file is an upload: ExifTool must not parse the JSON metadata it
+ * may embed (for example in EXIF `XiaomiSettings`). ExifTool 13.20 to 13.67
+ * runs Perl code from such JSON when it copies tags (CVE-2026-151084,
+ * GHSA-5w7m-q5vw-rhm2, fixed in 13.68). Ignoring the JSON group is defence
+ * in depth; only an up-to-date ExifTool fixes it.
  */
 class TagCopier
 {
@@ -34,6 +40,8 @@ class TagCopier
 		$result = Process::run([
 			// Empty `exiftool_path` means "resolve via $PATH", see Writer.
 			$exiftool_path !== '' ? $exiftool_path : 'exiftool',
+			'-api',
+			'IgnoreGroups=JSON',
 			'-overwrite_original',
 			'-TagsFromFile',
 			$from->getRealPath(),

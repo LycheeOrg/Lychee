@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-require_once 'TemporaryModels/OptimizeTables.php';
+require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 /**
  * Clean up the schema of the `photos` table.
@@ -33,7 +33,7 @@ return new class() extends Migration {
 	private const NEW_INDEX = 'photos_is_highlighted_mime_type_index';
 	private const SORTING_CONFIG = 'sorting_photos_col';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

@@ -73,7 +73,7 @@ class DateTimeWithTimezoneCast implements CastsAttributes, ComparesCastableAttri
 		// If the datetime value is non-null, then the accompanying timezone
 		// must not be null neither.
 		if (!is_string($tz) || $tz === '') {
-			throw new LycheeDomainException('Column \'' . $key . '\' is not null, but column \'' . $tz_key . '\' is either not a string, an empty string or null');
+			throw new LycheeDomainException("Column '" . $key . "' is not null, but column '" . $tz_key . "' is either not a string, an empty string or null");
 		}
 		$result = $model->asDateTime($value);
 		$result->setTimezone($tz);

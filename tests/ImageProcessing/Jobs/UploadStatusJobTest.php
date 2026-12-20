@@ -49,14 +49,14 @@ class UploadStatusJobTest extends BaseApiWithDataTest
 
 	private UploadStatusStore $store;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->catchFailureSilence = [];
 		$this->store = resolve(UploadStatusStore::class);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		Configs::set('skip_duplicates', false);
 		Configs::set('skip_duplicates_not_owned', true);

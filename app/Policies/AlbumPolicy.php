@@ -12,6 +12,7 @@ use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FacePermissionMode;
+use App\Enum\LightroomAccess;
 use App\Enum\MetricsAccess;
 use App\Enum\SmartAlbumType;
 use App\Enum\VisibilityLevel;
@@ -21,6 +22,7 @@ use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\BaseAlbumImpl;
 use App\Models\Extensions\BaseAlbum;
+use App\Models\Photo;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use App\Services\OwnedPhotoCheck;
@@ -62,6 +64,10 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_CULL = 'canCull';
 	public const CAN_SEE_CULLING = 'canSeeCulling';
 	public const CAN_SEE_HIGHLIGHT = 'canSeeHighlight';
+	public const CAN_SEE_LIGHTROOM = 'canSeeLightroom';
+	public const CAN_EXPORT_LIGHTROOM_PRESET = 'canExportLightroomPreset';
+	public const CAN_READ_COMMENTS = 'canReadComments';
+	public const CAN_COMMENT = 'canComment';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
 	public const CAN_TRIGGER_SCAN_ON_ALBUM = 'canTriggerScanOnAlbum';
 	public const CAN_ASSIGN_FACE_IN_ALBUM = 'canAssignFaceInAlbum';
@@ -148,9 +154,16 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $album->public_permissions() !== null &&
-			($album->public_permissions()->password === null ||
-				$this->isUnlocked($album));
+		return $album->public_permissions() !== null && $this->isPubliclyOpen($album);
+	}
+
+	/**
+	 * The public permission of the album has no password, or the album has
+	 * been unlocked: only then do the public grants count.
+	 */
+	private function isPubliclyOpen(BaseAlbum $album): bool
+	{
+		return $album->public_permissions()?->password === null || $this->isUnlocked($album);
 	}
 
 	/**
@@ -267,11 +280,12 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * A user, group or public permission on the album grants upload.
+	 * The public one counts only once a password-protected album is unlocked.
 	 */
 	private function hasUploadGrant(BaseAlbum $album): bool
 	{
 		return $album->current_user_permissions()?->grants_upload === true ||
-			$album->public_permissions()?->grants_upload === true;
+			($album->public_permissions()?->grants_upload === true && $this->isPubliclyOpen($album));
 	}
 
 	/**
@@ -365,7 +379,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_MOVE, '=', true)
@@ -393,7 +408,8 @@ class AlbumPolicy extends BasePolicy
 
 		return AccessPermission::query()
 			->where(APC::BASE_ALBUM_ID, '=', $abstract_album->parent_id)
-			->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+			->where(
+				fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 					->orWhereIn(APC::USER_GROUP_ID, $user->user_groups->pluck('id'))
 			)
 			->where(APC::GRANTS_DELETE, '=', true)
@@ -483,9 +499,9 @@ class AlbumPolicy extends BasePolicy
 
 		if (
 			BaseAlbumImpl::query()
-			->whereIn('id', $album_ids)
-			->where('owner_id', '=', $user->id)
-			->count() === $num_albums
+				->whereIn('id', $album_ids)
+				->where('owner_id', '=', $user->id)
+				->count() === $num_albums
 		) {
 			return $user->may_edit;
 		}
@@ -647,7 +663,8 @@ class AlbumPolicy extends BasePolicy
 		foreach (array_chunk(array_values(array_unique($album_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 			$count += AccessPermission::query()
 				->whereIn(APC::BASE_ALBUM_ID, $chunk)
-				->where(fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
+				->where(
+					fn ($query) => $query->where(APC::USER_ID, '=', $user->id)
 						->orWhereIn(APC::USER_GROUP_ID, fn ($groups) => $groups
 							->select('user_group_id')
 							->from('users_user_groups')
@@ -738,8 +755,6 @@ class AlbumPolicy extends BasePolicy
 	 * which also needs a server path (Feature 115, FR-115-03).
 	 *
 	 * @param string $ability
-	 *
-	 * @return bool|null
 	 */
 	public function before(?User $user, $ability): ?bool
 	{
@@ -750,6 +765,18 @@ class AlbumPolicy extends BasePolicy
 		// Feature 129: these hold for regular albums only (and cull on Pro
 		// only), admins included, so they decide for admins themselves.
 		if (in_array($ability, [self::CAN_HIGHLIGHT, self::CAN_CULL, self::CAN_SEE_CULLING], true)) {
+			return null;
+		}
+
+		// Feature 132: Supporter Edition, `lightroom_enabled` and the export
+		// level `none` stop admins too (FR-132-07, FR-132-08, D4).
+		if (in_array($ability, [self::CAN_SEE_LIGHTROOM, self::CAN_EXPORT_LIGHTROOM_PRESET], true)) {
+			return null;
+		}
+
+		// Feature 133: Pro, the instance switch and the album switch stop
+		// admins too (FR-133-01, D10).
+		if (in_array($ability, [self::CAN_READ_COMMENTS, self::CAN_COMMENT], true)) {
 			return null;
 		}
 
@@ -776,7 +803,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public function unlock(BaseAlbum|BaseAlbumImpl $album): void
 	{
-		Session::push(AlbumPolicy::UNLOCKED_ALBUMS_SESSION_KEY, $album->id);
+		Session::push(self::UNLOCKED_ALBUMS_SESSION_KEY, $album->id);
 	}
 
 	/**
@@ -792,7 +819,7 @@ class AlbumPolicy extends BasePolicy
 	 */
 	public static function getUnlockedAlbumIDs(): array
 	{
-		$unlocked_album_ids = Session::get(AlbumPolicy::UNLOCKED_ALBUMS_SESSION_KEY, []);
+		$unlocked_album_ids = Session::get(self::UNLOCKED_ALBUMS_SESSION_KEY, []);
 		// We sort the array to ensure that the order of the IDs is consistent,
 		// which can be important for caching or comparison purposes.
 		sort($unlocked_album_ids);
@@ -957,9 +984,145 @@ class AlbumPolicy extends BasePolicy
 		};
 	}
 
+	/**
+	 * Whether the user may see the Lightroom edits of the album's photos
+	 * (Feature 132, FR-132-07): Supporter Edition, `lightroom_enabled` on,
+	 * the album accessible, and the `lightroom_visibility` level passed.
+	 * Admins pass every level.
+	 *
+	 * In an album without owner (smart albums, Unsorted) `owner` means the
+	 * photo owner (Q-132-05 A): with `$photo_id` it is checked, without it
+	 * the album-level right is true for any logged-in user and the caller
+	 * checks the photo. Admins need no album (the Lightroom requests load
+	 * none for them).
+	 */
+	public function canSeeLightroom(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
+	{
+		return $this->lightroomLevelAllows($user, $album, $photo_id, 'lightroom_visibility');
+	}
+
+	/**
+	 * Whether the user may export a Lightroom edit as a preset (Feature 132,
+	 * FR-132-08): they may see it, and the `lightroom_preset_export` level
+	 * passes; `none` stops everyone, admins included (D4).
+	 */
+	public function canExportLightroomPreset(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
+	{
+		return $this->canSeeLightroom($user, $album, $photo_id) &&
+			$this->lightroomLevelAllows($user, $album, $photo_id, 'lightroom_preset_export');
+	}
+
+	private function lightroomLevelAllows(?User $user, ?AbstractAlbum $album, ?string $photo_id, string $setting): bool
+	{
+		$config_manager = app(ConfigManager::class);
+		if (!app(VerifyInterface::class)->check() || !$config_manager->getValueAsBool('lightroom_enabled')) {
+			return false;
+		}
+
+		$is_admin = $user?->may_administrate === true;
+		if (!$is_admin && !$this->canAccess($user, $album)) {
+			return false;
+		}
+
+		$level = $config_manager->getValueAsEnum($setting, LightroomAccess::class) ?? LightroomAccess::OWNER;
+		// Ownership only matters at level `owner`, and not for admins.
+		$is_owner = $level === LightroomAccess::OWNER && !$is_admin && $this->isLightroomOwner($user, $album, $photo_id);
+
+		return $level->allows($user !== null, $is_owner, $is_admin);
+	}
+
+	/**
+	 * The album owner; in an album without owner, the photo owner (Q-132-05 A),
+	 * read by id (only its `owner_id`).
+	 */
+	private function isLightroomOwner(?User $user, ?AbstractAlbum $album, ?string $photo_id): bool
+	{
+		if ($user === null) {
+			return false;
+		}
+
+		if ($album instanceof BaseAlbum) {
+			return $album->owner_id === $user->id;
+		}
+
+		if ($photo_id === null) {
+			return true;
+		}
+
+		$owner_id = Photo::query()->whereKey($photo_id)->value('owner_id');
+
+		return $owner_id !== null && intval($owner_id) === $user->id;
+	}
+
 	private function isPro(): bool
 	{
 		return app(VerifyInterface::class)->is_pro();
+	}
+
+	// ── Album comments (Feature 133, ADR-133-01) ─────────────────────────
+
+	/**
+	 * Whether the user may read the comments of the album (FR-133-07).
+	 */
+	public function canReadComments(?User $user, ?AbstractAlbum $album): bool
+	{
+		return $this->takesComments($album) && $this->mayJoinComments($user, $album);
+	}
+
+	/**
+	 * Whether the user may write a comment in the album (FR-133-05): the
+	 * same people who read them (ADR-133-01).
+	 */
+	public function canComment(?User $user, ?AbstractAlbum $album): bool
+	{
+		return $this->takesComments($album) && $this->mayJoinComments($user, $album);
+	}
+
+	/**
+	 * A regular album with comments turned on, on Pro with the instance
+	 * switch on (FR-133-01 … 04). An album on Default (`null`) follows
+	 * `comments_default`; On and Off win over it (Q-133-12 B).
+	 *
+	 * @phpstan-assert-if-true Album $album
+	 */
+	private function takesComments(?AbstractAlbum $album): bool
+	{
+		$configs = app(ConfigManager::class);
+
+		return $album instanceof Album &&
+			$this->isPro() &&
+			$configs->getValueAsBool('comments_enabled') &&
+			($album->is_comments_enabled ?? $configs->getValueAsBool('comments_default'));
+	}
+
+	/**
+	 * Admins; logged-in users who may access the album; guests who may
+	 * access it while the album lets them in (Q-133-02, Q-133-03, Q-133-13).
+	 */
+	private function mayJoinComments(?User $user, Album $album): bool
+	{
+		if ($user?->may_administrate === true) {
+			return true;
+		}
+
+		if ($user === null && !$this->letsGuestsIn($album)) {
+			return false;
+		}
+
+		return $this->canAccess($user, $album);
+	}
+
+	/**
+	 * `comments_guest_enabled` is the guests' off switch; an album on Default
+	 * (`null`) follows `comments_guest_default`, On and Off win over it
+	 * (Q-133-13 A).
+	 */
+	private function letsGuestsIn(Album $album): bool
+	{
+		$configs = app(ConfigManager::class);
+
+		return $configs->getValueAsBool('comments_guest_enabled') &&
+			($album->is_guest_comments_enabled ?? $configs->getValueAsBool('comments_guest_default'));
 	}
 
 	/**

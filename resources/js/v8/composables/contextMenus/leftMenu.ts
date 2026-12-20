@@ -61,11 +61,12 @@ export function useLeftMenu(
 		is_se_preview_enabled,
 		is_favourite_enabled,
 		is_timeline_page_enabled,
+		is_insights_public_enabled,
 		use_admin_dashboard,
 		is_embed_enabled,
+		is_log_viewer_enabled,
 	} = storeToRefs(lycheeStore);
 	const openLycheeAbout = ref(false);
-	const logsEnabled = ref(true);
 
 	const canSeeAdmin = computed(() => {
 		return (
@@ -132,6 +133,13 @@ export function useLeftMenu(
 				icon: "lucide:map",
 				access: rights.value.modules.is_map_enabled ?? false,
 				route: "/map",
+			},
+			{
+				// Feature 135, FR-135-05: guests and logged-in users.
+				label: "insights.public.title",
+				icon: "lucide:chart-no-axes-column",
+				route: "/insights/public",
+				access: is_insights_public_enabled.value,
 			},
 			{
 				label: "webshop.orderList.orders",
@@ -249,12 +257,7 @@ export function useLeftMenu(
 				label: "left-menu.logs",
 				icon: "excerpt",
 				url: Constants.BASE_URL + "/Logs",
-				access: (rights.value.settings.can_see_logs ?? false) && logsEnabled.value,
-			},
-			{
-				label: "left-menu.logs",
-				icon: "excerpt",
-				access: (rights.value.settings.can_see_logs ?? false) && !logsEnabled.value,
+				access: (rights.value.settings.can_see_logs ?? false) && (is_log_viewer_enabled.value ?? false),
 			},
 			{
 				label: "left-menu.jobs",

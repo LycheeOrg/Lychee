@@ -79,7 +79,12 @@ readonly class Breadcrumb
 			->select('base_albums.id');
 
 		$this->album_query_policy->joinSubComputedAccessPermissions(
-			$query, 'base_albums.id', 'left', '', false, $user
+			$query,
+			'base_albums.id',
+			'left',
+			'',
+			false,
+			$user
 		);
 
 		$query->where(fn (BaseBuilder $q): BaseBuilder => $this->album_query_policy->appendAccessibilityConditions($q, $user, $unlocked_album_ids));

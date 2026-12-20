@@ -14,6 +14,7 @@
 	<UMain>
 		<div class="flex">
 			<AlbumNavPanel />
+			<AlbumCommentColumn />
 			<div class="flex-1 flex-col min-w-0">
 				<template v-if="albumStore.album && albumStore.config && userStore.isLoaded">
 					<UContextMenu :items="menuSections" :disabled="noData" class="contents">
@@ -134,7 +135,7 @@
 					<ShareDialog v-model:open="is_share_album_visible" :title="albumStore.album.title" />
 					<ApplyRenamerDialog
 						v-model:open="is_apply_renamer_visible"
-						:album-id="albumStore.album.id"
+						:album-id="renamerAlbumId"
 						:photo-ids="selectedPhotosIds"
 						:album-ids="selectedAlbumsIds"
 						@applied="emits('refresh')"
@@ -144,8 +145,17 @@
 						:album-id="albumStore.album.id"
 						@watermarked="emits('refresh')"
 					/>
-					<DownloadAlbum v-model:open="is_download_album_visible" :album-ids="downloadAlbumIds" />
-					<DownloadAlbum v-model:open="is_download_photo_visible" :photo-ids="downloadPhotoIds" :from-id="downloadFromId" />
+					<DownloadAlbum
+						v-model:open="is_download_album_visible"
+						:album-ids="downloadAlbumIds"
+						:can-access-original="!is_current_album_download || can_access_original"
+					/>
+					<DownloadAlbum
+						v-model:open="is_download_photo_visible"
+						:photo-ids="downloadPhotoIds"
+						:from-id="downloadFromId"
+						:can-access-original="can_access_selected_original"
+					/>
 				</template>
 				<GalleryFooter v-if="albumStore.album" v-once context="album" />
 			</div>
@@ -164,6 +174,7 @@ import AlbumHero from "@/v8/components/gallery/albumModule/AlbumHero.vue";
 import AlbumEdit from "@/v8/components/drawers/AlbumEdit.vue";
 import AlbumHeader from "@/v8/components/headers/AlbumHeader.vue";
 import AlbumNavPanel from "@/v8/components/gallery/albumModule/AlbumNavPanel.vue";
+import AlbumCommentColumn from "@/v8/components/comments/AlbumCommentColumn.vue";
 import TimelineDatesV3 from "@/v8/components/gallery/timelineModule/TimelineDatesV3.vue";
 import { useAlbumDateScrubberState } from "@/v8/composables/album/albumDateScrubberState";
 import { toRailBuckets, type DateScrubLayout } from "@/v8/utils/dateScrubber";
@@ -185,6 +196,7 @@ import { useRouter } from "vue-router";
 import SelectDrag from "@/v8/components/forms/album/SelectDrag.vue";
 import { useOrderManagementStore } from "@/stores/OrderManagement";
 import { useBuyMeActions } from "@/composables/album/buyMeActions";
+import { useRenamerAlbum } from "@/composables/album/renamerAlbum";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
@@ -195,7 +207,9 @@ import BuyMeDialog from "@/v8/components/forms/gallery-dialogs/BuyMeDialog.vue";
 import ApplyRenamerDialog from "@/v8/components/forms/album/ApplyRenamerDialog.vue";
 import WatermarkConfirmDialog from "@/v8/components/forms/album/WatermarkConfirmDialog.vue";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
+import { canAccessOriginalOf } from "@/v8/utils/originalAccess";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { useAlbumFaceScan } from "@/v8/composables/useAlbumFaceScan";
 import Pagination from "@/v8/components/pagination/Pagination.vue";
 import { trans } from "laravel-vue-i18n";
 import { isDetailPending } from "@/utils/photoView";
@@ -203,6 +217,7 @@ import type { ContextMenuItem } from "@nuxt/ui";
 
 const router = useRouter();
 const toast = useAppToast();
+const { scanAlbumFaces } = useAlbumFaceScan();
 
 const props = defineProps<{
 	isPhotoOpen: boolean;
@@ -310,6 +325,7 @@ const {
 } = useGalleryModals(togglableStore);
 
 const { toggleBuyMe } = useBuyMeActions(albumStore, photosStore, orderManagement, catalogStore, toast);
+const { renamerAlbumId, openForAlbum: openRenamerForAlbum } = useRenamerAlbum(() => albumStore.album?.id, is_apply_renamer_visible);
 
 const { selectedPhoto, selectedAlbum, selectedPhotos, selectedAlbums, selectedPhotosIds, selectedAlbumsIds, photoSelect, albumSelect, unselect } =
 	useSelection(photosStore, albumsStore, togglableStore);
@@ -343,6 +359,12 @@ const downloadAlbumIds = ref<string[]>([]);
 const is_download_photo_visible = ref(false);
 const downloadPhotoIds = ref<string[]>([]);
 const downloadFromId = ref<string | null>(null);
+// The rights of this album say nothing of the sub-albums selected for download.
+const is_current_album_download = computed(() => downloadAlbumIds.value.length === 1 && downloadAlbumIds.value[0] === albumStore.album?.id);
+const can_access_original = computed(() => albumStore.rights?.can_access_original !== false);
+// Whether a selected photo gives its original, whichever album grants the access:
+// the original comes without url when the photo view downgrades the photo.
+const can_access_selected_original = ref(true);
 
 function toggleDownloadAlbumFromHero() {
 	if (albumStore.album === undefined) return;
@@ -352,23 +374,7 @@ function toggleDownloadAlbumFromHero() {
 
 function toggleScanFacesFromHero() {
 	if (albumStore.album === undefined) return;
-	FaceDetectionService.scanAlbum(albumStore.album.id)
-		.then(() => {
-			toast.add({
-				severity: "success",
-				summary: trans("toasts.success"),
-				detail: trans("people.scan_success"),
-				life: 3000,
-			});
-		})
-		.catch((e) => {
-			toast.add({
-				severity: "error",
-				summary: trans("toasts.error"),
-				detail: e.response?.data?.message || trans("toasts.error"),
-				life: 3000,
-			});
-		});
+	void scanAlbumFaces(albumStore.album.id);
 }
 
 function toggleDownloadAlbumFromSelection() {
@@ -489,8 +495,14 @@ const photoCallbacks = {
 	toggleDelete: toggleDelete,
 	toggleDownload: () => {
 		downloadPhotoIds.value = [...selectedPhotosIds.value];
+		can_access_selected_original.value = selectedPhotos.value.some((photo) => photo.size_variants.original?.url !== null);
 		downloadFromId.value = getParentId() ?? null;
-		is_download_photo_visible.value = true;
+		const photo_ids = downloadPhotoIds.value;
+		const loadDetails = () => (albumStore.isPhotoSoaActive ? albumStore.loadPhotoDetails(photo_ids) : Promise.resolve(true));
+		void canAccessOriginalOf(selectedPhotos.value, loadDetails).then((can_access_original) => {
+			can_access_selected_original.value = can_access_original;
+			is_download_photo_visible.value = true;
+		});
 	},
 	toggleApplyRenamer: toggleApplyRenamer,
 	toggleScanFaces: () => {
@@ -567,26 +579,10 @@ const albumCallbacks = {
 		toggleDownloadAlbumFromSelection();
 	},
 	togglePin: togglePin,
-	toggleApplyRenamer: toggleApplyRenamer,
+	toggleApplyRenamer: () => openRenamerForAlbum(selectedAlbum.value?.id, toggleApplyRenamer),
 	toggleScanFaces: () => {
-		if (albumStore.album === undefined) return;
-		FaceDetectionService.scanAlbum(selectedAlbum.value!.id)
-			.then(() => {
-				toast.add({
-					severity: "success",
-					summary: trans("toasts.success"),
-					detail: trans("people.scan_success"),
-					life: 3000,
-				});
-			})
-			.catch((e) => {
-				toast.add({
-					severity: "error",
-					summary: trans("toasts.error"),
-					detail: e.response?.data?.message || trans("toasts.error"),
-					life: 3000,
-				});
-			});
+		if (selectedAlbum.value === undefined) return;
+		void scanAlbumFaces(selectedAlbum.value.id);
 	},
 	copyHighlighted: () => {
 		const highlighted = photosStore.photos.filter((p) => p.is_highlighted);

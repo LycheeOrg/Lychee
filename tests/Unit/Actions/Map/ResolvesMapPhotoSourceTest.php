@@ -29,7 +29,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class ResolvesMapPhotoSourceTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// Actions/resources built directly (bypassing the HTTP kernel's

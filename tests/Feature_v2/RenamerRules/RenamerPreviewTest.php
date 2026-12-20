@@ -29,7 +29,7 @@ class RenamerPreviewTest extends BaseApiWithDataTest
 {
 	private int $rule_id;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->requireSe();
@@ -51,7 +51,7 @@ class RenamerPreviewTest extends BaseApiWithDataTest
 		$this->rule_id = $rule->id;
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Configs::set('renamer_enabled', false);
 		$this->resetSe();

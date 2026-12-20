@@ -58,6 +58,14 @@ return [
         'description' => 'Tìm thấy %d bảng màu bị thiếu.',
         'button' => 'Tạo phần thiếu',
     ],
+    'lightroom-edits' => [
+        'title' => 'Dữ liệu XMP',
+        'description' => '%d ảnh chưa được kiểm tra dữ liệu XMP.',
+        'note' => 'Chỉnh sửa Lightroom của chúng được lưu lại. Nhãn màu được áp dụng khi bật “Nhập nhãn màu XMP”; đánh giá và trạng thái loại chỉ được áp dụng khi bật “Áp dụng đánh giá XMP khi bảo trì” (mặc định tắt). Mỗi lần chạy kiểm tra tối đa đến giới hạn xử lý bảo trì.',
+        'button' => 'Kiểm tra ảnh',
+        'failed' => '%d ảnh không thể đọc được (thiếu tệp hoặc tệp không đọc được).',
+        'retry' => 'Thử lại mục lỗi',
+    ],
     'purge-trash' => [
         'title' => 'Đang chờ xóa',
         'description' => '%d ảnh đã bị ẩn và đang chờ xóa.<br/>Tương đương với: php artisan lychee:purge-trash',

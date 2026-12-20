@@ -43,7 +43,7 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 
 	private FilesystemAdapter $disk;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->disk = Storage::fake('colour-extraction');
@@ -56,7 +56,8 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($file),
 			MediaFileUnsupportedException::class,
-			self::DIMENSIONS_REJECTED);
+			self::DIMENSIONS_REJECTED
+		);
 	}
 
 	public function testGdResourceRejectsCanvasJustAboveLimit(): void
@@ -66,7 +67,8 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($file),
 			MediaFileUnsupportedException::class,
-			self::DIMENSIONS_REJECTED);
+			self::DIMENSIONS_REJECTED
+		);
 	}
 
 	public function testGdResourceRejectsEmptyCanvas(): void
@@ -76,7 +78,8 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($file),
 			MediaFileUnsupportedException::class,
-			self::DIMENSIONS_REJECTED);
+			self::DIMENSIONS_REJECTED
+		);
 	}
 
 	public function testGdResourceAcceptsCanvasAtLimit(): void
@@ -87,7 +90,8 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($file),
 			\InvalidArgumentException::class,
-			'Failed to create GD image resource');
+			'Failed to create GD image resource'
+		);
 	}
 
 	public function testGdResourceFollowsConfiguredLimit(): void
@@ -97,13 +101,15 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($this->gifHeader(1000, 1001)),
 			MediaFileUnsupportedException::class,
-			self::DIMENSIONS_REJECTED);
+			self::DIMENSIONS_REJECTED
+		);
 
 		// At the limit, the canvas passes the size check, then decoding fails because the GIF has no image data.
 		$this->assertThrows(
 			fn (): \GdImage => ImageFactoryForColourExtraction::createGdResourceFromFile($this->gifHeader(1000, 1000)),
 			\InvalidArgumentException::class,
-			'Failed to create GD image resource');
+			'Failed to create GD image resource'
+		);
 	}
 
 	public function testGdImageRejectsExcessiveCanvas(): void
@@ -113,7 +119,8 @@ class ImageFactoryForColourExtractionTest extends AbstractTestCase
 		$this->assertThrows(
 			fn (): ImageInterface => ImageFactoryForColourExtraction::createFromFile($file, 'gd'),
 			MediaFileUnsupportedException::class,
-			self::DIMENSIONS_REJECTED);
+			self::DIMENSIONS_REJECTED
+		);
 	}
 
 	public function testGdResourceDecodesRegularImage(): void

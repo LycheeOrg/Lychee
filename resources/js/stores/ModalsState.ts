@@ -1,4 +1,5 @@
 import { Uploadable } from "@/composables/album/uploadEvents";
+import { closeComments, openComments, openNav, type LeftColumn } from "@/v8/utils/leftColumn";
 import UploadService from "@/services/upload-service";
 import { defineStore } from "pinia";
 
@@ -30,6 +31,12 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 		// Photo toggleables
 		is_photo_edit_open: false,
 		are_details_open: false,
+		// Feature 132 (D9): the Lightroom drawer, never open with the details.
+		is_lightroom_open: false,
+		// Feature 132 (UI-132-01): the Lightroom panels the user closed; every other one is open.
+		lightroom_collapsed: [] as string[],
+		// Feature 132 (UI-132-01): "Show all" in the Lightroom drawer, the values at 0 too.
+		lightroom_show_all: false,
 		is_slideshow_active: false,
 		is_filters_visible: false,
 
@@ -92,6 +99,11 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 
 		// NavMenu
 		isNavOpen: false,
+
+		// Feature 133: comments share the left column with the album tree (D16);
+		// one open state for the album and photo views, closed on page load (D7).
+		isCommentsOpen: false,
+		navOpenBeforeComments: false,
 	}),
 	getters: {
 		is_modal_open(state): boolean {
@@ -128,8 +140,47 @@ export const useTogglablesStateStore = defineStore("togglables-store", {
 				state.is_photo_context_menu_open
 			);
 		},
+
+		isLightroomGroupOpen: (state) => (key: string) => !state.lightroom_collapsed.includes(key),
 	},
 	actions: {
+		/** Feature 133, D16: the left column's transitions ({@link openComments}). */
+		applyLeftColumn(column: LeftColumn): void {
+			this.isNavOpen = column.isNavOpen;
+			this.isCommentsOpen = column.isCommentsOpen;
+			this.navOpenBeforeComments = column.navOpenBeforeComments;
+		},
+
+		leftColumn(): LeftColumn {
+			return { isNavOpen: this.isNavOpen, isCommentsOpen: this.isCommentsOpen, navOpenBeforeComments: this.navOpenBeforeComments };
+		},
+
+		openComments(): void {
+			this.applyLeftColumn(openComments(this.leftColumn()));
+		},
+
+		closeComments(): void {
+			this.applyLeftColumn(closeComments(this.leftColumn()));
+		},
+
+		toggleComments(): void {
+			if (this.isCommentsOpen) {
+				this.closeComments();
+			} else {
+				this.openComments();
+			}
+		},
+
+		openNav(): void {
+			this.applyLeftColumn(openNav(this.leftColumn()));
+		},
+
+		toggleLightroomGroup(key: string) {
+			this.lightroom_collapsed = this.lightroom_collapsed.includes(key)
+				? this.lightroom_collapsed.filter((collapsed) => collapsed !== key)
+				: [...this.lightroom_collapsed, key];
+		},
+
 		loadUploadConfig() {
 			if (this.upload_config !== undefined) {
 				return;

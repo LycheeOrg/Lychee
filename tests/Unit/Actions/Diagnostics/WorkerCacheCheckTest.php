@@ -36,8 +36,9 @@ class WorkerCacheCheckTest extends AbstractTestCase
 	private function runCheck(bool $is_lychee_org_image): array
 	{
 		$check = new class($is_lychee_org_image) extends WorkerCacheCheck {
-			public function __construct(private bool $is_lychee_org_image)
-			{
+			public function __construct(
+				private bool $is_lychee_org_image,
+			) {
 			}
 
 			protected function isLycheeOrgImage(): bool

@@ -36,7 +36,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class FaceClusterPasswordProtectedAlbumTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -46,7 +46,7 @@ class FaceClusterPasswordProtectedAlbumTest extends BaseApiWithDataTest
 		Configs::set('ai_vision_face_person_is_searchable_default', '1');
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('face_suggestions')->delete();
 		DB::table('faces')->delete();
@@ -82,8 +82,11 @@ class FaceClusterPasswordProtectedAlbumTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		$cluster_labels = collect($response->json('data'))->pluck('cluster_label')->all();
-		self::assertNotContains(200, $cluster_labels,
-			'LEAK: face-cluster preview crops from a password-protected album were returned to a user who never unlocked it.');
+		self::assertNotContains(
+			200,
+			$cluster_labels,
+			'LEAK: face-cluster preview crops from a password-protected album were returned to a user who never unlocked it.'
+		);
 	}
 
 	public function testListClustersExcludesFacesFromPasswordProtectedAlbumInPrivateMode(): void
@@ -96,8 +99,11 @@ class FaceClusterPasswordProtectedAlbumTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 
 		$cluster_labels = collect($response->json('data'))->pluck('cluster_label')->all();
-		self::assertNotContains(201, $cluster_labels,
-			'LEAK: face-cluster preview crops from a password-protected album were returned in PRIVATE face mode to a user who never unlocked it.');
+		self::assertNotContains(
+			201,
+			$cluster_labels,
+			'LEAK: face-cluster preview crops from a password-protected album were returned in PRIVATE face mode to a user who never unlocked it.'
+		);
 	}
 
 	// ── LEAK: cluster faces (photo_id disclosure) ─────────────────

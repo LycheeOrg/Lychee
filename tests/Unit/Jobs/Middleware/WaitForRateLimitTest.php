@@ -133,8 +133,11 @@ class WaitForRateLimitTest extends AbstractTestCase
 	private function useScriptedLimiter(int $rejections, int $probe_ms): void
 	{
 		$limiter = new class(app('cache')->driver(), $rejections, $probe_ms) extends CacheRateLimiter {
-			public function __construct(Repository $cache, private int $rejections, private int $probe_ms)
-			{
+			public function __construct(
+				Repository $cache,
+				private int $rejections,
+				private int $probe_ms,
+			) {
 				parent::__construct($cache);
 			}
 

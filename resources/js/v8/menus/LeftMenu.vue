@@ -81,9 +81,11 @@
 							<PiMiniIcon v-if="canSeeAdmin" icon="lucide:crown" class="w-4 h-4 text-orange-400 inline-block" />
 						</div>
 					</div>
-					<UButton variant="ghost" color="neutral" class="cursor-pointer" @click="logout">
-						<PiMiniIcon icon="account-logout" class="w-4 h-4" />
-					</UButton>
+					<UTooltip :text="$t('left-menu.sign_out')">
+						<UButton variant="ghost" color="neutral" class="cursor-pointer" :aria-label="$t('left-menu.sign_out')" @click="logout">
+							<PiMiniIcon icon="account-logout" class="w-4 h-4" />
+						</UButton>
+					</UTooltip>
 				</div>
 			</div>
 		</template>

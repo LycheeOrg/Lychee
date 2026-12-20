@@ -33,7 +33,7 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class XAccelRedirectCheckTest extends BaseApiWithDataTest
 {
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		config(['features.x-accel-redirect' => true]);

@@ -78,11 +78,11 @@ class AccessPermissionFactory extends Factory
 		});
 	}
 
-	public function for_user_group(UserGroup $userGroup): static
+	public function for_user_group(UserGroup $user_group): static
 	{
 		return $this->state(fn (array $attributes): array => [
 			'user_id' => null,
-			'user_group_id' => $userGroup->id,
+			'user_group_id' => $user_group->id,
 		])->afterCreating(function (AccessPermission $perm): void {
 			$perm->load('album', 'user', 'user_group');
 		});

@@ -157,6 +157,7 @@ const COLOUR_FILTER_LABEL: Record<ColourFilter, string> = {
 	yellow: "gallery.filter.colour_yellow",
 	green: "gallery.filter.colour_green",
 	blue: "gallery.filter.colour_blue",
+	purple: "gallery.filter.colour_purple",
 	none: "gallery.filter.no_label",
 };
 const CULL_CHOICES: { value: CullFilter; icon: string; label: string }[] = [

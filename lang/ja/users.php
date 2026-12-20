@@ -24,6 +24,10 @@ return [
     'user_created' => 'ユーザーを作成しました',
     'user_updated' => 'ユーザーを更新しました',
     'change_saved' => '変更を保存しました！',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'サーバーインポートパス',
         'server_path_hint' => '空欄：サーバーからのインポートは無効。「/」：サーバー全体。それ以外：このフォルダーとその配下のみ。',

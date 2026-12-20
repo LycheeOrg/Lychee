@@ -43,7 +43,7 @@ class PurgeTrashCommandTest extends AbstractTestCase
 			Photo::factory()->owned_by($owner)->in($album)->create(),
 			Photo::factory()->owned_by($owner)->in($album)->create(),
 		];
-		new Trash()->fromAlbums([$album->id]);
+		resolve(Trash::class)->fromAlbums([$album->id]);
 		self::assertSame(2, DB::table('trashed_photos')->count());
 
 		$this->artisan('lychee:purge-trash')

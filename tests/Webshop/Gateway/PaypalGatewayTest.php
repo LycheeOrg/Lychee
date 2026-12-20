@@ -48,7 +48,7 @@ class PaypalGatewayTest extends AbstractTestCase
 {
 	private PaypalGateway $gateway;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -212,8 +212,6 @@ class PaypalGatewayTest extends AbstractTestCase
 	}
 
 	/**
-	 * Test getOrderDetails with multiple items.
-	 *
 	 * @return void
 	 */
 	public function testGetOrderDetailsWithMultipleItems(): void
@@ -650,7 +648,7 @@ class PaypalGatewayTest extends AbstractTestCase
 		$this->assertStringContainsString('Network timeout', $response->getMessage());
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		\Mockery::close();
 		parent::tearDown();

@@ -373,3 +373,77 @@ describe("PhotoPanel label border (Feature 129, UI-129-09)", () => {
 		).toEqual([]);
 	});
 });
+
+describe("PhotoPanel wheel navigation", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+		vi.useRealTimers();
+	});
+
+	/** Turns the wheel down once, past the debounce of the panel. */
+	function turnWheel() {
+		window.dispatchEvent(new WheelEvent("wheel", { deltaY: 100 }));
+		vi.advanceTimersByTime(50);
+	}
+
+	it("moves to the next photo", () => {
+		setup();
+		const panel = mountPanel();
+
+		turnWheel();
+
+		expect(panel.emitted("next")).toHaveLength(1);
+	});
+
+	it("keeps the photo while the shortcuts help is open over it: the wheel scrolls the help", () => {
+		setup();
+		const panel = mountPanel();
+		useTogglablesStateStore().is_keybindings_help_open = true;
+
+		turnWheel();
+
+		expect(panel.emitted("next")).toBeUndefined();
+	});
+
+	it("keeps the photo while a dialog of the photo is open", () => {
+		setup();
+		const panel = mountPanel();
+		useTogglablesStateStore().is_download_photo_visible = true;
+
+		turnWheel();
+
+		expect(panel.emitted("next")).toBeUndefined();
+	});
+});
+
+describe("PhotoPanel dock (Feature 133)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		globalRights.value = undefined;
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+	});
+
+	it("has no dock for a reader who may only read comments: their button is in the header", () => {
+		setup({ canEdit: false });
+		useAlbumStore().modelAlbum!.rights.can_read_comments = true;
+
+		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
+	});
+
+	it("has no dock for a viewer with nothing to do in it", () => {
+		setup({ canEdit: false });
+
+		expect(mountPanel().findComponent({ name: "Dock" }).exists()).toBe(false);
+	});
+});

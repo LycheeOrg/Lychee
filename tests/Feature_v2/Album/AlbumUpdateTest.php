@@ -758,17 +758,17 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$response->assertSee($this->album1->id);
 		$albums = $response->json('albums');
 		$idx = array_search($this->album1->id, array_column($albums, 'id'), true);
-		$response->assertJsonPath("albums.$idx.id", $this->album1->id);
-		$response->assertJsonPath("albums.$idx.title", $this->album1->title);
-		$response->assertJsonPath("albums.$idx.description", null);
-		$response->assertJsonPath("albums.$idx.thumb.id", $this->photo1->id);
-		$response->assertJsonPath("albums.$idx.is_nsfw", true);
-		$response->assertJsonPath("albums.$idx.is_pinned", false);
-		$response->assertJsonPath("albums.$idx.is_public", true);
-		$response->assertJsonPath("albums.$idx.is_link_required", false);
-		$response->assertJsonPath("albums.$idx.is_password_required", false);
-		$response->assertJsonPath("albums.$idx.is_tag_album", false);
-		$response->assertJsonPath("albums.$idx.has_subalbum", true);
+		$response->assertJsonPath("albums.{$idx}.id", $this->album1->id);
+		$response->assertJsonPath("albums.{$idx}.title", $this->album1->title);
+		$response->assertJsonPath("albums.{$idx}.description", null);
+		$response->assertJsonPath("albums.{$idx}.thumb.id", $this->photo1->id);
+		$response->assertJsonPath("albums.{$idx}.is_nsfw", true);
+		$response->assertJsonPath("albums.{$idx}.is_pinned", false);
+		$response->assertJsonPath("albums.{$idx}.is_public", true);
+		$response->assertJsonPath("albums.{$idx}.is_link_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_password_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_tag_album", false);
+		$response->assertJsonPath("albums.{$idx}.has_subalbum", true);
 		// Set as hidden
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', [
 			'grants_highlight' => false,
@@ -837,17 +837,60 @@ class AlbumUpdateTest extends BaseApiWithDataTest
 		$response->assertSee($this->album1->id);
 		$albums = $response->json('albums');
 		$idx = array_search($this->album1->id, array_column($albums, 'id'), true);
-		$response->assertJsonPath("albums.$idx.id", $this->album1->id);
-		$response->assertJsonPath("albums.$idx.title", $this->album1->title);
-		$response->assertJsonPath("albums.$idx.description", null);
-		$response->assertJsonPath("albums.$idx.thumb.id", null);
-		$response->assertJsonPath("albums.$idx.is_nsfw", false);
-		$response->assertJsonPath("albums.$idx.is_pinned", false);
-		$response->assertJsonPath("albums.$idx.is_public", true);
-		$response->assertJsonPath("albums.$idx.is_link_required", false);
-		$response->assertJsonPath("albums.$idx.is_password_required", true);
-		$response->assertJsonPath("albums.$idx.is_tag_album", false);
-		$response->assertJsonPath("albums.$idx.has_subalbum", true);
+		$response->assertJsonPath("albums.{$idx}.id", $this->album1->id);
+		$response->assertJsonPath("albums.{$idx}.title", $this->album1->title);
+		$response->assertJsonPath("albums.{$idx}.description", null);
+		$response->assertJsonPath("albums.{$idx}.thumb.id", null);
+		$response->assertJsonPath("albums.{$idx}.is_nsfw", false);
+		$response->assertJsonPath("albums.{$idx}.is_pinned", false);
+		$response->assertJsonPath("albums.{$idx}.is_public", true);
+		$response->assertJsonPath("albums.{$idx}.is_link_required", false);
+		$response->assertJsonPath("albums.{$idx}.is_password_required", true);
+		$response->assertJsonPath("albums.{$idx}.is_tag_album", false);
+		$response->assertJsonPath("albums.{$idx}.has_subalbum", true);
+	}
+
+	/**
+	 * The visibility form relies on this contract: a request without a password
+	 * keeps the stored one, and a null password removes it.
+	 */
+	public function testUpdateProtectionPolicyPasswordKeptWhenOmittedAndRemovedWhenNull(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->protectionPayload(['password' => 'something']));
+		$this->assertCreated($response);
+		$response->assertJson(['is_password_required' => true]);
+
+		// Changing another switch without sending a password keeps it.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->protectionPayload(['grants_download' => true]));
+		$this->assertCreated($response);
+		$response->assertJson(['is_password_required' => true, 'grants_download' => true]);
+
+		// Turning password protection off sends null, which removes it.
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::updateProtectionPolicy', $this->protectionPayload(['password' => null]));
+		$this->assertCreated($response);
+		$response->assertJson(['is_password_required' => false]);
+	}
+
+	/**
+	 * A public album1 with every grant off, merged with $overrides.
+	 *
+	 * @param array<string,mixed> $overrides
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function protectionPayload(array $overrides): array
+	{
+		return array_merge([
+			'album_id' => $this->album1->id,
+			'is_public' => true,
+			'is_link_required' => false,
+			'is_nsfw' => false,
+			'grants_download' => false,
+			'grants_upload' => false,
+			'grants_full_photo_access' => false,
+			'grants_highlight' => false,
+			'grants_cull' => false,
+		], $overrides);
 	}
 
 	// ── published_at (Feature 068, FR-068-13, S-068-10/S-068-12) ────

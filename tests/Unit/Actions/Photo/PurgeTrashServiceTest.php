@@ -27,6 +27,7 @@ use App\Models\Album;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Photo;
+use App\Models\PhotoLightroomEdit;
 use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
@@ -49,7 +50,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private User $owner;
 	private Album $album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		Bus::fake();
@@ -69,6 +70,43 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$this->assertDatabaseMissing('trashed_photos', ['photo_id' => $photo->id]);
 		$this->assertDatabaseMissing('size_variants', ['photo_id' => $photo->id]);
 		Bus::assertDispatched(FileDeleterJob::class);
+	}
+
+	/**
+	 * Feature 132, FR-132-16: the trash keeps the photo's Lightroom edit, so
+	 * a restored photo still has it; the purge deletes it with the photo.
+	 */
+	public function testTheTrashKeepsTheLightroomEditAndThePurgeDeletesIt(): void
+	{
+		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
+		PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => ['Exposure2012' => '+0.50']]);
+
+		resolve(Trash::class)->everywhere([$photo->id]);
+		$this->assertDatabaseHas('photo_lightroom_edits', ['photo_id' => $photo->id]);
+
+		new PurgeTrash()->run();
+		$this->assertDatabaseMissing('photo_lightroom_edits', ['photo_id' => $photo->id]);
+	}
+
+	/**
+	 * Feature 132, FR-132-16 (owner 2026-12-13): the purge deletes the edit
+	 * itself, as it does the other rows of the photo, never leaving it to the
+	 * foreign key's cascade alone.
+	 */
+	public function testThePurgeDeletesTheLightroomEditExplicitly(): void
+	{
+		$photo = $this->trashedPhoto();
+		PhotoLightroomEdit::query()->create(['photo_id' => $photo->id, 'settings' => null]);
+		$deletes = [];
+		DB::listen(function (QueryExecuted $query) use (&$deletes, $photo): void {
+			if (preg_match('/^delete from ["`]?photo_lightroom_edits["`]?/i', $query->sql) === 1 && in_array($photo->id, $query->bindings, true)) {
+				$deletes[] = $query->sql;
+			}
+		});
+
+		new PurgeTrash()->run();
+
+		self::assertCount(1, $deletes);
 	}
 
 	/**
@@ -165,7 +203,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 		$sold = SizeVariant::query()->where('photo_id', '=', $photo->id)->firstOrFail();
 		$order = Order::factory()->create(['user_id' => $this->owner->id]);
 		OrderItem::factory()->create(['order_id' => $order->id, 'photo_id' => $photo->id, 'size_variant_id' => $sold->id, 'title' => 'sold']);
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 
 		new PurgeTrash()->run();
 
@@ -200,7 +238,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedPhoto(): Photo
 	{
 		$photo = Photo::factory()->owned_by($this->owner)->in($this->album)->create();
-		new Trash()->everywhere([$photo->id]);
+		resolve(Trash::class)->everywhere([$photo->id]);
 
 		return $photo;
 	}
@@ -211,7 +249,7 @@ class PurgeTrashServiceTest extends AbstractTestCase
 	private function trashedBulkPhotos(int $count): array
 	{
 		$ids = $this->bulkPhotos($this->owner, $count, [$this->album->id]);
-		new Trash()->everywhere($ids);
+		resolve(Trash::class)->everywhere($ids);
 
 		return $ids;
 	}

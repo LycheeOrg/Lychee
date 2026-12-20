@@ -22,8 +22,9 @@ class GDSupportCheck implements DiagnosticPipe
 {
 	public const LOSSLESS_WEBP_UNSUPPORTED = 'Lossless WebP may be requested (compression_quality = 0 with size_variant_format = webp, or original for WebP uploads) but this PHP gd build cannot encode it (libgd < 2.3.3). Such uploads will fail: set compression_quality to 1-100 or enable Imagick.';
 
-	public function __construct(private readonly ConfigManager $config_manager)
-	{
+	public function __construct(
+		private readonly ConfigManager $config_manager,
+	) {
 	}
 
 	/**

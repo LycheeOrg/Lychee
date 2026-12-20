@@ -18,6 +18,7 @@ use App\Enum\DefaultAlbumProtectionType;
 use App\Enum\FacePermissionMode;
 use App\Enum\FlowStrategy;
 use App\Enum\ImageOverlayType;
+use App\Enum\LightroomAccess;
 use App\Enum\PaginationMode;
 use App\Enum\PhotoClickAction;
 use App\Enum\PhotoThumbInfoType;
@@ -109,6 +110,7 @@ class InitConfig extends Data
 
 	// Download configuration
 	public bool $is_raw_download_enabled;
+	public bool $is_download_following_full_photo_access;
 	public bool $is_thumb_download_enabled;
 	public bool $is_thum2x_download_enabled;
 	public bool $is_small_download_enabled;
@@ -119,6 +121,9 @@ class InitConfig extends Data
 
 	// Clockwork
 	public ?string $clockwork_url;
+
+	// Log viewer (LOG_VIEWER_ENABLED): the menus link to it only when it is on.
+	public bool $is_log_viewer_enabled;
 
 	// Slideshow setting
 	public int $slideshow_timeout;
@@ -147,6 +152,8 @@ class InitConfig extends Data
 	// or if they asked to hide it (because we are nice :) ).
 	public bool $is_se_info_hidden;
 	public bool $is_se_expired;
+	// Feature 132 (Q-132-18 A): who sees Lightroom edits; v8 applies it per photo in smart albums.
+	public LightroomAccess $lightroom_visibility;
 
 	// Live Metrics settings
 	public bool $is_live_metrics_enabled;
@@ -198,6 +205,8 @@ class InitConfig extends Data
 	// Homepage
 	public string $default_homepage;
 	public bool $is_timeline_page_enabled = false;
+	// Public insights page (Feature 135, FR-135-05).
+	public bool $is_insights_public_enabled = false;
 	public bool $is_contact_form_enabled = false;
 	public bool $is_contact_form_enabled_on_gallery = false;
 	public bool $is_contact_form_enabled_on_album = false;
@@ -215,6 +224,10 @@ class InitConfig extends Data
 	public bool $expert_album_settings;
 	// Feature 129, FR-129-21: culling and colour labels on; setting them also needs Pro.
 	public bool $is_culling_enabled;
+	// Feature 133, FR-133-03: Pro with comments on, so v8 shows the album toggle.
+	public bool $is_comments_enabled;
+	// Feature 133, Q-133-13 A: guest comments on too, so v8 shows the album's guest choice.
+	public bool $is_guest_comments_enabled;
 
 	// Enhanced Album Display
 	public bool $is_album_enhanced_display_enabled;
@@ -309,6 +322,7 @@ class InitConfig extends Data
 
 		// Download configuration
 		$this->is_raw_download_enabled = request()->configs()->getValueAsBool('raw_download_enabled');
+		$this->is_download_following_full_photo_access = request()->configs()->getValueAsBool('download_follows_full_photo_access');
 		$this->is_thumb_download_enabled = request()->configs()->getValueAsBool('disable_thumb_download') === false;
 		$this->is_thum2x_download_enabled = request()->configs()->getValueAsBool('disable_thumb2x_download') === false;
 		$this->is_small_download_enabled = request()->configs()->getValueAsBool('disable_small_download') === false;
@@ -319,6 +333,7 @@ class InitConfig extends Data
 
 		// Clockwork
 		$this->has_clockwork_in_menu();
+		$this->is_log_viewer_enabled = Features::active('log-viewer');
 
 		// Slideshow settings
 		$this->slideshow_timeout = request()->configs()->getValueAsInt('slideshow_timeout');
@@ -531,6 +546,8 @@ class InitConfig extends Data
 		$verify = request()->verify();
 		$this->is_se_enabled = $verify instanceof Verify && $verify->validate() && $is_supporter;
 		$this->is_pro_enabled = $this->is_se_enabled && $is_pro;
+		$this->is_comments_enabled = $this->is_pro_enabled && request()->configs()->getValueAsBool('comments_enabled');
+		$this->is_guest_comments_enabled = $this->is_comments_enabled && request()->configs()->getValueAsBool('comments_guest_enabled');
 
 		// We disable preview if we are already a supporter.
 		$this->is_se_preview_enabled = !$is_supporter && request()->configs()->getValueAsBool('enable_se_preview');
@@ -540,8 +557,16 @@ class InitConfig extends Data
 
 		$this->is_live_metrics_enabled = $this->is_se_enabled && request()->configs()->getValueAsBool('live_metrics_enabled');
 
+		// Mirrors GetPublicInsightsRequest and `login_required:root` on its route (Feature 135, FR-135-05).
+		$this->is_insights_public_enabled = $this->is_se_enabled &&
+			request()->configs()->getValueAsBool('insights_public') &&
+			(Auth::check() || !request()->configs()->getValueAsBool('login_required'));
+
 		$this->is_white_label_enabled = $this->is_se_enabled && Features::active('white_label_enabled');
 
 		$this->is_se_expired = request()->configs()->getValueAsString('license_key') !== '' && !$this->is_se_enabled;
+
+		// An unknown stored value reads as `owner`, as in `AlbumPolicy`.
+		$this->lightroom_visibility = request()->configs()->getValueAsEnum('lightroom_visibility', LightroomAccess::class) ?? LightroomAccess::OWNER;
 	}
 }

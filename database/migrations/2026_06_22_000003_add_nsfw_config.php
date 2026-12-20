@@ -6,6 +6,8 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+declare(strict_types=1);
+
 use App\Models\Extensions\BaseConfigMigration;
 
 return new class() extends BaseConfigMigration {
@@ -92,7 +94,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::CAT,
 				'type_range' => 'mark_album|nothing',
 				'description' => 'Sensitive finding album action',
-				'details' => 'Whether sensitive-tier NSFW findings trigger marking the photo\'s album(s) as NSFW.',
+				'details' => "Whether sensitive-tier NSFW findings trigger marking the photo's album(s) as NSFW.",
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 1,

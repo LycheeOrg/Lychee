@@ -67,6 +67,11 @@ class TestConstants
 	public const SAMPLE_FILE_WEBP = 'tests/Samples/webp.webp';
 	public const SAMPLE_FILE_WITHOUT_EXIF = 'tests/Samples/without_exif.jpg';
 	public const SAMPLE_FILE_XCF = 'tests/Samples/xcf.xcf';
+	// Feature 132 (FX-132-01 … 03): XMP rating, label and Lightroom develop settings.
+	public const SAMPLE_FILE_XMP_LABEL = 'tests/Samples/xmp-label.jpg';
+	public const SAMPLE_FILE_XMP_REJECTED = 'tests/Samples/xmp-rejected.jpg';
+	public const SAMPLE_DIR_XMP_SIDECAR = 'tests/Samples/xmp-sidecar';
+	public const SAMPLE_FILE_XMP_SIDECAR_IMAGE = 'tests/Samples/xmp-sidecar/sidecar.jpg';
 	public const SAMPLE_FILE_HEIC = 'tests/Samples/classic-car.heic';
 	public const SAMPLE_FILE_HEIF = 'tests/Samples/sewing-threads.heic';
 	public const SAMPLE_FILE_GPX = 'tests/Fixtures/tracks/sample.gpx';
@@ -99,6 +104,9 @@ class TestConstants
 		self::SAMPLE_FILE_PDF_MANY_LEGIT_MEDIABOX => self::MIME_TYPE_APP_PDF,
 		self::SAMPLE_FILE_PNG => self::MIME_TYPE_IMG_PNG,
 		self::SAMPLE_FILE_SUNSET_IMAGE => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_XMP_LABEL => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_XMP_REJECTED => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_XMP_SIDECAR_IMAGE => self::MIME_TYPE_IMG_JPEG,
 		self::SAMPLE_FILE_JXL => self::MIME_TYPE_IMG_JXL,
 		self::SAMPLE_FILE_TIFF => self::MIME_TYPE_IMG_TIFF,
 		self::SAMPLE_FILE_TRAIN_IMAGE => self::MIME_TYPE_IMG_JPEG,

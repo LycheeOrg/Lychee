@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Έγκριση',
         'matrix_mark_album' => 'Επισήμανση άλμπουμ',
         'matrix_nothing' => 'Τίποτα',
+        'action_skip' => 'Skip',
         'legend_block' => 'Η φωτογραφία διαγράφεται οριστικά.',
         'legend_moderate' => 'Η φωτογραφία κρατείται για έλεγχο από διαχειριστή.',
         'legend_approve' => 'Η φωτογραφία γίνεται δεκτή, το εύρημα καταγράφεται.',

@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Comment\CommentReferences;
 use App\Constants\PhotoAlbum as PA;
 use App\Constants\QueryLimits;
 use App\Enum\SmartAlbumType;
@@ -33,6 +34,11 @@ use Illuminate\Support\Facades\DB;
  */
 final class Trash
 {
+	public function __construct(
+		private readonly CommentReferences $comment_references,
+	) {
+	}
+
 	/**
 	 * Album delete: removes every link to the given albums.
 	 *
@@ -78,6 +84,8 @@ final class Trash
 				foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 					DB::table(PA::PHOTO_ALBUM)->where(PA::ALBUM_ID, '=', $from_id)->whereIn(PA::PHOTO_ID, $chunk)->delete();
 				}
+				// Feature 133, FR-133-06: the album's comments lose their reference to these photos.
+				$this->comment_references->clearForLinks($from_id, $photo_ids);
 			}
 
 			return $this->trashUnlinked($photo_ids);
@@ -103,6 +111,8 @@ final class Trash
 			foreach (array_chunk($photo_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
 				DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $chunk)->delete();
 			}
+			// Feature 133, FR-133-06: no album holds them any more.
+			$this->comment_references->clearForPhotos($photo_ids);
 
 			return $this->trashUnlinked($photo_ids);
 		});

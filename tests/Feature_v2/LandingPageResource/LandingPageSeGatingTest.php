@@ -30,7 +30,7 @@ class LandingPageSeGatingTest extends BaseApiWithDataTest
 
 	private array $original = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (['landing_layout', 'landing_animation_preset', 'landing_featured_items_enabled', 'landing_featured_items_mode'] as $key) {
@@ -38,7 +38,7 @@ class LandingPageSeGatingTest extends BaseApiWithDataTest
 		}
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->original as $key => $value) {
 			if ($value !== null) {

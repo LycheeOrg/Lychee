@@ -25,7 +25,7 @@ class NsfwDetectionResultsTest extends BaseApiWithDataTest
 {
 	private string $api_key;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 
@@ -38,7 +38,7 @@ class NsfwDetectionResultsTest extends BaseApiWithDataTest
 		config(['services.nsfw_detection.api_key' => $this->api_key]);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		DB::table('nsfw_detections')->delete();
 		parent::tearDown();

@@ -27,7 +27,7 @@ class CreatePersonAlbum
 	 */
 	public function create(string $title, array $person_ids, bool $is_and): PersonAlbum
 	{
-		/** @var int */
+		/** @var int $user_id */
 		$user_id = Auth::id() ?? throw new UnauthenticatedException();
 
 		$album = new PersonAlbum();

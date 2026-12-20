@@ -50,7 +50,7 @@ class GetOrderRequest extends BaseApiRequest
 
 	public function authorize(): bool
 	{
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		// Either we are admin or the order belongs to the user

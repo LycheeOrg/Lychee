@@ -35,7 +35,7 @@ class AlbumMergeGrantTest extends BaseApiWithDataTest
 
 	private Album $victim_other;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		$this->createMoveGrantFixture();

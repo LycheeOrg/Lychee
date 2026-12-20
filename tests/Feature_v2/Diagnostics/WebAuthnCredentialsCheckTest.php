@@ -35,7 +35,7 @@ use Tests\Support\WebAuthn\SoftAuthenticator;
  */
 class WebAuthnCredentialsCheckTest extends BaseApiWithDataTest
 {
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		config(['features.disable-webauthn' => false]);
 		parent::tearDown();

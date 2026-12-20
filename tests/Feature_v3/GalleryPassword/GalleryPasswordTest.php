@@ -34,7 +34,7 @@ class GalleryPasswordTest extends BaseApiWithDataTest
 	/** @var array<string,string|int|bool|null> */
 	private array $initial_configs = [];
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		foreach (['gallery_password', 'gallery_password_cookie_lifetime', 'login_required', 'rss_enable', 'is_embed_enabled'] as $key) {
@@ -43,7 +43,7 @@ class GalleryPasswordTest extends BaseApiWithDataTest
 		$this->stored_hash = Hash::make(self::PASSWORD);
 	}
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		foreach ($this->initial_configs as $key => $value) {
 			Configs::query()->where('key', '=', $key)->update(['value' => $value ?? '']);

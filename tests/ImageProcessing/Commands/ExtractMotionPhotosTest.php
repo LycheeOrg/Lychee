@@ -43,7 +43,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 
 	private Album $album;
 
-	public function setUp(): void
+	protected function setUp(): void
 	{
 		parent::setUp();
 		// The shared fixture photos have no file on disk: take them out of

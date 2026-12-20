@@ -23,6 +23,10 @@ return [
 	'user_created' => 'Pengguna dibuat',
 	'user_updated' => 'Pengguna diperbarui',
 	'change_saved' => 'Perubahan disimpan!',
+	'confirm_delete' => [
+		'header' => 'Delete user',
+		'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+	],
 	'create_edit' => [
 		'server_path' => 'Jalur impor server',
 		'server_path_hint' => 'Kosong: impor dari server dinonaktifkan. "/": seluruh server. Jika tidak: hanya folder ini dan di bawahnya.',

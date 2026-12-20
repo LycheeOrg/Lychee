@@ -95,6 +95,18 @@ Route::get('/Albums/{album_id}/Photos/urls', [Gallery\AlbumListing\PhotoChildren
 Route::get('/Albums/{album_id}/Photos/placeholders', [Gallery\AlbumListing\PhotoChildrenController::class, 'placeholders']);
 // EXIF counts of the album's direct photos for the statistics drawer (Feature 122, ADR-122-01).
 Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoChildrenController::class, 'statistics'])->middleware(['support:se']);
+// Comments of a regular album, or of one of its photos (Feature 133, FR-133-07). Pro.
+Route::get('/Albums/{album_id}/comments', [Gallery\AlbumCommentController::class, 'index'])->middleware(['support:pro']);
+// Every stored comment, for the admins' Moderation page (Feature 133, FR-133-12, D20). Pro.
+Route::get('/Comments', [Admin\CommentModerationController::class, 'index'])->middleware(['support:pro']);
+// Lightroom develop edit of a photo of the album, for the v8 drawer (Feature 132, FR-132-10).
+// Four segments ending in `lightroom`: no collision with the `/Photos/<literal>` routes above.
+Route::get('/Albums/{album_id}/{photo_id}/lightroom', [Gallery\LightroomController::class, 'show'])->middleware(['support:se']);
+// The same edit as a Lightroom preset file (Feature 132, FR-132-11): not JSON,
+// and no Accept check: one representation, served to wildcard and RDF/XML clients alike.
+Route::get('/Albums/{album_id}/{photo_id}/preset', [Gallery\LightroomController::class, 'preset'])
+	->withoutMiddleware(['content_type:json', 'accept_content_type:json'])
+	->middleware(['support:se']);
 
 // Search's Struct-of-Arrays API (Feature 069), coexisting with the v2
 // `/Search` route (routes/api_v2.php), gated by `features.v8` — v7 and
@@ -124,6 +136,9 @@ Route::get('/Metrics', [Gallery\LiveMetricsListController::class, 'index'])->mid
 // Library insights (Feature 085): aggregates over one owner or the whole
 // instance for a period; replaces the v2 Statistics counts endpoint.
 Route::get('/Insights', [InsightsController::class, 'index'])->middleware(['support:se']);
+// Public insights (Feature 135, API-135-01): the photos a guest can find,
+// for guests and logged-in users while `insights_public` is on.
+Route::get('/Insights/public', [InsightsController::class, 'publicGallery'])->middleware(['support:se', 'login_required:root']);
 
 // Face quick naming (Feature 093): people list for the name box.
 Route::get('/People', [AiVision\PeopleListController::class, 'index']);

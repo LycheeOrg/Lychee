@@ -58,6 +58,14 @@ return [
         'description' => 'Fant %d manglende paletter.',
         'button' => 'Opprett manglende',
     ],
+    'lightroom-edits' => [
+        'title' => 'XMP-data',
+        'description' => '%d bilder er ennå ikke sjekket for XMP-data.',
+        'note' => 'Lightroom-redigeringen deres lagres. Fargeetiketter brukes når «Importer XMP-fargeetikett» er på; vurderinger og avvisninger bare når «Bruk XMP-vurdering ved vedlikehold» er på (av som standard). Hver kjøring sjekker opptil vedlikeholdets behandlingsgrense.',
+        'button' => 'Sjekk bilder',
+        'failed' => '%d bilder kunne ikke leses (filen mangler eller er uleselig).',
+        'retry' => 'Prøv mislykkede på nytt',
+    ],
     'purge-trash' => [
         'title' => 'Ventende slettinger',
         'description' => '%d bilder er skjult og venter på sletting.<br/>Samme som å kjøre: php artisan lychee:purge-trash',

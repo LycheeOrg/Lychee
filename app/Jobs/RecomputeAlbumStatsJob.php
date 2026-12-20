@@ -245,7 +245,8 @@ class RecomputeAlbumStatsJob implements ShouldQueue, ShouldBeUniqueUntilProcessi
 				user: $user,
 				unlocked_album_ids: [],
 				origin: $album,
-				include_nsfw: $is_nsfw_context);
+				include_nsfw: $is_nsfw_context
+			);
 
 		// Feature 129, FR-129-05: rejected photos are never the automatic cover, whatever the edition (Q-129-26).
 		$query->where(PA::CULL_STATUS, '<>', CullStatus::REJECTED->value);

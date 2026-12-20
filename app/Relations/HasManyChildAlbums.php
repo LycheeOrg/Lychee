@@ -87,7 +87,7 @@ class HasManyChildAlbums extends HasManyBidirectionally
 	 */
 	public function getResults(): Collection
 	{
-		if (is_null($this->getParentKey())) {
+		if ($this->getParentKey() === null) {
 			/** @disregard P1006 */
 			return $this->related->newCollection();
 		}
@@ -100,7 +100,8 @@ class HasManyChildAlbums extends HasManyBidirectionally
 		return $sorting_decorator
 			->orderBy(
 				$album_sorting->column,
-				$album_sorting->order)
+				$album_sorting->order
+			)
 			->get();
 	}
 

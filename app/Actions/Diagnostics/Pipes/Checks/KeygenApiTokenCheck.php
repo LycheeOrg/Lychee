@@ -30,7 +30,7 @@ readonly class KeygenApiTokenCheck implements DiagnosticPipe
 	 */
 	public function handle(array &$data, \Closure $next): array
 	{
-		/** @var User|null */
+		/** @var User|null $user */
 		$user = Auth::user();
 
 		if ($user?->may_administrate !== true) {

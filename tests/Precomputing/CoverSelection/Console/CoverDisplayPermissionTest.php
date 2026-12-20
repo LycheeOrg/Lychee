@@ -144,9 +144,6 @@ class CoverDisplayPermissionTest extends BasePrecomputingTest
 		}
 	}
 
-	/**
-	 * Test shared user with limited permissions.
-	 */
 	public function testSharedUserWithLimitedPermissions(): void
 	{
 		$owner = User::factory()->create();

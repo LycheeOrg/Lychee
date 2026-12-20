@@ -196,6 +196,46 @@ class RssTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * Names and titles are user text, which may hold characters XML 1.0 forbids
+	 * (most control characters): the feed leaves them out, as a reader would
+	 * otherwise reject the whole document, every owner's items included.
+	 */
+	public function testRSSStaysValidXmlWhenUserTextHoldsControlCharacters(): void
+	{
+		$config_manager = resolve(ConfigManager::class);
+		$init_config_value = $config_manager->getValue('rss_enable');
+
+		try {
+			Configs::set('rss_enable', '1');
+
+			$this->admin->display_name = "Ad\x0Bmin";
+			$this->admin->save();
+			$this->album1->title = "Trip\x03";
+			$this->album1->save();
+			Photo::factory()
+				->owned_by($this->admin)
+				->in($this->album1)
+				->create(['title' => "Sun\x01set", 'description' => "Warm\x02 evening"]);
+
+			$response = $this->actingAs($this->admin)->get('/feed');
+			$this->assertOk($response);
+
+			$previous = libxml_use_internal_errors(true);
+			$feed = simplexml_load_string($response->getContent());
+			libxml_use_internal_errors($previous);
+			$this->assertNotFalse($feed, 'the feed must stay well-formed XML');
+
+			$items = $feed->xpath('//item[title="Sunset"]');
+			$this->assertCount(1, $items);
+			$this->assertSame('Admin', (string) $items[0]->author);
+			$this->assertSame('Trip', (string) $items[0]->category);
+			$this->assertStringContainsString('Warm evening', (string) $items[0]->description);
+		} finally {
+			Configs::set('rss_enable', $init_config_value);
+		}
+	}
+
+	/**
 	 * A photo's `<guid>` identifies the photo itself, so it must stay constant
 	 * even as the photo's album membership (and therefore its `<link>`) changes.
 	 */

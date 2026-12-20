@@ -28,7 +28,7 @@ class LoadingIndicatorWebTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	public function tearDown(): void
+	protected function tearDown(): void
 	{
 		config(['features.white_label_enabled' => false, 'features.loading_indicator_url' => '']);
 		$this->resetSe();
