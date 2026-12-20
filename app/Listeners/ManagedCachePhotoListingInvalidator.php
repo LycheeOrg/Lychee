@@ -64,10 +64,17 @@ readonly class ManagedCachePhotoListingInvalidator
 	/**
 	 * The place name is part of the cached details of every album the
 	 * photo is in and of its Timeline bucket (Feature 131, FR-131-05).
+	 * Timeline details requested by photo id carry only the coarse tag, so
+	 * it goes too, as on {@see self::handlePhotoDeleted()} (Q-131-13 A).
 	 */
 	public function handlePhotoLocationDecoded(PhotoLocationDecoded $event): void
 	{
+		if ($event->photo_ids === []) {
+			return;
+		}
+
 		$this->evictPhotos($event->photo_ids);
+		$this->cache->forgetTags([$this->cache_key_provider->photoListingTag(self::TIMELINE_ALBUM_ID)]);
 	}
 
 	/**

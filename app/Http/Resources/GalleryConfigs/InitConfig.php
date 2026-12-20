@@ -375,8 +375,10 @@ class InitConfig extends Data
 		$this->photo_minimap_idle_opacity_mobile = request()->configs()->getValueAsInt('photo_minimap_idle_opacity_mobile');
 		$this->photo_minimap_fade_delay = request()->configs()->getValueAsInt('photo_minimap_fade_delay');
 
-		// Feature 131: same gate as the coordinates in `PreComputedPhotoData`.
-		$this->is_gps_coordinate_display_enabled = request()->configs()->getValueAsBool('gps_coordinate_display') &&
+		// Feature 131: same gate as the coordinates in `PreComputedPhotoData`,
+		// which sends them only with the EXIF data (FR-131-09, Q-131-12 B).
+		$this->is_gps_coordinate_display_enabled = request()->configs()->getValueAsBool('display_exif_data') &&
+			request()->configs()->getValueAsBool('gps_coordinate_display') &&
 			(Auth::check() || request()->configs()->getValueAsBool('gps_coordinate_display_public'));
 
 		// Rating settings

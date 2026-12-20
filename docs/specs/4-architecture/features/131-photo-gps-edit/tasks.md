@@ -96,9 +96,24 @@ _Last updated: 2026-12-20_
 - [x] T-131-29 – Quality gate for I8.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`, `vp check --fix <files>`, `vp run typecheck`, the scoped tests above, `make phpstan`
   _Result 2026-12-20:_ see Notes (I8).
-- Held until answered: Q-131-11 (v8 form placeholder values), Q-131-12 (GPS row while EXIF display is off), Q-131-13 (ID-scoped Timeline details after a decode).
+- Q-131-11 (v8 form placeholder values), Q-131-12 (GPS row while EXIF display is off), Q-131-13 (ID-scoped Timeline details after a decode): answered 2026-12-20, see I9.
+
+### I9 – Review decisions
+
+- [x] T-131-30 – Failing tests: `GpsCoordinateDisplayInitTest` flag false with `display_exif_data` off; `ManagedCachePhotoListingInvalidatorTest` coarse Timeline tag evicted on `PhotoLocationDecoded`; v8 `PhotoEdit.test.ts` placeholder photo → row hidden, no GPS in the save; details merged in place → real position shown, title-only save keeps it (FR-131-05, FR-131-09, FR-131-10, S-131-09, S-131-13, S-131-16).  
+  _Verification commands:_ `php artisan test --filter='GpsCoordinateDisplayInitTest|ManagedCachePhotoListingInvalidatorTest'`, `vp test resources/js/tests/v8/components/drawers/PhotoEdit.test.ts` (red 2026-12-20: 2 PHP, 2 Vitest; the v8 fixture gained `size_variants`, merged by default)
+- [x] T-131-31 – `InitConfig::$is_gps_coordinate_display_enabled` also requires `display_exif_data` (Q-131-12 B, FR-131-09).  
+  _Verification commands:_ `php artisan test --filter=GpsCoordinateDisplayInitTest`
+- [x] T-131-32 – `handlePhotoLocationDecoded()` also evicts the coarse Timeline tag (Q-131-13 A, FR-131-05).  
+  _Verification commands:_ `php artisan test --filter=ManagedCachePhotoListingInvalidatorTest`
+- [x] T-131-33 – v8 `PhotoEdit.vue`: GPS row only while `!photoStore.isDetailPending`; reload when it turns false (Q-131-11 A, FR-131-10).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/drawers/PhotoEdit.test.ts`
+- [x] T-131-34 – Quality gate for I9.  
+  _Verification commands:_ as T-131-29
 
 ## Notes / TODOs
+
+- I9 (2026-12-20): owner answered Q-131-11 A, Q-131-12 B, Q-131-13 A. New tests red (2 PHP, 2 Vitest), then green. The v8 signal is the existing `PhotoState.isDetailPending` (FR-103-07), so no store changed; the `PhotoEdit.test.ts` fixture gained `size_variants` (merged by default, `pending` for a placeholder tile). Gate: `php-cs-fixer` (4 files, 0 fixed), `vp check --fix` on the 2 changed frontend files (clean), `vp run typecheck` (pass), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1006 passed). PHP on the scratch SQLite DB, I8 list plus `ConfigTest|MagicLinkInitConfigTest|PlaceholderInitTest|PanZoomConfigTest|PhotoBucketsV3Test|PhotoDeleteFanOutTest`: 265 passed, 3 failed, all known local-timezone failures (`PhotoBucketsV3Test::testCacheInvalidatedOnAlbumPhotoSortingChange`, the two `ImageProcessing\PhotoEditTest` `created_at` cases), 42/42 with `TIMEZONE=UTC`.
 
 - I8 (2026-12-20): PR #5116 review fixes. New tests red (4 PHP, 2 Vitest), then green. `php-cs-fixer` (7 files, 0 fixed), `vp check --fix` on the changed frontend files (clean), `vp run typecheck` (pass, after giving the `adaptPhotoTile.test.ts` details helper the `has_lightroom_edits` field master made required: a merge fallout), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1004 passed). PHP run on a scratch SQLite DB (`database/database.sqlite` predates master's `culling_enabled` migration): `PhotoGpsEditTest|GpsCoordinateDisplayInitTest|PhotoDetailsV3Test|GeodecodeLocationJobTest|ManagedCachePhotoListingInvalidatorTest|ManagedCacheSearchListingInvalidatorTest|ManagedCacheMapListingInvalidatorTest|GpsModificationTest|PhotoGpsHydrationTest|InitialGpsBackfillTest|LangTest|PhotoEditTest|Photo360EditTest|PhotoTakenAtTest|EventServiceProviderTest|GeodecodeLocationTest|UploadWithMetadataTest|SkippedDuplicateJobTest|TakeDateTest`: 175 passed, 2 failed, both `ImageProcessing\PhotoEditTest` `created_at` +01:00 (local `TIMEZONE`, pre-existing; 5/5 with `TIMEZONE=UTC`). The synchronous-decode test swaps the job's handler with `Bus::map()`, so no geocoder request leaves the suite. No migration test added (owner preference): the backfill was run on a scratch copy instead.
 

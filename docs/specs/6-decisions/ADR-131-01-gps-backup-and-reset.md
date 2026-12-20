@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-13
 - **Related features/specs:** Feature 131 (docs/specs/4-architecture/features/131-photo-gps-edit/spec.md)
-- **Related open questions:** Q-131-01, Q-131-05
+- **Related open questions:** Q-131-01, Q-131-05, Q-131-11, Q-131-12
 
 ## Context
 
@@ -11,7 +11,7 @@ Feature 131 lets users edit a photo's latitude, longitude and altitude. Until no
 
 Two constraints shape the GPS design:
 - Users must be able to undo an edit and get the file's values back, and to remove a position entirely (privacy), which is not the same as resetting it.
-- The edit forms hide the GPS row when `gps_coordinate_display` is off (Q-131-05 A). They then do not know the current values and must not change them.
+- The edit forms hide the GPS row when `gps_coordinate_display` is off (Q-131-05 A), when `display_exif_data` is off (Q-131-12 B, 2026-12-20: the v2 resource then sends no coordinates), and in v8 until the open photo's details are merged (Q-131-11 A, 2026-12-20: the placeholder tile carries none). They then do not know the current values and must not change them.
 
 Affected modules: `photos` schema, `HydrateMetadata` pipe, `EditPhotoRequest`/`PhotoController::update()`, v2/v3 photo resources, v7/v8 edit forms.
 
@@ -55,4 +55,4 @@ Affected modules: `photos` schema, `HydrateMetadata` pipe, `EditPhotoRequest`/`P
 
 - Related spec sections: `docs/specs/4-architecture/features/131-photo-gps-edit/spec.md#functional-requirements` (FR-131-01 … 03, FR-131-09)
 - Related ADRs: –
-- Related issues / PRs: –
+- Related issues / PRs: LycheeOrg/Lychee#5116

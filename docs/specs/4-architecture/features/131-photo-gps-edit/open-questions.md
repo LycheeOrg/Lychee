@@ -16,9 +16,9 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 | ~~Q-131-08~~ | 131 | Medium | `has_location` needs latitude, longitude and altitude today, so a photo given only latitude/longitude shows no location in the details drawer: require latitude and longitude only (A); keep the rule (B) | Resolved (A, owner 2026-12-13, spec FR-131-08) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-09~~ | 131 | Low | Write edited coordinates into the file through `EmbedMetadataJob` (Feature 059): no, as for the taken date (A); yes, GPS tags added to `MetadataWritePayload` (B) | Resolved (A, owner 2026-12-13, spec N5) | 2026-12-13 | 2026-12-13 |
 | ~~Q-131-10~~ | 131 | Medium | How `GeodecodeLocationJob` refreshes cached views once it wrote a place name (FR-131-05): a narrow `PhotoLocationDecoded` event for the photo-listing and search caches only (A); `PhotoSaved` as drafted, which also queues album stats and size recomputes for every decoded upload (B); drop FR-131-05, the name shows after the next eviction as for uploads today (C) | Resolved (A, owner 2026-12-13, spec FR-131-05, DO-131-05) | 2026-12-13 | 2026-12-13 |
-| Q-131-11 | 131 | High | The v8 form loads the placeholder tile (`is_gps_modified: false`, no coordinates) and is not reloaded when the details are merged into it, so a title-only save resets an edited position (PR #5116 review): reload the form once the open photo's details are merged and send no GPS fields before that (A); reload only (B); disable Save until the details are merged (C) | Open | 2026-12-20 | 2026-12-20 |
-| Q-131-12 | 131 | High | With `display_exif_data` off the v2 photo resource sends no coordinates and `is_gps_modified: false`, yet the GPS row is shown, so a v7 save (and a v8 save after the first one) resets the position (PR #5116 review): drop the EXIF gate from the v2 coordinates so v2 matches v3 (A); also require `display_exif_data` for the GPS row (B); keep the gates and make the forms omit GPS while the resource holds no coordinates (C) | Open | 2026-12-20 | 2026-12-20 |
-| Q-131-13 | 131 | Medium | ID-scoped Timeline details (`/Albums/timeline/Photos/details?photo_ids[]`, what v8 requests) carry only the coarse Timeline tag, which `PhotoLocationDecoded` does not evict, so they keep the blank place name until expiry (PR #5116 review): evict the coarse Timeline tag on `PhotoLocationDecoded` (A); tag ID-scoped details with their photos' bucket tags, which also fixes ordinary edits (B); accept, follow-up under Feature 066 (C) | Open | 2026-12-20 | 2026-12-20 |
+| ~~Q-131-11~~ | 131 | High | The v8 form loads the placeholder tile (`is_gps_modified: false`, no coordinates) and is not reloaded when the details are merged into it, so a title-only save resets an edited position (PR #5116 review): reload the form once the open photo's details are merged and send no GPS fields before that (A); reload only (B); disable Save until the details are merged (C) | Resolved (A, owner 2026-12-20, spec FR-131-10, S-131-16, ADR-131-01) | 2026-12-20 | 2026-12-20 |
+| ~~Q-131-12~~ | 131 | High | With `display_exif_data` off the v2 photo resource sends no coordinates and `is_gps_modified: false`, yet the GPS row is shown, so a v7 save (and a v8 save after the first one) resets the position (PR #5116 review): drop the EXIF gate from the v2 coordinates so v2 matches v3 (A); also require `display_exif_data` for the GPS row (B); keep the gates and make the forms omit GPS while the resource holds no coordinates (C) | Resolved (B, owner 2026-12-20, spec FR-131-09, N7, S-131-13, ADR-131-01) | 2026-12-20 | 2026-12-20 |
+| ~~Q-131-13~~ | 131 | Medium | ID-scoped Timeline details (`/Albums/timeline/Photos/details?photo_ids[]`, what v8 requests) carry only the coarse Timeline tag, which `PhotoLocationDecoded` does not evict, so they keep the blank place name until expiry (PR #5116 review): evict the coarse Timeline tag on `PhotoLocationDecoded` (A); tag ID-scoped details with their photos' bucket tags, which also fixes ordinary edits (B); accept, follow-up under Feature 066 (C) | Resolved (A, owner 2026-12-20, spec FR-131-05, S-131-09) | 2026-12-20 | 2026-12-20 |
 
 ## Question Details
 
@@ -167,7 +167,7 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 **Resolution.** Option A (owner 2026-12-13): `PhotoLocationDecoded`, listened to by `ManagedCachePhotoListingInvalidator::handlePhotoLocationDecoded()` and `ManagedCacheSearchListingInvalidator::handle()` only (FR-131-05).
 
 
-### Q-131-11 — v8 form keeps the placeholder GPS values
+### ~~Q-131-11~~ — v8 form keeps the placeholder GPS values
 
 **Context.** Raised by the PR #5116 review (CodeRabbit, `adaptPhotoTile.ts`), confirmed 2026-12-20. The v8 `PhotoEdit.vue` stays mounted in `Album.vue`/`Search.vue` and calls `load()` when `photo.value` becomes another object. On the SoA path (album, Timeline, search) the open photo is first the `adaptPhotoTile()` placeholder: `precomputed.is_gps_modified: false`, null coordinates. `mergePhotoDetail()` later fills that same object, so the watch never fires again and the form keeps "unticked, no position". A save then sends `is_gps_modified: false`, and `SetPosition` restores the file position: an edited or removed position is lost by a title-only save. The same placeholder problem already exists for `license` (`"none"`) and `is_taken_at_modified` (`false`), before this feature.
 
@@ -187,7 +187,9 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 - Pros: protects GPS, license and taken date alike.
 - Cons: the form cannot be saved at all when the details request fails; still needs the reload so the form shows the real values.
 
-### Q-131-12 — GPS row while EXIF display is off
+**Resolution.** Option A (owner 2026-12-20). The signal is the existing `PhotoState.isDetailPending` (FR-103-07: no original and no thumb until the details are merged; a full v2 photo is never pending): the v8 GPS row shows only when it is false, and the form loads the photo again when it turns false (FR-131-10, S-131-16).
+
+### ~~Q-131-12~~ — GPS row while EXIF display is off
 
 **Context.** Raised by the PR #5116 review (CodeRabbit, `InitConfig.php`), confirmed 2026-12-20. `InitConfig::$is_gps_coordinate_display_enabled` (FR-131-09) follows `gps_coordinate_display` (+ `_public` for guests) only. `PreComputedPhotoData` (v2 `PhotoResource`, also the `PATCH /Photo` response) sets the coordinates and `is_gps_modified` only when `display_exif_data` is on too; that gate predates this feature. The v3 details (`QueryPhotoDetails`) and `PreformattedPhotoData` do not apply it. With `display_exif_data` off and `gps_coordinate_display` on: the v7 form shows the row unticked and empty, and every save resets the position; v8 shows the right values until its first save, then reloads from the `PATCH` response and does the same.
 
@@ -207,7 +209,9 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 - Pros: no viewer-visible change.
 - Cons: a new resource field only for this; the row shows but cannot be used.
 
-### Q-131-13 — ID-scoped Timeline details after a decode
+**Resolution.** Option B (owner 2026-12-20): `is_gps_coordinate_display_enabled` also requires `display_exif_data`, for v7 and v8 alike; what viewers see is unchanged (FR-131-09, N7, S-131-13).
+
+### ~~Q-131-13~~ — ID-scoped Timeline details after a decode
 
 **Context.** Raised by the PR #5116 review (CodeRabbit, `ManagedCachePhotoListingInvalidator.php`), confirmed 2026-12-20. v8 requests Timeline details by photo ID (`TimelineState::loadPhotoDetailsV3()` → `photo_ids[]`). `PhotoChildrenController::details()` tags such a response with the coarse Timeline tag only (no single bucket). `PhotoLocationDecoded` evicts the fine bucket tag and the buckets tier, not the coarse tag, so the cached details keep the blank place name until the TTL. `ManagedCachePhotoListingInvalidatorTest::testPhotoSavedEvictsOnlyTheTouchedTimelineBucketPlusBucketsTierTag` asserts that `PhotoSaved` spares the coarse tag on purpose (NFR-066-04), so ordinary edits (title, description …) have the same gap in ID-scoped Timeline details, before this feature.
 
@@ -225,3 +229,5 @@ Open questions for [Feature 131](spec.md) (Photo GPS Edit: change a photo's GPS 
 **Option C: accept, follow-up under Feature 066.**
 - Pros: no change here.
 - Cons: the place name shows in v8 Timeline details only after the cache expires.
+
+**Resolution.** Option A (owner 2026-12-20): `handlePhotoLocationDecoded()` also evicts the coarse Timeline tag (FR-131-05, S-131-09). The same gap for ordinary edits stays a Feature 066 follow-up.

@@ -36,7 +36,13 @@ type PhotoFields = {
 	longitude?: number | null;
 	altitude?: number | null;
 	is_gps_modified?: boolean;
+	// A struct-of-arrays tile whose details are not merged yet (`adaptPhotoTile()`): no size variants.
+	pending?: boolean;
 };
+
+const VARIANT = { url: "https://example.com/p.jpg" };
+const MERGED_SIZE_VARIANTS = { original: VARIANT, thumb: VARIANT };
+const PENDING_SIZE_VARIANTS = { original: null, thumb: null };
 
 function photo(fields: PhotoFields = {}) {
 	return {
@@ -49,6 +55,7 @@ function photo(fields: PhotoFields = {}) {
 		taken_at: fields.taken_at === undefined ? "2023-07-01T08:09:10-05:00" : fields.taken_at,
 		taken_at_orig_tz: fields.taken_at_orig_tz ?? null,
 		preformatted: { latitude: null, longitude: null, altitude: null, location: null },
+		size_variants: fields.pending === true ? PENDING_SIZE_VARIANTS : MERGED_SIZE_VARIANTS,
 		precomputed: {
 			is_taken_at_modified: fields.is_taken_at_modified ?? true,
 			is_360: false,
@@ -308,6 +315,38 @@ describe("v8 PhotoEdit location (Feature 131)", () => {
 		const payload = vi.mocked(PhotoService.update).mock.calls[0][2];
 		expect(payload).not.toHaveProperty("is_gps_modified");
 		expect(payload).not.toHaveProperty("latitude");
+	});
+
+	it("hides the row and leaves the position untouched while the photo's details are not merged (Q-131-11)", () => {
+		const wrapper = mountEdit(photo({ pending: true, latitude: null, longitude: null, altitude: null }));
+
+		expect(picker(wrapper).exists()).toBe(false);
+		save(wrapper);
+
+		const payload = vi.mocked(PhotoService.update).mock.calls[0][2];
+		expect(payload).not.toHaveProperty("is_gps_modified");
+		expect(payload).not.toHaveProperty("latitude");
+	});
+
+	it("loads the details merged into the open photo, so a title-only save keeps an edited position (Q-131-11)", async () => {
+		const wrapper = mountEdit(photo({ pending: true, latitude: null, longitude: null, altitude: null }));
+		await wrapper.vm.$nextTick();
+
+		// `mergePhotoDetail()` fills the same object: the open photo does not change.
+		const open = usePhotoStore().photo!;
+		Object.assign(open.precomputed, { latitude: 48.8584, longitude: 2.2945, altitude: null, is_gps_modified: true });
+		open.size_variants = MERGED_SIZE_VARIANTS as unknown as typeof open.size_variants;
+		await wrapper.vm.$nextTick();
+
+		expect(gpsCheckbox(wrapper).props("modelValue")).toBe(true);
+		expect(picker(wrapper).props("modelValue")).toEqual({ latitude: "48.8584", longitude: "2.2945", altitude: "" });
+		save(wrapper);
+
+		expect(PhotoService.update).toHaveBeenCalledWith(
+			"p1",
+			"album1",
+			expect.objectContaining({ is_gps_modified: true, latitude: 48.8584, longitude: 2.2945, altitude: null }),
+		);
 	});
 
 	it("shows the saved position in the open photo", async () => {

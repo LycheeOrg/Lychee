@@ -139,7 +139,8 @@ const is_360 = ref<boolean>(false);
 const is_video = ref<boolean>(false);
 
 // Feature 131: without the coordinates on display the form does not know them, and leaves them untouched.
-const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled);
+// Q-131-11 A: a struct-of-arrays tile carries no position until its details are merged into it.
+const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled && !photoStore.isDetailPending);
 const is_gps_modified = ref<boolean>(false);
 const gpsFields = ref<GpsFields>({ latitude: "", longitude: "", altitude: "" });
 function selectedLabel<T>(option: SelectOption<T> | undefined): string {
@@ -285,8 +286,9 @@ onMounted(() => {
 });
 
 watch(
-	() => photo.value,
-	(newPhoto: App.Http.Resources.Models.PhotoResource | undefined, _oldPhoto) => {
+	// Also once the details are merged into the open photo: the same object, so the form must read it again (Q-131-11 A).
+	() => [photo.value, photoStore.isDetailPending] as const,
+	([newPhoto]) => {
 		if (newPhoto) {
 			load(newPhoto);
 		} else {

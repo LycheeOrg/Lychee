@@ -157,11 +157,31 @@ class ManagedCachePhotoListingInvalidatorTest extends AbstractTestCase
 		$this->assertNotEvicted('k:timeline-2022');
 	}
 
+	/**
+	 * Q-131-13 A: v8 requests Timeline details by photo id; those entries
+	 * carry only the coarse Timeline tag, so a decoded name must evict it.
+	 */
+	public function testPhotoLocationDecodedEvictsTimelineCoarseTag(): void
+	{
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create(['created_at' => new Carbon('2024-05-01')]);
+
+		$this->seedCache('k:timeline-coarse', [$this->cache_key_provider->photoListingTag('timeline')]);
+		$this->seedCache('k:unrelated', [$this->cache_key_provider->photoListingTag('highlighted')]);
+
+		$this->listener->handlePhotoLocationDecoded(new PhotoLocationDecoded([$photo->id]));
+
+		$this->assertEvicted('k:timeline-coarse');
+		$this->assertNotEvicted('k:unrelated');
+	}
+
 	public function testPhotoLocationDecodedWithEmptyIdsIsNoOp(): void
 	{
 		$this->seedCache('k:x', ['some-tag']);
+		$this->seedCache('k:timeline-coarse', [$this->cache_key_provider->photoListingTag('timeline')]);
 		$this->listener->handlePhotoLocationDecoded(new PhotoLocationDecoded([]));
 		$this->assertNotEvicted('k:x');
+		$this->assertNotEvicted('k:timeline-coarse');
 	}
 
 	/**

@@ -28,7 +28,7 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class GpsCoordinateDisplayInitTest extends BaseApiWithDataTest
 {
-	private const KEYS = ['gps_coordinate_display', 'gps_coordinate_display_public'];
+	private const KEYS = ['gps_coordinate_display', 'gps_coordinate_display_public', 'display_exif_data'];
 
 	/** @var array<string,string> */
 	private array $initial_values = [];
@@ -53,6 +53,7 @@ class GpsCoordinateDisplayInitTest extends BaseApiWithDataTest
 	{
 		Configs::set('gps_coordinate_display', '1');
 		Configs::set('gps_coordinate_display_public', '0');
+		Configs::set('display_exif_data', '1');
 
 		$this->actingAs($this->userMayUpload1)->getJson('Gallery::Init')->assertOk()->assertJsonPath('is_gps_coordinate_display_enabled', true);
 	}
@@ -65,10 +66,24 @@ class GpsCoordinateDisplayInitTest extends BaseApiWithDataTest
 		$this->actingAs($this->admin)->getJson('Gallery::Init')->assertOk()->assertJsonPath('is_gps_coordinate_display_enabled', false);
 	}
 
+	/**
+	 * Q-131-12 B: the v2 photo resource sends no coordinates while EXIF data
+	 * is hidden, so a form would not know the position it saves.
+	 */
+	public function testDisabledWhenExifDataHidden(): void
+	{
+		Configs::set('gps_coordinate_display', '1');
+		Configs::set('gps_coordinate_display_public', '1');
+		Configs::set('display_exif_data', '0');
+
+		$this->actingAs($this->admin)->getJson('Gallery::Init')->assertOk()->assertJsonPath('is_gps_coordinate_display_enabled', false);
+	}
+
 	public function testGuestFollowsThePublicSetting(): void
 	{
 		Configs::set('gps_coordinate_display', '1');
 		Configs::set('gps_coordinate_display_public', '0');
+		Configs::set('display_exif_data', '1');
 		$this->getJson('Gallery::Init')->assertOk()->assertJsonPath('is_gps_coordinate_display_enabled', false);
 
 		Configs::set('gps_coordinate_display_public', '1');
