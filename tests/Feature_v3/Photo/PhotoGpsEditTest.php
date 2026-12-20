@@ -25,6 +25,7 @@ use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
 use App\Repositories\ConfigManager;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
@@ -250,6 +251,30 @@ class PhotoGpsEditTest extends BaseApiWithDataTest
 
 		self::assertNull($this->photo->fresh()->location);
 		Queue::assertPushed(GeodecodeLocationJob::class, fn (GeodecodeLocationJob $job): bool => $job->photo_id === $this->photo->id);
+	}
+
+	/**
+	 * S-131-07 (PR #5116 review): on the sync queue the decoding has already
+	 * written the new place name when the response is built, through its own
+	 * query. The response must carry it, not the stale `null` of the model.
+	 * The job's handler is swapped so no request leaves the test; it writes
+	 * the name as the job does.
+	 */
+	public function testResponseCarriesPlaceNameOfSynchronousDecoding(): void
+	{
+		Configs::set('location_decoding', '1');
+		$this->app->instance('test.geodecode-handler', new class() {
+			public function handle(GeodecodeLocationJob $job): void
+			{
+				Photo::query()->where('id', '=', $job->photo_id)->update(['location' => 'Ulaanbaatar, Mongolia']);
+			}
+		});
+		Bus::map([GeodecodeLocationJob::class => 'test.geodecode-handler']);
+
+		$response = $this->edit($this->photo, ['is_gps_modified' => true, 'latitude' => 46.898392, 'longitude' => 102.768631]);
+
+		$this->assertOk($response);
+		$response->assertJsonPath('preformatted.location', 'Ulaanbaatar, Mongolia');
 	}
 
 	/**

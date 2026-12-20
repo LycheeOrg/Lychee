@@ -324,6 +324,66 @@ class GeodecodeLocationJobTest extends AbstractTestCase
 	}
 
 	/**
+	 * PR #5116 review: the position is moved while the job waits on the
+	 * geocoder. The name of the old position must not land on the new one,
+	 * or the job queued for the new position could not write its own.
+	 */
+	public function testHandleDoesNotWriteLocationWhenPositionMovedDuringDecoding(): void
+	{
+		$photo = $this->decodeWhileMoving(['latitude' => 51.5072, 'longitude' => -0.1276]);
+
+		self::assertNull($photo->fresh()->location);
+		Event::assertNotDispatched(PhotoLocationDecoded::class);
+	}
+
+	/**
+	 * PR #5116 review: the position is removed while the job waits on the geocoder.
+	 */
+	public function testHandleDoesNotWriteLocationWhenPositionRemovedDuringDecoding(): void
+	{
+		$photo = $this->decodeWhileMoving(['latitude' => null, 'longitude' => null]);
+
+		self::assertNull($photo->fresh()->location);
+		Event::assertNotDispatched(PhotoLocationDecoded::class);
+	}
+
+	/**
+	 * Runs the job on a photo in Paris; the geocoder call moves the photo to
+	 * `$position` (and clears its place name, as `SetPosition` does) before
+	 * returning the name of Paris.
+	 *
+	 * @param array{latitude:?float,longitude:?float} $position
+	 */
+	private function decodeWhileMoving(array $position): Photo
+	{
+		$user = User::factory()->create();
+		$photo = Photo::factory()->create([
+			'owner_id' => $user->id,
+			'latitude' => 48.8566,
+			'longitude' => 2.3522,
+			'location' => null,
+		]);
+
+		\Mockery::mock('alias:' . Geodecoder::class)
+			->shouldReceive('getGeocoderProvider')
+			->once()
+			->andReturn(\Mockery::mock())
+			->shouldReceive('decodeLocation_core')
+			->once()
+			->andReturnUsing(function () use ($photo, $position): string {
+				Photo::query()->where('id', '=', $photo->id)->update([...$position, 'location' => null]);
+
+				return 'Paris, France';
+			});
+
+		Event::fake([PhotoLocationDecoded::class]);
+		$job = new GeodecodeLocationJob($photo);
+		$job->handle();
+
+		return $photo;
+	}
+
+	/**
 	 * Runs the job on a photo in Paris with the given stored and decoded place names.
 	 */
 	private function decode(?string $stored, ?string $decoded): Photo

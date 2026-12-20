@@ -88,6 +88,15 @@ describe("formatCoordinate", () => {
 		expect(formatCoordinate(0)).toBe("0");
 		expect(formatCoordinate(null)).toBe("");
 	});
+
+	it("never writes exponent notation, so a saved value passes the field check (PR #5116 review)", () => {
+		expect(formatCoordinate(0.0000001)).toBe("0.0000001");
+		expect(formatCoordinate(-0.00000012)).toBe("-0.00000012");
+		expect(formatCoordinate(102.76863098)).toBe("102.76863098");
+		expect(formatCoordinate(1633)).toBe("1633");
+		expect(formatCoordinate(-999999.9999)).toBe("-999999.9999");
+		expect(parseLatitude(formatCoordinate(0.0000001))).toEqual({ kind: "valid", value: 0.0000001 });
+	});
 });
 
 describe("gpsFieldsState", () => {

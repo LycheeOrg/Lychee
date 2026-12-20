@@ -130,6 +130,19 @@ describe("v8 LocationPicker (Feature 131, FR-131-10 … 12)", () => {
 		expect(map.setMarker).not.toHaveBeenCalledWith(expect.anything(), true);
 	});
 
+	it("pans to typed coordinates equal to the last pick, once the pick itself is shown (PR #5116 review)", async () => {
+		const wrapper = mountPicker();
+		await flushPromises();
+		map.on_pick!({ latitude: 40.689247, longitude: -74.044502 });
+		await flushPromises();
+		map.setMarker.mockClear();
+
+		await type(wrapper, "gpsLatitude", "48.8584");
+		await type(wrapper, "gpsLatitude", "40.689247");
+
+		expect(map.setMarker).toHaveBeenLastCalledWith({ latitude: 40.689247, longitude: -74.044502 }, true);
+	});
+
 	it("empties the fields and removes the marker", async () => {
 		const wrapper = mountPicker();
 		await flushPromises();

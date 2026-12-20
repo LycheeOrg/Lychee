@@ -183,6 +183,7 @@ describe("mergePhotoDetail GPS flag (Feature 131, S-131-15)", () => {
 			palette: [null],
 			size_variants: [null],
 			statistics: [null],
+			has_lightroom_edits: [false],
 			...fields,
 		};
 	}

@@ -1,7 +1,7 @@
 # Feature 131 Tasks – Photo GPS Edit
 
 _Status: In progress_  
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-20_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -83,7 +83,24 @@ _Last updated: 2026-12-13_
 - [x] T-131-24 – Knowledge map, roadmap, full quality gate, drift gate report in plan.md.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix`, `npx vp check --fix`, `npx vp run typecheck`, all scoped tests above, `make phpstan`
 
+### I8 – PR #5116 review fixes
+
+- [x] T-131-25 – Failing tests: resync keeps a removed altitude backed up in `initial_altitude` only (`PhotoGpsHydrationTest`); a decode finishing after the position moved or was removed writes nothing and dispatches nothing (`GeodecodeLocationJobTest`); the `PATCH` response carries the place name of a synchronous decode (`PhotoGpsEditTest`); `formatCoordinate()` of values below 0.000001 (`gpsInput.test.ts`); typing back the last picked point pans (v8 `LocationPicker.test.ts`) (FR-131-02, FR-131-04, FR-131-05, FR-131-10, FR-131-12, S-131-07, S-131-09, S-131-10, S-131-14).  
+  _Verification commands:_ `php artisan test --filter='PhotoGpsHydrationTest|GeodecodeLocationJobTest|PhotoGpsEditTest'`, `vp test resources/js/tests/utils/gpsInput.test.ts resources/js/tests/v8/components/forms/basic/LocationPicker.test.ts` (red 2026-12-20: 4 PHP and 2 Vitest failures, each on the reviewed defect)
+- [x] T-131-26 – `HydrateMetadata` guard also checks `altitude` and `initial_altitude`; backfill migration limited to rows with a position (FR-131-01, FR-131-02, NFR-131-05, S-131-10, S-131-11).  
+  _Verification commands:_ `php artisan test --filter='PhotoGpsHydrationTest|InitialGpsBackfillTest'` (7 passed), migration `up()` run twice on a scratch SQLite copy inside a rolled-back transaction: 2 rows written (full position, altitude only), photo without GPS and backed-up photo untouched, re-run writes 0
+- [x] T-131-27 – `GeodecodeLocationJob` writes only while the decoded latitude/longitude are still stored; `SetPosition::decodeLocation()` re-reads `location` after the dispatch (FR-131-04, FR-131-05, S-131-07, S-131-09).  
+  _Verification commands:_ `php artisan test --filter='GeodecodeLocationJobTest|PhotoGpsEditTest'` (52 passed), `vendor/bin/phpstan analyse` on the touched `app/` and migration files (clean)
+- [x] T-131-28 – `formatCoordinate()` writes plain decimals; `useLocationPicker` forgets the pick once its field update ran (FR-131-10, FR-131-12, S-131-14).  
+  _Verification commands:_ `vp test resources/js/tests/utils/gpsInput.test.ts resources/js/tests/v8/components/forms/basic/LocationPicker.test.ts resources/js/tests/v7/components/forms/basic/LocationPicker.test.ts` (with both `PhotoEdit.test.ts`: 63 passed), `vp run typecheck`
+- [x] T-131-29 – Quality gate for I8.  
+  _Verification commands:_ `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`, `vp check --fix <files>`, `vp run typecheck`, the scoped tests above, `make phpstan`
+  _Result 2026-12-20:_ see Notes (I8).
+- Held until answered: Q-131-11 (v8 form placeholder values), Q-131-12 (GPS row while EXIF display is off), Q-131-13 (ID-scoped Timeline details after a decode).
+
 ## Notes / TODOs
+
+- I8 (2026-12-20): PR #5116 review fixes. New tests red (4 PHP, 2 Vitest), then green. `php-cs-fixer` (7 files, 0 fixed), `vp check --fix` on the changed frontend files (clean), `vp run typecheck` (pass, after giving the `adaptPhotoTile.test.ts` details helper the `has_lightroom_edits` field master made required: a merge fallout), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1004 passed). PHP run on a scratch SQLite DB (`database/database.sqlite` predates master's `culling_enabled` migration): `PhotoGpsEditTest|GpsCoordinateDisplayInitTest|PhotoDetailsV3Test|GeodecodeLocationJobTest|ManagedCachePhotoListingInvalidatorTest|ManagedCacheSearchListingInvalidatorTest|ManagedCacheMapListingInvalidatorTest|GpsModificationTest|PhotoGpsHydrationTest|InitialGpsBackfillTest|LangTest|PhotoEditTest|Photo360EditTest|PhotoTakenAtTest|EventServiceProviderTest|GeodecodeLocationTest|UploadWithMetadataTest|SkippedDuplicateJobTest|TakeDateTest`: 175 passed, 2 failed, both `ImageProcessing\PhotoEditTest` `created_at` +01:00 (local `TIMEZONE`, pre-existing; 5/5 with `TIMEZONE=UTC`). The synchronous-decode test swaps the job's handler with `Bus::map()`, so no geocoder request leaves the suite. No migration test added (owner preference): the backfill was run on a scratch copy instead.
 
 - Owner sign-off on the `photos` migration (ADR-131-01) given 2026-12-13.
 - 2026-12-13: local `vendor/` was behind `composer.lock` (no `laravel/mcp`, tests could not boot); synced with `composer install`, lockfile unchanged.

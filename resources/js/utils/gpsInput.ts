@@ -38,6 +38,7 @@ const ALTITUDE_BOUND = 999999.9999;
 
 // A map pick is precise to about 0.1 m; the server keeps up to 8 decimals of typed values.
 const PICKED_DECIMALS = 6;
+const STORED_DECIMALS = 8;
 
 // Plain decimals only, with a dot or a comma: no exponent, no leading "+", no bare ".5".
 const DECIMAL = /^-?\d+(?:[.,]\d+)?$/;
@@ -100,8 +101,13 @@ export function pickedPosition(latitude: number, longitude: number): Position {
 	return { latitude: round(latitude, PICKED_DECIMALS), longitude: round(wrapLongitude(longitude), PICKED_DECIMALS) };
 }
 
+/**
+ * A saved value as the fields show it: plain decimals, as `String()` would
+ * write `1e-7` for values below 0.000001, which the fields reject (FR-131-10).
+ * Fixed to the stored precision, then trailing zeros dropped.
+ */
 export function formatCoordinate(value: number | null): string {
-	return value === null ? "" : String(value);
+	return value === null ? "" : value.toFixed(STORED_DECIMALS).replace(/\.?0+$/, "");
 }
 
 /**

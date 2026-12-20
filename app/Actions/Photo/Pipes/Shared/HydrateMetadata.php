@@ -11,6 +11,7 @@ namespace App\Actions\Photo\Pipes\Shared;
 use App\Contracts\PhotoCreate\SharedPipe;
 use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
+use App\Models\Photo;
 use App\Models\Tag;
 use App\Services\BucketKeys;
 
@@ -58,8 +59,9 @@ class HydrateMetadata implements SharedPipe
 		$state->photo->taken_key = BucketKeys::takenKey($state->photo->taken_at);
 		// FR-131-02: the file's position and its backup are written together,
 		// and only to a photo that has neither, so a resync never refills a
-		// position the user edited or removed (ADR-131-01).
-		if ($state->photo->latitude === null && $state->photo->initial_latitude === null) {
+		// position the user edited or removed (ADR-131-01). The altitude counts
+		// too: a file with an altitude and no coordinates backs up only that.
+		if ($this->hasNoPosition($state->photo)) {
 			$state->photo->latitude = $state->exif_info->latitude;
 			$state->photo->longitude = $state->exif_info->longitude;
 			$state->photo->altitude = $state->exif_info->altitude;
@@ -79,5 +81,16 @@ class HydrateMetadata implements SharedPipe
 		}
 
 		return $next($state);
+	}
+
+	/**
+	 * Neither a current position nor its backup (FR-131-02).
+	 */
+	private function hasNoPosition(Photo $photo): bool
+	{
+		return $photo->latitude === null &&
+			$photo->initial_latitude === null &&
+			$photo->altitude === null &&
+			$photo->initial_altitude === null;
 	}
 }

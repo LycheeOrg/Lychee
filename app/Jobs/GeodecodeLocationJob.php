@@ -98,8 +98,12 @@ class GeodecodeLocationJob implements ShouldQueue
 			$location = substr($location, 0, Extractor::MAX_LOCATION_STRING_LENGTH);
 		}
 
+		// Feature 131 (FR-131-05): only onto the position just decoded. A photo
+		// moved or cleared meanwhile has its own job, or needs no name at all.
 		$written = Photo::query()
 			->where('id', '=', $this->photo_id)
+			->where('latitude', '=', $photo->latitude)
+			->where('longitude', '=', $photo->longitude)
 			->where(function ($query): void {
 				$query->whereNull('location')->orWhere('location', '=', '');
 			})

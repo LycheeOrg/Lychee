@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Status:_ In progress  
-_Last updated:_ 2026-12-13
+_Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -75,6 +75,12 @@ Run after T-131-24. Evidence: a traceability table FR/S → test class/method in
 8. **I7 – Strings, fixes, docs, gate**
    - _Steps:_ `gallery.photo.edit.set_location`, `remove_location`, `modify_location`, `set_location_info` in all 24 (field labels reuse `gallery.photo.details.latitude|longitude|altitude`; done in I6a) `lang/*/gallery.php`; `sidebar-map.ts` null checks instead of truthy; knowledge map; roadmap; full quality gate; drift gate.
    - _Commands:_ `php artisan test --filter=LangTest` (or the existing locale-completeness test), full quality gate.
+9. **I8 – PR #5116 review fixes** (FR-131-01, 02, 04, 05, 10, 12; NFR-131-05; S-131-07, 09, 10, 11, 14)
+   - _Goal:_ the review findings checked on 2026-12-20 that need no decision.
+   - _Steps:_ failing tests first: resync keeps a removed altitude whose only backup is `initial_altitude` (`PhotoGpsHydrationTest`); a decode that finishes after the position moved or was removed writes nothing (`GeodecodeLocationJobTest`); the `PATCH` response carries the place name of a decode that ran synchronously (`PhotoGpsEditTest`, the job's handler swapped through `Bus::map()` so no request leaves the test); `formatCoordinate(1e-7)` is plain decimal text (`gpsInput.test.ts`); typing back the last picked point pans (v8 `LocationPicker.test.ts`). Then: `HydrateMetadata` guard also checks `altitude`/`initial_altitude`; `GeodecodeLocationJob` update matches the decoded latitude/longitude; `SetPosition::decodeLocation()` re-reads `location` after dispatching; `formatCoordinate()` writes fixed 8 decimals without trailing zeros; `useLocationPicker` forgets the pick once its own field update ran; backfill migration limited to rows with a position (owner review comment; verified by running the migration on a scratch SQLite DB, no new migration test).
+   - _Held:_ Q-131-11 (v8 placeholder values), Q-131-12 (EXIF gate), Q-131-13 (ID-scoped Timeline details) wait for the owner.
+   - _Exit:_ done 2026-12-20 (T-131-25 … 29); Q-131-11 … 13 still open.
+   - _Commands:_ `php artisan test --filter='PhotoGpsHydrationTest|GeodecodeLocationJobTest|PhotoGpsEditTest|InitialGpsBackfillTest'`, `vp test resources/js/tests/utils/gpsInput.test.ts resources/js/tests/v8/components/forms/basic/LocationPicker.test.ts resources/js/tests/v7/components/forms/basic/LocationPicker.test.ts`, `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <files>`, `vp check --fix <files>`, `vp run typecheck`, `make phpstan`.
 
 ## Scenario Tracking
 
@@ -183,3 +189,4 @@ Agent self-review after T-131-24, on `feat/photo-gps-edit` at 2cd09251e plus the
 - 2026-12-13: I6a committed by the owner (7e13975a6). I6b: picker behaviour extracted to `useLocationPicker` with the v8 tests green before and after; v7 tests red, then the v7 picker, Location row (with the stale-save guard v8 already had) and details star.
 - 2026-12-13: I6b committed by the owner (2cd09251e). I7: `sidebar-map.test.ts` red on a 0°/0° position, then null checks in `useSidebarMap().load()`; full quality gate; drift gate report above.
 - 2026-12-13: owner's manual v7 pass: blank map after untick/tick and squeezed Remove button. Regression tests red (v7, v8), then the map class binding moved to a wrapper and the v7 button given a `label`.
+- 2026-12-20: master merged into the branch (conflicts in `Photo.php` phpdoc and `lang/id/gallery.php` resolved by taking master and re-adding the branch lines; the new `lang/uk/gallery.php` got the four strings in English). Owner asked to go through the PR #5116 review comments: all nine checked against the code and confirmed. Three need a decision and were logged as Q-131-11 … 13; the owner asked to fix the others, their own backfill comment included: I8.

@@ -85,6 +85,28 @@ class PhotoGpsHydrationTest extends BaseApiWithDataTest
 		self::assertNull($photo->altitude);
 	}
 
+	/**
+	 * A file with an altitude and no coordinates leaves only `initial_altitude`
+	 * as backup: once the user removed the position, a resync must not bring
+	 * the altitude back (PR #5116 review).
+	 */
+	public function testResyncDoesNotRefillRemovedAltitude(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE);
+		$photo->forceFill([
+			'latitude' => null, 'longitude' => null, 'altitude' => null,
+			'initial_latitude' => null, 'initial_longitude' => null, 'initial_altitude' => self::ALTITUDE,
+		])->save();
+
+		$this->resyncImport();
+
+		$photo = $photo->fresh();
+		self::assertNull($photo->latitude);
+		self::assertNull($photo->longitude);
+		self::assertNull($photo->altitude);
+		self::assertSame(self::ALTITUDE, $photo->initial_altitude);
+	}
+
 	public function testResyncFillsPhotoWithoutAnyPosition(): void
 	{
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE);

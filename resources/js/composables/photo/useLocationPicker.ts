@@ -32,7 +32,9 @@ export function useLocationPicker(fields: Ref<GpsFields>, isDisabled: () => bool
 
 	let picker: LocationPickerMap | null = null;
 	let is_unmounted = false;
-	// The map already shows a picked point under the cursor: do not pan to it again.
+	// The map already shows a picked point under the cursor: the field update
+	// of that pick does not pan to it again. Forgotten once that update is
+	// placed, so typed coordinates always pan, even back to the same point.
 	let last_picked: Position | null = null;
 
 	function update(key: keyof GpsFields, value: string | number | null | undefined) {
@@ -58,8 +60,10 @@ export function useLocationPicker(fields: Ref<GpsFields>, isDisabled: () => bool
 
 	function placeMarker(value: GpsFields) {
 		const position = positionOf(value);
+		const is_picked = position !== null && isPicked(position);
+		last_picked = null;
 		if (position !== null) {
-			picker?.setMarker(position, !isPicked(position));
+			picker?.setMarker(position, !is_picked);
 		} else if (isEmpty(value)) {
 			picker?.setMarker(null, false);
 		}
