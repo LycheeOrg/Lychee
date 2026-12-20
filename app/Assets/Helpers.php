@@ -228,8 +228,6 @@ class Helpers
 	 *
 	 * @param bool $type - indicates if the passed decimal indicates a
 	 *                   latitude (`true`) or a longitude (`false`)
-	 *
-	 * @return string|null
 	 */
 	public function decimalToDegreeMinutesSeconds(float|null $decimal, bool $type): string|null
 	{
