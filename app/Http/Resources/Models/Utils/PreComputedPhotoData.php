@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Models\Utils;
 
 use App\Models\Photo;
+use App\Services\GpsModification;
 use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +25,8 @@ class PreComputedPhotoData extends Data
 	public bool $has_exif = false;
 	public bool $has_location = false;
 	public bool $is_taken_at_modified;
+	// Feature 131 (FR-131-07): false while the coordinates are hidden from this viewer.
+	public bool $is_gps_modified = false;
 	public ?float $latitude = null;
 	public ?float $longitude = null;
 	public ?float $altitude = null;
@@ -49,11 +52,13 @@ class PreComputedPhotoData extends Data
 		$this->set_gps_coordinates($photo);
 	}
 
+	/**
+	 * Feature 131 (FR-131-08): latitude and longitude, altitude is optional.
+	 */
 	private function has_location(Photo $photo): bool
 	{
 		return $photo->longitude !== null &&
-			$photo->latitude !== null &&
-			$photo->altitude !== null;
+			$photo->latitude !== null;
 	}
 
 	private function genExifHash(Photo $photo): string
@@ -82,5 +87,6 @@ class PreComputedPhotoData extends Data
 		$this->latitude = $photo->latitude;
 		$this->longitude = $photo->longitude;
 		$this->altitude = $photo->altitude;
+		$this->is_gps_modified = GpsModification::isModified($photo);
 	}
 }

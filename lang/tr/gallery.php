@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Çekim Tarihini Ayarla',
             'set_taken_at_info' => 'Ayarlandığında, bu tarihin orijinal EXIF tarihi olmadığını belirtmek için bir yıldız %s gösterilir.<br>Orijinal tarihe sıfırlamak için onay kutusunun işaretini kaldırıp kaydedin.',
             'modify_taken_at' => 'Çekim tarihini değiştir',
+            'set_location' => 'Konumu Ayarla',
+            'modify_location' => 'Konumu değiştir',
+            'remove_location' => 'Konumu kaldır',
+            'set_location_info' => 'Ayarlandığında, bu konumun dosyadaki konum olmadığını belirtmek için bir yıldız %s gösterilir.<br>Orijinal konuma dönmek için kutunun işaretini kaldırıp kaydedin.',
         ],
         'rating' => [
             'header' => 'Puan',

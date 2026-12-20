@@ -9,6 +9,7 @@
 namespace App\Jobs;
 
 use App\Enum\JobStatus;
+use App\Events\PhotoLocationDecoded;
 use App\Jobs\Middleware\WaitForRateLimit;
 use App\Jobs\Traits\HasFailedTrait;
 use App\Metadata\Extractor;
@@ -97,12 +98,19 @@ class GeodecodeLocationJob implements ShouldQueue
 			$location = substr($location, 0, Extractor::MAX_LOCATION_STRING_LENGTH);
 		}
 
-		Photo::query()
+		// Feature 131 (FR-131-05): only onto the position just decoded. A photo
+		// moved or cleared meanwhile has its own job, or needs no name at all.
+		$written = Photo::query()
 			->where('id', '=', $this->photo_id)
+			->where('latitude', '=', $photo->latitude)
+			->where('longitude', '=', $photo->longitude)
 			->where(function ($query): void {
 				$query->whereNull('location')->orWhere('location', '=', '');
 			})
 			->update(['location' => $location]);
+
+		// Feature 131 (FR-131-05, Q-131-10): refresh the caches holding the place name.
+		PhotoLocationDecoded::dispatchIf($written > 0 && $location !== null, [$this->photo_id]);
 
 		$this->history->status = JobStatus::SUCCESS;
 		$this->history->save();

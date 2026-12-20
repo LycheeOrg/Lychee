@@ -184,6 +184,7 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 			has_exif: false,
 			has_location: false,
 			is_taken_at_modified: false,
+			is_gps_modified: false,
 			latitude: null,
 			longitude: null,
 			altitude: null,
@@ -286,5 +287,6 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.precomputed.longitude = detail.longitudes?.[i] ?? null;
 	photo.precomputed.altitude = detail.altitudes?.[i] ?? null;
 	photo.precomputed.has_location = (detail.latitudes?.[i] ?? null) !== null;
+	photo.precomputed.is_gps_modified = detail.is_gps_modifieds?.[i] ?? false;
 	photo.precomputed.has_exif = (detail.makes?.[i] ?? null) !== null || (detail.models?.[i] ?? null) !== null;
 }

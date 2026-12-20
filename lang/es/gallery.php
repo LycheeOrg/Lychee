@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Establecer fecha de toma',
             'set_taken_at_info' => 'Cuando se configura, se mostrará un asterisco %s para indicar que esta fecha no es la fecha EXIF original.<br>Desmarque la casilla de verificación y guarde para restablecer la fecha original.',
             'modify_taken_at' => 'Modificar fecha de toma',
+            'set_location' => 'Establecer ubicación',
+            'modify_location' => 'Modificar ubicación',
+            'remove_location' => 'Quitar ubicación',
+            'set_location_info' => 'Si se establece, se mostrará una estrella %s para indicar que esta ubicación no es la del archivo.<br>Desmarque la casilla y guarde para restablecer la ubicación original.',
         ],
         'rating' => [
             'header' => 'Valoración',

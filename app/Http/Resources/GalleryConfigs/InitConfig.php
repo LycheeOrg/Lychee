@@ -182,6 +182,9 @@ class InitConfig extends Data
 	public int $photo_minimap_idle_opacity_mobile;
 	public int $photo_minimap_fade_delay;
 
+	// Feature 131 (FR-131-09): coordinates shown to this viewer, so the edit forms show the GPS row.
+	public bool $is_gps_coordinate_display_enabled;
+
 	// Rating settings
 	public bool $is_rating_show_avg_in_details_enabled;
 	public bool $is_rating_show_avg_in_photo_view_enabled;
@@ -371,6 +374,12 @@ class InitConfig extends Data
 		$this->photo_minimap_idle_opacity = request()->configs()->getValueAsInt('photo_minimap_idle_opacity');
 		$this->photo_minimap_idle_opacity_mobile = request()->configs()->getValueAsInt('photo_minimap_idle_opacity_mobile');
 		$this->photo_minimap_fade_delay = request()->configs()->getValueAsInt('photo_minimap_fade_delay');
+
+		// Feature 131: same gate as the coordinates in `PreComputedPhotoData`,
+		// which sends them only with the EXIF data (FR-131-09, Q-131-12 B).
+		$this->is_gps_coordinate_display_enabled = request()->configs()->getValueAsBool('display_exif_data') &&
+			request()->configs()->getValueAsBool('gps_coordinate_display') &&
+			(Auth::check() || request()->configs()->getValueAsBool('gps_coordinate_display_public'));
 
 		// Rating settings
 		$this->is_rating_show_avg_in_details_enabled = request()->configs()->getValueAsBool('rating_show_avg_in_details');

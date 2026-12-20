@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Задати дату зйомки',
             'set_taken_at_info' => 'Якщо задано, буде показано зірочку %s, яка вказує, що ця дата не є оригінальною датою EXIF.<br>Зніміть позначку та збережіть, щоб повернути оригінальну дату.',
             'modify_taken_at' => 'Змінити дату зйомки',
+            'set_location' => 'Set Location',
+            'modify_location' => 'Modify location',
+            'remove_location' => 'Remove location',
+            'set_location_info' => 'When set, a star %s will be displayed to indicate that this location is not the one from the file.<br>Untick the checkbox and save to reset to the original location.',
         ],
         'rating' => [
             'header' => 'Рейтинг',

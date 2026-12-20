@@ -155,10 +155,12 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$guest_response = $this->getJsonV3("Albums/{$album->id}/Photos/details", ['photo_ids' => [$photo->id]]);
 		$this->assertOk($guest_response);
 		$this->assertArrayNotHasKey('latitudes', $guest_response->json());
+		$this->assertArrayNotHasKey('is_gps_modifieds', $guest_response->json());
 
 		$user_response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", ['photo_ids' => [$photo->id]]);
 		$this->assertOk($user_response);
 		$this->assertArrayHasKey('latitudes', $user_response->json());
+		$this->assertArrayHasKey('is_gps_modifieds', $user_response->json());
 	}
 
 	// ── Full PhotoResource reconstruction parity ──────────────────
@@ -270,6 +272,27 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$this->assertSame([true, true], $by_id[$modified->id]);
 		$this->assertSame([true, false], $by_id[$untouched->id]);
 		$this->assertSame([false, false], $by_id[$no_date->id]);
+	}
+
+	/**
+	 * Feature 131 (FR-131-07, S-131-15): same derivation as `PreComputedPhotoData::$is_gps_modified`.
+	 */
+	public function testGpsModifiedFlagsMatchPreComputedPhotoData(): void
+	{
+		DB::table('configs')->where('key', '=', 'gps_coordinate_display')->update(['value' => '1']);
+		$album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$moved = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($album)->create(['latitude' => 10.5]);
+		$untouched = Photo::factory()->owned_by($this->userMayUpload1)->with_GPS_coordinates()->in($album)->create();
+		$no_gps = Photo::factory()->owned_by($this->userMayUpload1)->in($album)->create();
+
+		$details = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$album->id}/Photos/details", [
+			'photo_ids' => [$moved->id, $untouched->id, $no_gps->id],
+		])->assertOk()->json();
+
+		$by_id = array_combine($details['ids'], $details['is_gps_modifieds']);
+		$this->assertTrue($by_id[$moved->id]);
+		$this->assertFalse($by_id[$untouched->id]);
+		$this->assertFalse($by_id[$no_gps->id]);
 	}
 
 	// ── Description rendering ─────────────────────────────────────

@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Atur Tanggal Diambil',
             'set_taken_at_info' => 'Saat diatur, bintang %s akan ditampilkan untuk menunjukkan bahwa tanggal ini bukan tanggal EXIF asli.<br>Hilangkan centang pada kotak dan simpan untuk mengatur ulang ke tanggal asli.',
             'modify_taken_at' => 'Ubah tanggal diambil',
+            'set_location' => 'Atur Lokasi',
+            'modify_location' => 'Ubah lokasi',
+            'remove_location' => 'Hapus lokasi',
+            'set_location_info' => 'Jika diatur, bintang %s akan ditampilkan untuk menunjukkan bahwa lokasi ini bukan lokasi dari berkas.<br>Hapus centang dan simpan untuk mengembalikan lokasi asli.',
         ],
         'rating' => [
             'header' => 'Peringkat',

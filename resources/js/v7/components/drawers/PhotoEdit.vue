@@ -67,6 +67,26 @@
 						v-html="sprintf($t('gallery.photo.edit.set_taken_at_info'), '<span class=\'text-warning-600\'>*</span>')"
 					></div>
 
+					<template v-if="is_gps_shown">
+						<label for="isGpsModified" class="font-bold mt-4 md:mt-0">{{ $t("gallery.photo.edit.set_location") }}</label>
+						<div class="flex gap-2">
+							<div class="pt-7">
+								<Checkbox
+									v-model="is_gps_modified"
+									v-tooltip="$t('gallery.photo.edit.modify_location')"
+									input-id="isGpsModified"
+									:binary="true"
+								/>
+							</div>
+							<LocationPicker :key="photo_id" v-model="gpsFields" :disabled="!is_gps_modified" />
+						</div>
+						<div></div>
+						<div
+							class="mt-0 md:-mt-2 text-sm text-muted-color"
+							v-html="sprintf($t('gallery.photo.edit.set_location_info'), '<span class=\'text-warning-600\'>*</span>')"
+						></div>
+					</template>
+
 					<label for="license" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.set_license") }}</label>
 					<Select
 						id="license"
@@ -99,7 +119,7 @@
 <script setup lang="ts">
 import Card from "primevue/card";
 import Drawer from "primevue/drawer";
-import { onMounted, ref, Ref, watch } from "vue";
+import { computed, onMounted, ref, Ref, watch } from "vue";
 import InputText from "@/v7/components/forms/basic/InputText.vue";
 import { licenseOptions, SelectOption, SelectBuilders, timeZoneOptions } from "@/config/constants";
 import Select from "primevue/select";
@@ -115,12 +135,16 @@ import { sprintf } from "@/utils/sprintf";
 import { useRouter } from "vue-router";
 import { usePhotoRoute } from "@/composables/photo/photoRoute";
 import TagsInput from "@/v7/components/forms/basic/TagsInput.vue";
+import LocationPicker from "@/v7/components/forms/basic/LocationPicker.vue";
 import TagsService from "@/services/tags-service";
 import AlbumService from "@/services/album-service";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
+import { buildGpsPayload, copySavedPosition, gpsFieldsOf, type GpsFields } from "@/utils/gpsInput";
 
 const photoStore = usePhotoStore();
+const lycheeStore = useLycheeStateStore();
 
 const { photo } = storeToRefs(photoStore);
 
@@ -139,6 +163,11 @@ const is_taken_at_modified = ref<boolean>(false);
 const license = ref<SelectOption<App.Enum.LicenseType> | undefined>(undefined);
 const uploadTz = ref<string | undefined>(undefined);
 const takenAtTz = ref<string | undefined>(undefined);
+
+// Feature 131: without the coordinates on display the form does not know them, and leaves them untouched.
+const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled);
+const is_gps_modified = ref<boolean>(false);
+const gpsFields = ref<GpsFields>({ latitude: "", longitude: "", altitude: "" });
 
 // Mirrors the wall-clock value shown/edited in the DatePicker (which reads/writes Date via local
 // getters), so saving doesn't re-derive it through toISOString()'s UTC conversion - that would
@@ -171,10 +200,18 @@ function load(photoToEdit: App.Http.Resources.Models.PhotoResource) {
 	}
 
 	license.value = SelectBuilders.buildLicense(photoToEdit.license);
+
+	is_gps_modified.value = photoToEdit.precomputed.is_gps_modified;
+	gpsFields.value = gpsFieldsOf(photoToEdit);
 }
 
 function save() {
 	if (!photo_id.value || !title.value || !uploadDate.value) {
+		return;
+	}
+
+	const gps = buildGpsPayload({ is_shown: is_gps_shown.value, is_modified: is_gps_modified.value, fields: gpsFields.value });
+	if (gps === null) {
 		return;
 	}
 
@@ -190,6 +227,7 @@ function save() {
 		license: license.value?.value ?? "none",
 		upload_date: dateToLocalIsoValue(uploadDate.value) + uploadTz.value,
 		taken_at: is_taken_at_modified.value ? takenDate : null,
+		...gps,
 	}).then((response) => {
 		toast.add({ severity: "success", summary: "Success", life: 3000 });
 		// Clear cache of tags just in case we added any.
@@ -198,6 +236,11 @@ function save() {
 		// This is needed to ensure that the album view is updated with the new photo data
 		// and that the tags input is updated with the new tags.
 		AlbumService.clearCache(getParentId());
+		// A save that resolves after another photo was opened must not touch that photo or its form.
+		if (photo.value?.id !== response.data.id) {
+			return;
+		}
+		copySavedPosition(photo.value, response.data);
 		load(response.data);
 	});
 }

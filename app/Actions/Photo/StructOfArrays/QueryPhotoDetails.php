@@ -22,6 +22,7 @@ use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use App\Models\User;
 use App\Repositories\ConfigManager;
+use App\Services\GpsModification;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Database\Eloquent\Collection;
 use LycheeVerify\Contract\VerifyInterface;
@@ -157,6 +158,7 @@ class QueryPhotoDetails
 		$latitudes = [];
 		$longitudes = [];
 		$altitudes = [];
+		$is_gps_modifieds = [];
 		$locations = [];
 
 		foreach ($photos as $photo) {
@@ -221,6 +223,8 @@ class QueryPhotoDetails
 				$latitudes[] = $photo->latitude;
 				$longitudes[] = $photo->longitude;
 				$altitudes[] = $photo->altitude;
+				// Same derivation as `PreComputedPhotoData::$is_gps_modified` (Feature 131).
+				$is_gps_modifieds[] = GpsModification::isModified($photo);
 			}
 
 			if ($location_on) {
@@ -262,6 +266,7 @@ class QueryPhotoDetails
 			latitudes: $gps_on ? $latitudes : Optional::create(),
 			longitudes: $gps_on ? $longitudes : Optional::create(),
 			altitudes: $gps_on ? $altitudes : Optional::create(),
+			is_gps_modifieds: $gps_on ? $is_gps_modifieds : Optional::create(),
 			locations: $location_on ? $locations : Optional::create(),
 			has_lightroom_edits: $has_lightroom_edits,
 		);

@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Nastaviť dátum snímky',
             'set_taken_at_info' => 'Ak je nastavený, zobrazí sa hviezdička %s, ktorá označuje, že tento dátum nie je pôvodný dátum z EXIF.<br>Zrušte začiarknutie políčka a uložte na obnovenie pôvodného dátumu.',
             'modify_taken_at' => 'Upraviť dátum snímky',
+            'set_location' => 'Nastaviť miesto',
+            'modify_location' => 'Upraviť miesto',
+            'remove_location' => 'Odstrániť miesto',
+            'set_location_info' => 'Ak je nastavené, zobrazí sa hviezdička %s, ktorá označuje, že toto miesto nepochádza zo súboru.<br>Zrušte začiarknutie a uložte na obnovenie pôvodného miesta.',
         ],
         'rating' => [
             'header' => 'Hodnotenie',

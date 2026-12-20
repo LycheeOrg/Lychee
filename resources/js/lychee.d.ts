@@ -859,6 +859,7 @@ declare namespace App {
 					photo_minimap_idle_opacity: number;
 					photo_minimap_idle_opacity_mobile: number;
 					photo_minimap_fade_delay: number;
+					is_gps_coordinate_display_enabled: boolean;
 					is_rating_show_avg_in_details_enabled: boolean;
 					is_rating_show_avg_in_photo_view_enabled: boolean;
 					rating_photo_view_mode: App.Enum.VisibilityType;
@@ -1841,6 +1842,7 @@ declare namespace App {
 						has_exif: boolean;
 						has_location: boolean;
 						is_taken_at_modified: boolean;
+						is_gps_modified: boolean;
 						latitude: number | null;
 						longitude: number | null;
 						altitude: number | null;
@@ -2461,6 +2463,7 @@ declare namespace App {
 					latitudes?: (number | null)[];
 					longitudes?: (number | null)[];
 					altitudes?: (number | null)[];
+					is_gps_modifieds?: boolean[];
 					locations?: (string | null)[];
 					has_lightroom_edits: boolean[];
 				};

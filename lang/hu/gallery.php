@@ -387,6 +387,10 @@ return [
             'set_taken_at' => 'Készítési dátum beállítása',
             'set_taken_at_info' => 'Beállítás esetén egy %s csillag jelzi, hogy ez a dátum nem az eredeti EXIF dátum.<br>Az eredeti dátum visszaállításához törölje a jelölőnégyzet bejelölését, majd mentsen.',
             'modify_taken_at' => 'Készítési dátum módosítása',
+            'set_location' => 'Helyszín beállítása',
+            'modify_location' => 'Helyszín módosítása',
+            'remove_location' => 'Helyszín eltávolítása',
+            'set_location_info' => 'Ha be van állítva, egy %s csillag jelzi, hogy ez a helyszín nem a fájlban tárolt helyszín.<br>Törölje a jelölést és mentsen az eredeti helyszín visszaállításához.',
         ],
         'rating' => [
             'header' => 'Értékelés',

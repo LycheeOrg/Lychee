@@ -13,6 +13,7 @@ use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Models\Tag;
 use App\Services\BucketKeys;
+use App\Services\GpsModification;
 
 /**
  * Hydrates meta-info of the media file from the
@@ -56,9 +57,9 @@ class HydrateMetadata implements SharedPipe
 		}
 		// FR-092-01: assigned at every write of `taken_at`.
 		$state->photo->taken_key = BucketKeys::takenKey($state->photo->taken_at);
-		$state->photo->latitude ??= $state->exif_info->latitude;
-		$state->photo->longitude ??= $state->exif_info->longitude;
-		$state->photo->altitude ??= $state->exif_info->altitude;
+		// FR-131-02: the file's position and its backup, only to a photo that
+		// has neither, so a resync never refills an edited or removed position.
+		GpsModification::fillFromFile($state->photo, $state->exif_info->latitude, $state->exif_info->longitude, $state->exif_info->altitude);
 		$state->photo->img_direction ??= $state->exif_info->img_direction;
 		$state->photo->location ??= $state->exif_info->location;
 		$state->photo->live_photo_content_id ??= $state->exif_info->live_photo_content_id;

@@ -22,6 +22,7 @@ use App\Events\AlbumSaved;
 use App\Events\AlbumTagsChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
+use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
@@ -88,6 +89,8 @@ class ManagedCacheSearchListingInvalidatorTest extends AbstractTestCase
 			'photo tags changed' => [PhotoTagsChanged::class],
 			'photo rating changed' => [PhotoRatingChanged::class],
 			'photo highlight toggled' => [PhotoHighlightToggled::class],
+			// Feature 131 (Q-131-10): search matches and returns `location`.
+			'photo location decoded' => [PhotoLocationDecoded::class],
 			// Album data: title/description (FR-069-07's own match columns),
 			// album tags, parentage (the `_lft`/`_rgt` origin bounds of
 			// FR-069-12), computed data, and deletion.
