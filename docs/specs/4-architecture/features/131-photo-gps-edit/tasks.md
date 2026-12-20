@@ -125,9 +125,26 @@ _Last updated: 2026-12-20_
   _Verification commands:_ review
 - [x] T-131-40 – Quality gate for I10.  
   _Verification commands:_ as T-131-29
-- Held until answered: Q-131-14 (caches a GPS change does not reach), Q-131-15 (draft kept when the v8 details arrive).
+- Q-131-14 (caches a GPS change does not reach), Q-131-15 (draft kept when the v8 details arrive): answered 2026-12-20, see I11.
+
+### I11 – Second review decisions
+
+- [x] T-131-41 – Failing tests: `ManagedCachePhotoListingInvalidatorTest` (`PhotoPositionChanged` and `PhotoLocationDecoded` evict smart, overlapping tag and person albums, spare unrelated ones; empty ids no-op; registration); `PhotoGpsEditTest` (`PhotoPositionChanged` for move, altitude only, removal, not for an unchanged position); v8 `PhotoEdit.test.ts` (typed title kept, untouched fields refreshed) (FR-131-05, FR-131-06, FR-131-10, S-131-09, S-131-16, S-131-17).  
+  _Verification commands:_ `php artisan test --filter='ManagedCachePhotoListingInvalidatorTest|PhotoGpsEditTest'`, `vp test resources/js/tests/v8/components/drawers/PhotoEdit.test.ts` (red 2026-12-20: 7 PHP, 1 Vitest)
+- [x] T-131-42 – `App\Events\PhotoPositionChanged`, its registration, dispatch in `PhotoController::update()` after `afterSave()` (Q-131-14 A, FR-131-06).  
+  _Verification commands:_ `php artisan test --filter=PhotoGpsEditTest`
+- [x] T-131-43 – `ManagedCachePhotoListingInvalidator::handlePhotoPositionChanged()` and `handlePhotoLocationDecoded()` share `evictSmartTagAndPersonAlbums()` (Q-131-14 A, FR-131-05).  
+  _Verification commands:_ `php artisan test --filter=ManagedCachePhotoListingInvalidatorTest`
+- [x] T-131-44 – v8 `PhotoEdit.vue`: snapshot of the loaded values, refresh of untouched fields on a same-photo merge (Q-131-15 A, FR-131-10).  
+  _Verification commands:_ `vp test resources/js/tests/v8/components/drawers/PhotoEdit.test.ts`
+- [x] T-131-45 – Knowledge map (event, eviction, v8 refresh).  
+  _Verification commands:_ review
+- [x] T-131-46 – Quality gate for I11.  
+  _Verification commands:_ as T-131-29
 
 ## Notes / TODOs
+
+- I11 (2026-12-20): owner answered Q-131-14 A, Q-131-15 A. New tests red (7 PHP, 1 Vitest), then green. `testPhotoLocationDecodedEvictsTimelineCoarseTag` used the `highlighted` smart album as its "unrelated" cache, which Q-131-14 A now evicts on purpose: it uses an unrelated regular album instead, its other assertions unchanged. Gate: `php-cs-fixer` (6 files, 1 fixed), `vp check --fix` on the 2 changed frontend files (clean), `vp run typecheck` (pass), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1008 passed). PHP on the scratch SQLite DB, I10 list plus `ManagedCacheAlbumListingInvalidatorTest|AlbumTagPersonSavedEventTest|PhotoBucketsV3Test|PhotoDeleteFanOutTest`: 271 passed, 3 failed, the known local-timezone cases (`PhotoBucketsV3Test::testCacheInvalidatedOnAlbumPhotoSortingChange`, two `ImageProcessing\PhotoEditTest`), 42/42 with `TIMEZONE=UTC`.
 
 - I10 (2026-12-20): second CodeRabbit review on 036493cef. New tests red (10: 6 `fillFromFile` cases, 2 `PhotoGpsEditTest`, 2 `VideoDataTest` on `train.mov`, which carries GPS; ffmpeg present locally), then green. The stale-name race is simulated by a `Photo::saving` listener writing the old name before the update; the concurrent edit by the `Bus::map()` decode handler moving the photo. `SetPosition::decodeLocation()` renamed `afterSave()` (one caller, `PhotoController::update()`). `VideoData` now also fills the altitude and the backup, through the same `GpsModification::fillFromFile()` as `HydrateMetadata`. Gate: `php-cs-fixer` (8 files, 0 fixed), `vp check --fix` on the 2 changed frontend files (clean), `vp run typecheck` (pass), `make phpstan` and `php8.4 vendor/bin/phpstan analyse` (no errors), `vp test resources/js/tests` (140 files, 1007 passed). PHP on the scratch SQLite DB, I8 list plus `VideoDataTest|TakeDateTest|PhotoAddTest|UploadVideoTest`: 198 passed, 2 failed, the known `ImageProcessing\PhotoEditTest` `created_at` timezone cases (5/5 with `TIMEZONE=UTC`).
 

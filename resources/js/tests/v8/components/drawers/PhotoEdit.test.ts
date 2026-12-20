@@ -227,6 +227,10 @@ describe("v8 PhotoEdit location (Feature 131)", () => {
 		return wrapper.findComponent(LocationPicker);
 	}
 
+	function titleInput(wrapper: ReturnType<typeof mountEdit>) {
+		return wrapper.findAllComponents({ name: "Input" }).find((input) => input.attributes("id") === "title")!;
+	}
+
 	function gpsCheckbox(wrapper: ReturnType<typeof mountEdit>) {
 		return wrapper.findAllComponents({ name: "Checkbox" }).find((checkbox) => checkbox.attributes("id") === "isGpsModified")!;
 	}
@@ -346,6 +350,28 @@ describe("v8 PhotoEdit location (Feature 131)", () => {
 			"p1",
 			"album1",
 			expect.objectContaining({ is_gps_modified: true, latitude: 48.8584, longitude: 2.2945, altitude: null }),
+		);
+	});
+
+	it("keeps a title typed before the details arrive, and gives the untouched fields the merged values (Q-131-15)", async () => {
+		const wrapper = mountEdit(photo({ pending: true, latitude: null, longitude: null, altitude: null }));
+		await wrapper.vm.$nextTick();
+		titleInput(wrapper).vm.$emit("update:modelValue", "Kyoto by night");
+		await wrapper.vm.$nextTick();
+
+		const open = usePhotoStore().photo!;
+		open.license = "CC0";
+		Object.assign(open.precomputed, { latitude: 48.8584, longitude: 2.2945, altitude: null, is_gps_modified: true });
+		open.size_variants = MERGED_SIZE_VARIANTS as unknown as typeof open.size_variants;
+		await wrapper.vm.$nextTick();
+
+		expect(titleInput(wrapper).props("modelValue")).toBe("Kyoto by night");
+		save(wrapper);
+
+		expect(PhotoService.update).toHaveBeenCalledWith(
+			"p1",
+			"album1",
+			expect.objectContaining({ title: "Kyoto by night", license: "CC0", is_gps_modified: true, latitude: 48.8584, longitude: 2.2945 }),
 		);
 	});
 

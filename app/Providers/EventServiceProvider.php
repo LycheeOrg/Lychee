@@ -38,6 +38,7 @@ use App\Events\PhotoListingCacheFlushRequested;
 use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoPersonsChanged;
+use App\Events\PhotoPositionChanged;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
@@ -198,6 +199,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoCullingChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoCullingChanged');
 		// Feature 131 (Q-131-10): only the caches holding the place name.
 		Event::listen(PhotoLocationDecoded::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoLocationDecoded');
+		// Feature 131 (Q-131-14): the listings PhotoSaved does not reach.
+		Event::listen(PhotoPositionChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoPositionChanged');
 
 		// Managed-cache Map-listing invalidation (Feature 067)
 		Event::listen(PhotoSaved::class, ManagedCacheMapListingInvalidator::class . '@handlePhotoSaved');
