@@ -19,6 +19,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Розгорнути все',
         'collapse_all' => 'Згорнути все',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'tabs' => [
         'my_albums' => 'Мої альбоми',

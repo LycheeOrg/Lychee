@@ -24,6 +24,10 @@ return [
     'user_created' => 'Användare skapad',
     'user_updated' => 'Användare uppdaterad',
     'change_saved' => 'Ändringen har sparats!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Importsökväg på servern',
         'server_path_hint' => 'Tom: import från servern inaktiverad. "/": hela servern. Annars: bara den här mappen och det som ligger under.',

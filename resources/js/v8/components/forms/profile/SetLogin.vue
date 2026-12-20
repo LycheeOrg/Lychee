@@ -49,6 +49,14 @@
 						</div>
 					</template>
 				</div>
+				<div class="w-full mb-6">
+					<div class="pb-4">
+						{{ $t("profile.login.display_name_instruction") }}
+					</div>
+					<UFormField :label="$t('profile.login.display_name')">
+						<InputText id="display_name" v-model="display_name" />
+					</UFormField>
+				</div>
 				<div class="w-full">
 					<div class="pb-4">
 						{{ $t("profile.login.email_instruction") }}
@@ -104,6 +112,7 @@ const username = ref<string | undefined>(undefined);
 const password = ref<string | undefined>(undefined);
 const password_confirmation = ref<string | undefined>(undefined);
 const email = ref<string | undefined>(undefined);
+const display_name = ref<string | undefined>(undefined);
 
 const toast = useAppToast();
 
@@ -112,7 +121,8 @@ const hasChanged = computed(() => {
 		username.value !== user.value?.username ||
 		(password.value ?? "") !== "" ||
 		(password_confirmation.value ?? "") !== "" ||
-		(email.value ?? "") !== (user.value?.email ?? "")
+		(email.value ?? "") !== (user.value?.email ?? "") ||
+		(display_name.value ?? "") !== (user.value?.display_name ?? "")
 	);
 });
 
@@ -129,6 +139,7 @@ function load() {
 		user.value = data.data;
 		username.value = data.data.username as string;
 		email.value = data.data.email ?? undefined;
+		display_name.value = data.data.display_name ?? undefined;
 	});
 }
 
@@ -148,14 +159,18 @@ function save() {
 		password: password.value ?? null,
 		password_confirmation: password_confirmation.value ?? null,
 		email: email.value ?? null,
+		display_name: display_name.value ?? null,
 	})
 		.then((data) => {
+			// The saved values are the new reference: nothing is left unsaved.
+			user.value = data.data;
 			oldPassword.value = undefined;
 			username.value = data.data.username as string;
 			password.value = undefined;
 			password_confirmation.value = undefined;
 			isChangePasswordOpen.value = false;
 			email.value = data.data.email ?? undefined;
+			display_name.value = data.data.display_name ?? undefined;
 			toast.add({
 				severity: "success",
 				summary: trans("toasts.success"),

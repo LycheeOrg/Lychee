@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'موافقة',
         'matrix_mark_album' => 'وضع علامة على الألبوم',
         'matrix_nothing' => 'بدون إجراء',
+        'action_skip' => 'Skip',
         'legend_block' => 'يتم حذف الصورة نهائيًا.',
         'legend_moderate' => 'يتم الاحتفاظ بالصورة لمراجعة المشرف.',
         'legend_approve' => 'تُقبل الصورة، ويُسجَّل الاكتشاف.',

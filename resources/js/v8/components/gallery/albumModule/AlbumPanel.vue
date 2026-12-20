@@ -135,7 +135,7 @@
 					<ShareDialog v-model:open="is_share_album_visible" :title="albumStore.album.title" />
 					<ApplyRenamerDialog
 						v-model:open="is_apply_renamer_visible"
-						:album-id="albumStore.album.id"
+						:album-id="renamerAlbumId"
 						:photo-ids="selectedPhotosIds"
 						:album-ids="selectedAlbumsIds"
 						@applied="emits('refresh')"
@@ -196,6 +196,7 @@ import { useRouter } from "vue-router";
 import SelectDrag from "@/v8/components/forms/album/SelectDrag.vue";
 import { useOrderManagementStore } from "@/stores/OrderManagement";
 import { useBuyMeActions } from "@/composables/album/buyMeActions";
+import { useRenamerAlbum } from "@/composables/album/renamerAlbum";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useAlbumsStore } from "@/stores/AlbumsState";
@@ -208,6 +209,7 @@ import WatermarkConfirmDialog from "@/v8/components/forms/album/WatermarkConfirm
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
 import { canAccessOriginalOf } from "@/v8/utils/originalAccess";
 import { useAppToast } from "@/v8/composables/useAppToast";
+import { useAlbumFaceScan } from "@/v8/composables/useAlbumFaceScan";
 import Pagination from "@/v8/components/pagination/Pagination.vue";
 import { trans } from "laravel-vue-i18n";
 import { isDetailPending } from "@/utils/photoView";
@@ -215,6 +217,7 @@ import type { ContextMenuItem } from "@nuxt/ui";
 
 const router = useRouter();
 const toast = useAppToast();
+const { scanAlbumFaces } = useAlbumFaceScan();
 
 const props = defineProps<{
 	isPhotoOpen: boolean;
@@ -322,6 +325,7 @@ const {
 } = useGalleryModals(togglableStore);
 
 const { toggleBuyMe } = useBuyMeActions(albumStore, photosStore, orderManagement, catalogStore, toast);
+const { renamerAlbumId, openForAlbum: openRenamerForAlbum } = useRenamerAlbum(() => albumStore.album?.id, is_apply_renamer_visible);
 
 const { selectedPhoto, selectedAlbum, selectedPhotos, selectedAlbums, selectedPhotosIds, selectedAlbumsIds, photoSelect, albumSelect, unselect } =
 	useSelection(photosStore, albumsStore, togglableStore);
@@ -370,23 +374,7 @@ function toggleDownloadAlbumFromHero() {
 
 function toggleScanFacesFromHero() {
 	if (albumStore.album === undefined) return;
-	FaceDetectionService.scanAlbum(albumStore.album.id)
-		.then(() => {
-			toast.add({
-				severity: "success",
-				summary: trans("toasts.success"),
-				detail: trans("people.scan_success"),
-				life: 3000,
-			});
-		})
-		.catch((e) => {
-			toast.add({
-				severity: "error",
-				summary: trans("toasts.error"),
-				detail: e.response?.data?.message || trans("toasts.error"),
-				life: 3000,
-			});
-		});
+	void scanAlbumFaces(albumStore.album.id);
 }
 
 function toggleDownloadAlbumFromSelection() {
@@ -591,26 +579,10 @@ const albumCallbacks = {
 		toggleDownloadAlbumFromSelection();
 	},
 	togglePin: togglePin,
-	toggleApplyRenamer: toggleApplyRenamer,
+	toggleApplyRenamer: () => openRenamerForAlbum(selectedAlbum.value?.id, toggleApplyRenamer),
 	toggleScanFaces: () => {
-		if (albumStore.album === undefined) return;
-		FaceDetectionService.scanAlbum(selectedAlbum.value!.id)
-			.then(() => {
-				toast.add({
-					severity: "success",
-					summary: trans("toasts.success"),
-					detail: trans("people.scan_success"),
-					life: 3000,
-				});
-			})
-			.catch((e) => {
-				toast.add({
-					severity: "error",
-					summary: trans("toasts.error"),
-					detail: e.response?.data?.message || trans("toasts.error"),
-					life: 3000,
-				});
-			});
+		if (selectedAlbum.value === undefined) return;
+		void scanAlbumFaces(selectedAlbum.value.id);
 	},
 	copyHighlighted: () => {
 		const highlighted = photosStore.photos.filter((p) => p.is_highlighted);

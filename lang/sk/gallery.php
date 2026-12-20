@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Rozbaliť všetko',
         'collapse_all' => 'Zbaliť všetko',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Nastaviť zaostrenie',
     'set_header_focus' => 'Nastaviť zaostrenie hlavičky',

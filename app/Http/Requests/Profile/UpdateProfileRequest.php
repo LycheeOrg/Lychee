@@ -17,6 +17,7 @@ use App\Providers\AuthServiceProvider;
 use App\Rules\CurrentPasswordRule;
 use App\Rules\PasswordRule;
 use App\Rules\UsernameRule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class UpdateProfileRequest extends BaseApiRequest implements HasPassword
@@ -31,10 +32,26 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 	public protected(set) ?string $email = null;
 
 	/**
+	 * The name shown to others, for example as the author of comments.
+	 * Only applied when {@link UpdateProfileRequest::$has_display_name}: an omitted field leaves it unchanged.
+	 */
+	public protected(set) ?string $display_name = null;
+	public protected(set) bool $has_display_name = false;
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function authorize(): bool
 	{
+		/** @var User|null $user */
+		$user = Auth::user();
+
+		// The directory manages the profile of an LDAP user, admins included:
+		// they skip the user policy, which is where LDAP users are refused.
+		if ($user?->is_ldap === true) {
+			return false;
+		}
+
 		return Gate::check(UserPolicy::CAN_EDIT, [User::class]);
 	}
 
@@ -46,6 +63,7 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 		if (!AuthServiceProvider::isBasicAuthEnabled()) {
 			return [
 				RequestAttribute::EMAIL_ATTRIBUTE => ['present', 'nullable', 'email:rfc', 'max:100'],
+				RequestAttribute::DISPLAY_NAME_ATTRIBUTE => ['sometimes', 'nullable', 'string', 'max:200'],
 			];
 		}
 
@@ -54,6 +72,7 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 			RequestAttribute::PASSWORD_ATTRIBUTE => ['sometimes', 'confirmed', new PasswordRule(true)],
 			RequestAttribute::OLD_PASSWORD_ATTRIBUTE => ['required', new PasswordRule(false), new CurrentPasswordRule()],
 			RequestAttribute::EMAIL_ATTRIBUTE => ['present', 'nullable', 'email:rfc', 'max:100'],
+			RequestAttribute::DISPLAY_NAME_ATTRIBUTE => ['sometimes', 'nullable', 'string', 'max:200'],
 		];
 	}
 
@@ -64,6 +83,10 @@ class UpdateProfileRequest extends BaseApiRequest implements HasPassword
 	{
 		$this->email = trim($values[RequestAttribute::EMAIL_ATTRIBUTE] ?? '');
 		$this->email = $this->email === '' ? null : $this->email;
+
+		$this->has_display_name = array_key_exists(RequestAttribute::DISPLAY_NAME_ATTRIBUTE, $values);
+		$this->display_name = trim($values[RequestAttribute::DISPLAY_NAME_ATTRIBUTE] ?? '');
+		$this->display_name = $this->display_name === '' ? null : $this->display_name;
 
 		if (AuthServiceProvider::isBasicAuthEnabled()) {
 			// If basic auth is enabled, we require the username.

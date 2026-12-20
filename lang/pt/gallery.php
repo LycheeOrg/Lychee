@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Expandir tudo',
         'collapse_all' => 'Recolher tudo',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Definir foco',
     'set_header_focus' => 'Definir foco do cabeçalho',

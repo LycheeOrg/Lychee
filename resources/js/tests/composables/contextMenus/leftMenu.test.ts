@@ -47,4 +47,31 @@ describe("useLeftMenu (v7)", () => {
 		expect(entries.map((item) => item.label)).not.toContain("people.title");
 		expect(entries.map((item) => item.label)).not.toContain("maintenance.face_quality.title");
 	});
+
+	it("lists Show Logs only when the log viewer is enabled", () => {
+		const lycheeStore = useLycheeStateStore();
+		// Without the admin dashboard the menu lists the admin pages itself.
+		lycheeStore.use_admin_dashboard = false;
+		const globalRightsStore = useGlobalRightsStore();
+		globalRightsStore.rights = {
+			settings: { can_edit: true, can_see_diagnostics: true, can_see_logs: true, can_acess_user_groups: true },
+			user_management: { can_edit: true },
+			root_album: { can_upload: true },
+			modules: {},
+		} as unknown as App.Http.Resources.Rights.GlobalRightsResource;
+		const userStore = useUserStore();
+		userStore.user = { id: 1, username: "admin" } as unknown as App.Http.Resources.Models.UserResource;
+		const logs = () => {
+			const { items } = useLeftMenu(lycheeStore, useLeftMenuStateStore(), globalRightsStore, userStore, useFavouriteStore(), {
+				name: "gallery",
+			} as unknown as RouteLocationNormalizedLoadedGeneric);
+			return flatten(items.value).filter((item) => item.label === "left-menu.logs");
+		};
+
+		lycheeStore.is_log_viewer_enabled = false;
+		expect(logs()).toHaveLength(0);
+
+		lycheeStore.is_log_viewer_enabled = true;
+		expect(logs()).toHaveLength(1);
+	});
 });

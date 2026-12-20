@@ -19,6 +19,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Perluas semua',
         'collapse_all' => 'Ciutkan semua',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'tabs' => [
         'my_albums' => 'Album Saya',

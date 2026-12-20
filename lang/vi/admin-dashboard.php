@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Duyệt',
         'matrix_mark_album' => 'Đánh dấu album',
         'matrix_nothing' => 'Không làm gì',
+        'action_skip' => 'Skip',
         'legend_block' => 'Ảnh bị xóa vĩnh viễn.',
         'legend_moderate' => 'Ảnh bị giữ lại để quản trị viên xem xét.',
         'legend_approve' => 'Ảnh được chấp nhận, kết quả được ghi nhật ký.',

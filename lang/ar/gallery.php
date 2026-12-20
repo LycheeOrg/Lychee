@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'توسيع الكل',
         'collapse_all' => 'طي الكل',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'ضبط التركيز',
     'set_header_focus' => 'ضبط تركيز الرأس',

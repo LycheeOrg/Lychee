@@ -40,7 +40,7 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 			);
 		}
 
-		if ($check->missing_albums > 0) {
+		if ($check->missing_photos > 0) {
 			$data[] = DiagnosticData::warn(
 				sprintf('There are %d photos without statistics.', $check->missing_photos),
 				self::class,
@@ -65,6 +65,6 @@ readonly class StatisticsIntegrityCheck implements DiagnosticPipe
 			->whereNull('statistics.id')
 			->count();
 
-		return new StatisticsCheckResource($num_albums, $num_photos);
+		return new StatisticsCheckResource(missing_photos: $num_photos, missing_albums: $num_albums);
 	}
 }

@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Godkjenn',
         'matrix_mark_album' => 'Merk album',
         'matrix_nothing' => 'Ingenting',
+        'action_skip' => 'Skip',
         'legend_block' => 'Bildet slettes permanent.',
         'legend_moderate' => 'Bildet holdes tilbake for admin-gjennomgang.',
         'legend_approve' => 'Bildet godtas, funnet logges.',

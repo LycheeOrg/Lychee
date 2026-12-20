@@ -76,6 +76,7 @@ return [
         'matrix_approve' => 'Genehmigen',
         'matrix_mark_album' => 'Mark-Album',
         'matrix_nothing' => 'Nichts',
+        'action_skip' => 'Skip',
         'legend_block' => 'Das Foto wurde endgültig gelöscht.',
         'legend_moderate' => 'Das Foto wird zur Überprüfung durch die Verwaltung zurückgehalten.',
         'legend_approve' => 'Das Foto wurde akzeptiert, der Fund wurde erfasst.',

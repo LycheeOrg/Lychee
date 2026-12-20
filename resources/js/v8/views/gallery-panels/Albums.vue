@@ -183,6 +183,8 @@
 		"
 	/>
 	<DownloadAlbum v-model:open="is_download_album_visible" :album-ids="downloadAlbumIds" />
+	<!-- The right-clicked album is both the selection (target: albums) and the container (target: photos). -->
+	<ApplyRenamerDialog v-model:open="is_apply_renamer_visible" :album-id="selectedAlbum?.id" :album-ids="selectedAlbumsIds" @applied="refresh" />
 </template>
 <script setup lang="ts">
 import AlbumThumbPanel from "@/v8/components/gallery/albumModule/AlbumThumbPanel.vue";
@@ -231,6 +233,8 @@ import { usePhotoStore } from "@/stores/PhotoState";
 import { usePhotosStore } from "@/stores/PhotosState";
 import { useOrderManagementStore } from "@/stores/OrderManagement";
 import DownloadAlbum from "@/v8/components/modals/DownloadAlbum.vue";
+import ApplyRenamerDialog from "@/v8/components/forms/album/ApplyRenamerDialog.vue";
+import { useAlbumFaceScan } from "@/v8/composables/useAlbumFaceScan";
 import { trans } from "laravel-vue-i18n";
 import type { ContextMenuItem, TabsItem } from "@nuxt/ui";
 import { definePanelShortcuts } from "@/v8/composables/usePanelShortcuts";
@@ -309,7 +313,10 @@ const {
 	toggleRename,
 	is_import_from_link_open,
 	is_import_from_dropbox_open,
+	is_apply_renamer_visible,
+	toggleApplyRenamer,
 } = useGalleryModals(togglableStore);
+const { scanAlbumFaces } = useAlbumFaceScan();
 
 function togglePin() {
 	if (!selectedAlbum.value) return;
@@ -334,8 +341,12 @@ const albumCallbacks = {
 		downloadAlbumIds.value = selectedAlbumsIds.value;
 		is_download_album_visible.value = true;
 	},
-	toggleApplyRenamer: () => {},
-	toggleScanFaces: () => {},
+	toggleApplyRenamer: toggleApplyRenamer,
+	toggleScanFaces: () => {
+		if (selectedAlbum.value !== undefined) {
+			void scanAlbumFaces(selectedAlbum.value.id);
+		}
+	},
 };
 
 const { Menu } = useContextMenu(

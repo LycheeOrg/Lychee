@@ -113,7 +113,8 @@
 										<USelectMenu
 											v-if="cfg[row.key]"
 											:model-value="cfg[row.key]!.value"
-											:items="cfg[row.key]!.type.split('|')"
+											:items="nsfwActionOptions(cfg[row.key]!.type)"
+											value-key="value"
 											class="w-40 shrink-0"
 											@update:model-value="(v: string | number) => save(row.key, v as string)"
 										/>
@@ -126,7 +127,8 @@
 										<USelectMenu
 											v-if="cfg[row.key]"
 											:model-value="cfg[row.key]!.value"
-											:items="cfg[row.key]!.type.split('|')"
+											:items="nsfwActionOptions(cfg[row.key]!.type)"
+											value-key="value"
 											class="w-40 shrink-0"
 											@update:model-value="(v: string | number) => save(row.key, v as string)"
 										/>
@@ -260,6 +262,7 @@ import SettingsService from "@/services/settings-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import type { TableColumn, TabsItem } from "@nuxt/ui";
 import { useLtRorRtL } from "@/utils/Helpers";
+import { nsfwActionOptions } from "@/utils/nsfwActionOptions";
 
 type CfgRef = App.Http.Resources.Models.ConfigResource | undefined;
 

@@ -18,6 +18,8 @@ return [
         'new_password' => 'Nové heslo',
         'confirm_new_password' => 'Potvrďte nové heslo',
         'password_strength_info' => 'Síla hesla je odhad pomocí <a href="https://github.com/dropbox/zxcvbn" class="inline-block border-b border-info border-dashed" target="_blank" rel="noreferrer">algoritmu zxcvbn</a>.',
+        'display_name_instruction' => 'The name others see, for example as the author of your comments or of your photos in the RSS feed. Leave it empty to use your username instead.',
+        'display_name' => 'Display name',
         'email_instruction' => 'Zadejte níže svou e-mailovou adresu, abyste mohli dostávat e-mailová oznámení. Chcete-li odběr e-mailů zrušit, jednoduše smažte e-mailovou adresu.',
         'email' => 'E-mail',
         'change' => 'Změnit přihlašovací údaje',

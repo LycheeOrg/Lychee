@@ -24,6 +24,10 @@ return [
     'user_created' => 'Uživatel vytvořen',
     'user_updated' => 'Uživatel aktualizován',
     'change_saved' => 'Změny jsou uloženy!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Cesta pro import ze serveru',
         'server_path_hint' => 'Prázdné: import ze serveru vypnut. „/“: celý server. Jinak: pouze tato složka a její obsah.',

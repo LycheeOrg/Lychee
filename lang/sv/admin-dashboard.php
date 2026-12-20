@@ -78,6 +78,7 @@ return [
         'matrix_approve' => 'Godkänn',
         'matrix_mark_album' => 'Markera album',
         'matrix_nothing' => 'Inget',
+        'action_skip' => 'Skip',
         'legend_block' => 'Fotot raderas permanent.',
         'legend_moderate' => 'Fotot hålls kvar för granskning av administratör.',
         'legend_approve' => 'Fotot godkänns, fyndet loggas.',

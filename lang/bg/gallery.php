@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Разгъни всички',
         'collapse_all' => 'Свий всички',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Задай фокус',
     'set_header_focus' => 'Задай фокус на заглавката',

@@ -24,6 +24,10 @@ return [
     'user_created' => 'Gebruiker aangemaakt',
     'user_updated' => 'Gebruiker bijgewerkt',
     'change_saved' => 'Wijziging opgeslagen!',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => 'Server-importpad',
         'server_path_hint' => 'Leeg: importeren vanaf de server uitgeschakeld. "/": de hele server. Anders: alleen deze map en wat eronder valt.',

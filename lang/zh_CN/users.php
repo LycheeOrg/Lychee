@@ -24,6 +24,10 @@ return [
     'user_created' => '用户已创建',
     'user_updated' => '用户已更新',
     'change_saved' => '更改已保存！',
+    'confirm_delete' => [
+        'header' => 'Delete user',
+        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+    ],
     'create_edit' => [
         'server_path' => '服务器导入路径',
         'server_path_hint' => '留空：禁用从服务器导入。“/”：整个服务器。否则：仅限此文件夹及其子文件夹。',

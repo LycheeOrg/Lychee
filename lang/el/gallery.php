@@ -15,6 +15,8 @@ return [
     'nav_tree' => [
         'expand_all' => 'Ανάπτυξη όλων',
         'collapse_all' => 'Σύμπτυξη όλων',
+        'show' => 'Show the album tree',
+        'hide' => 'Hide the album tree',
     ],
     'set_focus' => 'Ορισμός εστίασης',
     'set_header_focus' => 'Ορισμός εστίασης κεφαλίδας',
