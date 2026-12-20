@@ -47,7 +47,7 @@ class InsightsRevision
 		];
 		if ($scope->isPublic()) {
 			$parts[] = self::fingerprint(DB::table(APC::ACCESS_PERMISSIONS)->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID), APC::ACCESS_PERMISSIONS);
-			$parts[] = implode(':', array_map(fn (string $key) => $this->config_manager->getValueAsString($key), self::REJECT_SETTINGS));
+			$parts[] = implode(':', array_map(fn (string $key): string => $this->config_manager->getValueAsString($key), self::REJECT_SETTINGS));
 		}
 
 		return implode('|', $parts);

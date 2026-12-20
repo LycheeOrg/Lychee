@@ -47,7 +47,7 @@ class Palette extends Model
 	 *
 	 * @return string The hex representation of the colour
 	 */
-	public static function toHex(int $colour)
+	public static function toHex(int $colour): string
 	{
 		$b = $colour & 0xFF; // Extract the blue component
 		$g = ($colour >> 8) & 0xFF; // Extract the green component
