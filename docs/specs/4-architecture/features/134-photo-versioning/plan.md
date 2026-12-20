@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (I11 waits on Q-134-12; I17 … I21 committed 7093bbe0a; I22 … I24 done 2026-12-20, uncommitted)  
+_Status:_ In progress (every increment done; drift gate complete 2026-12-20; MySQL run and browser pass left to the operator)  
 _Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -48,7 +48,9 @@ Success signals:
 
 ## Implementation Drift Gate
 
-Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v8 upload row label) waits on Q-134-12, so the gate is partial and is rerun once it is answered.
+Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v8 upload row label) waited on Q-134-12, so the gate was partial.
+
+Rerun 2026-12-20 by the agent, complete: Q-134-12 answered (A) and I11 done, every task T-134-01 … 74 checked, no open question. Each row below names the code and the tests that cover it as of the I11 change on top of 09776e5a2; FR-134-09 and FR-134-11 updated, NFR-134-04 added.
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
@@ -58,9 +60,10 @@ Run 2026-12-17 by the agent with T-134-01 … 25 and 27 … 32 done; T-134-26 (v
 | FR-134-06 current-version reads | `CurrentVersionScope`, helper in 11 raw readers, opt-outs | `CurrentVersionScopeTest`, `PhotoVersionReadsTest` (mutation-checked both ways), `SizeVariantVersionGuardTest` |
 | FR-134-07 delete | raw purge (unchanged), `SizeVariant\Delete::allVersions()` | `PurgeTrashServiceTest` (versions, pending, sold) |
 | FR-134-08 operations on version 0 | relation scope, `OversizedOriginalsQuery` | `PhotoVersionUploadTest` (rotate), existing resize tests |
-| FR-134-09 `versioned` status | `UploadStatus::VERSIONED`, `UploadStatusEntry`, `ProcessImageJob` | `UploadStatusEntryTest`, `PhotoVersionUploadTest` (status query); v8 label pending Q-134-12 |
+| FR-134-09 `versioned` status | `UploadStatus::VERSIONED`, `UploadStatusEntry`, `ProcessImageJob` | `UploadStatusEntryTest`, `PhotoVersionUploadTest` (status query; last chunk `versioned`, `completed`, none on another queue), `UploadingLine.test.ts` ("New version", kept on remount); `UploadMetaResource::$status`, `PhotoController::outcomeOf()`, `UploadingLine.vue` (I11, Q-134-12 A) |
 | FR-134-10 channels | `Create::add()` | `PhotoVersionUploadTest` (web), `SyncTest` (`lychee:sync`) |
-| FR-134-11 photo row | `Version\RefreshFileMetadata`, `PromoteVersion` | `PhotoVersionUploadTest` (fields refreshed and kept) |
+| FR-134-11 photo row | `Version\RefreshFileMetadata` (Feature 131 position backups included, I25), `PromoteVersion` | `PhotoVersionUploadTest` (fields refreshed and kept; position and `initial_*` on a new version and a restore) |
+| NFR-134-04 setting off or free edition | `FindVersionTarget::isEnabled()` (no lookup) | `FindVersionTargetTest` (setting off, free edition), `PhotoVersionUploadTest::testWithTheSettingOffASecondPhotoIsMade` |
 | FR-134-12 derived data, storage | `ForgetImageData`, raw storage readers | `PhotoVersionUploadTest`, `VersionStorageFiguresTest` |
 | FR-134-13 `PhotoSaved` | `Version\AnnounceVersion`, `DeleteVersion` | `PhotoVersionUploadTest` (event and previous dates) |
 | FR-134-14 orders | `OrderItem::size_variant()` | `OrderItemTest` |
@@ -155,11 +158,11 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`; `make phpstan`.
     - _Exit:_ green.
 
-11. **I11 – v8 upload list**
-    - _Goal:_ UI-134-01.
-    - _Steps:_ map `versioned` to a finished row labelled "New version" in `uploadList.ts` and the upload row; translation key translated in every locale.
-    - _Commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
-    - _Exit:_ typecheck green.
+11. **I11 – v8 upload list (UI-134-01; Q-134-12 A, owner 2026-12-20)**
+    - _Goal:_ on a `sync` queue the last chunk's answer carries the outcome, and the row of a `versioned` upload reads "New version".
+    - _Steps:_ tests first (T-134-73): `PhotoVersionUploadTest` (last chunk `status` `versioned`, a new photo `completed`, async queue none) and a new `UploadingLine.test.ts` (label on `versioned`, "Finished" otherwise, label kept for a row mounted after its upload); run red. Then `UploadMetaResource::$status`, `PhotoController::process()` reading the recorded entry on `sync`, `typescript:transform`, `UploadingLine.vue` (the label passed as the completed message the panel keeps), `dialogs.upload.new_version` in 25 locales (T-134-26). Drift gate rerun (T-134-74).
+    - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=UploadStatusJobTest`, `--filter=LangTest`; `vp test` on the new file; `vp check --fix <changed paths>`, `vp run typecheck`; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ listed tests green; drift gate complete.
 
 12. **I12 – v8 Versions section**
     - _Goal:_ UI-134-02 … 04 (FR-134-18).

@@ -35,6 +35,7 @@ use App\Services\GpsModification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -167,6 +168,30 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		$this->assertOk($status);
 		self::assertSame('versioned', $status->json('0.status'));
 		self::assertSame($photo->id, $status->json('0.photo_id'));
+		// Q-134-12 A: on a `sync` queue the last chunk's answer carries the outcome too.
+		self::assertSame('versioned', $response->json('status'));
+	}
+
+	/** S-134-32 (FR-134-09, Q-134-12 A): a new photo is answered `completed` on its last chunk. */
+	public function testANewPhotoIsAnsweredCompletedOnItsLastChunk(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, album_id: $this->album->id, file_name: 'IMG_1.jpeg');
+
+		$this->assertCreated($response);
+		self::assertSame('completed', $response->json('status'));
+	}
+
+	/** S-134-32: on another queue the outcome is not known when the last chunk is answered. */
+	public function testAnotherQueueAnswersNoOutcome(): void
+	{
+		config(['queue.default' => 'database']);
+		Queue::fake();
+
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, album_id: $this->album->id, file_name: 'IMG_1.jpeg');
+
+		$this->assertCreated($response);
+		self::assertSame('ready', $response->json('stage'));
+		self::assertNull($response->json('status'));
 	}
 
 	/** FR-134-13 */

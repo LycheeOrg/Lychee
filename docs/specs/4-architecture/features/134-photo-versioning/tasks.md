@@ -142,9 +142,16 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 
 ### I11 – v8 upload list
 
-- [ ] T-134-26 – "New version" upload row (F-134-09, UI-134-01, S-134-32).  
-  _Intent:_ `versioned` as a finished state in `uploadList.ts` and the row; translation key translated in every locale.  
-  _Verification commands:_ `vp check --fix <changed paths>`, `vp run typecheck`.
+- [x] T-134-73 – Failing upload-row tests (F-134-09, UI-134-01, S-134-32; Q-134-12 A).  
+  _Intent:_ `PhotoVersionUploadTest`: last chunk answered `status` `versioned` on `sync`, `completed` for a new photo, none on another queue; `UploadingLine.test.ts`: "New version" on `versioned`, "Finished" otherwise, the label kept for a row mounted after its upload.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest`; `vp test resources/js/tests/v8/components/forms/upload/UploadingLine.test.ts` (red).
+
+- [x] T-134-26 – "New version" upload row (F-134-09, UI-134-01, S-134-32).  
+  _Intent:_ `UploadMetaResource::$status`, `PhotoController::process()` on `sync`, `typescript:transform`; `UploadingLine.vue` passes the label as the completed message; `dialogs.upload.new_version` in 25 locales.  
+  _Verification commands:_ the tests of T-134-73, `UploadStatusJobTest`, `LangTest`; `vp check --fix <changed paths>`, `vp run typecheck`; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+- [x] T-134-74 – Drift gate rerun (all FRs).  
+  _Intent:_ FR-134-09 row completed in plan.md; the gate no longer partial.
 
 ### I12 – v8 Versions section
 
@@ -172,7 +179,7 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-32 – Quality gate and roadmap.  
   _Verification commands:_ `vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php <changed files>`, `make phpstan`, `php8.4 vendor/bin/phpstan`, every test class above one at a time.
 
-- [ ] T-134-33 – Implementation drift gate recorded in plan.md. Rerun once I11 and I14 are done.
+- [x] T-134-33 – Implementation drift gate recorded in plan.md. Rerun once I11 and I14 are done.
 
 ### I14 – Version comparison (Q-134-13 B, Q-134-14 A)
 

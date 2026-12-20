@@ -160,6 +160,7 @@ return [
         'start' => 'Spustiť nahrávanie',
         'uploading' => 'Nahráva sa',
         'finished' => 'Dokončené',
+        'new_version' => 'Nová verzia',
         'failed_error' => 'Nahrávanie zlyhalo. Server vrátil chybu!',
         'error' => 'Chyba nahrávania',
         'server_error' => 'Niečo sa pokazilo, skontrolujte logy.',

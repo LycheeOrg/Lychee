@@ -159,6 +159,7 @@ return [
         'start' => '开始上传',
         'uploading' => '上传中',
         'finished' => '已完成',
+        'new_version' => '新版本',
         'failed_error' => '上传失败。服务器返回错误！',
         'error' => '上传错误',
         'server_error' => '出错了，请检查日志。',

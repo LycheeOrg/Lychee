@@ -159,6 +159,7 @@ return [
         'start' => 'Hochladen starten',
         'uploading' => 'Hochladen',
         'finished' => 'Fertig',
+        'new_version' => 'Neue Version',
         'failed_error' => 'Hochladen fehlgeschlagen. Der Server hat einen Fehler zurückgegeben!',
         'error' => 'Fehler beim Hochladen',
         'server_error' => 'Etwas ist schiefgelaufen, prüfen Sie die Logs.',

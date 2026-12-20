@@ -160,6 +160,7 @@ return [
         'start' => 'Avvia caricamento',
         'uploading' => 'Caricamento in corso',
         'finished' => 'Terminato',
+        'new_version' => 'Nuova versione',
         'failed_error' => 'Caricamento non riuscito. Il server ha restituito un errore!',
         'error' => 'Errore di caricamento',
         'server_error' => 'Qualcosa è andato storto, controlla i log.',

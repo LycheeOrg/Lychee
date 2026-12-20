@@ -599,6 +599,7 @@ declare namespace App {
 					expected_id: string | null;
 					title: string | null;
 					description: string | null;
+					status: App.Enum.UploadStatus | null;
 				};
 			}
 			namespace Embed {

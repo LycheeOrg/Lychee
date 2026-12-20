@@ -17,7 +17,7 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-09~~ | 134 | Medium | Older versions in storage figures: counted in quota, user and album statistics (A); in quota and per-user totals only (B); never counted (C) | Resolved (A; owner 2026-12-15, spec FR-134-12, S-134-28) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-10~~ | 134 | Medium | Matched photo has a live video: it stays attached to the photo (A); it is deleted with the new version (B); live photos are never versioned (C) | Resolved (A; owner 2026-12-15, spec FR-134-11, S-134-17) | 2026-12-15 | 2026-12-15 |
 | ~~Q-134-11~~ | 134 | Medium | Upload outcome: a new `versioned` upload status, shown as "New version" in the v8 upload list (A); reported as `completed` (B) | Resolved (A; owner 2026-12-15, spec FR-134-09, UI-134-01) | 2026-12-15 | 2026-12-15 |
-| Q-134-12 | 134 | Medium | How the v8 upload row learns it became a version (v8 never queries upload statuses): the last chunk's answer carries the outcome when the queue is `sync`, async uploads show Done (A); finished rows ask `Photo::uploadStatus` in batches and relabel (B); no label in the upload list (C) | Open | 2026-12-17 | 2026-12-17 |
+| ~~Q-134-12~~ | 134 | Medium | How the v8 upload row learns it became a version (v8 never queries upload statuses): the last chunk's answer carries the outcome when the queue is `sync`, async uploads show Done (A); finished rows ask `Photo::uploadStatus` in batches and relabel (B); no label in the upload list (C) | Resolved (A; owner 2026-12-20, spec FR-134-09, DO-134-05, UI-134-01, S-134-32) | 2026-12-17 | 2026-12-20 |
 | ~~Q-134-13~~ | 134 | Medium | Where the before/after comparison of versions shows: a full-screen modal opened from a Compare button on an older version (A); in the photo view, in place of the photo (B); inline in the drawer, at drawer width (C) | Resolved (B; owner 2026-12-18, spec FR-134-19, UI-134-05, S-134-34, S-134-35) | 2026-12-18 | 2026-12-18 |
 | ~~Q-134-14~~ | 134 | Medium | Which versions the comparison shows: the chosen version against the current one, each side switchable to any version (A); always the chosen version against the current one (B); the chosen version against the next newer one (C) | Resolved (A; owner 2026-12-18, spec FR-134-19, UI-134-05, S-134-34) | 2026-12-18 | 2026-12-18 |
 | ~~Q-134-15~~ | 134 | Medium | How the photo view knows a photo has several versions, for the header's compare button: it asks the version list when an editor opens the photo on SE (A); `PhotoResource` carries a count of older versions (B); the button shows for every editor on SE (C) | Resolved (A; owner 2026-12-19, spec FR-134-18, S-134-32, S-134-37, UI-134-06) | 2026-12-19 | 2026-12-19 |
@@ -273,7 +273,7 @@ Owner selected A on 2026-12-15. The Google Motion Photo extraction is skipped fo
 
 Owner selected A on 2026-12-15. Normative outcome: spec FR-134-09.
 
-### Q-134-12 — How the v8 upload row learns it became a version
+### ~~Q-134-12~~ — How the v8 upload row learns it became a version
 
 **Context.** Found while implementing I11 (2026-12-17). The v8 upload row turns Done when the server accepts the last chunk (`UploadingLine.vue`); it never calls `GET /api/v2/Photo::uploadStatus`, which Feature 116 built for API clients. Q-134-11 A asked for a "New version" label, so the row needs the outcome from somewhere. On a `sync` queue the job has run when the last chunk is answered; on an async queue it may not have started.
 
@@ -294,6 +294,10 @@ Owner selected A on 2026-12-15. Normative outcome: spec FR-134-09.
 - Spec impact: UI-134-01 removed.
 - Pros: nothing to build.
 - Cons: a re-upload looks like any other upload.
+
+Update 2026-12-20 (owner asked what Q-134-12 is): the versions drawer now follows one upload's status (FR-134-21, Q-134-22 A) through `PhotoVersionsService.uploadStatus()` and the store's outcome mapping, so option B could reuse that code; its cost in requests is unchanged. Option A still covers `sync` queues only. Still open; it blocks T-134-26 and the drift gate rerun.
+
+Owner selected A on 2026-12-20. Normative outcome: spec FR-134-09 (`UploadMetaResource::$status` on the last chunk of a `sync` upload, the row reads "New version"), DO-134-05, UI-134-01 (mock-up), S-134-32.
 
 
 ### ~~Q-134-13~~ — Where the comparison of versions shows

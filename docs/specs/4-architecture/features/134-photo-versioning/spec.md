@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In progress (Q-134-12 open: upload row label) |
+| Status | In progress (no open question) |
 | Last updated | 2026-12-20 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
@@ -19,7 +19,7 @@ Re-uploading an edited photo today creates a second photo, so ratings, tags, cul
 
 Layers: a migration and a setting, the `SizeVariant` model and a current-version read scope, the photo create pipeline, photo delete and `lychee:ghostbuster`, orders, the upload status (Feature 116), five API routes, the v8 upload list, photo view and versions drawer. v7 is unchanged.
 
-Q-134-01 … 11 and 13 … 24 are resolved; Q-134-12 (how the v8 upload row learns the outcome) is open. History in [open-questions.md](open-questions.md).
+Q-134-01 … 24 are resolved. History in [open-questions.md](open-questions.md).
 
 Since 2026-12-20 (owner) a version can also be added on purpose: from the versions drawer or the photo's right-click menu, the owner uploads any file of the photo's media kind as its new version, whatever its name (FR-134-20, FR-134-21; Q-134-19 … 22). It goes through the same pipeline as a same-name upload (FR-134-05, FR-134-11 … 13).
 
@@ -57,7 +57,7 @@ Since 2026-12-20 (owner) a version can also be added on purpose: from the versio
 | FR-134-06 | Current-version reads. Every read that lists, shows or serves a photo's size variants sees only `version = 0`: a global scope on `SizeVariant` (`CurrentVersionScope`) and, for the raw `size_variants` joins, its static helper (the pattern of `NotTrashedScope`, Feature 119). Readers that see every version, through `withoutGlobalScope` or without the helper: photo delete and the trash purge, `SizeVariant\Delete`, `lychee:ghostbuster` (a broken file of an older version removes that variant only, never the photo; pending rows are skipped), storage figures and the filesize repairs (FR-134-12), `lychee:s3_migrate` and the S3 upload job (by variant id; pending rows skipped), order items (FR-134-14) and the version routes (FR-134-15 … 17). The DB integrity check looks for a current original. | Album, timeline, search, map, RSS, covers, `/Asset`, `/image`, ZIP download, MCP, embeds, frame, webhook payloads show version `0`. | — | — | — | G4 |
 | FR-134-07 | Photo delete removes every version's rows and files, pending ones included. Sold variants (referenced by an order item) keep their row and file, detached from the photo, as today (Feature 112). Kept hashes (DO-134-09) go with their original's row; a detached sold original keeps its pair, which belongs to no photo any more. | No file of any version is left once the photo is purged. | — | As today. | — | G6 |
 | FR-134-08 | Operations on the image (rotate, resize original, watermark, S3 upload, placeholder encoding, face and NSFW scans, colour palette, `lychee:generate_thumbs`, the missing-size-variant maintenance, XMP backfill) act on version `0` only. | Older versions are untouched. | — | — | — | N1 |
-| FR-134-09 | Upload outcome: new `UploadStatus::VERSIONED` (`versioned`), with the existing photo id, in the status query (Feature 116, `GET /api/v2/Photo::uploadStatus`). How the v8 upload list shows it as "New version" is pending Q-134-12: v8 does not query upload statuses today. | — | — | — | — | Q-134-11 |
+| FR-134-09 | Upload outcome: new `UploadStatus::VERSIONED` (`versioned`), with the existing photo id, in the status query (Feature 116, `GET /api/v2/Photo::uploadStatus`). On a `sync` queue the job has run when the last chunk of `POST /api/v2/Photo` is answered, so that answer carries the recorded outcome in `UploadMetaResource::$status` (`completed`, `duplicate`, `versioned`; null on earlier chunks and on other queues, whose outcome is not known yet) (Q-134-12 A). The v8 upload row of a `versioned` upload reads "New version" instead of "Finished", also when the row is drawn again after scrolling (Feature 087); other outcomes keep today's labels. | — | — | — | — | Q-134-11, Q-134-12 |
 | FR-134-10 | Matching happens on every channel that ends in `Photo\Create::add()` with a regular album as target: v7 and v8 web upload, import from URL, import from server, `lychee:sync`, ZIP extraction, MCP upload. | The same rule everywhere. | — | — | — | G2 |
 | FR-134-11 | Photo row on a new version. Refreshed from the new file, a field the file lacks becoming empty: camera and exposure fields (`iso`, `make`, `model`, `lens`, `aperture`, `shutter`, `focal`), position (`latitude`, `longitude`, `altitude` and Feature 131's backups of the file's position `initial_latitude`, `initial_longitude`, `initial_altitude`, so a position edited by the user is replaced like an edited taken date and no longer reads as edited; `img_direction`, `location` decoded again), `taken_at`, `taken_at_orig_tz`, `initial_taken_at`, `initial_taken_at_orig_tz` and the keys derived from them (`taken_key`, `month_day_key`, `title_date_key`), `mime_type`, `checksum`, `original_checksum`, `duration`, `fps`, the 360° fields; `face_scan_status`, `face_count` and `nsfw_status` reset; `upload_trust_level` becomes the upload's (`trusted`, FR-134-03), as the NSFW scan step records it. Kept: `title` (and `title_base`, `title_index`), `description`, tags, `license`, owner, ratings, `is_validated`, `created_at`, album memberships and their `photo_album` values (highlight, culling, labels), purchasables, statistics, the live video (Q-134-10). A title or description sent with the upload (Feature 041), the XMP rating and label mapping (Feature 132, `ApplyXmpData`), the file's tags and the Google Motion Photo extraction are not applied to a version. | — | — | — | — | Q-134-04, Q-134-10 |
 | FR-134-12 | Data derived from the image on a new version: the Lightroom edit (Feature 132) is replaced from the new file (deleted when it has none); the colour palette and the placeholder are made again; the photo's faces are deleted as on photo delete (embeddings, person statistics) and its NSFW findings deleted; then the face and NSFW scans run as on a new upload when their auto-scan settings are on. Storage figures count every version: the quota check, `Spaces` (user and album sizes) and `album_size_statistics`. | — | — | — | — | Q-134-04, Q-134-09 |
@@ -86,13 +86,12 @@ Since 2026-12-20 (owner) a version can also be added on purpose: from the versio
 
 ## UI / Interaction Mock-ups
 
-Upload list (v8), a row that became a version (UI-134-01):
+Upload list (v8) on a `sync` queue, a row that became a version (UI-134-01):
 
 ```
 ┌ Upload ─────────────────────────────────────────────┐
 │ ▣ IMG_1234.jpg          4.2 MB   ✓ New version       │
-│ ▣ IMG_1235.jpg          3.9 MB   ✓ Completed         │
-│ ▣ IMG_1236.jpg          4.0 MB   ↺ Duplicate         │
+│ ▣ IMG_1235.jpg          3.9 MB   ✓ Finished          │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -235,7 +234,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | S-134-29 | Upload while a rotate holds the file lock longer than 10 s → upload fails with the retry message; restore or delete → 409. |
 | S-134-30 | Leftover pending rows (interrupted upload) → removed with their files before the next version of that photo. |
 | S-134-31 | Migration up on a filled DB → every row `version = 0`; down after versions exist → older rows gone, unique index back on (`photo_id`, `type`). |
-| S-134-32 | v8: upload row shows "New version"; the header shows `[ \| ]` only with more than one version, on SE, with edit right (a refused list hides it); the details drawer lists no versions. |
+| S-134-32 | v8: on a `sync` queue an upload that became a version is answered `status` `versioned` on its last chunk (a new photo `completed`, earlier chunks and other queues none) and its row shows "New version", kept when the row is drawn again; other rows "Finished"; the header shows `[ \| ]` only with more than one version, on SE, with edit right (a refused list hides it); the details drawer lists no versions. |
 | S-134-33 | Version list `compare_variant`: `medium` for a version with a medium, `original` for an image version without one, null for every version of a video, null for a RAW version without a medium. |
 | S-134-34 | v8: ⇆ on version 1 → the photo view shows version 1 left and the current version right, handle at 50 %; moving the handle (keys or pointer) moves the boundary; each select lists every version with a `compare_variant` but the other side's; switching a side loads that version's file; the wheel moves the handle; ⬓ puts version 1 on top and the current version below, the handle across, the selects named top and bottom, and holds for the next comparison. No ⇆ when the current version or that version has no `compare_variant`. |
 | S-134-35 | v8: while comparing, arrows, space, zoom keys, wheel and swipe neither change photo nor zoom; Escape and ✕ Close end the comparison and close the versions drawer, and nothing else; ⇆ again on the version compared ends the comparison only, the drawer staying open; changing photo or leaving the view ends both; making a version current or deleting one ends the comparison. |
@@ -276,7 +275,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 | DO-134-02 | Config `photo_versioning_enabled` (bool, default `0`, level 1 = SE, Image Processing). | migration, `ConfigIntegrity` |
 | DO-134-03 | `App\Models\Scopes\CurrentVersionScope`: global scope on `SizeVariant` (`version = 0`) with a static helper for raw joins. | models, actions |
 | DO-134-04 | `App\Actions\Photo\Versions\VersionShifter` (name indicative): the shift statements for a new version, a restore and a delete (NFR-134-01). | actions |
-| DO-134-05 | `UploadStatus::VERSIONED = 'versioned'`; `UploadStatusEntry` outcome from `Create`. | enum, DTO, TS types |
+| DO-134-05 | `UploadStatus::VERSIONED = 'versioned'`; `UploadStatusEntry` outcome from `Create`; `UploadMetaResource::$status` (`?UploadStatus`, the outcome when known at the last chunk, Q-134-12 A). | enum, DTO, TS types |
 | DO-134-06 | `PhotoVersionResource` { `version`, `is_current`, `width`, `height`, `filesize`, `has_raw`, `thumb_url`, `compare_variant` (`'medium' \| 'original' \| null`, FR-134-15) } inside `PhotoVersionsResource` { `photo_id`, `can_upload` (FR-134-20 rule), `versions[]` }. | resources, TS types |
 | DO-134-09 | Table `photo_version_checksums` (Q-134-24 A): `size_variant_id` (primary key, foreign key to the `size_variants` row of an older version's original, cascade on delete), `checksum` and `original_checksum` (40-character SHA-1 hex strings like `photos`, each indexed): the two hashes the photo row held while that version was current, the file as stored and as received. One row per older version, none for the current one (its pair stays on `photos`); version shifts move no row (ids do not change). Read by duplicate detection, joined to `size_variants` for the photo (a detached sold original matches nothing; N6, Q-134-23 A). A migration of its own (`2026_12_20_000001`), not the Feature 134 one edited in place: development and test databases (the shared SQLite file) have run that one already. | migration, model, version actions |
 | DO-134-08 | `ImportParam::$version_of` / `InitDTO::$version_of` (photo id of a manual upload) and `ProcessImageJob`'s `version_of`; `App\Actions\Photo\Versions\VersionUploadRight` (who may upload a version, FR-134-20); `App\Actions\Photo\Versions\MediaKind` (image, video or other, shared by FR-134-02 and FR-134-20). | DTO, jobs, actions |
@@ -320,7 +319,7 @@ Confirmation before make current (UI-134-03) and delete (UI-134-04):
 
 | ID | State | Trigger / Expected outcome |
 |----|-------|---------------------------|
-| UI-134-01 | Upload row "New version" | Upload status `versioned`; pending Q-134-12. |
+| UI-134-01 | Upload row "New version" | `status` `versioned` in the last chunk's answer (`sync` queue). |
 | UI-134-02 | Versions drawer | `[ \| ]` in the photo header; beside the photo on the end side, from the bottom when taller than wide and narrower than `lg`. |
 | UI-134-03 | Make-current confirmation | ⟲ on an older version. |
 | UI-134-04 | Delete confirmation | 🗑 on an older version. |

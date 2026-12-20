@@ -24,6 +24,7 @@ use App\Actions\Photo\SetTags;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Enum\SizeVariantType;
+use App\Enum\UploadStatus;
 use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
@@ -72,6 +73,7 @@ use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use App\Services\Telemetry\TraceService;
 use App\Services\TitleSplitter;
+use App\Services\UploadStatusStore;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
@@ -179,13 +181,24 @@ class PhotoController extends Controller
 				$meta
 			): void {
 				ProcessImageJob::dispatch($processable_file, $album, $file_last_modified_time, $apply_watermark, $meta->expected_id, $meta->title, $meta->description);
-				$meta->stage = config('queue.default') === 'sync' ? FileStatus::DONE : FileStatus::READY;
+				$is_sync = config('queue.default') === 'sync';
+				$meta->stage = $is_sync ? FileStatus::DONE : FileStatus::READY;
+				// Feature 134 (FR-134-09, Q-134-12 A): on `sync` the job has run, so its outcome is known.
+				$meta->status = $is_sync ? $this->outcomeOf($meta->expected_id) : null;
 			});
 
 			$this->trace->addEventWithMemToCurrentSpan('End of image processing');
 
 			return $meta;
 		});
+	}
+
+	/**
+	 * The recorded outcome of an upload, null when none was recorded.
+	 */
+	private function outcomeOf(?string $expected_id): ?UploadStatus
+	{
+		return $expected_id === null ? null : resolve(UploadStatusStore::class)->many([$expected_id])[0]?->status;
 	}
 
 	/**

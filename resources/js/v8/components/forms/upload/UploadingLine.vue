@@ -74,6 +74,8 @@ const meta = ref({
 } as App.Http.Resources.Editable.UploadMetaResource);
 const controller = ref(new AbortController());
 const errorMessage = ref<string | undefined>(undefined);
+/** Feature 134 (FR-134-09, UI-134-01): "New version" for a file that became one; kept by the panel as the row's message. */
+const doneMessage = ref<string | undefined>(props.status === "done" ? props.message : undefined);
 
 // Miniature (Feature 077): built once the row nears the visible part of the list,
 // then kept by uid until the list is cleared, as the row unmounts when scrolled away (Feature 087).
@@ -121,7 +123,7 @@ onUnmounted(() => {
 const statusMessage = computed(() => {
 	switch (status.value) {
 		case "uploading": return trans("dialogs.upload.uploading");
-		case "done":      return trans("dialogs.upload.finished");
+		case "done":      return doneMessage.value ?? trans("dialogs.upload.finished");
 		case "warning":   return props.message ?? errorMessage.value ?? trans("dialogs.upload.failed_error");
 		case "error":     return props.message ?? errorMessage.value ?? trans("dialogs.upload.failed_error");
 		default:          return "";
@@ -182,7 +184,9 @@ function process() {
 			if (response.data.chunk_number === response.data.total_chunks) {
 				progress.value = 100;
 				status.value = "done";
-				emits("upload:completed", props.index, "done", undefined);
+				// Known on a `sync` queue only (Q-134-12 A); other queues say Finished.
+				doneMessage.value = response.data.status === "versioned" ? trans("dialogs.upload.new_version") : undefined;
+				emits("upload:completed", props.index, "done", doneMessage.value);
 			} else {
 				chunkStart.value += props.chunkSize;
 				process();

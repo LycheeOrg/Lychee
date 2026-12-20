@@ -159,6 +159,7 @@ return [
         'start' => 'Rozpocznij przesyłanie',
         'uploading' => 'Przesyłanie',
         'finished' => 'Zakończono',
+        'new_version' => 'Nowa wersja',
         'failed_error' => 'Przesyłanie nie powiodło się. Serwer zwrócił błąd!',
         'error' => 'Błąd przesyłania',
         'server_error' => 'Coś poszło nie tak, sprawdź logi.',
