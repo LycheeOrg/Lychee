@@ -264,6 +264,12 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Commands:_ `php artisan test --filter=MediaKindTest`, `--filter=FindVersionTargetTest`, `--filter=PhotoVersionManualUploadTest`, `--filter=PhotoVersionUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
     - _Exit:_ listed tests green.
 
+28. **I28 – PR review: guest uploads and rollback of sold versions (FR-134-03, NFR-134-06; owner 2026-12-21)**
+    - _Goal:_ two CodeRabbit findings on PR 5145 the owner marked must-fix. A guest upload is owned by the album owner, so with `guest_upload_trust_level` = `trusted` it replaced the owner's photo (contradicting Q-134-03). The migration's `down()` deleted sold older versions, leaving the order item dangling (refused by MySQL's foreign key).
+    - _Steps:_ test first (`FindVersionTargetTest::testATrustedGuestUploadGivesNone`), run red; `FindVersionTarget::mayVersion()` refuses `import_mode->is_guest_upload`. `down()` detaches sold rows (`photo_id` NULL, as `SizeVariant\Delete`) before deleting the others; verified by rolling back and migrating again on a scratch copy of the SQLite test DB holding a current, an older, a sold older and a pending variant (no migration test).
+    - _Commands:_ `php artisan test --filter=FindVersionTargetTest`; `DB_CONNECTION=sqlite DB_DATABASE=<scratch copy> php artisan migrate:rollback --step=<to 2026_12_15_000001>` then `migrate`; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ test green; the sold row survives detached, its order item still points at it, the other older and pending rows are gone, up runs again.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -321,6 +327,7 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-51 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
 | S-134-52 | I23 / T-134-68, T-134-69 | `PhotoVersionChecksumsTest` |
 | S-134-47 | I19, I20 / T-134-60 … 64 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts`; manual pass on an async queue |
+| S-134-54 | I28 / T-134-79, T-134-80 | `FindVersionTargetTest::testATrustedGuestUploadGivesNone` |
 
 ## Analysis Gate
 
@@ -360,6 +367,7 @@ Addendum 2026-12-20 for I22 … I24, after Q-134-24 (A) and Q-134-23 (A): spec N
 
 - 2026-12-21 (later): owner pointed at the three string constants of `MediaKind` ("enum ???"). I27 done test-first; the file moved to `app/Enum` with `git mv` (not approved path by path: a rename of a file of this branch, content kept).
 - 2026-12-21 (later): owner asked whether the current pair could move into `photo_version_checksums` under the current original. Logged Q-134-25; owner chose C (later, own feature). No code change; backlog entry added.
+- 2026-12-21 (evening): owner triaged CodeRabbit's review of PR 5145. Must fix: a trusted guest upload versioning the album owner's photo, and `down()` deleting sold older versions. Ignored by the owner: trust not re-read in the queued job, `/image` URLs of archived variants, `max-age` on version files, mixed-case extensions on SQLite, the RSS medium lookup; the `PhotoController` status-cache finding judged wrong. I28 done test-first (guest) and by a scratch-DB rollback (migration). Not committed.
 - 2026-12-21: owner asked why `VersionChecksums` is not a model, noted that a model would state the columns, and objected to the spec and the code disagreeing. DO-134-09 and Q-134-24 A name a model; none had been written and the drift gate rerun had not seen it. I26 done test-first (T-134-75 red, T-134-76 green); the model is named `PhotoVersionChecksum` (singular, like the other models), the action keeps the name `VersionChecksums`. Drift gate corrected above. Not committed.
 - 2026-12-20 (later): owner answered `A B B A` (Q-134-19 … 22). Spec, ADR-134-01 note, plan I17 … I21 and tasks T-134-54 … 65 written before code; each test task run red first (rights 406 on the missing route, `can_upload` null, outcomes making a second photo, store and UI cases on missing behaviour), then code to green. Choices made while building, not asked: the chunk handling of `POST /Photo` moved into two traits rather than copied; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so a wrong kind reaches the client as `failed` (422 on `sync`); the progress written `40%`; duplicate warnings titled with the drawer's name (no warning summary key exists); the file picker an input added to the page for the click and removed after. `php artisan typescript:transform` reformats `lychee.d.ts` wholesale: `vp check --fix` on it brings the diff back to the one field.
 - 2026-12-20: master merged into `feat/v8/versions` (conflicts in `ComputeInsights`, `DuplicateFinder`, `PhotoPanel.vue`, `lang/id/gallery.php`, roadmap and ADR index resolved; the version guard test green over master's new code). Owner then asked to add new versions by uploading a file on purpose. Read the upload route, `ProcessImageJob`, the version branch of `Create`, `FindVersionTarget` and the v8 drawer and menus; logged Q-134-19 … 22 (entry point and progress, who may, which files, how the view learns the outcome) and a pending FR-134-20 with a draft mock-up and API-134-05. Chosen without a question, open to change: a route of its own, `POST /api/v2/Photo::version`, rather than a `photo_id` field on `POST /api/v2/Photo` (whose authorization is about the album). No increment planned until the answers.

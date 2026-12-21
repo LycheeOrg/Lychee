@@ -372,6 +372,20 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Intent:_ `App\Actions\Photo\Versions\MediaKind` (a class with three string constants) moved to the enum `App\Enum\MediaKind`; `FindVersionTarget` compares cases; spec DO-134-08.  
   _Verification commands:_ `MediaKindTest`, `FindVersionTargetTest`, `PhotoVersionManualUploadTest`, `PhotoVersionUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
 
+### I28 – PR review: guest uploads and rollback of sold versions
+
+- [x] T-134-79 – Failing guest test (FR-134-03, S-134-54).  
+  _Intent:_ `FindVersionTargetTest::testATrustedGuestUploadGivesNone`: a trusted guest upload matching the album owner's photo finds no target.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest` (red).
+
+- [x] T-134-80 – Guests never version (FR-134-03).  
+  _Intent:_ `FindVersionTarget::mayVersion()` refuses `import_mode->is_guest_upload`.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+- [x] T-134-81 – Rollback keeps sold older versions (NFR-134-06).  
+  _Intent:_ `down()` of `2026_12_15_000001` detaches older and pending rows referenced by an order item (`photo_id` NULL) and deletes the others.  
+  _Verification commands:_ rollback to `2026_12_15_000001` and migrate again on a scratch copy of the SQLite test DB seeded with a current, an older, a sold older and a pending variant (`DB_CONNECTION=sqlite DB_DATABASE=<copy>`).
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).
