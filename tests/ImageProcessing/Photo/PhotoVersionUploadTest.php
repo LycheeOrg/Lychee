@@ -21,8 +21,11 @@ namespace Tests\ImageProcessing\Photo;
 use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\Pipes\Standalone\AbstractStandalonePipe;
 use App\Actions\Photo\Pipes\Standalone\CreateSizeVariants;
+use App\Actions\Photo\Versions\ForgetImageData;
+use App\Actions\Photo\XmpData\SaveLightroomEdit;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\SizeVariantType;
+use App\Enum\XmpReadFailure;
 use App\Events\PhotoSaved;
 use App\Exceptions\MediaFileOperationException;
 use App\Models\Album;
@@ -208,7 +211,11 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertNotSame($previous_taken_key, Photo::query()->findOrFail($photo->id)->taken_key);
 	}
 
-	/** S-134-26 */
+	/**
+	 * S-134-26, S-134-55: the version is named by its original's id, read
+	 * while it was version 1; a newer upload makes it version 2 before the
+	 * restore, which still makes it current.
+	 */
 	public function testMakingAnOlderVersionCurrentDescribesItAgain(): void
 	{
 		$photo = $this->firstPhoto();
@@ -216,13 +223,17 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 		$train = $this->variants($photo->id, 0);
 		self::assertSame('Apple', Photo::query()->findOrFail($photo->id)->make);
+		$chosen = $this->originalId($photo->id, 1);
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_NIGHT_IMAGE, 'IMG_1.jpg');
+		$night = $this->variants($photo->id, 0);
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]);
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $chosen, 'from_id' => $this->album->id]);
 		self::assertContains($response->getStatusCode(), [200, 201]);
 		self::assertSame($photo->id, $response->json('id'));
 
 		self::assertSame($mongolia, $this->variants($photo->id, 0));
-		self::assertSame($train, $this->variants($photo->id, 1));
+		self::assertSame($night, $this->variants($photo->id, 1));
+		self::assertSame($train, $this->variants($photo->id, 2));
 		$restored = Photo::query()->findOrFail($photo->id);
 		self::assertSame('NIKON CORPORATION', $restored->make);
 		self::assertSame(\Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE)), $restored->checksum);
@@ -256,6 +267,99 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		foreach ($before as $path) {
 			self::assertTrue(Storage::disk('images')->exists($path), $path);
 		}
+	}
+
+	/**
+	 * S-134-10, S-134-56: the current variants are read again inside the
+	 * switch; when that read fails, the switch is undone with it, so the
+	 * cleanup of the failed upload never deletes a file that became current.
+	 */
+	public function testAFailedReloadAfterTheSwitchLeavesThePhotoAsItWas(): void
+	{
+		$photo = $this->firstPhoto();
+		$before = $this->variants($photo->id, 0);
+		$checksum = $photo->checksum;
+		$failed = false;
+		// Thrown once, when the new original is first read as current.
+		$previous_original = $before[SizeVariantType::ORIGINAL->value];
+		Event::listen('eloquent.retrieved: ' . SizeVariant::class, function (SizeVariant $variant) use ($previous_original, &$failed): void {
+			// Raw attributes: some reads select a few columns only.
+			$row = $variant->getAttributes();
+			if (!$failed && ($row['type'] ?? null) === SizeVariantType::ORIGINAL->value && ($row['version'] ?? null) === SizeVariant::CURRENT_VERSION && ($row['short_path'] ?? $previous_original) !== $previous_original) {
+				$failed = true;
+				throw new MediaFileOperationException('reload failed on purpose');
+			}
+		});
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg', expect_created: false);
+		$this->app->terminate();
+
+		self::assertTrue($failed);
+		self::assertSame([0], $this->versions($photo->id));
+		self::assertSame($before, $this->variants($photo->id, 0));
+		self::assertSame($checksum, Photo::query()->findOrFail($photo->id)->checksum);
+		foreach ($before as $path) {
+			self::assertTrue(Storage::disk('images')->exists($path), $path);
+		}
+	}
+
+	/**
+	 * S-134-58: the previous image's faces, NSFW findings and palette go, and
+	 * the Lightroom edit is written, while the photo's files are locked, on a
+	 * new version and on a restore: a later switch cannot run in between and
+	 * have its own data deleted or overwritten.
+	 */
+	public function testTheCleanupAndTheLightroomEditRunUnderTheFileLock(): void
+	{
+		$photo = $this->firstPhoto();
+		$locked = new \ArrayObject();
+		$this->app->bind(ForgetImageData::class, fn () => new class($locked) extends ForgetImageData {
+			/** @param \ArrayObject<int,string> $locked */
+			public function __construct(private \ArrayObject $locked)
+			{
+			}
+
+			public function do(Photo $photo): void
+			{
+				$this->locked[] = 'forget:' . (PhotoVersionUploadTest::isFileLocked($photo->id) ? 'locked' : 'free');
+				parent::do($photo);
+			}
+		});
+		$this->app->bind(SaveLightroomEdit::class, fn () => new class($locked) extends SaveLightroomEdit {
+			/** @param \ArrayObject<int,string> $locked */
+			public function __construct(private \ArrayObject $locked)
+			{
+			}
+
+			public function do(Photo $photo, ?array $settings, ?XmpReadFailure $failure = null): bool
+			{
+				$this->locked[] = 'lightroom:' . (PhotoVersionUploadTest::isFileLocked($photo->id) ? 'locked' : 'free');
+
+				return parent::do($photo, $settings, $failure);
+			}
+		});
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		self::assertSame(['forget:locked', 'lightroom:locked'], $locked->getArrayCopy());
+
+		$locked->exchangeArray([]);
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]);
+		self::assertContains($response->getStatusCode(), [200, 201]);
+		self::assertSame(['forget:locked', 'lightroom:locked'], $locked->getArrayCopy());
+	}
+
+	/**
+	 * Whether another writer holds the photo's file lock: taking it fails.
+	 */
+	public static function isFileLocked(string $photo_id): bool
+	{
+		$lock = Cache::lock(PhotoFileLock::key($photo_id), 1);
+		if (!$lock->get()) {
+			return true;
+		}
+		$lock->release();
+
+		return false;
 	}
 
 	/** S-134-22 */
@@ -359,7 +463,7 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertSame([$photo->latitude, $photo->longitude, $photo->altitude], [$photo->initial_latitude, $photo->initial_longitude, $photo->initial_altitude]);
 		self::assertFalse(GpsModification::isModified($photo));
 
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]);
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]);
 		self::assertContains($response->getStatusCode(), [200, 201]);
 
 		$photo = Photo::query()->findOrFail($photo->id);
@@ -404,6 +508,16 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 	private function versions(string $photo_id): array
 	{
 		return SizeVariant::allVersions()->where('photo_id', '=', $photo_id)->distinct()->orderBy('version')->pluck('version')->map(fn ($v): int => (int) $v)->all();
+	}
+
+	private function originalId(string $photo_id, int $version): int
+	{
+		return SizeVariant::allVersions()
+			->where('photo_id', '=', $photo_id)
+			->where('version', '=', $version)
+			->where('type', '=', SizeVariantType::ORIGINAL)
+			->firstOrFail()
+			->id;
 	}
 
 	/**

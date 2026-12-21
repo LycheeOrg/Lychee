@@ -193,10 +193,13 @@ const canEditCurrentPhoto = computed(() => {
 	return true;
 });
 
-/** Feature 134 (FR-134-18, Q-134-15 A): the versions of the photo are asked for its editors on SE; the server decides. */
+/**
+ * Feature 134 (FR-134-18, Q-134-15 A): the versions of the photo are asked for its editors on SE; the server decides.
+ * An administrator may edit any photo, another user's in a smart album included, unlike the dock's rule above.
+ */
 const { placement: versionsPlacement, isShown: isVersionsDrawerShown } = useVersionsDrawer(
 	() => photoStore.photo?.id,
-	() => lycheeStore.is_se_enabled && userStore.isLoggedIn && canEditCurrentPhoto.value,
+	() => lycheeStore.is_se_enabled && userStore.isLoggedIn && (canEditCurrentPhoto.value || userStore.isAdmin),
 );
 
 // Feature 129, FR-129-12: highlight and culling in a regular album, for whoever holds the right.
@@ -341,7 +344,7 @@ const contextMenuState = computed<PhotoViewMenuState | undefined>(() => {
 		can_move: albumStore.rights?.can_move_content ?? false,
 		can_delete: props.canDelete !== false,
 		// Feature 134 (FR-134-21): the list said so for this photo, and no upload is being sent.
-		can_upload_version: versionsStore.photo_id === photo.id && versionsStore.can_upload && versionsStore.upload === undefined,
+		can_upload_version: versionsStore.canStartUpload(photo.id),
 		header_id: props.inAlbum ? albumStore.modelAlbum?.header_id : undefined,
 		cover_id: props.inAlbum ? (albumStore.modelAlbum ?? albumStore.tagAlbum)?.cover_id : undefined,
 	};

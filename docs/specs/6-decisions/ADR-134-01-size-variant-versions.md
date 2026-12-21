@@ -34,14 +34,14 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
 
 ### Positive
 - The current version is a constant filter (`version = 0`), served by the existing indexes with one more column.
-- Readers never see a photo without image or with two versions mixed; a failed upload leaves the photo untouched.
+- Readers never see a photo without image or with two versions mixed. An upload failing before or during the switch (the reload of the current variants included, amended 2026-12-21) leaves the photo untouched. The switch is the commit point: a failure after it, in the cleanup of the replaced image's data or the later pipes, leaves the new version current with its files and reports the upload failed, the derived data left undone not retried.
 - New versions, restores and deletes reuse one shifting routine.
 - Existing pipes keep working on the pending set without knowing about versions.
 
 ### Negative
 - Every raw `size_variants` join must remember the filter; the guard test is the safety net.
 - Scratch negative values make the shift statements less obvious; they live in one class.
-- A crash leaves pending rows and files until the next version of that photo or `lychee:ghostbuster`.
+- A crash leaves pending rows and files until the next new version or restore of that photo, which deletes them under the file lock, or until the photo is purged (amended 2026-12-21). `lychee:ghostbuster` does not remove them: their rows reference the files, which it keeps.
 - Versions carry no date and no per-version metadata: a restore reads the metadata again from the restored original.
 
 ## Alternatives Considered

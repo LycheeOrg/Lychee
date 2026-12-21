@@ -17,6 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * Feature 134 (DO-134-06, FR-134-15): one version of a photo.
  *
+ * `size_variant_id` is the id of the version's original: it stays while the
+ * version exists, whereas `version` shifts as versions come and go, so
+ * restore and delete name the version by it (Q-134-26).
  * Dimensions and size are those of the version's original. `has_raw` tells
  * whether the version holds a RAW of its own. `thumb_url` is the version
  * file route for its thumbnail, null when it has none. `compare_variant` is
@@ -26,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class PhotoVersionResource extends Data
 {
 	public function __construct(
+		public int $size_variant_id,
 		public int $version,
 		public bool $is_current,
 		public int $width,

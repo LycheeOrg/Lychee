@@ -26,7 +26,17 @@ vi.mock("laravel-vue-i18n", () => ({
 type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
 
 function version(number: number, compare_variant: PhotoVersion["compare_variant"]): PhotoVersion {
-	return { version: number, is_current: number === 0, width: 800, height: 600, filesize: 1000, has_raw: false, thumb_url: null, compare_variant };
+	return {
+		size_variant_id: 100 + number,
+		version: number,
+		is_current: number === 0,
+		width: 800,
+		height: 600,
+		filesize: 1000,
+		has_raw: false,
+		thumb_url: null,
+		compare_variant,
+	};
 }
 
 const VERSIONS = [version(0, "medium"), version(1, "original"), version(2, "original")];

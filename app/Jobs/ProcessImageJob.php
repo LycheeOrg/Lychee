@@ -66,8 +66,12 @@ class ProcessImageJob implements ShouldQueue
 	public ?string $expected_id;
 	public ?string $title;
 	public ?string $description;
-	/** Feature 134 (FR-134-20): the photo this file becomes a version of, uploaded on purpose. */
-	public ?string $version_of;
+	/**
+	 * Feature 134 (FR-134-20): the photo this file becomes a version of, uploaded on purpose.
+	 * Defaults to null: a job queued before this property existed is unserialized without it
+	 * (the constructor does not run) and stays an ordinary upload.
+	 */
+	public ?string $version_of = null;
 	/** Authenticated uploader, null for a guest (Feature 116, ADR-116-01). */
 	public ?int $uploader_id = null;
 

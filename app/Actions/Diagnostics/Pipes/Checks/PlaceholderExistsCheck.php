@@ -36,7 +36,8 @@ readonly class PlaceholderExistsCheck implements DiagnosticPipe
 	 */
 	public function handle(array &$data, \Closure $next): array
 	{
-		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants')) {
+		// Size variant reads filter on `version` (Feature 134): skipped until it is migrated, which the migration check reports.
+		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants') || !Schema::hasColumn('size_variants', 'version')) {
 			// @codeCoverageIgnoreStart
 			return $next($data);
 			// @codeCoverageIgnoreEnd

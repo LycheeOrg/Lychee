@@ -13,14 +13,15 @@
 		<div class="flex items-center justify-between gap-2 ps-4 pe-2 py-2 shrink-0">
 			<h2 class="text-highlighted text-xl font-bold">{{ $t("gallery.photo.versions.title") }}</h2>
 			<div class="flex items-center gap-1">
-				<!-- Feature 134 (FR-134-21, UI-134-07): a file uploaded as the new version, one at a time. -->
+				<!-- Feature 134 (FR-134-21, UI-134-07): a file uploaded as the new version, one at a time, not while a
+				     version is made current or deleted. -->
 				<UTooltip v-if="versionsStore.can_upload" :text="$t('gallery.photo.versions.upload')">
 					<UButton
 						icon="lucide:upload"
 						color="neutral"
 						variant="ghost"
 						:aria-label="$t('gallery.photo.versions.upload')"
-						:disabled="versionsStore.upload !== undefined"
+						:disabled="!versionsStore.canStartUpload(props.photoId)"
 						@click="pick(props.photoId, props.albumId)"
 					/>
 				</UTooltip>

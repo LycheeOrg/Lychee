@@ -149,6 +149,7 @@ declare namespace App {
 		export type LiveMetricsCleanup = "deferred" | "sync" | "disabled";
 		export type MagicLinkRejection = "inactive" | "throttled" | "malformed" | "expired" | "unknown_user" | "ineligible" | "bad_mac";
 		export type MapProviders = "OpenStreetMap.org" | "OpenStreetMap.de" | "OpenStreetMap.fr" | "RRZE";
+		export type MediaKind = "image" | "video" | "other";
 		export type MessageType = "info" | "warning" | "error";
 		export type MetricsAccess = "public" | "logged-in users" | "owner" | "admin";
 		export type MetricsAction = "visit" | "favourite" | "download" | "shared";
@@ -1630,6 +1631,7 @@ declare namespace App {
 					rating_avg: number | null;
 				};
 				export type PhotoVersionResource = {
+					size_variant_id: number;
 					version: number;
 					is_current: boolean;
 					width: number;

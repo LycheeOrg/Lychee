@@ -464,6 +464,7 @@ describe("PhotoPanel comparing versions (Feature 134, FR-134-19, S-134-35)", () 
 
 	function version(number: number): PhotoVersion {
 		return {
+			size_variant_id: 100 + number,
 			version: number,
 			is_current: number === 0,
 			width: 1,
@@ -566,6 +567,7 @@ describe("PhotoPanel versions drawer (Feature 134, FR-134-18, S-134-36 … 38)",
 
 	function version(number: number): PhotoVersion {
 		return {
+			size_variant_id: 100 + number,
 			version: number,
 			is_current: number === 0,
 			width: 1,
@@ -653,6 +655,28 @@ describe("PhotoPanel versions drawer (Feature 134, FR-134-18, S-134-36 … 38)",
 		wrapper = undefined;
 
 		expect(PhotoVersionsService.list).not.toHaveBeenCalled();
+	});
+
+	/** A smart album showing another user's photo (`SA_override_visibility`): its rights grant edit, the photo is not the reader's. */
+	function inSmartAlbumOfAnotherOwner() {
+		const albumStore = useAlbumStore();
+		albumStore.modelAlbum = undefined;
+		albumStore.smartAlbum = {
+			id: "unsorted",
+			rights: { can_edit: true, can_highlight: false, can_download: true, can_move_content: true },
+		} as unknown as App.Http.Resources.Models.HeadSmartAlbumResource;
+		usePhotoStore().photo = { ...usePhotoStore().photo!, owner_id: 2 } as App.Http.Resources.Models.PhotoResource;
+	}
+
+	it("asks the versions of another user's photo in a smart album for an administrator only (S-134-64)", () => {
+		inSmartAlbumOfAnotherOwner();
+		mountPanel().unmount();
+		expect(PhotoVersionsService.list).not.toHaveBeenCalled();
+
+		useUserStore().user = { id: 1, may_administrate: true } as unknown as App.Http.Resources.Models.UserResource;
+		mountPanel();
+
+		expect(PhotoVersionsService.list).toHaveBeenCalledWith("p1");
 	});
 
 	it("shows no drawer while it is closed", async () => {

@@ -106,7 +106,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$second = $this->hashesOf($photo->id);
 		$second_original = $this->originalId($photo->id, 0);
 
-		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]));
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]));
 
 		self::assertSame($first, $this->hashesOf($photo->id));
 		self::assertSame([$second_original => $second], $this->kept());
@@ -118,7 +118,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$photo = $this->firstPhoto();
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 
-		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'version' => 1]));
+		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1)]));
 
 		self::assertSame([], $this->kept());
 	}

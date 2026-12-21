@@ -26,13 +26,17 @@ const PhotoVersionsService = {
 			.then((response) => assetBlobToUrl(response.data as Blob));
 	},
 
-	/** Makes an older version current; answers the photo like `Photo::rotate`. */
-	restore(photoId: string, version: number, albumId: string | null): Promise<AxiosResponse<App.Http.Resources.Models.PhotoResource>> {
-		return axios.post(`${Constants.getApiUrl()}Photo::restoreVersion`, { photo_id: photoId, version: version, from_id: albumId });
+	/**
+	 * Makes an older version current; answers the photo like `Photo::rotate`.
+	 * The version is named by its original's `size_variant_id`, which stays while versions shift (Q-134-26).
+	 */
+	restore(photoId: string, sizeVariantId: number, albumId: string | null): Promise<AxiosResponse<App.Http.Resources.Models.PhotoResource>> {
+		return axios.post(`${Constants.getApiUrl()}Photo::restoreVersion`, { photo_id: photoId, size_variant_id: sizeVariantId, from_id: albumId });
 	},
 
-	delete(photoId: string, version: number): Promise<AxiosResponse> {
-		return axios.delete(`${Constants.getApiUrl()}Photo::version`, { data: { photo_id: photoId, version: version } });
+	/** Deletes an older version, named by its original's `size_variant_id` (Q-134-26). */
+	delete(photoId: string, sizeVariantId: number): Promise<AxiosResponse> {
+		return axios.delete(`${Constants.getApiUrl()}Photo::version`, { data: { photo_id: photoId, size_variant_id: sizeVariantId } });
 	},
 
 	/**

@@ -38,9 +38,13 @@ class PromoteVersion extends AbstractVersionPipe
 	}
 
 	/**
-	 * Saves the photo row and runs `$shift` in one transaction, photo row
-	 * locked, then reloads the current variants. Shared with making an older
-	 * version current (FR-134-16).
+	 * Saves the photo row, runs `$shift` and reloads the current variants in
+	 * one transaction, photo row locked. Shared with making an older version
+	 * current (FR-134-16).
+	 *
+	 * Nothing that can fail runs after the commit: a failed upload discards
+	 * its files ({@see \App\Actions\Photo\Create}), which must never happen
+	 * to files that became current.
 	 *
 	 * @param \Closure(): void $shift
 	 */
@@ -55,9 +59,9 @@ class PromoteVersion extends AbstractVersionPipe
 			$photo->month_day_key = MonthDayKey::of($photo->taken_at, $photo->created_at ?? now());
 			$photo->save();
 			$shift();
+			$photo->unsetRelation('size_variants');
+			$photo->load('size_variants');
 		});
-		$photo->unsetRelation('size_variants');
-		$photo->load('size_variants');
 	}
 
 	protected function getSpanName(): string

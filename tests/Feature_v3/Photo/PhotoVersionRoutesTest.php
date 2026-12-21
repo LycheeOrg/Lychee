@@ -19,6 +19,7 @@
 namespace Tests\Feature_v3\Photo;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\Photo\Versions\VersionShifter;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Enum\UserUploadTrustLevel;
@@ -28,12 +29,13 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use LycheeVerify\Contract\Status;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 134 (FR-134-15 … 17, S-134-24 … 27, S-134-29): the version routes.
+ * Feature 134 (FR-134-15 … 17, S-134-24 … 27, S-134-29, S-134-55): the version routes.
  */
 class PhotoVersionRoutesTest extends BaseApiWithDataTest
 {
@@ -74,6 +76,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 
 		self::assertSame($this->photo->id, $response->json('photo_id'));
 		self::assertSame([0, 1, 2], $response->json('versions.*.version'));
+		self::assertSame([$this->originalId(0), $this->older_original->id, $this->originalId(2)], $response->json('versions.*.size_variant_id'));
 		self::assertSame([true, false, false], $response->json('versions.*.is_current'));
 		self::assertSame([false, false, true], $response->json('versions.*.has_raw'));
 		self::assertSame([800, 600, 1234], [$response->json('versions.1.width'), $response->json('versions.1.height'), $response->json('versions.1.filesize')]);
@@ -213,29 +216,46 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 
 	public function testOthersCannotRestoreOrDeleteAVersion(): void
 	{
-		$this->assertForbidden($this->actingAs($this->userMayUpload2)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 1, 'from_id' => null]));
-		$this->assertForbidden($this->actingAs($this->userMayUpload2)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]));
+		$this->assertForbidden($this->actingAs($this->userMayUpload2)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id, 'from_id' => null]));
+		$this->assertForbidden($this->actingAs($this->userMayUpload2)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id]));
 	}
 
 	public function testRestoreAndDeleteNeedSe(): void
 	{
 		$this->requireSe(Status::FREE_EDITION);
 
-		$this->assertStatus($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 1, 'from_id' => null]), 402);
-		$this->assertStatus($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]), 402);
+		$this->assertStatus($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id, 'from_id' => null]), 402);
+		$this->assertStatus($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id]), 402);
 	}
 
 	/** S-134-27 */
 	public function testTheCurrentVersionIsNeitherRestoredNorDeleted(): void
 	{
-		$this->assertUnprocessable($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 0, 'from_id' => null]));
-		$this->assertUnprocessable($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 0]));
+		$this->assertNotFound($this->restoreVersion($this->originalId(0)));
+		$this->assertNotFound($this->deleteVersion($this->originalId(0)));
+		self::assertSame([0, 1, 2], $this->versions());
 	}
 
-	public function testAMissingVersionIsNeitherRestoredNorDeleted(): void
+	/** Q-134-26: unknown, another photo's, not an original, pending. */
+	public function testAnIdNamingNoOlderOriginalOfThePhotoIsNotFound(): void
 	{
-		$this->assertNotFound($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 9, 'from_id' => null]));
-		$this->assertNotFound($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 9]));
+		$other = Photo::factory()->owned_by($this->userMayUpload1)->in($this->album)->create();
+		$other_older = SizeVariant::factory()->for_photo($other)->type(SizeVariantType::ORIGINAL)->version(1)->create();
+		$older_thumb = SizeVariant::allVersions()->where('photo_id', '=', $this->photo->id)->where('version', '=', 1)->where('type', '=', SizeVariantType::THUMB)->firstOrFail();
+		$pending = SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::ORIGINAL)->version(SizeVariant::PENDING_VERSION)->create();
+
+		foreach ([PHP_INT_MAX, $other_older->id, $older_thumb->id, $pending->id] as $id) {
+			$this->assertNotFound($this->restoreVersion($id));
+			$this->assertNotFound($this->deleteVersion($id));
+		}
+		self::assertSame([SizeVariant::PENDING_VERSION, 0, 1, 2], $this->versions());
+	}
+
+	public function testTheVersionIsNamedByItsOriginal(): void
+	{
+		$this->assertUnprocessable($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 1, 'from_id' => null]));
+		$this->assertUnprocessable($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]));
+		$this->assertUnprocessable($this->deleteVersion(0));
 	}
 
 	/** S-134-29 */
@@ -246,8 +266,8 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		self::assertTrue($lock->get());
 
 		try {
-			$this->assertStatus($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'version' => 1, 'from_id' => null]), 409);
-			$this->assertStatus($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]), 409);
+			$this->assertStatus($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id, 'from_id' => null]), 409);
+			$this->assertStatus($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id]), 409);
 		} finally {
 			$lock->release();
 		}
@@ -259,11 +279,45 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	{
 		$version_two_original = SizeVariant::allVersions()->where('photo_id', '=', $this->photo->id)->where('version', '=', 2)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail();
 
-		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'version' => 1]));
+		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'size_variant_id' => $this->older_original->id]));
 
 		self::assertNull(SizeVariant::allVersions()->find($this->older_original->id));
 		self::assertSame([0, 1], $this->versions());
 		self::assertSame(1, SizeVariant::allVersions()->findOrFail($version_two_original->id)->version);
+	}
+
+	/**
+	 * S-134-55: a list read before a new version arrived still names the
+	 * version the user chose; the same delete sent again deletes nothing.
+	 */
+	public function testAStaleListDeletesTheChosenVersionOnly(): void
+	{
+		SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::ORIGINAL)->version(SizeVariant::PENDING_VERSION)->create();
+		resolve(VersionShifter::class)->promotePending($this->photo->id);
+		self::assertSame(2, SizeVariant::allVersions()->findOrFail($this->older_original->id)->version);
+		$version_one = $this->originalId(1);
+
+		$this->assertNoContent($this->deleteVersion($this->older_original->id));
+
+		self::assertNull(SizeVariant::allVersions()->find($this->older_original->id));
+		self::assertSame(1, SizeVariant::allVersions()->findOrFail($version_one)->version);
+		$this->assertNotFound($this->deleteVersion($this->older_original->id));
+		self::assertSame([0, 1, 2], $this->versions());
+	}
+
+	private function restoreVersion(int $size_variant_id): TestResponse
+	{
+		return $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $this->photo->id, 'size_variant_id' => $size_variant_id, 'from_id' => null]);
+	}
+
+	private function deleteVersion(int $size_variant_id): TestResponse
+	{
+		return $this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $this->photo->id, 'size_variant_id' => $size_variant_id]);
+	}
+
+	private function originalId(int $version): int
+	{
+		return SizeVariant::allVersions()->where('photo_id', '=', $this->photo->id)->where('version', '=', $version)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail()->id;
 	}
 
 	/**

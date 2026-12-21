@@ -62,6 +62,7 @@ class ListPhotoVersions
 		}
 
 		return new PhotoVersionResource(
+			size_variant_id: $original->id,
 			version: $version,
 			is_current: $version === SizeVariant::CURRENT_VERSION,
 			width: $original->width,

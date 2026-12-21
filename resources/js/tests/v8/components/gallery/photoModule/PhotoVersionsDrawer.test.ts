@@ -19,9 +19,10 @@ import { isInScrollingDrawer } from "@/v8/utils/wheelTarget";
  * versions of the open photo in a drawer of their own, beside the photo or
  * from the bottom; hovering a row highlights its side of the comparison.
  */
-vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), fileUrl: vi.fn() } }));
+vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), fileUrl: vi.fn(), restore: vi.fn(), delete: vi.fn() } }));
 vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
-vi.mock("@/v8/composables/useConfirmDialog", () => ({ useConfirmDialog: () => ({ confirm: vi.fn() }) }));
+const confirm = vi.hoisted(() => vi.fn());
+vi.mock("@/v8/composables/useConfirmDialog", () => ({ useConfirmDialog: () => ({ confirm }) }));
 const pick = vi.hoisted(() => vi.fn());
 vi.mock("@/v8/composables/photo/useVersionUpload", () => ({ useVersionUpload: () => ({ pick }) }));
 vi.mock("laravel-vue-i18n", () => ({
@@ -32,6 +33,7 @@ type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
 
 function version(number: number): PhotoVersion {
 	return {
+		size_variant_id: 100 + number,
 		version: number,
 		is_current: number === 0,
 		width: 800,
@@ -155,6 +157,80 @@ describe("PhotoVersionsDrawer", () => {
 
 		expect(store.compared).toBeUndefined();
 		expect(store.is_open).toBe(true);
+	});
+});
+
+describe("PhotoVersionsDrawer restore and delete (Feature 134, FR-134-16, FR-134-17, Q-134-26)", () => {
+	// The row's buttons: compare, download, make current, delete.
+	function rowButton(drawer: VueWrapper, number: number, from_end: number) {
+		const buttons = row(drawer, number).findAll("button");
+		return buttons[buttons.length - from_end];
+	}
+
+	beforeEach(() => {
+		confirm.mockResolvedValue(true);
+		// Never settled: the outcome (page reload, list reload) is not what is checked here.
+		vi.mocked(PhotoVersionsService.restore).mockReturnValue(new Promise(() => {}));
+		vi.mocked(PhotoVersionsService.delete).mockReturnValue(new Promise(() => {}));
+	});
+
+	it("names the version to make current by its original, not by its rank", async () => {
+		const drawer = mountDrawer();
+
+		await rowButton(drawer, 2, 2).trigger("click");
+		await flushPromises();
+
+		expect(PhotoVersionsService.restore).toHaveBeenCalledWith("p1", 102, "a1");
+	});
+
+	it("names the version to delete by its original, not by its rank", async () => {
+		const drawer = mountDrawer();
+
+		await rowButton(drawer, 2, 1).trigger("click");
+		await flushPromises();
+
+		expect(PhotoVersionsService.delete).toHaveBeenCalledWith("p1", 102);
+	});
+
+	/** S-134-61: compare, download, make current and delete of the row. */
+	function rowActions(drawer: VueWrapper, number: number) {
+		return row(drawer, number).findAll("button");
+	}
+
+	it("disables the actions of every version while an upload of the photo is sent or processed (S-134-61)", async () => {
+		const store = usePhotoVersionsStore();
+		const drawer = mountDrawer();
+		expect(rowActions(drawer, 1).every((action) => action.attributes("disabled") === undefined)).toBe(true);
+
+		store.upload = { photo_id: "p1", file_name: "edit.jpg", progress: 10, stage: "processing" };
+		await flushPromises();
+
+		expect(rowActions(drawer, 1)).toHaveLength(4);
+		expect(rowActions(drawer, 1).every((action) => action.attributes("disabled") !== undefined)).toBe(true);
+	});
+
+	it("disables the actions and the upload button while a version is deleted (S-134-61)", async () => {
+		usePhotoVersionsStore().setVersions("p1", [version(0), version(1), version(2)], true);
+		const drawer = mountDrawer();
+
+		await rowButton(drawer, 2, 1).trigger("click");
+		await flushPromises();
+
+		expect(rowActions(drawer, 1).every((action) => action.attributes("disabled") !== undefined)).toBe(true);
+		expect(drawer.find('button[aria-label="gallery.photo.versions.upload"]').attributes("disabled")).toBeDefined();
+	});
+
+	it("does nothing when the confirmation is accepted once another photo is shown (S-134-62)", async () => {
+		let accept: (accepted: boolean) => void = () => {};
+		confirm.mockReturnValueOnce(new Promise((resolve) => (accept = resolve)));
+		const drawer = mountDrawer();
+
+		await rowButton(drawer, 2, 1).trigger("click");
+		await drawer.setProps({ photoId: "p2" });
+		accept(true);
+		await flushPromises();
+
+		expect(PhotoVersionsService.delete).not.toHaveBeenCalled();
 	});
 });
 

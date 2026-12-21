@@ -76,13 +76,17 @@ export function useVersionUpload() {
 		}
 	}
 
-	/** Asks for a file and uploads it as the photo's new version; one upload at a time. */
+	/**
+	 * Asks for a file and uploads it as the photo's new version; one upload at a time (S-134-63). Checked again
+	 * after each wait: the photo may have been left, or another upload or a change of its versions started meanwhile.
+	 * The last check and the start of the upload run without a wait in between, so of two calls one starts.
+	 */
 	async function pick(photoId: string | undefined, albumId: string | null) {
-		if (photoId === undefined || versionsStore.upload !== undefined) {
+		if (photoId === undefined || !versionsStore.canStartUpload(photoId)) {
 			return;
 		}
 		const file = await chooseFile();
-		if (file === undefined || versionsStore.upload !== undefined) {
+		if (file === undefined || !versionsStore.canStartUpload(photoId)) {
 			return;
 		}
 		let size: number;
@@ -90,6 +94,9 @@ export function useVersionUpload() {
 			size = await chunkSize();
 		} catch {
 			tell({ kind: "failed", message: null }, albumId);
+			return;
+		}
+		if (!versionsStore.canStartUpload(photoId)) {
 			return;
 		}
 		tell(await versionsStore.uploadVersion(photoId, file, size), albumId);

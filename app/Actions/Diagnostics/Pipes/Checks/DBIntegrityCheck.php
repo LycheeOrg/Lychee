@@ -29,7 +29,8 @@ class DBIntegrityCheck implements DiagnosticPipe
 	 */
 	public function handle(array &$data, \Closure $next): array
 	{
-		if (!Schema::hasTable('size_variants') || !Schema::hasTable('photos')) {
+		// Before the Feature 134 migration there is no `version` to filter on; the migration check reports it.
+		if (!Schema::hasTable('size_variants') || !Schema::hasTable('photos') || !Schema::hasColumn('size_variants', 'version')) {
 			return $next($data);
 		}
 
