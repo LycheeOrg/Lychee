@@ -362,6 +362,16 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Intent:_ `App\Models\PhotoVersionChecksum`; `SizeVariant::version_checksum()`; `VersionChecksums` and `RestoreVersion` on the model; spec DO-134-09, drift gate note, knowledge map, `app/Actions/Photo/README.md`.  
   _Verification commands:_ `PhotoVersionChecksumsTest`, `SizeVariantVersionGuardTest`, `PhotoVersionRoutesTest`, `PhotoVersionUploadTest`, `PhotoVersionManualUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
 
+### I27 – The media kind as an enum
+
+- [x] T-134-77 – Failing enum test (DO-134-08).  
+  _Intent:_ `tests/Unit/Enum/MediaKindTest`: the three values; image, video, PDF and no MIME type.  
+  _Verification commands:_ `php artisan test --filter=MediaKindTest` (red).
+
+- [x] T-134-78 – Enum (DO-134-08).  
+  _Intent:_ `App\Actions\Photo\Versions\MediaKind` (a class with three string constants) moved to the enum `App\Enum\MediaKind`; `FindVersionTarget` compares cases; spec DO-134-08.  
+  _Verification commands:_ `MediaKindTest`, `FindVersionTargetTest`, `PhotoVersionManualUploadTest`, `PhotoVersionUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).

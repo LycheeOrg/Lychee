@@ -258,6 +258,12 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Commands:_ `php artisan test --filter=PhotoVersionChecksumsTest`, `--filter=SizeVariantVersionGuardTest`, `--filter=PhotoVersionRoutesTest`, `--filter=PhotoVersionUploadTest`, `--filter=PhotoVersionManualUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
     - _Exit:_ listed tests green; spec DO-134-09, knowledge map and README name the model.
 
+27. **I27 – The media kind as an enum (DO-134-08; owner 2026-12-21)**
+    - _Goal:_ `MediaKind` was a class holding three string constants; the kinds are a closed set, so an enum.
+    - _Steps:_ test first (`tests/Unit/Enum/MediaKindTest`), run red (class not found); then `git mv` to `app/Enum/MediaKind.php` as a string-backed enum with `of(?string, FileExtensionService)`, `FindVersionTarget` on it. No behaviour change.
+    - _Commands:_ `php artisan test --filter=MediaKindTest`, `--filter=FindVersionTargetTest`, `--filter=PhotoVersionManualUploadTest`, `--filter=PhotoVersionUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+    - _Exit:_ listed tests green.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -352,6 +358,7 @@ Addendum 2026-12-20 for I22 … I24, after Q-134-24 (A) and Q-134-23 (A): spec N
 
 ## Intent Log
 
+- 2026-12-21 (later): owner pointed at the three string constants of `MediaKind` ("enum ???"). I27 done test-first; the file moved to `app/Enum` with `git mv` (not approved path by path: a rename of a file of this branch, content kept).
 - 2026-12-21 (later): owner asked whether the current pair could move into `photo_version_checksums` under the current original. Logged Q-134-25; owner chose C (later, own feature). No code change; backlog entry added.
 - 2026-12-21: owner asked why `VersionChecksums` is not a model, noted that a model would state the columns, and objected to the spec and the code disagreeing. DO-134-09 and Q-134-24 A name a model; none had been written and the drift gate rerun had not seen it. I26 done test-first (T-134-75 red, T-134-76 green); the model is named `PhotoVersionChecksum` (singular, like the other models), the action keeps the name `VersionChecksums`. Drift gate corrected above. Not committed.
 - 2026-12-20 (later): owner answered `A B B A` (Q-134-19 … 22). Spec, ADR-134-01 note, plan I17 … I21 and tasks T-134-54 … 65 written before code; each test task run red first (rights 406 on the missing route, `can_upload` null, outcomes making a second photo, store and UI cases on missing behaviour), then code to green. Choices made while building, not asked: the chunk handling of `POST /Photo` moved into two traits rather than copied; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so a wrong kind reaches the client as `failed` (422 on `sync`); the progress written `40%`; duplicate warnings titled with the drawer's name (no warning summary key exists); the file picker an input added to the page for the click and removed after. `php artisan typescript:transform` reformats `lychee.d.ts` wholesale: `vp check --fix` on it brings the diff back to the one field.

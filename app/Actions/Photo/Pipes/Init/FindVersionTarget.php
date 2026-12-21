@@ -8,9 +8,9 @@
 
 namespace App\Actions\Photo\Pipes\Init;
 
-use App\Actions\Photo\Versions\MediaKind;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoCreate\InitDTO;
+use App\Enum\MediaKind;
 use App\Enum\UserUploadTrustLevel;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\VersionMediaKindException;
@@ -46,15 +46,12 @@ class FindVersionTarget extends AbstractInitPipe
 	/** Titles are cut to this length when taken from the file name ({@see LoadFileMetadata}). */
 	private const NAME_LENGTH = 100;
 
-	private readonly MediaKind $media_kind;
-
 	public function __construct(
 		private readonly ConfigManager $config_manager,
 		private readonly VerifyInterface $verify,
 		private readonly FileExtensionService $file_extension_service,
 		private readonly TraceService $trace,
 	) {
-		$this->media_kind = new MediaKind($file_extension_service);
 	}
 
 	protected function execute(InitDTO $state, \Closure $next): InitDTO
@@ -70,7 +67,7 @@ class FindVersionTarget extends AbstractInitPipe
 		}
 
 		$name = $this->uploadName($state);
-		$kind = $this->media_kind->of($state->exif_info->mime_type);
+		$kind = $this->kindOf($state->exif_info->mime_type);
 		$candidates = Photo::query()
 			->join(PA::PHOTO_ALBUM, PA::PHOTO_ID, '=', 'photos.id')
 			->where(PA::ALBUM_ID, '=', $state->album->id)
@@ -78,7 +75,7 @@ class FindVersionTarget extends AbstractInitPipe
 			->select('photos.*')
 			->get()
 			// Exact comparison in PHP: MySQL compares titles case-insensitively.
-			->filter(fn (Photo $photo): bool => $this->stem($photo->title ?? '') === $name && $this->media_kind->of($photo->mime_type) === $kind)
+			->filter(fn (Photo $photo): bool => $this->stem($photo->title ?? '') === $name && $this->kindOf($photo->mime_type) === $kind)
 			->values();
 
 		$this->trace->addAttributeToCurrentSpan('lychee.album_id', $state->album->id);
@@ -104,11 +101,16 @@ class FindVersionTarget extends AbstractInitPipe
 		if (!$this->isEnabled() || !$this->mayVersion($state, $photo)) {
 			throw new UnauthorizedException();
 		}
-		if ($this->media_kind->of($state->exif_info?->mime_type) !== $this->media_kind->of($photo->mime_type)) {
+		if ($this->kindOf($state->exif_info?->mime_type) !== $this->kindOf($photo->mime_type)) {
 			throw new VersionMediaKindException();
 		}
 
 		return $photo;
+	}
+
+	private function kindOf(?string $mime_type): MediaKind
+	{
+		return MediaKind::of($mime_type, $this->file_extension_service);
 	}
 
 	protected function getSpanName(): string
