@@ -1,7 +1,7 @@
 import { ToastLike } from "@/composables/toast-contract";
 import { Ref, ref } from "vue";
 import { trans } from "laravel-vue-i18n";
-import { loadScript, type PayPalNamespace } from "@paypal/paypal-js";
+import { loadScript, type PayPalNamespace } from "@paypal/paypal-js/sdk-v5";
 import WebshopService from "@/services/webshop-service";
 
 const paypal = ref<PayPalNamespace | null>(null);
