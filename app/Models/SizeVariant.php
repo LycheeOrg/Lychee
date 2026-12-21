@@ -28,6 +28,7 @@ use App\Services\UrlGenerator;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -35,20 +36,21 @@ use Illuminate\Support\Facades\Storage;
  *
  * Describes a size variant of a photo.
  *
- * @property int                  $id
- * @property string|null          $photo_id
- * @property Photo|null           $photo
- * @property SizeVariantType      $type
- * @property int                  $version                0 current, n ≥ 1 the n-th previous version, -1 pending (Feature 134, DO-134-01)
- * @property string               $short_path
- * @property string|null          $short_path_watermarked
- * @property string               $url
- * @property int                  $width
- * @property int                  $height
- * @property float                $ratio
- * @property StorageDiskType|null $storage_disk
- * @property int                  $filesize
- * @property bool                 $is_watermarked
+ * @property int                       $id
+ * @property string|null               $photo_id
+ * @property Photo|null                $photo
+ * @property PhotoVersionChecksum|null $version_checksum       the hashes kept for the original of an older version (Feature 134, DO-134-09)
+ * @property SizeVariantType           $type
+ * @property int                       $version                0 current, n ≥ 1 the n-th previous version, -1 pending (Feature 134, DO-134-01)
+ * @property string                    $short_path
+ * @property string|null               $short_path_watermarked
+ * @property string                    $url
+ * @property int                       $width
+ * @property int                       $height
+ * @property float                     $ratio
+ * @property StorageDiskType|null      $storage_disk
+ * @property int                       $filesize
+ * @property bool                      $is_watermarked
  *
  * @method static SizeVariantBuilder|SizeVariant addSelect($column)
  * @method static SizeVariantBuilder|SizeVariant join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
@@ -175,6 +177,17 @@ class SizeVariant extends Model
 	public function photo(): BelongsTo
 	{
 		return $this->belongsTo(Photo::class);
+	}
+
+	/**
+	 * The hashes kept for this original while it belongs to an older version
+	 * (Feature 134, DO-134-09); none for a current original or another type.
+	 *
+	 * @return HasOne<PhotoVersionChecksum,$this>
+	 */
+	public function version_checksum(): HasOne
+	{
+		return $this->hasOne(PhotoVersionChecksum::class, 'size_variant_id', 'id');
 	}
 
 	/**

@@ -352,6 +352,16 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Intent:_ `RefreshFileMetadata::refresh()` sets `initial_latitude`, `initial_longitude`, `initial_altitude` with the position.  
   _Verification commands:_ `PhotoVersionUploadTest`, `PhotoGpsHydrationTest`, `PhotoVersionChecksumsTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
 
+### I26 – The kept hashes as a model
+
+- [x] T-134-75 – Failing model test (DO-134-09).  
+  _Intent:_ `PhotoVersionChecksumsTest::testTheKeptHashesAreAModelOfTheirOriginal`: the older original's `version_checksum` is a `PhotoVersionChecksum` holding the replaced pair; the current original has none.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionChecksumsTest` (red).
+
+- [x] T-134-76 – Model and readers (DO-134-09).  
+  _Intent:_ `App\Models\PhotoVersionChecksum`; `SizeVariant::version_checksum()`; `VersionChecksums` and `RestoreVersion` on the model; spec DO-134-09, drift gate note, knowledge map, `app/Actions/Photo/README.md`.  
+  _Verification commands:_ `PhotoVersionChecksumsTest`, `SizeVariantVersionGuardTest`, `PhotoVersionRoutesTest`, `PhotoVersionUploadTest`, `PhotoVersionManualUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).

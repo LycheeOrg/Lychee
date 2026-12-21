@@ -10,9 +10,9 @@ namespace App\Actions\Photo\Versions;
 
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
+use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Feature 134 (DO-134-09, Q-134-23 A, Q-134-24 A): the hashes of older
@@ -20,12 +20,11 @@ use Illuminate\Support\Facades\DB;
  * `original_checksum` (file as received) describe the current version; when
  * it stops being current, the pair is kept here under its original, so its
  * file is still recognised as the photo's (N6). Version shifts move no row:
- * the original keeps its id. Rows go with their original (cascade).
+ * the original keeps its id. Rows ({@link PhotoVersionChecksum}) go with
+ * their original (cascade).
  */
 class VersionChecksums
 {
-	public const TABLE = 'photo_version_checksums';
-
 	/**
 	 * Keeps the pair the photo row was loaded with for its current original,
 	 * before that version stops being current (inside the switch).
@@ -40,7 +39,7 @@ class VersionChecksums
 			return;
 		}
 
-		DB::table(self::TABLE)->updateOrInsert(
+		PhotoVersionChecksum::query()->updateOrCreate(
 			['size_variant_id' => $original_id],
 			['checksum' => $photo->getRawOriginal('checksum'), 'original_checksum' => $photo->getRawOriginal('original_checksum')],
 		);
@@ -48,14 +47,10 @@ class VersionChecksums
 
 	/**
 	 * The pair kept for an older version's original, null when none was kept.
-	 *
-	 * @return array{checksum:string,original_checksum:string}|null
 	 */
-	public function kept(int $size_variant_id): ?array
+	public function kept(int $size_variant_id): ?PhotoVersionChecksum
 	{
-		$row = DB::table(self::TABLE)->where('size_variant_id', '=', $size_variant_id)->first(['checksum', 'original_checksum']);
-
-		return $row === null ? null : ['checksum' => $row->checksum, 'original_checksum' => $row->original_checksum];
+		return PhotoVersionChecksum::query()->find($size_variant_id);
 	}
 
 	/**
@@ -63,7 +58,7 @@ class VersionChecksums
 	 */
 	public function forget(int $size_variant_id): void
 	{
-		DB::table(self::TABLE)->where('size_variant_id', '=', $size_variant_id)->delete();
+		PhotoVersionChecksum::query()->whereKey($size_variant_id)->delete();
 	}
 
 	/**
@@ -72,12 +67,14 @@ class VersionChecksums
 	 */
 	public function photosWith(string $checksum): Builder
 	{
-		return DB::table(self::TABLE)
-			->join('size_variants', 'size_variants.id', '=', self::TABLE . '.size_variant_id')
+		$table = PhotoVersionChecksum::TABLE;
+
+		return PhotoVersionChecksum::query()->toBase()
+			->join('size_variants', 'size_variants.id', '=', $table . '.size_variant_id')
 			->whereNotNull('size_variants.photo_id')
 			->where(fn (Builder $query): Builder => $query
-				->where(self::TABLE . '.checksum', '=', $checksum)
-				->orWhere(self::TABLE . '.original_checksum', '=', $checksum))
+				->where($table . '.checksum', '=', $checksum)
+				->orWhere($table . '.original_checksum', '=', $checksum))
 			->select('size_variants.photo_id');
 	}
 }

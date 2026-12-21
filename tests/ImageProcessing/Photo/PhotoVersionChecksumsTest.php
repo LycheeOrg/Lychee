@@ -28,6 +28,7 @@ use App\Image\Files\NativeLocalFile;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
+use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,22 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 
 		self::assertSame([$this->originalId($photo->id, 1) => $first], $this->kept());
 		self::assertNotSame($first, $this->hashesOf($photo->id));
+	}
+
+	/** DO-134-09: the kept pair is a model, reached from the original it belongs to. */
+	public function testTheKeptHashesAreAModelOfTheirOriginal(): void
+	{
+		$photo = $this->firstPhoto();
+		$first = $this->hashesOf($photo->id);
+		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		$older = SizeVariant::allVersions()->findOrFail($this->originalId($photo->id, 1));
+		$kept = $older->version_checksum;
+
+		self::assertInstanceOf(PhotoVersionChecksum::class, $kept);
+		self::assertSame($older->id, $kept->size_variant_id);
+		self::assertSame($first, [$kept->checksum, $kept->original_checksum]);
+		self::assertNull(SizeVariant::query()->findOrFail($this->originalId($photo->id, 0))->version_checksum, 'the current pair stays on the photo row');
 	}
 
 	/** S-134-49: the pair goes back onto the photo, no rehash, and the replaced one is kept. */
