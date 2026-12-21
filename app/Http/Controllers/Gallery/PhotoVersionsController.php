@@ -85,7 +85,7 @@ class PhotoVersionsController extends Controller
 		/** @var User $user */
 		$user = Auth::user();
 		try {
-			$photo = $restore->do($request->photo, $request->version, $user);
+			$photo = $restore->do($request->photo, $request->size_variant_id, $user);
 		} catch (LockTimeoutException $e) {
 			throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
 		}
@@ -139,7 +139,7 @@ class PhotoVersionsController extends Controller
 	public function delete(DeletePhotoVersionRequest $request, DeleteVersion $delete): void
 	{
 		try {
-			$delete->do($request->photo, $request->version);
+			$delete->do($request->photo, $request->size_variant_id);
 		} catch (LockTimeoutException $e) {
 			throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
 		}

@@ -24,6 +24,10 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  * Its rows and files go, sold variants being kept for their buyer, detached
  * (Feature 112); the versions above it move down by one. The current version
  * is never deleted this way: deleting the photo does that.
+ *
+ * The version is named by its original's id ({@see OlderOriginal}), its rank
+ * read under the lock: a stale list or a repeated request deletes nothing
+ * else (Q-134-26).
  */
 class DeleteVersion
 {
@@ -34,24 +38,22 @@ class DeleteVersion
 	}
 
 	/**
-	 * @param int $version ≥ 1, checked by the request
+	 * @param int $size_variant_id the id of the version's original
 	 *
-	 * @throws ModelNotFoundException the photo has no version `$version`
+	 * @throws ModelNotFoundException the id names no original of an older version of the photo
 	 * @throws LockTimeoutException   the files of the photo are being changed
 	 */
-	public function do(Photo $photo, int $version): void
+	public function do(Photo $photo, int $size_variant_id): void
 	{
-		$this->trace->traceMethod('photo.delete_version', function () use ($photo, $version): void {
-			resolve(PhotoFileLock::class)->hold($photo->id, function () use ($photo, $version): void {
+		$this->trace->traceMethod('photo.delete_version', function () use ($photo, $size_variant_id): void {
+			resolve(PhotoFileLock::class)->hold($photo->id, function () use ($photo, $size_variant_id): void {
+				$version = OlderOriginal::find($photo->id, $size_variant_id)->version;
 				/** @var int[] $ids */
 				$ids = SizeVariant::allVersions()
 					->where('photo_id', '=', $photo->id)
 					->where('version', '=', $version)
 					->pluck('id')
 					->all();
-				if ($ids === []) {
-					throw (new ModelNotFoundException())->setModel(SizeVariant::class);
-				}
 
 				new Delete()->do($ids);
 				$this->shifter->closeGap($photo->id, $version);

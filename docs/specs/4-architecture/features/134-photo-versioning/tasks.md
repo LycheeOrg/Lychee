@@ -21,10 +21,9 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   - `make phpstan`
 
 - [x] T-134-02 – `size_variants.version` migration (DO-134-01, NFR-134-06, S-134-31).  
-  _Intent:_ signed int default 0; unique (`photo_id`, `type`, `version`) replaces (`photo_id`, `type`); `version` in the ratio covering index; `down()` deletes rows with `version ≠ 0`, restores both indexes, drops the column.  
+  _Intent:_ signed int default 0; unique (`photo_id`, `type`, `version`) replaces (`photo_id`, `type`); `version` in the ratio covering index; `down()` deletes rows with `version ≠ 0` (sold ones detached instead since I28), restores both indexes, drops the column.  
   _Verification commands:_  
-  - `DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate`  
-  - `DB_CONNECTION=sqlite DB_DATABASE=database/database.sqlite php artisan migrate:rollback --step=2`, then `migrate` again  
+  - On a scratch copy of the SQLite test DB, not the shared one: `DB_CONNECTION=sqlite DB_DATABASE=<scratch copy> php artisan migrate`, then `… migrate:rollback --step=<n + 1>`, `n` the migrations rolled back before `2026_12_15_000001` (a later batch, or its batch with a later name; see `migrate:status`), then `migrate` again (corrected 2026-12-21, see plan I1)  
   _Notes:_ no migration test. Never `migrate:fresh`/`reset`.
 
 - [x] T-134-03 – Version-aware `SizeVariant`/`SizeVariants` (DO-134-01, F-134-01).  
@@ -371,6 +370,86 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-78 – Enum (DO-134-08).  
   _Intent:_ `App\Actions\Photo\Versions\MediaKind` (a class with three string constants) moved to the enum `App\Enum\MediaKind`; `FindVersionTarget` compares cases; spec DO-134-08.  
   _Verification commands:_ `MediaKindTest`, `FindVersionTargetTest`, `PhotoVersionManualUploadTest`, `PhotoVersionUploadTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I28 – PR review: guest uploads and rollback of sold versions
+
+- [x] T-134-79 – Failing guest test (FR-134-03, S-134-54).  
+  _Intent:_ `FindVersionTargetTest::testATrustedGuestUploadGivesNone`: a trusted guest upload matching the album owner's photo finds no target.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest` (red).
+
+- [x] T-134-80 – Guests never version (FR-134-03).  
+  _Intent:_ `FindVersionTarget::mayVersion()` refuses `import_mode->is_guest_upload`.  
+  _Verification commands:_ `php artisan test --filter=FindVersionTargetTest`; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+- [x] T-134-81 – Rollback keeps sold older versions (NFR-134-06).  
+  _Intent:_ `down()` of `2026_12_15_000001` detaches older and pending rows referenced by an order item (`photo_id` NULL) and deletes the others.  
+  _Verification commands:_ rollback to `2026_12_15_000001` and migrate again on a scratch copy of the SQLite test DB seeded with a current, an older, a sold older and a pending variant (`DB_CONNECTION=sqlite DB_DATABASE=<copy>`).
+
+### I29 – Restore and delete name the version by its original
+
+- [x] T-134-82 – Failing tests (FR-134-16, FR-134-17, DO-134-06, S-134-27, S-134-55).  
+  _Intent:_ `PhotoVersionRoutesTest`: the list's `size_variant_id`; ids naming no older original → 404; `version` alone → 422; a stale list deletes the chosen version, a repeat → 404. `PhotoVersionUploadTest`: restore by id after a newer upload. `PhotoVersionsDrawer.test.ts`: restore and delete send the id.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red); `npx vitest run resources/js/tests/v8/components/gallery/photoModule/PhotoVersionsDrawer.test.ts` (red against the old drawer).
+
+- [x] T-134-83 – Restore and delete by id (FR-134-16, FR-134-17, Q-134-26).  
+  _Intent:_ `SIZE_VARIANT_ID_ATTRIBUTE`, both requests, `Versions\OlderOriginal`, `RestoreVersion`, `DeleteVersion`, `PhotoVersionResource`, `ListPhotoVersions`, `SizeVariantVersionGuardTest` opt-outs, TS types, service, `PhotoVersions.vue`, test fixtures; knowledge map and README.  
+  _Verification commands:_ the six version test classes one at a time; version vitest files; `vue-tsc`; `vp check --fix` on the changed paths; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I30 – PR review: queued jobs and the reload after the switch
+
+- [x] T-134-84 – Failing tests (FR-134-05, FR-134-20, S-134-56, S-134-57).  
+  _Intent:_ `ProcessImageJobTest::testAJobQueuedBeforeVersionsIsAnOrdinaryUpload`; `PhotoVersionUploadTest::testAFailedReloadAfterTheSwitchLeavesThePhotoAsItWas`.  
+  _Verification commands:_ `php artisan test --filter=ProcessImageJobTest`, `--filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-85 – Default and reload (FR-134-05, FR-134-20).  
+  _Intent:_ `ProcessImageJob::$version_of = null`; `PromoteVersion::switchVersion()` reloads the current variants inside its transaction.  
+  _Verification commands:_ the eight test classes of I30 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I31 – PR review: cleanup and Lightroom edit under the file lock
+
+- [x] T-134-86 – Failing test (FR-134-12, S-134-58).  
+  _Intent:_ `PhotoVersionUploadTest::testTheCleanupAndTheLightroomEditRunUnderTheFileLock`: on upload and on restore, `ForgetImageData` and `SaveLightroomEdit` run while the photo's file lock is held.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-87 – Both steps under the lock (FR-134-12, FR-134-16).  
+  _Intent:_ `Versions\AfterSwitch`; `Create::handleVersion()` and `RestoreVersion` run it inside `hold()`, outside the switch's failure cleanup; README, knowledge map.  
+  _Verification commands:_ the eight test classes of I31 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I32 – PR review: diagnostics before the migration
+
+- [x] T-134-88 – Failing test (FR-134-06, S-134-59).  
+  _Intent:_ `DiagnosticsBeforeVersionMigrationTest`: without `size_variants.version`, the DB integrity, small/medium, placeholder and watermarker checks run no query on `size_variants`.  
+  _Verification commands:_ `php artisan test --filter=DiagnosticsBeforeVersionMigrationTest` (red, four reads).
+
+- [x] T-134-89 – Guards (FR-134-06).  
+  _Intent:_ `Schema::hasColumn('size_variants', 'version')` in the four checks; the watermarker check skips the photo lookup only.  
+  _Verification commands:_ the six test classes of I32 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I33 – PR review: MIME type of a restored S3 copy
+
+- [x] T-134-90 – Failing test (FR-134-16, S-134-60).  
+  _Intent:_ `RestoreVersionLocalCopyTest`: a PNG original on a non-local disk, copied for a photo whose MIME type is `image/jpeg`, reads as `image/png`.  
+  _Verification commands:_ `php artisan test --filter=RestoreVersionLocalCopyTest` (red).
+
+- [x] T-134-91 – The copy detects its type (FR-134-16).  
+  _Intent:_ `RestoreVersion::toLocalFile()` writes the copy without a MIME type; coverage markers removed.  
+  _Verification commands:_ the four test classes of I33 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I34 – PR review: the v8 drawer's actions and uploads
+
+- [x] T-134-92 – Failing tests (FR-134-18, FR-134-21, S-134-61 … 64).  
+  _Intent:_ store, drawer, upload composable and photo panel tests listed in plan I34.  
+  _Verification commands:_ `npx vitest run` on the four files (red).
+
+- [x] T-134-93 – Locks, late answers, upload checks, administrators (FR-134-18, FR-134-21).  
+  _Intent:_ `PhotoVersionsState` (`changing`, `areActionsLocked`, `canStartUpload`, `deleteVersion`, `restoreVersion`, `load()` promise); `PhotoVersions.vue`, `PhotoVersionsDrawer.vue`, `PhotoPanel.vue`, `useVersionUpload.ts`.  
+  _Verification commands:_ the version vitest files; `vp check --fix` on the changed paths; `vue-tsc`.
+
+### I35 – PR review: documentation
+
+- [x] T-134-94 – Spec, ADR and commands (API-134-01, API-134-02, FR-134-05, ADR-134-01).  
+  _Intent:_ `support:se` on both read routes; failure guarantee limited to the switch; pending sets cleared by the next version or restore, or the purge, kept by Ghostbuster; rollback checks on a scratch DB reaching `2026_12_15_000001`.  
+  _Verification commands:_ none (documents only); routes and cleanup paths read in the code.
 
 ## Notes / TODOs
 

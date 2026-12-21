@@ -15,7 +15,6 @@ use App\Actions\Photo\Pipes\Version;
 use App\Actions\Photo\Pipes\Version\PromoteVersion;
 use App\Actions\Photo\Pipes\Version\RefreshFileMetadata;
 use App\DTO\PhotoCreate\VersionDTO;
-use App\Enum\SizeVariantType;
 use App\Enum\UserUploadTrustLevel;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
@@ -34,6 +33,10 @@ use Illuminate\Pipeline\Pipeline;
  * Feature 134 (FR-134-16, API-134-03, TE-134-03): makes an older version of
  * a photo current again.
  *
+ * The version is named by its original's id ({@see OlderOriginal}), its rank
+ * `k` read under the lock, so a list read before another change still makes
+ * the chosen version current (Q-134-26).
+ *
  * Under the photo's file lock, version `k` moves to 0 and versions 0 … k-1
  * move up by one ({@see VersionShifter::restore()}, the RAW rule included).
  * The photo then describes the restored image as after an upload: its
@@ -51,23 +54,23 @@ class RestoreVersion
 	}
 
 	/**
-	 * @throws ModelNotFoundException version `$version` has no original
+	 * @param int $size_variant_id the id of the version's original
+	 *
+	 * @throws ModelNotFoundException the id names no original of an older version of the photo
 	 * @throws LockTimeoutException   the files of the photo are being changed
 	 */
-	public function do(Photo $photo, int $version, User $user): Photo
+	public function do(Photo $photo, int $size_variant_id, User $user): Photo
 	{
 		$photo_id = $photo->id;
 
-		return $this->trace->traceMethod('photo.restore_version', function () use ($photo_id, $version, $user): Photo {
-			$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => $this->restoreUnderLock($photo_id, $version, $user));
+		return $this->trace->traceMethod('photo.restore_version', function () use ($photo_id, $size_variant_id, $user): Photo {
+			$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => $this->restoreAndSettleUnderLock($photo_id, $size_variant_id, $user));
 
 			try {
 				// What follows dispatches jobs that take the file lock themselves.
 				app(Pipeline::class)
 					->send($dto)
 					->through([
-						Version\ForgetPreviousImageData::class,
-						Shared\StoreLightroomEdit::class,
 						Shared\GeodecodeLocation::class,
 						Shared\ExtractColourPalette::class,
 						Version\AnnounceVersion::class,
@@ -76,9 +79,7 @@ class RestoreVersion
 					])
 					->thenReturn();
 			} finally {
-				if ($dto->source_file instanceof TemporaryLocalFile) {
-					$dto->source_file->delete();
-				}
+				self::deleteTemporaryCopy($dto);
 			}
 
 			return Photo::query()->with(['size_variants', 'albums.access_permissions'])->findOrFail($photo_id);
@@ -98,14 +99,38 @@ class RestoreVersion
 		$this->checksums->record($original, $checksum, $checksum);
 	}
 
-	private function restoreUnderLock(string $photo_id, int $version, User $user): VersionDTO
+	/**
+	 * The restore, then the data of the replaced image and the Lightroom edit
+	 * ({@see AfterSwitch}), all under the file lock. The restored version is
+	 * current once `restoreUnderLock` returns: a failure afterwards only drops
+	 * the temporary copy.
+	 */
+	private function restoreAndSettleUnderLock(string $photo_id, int $size_variant_id, User $user): VersionDTO
+	{
+		$dto = $this->restoreUnderLock($photo_id, $size_variant_id, $user);
+		try {
+			return AfterSwitch::run($dto);
+		} catch (\Throwable $e) {
+			self::deleteTemporaryCopy($dto);
+			throw $e;
+		}
+	}
+
+	/**
+	 * The local copy of an original on S3, once it is no longer read.
+	 */
+	private static function deleteTemporaryCopy(VersionDTO $dto): void
+	{
+		if ($dto->source_file instanceof TemporaryLocalFile) {
+			$dto->source_file->delete();
+		}
+	}
+
+	private function restoreUnderLock(string $photo_id, int $size_variant_id, User $user): VersionDTO
 	{
 		$photo = Photo::query()->findOrFail($photo_id);
-		$original = SizeVariant::allVersions()
-			->where('photo_id', '=', $photo_id)
-			->where('version', '=', $version)
-			->where('type', '=', SizeVariantType::ORIGINAL)
-			->firstOrFail();
+		$original = OlderOriginal::find($photo_id, $size_variant_id);
+		$version = $original->version;
 		$this->pending_cleanup->do($photo_id);
 
 		$source = self::toLocalFile($original->getFile(), $photo);
@@ -137,6 +162,10 @@ class RestoreVersion
 
 	/**
 	 * The file itself on a local disk, a temporary copy otherwise (S3).
+	 *
+	 * The copy detects its MIME type from its content: the photo's is the
+	 * current version's, and an older version may be of another type (a PNG
+	 * export of a JPEG photo). Metadata extraction falls back on it.
 	 */
 	private static function toLocalFile(FlysystemFile $file, Photo $photo): NativeLocalFile
 	{
@@ -144,11 +173,9 @@ class RestoreVersion
 			return $file->toLocalFile();
 		}
 
-		// @codeCoverageIgnoreStart
 		$local = new TemporaryLocalFile($file->getOriginalExtension(), $photo->title ?? '');
-		$local->write($file->read(), false, $photo->mime_type);
+		$local->write($file->read());
 
 		return $local;
-		// @codeCoverageIgnoreEnd
 	}
 }

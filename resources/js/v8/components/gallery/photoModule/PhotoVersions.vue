@@ -33,27 +33,27 @@
 						variant="ghost"
 						:color="isCompared(version) ? 'primary' : 'neutral'"
 						size="xs"
-						:disabled="busy"
+						:disabled="locked"
 						:aria-label="$t('gallery.photo.versions.compare')"
 						:aria-pressed="isCompared(version)"
 						@click="compare(version)"
 					/>
 				</UTooltip>
 				<UTooltip :text="$t('gallery.photo.versions.download')">
-					<UButton icon="lucide:download" variant="ghost" color="neutral" size="xs" :disabled="busy" @click="download(version)" />
+					<UButton icon="lucide:download" variant="ghost" color="neutral" size="xs" :disabled="locked" @click="download(version)" />
 				</UTooltip>
 				<UTooltip :text="$t('gallery.photo.versions.make_current')">
-					<UButton icon="lucide:history" variant="ghost" color="neutral" size="xs" :disabled="busy" @click="askRestore(version)" />
+					<UButton icon="lucide:history" variant="ghost" color="neutral" size="xs" :disabled="locked" @click="askRestore(version)" />
 				</UTooltip>
 				<UTooltip :text="$t('gallery.photo.versions.delete')">
-					<UButton icon="lucide:trash-2" variant="ghost" color="error" size="xs" :disabled="busy" @click="askDelete(version)" />
+					<UButton icon="lucide:trash-2" variant="ghost" color="error" size="xs" :disabled="locked" @click="askDelete(version)" />
 				</UTooltip>
 			</template>
 		</li>
 	</ul>
 </template>
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { trans } from "laravel-vue-i18n";
 import PhotoVersionsService from "@/services/photo-versions-service";
@@ -78,7 +78,8 @@ const { versions } = storeToRefs(versionsStore);
 const thumbs = ref<Record<number, string>>({});
 /** A tinted background (owner 2026-12-19: no ring). */
 const POINTED_CLASS = "bg-primary-500/10";
-const busy = ref(false);
+/** FR-134-18: no action while an upload of the photo is followed, or a version of it is made current or deleted. */
+const locked = computed(() => versionsStore.areActionsLocked(props.photoId));
 /** Counts the thumbnail reads: only the last list's are kept. */
 let thumbsRead = 0;
 
@@ -160,55 +161,60 @@ function download(version: App.Http.Resources.Models.PhotoVersionResource) {
 		});
 }
 
+/** A confirmation accepted once another photo is shown would act on a version of the photo left (S-134-62). */
+function isStillShown(photoId: string | undefined): photoId is string {
+	return photoId !== undefined && photoId === props.photoId;
+}
+
 function askRestore(version: App.Http.Resources.Models.PhotoVersionResource) {
+	const photoId = props.photoId;
+	const albumId = props.albumId;
 	confirm({
 		title: trans("gallery.photo.versions.make_current_title", { number: String(version.version) }),
 		message: trans("gallery.photo.versions.make_current_message"),
 		acceptLabel: trans("gallery.photo.versions.make_current"),
 		severity: "warning",
 	}).then((accepted) => {
-		if (!accepted || props.photoId === undefined) {
+		if (!accepted || !isStillShown(photoId)) {
 			return;
 		}
-		busy.value = true;
 		versionsStore.closeCompare();
-		PhotoVersionsService.restore(props.photoId, version.version, props.albumId)
-			.then(() => {
-				// As after a rotation: the photo and its tiles are read again.
-				AlbumService.clearCache(props.albumId);
-				location.reload();
+		versionsStore
+			.restoreVersion(photoId, version.size_variant_id, albumId)
+			.then((isOpen) => {
+				// As after a rotation: the photo and its tiles are read again, unless the photo was left meanwhile.
+				AlbumService.clearCache(albumId);
+				if (isOpen) {
+					location.reload();
+				}
 			})
 			.catch((e) => {
-				busy.value = false;
 				toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message, life: 3000 });
 			});
 	});
 }
 
 function askDelete(version: App.Http.Resources.Models.PhotoVersionResource) {
+	const photoId = props.photoId;
 	confirm({
 		title: trans("gallery.photo.versions.delete_title", { number: String(version.version) }),
 		message: trans("gallery.photo.versions.delete_message"),
 		acceptLabel: trans("gallery.photo.versions.delete"),
 		severity: "danger",
 	}).then((accepted) => {
-		if (!accepted || props.photoId === undefined) {
+		if (!accepted || !isStillShown(photoId)) {
 			return;
 		}
-		const photoId = props.photoId;
-		busy.value = true;
 		// Numbers above the deleted version move down: the pair compared would change meaning.
 		versionsStore.closeCompare();
-		PhotoVersionsService.delete(photoId, version.version)
+		// The store reads the list again, unless the photo was left, and keeps the actions locked until then.
+		versionsStore
+			.deleteVersion(photoId, version.size_variant_id)
 			.then(() => {
 				toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("gallery.photo.versions.deleted"), life: 3000 });
-				versionsStore.load(photoId);
 			})
 			.catch((e) => {
 				toast.add({ severity: "error", summary: trans("toasts.error"), detail: e.response?.data?.message, life: 3000 });
-			})
-			.finally(() => {
-				busy.value = false;
 			});
 	});
 }

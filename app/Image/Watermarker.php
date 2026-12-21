@@ -209,9 +209,7 @@ class Watermarker
 		}
 
 		$config_manager = resolve(ConfigManager::class);
-		if ($size_variant->type === SizeVariantType::PLACEHOLDER ||
-			$size_variant->type === SizeVariantType::RAW ||
-			$size_variant->type === SizeVariantType::LIVE ||
+		if (in_array($size_variant->type, [SizeVariantType::PLACEHOLDER, SizeVariantType::RAW, SizeVariantType::LIVE], true) ||
 			($size_variant->type === SizeVariantType::ORIGINAL && !$config_manager->getValueAsBool('watermark_original'))) {
 			return;
 		}

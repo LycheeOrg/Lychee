@@ -156,6 +156,15 @@ class FindVersionTargetTest extends AbstractTestCase
 		self::assertNull($this->run_pipe($this->state('IMG_1', uploader: $guest)));
 	}
 
+	/**
+	 * A guest's upload is owned by the album owner and may be trusted
+	 * (`guest_upload_trust_level`): it still never replaces a photo.
+	 */
+	public function testATrustedGuestUploadGivesNone(): void
+	{
+		self::assertNull($this->run_pipe($this->state('IMG_1', guest: true)));
+	}
+
 	public function testAnAdminVersionsAnyPhoto(): void
 	{
 		$admin = User::factory()->may_administrate()->create();
@@ -193,10 +202,11 @@ class FindVersionTargetTest extends AbstractTestCase
 		?User $uploader = null,
 		UserUploadTrustLevel $trust = UserUploadTrustLevel::TRUSTED,
 		string $mime_type = 'image/jpeg',
+		bool $guest = false,
 	): InitDTO {
 		$state = new InitDTO(
 			parameters: new ImportParam(
-				import_mode: new ImportMode(),
+				import_mode: new ImportMode(guest_upload: $guest),
 				intended_owner_id: ($uploader ?? $this->owner)->id,
 				upload_trust_level: $trust,
 			),

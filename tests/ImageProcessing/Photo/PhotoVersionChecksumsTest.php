@@ -195,7 +195,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 		$rows = $this->kept();
 
-		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]));
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]));
 
 		self::assertSame($first, $this->hashesOf($photo->id));
 		self::assertSame($rows, $this->kept());
@@ -208,7 +208,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 		DB::table(self::TABLE)->where('size_variant_id', '=', $this->originalId($photo->id, 1))->delete();
 
-		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'version' => 1, 'from_id' => $this->album->id]));
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]));
 
 		$hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE));
 		self::assertSame([$hash, $hash], $this->hashesOf($photo->id));
@@ -221,7 +221,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 		$current = $this->originalId($photo->id, 0);
 
-		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'version' => 1]));
+		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1)]));
 
 		self::assertSame([$current], array_keys($this->kept()));
 	}

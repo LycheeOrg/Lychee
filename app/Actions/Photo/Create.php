@@ -15,6 +15,7 @@ use App\Actions\Photo\Pipes\Shared;
 use App\Actions\Photo\Pipes\Standalone;
 use App\Actions\Photo\Pipes\Version;
 use App\Actions\Photo\Pipes\VideoPartner;
+use App\Actions\Photo\Versions\AfterSwitch;
 use App\Actions\Photo\Versions\DiscardPendingVersion;
 use App\Actions\Statistics\Spaces;
 use App\Contracts\Exceptions\LycheeException;
@@ -286,7 +287,9 @@ class Create
 	 * an existing photo.
 	 *
 	 * The new variants are generated as the pending set and made current
-	 * under the photo's file lock. What follows dispatches jobs that take
+	 * under the photo's file lock; the data of the replaced image goes and
+	 * the Lightroom edit is written under it too, so a later switch cannot
+	 * run in between (FR-134-12). What follows dispatches jobs that take
 	 * that lock themselves (resize, S3 upload), so it runs once it is released.
 	 */
 	private function handleVersion(InitDTO $init_dto): Photo
@@ -296,14 +299,12 @@ class Create
 
 		return $this->trace->traceMethod('photo.create_version', function () use ($init_dto, $photo_id): Photo {
 			try {
-				$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => $this->createVersionUnderLock($init_dto, $photo_id));
+				$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => AfterSwitch::run($this->createVersionUnderLock($init_dto, $photo_id)));
 			} catch (LockTimeoutException $e) {
 				throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
 			}
 
 			$pipes = [
-				Version\ForgetPreviousImageData::class,
-				Shared\StoreLightroomEdit::class,
 				Standalone\DispatchResizeOriginal::class,
 				Shared\UploadSizeVariantsToS3::class,
 				Shared\GeodecodeLocation::class,

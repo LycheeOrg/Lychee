@@ -121,6 +121,25 @@ class ProcessImageJobTest extends AbstractTestCase
 		self::assertNull($job->apply_watermark);
 	}
 
+	/**
+	 * Feature 134 (FR-134-20): a job queued before `version_of` existed has no
+	 * such property in its payload, and unserializing does not call the
+	 * constructor: the property's default makes it an ordinary upload.
+	 */
+	public function testAJobQueuedBeforeVersionsIsAnOrdinaryUpload(): void
+	{
+		$user = User::factory()->create();
+		Auth::shouldReceive('user')->once()->andReturn($user);
+		$this->mockConfigManager();
+		$payload = (new ProcessImageJob($this->makeFile(), null, null))->__serialize();
+		unset($payload['version_of']);
+
+		$job = (new \ReflectionClass(ProcessImageJob::class))->newInstanceWithoutConstructor();
+		$job->__unserialize($payload);
+
+		self::assertNull($job->version_of);
+	}
+
 	public function testAppliesWatermarkPreferenceWhenOptOutAllowed(): void
 	{
 		$user = User::factory()->create();

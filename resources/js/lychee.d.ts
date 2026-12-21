@@ -1629,6 +1629,7 @@ declare namespace App {
 					rating_avg: number | null;
 				};
 				export type PhotoVersionResource = {
+					size_variant_id: number;
 					version: number;
 					is_current: boolean;
 					width: number;

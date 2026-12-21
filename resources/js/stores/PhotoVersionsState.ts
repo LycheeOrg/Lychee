@@ -96,6 +96,8 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 	const can_upload = ref(false);
 	/** The upload being followed, shown at the top of the drawer. */
 	const upload = ref<VersionUpload | undefined>(undefined);
+	/** The photo a version of which is made current or deleted, until the list is read again after a delete (FR-134-18). */
+	const changing = ref<string | undefined>(undefined);
 	/** Counts the list requests: only the answer to the last one is kept. */
 	let request = 0;
 	/** Counts the uploads followed: leaving the photo stops following the current one. */
@@ -133,18 +135,29 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 		}
 	}
 
-	/** Asks the list of a photo; the server decides who may read it, a refusal is no versions. */
-	function load(photoId: string) {
+	/**
+	 * Asks the list of a photo; the server decides who may read it, a refusal is no versions.
+	 * Settles once the answer is kept, or ignored when another list was asked since.
+	 */
+	function load(photoId: string): Promise<void> {
 		const mine = ++request;
 		if (photo_id.value !== photoId) {
 			setVersions(photoId, []);
 		}
-		PhotoVersionsService.list(photoId)
-			.then((response) => mine === request && setVersions(photoId, response.data.versions, response.data.can_upload === true))
-			.catch(() => mine === request && setVersions(photoId, []));
+		return PhotoVersionsService.list(photoId)
+			.then((response) => {
+				if (mine === request) {
+					setVersions(photoId, response.data.versions, response.data.can_upload === true);
+				}
+			})
+			.catch(() => {
+				if (mine === request) {
+					setVersions(photoId, []);
+				}
+			});
 	}
 
-	/** Forgets the photo, its drawer and comparison, any answer still on its way, and the upload followed. */
+	/** Forgets the photo, its drawer and comparison, any answer still on its way, the upload followed and any change running. */
 	function reset() {
 		request++;
 		closeVersions();
@@ -152,6 +165,62 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 		photo_id.value = undefined;
 		versions.value = [];
 		can_upload.value = false;
+		changing.value = undefined;
+	}
+
+	/**
+	 * FR-134-18: the versions of this photo are not acted on while an upload of it is followed, nor while one of
+	 * them is made current or deleted: the rows shown would no longer match the server.
+	 */
+	function areActionsLocked(photoId: string | undefined): boolean {
+		return photoId !== undefined && (changing.value === photoId || upload.value?.photo_id === photoId);
+	}
+
+	/** FR-134-21: a file may be uploaded as this photo's new version now: it is open, the reader may, and nothing changes its versions. */
+	function canStartUpload(photoId: string | undefined): boolean {
+		return photoId !== undefined && photo_id.value === photoId && can_upload.value && !areActionsLocked(photoId);
+	}
+
+	function release(photoId: string) {
+		if (changing.value === photoId) {
+			changing.value = undefined;
+		}
+	}
+
+	/**
+	 * FR-134-17: deletes a version, named by its original (Q-134-26), then reads the list again; the actions stay
+	 * locked until it has arrived. Answered once another photo is open, or the view was left, it reads nothing.
+	 * Rejects as the request does.
+	 */
+	async function deleteVersion(photoId: string, sizeVariantId: number): Promise<void> {
+		changing.value = photoId;
+		try {
+			await PhotoVersionsService.delete(photoId, sizeVariantId);
+			if (photo_id.value === photoId) {
+				await load(photoId);
+			}
+		} finally {
+			release(photoId);
+		}
+	}
+
+	/**
+	 * FR-134-16: makes a version current, named by its original (Q-134-26). Resolves whether the photo is still
+	 * open, for the page to be read again: its actions stay locked until then. Rejects as the request does.
+	 */
+	async function restoreVersion(photoId: string, sizeVariantId: number, albumId: string | null): Promise<boolean> {
+		changing.value = photoId;
+		try {
+			await PhotoVersionsService.restore(photoId, sizeVariantId, albumId);
+		} catch (error) {
+			release(photoId);
+			throw error;
+		}
+		const isOpen = photo_id.value === photoId;
+		if (!isOpen) {
+			release(photoId);
+		}
+		return isOpen;
 	}
 
 	/** Whether this photo has older versions to show. */
@@ -314,6 +383,10 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 		setVersions,
 		load,
 		reset,
+		areActionsLocked,
+		canStartUpload,
+		deleteVersion,
+		restoreVersion,
 		hasVersions,
 		hasVersionsEntry,
 		openVersions,

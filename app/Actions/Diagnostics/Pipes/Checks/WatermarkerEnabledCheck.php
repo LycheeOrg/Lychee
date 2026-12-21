@@ -39,7 +39,11 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 		}
 
 		$this->validateImagick($data);
-		$this->validatePhotoId($data);
+		// The watermark is looked up through the current-version scope (Feature 134): skipped until
+		// `size_variants.version` is migrated, which the migration check reports.
+		if (Schema::hasColumn('size_variants', 'version')) {
+			$this->validatePhotoId($data);
+		}
 
 		return $next($data);
 	}

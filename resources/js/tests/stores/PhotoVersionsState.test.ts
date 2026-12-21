@@ -9,7 +9,9 @@ import { createPinia, setActivePinia } from "pinia";
 import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import PhotoVersionsService from "@/services/photo-versions-service";
 
-vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), upload: vi.fn(), uploadStatus: vi.fn() } }));
+vi.mock("@/services/photo-versions-service", () => ({
+	default: { list: vi.fn(), upload: vi.fn(), uploadStatus: vi.fn(), restore: vi.fn(), delete: vi.fn() },
+}));
 
 /**
  * Feature 134 (FR-134-19, Q-134-14 A, S-134-34): the versions of the open
@@ -19,6 +21,7 @@ type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
 
 function version(number: number, compare_variant: PhotoVersion["compare_variant"]): PhotoVersion {
 	return {
+		size_variant_id: 100 + number,
 		version: number,
 		is_current: number === 0,
 		width: 800,
@@ -42,6 +45,8 @@ beforeEach(() => {
 	vi.mocked(PhotoVersionsService.list).mockReset();
 	vi.mocked(PhotoVersionsService.upload).mockReset();
 	vi.mocked(PhotoVersionsService.uploadStatus).mockReset();
+	vi.mocked(PhotoVersionsService.restore).mockReset();
+	vi.mocked(PhotoVersionsService.delete).mockReset();
 });
 
 /** The list endpoint answers with these versions, now or when `answer` is called. */
@@ -372,6 +377,145 @@ describe("PhotoVersionsState uploads on purpose (FR-134-18, FR-134-21, Q-134-19 
 		store.setVersions("p1", [version(0, "medium")], true);
 
 		expect(store.is_open).toBe(true);
+	});
+});
+
+describe("PhotoVersionsState make current and delete (FR-134-18, FR-134-21, S-134-61, S-134-62)", () => {
+	/** A request answered when `answer` or `refuse` is called. */
+	function deferred(): { promise: Promise<never>; answer: () => void; refuse: () => void } {
+		let answer: () => void = () => {};
+		let refuse: () => void = () => {};
+		const promise = new Promise<never>((resolve, reject) => {
+			answer = () => resolve({} as never);
+			refuse = () => reject(new Error("422"));
+		});
+		return { promise, answer, refuse };
+	}
+
+	it("returns the list request, settled once the list is kept", async () => {
+		const store = usePhotoVersionsStore();
+		const list = deferredList();
+
+		const loaded = store.load("p1");
+		let settled = false;
+		void loaded.then(() => (settled = true));
+		await flush();
+		expect(settled).toBe(false);
+
+		list.answer(VERSIONS);
+		await loaded;
+		expect(numbers(store.versions)).toEqual([0, 1, 2, 3]);
+	});
+
+	it("locks the actions of a photo while an upload of it is followed, and no second upload starts", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		expect(store.areActionsLocked("p1")).toBe(false);
+		expect(store.canStartUpload("p1")).toBe(true);
+
+		store.upload = { photo_id: "p1", file_name: "edit.jpg", progress: 0, stage: "processing" };
+
+		expect(store.areActionsLocked("p1")).toBe(true);
+		expect(store.canStartUpload("p1")).toBe(false);
+		expect(store.areActionsLocked("p2")).toBe(false);
+	});
+
+	it("starts no upload of a photo that is not the open one, or that the reader may not add to", () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, false);
+		expect(store.canStartUpload("p1")).toBe(false);
+
+		store.setVersions("p1", VERSIONS, true);
+		expect(store.canStartUpload("p2")).toBe(false);
+		expect(store.canStartUpload(undefined)).toBe(false);
+	});
+
+	it("keeps the actions locked during a delete, until the list read again has arrived", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const request = deferred();
+		vi.mocked(PhotoVersionsService.delete).mockReturnValueOnce(request.promise);
+		const list = deferredList();
+
+		const deleted = store.deleteVersion("p1", 101);
+		expect(PhotoVersionsService.delete).toHaveBeenCalledWith("p1", 101);
+		expect(store.areActionsLocked("p1")).toBe(true);
+		expect(store.canStartUpload("p1")).toBe(false);
+
+		request.answer();
+		await flush();
+		expect(PhotoVersionsService.list).toHaveBeenCalledWith("p1");
+		expect(store.areActionsLocked("p1")).toBe(true);
+
+		list.answer([version(0, "medium"), version(1, "original")]);
+		await deleted;
+		expect(numbers(store.versions)).toEqual([0, 1]);
+		expect(store.areActionsLocked("p1")).toBe(false);
+	});
+
+	it("reads no list when a delete is answered after another photo was opened", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const request = deferred();
+		vi.mocked(PhotoVersionsService.delete).mockReturnValueOnce(request.promise);
+
+		const deleted = store.deleteVersion("p1", 101);
+		store.setVersions("p2", [version(0, "medium"), version(1, "original")], true);
+		expect(store.areActionsLocked("p2")).toBe(false);
+		request.answer();
+		await deleted;
+
+		expect(PhotoVersionsService.list).not.toHaveBeenCalled();
+		expect(store.photo_id).toBe("p2");
+		expect(numbers(store.versions)).toEqual([0, 1]);
+	});
+
+	it("unlocks the actions after a refused delete, which rejects", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const request = deferred();
+		vi.mocked(PhotoVersionsService.delete).mockReturnValueOnce(request.promise);
+
+		const deleted = store.deleteVersion("p1", 101);
+		request.refuse();
+
+		await expect(deleted).rejects.toThrow("422");
+		expect(store.areActionsLocked("p1")).toBe(false);
+		expect(PhotoVersionsService.list).not.toHaveBeenCalled();
+	});
+
+	it("tells after a make current whether the photo is still open, keeping its actions locked until the page is read again", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		vi.mocked(PhotoVersionsService.restore).mockResolvedValueOnce({} as never);
+
+		const restored = store.restoreVersion("p1", 102, "a1");
+		expect(PhotoVersionsService.restore).toHaveBeenCalledWith("p1", 102, "a1");
+		expect(store.areActionsLocked("p1")).toBe(true);
+
+		expect(await restored).toBe(true);
+		expect(store.areActionsLocked("p1")).toBe(true);
+	});
+
+	it("tells after a make current that the photo was left, and unlocks it; a refusal unlocks and rejects", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const request = deferred();
+		vi.mocked(PhotoVersionsService.restore).mockReturnValueOnce(request.promise);
+
+		const restored = store.restoreVersion("p1", 102, "a1");
+		store.reset();
+		request.answer();
+		expect(await restored).toBe(false);
+		expect(store.areActionsLocked("p1")).toBe(false);
+
+		store.setVersions("p1", VERSIONS, true);
+		const refused = deferred();
+		vi.mocked(PhotoVersionsService.restore).mockReturnValueOnce(refused.promise);
+		const failing = store.restoreVersion("p1", 102, "a1");
+		refused.refuse();
+		await expect(failing).rejects.toThrow("422");
+		expect(store.areActionsLocked("p1")).toBe(false);
 	});
 });
 

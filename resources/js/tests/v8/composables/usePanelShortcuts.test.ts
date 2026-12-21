@@ -22,6 +22,7 @@ type PhotoVersion = App.Http.Resources.Models.PhotoVersionResource;
 
 function version(number: number): PhotoVersion {
 	return {
+		size_variant_id: 100 + number,
 		version: number,
 		is_current: number === 0,
 		width: 1,

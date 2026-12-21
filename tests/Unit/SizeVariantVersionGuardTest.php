@@ -79,7 +79,7 @@ class SizeVariantVersionGuardTest extends TestCase
 		'app/Actions/Photo/Versions/DeleteVersion.php',
 		'app/Actions/Photo/Versions/DiscardPendingVersion.php',
 		'app/Actions/Photo/Versions/ListPhotoVersions.php',
-		'app/Actions/Photo/Versions/RestoreVersion.php',
+		'app/Actions/Photo/Versions/OlderOriginal.php',
 		'app/Http/Controllers/Gallery/PhotoVersionsController.php',
 	];
 

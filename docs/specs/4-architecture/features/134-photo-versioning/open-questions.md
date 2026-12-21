@@ -31,6 +31,7 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-23~~ | 134 | Medium | The file of an older version uploaded into another album (owner's scenario 4): it is a duplicate of its photo, which joins that album as for a current file (A); a new separate photo as today, the image stored twice (B); that version becomes current again and the photo joins the album (C) | Resolved (A; owner 2026-12-20, spec N6, FR-134-02, FR-134-20, DO-134-09, S-134-40, S-134-48 … 52, ADR-134-01 decision 7; supersedes Q-134-18 B) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-24~~ | 134 | Medium | Which hashes an older version keeps, and where (prerequisite of Q-134-23 A/C): both of the photo row's (as received, as stored) in a small table keyed by the version's original variant, current version left on `photos` (A); the same two as columns on `size_variants` (B); only the as-received hash, in the small table (C) | Resolved (A; owner 2026-12-20, spec DO-134-09, FR-134-05, FR-134-07, FR-134-16, FR-134-17, ADR-134-01 decision 7) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-25~~ | 134 | High | Where the current version's `checksum` and `original_checksum` live: moved off `photos` into the hash table, one row per original of every version, in this branch (A); left on `photos`, the table holding older versions only, as today (B); moved later as a feature of its own (C) | Resolved (C; owner 2026-12-21, plan Follow-ups) | 2026-12-21 | 2026-12-21 |
+| ~~Q-134-26~~ | 134 | Medium | Restore and delete name a version by its rank (`version` = 1, 2, …), which shifts when a version is added or deleted: address a version by its original's `size_variants` id (A); keep the rank and add that id as a guard, 409 on mismatch (B); disable the drawer's actions while an upload or a refresh runs, client only (C); leave as is (D) | Resolved (A; owner 2026-12-21, spec FR-134-16, FR-134-17, DO-134-06, API-134-03, API-134-04, S-134-27, S-134-55) | 2026-12-21 | 2026-12-21 |
 
 ## Question Details
 
@@ -617,3 +618,37 @@ Owner selected A on 2026-12-20. Normative outcome: spec DO-134-09 (`photo_versio
 - Cons: the released table changes name and meaning afterwards, so two migrations instead of one; the copying code ships and is then removed.
 
 Owner selected C on 2026-12-21 and asked why the released table would change name. It need not: the rename in A and the "changes name" in C's cons were the agent's naming preference, not a constraint. `photo_version_checksums` reads as "the checksums of a photo's versions" and still fits when version 0 has a row too. The later feature then needs one migration (copy each photo's pair under its current original, drop the two `photos` columns and their indexes) and no change to this table's structure; what changes is which originals have a row. Normative outcome: none for Feature 134 (spec DO-134-09 unchanged); the move is listed in plan Follow-ups.
+
+### ~~Q-134-26~~ — Which version a restore or delete acts on
+
+**Context.** Raised by CodeRabbit on PR 5145 (architecture finding, `PhotoVersions.vue:49` and `:205`); the owner asked for an explanation on 2026-12-21. `POST /Photo::restoreVersion` and `DELETE /Photo::version` take `version`, the rank (1 = previous, 2 = the one before, …). Ranks are positions, not identities: a new version shifts every older one up by one (`VersionShifter`), a delete closes the gap and shifts the later ones down. The server checks the rank under `PhotoFileLock`, but the rank the client sends was read earlier. Three ways the rank sent no longer names the version the user saw:
+1. The drawer lists C (current), B (1), A (2). Another editor, or a same-name upload, adds D: now D (current), C (1), B (2), A (3). The user clicks Delete on the B row → `version = 1` → C is deleted.
+2. The user's own manual upload is processing while the drawer still shows the old list (the drawer actions stay enabled, `PhotoVersions.vue:49`): same result as 1.
+3. Delete B (1) succeeds, A moves to 1; the response is lost or the list is not yet refreshed (`busy` clears before the reload settles, `PhotoVersions.vue:205`); a second Delete on the stale B row sends `version = 1` → A is deleted.
+Restore has the same flaw: the wrong image becomes current. Downloads by rank (`/versions/{version}/{size_variant}`) read the wrong file but change nothing.
+
+**Option A (recommended): name a version by the id of its original.**
+- Idea: `PhotoVersionResource` gains `id` (the `size_variants` id of the version's original, stable for the version's life: shifts change `version`, not ids). Restore and delete take that id instead of the rank; the server reads the rank of that row under the lock; a version already gone → 404. The file route may take it too.
+- Spec impact: FR-134-16, FR-134-17, API-134-03, API-134-04 (and API-134-02 if the file route follows), DO-134 resource row, S-134 scenarios; v8 service, store and drawer.
+- Pros: the action always hits the version the user saw, whoever changed the list meanwhile; a repeated delete is harmless (404); no extra field to keep in step.
+- Cons: request and resource change (greenfield, nothing released); one more lookup under the lock.
+
+**Option B: keep the rank, add the original's id as a guard.**
+- Idea: requests send `version` and `expected_id`; under the lock the server checks the original at that rank has that id, else 409 "The versions changed, reload."
+- Spec impact: as A, plus a 409 failure branch.
+- Pros: ranks stay in URLs and messages.
+- Cons: two fields saying the same thing; the client must handle 409 by reloading.
+
+**Option C: client only.**
+- Idea: disable compare, download, restore and delete while an upload of this photo runs and until the refreshed list has arrived; `load()` returns its promise.
+- Spec impact: UI-134-03/04 behaviour, S-134-36, S-134-47.
+- Pros: no API change; fixes cases 2 and 3 for a single user.
+- Cons: case 1 (another editor or a same-name upload) and a lost response stay unsafe.
+
+**Option D: leave as is.**
+- Pros: nothing to build.
+- Cons: a click can delete or restore a version other than the one shown.
+
+A and B both pair well with C for a smoother drawer, but only A or B makes the server act on the version the user chose.
+
+Owner selected A on 2026-12-21 ("use the size variant id for restore and delete"). Normative outcome: restore and delete take `size_variant_id`, the version's original; the list carries it (DO-134-06); the rank is read under the lock and an id naming no older version of the photo, the current one included, answers 404. The file route (API-134-02) keeps the rank: the owner scoped the change to restore and delete.

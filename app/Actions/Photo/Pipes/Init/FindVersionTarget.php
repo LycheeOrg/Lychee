@@ -35,7 +35,7 @@ use LycheeVerify\Contract\VerifyInterface;
  * a web upload keeps it in the title (`IMG_1.jpeg`) and an import does not
  * (`IMG_1`): `DSC1.NEF` and its export `DSC1.jpg` match either way (Q-134-02).
  * Exactly one candidate, owned by the uploader (or the uploader is an
- * admin), with a trusted upload, becomes the target; anything else leaves
+ * admin), with a trusted upload not made by a guest, becomes the target; anything else leaves
  * it null and the upload makes a new photo as before.
  *
  * A file uploaded for a given photo (FR-134-20) skips the matching: that
@@ -184,10 +184,12 @@ class FindVersionTarget extends AbstractInitPipe
 
 	/**
 	 * The owner of the photo or an admin, with a trusted upload (Q-134-03).
+	 * Never a guest: their upload is owned by the album owner and may be
+	 * trusted (`guest_upload_trust_level`), but the guest owns nothing.
 	 */
 	private function mayVersion(InitDTO $state, Photo $candidate): bool
 	{
-		if ($state->upload_trust_level !== UserUploadTrustLevel::TRUSTED) {
+		if ($state->import_mode->is_guest_upload || $state->upload_trust_level !== UserUploadTrustLevel::TRUSTED) {
 			return false;
 		}
 

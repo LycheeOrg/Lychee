@@ -22,7 +22,8 @@ vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => toast }));
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 vi.mock("@/services/upload-service", () => ({ default: { getSetUp: vi.fn() } }));
 vi.mock("@/services/album-service", () => ({ default: { clearCache: vi.fn() } }));
-vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), upload: vi.fn(), uploadStatus: vi.fn() } }));
+vi.mock("@/services/photo-versions-service", () => ({ default: { list: vi.fn(), upload: vi.fn(), uploadStatus: vi.fn(), delete: vi.fn() } }));
+import PhotoVersionsService from "@/services/photo-versions-service";
 
 const FILE = new File(["bytes"], "edit-final.jpg", { type: "image/jpeg" });
 const reload = vi.fn();
@@ -43,8 +44,20 @@ function outcomeWillBe(outcome: VersionUploadOutcome) {
 	return vi.spyOn(usePhotoVersionsStore(), "uploadVersion").mockResolvedValue(outcome);
 }
 
+/** The upload settings are read from the server when `answer` is called. */
+function deferredSetUp(): { answer: () => void } {
+	useTogglablesStateStore().upload_config = undefined;
+	let answer: () => void = () => {};
+	vi.mocked(UploadService.getSetUp).mockReturnValue(
+		new Promise((resolve) => (answer = () => resolve({ data: { upload_chunk_size: 4096 } } as never))),
+	);
+	return { answer: () => answer() };
+}
+
 beforeEach(() => {
 	setActivePinia(createPinia());
+	// Photo p1 is open, and the reader may upload a version of it.
+	usePhotoVersionsStore().setVersions("p1", [], true);
 	useTogglablesStateStore().upload_config = { upload_chunk_size: 2048 } as App.Http.Resources.GalleryConfigs.UploadConfig;
 	Object.defineProperty(window, "location", { value: { reload }, configurable: true });
 });
@@ -83,6 +96,52 @@ describe("useVersionUpload", () => {
 		await useVersionUpload().pick("p1", "a1");
 
 		usePhotoVersionsStore().upload = { photo_id: "p1", file_name: "x.jpg", progress: 0, stage: "uploading" };
+		await useVersionUpload().pick("p1", "a1");
+
+		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("starts no upload when the photo was left while the upload settings were read (S-134-63)", async () => {
+		const setUp = deferredSetUp();
+		picker([FILE]);
+		const upload = outcomeWillBe({ kind: "stopped" });
+
+		const picking = useVersionUpload().pick("p1", "a1");
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		usePhotoVersionsStore().setVersions("p2", [], true);
+		setUp.answer();
+		await picking;
+
+		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("starts one upload of two asked while the upload settings were read (S-134-63)", async () => {
+		const setUp = deferredSetUp();
+		picker([FILE]);
+		picker([FILE]);
+		const store = usePhotoVersionsStore();
+		// As the store does: the upload is followed from its first step on.
+		const upload = vi.spyOn(store, "uploadVersion").mockImplementation((photoId, file) => {
+			store.upload = { photo_id: photoId, file_name: file.name, progress: 0, stage: "uploading" };
+			return new Promise(() => {});
+		});
+
+		// Neither settles: the upload started is never answered here.
+		void useVersionUpload().pick("p1", "a1");
+		void useVersionUpload().pick("p1", "a1");
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		setUp.answer();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(upload).toHaveBeenCalledTimes(1);
+	});
+
+	it("starts no upload while a version of the photo is deleted (S-134-63)", async () => {
+		vi.mocked(PhotoVersionsService.delete).mockReturnValue(new Promise(() => {}));
+		void usePhotoVersionsStore().deleteVersion("p1", 101);
+		picker([FILE]);
+		const upload = outcomeWillBe({ kind: "stopped" });
+
 		await useVersionUpload().pick("p1", "a1");
 
 		expect(upload).not.toHaveBeenCalled();

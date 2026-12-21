@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -63,11 +64,22 @@ return new class() extends Migration {
 	 * Reverse the migrations.
 	 *
 	 * Older and pending versions are dropped: their files stay on disk for
-	 * `lychee:ghostbuster` (NFR-134-06).
+	 * `lychee:ghostbuster` (NFR-134-06). Sold ones (referenced by an order
+	 * item) keep their row but are detached from their photo, as a photo
+	 * delete does (FR-112-10), so the order item still reaches its file and
+	 * `unique(photo_id, type)` can be restored.
 	 */
 	public function down(): void
 	{
-		DB::table('size_variants')->where('version', '<>', 0)->delete();
+		DB::table('size_variants')
+			->where('version', '<>', 0)
+			->whereExists(fn (Builder $query): Builder => $this->orderItemOf($query))
+			->update(['photo_id' => null]);
+
+		DB::table('size_variants')
+			->where('version', '<>', 0)
+			->whereNotExists(fn (Builder $query): Builder => $this->orderItemOf($query))
+			->delete();
 
 		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->unique(['photo_id', 'type'], self::OLD_UNIQUE);
@@ -82,5 +94,16 @@ return new class() extends Migration {
 		Schema::table('size_variants', function (Blueprint $table): void {
 			$table->dropColumn('version');
 		});
+	}
+
+	/**
+	 * Order items referencing the outer `size_variants` row. NULL-safe:
+	 * order items delivered by URL have no size variant.
+	 */
+	private function orderItemOf(Builder $query): Builder
+	{
+		return $query->select(DB::raw(1))
+			->from('order_items as oi')
+			->whereColumn('oi.size_variant_id', '=', 'size_variants.id');
 	}
 };
