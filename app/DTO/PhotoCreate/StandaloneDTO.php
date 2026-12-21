@@ -28,6 +28,8 @@ class StandaloneDTO implements PhotoDTO
 	public TemporaryLocalFile|null $tmp_video_file = null;
 	public FlysystemFile $target_file;
 	public StreamStats|null $stream_stat = null;
+	// Hash of the upload as received, before it is placed (Feature 136, FR-136-03).
+	public ?string $original_checksum = null;
 	public FlysystemFile|null $backup_file = null;
 	/** @var Collection<int,\App\Models\Tag> */
 	public Collection $tags;

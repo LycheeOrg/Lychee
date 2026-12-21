@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\Pipes\Standalone;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\CreateSizeVariantFlags;
 use App\DTO\ImageDimension;
 use App\DTO\PhotoCreate\StandaloneDTO;
@@ -55,12 +56,14 @@ class CreateRawSizeVariant extends AbstractStandalonePipe
 
 		// Create the RAW size variant DB record
 		// RAW files have no displayable dimensions (use 0x0)
-		$state->photo->size_variants->create(
+		$raw = $state->photo->size_variants->create(
 			SizeVariantType::RAW,
 			$raw_target->getRelativePath(),
 			$dimensions,
 			$stream_stat->bytes
 		);
+		// Feature 136, FR-136-01 (Q-136-01 B): the RAW file is recognised by its own hash.
+		resolve(VersionChecksums::class)->record($raw, $stream_stat->checksum, $stream_stat->checksum);
 
 		// Clean up the raw source file if the import mode requests deletion
 		if ($state->shall_delete_imported) {

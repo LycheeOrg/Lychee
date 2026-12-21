@@ -9,9 +9,11 @@
 namespace App\Actions\Photo\Pipes\Init;
 
 use App\Actions\Photo\Convert\RawToJpeg;
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\PhotoCreate\InitDTO;
 use App\Exceptions\CannotConvertMediaFileException;
 use App\Exceptions\Handler;
+use App\Image\StreamStat;
 use App\Services\Image\FileExtensionService;
 
 /**
@@ -32,6 +34,7 @@ class DetectAndStoreRaw extends AbstractInitPipe
 {
 	public function __construct(
 		private readonly RawToJpeg $raw_to_jpeg,
+		private readonly VersionChecksums $version_checksums,
 	) {
 	}
 
@@ -48,6 +51,15 @@ class DetectAndStoreRaw extends AbstractInitPipe
 		// Only act on convertible RAW formats
 		if (!in_array($ext, FileExtensionService::CONVERTIBLE_RAW_EXTENSIONS, true)) {
 			return $next($state);
+		}
+
+		// Feature 136, FR-136-06 (Q-136-03 B): a RAW already in the library is a duplicate, and is not
+		// converted again. A resync reads the metadata of the converted file, so it converts first.
+		if (!$state->import_mode->shall_resync_metadata) {
+			[$state->duplicate, $state->duplicate_is_older_version] = $this->version_checksums->duplicateOf([StreamStat::createFromLocalFile($state->source_file)->checksum]);
+			if ($state->duplicate !== null) {
+				return $next($state);
+			}
 		}
 
 		// Try to convert the RAW file to JPEG

@@ -32,18 +32,17 @@ class FindDuplicate extends AbstractInitPipe
 	 */
 	protected function execute(InitDTO $state, \Closure $next): InitDTO
 	{
-		$checksum = StreamStat::createFromLocalFile($state->source_file)->checksum;
-
-		$state->duplicate = Photo::query()
-			->where('checksum', '=', $checksum)
-			->orWhere('original_checksum', '=', $checksum)
-			->orWhere('live_photo_checksum', '=', $checksum)
-			->first();
-
-		if ($state->duplicate === null) {
-			$state->duplicate = Photo::query()->whereIn('photos.id', $this->version_checksums->photosWith($checksum))->first();
-			$state->duplicate_is_older_version = $state->duplicate !== null;
+		// Feature 136, FR-136-06: a RAW found by its own hash before its conversion stays the answer.
+		if ($state->duplicate !== null) {
+			return $next($state);
 		}
+
+		// A convertible RAW that was converted is compared by its own hash and by its conversion's.
+		$checksums = [StreamStat::createFromLocalFile($state->source_file)->checksum];
+		if ($state->raw_source_file !== null) {
+			$checksums[] = StreamStat::createFromLocalFile($state->raw_source_file)->checksum;
+		}
+		[$state->duplicate, $state->duplicate_is_older_version] = $this->version_checksums->duplicateOf($checksums);
 
 		return $next($state);
 	}

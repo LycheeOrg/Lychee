@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\Contracts\Models\SizeVariantFactory;
@@ -99,6 +100,10 @@ class Rotate
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
 
+		// Feature 136, FR-136-05: the hashes go with the original's row, which is recreated below.
+		$old_hashes = $this->photo->size_variants->getOriginal()?->version_checksum;
+		$checksums = resolve(VersionChecksums::class);
+
 		// Delete all size variants from current photo, this will also take
 		// care of erasing the actual "physical" files from storage.
 		// This will bring photo entity into the same state as it would be if
@@ -120,11 +125,6 @@ class Rotate
 		/** @var StreamStat $stream_stat */
 		$stream_stat = $image->save($target_file, true);
 
-		// The checksum has been changed due to rotation.
-		$old_checksum = $this->photo->checksum;
-		$this->photo->checksum = $stream_stat->checksum;
-		$this->photo->save();
-
 		// Re-create original size variant of photo
 		$new_original_size_variant = $this->photo->size_variants->create(
 			SizeVariantType::ORIGINAL,
@@ -132,6 +132,9 @@ class Rotate
 			$image->getDimensions(),
 			$stream_stat->bytes
 		);
+		// The checksum has been changed due to rotation; the file as received is the same.
+		$checksums->record($new_original_size_variant, $stream_stat->checksum, $old_hashes->original_checksum ?? $stream_stat->checksum);
+		$this->photo->touch();
 
 		// Re-create remaining size variants
 		try {
@@ -153,12 +156,12 @@ class Rotate
 		$new_size_variants->add($new_original_size_variant);
 
 		// Deal with duplicates.  We simply update all of them to match.
-		$duplicates = Photo::query()
-			->where('checksum', '=', $old_checksum)
+		$duplicates = $old_hashes === null ? new Collection() : Photo::query()
+			->whereIn('photos.id', $checksums->photosStoring($old_hashes->checksum))
 			->get();
 		/** @var Photo $duplicate */
 		foreach ($duplicates as $duplicate) {
-			$duplicate->checksum = $this->photo->checksum;
+			$received = $duplicate->original_checksum ?? $stream_stat->checksum;
 			// Note: It is not correct to simply update the existing size
 			// variants of the duplicates.
 			// Due to rotation the number and type of size variants may have
@@ -177,14 +180,17 @@ class Rotate
 			$duplicate->size_variants->deleteAll();
 			/** @var SizeVariant $new_size_variant */
 			foreach ($new_size_variants as $new_size_variant) {
-				$duplicate->size_variants->create(
+				$created = $duplicate->size_variants->create(
 					$new_size_variant->type,
 					$new_size_variant->short_path,
 					new ImageDimension($new_size_variant->width, $new_size_variant->height),
 					$new_size_variant->filesize
 				);
+				if ($created->type === SizeVariantType::ORIGINAL) {
+					$checksums->record($created, $stream_stat->checksum, $received);
+				}
 			}
-			$duplicate->save();
+			$duplicate->touch();
 		}
 
 		return $this->photo;

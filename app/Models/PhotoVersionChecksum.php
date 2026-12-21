@@ -14,13 +14,13 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * App\Models\PhotoVersionChecksum.
  *
- * Feature 134 (DO-134-09, Q-134-24 A): the two hashes of an older version of
- * a photo, the ones the photo row held while that version was current. One
- * row per older version, none for the current one, whose pair is on `photos`.
+ * Feature 136 (FR-136-01), Feature 134 (DO-134-09): the two hashes of a
+ * photo's file. One row per original, of the current version and of each
+ * older one; a RAW variant has one too, both hashes the RAW file's.
  *
- * @property int    $size_variant_id   Primary key, foreign key to the `size_variants` row of the version's original (cascade on delete)
- * @property string $checksum          SHA-1 of the version's original as stored (after rotation, resize, metadata write), `photos.checksum` at the time
- * @property string $original_checksum SHA-1 of the version's file as received at upload, `photos.original_checksum` at the time
+ * @property int    $size_variant_id   Primary key, foreign key to the `size_variants` row of the original or RAW (cascade on delete)
+ * @property string $checksum          SHA-1 of the file as stored (after rotation, resize, metadata write)
+ * @property string $original_checksum SHA-1 of the file as received at upload
  *
  * @method static \Illuminate\Database\Eloquent\Builder|PhotoVersionChecksum newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|PhotoVersionChecksum newQuery()

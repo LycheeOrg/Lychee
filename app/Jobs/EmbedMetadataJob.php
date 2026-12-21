@@ -8,6 +8,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\MetadataWritePayload;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
@@ -200,7 +201,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 
 	/**
 	 * Refreshes filesize (unconditional) and, for the Original variant only
-	 * and only when enabled, the photo's checksum columns.
+	 * and only when enabled, its two hashes (Feature 136, FR-136-05).
 	 */
 	private function refreshVariantStats(SizeVariant $variant, NativeLocalFile $local_file, bool $update_checksum): void
 	{
@@ -210,9 +211,8 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 		$variant->save();
 
 		if ($variant->type === SizeVariantType::ORIGINAL && $update_checksum) {
-			$this->photo->checksum = $stat->checksum;
-			$this->photo->original_checksum = $stat->checksum;
-			$this->photo->save();
+			resolve(VersionChecksums::class)->record($variant, $stat->checksum, $stat->checksum);
+			$this->photo->touch();
 		}
 	}
 }

@@ -172,8 +172,9 @@ class QueryPhotoDetails
 			$licenses[] = $photo->license->value;
 			$owner_ids[] = $photo->owner_id;
 			$nsfw_statuses[] = $photo->nsfw_status?->value;
-			$checksums[] = $photo->checksum;
-			$original_checksums[] = $photo->original_checksum;
+			// Feature 136, FR-136-08: '' only while an upload or a rotation is writing the original.
+			$checksums[] = $photo->checksum ?? '';
+			$original_checksums[] = $photo->original_checksum ?? '';
 			$updated_ats[] = $photo->updated_at->toIso8601String();
 			$live_photo_checksums[] = $photo->live_photo_checksum;
 			$live_photo_content_ids[] = $photo->live_photo_content_id;

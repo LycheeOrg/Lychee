@@ -9,6 +9,7 @@
 namespace App\Relations;
 
 use App\Contracts\Exceptions\InternalLycheeException;
+use App\Enum\SizeVariantType;
 use App\Exceptions\Internal\FrameworkException;
 use App\Exceptions\Internal\LycheeInvalidArgumentException;
 use App\Models\Builders\SizeVariantBuilder;
@@ -67,8 +68,33 @@ class HasManySizeVariants extends HasMany
 			$parent,
 			$this->getParentKey() === null ?
 				$this->related->newCollection() :
-				$this->query->get()
+				self::withChecksums($this->query->get())
 		);
+	}
+
+	/**
+	 * @return Collection<int,TRelatedModel>
+	 */
+	public function getEager(): Collection
+	{
+		return self::withChecksums(parent::getEager());
+	}
+
+	/**
+	 * Loads the hashes of the originals in one query (Feature 136,
+	 * NFR-136-01): a photo reads its `checksum` and `original_checksum` there.
+	 *
+	 * @template TVariant of SizeVariant
+	 *
+	 * @param Collection<int,TVariant> $variants
+	 *
+	 * @return Collection<int,TVariant>
+	 */
+	private static function withChecksums(Collection $variants): Collection
+	{
+		$variants->filter(fn (SizeVariant $variant): bool => $variant->type === SizeVariantType::ORIGINAL)->load('version_checksum');
+
+		return $variants;
 	}
 
 	/**

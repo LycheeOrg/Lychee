@@ -87,7 +87,8 @@ class PhotoResource extends Data
 	) {
 		$this->id = $photo->id;
 		$this->album_id = $album_id;
-		$this->checksum = $photo->checksum;
+		// Feature 136, FR-136-08: '' only while an upload or a rotation is writing the original.
+		$this->checksum = $photo->checksum ?? '';
 		$this->created_at = $photo->created_at->toIso8601String();
 		$this->description = $photo->description ?? '';
 		// Feature 129, FR-129-01/09: the album row's highlight, else the derived value.
@@ -100,7 +101,7 @@ class PhotoResource extends Data
 		$this->live_photo_content_id = $photo->live_photo_content_id;
 		// The live video is part of the original: only for full-photo access (Feature 121, FR-121-01, ADR-121-01).
 		$this->live_photo_url = $should_downgrade_size_variants ? null : $photo->live_photo_url;
-		$this->original_checksum = $photo->original_checksum;
+		$this->original_checksum = $photo->original_checksum ?? '';
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade_size_variants);
 		$this->tags = $photo->tags->map(fn ($tag): PhotoTagResource => new PhotoTagResource($tag->id, $tag->name))->all();
 		$this->taken_at = $photo->taken_at?->toIso8601String();

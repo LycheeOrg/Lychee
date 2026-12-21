@@ -93,8 +93,8 @@ use function Safe\preg_match;
  * @property string|null             $rating_avg
  * @property string|null             $live_photo_short_path
  * @property string|null             $live_photo_url
- * @property string                  $checksum
- * @property string                  $original_checksum
+ * @property string|null             $checksum                 read-only: hash of the current original as stored, from its `photo_version_checksums` row (Feature 136)
+ * @property string|null             $original_checksum        read-only: hash of the current original as received (Feature 136)
  * @property LicenseType             $license
  * @property Carbon                  $created_at
  * @property Carbon                  $updated_at
@@ -181,6 +181,8 @@ class Photo extends Model implements HasUTCBasedTimes
 		'taken_at' => DateTimeWithTimezoneCast::class,
 		'initial_taken_at' => DateTimeWithTimezoneCast::class,
 		'live_photo_url' => MustNotSetCast::class . ':live_photo_short_path',
+		'checksum' => MustNotSetCast::class,
+		'original_checksum' => MustNotSetCast::class,
 		'taken_at_mod' => 'datetime',
 		'owner_id' => 'integer',
 		'is_highlighted' => 'boolean',
@@ -490,6 +492,23 @@ class Photo extends Model implements HasUTCBasedTimes
 
 		// We need to format the framerate (stored as focal) -> max 2 decimal digits
 		return $this->isVideo() ? (string) round(floatval($focal), 2) : $focal;
+	}
+
+	/**
+	 * Hash of the current original as stored (Feature 136, FR-136-08): read
+	 * from the original's row, null while the photo has no original.
+	 */
+	protected function getChecksumAttribute(): ?string
+	{
+		return $this->size_variants->getOriginal()?->version_checksum?->checksum;
+	}
+
+	/**
+	 * Hash of the current original as received at upload (Feature 136, FR-136-08).
+	 */
+	protected function getOriginalChecksumAttribute(): ?string
+	{
+		return $this->size_variants->getOriginal()?->version_checksum?->original_checksum;
 	}
 
 	/**
