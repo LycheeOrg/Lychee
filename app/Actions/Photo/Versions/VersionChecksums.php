@@ -38,9 +38,9 @@ class VersionChecksums
 	}
 
 	/**
-	 * The photo one of whose files has one of these hashes (FR-136-06): a
-	 * file of its current version or its live video first, a file of an
-	 * older version otherwise.
+	 * The photo one of whose files has one of these hashes (FR-136-06,
+	 * FR-137-06): a file of its current version first (original, RAW, live
+	 * video), a file of an older version otherwise.
 	 *
 	 * @param string[] $checksums
 	 *
@@ -65,9 +65,6 @@ class VersionChecksums
 		return Photo::query()->where(function (EloquentBuilder $query) use ($checksums, $older_versions): void {
 			foreach ($checksums as $checksum) {
 				$query->orWhereIn('photos.id', $this->photosWith($checksum, $older_versions));
-			}
-			if (!$older_versions) {
-				$query->orWhereIn('live_photo_checksum', $checksums);
 			}
 		})->first();
 	}

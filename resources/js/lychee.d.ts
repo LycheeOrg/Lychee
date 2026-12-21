@@ -149,6 +149,7 @@ declare namespace App {
 		export type LiveMetricsCleanup = "deferred" | "sync" | "disabled";
 		export type MagicLinkRejection = "inactive" | "throttled" | "malformed" | "expired" | "unknown_user" | "ineligible" | "bad_mac";
 		export type MapProviders = "OpenStreetMap.org" | "OpenStreetMap.de" | "OpenStreetMap.fr" | "RRZE";
+		export type MediaKind = "image" | "video" | "other";
 		export type MessageType = "info" | "warning" | "error";
 		export type MetricsAccess = "public" | "logged-in users" | "owner" | "admin";
 		export type MetricsAction = "visit" | "favourite" | "download" | "shared";
@@ -250,7 +251,7 @@ declare namespace App {
 		export type ShiftY = "up" | "down";
 		export type SizeVariantAssetType = "small2x" | "small" | "thumb2x" | "thumb" | "placeholder";
 		export type SizeVariantFormat = "original" | "jpeg" | "webp" | "jxl";
-		export type SizeVariantType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+		export type SizeVariantType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 		export type SmallLargeType = "small" | "large";
 		export type SmartAlbumType =
 			| "unsorted"
@@ -1595,9 +1596,7 @@ declare namespace App {
 					is_highlighted: boolean;
 					has_lightroom_edit: boolean;
 					license: App.Enum.LicenseType;
-					live_photo_checksum: string | null;
 					live_photo_content_id: string | null;
-					live_photo_url: string | null;
 					original_checksum: string;
 					size_variants: App.Http.Resources.Models.SizeVariantsResouce;
 					tags: App.Http.Resources.Tags.PhotoTagResource[];
@@ -1688,6 +1687,7 @@ declare namespace App {
 					thumb2x: App.Http.Resources.Models.SizeVariantResource | null;
 					thumb: App.Http.Resources.Models.SizeVariantResource | null;
 					placeholder: App.Http.Resources.Models.SizeVariantResource | null;
+					live: App.Http.Resources.Models.SizeVariantResource | null;
 				};
 				export type TargetAlbumResource = {
 					id: string | null;
@@ -2442,9 +2442,7 @@ declare namespace App {
 					checksums: string[];
 					original_checksums: string[];
 					updated_ats: string[];
-					live_photo_checksums: (string | null)[];
 					live_photo_content_ids: (string | null)[];
-					live_photo_urls: (string | null)[];
 					panoramas: (App.Http.Resources.Models.PanoramaResource | null)[];
 					face_counts: number[];
 					is_camera_dates: boolean[];

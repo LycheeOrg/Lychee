@@ -40,6 +40,7 @@ class SizeVariants
 	private ?SizeVariant $thumb2x = null;
 	private ?SizeVariant $thumb = null;
 	private ?SizeVariant $placeholder = null;
+	private ?SizeVariant $live = null;
 
 	/**
 	 * @param Photo                                            $photo         the parent object this object is tied to
@@ -91,6 +92,7 @@ class SizeVariants
 			SizeVariantType::THUMB2X => $this->thumb2x = $size_variant,
 			SizeVariantType::THUMB => $this->thumb = $size_variant,
 			SizeVariantType::PLACEHOLDER => $this->placeholder = $size_variant,
+			SizeVariantType::LIVE => $this->live = $size_variant,
 		};
 	}
 
@@ -111,6 +113,7 @@ class SizeVariants
 			$this->thumb2x,
 			$this->thumb,
 			$this->placeholder,
+			$this->live,
 		]);
 	}
 
@@ -135,6 +138,7 @@ class SizeVariants
 			SizeVariantType::THUMB2X => $this->thumb2x,
 			SizeVariantType::THUMB => $this->thumb,
 			SizeVariantType::PLACEHOLDER => $this->placeholder,
+			SizeVariantType::LIVE => $this->live,
 		};
 	}
 
@@ -190,6 +194,14 @@ class SizeVariants
 	public function getPlaceholder(): ?SizeVariant
 	{
 		return $this->placeholder;
+	}
+
+	/**
+	 * The video of a live photo (Feature 137, FR-137-01).
+	 */
+	public function getLive(): ?SizeVariant
+	{
+		return $this->live;
 	}
 
 	/**
@@ -267,6 +279,7 @@ class SizeVariants
 			$this->thumb2x?->id,
 			$this->thumb?->id,
 			$this->placeholder?->id,
+			$this->live?->id,
 		];
 
 		$this->raw = null;
@@ -278,6 +291,7 @@ class SizeVariants
 		$this->thumb2x = null;
 		$this->thumb = null;
 		$this->placeholder = null;
+		$this->live = null;
 
 		new Delete()->do(array_diff($ids, [null]));
 	}

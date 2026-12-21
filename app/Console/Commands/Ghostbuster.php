@@ -120,10 +120,6 @@ class Ghostbuster extends Command
 					$is_dead_symlink = is_link($full_path) && !file_exists(readlink($full_path));
 				}
 
-				/** @var Collection<int,Photo> $photos */
-				$photos = Photo::query()
-					->where('live_photo_short_path', '=', $filename)
-					->get();
 				// Every version: files of older versions are not orphans (Feature 134, FR-134-06).
 				/** @var Collection<int,SizeVariant> $size_variants */
 				$size_variants = SizeVariant::allVersions()
@@ -139,18 +135,13 @@ class Ghostbuster extends Command
 						// Laravel apparently doesn't think dead symlinks 'exist', so use low-level commands
 						unlink($upload_disk->path($filename));
 						$this->line(str_pad($filename, 50) . $this->col->red(' removed') . '.');
-						$total_db_entries += $size_variants->count() + $photos->count();
+						$total_db_entries += $size_variants->count();
 						/** @var SizeVariant $size_variant */
 						foreach ($size_variants as $size_variant) {
 							$this->removeOwnerOf($size_variant);
 						}
-						/** @var Photo $photo */
-						foreach ($photos as $photo) {
-							$photo->live_photo_short_path = null;
-							$photo->save();
-						}
 					}
-				} elseif ($photos->count() + $size_variants->count() === 0) {
+				} elseif ($size_variants->count() === 0) {
 					// Remove orphaned files
 					$total_files++;
 					if ($dryrun) {
@@ -217,7 +208,8 @@ class Ghostbuster extends Command
 	 */
 	private function removeOwnerOf(SizeVariant $size_variant): void
 	{
-		if ($size_variant->version === SizeVariant::CURRENT_VERSION) {
+		// A live video is not the photo: only its own row goes (Feature 137, FR-137-07).
+		if ($size_variant->version === SizeVariant::CURRENT_VERSION && $size_variant->type !== SizeVariantType::LIVE) {
 			$size_variant->photo->delete();
 
 			return;

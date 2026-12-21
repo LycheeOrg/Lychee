@@ -169,7 +169,6 @@ class TrashVisibilityTest extends BaseApiWithDataTest
 	{
 		return Photo::query()
 			->whereIn('id', resolve(VersionChecksums::class)->photosWith($checksum))
-			->orWhere('live_photo_checksum', '=', $checksum)
 			->first();
 	}
 }

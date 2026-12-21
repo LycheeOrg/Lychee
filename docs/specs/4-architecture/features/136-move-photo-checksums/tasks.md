@@ -1,6 +1,6 @@
 # Feature 136 Tasks – Photo Checksums on the Original
 
-_Status: Done except T-136-02 (migration run on MySQL) and T-136-16 (deleting `SetChecksum.php`, waiting for the owner's approval)_  
+_Status: Done except T-136-02 (migration run on MySQL)_  
 _Last updated: 2026-12-21_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -54,7 +54,7 @@ _Last updated: 2026-12-21_
 ### I6 – Close
 
 - [x] T-136-15 – Tests that query `photos.checksum` (`ExtractXmpDataJobTest`, `ImportXmpMappingTest`, `ImportLightroomEditTest`, `PhotoUnownedDuplicateTest`, `TrashVisibilityTest`).
-- [ ] T-136-16 – `SetChecksum.php`: delete with the owner's approval of the path.
+- [x] T-136-16 – `SetChecksum.php`: delete with the owner's approval of the path.
 - [x] T-136-17 – Quality gate: `vendor/bin/php-cs-fixer fix`, the classes above on 8.6 and `php8.4`, `SizeVariantVersionGuardTest`, `make phpstan`.
 - [x] T-136-18 – Docs: knowledge map, Feature 134 DO-134-09 / FR-134-05 / FR-134-16 and ADR-134-01 decision 7 point to Feature 136, roadmap.
 

@@ -518,6 +518,9 @@ class PhotoController extends Controller
 		if ($size_variant->type === SizeVariantType::ORIGINAL && !request()->configs()->getValueAsBool('watermark_original')) {
 			return false;
 		}
+		if ($size_variant->type === SizeVariantType::LIVE || $size_variant->type === SizeVariantType::RAW) {
+			return false;
+		}
 
 		return !$size_variant->is_watermarked;
 	}

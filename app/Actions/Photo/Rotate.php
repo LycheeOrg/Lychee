@@ -56,7 +56,7 @@ class Rotate
 			if ($photo->isVideo()) {
 				throw new MediaFileUnsupportedException('Rotation of a video is unsupported');
 			}
-			if ($photo->live_photo_short_path !== null) {
+			if ($photo->isLivePhoto()) {
 				throw new MediaFileUnsupportedException('Rotation of a live photo is unsupported');
 			}
 			if ($photo->isRaw()) {

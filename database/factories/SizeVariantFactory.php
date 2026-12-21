@@ -92,6 +92,8 @@ class SizeVariantFactory extends Factory
 			SizeVariantType::THUMB2X => ['width' => 400, 'height' => 400, 'filesize' => 160_000],
 			SizeVariantType::THUMB => ['width' => 200, 'height' => 200, 'filesize' => 40_000],
 			SizeVariantType::PLACEHOLDER => ['width' => 32, 'height' => 32, 'filesize' => 1000],
+			// The live video carries the dimensions of its still (Feature 137, FR-137-01).
+			SizeVariantType::LIVE => ['width' => self::W * 8, 'height' => self::H * 8, 'filesize' => 32 * self::FS],
 		};
 
 		return $this->state([

@@ -38,9 +38,7 @@ class PhotoResource extends Data
 	// Feature 132, FR-132-18: filled by v8 from the details tier; v2 never computes it.
 	public bool $has_lightroom_edit = false;
 	public LicenseType $license;
-	public ?string $live_photo_checksum;
 	public ?string $live_photo_content_id;
-	public ?string $live_photo_url;
 	public string $original_checksum;
 	public SizeVariantsResouce $size_variants;
 	/** @var PhotoTagResource[] */
@@ -97,10 +95,7 @@ class PhotoResource extends Data
 		$this->colour_label = $shows_culling ? $album_row?->colour_label : null;
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
-		$this->live_photo_checksum = $photo->live_photo_checksum;
 		$this->live_photo_content_id = $photo->live_photo_content_id;
-		// The live video is part of the original: only for full-photo access (Feature 121, FR-121-01, ADR-121-01).
-		$this->live_photo_url = $should_downgrade_size_variants ? null : $photo->live_photo_url;
 		$this->original_checksum = $photo->original_checksum ?? '';
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade_size_variants);
 		$this->tags = $photo->tags->map(fn ($tag): PhotoTagResource => new PhotoTagResource($tag->id, $tag->name))->all();
@@ -120,7 +115,8 @@ class PhotoResource extends Data
 		$this->owner_id = $is_smart_album ? $photo->owner_id : Optional::create();
 		$include_exif_data = request()->configs()->getValueAsBool('display_exif_data');
 		$this->preformatted = new PreformattedPhotoData($photo, $include_exif_data, $this->size_variants->original);
-		$this->precomputed = new PreComputedPhotoData($photo, $include_exif_data, $this->live_photo_url !== null);
+		// The live flag follows the live video the viewer receives (Feature 121, FR-121-02, Feature 137, FR-137-10).
+		$this->precomputed = new PreComputedPhotoData($photo, $include_exif_data, $this->size_variants->live !== null);
 		$this->palette = ColourPaletteResource::fromModel($photo->palette);
 		$this->panorama = PanoramaResource::fromPhoto($photo);
 

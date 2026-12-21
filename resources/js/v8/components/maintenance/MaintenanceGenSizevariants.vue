@@ -55,6 +55,9 @@ function getName(sv: App.Enum.SizeVariantType): string {
 			return "original";
 		case 0:
 			return "raw";
+		// Never generated (Feature 137): named for completeness.
+		case 9:
+			return "live";
 	}
 }
 

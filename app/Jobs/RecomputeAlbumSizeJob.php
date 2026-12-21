@@ -136,6 +136,7 @@ class RecomputeAlbumSizeJob implements ShouldQueue, ShouldBeUniqueUntilProcessin
 		// Initialize all sizes to 0
 		$sizes = [
 			'size_raw' => 0,
+			'size_live' => 0,
 			'size_thumb' => 0,
 			'size_thumb2x' => 0,
 			'size_small' => 0,

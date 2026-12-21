@@ -18,9 +18,12 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Enum\SizeVariantType;
 use App\Jobs\RecomputeAlbumSizeJob;
 use App\Jobs\RecomputeAlbumStatsJob;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -132,9 +135,34 @@ class PhotoAddTest extends BaseApiWithDataTest
 
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
 
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+	}
+
+	/** Feature 137, S-137-01, S-137-04: the video is a size variant with its hash, and uploaded again it is a duplicate. */
+	public function testTheLiveVideoIsASizeVariantAndADuplicateOfItsPhoto(): void
+	{
+		$this->catchFailureSilence = [];
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE));
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO));
+		$photo_id = $this->getJsonWithData('Album::photos', ['album_id' => 'unsorted'])->json('photos.0.id');
+		$video_hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_TRAIN_VIDEO));
+
+		$live = DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '=', SizeVariantType::LIVE->value)->first();
+		self::assertNotNull($live);
+		self::assertSame([0, \Safe\filesize(base_path(TestConstants::SAMPLE_FILE_TRAIN_VIDEO))], [(int) $live->version, (int) $live->filesize]);
+		$original = DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->first();
+		self::assertSame([(int) $original->width, (int) $original->height, $original->storage_disk], [(int) $live->width, (int) $live->height, $live->storage_disk]);
+		self::assertSame($video_hash, DB::table('photo_version_checksums')->where('size_variant_id', '=', $live->id)->value('checksum'));
+		self::assertFalse(Schema::hasColumn('photos', 'live_photo_short_path'));
+		self::assertFalse(Schema::hasColumn('photos', 'live_photo_checksum'));
+
+		$photo_count = DB::table('photos')->count();
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO));
+
+		self::assertSame($photo_count, DB::table('photos')->count(), 'the video is a duplicate of its photo');
+		self::assertSame(1, DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '=', SizeVariantType::LIVE->value)->count());
 	}
 
 	public function testAppleLivePhoto2(): void
@@ -151,9 +179,9 @@ class PhotoAddTest extends BaseApiWithDataTest
 
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
 
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
 	}
 
 	public function testGoogleMotionPicture(): void

@@ -1,7 +1,7 @@
 # Feature Plan 137 – Live Video as a Size Variant
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Ready: questions resolved, analysis gate passed 2026-12-21. No go for implementation yet; no code written.  
+_Status:_ Implemented 2026-12-21 after the owner's go. Left: migration on MySQL, browser pass of a live photo on v8. Not committed.  
 _Last updated:_ 2026-12-21
 
 ## Vision & Success Criteria
@@ -68,5 +68,9 @@ Every task done; listed test classes green on PHP 8.6 and 8.4; `make phpstan`, p
 - A hash for live videos extracted from Motion Photos before this feature (they have none; they get one only when extracted again).
 - Showing the size of the live video in the download modal.
 
+## Implementation Drift Gate
+Run 2026-12-21. Spec against code: FR-137-01 … 12 implemented. Differences folded back into the spec: the label is the existing `gallery.live_video` (no locale change); "is live" in listings is a sub-select of the listing query (`LiveVideo::addColumn()`); the album archive still leaves the live video out; the row records the disk the video was written to; a dead symlink of a live video removes only its row. Not verified: ghostbuster (its test class cannot run locally), MySQL and PostgreSQL, a browser.
+
 ## Intent Log
+- 2026-12-21, owner "start 137", then "continue with 137": I1 … I9 in one pass. New: `SizeVariantType::LIVE`, `App\Actions\Photo\LiveVideo` (`attach()`, `addColumn()`, `photoIds()`), `Standalone\CreateLiveSizeVariant`, migration `2026_12_21_000002_live_videos_to_size_variants`. Changed: `SizeVariants`, `Photo` (`isLivePhoto()`, live attributes removed), `UpdateLivePartner`, `SetOldChecksum`, `PlaceGoogleMotionVideo`, `FindLivePartner`, `VersionChecksums::duplicateOf()`, `Rotate`, `VersionShifter`, `UploadSizeVariantToS3Job`, `PhotosToBeDeletedDTO`, `BaseArchive`, `DownloadVariantType`, `Ghostbuster`, `ExtractMotionPhotos`, `QueryPhotoRatios`, `QuerySearchPhotos`, `ResolvesPhotoGrants`, `QueryPhotoDetails`, `PhotoResource`, `PhotoDetailResource`, `SizeVariantsResouce`, `Spaces`, `RecomputeAlbumSizeJob`, `AlbumSizeStatistics`, `Watermarker`, naming strategy, variant factory; v7 and v8 `PhotoBox`, v8 `adaptPhotoTile`, `useMotionHover`, the two chart colour helpers, `MaintenanceGenSizevariants`, `lychee.d.ts` (the transform also added the `MediaKind` type of an earlier commit). Feature 121's `ProtectedPhotoUrlGuardTest` now guards `getLive()->toDataResource()` and lists `SizeVariantsResouce`. Green on 8.6: 35 classes (list in the session notes), on 8.4: 11 of them. `make phpstan`, php-cs-fixer, `vp run typecheck`, `vp check` on the changed files, Vitest 1112 green. Local reds that are not this change: licence-key cases (`PhotoAutoResizeTest` 1, `AlbumSpaceTest` 2) and the classes that read `public/uploads` (tasks, Notes).
 - 2026-12-21: owner: "similarly we would like the LiveVariant to be proper size_variants", then "write the specifications for the live variant move too". Code read (pairing pipes, Motion Photo pipe and command, S3 job, delete DTO, archive, ghostbuster, listing queries, resources, Feature 121 and 134 specs). Spec drafted; Q-137-01 … 03 logged and presented with Q-136-02. Owner: "A B A B" (Q-137-01 A, Q-137-02 B, Q-137-03 A, Q-136-02 B). Spec, ADR-137-01, plan and tasks written; analysis gate recorded. No code.

@@ -35,6 +35,9 @@ function sizeVariantToColour(sv: App.Enum.SizeVariantType): string {
 		// placeholder
 		case 8:
 			return documentStyle.getPropertyValue("--ui-color-primary-50");
+		// live video (Feature 137)
+		case 9:
+			return documentStyle.getPropertyValue("--ui-color-primary-900");
 	}
 }
 

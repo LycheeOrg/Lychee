@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready: analysis gate passed 2026-12-21, waiting for the owner's go |
+| Status | Implemented 2026-12-21 (not committed; migration not run on MySQL, no browser pass) |
 | Last updated | 2026-12-21 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
@@ -48,18 +48,18 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 | FR-137-04 | Creation. The three ways a live video arrives write the LIVE row and its hash row where they wrote the two columns: a video uploaded after its still (`handleVideoLivePartner`), a still uploaded after its video (`handlePhotoLivePartner`: the video photo's original file becomes the LIVE file of the still, hash taken from that photo, which is then deleted), a Google Motion Photo (`PlaceGoogleMotionVideo`, and the `lychee:extract_motion_photos` command for stored photos; these get a hash too, which they lack today). | — | — | A failure deletes the photo as today; the LIVE row goes with it. | Spans unchanged. | G4 |
 | FR-137-05 | Pairing. `FindLivePartner` pairs a video with a still that has the same `live_photo_content_id` and no current LIVE row, and a still with a video photo, as today. | — | — | — | Span `photo.find_live_partner`. | G4 |
 | FR-137-06 | Duplicate detection. A live video uploaded again is a duplicate of its photo through its hash row (Feature 136, FR-136-06); the separate comparison with `photos.live_photo_checksum` is removed. | — | — | — | — | G3 |
-| FR-137-07 | Files. The S3 upload job, photo delete, the orphan clean-up (`lychee:ghostbuster`) and the download of the live video read the LIVE row (its path and its disk) and no longer the photo row and the original's disk. `DownloadVariantType::LIVEPHOTOVIDEO` maps to `SizeVariantType::LIVE`. A sold-original rule does not apply to it. | — | — | — | — | G3 |
+| FR-137-07 | Files. The S3 upload job, photo delete, the orphan clean-up (`lychee:ghostbuster`) and the download of the live video read the LIVE row (its path and its disk) and no longer the photo row and the original's disk. `DownloadVariantType::LIVEPHOTOVIDEO` maps to `SizeVariantType::LIVE`; the album archive still holds no live video, as before. The row records the disk the video was written to (the S3 disk when the pairing writes there directly). A dead symlink of a live video found by `lychee:ghostbuster` removes that row only, never the photo. A sold-original rule does not apply to it. | — | — | — | — | G3 |
 | FR-137-08 | Versions (Q-137-01 A). The LIVE row stays at version `0` across new versions, restores and version deletes (no version brings a live video: FR-134-11), as the RAW does when the upload has none; it is deleted with the photo. | — | — | — | — | Q-134-10 A |
-| FR-137-09 | Access and listings. The live video and the live flags go to viewers with full-photo access only, as today (Feature 121). The listing queries (`QueryPhotoRatios`, `QuerySearchPhotos`) learn "is live" from the variant rows they already read for the page, not from a `photos` column. | — | — | — | — | N5 |
+| FR-137-09 | Access and listings. The live video and the live flags go to viewers with full-photo access only, as today (Feature 121). The listing queries (`QueryPhotoRatios`, `QuerySearchPhotos`) learn "is live" in the same query (NFR-137-01), not from a `photos` column. | — | — | — | — | N5 |
 | FR-137-10 | API (Q-137-02 B). `SizeVariantsResouce` gains `live` (`SizeVariantResource`: type, URL, file size, the still's dimensions), null when the photo has no live video or the viewer has no full-photo access (FR-137-09), like `raw` and the downgraded `original`. It is returned wherever `size_variants` is: v2 `PhotoResource`, the V3 photo details. Removed: `PhotoResource::$live_photo_url`, `$live_photo_checksum`; the V3 details arrays `live_photo_urls`, `live_photo_checksums`. Kept: `live_photo_content_id` (v2 and V3), `precomputed.is_livephoto`, the V3 `is_live_photos`. The hash of the live video is no longer returned (no client reads it). v7 and v8 read `size_variants.live?.url` where they read `live_photo_url` (photo view, hover playback and its lazy detail load, detail merge); the MCP presenter follows. | — | — | — | — | Q-137-02 |
-| FR-137-11 | Storage figures (Q-137-03 A). The live video counts as its own type: `Spaces` returns a `live` entry per user, per album and in total; `album_size_statistics` gains `size_live` (DO-137-03), filled by `RecomputeAlbumSizeJob`; the storage chart of v7 and v8 shows it, labelled `gallery.live` (25 locales). Rows migrated with file size `0` count for nothing until the missing-file-sizes maintenance has filled them, after which the album sizes are recomputed by the existing maintenance. | — | — | — | — | Q-137-03 |
+| FR-137-11 | Storage figures (Q-137-03 A). The live video counts as its own type: `Spaces` returns a `live` entry per user, per album and in total; `album_size_statistics` gains `size_live` (DO-137-03), filled by `RecomputeAlbumSizeJob`; the storage chart of v7 and v8 shows it, labelled `gallery.live_video` (existing string). Rows migrated with file size `0` count for nothing until the missing-file-sizes maintenance has filled them, after which the album sizes are recomputed by the existing maintenance. | — | — | — | — | Q-137-03 |
 | FR-137-12 | Every `match` over `SizeVariantType` and every list of types handles `LIVE` explicitly (naming strategy, watermarker: never; size variant factory: never generated; maintenance "create missing variants": refused for this type; version file download; webhook payload; storage statistics). | — | Maintenance request for type `live` → 422. | — | — | G3 |
 
 ## Domain Objects
 
 | ID | Object | Notes |
 |----|--------|-------|
-| DO-137-01 | `SizeVariantType::LIVE = 9` | name `live`, label `gallery.live`; never generated, watermarked, sold or rotated. |
+| DO-137-01 | `SizeVariantType::LIVE = 9` | name `live`, label `gallery.live_video` (the existing string, already in 25 locales); never generated, watermarked, sold or rotated. |
 | DO-137-02 | `photos` | loses `live_photo_short_path`, `live_photo_checksum` and `photos_live_photo_checksum_index`; keeps `live_photo_content_id` and its index. |
 | DO-137-03 | `album_size_statistics.size_live` | unsigned big integer, default `0`, beside `size_raw`. |
 
@@ -67,7 +67,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
-| NFR-137-01 | No extra query on listings: the page's variant fetch includes type `LIVE`; grants are resolved only for the rows that have one (NFR-121-02 kept). | Hot path. | Query count in `PhotoRatiosV3Test`. | `QueryPhotoRatios`, `QuerySearchPhotos`, `ResolvesPhotoGrants`. | Feature 121 |
+| NFR-137-01 | No extra query on listings: "has a live video" is a sub-select of the listing query itself (`LiveVideo::addColumn()`, on the unique `photo_id`, `type`, `version` index); grants are resolved only for the rows that have one (NFR-121-02 kept). | Hot path. | Query count in `PhotoRatiosV3Test`. | `QueryPhotoRatios`, `QuerySearchPhotos`, `ResolvesPhotoGrants`. | Feature 121 |
 | NFR-137-02 | Every read of LIVE rows goes through `CurrentVersionScope` or is listed in the guard test (Feature 134). | Drift. | `SizeVariantVersionGuardTest`. | — | ADR-134-01 |
 | NFR-137-03 | The migration reads no file and runs in set-based statements. | Upgrade time on large and S3-backed instances. | Review; run on the development database. | — | — |
 

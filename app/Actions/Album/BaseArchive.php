@@ -335,9 +335,7 @@ abstract class BaseArchive
 	 */
 	private static function sizeVariantOf(Photo $photo, DownloadVariantType $variant): ?SizeVariant
 	{
-		$type = $variant->getSizeVariantType();
-
-		return $type === null ? null : $photo->size_variants->getSizeVariant($type);
+		return $variant === DownloadVariantType::LIVEPHOTOVIDEO ? null : $photo->size_variants->getSizeVariant($variant->getSizeVariantType());
 	}
 
 	/**

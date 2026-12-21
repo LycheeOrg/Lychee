@@ -31,7 +31,7 @@ enum DownloadVariantType: string
 	/**
 	 * Given a DownloadVariantType return the associated SizeVariantType.
 	 */
-	public function getSizeVariantType(): SizeVariantType|null
+	public function getSizeVariantType(): SizeVariantType
 	{
 		return match ($this) {
 			self::RAW => SizeVariantType::RAW,
@@ -42,7 +42,7 @@ enum DownloadVariantType: string
 			self::MEDIUM => SizeVariantType::MEDIUM,
 			self::MEDIUM2X => SizeVariantType::MEDIUM2X,
 			self::ORIGINAL => SizeVariantType::ORIGINAL,
-			self::LIVEPHOTOVIDEO => null,
+			self::LIVEPHOTOVIDEO => SizeVariantType::LIVE,
 		};
 	}
 }

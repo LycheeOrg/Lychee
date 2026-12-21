@@ -12,7 +12,7 @@ import { canPlayMotionOnHover, MOTION_HOVER_DELAY_MS, useMotionHover, type Motio
 const URL = "https://lychee.test/uploads/original/ab/cd/photo.mov";
 
 function livePhoto(url: string | null = URL): MotionPhoto {
-	return reactive({ id: "p1", live_photo_url: url, precomputed: { is_livephoto: true } });
+	return reactive({ id: "p1", size_variants: { live: url === null ? null : { url } }, precomputed: { is_livephoto: true } });
 }
 
 /** A loader that sets the URL when `resolve()` is called, like `mergePhotoDetail()` does. */
@@ -23,7 +23,7 @@ function deferredLoader(photo: MotionPhoto) {
 		() =>
 			new Promise<void>((res, rej) => {
 				resolve = () => {
-					photo.live_photo_url = URL;
+					photo.size_variants.live = { url: URL };
 					res();
 				};
 				reject = rej;
@@ -106,7 +106,7 @@ describe("useMotionHover: hover intent (S-100-15, S-100-16)", () => {
 
 describe("useMotionHover: gates (S-100-17)", () => {
 	it("ignores photos that are not live photos", async () => {
-		const photo = reactive({ id: "p1", live_photo_url: null, precomputed: { is_livephoto: false } });
+		const photo = reactive({ id: "p1", size_variants: { live: null }, precomputed: { is_livephoto: false } });
 		const loader = vi.fn(() => Promise.resolve());
 		const hover = useMotionHover(
 			() => photo,

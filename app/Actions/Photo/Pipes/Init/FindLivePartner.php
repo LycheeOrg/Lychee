@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\Pipes\Init;
 
+use App\Actions\Photo\LiveVideo;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoCreate\InitDTO;
 use App\Exceptions\Internal\IllegalOrderOfOperationException;
@@ -38,7 +39,8 @@ class FindLivePartner extends AbstractInitPipe
 					->where('live_photo_content_id', '=', $state->exif_info->live_photo_content_id)
 					->when($state->album?->id !== null, fn ($q) => $q->where(PA::ALBUM_ID, '=', $state->album->id))
 					->when($state->album?->id === null, fn ($q) => $q->whereNull(PA::ALBUM_ID))
-					->whereNull('live_photo_short_path')->first();
+					// Feature 137, FR-137-05: a still that has no live video yet.
+					->whereNotIn('photos.id', LiveVideo::photoIds())->first();
 			}
 
 			// if a potential partner has been found, ensure that it is of a
