@@ -30,6 +30,7 @@ Open questions for [Feature 134](spec.md). Log every high- and medium-impact que
 | ~~Q-134-22~~ | 134 | Medium | How the photo view learns the manual version is ready: the drawer polls `Photo::uploadStatus` for that upload on async queues (A); reload on `sync` only, async waits for the next visit (B); manual versions processed in the request whatever the queue (C) | Resolved (A; owner 2026-12-20, spec FR-134-21, S-134-47) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-23~~ | 134 | Medium | The file of an older version uploaded into another album (owner's scenario 4): it is a duplicate of its photo, which joins that album as for a current file (A); a new separate photo as today, the image stored twice (B); that version becomes current again and the photo joins the album (C) | Resolved (A; owner 2026-12-20, spec N6, FR-134-02, FR-134-20, DO-134-09, S-134-40, S-134-48 … 52, ADR-134-01 decision 7; supersedes Q-134-18 B) | 2026-12-20 | 2026-12-20 |
 | ~~Q-134-24~~ | 134 | Medium | Which hashes an older version keeps, and where (prerequisite of Q-134-23 A/C): both of the photo row's (as received, as stored) in a small table keyed by the version's original variant, current version left on `photos` (A); the same two as columns on `size_variants` (B); only the as-received hash, in the small table (C) | Resolved (A; owner 2026-12-20, spec DO-134-09, FR-134-05, FR-134-07, FR-134-16, FR-134-17, ADR-134-01 decision 7) | 2026-12-20 | 2026-12-20 |
+| ~~Q-134-25~~ | 134 | High | Where the current version's `checksum` and `original_checksum` live: moved off `photos` into the hash table, one row per original of every version, in this branch (A); left on `photos`, the table holding older versions only, as today (B); moved later as a feature of its own (C) | Resolved (C; owner 2026-12-21, plan Follow-ups) | 2026-12-21 | 2026-12-21 |
 
 ## Question Details
 
@@ -592,3 +593,27 @@ Owner selected A on 2026-12-20, after Q-134-24 A. Normative outcome: spec N6 (an
 - Cons: the stored file of an older version (downloaded after a rotation, resize or metadata write, then uploaded again) is not recognised, while it is for the current version; restores keep hashing the file.
 
 Owner selected A on 2026-12-20. Normative outcome: spec DO-134-09 (`photo_version_checksums`), FR-134-05 (pair kept at the switch), FR-134-07, FR-134-16 (restore takes the pair back), FR-134-17; ADR-134-01 decision 7. Whether duplicate detection reads it stays with Q-134-23.
+
+### ~~Q-134-25~~ — Where the current version's hashes live
+
+**Context.** Asked by the owner on 2026-12-21: `photos.checksum` and `photos.original_checksum` could move to `photo_version_checksums`, under the current original's `size_variants` id, so the table holds the pair of every original and not only of older versions (Q-134-24 A). Every photo has one current original, so the key exists. The live video is not a size variant: `photos.live_photo_checksum` stays where it is in every option. Today the two columns are written by the create pipeline, `Rotate`, `ResizeOriginal`, `EmbedMetadataJob`, `RefreshFileMetadata` and `RestoreVersion`; read by `FindDuplicate`, `DuplicateFinder` (groups and sorts by `photos.checksum`), `Rotate` (updates the photos sharing a checksum), `ResizeOriginal` (compare under lock), and returned by `PhotoResource`, the V3 `PhotoDetailResource` and the duplicates resource.
+
+**Option A (recommended): move both, in this branch, before the table is released.**
+- Idea: one row per original, current or not; the table and model are renamed (for example `original_checksums` / `OriginalChecksum`), since "version" no longer fits. A migration copies every photo's pair under its current original and drops the two columns and their indexes from `photos`. The API keeps its field names, filled from the current original's row.
+- Spec impact: DO-134-09, FR-134-05, FR-134-11, FR-134-16 (a switch moves no hash any more), N6, ADR-134-01 decision 7; new increments; Feature 126 texts that name `photos.checksum`.
+- Pros: a hash belongs to its file; a new version and a restore copy nothing (no `keepCurrent`, `kept`, `forget`, no rehash fallback); duplicate detection reads one table for both hashes; the name and meaning change before anyone has the table.
+- Cons: about a dozen files outside Feature 134 change, the upload pipeline, rotate and resize among them; photo listings need the pair through the current original (a join or an eager load on a hot path, NFR-134-03); a data migration over every photo on upgrade, and its `down()`; three or four increments.
+
+**Option B: leave it as today.**
+- Idea: the photo row describes the current version, the table the older ones.
+- Spec impact: none.
+- Pros: nothing to build; listings read the pair from the row they already load; master's code untouched.
+- Cons: the same pair lives in two places depending on the version's rank and is copied at each switch; duplicate detection runs two lookups.
+
+**Option C: move later, as a feature of its own.**
+- Idea: Feature 134 ships as B; the move is specified apart.
+- Spec impact: none now; a new feature.
+- Pros: this branch stays as reviewed; the move gets its own spec and measurements.
+- Cons: the released table changes name and meaning afterwards, so two migrations instead of one; the copying code ships and is then removed.
+
+Owner selected C on 2026-12-21 and asked why the released table would change name. It need not: the rename in A and the "changes name" in C's cons were the agent's naming preference, not a constraint. `photo_version_checksums` reads as "the checksums of a photo's versions" and still fits when version 0 has a row too. The later feature then needs one migration (copy each photo's pair under its current original, drop the two `photos` columns and their indexes) and no change to this table's structure; what changes is which originals have a row. Normative outcome: none for Feature 134 (spec DO-134-09 unchanged); the move is listed in plan Follow-ups.
