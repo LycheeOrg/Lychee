@@ -42,7 +42,7 @@ The `photos` row carried file facts next to photo facts: the two hashes of the c
 The live video is part of the original (ADR-121-01): `size_variants.live` is null for a viewer without full-photo access, and the live flags follow. Its URL is built like the other variants' URLs; Feature 121's guard test covers it.
 
 ## Operational Impact
-After upgrading: run the missing-file-sizes maintenance, then the album-size recomputation, for the "Live" figures. `down()` of both migrations restores the columns from the rows.
+After upgrading: fill the file sizes of the migrated live rows, then run the album-size recomputation, for the "Live" figures. The missing-file-sizes maintenance page fills rows on the local disk only; `php artisan lychee:variant_filesize 0` fills them on every disk, S3 included. `down()` of both migrations restores the columns from the rows.
 
 ## Links
 - [ADR-134-01](ADR-134-01-size-variant-versions.md) decision 7 (hashes of older versions), which decision 2 here extends.

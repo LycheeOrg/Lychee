@@ -14,7 +14,7 @@
 ## Overview
 A photo's two file hashes live in two places since Feature 134: `photos.checksum` and `photos.original_checksum` for the current version, `photo_version_checksums` for older versions, and each switch of version copies the pair from one to the other ([Feature 134](../134-photo-versioning/spec.md) DO-134-09, Q-134-25 C). This feature moves the pair of every version into `photo_version_checksums`, keyed by the version's original size variant, and drops the two columns from `photos`.
 
-Clarifications Q-136-01 (B), Q-136-02 (B) and Q-136-03 (B) are resolved (owner 2026-12-21); their history is in [open-questions.md](open-questions.md). The decision that every file of a photo is a size variant with its hashes in one table is [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md).
+Q-136-04 (hashes on the map endpoints) is open. Clarifications Q-136-01 (B), Q-136-02 (B) and Q-136-03 (B) are resolved (owner 2026-12-21); their history is in [open-questions.md](open-questions.md). The decision that every file of a photo is a size variant with its hashes in one table is [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md).
 
 Layers: one migration (copy, drop two columns and their indexes); `Photo`, `SizeVariant`, `PhotoVersionChecksum`; the create and version pipelines, `Rotate`, `ResizeOriginal`, `EmbedMetadataJob`, `RestoreVersion`, `PromoteVersion`, `VersionChecksums`; `FindDuplicate` and `DuplicateFinder`; `PhotoResource`, the V3 photo details, the duplicates resource; `PhotoFactory`. No UI change.
 

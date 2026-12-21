@@ -9,6 +9,7 @@ Open questions for [Feature 136](spec.md). Log every high- and medium-impact que
 | ~~Q-136-01~~ | 136 | High | What "attached to the original/raw size variant" gives a photo that has a RAW variant: one row under the `ORIGINAL`, none under the RAW, hashes meaning what they mean today (A); the same plus a row under the RAW with the RAW file's own hash, read by duplicate detection (B); the pair under the RAW when there is one, under the `ORIGINAL` otherwise (C) | Resolved (B; owner 2026-12-21, spec FR-136-01, FR-136-03, FR-136-06, N4) | 2026-12-21 | 2026-12-21 |
 | ~~Q-136-02~~ | 136 | Medium | What the API returns for a photo whose current original has no row (no original at all, broken data): `null`, the fields becoming nullable (A); an empty string, types unchanged (B) | Resolved (B; owner 2026-12-21, spec FR-136-08) | 2026-12-21 | 2026-12-21 |
 | ~~Q-136-03~~ | 136 | Medium | When a RAW upload is compared by its own hash: after its conversion, as the draft does (A: conversion still paid for a duplicate); before it, the conversion skipped on a match (B) | Resolved (B; owner 2026-12-21, spec FR-136-06, S-136-12) | 2026-12-21 | 2026-12-21 |
+| Q-136-04 | 136 | Medium | Hashes on the two map endpoints, which load only the small variants so the photo cannot read its original's row: `''` there, documented (A); one batched query for the hashes, independent of the loaded variants (B); the original loaded too (C) | Open (raised by the PR #5163 review, 2026-12-21) | 2026-12-21 | 2026-12-21 |
 
 ## Question Details
 
@@ -68,3 +69,22 @@ Owner selected B on 2026-12-21, on the corrected context. Normative outcome: spe
 - Cons: the duplicate path meets a RAW source file, which it never did: two small cases to handle and test.
 
 Owner selected B on 2026-12-21. Normative outcome: spec FR-136-06 (order), S-136-12; N5 removed. Settled in the spec without a further question: an import with `--resync_metadata` converts first as before; the supported-media check on a RAW already found as a duplicate is covered by T-136-13.
+
+### Q-136-04 — Hashes on the map endpoints
+
+**Context.** `Photo::$checksum` and `$original_checksum` read the row of the current original through the loaded `size_variants`. `App\Actions\Album\PositionData` and `App\Actions\Albums\PositionData` (the map of an album, the map of the gallery) load only the variants from `SMALL2X` to `THUMB`, to stay light with thousands of photos. Their `PhotoResource` therefore returns `checksum: ''` and `original_checksum: ''` for photos that do have hashes; before Feature 136 the two fields came from the `photos` row. No frontend reads the hashes on the map. They are the only two places that build a `PhotoResource` from partly loaded variants. FR-136-08 says `''` happens only during an upload or a rotation, which is not true there. Raised by the PR #5163 review.
+
+**Option A (recommended): `''` on the map, written down.**
+- Idea: FR-136-08 gains the exception: the map responses carry no hashes.
+- Pros: nothing to build; the map stays as light as it is; nothing reads the value.
+- Cons: two fields that are empty on one pair of endpoints and filled everywhere else; an API client reading hashes from the map gets none.
+
+**Option B: one batched query.**
+- Idea: a relation from the photo to its current original's row (has-one-through), eager-loaded by the two map loaders; the photo reads it when its original is not loaded.
+- Pros: the fields are right everywhere; one query per map request, no variant hydrated.
+- Cons: a second way to reach the same row; one more query on the heaviest listing for a value nobody shows.
+
+**Option C: load the original too.**
+- Idea: the two loaders add `ORIGINAL` to the variants they load.
+- Pros: no new code path.
+- Cons: the map payload gains an `original` entry per photo (a URL for full-photo viewers) and one more model per photo, against the comment in those loaders; the largest change in behaviour of the three.

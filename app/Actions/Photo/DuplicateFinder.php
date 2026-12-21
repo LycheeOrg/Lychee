@@ -98,7 +98,8 @@ class DuplicateFinder
 				'photos.id as photo_id',
 				'photos.title as photo_title',
 				'photos.created_at as photo_created_at',
-				'hashes.checksum',
+				// '' while a rotation is recreating the original and its hash row (FR-136-08).
+				DB::raw("COALESCE(hashes.checksum, '') as checksum"),
 				'size_variants.short_path as short_path',
 				'size_variants.storage_disk as storage_disk',
 			])

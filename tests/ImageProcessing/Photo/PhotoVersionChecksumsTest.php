@@ -19,8 +19,10 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\Create;
+use App\Actions\Photo\LiveVideo;
 use App\DTO\ImportMode;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Enum\UserUploadTrustLevel;
 use App\Exceptions\PhotoResyncedException;
 use App\Exceptions\PhotoSkippedException;
@@ -127,6 +129,24 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		[$new_stored] = $this->hashesOf($photo->id);
 		self::assertNotSame($stored, $new_stored);
 		self::assertSame([$new_stored, str_repeat('b', 40)], $this->hashesOf($twin->id));
+	}
+
+	/** Feature 137, N4: a live photo sharing the stored file keeps its live video when the other photo is rotated. */
+	public function testARotationLeavesTheLiveVideoOfAPhotoSharingTheStoredHash(): void
+	{
+		$photo = $this->firstPhoto();
+		[$stored] = $this->hashesOf($photo->id);
+		$twin = Photo::factory()->owned_by($this->userMayUpload1)->with_checksum($stored)->in($this->album)->create();
+		$live = resolve(LiveVideo::class)->attach($twin, 'original/ab/cd/twin.mov', StorageDiskType::LOCAL, 1000, str_repeat('c', 40));
+		Configs::set('editor_enabled', true);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
+		Configs::set('editor_enabled', false);
+		$this->assertCreated($response);
+
+		self::assertNotSame($stored, $this->hashesOf($twin->id)[0], 'the twin followed the rotation');
+		self::assertSame($live->id, (int) DB::table('size_variants')->where('photo_id', '=', $twin->id)->where('type', '=', SizeVariantType::LIVE->value)->value('id'));
+		self::assertSame(str_repeat('c', 40), DB::table(self::TABLE)->where('size_variant_id', '=', $live->id)->value('checksum'));
 	}
 
 	/** S-136-10, NFR-136-01: the pairs of a listing come in one query, not one per photo. */

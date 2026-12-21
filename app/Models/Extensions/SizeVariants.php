@@ -269,6 +269,8 @@ class SizeVariants
 
 	public function deleteAll(): void
 	{
+		// Every variant made from the image. The live video is not one of them: it is a file of
+		// its own and stays (Feature 137; `Rotate` rebuilds the photos sharing a stored file).
 		$ids = [
 			$this->raw?->id,
 			$this->original?->id,
@@ -279,7 +281,6 @@ class SizeVariants
 			$this->thumb2x?->id,
 			$this->thumb?->id,
 			$this->placeholder?->id,
-			$this->live?->id,
 		];
 
 		$this->raw = null;
@@ -291,7 +292,6 @@ class SizeVariants
 		$this->thumb2x = null;
 		$this->thumb = null;
 		$this->placeholder = null;
-		$this->live = null;
 
 		new Delete()->do(array_diff($ids, [null]));
 	}

@@ -24,6 +24,7 @@ use App\Repositories\ConfigManager;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use PHPExif\MotionPhoto\MotionPhotoLocator;
 use Safe\Exceptions\InfoException;
 use function Safe\set_time_limit;
@@ -210,13 +211,15 @@ class ExtractMotionPhotos extends Command
 			$handler->saveVideoStream($video_file);
 
 			// A re-encoded clip replaces the stored one; a new clip goes next to the original.
-			$target_path = $photo->size_variants->getLive()->short_path ?? GoogleMotionPictureHandler::videoPathNextTo($original->getRelativePath());
+			// It stays on its own disk, which need not be the original's (Feature 137).
+			$live = $photo->size_variants->getLive();
+			$target_path = $live->short_path ?? GoogleMotionPictureHandler::videoPathNextTo($original->getRelativePath());
+			$disk = $live->storage_disk ?? $photo->size_variants->getOriginal()->storage_disk ?? StorageDiskType::LOCAL;
 			// Staged and moved over the target, so a failed write never truncates a clip in use.
-			$staged_file = new FlysystemFile($original->getDisk(), $target_path . '.part');
+			$staged_file = new FlysystemFile(Storage::disk($disk->value), $target_path . '.part');
 			$stat = $staged_file->write($video_file->read(), true);
 			$staged_file->move($target_path);
-			// Feature 137, FR-137-04: the clip is a size variant on the original's disk, with its hash.
-			$disk = $photo->size_variants->getOriginal()->storage_disk ?? StorageDiskType::LOCAL;
+			// Feature 137, FR-137-04: the clip is a size variant, with its hash.
 			resolve(LiveVideo::class)->attach($photo, $target_path, $disk, $stat->bytes ?? 0, $stat?->checksum);
 			$photo->touch();
 		} finally {

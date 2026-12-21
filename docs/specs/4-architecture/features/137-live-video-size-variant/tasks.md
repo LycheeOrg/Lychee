@@ -79,6 +79,13 @@ _Last updated: 2026-12-21_
 - [x] T-137-22 – Quality gate: `vendor/bin/php-cs-fixer fix`, `vp check --fix` on changed files, `vp run typecheck`, every class above on 8.6 and `php8.4`, `make phpstan`.
 - [x] T-137-23 – Docs: knowledge map, Feature 121 N2 and FR-121-01 … 03 wording, Feature 134 Q-134-10 / S-134-17 pointer, Feature 136 N1, roadmap; drift gate.
 
+### I10 – PR #5163 review
+
+- [x] T-137-24 – Red tests then code: title duplicate without a hash row, live video of a photo sharing a rotated file, a second writer attaching with a stale photo (FR-136-08, N4, FR-137-01).  
+  _Verification commands:_ `--filter=DuplicateFinderTest`, `--filter=PhotoVersionChecksumsTest`, `--filter=LiveVideoAttachTest`.
+- [x] T-137-25 – `lychee:extract_motion_photos --reencode` on the clip's own disk; S3 file-size guidance in spec and ADR (FR-137-03, FR-137-04, FR-137-11).  
+  _Verification commands:_ `--filter=ExtractMotionPhotosTest`, `make phpstan`.
+
 ## Notes / TODOs
 - `GhostbusterTest`, `GenerateThumbsTest::testThumbRecreation` and the five `testSizeVariantFormat*` tests of the image handler classes read files under `public/uploads` and cannot pass with the scratch `LYCHEE_UPLOADS`: the ghostbuster change (T-137-11) is covered by CI only.
 - Test order: only T-137-01 was seen red before its code. The other test changes were made after the code of their increment, then run.
