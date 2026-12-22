@@ -324,7 +324,8 @@ class Create
 
 	/**
 	 * Generates the pending set and makes it current. A failure leaves the
-	 * photo on its current version and never deletes it (FR-134-05).
+	 * photo on its current version and never deletes it (FR-134-05); unlike a
+	 * new photo, a size that fails to generate is such a failure.
 	 */
 	private function createVersionUnderLock(InitDTO $init_dto, string $photo_id): VersionDTO
 	{
@@ -343,7 +344,7 @@ class Create
 			Standalone\SetChecksum::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,
-			Standalone\CreateSizeVariants::class,
+			Version\CreateVersionSizeVariants::class,
 			Standalone\ApplyWatermark::class,
 			Standalone\EncodePlaceholder::class,
 			Standalone\ReplaceOriginalWithBackup::class,

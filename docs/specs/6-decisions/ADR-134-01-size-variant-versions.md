@@ -19,7 +19,7 @@ Feature 134 keeps the previous image of a photo when a file with the same name i
 ## Decision
 
 1. **Column and indexes.** `size_variants.version`, signed integer, not null, default `0`. `0` is current, `n` ≥ 1 the n-th previous version, `-1` the pending set of a running upload; values below `-1` exist only inside a shift transaction. The unique index becomes (`photo_id`, `type`, `version`); `version` joins the ratio covering index.
-2. **Pending set.** A new version's variants are generated at `version = -1`, installed as the photo's in-memory `size_variants` relation so the existing pipes (`CreateOriginalSizeVariant`, `CreateSizeVariants`, watermark, placeholder) work unchanged and the naming strategy draws a new random folder. Nothing reads `-1`.
+2. **Pending set.** A new version's variants are generated at `version = -1`, installed as the photo's in-memory `size_variants` relation so the existing pipes (`CreateOriginalSizeVariant`, watermark, placeholder) work unchanged and the naming strategy draws a new random folder. The smaller sizes go through `Version\CreateVersionSizeVariants`, the generation of `CreateSizeVariants` without the catch that lets a new photo keep its original: a version never becomes current without its sizes (amended 2026-12-22, S-134-65). Nothing reads `-1`.
 3. **Switch in one short transaction**, photo row locked, with three statements (no `MAX`, no loop), `R` meaning "except the RAW variant when the pending set has none":
    - `version = -version - 2` where `version >= 0` and `R` (0 → -2, 1 → -3, …);
    - `version = -version - 1` where `version <= -2` (-2 → 1, -3 → 2, …);

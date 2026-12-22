@@ -1,7 +1,7 @@
 # Feature 134 Tasks – Photo Versioning
 
 _Status: Draft_  
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-22_  
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -450,6 +450,36 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
 - [x] T-134-94 – Spec, ADR and commands (API-134-01, API-134-02, FR-134-05, ADR-134-01).  
   _Intent:_ `support:se` on both read routes; failure guarantee limited to the switch; pending sets cleared by the next version or restore, or the purge, kept by Ghostbuster; rollback checks on a scratch DB reaching `2026_12_15_000001`.  
   _Verification commands:_ none (documents only); routes and cleanup paths read in the code.
+
+### I36 – PR review: a version never becomes current without its sizes
+
+- [x] T-134-95 – Failing tests (FR-134-05, S-134-65).  
+  _Intent:_ `PhotoVersionUploadTest`: the size variant factory writes the thumb, then throws → the photo stays on its version, no pending row; a new photo with the same factory is still created.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest` (red).
+
+- [x] T-134-96 – The version path lets the error through (FR-134-05).  
+  _Intent:_ `Version\CreateVersionSizeVariants` in `createVersionUnderLock()`.  
+  _Verification commands:_ the five test classes of I36 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I37 – PR review: a version's RAW is served
+
+- [x] T-134-97 – Failing test (FR-134-15, S-134-66).  
+  _Intent:_ `PhotoVersionRoutesTest`: the owner downloads version 2's RAW, watermark off and on.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest` (red, 500).
+
+- [x] T-134-98 – Served path (FR-134-15).  
+  _Intent:_ `ServesSizeVariantAssetTrait` serves a RAW from its own path.  
+  _Verification commands:_ the test classes of I37 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`.
+
+### I38 – PR review: only the change that locked the actions unlocks them
+
+- [x] T-134-99 – Failing tests (FR-134-18, S-134-67).  
+  _Intent:_ `PhotoVersionsState.test.ts`: an older delete or make current ending after the view was left and a second change started leaves the second one's lock.  
+  _Verification commands:_ `npx vitest run resources/js/tests/stores/PhotoVersionsState.test.ts` (red).
+
+- [x] T-134-100 – Lock per change (FR-134-18).  
+  _Intent:_ `PhotoVersionsState`: each change keeps a number; only the last one started releases.  
+  _Verification commands:_ the vitest files of I38; `vp check --fix` on the changed paths; `vue-tsc`.
 
 ## Notes / TODOs
 
