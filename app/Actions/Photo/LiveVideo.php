@@ -40,12 +40,14 @@ class LiveVideo
 	 */
 	public function attach(Photo $photo, string $short_path, StorageDiskType $disk, int $filesize, ?string $checksum): SizeVariant
 	{
-		$live = DB::transaction(function () use ($photo, $short_path, $disk, $filesize): SizeVariant {
-			// One writer at a time per photo, and the row read again: the caller's variants may
-			// have been loaded before another upload attached the video (two partners of one still).
+		DB::transaction(function () use ($photo, $short_path, $disk, $filesize, $checksum): void {
+			// One writer at a time per photo, and its rows read again under the lock: the caller's
+			// variants may have been loaded before another upload attached the video (two partners
+			// of one still), or before a rotation or a resize changed the original.
 			Photo::query()->whereKey($photo->id)->lockForUpdate()->first();
-			$original = $photo->size_variants->getOriginal();
-			$live = SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::LIVE)->first()
+			$variants = SizeVariant::query()->where('photo_id', '=', $photo->id)->whereIn('type', [SizeVariantType::ORIGINAL, SizeVariantType::LIVE])->get()->keyBy(fn (SizeVariant $variant): int => $variant->type->value);
+			$original = $variants->get(SizeVariantType::ORIGINAL->value);
+			$live = $variants->get(SizeVariantType::LIVE->value)
 				?? new SizeVariant(['photo_id' => $photo->id, 'type' => SizeVariantType::LIVE, 'version' => SizeVariant::CURRENT_VERSION]);
 			$live->short_path = $short_path;
 			$live->storage_disk = $disk;
@@ -54,19 +56,16 @@ class LiveVideo
 			$live->height = $original->height ?? 0;
 			$live->ratio = $original->ratio ?? 1;
 			$live->save();
-
-			return $live;
+			// Under the same lock, so the row never holds one writer's file and another's hash.
+			if ($checksum !== null) {
+				$this->checksums->record($live, $checksum, $checksum);
+			}
 		});
-		// The caller's collection may hold nothing, or the row it loaded: hand it the one just written.
+		// The caller's collection may hold nothing, or rows read before the lock: hand it those just written.
 		$photo->unsetRelation('size_variants');
 		$photo->load('size_variants');
-		$live = $photo->size_variants->getLive() ?? $live;
 
-		if ($checksum !== null) {
-			$this->checksums->record($live, $checksum, $checksum);
-		}
-
-		return $live;
+		return $photo->size_variants->getLive();
 	}
 
 	/**

@@ -48,4 +48,15 @@ class LiveVideoAttachTest extends BaseApiWithDataTest
 		self::assertSame(['original/ab/cd/two.mov', 20], [$rows[0]->short_path, (int) $rows[0]->filesize]);
 		self::assertSame(str_repeat('b', 40), DB::table('photo_version_checksums')->where('size_variant_id', '=', $row->id)->value('checksum'));
 	}
+
+	/** The live video takes the dimensions the original has now, not those the caller loaded before a rotation or a resize. */
+	public function testTheDimensionsAreThoseOfTheOriginalAsItIsNow(): void
+	{
+		$stale = Photo::query()->with('size_variants')->findOrFail($this->photo1->id);
+		DB::table('size_variants')->where('photo_id', '=', $this->photo1->id)->where('type', '=', SizeVariantType::ORIGINAL->value)->update(['width' => 111, 'height' => 222, 'ratio' => 0.5]);
+
+		$live = resolve(LiveVideo::class)->attach($stale, 'original/ab/cd/one.mov', StorageDiskType::LOCAL, 10, str_repeat('a', 40));
+
+		self::assertSame([111, 222, 0.5], [$live->width, $live->height, $live->ratio]);
+	}
 }

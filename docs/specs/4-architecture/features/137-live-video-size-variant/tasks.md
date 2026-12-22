@@ -86,7 +86,11 @@ _Last updated: 2026-12-21_
 - [x] T-137-25 – `lychee:extract_motion_photos --reencode` on the clip's own disk; S3 file-size guidance in spec and ADR (FR-137-03, FR-137-04, FR-137-11).  
   _Verification commands:_ `--filter=ExtractMotionPhotosTest`, `make phpstan`.
 
+- [x] T-137-26 – Second review (merge commit): `LiveVideo::attach()` reads the original under the lock and records the hash before releasing it (FR-137-01). Red test for the stale dimensions, then code.  
+  _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `--filter=ExtractMotionPhotosTest`.
+
 ## Notes / TODOs
+- Not done, from the second review of PR #5163, both on `lychee:extract_motion_photos` and both older than this feature: the staging file `<clip>.part` has one name per clip, so two overlapping runs on the same photo can step on each other (`ExtractMotionPhotosTest` forces a failure through that very name); and a re-encoded clip replaces the old file before its row is updated, so a failure in between leaves the row describing the old clip until the next `--reencode`.
 - `GhostbusterTest`, `GenerateThumbsTest::testThumbRecreation` and the five `testSizeVariantFormat*` tests of the image handler classes read files under `public/uploads` and cannot pass with the scratch `LYCHEE_UPLOADS`: the ghostbuster change (T-137-11) is covered by CI only.
 - Test order: only T-137-01 was seen red before its code. The other test changes were made after the code of their increment, then run.
 - Browser pass of a live photo on v8 (view, hover, download) with the owner's saved session.
