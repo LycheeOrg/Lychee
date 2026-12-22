@@ -27,17 +27,22 @@ use App\Contracts\Models\SizeVariantFactory;
 use App\DTO\PhotoCreate\VersionDTO;
 use App\Enum\SizeVariantType;
 use App\Enum\XmpReadFailure;
+use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoSaved;
+use App\Events\PhotoVersionChanged;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\SizeVariantDefaultFactory;
 use App\Image\SizeVariantDimensionHelpers;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Face;
+use App\Models\Person;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
+use App\Services\Cache\SharedCacheStore;
 use App\Services\GpsModification;
+use App\Services\UploadStatusStore;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -199,6 +204,75 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		$this->assertCreated($response);
 		self::assertSame('ready', $response->json('stage'));
 		self::assertNull($response->json('status'));
+	}
+
+	/**
+	 * S-134-70 (FR-134-09): on a `sync` queue the job has run when the last
+	 * chunk is answered; an outcome that cannot be read does not fail it.
+	 */
+	public function testAnOutcomeThatCannotBeReadDoesNotFailTheUpload(): void
+	{
+		$this->app->instance(UploadStatusStore::class, new class(resolve(SharedCacheStore::class)) extends UploadStatusStore {
+			public function many(array $provisional_ids): array
+			{
+				throw new \RuntimeException('cache store unavailable');
+			}
+		});
+
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, album_id: $this->album->id, file_name: 'IMG_1.jpeg');
+
+		$this->assertCreated($response);
+		self::assertSame('done', $response->json('stage'));
+		self::assertNull($response->json('status'));
+		self::assertCount(1, $this->photoIds());
+	}
+
+	/**
+	 * S-134-71 (FR-134-13): `PhotoSaved` reaches the regular albums only. The
+	 * smart and tag album listings are told too, and the person albums of the
+	 * faces the switch deleted.
+	 */
+	public function testTheListingsBeyondTheAlbumsAreToldOfTheNewVersion(): void
+	{
+		$photo = $this->firstPhoto();
+		$person = Person::factory()->create();
+		Face::factory()->for_photo($photo)->for_person($person)->create();
+		Event::fake([PhotoVersionChanged::class, PhotoPersonsChanged::class]);
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		self::assertSame([0, 1], $this->versions($photo->id));
+		Event::assertDispatched(PhotoVersionChanged::class, fn (PhotoVersionChanged $event): bool => $event->photo_ids === [$photo->id]);
+		Event::assertDispatched(PhotoPersonsChanged::class, fn (PhotoPersonsChanged $event): bool => $event->photo_ids === [$photo->id] && $event->person_ids === [$person->id]);
+	}
+
+	/** S-134-71 (FR-134-13) */
+	public function testTheListingsBeyondTheAlbumsAreToldOfARestore(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$person = Person::factory()->create();
+		Face::factory()->for_photo($photo)->for_person($person)->create();
+		Event::fake([PhotoVersionChanged::class, PhotoPersonsChanged::class]);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]);
+
+		self::assertContains($response->getStatusCode(), [200, 201]);
+		Event::assertDispatched(PhotoVersionChanged::class, fn (PhotoVersionChanged $event): bool => $event->photo_ids === [$photo->id]);
+		Event::assertDispatched(PhotoPersonsChanged::class, fn (PhotoPersonsChanged $event): bool => $event->photo_ids === [$photo->id] && $event->person_ids === [$person->id]);
+	}
+
+	/** S-134-71 (FR-134-13): no face of a person on the replaced image, no person album to tell. */
+	public function testAVersionOfAPhotoWithoutPersonsNamesNone(): void
+	{
+		$photo = $this->firstPhoto();
+		Face::factory()->for_photo($photo)->create();
+		Event::fake([PhotoVersionChanged::class, PhotoPersonsChanged::class]);
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+
+		Event::assertDispatched(PhotoVersionChanged::class);
+		Event::assertNotDispatched(PhotoPersonsChanged::class);
 	}
 
 	/** FR-134-13 */
@@ -387,10 +461,11 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 			{
 			}
 
-			public function do(Photo $photo): void
+			public function do(Photo $photo): array
 			{
 				$this->locked[] = 'forget:' . (PhotoVersionUploadTest::isFileLocked($photo->id) ? 'locked' : 'free');
-				parent::do($photo);
+
+				return parent::do($photo);
 			}
 		});
 		$this->app->bind(SaveLightroomEdit::class, fn () => new class($locked) extends SaveLightroomEdit {

@@ -145,24 +145,28 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 
 	/**
 	 * If we have a live partner, then we also upload it.
+	 *
+	 * With the current original only: the live video belongs to the photo,
+	 * not to a version, and its URL is read on that original's disk
+	 * (Feature 134, FR-134-08). One that is no longer on the local disk moved
+	 * with an earlier current original.
 	 */
 	private function handleVideoPartner(SizeVariant $variant): void
 	{
-		if ($variant->type !== SizeVariantType::ORIGINAL) {
+		if ($variant->type !== SizeVariantType::ORIGINAL || $variant->version !== SizeVariant::CURRENT_VERSION) {
 			return;
 		}
 
 		$photo = Photo::query()->where('id', '=', $variant->photo_id)->first();
+		$path = $photo->live_photo_short_path;
+		$local = Storage::disk(StorageDiskType::LOCAL->value);
 
-		if ($photo->live_photo_short_path === null) {
+		if ($path === null || !$local->exists($path)) {
 			return;
 		}
 
-		Storage::disk(StorageDiskType::S3->value)->writeStream(
-			$photo->live_photo_short_path,
-			Storage::disk(StorageDiskType::LOCAL->value)->readStream($photo->live_photo_short_path)
-		);
+		Storage::disk(StorageDiskType::S3->value)->writeStream($path, $local->readStream($path));
 
-		Storage::disk(StorageDiskType::LOCAL->value)->delete($photo->live_photo_short_path);
+		$local->delete($path);
 	}
 }

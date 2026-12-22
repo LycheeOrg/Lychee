@@ -25,6 +25,7 @@ use App\Events\PhotoPositionChanged;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
+use App\Events\PhotoVersionChanged;
 use App\Repositories\ConfigManager;
 use App\Services\BucketKeys;
 use App\Services\BucketScheme;
@@ -83,6 +84,22 @@ readonly class ManagedCachePhotoListingInvalidator
 	 * Q-131-14 A).
 	 */
 	public function handlePhotoPositionChanged(PhotoPositionChanged $event): void
+	{
+		if ($event->photo_ids === []) {
+			return;
+		}
+
+		$this->evictSmartTagAndPersonAlbums($event->photo_ids);
+	}
+
+	/**
+	 * Another version of a photo became current, next to {@see PhotoSaved}
+	 * (Feature 134, FR-134-13): the listings that select the photo by a
+	 * condition show its previous image. The faces of that image are deleted
+	 * by now, so their person albums are evicted by
+	 * {@see self::handlePhotoPersonsChanged()}, not found here.
+	 */
+	public function handlePhotoVersionChanged(PhotoVersionChanged $event): void
 	{
 		if ($event->photo_ids === []) {
 			return;

@@ -74,7 +74,23 @@ class PhotoVersionsController extends Controller
 			->where('type', '=', $request->size_variant_type)
 			->firstOrFail();
 
-		return $this->tryServe($variant, $watermarker) ?? response()->json(['error' => 'File not found'], 404);
+		return self::askedAgain($this->tryServe($variant, $watermarker) ?? response()->json(['error' => 'File not found'], 404));
+	}
+
+	/**
+	 * The number in the URL names another file after a new version, a
+	 * restore or a delete (FR-134-15): unlike `/Asset`, a local file is asked
+	 * again on every read, by the browser and by the v8 request cache, which
+	 * follows `max-age`. Its `ETag` still spares the bytes of an unchanged one.
+	 */
+	private static function askedAgain(JsonResponse|BinaryFileResponse $response): JsonResponse|BinaryFileResponse
+	{
+		if ($response instanceof BinaryFileResponse) {
+			$response->headers->removeCacheControlDirective('max-age');
+			$response->headers->addCacheControlDirective('no-cache');
+		}
+
+		return $response;
 	}
 
 	/**

@@ -28,6 +28,15 @@ class VersionDTO extends StandaloneDTO
 	 */
 	public array $previous_dates = [];
 
+	/**
+	 * Persons of the faces deleted with the replaced image, for
+	 * {@see \App\Events\PhotoPersonsChanged}: once the faces are gone, their
+	 * person albums can no longer be found from the photo.
+	 *
+	 * @var array<int,string>
+	 */
+	public array $previous_person_ids = [];
+
 	public static function ofTarget(InitDTO $init_dto, Photo $photo): VersionDTO
 	{
 		$dto = new VersionDTO(

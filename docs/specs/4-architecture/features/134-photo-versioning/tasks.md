@@ -481,6 +481,28 @@ Run test classes one at a time (shared SQLite test DB). PHP style: `vendor/bin/p
   _Intent:_ `PhotoVersionsState`: each change keeps a number; only the last one started releases.  
   _Verification commands:_ the vitest files of I38; `vp check --fix` on the changed paths; `vue-tsc`.
 
+### I39 – PR review: files asked again, the live video, an unreadable outcome, listings beyond the albums
+
+- [x] T-134-101 – Failing tests (FR-134-08, 09, 13, 15; S-134-68 … 71).  
+  _Intent:_ `PhotoVersionRoutesTest` (a version's file is `private, no-cache`, 304 on its `ETag`, the same URL after a delete); `UploadSizeVariantToS3JobTest` (an older original leaves the live video; a live video already moved); `PhotoVersionUploadTest` (an outcome that cannot be read; `PhotoVersionChanged` and `PhotoPersonsChanged` on a new version and a restore); `ManagedCachePhotoListingInvalidatorTest` (`handlePhotoVersionChanged`).  
+  _Verification commands:_ the four test classes, one at a time (red: `max-age=3600, private`; the live video gone from the local disk, then `InvalidStreamProvided`; 500 `RuntimeException`; `PhotoVersionChanged` not dispatched, handler undefined).
+
+- [x] T-134-102 – A version's file is asked again on every read (FR-134-15).  
+  _Intent:_ `PhotoVersionsController::file()`.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionRoutesTest`, `--filter=PhotoAssetV3Test`.
+
+- [x] T-134-103 – The live video moves with the current original only (FR-134-08).  
+  _Intent:_ `UploadSizeVariantToS3Job::handleVideoPartner()`.  
+  _Verification commands:_ `php artisan test --filter=UploadSizeVariantToS3JobTest`.
+
+- [x] T-134-104 – An outcome that cannot be read answers none (FR-134-09).  
+  _Intent:_ `PhotoController::outcomeOf()`.  
+  _Verification commands:_ `php artisan test --filter=PhotoVersionUploadTest`.
+
+- [x] T-134-105 – Listings beyond the albums (FR-134-13).  
+  _Intent:_ `Events\PhotoVersionChanged`; `ForgetImageData`, `ForgetPreviousImageData`, `VersionDTO::$previous_person_ids`, `AnnounceVersion`; `ManagedCachePhotoListingInvalidator::handlePhotoVersionChanged()`, `EventServiceProvider`; knowledge map.  
+  _Verification commands:_ the test classes of I39 one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`, `php8.4 vendor/bin/phpstan analyse`.
+
 ## Notes / TODOs
 
 - Operator, before merge: run the migrations and `--filter=VersionShifterTest`, `--filter=PhotoVersionUploadTest` on MySQL (and PostgreSQL if available) to confirm the shifts never hit the unique index; manual v8 pass on SE and free (upload a version; `[ | ]` opens the drawer and the comparison; list, download, make current, delete; compare with mouse, touch, keyboard and wheel, side by side and stacked; the drawer beside the photo, and from the bottom on a phone held upright; hover a row to highlight its side; Escape and ✕ close both).

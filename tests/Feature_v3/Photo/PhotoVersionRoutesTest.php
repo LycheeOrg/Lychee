@@ -213,6 +213,37 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		}
 	}
 
+	/**
+	 * S-134-68: the number in the URL names another file after a delete, so
+	 * a version's file is asked again on every read, never reused for an hour
+	 * like `/Asset`.
+	 */
+	public function testAFileOfAVersionIsAskedAgainOnEveryRead(): void
+	{
+		$this->write($this->older_original, 'bytes-of-version-one');
+		$this->write(SizeVariant::allVersions()->findOrFail($this->originalId(2)), 'bytes-of-version-two');
+		$uri = "Photo/{$this->photo->id}/versions/1/original";
+
+		$first = $this->actingAs($this->userMayUpload1)->getV3($uri);
+		$first->assertOk();
+		$cache_control = (string) $first->headers->get('Cache-Control');
+		self::assertStringContainsString('no-cache', $cache_control);
+		self::assertStringContainsString('private', $cache_control);
+		self::assertStringNotContainsString('max-age', $cache_control);
+		$etag = $first->headers->get('ETag');
+		self::assertNotNull($etag);
+
+		// Unchanged: the validators still spare the bytes.
+		$this->actingAs($this->userMayUpload1)->getV3($uri, ['If-None-Match' => $etag])->assertStatus(304);
+
+		// Version 2 takes the number of the deleted version 1.
+		$this->assertNoContent($this->deleteVersion($this->older_original->id));
+		$second = $this->actingAs($this->userMayUpload1)->getV3($uri, ['If-None-Match' => $etag]);
+		$second->assertOk();
+		self::assertSame('bytes-of-version-two', $second->streamedContent());
+		self::assertNotSame($etag, $second->headers->get('ETag'));
+	}
+
 	public function testAMissingVersionOrVariantIsNotFound(): void
 	{
 		$this->assertNotFound($this->actingAs($this->userMayUpload1)->getV3("Photo/{$this->photo->id}/versions/9/original"));
