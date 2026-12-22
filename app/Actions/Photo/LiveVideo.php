@@ -67,8 +67,8 @@ class LiveVideo
 		$photo->unsetRelation('size_variants');
 		$photo->load('size_variants');
 
-		// The row just written stands in when the photo was deleted between the commit and the reload.
-		return $photo->size_variants->getLive() ?? $live;
+		// The row this call wrote: the reload may hold another writer's, or none (photo deleted since).
+		return $live;
 	}
 
 	/**

@@ -92,6 +92,9 @@ _Last updated: 2026-12-21_
 - [x] T-137-27 – Third review (`b909d7149`): `LiveVideo::attach()` returns the row it wrote when the reload finds none (photo deleted in between), as it did before T-137-26. No test: the gap between the commit and the reload cannot be reached from a test.  
   _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `make phpstan`.
 
+- [x] T-137-28 – Fourth review (`ad8bf3abd`): `LiveVideo::attach()` returns the row it wrote, never the reloaded one (another writer's, or none). No caller reads the return value. No test: needs a second writer between the commit and the reload.  
+  _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `make phpstan`.
+
 ## Notes / TODOs
 - Not done, from the second review of PR #5163, both on `lychee:extract_motion_photos` and both older than this feature: the staging file `<clip>.part` has one name per clip, so two overlapping runs on the same photo can step on each other (`ExtractMotionPhotosTest` forces a failure through that very name); and a re-encoded clip replaces the old file before its row is updated, so a failure in between leaves the row describing the old clip until the next `--reencode`.
 - `GhostbusterTest`, `GenerateThumbsTest::testThumbRecreation` and the five `testSizeVariantFormat*` tests of the image handler classes read files under `public/uploads` and cannot pass with the scratch `LYCHEE_UPLOADS`: the ghostbuster change (T-137-11) is covered by CI only.
