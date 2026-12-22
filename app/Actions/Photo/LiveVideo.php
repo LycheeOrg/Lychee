@@ -40,7 +40,7 @@ class LiveVideo
 	 */
 	public function attach(Photo $photo, string $short_path, StorageDiskType $disk, int $filesize, ?string $checksum): SizeVariant
 	{
-		DB::transaction(function () use ($photo, $short_path, $disk, $filesize, $checksum): void {
+		$live = DB::transaction(function () use ($photo, $short_path, $disk, $filesize, $checksum): SizeVariant {
 			// One writer at a time per photo, and its rows read again under the lock: the caller's
 			// variants may have been loaded before another upload attached the video (two partners
 			// of one still), or before a rotation or a resize changed the original.
@@ -60,12 +60,15 @@ class LiveVideo
 			if ($checksum !== null) {
 				$this->checksums->record($live, $checksum, $checksum);
 			}
+
+			return $live;
 		});
 		// The caller's collection may hold nothing, or rows read before the lock: hand it those just written.
 		$photo->unsetRelation('size_variants');
 		$photo->load('size_variants');
 
-		return $photo->size_variants->getLive();
+		// The row just written stands in when the photo was deleted between the commit and the reload.
+		return $photo->size_variants->getLive() ?? $live;
 	}
 
 	/**
