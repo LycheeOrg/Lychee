@@ -517,6 +517,53 @@ describe("PhotoVersionsState make current and delete (FR-134-18, FR-134-21, S-13
 		await expect(failing).rejects.toThrow("422");
 		expect(store.areActionsLocked("p1")).toBe(false);
 	});
+
+	it("leaves a newer change's lock when an older delete, refused after the photo was opened again, ends (S-134-67)", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const older = deferred();
+		vi.mocked(PhotoVersionsService.delete).mockReturnValueOnce(older.promise);
+		const deleting = store.deleteVersion("p1", 101);
+
+		store.reset();
+		store.setVersions("p1", VERSIONS, true);
+		const newer = deferred();
+		vi.mocked(PhotoVersionsService.restore).mockReturnValueOnce(newer.promise);
+		const restoring = store.restoreVersion("p1", 102, "a1");
+
+		older.refuse();
+		await expect(deleting).rejects.toThrow("422");
+		expect(store.areActionsLocked("p1")).toBe(true);
+
+		newer.refuse();
+		await expect(restoring).rejects.toThrow("422");
+		expect(store.areActionsLocked("p1")).toBe(false);
+	});
+
+	it("leaves a newer change's lock when an older make current, refused after the photo was opened again, ends (S-134-67)", async () => {
+		const store = usePhotoVersionsStore();
+		store.setVersions("p1", VERSIONS, true);
+		const older = deferred();
+		vi.mocked(PhotoVersionsService.restore).mockReturnValueOnce(older.promise);
+		const restoring = store.restoreVersion("p1", 102, "a1");
+
+		store.reset();
+		store.setVersions("p1", VERSIONS, true);
+		const newer = deferred();
+		vi.mocked(PhotoVersionsService.delete).mockReturnValueOnce(newer.promise);
+		const list = deferredList();
+		const deleting = store.deleteVersion("p1", 101);
+
+		older.refuse();
+		await expect(restoring).rejects.toThrow("422");
+		expect(store.areActionsLocked("p1")).toBe(true);
+
+		newer.answer();
+		await flush();
+		list.answer([version(0, "medium"), version(1, "original")]);
+		await deleting;
+		expect(store.areActionsLocked("p1")).toBe(false);
+	});
 });
 
 describe("PhotoVersionsState upload flow (FR-134-21, Q-134-22 A, S-134-47)", () => {

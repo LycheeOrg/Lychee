@@ -102,6 +102,8 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 	let request = 0;
 	/** Counts the uploads followed: leaving the photo stops following the current one. */
 	let following = 0;
+	/** Counts the changes of versions: only the last one started unlocks the actions (S-134-67). */
+	let changes = 0;
 
 	const comparable = computed(() => versions.value.filter(hasFileToCompare));
 
@@ -165,6 +167,7 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 		photo_id.value = undefined;
 		versions.value = [];
 		can_upload.value = false;
+		changes++;
 		changing.value = undefined;
 	}
 
@@ -181,8 +184,15 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 		return photoId !== undefined && photo_id.value === photoId && can_upload.value && !areActionsLocked(photoId);
 	}
 
-	function release(photoId: string) {
-		if (changing.value === photoId) {
+	/** Locks the actions of the photo for a change; returns the number that unlocks them. */
+	function lock(photoId: string): number {
+		changing.value = photoId;
+		return ++changes;
+	}
+
+	/** Unlocks the actions, unless another change started since this one, or the view was left. */
+	function release(mine: number) {
+		if (mine === changes) {
 			changing.value = undefined;
 		}
 	}
@@ -193,14 +203,14 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 	 * Rejects as the request does.
 	 */
 	async function deleteVersion(photoId: string, sizeVariantId: number): Promise<void> {
-		changing.value = photoId;
+		const mine = lock(photoId);
 		try {
 			await PhotoVersionsService.delete(photoId, sizeVariantId);
 			if (photo_id.value === photoId) {
 				await load(photoId);
 			}
 		} finally {
-			release(photoId);
+			release(mine);
 		}
 	}
 
@@ -209,16 +219,16 @@ export const usePhotoVersionsStore = defineStore("photo-versions-store", () => {
 	 * open, for the page to be read again: its actions stay locked until then. Rejects as the request does.
 	 */
 	async function restoreVersion(photoId: string, sizeVariantId: number, albumId: string | null): Promise<boolean> {
-		changing.value = photoId;
+		const mine = lock(photoId);
 		try {
 			await PhotoVersionsService.restore(photoId, sizeVariantId, albumId);
 		} catch (error) {
-			release(photoId);
+			release(mine);
 			throw error;
 		}
 		const isOpen = photo_id.value === photoId;
 		if (!isOpen) {
-			release(photoId);
+			release(mine);
 		}
 		return isOpen;
 	}

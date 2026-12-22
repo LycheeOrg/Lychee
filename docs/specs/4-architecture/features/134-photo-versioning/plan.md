@@ -311,6 +311,24 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
     - _Steps:_ spec API-134-01, API-134-02 and FR-134-05 (failure after the switch); ADR-134-01 consequences, amended; plan I1 and T-134-02 commands. Checked against the code: routes `api_v2.php` and `api_v3.php`; pending sets cleared by `DiscardLeftoverPendingSet` and `RestoreVersion` under the lock, and by `PhotosToBeDeletedDTO` on purge; `Ghostbuster` reads every version's rows. No code change.
     - _Exit:_ documents match the code.
 
+36. **I36 – PR review: a version never becomes current without its sizes (FR-134-05; owner 2026-12-22)**
+    - _Goal:_ CodeRabbit finding on PR 5145 the owner asked to fix. `Standalone\CreateSizeVariants` reports and swallows any error of the size variant factory, so a new photo keeps its original; on the version path the pending set was then promoted with the original only, the previous complete set moving to history. S-134-10's test replaced the whole pipe and never reached that catch.
+    - _Steps:_ tests first, run red: `PhotoVersionUploadTest` (a bound `SizeVariantDefaultFactory` subclass writes the thumb, then throws → photo unchanged, no pending row; the same factory on a new photo still creates it). Then `Version\CreateVersionSizeVariants`, the same generation without the catch, replaces `Standalone\CreateSizeVariants` in `createVersionUnderLock()`: the error reaches the discard of the failed upload.
+    - _Commands:_ `php artisan test --filter=PhotoVersionUploadTest`, `--filter=PhotoVersionChecksumsTest`, `--filter=PhotoVersionManualUploadTest`, `--filter=PhotoVersionRawTest`, `--filter=SizeVariantVersionGuardTest`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`, `php8.4 vendor/bin/phpstan analyse`.
+    - _Exit:_ listed tests green; spec FR-134-05, S-134-65.
+
+37. **I37 – PR review: a version's RAW is served (FR-134-15; owner 2026-12-22)**
+    - _Goal:_ CodeRabbit finding on PR 5145 the owner asked to fix. API-134-02 accepts `raw`, but `ServesSizeVariantAssetTrait::tryServe()` asks `Watermarker::get_path()`, which throws for a RAW: a 500. `/Asset` and the face route never pass a RAW.
+    - _Steps:_ test first, run red: `PhotoVersionRoutesTest` (the owner downloads version 2's RAW, watermark off and on → its bytes). Then the trait takes the served path from a helper: a RAW's own path, the watermarker's for the rest.
+    - _Commands:_ `php artisan test --filter=PhotoVersionRoutesTest`, `--filter=PhotoAssetV3Test`, `--filter=FacePhotoAssetTest`, `--filter=AssetMiddlewareV3Test`, `--filter=AlbumSlugV3Test`, one at a time; `vendor/bin/php-cs-fixer fix`; `make phpstan`, `php8.4 vendor/bin/phpstan analyse`.
+    - _Exit:_ listed tests green; spec FR-134-15, S-134-66.
+
+38. **I38 – PR review: only the change that locked the actions unlocks them (FR-134-18; owner 2026-12-22)**
+    - _Goal:_ CodeRabbit finding on PR 5145 the owner asked to fix. `PhotoVersionsState` released the lock by photo id: a delete started, the view left (reset) and the photo opened again, a second change started, then the first one ending cleared the second one's lock, enabling the rows before its answer.
+    - _Steps:_ tests first, run red: `PhotoVersionsState.test.ts` (a delete, then a restore; a restore, then a delete; the first one refused or answered after the second started → still locked; the second ending unlocks). Then each change keeps a number (`changes`), released only when no change started since; `reset()` moves it on too.
+    - _Commands:_ `npx vitest run` on `PhotoVersionsState.test.ts` and `tests/v8/components/gallery/photoModule/`; `vp check --fix` on the changed paths; `npx vue-tsc --noEmit -p tsconfig.json --composite false --skipLibCheck`.
+    - _Exit:_ listed tests green; spec FR-134-18, S-134-67.
+
 ## Scenario Tracking
 
 | Scenario ID | Increment / Task reference | Notes |
@@ -379,6 +397,9 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-62 | I34 / T-134-92, T-134-93 | `PhotoVersionsState.test.ts`, `PhotoVersionsDrawer.test.ts` |
 | S-134-63 | I34 / T-134-92, T-134-93 | `useVersionUpload.test.ts` |
 | S-134-64 | I34 / T-134-92, T-134-93 | `PhotoPanel.test.ts` |
+| S-134-65 | I36 / T-134-95, T-134-96 | `PhotoVersionUploadTest` |
+| S-134-66 | I37 / T-134-97, T-134-98 | `PhotoVersionRoutesTest` |
+| S-134-67 | I38 / T-134-99, T-134-100 | `PhotoVersionsState.test.ts` |
 
 ## Analysis Gate
 
@@ -426,6 +447,7 @@ Addendum 2026-12-20 for I22 … I24, after Q-134-24 (A) and Q-134-23 (A): spec N
 - 2026-12-21 (night, last): owner asked to fix the restored S3 MIME type. I33 done test-first (copy read `image/jpeg`, then `image/png`). No in-memory Flysystem adapter is installed (adding one needs approval), so the test mocks the disk and reaches the private method by reflection. Not committed.
 - 2026-12-21 (night, frontend): owner asked to fix the frontend items. I34 done test-first (15 new tests red, then green). The race tests wait a fixed number of ticks rather than awaiting `pick()`: on the old code the second upload never settles. `vp check --fix` over several paths left one file unformatted; a second run on it fixed it. Not committed.
 - 2026-12-21 (night, docs): owner asked to fix the doc findings. I35: spec, ADR-134-01, plan I1 and T-134-02 corrected; the rollback count is by batch then name, as the scratch run of I28 showed (earlier-named migrations of later batches rolled back first). Not committed.
+- 2026-12-22: owner triaged CodeRabbit's second review of PR 5145: fix the version promotion without sizes, the lock released by an older change and the RAW file route; the RSS finding stays dismissed (narrow window). The delete-gap, NSFW-hold, AI Vision and file-by-rank items were not taken up. I36 to I38 done test-first. I36: the new test binds a failing `SizeVariantDefaultFactory`, so it reaches the generation step's catch, which S-134-10's test (now bound to the new pipe) never did; red on `[0, 1]`. I37: red on the 500. I38: the make current answered while the photo is open keeps its lock by design (page reload), so the failing path was the one to test; red twice, then green. Not committed.
 - 2026-12-21: owner asked why `VersionChecksums` is not a model, noted that a model would state the columns, and objected to the spec and the code disagreeing. DO-134-09 and Q-134-24 A name a model; none had been written and the drift gate rerun had not seen it. I26 done test-first (T-134-75 red, T-134-76 green); the model is named `PhotoVersionChecksum` (singular, like the other models), the action keeps the name `VersionChecksums`. Drift gate corrected above. Not committed.
 - 2026-12-20 (later): owner answered `A B B A` (Q-134-19 … 22). Spec, ADR-134-01 note, plan I17 … I21 and tasks T-134-54 … 65 written before code; each test task run red first (rights 406 on the missing route, `can_upload` null, outcomes making a second photo, store and UI cases on missing behaviour), then code to green. Choices made while building, not asked: the chunk handling of `POST /Photo` moved into two traits rather than copied; the media kind checked in the job after RAW conversion (a NEF version of a JPEG photo is an image), so a wrong kind reaches the client as `failed` (422 on `sync`); the progress written `40%`; duplicate warnings titled with the drawer's name (no warning summary key exists); the file picker an input added to the page for the click and removed after. `php artisan typescript:transform` reformats `lychee.d.ts` wholesale: `vp check --fix` on it brings the diff back to the one field.
 - 2026-12-20: master merged into `feat/v8/versions` (conflicts in `ComputeInsights`, `DuplicateFinder`, `PhotoPanel.vue`, `lang/id/gallery.php`, roadmap and ADR index resolved; the version guard test green over master's new code). Owner then asked to add new versions by uploading a file on purpose. Read the upload route, `ProcessImageJob`, the version branch of `Create`, `FindVersionTarget` and the v8 drawer and menus; logged Q-134-19 … 22 (entry point and progress, who may, which files, how the view learns the outcome) and a pending FR-134-20 with a draft mock-up and API-134-05. Chosen without a question, open to change: a route of its own, `POST /api/v2/Photo::version`, rather than a `photo_id` field on `POST /api/v2/Photo` (whose authorization is about the album). No increment planned until the answers.

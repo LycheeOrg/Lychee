@@ -44,6 +44,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 	private Album $album;
 	private Photo $photo;
 	private SizeVariant $older_original;
+	private SizeVariant $older_raw;
 
 	/** @var string[] */
 	private array $written = [];
@@ -58,7 +59,7 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 		$this->older_original = SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::ORIGINAL)->version(1)->create(['width' => 800, 'height' => 600, 'filesize' => 1234]);
 		SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::THUMB)->version(1)->create();
 		SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::ORIGINAL)->version(2)->create();
-		SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::RAW)->version(2)->create();
+		$this->older_raw = SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::RAW)->version(2)->create();
 	}
 
 	protected function tearDown(): void
@@ -189,6 +190,27 @@ class PhotoVersionRoutesTest extends BaseApiWithDataTest
 
 		$response->assertOk();
 		self::assertSame('older-original-bytes', $response->streamedContent());
+	}
+
+	/** S-134-66: a RAW is never watermarked, and is served as it is. */
+	public function testTheOwnerDownloadsTheRawOfAnOlderVersion(): void
+	{
+		$this->write($this->older_raw, 'older-raw-bytes');
+
+		$response = $this->actingAs($this->userMayUpload1)->getV3("Photo/{$this->photo->id}/versions/2/raw");
+		$response->assertOk();
+		self::assertSame('older-raw-bytes', $response->streamedContent());
+
+		Configs::set('watermark_enabled', '1');
+		Configs::set('watermark_logged_in_users_enabled', '1');
+		try {
+			$response = $this->actingAs($this->userMayUpload1)->getV3("Photo/{$this->photo->id}/versions/2/raw");
+			$response->assertOk();
+			self::assertSame('older-raw-bytes', $response->streamedContent());
+		} finally {
+			Configs::set('watermark_enabled', '0');
+			Configs::set('watermark_logged_in_users_enabled', '0');
+		}
 	}
 
 	public function testAMissingVersionOrVariantIsNotFound(): void

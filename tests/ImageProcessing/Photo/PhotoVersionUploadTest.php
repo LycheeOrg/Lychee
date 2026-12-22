@@ -20,16 +20,19 @@ namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\PhotoFileLock;
-use App\Actions\Photo\Pipes\Standalone\AbstractStandalonePipe;
-use App\Actions\Photo\Pipes\Standalone\CreateSizeVariants;
+use App\Actions\Photo\Pipes\Version\AbstractVersionPipe;
+use App\Actions\Photo\Pipes\Version\CreateVersionSizeVariants;
 use App\Actions\Photo\Versions\ForgetImageData;
 use App\Actions\Photo\XmpData\SaveLightroomEdit;
-use App\DTO\PhotoCreate\StandaloneDTO;
+use App\Contracts\Models\SizeVariantFactory;
+use App\DTO\PhotoCreate\VersionDTO;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Enum\XmpReadFailure;
 use App\Events\PhotoSaved;
 use App\Exceptions\MediaFileOperationException;
+use App\Image\SizeVariantDefaultFactory;
+use App\Image\SizeVariantDimensionHelpers;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Face;
@@ -37,6 +40,7 @@ use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
 use App\Services\GpsModification;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -247,8 +251,8 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		$photo = $this->firstPhoto();
 		$before = $this->variants($photo->id, 0);
 		$checksum = $photo->checksum;
-		$this->app->bind(CreateSizeVariants::class, fn () => new class() extends AbstractStandalonePipe {
-			protected function execute(StandaloneDTO $state, \Closure $next): StandaloneDTO
+		$this->app->bind(CreateVersionSizeVariants::class, fn () => new class() extends AbstractVersionPipe {
+			protected function execute(VersionDTO $state, \Closure $next): VersionDTO
 			{
 				throw new MediaFileOperationException('size variants failed on purpose');
 			}
@@ -303,6 +307,70 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		foreach ($before as $path) {
 			self::assertTrue(Storage::disk('images')->exists($path), $path);
 		}
+	}
+
+	/**
+	 * S-134-65: the generation step reports a failing size and goes on, which
+	 * keeps a new photo; a version never becomes current without its sizes,
+	 * and the size written before the failure goes with the pending set.
+	 */
+	public function testAVersionWhoseSizesFailLeavesThePhotoAsItWas(): void
+	{
+		$photo = $this->firstPhoto();
+		$before = $this->variants($photo->id, 0);
+		$checksum = $photo->checksum;
+		$written = $this->bindFailingSizeVariantFactory();
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg', expect_created: false);
+		$this->app->terminate();
+
+		self::assertSame([$photo->id], $this->photoIds());
+		self::assertSame([0], $this->versions($photo->id));
+		self::assertSame($before, $this->variants($photo->id, 0));
+		self::assertSame($checksum, Photo::query()->findOrFail($photo->id)->checksum);
+		foreach ($before as $path) {
+			self::assertTrue(Storage::disk('images')->exists($path), $path);
+		}
+		self::assertCount(1, $written);
+		self::assertFalse(Storage::disk('images')->exists($written[0]), $written[0]);
+	}
+
+	/** S-134-65: the same failure on a new photo still creates it, with its original. */
+	public function testANewPhotoWhoseSizesFailIsStillCreated(): void
+	{
+		$this->bindFailingSizeVariantFactory();
+
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE, 'IMG_1.jpeg');
+
+		$ids = $this->photoIds();
+		self::assertCount(1, $ids);
+		self::assertArrayHasKey(SizeVariantType::ORIGINAL->value, $this->variants($ids[0], 0));
+	}
+
+	/**
+	 * Binds a size variant factory that writes the thumb, then throws.
+	 *
+	 * @return \ArrayObject<int,string> the short path of the thumb written
+	 */
+	private function bindFailingSizeVariantFactory(): \ArrayObject
+	{
+		$written = new \ArrayObject();
+		$this->app->bind(SizeVariantFactory::class, fn () => new class(resolve(SizeVariantDimensionHelpers::class), $written) extends SizeVariantDefaultFactory {
+			/** @param \ArrayObject<int,string> $written */
+			public function __construct(SizeVariantDimensionHelpers $helpers, private \ArrayObject $written)
+			{
+				parent::__construct($helpers);
+			}
+
+			public function createSizeVariants(): Collection
+			{
+				$thumb = $this->createSizeVariantCond(SizeVariantType::THUMB);
+				$this->written->append($thumb->short_path);
+				throw new MediaFileOperationException('size variants failed on purpose');
+			}
+		});
+
+		return $written;
 	}
 
 	/**
