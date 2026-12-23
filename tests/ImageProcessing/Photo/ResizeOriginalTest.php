@@ -13,16 +13,21 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\ResizeOriginal\Eligibility;
 use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
+use App\Enum\C2paState;
+use App\Enum\C2paTrustList;
 use App\Enum\ResizeSkipReason;
 use App\Enum\ResizeStatus;
 use App\Enum\StorageDiskType;
 use App\Image\ResizableFormats;
+use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Configs;
 use App\Models\Photo;
+use App\Models\PhotoC2pa;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -365,5 +370,33 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		sort($files);
 
 		return $files;
+	}
+
+	/**
+	 * Feature 138, FR-138-05 (S-138-11): the resized file no longer matches
+	 * the Content Credentials that were checked; the verdict is kept.
+	 */
+	public function testResizeFlagsTheContentCredentialsAsModified(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		$outcome = $this->resize($photo, self::settings());
+
+		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
+		$row = PhotoC2pa::query()->findOrFail($photo->id);
+		self::assertTrue($row->is_file_modified);
+		self::assertSame(C2paState::TRUSTED, $row->state);
+	}
+
+	public function testSkippedResizeLeavesTheContentCredentialsAlone(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		$outcome = $this->resize($photo, self::settings(long: 100000, short: 100000));
+
+		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
+		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->id)->is_file_modified);
 	}
 }

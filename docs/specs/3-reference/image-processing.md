@@ -167,6 +167,14 @@ By default, Lychee only ever *reads* EXIF/IPTC/XMP metadata from uploaded files 
 
 Local storage disks only in v1 — a non-local (e.g. S3) Original/RAW variant is skipped with a logged warning, not attempted. See [Feature 059 spec](../4-architecture/features/059-embed-metadata-in-file/spec.md) for full detail.
 
+### Content Credentials (C2PA, Feature 138)
+
+Lychee validates the C2PA manifest ("Content Credentials") of each uploaded file and stores the verdict in `photo_c2pa`: no manifest, invalid, valid (intact, signer on no trust list) or trusted. The file is validated as uploaded, before Lychee converts or rewrites anything. Validation never refuses an upload and never reaches the network because of what a file contains.
+
+**Requires `c2patool`** (the command-line validator of [c2pa-rs](https://github.com/contentauth/c2pa-rs), MIT / Apache-2.0). The LycheeOrg Docker images ship it. Elsewhere it is optional: install the release for your platform from the [c2pa-rs releases](https://github.com/contentauth/c2pa-rs/releases) (or `cargo install c2patool --locked`), put it on the `PATH` of the web server and of the queue workers, or give its path in the setting `c2patool_path`, then set `has_c2patool` back to `2` so Lychee looks for it again. Without it nothing is validated and Diagnostics says so. `c2pa_enabled` turns the feature off entirely.
+
+Trust lists live in `resources/c2pa/trust/` (snapshot shipped with Lychee); `php artisan lychee:c2pa_trust_refresh`, scheduled weekly, downloads the official lists into `storage/app/c2pa/`. `php artisan lychee:validate_c2pa` checks the photos imported before, and with `--recheck` applies a newer trust list to those already checked.
+
 ### Timestamp Handling
 
 Lychee carefully handles timestamps from multiple sources:

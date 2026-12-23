@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\Contracts\Models\SizeVariantFactory;
@@ -186,6 +187,10 @@ class Rotate
 			}
 			$duplicate->save();
 		}
+
+		// Feature 138, FR-138-05: every size variant was re-created, the
+		// files no longer match the Content Credentials that were checked.
+		resolve(MarkC2paFileModified::class)->all([$this->photo->id, ...$duplicates->pluck('id')->all()]);
 
 		return $this->photo;
 	}

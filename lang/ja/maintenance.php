@@ -58,6 +58,14 @@ return [
         'description' => '存在しないパレットが %d 個見つかりました。',
         'button' => '不足分を作成',
     ],
+    'c2pa' => [
+        'title' => 'Content Credentials',
+        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
+        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
+        'button' => 'Check photos',
+        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
+        'retry' => 'Retry failed',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP データ',
         'description' => 'XMP データをまだ確認していない写真が %d 枚あります。',

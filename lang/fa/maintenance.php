@@ -58,6 +58,14 @@ return [
         'description' => '%d پالت گمشده یافت شد.',
         'button' => 'ایجاد موارد گمشده',
     ],
+    'c2pa' => [
+        'title' => 'Content Credentials',
+        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
+        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
+        'button' => 'Check photos',
+        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
+        'retry' => 'Retry failed',
+    ],
     'lightroom-edits' => [
         'title' => 'داده‌های XMP',
         'description' => '%d عکس هنوز برای داده‌های XMP بررسی نشده‌اند.',

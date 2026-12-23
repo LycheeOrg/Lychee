@@ -187,6 +187,8 @@ final class PhotosToBeDeletedDTO
 		DB::table('photo_moderation_events')->whereIn('photo_id', $chunk)->delete();
 		// Feature 132, FR-132-16: the XMP data read from the file (Lightroom edit).
 		DB::table('photo_lightroom_edits')->whereIn('photo_id', $chunk)->delete();
+		// Feature 138, FR-138-19: the verdict on the file's Content Credentials.
+		DB::table('photo_c2pa')->whereIn('photo_id', $chunk)->delete();
 		DB::table('photo_album')->whereIn('photo_id', $chunk)->delete(); // Just to be sure.
 		DB::table('photos')->whereIn('id', $chunk)->delete();
 	}

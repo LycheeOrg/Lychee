@@ -52,6 +52,11 @@ declare namespace App {
 		export type AspectRatioCSSType = "aspect-5x4" | "aspect-4x5" | "aspect-3x2" | "aspect-square" | "aspect-2x3" | "aspect-video";
 		export type AspectRatioGroup = "1:1" | "5:4" | "4:3" | "3:2" | "16:9" | "2:1" | "panorama" | "other";
 		export type AspectRatioType = "5/4" | "3/2" | "1/1" | "2/3" | "4/5" | "16/9";
+		export type C2paAccess = "guest" | "authenticated" | "owner" | "admin";
+		export type C2paCheckMode = "unchecked" | "failed" | "recheck";
+		export type C2paFailure = "missing_file" | "unreadable" | "unsupported" | "timeout";
+		export type C2paState = "none" | "remote" | "invalid" | "valid" | "trusted";
+		export type C2paTrustList = "official" | "legacy";
 		export type CacheTag = "gallery" | "auth" | "user" | "settings" | "statistics" | "users";
 		export type ColourLabel = "red" | "yellow" | "green" | "blue" | "purple";
 		export type ColumnSortingAlbumType = "created_at" | "title" | "min_taken_at" | "max_taken_at";
@@ -377,6 +382,32 @@ declare namespace App {
 					last_page: number;
 					per_page: number;
 					total: number;
+				};
+			}
+			namespace C2pa {
+				export type C2paMaintenanceResource = {
+					unchecked: number;
+					failed: number;
+					is_available: boolean;
+				};
+				export type C2paResource = {
+					state: App.Enum.C2paState;
+					trust_list: App.Enum.C2paTrustList | null;
+					is_upload_check: boolean;
+					is_file_modified: boolean;
+					checked_at: string;
+					signer: string | null;
+					issuer: string | null;
+					signed_at: string | null;
+					generator: string | null;
+					source_type: string | null;
+					is_ai_generated: boolean;
+					actions: string[];
+					ingredients_count: number;
+					failure_codes: string[];
+				};
+				export type C2paResponse = {
+					verdict: App.Http.Resources.C2pa.C2paResource | null;
 				};
 			}
 			namespace Collections {
@@ -842,6 +873,7 @@ declare namespace App {
 					is_se_info_hidden: boolean;
 					is_se_expired: boolean;
 					lightroom_visibility: App.Enum.LightroomAccess;
+					c2pa_visibility: App.Enum.C2paAccess;
 					is_live_metrics_enabled: boolean;
 					is_white_label_enabled: boolean;
 					is_basic_auth_enabled: boolean;
@@ -1593,6 +1625,7 @@ declare namespace App {
 					description: string;
 					is_highlighted: boolean;
 					has_lightroom_edit: boolean;
+					has_c2pa: boolean;
 					license: App.Enum.LicenseType;
 					live_photo_checksum: string | null;
 					live_photo_content_id: string | null;
@@ -1912,6 +1945,7 @@ declare namespace App {
 					can_see_highlight: boolean;
 					can_see_lightroom: boolean;
 					can_export_lightroom_preset: boolean;
+					can_see_c2pa: boolean;
 					can_read_comments: boolean;
 					can_comment: boolean;
 				};
@@ -2451,6 +2485,7 @@ declare namespace App {
 					is_gps_modifieds?: boolean[];
 					locations?: (string | null)[];
 					has_lightroom_edits: boolean[];
+					has_c2pa: boolean[];
 				};
 				export type PhotoPlaceholderResource = {
 					ids: string[];

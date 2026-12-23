@@ -17,6 +17,7 @@ use App\Enum\UserUploadTrustLevel;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryLocalFile;
+use App\Metadata\C2pa\C2paVerdict;
 use App\Metadata\Extractor;
 use App\Models\Photo;
 use Illuminate\Support\Collection;
@@ -44,6 +45,9 @@ class StandaloneDTO implements PhotoDTO
 
 	// Feature 126: the auto-resize job uploads the photo to S3 once it is done.
 	public bool $s3_upload_deferred = false;
+
+	// Verdict on the Content Credentials of the uploaded file, taken before it is placed (Feature 138, FR-138-04).
+	public ?C2paVerdict $c2pa_verdict = null;
 
 	public function __construct(
 		// The resulting photo

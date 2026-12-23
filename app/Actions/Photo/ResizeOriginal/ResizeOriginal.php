@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\ResizeOriginal;
 
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\PhotoFileLock;
 use App\Actions\SizeVariant\Delete as DeleteSizeVariants;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
@@ -142,6 +143,8 @@ readonly class ResizeOriginal
 			$new_file = null;
 			self::deleteQuietly($old_file);
 			$this->afterResize($photo, $original, $dimension, $old_watermarked);
+			// Feature 138, FR-138-05: the file no longer matches its Content Credentials.
+			resolve(MarkC2paFileModified::class)->do($photo, SizeVariantType::ORIGINAL);
 
 			return ResizeOutcome::resized($dimension);
 		} catch (\Throwable $e) {

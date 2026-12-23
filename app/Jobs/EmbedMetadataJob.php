@@ -8,6 +8,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\DTO\MetadataWritePayload;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
@@ -166,6 +167,8 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 			$writer = resolve(Writer::class);
 			$writer->embed($local_file, $payload, $exiftool_path);
 			$this->refreshVariantStats($variant, $local_file, $update_checksum);
+			// Feature 138, FR-138-05: the file no longer matches its Content Credentials.
+			resolve(MarkC2paFileModified::class)->do($this->photo, $variant->type);
 
 			return true;
 		} catch (\Throwable $e) {

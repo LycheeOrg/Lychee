@@ -1,6 +1,10 @@
 # Lychee - Laravel Backend Dockerfile
 # Multi-stage build with Laravel Octane + FrankenPHP
 ARG NODE_ENV=production
+# Set by BuildKit: picks the c2patool stage (amd64 or arm64)
+ARG TARGETARCH
+# Keep in step with .github/actions/install-c2patool/action.yml
+ARG C2PATOOL_VERSION=0.27.23
 
 # ============================================================================
 # Stage 1: Composer Dependencies
@@ -158,7 +162,50 @@ RUN curl -fsSL -o /build/exiftool.tar.gz "https://cpan.metacpan.org/authors/id/E
     && cp -R exiftool lib /opt/exiftool/
 
 # ============================================================================
-# Stage 5: Production FrankenPHP Image
+# Stage 5: c2patool, the validator of C2PA manifests (Feature 138)
+# ============================================================================
+# Validates the Content Credentials of uploads (ADR-138-01). c2pa-rs releases
+# a Linux binary for x86_64 only: amd64 takes that release, checked by
+# SHA-256; arm64 builds the same version of the crate, with the dependency
+# versions its Cargo.lock pins. BuildKit builds only the stage of the target
+# architecture (`TARGETARCH`, declared at the top of this file).
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS c2patool-amd64
+
+ARG C2PATOOL_VERSION
+ARG C2PATOOL_SHA256=7b8a09f85eeb4c8fe96ce00ffb6985209ebbb05fc39d6c13224a8b33547ba2a4
+
+# Fail on the checksum pipe below, not only on its last command
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+WORKDIR /build/c2patool
+RUN curl -fsSL -o /build/c2patool.tar.gz "https://github.com/contentauth/c2pa-rs/releases/download/c2patool-v${C2PATOOL_VERSION}/c2patool-v${C2PATOOL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+    && echo "${C2PATOOL_SHA256}  /build/c2patool.tar.gz" | sha256sum -c - \
+    && tar -xzf /build/c2patool.tar.gz --strip-components=1 \
+    # Only the binary: no samples, no development keys
+    && mkdir -p /opt/c2patool \
+    && cp c2patool /opt/c2patool/c2patool \
+    && /opt/c2patool/c2patool --version
+
+FROM rust:1.100.1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS c2patool-arm64
+
+ARG C2PATOOL_VERSION
+
+# The crate builds its own OpenSSL, which needs make and perl
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends make perl \
+    && rm -rf /var/lib/apt/lists/* \
+    && cargo install c2patool --version "${C2PATOOL_VERSION}" --locked --root /build \
+    && mkdir -p /opt/c2patool \
+    && cp /build/bin/c2patool /opt/c2patool/c2patool \
+    && strip /opt/c2patool/c2patool \
+    && /opt/c2patool/c2patool --version
+
+# hadolint ignore=DL3006
+FROM c2patool-${TARGETARCH} AS c2patool
+
+# ============================================================================
+# Stage 6: Production FrankenPHP Image
 # ============================================================================
 FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c
 
@@ -181,6 +228,9 @@ ENV PATH="/opt/imagemagick/bin:${PATH}"
 
 # ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
 COPY --from=exiftool /opt/exiftool /opt/exiftool
+
+# c2patool (stage 5), the validator of C2PA manifests
+COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
 
 # Install system utilities and PHP extensions
 # hadolint ignore=DL3008,DL3009
@@ -234,6 +284,7 @@ RUN apt-get update \
     && ldconfig \
     && ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool \
     && exiftool -ver \
+    && c2patool --version \
     && cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" \
     && docker-php-ext-enable imagick \
     && install-php-extensions \

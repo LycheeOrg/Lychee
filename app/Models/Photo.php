@@ -105,6 +105,7 @@ use function Safe\preg_match;
  * @property SizeVariants            $size_variants
  * @property Palette|null            $palette
  * @property PhotoLightroomEdit|null $lightroom_edit
+ * @property PhotoC2pa|null          $c2pa
  *
  * @method static PhotoBuilder|Photo addSelect($column)
  * @method static PhotoBuilder|Photo join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
@@ -342,6 +343,17 @@ class Photo extends Model implements HasUTCBasedTimes
 	public function lightroom_edit(): HasOne
 	{
 		return $this->hasOne(PhotoLightroomEdit::class, 'photo_id', 'id');
+	}
+
+	/**
+	 * The verdict on the Content Credentials of the photo's file (Feature
+	 * 138): absent until the photo was checked.
+	 *
+	 * @return HasOne<PhotoC2pa,$this>
+	 */
+	public function c2pa(): HasOne
+	{
+		return $this->hasOne(PhotoC2pa::class, 'photo_id', 'id');
 	}
 
 	/**

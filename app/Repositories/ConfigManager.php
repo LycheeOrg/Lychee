@@ -18,6 +18,7 @@ use App\Facades\Helpers;
 use App\Models\Configs;
 use Illuminate\Support\Facades\Log;
 use function Safe\exec;
+use Symfony\Component\Process\ExecutableFinder;
 
 class ConfigManager
 {
@@ -211,6 +212,55 @@ class ConfigManager
 		}
 
 		return $has_exiftool === 1;
+	}
+
+	/**
+	 * Whether `c2patool`, the validator of C2PA manifests, is available
+	 * (Feature 138, FR-138-02).
+	 *
+	 * `has_c2patool` holds the answer: 0 no, 1 yes, 2 not tested yet. It is
+	 * tested once: the configured `c2patool_path` must be executable, or,
+	 * when that is empty, `c2patool` must be on the PATH.
+	 */
+	public function hasC2patool(): bool
+	{
+		$has_c2patool = $this->getValueAsInt('has_c2patool');
+
+		if ($has_c2patool === 2) {
+			$has_c2patool = $this->isC2patoolExecutable() ? 1 : 0;
+
+			try {
+				Configs::set('has_c2patool', $has_c2patool);
+				// @codeCoverageIgnoreStart
+			} catch (InvalidConfigOption|QueryBuilderException $e) {
+				// If we could not save the detected setting, still proceed
+				Handler::reportSafely($e);
+			}
+			// @codeCoverageIgnoreEnd
+		}
+
+		return $has_c2patool === 1;
+	}
+
+	/**
+	 * The command that runs `c2patool`: the configured path, or the bare
+	 * name, resolved through the PATH, when none is configured.
+	 */
+	public function c2patoolBinary(): string
+	{
+		$path = $this->getValueAsString('c2patool_path');
+
+		return $path !== '' ? $path : 'c2patool';
+	}
+
+	private function isC2patoolExecutable(): bool
+	{
+		$path = $this->getValueAsString('c2patool_path');
+		if ($path !== '') {
+			return is_executable($path);
+		}
+
+		return new ExecutableFinder()->find('c2patool') !== null;
 	}
 
 	/**

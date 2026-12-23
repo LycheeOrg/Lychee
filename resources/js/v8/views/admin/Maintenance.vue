@@ -28,6 +28,7 @@
 		<MaintenanceFlushQueue />
 		<MaintenanceMissingPalettes />
 		<MaintenanceLightroomEdits />
+		<MaintenanceC2pa />
 		<MaintenancePurgeTrash />
 		<MaintenanceResizeOriginals />
 		<StatisticsIntegrity />
@@ -57,6 +58,7 @@ import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import StatisticsIntegrity from "@/v8/components/maintenance/StatisticsIntegrity.vue";
 import MaintenanceMissingPalettes from "@/v8/components/maintenance/MaintenanceMissingPalettes.vue";
 import MaintenanceLightroomEdits from "@/v8/components/maintenance/MaintenanceLightroomEdits.vue";
+import MaintenanceC2pa from "@/v8/components/maintenance/MaintenanceC2pa.vue";
 import MaintenanceResizeOriginals from "@/v8/components/maintenance/MaintenanceResizeOriginals.vue";
 import MaintenancePurgeTrash from "@/v8/components/maintenance/MaintenancePurgeTrash.vue";
 import MaintenanceOldOrders from "@/v8/components/maintenance/MaintenanceOldOrders.vue";

@@ -1,0 +1,206 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\Unit\Console\Commands;
+
+use App\Console\Commands\C2paTrustRefresh;
+use App\Metadata\C2pa\TrustStore;
+use App\Models\Configs;
+use App\Repositories\ConfigManager;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\rmdir;
+use function Safe\unlink;
+use Tests\AbstractTestCase;
+
+/**
+ * Feature 138, FR-138-07 (S-138-17): the refresh of the official C2PA trust
+ * lists replaces them only with lists that are what they should be.
+ */
+class C2paTrustRefreshTest extends AbstractTestCase
+{
+	private const TRUST_URL = 'https://lists.example/C2PA-TRUST-LIST.pem';
+	private const TSA_URL = 'https://lists.example/C2PA-TSA-TRUST-LIST.pem';
+
+	private string $directory;
+	private string $refreshed;
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+		$this->directory = sys_get_temp_dir() . '/lychee-c2pa-refresh-' . bin2hex(random_bytes(6));
+		$this->refreshed = $this->directory . '/nested/official-anchors.pem';
+		config([
+			'c2pa.refreshed_anchors_path' => $this->refreshed,
+			'c2pa.trust_list_url' => self::TRUST_URL,
+			'c2pa.tsa_trust_list_url' => self::TSA_URL,
+			'c2pa.refresh_max_bytes' => 100_000,
+		]);
+	}
+
+	protected function tearDown(): void
+	{
+		foreach ((array) glob($this->directory . '/nested/*') as $file) {
+			unlink((string) $file);
+		}
+		if (is_dir($this->directory . '/nested')) {
+			rmdir($this->directory . '/nested');
+			rmdir($this->directory);
+		}
+		// AbstractTestCase does not wrap tests in a DB transaction, so restore explicitly.
+		Configs::set('c2pa_enabled', '1');
+		Configs::set('c2pa_trust_refresh_enabled', '1');
+		resolve(ConfigManager::class)->invalidateCache();
+		parent::tearDown();
+	}
+
+	public function testRefreshReplacesTheListsAndChangesTheRevision(): void
+	{
+		$trust = new TrustStore();
+		$shipped_revision = $trust->revision();
+		Http::fake([
+			self::TRUST_URL => Http::response(self::certificates(1)),
+			self::TSA_URL => Http::response(self::certificates(2)),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('1 signing and 2 time-stamp certificates')
+			->assertExitCode(0);
+
+		self::assertSame($this->refreshed, $trust->officialAnchorsPath());
+		self::assertSame(3, substr_count(file_get_contents($this->refreshed), '-----BEGIN CERTIFICATE-----'));
+		self::assertNotSame($shipped_revision, $trust->revision());
+		self::assertSame([$this->refreshed], glob($this->directory . '/nested/*'), 'no temporary file is left');
+		Http::assertSentCount(2);
+		Http::assertSent(fn (Request $request): bool => $request->method() === 'GET' && $request->url() === self::TRUST_URL);
+	}
+
+	public function testHttpErrorLeavesTheListsAlone(): void
+	{
+		$this->previouslyRefreshed('previous');
+		Http::fake([
+			self::TRUST_URL => Http::response(self::certificates(1)),
+			self::TSA_URL => Http::response('gone', 404),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('HTTP status 404')
+			->assertExitCode(1);
+
+		self::assertSame('previous', file_get_contents($this->refreshed));
+	}
+
+	public function testNetworkErrorLeavesTheListsAlone(): void
+	{
+		$this->previouslyRefreshed('previous');
+		Http::fake(fn () => throw new ConnectionException('could not resolve host'));
+
+		$this->artisan('lychee:c2pa_trust_refresh')->assertExitCode(1);
+
+		self::assertSame('previous', file_get_contents($this->refreshed));
+	}
+
+	public function testListWithoutCertificateIsRefused(): void
+	{
+		// A page of HTML served with status 200 must never become the trust list.
+		Http::fake([
+			self::TRUST_URL => Http::response('<html><body>Rate limit exceeded</body></html>'),
+			self::TSA_URL => Http::response(self::certificates(1)),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('holds no certificate')
+			->assertExitCode(1);
+
+		self::assertFileDoesNotExist($this->refreshed);
+	}
+
+	public function testCertificateThatDoesNotParseIsRefused(): void
+	{
+		$broken = "-----BEGIN CERTIFICATE-----\nbm90IGEgY2VydGlmaWNhdGU=\n-----END CERTIFICATE-----\n";
+		Http::fake([
+			self::TRUST_URL => Http::response(self::certificates(1) . $broken),
+			self::TSA_URL => Http::response(self::certificates(1)),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('does not parse')
+			->assertExitCode(1);
+
+		self::assertFileDoesNotExist($this->refreshed);
+	}
+
+	public function testOversizedListIsRefused(): void
+	{
+		config(['c2pa.refresh_max_bytes' => 100]);
+		Http::fake([
+			self::TRUST_URL => Http::response(self::certificates(1)),
+			self::TSA_URL => Http::response(self::certificates(1)),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('larger than expected')
+			->assertExitCode(1);
+
+		self::assertFileDoesNotExist($this->refreshed);
+	}
+
+	public function testWeeklyRunFollowsTheTwoSwitches(): void
+	{
+		self::assertTrue(C2paTrustRefresh::isScheduled());
+
+		Configs::set('c2pa_trust_refresh_enabled', '0');
+		resolve(ConfigManager::class)->invalidateCache();
+		self::assertFalse(C2paTrustRefresh::isScheduled());
+
+		Configs::set('c2pa_trust_refresh_enabled', '1');
+		Configs::set('c2pa_enabled', '0');
+		resolve(ConfigManager::class)->invalidateCache();
+		self::assertFalse(C2paTrustRefresh::isScheduled());
+	}
+
+	public function testCommandIsScheduledWeekly(): void
+	{
+		$events = array_filter(
+			resolve(\Illuminate\Console\Scheduling\Schedule::class)->events(),
+			fn ($event): bool => str_contains((string) $event->command, 'lychee:c2pa_trust_refresh'),
+		);
+
+		self::assertCount(1, $events);
+		self::assertSame('0 0 * * 0', array_values($events)[0]->expression);
+	}
+
+	/**
+	 * The first `$count` certificates of the shipped trust list: real ones, so they parse.
+	 */
+	private static function certificates(int $count): string
+	{
+		preg_match_all('/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s', file_get_contents(resource_path('c2pa/trust/official-anchors.pem')), $matches);
+
+		return implode("\n", array_slice($matches[0], 0, $count)) . "\n";
+	}
+
+	private function previouslyRefreshed(string $content): void
+	{
+		\Safe\mkdir(dirname($this->refreshed), 0o755, true);
+		file_put_contents($this->refreshed, $content);
+	}
+}

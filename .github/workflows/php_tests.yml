@@ -100,6 +100,12 @@ jobs:
         if: ${{ !contains(fromJSON('["Webshop", "Precomputing", "Mcp", "Install"]'), matrix.test-suite) }}
         uses: ./.github/actions/install-media-tools
 
+      # c2patool validates Content Credentials (Feature 138). On the ImageProcessing jobs only: the tests
+      # that run the real tool live there, and with it installed every upload of the job is validated.
+      - name: Set Up c2patool
+        if: ${{ startsWith(matrix.test-suite, 'ImageProcessing') }}
+        uses: ./.github/actions/install-c2patool
+
       - name: setup SQLite database file
         run: touch database/database.sqlite
 

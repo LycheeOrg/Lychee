@@ -218,6 +218,8 @@ class Create
 				Standalone\SetOriginalChecksum::class,
 				Standalone\FetchSourceImage::class,
 				Standalone\ExtractGoogleMotionPictures::class,
+				// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+				Standalone\ValidateC2pa::class,
 				Standalone\PlacePhoto::class,
 				Standalone\PlaceGoogleMotionVideo::class,
 				Standalone\SetChecksum::class,
@@ -226,6 +228,8 @@ class Create
 				Shared\Save::class,
 				// Feature 132: stored before SetParent announces the photo (FR-132-18).
 				Shared\StoreLightroomEdit::class,
+				// Feature 138: stored before SetParent announces the photo (FR-138-12).
+				Standalone\StoreC2paVerdict::class,
 				Shared\SetParent::class,
 				Shared\SaveStatistics::class,
 				Shared\ApplyXmpData::class,
@@ -324,6 +328,8 @@ class Create
 			Standalone\SetOriginalChecksum::class,
 			Standalone\FetchSourceImage::class,
 			Standalone\ExtractGoogleMotionPictures::class,
+			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+			Standalone\ValidateC2pa::class,
 			Standalone\PlacePhoto::class,
 			Standalone\PlaceGoogleMotionVideo::class,
 			Standalone\SetChecksum::class,
@@ -332,6 +338,8 @@ class Create
 			Shared\Save::class,
 			// Feature 132: stored before SetParent announces the photo (FR-132-18).
 			Shared\StoreLightroomEdit::class,
+			// Feature 138: stored before SetParent announces the photo (FR-138-12).
+			Standalone\StoreC2paVerdict::class,
 			Shared\SetParent::class,
 			Shared\ApplyXmpData::class,
 			Standalone\CreateOriginalSizeVariant::class,

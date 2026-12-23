@@ -1,0 +1,10 @@
+{
+  "claim_generator_info": [{"name": "Lychee test fixture", "version": "1.0"}],
+  "title": "signed.jpg",
+  "assertions": [
+    {"label": "c2pa.actions", "data": {"actions": [
+      {"action": "c2pa.created", "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture"},
+      {"action": "c2pa.cropped"}
+    ]}}
+  ]
+}

@@ -99,6 +99,8 @@ Route::get('/Albums/{album_id}/Photos/statistics', [Gallery\AlbumListing\PhotoCh
 Route::get('/Albums/{album_id}/comments', [Gallery\AlbumCommentController::class, 'index'])->middleware(['support:pro']);
 // Every stored comment, for the admins' Moderation page (Feature 133, FR-133-12, D20). Pro.
 Route::get('/Comments', [Admin\CommentModerationController::class, 'index'])->middleware(['support:pro']);
+// Content Credentials (C2PA) of a photo of the album, for the v8 photo view (Feature 138, FR-138-11). Every edition.
+Route::get('/Albums/{album_id}/{photo_id}/c2pa', [Gallery\C2paController::class, 'show']);
 // Lightroom develop edit of a photo of the album, for the v8 drawer (Feature 132, FR-132-10).
 // Four segments ending in `lightroom`: no collision with the `/Photos/<literal>` routes above.
 Route::get('/Albums/{album_id}/{photo_id}/lightroom', [Gallery\LightroomController::class, 'show'])->middleware(['support:se']);

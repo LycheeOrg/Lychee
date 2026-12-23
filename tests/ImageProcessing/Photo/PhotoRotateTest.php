@@ -18,12 +18,18 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Actions\Photo\PhotoFileLock;
+use App\Enum\C2paState;
+use App\Enum\C2paTrustList;
 use App\Enum\CullStatus;
 use App\Enum\SizeVariantType;
+use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Configs;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Photo;
+use App\Models\PhotoC2pa;
 use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -222,5 +228,34 @@ class PhotoRotateTest extends BaseApiWithDataTest
 			Configs::set('editor_enabled', false);
 			$this->tearDownRequiresImageHandler();
 		}
+	}
+
+	/**
+	 * Feature 138, FR-138-05 (S-138-11): a rotated photo no longer holds the
+	 * file whose Content Credentials were checked; the verdict is kept.
+	 */
+	public function testRotateFlagsTheContentCredentialsAsModified(): void
+	{
+		$this->setUpRequiresGD();
+		Configs::set('editor_enabled', true);
+
+		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', album_id: $this->album1->id, filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$this->assertCreated($response);
+		$photo_id = Photo::query()->where('original_checksum', '=', sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)))->sole()->id;
+		resolve(SaveC2paVerdict::class)->do($photo_id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
+			'photo_id' => $photo_id,
+			'direction' => 1,
+			'from_id' => $this->album1->id,
+		]);
+		$this->assertStatus($response, 201);
+
+		$row = PhotoC2pa::query()->findOrFail($photo_id);
+		self::assertTrue($row->is_file_modified);
+		self::assertSame(C2paState::TRUSTED, $row->state);
+
+		Configs::set('editor_enabled', false);
+		$this->tearDownRequiresImageHandler();
 	}
 }

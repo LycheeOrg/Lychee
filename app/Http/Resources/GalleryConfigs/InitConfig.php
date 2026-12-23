@@ -13,6 +13,7 @@ use App\Enum\AlbumDecorationOrientation;
 use App\Enum\AlbumDecorationType;
 use App\Enum\AlbumHeaderSize;
 use App\Enum\AlbumLayoutType;
+use App\Enum\C2paAccess;
 use App\Enum\DateOrderingType;
 use App\Enum\DefaultAlbumProtectionType;
 use App\Enum\FacePermissionMode;
@@ -154,6 +155,8 @@ class InitConfig extends Data
 	public bool $is_se_expired;
 	// Feature 132 (Q-132-18 A): who sees Lightroom edits; v8 applies it per photo in smart albums.
 	public LightroomAccess $lightroom_visibility;
+	// Feature 138 (FR-138-10): who sees Content Credentials; v8 applies it per photo in albums without an owner.
+	public C2paAccess $c2pa_visibility;
 
 	// Live Metrics settings
 	public bool $is_live_metrics_enabled;
@@ -570,5 +573,6 @@ class InitConfig extends Data
 
 		// An unknown stored value reads as `owner`, as in `AlbumPolicy`.
 		$this->lightroom_visibility = request()->configs()->getValueAsEnum('lightroom_visibility', LightroomAccess::class) ?? LightroomAccess::OWNER;
+		$this->c2pa_visibility = C2paAccess::tryFrom(request()->configs()->getValueAsString('c2pa_visibility')) ?? C2paAccess::OWNER;
 	}
 }

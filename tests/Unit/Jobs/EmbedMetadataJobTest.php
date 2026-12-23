@@ -18,12 +18,17 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\Photo\C2pa\SaveC2paVerdict;
+use App\Enum\C2paState;
+use App\Enum\C2paTrustList;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Jobs\EmbedMetadataJob;
+use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Configs;
 use App\Models\JobHistory;
 use App\Models\Photo;
+use App\Models\PhotoC2pa;
 use App\Models\PhotoRating;
 use App\Models\SizeVariant;
 use App\Models\Tag;
@@ -311,5 +316,35 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		Process::assertNothingRan();
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
+	}
+
+	/**
+	 * Feature 138, FR-138-05 (S-138-11): metadata written into the file
+	 * breaks the binding of its Content Credentials; the verdict is kept.
+	 */
+	public function testEmbedFlagsTheContentCredentialsAsModified(): void
+	{
+		Process::fake();
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		new EmbedMetadataJob($photo)->handle();
+
+		$row = PhotoC2pa::query()->findOrFail($photo->id);
+		self::assertTrue($row->is_file_modified);
+		self::assertSame(C2paState::TRUSTED, $row->state);
+	}
+
+	public function testFailedEmbedLeavesTheContentCredentialsAlone(): void
+	{
+		Process::fake(['*' => Process::result(errorOutput: 'boom', exitCode: 1)]);
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		new EmbedMetadataJob($photo)->handle();
+
+		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->id)->is_file_modified);
 	}
 }

@@ -62,6 +62,17 @@ const MaintenanceService = {
 		return axios.post(`${Constants.getApiUrl()}Maintenance::lightroomEditsRetry`, {});
 	},
 
+	// Feature 138, FR-138-16: Content Credentials (C2PA) of photos imported before.
+	c2paCheck(): Promise<AxiosResponse<App.Http.Resources.C2pa.C2paMaintenanceResource>> {
+		return axios.get(`${Constants.getApiUrl()}Maintenance::c2pa`, { data: {} });
+	},
+	c2paDo(): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Maintenance::c2pa`, {});
+	},
+	c2paRetry(): Promise<AxiosResponse> {
+		return axios.post(`${Constants.getApiUrl()}Maintenance::c2paRetry`, {});
+	},
+
 	resizeOriginalsCheck(): Promise<AxiosResponse<number>> {
 		return axios.get(`${Constants.getApiUrl()}Maintenance::resizeOriginals`, { data: {} });
 	},

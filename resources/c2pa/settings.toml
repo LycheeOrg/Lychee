@@ -1,0 +1,13 @@
+# Settings Lychee passes to c2patool on every validation (Feature 138, D1).
+#
+# A manifest can name a URL (a remote manifest, an OCSP responder). The file
+# is an upload: nothing in it may make the server open a connection.
+#
+# Keep this file alone in its directory: c2patool loads the trust files named
+# `c2pa-trust-list*.pem` that lie next to its settings file by itself. Lychee
+# passes its trust lists (./trust) explicitly instead.
+version = 1
+
+[verify]
+remote_manifest_fetch = false
+ocsp_fetch = false
