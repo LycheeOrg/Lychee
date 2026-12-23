@@ -164,8 +164,8 @@ class CheckoutController extends Controller
 		if ($order->provider === OmnipayProviderType::PAYPAL) {
 			return new CheckoutResource(
 				is_success: $success,
-				complete_url: $complete_url,
 				redirect_url: $redirect_url,
+				complete_url: $complete_url,
 				message: $message,
 				order: OrderResource::fromModel($order),
 			);

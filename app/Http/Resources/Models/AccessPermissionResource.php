@@ -39,8 +39,8 @@ class AccessPermissionResource extends Data
 		return new self(
 			id: $access_permission->id,
 			user_id: $access_permission->user?->id,
-			username: $access_permission->user?->name,
 			user_group_id: $access_permission->user_group?->id,
+			username: $access_permission->user?->name,
 			user_group_name: $access_permission->user_group?->name,
 			album_title: $access_permission->album->title,
 			album_id: $access_permission->base_album_id,
