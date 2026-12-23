@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import { detailWindowIds, ImageViewMode, imageViewModeOf, isDetailPending, preloadSourceOf } from "@/utils/photoView";
+import { detailWindowIds, ImageViewMode, imageViewModeOf, isDetailPending, lightroomPrefetchIds, preloadSourceOf } from "@/utils/photoView";
 
 type Photo = App.Http.Resources.Models.PhotoResource;
 type Variant = App.Http.Resources.Models.SizeVariantResource;
@@ -68,6 +68,28 @@ describe("detailWindowIds (FR-103-08, S-103-19)", () => {
 
 	it("is empty for an unknown photo", () => {
 		expect(detailWindowIds(photos, "nope")).toEqual([]);
+	});
+});
+
+describe("lightroomPrefetchIds (FR-132-13, S-132-38)", () => {
+	const photos = Array.from({ length: 10 }, (_, i) => photo({ id: `p${i}` }));
+	const every = () => true;
+
+	it("takes the 3 next photos and the previous one, nearest first, without the shown photo", () => {
+		expect(lightroomPrefetchIds(photos, "p5", every)).toEqual(["p6", "p7", "p8", "p4"]);
+	});
+
+	it("leaves out the photos without an edit the user may see", () => {
+		expect(lightroomPrefetchIds(photos, "p5", (p) => p.id !== "p7" && p.id !== "p4")).toEqual(["p6", "p8"]);
+	});
+
+	it("stops at the ends of the list", () => {
+		expect(lightroomPrefetchIds(photos, "p0", every)).toEqual(["p1", "p2", "p3"]);
+		expect(lightroomPrefetchIds(photos, "p9", every)).toEqual(["p8"]);
+	});
+
+	it("is empty for an unknown photo", () => {
+		expect(lightroomPrefetchIds(photos, "nope", every)).toEqual([]);
 	});
 });
 
