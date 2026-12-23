@@ -44,6 +44,9 @@ final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 		);
 	}
 
+	/**
+	 * @param Tokens<Token> $tokens
+	 */
 	public function isCandidate(Tokens $tokens): bool
 	{
 		return $tokens->isAllTokenKindsFound([T_OPEN_TAG, T_DECLARE, T_DOC_COMMENT]);
@@ -68,6 +71,9 @@ final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 		return true;
 	}
 
+	/**
+	 * @param Tokens<Token> $tokens
+	 */
 	public function fix(\SplFileInfo $file, Tokens $tokens): void
 	{
 		$declare_index = $this->findLeadingDeclare($tokens);
@@ -87,6 +93,8 @@ final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 
 	/**
 	 * Index of the `declare` placed right after the opening tag, null when the file does not start that way.
+	 *
+	 * @param Tokens<Token> $tokens
 	 */
 	private function findLeadingDeclare(Tokens $tokens): ?int
 	{
@@ -97,6 +105,8 @@ final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 
 	/**
 	 * Index of the semicolon closing a `declare(...);` statement, null for a block declare.
+	 *
+	 * @param Tokens<Token> $tokens
 	 */
 	private function findDeclareEnd(Tokens $tokens, int $declare_index): ?int
 	{
@@ -111,6 +121,8 @@ final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 	 * The license header is a docblock containing the SPDX marker, followed by more code.
 	 *
 	 * @phpstan-assert-if-true int $index
+	 *
+	 * @param Tokens<Token> $tokens
 	 */
 	private function isMovableLicenseHeader(Tokens $tokens, ?int $index): bool
 	{

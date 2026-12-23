@@ -21,7 +21,7 @@ class PanicAttack
 	 * Check if all the elements of the array are in a string.
 	 *
 	 * @param string $haystack string to check against
-	 * @param array  $needles  array of needles to check
+	 * @param string[]  $needles  array of needles to check
 	 */
 	private function contains(string $haystack, array $needles): bool
 	{
@@ -149,7 +149,7 @@ class PanicAttack
 
 		foreach ($handling as $fun => $needles) {
 			if ($this->contains($error_message, $needles)) {
-				$this->$fun();
+				$this->{$fun}();
 			}
 		}
 	}

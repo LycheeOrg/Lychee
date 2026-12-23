@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Str;
+use Pdo\Mysql;
 
 return [
 	/*
@@ -116,11 +117,11 @@ return [
 			'strict' => true,
 			'engine' => 'InnoDB ROW_FORMAT=DYNAMIC',
 			'options' => extension_loaded('pdo_mysql') ? array_filter([
-				\Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-				\Pdo\Mysql::ATTR_TIMEOUT => 5, // Connection timeout
-				\Pdo\Mysql::ATTR_PERSISTENT => false, // NEVER use persistent connections with Octane
-				\Pdo\Mysql::ATTR_INIT_COMMAND => 'SET SESSION wait_timeout=28800', // 8 hours
-			], fn ($v): bool => $v !== '' && $v !== null && $v !== []) : [],
+				Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+				Mysql::ATTR_TIMEOUT => 5, // Connection timeout
+				Mysql::ATTR_PERSISTENT => false, // NEVER use persistent connections with Octane
+				Mysql::ATTR_INIT_COMMAND => 'SET SESSION wait_timeout=28800', // 8 hours
+			], fn ($v): bool => !in_array($v, ['', null, []], true)) : [],
 			'sticky' => true,
 			'pool' => [
 				'min_connections' => env('DB_POOL_MIN', 1),

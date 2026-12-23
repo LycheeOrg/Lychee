@@ -87,7 +87,7 @@ class OrderResource extends Data
 			updated_at: $order->updated_at?->toIso8601String(),
 			comment: $order->comment,
 			items: $order->relationLoaded('items') ? self::itemResources($order) : null,
-			can_process_payment: $order->relationLoaded('items') ? $order->canProcessPayment() : false, // only if items are loaded we are able to check this.
+			can_process_payment: $order->relationLoaded('items') && $order->canProcessPayment(), // only if items are loaded we are able to check this.
 			shipping_street_name: $order->shipping_street_name,
 			shipping_street_number: $order->shipping_street_number,
 			shipping_additional_info: $order->shipping_additional_info,

@@ -119,13 +119,6 @@ return new class() extends Migration {
 	}
 
 	/**
-	 * Reverse the migration.
-	 */
-	public function down(): void
-	{
-	}
-
-	/**
 	 * Converts an SQL datetime string without timezone information from the
 	 * application's default timezone to the DB timezone (UTC).
 	 *

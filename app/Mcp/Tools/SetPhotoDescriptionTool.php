@@ -12,6 +12,7 @@ use App\Actions\Photo\SetDescription;
 use App\Http\Requests\Photo\SetPhotoDescriptionRequest;
 use App\Mcp\Support\RequestBridge;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\StringType;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -29,6 +30,9 @@ class SetPhotoDescriptionTool extends BaseTool
 
 	protected string $description = 'Set or clear (null) the description of a photo you may edit.';
 
+	/**
+	 * @return array<string, StringType>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

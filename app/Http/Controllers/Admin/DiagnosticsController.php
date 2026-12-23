@@ -50,7 +50,7 @@ class DiagnosticsController extends Controller
 	 *
 	 * @return string[]
 	 */
-	public function space(DiagnosticsRequest $_request, Space $space)
+	public function space(DiagnosticsRequest $_request, Space $space): array
 	{
 		return $space->get();
 	}

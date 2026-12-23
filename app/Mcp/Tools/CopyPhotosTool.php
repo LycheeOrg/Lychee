@@ -13,6 +13,7 @@ use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Mcp\Support\RequestBridge;
 use App\Models\Photo;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -28,6 +29,9 @@ class CopyPhotosTool extends BaseTool
 
 	protected string $description = 'Copy photos into an album. The originals stay where they are.';
 
+	/**
+	 * @return array<string, Type>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

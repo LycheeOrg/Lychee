@@ -29,7 +29,7 @@ class TagsResource extends Data
 	 * @param Collection<int,TagResource> $tags
 	 */
 	public function __construct(
-		$tags,
+		Collection $tags,
 	) {
 		$this->tags = $tags;
 		$this->can_edit = Gate::check(TagPolicy::CAN_EDIT, [Tag::class]);

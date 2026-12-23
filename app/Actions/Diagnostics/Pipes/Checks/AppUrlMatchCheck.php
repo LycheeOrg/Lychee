@@ -50,11 +50,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 					sprintf('Instead set APP_DIR to (%s) and APP_URL to (%s) in your .env', $censored_bad, $censored_current),
 				]
 			);
-			// @codeCoverageIgnoreEnd
-		}
-
-		if ($bad !== '') {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				sprintf('APP_URL (%s) contains a sub-path (%s).', $censored_app_url, $censored_bad),
 				self::class,
