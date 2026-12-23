@@ -351,9 +351,9 @@ class Create
 		// Use file from video as input for Video Partner and import
 		$video_partner_dto = new VideoPartnerDTO(
 			video_file: $old_video->size_variants->getOriginal()->getFile(),
-			shall_delete_imported: true,
+			photo: $stand_alone_dto->getPhoto(),
 			shall_import_via_symlink: false,
-			photo: $stand_alone_dto->getPhoto()
+			shall_delete_imported: true
 		);
 		$video_partner_pipes = [
 			VideoPartner\GetVideoPath::class,

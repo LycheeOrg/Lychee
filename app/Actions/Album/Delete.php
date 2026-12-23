@@ -278,8 +278,8 @@ class Delete
 		return new AlbumsToBeDeletedDTO(
 			parent_ids: $parent_ids,
 			album_ids: $recursive_album_ids,
-			tracks: $recursive_album_tracks,
-			gaps: $gaps
+			gaps: $gaps,
+			tracks: $recursive_album_tracks
 		);
 	}
 

@@ -79,8 +79,8 @@ readonly class Oauth
 
 		$new_user = $this->create->do(
 			username: $this->determineUsername($user),
-			email: $user->getEmail(),
 			password: strtr(base64_encode(random_bytes(8)), '+/', '-_'),
+			email: $user->getEmail(),
 			may_upload: $this->config_manager->getValueAsBool('grant_new_user_upload_rights'),
 			may_edit_own_settings: $this->config_manager->getValueAsBool('grant_new_user_modification_rights'),
 			may_share: $this->config_manager->getValueAsBool('grant_new_user_share_rights'),

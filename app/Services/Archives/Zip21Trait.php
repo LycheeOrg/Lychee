@@ -50,7 +50,7 @@ trait Zip21Trait
 		ZippablePhoto $zippable_photo,
 	): void {
 		if ($zippable_photo->title === null) {
-			$zip->addFileFromStream(name: $zippable_photo->file_name, stream: $zippable_photo->file->read());
+			$zip->addFileFromStream(stream: $zippable_photo->file->read(), name: $zippable_photo->file_name);
 
 			return;
 		}
@@ -58,6 +58,6 @@ trait Zip21Trait
 		$options = new \ZipStream\Option\File();
 		$options->setComment($zippable_photo->title);
 		$options->setTime($zippable_photo->last_modification_date_time);
-		$zip->addFileFromStream(name: $zippable_photo->file_name, stream: $zippable_photo->file->read(), options: $options);
+		$zip->addFileFromStream(stream: $zippable_photo->file->read(), name: $zippable_photo->file_name, options: $options);
 	}
 }

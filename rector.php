@@ -8,6 +8,7 @@ use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Class_\RemoveReadonlyPropertyVisibilityOnReadonlyClassRector;
 use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
+use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
@@ -137,6 +138,7 @@ $rectorConfig->withRules([
 	NarrowObjectReturnTypeRector::class,
 	SimplifyDeMorganBinaryRector::class,
 	StrlenZeroToIdenticalEmptyStringRector::class,
+	SortCallLikeNamedArgsRector::class,
 ])->withSkip([
 	VariableCasingRector::class => [
 		__DIR__ . '/app/Assets/ArrayToTextTable.php',
