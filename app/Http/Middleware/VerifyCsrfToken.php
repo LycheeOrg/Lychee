@@ -56,7 +56,7 @@ class VerifyCsrfToken extends Middleware
 	/**
 	 * Determine if the HTTP request uses a ‘read’ verb.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param Request $request
 	 *
 	 * @return bool
 	 */

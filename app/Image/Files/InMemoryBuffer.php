@@ -10,6 +10,10 @@ namespace App\Image\Files;
 
 use App\Exceptions\MediaFileOperationException;
 use App\Image\StreamStat;
+use function Safe\fopen;
+use function Safe\ftruncate;
+use function Safe\rewind;
+use function Safe\stream_copy_to_stream;
 
 class InMemoryBuffer extends AbstractBinaryBlob
 {
@@ -36,7 +40,7 @@ class InMemoryBuffer extends AbstractBinaryBlob
 	{
 		try {
 			$this->stream();
-			\Safe\rewind($this->stream);
+			rewind($this->stream);
 
 			return $this->stream;
 			// @codeCoverageIgnoreStart
@@ -66,9 +70,9 @@ class InMemoryBuffer extends AbstractBinaryBlob
 			$stream_stat = $collect_statistics ? static::appendStatFilter($stream) : null;
 
 			$this->stream();
-			\Safe\ftruncate($this->stream, 0);
-			\Safe\rewind($this->stream);
-			\Safe\stream_copy_to_stream($stream, $this->stream);
+			ftruncate($this->stream, 0);
+			rewind($this->stream);
+			stream_copy_to_stream($stream, $this->stream);
 
 			return $stream_stat;
 			// @codeCoverageIgnoreStart
@@ -94,7 +98,7 @@ class InMemoryBuffer extends AbstractBinaryBlob
 	{
 		try {
 			if (!is_resource($this->stream)) {
-				$this->stream = \Safe\fopen('php://temp/maxmemory:' . self::MAX_SIZE, 'r+b');
+				$this->stream = fopen('php://temp/maxmemory:' . self::MAX_SIZE, 'r+b');
 			}
 
 			return $this->stream;

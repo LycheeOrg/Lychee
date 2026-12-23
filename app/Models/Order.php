@@ -13,6 +13,7 @@ use App\Enum\OmnipayProviderType;
 use App\Enum\PaymentStatusType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Services\MoneyService;
+use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -70,7 +71,7 @@ use Money\Money;
  */
 class Order extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\OrderFactory> */
+	/** @phpstan-use HasFactory<OrderFactory> */
 	use HasFactory;
 
 	/**

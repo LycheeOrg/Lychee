@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Collections;
 
 use App\Http\Resources\Models\WebhookResource;
+use App\Models\Webhook;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -28,7 +29,7 @@ class PaginatedWebhookResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<int,\App\Models\Webhook> $paginated_webhooks
+	 * @param ?LengthAwarePaginator<int,Webhook> $paginated_webhooks
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_webhooks,

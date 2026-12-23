@@ -13,6 +13,7 @@ use App\Http\Resources\V3\MapPointResource;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
@@ -58,7 +59,7 @@ class QueryAlbumMapPoints
 	}
 
 	/**
-	 * @return Relation<Photo,AbstractAlbum&\Illuminate\Database\Eloquent\Model,mixed>|Builder<Photo>
+	 * @return Relation<Photo,AbstractAlbum&Model,mixed>|Builder<Photo>
 	 */
 	private function scopedQuery(AbstractAlbum $album, bool $include_sub_albums): Relation|Builder
 	{

@@ -14,6 +14,7 @@ use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\Utils\TimelineData;
 use App\Http\Resources\Traits\HasPrepPhotoCollection;
 use App\Http\Resources\Traits\HasTimelineData;
+use App\Models\Photo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -36,11 +37,11 @@ class PaginatedPhotosResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
-	 * @param string|null                                  $album_id         the album ID for photo resources
-	 * @param TimelinePhotoGranularity|null                $photo_timeline   the timeline granularity setting
-	 * @param array<string,PhotoAlbumRow>                  $album_rows       the photos' rows in the album, read by the caller (Feature 129, Q-129-30)
-	 * @param bool                                         $shows_culling    the viewer receives the album's culling values (Q-129-29)
+	 * @param ?LengthAwarePaginator<int,Photo> $paginated_photos
+	 * @param string|null                      $album_id         the album ID for photo resources
+	 * @param TimelinePhotoGranularity|null    $photo_timeline   the timeline granularity setting
+	 * @param array<string,PhotoAlbumRow>      $album_rows       the photos' rows in the album, read by the caller (Feature 129, Q-129-30)
+	 * @param bool                             $shows_culling    the viewer receives the album's culling values (Q-129-29)
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,

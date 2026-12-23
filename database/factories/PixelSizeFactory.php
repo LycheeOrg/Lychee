@@ -12,7 +12,7 @@ use App\Models\PixelSize;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PixelSize>
+ * @extends Factory<PixelSize>
  */
 class PixelSizeFactory extends Factory
 {

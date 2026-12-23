@@ -18,6 +18,7 @@ use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Models\Extensions\UTCBasedTimes;
 use Carbon\Exceptions\InvalidFormatException;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -94,7 +95,7 @@ use function Safe\mb_convert_encoding;
  */
 class User extends Authenticatable
 {
-	/** @phpstan-use HasFactory<\Database\Factories\UserFactory> */
+	/** @phpstan-use HasFactory<UserFactory> */
 	use HasFactory;
 	use Notifiable;
 	use UTCBasedTimes;

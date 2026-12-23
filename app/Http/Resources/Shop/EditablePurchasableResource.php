@@ -60,8 +60,8 @@ class EditablePurchasableResource extends Data
 			prices: $item->prices->map(PriceResource::fromModel(...))->toArray(),
 			print_sizes: $item->printSizes->map(PurchasablePrintSizeResource::fromModel(...))->toArray(),
 			pixel_sizes: $item->pixelSizes->map(PurchasablePixelSizeResource::fromModel(...))->toArray(),
-			description: $item->description,
 			owner_notes: $item->owner_notes,
+			description: $item->description,
 			is_active: $item->is_active,
 		);
 	}

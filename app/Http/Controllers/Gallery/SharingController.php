@@ -61,8 +61,8 @@ class SharingController extends Controller
 				// A better approach would be to do a massive insert in a single SQL query from the cross product.
 				$access_permissions[] = $share->do(
 					access_permission_resource: $request->perm_resource,
-					user_id: $user_id,
-					base_album_id: $album_id
+					base_album_id: $album_id,
+					user_id: $user_id
 				);
 			}
 			foreach ($request->user_group_ids as $user_group_id) {
@@ -71,8 +71,8 @@ class SharingController extends Controller
 				// A better approach would be to do a massive insert in a single SQL query from the cross product.
 				$access_permissions[] = $share->do(
 					access_permission_resource: $request->perm_resource,
-					user_group_id: $user_group_id,
-					base_album_id: $album_id
+					base_album_id: $album_id,
+					user_group_id: $user_group_id
 				);
 			}
 		}
@@ -109,7 +109,7 @@ class SharingController extends Controller
 	/**
 	 * List sharing permissions.
 	 *
-	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
+	 * @return Collection<string|int, AccessPermissionResource>
 	 */
 	public function list(ListSharingRequest $request): Collection
 	{
@@ -124,7 +124,7 @@ class SharingController extends Controller
 	/**
 	 * List all sharing permissions.
 	 *
-	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
+	 * @return Collection<string|int, AccessPermissionResource>
 	 */
 	public function listAll(ListAllSharingRequest $request): Collection
 	{

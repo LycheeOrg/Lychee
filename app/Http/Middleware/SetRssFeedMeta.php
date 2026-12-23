@@ -8,7 +8,9 @@
 
 namespace App\Http\Middleware;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Injects the admin-configured RSS feed title/description into the
@@ -24,9 +26,9 @@ class SetRssFeedMeta
 	/**
 	 * Handle an incoming request.
 	 *
-	 * @param \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse) $next
+	 * @param \Closure(Request): (Response|RedirectResponse) $next
 	 *
-	 * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+	 * @return Response|RedirectResponse
 	 */
 	public function handle(Request $request, \Closure $next)
 	{

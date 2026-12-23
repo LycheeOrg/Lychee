@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace App\Assets;
 
+use function Safe\preg_match;
+
 /**
  * When a size variant URL must not show the photo's file stem (Feature 121,
  * FR-121-04, ADR-121-02).
@@ -52,7 +54,7 @@ final class ProtectedPhoto
 	private static function stemOf(string $path): ?string
 	{
 		$matches = [];
-		if (\Safe\preg_match(self::STEM_PATTERN, $path, $matches) !== 1) {
+		if (preg_match(self::STEM_PATTERN, $path, $matches) !== 1) {
 			return null;
 		}
 

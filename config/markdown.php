@@ -11,6 +11,10 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
+use League\CommonMark\Extension\Autolink\AutolinkExtension;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\Table\TableExtension;
+
 return [
 	/*
 	|--------------------------------------------------------------------------
@@ -44,9 +48,9 @@ return [
 	*/
 
 	'extensions' => [
-		League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension::class,
-		League\CommonMark\Extension\Table\TableExtension::class,
-		League\CommonMark\Extension\Autolink\AutolinkExtension::class,
+		CommonMarkCoreExtension::class,
+		TableExtension::class,
+		AutolinkExtension::class,
 	],
 
 	/*

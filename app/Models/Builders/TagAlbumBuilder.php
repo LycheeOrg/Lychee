@@ -11,6 +11,7 @@ namespace App\Models\Builders;
 use App\Eloquent\FixedQueryBuilder;
 use App\Exceptions\Internal\QueryBuilderException;
 use App\Models\TagAlbum;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,7 +35,7 @@ class TagAlbumBuilder extends FixedQueryBuilder
 	/**
 	 * Get the hydrated models without eager loading.
 	 *
-	 * @param array<int,\Illuminate\Contracts\Database\Query\Expression|string>|\Illuminate\Contracts\Database\Query\Expression|string $columns
+	 * @param array<int,Expression|string>|Expression|string $columns
 	 *
 	 * @return list<TagAlbum>
 	 *

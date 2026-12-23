@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Monolog\Processor\MemoryUsageProcessor;
+use Monolog\Processor\WebProcessor;
+
 return [
 	/*
 	|--------------------------------------------------------------------------
@@ -94,8 +97,8 @@ return [
 			'level' => 'debug',
 			'processors' => [
 				// Adds extra context
-				\Monolog\Processor\WebProcessor::class,
-				\Monolog\Processor\MemoryUsageProcessor::class,
+				WebProcessor::class,
+				MemoryUsageProcessor::class,
 			],
 		],
 

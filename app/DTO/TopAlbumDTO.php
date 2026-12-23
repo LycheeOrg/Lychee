@@ -10,6 +10,10 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
+use App\Models\Album;
+use App\Models\PersonAlbum;
+use App\Models\TagAlbum;
+use App\SmartAlbums\BaseSmartAlbum;
 use Illuminate\Support\Collection;
 
 class TopAlbumDTO
@@ -17,12 +21,12 @@ class TopAlbumDTO
 	/**
 	 * Sorting criterion.
 	 *
-	 * @param Collection<int,\App\SmartAlbums\BaseSmartAlbum> $smart_albums
-	 * @param Collection<int,\App\Models\TagAlbum>            $tag_albums
-	 * @param Collection<int,\App\Models\PersonAlbum>         $person_albums
-	 * @param Collection<int,\App\Models\Album>               $pinned_albums
-	 * @param Collection<int,\App\Models\Album>               $albums
-	 * @param Collection<int,\App\Models\Album>|null          $shared_albums
+	 * @param Collection<int,BaseSmartAlbum> $smart_albums
+	 * @param Collection<int,TagAlbum>       $tag_albums
+	 * @param Collection<int,PersonAlbum>    $person_albums
+	 * @param Collection<int,Album>          $pinned_albums
+	 * @param Collection<int,Album>          $albums
+	 * @param Collection<int,Album>|null     $shared_albums
 	 */
 	public function __construct(
 		public Collection $smart_albums,

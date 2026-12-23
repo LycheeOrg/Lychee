@@ -11,22 +11,23 @@ namespace App\Models;
 use App\Enum\NsfwDetectionLabel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
- * @property int                             $id
- * @property string                          $photo_id
- * @property NsfwDetectionLabel              $label
- * @property float                           $confidence
- * @property int                             $bbox_x
- * @property int                             $bbox_y
- * @property int                             $bbox_width
- * @property int                             $bbox_height
- * @property int|null                        $area_pixels
- * @property float|null                      $area_ratio
- * @property bool                            $is_block
- * @property bool                            $is_review
- * @property bool                            $is_sensitive
- * @property \Illuminate\Support\Carbon|null $created_at
+ * @property int                $id
+ * @property string             $photo_id
+ * @property NsfwDetectionLabel $label
+ * @property float              $confidence
+ * @property int                $bbox_x
+ * @property int                $bbox_y
+ * @property int                $bbox_width
+ * @property int                $bbox_height
+ * @property int|null           $area_pixels
+ * @property float|null         $area_ratio
+ * @property bool               $is_block
+ * @property bool               $is_review
+ * @property bool               $is_sensitive
+ * @property Carbon|null        $created_at
  */
 class NsfwDetection extends Model
 {

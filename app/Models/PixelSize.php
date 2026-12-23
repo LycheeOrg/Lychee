@@ -8,6 +8,7 @@
 
 namespace App\Models;
 
+use Database\Factories\PixelSizeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PixelSize extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PixelSizeFactory> */
+	/** @phpstan-use HasFactory<PixelSizeFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

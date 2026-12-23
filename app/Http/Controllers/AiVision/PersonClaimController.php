@@ -16,6 +16,7 @@ use App\Http\Requests\Person\UnclaimPersonRequest;
 use App\Http\Resources\Models\PersonResource;
 use App\Models\Face;
 use App\Models\Person;
+use App\Models\User;
 use App\Policies\AiVisionPolicy;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,7 @@ class PersonClaimController extends Controller
 	 */
 	public function claim(ClaimPersonRequest $request, string $id): PersonResource
 	{
-		/** @var \App\Models\User $user */
+		/** @var User $user */
 		$user = Auth::user();
 		$person = $request->person;
 

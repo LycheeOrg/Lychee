@@ -12,6 +12,7 @@ namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use Carbon\Carbon;
+use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ContactMessage extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\ContactMessageFactory> */
+	/** @phpstan-use HasFactory<ContactMessageFactory> */
 	use HasFactory;
 	use ThrowsConsistentExceptions;
 

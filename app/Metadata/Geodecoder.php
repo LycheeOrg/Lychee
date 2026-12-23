@@ -17,6 +17,7 @@ use Geocoder\Provider\Nominatim\Model\NominatimAddress;
 use Geocoder\Provider\Nominatim\Nominatim;
 use Geocoder\Query\ReverseQuery;
 use Geocoder\StatefulGeocoder;
+use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\HandlerStack;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -60,7 +61,7 @@ class Geodecoder
 				$stack->push(RateLimiterMiddleware::perSecond(config('features.location_decoding_requests_per_second', 1)));
 			}
 
-			$http_client = new \GuzzleHttp\Client([
+			$http_client = new Client([
 				'handler' => $stack,
 				'timeout' => $config_manager->getValueAsInt('location_decoding_timeout'),
 			]);

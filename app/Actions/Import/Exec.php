@@ -8,7 +8,14 @@
 
 namespace App\Actions\Import;
 
+use App\Actions\Import\Pipes\BuildTree;
+use App\Actions\Import\Pipes\CreateNonExistingAlbums;
+use App\Actions\Import\Pipes\DeleteMissingAlbums;
+use App\Actions\Import\Pipes\DeleteMissingPhotos;
+use App\Actions\Import\Pipes\ExecuteBatch;
 use App\Actions\Import\Pipes\HasReporterTrait;
+use App\Actions\Import\Pipes\ImportPhotos;
+use App\Actions\Import\Pipes\PruneEmptyNodes;
 use App\DTO\ImportDTO;
 use App\DTO\ImportEventReport;
 use App\DTO\ImportMode;
@@ -95,13 +102,13 @@ class Exec
 			}
 
 			$pipes = [
-				Pipes\BuildTree::class,
-				Pipes\PruneEmptyNodes::class,
-				Pipes\CreateNonExistingAlbums::class,
-				Pipes\DeleteMissingAlbums::class,
-				Pipes\DeleteMissingPhotos::class,
-				Pipes\ImportPhotos::class,
-				Pipes\ExecuteBatch::class,
+				BuildTree::class,
+				PruneEmptyNodes::class,
+				CreateNonExistingAlbums::class,
+				DeleteMissingAlbums::class,
+				DeleteMissingPhotos::class,
+				ImportPhotos::class,
+				ExecuteBatch::class,
 			];
 
 			/** @var ImportDTO $ret */

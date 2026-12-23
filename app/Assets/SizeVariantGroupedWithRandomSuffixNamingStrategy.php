@@ -16,6 +16,7 @@ use App\Image\Files\FlysystemFile;
 use App\Models\Photo;
 use Illuminate\Support\Facades\Storage;
 use Safe\Exceptions\PcreException;
+use function Safe\preg_match;
 
 /**
  * A naming strategy for size variants which groups size variants by their
@@ -112,7 +113,7 @@ class SizeVariantGroupedWithRandomSuffixNamingStrategy extends BaseSizeVariantNa
 		// As it is unspecified how the beginning of the path is
 		// reported, we must be prepared for an optional `/` or `./`
 		// at the beginning.
-		if (\Safe\preg_match(
+		if (preg_match(
 			'#^\.?[/\\\\]?' .
 			$type->name() . '[/\\\\]' .
 			'([0-9a-f]{2})[/\\\\]' .

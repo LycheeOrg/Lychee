@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Casts\MoneyCast;
+use Database\Factories\PurchasablePrintSizeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ use Money\Money;
  */
 class PurchasablePrintSize extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PurchasablePrintSizeFactory> */
+	/** @phpstan-use HasFactory<PurchasablePrintSizeFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

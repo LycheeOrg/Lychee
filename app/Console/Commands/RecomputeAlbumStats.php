@@ -11,6 +11,7 @@ namespace App\Console\Commands;
 use App\Jobs\RecomputeAlbumStatsJob;
 use App\Models\Album;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 
 class RecomputeAlbumStats extends Command
@@ -131,7 +132,7 @@ class RecomputeAlbumStats extends Command
 
 		Album::query()
 			->orderBy('_lft', 'asc')
-			->chunk($chunk_size, function (\Illuminate\Database\Eloquent\Collection $albums) use ($dry_run, &$processed, $bar): void {
+			->chunk($chunk_size, function (Collection $albums) use ($dry_run, &$processed, $bar): void {
 				/** @var Album $album */
 				foreach ($albums as $album) {
 					// Dispatch job to recompute stats for this album

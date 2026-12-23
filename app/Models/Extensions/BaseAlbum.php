@@ -242,7 +242,7 @@ abstract class BaseAlbum extends Model implements AbstractAlbum, HasRandomID
 	}
 
 	/**
-	 * @return Relation<\App\Models\Photo,AbstractAlbum&Model,Collection<int,\App\Models\Photo>>
+	 * @return Relation<Photo,AbstractAlbum&Model,Collection<int,Photo>>
 	 */
 	abstract public function photos(): Relation;
 

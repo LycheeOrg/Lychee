@@ -14,7 +14,7 @@ use App\Services\MoneyService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PurchasablePixelSize>
+ * @extends Factory<PurchasablePixelSize>
  */
 class PurchasablePixelSizeFactory extends Factory
 {

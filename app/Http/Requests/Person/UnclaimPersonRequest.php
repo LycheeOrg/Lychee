@@ -11,6 +11,7 @@ namespace App\Http\Requests\Person;
 use App\Contracts\Http\Requests\HasPerson;
 use App\Http\Requests\BaseApiRequest;
 use App\Models\Person;
+use App\Models\User;
 use App\Policies\AiVisionPolicy;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ class UnclaimPersonRequest extends BaseApiRequest implements HasPerson
 			return false;
 		}
 
-		/** @var \App\Models\User $user */
+		/** @var User $user */
 		$user = Auth::user();
 
 		return $user->may_administrate || $this->person->user_id === $user->id;

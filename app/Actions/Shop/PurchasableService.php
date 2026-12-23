@@ -22,6 +22,7 @@ use App\Models\PurchasablePixelSize;
 use App\Models\PurchasablePrice;
 use App\Models\PurchasablePrintSize;
 use App\Services\RejectedPhotosScope;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -93,7 +94,7 @@ class PurchasableService
 	 *
 	 * @param string $album_id The album ID to fetch purchasable photos from
 	 *
-	 * @return \Illuminate\Support\Collection<int,Photo> Collection of purchasable photos
+	 * @return Collection<int,Photo> Collection of purchasable photos
 	 */
 	public function getPurchasablePhotosInAlbum(string $album_id)
 	{

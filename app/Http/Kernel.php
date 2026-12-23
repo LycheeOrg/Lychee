@@ -10,7 +10,53 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Http\Middleware\AcceptContentType;
+use App\Http\Middleware\AdminUserStatus;
+use App\Http\Middleware\ApiSecureHeaders;
+use App\Http\Middleware\CacheControl;
+use App\Http\Middleware\ConfigIntegrity;
+use App\Http\Middleware\ContentType;
+use App\Http\Middleware\DisableCSP;
+use App\Http\Middleware\EnsureJsonErrorResponses;
+use App\Http\Middleware\FeatureEnabled;
+use App\Http\Middleware\FixStatusCode;
+use App\Http\Middleware\GalleryPasswordRequired;
+use App\Http\Middleware\InstallationStatus;
+use App\Http\Middleware\Latency;
+use App\Http\Middleware\LegacyLocalIdRedirect;
+use App\Http\Middleware\LoginRequired;
+use App\Http\Middleware\LoginWithMagicLink;
+use App\Http\Middleware\McpAccess;
+use App\Http\Middleware\MigrationStatus;
+use App\Http\Middleware\ReadOnlyStartSession;
+use App\Http\Middleware\ResolveAlbumSlug;
+use App\Http\Middleware\ResolveConfigs;
+use App\Http\Middleware\ResolveVerify;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SetRssFeedMeta;
+use App\Http\Middleware\TrimStrings;
+use App\Http\Middleware\UnlockWithPassword;
+use App\Http\Middleware\VerifyCsrfToken;
+use Bepsvpt\SecureHeaders\SecureHeadersMiddleware;
+use Illuminate\Auth\Middleware\Authorize;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
+use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use LycheeVerify\Http\Middleware\VerifySupporterStatus;
 
 class Kernel extends HttpKernel
 {
@@ -22,13 +68,13 @@ class Kernel extends HttpKernel
 	 * @var array<int,string>
 	 */
 	protected $middleware = [
-		\App\Http\Middleware\FixStatusCode::class,
-		\Illuminate\Http\Middleware\TrustProxies::class,
-		\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
-		\Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
-		\App\Http\Middleware\TrimStrings::class,
-		\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
-		\Bepsvpt\SecureHeaders\SecureHeadersMiddleware::class,
+		FixStatusCode::class,
+		TrustProxies::class,
+		PreventRequestsDuringMaintenance::class,
+		ValidatePostSize::class,
+		TrimStrings::class,
+		ConvertEmptyStringsToNull::class,
+		SecureHeadersMiddleware::class,
 	];
 
 	/**
@@ -43,21 +89,21 @@ class Kernel extends HttpKernel
 	 * @var array<int,string>
 	 */
 	protected $middlewarePriority = [
-		Middleware\ResolveConfigs::class,
-		Middleware\ResolveVerify::class,
-		Middleware\SetLocale::class,
-		\Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,
-		\Illuminate\Cookie\Middleware\EncryptCookies::class,
-		\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-		\Illuminate\Session\Middleware\StartSession::class,
-		Middleware\ReadOnlyStartSession::class,
-		\Illuminate\View\Middleware\ShareErrorsFromSession::class,
-		\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-		\Illuminate\Routing\Middleware\ThrottleRequests::class,
-		\Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
-		\Illuminate\Contracts\Session\Middleware\AuthenticatesSessions::class,
-		\Illuminate\Routing\Middleware\SubstituteBindings::class,
-		\Illuminate\Auth\Middleware\Authorize::class,
+		ResolveConfigs::class,
+		ResolveVerify::class,
+		SetLocale::class,
+		HandlePrecognitiveRequests::class,
+		EncryptCookies::class,
+		AddQueuedCookiesToResponse::class,
+		StartSession::class,
+		ReadOnlyStartSession::class,
+		ShareErrorsFromSession::class,
+		AuthenticatesRequests::class,
+		ThrottleRequests::class,
+		ThrottleRequestsWithRedis::class,
+		AuthenticatesSessions::class,
+		SubstituteBindings::class,
+		Authorize::class,
 	];
 
 	/**
@@ -67,50 +113,50 @@ class Kernel extends HttpKernel
 	 */
 	protected $middlewareGroups = [
 		'web' => [
-			\App\Http\Middleware\ResolveConfigs::class,
-			\App\Http\Middleware\ResolveVerify::class,
-			\App\Http\Middleware\SetLocale::class,
+			ResolveConfigs::class,
+			ResolveVerify::class,
+			SetLocale::class,
 			'installation:complete',
 			'admin_user:set',
 			'accept_content_type:html',
-			\Illuminate\Cookie\Middleware\EncryptCookies::class,
-			\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-			\Illuminate\Session\Middleware\StartSession::class,
-			\Illuminate\Session\Middleware\AuthenticateSession::class,
-			\Illuminate\View\Middleware\ShareErrorsFromSession::class,
-			\App\Http\Middleware\VerifyCsrfToken::class,
-			\Illuminate\Routing\Middleware\SubstituteBindings::class,
-			\App\Http\Middleware\DisableCSP::class,
+			EncryptCookies::class,
+			AddQueuedCookiesToResponse::class,
+			StartSession::class,
+			AuthenticateSession::class,
+			ShareErrorsFromSession::class,
+			VerifyCsrfToken::class,
+			SubstituteBindings::class,
+			DisableCSP::class,
 		],
 
 		'web-admin' => [
-			\App\Http\Middleware\ResolveConfigs::class,
-			\App\Http\Middleware\ResolveVerify::class,
-			\App\Http\Middleware\SetLocale::class,
+			ResolveConfigs::class,
+			ResolveVerify::class,
+			SetLocale::class,
 			'accept_content_type:html',
-			\Illuminate\Cookie\Middleware\EncryptCookies::class,
-			\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-			\Illuminate\Session\Middleware\StartSession::class,
-			\Illuminate\Session\Middleware\AuthenticateSession::class,
-			\Illuminate\View\Middleware\ShareErrorsFromSession::class,
-			\App\Http\Middleware\VerifyCsrfToken::class,
-			\Illuminate\Routing\Middleware\SubstituteBindings::class,
-			\App\Http\Middleware\DisableCSP::class,
+			EncryptCookies::class,
+			AddQueuedCookiesToResponse::class,
+			StartSession::class,
+			AuthenticateSession::class,
+			ShareErrorsFromSession::class,
+			VerifyCsrfToken::class,
+			SubstituteBindings::class,
+			DisableCSP::class,
 		],
 
 		'embed' => [
-			\App\Http\Middleware\ResolveConfigs::class,
-			\App\Http\Middleware\ResolveVerify::class,
-			\App\Http\Middleware\SetLocale::class,
-			\App\Http\Middleware\ApiSecureHeaders::class,
-			\Illuminate\Http\Middleware\HandleCors::class,
+			ResolveConfigs::class,
+			ResolveVerify::class,
+			SetLocale::class,
+			ApiSecureHeaders::class,
+			HandleCors::class,
 		],
 
 		// Feature 125 (ADR-125-01): MCP server, session-less, bearer token only.
 		// The read tools bridge the v3 listing requests, which need v8.
 		'mcp' => [
-			\App\Http\Middleware\ResolveConfigs::class,
-			\App\Http\Middleware\ResolveVerify::class,
+			ResolveConfigs::class,
+			ResolveVerify::class,
 			'installation:complete',
 			'feature:mcp',
 			'feature:v8',
@@ -118,33 +164,33 @@ class Kernel extends HttpKernel
 
 		// Feature 117 (ADR-117-01): session-less, any Accept header.
 		'sitemap' => [
-			\App\Http\Middleware\ResolveConfigs::class,
+			ResolveConfigs::class,
 			'installation:complete',
 		],
 
 		'web-install' => [
-			\App\Http\Middleware\ResolveConfigs::class,
+			ResolveConfigs::class,
 			'accept_content_type:html',
 			'installation:incomplete',
 		],
 
 		'api' => [
-			\App\Http\Middleware\ResolveConfigs::class,
-			\App\Http\Middleware\ResolveVerify::class,
-			\App\Http\Middleware\SetLocale::class,
-			\App\Http\Middleware\ApiSecureHeaders::class,
+			ResolveConfigs::class,
+			ResolveVerify::class,
+			SetLocale::class,
+			ApiSecureHeaders::class,
 			'accept_content_type:json',
 			'content_type:json',
-			\Illuminate\Cookie\Middleware\EncryptCookies::class,
-			\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
-			\Illuminate\Session\Middleware\StartSession::class,
-			\Illuminate\Session\Middleware\AuthenticateSession::class,
-			\Illuminate\View\Middleware\ShareErrorsFromSession::class,
-			\App\Http\Middleware\VerifyCsrfToken::class,
+			EncryptCookies::class,
+			AddQueuedCookiesToResponse::class,
+			StartSession::class,
+			AuthenticateSession::class,
+			ShareErrorsFromSession::class,
+			VerifyCsrfToken::class,
 			'gallery_password',
-			\Illuminate\Routing\Middleware\SubstituteBindings::class,
-			\App\Http\Middleware\Latency::class,
-			\App\Http\Middleware\ResolveAlbumSlug::class,
+			SubstituteBindings::class,
+			Latency::class,
+			ResolveAlbumSlug::class,
 		],
 	];
 
@@ -156,24 +202,24 @@ class Kernel extends HttpKernel
 	 * @var array<string, string>
 	 */
 	protected $middlewareAliases = [
-		'installation' => \App\Http\Middleware\InstallationStatus::class,
-		'admin_user' => \App\Http\Middleware\AdminUserStatus::class,
-		'migration' => \App\Http\Middleware\MigrationStatus::class,
-		'content_type' => \App\Http\Middleware\ContentType::class,
-		'accept_content_type' => \App\Http\Middleware\AcceptContentType::class,
-		'json_errors' => \App\Http\Middleware\EnsureJsonErrorResponses::class,
-		'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
-		'login_required' => \App\Http\Middleware\LoginRequired::class,
-		'gallery_password' => \App\Http\Middleware\GalleryPasswordRequired::class,
-		'cache_control' => \App\Http\Middleware\CacheControl::class,
-		'support' => \LycheeVerify\Http\Middleware\VerifySupporterStatus::class,
-		'config_integrity' => \App\Http\Middleware\ConfigIntegrity::class,
-		'unlock_with_password' => \App\Http\Middleware\UnlockWithPassword::class,
-		'magic_link_login' => \App\Http\Middleware\LoginWithMagicLink::class,
-		'resolve_album_slug' => \App\Http\Middleware\ResolveAlbumSlug::class,
-		'legacy_id_redirect' => \App\Http\Middleware\LegacyLocalIdRedirect::class,
-		'feature' => \App\Http\Middleware\FeatureEnabled::class,
-		'mcp_access' => \App\Http\Middleware\McpAccess::class,
-		'rss_feed_meta' => \App\Http\Middleware\SetRssFeedMeta::class,
+		'installation' => InstallationStatus::class,
+		'admin_user' => AdminUserStatus::class,
+		'migration' => MigrationStatus::class,
+		'content_type' => ContentType::class,
+		'accept_content_type' => AcceptContentType::class,
+		'json_errors' => EnsureJsonErrorResponses::class,
+		'throttle' => ThrottleRequests::class,
+		'login_required' => LoginRequired::class,
+		'gallery_password' => GalleryPasswordRequired::class,
+		'cache_control' => CacheControl::class,
+		'support' => VerifySupporterStatus::class,
+		'config_integrity' => ConfigIntegrity::class,
+		'unlock_with_password' => UnlockWithPassword::class,
+		'magic_link_login' => LoginWithMagicLink::class,
+		'resolve_album_slug' => ResolveAlbumSlug::class,
+		'legacy_id_redirect' => LegacyLocalIdRedirect::class,
+		'feature' => FeatureEnabled::class,
+		'mcp_access' => McpAccess::class,
+		'rss_feed_meta' => SetRssFeedMeta::class,
 	];
 }

@@ -9,7 +9,7 @@ ARG C2PATOOL_VERSION=0.27.23
 # ============================================================================
 # Stage 1: Composer Dependencies
 # ============================================================================
-FROM composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f AS composer
+FROM composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
 
 WORKDIR /app
 
@@ -83,7 +83,7 @@ RUN npm run build
 # ============================================================================
 # Debian's ImageMagick is built without JPEG XL, so we build our own (ADR-101-01).
 # Bump IMAGEMAGICK_VERSION/IMAGEMAGICK_SHA256 on ImageMagick security releases.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS imagemagick
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS imagemagick
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
@@ -145,7 +145,7 @@ RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK
 # ============================================================================
 # Debian trixie ships ExifTool 13.25, affected by CVE-2026-151084 (code
 # execution from crafted metadata, fixed in 13.68): use the CPAN release.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS exiftool
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS exiftool
 
 ARG EXIFTOOL_VERSION=13.68
 ARG EXIFTOOL_SHA256=5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef
@@ -169,7 +169,7 @@ RUN curl -fsSL -o /build/exiftool.tar.gz "https://cpan.metacpan.org/authors/id/E
 # SHA-256; arm64 builds the same version of the crate, with the dependency
 # versions its Cargo.lock pins. BuildKit builds only the stage of the target
 # architecture (`TARGETARCH`, declared at the top of this file).
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS c2patool-amd64
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS c2patool-amd64
 
 ARG C2PATOOL_VERSION
 ARG C2PATOOL_SHA256=7b8a09f85eeb4c8fe96ce00ffb6985209ebbb05fc39d6c13224a8b33547ba2a4
@@ -205,9 +205,16 @@ RUN apt-get update \
 FROM c2patool-${TARGETARCH} AS c2patool
 
 # ============================================================================
-# Stage 6: Production FrankenPHP Image
+# Stage 6: PHP extension installer
 # ============================================================================
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c
+# The bash installer bundled in the FrankenPHP image is discontinued upstream
+# (its last release, 2.13.4, fails to build redis 6.4.0): use its successor.
+FROM ghcr.io/mlocati/install-php-extensions:0.14.0@sha256:bafc2558cb279f4c744c93d14f46d769b89027a83837a2905504862787630f04 AS php-extension-installer
+
+# ============================================================================
+# Stage 7: Production FrankenPHP Image
+# ============================================================================
+FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93
 
 ARG USER=appuser
 
@@ -231,6 +238,9 @@ COPY --from=exiftool /opt/exiftool /opt/exiftool
 
 # c2patool (stage 5), the validator of C2PA manifests
 COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
+
+# PHP extension installer (stage 6), in place of the one bundled in the base image
+COPY --from=php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
 
 # Install system utilities and PHP extensions
 # hadolint ignore=DL3008,DL3009

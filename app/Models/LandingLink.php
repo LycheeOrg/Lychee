@@ -12,9 +12,11 @@ use App\Enum\LandingLinkPlacement;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\UTCBasedTimes;
 use Carbon\Carbon;
+use Database\Factories\LandingLinkFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * App\Models\LandingLink.
@@ -32,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LandingLink extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\LandingLinkFactory> */
+	/** @phpstan-use HasFactory<LandingLinkFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions;
@@ -73,7 +75,7 @@ class LandingLink extends Model
 
 		static::creating(function (LandingLink $landing_link): void {
 			if ($landing_link->id === null || $landing_link->id === '') {
-				$landing_link->id = (string) \Illuminate\Support\Str::ulid();
+				$landing_link->id = (string) Str::ulid();
 			}
 		});
 	}

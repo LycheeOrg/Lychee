@@ -14,9 +14,11 @@ use App\Enum\WebhookPayloadFormat;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\UTCBasedTimes;
 use Carbon\Carbon;
+use Database\Factories\WebhookFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * App\Models\Webhook.
@@ -43,7 +45,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Webhook extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\WebhookFactory> */
+	/** @phpstan-use HasFactory<WebhookFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions;
@@ -104,7 +106,7 @@ class Webhook extends Model
 
 		static::creating(function (Webhook $webhook): void {
 			if ($webhook->id === null || $webhook->id === '') {
-				$webhook->id = (string) \Illuminate\Support\Str::ulid();
+				$webhook->id = (string) Str::ulid();
 			}
 		});
 	}

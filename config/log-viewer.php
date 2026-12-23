@@ -1,8 +1,17 @@
 <?php
 
+use App\Http\Middleware\FixStatusCode;
+use App\Http\Middleware\ResolveConfigs;
+use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
 use Opcodes\LogViewer\Enums\SortingMethod;
 use Opcodes\LogViewer\Enums\SortingOrder;
 use Opcodes\LogViewer\Enums\Theme;
+use Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer;
+use Opcodes\LogViewer\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 if (!function_exists('renv')) {
 	function renv(string $cst, ?string $default = null): string
@@ -107,9 +116,9 @@ return [
 
 	'middleware' => [
 		'web-admin',
-		\App\Http\Middleware\FixStatusCode::class,
-		\Illuminate\Http\Middleware\TrustProxies::class,
-		\Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
+		FixStatusCode::class,
+		TrustProxies::class,
+		AuthorizeLogViewer::class,
 	],
 
 	/*
@@ -122,16 +131,16 @@ return [
 	*/
 
 	'api_middleware' => [
-		\App\Http\Middleware\FixStatusCode::class,
-		\Illuminate\Http\Middleware\TrustProxies::class,
+		FixStatusCode::class,
+		TrustProxies::class,
 		// Outside the route groups, which resolve the configs everywhere else.
-		\App\Http\Middleware\ResolveConfigs::class,
-		\Opcodes\LogViewer\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-		\Illuminate\Cookie\Middleware\EncryptCookies::class,
-		\Illuminate\Session\Middleware\StartSession::class,
-		\Illuminate\Session\Middleware\AuthenticateSession::class,
-		\App\Http\Middleware\VerifyCsrfToken::class,
-		\Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
+		ResolveConfigs::class,
+		EnsureFrontendRequestsAreStateful::class,
+		EncryptCookies::class,
+		StartSession::class,
+		AuthenticateSession::class,
+		VerifyCsrfToken::class,
+		AuthorizeLogViewer::class,
 	],
 
 	'api_stateful_domains' => env('LOG_VIEWER_API_STATEFUL_DOMAINS') ? explode(',', env('LOG_VIEWER_API_STATEFUL_DOMAINS')) : null,

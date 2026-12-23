@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Enum\StorageDiskType;
+use Database\Factories\TrackFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class Track extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\TrackFactory> */
+	/** @phpstan-use HasFactory<TrackFactory> */
 	use HasFactory;
 
 	/**
