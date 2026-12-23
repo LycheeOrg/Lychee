@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\Pipes\Standalone;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\ImageDimension;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\SizeVariantType;
@@ -27,12 +28,14 @@ class CreateOriginalSizeVariant extends AbstractStandalonePipe
 			$state->source_image->getDimensions() :
 			new ImageDimension($state->exif_info->width, $state->exif_info->height);
 
-		$state->photo->size_variants->create(
+		$original = $state->photo->size_variants->create(
 			SizeVariantType::ORIGINAL,
 			$state->target_file->getRelativePath(),
 			$image_dim,
 			$stat->bytes
 		);
+		// Feature 136, FR-136-03: the stored file may differ from the upload (rotated while placed).
+		resolve(VersionChecksums::class)->record($original, $stat->checksum, $state->original_checksum ?? $stat->checksum);
 
 		return $next($state);
 	}

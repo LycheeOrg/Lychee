@@ -159,6 +159,7 @@ return [
         'start' => 'Iniciar subida',
         'uploading' => 'Subiendo',
         'finished' => 'Finalizado',
+        'new_version' => 'Nueva versión',
         'failed_error' => 'Error al subir. El servidor devolvió un error!',
         'error' => 'Error de subida',
         'server_error' => 'Algo salió mal, revisa los registros.',

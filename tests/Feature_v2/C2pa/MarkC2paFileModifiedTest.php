@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v2\C2pa;
 
+use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
 use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Actions\Photo\PurgeTrash;
@@ -27,27 +28,28 @@ use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
 use App\Enum\SizeVariantType;
 use App\Metadata\C2pa\C2paVerdict;
-use App\Models\Photo;
 use App\Models\PhotoC2pa;
+use App\Models\SizeVariant;
 use Illuminate\Support\Facades\Bus;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
  * Feature 138, FR-138-05, FR-138-19: the verdict keeps its state when Lychee
- * rewrites the checked file and says so (S-138-11); it goes with the photo
- * (S-138-18).
+ * rewrites the checked file and says so (S-138-11); it goes with the file
+ * (D16, S-138-18).
  */
 class MarkC2paFileModifiedTest extends BaseApiWithDataTest
 {
 	public function testRewrittenOriginalIsFlaggedAndTheVerdictKept(): void
 	{
-		$this->store($this->photo1, C2paState::TRUSTED);
-		$checked_at = $this->row($this->photo1)->updated_at;
+		$original = $this->photo1->size_variants->getOriginal();
+		$this->store($original, C2paState::TRUSTED);
+		$checked_at = $this->row($original)->updated_at;
 		$this->travel(1)->hours();
 
-		$this->marker()->do($this->photo1, SizeVariantType::ORIGINAL);
+		$this->marker()->do($original);
 
-		$row = $this->row($this->photo1);
+		$row = $this->row($original);
 		self::assertTrue($row->is_file_modified);
 		self::assertSame(C2paState::TRUSTED, $row->state);
 		self::assertSame(C2paTrustList::OFFICIAL, $row->trust_list);
@@ -56,102 +58,115 @@ class MarkC2paFileModifiedTest extends BaseApiWithDataTest
 
 	public function testOtherVariantsDoNotFlag(): void
 	{
-		$this->store($this->photo1, C2paState::VALID);
+		$original = $this->photo1->size_variants->getOriginal();
+		$this->store($original, C2paState::VALID);
 
-		$this->marker()->do($this->photo1, SizeVariantType::MEDIUM);
-		$this->marker()->do($this->photo1, SizeVariantType::RAW);
+		$this->marker()->do($this->photo1->size_variants->getMedium());
 
-		self::assertFalse($this->row($this->photo1)->is_file_modified);
+		self::assertFalse($this->row($original)->is_file_modified);
+		self::assertSame(1, PhotoC2pa::query()->count(), 'a variant that was never checked gets no row');
 	}
 
-	public function testPhotoWithRawVariantIsFlaggedByItsRawFileOnly(): void
+	public function testOnlyTheRewrittenFileIsFlagged(): void
 	{
-		// D2: the file that was checked is the RAW upload; the original is a conversion of it.
-		$this->photo1->size_variants->create(SizeVariantType::RAW, 'raw/c2pa-test.dng', new ImageDimension(10, 10), 100);
-		$photo = Photo::query()->with('size_variants')->findOrFail($this->photo1->id);
-		$this->store($photo, C2paState::TRUSTED);
+		// D2, D16: the file checked is the RAW upload; the original is a conversion of it.
+		$raw = $this->photo1->size_variants->create(SizeVariantType::RAW, 'raw/c2pa-test.dng', new ImageDimension(10, 10), 100);
+		$this->store($raw, C2paState::TRUSTED);
 
-		$this->marker()->do($photo, SizeVariantType::ORIGINAL);
-		self::assertFalse($this->row($photo)->is_file_modified);
+		$this->marker()->do($this->photo1->size_variants->getOriginal());
+		self::assertFalse($this->row($raw)->is_file_modified);
 
-		$this->marker()->do($photo, SizeVariantType::RAW);
-		self::assertTrue($this->row($photo)->is_file_modified);
+		$this->marker()->do($raw);
+		self::assertTrue($this->row($raw)->is_file_modified);
 	}
 
-	public function testAllFlagsEveryPhotoWhateverItsVariants(): void
+	public function testTheVerdictMovesToTheRecreatedOriginalFlagged(): void
 	{
-		$this->photo1->size_variants->create(SizeVariantType::RAW, 'raw/c2pa-test.dng', new ImageDimension(10, 10), 100);
-		$this->store($this->photo1, C2paState::TRUSTED);
-		$this->store($this->photo2, C2paState::INVALID);
+		// Rotate re-creates every size variant (FR-138-05).
+		$original = $this->photo1->size_variants->getOriginal();
+		$this->store($original, C2paState::TRUSTED);
+		$taken = $this->marker()->takeVerdict($this->photo1);
+		self::assertNotNull($taken);
+		$this->photo1->size_variants->deleteAll();
+		$recreated = $this->photo1->size_variants->create(SizeVariantType::ORIGINAL, 'original/c2pa-rotated.jpg', new ImageDimension(10, 10), 100);
 
-		$this->marker()->all([$this->photo1->id, $this->photo2->id, $this->photo3->id]);
+		$this->marker()->carryOver($taken, $recreated);
 
-		self::assertTrue($this->row($this->photo1)->is_file_modified);
-		self::assertTrue($this->row($this->photo2)->is_file_modified);
-		self::assertNull(PhotoC2pa::query()->find($this->photo3->id), 'a photo that was never checked gets no row');
+		self::assertNull(PhotoC2pa::query()->find($original->id), 'the row went with its variant');
+		$row = $this->row($recreated);
+		self::assertSame(C2paState::TRUSTED, $row->state);
+		self::assertSame(C2paTrustList::OFFICIAL, $row->trust_list);
+		self::assertTrue($row->is_upload_check);
+		self::assertTrue($row->is_file_modified);
 	}
 
 	public function testNothingToFlagIsNotAnError(): void
 	{
-		$this->marker()->do($this->photo1, SizeVariantType::ORIGINAL);
-		$this->marker()->all([]);
+		$original = $this->photo1->size_variants->getOriginal();
 
-		self::assertNull(PhotoC2pa::query()->find($this->photo1->id));
+		$this->marker()->do($original);
+		self::assertNull($this->marker()->takeVerdict($this->photo1));
+		$this->marker()->carryOver(null, $original);
+
+		self::assertNull(PhotoC2pa::query()->find($original->id));
 	}
 
 	public function testFailureNeverReachesTheCaller(): void
 	{
 		// The rewrite it follows is done: it must not be reported as failed for a flag.
-		$this->store($this->photo1, C2paState::TRUSTED);
-		$marker = new class() extends MarkC2paFileModified {
-			protected function mark(array $photo_ids): void
+		$original = $this->photo1->size_variants->getOriginal();
+		$this->store($original, C2paState::TRUSTED);
+		$marker = new class(new C2paVerdictOfPhoto()) extends MarkC2paFileModified {
+			protected function mark(array $size_variant_ids): void
 			{
 				throw new \RuntimeException('the database blew up');
 			}
 		};
 
-		$marker->do($this->photo1, SizeVariantType::ORIGINAL);
-		$marker->all([$this->photo1->id]);
+		$marker->do($original);
 
-		self::assertFalse($this->row($this->photo1)->is_file_modified);
+		self::assertFalse($this->row($original)->is_file_modified);
 	}
 
 	public function testReplacingTheVerdictAtImportResetsTheFlag(): void
 	{
-		$this->store($this->photo1, C2paState::TRUSTED);
-		$this->marker()->do($this->photo1, SizeVariantType::ORIGINAL);
+		$original = $this->photo1->size_variants->getOriginal();
+		$this->store($original, C2paState::TRUSTED);
+		$this->marker()->do($original);
 
-		resolve(SaveC2paVerdict::class)->do($this->photo1->id, new C2paVerdict(C2paState::NONE), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($original->id, new C2paVerdict(C2paState::NONE), is_upload_check: true, is_file_modified: false);
 
-		self::assertFalse($this->row($this->photo1)->is_file_modified);
+		self::assertFalse($this->row($original)->is_file_modified);
 	}
 
 	public function testTrashKeepsTheRowAndThePurgeDeletesIt(): void
 	{
 		Bus::fake();
-		$this->store($this->photo1b, C2paState::VALID);
+		$original = $this->photo1b->size_variants->getOriginal();
+		$this->store($original, C2paState::VALID);
 
 		$response = $this->actingAs($this->userMayUpload1)->deleteJson('Photo', [
 			'photo_ids' => [$this->photo1b->id],
 			'from_id' => $this->album1->id,
 		]);
 		$this->assertNoContent($response);
-		self::assertNotNull(PhotoC2pa::query()->find($this->photo1b->id), 'a restored photo keeps its verdict');
+		self::assertNotNull(PhotoC2pa::query()->find($original->id), 'a restored photo keeps its verdict');
 
 		new PurgeTrash()->run();
 
 		$this->assertDatabaseMissing('photos', ['id' => $this->photo1b->id]);
-		$this->assertDatabaseMissing('photo_c2pa', ['photo_id' => $this->photo1b->id]);
+		$this->assertDatabaseMissing('photo_c2pa', ['size_variant_id' => $original->id]);
 	}
 
 	public function testFailureRowIsFlaggedToo(): void
 	{
 		// Whatever the row says, the file is no longer the one that was looked at.
-		resolve(SaveC2paVerdict::class)->do($this->photo1->id, C2paVerdict::failed(C2paFailure::TIMEOUT), is_upload_check: true, is_file_modified: false);
+		$original = $this->photo1->size_variants->getOriginal();
+		resolve(SaveC2paVerdict::class)->do($original->id, C2paVerdict::failed(C2paFailure::TIMEOUT), is_upload_check: true, is_file_modified: false);
 
-		$this->marker()->do($this->photo1, SizeVariantType::ORIGINAL);
+		$this->marker()->do($original);
 
-		self::assertTrue($this->row($this->photo1)->is_file_modified);
+		self::assertTrue($this->row($original)->is_file_modified);
 	}
 
 	private function marker(): MarkC2paFileModified
@@ -159,18 +174,18 @@ class MarkC2paFileModifiedTest extends BaseApiWithDataTest
 		return resolve(MarkC2paFileModified::class);
 	}
 
-	private function store(Photo $photo, C2paState $state): void
+	private function store(SizeVariant $variant, C2paState $state): void
 	{
 		resolve(SaveC2paVerdict::class)->do(
-			$photo->id,
+			$variant->id,
 			new C2paVerdict($state, $state === C2paState::TRUSTED ? C2paTrustList::OFFICIAL : null),
 			is_upload_check: true,
 			is_file_modified: false,
 		);
 	}
 
-	private function row(Photo $photo): PhotoC2pa
+	private function row(SizeVariant $variant): PhotoC2pa
 	{
-		return PhotoC2pa::query()->findOrFail($photo->id);
+		return PhotoC2pa::query()->findOrFail($variant->id);
 	}
 }

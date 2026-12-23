@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-22
 - **Related features/specs:** Feature 138 (docs/specs/4-architecture/features/138-c2pa-validation/spec.md)
-- **Related open questions:** Q-138-01, Q-138-02, Q-138-06
+- **Related open questions:** Q-138-01, Q-138-02, Q-138-06, Q-138-09
 
 ## Context
 
@@ -18,7 +18,7 @@ Files can carry a C2PA manifest ("Content Credentials"): a signed record of thei
 1. **Validator.** Lychee runs `c2patool` (contentauth/c2pa-rs, MIT / Apache-2.0), the reference command-line validator, once per file through `Process::run` with an array of arguments. Both Docker images ship it at a pinned version: the release archive checked by SHA-256 on amd64, a `--locked` source build on arm64, for which no binary is released. Installations without the binary validate nothing; Diagnostics says so.
 2. **No network at validation.** A settings file shipped with Lychee turns off remote manifest and OCSP fetching, and trust lists are given as local paths. A manifest that is remote only is recorded as `remote`, not fetched.
 3. **Trust lists.** Lychee ships the official C2PA trust list with its time-stamp list, and the interim list frozen on 2026-01-01. A weekly command refreshes the official lists from GitHub into `storage/app/c2pa/`, after checking that every certificate parses; a setting turns it off. The two tiers are told apart by a second run of the tool against the interim list, made only when the first run finds an intact manifest with an unrecognised signer.
-4. **Storage.** One table, `photo_c2pa`, keyed by photo: the state (`none`, `remote`, `invalid`, `valid`, `trusted`), the list that matched, the tool's JSON report (capped at 1 MiB), the tool version and the revision of the trust list used. A checked photo always has a row; a file that could not be checked has a row with a failure. The summary shown to users is built from the report at read time.
+4. **Storage.** One table, `photo_c2pa`, keyed by the size variant whose file was checked (amended 2026-12-23, Q-138-09 B: with Feature 134 a photo has several files over time, and each version keeps the verdict of its own; the photo shows the verdict of its current ORIGINAL, else of its current RAW): the state (`none`, `remote`, `invalid`, `valid`, `trusted`), the list that matched, the tool's JSON report (capped at 1 MiB), the tool version and the revision of the trust list used. A checked file always has a row; a file that could not be checked has a row with a failure. The row goes with its size variant. The summary shown to users is built from the report at read time.
 5. **Verdict of the upload.** At import the file is validated as uploaded, before Lychee changes anything. The row records whether the check was made on the upload (`is_upload_check`) and whether Lychee has rewritten the checked file since (`is_file_modified`, set by the import's orientation fix and by the three rewriting paths). The state is never recomputed from a file Lychee rewrote.
 6. **Never a gate.** Validation informs. It never refuses an upload, and any failure in it leaves the import untouched.
 
@@ -66,5 +66,5 @@ Files can carry a C2PA manifest ("Content Credentials"): a signed record of thei
 ## Links
 
 - Related spec sections: `docs/specs/4-architecture/features/138-c2pa-validation/spec.md` (FR-138-01 … 07, FR-138-15, D1, D7 … D9, D14)
-- Related ADRs: ADR-121-01 (originals not exposed), ADR-126-01 (post-upload resize), ADR-132-01 (precedent for data read from files at import)
+- Related ADRs: ADR-121-01 (originals not exposed), ADR-126-01 (post-upload resize), ADR-132-01 (precedent for data read from files at import), ADR-134-01 (versions of a photo's files), ADR-137-01 (file facts keyed by size variant)
 - Related issues / PRs: —

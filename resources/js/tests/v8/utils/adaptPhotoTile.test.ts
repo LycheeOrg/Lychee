@@ -159,36 +159,47 @@ describe("adaptPhotoTile culling fields (Feature 129, FR-129-12)", () => {
 	});
 });
 
-describe("mergePhotoDetail GPS flag (Feature 131, S-131-15)", () => {
-	function details(fields: Partial<PhotoDetailResource> = {}): PhotoDetailResource {
-		return {
-			ids: ["a"],
-			descriptions: [null],
-			preformatted_descriptions: [""],
-			tags: [[]],
-			rating_avgs: [null],
-			licenses: ["none"],
-			owner_ids: [1],
-			nsfw_statuses: [null],
-			checksums: ["c"],
-			original_checksums: ["c"],
-			updated_ats: ["2024-06-01T08:00:00+00:00"],
-			live_photo_checksums: [null],
-			live_photo_content_ids: [null],
-			live_photo_urls: [null],
-			panoramas: [null],
-			face_counts: [0],
-			is_camera_dates: [false],
-			is_taken_at_modifieds: [false],
-			palette: [null],
-			size_variants: [null],
-			statistics: [null],
-			has_lightroom_edits: [false],
-			has_c2pa: [false],
-			...fields,
-		};
-	}
+/** The details of the one photo `a`. */
+function details(fields: Partial<PhotoDetailResource> = {}): PhotoDetailResource {
+	return {
+		ids: ["a"],
+		descriptions: [null],
+		preformatted_descriptions: [""],
+		tags: [[]],
+		rating_avgs: [null],
+		licenses: ["none"],
+		owner_ids: [1],
+		nsfw_statuses: [null],
+		updated_ats: ["2024-06-01T08:00:00+00:00"],
+		live_photo_content_ids: [null],
+		panoramas: [null],
+		face_counts: [0],
+		is_camera_dates: [false],
+		is_taken_at_modifieds: [false],
+		palette: [null],
+		size_variants: [null],
+		statistics: [null],
+		has_lightroom_edits: [false],
+		has_c2pa: [false],
+		...fields,
+	};
+}
 
+describe("no hash of the photo (Feature 136, FR-136-08, S-136-13)", () => {
+	it("builds the photo without one, before and after its details", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+
+		expect(tile).not.toHaveProperty("checksum");
+		expect(tile).not.toHaveProperty("original_checksum");
+
+		mergePhotoDetail(tile, details(), 0);
+
+		expect(tile).not.toHaveProperty("checksum");
+		expect(tile).not.toHaveProperty("original_checksum");
+	});
+});
+
+describe("mergePhotoDetail GPS flag (Feature 131, S-131-15)", () => {
 	it("starts unmodified", () => {
 		expect(adaptPhotoTile(0, ratios(), "album", FORMATS).precomputed.is_gps_modified).toBe(false);
 	});

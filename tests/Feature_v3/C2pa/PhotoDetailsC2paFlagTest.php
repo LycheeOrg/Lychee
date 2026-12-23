@@ -24,6 +24,7 @@ use App\Enum\C2paState;
 use App\Events\PhotoListingCacheFlushRequested;
 use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Configs;
+use App\Models\SizeVariant;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -61,7 +62,7 @@ class PhotoDetailsC2paFlagTest extends BaseApiWithDataTest
 	public function testFlagFollowsTheState(?C2paState $state, bool $expected): void
 	{
 		$verdict = $state === null ? C2paVerdict::failed(C2paFailure::UNREADABLE) : new C2paVerdict($state);
-		resolve(SaveC2paVerdict::class)->do($this->photo1->id, $verdict, is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($this->photo1->size_variants->getOriginal()->id, $verdict, is_upload_check: true, is_file_modified: false);
 
 		$response = $this->details();
 
@@ -73,7 +74,7 @@ class PhotoDetailsC2paFlagTest extends BaseApiWithDataTest
 
 	public function testAllFalseWithTheSwitchOffAndNoQuery(): void
 	{
-		resolve(SaveC2paVerdict::class)->do($this->photo1->id, new C2paVerdict(C2paState::TRUSTED), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($this->photo1->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED), is_upload_check: true, is_file_modified: false);
 		Configs::set('c2pa_enabled', false);
 		$queries = $this->countQueriesOn('photo_c2pa');
 
@@ -87,12 +88,24 @@ class PhotoDetailsC2paFlagTest extends BaseApiWithDataTest
 	public function testOneQueryPerPage(): void
 	{
 		// NFR-138-05.
-		resolve(SaveC2paVerdict::class)->do($this->photo1->id, new C2paVerdict(C2paState::TRUSTED), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($this->photo1->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED), is_upload_check: true, is_file_modified: false);
 		$queries = $this->countQueriesOn('photo_c2pa');
 
 		$this->assertOk($this->details());
 
 		self::assertSame(1, $queries());
+	}
+
+	public function testOnlyTheCurrentVersionCounts(): void
+	{
+		// D16, D17: the verdict of an older version is not the photo's.
+		$older = SizeVariant::factory()->for_photo($this->photo1b)->create(['version' => 1]);
+		resolve(SaveC2paVerdict::class)->do($older->id, new C2paVerdict(C2paState::TRUSTED), is_upload_check: true, is_file_modified: false);
+
+		$response = $this->details();
+
+		$this->assertOk($response);
+		self::assertSame([false, false], $response->json('has_c2pa'));
 	}
 
 	public function testChangingTheSwitchFlushesThePhotoListings(): void

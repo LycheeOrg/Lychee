@@ -50,12 +50,8 @@ class PhotoDetailResource extends Data
 	 * @param string[]                         $licenses
 	 * @param int[]                            $owner_ids
 	 * @param (string|null)[]                  $nsfw_statuses
-	 * @param string[]                         $checksums
-	 * @param string[]                         $original_checksums
 	 * @param string[]                         $updated_ats               raw ISO 8601, never Carbon-formatted
-	 * @param (string|null)[]                  $live_photo_checksums
 	 * @param (string|null)[]                  $live_photo_content_ids
-	 * @param (string|null)[]                  $live_photo_urls
 	 * @param (PanoramaResource|null)[]        $panoramas                 Feature 082: partial-panorama crop, null for full spheres and flat photos
 	 * @param int[]                            $face_counts
 	 * @param bool[]                           $is_camera_dates           same as `PreComputedPhotoData::$is_camera_date`
@@ -89,12 +85,8 @@ class PhotoDetailResource extends Data
 		public array $licenses,
 		public array $owner_ids,
 		public array $nsfw_statuses,
-		public array $checksums,
-		public array $original_checksums,
 		public array $updated_ats,
-		public array $live_photo_checksums,
 		public array $live_photo_content_ids,
-		public array $live_photo_urls,
 		public array $panoramas,
 		public array $face_counts,
 		public array $is_camera_dates,

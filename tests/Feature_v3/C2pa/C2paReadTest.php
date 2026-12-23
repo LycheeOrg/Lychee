@@ -90,7 +90,7 @@ class C2paReadTest extends BaseApiWithDataTest
 
 	public function testFlagsOfABackfilledAndRewrittenFile(): void
 	{
-		resolve(SaveC2paVerdict::class)->do($this->photo4->id, new C2paVerdict(C2paState::INVALID, report: self::recorded('invalid')), is_upload_check: false, is_file_modified: true);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($this->photo4), new C2paVerdict(C2paState::INVALID, report: self::recorded('invalid')), is_upload_check: false, is_file_modified: true);
 
 		$response = $this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo4));
 
@@ -204,7 +204,7 @@ class C2paReadTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->admin)->getJsonV3($this->uri($this->album4->id, $this->photo4));
 
 		$this->assertForbidden($response);
-		self::assertNotNull(PhotoC2pa::query()->find($this->photo4->id));
+		self::assertNotNull(PhotoC2pa::query()->find(self::originalId($this->photo4)));
 	}
 
 	public function testV8Only(): void
@@ -238,7 +238,7 @@ class C2paReadTest extends BaseApiWithDataTest
 
 	public function testUncheckedPhotoGivesNull(): void
 	{
-		PhotoC2pa::query()->whereKey($this->photo4->id)->delete();
+		PhotoC2pa::query()->whereKey(self::originalId($this->photo4))->delete();
 
 		$response = $this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo4));
 
@@ -248,7 +248,7 @@ class C2paReadTest extends BaseApiWithDataTest
 
 	public function testPhotoThatCouldNotBeCheckedGivesNull(): void
 	{
-		resolve(SaveC2paVerdict::class)->do($this->photo4->id, C2paVerdict::failed(C2paFailure::UNREADABLE), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($this->photo4), C2paVerdict::failed(C2paFailure::UNREADABLE), is_upload_check: true, is_file_modified: false);
 
 		$response = $this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo4));
 
@@ -258,7 +258,7 @@ class C2paReadTest extends BaseApiWithDataTest
 
 	public function testPhotoWithoutManifestSaysNone(): void
 	{
-		resolve(SaveC2paVerdict::class)->do($this->photo4->id, new C2paVerdict(C2paState::NONE), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($this->photo4), new C2paVerdict(C2paState::NONE), is_upload_check: true, is_file_modified: false);
 
 		$response = $this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo4));
 
@@ -281,6 +281,12 @@ class C2paReadTest extends BaseApiWithDataTest
 		$response->assertJsonPath('verdict.failure_codes', ['signingCredential.untrusted']);
 	}
 
+	/** D16: the verdict of an upload sits on the ORIGINAL it became. */
+	private static function originalId(Photo $photo): int
+	{
+		return $photo->size_variants->getOriginal()->id;
+	}
+
 	private function uri(string $album_id, Photo $photo): string
 	{
 		return 'Albums/' . $album_id . '/' . $photo->id . '/c2pa';
@@ -290,7 +296,7 @@ class C2paReadTest extends BaseApiWithDataTest
 	{
 		$recorded = self::recorded($report);
 		$state = C2paState::from(strtolower($recorded['validation_state']));
-		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict($state, $trust_list, $recorded), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($photo), new C2paVerdict($state, $trust_list, $recorded), is_upload_check: true, is_file_modified: false);
 	}
 
 	/**

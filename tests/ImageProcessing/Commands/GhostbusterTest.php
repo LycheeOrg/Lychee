@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Commands;
 
+use App\Enum\SizeVariantType;
 use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -123,5 +124,77 @@ class GhostbusterTest extends BaseApiWithDataTest
 		foreach ($fileURLs as $fileURL) {
 			self::assertFileDoesNotExist(public_path($fileURL));
 		}
+	}
+
+	/**
+	 * Feature 134 (FR-134-06, S-134-21): files of older versions are not orphans.
+	 */
+	public function testKeepsFilesOfOlderVersions(): void
+	{
+		$photo = $this->createPhoto(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$fileURLs = $this->fileUrlsOf($photo);
+
+		// Every variant of the photo becomes an older version.
+		DB::table('size_variants')->where('photo_id', '=', $photo['id'])->update(['version' => 1]);
+
+		$this->artisan(self::COMMAND, [
+			'--dryrun' => 0,
+		])
+			->assertSuccessful();
+
+		foreach ($fileURLs as $fileURL) {
+			self::assertFileExists(public_path($fileURL));
+		}
+	}
+
+	/**
+	 * Feature 134 (FR-134-06): a missing file of an older version removes
+	 * that variant only, never the photo.
+	 */
+	public function testZombieOfAnOlderVersionKeepsThePhoto(): void
+	{
+		$photo = $this->createPhoto(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$originalFileURL = $this->dropUrlPrefix($photo['size_variants']['original']['url']);
+		DB::table('size_variants')->where('photo_id', '=', $photo['id'])->update(['version' => 1]);
+		// The encoded placeholder has no file: zombie removal always drops it, so it is left out.
+		$file_backed = fn () => DB::table('size_variants')
+			->where('photo_id', '=', $photo['id'])
+			->whereNotIn('type', [SizeVariantType::ORIGINAL->value, SizeVariantType::PLACEHOLDER->value])
+			->count();
+		$others_before = $file_backed();
+
+		\Safe\unlink(public_path($originalFileURL));
+
+		$this->artisan(self::COMMAND, [
+			'--dryrun' => 0,
+			'--removeZombiePhotos' => 1,
+		])
+			->assertSuccessful();
+		$this->app->terminate();
+
+		self::assertSame(1, DB::table('photos')->where('id', '=', $photo['id'])->count());
+		self::assertSame($others_before, $file_backed());
+		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::ORIGINAL->value)->count());
+	}
+
+	/**
+	 * @param array<string,mixed> $photo
+	 *
+	 * @return string[]
+	 */
+	private function fileUrlsOf(array $photo): array
+	{
+		$urls = array_diff([
+			$this->dropUrlPrefix($photo['size_variants']['original']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['medium2x']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['medium']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['small2x']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['small']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['thumb2x']['url'] ?? null),
+			$this->dropUrlPrefix($photo['size_variants']['thumb']['url'] ?? null),
+		], [null]);
+		self::assertNotEmpty($urls);
+
+		return $urls;
 	}
 }

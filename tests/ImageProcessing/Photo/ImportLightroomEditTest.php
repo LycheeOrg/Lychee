@@ -19,6 +19,7 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\Create;
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\Photo\XmpData\SaveLightroomEdit;
 use App\DTO\ImportMode;
 use App\Enum\UserUploadTrustLevel;
@@ -220,7 +221,7 @@ class ImportLightroomEditTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: $sample, album_id: $this->album1->id);
 		$this->assertCreated($response);
 
-		return Photo::query()->where('checksum', '=', sha1_file(base_path($sample)))->sole();
+		return Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path($sample))))->sole();
 	}
 
 	private function create(ImportMode $mode): Create

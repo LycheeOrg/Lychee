@@ -7,12 +7,13 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { defineComponent } from "vue";
+import { defineComponent, nextTick } from "vue";
 import LightroomEditDrawer from "@/v8/components/drawers/LightroomEditDrawer.vue";
 import LightroomToneCurve from "@/v8/components/drawers/LightroomToneCurve.vue";
 import LightroomHistogram from "@/v8/components/drawers/LightroomHistogram.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { usePhotosStore } from "@/stores/PhotosState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import LightroomService from "@/services/lightroom-service";
 import { SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
@@ -78,9 +79,17 @@ vi.mock("@/v8/composables/photo/photoHistogram", async () => {
 	const { countChannels } = await import("@/v8/utils/histogram");
 	return { usePhotoHistogram: () => ref(countChannels(new Uint8ClampedArray([10, 128, 250, 255]))) };
 });
-const { controls } = vi.hoisted(() => ({ controls: { canToggle: true, showButton: true, preview: false } }));
+const { controls, hiddenEdits } = vi.hoisted(() => ({
+	controls: { canToggle: true, showButton: true, preview: false },
+	// Photos whose edit the user may not see (a smart album at level owner).
+	hiddenEdits: new Set<string>(),
+}));
 vi.mock("@/v8/composables/photo/lightroom", () => ({
-	useLightroomControls: () => ({ controls: { value: controls }, toggle: vi.fn() }),
+	useLightroomControls: () => ({
+		controls: { value: controls },
+		toggle: vi.fn(),
+		hasVisibleEdit: (photo: App.Http.Resources.Models.PhotoResource) => photo.has_lightroom_edit && !hiddenEdits.has(photo.id),
+	}),
 }));
 
 /** Feature 132, UI-132-01 (owner 2026-12-13). */
@@ -116,6 +125,23 @@ function mountDrawer() {
 	});
 }
 
+type Photo = App.Http.Resources.Models.PhotoResource;
+
+/** The album's photos in grid order, each with an edit unless listed in `without`. */
+function setPhotos(ids: string[], without: string[] = []): Photo[] {
+	const photos = ids.map((id) => ({ id, has_lightroom_edit: !without.includes(id) }) as unknown as Photo);
+	usePhotosStore().photos = photos;
+	return usePhotosStore().photos;
+}
+
+function show(id: string) {
+	usePhotoStore().photo = { id } as unknown as Photo;
+}
+
+function requested(): string[] {
+	return vi.mocked(LightroomService.get).mock.calls.map(([album, photo]) => `${album}/${photo}`);
+}
+
 /** The drawer open on a photo whose edit the mocked service returns. */
 async function mountOpenDrawer() {
 	useAlbumStore().albumId = "album";
@@ -130,6 +156,7 @@ describe("LightroomEditDrawer", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		controls.preview = false;
+		hiddenEdits.clear();
 		vi.mocked(LightroomService.get).mockClear();
 	});
 
@@ -245,7 +272,92 @@ describe("LightroomEditDrawer", () => {
 	it("asks the server and shows no banner outside the preview", async () => {
 		const wrapper = await mountOpenDrawer();
 
-		expect(LightroomService.get).toHaveBeenCalledWith("album", "photo");
+		expect(LightroomService.get).toHaveBeenCalledWith("album", "photo", false);
 		expect(wrapper.find("[data-part=preview-banner]").exists()).toBe(false);
+	});
+
+	describe("edits kept and loaded ahead (FR-132-13, S-132-38)", () => {
+		it("keeps the edit of a photo already shown: coming back to it shows it at once, without asking again", async () => {
+			const wrapper = await mountOpenDrawer();
+			show("next");
+			await flushPromises();
+
+			show("photo");
+			await nextTick();
+
+			expect(wrapper.text()).not.toContain("gallery.lightroom.loading");
+			expect(wrapper.text()).toContain("gallery.lightroom.process 15.4");
+			expect(requested()).toEqual(["album/photo", "album/next"]);
+		});
+
+		it("loads ahead the edits of the 3 next photos and the previous one that have one, the shown photo first", async () => {
+			setPhotos(["a", "b", "photo", "c", "d", "e", "f"], ["d"]);
+			await mountOpenDrawer();
+
+			expect(requested()).toEqual(["album/photo", "album/c", "album/e", "album/b"]);
+		});
+
+		it("loads nothing ahead for a photo whose edit the user may not see", async () => {
+			setPhotos(["photo", "c", "d"]);
+			hiddenEdits.add("c");
+			await mountOpenDrawer();
+
+			expect(requested()).toEqual(["album/photo", "album/d"]);
+		});
+
+		it("loads an edit ahead once the photo's details say it has one", async () => {
+			const photos = setPhotos(["photo", "c"], ["c"]);
+			await mountOpenDrawer();
+			expect(requested()).toEqual(["album/photo"]);
+
+			photos[1].has_lightroom_edit = true;
+			await flushPromises();
+
+			expect(requested()).toEqual(["album/photo", "album/c"]);
+		});
+
+		it("shows an edit loaded ahead at once when moving to its photo", async () => {
+			setPhotos(["photo", "c"]);
+			const wrapper = await mountOpenDrawer();
+
+			show("c");
+			await nextTick();
+
+			expect(wrapper.text()).not.toContain("gallery.lightroom.loading");
+			expect(wrapper.text()).toContain("gallery.lightroom.process 15.4");
+			expect(requested()).toEqual(["album/photo", "album/c"]);
+		});
+
+		it("loads nothing, ahead or not, while the drawer is closed", async () => {
+			setPhotos(["photo", "c"]);
+			useAlbumStore().albumId = "album";
+			show("photo");
+			mountDrawer();
+			await flushPromises();
+
+			expect(LightroomService.get).not.toHaveBeenCalled();
+		});
+
+		it("loads nothing ahead in the SE preview", async () => {
+			controls.preview = true;
+			setPhotos(["photo", "c"]);
+			await mountOpenDrawer();
+
+			expect(LightroomService.get).not.toHaveBeenCalled();
+		});
+
+		it("asks again for a failed edit when its photo is shown again", async () => {
+			vi.mocked(LightroomService.get).mockImplementationOnce(() => Promise.reject(new Error("down")));
+			const wrapper = await mountOpenDrawer();
+			expect(wrapper.text()).toContain("gallery.lightroom.error");
+
+			show("next");
+			await flushPromises();
+			show("photo");
+			await flushPromises();
+
+			expect(wrapper.text()).toContain("gallery.lightroom.process 15.4");
+			expect(requested()).toEqual(["album/photo", "album/next", "album/photo"]);
+		});
 	});
 });

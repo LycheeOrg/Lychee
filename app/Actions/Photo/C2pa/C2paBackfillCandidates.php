@@ -10,34 +10,48 @@ namespace App\Actions\Photo\C2pa;
 
 use App\Enum\C2paCheckMode;
 use App\Enum\C2paState;
+use App\Enum\SizeVariantType;
 use App\Metadata\C2pa\TrustStore;
-use App\Models\Photo;
 use App\Models\PhotoC2pa;
+use App\Models\SizeVariant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 
 /**
- * The stored photos a Content Credentials check takes (Feature 138,
+ * The stored files a Content Credentials check takes (Feature 138,
  * FR-138-16, FR-138-18), shared by the maintenance card and
- * `lychee:validate_c2pa`: those not checked yet (no `photo_c2pa` row, D4),
- * those whose file could not be checked (`failure` set), or, for a
- * re-check, those whose verdict a newer trust list can change. Photos in
- * the trash are left out, as everywhere else.
+ * `lychee:validate_c2pa`, as size variants (D16): the file of each photo not
+ * checked yet, those that could not be checked (`failure` set), or, for a
+ * re-check, those whose verdict a newer trust list can change.
+ *
+ * Only files of the current version (`CurrentVersionScope`) of photos out
+ * of the trash (`NotTrashedScope`), as everywhere else.
  */
 class C2paBackfillCandidates
 {
+	private const CHECKED_TYPES = [SizeVariantType::ORIGINAL->value, SizeVariantType::RAW->value];
+
 	public function __construct(
 		private readonly TrustStore $trust_store,
 	) {
 	}
 
 	/**
-	 * @return Builder<Photo>
+	 * One file per photo whose current ORIGINAL and RAW have no row (D17):
+	 * its RAW when it has one, else its ORIGINAL (D2).
+	 *
+	 * @return Builder<SizeVariant>
 	 */
 	public function unchecked(): Builder
 	{
-		return Photo::query()->whereDoesntHave('c2pa');
+		return SizeVariant::query()
+			->where(fn (Builder $query) => $query
+				->where('type', '=', SizeVariantType::RAW->value)
+				->orWhere(fn (Builder $query) => $query
+					->where('type', '=', SizeVariantType::ORIGINAL->value)
+					->whereHas('photo', fn (Builder $photo) => $photo->whereDoesntHave('size_variants', fn (Builder $variant) => $variant->where('type', '=', SizeVariantType::RAW->value)))))
+			->whereHas('photo', fn (Builder $photo) => $photo->whereDoesntHave('size_variants', fn (Builder $variant) => $variant->whereIn('type', self::CHECKED_TYPES)->has('c2pa')));
 	}
 
 	/**
@@ -45,7 +59,7 @@ class C2paBackfillCandidates
 	 */
 	public function failed(): Builder
 	{
-		return PhotoC2pa::query()->whereNotNull('failure')->whereHas('photo');
+		return PhotoC2pa::query()->whereNotNull('failure')->whereHas('size_variant.photo');
 	}
 
 	/**
@@ -65,37 +79,39 @@ class C2paBackfillCandidates
 			->whereIn('state', [C2paState::VALID->value, C2paState::TRUSTED->value])
 			->where('is_file_modified', '=', false)
 			->where(fn (Builder $query) => $query->whereNull('trust_revision')->orWhere('trust_revision', '!=', $revision))
-			->whereHas('photo');
+			->whereHas('size_variant.photo');
 	}
 
 	/**
-	 * The next `$limit` photo ids: unchecked by id; failed ones tried least
-	 * recently first (each try stamps the row, so photos that keep failing
-	 * never hold back the others); re-checks oldest check first.
+	 * The next `$limit` size variant ids: unchecked by id; failed ones tried
+	 * least recently first (each try stamps the row, so files that keep
+	 * failing never hold back the others); re-checks oldest check first.
 	 *
-	 * @return Collection<int,string>
+	 * @return Collection<int,int>
 	 */
 	public function next(C2paCheckMode $mode, int $limit): Collection
 	{
-		return match ($mode) {
+		$ids = match ($mode) {
 			C2paCheckMode::UNCHECKED => $this->unchecked()->orderBy('id')->limit($limit)->pluck('id'),
-			C2paCheckMode::FAILED => $this->failed()->orderBy('updated_at')->orderBy('photo_id')->limit($limit)->pluck('photo_id'),
-			C2paCheckMode::RECHECK => $this->recheckable()->orderBy('updated_at')->orderBy('photo_id')->limit($limit)->pluck('photo_id'),
+			C2paCheckMode::FAILED => $this->failed()->orderBy('updated_at')->orderBy('size_variant_id')->limit($limit)->pluck('size_variant_id'),
+			C2paCheckMode::RECHECK => $this->recheckable()->orderBy('updated_at')->orderBy('size_variant_id')->limit($limit)->pluck('size_variant_id'),
 		};
+
+		return $ids->map(fn (int|string $id): int => (int) $id)->values();
 	}
 
 	/**
 	 * Every candidate id, read lazily by id: safe while queued jobs already
 	 * change the rows.
 	 *
-	 * @return LazyCollection<int,string>
+	 * @return LazyCollection<int,int>
 	 */
 	public function all(C2paCheckMode $mode): LazyCollection
 	{
 		return match ($mode) {
-			C2paCheckMode::UNCHECKED => $this->unchecked()->select('id')->lazyById(500)->map(fn (Photo $photo): string => $photo->id),
-			C2paCheckMode::FAILED => $this->failed()->select('photo_id')->lazyById(500)->map(fn (PhotoC2pa $row): string => $row->photo_id),
-			C2paCheckMode::RECHECK => $this->recheckable()->select('photo_id')->lazyById(500)->map(fn (PhotoC2pa $row): string => $row->photo_id),
+			C2paCheckMode::UNCHECKED => $this->unchecked()->select('id')->lazyById(500)->map(fn (SizeVariant $variant): int => $variant->id),
+			C2paCheckMode::FAILED => $this->failed()->select('size_variant_id')->lazyById(500)->map(fn (PhotoC2pa $row): int => $row->size_variant_id),
+			C2paCheckMode::RECHECK => $this->recheckable()->select('size_variant_id')->lazyById(500)->map(fn (PhotoC2pa $row): int => $row->size_variant_id),
 		};
 	}
 }

@@ -20,6 +20,7 @@ namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
 use App\Enum\CullStatus;
@@ -241,8 +242,9 @@ class PhotoRotateTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', album_id: $this->album1->id, filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
 		$this->assertCreated($response);
-		$photo_id = Photo::query()->where('original_checksum', '=', sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)))->sole()->id;
-		resolve(SaveC2paVerdict::class)->do($photo_id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		$photo_id = Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE))))->sole()->id;
+		$before = Photo::query()->findOrFail($photo_id)->size_variants->getOriginal()->id;
+		resolve(SaveC2paVerdict::class)->do($before, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
 			'photo_id' => $photo_id,
@@ -251,9 +253,15 @@ class PhotoRotateTest extends BaseApiWithDataTest
 		]);
 		$this->assertStatus($response, 201);
 
-		$row = PhotoC2pa::query()->findOrFail($photo_id);
+		// D16: every variant was re-created; the verdict moved to the new original.
+		$after = Photo::query()->findOrFail($photo_id)->size_variants->getOriginal()->id;
+		self::assertNotSame($before, $after);
+		self::assertNull(PhotoC2pa::query()->find($before));
+		$row = PhotoC2pa::query()->findOrFail($after);
 		self::assertTrue($row->is_file_modified);
+		self::assertTrue($row->is_upload_check);
 		self::assertSame(C2paState::TRUSTED, $row->state);
+		self::assertSame(C2paTrustList::OFFICIAL, $row->trust_list);
 
 		Configs::set('editor_enabled', false);
 		$this->tearDownRequiresImageHandler();

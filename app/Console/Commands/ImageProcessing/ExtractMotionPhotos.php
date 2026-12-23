@@ -8,8 +8,10 @@
 
 namespace App\Console\Commands\ImageProcessing;
 
+use App\Actions\Photo\LiveVideo;
 use App\Constants\PhotoAlbum as PA;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Events\PhotoSaved;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\Files\FlysystemFile;
@@ -22,6 +24,7 @@ use App\Repositories\ConfigManager;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use PHPExif\MotionPhoto\MotionPhotoLocator;
 use Safe\Exceptions\InfoException;
 use function Safe\set_time_limit;
@@ -88,13 +91,13 @@ class ExtractMotionPhotos extends Command
 		}
 
 		$photos = Photo::query()
-			->with(['size_variants' => fn ($r) => $r->where('type', '=', SizeVariantType::ORIGINAL)])
+			->with(['size_variants' => fn ($r) => $r->whereIn('type', [SizeVariantType::ORIGINAL, SizeVariantType::LIVE])])
 			->where('mime_type', '=', self::MIME_TYPE_JPEG)
 			// Re-encoding only concerns Google motion photos: an Apple pair has a content id.
 			->when(
 				$reencode,
-				fn ($q) => $q->whereNotNull('live_photo_short_path')->whereNull('live_photo_content_id'),
-				fn ($q) => $q->whereNull('live_photo_short_path'),
+				fn ($q) => $q->whereIn('id', LiveVideo::photoIds())->whereNull('live_photo_content_id'),
+				fn ($q) => $q->whereNotIn('id', LiveVideo::photoIds()),
 			)
 			->when(is_string($album_id), fn ($q) => $q->whereIn('id', DB::table(PA::PHOTO_ALBUM)->select(PA::PHOTO_ID)->where(PA::ALBUM_ID, '=', $album_id)))
 			// Cursor, not offset: extracted photos leave this set, the others stay in it.
@@ -208,13 +211,17 @@ class ExtractMotionPhotos extends Command
 			$handler->saveVideoStream($video_file);
 
 			// A re-encoded clip replaces the stored one; a new clip goes next to the original.
-			$target_path = $photo->live_photo_short_path ?? GoogleMotionPictureHandler::videoPathNextTo($original->getRelativePath());
+			// It stays on its own disk, which need not be the original's (Feature 137).
+			$live = $photo->size_variants->getLive();
+			$target_path = $live->short_path ?? GoogleMotionPictureHandler::videoPathNextTo($original->getRelativePath());
+			$disk = $live->storage_disk ?? $photo->size_variants->getOriginal()->storage_disk ?? StorageDiskType::LOCAL;
 			// Staged and moved over the target, so a failed write never truncates a clip in use.
-			$staged_file = new FlysystemFile($original->getDisk(), $target_path . '.part');
-			$staged_file->write($video_file->read());
+			$staged_file = new FlysystemFile(Storage::disk($disk->value), $target_path . '.part');
+			$stat = $staged_file->write($video_file->read(), true);
 			$staged_file->move($target_path);
-			$photo->live_photo_short_path = $target_path;
-			$photo->save();
+			// Feature 137, FR-137-04: the clip is a size variant, with its hash.
+			resolve(LiveVideo::class)->attach($photo, $target_path, $disk, $stat->bytes ?? 0, $stat?->checksum);
+			$photo->touch();
 		} finally {
 			$video_file->close();
 			$video_file->delete();

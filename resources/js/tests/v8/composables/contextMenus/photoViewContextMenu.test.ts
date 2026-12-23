@@ -180,3 +180,24 @@ describe("photo view context menu", () => {
 		expect(shown).toContain("gallery.menus.set_cover");
 	});
 });
+
+describe("photoViewMenu upload of a version (Feature 134, FR-134-21, UI-134-08)", () => {
+	it("offers to upload a new version after the rotations, to who may upload one", () => {
+		const state = editor({ can_upload_version: true });
+
+		expect(actions(state)).toContainEqual(["rotate_cw", "rotate_ccw", "upload_version"]);
+		const upload = photoViewMenu(state)
+			.flat()
+			.find((entry) => entry.action === "upload_version");
+		expect(upload).toEqual({ action: "upload_version", label: "gallery.photo.versions.upload", icon: "lucide:upload" });
+	});
+
+	it("offers no upload of a version without the right", () => {
+		expect(actions(editor()).flat()).not.toContain("upload_version");
+		expect(actions(editor({ can_upload_version: false })).flat()).not.toContain("upload_version");
+	});
+
+	it("offers the upload of a version where the photo cannot be rotated", () => {
+		expect(actions(editor({ photo: photo({ is_video: true }), can_upload_version: true }))).toContainEqual(["upload_version"]);
+	});
+});

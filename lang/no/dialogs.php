@@ -159,6 +159,7 @@ return [
         'start' => 'Start opplasting',
         'uploading' => 'Laster opp',
         'finished' => 'Fullført',
+        'new_version' => 'Ny versjon',
         'failed_error' => 'Opplastingen mislyktes. Serveren returnerte en feil!',
         'error' => 'Opplastingsfeil',
         'server_error' => 'Noe gikk galt, sjekk loggene.',

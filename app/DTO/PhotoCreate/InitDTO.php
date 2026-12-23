@@ -44,8 +44,17 @@ class InitDTO
 	// During initial steps if a duplicate is found, it will be placed here.
 	public Photo|null $duplicate = null;
 
+	// Feature 134 (N6): the duplicate was found through one of its older versions, not its current files.
+	public bool $duplicate_is_older_version = false;
+
 	// During initial steps if liveParner is found, it will be placed here.
 	public Photo|null $live_partner = null;
+
+	// Feature 134: the photo of the target album this upload becomes a new version of.
+	public Photo|null $version_target = null;
+
+	// Feature 134 (FR-134-20): the photo this file was uploaded for, as its new version; no name matching then.
+	public ?string $version_of = null;
 
 	// Optional last modified data if known.
 	public int|null $file_last_modified_time = null;
@@ -80,5 +89,6 @@ class InitDTO
 		$this->title = $parameters->title;
 		$this->description = $parameters->description;
 		$this->preallocated_id = $parameters->preallocated_id;
+		$this->version_of = $parameters->version_of;
 	}
 }

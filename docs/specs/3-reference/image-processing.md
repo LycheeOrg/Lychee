@@ -169,7 +169,7 @@ Local storage disks only in v1 — a non-local (e.g. S3) Original/RAW variant is
 
 ### Content Credentials (C2PA, Feature 138)
 
-Lychee validates the C2PA manifest ("Content Credentials") of each uploaded file and stores the verdict in `photo_c2pa`: no manifest, invalid, valid (intact, signer on no trust list) or trusted. The file is validated as uploaded, before Lychee converts or rewrites anything. Validation never refuses an upload and never reaches the network because of what a file contains.
+Lychee validates the C2PA manifest ("Content Credentials") of each uploaded file and stores the verdict in `photo_c2pa`: no manifest, invalid, valid (intact, signer on no trust list) or trusted. The file is validated as uploaded, before Lychee converts or rewrites anything. The verdict belongs to the file: with photo versions, each version keeps its own, and the photo shows the one of its current image. Validation never refuses an upload and never reaches the network because of what a file contains.
 
 **Requires `c2patool`** (the command-line validator of [c2pa-rs](https://github.com/contentauth/c2pa-rs), MIT / Apache-2.0). The LycheeOrg Docker images ship it. Elsewhere it is optional: install the release for your platform from the [c2pa-rs releases](https://github.com/contentauth/c2pa-rs/releases) (or `cargo install c2patool --locked`), put it on the `PATH` of the web server and of the queue workers, or give its path in the setting `c2patool_path`, then set `has_c2patool` back to `2` so Lychee looks for it again. Without it nothing is validated and Diagnostics says so. `c2pa_enabled` turns the feature off entirely.
 

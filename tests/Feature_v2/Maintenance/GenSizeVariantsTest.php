@@ -47,6 +47,13 @@ class GenSizeVariantsTest extends BaseApiWithDataTest
 		self::assertSame($before, $this->countMissing(SizeVariantType::PLACEHOLDER));
 	}
 
+	/** Feature 137, FR-137-12, S-137-14: a live video is never generated. */
+	public function testTheLiveVideoTypeIsRefused(): void
+	{
+		$this->assertUnprocessable($this->actingAs($this->admin)->getJsonWithData('Maintenance::genSizeVariants', ['variant' => SizeVariantType::LIVE->value]));
+		$this->assertUnprocessable($this->actingAs($this->admin)->postJson('Maintenance::genSizeVariants', ['variant' => SizeVariantType::LIVE->value]));
+	}
+
 	public function testGuest(): void
 	{
 		$response = $this->getJsonWithData('Maintenance::genSizeVariants', []);

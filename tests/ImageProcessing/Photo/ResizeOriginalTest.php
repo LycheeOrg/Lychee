@@ -321,13 +321,13 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		$before = clone $photo->size_variants->getOriginal();
 		$files = $this->originalFiles($before);
 		$checksum = str_repeat('c', 40);
-		$this->changeRowsAfterTheCheck(fn () => DB::table('photos')->where('id', '=', $photo->id)->update(['checksum' => $checksum]));
+		$this->changeRowsAfterTheCheck(fn () => DB::table('photo_version_checksums')->where('size_variant_id', '=', $before->id)->update(['checksum' => $checksum]));
 
 		$outcome = $this->resize($photo, self::settings(update_checksum: true));
 
 		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
 		self::assertSame(ResizeSkipReason::CHANGED, $outcome->reason);
-		self::assertSame($checksum, DB::table('photos')->where('id', '=', $photo->id)->value('checksum'));
+		self::assertSame($checksum, DB::table('photo_version_checksums')->where('size_variant_id', '=', $before->id)->value('checksum'));
 		$after = self::freshOriginal($photo);
 		self::assertSame([$before->short_path, $before->width], [$after->short_path, $after->width]);
 		self::assertFileExists($this->originalPath($before));
@@ -379,12 +379,12 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 	public function testResizeFlagsTheContentCredentialsAsModified(): void
 	{
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
-		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
 
 		$outcome = $this->resize($photo, self::settings());
 
 		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
-		$row = PhotoC2pa::query()->findOrFail($photo->id);
+		$row = PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id);
 		self::assertTrue($row->is_file_modified);
 		self::assertSame(C2paState::TRUSTED, $row->state);
 	}
@@ -392,11 +392,11 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 	public function testSkippedResizeLeavesTheContentCredentialsAlone(): void
 	{
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
-		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
 
 		$outcome = $this->resize($photo, self::settings(long: 100000, short: 100000));
 
 		self::assertSame(ResizeStatus::SKIPPED, $outcome->status);
-		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->id)->is_file_modified);
+		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id)->is_file_modified);
 	}
 }

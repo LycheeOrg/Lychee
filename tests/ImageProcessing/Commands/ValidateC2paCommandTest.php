@@ -23,12 +23,14 @@ use App\Enum\C2paCheckMode;
 use App\Enum\C2paFailure;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
+use App\Enum\SizeVariantType;
 use App\Jobs\ValidateC2paJob;
 use App\Metadata\C2pa\C2paVerdict;
 use App\Metadata\C2pa\TrustStore;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoC2pa;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
@@ -67,11 +69,12 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 	{
 		config(['queue.default' => 'sync']);
 		Configs::set('maintenance_processing_limit', 2);
-		$expected = Photo::query()->orderBy('id')->limit(4)->pluck('id')->all();
+		// D16: one variant per photo, its ORIGINAL (no fixture photo has a RAW), in id order.
+		$expected = SizeVariant::query()->where('type', '=', SizeVariantType::ORIGINAL->value)->whereHas('photo')->orderBy('id')->limit(4)->pluck('id')->all();
 
 		$this->artisan('lychee:validate_c2pa', ['batches' => 2])->assertExitCode(0);
 
-		self::assertEqualsCanonicalizing($expected, PhotoC2pa::query()->pluck('photo_id')->all());
+		self::assertEqualsCanonicalizing($expected, PhotoC2pa::query()->pluck('size_variant_id')->all());
 		self::assertSame(C2paFailure::MISSING_FILE, PhotoC2pa::query()->find($expected[0])?->failure);
 	}
 
@@ -89,7 +92,7 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 
 		$taken = [];
 		Bus::assertDispatchedSync(ValidateC2paJob::class, function (ValidateC2paJob $job) use (&$taken): bool {
-			$taken[] = $job->photo_id;
+			$taken[] = $job->size_variant_id;
 
 			return true;
 		});
@@ -133,14 +136,19 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 			Queue::fake([ValidateC2paJob::class]);
 			$this->store($this->photo1, new C2paVerdict(C2paState::NONE));
 			DB::table('trashed_photos')->updateOrInsert(['photo_id' => $this->photo2->id], ['trashed_at' => now()]);
-			$expected = Photo::query()->whereDoesntHave('c2pa')->pluck('id')->all();
+			$expected = SizeVariant::query()
+				->where('type', '=', SizeVariantType::ORIGINAL->value)
+				->whereHas('photo')
+				->whereNotIn('photo_id', [$this->photo1->id, $this->photo2->id])
+				->pluck('id')
+				->all();
 
 			$this->artisan('lychee:validate_c2pa', ['batches' => 1])->assertExitCode(0);
 
-			$queued = Queue::pushed(ValidateC2paJob::class)->map(fn (ValidateC2paJob $job): string => $job->photo_id)->all();
+			$queued = Queue::pushed(ValidateC2paJob::class)->map(fn (ValidateC2paJob $job): int => $job->size_variant_id)->all();
 			self::assertEqualsCanonicalizing($expected, $queued, $driver);
-			self::assertNotContains($this->photo1->id, $queued);
-			self::assertNotContains($this->photo2->id, $queued);
+			self::assertNotContains(self::originalId($this->photo1), $queued);
+			self::assertNotContains(self::originalId($this->photo2), $queued);
 			self::assertSame(0, PhotoC2pa::query()->whereNotNull('failure')->count(), 'nothing ran in the command');
 		}
 	}
@@ -158,8 +166,8 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 
 		$this->artisan('lychee:validate_c2pa', ['batches' => 1, '--retry' => true])->assertExitCode(0);
 
-		self::assertTrue(PhotoC2pa::query()->find($this->photo1b->id)?->updated_at->isAfter(Carbon::now()->subMinute()), 'the oldest failure was tried');
-		self::assertTrue(PhotoC2pa::query()->find($this->photo1->id)?->updated_at->isBefore(Carbon::now()->subMinute()), 'the other one waits');
+		self::assertTrue(PhotoC2pa::query()->find(self::originalId($this->photo1b))?->updated_at->isAfter(Carbon::now()->subMinute()), 'the oldest failure was tried');
+		self::assertTrue(PhotoC2pa::query()->find(self::originalId($this->photo1))?->updated_at->isBefore(Carbon::now()->subMinute()), 'the other one waits');
 		self::assertSame(2, PhotoC2pa::query()->count(), 'unchecked photos are left');
 	}
 
@@ -185,7 +193,7 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 		$this->artisan('lychee:validate_c2pa', ['--recheck' => true])->assertExitCode(0);
 
 		$queued = Queue::pushed(ValidateC2paJob::class);
-		self::assertEqualsCanonicalizing([$this->photo1->id, $this->photo1b->id], $queued->map(fn (ValidateC2paJob $job): string => $job->photo_id)->all());
+		self::assertEqualsCanonicalizing([self::originalId($this->photo1), self::originalId($this->photo1b)], $queued->map(fn (ValidateC2paJob $job): int => $job->size_variant_id)->all());
 		self::assertTrue($queued->every(fn (ValidateC2paJob $job): bool => $job->mode === C2paCheckMode::RECHECK));
 	}
 
@@ -208,12 +216,17 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 	private function failed(Photo $photo, int $days_ago): void
 	{
 		$this->store($photo, C2paVerdict::failed(C2paFailure::MISSING_FILE));
-		DB::table('photo_c2pa')->where('photo_id', '=', $photo->id)->update(['updated_at' => Carbon::now()->subDays($days_ago)]);
+		DB::table('photo_c2pa')->where('size_variant_id', '=', self::originalId($photo))->update(['updated_at' => Carbon::now()->subDays($days_ago)]);
+	}
+
+	private static function originalId(Photo $photo): int
+	{
+		return $photo->size_variants->getOriginal()->id;
 	}
 
 	private function store(Photo $photo, C2paVerdict $verdict, bool $is_file_modified = false): void
 	{
-		resolve(SaveC2paVerdict::class)->do($photo->id, $verdict, is_upload_check: true, is_file_modified: $is_file_modified);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($photo), $verdict, is_upload_check: true, is_file_modified: $is_file_modified);
 	}
 
 	/**

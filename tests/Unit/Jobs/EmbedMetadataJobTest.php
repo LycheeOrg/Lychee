@@ -335,11 +335,11 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		Process::fake();
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
-		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
 
 		$this->runJob(new EmbedMetadataJob($photo));
 
-		$row = PhotoC2pa::query()->findOrFail($photo->id);
+		$row = PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id);
 		self::assertTrue($row->is_file_modified);
 		self::assertSame(C2paState::TRUSTED, $row->state);
 	}
@@ -349,10 +349,10 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		Process::fake(['*' => Process::result(errorOutput: 'boom', exitCode: 1)]);
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
-		resolve(SaveC2paVerdict::class)->do($photo->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
 
 		$this->runJob(new EmbedMetadataJob($photo));
 
-		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->id)->is_file_modified);
+		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id)->is_file_modified);
 	}
 }

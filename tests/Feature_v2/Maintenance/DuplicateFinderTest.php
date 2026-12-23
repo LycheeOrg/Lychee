@@ -22,6 +22,7 @@ use App\Actions\Photo\DuplicateFinder;
 use App\Models\Album;
 use App\Models\Photo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class DuplicateFinderTest extends BaseApiWithDataTest
@@ -98,6 +99,24 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 			'with_title_constraint' => true,
 		]);
 		$this->assertUnprocessable($response);
+	}
+
+	/** Feature 136, FR-136-08: a title duplicate whose original has no hash row (a rotation in progress) is listed with an empty hash. */
+	public function testATitleDuplicateWithoutAHashRowIsListed(): void
+	{
+		$album = Album::factory()->as_root()->owned_by($this->admin)->create();
+		$photo1 = Photo::factory()->owned_by($this->admin)->with_title('same title')->in($album)->create();
+		$photo2 = Photo::factory()->owned_by($this->admin)->with_title('same title')->in($album)->create();
+		DB::table('photo_version_checksums')->whereIn('size_variant_id', DB::table('size_variants')->where('photo_id', '=', $photo1->id)->select('id'))->delete();
+
+		$rows = new DuplicateFinder()->search(must_be_within_same_album: true, must_have_same_checksum: false, must_have_same_title: true);
+		// `Duplicate::fromModel()` takes the hash as a string.
+		$listed = $rows->whereIn('photo_id', [$photo1->id, $photo2->id])->keyBy('photo_id');
+
+		// Both are listed: a photo missing from the result would read as `null`, which is not `''` either.
+		self::assertEqualsCanonicalizing([$photo1->id, $photo2->id], $listed->keys()->all());
+		self::assertSame('', $listed->get($photo1->id)->checksum);
+		self::assertNotSame('', $listed->get($photo2->id)->checksum);
 	}
 
 	public function testActionCountDuplicates(): void

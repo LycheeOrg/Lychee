@@ -41,6 +41,8 @@ abstract class BaseSizeVariantNamingStrategy extends AbstractSizeVariantNamingSt
 		return match ($size_variant) {
 			SizeVariantType::ORIGINAL, SizeVariantType::RAW => $this->originalExtension(),
 			SizeVariantType::PLACEHOLDER => self::PLACEHOLDER_EXTENSION,
+			// Feature 137, N2: the live video is placed next to its original, under its stem.
+			SizeVariantType::LIVE => throw new IllegalOrderOfOperationException('The live video is not named by the naming strategy'),
 			default => $this->generatedExtension($size_variant),
 		};
 	}

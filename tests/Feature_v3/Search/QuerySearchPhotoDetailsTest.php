@@ -59,7 +59,7 @@ class QuerySearchPhotoDetailsTest extends BaseApiWithDataTest
 		self::assertSame([$this->photo1->id], $result->ids);
 		self::assertCount(1, $result->size_variants);
 		self::assertCount(1, $result->tags);
-		self::assertCount(1, $result->checksums);
+		self::assertCount(1, $result->licenses);
 	}
 
 	// ── S-069-19 — invisible ids are curated, never an error ────────

@@ -22,6 +22,10 @@ export enum ImageViewMode {
 const DETAILS_AHEAD = 10;
 const DETAILS_BEHIND = 5;
 
+/** The photos whose Lightroom edit the open drawer loads ahead: 3 ahead and 1 behind the shown one (FR-132-13). */
+const LIGHTROOM_AHEAD = 3;
+const LIGHTROOM_BEHIND = 1;
+
 /**
  * A struct-of-arrays tile whose details are not merged yet: `adaptPhotoTile()` leaves every size
  * variant empty, while a real photo always has its original and thumb (FR-103-07).
@@ -93,16 +97,26 @@ export function sizesMediumOf(photo: Photo): string {
  * 10 next and the 5 previous in grid order (FR-103-08). Empty when `photoId` is not in `photos`.
  */
 export function detailWindowIds(photos: Photo[], photoId: string): string[] {
+	const neighbours = neighboursOf(photos, photoId, DETAILS_AHEAD, DETAILS_BEHIND);
+	return neighbours === null ? [] : [photoId, ...neighbours.map((p) => p.id)];
+}
+
+/**
+ * Ids whose Lightroom edit the open drawer loads ahead when showing `photoId`: the 3 next and
+ * the previous one in grid order, nearest first, among those with an edit the user may see
+ * (`hasVisibleEdit`, FR-132-13). Empty when `photoId` is not in `photos`.
+ */
+export function lightroomPrefetchIds(photos: Photo[], photoId: string, hasVisibleEdit: (photo: Photo) => boolean): string[] {
+	return (neighboursOf(photos, photoId, LIGHTROOM_AHEAD, LIGHTROOM_BEHIND) ?? []).filter(hasVisibleEdit).map((p) => p.id);
+}
+
+/** The `ahead` photos after `photoId` in grid order, then the `behind` ones before it, nearest first; null when it is not in `photos`. */
+function neighboursOf(photos: Photo[], photoId: string, ahead: number, behind: number): Photo[] | null {
 	const index = photos.findIndex((p) => p.id === photoId);
 	if (index === -1) {
-		return [];
+		return null;
 	}
-	const ahead = photos.slice(index + 1, index + 1 + DETAILS_AHEAD).map((p) => p.id);
-	const behind = photos
-		.slice(Math.max(0, index - DETAILS_BEHIND), index)
-		.map((p) => p.id)
-		.reverse();
-	return [photoId, ...ahead, ...behind];
+	return [...photos.slice(index + 1, index + 1 + ahead), ...photos.slice(Math.max(0, index - behind), index).reverse()];
 }
 
 export type PreloadSource = { src: string; srcset: string; sizes: string };

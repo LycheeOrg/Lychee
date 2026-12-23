@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Enum\C2paState;
 use App\Http\Resources\C2pa\C2paResource;
 use App\Jobs\ValidateC2paJob;
@@ -66,7 +67,7 @@ class ImportC2paRealBinaryTest extends BaseApiWithDataTest
 		$photo = $this->uploadSample(TestConstants::SAMPLE_FILE_C2PA_SIGNED);
 
 		// The development certificate of the fixture is on no trust list.
-		$row = PhotoC2pa::query()->find($photo->id);
+		$row = PhotoC2pa::query()->find($photo->size_variants->getOriginal()->id);
 		self::assertSame(C2paState::VALID, $row?->state);
 		self::assertTrue($row->is_upload_check);
 		self::assertFalse($row->is_file_modified);
@@ -85,7 +86,7 @@ class ImportC2paRealBinaryTest extends BaseApiWithDataTest
 	{
 		$photo = $this->uploadSample(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE);
 
-		$row = PhotoC2pa::query()->find($photo->id);
+		$row = PhotoC2pa::query()->find($photo->size_variants->getOriginal()->id);
 		self::assertSame(C2paState::NONE, $row?->state);
 		self::assertNull($row->failure);
 	}
@@ -94,11 +95,11 @@ class ImportC2paRealBinaryTest extends BaseApiWithDataTest
 	{
 		// Lychee stores the upload untouched: the check of the stored file agrees with the one of the upload.
 		$photo = $this->uploadSample(TestConstants::SAMPLE_FILE_C2PA_SIGNED);
-		PhotoC2pa::query()->whereKey($photo->id)->delete();
+		PhotoC2pa::query()->whereKey($photo->size_variants->getOriginal()->id)->delete();
 
-		ValidateC2paJob::dispatchSync($photo->id);
+		ValidateC2paJob::dispatchSync($photo->size_variants->getOriginal()->id);
 
-		$row = PhotoC2pa::query()->find($photo->id);
+		$row = PhotoC2pa::query()->find($photo->size_variants->getOriginal()->id);
 		self::assertSame(C2paState::VALID, $row?->state);
 		self::assertFalse($row->is_upload_check);
 		self::assertFalse($row->is_file_modified);
@@ -109,6 +110,6 @@ class ImportC2paRealBinaryTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: $sample, album_id: $this->album1->id);
 		$this->assertCreated($response);
 
-		return Photo::query()->where('original_checksum', '=', sha1_file(base_path($sample)))->sole();
+		return Photo::query()->with('size_variants')->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path($sample))))->sole();
 	}
 }

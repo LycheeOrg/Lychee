@@ -53,6 +53,18 @@ class UploadStatusEntryTest extends AbstractTestCase
 		self::assertNull($entry->message);
 	}
 
+	/**
+	 * Feature 134 (FR-134-09).
+	 */
+	public function testNewVersionIsVersioned(): void
+	{
+		$entry = UploadStatusEntry::ofPhoto(7, self::PHOTO_ID, is_duplicate: false, is_version: true);
+
+		self::assertSame(UploadStatus::VERSIONED, $entry->status);
+		self::assertSame(self::PHOTO_ID, $entry->photo_id);
+		self::assertSame($entry->status, UploadStatusEntry::fromArray($entry->toArray())?->status);
+	}
+
 	public function testLinkedDuplicateIsDuplicate(): void
 	{
 		$entry = UploadStatusEntry::ofPhoto(null, self::PHOTO_ID, is_duplicate: true);

@@ -44,6 +44,7 @@ class RequestContractsTest extends AbstractTestCase
 	 */
 	private const BEHAVIOUR_TRAITS = [
 		'HasBasketTrait.php',
+		'HasChunkSequenceTrait.php',
 		'HasHeldGrantsTrait.php',
 		'HasImportRootTrait.php',
 		'HasMapViewportTrait.php',

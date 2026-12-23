@@ -181,13 +181,13 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 		$last = $this->photo_ids[count($this->photo_ids) - 1];
 
 		$this->original($first)->update(['short_path_watermarked' => 'wm/first.jpg']);
-		DB::table('photos')->where('id', '=', $first)->update(['live_photo_short_path' => 'live/first.mov']);
+		$this->addLiveVideo($first, 'live/first.mov');
 
 		$this->original($last)->update(['storage_disk' => StorageDiskType::S3->value, 'short_path_watermarked' => 'wm/last.jpg']);
-		DB::table('photos')->where('id', '=', $last)->update(['live_photo_short_path' => 'live/last.mov']);
+		$this->addLiveVideo($last, 'live/last.mov');
 
 		$this->sold_variant_id = intval($this->original($sold)->value('id'));
-		DB::table('photos')->where('id', '=', $sold)->update(['live_photo_short_path' => 'live/sold.mov']);
+		$this->addLiveVideo($sold, 'live/sold.mov');
 		$order = Order::factory()->create(['user_id' => $owner->id]);
 		OrderItem::factory()->create([
 			'order_id' => $order->id,
@@ -208,7 +208,7 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 		];
 
 		// Read before the delete: every unsold variant path and watermarked
-		// path on its disk, and the live photos on the disk of their ORIGINAL.
+		// path on its disk; the live videos are size variants like the others (Feature 137).
 		foreach (DB::table('size_variants')->whereIn('photo_id', $this->photo_ids)->get() as $variant) {
 			if (intval($variant->id) === $this->sold_variant_id) {
 				continue;
@@ -218,9 +218,24 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 				$this->expected_paths[$variant->storage_disk][] = $variant->short_path_watermarked;
 			}
 		}
-		$this->expected_paths[StorageDiskType::LOCAL->value][] = 'live/first.mov';
-		$this->expected_paths[StorageDiskType::LOCAL->value][] = 'live/sold.mov';
-		$this->expected_paths[StorageDiskType::S3->value][] = 'live/last.mov';
+	}
+
+	/**
+	 * A live video on the disk of the photo's original, as the migration of Feature 137 makes them.
+	 */
+	private function addLiveVideo(string $photo_id, string $path): void
+	{
+		DB::table('size_variants')->insert([
+			'photo_id' => $photo_id,
+			'type' => SizeVariantType::LIVE->value,
+			'version' => 0,
+			'short_path' => $path,
+			'storage_disk' => $this->original($photo_id)->value('storage_disk'),
+			'width' => 1,
+			'height' => 1,
+			'ratio' => 1,
+			'filesize' => 10,
+		]);
 	}
 
 	private function original(string $photo_id): Builder

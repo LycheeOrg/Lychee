@@ -30,7 +30,8 @@ class MissingFileSizes extends Controller
 	 */
 	public function do(MaintenanceRequest $request): void
 	{
-		$variants_query = SizeVariant::query()
+		// Every version counts in storage figures (Feature 134, FR-134-12).
+		$variants_query = SizeVariant::allVersions()
 			->where('storage_disk', '=', StorageDiskType::LOCAL)
 			->where('filesize', '=', 0)
 			->orderBy('id');
@@ -70,7 +71,7 @@ class MissingFileSizes extends Controller
 	 */
 	public function check(MaintenanceRequest $request): int
 	{
-		return SizeVariant::query()
+		return SizeVariant::allVersions()
 			->where('filesize', '=', 0)
 			// TODO: remove s3 support here.
 			->count();

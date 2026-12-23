@@ -8,9 +8,9 @@
 
 namespace App\Actions\Photo\StructOfArrays;
 
+use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
-use App\Enum\C2paState;
 use App\Enum\MetricsAccess;
 use App\Facades\Helpers;
 use App\Http\Resources\Models\ColourPaletteResource;
@@ -20,7 +20,6 @@ use App\Http\Resources\Models\SizeVariantsResouce;
 use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\V3\PhotoDetailResource;
 use App\Models\Photo;
-use App\Models\PhotoC2pa;
 use App\Models\PhotoLightroomEdit;
 use App\Models\User;
 use App\Repositories\ConfigManager;
@@ -55,6 +54,7 @@ class QueryPhotoDetails
 		private readonly ResolvesPhotoGrants $resolve_photo_grants,
 		// Scoped: the request's instance, even when built with the controller (Feature 132, I14).
 		private readonly VerifyInterface $verify,
+		private readonly C2paVerdictOfPhoto $c2pa_verdicts,
 	) {
 	}
 
@@ -135,12 +135,8 @@ class QueryPhotoDetails
 		$licenses = [];
 		$owner_ids = [];
 		$nsfw_statuses = [];
-		$checksums = [];
-		$original_checksums = [];
 		$updated_ats = [];
-		$live_photo_checksums = [];
 		$live_photo_content_ids = [];
-		$live_photo_urls = [];
 		$panoramas = [];
 		$face_counts = [];
 		$has_lightroom_edits = [];
@@ -176,13 +172,8 @@ class QueryPhotoDetails
 			$licenses[] = $photo->license->value;
 			$owner_ids[] = $photo->owner_id;
 			$nsfw_statuses[] = $photo->nsfw_status?->value;
-			$checksums[] = $photo->checksum;
-			$original_checksums[] = $photo->original_checksum;
 			$updated_ats[] = $photo->updated_at->toIso8601String();
-			$live_photo_checksums[] = $photo->live_photo_checksum;
 			$live_photo_content_ids[] = $photo->live_photo_content_id;
-			// The live video is part of the original (Feature 121, FR-121-01, ADR-121-01).
-			$live_photo_urls[] = ($should_downgrade_by_id[$photo->id] ?? true) ? null : $photo->live_photo_url;
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
 			$face_counts[] = $photo->face_count;
 			$has_lightroom_edits[] = isset($with_lightroom_edit[$photo->id]);
@@ -246,12 +237,8 @@ class QueryPhotoDetails
 			licenses: $licenses,
 			owner_ids: $owner_ids,
 			nsfw_statuses: $nsfw_statuses,
-			checksums: $checksums,
-			original_checksums: $original_checksums,
 			updated_ats: $updated_ats,
-			live_photo_checksums: $live_photo_checksums,
 			live_photo_content_ids: $live_photo_content_ids,
-			live_photo_urls: $live_photo_urls,
 			panoramas: $panoramas,
 			face_counts: $face_counts,
 			is_camera_dates: $is_camera_dates,
@@ -304,9 +291,9 @@ class QueryPhotoDetails
 	}
 
 	/**
-	 * Ids of the photos whose file carries Content Credentials (Feature 138,
-	 * FR-138-12): one query for the page while they are validated
-	 * (`c2pa_enabled`), none otherwise, every flag then false.
+	 * Ids of the photos whose verdict (D17) says their file carries Content
+	 * Credentials (Feature 138, FR-138-12): one query for the page while they
+	 * are validated (`c2pa_enabled`), none otherwise, every flag then false.
 	 *
 	 * @param Collection<int,Photo> $photos
 	 *
@@ -318,13 +305,6 @@ class QueryPhotoDetails
 			return [];
 		}
 
-		/** @var string[] $ids */
-		$ids = PhotoC2pa::query()
-			->whereIn('photo_id', $photos->modelKeys())
-			->whereIn('state', C2paState::withManifest())
-			->pluck('photo_id')
-			->all();
-
-		return array_flip($ids);
+		return $this->c2pa_verdicts->photosWithManifest($photos->modelKeys());
 	}
 }

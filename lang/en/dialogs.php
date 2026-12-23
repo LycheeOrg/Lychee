@@ -160,6 +160,7 @@ return [
         'start' => 'Start Upload',
         'uploading' => 'Uploading',
         'finished' => 'Finished',
+        'new_version' => 'New version',
         'failed_error' => 'Upload failed. The server returned an error!',
         'error' => 'Upload error',
         'server_error' => 'Something went wrong, check the logs.',

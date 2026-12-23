@@ -10,10 +10,12 @@ namespace App\Actions\Photo;
 
 use App\Actions\Photo\Pipes\Duplicate;
 use App\Actions\Photo\Pipes\Init;
-use App\Actions\Photo\Pipes\PhotoPartner;
 use App\Actions\Photo\Pipes\Shared;
 use App\Actions\Photo\Pipes\Standalone;
+use App\Actions\Photo\Pipes\Version;
 use App\Actions\Photo\Pipes\VideoPartner;
+use App\Actions\Photo\Versions\AfterSwitch;
+use App\Actions\Photo\Versions\DiscardPendingVersion;
 use App\Actions\Statistics\Spaces;
 use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractAlbum;
@@ -21,10 +23,13 @@ use App\DTO\ImportMode;
 use App\DTO\ImportParam;
 use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\InitDTO;
-use App\DTO\PhotoCreate\PhotoPartnerDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
+use App\DTO\PhotoCreate\VersionDTO;
 use App\DTO\PhotoCreate\VideoPartnerDTO;
 use App\Enum\UserUploadTrustLevel;
+use App\Events\PhotoSaved;
+use App\Exceptions\ConflictingPropertyException;
+use App\Exceptions\Handler;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\PhotoRejectedException;
 use App\Exceptions\PhotoResyncedException;
@@ -35,6 +40,7 @@ use App\Models\Photo;
 use App\Models\User;
 use App\Services\Image\FileExtensionService;
 use App\Services\Telemetry\TraceService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
 use LycheeVerify\Contract\VerifyInterface;
@@ -49,6 +55,9 @@ class Create
 	/** Whether the last {@see Create::add()} met an existing copy of the file (Feature 116). */
 	private bool $is_duplicate = false;
 
+	/** Whether the last {@see Create::add()} made a new version of an existing photo (Feature 134). */
+	private bool $is_version = false;
+
 	public function __construct(
 		?ImportMode $import_mode,
 		int $intended_owner_id,
@@ -56,6 +65,7 @@ class Create
 		?string $title = null,
 		?string $description = null,
 		?string $preallocated_id = null,
+		?string $version_of = null,
 	) {
 		$this->strategy_parameters = new ImportParam(
 			$import_mode,
@@ -64,6 +74,7 @@ class Create
 			description: $description,
 			preallocated_id: $preallocated_id,
 			upload_trust_level: $upload_trust_level,
+			version_of: $version_of,
 		);
 		$this->trace = app(TraceService::class);
 	}
@@ -90,6 +101,7 @@ class Create
 	public function add(NativeLocalFile $source_file, ?AbstractAlbum $album, ?int $file_last_modified_time = null): Photo
 	{
 		$this->is_duplicate = false;
+		$this->is_version = false;
 
 		return $this->trace->traceMethod('photo.create.add', function () use (
 			$source_file,
@@ -125,13 +137,25 @@ class Create
 			$post_pipes = [
 				Init\InitParentAlbum::class,
 				Init\LoadFileMetadata::class,
-				Init\FindLivePartner::class,
+				// Feature 134 (FR-134-20): a file uploaded for a given photo is never a live partner.
+				...($init_dto->version_of === null ? [Init\FindLivePartner::class] : []),
+				// Feature 134: after the duplicate and live-partner checks, which win.
+				Init\FindVersionTarget::class,
 			];
 
 			$init_dto = app(Pipeline::class)
 				->send($init_dto)
 				->through($post_pipes)
 				->thenReturn();
+
+			if ($init_dto->version_target !== null) {
+				return $this->handleVersion($init_dto);
+			}
+
+			// Feature 134 (FR-134-20): a version uploaded on purpose never becomes a new photo.
+			if ($init_dto->version_of !== null) {
+				throw new LycheeLogicException('A version upload found no photo to version.');
+			}
 
 			if ($init_dto->live_partner === null) {
 				return $this->handleStandalone($init_dto);
@@ -158,6 +182,15 @@ class Create
 	public function isDuplicate(): bool
 	{
 		return $this->is_duplicate;
+	}
+
+	/**
+	 * Whether the photo returned by the last {@see Create::add()} already
+	 * existed and got the file as a new version (Feature 134).
+	 */
+	public function isVersion(): bool
+	{
+		return $this->is_version;
 	}
 
 	/**
@@ -206,51 +239,157 @@ class Create
 
 	private function handleStandalone(InitDTO $init_dto): Photo
 	{
-		return $this->trace->traceMethod('photo.handle_standalone', function () use ($init_dto): Photo {
-			$dto = StandaloneDTO::ofInit($init_dto);
+		return $this->trace->traceMethod('photo.handle_standalone', fn (): Photo => $this->importStandalone($init_dto));
+	}
+
+	/**
+	 * Imports the file as a new photo. One list for every new photo, the
+	 * still of a live photo uploaded after its video included (Feature 137,
+	 * FR-137-13): it is announced, scanned and held like any other.
+	 */
+	private function importStandalone(InitDTO $init_dto): Photo
+	{
+		$pipes = [
+			Standalone\FixTimeStamps::class,
+			Standalone\InitNamingStrategy::class,
+			Standalone\ApplyUserProvidedMetadata::class,
+			Shared\HydrateMetadata::class,
+			Shared\SetOwnership::class,
+			Standalone\SetOriginalChecksum::class,
+			Standalone\FetchSourceImage::class,
+			Standalone\ExtractGoogleMotionPictures::class,
+			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+			Standalone\ValidateC2pa::class,
+			Standalone\PlacePhoto::class,
+			Standalone\PlaceGoogleMotionVideo::class,
+			Standalone\AutoRenamer::class,
+			Shared\SetUploadValidated::class,
+			Shared\Save::class,
+			// Feature 132: stored before SetParent announces the photo (FR-132-18).
+			Shared\StoreLightroomEdit::class,
+			Shared\SetParent::class,
+			Shared\SaveStatistics::class,
+			Shared\ApplyXmpData::class,
+			Standalone\CreateOriginalSizeVariant::class,
+			Standalone\CreateRawSizeVariant::class,
+			// Feature 138: on the variant of the checked file, once it has its row (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
+			Standalone\CreateLiveSizeVariant::class,
+			Standalone\CreateSizeVariants::class,
+			Standalone\ApplyWatermark::class,
+			Standalone\EncodePlaceholder::class,
+			Standalone\ReplaceOriginalWithBackup::class,
+			Standalone\DispatchResizeOriginal::class,
+			Shared\UploadSizeVariantsToS3::class,
+			Shared\GeodecodeLocation::class,
+			Shared\ExtractColourPalette::class,
+			Shared\NotifyAlbums::class,
+			Standalone\AutoScanFacesOnUpload::class,
+			Standalone\AutoScanNsfwOnUpload::class,
+			Standalone\RecordUploadHold::class,
+		];
+
+		return $this->executePipeOnDTO($pipes, StandaloneDTO::ofInit($init_dto))->getPhoto();
+	}
+
+	/**
+	 * Feature 134 (FR-134-05, ADR-134-01): the file becomes a new version of
+	 * an existing photo.
+	 *
+	 * The new variants are generated as the pending set and made current
+	 * under the photo's file lock; the data of the replaced image goes and
+	 * the Lightroom edit is written under it too, so a later switch cannot
+	 * run in between (FR-134-12). What follows dispatches jobs that take
+	 * that lock themselves (resize, S3 upload), so it runs once it is released.
+	 */
+	private function handleVersion(InitDTO $init_dto): Photo
+	{
+		$this->is_version = true;
+		$photo_id = $init_dto->version_target->id;
+
+		return $this->trace->traceMethod('photo.create_version', function () use ($init_dto, $photo_id): Photo {
+			try {
+				$dto = resolve(PhotoFileLock::class)->hold($photo_id, fn (): VersionDTO => AfterSwitch::run($this->createVersionUnderLock($init_dto, $photo_id)));
+			} catch (LockTimeoutException $e) {
+				throw new ConflictingPropertyException('The files of this photo are being changed, please retry.', $e);
+			}
 
 			$pipes = [
-				Standalone\FixTimeStamps::class,
-				Standalone\InitNamingStrategy::class,
-				Standalone\ApplyUserProvidedMetadata::class,
-				Shared\HydrateMetadata::class,
-				Shared\SetOwnership::class,
-				Standalone\SetOriginalChecksum::class,
-				Standalone\FetchSourceImage::class,
-				Standalone\ExtractGoogleMotionPictures::class,
-				// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
-				Standalone\ValidateC2pa::class,
-				Standalone\PlacePhoto::class,
-				Standalone\PlaceGoogleMotionVideo::class,
-				Standalone\SetChecksum::class,
-				Standalone\AutoRenamer::class,
-				Shared\SetUploadValidated::class,
-				Shared\Save::class,
-				// Feature 132: stored before SetParent announces the photo (FR-132-18).
-				Shared\StoreLightroomEdit::class,
-				// Feature 138: stored before SetParent announces the photo (FR-138-12).
-				Standalone\StoreC2paVerdict::class,
-				Shared\SetParent::class,
-				Shared\SaveStatistics::class,
-				Shared\ApplyXmpData::class,
-				Standalone\CreateOriginalSizeVariant::class,
-				Standalone\CreateRawSizeVariant::class,
-				Standalone\CreateSizeVariants::class,
-				Standalone\ApplyWatermark::class,
-				Standalone\EncodePlaceholder::class,
-				Standalone\ReplaceOriginalWithBackup::class,
 				Standalone\DispatchResizeOriginal::class,
 				Shared\UploadSizeVariantsToS3::class,
 				Shared\GeodecodeLocation::class,
 				Shared\ExtractColourPalette::class,
-				Shared\NotifyAlbums::class,
+				Version\AnnounceVersion::class,
 				Standalone\AutoScanFacesOnUpload::class,
 				Standalone\AutoScanNsfwOnUpload::class,
-				Standalone\RecordUploadHold::class,
 			];
 
-			return $this->executePipeOnDTO($pipes, $dto)->getPhoto();
+			return app(Pipeline::class)
+				->send($dto)
+				->through($pipes)
+				->thenReturn()
+				->getPhoto();
 		});
+	}
+
+	/**
+	 * Generates the pending set and makes it current. A failure leaves the
+	 * photo on its current version and never deletes it (FR-134-05); unlike a
+	 * new photo, a size that fails to generate is such a failure.
+	 */
+	private function createVersionUnderLock(InitDTO $init_dto, string $photo_id): VersionDTO
+	{
+		// Read again once the lock is held, like the other file writers.
+		$dto = VersionDTO::ofTarget($init_dto, Photo::query()->findOrFail($photo_id));
+
+		$pipes = [
+			Version\DiscardLeftoverPendingSet::class,
+			Version\StartPendingVersion::class,
+			Standalone\FixTimeStamps::class,
+			Standalone\InitNamingStrategy::class,
+			Version\RefreshFileMetadata::class,
+			Standalone\SetOriginalChecksum::class,
+			Standalone\FetchSourceImage::class,
+			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+			Standalone\ValidateC2pa::class,
+			Standalone\PlacePhoto::class,
+			Standalone\CreateOriginalSizeVariant::class,
+			Standalone\CreateRawSizeVariant::class,
+			// Feature 138: on the pending variant, the photo's once switched in (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
+			Standalone\CreateLiveSizeVariant::class,
+			Version\CreateVersionSizeVariants::class,
+			Standalone\ApplyWatermark::class,
+			Standalone\EncodePlaceholder::class,
+			Standalone\ReplaceOriginalWithBackup::class,
+			Version\PromoteVersion::class,
+		];
+
+		try {
+			return app(Pipeline::class)
+				->send($dto)
+				->through($pipes)
+				->thenReturn();
+		} catch (\Throwable $e) {
+			$this->discardFailedVersion($dto, $photo_id);
+			throw $e;
+		}
+	}
+
+	/**
+	 * The pending rows and their files go; an original placed before its row
+	 * was written goes too.
+	 */
+	private function discardFailedVersion(VersionDTO $dto, string $photo_id): void
+	{
+		try {
+			resolve(DiscardPendingVersion::class)->do($photo_id);
+			if (isset($dto->target_file)) {
+				$dto->target_file->delete();
+			}
+		} catch (\Throwable) {
+			// Sic! The original exception is the one to report; Ghostbuster finds what is left.
+		}
 	}
 
 	private function handleVideoLivePartner(InitDTO $init_dto): Photo
@@ -271,7 +410,7 @@ class Create
 	/**
 	 * Execute the pipes on the DTO.
 	 *
-	 * @template T of VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO
+	 * @template T of VideoPartnerDTO|StandaloneDTO
 	 *
 	 * @param array<int,mixed> $pipes
 	 * @param T                $dto
@@ -280,7 +419,7 @@ class Create
 	 *
 	 * @throws LycheeException
 	 */
-	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO $dto): VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO
+	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO $dto): VideoPartnerDTO|StandaloneDTO
 	{
 		try {
 			return app(Pipeline::class)
@@ -301,90 +440,60 @@ class Create
 	}
 
 	/**
-	 * Adds a photo as partner to an existing video.
+	 * Adds a photo as partner to an existing video (Feature 137, FR-137-13).
 	 *
-	 * Note the asymmetry to {@link handleVideoLivePartner}.
-	 *
-	 * A photo is always added as if it had no partner, even if the video had
-	 * been added first.
-	 * Then the already existing video is added to the freshly added photo.
-	 * Hence, this strategy works mostly like the stand-alone strategy and also
-	 * requires the photo file to be a native, local file in order to be able to
-	 * extract EXIF data.
+	 * Note the asymmetry to {@link handleVideoLivePartner}: the video is a
+	 * photo of its own here. The still is imported as any new photo, then
+	 * the original row of the video photo becomes its live video, where the
+	 * file is, and what is left of the video photo is deleted.
 	 */
 	private function handlePhotoLivePartner(InitDTO $init_dto): Photo
 	{
-		// Save old video.
-		$old_video = $init_dto->live_partner;
+		$video = $init_dto->live_partner;
+		$still = $this->importStandalone($init_dto);
 
-		// Import Photo as stand alone.
-		$stand_alone_dto = StandaloneDTO::ofInit($init_dto);
-		$stand_alone_pipes = [
-			Standalone\FixTimeStamps::class,
-			Standalone\InitNamingStrategy::class,
-			Standalone\ApplyUserProvidedMetadata::class,
-			Shared\HydrateMetadata::class,
-			Shared\SetOwnership::class,
-			Standalone\SetOriginalChecksum::class,
-			Standalone\FetchSourceImage::class,
-			Standalone\ExtractGoogleMotionPictures::class,
-			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
-			Standalone\ValidateC2pa::class,
-			Standalone\PlacePhoto::class,
-			Standalone\PlaceGoogleMotionVideo::class,
-			Standalone\SetChecksum::class,
-			Standalone\AutoRenamer::class,
-			Shared\SetUploadValidated::class,
-			Shared\Save::class,
-			// Feature 132: stored before SetParent announces the photo (FR-132-18).
-			Shared\StoreLightroomEdit::class,
-			// Feature 138: stored before SetParent announces the photo (FR-138-12).
-			Standalone\StoreC2paVerdict::class,
-			Shared\SetParent::class,
-			Shared\ApplyXmpData::class,
-			Standalone\CreateOriginalSizeVariant::class,
-			Standalone\CreateRawSizeVariant::class,
-			Standalone\CreateSizeVariants::class,
-			Standalone\ApplyWatermark::class,
-			Standalone\EncodePlaceholder::class,
-			Standalone\ReplaceOriginalWithBackup::class,
-			Standalone\DispatchResizeOriginal::class,
-			Shared\UploadSizeVariantsToS3::class,
-			Shared\GeodecodeLocation::class,
-			Shared\ExtractColourPalette::class,
-			Standalone\RecordUploadHold::class,
-		];
-		$stand_alone_dto = $this->executePipeOnDTO($stand_alone_pipes, $stand_alone_dto);
+		try {
+			$live = resolve(LiveVideo::class)->adopt($still, $video);
+		} catch (\Throwable $e) {
+			// Rolled back: the video photo is as it was. The still goes, as when its own import fails.
+			try {
+				$still->delete();
+			} catch (\Throwable) {
+				// Sic! The original exception is the one to report.
+			}
+			throw $e;
+		}
 
-		// Use file from video as input for Video Partner and import
-		$video_partner_dto = new VideoPartnerDTO(
-			video_file: $old_video->size_variants->getOriginal()->getFile(),
-			photo: $stand_alone_dto->getPhoto(),
-			shall_import_via_symlink: false,
-			shall_delete_imported: true
-		);
-		$video_partner_pipes = [
-			VideoPartner\GetVideoPath::class,
-			VideoPartner\PlaceVideo::class,
-			VideoPartner\UpdateLivePartner::class,
-			Shared\Save::class,
-		];
-		$video_partner_dto = $this->executePipeOnDTO($video_partner_pipes, $video_partner_dto);
+		// Nothing handed over: the still has a live video of its own, and the video stays a photo.
+		if ($live === null) {
+			return $still;
+		}
 
-		$finalize_dto = new PhotoPartnerDTO(
-			photo: $video_partner_dto->photo,
-			old_video: $old_video
-		);
+		try {
+			$video->delete();
+		} catch (\Throwable $e) {
+			// The still owns the video now: it is kept, and the leftover of the video photo is reported.
+			Handler::reportSafely($e);
+		}
+		self::announceAgain($still);
 
-		// Finalize
-		$finalize = [
-			PhotoPartner\SetOldChecksum::class,
-			PhotoPartner\DeleteOldVideoPartner::class,
-			Shared\Save::class,
-			Shared\SaveStatistics::class,
-		];
+		return $still;
+	}
 
-		return $this->executePipeOnDTO($finalize, $finalize_dto)->getPhoto();
+	/**
+	 * The albums of the still were computed when it was linked to them,
+	 * before the hand-over, while the video was a photo of its own: their
+	 * sizes held it under the originals, their count and covers the video
+	 * photo (FR-137-13). The still is complete by now: a failure here is
+	 * reported and the upload stands.
+	 */
+	private static function announceAgain(Photo $still): void
+	{
+		try {
+			PhotoSaved::dispatch([$still->id]);
+		} catch (\Throwable $e) {
+			Handler::reportSafely($e);
+		}
 	}
 
 	/**

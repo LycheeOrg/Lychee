@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Editable;
 
 use App\Enum\FileStatus;
+use App\Enum\UploadStatus;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,6 +28,8 @@ class UploadMetaResource extends Data
 		public ?string $expected_id = null,
 		public ?string $title = null,
 		public ?string $description = null,
+		/** Feature 134 (FR-134-09, Q-134-12 A): the outcome when known as the last chunk is answered (`sync` queue). */
+		public ?UploadStatus $status = null,
 	) {
 	}
 }

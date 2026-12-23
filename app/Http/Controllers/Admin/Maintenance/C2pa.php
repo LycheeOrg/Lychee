@@ -71,8 +71,9 @@ class C2pa extends Controller
 		}
 
 		$limit = $request->configs()->getValueAsInt('maintenance_processing_limit');
-		foreach ($this->candidates->next($mode, $limit) as $photo_id) {
-			ValidateC2paJob::dispatch($photo_id, $mode);
+		// One file per photo (D16).
+		foreach ($this->candidates->next($mode, $limit) as $size_variant_id) {
+			ValidateC2paJob::dispatch($size_variant_id, $mode);
 		}
 	}
 }

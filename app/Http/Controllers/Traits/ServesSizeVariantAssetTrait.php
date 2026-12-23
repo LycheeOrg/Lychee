@@ -25,8 +25,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * Serves a resolved size variant file: local file response, the S3 URL as
  * JSON for S3 (Feature 113, ADR-113-01), watermarked path, and the size
  * fallback chain when a file is missing. Shared by `GET /api/v3/Asset/...`
- * (Feature 056) and `GET /api/v3/Faces/{face_id}/photo/{variant}`
- * (Feature 093, ADR-093-01).
+ * (Feature 056), `GET /api/v3/Faces/{face_id}/photo/{variant}`
+ * (Feature 093, ADR-093-01) and a version's file (Feature 134, API-134-02).
  */
 trait ServesSizeVariantAssetTrait
 {
@@ -85,7 +85,7 @@ trait ServesSizeVariantAssetTrait
 	 */
 	private function tryServe(SizeVariant $size_variant, Watermarker $watermarker)
 	{
-		$path = $watermarker->get_path($size_variant);
+		$path = self::servedPath($size_variant, $watermarker);
 		$disk = Storage::disk($size_variant->storage_disk->value);
 
 		/** @disregard P1013 */
@@ -98,6 +98,16 @@ trait ServesSizeVariantAssetTrait
 		}
 
 		return $this->responseFile($disk, $path);
+	}
+
+	/**
+	 * The path of the file to serve: a RAW's own, as it is never watermarked
+	 * (a version's RAW, Feature 134, FR-134-15); the watermarker's for the
+	 * rest.
+	 */
+	private static function servedPath(SizeVariant $size_variant, Watermarker $watermarker): string
+	{
+		return $size_variant->type === SizeVariantType::RAW ? $size_variant->short_path : $watermarker->get_path($size_variant);
 	}
 
 	/**

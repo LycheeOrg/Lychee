@@ -159,6 +159,7 @@ return [
         'start' => '開始上傳',
         'uploading' => '上傳中',
         'finished' => '已完成',
+        'new_version' => '新版本',
         'failed_error' => '上傳失敗。伺服器回傳錯誤！',
         'error' => '上傳錯誤',
         'server_error' => '發生錯誤，請檢查日誌。',

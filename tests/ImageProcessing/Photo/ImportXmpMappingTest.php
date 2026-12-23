@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\Photo\WriteRating;
 use App\Actions\Photo\XmpData\ApplyXmpMapping;
 use App\Constants\PhotoAlbum as PA;
@@ -200,7 +201,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 		]);
 		$this->assertCreated($response);
 
-		$photo = Photo::query()->where('checksum', '=', sha1_file(base_path(TestConstants::SAMPLE_FILE_XMP_SIDECAR_IMAGE)))->sole();
+		$photo = Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path(TestConstants::SAMPLE_FILE_XMP_SIDECAR_IMAGE))))->sole();
 		$album_id = DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $photo->id)->value(PA::ALBUM_ID);
 
 		self::assertSame(2, $this->ownerRating($photo));
@@ -213,7 +214,7 @@ class ImportXmpMappingTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: $sample, album_id: $album_id);
 		$this->assertCreated($response);
 
-		return Photo::query()->where('checksum', '=', sha1_file(base_path($sample)))->sole();
+		return Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path($sample))))->sole();
 	}
 
 	private function apply(Photo $photo, ?int $rating, ?string $label): void

@@ -8,10 +8,10 @@
 
 namespace App\Http\Controllers\Gallery;
 
+use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
 use App\Http\Requests\C2pa\GetC2paRequest;
 use App\Http\Resources\C2pa\C2paResource;
 use App\Http\Resources\C2pa\C2paResponse;
-use App\Models\PhotoC2pa;
 use Illuminate\Routing\Controller;
 
 /**
@@ -20,13 +20,13 @@ use Illuminate\Routing\Controller;
 class C2paController extends Controller
 {
 	/**
-	 * The verdict on the photo's Content Credentials and a summary of its
-	 * manifest (FR-138-11).
+	 * The verdict on the photo's Content Credentials, that of its current
+	 * file (D17), and a summary of its manifest (FR-138-11).
 	 */
-	public function show(GetC2paRequest $request): C2paResponse
+	public function show(GetC2paRequest $request, C2paVerdictOfPhoto $verdicts): C2paResponse
 	{
 		return new C2paResponse(
-			verdict: C2paResource::fromModel(PhotoC2pa::query()->find($request->photo_id)),
+			verdict: C2paResource::fromModel($verdicts->of($request->photo_id)),
 		);
 	}
 }

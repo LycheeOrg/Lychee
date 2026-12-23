@@ -186,8 +186,9 @@ class PhotoDetailsV3Test extends BaseApiWithDataTest
 		$this->assertSame('a lovely sunset', $details['descriptions'][0]);
 		$this->assertSame(['sunset'], $details['tags'][0]);
 		$this->assertEqualsWithDelta(4.0, $details['rating_avgs'][0], 0.0001);
-		$this->assertSame($photo->checksum, $details['checksums'][0]);
-		$this->assertSame($photo->original_checksum, $details['original_checksums'][0]);
+		// Feature 136, FR-136-08 (Q-136-04 D): no photo response carries a hash.
+		$this->assertArrayNotHasKey('checksums', $details);
+		$this->assertArrayNotHasKey('original_checksums', $details);
 		$this->assertNotNull($details['palette'][0]);
 		$this->assertNotNull($details['size_variants'][0]);
 		$this->assertSame($photo->license->value, $details['licenses'][0]);

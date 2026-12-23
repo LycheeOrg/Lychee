@@ -119,6 +119,18 @@ _Last updated: 2026-12-23_
 - [x] T-138-46 – The 69 strings of the feature translated in the 24 locales besides English (NFR-138-06), with the wording each locale already uses for the Lightroom and XMP strings.
   _Verification commands:_ `php -l` on the 72 files, values read back through PHP and compared, `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`
 
+### I19 – One verdict per file (Q-138-09 B, 2026-12-23)
+- [x] T-138-47 – Spec (D16, D17, FR-138-04, 05, 11, 12, 16, 18, 19, DO-138-01, S-138-22 … 25), ADR-138-01 decision 4, Q-138-09 resolved.
+- [x] T-138-48 – Tests first: `C2paVersionsTest` (S-138-22 … 25); the existing C2PA test classes write and read rows keyed by size variant; the job and candidates by variant (S-138-15); Rotate carries the verdict (S-138-11); purge of every version (S-138-18).
+  _Verification commands:_ `php artisan test --filter='C2paVersionsTest|ImportC2paTest|ValidateC2paJobTest|C2paMaintenanceTest|ValidateC2paCommandTest|MarkC2paFileModifiedTest|C2paReadTest|PhotoDetailsC2paFlagTest|PhotoRotateTest|ResizeOriginalTest|EmbedMetadataJobTest'` (red before T-138-49 … 51)
+- [x] T-138-49 – Storage and reader: migration edited in place (`size_variant_id`), `PhotoC2pa::size_variant()`, `SizeVariant::c2pa()`, `Photo::c2pa()` removed, `C2paVerdictOfPhoto` (D17), `SaveC2paVerdict` by variant.
+  _Verification commands:_ migration up and down on a scratch SQLite database, `make phpstan`
+- [x] T-138-50 – Writers: `StoreC2paVerdict` after `CreateRawSizeVariant` in both pipelines and `ValidateC2pa` in the version pipeline (FR-138-04); `MarkC2paFileModified` by variant, `Rotate` carries the verdict (FR-138-05); purge (FR-138-19).
+  _Verification commands:_ `php artisan test --filter='C2paVersionsTest|ImportC2paTest|MarkC2paFileModifiedTest|PhotoRotateTest|ResizeOriginalTest|EmbedMetadataJobTest|PhotosToBeDeletedDTOTest'`
+- [x] T-138-51 – Readers: read endpoint, listing flag (FR-138-11, 12), candidates, job by variant, maintenance card, command (FR-138-16, 18).
+  _Verification commands:_ `php artisan test --filter='C2paReadTest|PhotoDetailsC2paFlagTest|ValidateC2paJobTest|C2paMaintenanceTest|ValidateC2paCommandTest|SizeVariantVersionGuardTest'`
+- [x] T-138-52 – Quality gate on every touched class (C2PA, version, purge, guard), PHPStan 8.6 and 8.4, php-cs-fixer; knowledge map; drift note in plan.md.
+
 ## Notes / TODOs
 
 - No migration test (owner's standing rule): run the migrations up and down on a scratch SQLite database.

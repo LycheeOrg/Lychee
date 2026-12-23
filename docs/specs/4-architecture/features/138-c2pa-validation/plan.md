@@ -99,6 +99,11 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 18. **I18 – Translations** (owner request, 2026-12-23)
     - _Goal:_ NFR-138-06: the feature's strings translated in every locale.
     - _Commands:_ `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`.
+19. **I19 – One verdict per file** (Q-138-09 B, 2026-12-23, after the merge of Features 134, 136, 137)
+    - _Goal:_ D16, D17: `photo_c2pa` keyed by the checked size variant (migration edited in place: the branch is unreleased); the version pipeline validates and stores like a new photo; every photo-level read through `C2paVerdictOfPhoto`; the backfill job takes a size variant (FR-138-04, 05, 11, 12, 16, 18, 19; S-138-11, 15, 18, 22 … 25).
+    - _Steps:_ tests first (new `C2paVersionsTest`, the existing classes moved to rows keyed by variant), then storage and reader, then the writers (pipes, marks, Rotate, purge), then the readers (endpoint, flag, candidates, job, card, command).
+    - _Commands:_ the C2PA test classes plus `PhotoVersionUploadTest`, `PhotoVersionManualUploadTest`, `PhotoVersionRawTest`, `PhotosToBeDeletedDTOTest`, `SizeVariantVersionGuardTest`; `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php8.4 vendor/bin/phpstan`; the migration up and down on a scratch SQLite database.
+    - _Risk:_ ValidateC2pa runs under the photo's file lock in the version pipeline (up to two runs of 60 s at worst): accepted, like the generation of the variants that already runs there.
 
 ## Scenario Tracking
 
@@ -163,6 +168,7 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 - Commands used for the survey: `gh api` on `contentauth/c2pa-rs`, `c2pa-org/conformance-public`, `c2pa-org/public-testfiles`; `curl` on Packagist and crates.io; `exiftool -JUMBF:all` on `tests/Samples`.
 - 2026-12-23, after the merge of `master`: owner asked what happens without an internet connection, and for the releases page of `c2patool` to come from configuration, overridable by environment, instead of a constant in `C2patoolCheck`. Answer recorded in `docs/specs/3-reference/image-processing.md` (validation never uses the network; only the trust list refresh does, and a failed refresh keeps the lists in use). Change: FR-138-17, S-138-21 and DO-138-05 updated, increment I16 (T-138-43, T-138-44).
 - 2026-12-23, same day: owner asked to avoid `resolve()` where injection is possible (I17: the four calls the feature had added in application code) and to translate the strings instead of leaving English copies (I18: 69 strings in 24 locales, applied by a script that only replaces values still equal to English and verified by reading the files back through PHP). French keeps `Source` and `Actions`, which are the French words. `AlbumPolicy::canSeeC2pa` keeps `app(ConfigManager::class)` like the rest of that class, which is also built with `new`.
+- 2026-12-23, merge of `master` (Features 134, 136, 137 via #5145, Lightroom #5172) into `c2pa`: conflicts resolved, the C2PA pipes moved into `Create::importStandalone`, tests moved to `photo_version_checksums`, table-count tests bumped. Agent raised Q-138-09 (spec N8 had deferred versions); owner answered B: one verdict per file (I19).
 
 ## Implementation Drift Gate Report
 
@@ -208,10 +214,12 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 
 **Lessons.** Tests that depend on a tool outside the repository should say when they were skipped: a skipped class reads as green. Language files do not share one indentation (tabs in some locales): scripts that insert strings must take the indentation from the file.
 
+**2026-12-23, I19 (Q-138-09 B, one verdict per file).** Code: migration edited in place (`size_variant_id`), `PhotoC2pa`, `SizeVariant::c2pa()`, `C2paVerdictOfPhoto` (new), `SaveC2paVerdict`, `MarkC2paFileModified` (`do()` by variant, `takeVerdict()`/`carryOver()` for `Rotate`), `StoreC2paVerdict`, `Create` (both pipelines), `Rotate`, `EmbedMetadataJob`, `ResizeOriginal`, `PhotosToBeDeletedDTO`, `C2paBackfillCandidates`, `ValidateC2paJob`, `Admin\Maintenance\C2pa`, `lychee:validate_c2pa`, `C2paController`, `QueryPhotoDetails`; `Photo::c2pa()` removed. Tests: new `C2paVersionsTest` (S-138-18, 22 … 24), `C2paVersionsRawTest` (S-138-25, Imagick), `C2paVerdictOfPhotoTest` (D17); eleven existing classes moved to rows keyed by variant. Runs (scratch SQLite): 468 passed in the C2PA, version, upload, details, purge and guard classes, 13 real-binary tests passed with `c2patool` 0.27.23 on the `PATH`; `SearchV3ParityTest::testTierTwoReproducesV2sPerPhotoScalars` fails with the local `TIMEZONE` and passes with `TIMEZONE=UTC` (known, not this change). The migration ran up, down and up on a scratch SQLite database. PHPStan 8.6 and 8.4 clean; php-cs-fixer. Drift: `StoreC2paVerdict` now runs after `CreateRawSizeVariant`, no longer before `SetParent`; the second `PhotoSaved` it sends for a manifest replaces that ordering (FR-138-04, FR-138-12, folded into the spec). Not verified: MySQL and PostgreSQL (CI); a development database that already ran the old migration must roll back the two C2PA migrations and run them again.
+
 ## Follow-ups / Backlog
 
 - Search token and album filter by state; badge on album tiles (N4).
 - Leaving signed originals untouched (Q-138-06 B) and signing what Lychee changes (Q-138-06 C).
-- Verdict per photo version once Feature 134 lands (N8).
+- The verdict of each version in the versions drawer of Feature 134 (N8).
 - The ingredient tree (Q-138-07 C).
 - A build of `c2patool` for installations outside Docker is theirs to install; the documentation names the release page.

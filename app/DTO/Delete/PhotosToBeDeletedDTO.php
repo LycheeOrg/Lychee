@@ -11,7 +11,6 @@ namespace App\DTO\Delete;
 use App\Actions\SizeVariant\Delete as SizeVariantDelete;
 use App\Assets\DbBool;
 use App\Constants\QueryLimits;
-use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Events\AlbumListingCacheFlushRequested;
 use App\Jobs\DeleteFaceEmbeddingsJob;
@@ -102,7 +101,7 @@ final class PhotosToBeDeletedDTO
 	 * - The short path and the watermarked path of every size variant that is
 	 *   not sold. A sold variant (referenced by an order item) keeps its file
 	 *   for the buyer.
-	 * - The live photo, on the disk of the photo's ORIGINAL variant, sold or not.
+	 * - The live video is a size variant like the others (Feature 137, FR-137-07).
 	 *
 	 * Files shared with a same-checksum duplicate that is not deleted are NOT
 	 * skipped.
@@ -113,22 +112,19 @@ final class PhotosToBeDeletedDTO
 	 */
 	private function collectPathsOfChunk(array $chunk): array
 	{
-		/** @var Collection<int,object{type:int|string,storage_disk:string,short_path:string|null,short_path_watermarked:string|null,live_photo_short_path:string|null,is_sold:int|string|null}> $variants */
+		/** @var Collection<int,object{type:int|string,storage_disk:string,short_path:string|null,short_path_watermarked:string|null,is_sold:int|string|null}> $variants */
 		$variants = DB::table('size_variants', 'sv')
-			->join('photos as p', 'p.id', '=', 'sv.photo_id')
 			->whereIn('sv.photo_id', $chunk)
-			->select(['sv.type', 'sv.storage_disk', 'sv.short_path', 'sv.short_path_watermarked', 'p.live_photo_short_path'])
+			->select(['sv.type', 'sv.storage_disk', 'sv.short_path', 'sv.short_path_watermarked'])
 			->selectSub(SizeVariantDelete::orderItemOf(DB::query(), 'sv.id')->limit(1), 'is_sold')
 			->get();
 
 		$paths = [];
 		foreach ($variants as $variant) {
 			$is_sold = $variant->is_sold !== null;
-			$is_original = intval($variant->type) === SizeVariantType::ORIGINAL->value;
 			foreach ([
 				$is_sold ? null : $variant->short_path,
 				$is_sold ? null : $variant->short_path_watermarked,
-				$is_original ? $variant->live_photo_short_path : null,
 			] as $path) {
 				if ($path !== null && $path !== '') {
 					$paths[$variant->storage_disk][] = $path;
@@ -175,6 +171,11 @@ final class PhotosToBeDeletedDTO
 	 */
 	private function deleteRowsOfChunk(array $chunk): void
 	{
+		// Feature 138, FR-138-19: the verdicts on the files' Content Credentials, of every
+		// version, before the sold variants are detached: a buyer gets the file, not the verdict.
+		DB::table('photo_c2pa')
+			->whereIn('size_variant_id', DB::table('size_variants')->whereIn('photo_id', $chunk)->select('id'))
+			->delete();
 		DB::table('size_variants')
 			->whereIn('photo_id', $chunk)
 			->whereExists(fn (Builder $query): Builder => SizeVariantDelete::orderItemOf($query, 'size_variants.id'))
@@ -187,8 +188,6 @@ final class PhotosToBeDeletedDTO
 		DB::table('photo_moderation_events')->whereIn('photo_id', $chunk)->delete();
 		// Feature 132, FR-132-16: the XMP data read from the file (Lightroom edit).
 		DB::table('photo_lightroom_edits')->whereIn('photo_id', $chunk)->delete();
-		// Feature 138, FR-138-19: the verdict on the file's Content Credentials.
-		DB::table('photo_c2pa')->whereIn('photo_id', $chunk)->delete();
 		DB::table('photo_album')->whereIn('photo_id', $chunk)->delete(); // Just to be sure.
 		DB::table('photos')->whereIn('id', $chunk)->delete();
 	}

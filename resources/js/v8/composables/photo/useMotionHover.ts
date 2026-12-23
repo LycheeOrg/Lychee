@@ -13,7 +13,8 @@ export const MOTION_HOVER_DELAY_MS = 250;
 /** The fields of a photo tile that hover playback reads. */
 export type MotionPhoto = {
 	id: string;
-	live_photo_url: string | null;
+	// The live video, a size variant sent to viewers with full-photo access (Feature 137, FR-137-10).
+	size_variants: { live: { url: string | null } | null };
 	precomputed: { is_livephoto: boolean };
 };
 
@@ -39,7 +40,7 @@ export function canPlayMotionOnHover(): boolean {
  * so the request overlaps the delay.
  *
  * @param photo    getter of the tile's photo, read on every hover
- * @param loader   fills `live_photo_url` (FR-100-05); without it only already-known URLs play
+ * @param loader   fills `size_variants.live` (FR-100-05); without it only already-known URLs play
  * @param canPlay  device check, {@link canPlayMotionOnHover} by default
  */
 export function useMotionHover(
@@ -68,7 +69,7 @@ export function useMotionHover(
 	let pending: { photoId: string; request: Promise<void> } | null = null;
 
 	function urlReady(): Promise<void> {
-		if (photo().live_photo_url !== null || loader === undefined) {
+		if (photo().size_variants.live !== null || loader === undefined) {
 			return Promise.resolve();
 		}
 
@@ -96,7 +97,7 @@ export function useMotionHover(
 		});
 		void Promise.all([urlReady(), delay]).then(() => {
 			if (current === hoverId) {
-				videoSrc.value = photo().live_photo_url;
+				videoSrc.value = photo().size_variants.live?.url ?? null;
 			}
 		});
 	}

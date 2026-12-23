@@ -32,6 +32,7 @@ use App\Events\PhotoPositionChanged;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
+use App\Events\PhotoVersionChanged;
 use App\Listeners\ManagedCachePhotoListingInvalidator;
 use App\Listeners\ManagedCacheSearchListingInvalidator;
 use App\Models\Album;
@@ -250,6 +251,50 @@ class ManagedCachePhotoListingInvalidatorTest extends AbstractTestCase
 		self::assertSame(
 			[ManagedCachePhotoListingInvalidator::class . '@handlePhotoPositionChanged'],
 			$dispatcher->getRawListeners()[PhotoPositionChanged::class] ?? [],
+		);
+	}
+
+	// ── PhotoVersionChanged (Feature 134, FR-134-13, S-134-71) ──
+
+	/**
+	 * Another version became current: `PhotoSaved` reaches the photo's regular
+	 * albums only, this event the smart and tag albums. The switch deleted the
+	 * faces of the replaced image, so their person albums are named by
+	 * `PhotoPersonsChanged`, not found here.
+	 */
+	public function testPhotoVersionChangedEvictsSmartAndTagAlbumsOfThePhoto(): void
+	{
+		$photo = $this->photoInTagAndPersonAlbum();
+		Face::query()->where('photo_id', '=', $photo->id)->delete();
+
+		$this->listener->handlePhotoVersionChanged(new PhotoVersionChanged([$photo->id]));
+
+		foreach (SmartAlbumType::cases() as $smart_album) {
+			$this->assertEvicted('k:smart-' . $smart_album->value);
+		}
+		$this->assertEvicted('k:tag-album');
+		$this->assertNotEvicted('k:person-album');
+		$this->assertNotEvicted('k:other-tag-album');
+		$this->assertNotEvicted('k:unrelated');
+	}
+
+	public function testPhotoVersionChangedWithEmptyIdsIsNoOp(): void
+	{
+		$this->seedCache('k:highlighted', [$this->cache_key_provider->photoListingTag(SmartAlbumType::HIGHLIGHTED->value)]);
+
+		$this->listener->handlePhotoVersionChanged(new PhotoVersionChanged([]));
+
+		$this->assertNotEvicted('k:highlighted');
+	}
+
+	public function testPhotoVersionChangedOnlyReachesPhotoListingCaches(): void
+	{
+		/** @var \Illuminate\Events\Dispatcher $dispatcher */
+		$dispatcher = Event::getFacadeRoot();
+
+		self::assertSame(
+			[ManagedCachePhotoListingInvalidator::class . '@handlePhotoVersionChanged'],
+			$dispatcher->getRawListeners()[PhotoVersionChanged::class] ?? [],
 		);
 	}
 

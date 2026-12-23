@@ -146,10 +146,8 @@ class ZipRequest extends BaseApiRequest implements HasAlbums, HasPhotos, HasSize
 
 		$photo_query = Photo::query()->with(['albums']);
 		$photo_query->orderByRaw('title_base asc, title_index asc');
-		// The condition is required, because Lychee also supports to archive
-		// the "live video" as a size variant which is not a proper size variant
 		$variant = $this->size_variant?->getSizeVariantType();
-		if ($variant !== null) { // NOT LIVE PHOTO
+		if ($variant !== null) {
 			// If a proper size variant is requested, eagerly load the size
 			// variants but only the requested type due to efficiency reasons,
 			// and the sizes a capped download serves instead (see DownloadVariantCap):

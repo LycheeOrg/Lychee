@@ -105,20 +105,25 @@ import type { HistogramRegion } from "@/v8/utils/histogram";
 import type { CurveChannel } from "@/v8/utils/lightroomScales";
 import LightroomService from "@/services/lightroom-service";
 import { useAlbumStore } from "@/stores/AlbumState";
+import { useLightroomEditsStore } from "@/stores/LightroomEditsState";
 import { usePhotoStore } from "@/stores/PhotoState";
+import { usePhotosStore } from "@/stores/PhotosState";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLightroomControls } from "@/v8/composables/photo/lightroom";
 import { lightroomGroups, regionValue } from "@/v8/utils/lightroomEdit";
 import { previewEdit } from "@/v8/utils/lightroomPreview";
+import { lightroomPrefetchIds } from "@/utils/photoView";
 import { useLtRorRtL } from "@/utils/Helpers";
 import { SCROLLING_DRAWER_CLASS } from "@/v8/utils/wheelTarget";
 
 const { isLTR } = useLtRorRtL();
 const albumStore = useAlbumStore();
 const photoStore = usePhotoStore();
+const photosStore = usePhotosStore();
+const lightroomEdits = useLightroomEditsStore();
 const togglableStore = useTogglablesStateStore();
 const { is_lightroom_open, are_details_open, is_full_screen, lightroom_show_all: showAll } = storeToRefs(togglableStore);
-const { controls, toggle } = useLightroomControls();
+const { controls, toggle, hasVisibleEdit } = useLightroomControls();
 // SE preview (FR-132-19): a generated edit, a banner, Preset disabled.
 const isPreview = computed(() => controls.value.preview);
 
@@ -151,43 +156,55 @@ function isLit(group: string, label: string): boolean {
 
 defineShortcuts(computed(() => (togglableStore.is_modal_open ? {} : { d: () => photoStore.isLoaded && toggle() })));
 
-const response = ref<App.Http.Resources.Lightroom.LightroomEditResponse | undefined>(undefined);
-const loading = ref(false);
-const failed = ref(false);
-
-// Each load is numbered: a reply to an older one (the user moved to another
-// photo or album, or closed the drawer) changes nothing, error and loading
-// state included.
-let latestLoad = 0;
-
-function load() {
-	const thisLoad = ++latestLoad;
-	const isLatest = () => thisLoad === latestLoad;
-	loading.value = false;
-	failed.value = false;
+// What is known of the edit of the photo and album open: the store keeps every reply, so one for a
+// photo or album the user has left, or that came after the drawer closed, changes nothing here.
+const entry = computed(() => {
 	const albumId = albumStore.albumId;
 	const photoId = photoStore.photo?.id;
-	if (!open.value || albumId === undefined || photoId === undefined) {
-		return;
+	if (!open.value || isPreview.value || albumId === undefined || photoId === undefined) {
+		return undefined;
 	}
-	// SE preview (FR-132-19): an edit generated for this photo, never the server's.
-	if (controls.value.preview) {
-		response.value = { edit: previewEdit(photoId), can_export_preset: false };
-		return;
-	}
-
-	loading.value = true;
-	LightroomService.get(albumId, photoId)
-		.then((r) => isLatest() && (response.value = r.data))
-		.catch(() => isLatest() && (failed.value = true))
-		.finally(() => isLatest() && (loading.value = false));
-}
-
-watch([open, () => photoStore.photo?.id, () => albumStore.albumId], () => {
-	response.value = undefined;
-	load();
+	return lightroomEdits.get(albumId, photoId);
 });
-load();
+const loading = computed(() => entry.value?.status === "loading");
+const failed = computed(() => entry.value?.status === "failed");
+const response = computed<App.Http.Resources.Lightroom.LightroomEditResponse | undefined>(() => {
+	const photoId = photoStore.photo?.id;
+	// SE preview (FR-132-19): an edit generated for this photo, never the server's.
+	if (open.value && isPreview.value && photoId !== undefined) {
+		return { edit: previewEdit(photoId), can_export_preset: false };
+	}
+	return entry.value?.status === "loaded" ? entry.value.response : undefined;
+});
+
+watch(
+	[open, isPreview, () => photoStore.photo?.id, () => albumStore.albumId],
+	([isOpen, preview, photoId, albumId]) => {
+		if (isOpen && !preview && photoId !== undefined && albumId !== undefined) {
+			lightroomEdits.load(albumId, photoId);
+		}
+	},
+	{ immediate: true },
+);
+
+// While open, the edits of the next photos with one the user may see are loaded ahead, so moving
+// to them shows the edit at once. Declared after the watcher above: the shown photo is asked first.
+const prefetchIds = computed(() => {
+	const photoId = photoStore.photo?.id;
+	if (!open.value || isPreview.value || albumStore.albumId === undefined || photoId === undefined) {
+		return [];
+	}
+	return lightroomPrefetchIds(photosStore.photos, photoId, hasVisibleEdit);
+});
+watch(
+	prefetchIds,
+	(ids) => {
+		if (ids.length > 0 && albumStore.albumId !== undefined) {
+			lightroomEdits.prefetch(albumStore.albumId, ids);
+		}
+	},
+	{ immediate: true },
+);
 
 // "Show all" (owner 2026-12-13): the values at 0 too; kept in the store like the closed panels.
 // The tone curve shown, picked on the panel's header line (owner 2026-12-13).

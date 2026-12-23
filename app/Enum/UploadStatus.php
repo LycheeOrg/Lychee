@@ -21,6 +21,8 @@ enum UploadStatus: string
 	case COMPLETED = 'completed';
 	/** The same file already existed; that photo is now in the target album. */
 	case DUPLICATE = 'duplicate';
+	/** The file became a new version of a photo of the same name in the target album (Feature 134, FR-134-09). */
+	case VERSIONED = 'versioned';
 	/** Not added to the target album (duplicate skipped, resynced, waiting for moderation, or rejected). */
 	case SKIPPED = 'skipped';
 	/** Processing failed after its last attempt. */

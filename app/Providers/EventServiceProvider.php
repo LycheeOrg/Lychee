@@ -42,6 +42,7 @@ use App\Events\PhotoPositionChanged;
 use App\Events\PhotoRatingChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
+use App\Events\PhotoVersionChanged;
 use App\Events\PhotoWillBeDeleted;
 use App\Events\TagAlbumSaved;
 use App\Events\UserGroupMembershipChanged;
@@ -201,6 +202,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(PhotoLocationDecoded::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoLocationDecoded');
 		// Feature 131 (Q-131-14): the listings PhotoSaved does not reach.
 		Event::listen(PhotoPositionChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoPositionChanged');
+		// Feature 134 (FR-134-13): the same listings, when another version of a photo becomes current.
+		Event::listen(PhotoVersionChanged::class, ManagedCachePhotoListingInvalidator::class . '@handlePhotoVersionChanged');
 
 		// Managed-cache Map-listing invalidation (Feature 067)
 		Event::listen(PhotoSaved::class, ManagedCacheMapListingInvalidator::class . '@handlePhotoSaved');

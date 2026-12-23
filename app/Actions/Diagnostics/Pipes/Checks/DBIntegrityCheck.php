@@ -12,6 +12,7 @@ use App\Contracts\DiagnosticPipe;
 use App\DTO\DiagnosticData;
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -28,11 +29,13 @@ class DBIntegrityCheck implements DiagnosticPipe
 	 */
 	public function handle(array &$data, \Closure $next): array
 	{
-		if (!Schema::hasTable('size_variants') || !Schema::hasTable('photos')) {
+		// Before the Feature 134 migration there is no `version` to filter on; the migration check reports it.
+		if (!Schema::hasTable('size_variants') || !Schema::hasTable('photos') || !Schema::hasColumn('size_variants', 'version')) {
 			return $next($data);
 		}
 
-		$sub_join = DB::table('size_variants')->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)->select('id', 'photo_id');
+		// A photo needs an original in its current version (Feature 134).
+		$sub_join = CurrentVersionScope::only(DB::table('size_variants'), 'size_variants.version')->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)->select('id', 'photo_id');
 		$photos = Photo::query()
 			->with(['albums'])
 			->select(['photos.id', 'title'])

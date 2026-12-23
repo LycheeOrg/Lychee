@@ -21,11 +21,15 @@ namespace Tests\ImageProcessing\Photo;
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Actions\Photo\Pipes\Standalone\StoreC2paVerdict;
 use App\Actions\Photo\Pipes\Standalone\ValidateC2pa;
+use App\Actions\Photo\Versions\VersionChecksums;
+use App\DTO\ImageDimension;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\C2paFailure;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
+use App\Enum\SizeVariantType;
 use App\Enum\UserUploadTrustLevel;
+use App\Events\PhotoSaved;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Metadata\C2pa\C2paVerdict;
@@ -38,6 +42,7 @@ use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use function Safe\file_get_contents;
@@ -178,7 +183,7 @@ class ImportC2paTest extends BaseApiWithDataTest
 	{
 		$this->fake(fn () => self::report('trusted'));
 		$this->app->bind(SaveC2paVerdict::class, fn () => new class() extends SaveC2paVerdict {
-			public function do(string $photo_id, C2paVerdict $verdict, bool $is_upload_check, bool $is_file_modified): bool
+			public function do(int $size_variant_id, C2paVerdict $verdict, bool $is_upload_check, bool $is_file_modified): void
 			{
 				throw new \RuntimeException('the database blew up');
 			}
@@ -243,13 +248,61 @@ class ImportC2paTest extends BaseApiWithDataTest
 		);
 		$state->raw_source_file = $raw;
 		$state->backup_file = new FlysystemFile(Storage::disk('images'), 'backup-that-was-never-written.jpg');
+		$raw_variant = $this->photo1->size_variants->create(SizeVariantType::RAW, 'raw/c2pa-test.dng', new ImageDimension(10, 10), 100);
 		$next = fn (StandaloneDTO $state): StandaloneDTO => $state;
 
 		resolve(ValidateC2pa::class)->handle($state, $next);
 		resolve(StoreC2paVerdict::class)->handle($state, $next);
 
 		self::assertSame($raw->getRealPath(), $this->runs[0][3]);
-		self::assertFalse($this->rowOf($this->photo1)?->is_file_modified);
+		// D16: the verdict sits on the RAW variant, the converted original has none.
+		self::assertFalse(PhotoC2pa::query()->find($raw_variant->id)?->is_file_modified);
+		self::assertNull($this->rowOf($this->photo1));
+	}
+
+	public function testAManifestAnnouncesThePhotoAgain(): void
+	{
+		// FR-138-04, FR-138-12: `SetParent` announced the photo before its variants, and so its verdict, existed.
+		Event::fake([PhotoSaved::class]);
+		$this->fake(fn () => self::report('trusted'));
+		$state = $this->stateOf($this->photo1);
+
+		resolve(ValidateC2pa::class)->handle($state, fn (StandaloneDTO $state): StandaloneDTO => $state);
+		resolve(StoreC2paVerdict::class)->handle($state, fn (StandaloneDTO $state): StandaloneDTO => $state);
+
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$this->photo1->id]);
+	}
+
+	public function testNoManifestAnnouncesNothing(): void
+	{
+		Event::fake([PhotoSaved::class]);
+		$this->fake(fn () => self::error('no-claim'));
+		$state = $this->stateOf($this->photo1);
+
+		resolve(ValidateC2pa::class)->handle($state, fn (StandaloneDTO $state): StandaloneDTO => $state);
+		resolve(StoreC2paVerdict::class)->handle($state, fn (StandaloneDTO $state): StandaloneDTO => $state);
+
+		self::assertSame(C2paState::NONE, $this->rowOf($this->photo1)?->state);
+		Event::assertNotDispatched(PhotoSaved::class);
+	}
+
+	/**
+	 * A DTO at the point `StoreC2paVerdict` runs: the photo has its ORIGINAL row.
+	 */
+	private function stateOf(Photo $photo): StandaloneDTO
+	{
+		return new StandaloneDTO(
+			photo: $photo,
+			source_file: new NativeLocalFile(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE)),
+			exif_info: new Extractor(),
+			album: null,
+			intended_owner_id: $this->userMayUpload1->id,
+			upload_trust_level: UserUploadTrustLevel::TRUSTED,
+			shall_import_via_symlink: false,
+			shall_delete_imported: false,
+			shall_rename_photo_title: false,
+			apply_watermark: null,
+		);
 	}
 
 	/**
@@ -281,12 +334,15 @@ class ImportC2paTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: $sample, album_id: $this->album1->id);
 		$this->assertCreated($response);
 
-		return Photo::query()->with('size_variants')->where('original_checksum', '=', sha1_file(base_path($sample)))->sole();
+		return Photo::query()->with('size_variants')->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path($sample))))->sole();
 	}
 
+	/**
+	 * D16: the verdict of a non-RAW upload sits on the ORIGINAL it became.
+	 */
 	private function rowOf(Photo $photo): ?PhotoC2pa
 	{
-		return PhotoC2pa::query()->find($photo->id);
+		return PhotoC2pa::query()->find($photo->size_variants->getOriginal()?->id);
 	}
 
 	/**

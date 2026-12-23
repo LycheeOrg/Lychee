@@ -70,7 +70,8 @@ final class Spaces
 					COALESCE(album_size_statistics.size_medium, 0) +
 					COALESCE(album_size_statistics.size_medium2x, 0) +
 					COALESCE(album_size_statistics.size_original, 0) +
-					COALESCE(album_size_statistics.size_raw, 0)) as size')
+					COALESCE(album_size_statistics.size_raw, 0) +
+					COALESCE(album_size_statistics.size_live, 0)) as size')
 			)
 			->groupBy('users.id', 'username')
 			->orderBy('users.id', 'asc')
@@ -98,6 +99,7 @@ final class Spaces
 			->join('album_size_statistics', 'album_size_statistics.album_id', '=', 'base_albums.id')
 			->select(
 				DB::raw('SUM(COALESCE(album_size_statistics.size_raw, 0)) as size_raw'),
+				DB::raw('SUM(COALESCE(album_size_statistics.size_live, 0)) as size_live'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_original, 0)) as size_original'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_medium2x, 0)) as size_medium2x'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_medium, 0)) as size_medium'),
@@ -173,6 +175,7 @@ final class Spaces
 		// Combine results by SizeVariantType
 		$combined = [
 			SizeVariantType::RAW->value => intval($album_stats->size_raw ?? 0),
+			SizeVariantType::LIVE->value => intval($album_stats->size_live ?? 0),
 			SizeVariantType::ORIGINAL->value => intval($album_stats->size_original ?? 0),
 			SizeVariantType::MEDIUM2X->value => intval($album_stats->size_medium2x ?? 0),
 			SizeVariantType::MEDIUM->value => intval($album_stats->size_medium ?? 0),
@@ -216,6 +219,7 @@ final class Spaces
 			->leftJoin('album_size_statistics', 'album_size_statistics.album_id', '=', 'descendants.id')
 			->select(
 				DB::raw('SUM(COALESCE(album_size_statistics.size_raw, 0)) as size_raw'),
+				DB::raw('SUM(COALESCE(album_size_statistics.size_live, 0)) as size_live'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_original, 0)) as size_original'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_medium2x, 0)) as size_medium2x'),
 				DB::raw('SUM(COALESCE(album_size_statistics.size_medium, 0)) as size_medium'),
@@ -231,6 +235,10 @@ final class Spaces
 		$variants = [];
 		if (intval($result->size_raw) > 0) {
 			$variants[] = new SizeVariantSpace(SizeVariantType::RAW, intval($result->size_raw));
+		}
+		// Feature 137, FR-137-11: the live videos count as a type of their own.
+		if (intval($result->size_live) > 0) {
+			$variants[] = new SizeVariantSpace(SizeVariantType::LIVE, intval($result->size_live));
 		}
 		if (intval($result->size_original) > 0) {
 			$variants[] = new SizeVariantSpace(SizeVariantType::ORIGINAL, intval($result->size_original));
@@ -283,6 +291,7 @@ final class Spaces
 				'albums._lft',
 				'albums._rgt',
 				DB::raw('(COALESCE(album_size_statistics.size_raw, 0) +
+					COALESCE(album_size_statistics.size_live, 0) +
 					COALESCE(album_size_statistics.size_thumb, 0) +
 					COALESCE(album_size_statistics.size_thumb2x, 0) +
 					COALESCE(album_size_statistics.size_small, 0) +
@@ -337,6 +346,7 @@ final class Spaces
 				'albums._lft',
 				'albums._rgt',
 				DB::raw('SUM(COALESCE(album_size_statistics.size_raw, 0) +
+					COALESCE(album_size_statistics.size_live, 0) +
 					COALESCE(album_size_statistics.size_thumb, 0) +
 					COALESCE(album_size_statistics.size_thumb2x, 0) +
 					COALESCE(album_size_statistics.size_small, 0) +

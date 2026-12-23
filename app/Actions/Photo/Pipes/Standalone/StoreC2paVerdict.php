@@ -10,17 +10,22 @@ namespace App\Actions\Photo\Pipes\Standalone;
 
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\DTO\PhotoCreate\StandaloneDTO;
+use App\Events\PhotoSaved;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Stores the verdict {@see ValidateC2pa} took on the uploaded file (Feature
- * 138, FR-138-04).
+ * 138, FR-138-04) on the size variant of that file (D16): the RAW for a RAW
+ * upload Lychee converted, else the ORIGINAL.
  *
- * Must run after the first save, the row referencing the photo, and before
- * `SetParent`, which announces the photo: a listing cached on that
- * announcement already sees `has_c2pa` (FR-138-12). A failure is logged and
- * never costs the photo (NFR-138-01).
+ * Must run once that variant has its row, after `CreateRawSizeVariant`.
+ * For a new photo `SetParent` announced it before: when the verdict carries
+ * a manifest, the photo is announced again, so a listing cached meanwhile
+ * learns of `has_c2pa` (FR-138-12). For a new version the variant is
+ * pending: it becomes the photo's when the version is switched in, which
+ * announces it. A failure is logged and never costs the photo (NFR-138-01).
  */
 class StoreC2paVerdict extends AbstractStandalonePipe
 {
@@ -37,12 +42,19 @@ class StoreC2paVerdict extends AbstractStandalonePipe
 		}
 
 		try {
-			$this->save_c2pa_verdict->do(
-				$state->getPhoto()->id,
-				$state->c2pa_verdict,
-				is_upload_check: true,
-				is_file_modified: $this->isCheckedFileRewritten($state),
-			);
+			$checked = self::checkedVariant($state);
+			if ($checked !== null) {
+				$this->save_c2pa_verdict->do(
+					$checked->id,
+					$state->c2pa_verdict,
+					is_upload_check: true,
+					is_file_modified: $this->isCheckedFileRewritten($state),
+				);
+				PhotoSaved::dispatchIf(
+					$checked->version === SizeVariant::CURRENT_VERSION && $state->c2pa_verdict->state?->hasManifest() === true,
+					[$state->getPhoto()->id],
+				);
+			}
 		} catch (\Throwable $e) {
 			Log::warning('Content Credentials could not be validated', [
 				'photo_id' => $state->getPhoto()->id,
@@ -53,6 +65,16 @@ class StoreC2paVerdict extends AbstractStandalonePipe
 		}
 
 		return $next($state);
+	}
+
+	/**
+	 * The variant whose file was checked (D2, D16); none when it was not created.
+	 */
+	private static function checkedVariant(StandaloneDTO $state): ?SizeVariant
+	{
+		$size_variants = $state->getPhoto()->size_variants;
+
+		return $state->raw_source_file !== null ? $size_variants->getRaw() : $size_variants->getOriginal();
 	}
 
 	/**

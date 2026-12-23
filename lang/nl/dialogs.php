@@ -159,6 +159,7 @@ return [
         'start' => 'Upload starten',
         'uploading' => 'Uploaden',
         'finished' => 'Klaar',
+        'new_version' => 'Nieuwe versie',
         'failed_error' => 'Upload mislukt. De server gaf een foutmelding terug!',
         'error' => 'Uploadfout',
         'server_error' => 'Er is iets misgegaan, controleer de logs.',

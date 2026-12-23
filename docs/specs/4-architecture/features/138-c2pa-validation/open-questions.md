@@ -14,6 +14,7 @@ Open questions for [Feature 138](spec.md). Log every high- and medium-impact que
 | ~~Q-138-06~~ | 138 | High | Originals that Lychee rewrites (orientation fix, metadata embedding, auto-resize, rotate) stop verifying: keep the verdict of the upload and flag the file as modified by Lychee (A); A and leave originals with valid credentials untouched (B); Lychee signs what it changes (C) | Resolved (A; owner 2026-12-22, spec FR-138-05, FR-138-15, D2, ADR-138-01) | 2026-12-22 | 2026-12-22 |
 | ~~Q-138-07~~ | 138 | Medium | How much of the manifest is shown: a badge plus a summary panel, the raw report stored (A); a badge only (B); a full explorer with the ingredient tree and thumbnails (C) | Resolved (A; owner 2026-12-22, spec FR-138-11 … 14, D7, NFR-138-07) | 2026-12-22 | 2026-12-22 |
 | ~~Q-138-08~~ | 138 | Medium | Photos already in the library: checked from the Maintenance page and an artisan command (A); new uploads only (B); checked the first time a photo is opened (C) | Resolved (A; owner 2026-12-22, spec FR-138-16, FR-138-18) | 2026-12-22 | 2026-12-22 |
+| ~~Q-138-09~~ | 138 | High | Photo versions (Feature 134, merged 2026-12-23; N8): the verdict is keyed by the photo, so a new version keeps the verdict of the replaced file. Refresh it like the other image data: forgotten on every switch, a version upload validated like a new photo, a restore queues the job (A); one verdict per version, keyed by the original or RAW size variant like `photo_version_checksums` (B); forgotten on every switch, left to the Maintenance backfill (C) | Resolved (B; owner 2026-12-23, spec D16, D17, FR-138-04, 05, 11, 12, 16, 18, 19, DO-138-01, ADR-138-01 amended) | 2026-12-23 | 2026-12-23 |
 
 ## Question Details
 
@@ -226,3 +227,27 @@ Open questions for [Feature 138](spec.md). Log every high- and medium-impact que
 - Spec impact: a write triggered from a read path.
 - Pros: ✅ no bulk run.
 - Cons: ❌ load that follows the visitors; ❌ a library that is never fully checked.
+
+### ~~Q-138-09~~ — The verdict once a photo has versions
+
+**Outcome (owner 2026-12-23): B.** One verdict per file: `photo_c2pa` is keyed by the checked size variant, the migration edited in place (the branch is unreleased); the photo's verdict is that of its current ORIGINAL, else of its current RAW (spec D16, D17, FR-138-04, 05, 11, 12, 16, 18, 19, DO-138-01; ADR-138-01 decision 4 amended).
+
+**Context.** Spec N8 deferred "verdicts per photo version" until Feature 134 landed; master brought it in on 2026-12-23 (PR #5145, ADR-134-01, with Features 136 and 137). `photo_c2pa` has one row per photo (DO-138-01). Two actions make another file current, both under the photo's file lock and both ending in `AfterSwitch`, which forgets faces, NSFW findings and palette (`ForgetImageData`) and re-reads the Lightroom edit: a version upload (`Create::handleVersion`) and a restore (`RestoreVersion`). Deleting a version only removes older ones. As merged, `ValidateC2pa` and `StoreC2paVerdict` run only in `Create::importStandalone` (new photos, the still of a live photo included): after a version upload or a restore, the photo shows the verdict, `has_c2pa` included, of a file that is no longer its current one. Each version keeps its own hashes in `photo_version_checksums` (Feature 136), so the backfill job can still tell a file Lychee rewrote (FR-138-16).
+
+**Option A (recommended): refresh the verdict like the other image data.**
+- Idea: `ForgetImageData` also deletes the `photo_c2pa` row on every switch. The version pipeline runs `ValidateC2pa` before `PlacePhoto` (the uploaded bytes, as for a new photo) and stores the verdict after the switch, under the lock. A restore queues `ValidateC2paJob` for the now-current file, outside the lock; until it has run the photo shows no Content Credentials.
+- Spec impact: FR-138-04 covers version uploads, a new FR for the switch, N8 removed; `StoreC2paVerdict` accepts the version DTO (or a shared helper); no schema change.
+- Pros: ✅ the verdict always describes the current file; ✅ follows what Feature 134 already does with faces, NSFW and palette; ✅ no migration change.
+- Cons: ❌ a restore runs c2patool again, and its verdict appears only after the job; ❌ older versions have no verdict of their own.
+
+**Option B: one verdict per version.**
+- Idea: `photo_c2pa` keyed by the checked size variant (RAW, else ORIGINAL) instead of the photo, as `photo_version_checksums` is; readers join through the current version. A switch carries no data and re-runs nothing.
+- Spec impact: DO-138-01 rewritten (migration edited in place, the branch is unreleased), every reader (`has_c2pa` in listings, details, `C2paController`, backfill candidates, `MarkC2paFileModified`, delete), the version guard test (ADR-134-01) applies to the new joins.
+- Pros: ✅ a restore shows its verdict at once; ✅ the versions drawer could show a verdict per version later.
+- Cons: ❌ largest change, every C2PA query touched; ❌ more joins on listing paths.
+
+**Option C: forget on switch, backfill later.**
+- Idea: as A, but a version upload is not validated and a restore queues nothing; the Maintenance card and `lychee:validate_c2pa` pick the photo up.
+- Spec impact: one line in `ForgetImageData`, FR text.
+- Pros: ✅ smallest.
+- Cons: ❌ a signed version upload shows no Content Credentials until an admin runs the backfill; ❌ the recorded verdict is no longer the upload check (`is_upload_check` false) even for files Lychee never touched.

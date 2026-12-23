@@ -159,6 +159,7 @@ return [
         'start' => 'Spustit nahrávání',
         'uploading' => 'Nahrávání',
         'finished' => 'Dokončeno',
+        'new_version' => 'Nová verze',
         'failed_error' => 'Nahrávání se nezdařilo, server vrátil chybu!',
         'error' => 'Chyba nahrávání',
         'server_error' => 'Něco se pokazilo, zkontrolujte logy.',

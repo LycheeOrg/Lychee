@@ -8,9 +8,11 @@
 
 namespace App\Jobs;
 
+use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Enum\C2paCheckMode;
 use App\Enum\C2paFailure;
+use App\Enum\SizeVariantType;
 use App\Events\PhotoSaved;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
@@ -18,6 +20,7 @@ use App\Image\Files\TemporaryLocalFile;
 use App\Metadata\C2pa\C2paValidator;
 use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -26,19 +29,21 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Validates the Content Credentials of a stored photo (Feature 138,
+ * Validates the Content Credentials of a stored file (Feature 138,
  * FR-138-16, FR-138-18): the backfill of photos imported before, the retry
- * of those that could not be checked, and the re-check after the trust
+ * of files that could not be checked, and the re-check after the trust
  * lists changed.
  *
- * It reads the RAW size variant when there is one, else the ORIGINAL (D2),
- * through a temporary local copy when the file is not on a local disk. The
- * file is the stored one, not the upload: the row says so
- * (`is_upload_check = false`), and when the photo's checksum differs from
+ * It takes the size variant to check (D16), chosen by
+ * {@see \App\Actions\Photo\C2pa\C2paBackfillCandidates}; a variant no
+ * longer current when the job runs, or whose photo is in the trash, is left
+ * alone. The file is read through a temporary local copy when it is not on
+ * a local disk. It is the stored one, not the upload: the row says so
+ * (`is_upload_check = false`), and when the hash of an ORIGINAL differs from
  * the one it was uploaded with, that Lychee rewrote it.
  *
  * The backfill only fills: a verdict stored meanwhile is kept. The job
- * never throws for a photo it cannot check: it records why.
+ * never throws for a file it cannot check: it records why.
  */
 class ValidateC2paJob implements ShouldQueue
 {
@@ -48,46 +53,48 @@ class ValidateC2paJob implements ShouldQueue
 	use SerializesModels;
 
 	public function __construct(
-		public string $photo_id,
+		public int $size_variant_id,
 		public C2paCheckMode $mode = C2paCheckMode::UNCHECKED,
 	) {
 	}
 
-	public function handle(C2paValidator $validator, SaveC2paVerdict $save_c2pa_verdict): void
+	public function handle(C2paValidator $validator, SaveC2paVerdict $save_c2pa_verdict, C2paVerdictOfPhoto $verdicts): void
 	{
 		if (!$validator->isAvailable()) {
 			return;
 		}
 
-		$photo = Photo::query()->with(['size_variants'])->find($this->photo_id);
-		if ($photo === null) {
+		// Current version only (`CurrentVersionScope`); no photo when it is in the trash.
+		$variant = SizeVariant::query()->with(['photo', 'version_checksum'])->find($this->size_variant_id);
+		$photo = $variant?->photo;
+		if ($variant === null || $photo === null) {
 			return;
 		}
 
 		$is_recheck = $this->mode === C2paCheckMode::RECHECK;
-		if (!$is_recheck && !$save_c2pa_verdict->isBackfillPending($photo->id)) {
+		if (!$is_recheck && !$save_c2pa_verdict->isBackfillPending($variant->id)) {
 			return;
 		}
 
 		try {
-			$had_manifest = $save_c2pa_verdict->hasManifest($photo->id);
-			$verdict = $this->validate($photo, $validator);
+			$had_manifest = $verdicts->hasManifest($photo->id);
+			$verdict = $this->validate($variant, $photo, $validator);
 			$is_written = $is_recheck
-				? $save_c2pa_verdict->recheck($photo->id, $verdict)
-				: $save_c2pa_verdict->backfill($photo->id, $verdict, self::isKnownToBeRewritten($photo));
+				? $save_c2pa_verdict->recheck($variant->id, $verdict)
+				: $save_c2pa_verdict->backfill($variant->id, $verdict, self::isKnownToBeRewritten($variant));
 			// The cached photo tiers carry `has_c2pa` (FR-138-12).
-			PhotoSaved::dispatchIf($is_written && $had_manifest !== ($verdict->state?->hasManifest() === true), [$photo->id]);
+			PhotoSaved::dispatchIf($is_written && $had_manifest !== $verdicts->hasManifest($photo->id), [$photo->id]);
 		} catch (\Throwable $e) {
 			self::warn($photo, 'store', null, $e);
 		}
 	}
 
-	private function validate(Photo $photo, C2paValidator $validator): C2paVerdict
+	private function validate(SizeVariant $variant, Photo $photo, C2paValidator $validator): C2paVerdict
 	{
 		$local = null;
 		try {
-			$file = ($photo->size_variants->getRaw() ?? $photo->size_variants->getOriginal())?->getFile();
-			if ($file === null || !$file->exists()) {
+			$file = $variant->getFile();
+			if (!$file->exists()) {
 				return self::unchecked($photo, C2paFailure::MISSING_FILE);
 			}
 
@@ -126,13 +133,16 @@ class ValidateC2paJob implements ShouldQueue
 	}
 
 	/**
-	 * Whether the stored file is known not to be the upload: the checked
-	 * file is the ORIGINAL and its checksum is no longer the one of the
-	 * upload. A rewrite that left both checksums equal cannot be told.
+	 * Whether the stored file is known not to be the upload: it is an
+	 * ORIGINAL whose hash is no longer the one of the upload (Feature 136).
+	 * A RAW is stored as uploaded; a rewrite that left both hashes equal
+	 * cannot be told.
 	 */
-	private static function isKnownToBeRewritten(Photo $photo): bool
+	private static function isKnownToBeRewritten(SizeVariant $variant): bool
 	{
-		return $photo->size_variants->getRaw() === null && $photo->checksum !== $photo->original_checksum;
+		$hashes = $variant->version_checksum;
+
+		return $variant->type === SizeVariantType::ORIGINAL && $hashes !== null && $hashes->checksum !== $hashes->original_checksum;
 	}
 
 	private static function unchecked(Photo $photo, C2paFailure $failure, ?\Throwable $e = null): C2paVerdict

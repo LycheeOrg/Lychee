@@ -47,6 +47,11 @@ class RequestAttribute
 	public const DENSITY_ATTRIBUTE = 'density';
 	public const PUBLISHED_AT_ATTRIBUTE = 'published_at';
 	public const SIZE_VARIANT_TOKEN_ATTRIBUTE = 'size_variant';
+
+	/** Feature 134: a version of a photo's size variants (0 current, n ≥ 1 older). */
+	public const VERSION_ATTRIBUTE = 'version';
+	/** Feature 134 (Q-134-26): the id of a version's original, naming the version for restore and delete. */
+	public const SIZE_VARIANT_ID_ATTRIBUTE = 'size_variant_id';
 	public const HEADER_ID_ATTRIBUTE = 'header_id';
 	public const COVER_ID_ATTRIBUTE = 'cover_id';
 

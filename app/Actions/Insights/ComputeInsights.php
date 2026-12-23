@@ -25,6 +25,7 @@ use App\Enum\TimelineEventKind;
 use App\Http\Resources\Insights\InsightsResource;
 use App\Http\Resources\Insights\TimelineEventData;
 use App\Http\Resources\Insights\TimeSpanData;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -152,9 +153,10 @@ class ComputeInsights
 				'photos.face_count', 'photos.latitude', 'photos.longitude',
 			])
 			->selectRaw('EXISTS (SELECT 1 FROM photo_album WHERE photo_album.photo_id = photos.id) AS in_album')
-			->leftJoin('size_variants as originals', fn (JoinClause $join) => $join
+			// One row per photo: the current original (Feature 134, FR-134-06).
+			->leftJoin('size_variants as originals', fn (JoinClause $join): \Illuminate\Database\Query\Builder => CurrentVersionScope::only($join
 				->on('originals.photo_id', '=', 'photos.id')
-				->where('originals.type', '=', SizeVariantType::ORIGINAL->value));
+				->where('originals.type', '=', SizeVariantType::ORIGINAL->value), 'originals.version'));
 
 		if (!$scope->isPublic()) {
 			return $query->addSelect('photos.is_highlighted');

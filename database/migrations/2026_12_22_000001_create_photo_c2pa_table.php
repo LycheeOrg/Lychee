@@ -12,19 +12,19 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Feature 138 (DO-138-01): the verdict on the C2PA manifest ("Content
- * Credentials") of a photo's file.
+ * Credentials") of a file of a photo.
  *
- * Every photo that was checked has a row, also when its file carries no
- * manifest (`state = none`), so "no row" means "not checked yet" (D4). A
- * file that could not be checked has `failure` set and `state` `NULL`.
- * `is_upload_check` tells whether the file was checked as uploaded or later,
- * as stored; `is_file_modified` whether Lychee rewrote the checked file
+ * One row per checked file, keyed by its size variant (D16, Q-138-09 B): the
+ * RAW for a RAW upload Lychee converts, else the ORIGINAL; each version of a
+ * photo keeps the verdict of its own file. A checked file has a row also
+ * when it carries no manifest (`state = none`), so "no row" means "not
+ * checked yet" (D4). A file that could not be checked has `failure` set and
+ * `state` `NULL`. `is_upload_check` tells whether the file was checked as
+ * uploaded or later, as stored; `is_file_modified` whether Lychee rewrote it
  * since (FR-138-05). `report` is the validator's JSON report (D7). The row
- * goes with the photo (`ON DELETE CASCADE`).
+ * goes with its size variant (`ON DELETE CASCADE`).
  */
 return new class() extends Migration {
-	private const RANDOM_ID_LENGTH = 24;
-
 	public function up(): void
 	{
 		if (Schema::hasTable('photo_c2pa')) {
@@ -32,7 +32,7 @@ return new class() extends Migration {
 		}
 
 		Schema::create('photo_c2pa', function (Blueprint $table): void {
-			$table->char('photo_id', self::RANDOM_ID_LENGTH)->nullable(false);
+			$table->unsignedBigInteger('size_variant_id')->nullable(false);
 			$table->string('state', 10)->nullable();
 			$table->string('trust_list', 10)->nullable();
 			$table->boolean('is_upload_check')->nullable(false)->default(false);
@@ -44,9 +44,9 @@ return new class() extends Migration {
 			$table->dateTime('created_at')->nullable(false);
 			$table->dateTime('updated_at')->nullable(false);
 
-			$table->primary('photo_id');
+			$table->primary('size_variant_id');
 			$table->index('state');
-			$table->foreign('photo_id')->references('id')->on('photos')->cascadeOnDelete();
+			$table->foreign('size_variant_id')->references('id')->on('size_variants')->cascadeOnDelete();
 		});
 	}
 

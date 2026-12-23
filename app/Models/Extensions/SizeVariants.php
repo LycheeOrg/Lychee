@@ -40,15 +40,18 @@ class SizeVariants
 	private ?SizeVariant $thumb2x = null;
 	private ?SizeVariant $thumb = null;
 	private ?SizeVariant $placeholder = null;
+	private ?SizeVariant $live = null;
 
 	/**
 	 * @param Photo                                            $photo         the parent object this object is tied to
 	 * @param Collection<array-key,covariant SizeVariant>|null $size_variants a collection of size variants
+	 * @param int                                              $version       version the variants created by {@see self::create()} get:
+	 *                                                                        the current one, or the pending set of a new version (Feature 134, ADR-134-01)
 	 *
 	 * @throws LycheeInvalidArgumentException thrown if the photo and the collection of size variants don't
 	 *                                        belong together
 	 */
-	public function __construct(Photo $photo, ?Collection $size_variants = null)
+	public function __construct(Photo $photo, ?Collection $size_variants = null, private readonly int $version = SizeVariant::CURRENT_VERSION)
 	{
 		$this->photo = $photo;
 		if ($size_variants !== null) {
@@ -89,6 +92,7 @@ class SizeVariants
 			SizeVariantType::THUMB2X => $this->thumb2x = $size_variant,
 			SizeVariantType::THUMB => $this->thumb = $size_variant,
 			SizeVariantType::PLACEHOLDER => $this->placeholder = $size_variant,
+			SizeVariantType::LIVE => $this->live = $size_variant,
 		};
 	}
 
@@ -109,6 +113,7 @@ class SizeVariants
 			$this->thumb2x,
 			$this->thumb,
 			$this->placeholder,
+			$this->live,
 		]);
 	}
 
@@ -133,6 +138,7 @@ class SizeVariants
 			SizeVariantType::THUMB2X => $this->thumb2x,
 			SizeVariantType::THUMB => $this->thumb,
 			SizeVariantType::PLACEHOLDER => $this->placeholder,
+			SizeVariantType::LIVE => $this->live,
 		};
 	}
 
@@ -191,6 +197,14 @@ class SizeVariants
 	}
 
 	/**
+	 * The video of a live photo (Feature 137, FR-137-01).
+	 */
+	public function getLive(): ?SizeVariant
+	{
+		return $this->live;
+	}
+
+	/**
 	 * Creates a new instance of {@link \App\Models\SizeVariant} for the
 	 * associated photo and persists it to DB.
 	 *
@@ -219,6 +233,7 @@ class SizeVariants
 				'photo_id' => $this->photo->id,
 				'storage_disk' => StorageDiskType::LOCAL,
 				'type' => $size_variant_type,
+				'version' => $this->version,
 				'short_path' => $short_path,
 				'width' => $dim->width,
 				'height' => $dim->height,
@@ -244,8 +259,18 @@ class SizeVariants
 	 * @throws ModelDBException
 	 * @throws MediaFileOperationException
 	 */
+	/**
+	 * The version the variants of this set belong to (Feature 134).
+	 */
+	public function getVersion(): int
+	{
+		return $this->version;
+	}
+
 	public function deleteAll(): void
 	{
+		// Every variant made from the image. The live video is not one of them: it is a file of
+		// its own and stays (Feature 137; `Rotate` rebuilds the photos sharing a stored file).
 		$ids = [
 			$this->raw?->id,
 			$this->original?->id,

@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Jobs;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\Photo\WriteRating;
 use App\Constants\PhotoAlbum as PA;
 use App\Enum\CullStatus;
@@ -264,7 +265,7 @@ class ExtractXmpDataJobTest extends BaseApiWithDataTest
 		Configs::set('xmp_import_rating', true);
 		Configs::set('xmp_import_colour_label', true);
 
-		$photo = Photo::query()->where('checksum', '=', sha1_file(base_path($sample)))->sole();
+		$photo = Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path($sample))))->sole();
 		PhotoLightroomEdit::query()->whereKey($photo->id)->delete();
 
 		return $photo;
