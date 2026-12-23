@@ -146,6 +146,8 @@ class Thumb
 	 * Note, this method assumes that the relation is already restricted
 	 * such that it only returns photos which the current user may see.
 	 *
+	 * Note that the inRandomOrder maybe slower than fetching length + random int.
+	 *
 	 * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
 	 * @template TResult
 	 *
@@ -155,8 +157,6 @@ class Thumb
 	 *
 	 * @throws InvalidPropertyException thrown, if $sortingOrder neither
 	 *                                  equals `desc` nor `asc`
-	 *
-	 * Note that the inRandomOrder maybe slower than fetching length + random int.
 	 */
 	public static function createFromRandomQueryable(Relation|Builder $photo_queryable): ?self
 	{
