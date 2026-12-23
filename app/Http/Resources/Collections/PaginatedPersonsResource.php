@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Collections;
 
 use App\Http\Resources\Models\PersonResource;
+use App\Models\Person;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -28,7 +29,7 @@ class PaginatedPersonsResource extends Data
 	public int $total;
 
 	/**
-	 * @param ?LengthAwarePaginator<int,\App\Models\Person> $paginated_persons
+	 * @param ?LengthAwarePaginator<int,Person> $paginated_persons
 	 */
 	public function __construct(?LengthAwarePaginator $paginated_persons)
 	{

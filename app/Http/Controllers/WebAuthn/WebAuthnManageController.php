@@ -15,6 +15,7 @@ use App\Http\Requests\WebAuthn\DeleteCredentialRequest;
 use App\Http\Requests\WebAuthn\EditCredentialRequest;
 use App\Http\Requests\WebAuthn\ListCredentialsRequest;
 use App\Http\Resources\Models\WebAuthnResource;
+use App\Models\User;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,7 @@ class WebAuthnManageController extends Controller
 	 */
 	public function list(ListCredentialsRequest $request): Collection
 	{
-		/** @var \App\Models\User $user */
+		/** @var User $user */
 		$user = Auth::user() ?? throw new UnauthenticatedException();
 
 		return WebAuthnResource::collect($user->webAuthnCredentials);
@@ -43,7 +44,7 @@ class WebAuthnManageController extends Controller
 	 */
 	public function delete(DeleteCredentialRequest $request): void
 	{
-		/** @var \App\Models\User $user */
+		/** @var User $user */
 		$user = Auth::user() ?? throw new UnauthenticatedException();
 
 		$user->webAuthnCredentials()->where('id', $request->id)->delete();

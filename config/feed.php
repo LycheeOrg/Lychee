@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\RSSController;
+
 return [
 	'feeds' => [
 		'main' => [
@@ -13,7 +15,7 @@ return [
 			 * You can also pass an argument to that method.  Note that their key must be the name of the parameter:             *
 			 * [App\Model::class, 'getAllFeedItems', 'parameterName' => 'argument']
 			 */
-			'items' => [App\Http\Controllers\RSSController::class, 'getRSS'],
+			'items' => [RSSController::class, 'getRSS'],
 
 			/*
 			 * The feed will be available on this url.

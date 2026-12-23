@@ -13,6 +13,7 @@ use App\Contracts\Image\StreamStats;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\StreamStat;
 use App\Image\StreamStatFilter;
+use function Safe\fclose;
 use function Safe\stream_filter_append;
 
 /**
@@ -95,7 +96,7 @@ abstract class AbstractBinaryBlob implements BinaryBlob
 	{
 		try {
 			if (is_resource($this->stream)) {
-				\Safe\fclose($this->stream);
+				fclose($this->stream);
 				$this->stream = null;
 			}
 			// @codeCoverageIgnoreStart

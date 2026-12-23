@@ -1,8 +1,48 @@
 <?php
 
+use App\Assets\Features;
+use App\Enum\FileStatus;
+use App\Enum\PhotoLayoutType;
+use App\Enum\SizeVariantType;
+use App\Facades\Helpers;
+use App\Models\Configs;
+use App\Models\User;
+use App\Policies\AlbumPolicy;
+use App\Policies\PhotoPolicy;
+use App\Policies\SettingsPolicy;
+use App\Policies\TagPolicy;
+use App\Policies\UserPolicy;
+use App\Providers\AppServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\RouteServiceProvider;
+use App\Providers\TypeScriptTransformerServiceProvider;
+use Illuminate\Auth\AuthServiceProvider;
+use Illuminate\Broadcasting\BroadcastServiceProvider;
+use Illuminate\Bus\BusServiceProvider;
+use Illuminate\Cache\CacheServiceProvider;
+use Illuminate\Cookie\CookieServiceProvider;
+use Illuminate\Database\DatabaseServiceProvider;
+use Illuminate\Encryption\EncryptionServiceProvider;
+use Illuminate\Filesystem\FilesystemServiceProvider;
+use Illuminate\Foundation\Providers\ConsoleSupportServiceProvider;
+use Illuminate\Foundation\Providers\FoundationServiceProvider;
+use Illuminate\Hashing\HashServiceProvider;
+use Illuminate\Mail\MailServiceProvider;
+use Illuminate\Notifications\NotificationServiceProvider;
+use Illuminate\Pagination\PaginationServiceProvider;
+use Illuminate\Pipeline\PipelineServiceProvider;
+use Illuminate\Queue\QueueServiceProvider;
+use Illuminate\Redis\RedisServiceProvider;
+use Illuminate\Session\SessionServiceProvider;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Translation\TranslationServiceProvider;
+use Illuminate\Validation\ValidationServiceProvider;
+use Illuminate\View\ViewServiceProvider;
+use LycheeVerify\VerifyServiceProvider;
+use Mavinoo\Batch\BatchServiceProvider;
 use function Safe\date;
 use function Safe\scandir;
+use SocialiteProviders\Manager\ServiceProvider;
 
 /**
  * Given a .env config constant, retrieve the env value and remove any trailing /.
@@ -201,44 +241,44 @@ return [
 		/*
 		 * Laravel Framework Service Providers...
 		 */
-		Illuminate\Auth\AuthServiceProvider::class,
-		Illuminate\Broadcasting\BroadcastServiceProvider::class,
-		Illuminate\Bus\BusServiceProvider::class,
-		Illuminate\Cache\CacheServiceProvider::class,
-		Illuminate\Foundation\Providers\ConsoleSupportServiceProvider::class,
-		Illuminate\Cookie\CookieServiceProvider::class,
-		Illuminate\Database\DatabaseServiceProvider::class,
-		Illuminate\Encryption\EncryptionServiceProvider::class,
-		Illuminate\Filesystem\FilesystemServiceProvider::class,
-		Illuminate\Foundation\Providers\FoundationServiceProvider::class,
-		Illuminate\Hashing\HashServiceProvider::class,
-		Illuminate\Mail\MailServiceProvider::class,
-		Illuminate\Notifications\NotificationServiceProvider::class,
-		Illuminate\Pagination\PaginationServiceProvider::class,
-		Illuminate\Pipeline\PipelineServiceProvider::class,
-		Illuminate\Queue\QueueServiceProvider::class,
-		Illuminate\Redis\RedisServiceProvider::class,
-		Illuminate\Session\SessionServiceProvider::class,
-		Illuminate\Translation\TranslationServiceProvider::class,
-		Illuminate\Validation\ValidationServiceProvider::class,
-		Illuminate\View\ViewServiceProvider::class,
+		AuthServiceProvider::class,
+		BroadcastServiceProvider::class,
+		BusServiceProvider::class,
+		CacheServiceProvider::class,
+		ConsoleSupportServiceProvider::class,
+		CookieServiceProvider::class,
+		DatabaseServiceProvider::class,
+		EncryptionServiceProvider::class,
+		FilesystemServiceProvider::class,
+		FoundationServiceProvider::class,
+		HashServiceProvider::class,
+		MailServiceProvider::class,
+		NotificationServiceProvider::class,
+		PaginationServiceProvider::class,
+		PipelineServiceProvider::class,
+		QueueServiceProvider::class,
+		RedisServiceProvider::class,
+		SessionServiceProvider::class,
+		TranslationServiceProvider::class,
+		ValidationServiceProvider::class,
+		ViewServiceProvider::class,
 
 		/*
 		 * Package Service Providers...
 		 */
 
-		\SocialiteProviders\Manager\ServiceProvider::class,
-		Mavinoo\Batch\BatchServiceProvider::class,
+		ServiceProvider::class,
+		BatchServiceProvider::class,
 
 		/*
 		 * Application Service Providers...
 		 */
-		App\Providers\AppServiceProvider::class,
+		AppServiceProvider::class,
 		App\Providers\AuthServiceProvider::class,
-		App\Providers\EventServiceProvider::class,
-		App\Providers\RouteServiceProvider::class,
-		LycheeVerify\VerifyServiceProvider::class,
-		App\Providers\TypeScriptTransformerServiceProvider::class,
+		EventServiceProvider::class,
+		RouteServiceProvider::class,
+		VerifyServiceProvider::class,
+		TypeScriptTransformerServiceProvider::class,
 	],
 
 	/*
@@ -253,18 +293,18 @@ return [
 	*/
 
 	'aliases' => Facade::defaultAliases()->merge([
-		'Helpers' => App\Facades\Helpers::class,
-		'Features' => App\Assets\Features::class,
+		'Helpers' => Helpers::class,
+		'Features' => Features::class,
 		// Aliases for easier access in the blade templates
-		'Configs' => App\Models\Configs::class,
-		'AlbumPolicy' => App\Policies\AlbumPolicy::class,
-		'PhotoPolicy' => App\Policies\PhotoPolicy::class,
-		'SettingsPolicy' => App\Policies\SettingsPolicy::class,
-		'TagPolicy' => App\Policies\TagPolicy::class,
-		'UserPolicy' => App\Policies\UserPolicy::class,
-		'User' => App\Models\User::class,
-		'SizeVariantType' => App\Enum\SizeVariantType::class,
-		'FileStatus' => App\Enum\FileStatus::class,
-		'PhotoLayoutType' => \App\Enum\PhotoLayoutType::class,
+		'Configs' => Configs::class,
+		'AlbumPolicy' => AlbumPolicy::class,
+		'PhotoPolicy' => PhotoPolicy::class,
+		'SettingsPolicy' => SettingsPolicy::class,
+		'TagPolicy' => TagPolicy::class,
+		'UserPolicy' => UserPolicy::class,
+		'User' => User::class,
+		'SizeVariantType' => SizeVariantType::class,
+		'FileStatus' => FileStatus::class,
+		'PhotoLayoutType' => PhotoLayoutType::class,
 	])->toArray(),
 ];

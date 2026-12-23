@@ -14,6 +14,7 @@ use App\Models\Extensions\FiltersUploadValidation;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
 use App\Services\RejectedPhotosScope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
@@ -99,9 +100,9 @@ class PhotoRepository
 	/**
 	 * Apply tag filtering to photo query.
 	 *
-	 * @param \Illuminate\Database\Eloquent\Builder<Photo> $query     the query builder
-	 * @param array<int>                                   $tag_ids   tag IDs to filter by
-	 * @param string                                       $tag_logic 'OR' or 'AND'
+	 * @param Builder<Photo> $query     the query builder
+	 * @param array<int>     $tag_ids   tag IDs to filter by
+	 * @param string         $tag_logic 'OR' or 'AND'
 	 */
 	private function applyTagFilter($query, array $tag_ids, string $tag_logic): void
 	{

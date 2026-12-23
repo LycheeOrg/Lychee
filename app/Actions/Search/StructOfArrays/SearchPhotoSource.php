@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -182,11 +183,11 @@ readonly class SearchPhotoSource
 	}
 
 	/**
-	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows
+	 * @param Collection<int,\stdClass> $rows
 	 *
 	 * @return array<string,string>
 	 */
-	private function firstPerPhoto(\Illuminate\Support\Collection $rows): array
+	private function firstPerPhoto(Collection $rows): array
 	{
 		$result = [];
 		foreach ($rows as $row) {

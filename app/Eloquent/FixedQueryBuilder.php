@@ -42,7 +42,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @method $this limit(int $value)
  * @method $this offset(int $value)
  * @method $this select(array|mixed $columns = ['*'])
- * @method $this joinSub(Closure|\Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<*>|string $query, string $as, Closure|string $first, ?string $operator = null, $second = null, $type = 'inner', $where = false)
+ * @method $this joinSub(Closure|\Illuminate\Database\Query\Builder|Builder<*>|string $query, string $as, Closure|string $first, ?string $operator = null, $second = null, $type = 'inner', $where = false)
  * @method $this leftJoin(string $table, Closure|string $first, ?string $operator = null, $second = null, $type = 'inner', $where = false)
  * @method $this take(int $value)
  * @method void  truncate()

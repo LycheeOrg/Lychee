@@ -11,6 +11,7 @@ namespace App\Models;
 use App\Enum\RenamerModeType;
 use App\Models\Builders\RenamerRuleBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Database\Factories\RenamerRuleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,7 +40,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class RenamerRule extends Model
 {
 	use ThrowsConsistentExceptions;
-	/** @phpstan-use HasFactory<\Database\Factories\RenamerRuleFactory> */
+	/** @phpstan-use HasFactory<RenamerRuleFactory> */
 	use HasFactory;
 
 	// Disable the default timestamps handling

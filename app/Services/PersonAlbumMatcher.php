@@ -103,8 +103,8 @@ readonly class PersonAlbumMatcher
 	}
 
 	/**
-	 * @param Builder<\App\Models\Photo> &$query
-	 * @param string[]                   $person_ids
+	 * @param Builder<Photo> &$query
+	 * @param string[]       $person_ids
 	 */
 	private function getPhotoIdsWithPersons(Builder &$query, array $person_ids, bool $is_and): void
 	{

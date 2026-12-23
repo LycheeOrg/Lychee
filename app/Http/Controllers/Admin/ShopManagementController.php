@@ -69,8 +69,8 @@ class ShopManagementController extends Controller
 			$purchasable = $this->purchasable_service->createPurchasableForPhoto(
 				photo: $photo,
 				album_id: $request->album->id,
-				description: $request->description,
 				prices: $request->prices,
+				description: $request->description,
 				owner_notes: $request->notes
 			);
 			$this->purchasable_service->syncPrintSizes($purchasable, $request->print_sizes);
@@ -92,9 +92,9 @@ class ShopManagementController extends Controller
 		foreach ($request->albums as $album) {
 			$purchasable = $this->purchasable_service->createPurchasableForAlbum(
 				album: $album,
-				description: $request->description,
-				applies_to_subalbums: $request->applies_to_subalbums,
 				prices: $request->prices,
+				applies_to_subalbums: $request->applies_to_subalbums,
+				description: $request->description,
 				owner_notes: $request->notes
 			);
 			$this->purchasable_service->syncPrintSizes($purchasable, $request->print_sizes);

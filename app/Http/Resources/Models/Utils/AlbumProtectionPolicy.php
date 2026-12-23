@@ -56,9 +56,9 @@ class AlbumProtectionPolicy extends Data
 			grants_full_photo_access: $base_album->public_permissions()?->grants_full_photo_access === true,
 			grants_download: $base_album->public_permissions()?->grants_download === true,
 			grants_upload: $base_album->public_permissions()?->grants_upload === true,
-			is_password_required: $base_album->public_permissions()?->password !== null,
 			grants_highlight: $base_album->public_permissions()?->grants_highlight === true,
 			grants_cull: $base_album->public_permissions()?->grants_cull === true,
+			is_password_required: $base_album->public_permissions()?->password !== null,
 		);
 	}
 
@@ -74,9 +74,9 @@ class AlbumProtectionPolicy extends Data
 			grants_full_photo_access: $base_smart_album->public_permissions()?->grants_full_photo_access === true,
 			grants_download: $base_smart_album->public_permissions()?->grants_download === true,
 			grants_upload: false,
-			is_password_required: false,
 			grants_highlight: false,
 			grants_cull: false,
+			is_password_required: false,
 		);
 	}
 }

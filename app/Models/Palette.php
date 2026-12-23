@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\PaletteFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Palette extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PaletteFactory> */
+	/** @phpstan-use HasFactory<PaletteFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

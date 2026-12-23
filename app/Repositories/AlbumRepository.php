@@ -9,7 +9,9 @@
 namespace App\Repositories;
 
 use App\Constants\PersonAlbumPersons;
+use App\Contracts\Exceptions\InternalLycheeException;
 use App\DTO\AlbumSortingCriterion;
+use App\Exceptions\Internal\InvalidOrderDirectionException;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\PersonAlbum;
@@ -51,8 +53,8 @@ class AlbumRepository
 	 *
 	 * @return LengthAwarePaginator<int,Album>
 	 *
-	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
-	 * @throws \App\Contracts\Exceptions\InternalLycheeException
+	 * @throws InvalidOrderDirectionException
+	 * @throws InternalLycheeException
 	 */
 	public function getChildrenPaginated(
 		?string $album_id,
@@ -114,8 +116,8 @@ class AlbumRepository
 	 *
 	 * @return LengthAwarePaginator<int,Album>
 	 *
-	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
-	 * @throws \App\Contracts\Exceptions\InternalLycheeException
+	 * @throws InvalidOrderDirectionException
+	 * @throws InternalLycheeException
 	 */
 	public function getMatchingAlbumsForTagPaginated(TagAlbum $tag_album, int $per_page): LengthAwarePaginator
 	{
@@ -214,8 +216,8 @@ class AlbumRepository
 	 *
 	 * @return LengthAwarePaginator<int,Album>
 	 *
-	 * @throws \App\Exceptions\Internal\InvalidOrderDirectionException
-	 * @throws \App\Contracts\Exceptions\InternalLycheeException
+	 * @throws InvalidOrderDirectionException
+	 * @throws InternalLycheeException
 	 */
 	public function getMatchingAlbumsForPersonPaginated(PersonAlbum $person_album, int $per_page): LengthAwarePaginator
 	{

@@ -16,6 +16,7 @@ use App\Http\Middleware\Checks\HasAdminUser;
 use App\Models\User;
 use App\Rules\PasswordRule;
 use App\Rules\UsernameRule;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SetUpAdminRequest extends FormRequest implements HasUsername, HasPassword
@@ -26,7 +27,7 @@ class SetUpAdminRequest extends FormRequest implements HasUsername, HasPassword
 	protected $errorBag = 'errors';
 
 	/**
-	 * @return array<string,array<int,string|\Illuminate\Contracts\Validation\ValidationRule>>
+	 * @return array<string,array<int,string|ValidationRule>>
 	 */
 	public function rules(): array
 	{

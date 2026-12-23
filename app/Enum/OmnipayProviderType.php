@@ -46,10 +46,10 @@ enum OmnipayProviderType: string
 	public function requiredKeys(): array
 	{
 		return match ($this) {
-			OmnipayProviderType::DUMMY => ['apiKey'],
-			OmnipayProviderType::MOLLIE => ['apiKey', 'profileId'],
-			OmnipayProviderType::STRIPE => ['apiKey', 'publishableKey', 'disabled'], // we set disabled to prevent it from showing up.
-			OmnipayProviderType::PAYPAL => ['clientId', 'secret'],
+			self::DUMMY => ['apiKey'],
+			self::MOLLIE => ['apiKey', 'profileId'],
+			self::STRIPE => ['apiKey', 'publishableKey', 'disabled'], // we set disabled to prevent it from showing up.
+			self::PAYPAL => ['clientId', 'secret'],
 		};
 	}
 }

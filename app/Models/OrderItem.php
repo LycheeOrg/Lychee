@@ -12,9 +12,11 @@ use App\Casts\MoneyCast;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
 use App\Models\Scopes\CurrentVersionScope;
+use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Money\Money;
 
 /**
  * Class OrderItem.
@@ -51,7 +53,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null                   $pixel_width       Snapshot of pixel width at basket-add time
  * @property int|null                   $pixel_height      Snapshot of pixel height at basket-add time
  * @property PurchasableLicenseType     $license_type      License type purchased (personal, commercial, extended, print)
- * @property \Money\Money               $price_cents       Price paid for this item (uses Money library for precision)
+ * @property Money                      $price_cents       Price paid for this item (uses Money library for precision)
  * @property PurchasableSizeVariantType $size_variant_type Size variant purchased (medium, medium2x, original, full)
  * @property string|null                $item_notes        Optional notes specific to this item
  * @property Order                      $order             The parent order this item belongs to
@@ -69,7 +71,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class OrderItem extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\OrderItemFactory> */
+	/** @phpstan-use HasFactory<OrderItemFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

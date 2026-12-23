@@ -18,6 +18,8 @@ use App\Exceptions\Handler;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\StreamStat;
 use App\Repositories\ConfigManager;
+use function Safe\mkdir;
+use function Safe\symlink;
 
 class PlacePhoto extends AbstractStandalonePipe
 {
@@ -82,10 +84,10 @@ class PlacePhoto extends AbstractStandalonePipe
 				$target_directory = pathinfo($target_path, PATHINFO_DIRNAME);
 				if (!is_dir($target_directory)) {
 					$umask = \umask(0);
-					\Safe\mkdir($target_directory, BasicPermissionCheck::getConfiguredDirectoryPerm(), true);
+					mkdir($target_directory, BasicPermissionCheck::getConfiguredDirectoryPerm(), true);
 					\umask($umask);
 				}
-				\Safe\symlink($source_path, $target_path);
+				symlink($source_path, $target_path);
 				$stream_stat = StreamStat::createFromLocalFile($state->source_file);
 			} else {
 				$shall_normalize = $this->config_manager->getValueAsBool('auto_fix_orientation') &&

@@ -27,6 +27,7 @@ use App\Jobs\CheckTreeState;
 use App\Jobs\FileDeleterJob;
 use App\Jobs\PurgeTrashJob;
 use App\Models\Album;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Delete
 {
-	/** @var array<int,\Illuminate\Contracts\Queue\ShouldQueue> */
+	/** @var array<int,ShouldQueue> */
 	private array $jobs = [];
 
 	/**
@@ -278,8 +279,8 @@ class Delete
 		return new AlbumsToBeDeletedDTO(
 			parent_ids: $parent_ids,
 			album_ids: $recursive_album_ids,
-			tracks: $recursive_album_tracks,
-			gaps: $gaps
+			gaps: $gaps,
+			tracks: $recursive_album_tracks
 		);
 	}
 

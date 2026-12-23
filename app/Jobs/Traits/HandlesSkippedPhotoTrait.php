@@ -12,14 +12,15 @@ use App\Enum\JobStatus;
 use App\Exceptions\PhotoRejectedException;
 use App\Exceptions\PhotoSkippedException;
 use App\Models\JobHistory;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Log;
 
 /**
  * A photo skipped as a duplicate is the expected outcome of `skip_duplicates`, not a failure (ADR-114-01).
  *
- * @property JobHistory                           $history
- * @property \Illuminate\Contracts\Queue\Job|null $job
+ * @property JobHistory $history
+ * @property Job|null   $job
  */
 trait HandlesSkippedPhotoTrait
 {

@@ -8,8 +8,11 @@
 
 namespace App\Http\Resources\Embed;
 
+use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\Models\Photo;
+use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -40,9 +43,9 @@ class EmbedStreamResource extends Data
 		// Feature 070 (FR-070-06): per photo, one grouped query. Previously a
 		// single boolean off the `grants_full_photo_access` config, which only
 		// seeds newly created shares - reading it as a gate over-granted.
-		/** @var \App\Models\User|null $user */
-		$user = \Illuminate\Support\Facades\Auth::user();
-		$should_downgrade = resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)
+		/** @var User|null $user */
+		$user = Auth::user();
+		$should_downgrade = resolve(ResolvesPhotoGrants::class)
 			->downgradeMap($photos, $user);
 
 		$this->photos = $photos->map(fn ($photo): EmbedPhotoResource => EmbedPhotoResource::fromModel(

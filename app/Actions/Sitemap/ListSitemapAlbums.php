@@ -66,7 +66,7 @@ final readonly class ListSitemapAlbums
 			// The policy's own base_albums join only carries the listing columns.
 			->join('base_albums as sitemap_base', 'sitemap_base.id', '=', 'albums.id')
 			->when($root_only, fn (AlbumBuilder $q) => $q->whereNull('albums.parent_id'))
-			->when($hide_nsfw, fn (AlbumBuilder $q): \App\Models\Builders\AlbumBuilder => $q->where('albums.is_recursive_nsfw', '=', false));
+			->when($hide_nsfw, fn (AlbumBuilder $q): AlbumBuilder => $q->where('albums.is_recursive_nsfw', '=', false));
 		$query = $this->album_query_policy->applyVisibilityFilter($query, null);
 		$query = $this->album_query_policy->applyBrowsabilityFilter($query, null, []);
 

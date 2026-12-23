@@ -10,6 +10,7 @@ namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\UTCBasedTimes;
+use Database\Factories\AlbumCommentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,7 +35,7 @@ use Illuminate\Support\Carbon;
  */
 class AlbumComment extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\AlbumCommentFactory> */
+	/** @phpstan-use HasFactory<AlbumCommentFactory> */
 	use HasFactory;
 	use ThrowsConsistentExceptions;
 	// Stored in UTC, whatever the server's zone.

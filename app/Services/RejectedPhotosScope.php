@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
@@ -58,7 +59,7 @@ readonly class RejectedPhotosScope
 	 * Every condition reads `photo_album` columns, so it goes on the base
 	 * query whether the caller holds an Eloquent or a query builder.
 	 *
-	 * @param EloquentBuilder<covariant \Illuminate\Database\Eloquent\Model>|QueryBuilder $query
+	 * @param EloquentBuilder<covariant Model>|QueryBuilder $query
 	 */
 	public function apply(EloquentBuilder|QueryBuilder $query, ?User $user): void
 	{

@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -30,10 +31,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int    $size_original Total bytes for ORIGINAL variants
  * @property Album  $album         The album these statistics belong to
  *
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumSizeStatistics newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumSizeStatistics newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumSizeStatistics query()
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumSizeStatistics whereAlbumId($value)
+ * @method static Builder|AlbumSizeStatistics newModelQuery()
+ * @method static Builder|AlbumSizeStatistics newQuery()
+ * @method static Builder|AlbumSizeStatistics query()
+ * @method static Builder|AlbumSizeStatistics whereAlbumId($value)
  *
  * @mixin \Eloquent
  */

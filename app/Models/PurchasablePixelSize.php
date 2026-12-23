@@ -10,6 +10,7 @@ namespace App\Models;
 
 use App\Casts\MoneyCast;
 use App\Enum\PurchasableLicenseType;
+use Database\Factories\PurchasablePixelSizeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,7 +33,7 @@ use Money\Money;
  */
 class PurchasablePixelSize extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PurchasablePixelSizeFactory> */
+	/** @phpstan-use HasFactory<PurchasablePixelSizeFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

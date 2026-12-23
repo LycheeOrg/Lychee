@@ -11,6 +11,7 @@ namespace App\Actions\Search\Strategies;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
 use App\Enum\SizeVariantType;
+use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -34,7 +35,7 @@ class RatioStrategy implements PhotoSearchTokenStrategy
 	private const float BUCKET_HIGH = 1.05;
 
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
@@ -55,7 +56,7 @@ class RatioStrategy implements PhotoSearchTokenStrategy
 	}
 
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	private function applyBucket(Builder $query, string $bucket, int $original): void
 	{

@@ -8,6 +8,7 @@ use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Class_\RemoveReadonlyPropertyVisibilityOnReadonlyClassRector;
 use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
 use Rector\CodeQuality\Rector\ClassMethod\InlineArrayReturnAssignRector;
+use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
@@ -81,6 +82,8 @@ $rectorConfig = RectorConfig::configure()
 	->withDeadCodeLevel(0)
 	->withCodeQualityLevel(0);
 
+$rectorConfig->withImportNames(importShortClasses: false, removeUnusedImports: false);
+
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,
@@ -137,6 +140,7 @@ $rectorConfig->withRules([
 	NarrowObjectReturnTypeRector::class,
 	SimplifyDeMorganBinaryRector::class,
 	StrlenZeroToIdenticalEmptyStringRector::class,
+	SortCallLikeNamedArgsRector::class,
 ])->withSkip([
 	VariableCasingRector::class => [
 		__DIR__ . '/app/Assets/ArrayToTextTable.php',
@@ -154,6 +158,8 @@ $rectorConfig->withRules([
 	__DIR__ . '/tests/*',
 	// Ignore all hprof related files
 	__DIR__ . '/public/vendor/xhprof/*',
+	// keep fully qualified names in routes, imports would double the code there
+	__DIR__ . '/routes',
 
 	// translations come from Weblate
 	SafeDeclareStrictTypesRector::class => [

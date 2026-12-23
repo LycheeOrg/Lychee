@@ -61,7 +61,7 @@ class UploadStatusStore
 		$keys = array_map(fn (string $id): string => self::KEY_PREFIX . $id, $provisional_ids);
 		$values = $this->shared_cache_store->repository()->many(array_values(array_unique($keys)));
 
-		return array_map(fn (string $key): ?\App\DTO\UploadStatusEntry => UploadStatusEntry::fromArray($values[$key] ?? null), array_values($keys));
+		return array_map(fn (string $key): ?UploadStatusEntry => UploadStatusEntry::fromArray($values[$key] ?? null), array_values($keys));
 	}
 
 	private function mayPrune(Repository $repository, UploadStatus $status): void

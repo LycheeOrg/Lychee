@@ -11,6 +11,7 @@ namespace App\Actions\Search\Strategies\Album;
 use App\Actions\Search\Strategies\Traits\EscapesLikeWildcards;
 use App\Contracts\Search\AlbumSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Models\Extensions\BaseAlbum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
@@ -41,7 +42,7 @@ class AlbumFieldLikeStrategy implements AlbumSearchTokenStrategy
 	}
 
 	/**
-	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum>|QueryBuilder $query
+	 * @param Builder<covariant BaseAlbum>|QueryBuilder $query
 	 */
 	public function apply(Builder|QueryBuilder $query, SearchToken $token): void
 	{

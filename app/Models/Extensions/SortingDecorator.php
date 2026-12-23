@@ -15,6 +15,7 @@ use App\Exceptions\Internal\InvalidOrderDirectionException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * @template TModelClass of \Illuminate\Database\Eloquent\Model
@@ -179,7 +180,7 @@ class SortingDecorator
 	 * @param string                                   $page_name
 	 * @param int|null                                 $page
 	 *
-	 * @return \Illuminate\Pagination\LengthAwarePaginator<int,TModelClass>
+	 * @return LengthAwarePaginator<int,TModelClass>
 	 *
 	 * @throws \InvalidArgumentException
 	 */

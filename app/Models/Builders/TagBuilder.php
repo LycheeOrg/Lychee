@@ -11,11 +11,12 @@ declare(strict_types=1);
 namespace App\Models\Builders;
 
 use App\Eloquent\FixedQueryBuilder;
+use App\Models\Tag;
 
 /**
  * Specialized query builder for {@link \App\Models\Tag}.
  *
- * @extends FixedQueryBuilder<\App\Models\Tag>
+ * @extends FixedQueryBuilder<Tag>
  */
 class TagBuilder extends FixedQueryBuilder
 {

@@ -9,12 +9,13 @@
 namespace Database\Factories;
 
 use App\Enum\SizeVariantType;
+use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\SizeVariant>
+ * @extends Factory<SizeVariant>
  */
 class SizeVariantFactory extends Factory
 {
@@ -64,7 +65,7 @@ class SizeVariantFactory extends Factory
 	/**
 	 * Set the photo for this size variant.
 	 *
-	 * @param \App\Models\Photo $photo
+	 * @param Photo $photo
 	 */
 	public function for_photo($photo): self
 	{

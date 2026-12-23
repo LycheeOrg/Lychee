@@ -8,10 +8,13 @@
 
 namespace App\Http\Resources\Traits;
 
+use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\DTO\PhotoAlbumRow;
 use App\Http\Resources\Models\PhotoResource;
 use App\Models\Photo;
+use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @property ?Collection<int,PhotoResource> $photos
@@ -34,16 +37,16 @@ trait HasPrepPhotoCollection
 	 * (`FlowItemResource` calls `Gate::check()`, `TimelineResource::fromData()`
 	 * resolved `ConfigManager`), so it introduces no new pattern.
 	 *
-	 * @param Collection<int,\App\Models\Photo> $photos
+	 * @param Collection<int,Photo> $photos
 	 *
 	 * @return array<string,bool> keyed by photo id; `true` means downgrade
 	 */
 	private function resolveDowngradeMap(Collection $photos): array
 	{
-		/** @var \App\Models\User|null $user */
-		$user = \Illuminate\Support\Facades\Auth::user();
+		/** @var User|null $user */
+		$user = Auth::user();
 
-		return resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)->downgradeMap($photos, $user);
+		return resolve(ResolvesPhotoGrants::class)->downgradeMap($photos, $user);
 	}
 
 	/**
@@ -61,10 +64,10 @@ trait HasPrepPhotoCollection
 	 * (one query per collection). A photo absent from the map is **downgraded**
 	 * — deny by default (NFR-070-03).
 	 *
-	 * @param Collection<int,\App\Models\Photo> $photos
-	 * @param array<string,bool>                $should_downgrade keyed by photo id
-	 * @param array<string,PhotoAlbumRow>       $album_rows       the photos' rows in the album, read by the producer (Feature 129, Q-129-30)
-	 * @param bool                              $shows_culling    the viewer receives the album's culling values (Q-129-29)
+	 * @param Collection<int,Photo>       $photos
+	 * @param array<string,bool>          $should_downgrade keyed by photo id
+	 * @param array<string,PhotoAlbumRow> $album_rows       the photos' rows in the album, read by the producer (Feature 129, Q-129-30)
+	 * @param bool                        $shows_culling    the viewer receives the album's culling values (Q-129-29)
 	 *
 	 * @return Collection<int,PhotoResource>
 	 */

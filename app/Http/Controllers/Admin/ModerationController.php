@@ -31,6 +31,7 @@ use App\Models\PhotoModerationEvent;
 use App\Repositories\ConfigManager;
 use App\Services\ModerationHistory;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ class ModerationController extends Controller
 	 */
 	public function list(ListModerationRequest $request): PaginatedModerationResource
 	{
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,Photo> $paginated */
+		/** @var LengthAwarePaginator<int,Photo> $paginated */
 		$paginated = Photo::where('is_validated', false)
 			->with(['owner', 'albums', 'size_variants'])
 			->orderBy('created_at', 'desc')
@@ -84,7 +85,7 @@ class ModerationController extends Controller
 	 */
 	public function history(ListModerationHistoryRequest $request): PaginatedModerationHistoryResource
 	{
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,PhotoModerationEvent> $paginated */
+		/** @var LengthAwarePaginator<int,PhotoModerationEvent> $paginated */
 		$paginated = PhotoModerationEvent::query()
 			// Events of photos waiting in the trash are hidden with them (Feature 119, FR-119-03).
 			->whereHas('photo')

@@ -25,6 +25,7 @@ use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Models\Extensions\UTCBasedTimes;
 use App\Models\Scopes\CurrentVersionScope;
 use App\Services\UrlGenerator;
+use Database\Factories\SizeVariantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,7 +80,7 @@ class SizeVariant extends Model
 	use HasBidirectionalRelationships;
 	use ThrowsConsistentExceptions;
 	use ToArrayThrowsNotImplemented;
-	/** @phpstan-use HasFactory<\Database\Factories\SizeVariantFactory> */
+	/** @phpstan-use HasFactory<SizeVariantFactory> */
 	use HasFactory;
 
 	/**
