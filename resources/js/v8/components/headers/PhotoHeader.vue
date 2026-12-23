@@ -105,6 +105,19 @@
 						@click="togglableStore.toggleComments()"
 					/>
 				</UTooltip>
+				<!-- Feature 134 (FR-134-18, UI-134-06): the versions drawer and the comparison, opened and closed together;
+				     also for a single version when the reader may upload one (Q-134-19 A). -->
+				<UTooltip v-if="versionsStore.hasVersionsEntry(photoStore.photo!.id)" :text="$t('gallery.photo.versions.title')">
+					<UButton
+						variant="ghost"
+						icon="lucide:columns-2"
+						color="neutral"
+						:class="{ 'text-primary': versionsStore.is_open }"
+						:aria-label="$t('gallery.photo.versions.title')"
+						:aria-pressed="versionsStore.is_open"
+						@click="versionsStore.toggleVersions()"
+					/>
+				</UTooltip>
 				<UTooltip v-if="!is_exif_disabled" :text="$t('dialogs.keybindings.show_hide_meta')">
 					<UButton
 						variant="ghost"
@@ -187,6 +200,7 @@ import GoBack from "./GoBack.vue";
 import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import { useGlobalRights } from "@/composables/useGlobalRights";
 import { FILL_OVERRIDE_CLASS } from "@/v8/icons";
 
@@ -209,6 +223,7 @@ const photoStore = usePhotoStore();
 const albumStore = useAlbumStore();
 const userStore = useUserStore();
 const togglableStore = useTogglablesStateStore();
+const versionsStore = usePhotoVersionsStore();
 const { is_full_screen, is_photo_edit_open, are_details_open, is_slideshow_active, is_download_photo_visible, isCommentsOpen } =
 	storeToRefs(togglableStore);
 // The download flag is shared (right-click menu): a dialog left open must not outlive the photo.

@@ -13,6 +13,7 @@ use App\Assets\DbBool;
 use App\Assets\ProtectedPhoto;
 use App\Enum\SizeVariantType;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use App\Models\User;
 use App\Services\Image\FileExtensionService;
 use Illuminate\Support\Collection;
@@ -74,7 +75,7 @@ class ResolveProtectedPhotos
 			return false;
 		}
 
-		$medium = DB::table('size_variants')
+		$medium = CurrentVersionScope::only(DB::table('size_variants'), 'size_variants.version')
 			->whereColumn('size_variants.photo_id', '=', 'photos.id')
 			->where('size_variants.type', '=', SizeVariantType::MEDIUM->value);
 		$photo = DB::table('photos')

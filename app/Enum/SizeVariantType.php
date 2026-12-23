@@ -24,6 +24,8 @@ enum SizeVariantType: int
 	case THUMB2X = 6;
 	case THUMB = 7;
 	case PLACEHOLDER = 8;
+	// The video of a live photo (Feature 137): a file of its own, never generated, watermarked, sold or rotated.
+	case LIVE = 9;
 
 	/**
 	 * Given a sizeVariantType return the associated name.
@@ -40,6 +42,7 @@ enum SizeVariantType: int
 			self::MEDIUM => 'medium',
 			self::MEDIUM2X => 'medium2x',
 			self::ORIGINAL => 'original',
+			self::LIVE => 'live',
 		};
 	}
 
@@ -58,6 +61,7 @@ enum SizeVariantType: int
 			self::MEDIUM => __('gallery.medium'),
 			self::MEDIUM2X => __('gallery.medium_hidpi'),
 			self::ORIGINAL => __('gallery.original'),
+			self::LIVE => __('gallery.live_video'),
 		};
 	}
 

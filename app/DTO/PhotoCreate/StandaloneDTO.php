@@ -17,6 +17,7 @@ use App\Enum\UserUploadTrustLevel;
 use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryLocalFile;
+use App\Image\StreamStat;
 use App\Metadata\Extractor;
 use App\Models\Photo;
 use App\Models\Tag;
@@ -27,8 +28,13 @@ class StandaloneDTO implements PhotoDTO
 	public ImageHandlerInterface|null $source_image = null;
 	public AbstractSizeVariantNamingStrategy $naming_strategy;
 	public TemporaryLocalFile|null $tmp_video_file = null;
+	// The video of a Google Motion Photo once placed next to the original, and what was written (Feature 137, FR-137-04).
+	public ?string $live_video_path = null;
+	public StreamStat|null $live_video_stat = null;
 	public FlysystemFile $target_file;
 	public StreamStats|null $stream_stat = null;
+	// Hash of the upload as received, before it is placed (Feature 136, FR-136-03).
+	public ?string $original_checksum = null;
 	public FlysystemFile|null $backup_file = null;
 	/** @var Collection<int,Tag> */
 	public Collection $tags;

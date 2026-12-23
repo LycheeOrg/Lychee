@@ -1,7 +1,7 @@
 # Feature 132 Tasks – XMP Import and Lightroom Edits
 
-_Status: Done_
-_Last updated: 2026-12-13_
+_Status: Done (#5114 merged 2026-12-13, #5117 merged 2026-12-14)_
+_Last updated: 2026-12-18_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.

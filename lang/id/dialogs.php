@@ -160,6 +160,7 @@ return [
 		'start' => 'Mulai Unggah',
 		'uploading' => 'Mengunggah',
 		'finished' => 'Selesai',
+		'new_version' => 'Versi baru',
 		'failed_error' => 'Unggahan gagal. Server mengembalikan kesalahan!',
 		'error' => 'Kesalahan unggah',
 		'server_error' => 'Terjadi kesalahan, periksa log.',

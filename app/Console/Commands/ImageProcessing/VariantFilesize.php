@@ -36,7 +36,8 @@ class VariantFilesize extends Command
 		$limit = intval($this->argument('limit'));
 
 		if ($this->confirm('This command can take a long time for large instances. Do you really want to run it now ?')) {
-			$variants_query = SizeVariant::query()
+			// Every version counts in storage figures (Feature 134, FR-134-12).
+			$variants_query = SizeVariant::allVersions()
 				->where('filesize', '=', 0)->orderBy('id');
 
 			$count = $variants_query->count();

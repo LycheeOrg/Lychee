@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Each response decides on its own whether a photo is protected for the
  * viewer, so nothing else stops a new response from sending a readable
  * path. This test fails when `app/` reads a size variant URL, calls
- * `UrlGenerator::pathToUrl()` or reads `live_photo_url` outside the files
+ * `UrlGenerator::pathToUrl()` or hands out the live video outside the files
  * known to apply the rule (or to need no rule, spec Appendix A.2).
  *
  * Adding a file here is a review decision: it must either pass the protected
@@ -38,11 +38,14 @@ class ProtectedPhotoUrlGuardTest extends TestCase
 	/**
 	 * Reads of a size variant model's unprotected `url`.
 	 */
-	private const VARIANT_URL = '#(?:get(?:Original|Medium2x|Medium|Small2x|Small|Thumb2x|Thumb|Placeholder|SizeVariant)\([^)]*\)|\$(?:sv|size_variant|variant|thumb|thumb2x|placeholder|medium|medium2x|small|small2x|original))\??->url\b(?!\()#';
+	private const VARIANT_URL = '#(?:get(?:Original|Medium2x|Medium|Small2x|Small|Thumb2x|Thumb|Placeholder|Live|SizeVariant)\([^)]*\)|\$(?:sv|size_variant|variant|thumb|thumb2x|placeholder|medium|medium2x|small|small2x|original|live))\??->url\b(?!\()#';
 
 	private const PATH_TO_URL = '#->pathToUrl\(#';
 
-	private const LIVE_PHOTO_URL = '#->live_photo_url\b#';
+	/**
+	 * The live video handed out as a resource (Feature 137: it is a size variant, part of the original).
+	 */
+	private const LIVE_PHOTO_URL = '#getLive\(\)\??->(?:toDataResource|urlFor)\(#';
 
 	/**
 	 * @var array<string,string[]> pattern → files (relative to the repository) allowed to match it
@@ -76,9 +79,8 @@ class ProtectedPhotoUrlGuardTest extends TestCase
 			'app/Http/Resources/Models/Duplicates/Duplicate.php',
 		],
 		self::LIVE_PHOTO_URL => [
-			// Full-photo access only (FR-121-01).
-			'app/Http/Resources/Models/PhotoResource.php',
-			'app/Actions/Photo/StructOfArrays/QueryPhotoDetails.php',
+			// Full-photo access only (FR-121-01, FR-137-10).
+			'app/Http/Resources/Models/SizeVariantsResouce.php',
 		],
 	];
 
@@ -115,7 +117,7 @@ class ProtectedPhotoUrlGuardTest extends TestCase
 
 	public function testTheScannerFlagsANewRead(): void
 	{
-		$contents = "<?php\n\$url = \$photo->size_variants->getMedium()?->url;\n\$live = \$photo->live_photo_url;\n\$other = \$this->url_generator->pathToUrl(\$p, \$d, \$t);\n\$fine = \$medium->urlFor(\$is_protected);\n";
+		$contents = "<?php\n\$url = \$photo->size_variants->getMedium()?->url;\n\$live = \$photo->size_variants->getLive()?->toDataResource();\n\$other = \$this->url_generator->pathToUrl(\$p, \$d, \$t);\n\$fine = \$medium->urlFor(\$is_protected);\n";
 
 		self::assertSame(
 			['app/New/Surface.php:2', 'app/New/Surface.php:3', 'app/New/Surface.php:4'],

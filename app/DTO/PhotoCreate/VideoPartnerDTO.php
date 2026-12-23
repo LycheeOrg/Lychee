@@ -10,7 +10,7 @@ namespace App\DTO\PhotoCreate;
 
 use App\Contracts\Image\StreamStats;
 use App\Contracts\PhotoCreate\PhotoDTO;
-use App\Image\Files\BaseMediaFile;
+use App\Image\Files\NativeLocalFile;
 use App\Models\Photo;
 use Illuminate\Support\Collection;
 
@@ -20,7 +20,8 @@ class VideoPartnerDTO implements PhotoDTO
 	public string $video_path;
 
 	public function __construct(
-		public readonly BaseMediaFile $video_file,
+		// The uploaded video: a video that is a photo already is handed over as a row (Feature 137, FR-137-13).
+		public readonly NativeLocalFile $video_file,
 		// The resulting photo
 		public readonly Photo $photo,
 		public readonly bool $shall_import_via_symlink,

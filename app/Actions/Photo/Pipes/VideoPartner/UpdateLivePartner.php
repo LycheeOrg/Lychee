@@ -8,8 +8,11 @@
 
 namespace App\Actions\Photo\Pipes\VideoPartner;
 
+use App\Actions\Photo\LiveVideo;
+use App\Assets\Features;
 use App\Contracts\PhotoCreate\VideoPartnerPipe;
 use App\DTO\PhotoCreate\VideoPartnerDTO;
+use App\Enum\StorageDiskType;
 use App\Image\StreamStat;
 
 class UpdateLivePartner implements VideoPartnerPipe
@@ -19,8 +22,9 @@ class UpdateLivePartner implements VideoPartnerPipe
 		/** @var StreamStat|null $stat */
 		$stat = $state->stream_stat;
 
-		$state->photo->live_photo_short_path = $state->video_path;
-		$state->photo->live_photo_checksum = $stat?->checksum;
+		// Feature 137, FR-137-04: the video is a size variant of the still, on the disk it was placed on.
+		$disk = Features::active('use-s3') ? StorageDiskType::S3 : StorageDiskType::LOCAL;
+		resolve(LiveVideo::class)->attach($state->photo, $state->video_path, $disk, $stat->bytes ?? 0, $stat?->checksum);
 
 		return $next($state);
 	}

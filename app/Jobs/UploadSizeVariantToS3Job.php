@@ -10,7 +10,6 @@ namespace App\Jobs;
 
 use App\Actions\Photo\PhotoFileLock;
 use App\Enum\JobStatus;
-use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Models\JobHistory;
 use App\Models\Photo;
@@ -99,7 +98,8 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	 */
 	private function upload(): JobStatus
 	{
-		$variant = SizeVariant::query()->find($this->variant_id);
+		// By id: a variant that became an older version since the dispatch still moves (Feature 134).
+		$variant = SizeVariant::allVersions()->find($this->variant_id);
 		if ($variant === null || $variant->storage_disk === StorageDiskType::S3) {
 			return JobStatus::SKIPPED;
 		}
@@ -109,8 +109,6 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 
 		$variant->storage_disk = StorageDiskType::S3;
 		$variant->save();
-
-		$this->handleVideoPartner($variant);
 
 		return JobStatus::SUCCESS;
 	}
@@ -140,28 +138,5 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		$read_stream = Storage::disk(StorageDiskType::LOCAL->value)->readStream($path);
 		Storage::disk(StorageDiskType::S3->value)->writeStream($path, $read_stream);
 		Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
-	}
-
-	/**
-	 * If we have a live partner, then we also upload it.
-	 */
-	private function handleVideoPartner(SizeVariant $variant): void
-	{
-		if ($variant->type !== SizeVariantType::ORIGINAL) {
-			return;
-		}
-
-		$photo = Photo::query()->where('id', '=', $variant->photo_id)->first();
-
-		if ($photo->live_photo_short_path === null) {
-			return;
-		}
-
-		Storage::disk(StorageDiskType::S3->value)->writeStream(
-			$photo->live_photo_short_path,
-			Storage::disk(StorageDiskType::LOCAL->value)->readStream($photo->live_photo_short_path)
-		);
-
-		Storage::disk(StorageDiskType::LOCAL->value)->delete($photo->live_photo_short_path);
 	}
 }

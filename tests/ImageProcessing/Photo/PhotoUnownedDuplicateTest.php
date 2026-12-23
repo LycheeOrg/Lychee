@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Constants\PhotoAlbum as PA;
 use App\Exceptions\PhotoRejectedException;
 use App\Models\AccessPermission;
@@ -141,7 +142,7 @@ class PhotoUnownedDuplicateTest extends BaseApiWithDataTest
 	{
 		return Photo::query()
 			->where('owner_id', '=', $owner_id)
-			->where('checksum', '=', sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)))
+			->whereIn('id', resolve(VersionChecksums::class)->photosWith(sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE))))
 			->pluck('id')
 			->all();
 	}

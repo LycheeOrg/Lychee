@@ -51,7 +51,8 @@ class DuplicateDTO implements PhotoDTO
 	public static function ofInit(InitDTO $init_dto): self
 	{
 		return new self(
-			shall_resync_metadata: $init_dto->import_mode->shall_resync_metadata,
+			// Feature 134 (N6): an older version's file describes that version, not the current one.
+			shall_resync_metadata: $init_dto->import_mode->shall_resync_metadata && !$init_dto->duplicate_is_older_version,
 			shall_skip_duplicates: $init_dto->import_mode->shall_skip_duplicates,
 			shall_scope_to_owner: $init_dto->import_mode->shall_scope_to_owner,
 			is_guest_upload: $init_dto->import_mode->is_guest_upload,

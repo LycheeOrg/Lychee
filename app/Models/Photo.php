@@ -18,7 +18,6 @@ use App\Enum\FaceScanStatus;
 use App\Enum\LicenseType;
 use App\Enum\NsfwStatus;
 use App\Enum\SmartAlbumType;
-use App\Enum\StorageDiskType;
 use App\Enum\UserUploadTrustLevel;
 use App\Exceptions\Internal\IllegalOrderOfOperationException;
 use App\Exceptions\Internal\LycheeAssertionError;
@@ -48,7 +47,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use function Safe\preg_match;
 
 /**
@@ -92,15 +90,12 @@ use function Safe\preg_match;
  * @property bool                    $is_highlighted
  * @property bool                    $is_validated
  * @property string|null             $rating_avg
- * @property string|null             $live_photo_short_path
- * @property string|null             $live_photo_url
- * @property string                  $checksum
- * @property string                  $original_checksum
+ * @property string|null             $checksum                 read-only: hash of the current original as stored, from its `photo_version_checksums` row (Feature 136)
+ * @property string|null             $original_checksum        read-only: hash of the current original as received (Feature 136)
  * @property LicenseType             $license
  * @property Carbon                  $created_at
  * @property Carbon                  $updated_at
  * @property string|null             $live_photo_content_id
- * @property string|null             $live_photo_checksum
  * @property Collection<int,Album>   $albums
  * @property User                    $owner
  * @property SizeVariants            $size_variants
@@ -181,7 +176,8 @@ class Photo extends Model implements HasUTCBasedTimes
 		'updated_at' => 'datetime',
 		'taken_at' => DateTimeWithTimezoneCast::class,
 		'initial_taken_at' => DateTimeWithTimezoneCast::class,
-		'live_photo_url' => MustNotSetCast::class . ':live_photo_short_path',
+		'checksum' => MustNotSetCast::class,
+		'original_checksum' => MustNotSetCast::class,
 		'taken_at_mod' => 'datetime',
 		'owner_id' => 'integer',
 		'is_highlighted' => 'boolean',
@@ -213,7 +209,6 @@ class Photo extends Model implements HasUTCBasedTimes
 		'album',  // do not serialize relation in order to avoid infinite loops
 		'owner',  // do not serialize relation
 		'owner_id',
-		'live_photo_short_path', // serialize live_photo_url instead
 	];
 
 	/**
@@ -494,23 +489,29 @@ class Photo extends Model implements HasUTCBasedTimes
 	}
 
 	/**
-	 * Accessor for the "virtual" attribute {@see Photo::$live_photo_url}.
-	 *
-	 * Returns the URL of the live photo as it is seen from a client's
-	 * point of view.
-	 * This is a convenient method and wraps
-	 * {@link Photo::$live_photo_short_path} into
-	 * {@link \Illuminate\Support\Facades\Storage::url()}.
-	 *
-	 * @return ?string the url of the file
+	 * Hash of the current original as stored (Feature 136, FR-136-08): read
+	 * from the original's row, null while the photo has no original.
 	 */
-	protected function getLivePhotoUrlAttribute(): ?string
+	protected function getChecksumAttribute(): ?string
 	{
-		$path = $this->live_photo_short_path;
-		$disk_name = $this->size_variants->getOriginal()?->storage_disk->value ?? StorageDiskType::LOCAL->value;
+		return $this->size_variants->getOriginal()?->version_checksum?->checksum;
+	}
 
-		/** @disregard P1013 */
-		return ($path === null || $path === '') ? null : Storage::disk($disk_name)->url($path);
+	/**
+	 * Hash of the current original as received at upload (Feature 136, FR-136-08).
+	 */
+	protected function getOriginalChecksumAttribute(): ?string
+	{
+		return $this->size_variants->getOriginal()?->version_checksum?->original_checksum;
+	}
+
+	/**
+	 * Whether the photo has a live video: a current size variant of type
+	 * `LIVE` (Feature 137, FR-137-01).
+	 */
+	public function isLivePhoto(): bool
+	{
+		return $this->size_variants->getLive() !== null;
 	}
 
 	/**

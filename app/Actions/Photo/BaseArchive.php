@@ -18,14 +18,12 @@ use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
 use App\Exceptions\Internal\InvalidSizeVariantException;
 use App\Exceptions\Internal\LycheeLogicException;
-use App\Image\Files\FlysystemFile;
 use App\Models\Photo;
 use App\Repositories\ConfigManager;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Safe\Exceptions\InfoException;
 use function Safe\fclose;
 use function Safe\fopen;
@@ -490,26 +488,18 @@ abstract class BaseArchive
 		$base_filename = pathinfo($base_filename, PATHINFO_FILENAME);
 		$download_variant = DownloadVariantCap::variantFor($download_variant, $photo, $this->capped[$photo->id] ?? false);
 
-		if ($download_variant === DownloadVariantType::LIVEPHOTOVIDEO) {
-			$disk = $photo->size_variants->getSizeVariant(SizeVariantType::ORIGINAL)->storage_disk->value;
-			$source_file = new FlysystemFile(Storage::disk($disk), $photo->live_photo_short_path);
-			$base_filename_addon = '';
-		} else {
-			$sv = $photo->size_variants->getSizeVariant($download_variant->getSizeVariantType());
-			$base_filename_addon = '';
-			if ($sv !== null) {
-				$source_file = $sv->getFile();
-				// The filename of the original and raw size variants shall get no
-				// particular suffix but remain as is.
-				// All other size variants (i.e. the generated, smaller ones)
-				// get size information as suffix.
-				if ($sv->type !== SizeVariantType::ORIGINAL && $sv->type !== SizeVariantType::RAW) {
-					$base_filename_addon = '-' . $sv->width . 'x' . $sv->height;
-				}
-			} else {
-				throw new InvalidSizeVariantException('Size variant missing');
-			}
+		// The live video is a size variant like the others (Feature 137, FR-137-07).
+		$sv = $photo->size_variants->getSizeVariant($download_variant->getSizeVariantType());
+		if ($sv === null) {
+			throw new InvalidSizeVariantException('Size variant missing');
 		}
+		$source_file = $sv->getFile();
+		// The filename of the original, raw and live video size variants shall
+		// get no particular suffix but remain as is.
+		// All other size variants (i.e. the generated, smaller ones)
+		// get size information as suffix.
+		$keeps_name = in_array($sv->type, [SizeVariantType::ORIGINAL, SizeVariantType::RAW, SizeVariantType::LIVE], true);
+		$base_filename_addon = $keeps_name ? '' : '-' . $sv->width . 'x' . $sv->height;
 
 		return new ArchiveFileInfo($base_filename, $base_filename_addon, $source_file);
 	}

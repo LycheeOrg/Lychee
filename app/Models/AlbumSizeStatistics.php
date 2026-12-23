@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $album_id      Primary key, foreign key to albums.id
  * @property int    $size_raw      Total bytes for RAW variants
+ * @property int    $size_live     Total bytes for the videos of live photos (Feature 137, DO-137-03)
  * @property int    $size_thumb    Total bytes for THUMB variants
  * @property int    $size_thumb2x  Total bytes for THUMB2X variants
  * @property int    $size_small    Total bytes for SMALL variants
@@ -84,6 +85,7 @@ class AlbumSizeStatistics extends Model
 	protected $fillable = [
 		'album_id',
 		'size_raw',
+		'size_live',
 		'size_thumb',
 		'size_thumb2x',
 		'size_small',
@@ -100,6 +102,7 @@ class AlbumSizeStatistics extends Model
 	 */
 	protected $casts = [
 		'size_raw' => 'integer',
+		'size_live' => 'integer',
 		'size_thumb' => 'integer',
 		'size_thumb2x' => 'integer',
 		'size_small' => 'integer',

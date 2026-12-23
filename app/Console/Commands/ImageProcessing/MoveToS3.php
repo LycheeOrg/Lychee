@@ -61,7 +61,9 @@ class MoveToS3 extends Command
 				// Silently do nothing, if `set_time_limit` is denied.
 			}
 
-			$sive_variants = SizeVariant::query()
+			// Older versions move too; pending sets belong to a running upload (Feature 134).
+			$sive_variants = SizeVariant::allVersions()
+				->where('version', '>=', SizeVariant::CURRENT_VERSION)
 				->whereNot('type', '=', SizeVariantType::PLACEHOLDER->value)
 				->where('storage_disk', '=', StorageDiskType::LOCAL->value)
 				->limit($limit)

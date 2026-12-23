@@ -39,10 +39,17 @@ final readonly class UploadStatusEntry
 	/**
 	 * @param string $photo_id     the photo in the target album
 	 * @param bool   $is_duplicate whether that photo already existed before the upload
+	 * @param bool   $is_version   whether the file became a new version of that photo (Feature 134)
 	 */
-	public static function ofPhoto(?int $uploader_id, string $photo_id, bool $is_duplicate): self
+	public static function ofPhoto(?int $uploader_id, string $photo_id, bool $is_duplicate, bool $is_version = false): self
 	{
-		return new self($uploader_id, $is_duplicate ? UploadStatus::DUPLICATE : UploadStatus::COMPLETED, $photo_id);
+		$status = match (true) {
+			$is_version => UploadStatus::VERSIONED,
+			$is_duplicate => UploadStatus::DUPLICATE,
+			default => UploadStatus::COMPLETED,
+		};
+
+		return new self($uploader_id, $status, $photo_id);
 	}
 
 	/**

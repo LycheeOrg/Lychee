@@ -1,5 +1,6 @@
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { usePhotoStore, type ZoomControls } from "@/stores/PhotoState";
+import { usePhotoVersionsStore } from "@/stores/PhotoVersionsState";
 import { defineShortcuts, type ShortcutsConfig, type ShortcutsOptions } from "@nuxt/ui/composables/defineShortcuts";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
@@ -45,9 +46,25 @@ function withSphereShortcut(shortcuts: ShortcutsConfig, isSphereCapable: boolean
 	return { ...shortcuts, v: toggle };
 }
 
+/**
+ * Feature 134 (FR-134-19): while two versions are compared, the view's keys
+ * pause; Escape ends the comparison and closes the versions drawer (Q-134-16 A),
+ * from its slider too, unless one of its version menus is open (Escape closes
+ * that menu first).
+ */
+function comparingShortcuts(isMenuOpen: boolean, close: () => void): ShortcutsConfig {
+	return isMenuOpen ? {} : { escape: { usingInput: true, handler: close } };
+}
+
+/** Feature 134 (FR-134-18): with the versions drawer open and nothing compared, Escape closes the drawer. */
+function withVersionsDrawerEscape(shortcuts: ShortcutsConfig, isOpen: boolean, close: () => void): ShortcutsConfig {
+	return isOpen ? { ...shortcuts, escape: close } : shortcuts;
+}
+
 export function definePanelShortcuts(config: MaybeRefOrGetter<ShortcutsConfig>, options?: PanelShortcutsOptions) {
 	const togglableStore = useTogglablesStateStore();
 	const photoStore = usePhotoStore();
+	const versionsStore = usePhotoVersionsStore();
 
 	const { localSelection, extraModalOpen, ...shortcutsOptions } = options ?? {};
 
@@ -68,12 +85,19 @@ export function definePanelShortcuts(config: MaybeRefOrGetter<ShortcutsConfig>, 
 		if (togglableStore.is_modal_open || toValue(extraModalOpen)) {
 			return {};
 		}
+		if (versionsStore.isComparing(photoStore.photo?.id)) {
+			return comparingShortcuts(versionsStore.is_menu_open, versionsStore.closeVersions);
+		}
 
 		const shortcuts = photoStore.isLoaded
-			? withSphereShortcut(
-					withZoomShortcuts(toValue(config), photoStore.zoom_controls, photoStore.is_zoomed),
-					photoStore.isSphereCapable,
-					photoStore.toggleSphereFlat,
+			? withVersionsDrawerEscape(
+					withSphereShortcut(
+						withZoomShortcuts(toValue(config), photoStore.zoom_controls, photoStore.is_zoomed),
+						photoStore.isSphereCapable,
+						photoStore.toggleSphereFlat,
+					),
+					versionsStore.is_open,
+					versionsStore.closeVersions,
 				)
 			: toValue(config);
 		if (!hasSelection.value || photoStore.isLoaded) {

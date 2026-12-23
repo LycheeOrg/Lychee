@@ -21,16 +21,17 @@ use App\Actions\Photo\SetCullStatus;
 use App\Actions\Photo\SetHighlighted;
 use App\Actions\Photo\SetPosition;
 use App\Actions\Photo\SetTags;
-use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
 use App\Enum\FileStatus;
 use App\Enum\SizeVariantType;
+use App\Enum\UploadStatus;
 use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
+use App\Http\Controllers\Traits\ReceivesUploadChunksTrait;
 use App\Http\Requests\Photo\CopyPhotosRequest;
 use App\Http\Requests\Photo\DeletePhotosRequest;
 use App\Http\Requests\Photo\EditPhotoRequest;
@@ -53,7 +54,6 @@ use App\Http\Resources\Models\PhotoAlbumResource;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\UploadStatusResource;
 use App\Image\Files\NativeLocalFile;
-use App\Image\Files\ProcessableJobFile;
 use App\Image\Files\UploadedFile;
 use App\Jobs\EmbedMetadataJob;
 use App\Jobs\ExtractZip;
@@ -73,13 +73,14 @@ use App\Services\BucketKeys;
 use App\Services\MonthDayKey;
 use App\Services\Telemetry\TraceService;
 use App\Services\TitleSplitter;
+use App\Services\UploadStatusStore;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use LycheeVerify\Contract\VerifyInterface;
 
 /**
@@ -87,6 +88,8 @@ use LycheeVerify\Contract\VerifyInterface;
  */
 class PhotoController extends Controller
 {
+	use ReceivesUploadChunksTrait;
+
 	public function __construct(
 		private readonly TraceService $trace,
 	) {
@@ -106,19 +109,9 @@ class PhotoController extends Controller
 			$this->trace->addEventWithMemToCurrentSpan('Upload photo');
 
 			$meta = $request->meta;
-			$file = new UploadedFile($request->file_chunk);
+			$final = $this->appendChunk($meta, new UploadedFile($request->file_chunk), $request->completeChunkUpload(...));
 
-			// Set up meta data if not already present
-			$meta->extension ??= '.' . pathinfo($meta->file_name, PATHINFO_EXTENSION);
-			$meta->uuid_name ??= strtr(base64_encode(random_bytes(12)), '+/', '-_') . $meta->extension;
-
-			$is_last_chunk = $meta->chunk_number >= $meta->total_chunks;
-
-			$final = new NativeLocalFile(Storage::disk(FileSystem::IMAGE_UPLOAD)->path($meta->uuid_name));
-			$final->append($file->read());
-			$request->completeChunkUpload($meta->uuid_name, $meta->chunk_number, $is_last_chunk);
-
-			if (!$is_last_chunk) {
+			if ($final === null) {
 				// Not the last chunk
 				return $meta;
 			}
@@ -166,16 +159,7 @@ class PhotoController extends Controller
 			$apply_watermark,
 			$meta
 		): UploadMetaResource {
-			$processable_file = new ProcessableJobFile(
-				$final->getOriginalExtension(),
-				$meta->file_name
-			);
-			$processable_file->write($final->read());
-
-			$final->close();
-			$final->delete();
-			$processable_file->close();
-			// End of work-around
+			$processable_file = $this->toJobFile($final, $meta->file_name);
 
 			$is_zip = strtolower(pathinfo($meta->file_name, PATHINFO_EXTENSION)) === 'zip';
 			$is_se = $verify->is_supporter();
@@ -198,13 +182,36 @@ class PhotoController extends Controller
 				$meta
 			): void {
 				ProcessImageJob::dispatch($processable_file, $album, $file_last_modified_time, $apply_watermark, $meta->expected_id, $meta->title, $meta->description);
-				$meta->stage = config('queue.default') === 'sync' ? FileStatus::DONE : FileStatus::READY;
+				$is_sync = config('queue.default') === 'sync';
+				$meta->stage = $is_sync ? FileStatus::DONE : FileStatus::READY;
+				// Feature 134 (FR-134-09, Q-134-12 A): on `sync` the job has run, so its outcome is known.
+				$meta->status = $is_sync ? $this->outcomeOf($meta->expected_id) : null;
 			});
 
 			$this->trace->addEventWithMemToCurrentSpan('End of image processing');
 
 			return $meta;
 		});
+	}
+
+	/**
+	 * The recorded outcome of an upload, null when none was recorded or when
+	 * it cannot be read: the job has run, so a cache failure does not fail the
+	 * upload (FR-134-09), as in {@see UploadStatusStore::record()}.
+	 */
+	private function outcomeOf(?string $expected_id): ?UploadStatus
+	{
+		if ($expected_id === null) {
+			return null;
+		}
+
+		try {
+			return resolve(UploadStatusStore::class)->many([$expected_id])[0]?->status;
+		} catch (\Throwable $e) {
+			Log::warning(sprintf('Upload status of %s not read: %s', $expected_id, $e->getMessage()));
+
+			return null;
+		}
 	}
 
 	/**
@@ -522,6 +529,9 @@ class PhotoController extends Controller
 	private function shouldWatermark(?SizeVariant $size_variant): bool
 	{
 		if ($size_variant->type === SizeVariantType::ORIGINAL && !request()->configs()->getValueAsBool('watermark_original')) {
+			return false;
+		}
+		if ($size_variant->type === SizeVariantType::LIVE || $size_variant->type === SizeVariantType::RAW) {
 			return false;
 		}
 

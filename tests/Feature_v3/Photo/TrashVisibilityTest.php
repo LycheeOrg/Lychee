@@ -18,6 +18,7 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\Statistics\Spaces;
 use App\Enum\SizeVariantType;
 use App\Enum\SmartAlbumType;
@@ -167,9 +168,7 @@ class TrashVisibilityTest extends BaseApiWithDataTest
 	private function findDuplicate(string $checksum): ?Photo
 	{
 		return Photo::query()
-			->where('checksum', '=', $checksum)
-			->orWhere('original_checksum', '=', $checksum)
-			->orWhere('live_photo_checksum', '=', $checksum)
+			->whereIn('id', resolve(VersionChecksums::class)->photosWith($checksum))
 			->first();
 	}
 }

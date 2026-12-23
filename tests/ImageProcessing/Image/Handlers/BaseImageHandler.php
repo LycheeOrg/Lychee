@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Image\Handlers;
 
+use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Facades\Helpers;
 use App\Image\Files\NativeLocalFile;
@@ -550,14 +551,17 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 
 		self::assertEquals($id, $id2);
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
 
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
 	}
 
 	/**
 	 * Tests Apple Live Photo upload (video first, photo second).
+	 *
+	 * The video is not moved under the stem of the still: it stays where it
+	 * was as a photo of its own (Feature 137, FR-137-13).
 	 *
 	 * @return void
 	 */
@@ -567,6 +571,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_TRAIN_VIDEO);
 		$id = $response->json('photos.0.id');
+		$video_url = $response->json('photos.0.size_variants.original.url');
 
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_TRAIN_IMAGE);
 		$photo = $response->json('photos.0');
@@ -574,10 +579,8 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 
 		self::assertNotEquals($id, $id2);
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
-
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
+		self::assertEquals(parse_url($video_url, PHP_URL_PATH), parse_url($photo['size_variants']['live']['url'], PHP_URL_PATH));
 
 		// The initially uploaded video should have been deleted
 		self::assertEquals(0, DB::table('photos')->where('id', '=', $id)->count());
@@ -594,9 +597,9 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_GMP_IMAGE);
 		$photo = $response->json('photos.0');
 
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
 	}
 
 	/**
@@ -642,7 +645,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertEquals(200, $photo['size_variants']['thumb']['height']);
 		self::assertEquals(16, $photo['size_variants']['placeholder']['width']);
 		self::assertEquals(16, $photo['size_variants']['placeholder']['height']);
-		self::assertEquals(null, $photo['live_photo_url']);
+		self::assertNull($photo['size_variants']['live']);
 		self::assertNotEmpty(file_get_contents(storage_path('logs/daily-' . date('Y-m-d') . '.log')));
 	}
 
@@ -719,7 +722,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_GMP_V1_IMAGE);
 		$photo = $response->json('photos.0');
 
-		self::assertNull($photo['live_photo_url']);
+		self::assertNull($photo['size_variants']['live']);
 		self::assertEquals(TestConstants::MIME_TYPE_IMG_JPEG, $photo['mime_type']);
 		self::assertEquals(1280, $photo['size_variants']['original']['width']);
 		self::assertEquals(850, $photo['size_variants']['original']['height']);
@@ -747,10 +750,10 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 	 */
 	protected function assertMotionVideoStored(array $photo): void
 	{
-		self::assertNotNull($photo['live_photo_url']);
-		self::assertStringEndsWith('.mov', $photo['live_photo_url']);
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['live_photo_url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertNotNull($photo['size_variants']['live']);
+		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
+		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
 
 		self::assertGreaterThan(0, Storage::disk(StorageDiskType::LOCAL->value)->size($this->livePhotoShortPath($photo)));
 	}
@@ -760,7 +763,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 	 */
 	protected function livePhotoShortPath(array $photo): string
 	{
-		return DB::table('photos')->where('id', '=', $photo['id'])->value('live_photo_short_path');
+		return DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::LIVE->value)->value('short_path');
 	}
 
 	/**

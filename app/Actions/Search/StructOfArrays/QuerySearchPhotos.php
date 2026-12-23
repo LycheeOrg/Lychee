@@ -8,6 +8,7 @@
 
 namespace App\Actions\Search\StructOfArrays;
 
+use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\StructOfArrays\JoinsRatioSizeVariants;
 use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\Assets\DbBool;
@@ -93,7 +94,6 @@ class QuerySearchPhotos
 			'photos.taken_at',
 			'photos.created_at',
 			'photos.taken_at_orig_tz',
-			'photos.live_photo_short_path',
 			'photos.is_360',
 			'photos.rating_avg',
 		];
@@ -124,8 +124,8 @@ class QuerySearchPhotos
 
 		// One row over the cap: its presence is the truncation signal, and it
 		// is discarded rather than returned.
-		$rows = $query->select($select)
-			->selectRaw(self::RATIO_SELECT_RAW)
+		// Feature 137, FR-137-09: whether the photo has a live video, read in the same query.
+		$rows = LiveVideo::addColumn($query->select($select)->selectRaw(self::RATIO_SELECT_RAW))
 			->limit($limit + 1)
 			->toBase()
 			->get();

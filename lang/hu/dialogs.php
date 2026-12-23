@@ -160,6 +160,7 @@ return [
         'start' => 'Feltöltés indítása',
         'uploading' => 'Feltöltés folyamatban',
         'finished' => 'Befejezve',
+        'new_version' => 'Új verzió',
         'failed_error' => 'A feltöltés sikertelen. A szerver hibát adott vissza!',
         'error' => 'Feltöltési hiba',
         'server_error' => 'Hiba történt, ellenőrizze a naplókat.',

@@ -160,6 +160,7 @@ return [
         'start' => 'Starta uppladdning',
         'uploading' => 'Laddar upp',
         'finished' => 'Slutfört',
+        'new_version' => 'Ny version',
         'failed_error' => 'Uppladdningen misslyckades. Servern returnerade ett fel!',
         'error' => 'Uppladdningsfel',
         'server_error' => 'Något gick fel, kontrollera loggarna.',

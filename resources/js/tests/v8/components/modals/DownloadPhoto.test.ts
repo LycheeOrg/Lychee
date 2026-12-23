@@ -23,10 +23,13 @@ vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.f
 const modal = { props: ["open"], template: '<div><slot name="body" /><slot name="footer" /></div>' };
 const button = { template: "<button><slot /></button>" };
 
-function mountFor(isLivephoto: boolean) {
+/** The `live` entry of `size_variants`, as a viewer with full-photo access receives it (Feature 137, FR-137-10). */
+const LIVE_VARIANT = { type: 9, locale: "Live video", url: "live.mov", width: 4032, height: 3024, filesize: "2 MB" };
+
+function mountFor(isLivephoto: boolean, sizeVariants: Record<string, unknown> = {}) {
 	usePhotoStore().photo = {
 		id: "p1",
-		size_variants: {},
+		size_variants: sizeVariants,
 		precomputed: { is_video: false, is_raw: false, is_livephoto: isLivephoto, is_360: false },
 		preformatted: { resolution: "4032 x 3024" },
 	} as unknown as App.Http.Resources.Models.PhotoResource;
@@ -51,6 +54,15 @@ describe("DownloadPhoto: live video entry", () => {
 
 	it("offers no live video to a viewer without full-photo access", () => {
 		expect(mountFor(false).text()).not.toContain("gallery.live_video");
+	});
+
+	it("offers it once: its size variant is not listed among the sizes (Feature 137, UI-137-01, S-137-20)", () => {
+		const entries = mountFor(true, { live: LIVE_VARIANT })
+			.findAll("button")
+			.filter((entry) => /live.video/i.test(entry.text()));
+
+		expect(entries).toHaveLength(1);
+		expect(entries[0].text()).toContain("gallery.live_video");
 	});
 });
 

@@ -26,6 +26,7 @@ final class ImportParam
 	 * @param string|null    $title             user-supplied title override (takes precedence over EXIF-extracted title when non-null)
 	 * @param string|null    $description       user-supplied description override (takes precedence over EXIF-extracted description when non-null)
 	 * @param string|null    $preallocated_id   pre-allocated photo ID to be used on insert (see HasRandomIDAndLegacyTimeBasedID::preallocateId)
+	 * @param string|null    $version_of        Feature 134 (FR-134-20): the photo this file becomes a version of, uploaded on purpose
 	 */
 	public function __construct(
 		public ImportMode $import_mode,
@@ -37,6 +38,7 @@ final class ImportParam
 		public ?string $description = null,
 		public ?string $preallocated_id = null,
 		?UserUploadTrustLevel $upload_trust_level = null,
+		public ?string $version_of = null,
 	) {
 		$this->upload_trust_level = $upload_trust_level ?? throw new LycheeLogicException('Upload trust level must be provided');
 	}

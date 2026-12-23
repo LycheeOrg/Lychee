@@ -18,7 +18,9 @@
 
 namespace Tests\Feature_v2;
 
+use App\Actions\Photo\LiveVideo;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Models\Configs;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -36,8 +38,7 @@ class LivePhotoAccessTest extends BaseApiWithDataTest
 	{
 		parent::setUp();
 		Configs::set('grants_full_photo_access', '1');
-		$this->subPhoto4->live_photo_short_path = self::LIVE_PATH;
-		$this->subPhoto4->save();
+		resolve(LiveVideo::class)->attach($this->subPhoto4, self::LIVE_PATH, StorageDiskType::LOCAL, 1000, str_repeat('a', 40));
 	}
 
 	public function testOwnerReceivesTheVideo(): void
@@ -121,8 +122,12 @@ class LivePhotoAccessTest extends BaseApiWithDataTest
 	 */
 	private function assertLive(array $payload): void
 	{
-		self::assertIsString($payload['live_photo_url']);
-		self::assertStringEndsWith('stem.mov', $payload['live_photo_url']);
+		// Feature 137, FR-137-10: the live video is an entry of `size_variants`.
+		self::assertArrayNotHasKey('live_photo_url', $payload);
+		self::assertArrayNotHasKey('live_photo_checksum', $payload);
+		self::assertIsString($payload['size_variants']['live']['url']);
+		self::assertStringEndsWith('stem.mov', $payload['size_variants']['live']['url']);
+		self::assertSame(9, $payload['size_variants']['live']['type']);
 		self::assertTrue($payload['precomputed']['is_livephoto']);
 	}
 
@@ -131,7 +136,8 @@ class LivePhotoAccessTest extends BaseApiWithDataTest
 	 */
 	private function assertStill(array $payload): void
 	{
-		self::assertNull($payload['live_photo_url']);
+		self::assertArrayNotHasKey('live_photo_url', $payload);
+		self::assertNull($payload['size_variants']['live']);
 		self::assertFalse($payload['precomputed']['is_livephoto']);
 	}
 }

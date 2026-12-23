@@ -8,7 +8,10 @@
 
 namespace Tests\Precomputing\SizeComputations;
 
+use App\Actions\Photo\LiveVideo;
+use App\Actions\Statistics\Spaces;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Events\AlbumComputedDataUpdated;
 use App\Jobs\RecomputeAlbumSizeJob;
 use App\Models\Album;
@@ -68,6 +71,23 @@ class RecomputeAlbumSizeJobTest extends BasePrecomputingTest
 		$this->assertGreaterThan(0, $stats->size_medium);
 		$this->assertGreaterThan(0, $stats->size_medium2x);
 		$this->assertGreaterThan(0, $stats->size_original);
+	}
+
+	/** Feature 137, FR-137-11, S-137-13: the live videos count, as a type of their own. */
+	public function testCountsLiveVideos(): void
+	{
+		$user = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($user)->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		$photo->albums()->attach($album->id);
+		resolve(LiveVideo::class)->attach($photo, 'original/ab/cd/stem.mov', StorageDiskType::LOCAL, 4321, null);
+
+		new RecomputeAlbumSizeJob($album->id)->handle();
+
+		$this->assertSame(4321, AlbumSizeStatistics::find($album->id)->size_live);
+		$live = resolve(Spaces::class)->getSpacePerSizeVariantTypePerAlbum($album->id)->first(fn ($space): bool => $space->type === SizeVariantType::LIVE);
+		$this->assertSame(4321, $live?->size);
+		$this->assertSame(4321, resolve(Spaces::class)->getSpacePerSizeVariantTypePerUser($user->id)->first(fn ($space): bool => $space->type === SizeVariantType::LIVE)?->size);
 	}
 
 	/**

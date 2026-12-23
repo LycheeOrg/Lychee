@@ -160,6 +160,7 @@ return [
         'start' => 'Démarrer le téléversement',
         'uploading' => 'Téléversement',
         'finished' => 'Terminé',
+        'new_version' => 'Nouvelle version',
         'failed_error' => 'Échec du téléversement. Le serveur a retourné une erreur !',
         'error' => 'Erreur de téléversement',
         'server_error' => 'Une erreur s’est produite, consultez les logs.',

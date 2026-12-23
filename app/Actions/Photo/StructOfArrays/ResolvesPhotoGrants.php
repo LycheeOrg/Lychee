@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\StructOfArrays;
 
+use App\Actions\Photo\LiveVideo;
 use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoGrants;
@@ -89,14 +90,14 @@ readonly class ResolvesPhotoGrants
 	 * photos runs no query (and an admin never does, see {@see self::do()}).
 	 * Deny by default, as {@see self::downgradeMap()}.
 	 *
-	 * @param Collection<int,\stdClass> $rows query rows with `id`, `owner_id`, `live_photo_short_path`
+	 * @param Collection<int,\stdClass> $rows query rows with `id`, `owner_id` and the column of {@see LiveVideo::addColumn()}
 	 *
 	 * @return array<string,true> keyed by photo id
 	 */
 	public function liveVideoIds(Collection $rows, ?User $user): array
 	{
 		$live_rows = $rows
-			->filter(fn (\stdClass $row): bool => ($row->live_photo_short_path ?? '') !== '')
+			->filter(fn (\stdClass $row): bool => ($row->{LiveVideo::COLUMN} ?? null) !== null)
 			->map(fn (\stdClass $row): object => (object) ['id' => (string) $row->id, 'owner_id' => (int) $row->owner_id])
 			->values();
 

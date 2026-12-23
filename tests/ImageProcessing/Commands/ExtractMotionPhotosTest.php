@@ -73,7 +73,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->assertExitCode(0);
 
 		$this->assertVideoNextToOriginal($motion->fresh());
-		self::assertNull($plain->fresh()->live_photo_short_path);
+		self::assertNull($plain->fresh()->size_variants->getLive()?->short_path);
 		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$motion->id]);
 
 		$this->artisan('lychee:extract_motion_photos')
@@ -90,7 +90,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->expectsOutput('Checked 1 photos: 1 motion photos found (dry run), 0 failed.')
 			->assertExitCode(0);
 
-		self::assertNull($motion->fresh()->live_photo_short_path);
+		self::assertNull($motion->fresh()->size_variants->getLive()?->short_path);
 		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($this->expectedVideoPath($motion)));
 	}
 
@@ -105,8 +105,8 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->expectsOutput('Checked 1 photos: 1 motion photos extracted, 0 failed.')
 			->assertExitCode(0);
 
-		self::assertNotNull($inside->fresh()->live_photo_short_path);
-		self::assertNull($outside->fresh()->live_photo_short_path);
+		self::assertNotNull($inside->fresh()->size_variants->getLive()?->short_path);
+		self::assertNull($outside->fresh()->size_variants->getLive()?->short_path);
 	}
 
 	public function testUnknownAlbum(): void
@@ -125,7 +125,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->expectsOutput('FFmpeg is required to extract motion photo videos (or use --dry-run).')
 			->assertExitCode(1);
 
-		self::assertNull($motion->fresh()->live_photo_short_path);
+		self::assertNull($motion->fresh()->size_variants->getLive()?->short_path);
 	}
 
 	public function testUnreadableOriginalIsReported(): void
@@ -139,7 +139,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->expectsOutput('Checked 1 photos: 0 motion photos extracted, 1 failed.')
 			->assertExitCode(1);
 
-		self::assertNull($broken->fresh()->live_photo_short_path);
+		self::assertNull($broken->fresh()->size_variants->getLive()?->short_path);
 	}
 
 	/**
@@ -196,7 +196,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 		$this->assertHasFFMpegOrSkip();
 		$motion = $this->uploadPhoto(TestConstants::SAMPLE_FILE_GMP_PIXEL_IMAGE);
 		$this->storeHevcClip($motion);
-		self::assertSame('hevc', $this->probeStoredVideo($motion->live_photo_short_path)->get('codec_name'));
+		self::assertSame('hevc', $this->probeStoredVideo($motion->size_variants->getLive()?->short_path)->get('codec_name'));
 
 		$this->artisan('lychee:extract_motion_photos', ['--reencode' => true])
 			->expectsOutputToContain('Motion photo: ' . $motion->id)
@@ -204,9 +204,9 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->assertExitCode(0);
 
 		$motion = $motion->fresh();
-		self::assertSame($this->expectedVideoPath($motion), $motion->live_photo_short_path);
-		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($motion->live_photo_short_path . '.part'));
-		$stream = $this->probeStoredVideo($motion->live_photo_short_path);
+		self::assertSame($this->expectedVideoPath($motion), $motion->size_variants->getLive()?->short_path);
+		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($motion->size_variants->getLive()?->short_path . '.part'));
+		$stream = $this->probeStoredVideo($motion->size_variants->getLive()?->short_path);
 		self::assertSame('h264', $stream->get('codec_name'));
 		self::assertSame(1080, $stream->get('width'));
 		self::assertSame(1440, $stream->get('height'));
@@ -223,7 +223,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 		$motion = $this->uploadPhoto(TestConstants::SAMPLE_FILE_GMP_PIXEL_IMAGE);
 		$this->storeHevcClip($motion);
 		$disk = Storage::disk(StorageDiskType::LOCAL->value);
-		$staging = $motion->live_photo_short_path . '.part';
+		$staging = $motion->size_variants->getLive()?->short_path . '.part';
 		$disk->makeDirectory($staging);
 
 		try {
@@ -235,7 +235,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			$disk->deleteDirectory($staging);
 		}
 
-		self::assertSame('hevc', $this->probeStoredVideo($motion->live_photo_short_path)->get('codec_name'));
+		self::assertSame('hevc', $this->probeStoredVideo($motion->size_variants->getLive()?->short_path)->get('codec_name'));
 	}
 
 	public function testReencodeDryRunChangesNothing(): void
@@ -249,7 +249,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 			->expectsOutput('Checked 1 photos: 1 motion photos found (dry run), 0 failed.')
 			->assertExitCode(0);
 
-		self::assertSame('hevc', $this->probeStoredVideo($motion->live_photo_short_path)->get('codec_name'));
+		self::assertSame('hevc', $this->probeStoredVideo($motion->size_variants->getLive()?->short_path)->get('codec_name'));
 	}
 
 	public function testReencodeLeavesApplePairsAlone(): void
@@ -259,7 +259,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album->id);
 		$this->assertCreated($response);
 		self::assertNotNull($apple->fresh()->live_photo_content_id);
-		self::assertNotNull($apple->fresh()->live_photo_short_path);
+		self::assertNotNull($apple->fresh()->size_variants->getLive()?->short_path);
 
 		$this->artisan('lychee:extract_motion_photos', ['--reencode' => true])
 			->expectsOutput('No photos require motion photo extraction.')
@@ -284,7 +284,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 
 		Configs::set(TestConstants::CONFIG_HAS_FFMPEG, $has_ffmpeg);
 		$photo = Photo::query()->with('size_variants')->findOrFail($id);
-		self::assertNull($photo->live_photo_short_path);
+		self::assertNull($photo->size_variants->getLive()?->short_path);
 
 		return $photo;
 	}
@@ -312,7 +312,7 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 	{
 		$disk = Storage::disk(StorageDiskType::LOCAL->value);
 		$original = $disk->get($photo->size_variants->getOriginal()->short_path);
-		$disk->put($photo->live_photo_short_path, substr($original, -3725212));
+		$disk->put($photo->size_variants->getLive()?->short_path, substr($original, -3725212));
 	}
 
 	private function expectedVideoPath(Photo $photo): string
@@ -324,8 +324,8 @@ class ExtractMotionPhotosTest extends BaseApiWithDataTest
 
 	private function assertVideoNextToOriginal(Photo $photo): void
 	{
-		self::assertSame($this->expectedVideoPath($photo), $photo->live_photo_short_path);
-		$header = Storage::disk(StorageDiskType::LOCAL->value)->get($photo->live_photo_short_path);
+		self::assertSame($this->expectedVideoPath($photo), $photo->size_variants->getLive()?->short_path);
+		$header = Storage::disk(StorageDiskType::LOCAL->value)->get($photo->size_variants->getLive()?->short_path);
 		self::assertSame('ftyp', substr($header, 4, 4));
 	}
 }

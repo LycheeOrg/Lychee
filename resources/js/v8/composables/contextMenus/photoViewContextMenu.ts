@@ -11,7 +11,18 @@
  * header button, so the menu never offers what the server would refuse.
  */
 
-export type PhotoViewAction = "zoom" | "download" | "copy" | "move" | "rotate_cw" | "rotate_ccw" | "header" | "cover" | "highlight" | "delete";
+export type PhotoViewAction =
+	| "zoom"
+	| "download"
+	| "copy"
+	| "move"
+	| "rotate_cw"
+	| "rotate_ccw"
+	| "upload_version"
+	| "header"
+	| "cover"
+	| "highlight"
+	| "delete";
 
 export type PhotoViewMenuEntry = {
 	action: PhotoViewAction;
@@ -35,6 +46,8 @@ export type PhotoViewMenuState = {
 	/** Album content can be moved (also gates the copy). */
 	can_move: boolean;
 	can_delete: boolean;
+	/** Feature 134 (FR-134-21): the reader may upload a file as the photo's new version, and none is being sent. */
+	can_upload_version?: boolean;
 	/** Header of the album the photo is opened in; `undefined` where no album header can be set. */
 	header_id?: string | null;
 	/** Cover of the album the photo is opened in; `undefined` where no album cover can be set. */
@@ -66,11 +79,13 @@ function transferSection(state: PhotoViewMenuState): PhotoViewMenuEntry[] {
 	]);
 }
 
-function rotateSection(state: PhotoViewMenuState): PhotoViewMenuEntry[] {
+/** What changes the image itself: the rotations, and a new version uploaded on purpose (Feature 134, UI-134-08). */
+function imageSection(state: PhotoViewMenuState): PhotoViewMenuEntry[] {
 	const canRotate = state.can_edit && state.can_rotate && isRotatable(state.photo);
 	return keep([
 		[canRotate, { action: "rotate_cw", label: "gallery.photo.actions.rotate_cw", icon: "lucide:rotate-cw" }],
 		[canRotate, { action: "rotate_ccw", label: "gallery.photo.actions.rotate_ccw", icon: "lucide:rotate-ccw" }],
+		[state.can_upload_version === true, { action: "upload_version", label: "gallery.photo.versions.upload", icon: "lucide:upload" }],
 	]);
 }
 
@@ -101,7 +116,7 @@ function deleteSection(state: PhotoViewMenuState): PhotoViewMenuEntry[] {
 
 /** Menu sections, separated by dividers when shown; empty sections are dropped. */
 export function photoViewMenu(state: PhotoViewMenuState): PhotoViewMenuEntry[][] {
-	return [zoomSection(state), transferSection(state), rotateSection(state), albumSection(state), deleteSection(state)].filter(
+	return [zoomSection(state), transferSection(state), imageSection(state), albumSection(state), deleteSection(state)].filter(
 		(section) => section.length > 0,
 	);
 }

@@ -160,6 +160,7 @@ return [
         'start' => 'Bắt đầu tải lên',
         'uploading' => 'Đang tải lên',
         'finished' => 'Đã xong',
+        'new_version' => 'Phiên bản mới',
         'failed_error' => 'Tải lên thất bại. Máy chủ trả về lỗi!',
         'error' => 'Lỗi tải lên',
         'server_error' => 'Đã xảy ra sự cố, hãy kiểm tra nhật ký.',

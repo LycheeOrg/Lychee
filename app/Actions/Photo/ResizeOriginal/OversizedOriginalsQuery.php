@@ -13,6 +13,7 @@ use App\Enum\SizeVariantType;
 use App\Image\ResizableFormats;
 use App\Models\Builders\PhotoBuilder;
 use App\Models\Photo;
+use App\Models\Scopes\CurrentVersionScope;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +53,8 @@ readonly class OversizedOriginalsQuery
 				->from('size_variants')
 				->whereColumn('size_variants.photo_id', '=', 'photos.id')
 				->where('size_variants.type', '=', SizeVariantType::ORIGINAL->value)
+				// Only the current original is resized (Feature 134, FR-134-08).
+				->where(fn (BaseBuilder $current): BaseBuilder => CurrentVersionScope::only($current, 'size_variants.version'))
 				->where(fn (BaseBuilder $limits) => self::aboveLimits($limits, $settings))
 				// Sold originals are never resized (Q-126-13 A).
 				->whereNotExists(fn (BaseBuilder $sold): BaseBuilder => DeleteSizeVariants::orderItemOf($sold, 'size_variants.id')))

@@ -104,7 +104,7 @@ Individual photos with metadata, EXIF data, and file information.
 - `description`: Optional description
 - `owner_id`: Foreign key to User
 - `type`: MIME type
-- `original_checksum`: SHA-256 checksum
+- File hashes: not on `photos` (Feature 136). The SHA-1 of a file as stored and as received are a row of `photo_version_checksums`, keyed by the size variant of the file (the original of each version, the RAW, the live video)
 - `is_public`: Public visibility flag
 - `is_highlighted`: Favorite flag
 - `taken_at`: Photo capture timestamp

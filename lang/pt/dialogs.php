@@ -160,6 +160,7 @@ return [
         'start' => 'Iniciar carregamento',
         'uploading' => 'A carregar',
         'finished' => 'Terminado',
+        'new_version' => 'Nova versão',
         'failed_error' => 'O carregamento falhou. O servidor devolveu um erro!',
         'error' => 'Erro de carregamento',
         'server_error' => 'Algo correu mal, verifique os registos.',

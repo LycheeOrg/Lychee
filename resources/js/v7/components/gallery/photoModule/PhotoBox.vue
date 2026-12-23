@@ -77,7 +77,7 @@
 			data-live-photo
 			data-proactively-loads-video="true"
 			:data-photo-src="photoStore.photo.size_variants.medium?.url"
-			:data-video-src="photoStore.photo.live_photo_url"
+			:data-video-src="photoStore.photo.size_variants.live?.url"
 			class="absolute m-auto w-auto h-auto isolate"
 			:class="is_full_screen || is_slideshow_active ? 'max-w-full max-h-full' : 'max-w-full md:max-w-[calc(100%-56px)] max-h-[calc(100%-56px)]'"
 			:style="photoStore.style"
@@ -90,7 +90,7 @@
 			data-live-photo
 			data-proactively-loads-video="true"
 			:data-photo-src="photoStore.photo.size_variants.original?.url"
-			:data-video-src="photoStore.photo.live_photo_url"
+			:data-video-src="photoStore.photo.size_variants.live?.url"
 			class="absolute m-auto w-auto h-auto isolate"
 			:class="is_full_screen || is_slideshow_active ? 'max-w-full max-h-full' : 'max-w-full md:max-w-[calc(100%-56px)] max-h-[calc(100%-56px)]'"
 			:style="photoStore.style"
@@ -151,7 +151,7 @@ const isLiveDockControlled = computed(() => props.isLiveDockEnabled === true);
 const isLivePhotoMode = computed(
 	() => photoStore.imageViewMode === ImageViewMode.LivePhotoMedium || photoStore.imageViewMode === ImageViewMode.LivePhotoOriginal,
 );
-const liveVideoUrl = computed(() => (isLivePhotoMode.value ? (photoStore.photo?.live_photo_url ?? null) : null));
+const liveVideoUrl = computed(() => (isLivePhotoMode.value ? (photoStore.photo?.size_variants.live?.url ?? null) : null));
 const { isPlaying: isLivePlaying, stop: stopLivePhoto } = useLivePhotoToggle(() => isLiveDockControlled.value && liveVideoUrl.value !== null);
 
 // Live Photos aren't scanned for automatically past initial page load (LivePhotosKit only

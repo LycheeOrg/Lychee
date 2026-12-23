@@ -29,7 +29,7 @@ Layers: REST API v2 (`PhotoResource` and the other surfaces of Appendix A.2) and
 
 ## Non-Goals
 - N1: Download rights (`grants_download`, `ZipRequest`) are unchanged. Downloads are gated by `CAN_DOWNLOAD` alone.
-- N2: `live_photo_url` is built as before (`Storage::url()` of `photos.live_photo_short_path`); only who receives it is restricted.
+- N2: `live_photo_url` is built as before (`Storage::url()` of `photos.live_photo_short_path`); only who receives it is restricted. Since [Feature 137](../137-live-video-size-variant/spec.md) the live video is the size variant `size_variants.live`, its URL built like the other variants' (`SizeVariant::urlFor()`); who receives it is unchanged.
 - N3: Live photo videos are stored next to the original (`videoPathNextTo()`, `GetVideoPath`).
 - N4: No file is renamed. A URL handed out earlier keeps leading to the file it names.
 - N5: Public S3 buckets keep readable bucket URLs: `/image` serves the local disk only. Private buckets use presigned URLs, which show no path.

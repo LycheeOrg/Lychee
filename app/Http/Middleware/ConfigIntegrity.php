@@ -147,6 +147,8 @@ class ConfigIntegrity
 		'lightroom_enabled',
 		'lightroom_visibility',
 		'lightroom_preset_export',
+		// Feature 134: versions of re-uploaded photos (SE, Q-134-06 B)
+		'photo_versioning_enabled',
 	];
 
 	public const PRO_FIELDS = [

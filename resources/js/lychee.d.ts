@@ -149,6 +149,7 @@ declare namespace App {
 		export type LiveMetricsCleanup = "deferred" | "sync" | "disabled";
 		export type MagicLinkRejection = "inactive" | "throttled" | "malformed" | "expired" | "unknown_user" | "ineligible" | "bad_mac";
 		export type MapProviders = "OpenStreetMap.org" | "OpenStreetMap.de" | "OpenStreetMap.fr" | "RRZE";
+		export type MediaKind = "image" | "video" | "other";
 		export type MessageType = "info" | "warning" | "error";
 		export type MetricsAccess = "public" | "logged-in users" | "owner" | "admin";
 		export type MetricsAction = "visit" | "favourite" | "download" | "shared";
@@ -250,7 +251,7 @@ declare namespace App {
 		export type ShiftY = "up" | "down";
 		export type SizeVariantAssetType = "small2x" | "small" | "thumb2x" | "thumb" | "placeholder";
 		export type SizeVariantFormat = "original" | "jpeg" | "webp" | "jxl";
-		export type SizeVariantType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+		export type SizeVariantType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 		export type SmallLargeType = "small" | "large";
 		export type SmartAlbumType =
 			| "unsorted"
@@ -303,7 +304,7 @@ declare namespace App {
 			| "last_capture";
 		export type TimelinePhotoGranularity = "default" | "disabled" | "year" | "month" | "day" | "hour";
 		export type TitleBucketMode = "date_prefix" | "alphabetical";
-		export type UploadStatus = "processing" | "completed" | "duplicate" | "skipped" | "failed" | "unknown";
+		export type UploadStatus = "processing" | "completed" | "duplicate" | "versioned" | "skipped" | "failed" | "unknown";
 		export type UserGroupRole = "member" | "admin";
 		export type UserSharedAlbumsVisibility = "default" | "show" | "separate" | "separate_shared_only" | "hide";
 		export type UserUploadTrustLevel = "check" | "monitor" | "trust_but_verify" | "trusted";
@@ -599,6 +600,7 @@ declare namespace App {
 					expected_id: string | null;
 					title: string | null;
 					description: string | null;
+					status: App.Enum.UploadStatus | null;
 				};
 			}
 			namespace Embed {
@@ -1588,16 +1590,12 @@ declare namespace App {
 				export type PhotoResource = {
 					id: string;
 					album_id: string | null;
-					checksum: string;
 					created_at: string;
 					description: string;
 					is_highlighted: boolean;
 					has_lightroom_edit: boolean;
 					license: App.Enum.LicenseType;
-					live_photo_checksum: string | null;
 					live_photo_content_id: string | null;
-					live_photo_url: string | null;
-					original_checksum: string;
 					size_variants: App.Http.Resources.Models.SizeVariantsResouce;
 					tags: App.Http.Resources.Tags.PhotoTagResource[];
 					taken_at: string | null;
@@ -1627,6 +1625,22 @@ declare namespace App {
 					shared_count: number;
 					rating_count: number;
 					rating_avg: number | null;
+				};
+				export type PhotoVersionResource = {
+					size_variant_id: number;
+					version: number;
+					is_current: boolean;
+					width: number;
+					height: number;
+					filesize: number;
+					has_raw: boolean;
+					thumb_url: string | null;
+					compare_variant: "medium" | "original" | null;
+				};
+				export type PhotoVersionsResource = {
+					photo_id: string;
+					can_upload: boolean;
+					versions: App.Http.Resources.Models.PhotoVersionResource[];
 				};
 				export type RenamerPreviewResource = {
 					id: string;
@@ -1672,6 +1686,7 @@ declare namespace App {
 					thumb2x: App.Http.Resources.Models.SizeVariantResource | null;
 					thumb: App.Http.Resources.Models.SizeVariantResource | null;
 					placeholder: App.Http.Resources.Models.SizeVariantResource | null;
+					live: App.Http.Resources.Models.SizeVariantResource | null;
 				};
 				export type TargetAlbumResource = {
 					id: string | null;
@@ -2423,12 +2438,8 @@ declare namespace App {
 					licenses: string[];
 					owner_ids: number[];
 					nsfw_statuses: (string | null)[];
-					checksums: string[];
-					original_checksums: string[];
 					updated_ats: string[];
-					live_photo_checksums: (string | null)[];
 					live_photo_content_ids: (string | null)[];
-					live_photo_urls: (string | null)[];
 					panoramas: (App.Http.Resources.Models.PanoramaResource | null)[];
 					face_counts: number[];
 					is_camera_dates: boolean[];

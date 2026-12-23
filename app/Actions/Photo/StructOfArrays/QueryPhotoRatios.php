@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\StructOfArrays;
 
+use App\Actions\Photo\LiveVideo;
 use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Models\AbstractAlbum;
@@ -94,7 +95,6 @@ class QueryPhotoRatios
 			'photos.taken_at',
 			'photos.created_at',
 			'photos.taken_at_orig_tz',
-			'photos.live_photo_short_path',
 			'photos.is_360',
 			'photos.rating_avg',
 		];
@@ -134,7 +134,8 @@ class QueryPhotoRatios
 			$query->limit($limit);
 		}
 
-		$rows = $query->select($select)->selectRaw(implode(', ', $selects_raw))->toBase()->get();
+		// Feature 137, FR-137-09: whether the photo has a live video, read in the same query.
+		$rows = LiveVideo::addColumn($query->select($select)->selectRaw(implode(', ', $selects_raw)))->toBase()->get();
 
 		// The live flag follows the live video: full-photo access only (Feature 121, FR-121-02).
 		$live_ids = $this->resolve_photo_grants->liveVideoIds($rows, $user);

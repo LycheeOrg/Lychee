@@ -132,12 +132,8 @@ class QueryPhotoDetails
 		$licenses = [];
 		$owner_ids = [];
 		$nsfw_statuses = [];
-		$checksums = [];
-		$original_checksums = [];
 		$updated_ats = [];
-		$live_photo_checksums = [];
 		$live_photo_content_ids = [];
-		$live_photo_urls = [];
 		$panoramas = [];
 		$face_counts = [];
 		$has_lightroom_edits = [];
@@ -172,13 +168,8 @@ class QueryPhotoDetails
 			$licenses[] = $photo->license->value;
 			$owner_ids[] = $photo->owner_id;
 			$nsfw_statuses[] = $photo->nsfw_status?->value;
-			$checksums[] = $photo->checksum;
-			$original_checksums[] = $photo->original_checksum;
 			$updated_ats[] = $photo->updated_at->toIso8601String();
-			$live_photo_checksums[] = $photo->live_photo_checksum;
 			$live_photo_content_ids[] = $photo->live_photo_content_id;
-			// The live video is part of the original (Feature 121, FR-121-01, ADR-121-01).
-			$live_photo_urls[] = ($should_downgrade_by_id[$photo->id] ?? true) ? null : $photo->live_photo_url;
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
 			$face_counts[] = $photo->face_count;
 			$has_lightroom_edits[] = isset($with_lightroom_edit[$photo->id]);
@@ -241,12 +232,8 @@ class QueryPhotoDetails
 			licenses: $licenses,
 			owner_ids: $owner_ids,
 			nsfw_statuses: $nsfw_statuses,
-			checksums: $checksums,
-			original_checksums: $original_checksums,
 			updated_ats: $updated_ats,
-			live_photo_checksums: $live_photo_checksums,
 			live_photo_content_ids: $live_photo_content_ids,
-			live_photo_urls: $live_photo_urls,
 			panoramas: $panoramas,
 			face_counts: $face_counts,
 			is_camera_dates: $is_camera_dates,

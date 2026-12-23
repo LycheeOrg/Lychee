@@ -159,6 +159,14 @@ Route::post('/Photo::setRating', [Gallery\PhotoController::class, 'rate']);
 Route::post('/Photo::rotate', [Gallery\PhotoController::class, 'rotate']);
 Route::post('/Photo::watermark', [Gallery\PhotoController::class, 'watermark'])->middleware('support:se');
 Route::get('/Photo/{photo_id}/albums', [Gallery\PhotoController::class, 'albums']);
+// Feature 134 (FR-134-15): the versions of a photo, for its editors, on SE.
+Route::get('/Photo/{photo_id}/versions', [Gallery\PhotoVersionsController::class, 'index'])->middleware('support:se');
+Route::post('/Photo::restoreVersion', [Gallery\PhotoVersionsController::class, 'restore'])->middleware('support:se');
+Route::delete('/Photo::version', [Gallery\PhotoVersionsController::class, 'delete'])->middleware('support:se');
+// Feature 134 (FR-134-20): a file uploaded on purpose as a new version, chunked like `POST /Photo`.
+Route::post('/Photo::version', [Gallery\PhotoVersionsController::class, 'upload'])
+	->withoutMiddleware(['content_type:json'])
+	->middleware(['content_type:multipart', 'support:se']);
 Route::delete('/Photo', [Gallery\PhotoController::class, 'delete']);
 
 // Route::get('/Photo::getArchive', [PhotoController::class, 'getArchive'])

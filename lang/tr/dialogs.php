@@ -160,6 +160,7 @@ return [
         'start' => 'Yüklemeyi Başlat',
         'uploading' => 'Yükleniyor',
         'finished' => 'Bitti',
+        'new_version' => 'Yeni sürüm',
         'failed_error' => 'Yükleme başarısız. Sunucu bir hata döndürdü!',
         'error' => 'Yükleme hatası',
         'server_error' => 'Bir şeyler ters gitti, günlükleri kontrol edin.',

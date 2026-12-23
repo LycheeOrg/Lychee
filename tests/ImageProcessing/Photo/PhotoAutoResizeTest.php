@@ -139,11 +139,11 @@ class PhotoAutoResizeTest extends BaseApiWithDataTest
 			self::markTestSkipped('exiftool and ffmpeg are needed for motion photos.');
 		}
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_GMP_IMAGE);
-		$video = $photo->live_photo_short_path;
+		$video = $photo->size_variants->getLive()?->short_path;
 		self::assertNotNull($video);
 
 		self::assertSame([150, 200], self::originalSize($photo));
-		self::assertSame($video, $photo->fresh()->live_photo_short_path);
+		self::assertSame($video, $photo->fresh()->size_variants->getLive()?->short_path);
 		self::assertTrue(Storage::disk(StorageDiskType::LOCAL->value)->exists($video));
 	}
 
