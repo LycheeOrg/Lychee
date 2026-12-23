@@ -80,6 +80,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use LycheeVerify\Contract\VerifyInterface;
 
 /**
@@ -194,11 +195,23 @@ class PhotoController extends Controller
 	}
 
 	/**
-	 * The recorded outcome of an upload, null when none was recorded.
+	 * The recorded outcome of an upload, null when none was recorded or when
+	 * it cannot be read: the job has run, so a cache failure does not fail the
+	 * upload (FR-134-09), as in {@see UploadStatusStore::record()}.
 	 */
 	private function outcomeOf(?string $expected_id): ?UploadStatus
 	{
-		return $expected_id === null ? null : resolve(UploadStatusStore::class)->many([$expected_id])[0]?->status;
+		if ($expected_id === null) {
+			return null;
+		}
+
+		try {
+			return resolve(UploadStatusStore::class)->many([$expected_id])[0]?->status;
+		} catch (\Throwable $e) {
+			Log::warning(sprintf('Upload status of %s not read: %s', $expected_id, $e->getMessage()));
+
+			return null;
+		}
 	}
 
 	/**

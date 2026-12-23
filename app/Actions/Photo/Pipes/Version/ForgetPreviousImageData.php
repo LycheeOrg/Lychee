@@ -14,7 +14,8 @@ use App\DTO\PhotoCreate\VersionDTO;
 /**
  * Feature 134 (FR-134-12): faces, NSFW findings and palette of the previous
  * image go once the new version is current; the pipes after this one scan
- * and extract again.
+ * and extract again. The persons of those faces are kept for
+ * {@see AnnounceVersion} (FR-134-13).
  */
 class ForgetPreviousImageData extends AbstractVersionPipe
 {
@@ -25,7 +26,7 @@ class ForgetPreviousImageData extends AbstractVersionPipe
 
 	protected function execute(VersionDTO $state, \Closure $next): VersionDTO
 	{
-		$this->forget->do($state->photo);
+		$state->previous_person_ids = $this->forget->do($state->photo);
 
 		return $next($state);
 	}

@@ -28,7 +28,10 @@ use Illuminate\Support\Facades\Storage;
  */
 class ForgetImageData
 {
-	public function do(Photo $photo): void
+	/**
+	 * @return array<int,string> the persons the deleted faces showed: the photo left their person albums
+	 */
+	public function do(Photo $photo): array
 	{
 		/** @var Collection<int,object{id:string,person_id:int|string|null,is_dismissed:bool|int|string,crop_token:string|null}> $faces */
 		$faces = DB::table('faces')->where('photo_id', '=', $photo->id)->get(['id', 'person_id', 'is_dismissed', 'crop_token']);
@@ -62,6 +65,8 @@ class ForgetImageData
 			$jobs[] = new DeleteFaceEmbeddingsJob($face_ids);
 		}
 		DispatchAfterDelete::dispatch($jobs);
+
+		return array_map(strval(...), $person_ids);
 	}
 
 	private static function cropPath(string $token): string
