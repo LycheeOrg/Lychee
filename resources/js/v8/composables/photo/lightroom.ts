@@ -23,19 +23,29 @@ export function useLightroomControls() {
 	const togglableStore = useTogglablesStateStore();
 	const lycheeStore = useLycheeStateStore();
 
-	const controls = computed(() =>
-		lightroomControls({
+	function controlsOf(photo: App.Http.Resources.Models.PhotoResource | undefined) {
+		return lightroomControls({
 			canSeeLightroom: albumStore.rights?.can_see_lightroom ?? false,
 			isSePreview: lycheeStore.is_se_preview_enabled,
 			isSmartAlbum: albumStore.smartAlbum !== undefined,
 			visibility: lycheeStore.lightroom_visibility,
 			isAdmin: userStore.isAdmin,
-			photoOwnerId: photoStore.photo?.owner_id,
+			photoOwnerId: photo?.owner_id,
 			albumOwnerId: albumStore.modelAlbum?.owner_id,
 			userId: userStore.user?.id,
-			hasEdit: photoStore.photo?.has_lightroom_edit ?? false,
-		}),
-	);
+			hasEdit: photo?.has_lightroom_edit ?? false,
+		});
+	}
+
+	const controls = computed(() => controlsOf(photoStore.photo));
+
+	/**
+	 * Whether another photo of the album open has an edit the user may see: the dock would show
+	 * its button. The open drawer loads those edits ahead (FR-132-13).
+	 */
+	function hasVisibleEdit(photo: App.Http.Resources.Models.PhotoResource): boolean {
+		return controlsOf(photo).showButton;
+	}
 
 	function toggle() {
 		if (!controls.value.canToggle) {
@@ -44,5 +54,5 @@ export function useLightroomControls() {
 		togglableStore.is_lightroom_open = !togglableStore.is_lightroom_open;
 	}
 
-	return { controls, toggle };
+	return { controls, toggle, hasVisibleEdit };
 }

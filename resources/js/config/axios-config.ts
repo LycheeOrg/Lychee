@@ -20,6 +20,10 @@ declare module "axios" {
 		// 409 because a server-side lock could not be acquired in time. Only set it on requests
 		// where a 409 guarantees nothing was written (e.g. album creation), so a retry is safe.
 		conflictRetries?: number;
+		// Opt-in: a failure of this request never shows the error overlay, the caller handles it.
+		// For requests made ahead of the user (e.g. the Lightroom edits of the next photos), whose
+		// failure they did not ask to see.
+		silent?: boolean;
 	}
 }
 
@@ -173,7 +177,8 @@ const AxiosConfig = {
 				// caller already handles silently.
 				const isBlobRequest = error.config?.responseType === "blob";
 
-				if (error.response.status && !isNaN(error.response.status) && error.response.status !== 404 && !isBlobRequest) {
+				const isSilent = error.config?.silent === true;
+				if (error.response.status && !isNaN(error.response.status) && error.response.status !== 404 && !isBlobRequest && !isSilent) {
 					const event = new CustomEvent("error", { detail: data });
 					window.dispatchEvent(event);
 				}

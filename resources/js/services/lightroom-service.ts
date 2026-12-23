@@ -10,12 +10,17 @@ import Constants from "./constants";
 
 /** Feature 132: Lightroom develop edits of a photo (v3, Supporter Edition). */
 const LightroomService = {
-	/** The edit for display (FR-132-10), cached per album and photo. */
-	get(album_id: string, photo_id: string): Promise<AxiosResponse<App.Http.Resources.Lightroom.LightroomEditResponse>> {
+	/**
+	 * The edit for display (FR-132-10). Not cached here: the Lightroom edits store keeps each
+	 * answer for the page's lifetime (FR-132-13). `silent` for an edit loaded ahead of the user:
+	 * its failure shows no error overlay.
+	 */
+	get(album_id: string, photo_id: string, silent: boolean): Promise<AxiosResponse<App.Http.Resources.Lightroom.LightroomEditResponse>> {
 		const requester = axios as unknown as AxiosCacheInstance;
 		return requester.get(`${Constants.getApiUrlV3()}Albums/${album_id}/${photo_id}/lightroom`, {
 			data: {},
-			id: `lightroom-${album_id}-${photo_id}`,
+			cache: false,
+			silent,
 		});
 	},
 
