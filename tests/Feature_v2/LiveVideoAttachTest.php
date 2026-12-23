@@ -115,6 +115,34 @@ class LiveVideoAttachTest extends BaseApiWithDataTest
 		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $still->id)->where('type', '=', SizeVariantType::LIVE->value)->count());
 	}
 
+	/** FR-137-13, S-137-17: when adopt() throws, nothing was handed over, a failed reload of the photos included. */
+	public function testAFailedReloadRollsTheHandOverBack(): void
+	{
+		$still = (new class() extends Photo {
+			protected $table = 'photos';
+
+			public function load($relations)
+			{
+				throw new \RuntimeException('reload failed');
+			}
+		})->newQuery()->findOrFail($this->photo1->id);
+		$video = Photo::query()->with('size_variants')->findOrFail($this->photo2->id);
+		$row = $this->originalRowOf($video->id);
+
+		try {
+			resolve(LiveVideo::class)->adopt($still, $video);
+			self::fail('The reload was expected to fail.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('reload failed', $e->getMessage());
+		}
+
+		self::assertSame(
+			[[$video->id, SizeVariantType::ORIGINAL->value]],
+			DB::table('size_variants')->where('id', '=', $row->id)->get()->map(fn (object $after): array => [$after->photo_id, (int) $after->type])->all()
+		);
+		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $this->photo1->id)->where('type', '=', SizeVariantType::LIVE->value)->count());
+	}
+
 	private function originalRowOf(string $photo_id): object
 	{
 		return DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->where('version', '=', SizeVariant::CURRENT_VERSION)->sole();

@@ -82,13 +82,17 @@ class LiveVideo
 	 * pending S3 upload still finds it. No file is moved or read.
 	 *
 	 * The video photo is left without an original: the caller deletes it.
+	 * An exception means the transaction was rolled back and the video photo
+	 * still has its original: the caller may then drop the still. The two
+	 * photos may then hold variants read inside that transaction: they are
+	 * not to be read again without a reload.
 	 *
 	 * @return SizeVariant|null the row handed over; null when nothing was: the still has a live
 	 *                          video of its own, or the video photo has no original to give
 	 */
 	public function adopt(Photo $still, Photo $video): ?SizeVariant
 	{
-		$live = DB::transaction(function () use ($still, $video): ?SizeVariant {
+		return DB::transaction(function () use ($still, $video): ?SizeVariant {
 			// Both photos in one statement, then their rows read again, as attach() does.
 			Photo::query()->whereKey([$still->id, $video->id])->lockForUpdate()->get();
 			$variants = SizeVariant::query()->whereIn('photo_id', [$still->id, $video->id])->whereIn('type', [SizeVariantType::ORIGINAL, SizeVariantType::LIVE])->get();
@@ -106,17 +110,15 @@ class LiveVideo
 			$row->ratio = $original->ratio ?? 1;
 			$row->save();
 
-			return $row;
-		});
-		if ($live !== null) {
-			// Both collections were loaded before the row changed hands.
+			// Both collections were loaded before the row changed hands. Read again in here:
+			// a failure rolls the hand-over back, so a throw always means "nothing handed over".
 			$video->unsetRelation('size_variants');
 			$video->load('size_variants');
 			$still->unsetRelation('size_variants');
 			$still->load('size_variants');
-		}
 
-		return $live;
+			return $row;
+		});
 	}
 
 	/**

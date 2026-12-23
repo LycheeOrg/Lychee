@@ -107,6 +107,12 @@ _Last updated: 2026-12-23_
   _Verification commands:_ `--filter=PhotoAddTest`, `--filter=SyncTest`, `make phpstan`.
 - [x] T-137-33 – Close: `app/Actions/Photo/README.md` (partner DTOs and contracts), knowledge map, drift gate, roadmap; `vendor/bin/php-cs-fixer fix`, the classes above on 8.6 and `php8.4`, `make phpstan`.
 
+- [x] T-137-34 – CI red on `ac7604c42` (four classes, one test): `BaseImageHandler::testAppleLivePhotoUpload2` is a second copy of the shared-stem assertion, missed in T-137-29. It now asserts that the still's live URL is the URL the video photo's original had (S-137-02).  
+  _Verification commands:_ `--filter='(PhotosAddHandlerGDTest|PhotosAddHandlerImagickTest|RawUploadImagickTest|WatermarkerTest)::testAppleLivePhotoUpload'`.
+
+- [x] T-137-35 – Review of `ac7604c42` (PR #5163): `LiveVideo::adopt()` reloaded the two photos after its transaction had committed, so a failed reload made `Create` delete a still that already owned the video. Red test (`LiveVideoAttachTest::testAFailedReloadRollsTheHandOverBack`: the row had changed hands although `adopt()` threw), then the reloads moved inside the transaction (FR-137-13 failure path, S-137-17).  
+  _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `make phpstan`.
+
 ## Notes / TODOs
 - I11: the five new tests and the rewritten `testAppleLivePhoto2` were seen red before the code (LIVE on another row and path; `DispatchNsfwScanJob` not pushed; `adopt()` missing). S-137-17 is tested at the upload (`adopt()` made to throw), not inside the transaction. S-137-16 is tested on the row (`storage_disk` set to `s3` by hand): no S3 in the suite.
 - Not done, from the second review of PR #5163, both on `lychee:extract_motion_photos` and both older than this feature: the staging file `<clip>.part` has one name per clip, so two overlapping runs on the same photo can step on each other (`ExtractMotionPhotosTest` forces a failure through that very name); and a re-encoded clip replaces the old file before its row is updated, so a failure in between leaves the row describing the old clip until the next `--reencode`.

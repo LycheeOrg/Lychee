@@ -560,6 +560,9 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 	/**
 	 * Tests Apple Live Photo upload (video first, photo second).
 	 *
+	 * The video is not moved under the stem of the still: it stays where it
+	 * was as a photo of its own (Feature 137, FR-137-13).
+	 *
 	 * @return void
 	 */
 	public function testAppleLivePhotoUpload2(): void
@@ -568,6 +571,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_TRAIN_VIDEO);
 		$id = $response->json('photos.0.id');
+		$video_url = $response->json('photos.0.size_variants.original.url');
 
 		$response = $this->uploadImage(TestConstants::SAMPLE_FILE_TRAIN_IMAGE);
 		$photo = $response->json('photos.0');
@@ -576,9 +580,7 @@ abstract class BaseImageHandler extends BaseApiWithDataTest
 		self::assertNotEquals($id, $id2);
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
 		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
-
-		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+		self::assertEquals(parse_url($video_url, PHP_URL_PATH), parse_url($photo['size_variants']['live']['url'], PHP_URL_PATH));
 
 		// The initially uploaded video should have been deleted
 		self::assertEquals(0, DB::table('photos')->where('id', '=', $id)->count());
