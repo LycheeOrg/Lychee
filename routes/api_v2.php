@@ -10,86 +10,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminUpdateStatusController;
-use App\Http\Controllers\Admin\BulkAlbumController;
-use App\Http\Controllers\Admin\DiagnosticsController;
-use App\Http\Controllers\Admin\ImportFromServerController;
-use App\Http\Controllers\Admin\JobsController;
-use App\Http\Controllers\Admin\LandingFeaturedItemController;
-use App\Http\Controllers\Admin\LandingLinkController;
-use App\Http\Controllers\Admin\Maintenance\BackfillAlbumSizes;
-use App\Http\Controllers\Admin\Maintenance\BulkScanFaces;
-use App\Http\Controllers\Admin\Maintenance\Cleaning;
-use App\Http\Controllers\Admin\Maintenance\DestroyDismissedFaces;
-use App\Http\Controllers\Admin\Maintenance\DuplicateFinder;
-use App\Http\Controllers\Admin\Maintenance\FixJobs;
-use App\Http\Controllers\Admin\Maintenance\FixTree;
-use App\Http\Controllers\Admin\Maintenance\FlushCache;
-use App\Http\Controllers\Admin\Maintenance\FlushOldOrders;
-use App\Http\Controllers\Admin\Maintenance\FlushQueue;
-use App\Http\Controllers\Admin\Maintenance\FulfillOrders;
-use App\Http\Controllers\Admin\Maintenance\FulfillPreCompute;
-use App\Http\Controllers\Admin\Maintenance\FullTree;
-use App\Http\Controllers\Admin\Maintenance\GenSizeVariants;
-use App\Http\Controllers\Admin\Maintenance\LightroomEdits;
-use App\Http\Controllers\Admin\Maintenance\MissingFileSizes;
-use App\Http\Controllers\Admin\Maintenance\MissingPalettes;
-use App\Http\Controllers\Admin\Maintenance\Optimize;
-use App\Http\Controllers\Admin\Maintenance\PurgeOrphanFaceEmbeddings;
-use App\Http\Controllers\Admin\Maintenance\PurgeTrash;
-use App\Http\Controllers\Admin\Maintenance\RecomputeBuckets;
-use App\Http\Controllers\Admin\Maintenance\RecomputeTakenAtRange;
-use App\Http\Controllers\Admin\Maintenance\RegisterController;
-use App\Http\Controllers\Admin\Maintenance\ResetFaceScanStatus;
-use App\Http\Controllers\Admin\Maintenance\ResizeOriginals;
-use App\Http\Controllers\Admin\Maintenance\RunFaceClustering;
-use App\Http\Controllers\Admin\Maintenance\StatisticsCheck;
-use App\Http\Controllers\Admin\Maintenance\SyncFaceEmbeddings;
-use App\Http\Controllers\Admin\ModerationController;
-use App\Http\Controllers\Admin\SecurityAdvisoriesController;
-use App\Http\Controllers\Admin\SettingsController;
-use App\Http\Controllers\Admin\UserGroupsController;
-use App\Http\Controllers\Admin\UserGroupsManagementController;
-use App\Http\Controllers\Admin\UserManagementController;
-use App\Http\Controllers\Admin\WebhookController;
-use App\Http\Controllers\AiVision\AlbumPeopleController;
-use App\Http\Controllers\AiVision\FaceClusterController;
-use App\Http\Controllers\AiVision\FaceController;
-use App\Http\Controllers\AiVision\FaceDetectionController;
-use App\Http\Controllers\AiVision\FaceMaintenanceController;
-use App\Http\Controllers\AiVision\NsfwConfigController;
-use App\Http\Controllers\AiVision\NsfwDetectionController;
-use App\Http\Controllers\AiVision\NsfwFindingsController;
-use App\Http\Controllers\AiVision\PeopleController;
-use App\Http\Controllers\AiVision\PersonClaimController;
-use App\Http\Controllers\AiVision\PersonPhotosController;
-use App\Http\Controllers\AiVision\PhotoFacesController;
-use App\Http\Controllers\AiVision\PhotoNsfwDetectionsController;
-use App\Http\Controllers\AiVision\SelfieClaimController;
-use App\Http\Controllers\Contact\ContactController;
-use App\Http\Controllers\Gallery\AlbumChildrenController;
-use App\Http\Controllers\Gallery\AlbumCommentController;
-use App\Http\Controllers\Gallery\AlbumController;
-use App\Http\Controllers\Gallery\AlbumHeadController;
-use App\Http\Controllers\Gallery\AlbumPhotosController;
-use App\Http\Controllers\Gallery\AlbumsController;
-use App\Http\Controllers\Gallery\AlbumTagsController;
-use App\Http\Controllers\Gallery\AlbumTracksController;
-use App\Http\Controllers\Gallery\ConfigController;
-use App\Http\Controllers\Gallery\FlowController;
-use App\Http\Controllers\Gallery\FrameController;
-use App\Http\Controllers\Gallery\GalleryUnlockController;
-use App\Http\Controllers\Gallery\MapController;
-use App\Http\Controllers\Gallery\PhotoController;
-use App\Http\Controllers\Gallery\PhotoVersionsController;
 use App\Http\Controllers\Gallery\SearchController;
-use App\Http\Controllers\Gallery\SharingController;
-use App\Http\Controllers\Gallery\TimelineController;
-use App\Http\Controllers\Gallery\ZipController;
-use App\Http\Controllers\WebAuthn\WebAuthnLoginController;
-use App\Http\Controllers\WebAuthn\WebAuthnManageController;
-use App\Http\Controllers\WebAuthn\WebAuthnRegisterController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -104,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/LandingPage', LandingPageController::class)->middleware(['cache_control'])->withoutMiddleware(['gallery_password']);
-Route::get('/Frame', [FrameController::class, 'get']);
+Route::get('/Frame', [Gallery\FrameController::class, 'get']);
 
 /**
  * ADMIN SETUP (v8).
@@ -116,72 +37,72 @@ Route::post('/Admin::Setup', [ProfileController::class, 'store']);
 /**
  * CONTACT FORM.
  */
-Route::get('/Contact::Init', [ContactController::class, 'init'])->middleware(['cache_control', 'support:se']);
-Route::post('/Contact', [ContactController::class, 'store'])->middleware(['throttle:5,1440', 'support:se']);
+Route::get('/Contact::Init', [Contact\ContactController::class, 'init'])->middleware(['cache_control', 'support:se']);
+Route::post('/Contact', [Contact\ContactController::class, 'store'])->middleware(['throttle:5,1440', 'support:se']);
 
 // Album comments (Feature 133): write, edit, delete. Pro.
-Route::post('/Comment', [AlbumCommentController::class, 'store'])->middleware(['throttle:comments-guest', 'support:pro']);
-Route::patch('/Comment', [AlbumCommentController::class, 'update'])->middleware('support:pro');
-Route::delete('/Comment', [AlbumCommentController::class, 'destroy'])->middleware('support:pro');
-Route::get('/Contact', [ContactController::class, 'index'])->middleware('support:se');
-Route::patch('/Contact', [ContactController::class, 'update'])->middleware('support:se');
-Route::delete('/Contact', [ContactController::class, 'destroy'])->middleware('support:se');
+Route::post('/Comment', [Gallery\AlbumCommentController::class, 'store'])->middleware(['throttle:comments-guest', 'support:pro']);
+Route::patch('/Comment', [Gallery\AlbumCommentController::class, 'update'])->middleware('support:pro');
+Route::delete('/Comment', [Gallery\AlbumCommentController::class, 'destroy'])->middleware('support:pro');
+Route::get('/Contact', [Contact\ContactController::class, 'index'])->middleware('support:se');
+Route::patch('/Contact', [Contact\ContactController::class, 'update'])->middleware('support:se');
+Route::delete('/Contact', [Contact\ContactController::class, 'destroy'])->middleware('support:se');
 
-Route::get('/Gallery::Init', [ConfigController::class, 'getInit'])->withoutMiddleware(['gallery_password']);
-Route::post('/Gallery::unlock', [GalleryUnlockController::class, 'unlock'])->middleware(['throttle:10,1'])->withoutMiddleware(['gallery_password']);
-Route::get('/Gallery::getMac', [ConfigController::class, 'getMac']);
-Route::get('/Gallery::Footer', [ConfigController::class, 'getFooter'])->middleware(['cache_control']);
-Route::get('/Gallery::getLayout', [ConfigController::class, 'getGalleryLayout'])->middleware(['cache_control']);
-Route::get('/Gallery::getUploadLimits', [ConfigController::class, 'getUploadCOnfig'])->middleware(['cache_control']);
+Route::get('/Gallery::Init', [Gallery\ConfigController::class, 'getInit'])->withoutMiddleware(['gallery_password']);
+Route::post('/Gallery::unlock', [Gallery\GalleryUnlockController::class, 'unlock'])->middleware(['throttle:10,1'])->withoutMiddleware(['gallery_password']);
+Route::get('/Gallery::getMac', [Gallery\ConfigController::class, 'getMac']);
+Route::get('/Gallery::Footer', [Gallery\ConfigController::class, 'getFooter'])->middleware(['cache_control']);
+Route::get('/Gallery::getLayout', [Gallery\ConfigController::class, 'getGalleryLayout'])->middleware(['cache_control']);
+Route::get('/Gallery::getUploadLimits', [Gallery\ConfigController::class, 'getUploadCOnfig'])->middleware(['cache_control']);
 
-Route::get('/Timeline', [TimelineController::class, '__invoke'])->middleware(['cache_control']);
-Route::get('/Timeline::dates', [TimelineController::class, 'dates'])->middleware(['cache_control']);
-Route::get('/Timeline::init', [TimelineController::class, 'init'])->middleware(['cache_control']);
+Route::get('/Timeline', [Gallery\TimelineController::class, '__invoke'])->middleware(['cache_control']);
+Route::get('/Timeline::dates', [Gallery\TimelineController::class, 'dates'])->middleware(['cache_control']);
+Route::get('/Timeline::init', [Gallery\TimelineController::class, 'init'])->middleware(['cache_control']);
 
 /**
  * ALBUMS.
  */
-Route::get('/Albums', [AlbumsController::class, 'get'])->middleware(['login_required:root', 'cache_control']);
+Route::get('/Albums', [Gallery\AlbumsController::class, 'get'])->middleware(['login_required:root', 'cache_control']);
 
 /**
  * ALBUM.
  */
-Route::get('/Album::head', [AlbumHeadController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
-Route::get('/Album::albums', [AlbumChildrenController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
-Route::get('/Album::photos', [AlbumPhotosController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
-Route::get('/Album::tags', [AlbumTagsController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
-Route::get('/Album::getTargetListAlbums', [AlbumController::class, 'getTargetListAlbums'])->middleware(['login_required:album', 'cache_control']);
-Route::post('/Album::unlock', [AlbumController::class, 'unlock'])->middleware(['throttle:10,1']);
-Route::post('/Album', [AlbumController::class, 'createAlbum']);
-Route::patch('/Album', [AlbumController::class, 'updateAlbum']);
-Route::patch('/Album::rename', [AlbumController::class, 'rename']);
-Route::patch('/Album::setPinned', [AlbumController::class, 'setPinned']);
-Route::post('/Album::updateProtectionPolicy', [AlbumController::class, 'updateProtectionPolicy']);
-Route::delete('/Album', [AlbumController::class, 'delete']);
-Route::post('/Album::move', [AlbumController::class, 'move']);
-Route::post('/Album::cover', [AlbumController::class, 'cover']);
-Route::post('/Album::header', [AlbumController::class, 'header']);
-Route::patch('/Album::header', [AlbumController::class, 'updateAlbumHeader'])->middleware('support:pro');
-Route::post('/Album::merge', [AlbumController::class, 'merge']);
-Route::post('/Album::transfer', [AlbumController::class, 'transfer']);
-Route::post('/Album::track', [AlbumController::class, 'setTrack'])
+Route::get('/Album::head', [Gallery\AlbumHeadController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
+Route::get('/Album::albums', [Gallery\AlbumChildrenController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
+Route::get('/Album::photos', [Gallery\AlbumPhotosController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
+Route::get('/Album::tags', [Gallery\AlbumTagsController::class, 'get'])->middleware(['login_required:album', 'cache_control']);
+Route::get('/Album::getTargetListAlbums', [Gallery\AlbumController::class, 'getTargetListAlbums'])->middleware(['login_required:album', 'cache_control']);
+Route::post('/Album::unlock', [Gallery\AlbumController::class, 'unlock'])->middleware(['throttle:10,1']);
+Route::post('/Album', [Gallery\AlbumController::class, 'createAlbum']);
+Route::patch('/Album', [Gallery\AlbumController::class, 'updateAlbum']);
+Route::patch('/Album::rename', [Gallery\AlbumController::class, 'rename']);
+Route::patch('/Album::setPinned', [Gallery\AlbumController::class, 'setPinned']);
+Route::post('/Album::updateProtectionPolicy', [Gallery\AlbumController::class, 'updateProtectionPolicy']);
+Route::delete('/Album', [Gallery\AlbumController::class, 'delete']);
+Route::post('/Album::move', [Gallery\AlbumController::class, 'move']);
+Route::post('/Album::cover', [Gallery\AlbumController::class, 'cover']);
+Route::post('/Album::header', [Gallery\AlbumController::class, 'header']);
+Route::patch('/Album::header', [Gallery\AlbumController::class, 'updateAlbumHeader'])->middleware('support:pro');
+Route::post('/Album::merge', [Gallery\AlbumController::class, 'merge']);
+Route::post('/Album::transfer', [Gallery\AlbumController::class, 'transfer']);
+Route::post('/Album::track', [Gallery\AlbumController::class, 'setTrack'])
 	->withoutMiddleware(['content_type:json'])
 	->middleware(['content_type:multipart']);
-Route::delete('/Album::track', [AlbumController::class, 'deleteTrack']);
-Route::post('/Album::tracks', [AlbumTracksController::class, 'store'])
+Route::delete('/Album::track', [Gallery\AlbumController::class, 'deleteTrack']);
+Route::post('/Album::tracks', [Gallery\AlbumTracksController::class, 'store'])
 	->withoutMiddleware(['content_type:json'])
 	->middleware(['content_type:multipart']);
-Route::patch('/Album::tracks', [AlbumTracksController::class, 'update']);
-Route::delete('/Album::tracks', [AlbumTracksController::class, 'destroy']);
-Route::post('/Album::watermark', [AlbumController::class, 'watermarkAlbumPhotos'])->middleware('support:se');
+Route::patch('/Album::tracks', [Gallery\AlbumTracksController::class, 'update']);
+Route::delete('/Album::tracks', [Gallery\AlbumTracksController::class, 'destroy']);
+Route::post('/Album::watermark', [Gallery\AlbumController::class, 'watermarkAlbumPhotos'])->middleware('support:se');
 
-Route::post('/TagAlbum', [AlbumController::class, 'createTagAlbum']);
-Route::patch('/TagAlbum', [AlbumController::class, 'updateTagAlbum']);
-Route::post('/PersonAlbum', [AlbumController::class, 'createPersonAlbum']);
-Route::patch('/PersonAlbum', [AlbumController::class, 'updatePersonAlbum']);
-Route::get('/Zip/chunks', [ZipController::class, 'getChunksCount'])
+Route::post('/TagAlbum', [Gallery\AlbumController::class, 'createTagAlbum']);
+Route::patch('/TagAlbum', [Gallery\AlbumController::class, 'updateTagAlbum']);
+Route::post('/PersonAlbum', [Gallery\AlbumController::class, 'createPersonAlbum']);
+Route::patch('/PersonAlbum', [Gallery\AlbumController::class, 'updatePersonAlbum']);
+Route::get('/Zip/chunks', [Gallery\ZipController::class, 'getChunksCount'])
 	->name('download-chunks');
-Route::get('/Zip', [ZipController::class, 'getArchive'])
+Route::get('/Zip', [Gallery\ZipController::class, 'getArchive'])
 	->name('download')
 	->withoutMiddleware(['content_type:json', 'accept_content_type:json'])
 	->middleware(['accept_content_type:any']);
@@ -189,64 +110,64 @@ Route::get('/Zip', [ZipController::class, 'getArchive'])
 /**
  * MAP.
  */
-Route::get('/Map', [MapController::class, 'getData'])->middleware(['cache_control']);
-Route::get('/Map::provider', [MapController::class, 'getProvider'])->middleware(['cache_control']);
+Route::get('/Map', [Gallery\MapController::class, 'getData'])->middleware(['cache_control']);
+Route::get('/Map::provider', [Gallery\MapController::class, 'getProvider'])->middleware(['cache_control']);
 
 /**
  * FEED.
  */
-Route::get('/Flow', FlowController::class);
-Route::get('/Flow::init', [FlowController::class, 'init'])->middleware(['cache_control']);
+Route::get('/Flow', Gallery\FlowController::class);
+Route::get('/Flow::init', [Gallery\FlowController::class, 'init'])->middleware(['cache_control']);
 
 /**
  * Sharing.
  */
-Route::get('/Sharing', [SharingController::class, 'list']);
-Route::post('/Sharing', [SharingController::class, 'create']);
-Route::put('/Sharing', [SharingController::class, 'propagate']);
-Route::patch('/Sharing', [SharingController::class, 'edit']);
-Route::delete('/Sharing', [SharingController::class, 'delete']);
-Route::get('/Sharing::all', [SharingController::class, 'listAll']);
-Route::get('/Sharing::albums', [SharingController::class, 'listAlbums']);
+Route::get('/Sharing', [Gallery\SharingController::class, 'list']);
+Route::post('/Sharing', [Gallery\SharingController::class, 'create']);
+Route::put('/Sharing', [Gallery\SharingController::class, 'propagate']);
+Route::patch('/Sharing', [Gallery\SharingController::class, 'edit']);
+Route::delete('/Sharing', [Gallery\SharingController::class, 'delete']);
+Route::get('/Sharing::all', [Gallery\SharingController::class, 'listAll']);
+Route::get('/Sharing::albums', [Gallery\SharingController::class, 'listAlbums']);
 
 /**
  * IMPORT.
  */
-Route::post('/Import', ImportFromServerController::class);
-Route::get('/Import', [ImportFromServerController::class, 'options']);
-Route::get('/Import::browse', [ImportFromServerController::class, 'browse']);
+Route::post('/Import', Admin\ImportFromServerController::class);
+Route::get('/Import', [Admin\ImportFromServerController::class, 'options']);
+Route::get('/Import::browse', [Admin\ImportFromServerController::class, 'browse']);
 
 /**
  * PHOTO.
  */
-Route::get('/Photo::random', [FrameController::class, 'random']);
-Route::post('/Photo::fromUrl', [PhotoController::class, 'fromUrl']);
-Route::post('/Photo', [PhotoController::class, 'upload'])
+Route::get('/Photo::random', [Gallery\FrameController::class, 'random']);
+Route::post('/Photo::fromUrl', [Gallery\PhotoController::class, 'fromUrl']);
+Route::post('/Photo', [Gallery\PhotoController::class, 'upload'])
 	->withoutMiddleware(['content_type:json'])
 	->middleware(['content_type:multipart']);
-Route::get('/Photo::uploadStatus', [PhotoController::class, 'uploadStatus']);
-Route::patch('/Photo', [PhotoController::class, 'update']);
-Route::patch('/Photo::rename', [PhotoController::class, 'rename']);
-Route::patch('/Photo::tags', [PhotoController::class, 'tags']);
-Route::patch('/Photo::license', [PhotoController::class, 'license']);
-Route::post('/Photo::move', [PhotoController::class, 'move']);
-Route::post('/Photo::copy', [PhotoController::class, 'copy']);
-Route::post('/Photo::highlight', [PhotoController::class, 'highlight']);
-Route::post('/Photo::cull', [PhotoController::class, 'cull'])->middleware('support:pro');
-Route::post('/Photo::colourLabel', [PhotoController::class, 'colourLabel'])->middleware('support:pro');
-Route::post('/Photo::setRating', [PhotoController::class, 'rate']);
-Route::post('/Photo::rotate', [PhotoController::class, 'rotate']);
-Route::post('/Photo::watermark', [PhotoController::class, 'watermark'])->middleware('support:se');
-Route::get('/Photo/{photo_id}/albums', [PhotoController::class, 'albums']);
+Route::get('/Photo::uploadStatus', [Gallery\PhotoController::class, 'uploadStatus']);
+Route::patch('/Photo', [Gallery\PhotoController::class, 'update']);
+Route::patch('/Photo::rename', [Gallery\PhotoController::class, 'rename']);
+Route::patch('/Photo::tags', [Gallery\PhotoController::class, 'tags']);
+Route::patch('/Photo::license', [Gallery\PhotoController::class, 'license']);
+Route::post('/Photo::move', [Gallery\PhotoController::class, 'move']);
+Route::post('/Photo::copy', [Gallery\PhotoController::class, 'copy']);
+Route::post('/Photo::highlight', [Gallery\PhotoController::class, 'highlight']);
+Route::post('/Photo::cull', [Gallery\PhotoController::class, 'cull'])->middleware('support:pro');
+Route::post('/Photo::colourLabel', [Gallery\PhotoController::class, 'colourLabel'])->middleware('support:pro');
+Route::post('/Photo::setRating', [Gallery\PhotoController::class, 'rate']);
+Route::post('/Photo::rotate', [Gallery\PhotoController::class, 'rotate']);
+Route::post('/Photo::watermark', [Gallery\PhotoController::class, 'watermark'])->middleware('support:se');
+Route::get('/Photo/{photo_id}/albums', [Gallery\PhotoController::class, 'albums']);
 // Feature 134 (FR-134-15): the versions of a photo, for its editors, on SE.
-Route::get('/Photo/{photo_id}/versions', [PhotoVersionsController::class, 'index'])->middleware('support:se');
-Route::post('/Photo::restoreVersion', [PhotoVersionsController::class, 'restore'])->middleware('support:se');
-Route::delete('/Photo::version', [PhotoVersionsController::class, 'delete'])->middleware('support:se');
+Route::get('/Photo/{photo_id}/versions', [Gallery\PhotoVersionsController::class, 'index'])->middleware('support:se');
+Route::post('/Photo::restoreVersion', [Gallery\PhotoVersionsController::class, 'restore'])->middleware('support:se');
+Route::delete('/Photo::version', [Gallery\PhotoVersionsController::class, 'delete'])->middleware('support:se');
 // Feature 134 (FR-134-20): a file uploaded on purpose as a new version, chunked like `POST /Photo`.
-Route::post('/Photo::version', [PhotoVersionsController::class, 'upload'])
+Route::post('/Photo::version', [Gallery\PhotoVersionsController::class, 'upload'])
 	->withoutMiddleware(['content_type:json'])
 	->middleware(['content_type:multipart', 'support:se']);
-Route::delete('/Photo', [PhotoController::class, 'delete']);
+Route::delete('/Photo', [Gallery\PhotoController::class, 'delete']);
 
 // Route::get('/Photo::getArchive', [PhotoController::class, 'getArchive'])
 // 	->name('photo_download')
@@ -287,41 +208,41 @@ Route::get('/Users::count', [UsersController::class, 'count'])->middleware(['cac
 /**
  * USERS MANAGEMENT.
  */
-Route::get('/UserManagement', [UserManagementController::class, 'list']);
-Route::patch('/UserManagement', [UserManagementController::class, 'save']);
-Route::delete('/UserManagement', [UserManagementController::class, 'delete']);
-Route::post('/UserManagement', [UserManagementController::class, 'create']);
-Route::get('/UserManagement::invite', [UserManagementController::class, 'invitationLink']);
+Route::get('/UserManagement', [Admin\UserManagementController::class, 'list']);
+Route::patch('/UserManagement', [Admin\UserManagementController::class, 'save']);
+Route::delete('/UserManagement', [Admin\UserManagementController::class, 'delete']);
+Route::post('/UserManagement', [Admin\UserManagementController::class, 'create']);
+Route::get('/UserManagement::invite', [Admin\UserManagementController::class, 'invitationLink']);
 
 /**
  * GROUPS.
  */
-Route::get('/UserGroups', [UserGroupsController::class, 'list'])->middleware(['support:se']);
-Route::post('/UserGroups', [UserGroupsController::class, 'create'])->middleware(['support:se']);
-Route::patch('/UserGroups', [UserGroupsController::class, 'update'])->middleware(['support:se']);
-Route::delete('/UserGroups', [UserGroupsController::class, 'delete'])->middleware(['support:se']);
+Route::get('/UserGroups', [Admin\UserGroupsController::class, 'list'])->middleware(['support:se']);
+Route::post('/UserGroups', [Admin\UserGroupsController::class, 'create'])->middleware(['support:se']);
+Route::patch('/UserGroups', [Admin\UserGroupsController::class, 'update'])->middleware(['support:se']);
+Route::delete('/UserGroups', [Admin\UserGroupsController::class, 'delete'])->middleware(['support:se']);
 
-Route::get('/UserGroups/Users', [UserGroupsManagementController::class, 'get'])->middleware(['support:se']);
-Route::post('/UserGroups/Users', [UserGroupsManagementController::class, 'addUser'])->middleware(['support:se']);
-Route::delete('/UserGroups/Users', [UserGroupsManagementController::class, 'removeUser'])->middleware(['support:se']);
-Route::patch('/UserGroups/Users', [UserGroupsManagementController::class, 'updateUserRole'])->middleware(['support:se']);
+Route::get('/UserGroups/Users', [Admin\UserGroupsManagementController::class, 'get'])->middleware(['support:se']);
+Route::post('/UserGroups/Users', [Admin\UserGroupsManagementController::class, 'addUser'])->middleware(['support:se']);
+Route::delete('/UserGroups/Users', [Admin\UserGroupsManagementController::class, 'removeUser'])->middleware(['support:se']);
+Route::patch('/UserGroups/Users', [Admin\UserGroupsManagementController::class, 'updateUserRole'])->middleware(['support:se']);
 
 /**
  * WEBAUTHN.
  */
-Route::get('/WebAuthn', [WebAuthnManageController::class, 'list']);
-Route::patch('/WebAuthn', [WebAuthnManageController::class, 'edit']);
-Route::delete('/WebAuthn', [WebAuthnManageController::class, 'delete']);
+Route::get('/WebAuthn', [WebAuthn\WebAuthnManageController::class, 'list']);
+Route::patch('/WebAuthn', [WebAuthn\WebAuthnManageController::class, 'edit']);
+Route::delete('/WebAuthn', [WebAuthn\WebAuthnManageController::class, 'delete']);
 
 // Special Webauthn operations
-Route::post('/WebAuthn::register/options', [WebAuthnRegisterController::class, 'options'])
+Route::post('/WebAuthn::register/options', [WebAuthn\WebAuthnRegisterController::class, 'options'])
 	->name('webauthn.register.options');
-Route::post('/WebAuthn::register', [WebAuthnRegisterController::class, 'register'])
+Route::post('/WebAuthn::register', [WebAuthn\WebAuthnRegisterController::class, 'register'])
 	->name('webauthn.register');
-Route::post('/WebAuthn::login/options', [WebAuthnLoginController::class, 'options'])
+Route::post('/WebAuthn::login/options', [WebAuthn\WebAuthnLoginController::class, 'options'])
 	->name('webauthn.login.options')
 	->withoutMiddleware(['gallery_password']);
-Route::post('/WebAuthn::login', [WebAuthnLoginController::class, 'login'])
+Route::post('/WebAuthn::login', [WebAuthn\WebAuthnLoginController::class, 'login'])
 	->name('webauthn.login')
 	->withoutMiddleware(['gallery_password']);
 
@@ -338,129 +259,129 @@ Route::delete('/Oauth', [OauthController::class, 'clear']);
 /**
  * DIAGNOSTICS.
  */
-Route::get('/Admin/Stats', [AdminDashboardController::class, 'stats']);
-Route::get('/Admin/UpdateStatus', [AdminUpdateStatusController::class, 'show']);
-Route::get('/Diagnostics', [DiagnosticsController::class, 'errors']);
-Route::get('/Diagnostics::info', [DiagnosticsController::class, 'info']);
-Route::get('/Diagnostics::space', [DiagnosticsController::class, 'space']);
-Route::get('/Diagnostics::config', [DiagnosticsController::class, 'config']);
-Route::get('/Diagnostics::permissions', [DiagnosticsController::class, 'getFullAccessPermissions']);
+Route::get('/Admin/Stats', [Admin\AdminDashboardController::class, 'stats']);
+Route::get('/Admin/UpdateStatus', [Admin\AdminUpdateStatusController::class, 'show']);
+Route::get('/Diagnostics', [Admin\DiagnosticsController::class, 'errors']);
+Route::get('/Diagnostics::info', [Admin\DiagnosticsController::class, 'info']);
+Route::get('/Diagnostics::space', [Admin\DiagnosticsController::class, 'space']);
+Route::get('/Diagnostics::config', [Admin\DiagnosticsController::class, 'config']);
+Route::get('/Diagnostics::permissions', [Admin\DiagnosticsController::class, 'getFullAccessPermissions']);
 
 /**
  * SECURITY ADVISORIES.
  */
-Route::get('/Security/Advisories', [SecurityAdvisoriesController::class, 'index']);
+Route::get('/Security/Advisories', [Admin\SecurityAdvisoriesController::class, 'index']);
 
 /**
  * JOBS.
  */
-Route::get('/Jobs', [JobsController::class, 'list']);
+Route::get('/Jobs', [Admin\JobsController::class, 'list']);
 
 /**
  * BULK ALBUM EDIT.
  */
-Route::get('/BulkAlbumEdit', [BulkAlbumController::class, 'index']);
-Route::get('/BulkAlbumEdit::ids', [BulkAlbumController::class, 'ids']);
-Route::patch('/BulkAlbumEdit', [BulkAlbumController::class, 'patch']);
-Route::post('/BulkAlbumEdit::setOwner', [BulkAlbumController::class, 'setOwner']);
-Route::delete('/BulkAlbumEdit', [BulkAlbumController::class, 'destroy']);
+Route::get('/BulkAlbumEdit', [Admin\BulkAlbumController::class, 'index']);
+Route::get('/BulkAlbumEdit::ids', [Admin\BulkAlbumController::class, 'ids']);
+Route::patch('/BulkAlbumEdit', [Admin\BulkAlbumController::class, 'patch']);
+Route::post('/BulkAlbumEdit::setOwner', [Admin\BulkAlbumController::class, 'setOwner']);
+Route::delete('/BulkAlbumEdit', [Admin\BulkAlbumController::class, 'destroy']);
 
 /**
  * WEBHOOKS.
  */
-Route::get('/Webhook', [WebhookController::class, 'index']);
-Route::post('/Webhook', [WebhookController::class, 'store']);
-Route::get('/Webhook/{webhook}', [WebhookController::class, 'show']);
-Route::put('/Webhook/{webhook}', [WebhookController::class, 'update']);
-Route::patch('/Webhook/{webhook}', [WebhookController::class, 'patch']);
-Route::delete('/Webhook/{webhook}', [WebhookController::class, 'destroy']);
+Route::get('/Webhook', [Admin\WebhookController::class, 'index']);
+Route::post('/Webhook', [Admin\WebhookController::class, 'store']);
+Route::get('/Webhook/{webhook}', [Admin\WebhookController::class, 'show']);
+Route::put('/Webhook/{webhook}', [Admin\WebhookController::class, 'update']);
+Route::patch('/Webhook/{webhook}', [Admin\WebhookController::class, 'patch']);
+Route::delete('/Webhook/{webhook}', [Admin\WebhookController::class, 'destroy']);
 
 /**
  * LANDING LINKS.
  */
-Route::get('/LandingLink', [LandingLinkController::class, 'index']);
-Route::post('/LandingLink', [LandingLinkController::class, 'store']);
-Route::patch('/LandingLink/Reorder', [LandingLinkController::class, 'reorder']);
-Route::get('/LandingLink/{landingLink}', [LandingLinkController::class, 'show']);
-Route::put('/LandingLink/{landingLink}', [LandingLinkController::class, 'update']);
-Route::patch('/LandingLink/{landingLink}', [LandingLinkController::class, 'patch']);
-Route::delete('/LandingLink/{landingLink}', [LandingLinkController::class, 'destroy']);
+Route::get('/LandingLink', [Admin\LandingLinkController::class, 'index']);
+Route::post('/LandingLink', [Admin\LandingLinkController::class, 'store']);
+Route::patch('/LandingLink/Reorder', [Admin\LandingLinkController::class, 'reorder']);
+Route::get('/LandingLink/{landingLink}', [Admin\LandingLinkController::class, 'show']);
+Route::put('/LandingLink/{landingLink}', [Admin\LandingLinkController::class, 'update']);
+Route::patch('/LandingLink/{landingLink}', [Admin\LandingLinkController::class, 'patch']);
+Route::delete('/LandingLink/{landingLink}', [Admin\LandingLinkController::class, 'destroy']);
 
 /**
  * LANDING FEATURED ITEMS.
  */
-Route::get('/LandingFeaturedItem', [LandingFeaturedItemController::class, 'index']);
-Route::post('/LandingFeaturedItem', [LandingFeaturedItemController::class, 'store']);
-Route::patch('/LandingFeaturedItem/Reorder', [LandingFeaturedItemController::class, 'reorder']);
-Route::get('/LandingFeaturedItem/{landingFeaturedItem}', [LandingFeaturedItemController::class, 'show']);
-Route::put('/LandingFeaturedItem/{landingFeaturedItem}', [LandingFeaturedItemController::class, 'update']);
-Route::patch('/LandingFeaturedItem/{landingFeaturedItem}', [LandingFeaturedItemController::class, 'patch']);
-Route::delete('/LandingFeaturedItem/{landingFeaturedItem}', [LandingFeaturedItemController::class, 'destroy']);
+Route::get('/LandingFeaturedItem', [Admin\LandingFeaturedItemController::class, 'index']);
+Route::post('/LandingFeaturedItem', [Admin\LandingFeaturedItemController::class, 'store']);
+Route::patch('/LandingFeaturedItem/Reorder', [Admin\LandingFeaturedItemController::class, 'reorder']);
+Route::get('/LandingFeaturedItem/{landingFeaturedItem}', [Admin\LandingFeaturedItemController::class, 'show']);
+Route::put('/LandingFeaturedItem/{landingFeaturedItem}', [Admin\LandingFeaturedItemController::class, 'update']);
+Route::patch('/LandingFeaturedItem/{landingFeaturedItem}', [Admin\LandingFeaturedItemController::class, 'patch']);
+Route::delete('/LandingFeaturedItem/{landingFeaturedItem}', [Admin\LandingFeaturedItemController::class, 'destroy']);
 
 /**
  * MODERATION.
  */
-Route::get('/Moderation', [ModerationController::class, 'list']);
-Route::get('/Moderation::photo', [ModerationController::class, 'photo']);
-Route::post('/Moderation::approve', [ModerationController::class, 'approve']);
-Route::delete('/Moderation', [ModerationController::class, 'delete']);
-Route::get('/Moderation::history', [ModerationController::class, 'history']);
-Route::get('/Moderation::photoHistory', [ModerationController::class, 'photoHistory']);
+Route::get('/Moderation', [Admin\ModerationController::class, 'list']);
+Route::get('/Moderation::photo', [Admin\ModerationController::class, 'photo']);
+Route::post('/Moderation::approve', [Admin\ModerationController::class, 'approve']);
+Route::delete('/Moderation', [Admin\ModerationController::class, 'delete']);
+Route::get('/Moderation::history', [Admin\ModerationController::class, 'history']);
+Route::get('/Moderation::photoHistory', [Admin\ModerationController::class, 'photoHistory']);
 
 /**
  * SETTINGS.
  */
-Route::get('/Settings', [SettingsController::class, 'getAll']);
-Route::get('/Settings::init', [SettingsController::class, 'getConfig']);
-Route::post('/Settings::setConfigs', [SettingsController::class, 'setConfigs'])->middleware(['config_integrity']);
-Route::get('/Settings::getLanguages', [SettingsController::class, 'getLanguages']);
-Route::post('/Settings::setCSS', [SettingsController::class, 'setCSS']);
-Route::post('/Settings::setJS', [SettingsController::class, 'setJS']);
+Route::get('/Settings', [Admin\SettingsController::class, 'getAll']);
+Route::get('/Settings::init', [Admin\SettingsController::class, 'getConfig']);
+Route::post('/Settings::setConfigs', [Admin\SettingsController::class, 'setConfigs'])->middleware(['config_integrity']);
+Route::get('/Settings::getLanguages', [Admin\SettingsController::class, 'getLanguages']);
+Route::post('/Settings::setCSS', [Admin\SettingsController::class, 'setCSS']);
+Route::post('/Settings::setJS', [Admin\SettingsController::class, 'setJS']);
 
 /**
  * MAINTENANCE.
  */
-Route::get('/Maintenance::cleaning', [Cleaning::class, 'check']);
-Route::post('/Maintenance::cleaning', [Cleaning::class, 'do']);
-Route::get('/Maintenance::jobs', [FixJobs::class, 'check']);
-Route::post('/Maintenance::jobs', [FixJobs::class, 'do']);
-Route::get('/Maintenance::tree', [FixTree::class, 'check']);
-Route::get('/Maintenance::genSizeVariants', [GenSizeVariants::class, 'check']);
-Route::post('/Maintenance::genSizeVariants', [GenSizeVariants::class, 'do']);
-Route::get('/Maintenance::missingFileSize', [MissingFileSizes::class, 'check']);
-Route::post('/Maintenance::missingFileSize', [MissingFileSizes::class, 'do']);
-Route::post('/Maintenance::optimize', [Optimize::class, 'do']);
-Route::post('/Maintenance::flushCache', [FlushCache::class, 'do']);
-Route::post('/Maintenance::register', RegisterController::class);
-Route::get('/Maintenance::fullTree', [FullTree::class, 'check']);
-Route::post('/Maintenance::fullTree', [FullTree::class, 'do']);
-Route::get('/Maintenance::countDuplicates', [DuplicateFinder::class, 'check']);
-Route::get('/Maintenance::searchDuplicates', [DuplicateFinder::class, 'get']);
-Route::get('/Maintenance::statisticsIntegrity', [StatisticsCheck::class, 'check']);
-Route::post('/Maintenance::statisticsIntegrity', [StatisticsCheck::class, 'do']);
-Route::get('/Maintenance::missingPalettes', [MissingPalettes::class, 'check']);
-Route::post('/Maintenance::missingPalettes', [MissingPalettes::class, 'do']);
+Route::get('/Maintenance::cleaning', [Admin\Maintenance\Cleaning::class, 'check']);
+Route::post('/Maintenance::cleaning', [Admin\Maintenance\Cleaning::class, 'do']);
+Route::get('/Maintenance::jobs', [Admin\Maintenance\FixJobs::class, 'check']);
+Route::post('/Maintenance::jobs', [Admin\Maintenance\FixJobs::class, 'do']);
+Route::get('/Maintenance::tree', [Admin\Maintenance\FixTree::class, 'check']);
+Route::get('/Maintenance::genSizeVariants', [Admin\Maintenance\GenSizeVariants::class, 'check']);
+Route::post('/Maintenance::genSizeVariants', [Admin\Maintenance\GenSizeVariants::class, 'do']);
+Route::get('/Maintenance::missingFileSize', [Admin\Maintenance\MissingFileSizes::class, 'check']);
+Route::post('/Maintenance::missingFileSize', [Admin\Maintenance\MissingFileSizes::class, 'do']);
+Route::post('/Maintenance::optimize', [Admin\Maintenance\Optimize::class, 'do']);
+Route::post('/Maintenance::flushCache', [Admin\Maintenance\FlushCache::class, 'do']);
+Route::post('/Maintenance::register', Admin\Maintenance\RegisterController::class);
+Route::get('/Maintenance::fullTree', [Admin\Maintenance\FullTree::class, 'check']);
+Route::post('/Maintenance::fullTree', [Admin\Maintenance\FullTree::class, 'do']);
+Route::get('/Maintenance::countDuplicates', [Admin\Maintenance\DuplicateFinder::class, 'check']);
+Route::get('/Maintenance::searchDuplicates', [Admin\Maintenance\DuplicateFinder::class, 'get']);
+Route::get('/Maintenance::statisticsIntegrity', [Admin\Maintenance\StatisticsCheck::class, 'check']);
+Route::post('/Maintenance::statisticsIntegrity', [Admin\Maintenance\StatisticsCheck::class, 'do']);
+Route::get('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes::class, 'check']);
+Route::post('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes::class, 'do']);
 // Feature 132, FR-132-12: XMP data (Lightroom edit, label, rating) of photos imported before.
-Route::get('/Maintenance::lightroomEdits', [LightroomEdits::class, 'check']);
-Route::post('/Maintenance::lightroomEdits', [LightroomEdits::class, 'do']);
-Route::post('/Maintenance::lightroomEditsRetry', [LightroomEdits::class, 'retry']);
-Route::get('/Maintenance::purgeTrash', [PurgeTrash::class, 'check']);
-Route::post('/Maintenance::purgeTrash', [PurgeTrash::class, 'do']);
-Route::get('/Maintenance::oldOrders', [FlushOldOrders::class, 'check']);
-Route::post('/Maintenance::oldOrders', [FlushOldOrders::class, 'do']);
-Route::get('/Maintenance::fulfillOrders', [FulfillOrders::class, 'check']);
-Route::post('/Maintenance::fulfillOrders', [FulfillOrders::class, 'do']);
-Route::get('/Maintenance::fulfillPrecompute', [FulfillPreCompute::class, 'check']);
-Route::post('/Maintenance::fulfillPrecompute', [FulfillPreCompute::class, 'do']);
-Route::get('/Maintenance::flushQueue', [FlushQueue::class, 'check']);
-Route::post('/Maintenance::flushQueue', [FlushQueue::class, 'do']);
-Route::get('/Maintenance::backfillAlbumSizes', [BackfillAlbumSizes::class, 'check']);
-Route::post('/Maintenance::backfillAlbumSizes', [BackfillAlbumSizes::class, 'do']);
-Route::post('/Maintenance::recomputeBuckets', [RecomputeBuckets::class, 'do']);
-Route::get('/Maintenance::recomputeTakenAtRange', [RecomputeTakenAtRange::class, 'check']);
-Route::post('/Maintenance::recomputeTakenAtRange', [RecomputeTakenAtRange::class, 'do']);
-Route::get('/Maintenance::resizeOriginals', [ResizeOriginals::class, 'check']);
-Route::post('/Maintenance::resizeOriginals', [ResizeOriginals::class, 'do']);
+Route::get('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'check']);
+Route::post('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'do']);
+Route::post('/Maintenance::lightroomEditsRetry', [Admin\Maintenance\LightroomEdits::class, 'retry']);
+Route::get('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'check']);
+Route::post('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'do']);
+Route::get('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'check']);
+Route::post('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'do']);
+Route::get('/Maintenance::fulfillOrders', [Admin\Maintenance\FulfillOrders::class, 'check']);
+Route::post('/Maintenance::fulfillOrders', [Admin\Maintenance\FulfillOrders::class, 'do']);
+Route::get('/Maintenance::fulfillPrecompute', [Admin\Maintenance\FulfillPreCompute::class, 'check']);
+Route::post('/Maintenance::fulfillPrecompute', [Admin\Maintenance\FulfillPreCompute::class, 'do']);
+Route::get('/Maintenance::flushQueue', [Admin\Maintenance\FlushQueue::class, 'check']);
+Route::post('/Maintenance::flushQueue', [Admin\Maintenance\FlushQueue::class, 'do']);
+Route::get('/Maintenance::backfillAlbumSizes', [Admin\Maintenance\BackfillAlbumSizes::class, 'check']);
+Route::post('/Maintenance::backfillAlbumSizes', [Admin\Maintenance\BackfillAlbumSizes::class, 'do']);
+Route::post('/Maintenance::recomputeBuckets', [Admin\Maintenance\RecomputeBuckets::class, 'do']);
+Route::get('/Maintenance::recomputeTakenAtRange', [Admin\Maintenance\RecomputeTakenAtRange::class, 'check']);
+Route::post('/Maintenance::recomputeTakenAtRange', [Admin\Maintenance\RecomputeTakenAtRange::class, 'do']);
+Route::get('/Maintenance::resizeOriginals', [Admin\Maintenance\ResizeOriginals::class, 'check']);
+Route::post('/Maintenance::resizeOriginals', [Admin\Maintenance\ResizeOriginals::class, 'do']);
 
 /**
  * STATISTICS.
@@ -507,78 +428,78 @@ Route::middleware(['feature:ai-vision', 'feature:v8'])->group(function (): void 
 	/**
 	 * AI VISION — PEOPLE.
 	 */
-	Route::get('/People', [PeopleController::class, 'index']);
-	Route::get('/Person/{id}', [PeopleController::class, 'show']);
-	Route::post('/Person', [PeopleController::class, 'store']);
-	Route::patch('/Person/{id}', [PeopleController::class, 'update']);
-	Route::delete('/Person/{id}', [PeopleController::class, 'destroy']);
-	Route::post('/Person/{id}/claim', [PersonClaimController::class, 'claim']);
-	Route::delete('/Person/{id}/claim', [PersonClaimController::class, 'unclaim']);
-	Route::post('/Person/{id}/merge', [PersonClaimController::class, 'merge']);
-	Route::post('/Person/claim-by-selfie', [SelfieClaimController::class, 'claimBySelfie'])
+	Route::get('/People', [AiVision\PeopleController::class, 'index']);
+	Route::get('/Person/{id}', [AiVision\PeopleController::class, 'show']);
+	Route::post('/Person', [AiVision\PeopleController::class, 'store']);
+	Route::patch('/Person/{id}', [AiVision\PeopleController::class, 'update']);
+	Route::delete('/Person/{id}', [AiVision\PeopleController::class, 'destroy']);
+	Route::post('/Person/{id}/claim', [AiVision\PersonClaimController::class, 'claim']);
+	Route::delete('/Person/{id}/claim', [AiVision\PersonClaimController::class, 'unclaim']);
+	Route::post('/Person/{id}/merge', [AiVision\PersonClaimController::class, 'merge']);
+	Route::post('/Person/claim-by-selfie', [AiVision\SelfieClaimController::class, 'claimBySelfie'])
 		->middleware(['throttle:5,1'])
 		->withoutMiddleware(['content_type:json']);
-	Route::get('/Person/{id}/photos', [PersonPhotosController::class, 'index']);
+	Route::get('/Person/{id}/photos', [AiVision\PersonPhotosController::class, 'index']);
 
 	/**
 	 * AI VISION — FACES.
 	 */
-	Route::post('/Face/{id}/assign', [FaceController::class, 'assign']);
-	Route::post('/Face/batch', [FaceController::class, 'batch']);
-	Route::patch('/Face/{id}', [FaceController::class, 'toggleDismissed']);
-	Route::delete('/Face/dismissed', [FaceController::class, 'destroyDismissed']);
-	Route::get('/Photo/{id}/faces', [PhotoFacesController::class, 'show']);
-	Route::get('/Face/maintenance', [FaceMaintenanceController::class, 'index']);
-	Route::post('/Face/maintenance/batch-dismiss', [FaceMaintenanceController::class, 'batchDismiss']);
-	Route::post('/Face/maintenance/batch-assign', [FaceMaintenanceController::class, 'batchAssign']);
+	Route::post('/Face/{id}/assign', [AiVision\FaceController::class, 'assign']);
+	Route::post('/Face/batch', [AiVision\FaceController::class, 'batch']);
+	Route::patch('/Face/{id}', [AiVision\FaceController::class, 'toggleDismissed']);
+	Route::delete('/Face/dismissed', [AiVision\FaceController::class, 'destroyDismissed']);
+	Route::get('/Photo/{id}/faces', [AiVision\PhotoFacesController::class, 'show']);
+	Route::get('/Face/maintenance', [AiVision\FaceMaintenanceController::class, 'index']);
+	Route::post('/Face/maintenance/batch-dismiss', [AiVision\FaceMaintenanceController::class, 'batchDismiss']);
+	Route::post('/Face/maintenance/batch-assign', [AiVision\FaceMaintenanceController::class, 'batchAssign']);
 
 	/**
 	 * AI VISION — FACE DETECTION.
 	 */
-	Route::post('/FaceDetection/scan', [FaceDetectionController::class, 'scan']);
-	Route::post('/FaceDetection/results', [FaceDetectionController::class, 'results'])->withoutMiddleware(['auth', 'gallery_password']);
-	Route::post('/FaceDetection/bulk-scan', [FaceDetectionController::class, 'bulkScan']);
-	Route::post('/FaceDetection/cluster-results', [FaceDetectionController::class, 'clusterResults'])->withoutMiddleware(['auth', 'gallery_password']);
+	Route::post('/FaceDetection/scan', [AiVision\FaceDetectionController::class, 'scan']);
+	Route::post('/FaceDetection/results', [AiVision\FaceDetectionController::class, 'results'])->withoutMiddleware(['auth', 'gallery_password']);
+	Route::post('/FaceDetection/bulk-scan', [AiVision\FaceDetectionController::class, 'bulkScan']);
+	Route::post('/FaceDetection/cluster-results', [AiVision\FaceDetectionController::class, 'clusterResults'])->withoutMiddleware(['auth', 'gallery_password']);
 
 	/**
 	 * AI VISION — CLUSTER REVIEW.
 	 */
-	Route::get('/FaceDetection/clusters', [FaceClusterController::class, 'index']);
-	Route::get('/FaceDetection/clusters/{label}/faces', [FaceClusterController::class, 'faces']);
-	Route::post('/FaceDetection/clusters/{label}/assign', [FaceClusterController::class, 'assign']);
-	Route::post('/FaceDetection/clusters/{label}/dismiss', [FaceClusterController::class, 'dismiss']);
-	Route::post('/FaceDetection/clusters/{label}/uncluster', [FaceClusterController::class, 'uncluster']);
+	Route::get('/FaceDetection/clusters', [AiVision\FaceClusterController::class, 'index']);
+	Route::get('/FaceDetection/clusters/{label}/faces', [AiVision\FaceClusterController::class, 'faces']);
+	Route::post('/FaceDetection/clusters/{label}/assign', [AiVision\FaceClusterController::class, 'assign']);
+	Route::post('/FaceDetection/clusters/{label}/dismiss', [AiVision\FaceClusterController::class, 'dismiss']);
+	Route::post('/FaceDetection/clusters/{label}/uncluster', [AiVision\FaceClusterController::class, 'uncluster']);
 
 	/**
 	 * AI VISION — NSFW DETECTION.
 	 */
-	Route::get('/Photo/{id}/nsfw-detections', [PhotoNsfwDetectionsController::class, 'show']);
-	Route::post('/NsfwDetection/results', [NsfwDetectionController::class, 'results'])->withoutMiddleware(['auth', 'gallery_password']);
+	Route::get('/Photo/{id}/nsfw-detections', [AiVision\PhotoNsfwDetectionsController::class, 'show']);
+	Route::post('/NsfwDetection/results', [AiVision\NsfwDetectionController::class, 'results'])->withoutMiddleware(['auth', 'gallery_password']);
 	// TODO: Those should require admin no ???
-	Route::post('/NsfwDetection/bulk-scan', [NsfwDetectionController::class, 'bulkScan'])->middleware(['support:se']);
-	Route::get('/NsfwDetection/config', [NsfwConfigController::class, 'show'])->middleware(['support:se']);
-	Route::get('/NsfwDetection/findings', [NsfwFindingsController::class, 'index'])->middleware(['support:se']);
-	Route::delete('/NsfwDetection/findings', [NsfwFindingsController::class, 'destroy'])->middleware(['support:se']);
-	Route::delete('/NsfwDetection/findings/photos', [NsfwFindingsController::class, 'destroyByPhotos'])->middleware(['support:se']);
+	Route::post('/NsfwDetection/bulk-scan', [AiVision\NsfwDetectionController::class, 'bulkScan'])->middleware(['support:se']);
+	Route::get('/NsfwDetection/config', [AiVision\NsfwConfigController::class, 'show'])->middleware(['support:se']);
+	Route::get('/NsfwDetection/findings', [AiVision\NsfwFindingsController::class, 'index'])->middleware(['support:se']);
+	Route::delete('/NsfwDetection/findings', [AiVision\NsfwFindingsController::class, 'destroy'])->middleware(['support:se']);
+	Route::delete('/NsfwDetection/findings/photos', [AiVision\NsfwFindingsController::class, 'destroyByPhotos'])->middleware(['support:se']);
 
 	/**
 	 * AI VISION — MAINTENANCE.
 	 */
-	Route::get('/Maintenance::bulkScanFaces', [BulkScanFaces::class, 'check']);
-	Route::post('/Maintenance::bulkScanFaces', [BulkScanFaces::class, 'do']);
-	Route::get('/Maintenance::runFaceClustering', [RunFaceClustering::class, 'check']);
-	Route::post('/Maintenance::runFaceClustering', [RunFaceClustering::class, 'do']);
-	Route::get('/Maintenance::destroyDismissedFaces', [DestroyDismissedFaces::class, 'check']);
-	Route::post('/Maintenance::destroyDismissedFaces', [DestroyDismissedFaces::class, 'do']);
-	Route::get('/Maintenance::syncFaceEmbeddings', [SyncFaceEmbeddings::class, 'check']);
-	Route::post('/Maintenance::syncFaceEmbeddings', [SyncFaceEmbeddings::class, 'do']);
-	Route::get('/Maintenance::resetFaceScanStatus', [ResetFaceScanStatus::class, 'check']);
-	Route::post('/Maintenance::resetFaceScanStatus', [ResetFaceScanStatus::class, 'do']);
-	Route::get('/Maintenance::purgeOrphanFaceEmbeddings', [PurgeOrphanFaceEmbeddings::class, 'check']);
-	Route::post('/Maintenance::purgeOrphanFaceEmbeddings', [PurgeOrphanFaceEmbeddings::class, 'do']);
+	Route::get('/Maintenance::bulkScanFaces', [Admin\Maintenance\BulkScanFaces::class, 'check']);
+	Route::post('/Maintenance::bulkScanFaces', [Admin\Maintenance\BulkScanFaces::class, 'do']);
+	Route::get('/Maintenance::runFaceClustering', [Admin\Maintenance\RunFaceClustering::class, 'check']);
+	Route::post('/Maintenance::runFaceClustering', [Admin\Maintenance\RunFaceClustering::class, 'do']);
+	Route::get('/Maintenance::destroyDismissedFaces', [Admin\Maintenance\DestroyDismissedFaces::class, 'check']);
+	Route::post('/Maintenance::destroyDismissedFaces', [Admin\Maintenance\DestroyDismissedFaces::class, 'do']);
+	Route::get('/Maintenance::syncFaceEmbeddings', [Admin\Maintenance\SyncFaceEmbeddings::class, 'check']);
+	Route::post('/Maintenance::syncFaceEmbeddings', [Admin\Maintenance\SyncFaceEmbeddings::class, 'do']);
+	Route::get('/Maintenance::resetFaceScanStatus', [Admin\Maintenance\ResetFaceScanStatus::class, 'check']);
+	Route::post('/Maintenance::resetFaceScanStatus', [Admin\Maintenance\ResetFaceScanStatus::class, 'do']);
+	Route::get('/Maintenance::purgeOrphanFaceEmbeddings', [Admin\Maintenance\PurgeOrphanFaceEmbeddings::class, 'check']);
+	Route::post('/Maintenance::purgeOrphanFaceEmbeddings', [Admin\Maintenance\PurgeOrphanFaceEmbeddings::class, 'do']);
 
 	/**
 	 * AI VISION — ALBUM PEOPLE.
 	 */
-	Route::get('/Album/{album_id}/people', [AlbumPeopleController::class, 'index']);
+	Route::get('/Album/{album_id}/people', [AiVision\AlbumPeopleController::class, 'index']);
 });

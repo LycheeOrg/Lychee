@@ -10,12 +10,9 @@ namespace App\Http\Controllers;
 
 use App\Enum\OauthProvidersType;
 use App\Facades\Helpers;
-use App\Http\Controllers\Admin\MigrateController;
 use App\Http\Middleware\ReadOnlyStartSession;
 use App\Http\Middleware\VerifyCsrfToken;
 use Dedoc\Scramble\Scramble;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Routing\Middleware\ValidateSignature;
@@ -40,7 +37,7 @@ Route::middleware(['rss_feed_meta'])->group(function (): void {
 	Route::feeds();
 });
 
-Route::get('/up', function (): Factory|View {
+Route::get('/up', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
 	Event::dispatch(new DiagnosingHealth());
 
 	return view('health-up');
@@ -120,7 +117,7 @@ Route::get('/checkout/failed', VueController::class)->middleware(['migration:com
 Route::get('/checkout/cancelled', VueController::class)->middleware(['migration:complete'])->name('shop.checkout.cancelled');
 Route::get('/checkout/{step?}', VueController::class)->middleware(['migration:complete']);
 
-Route::match(['get', 'post'], '/migrate', [MigrateController::class, 'migrate'])
+Route::match(['get', 'post'], '/migrate', [Admin\MigrateController::class, 'migrate'])
 	->name('migrate')
 	->middleware(['throttle:10,1,migrate', 'migration:incomplete']);
 
@@ -131,7 +128,7 @@ Route::get('/auth/{provider}/register', [OauthController::class, 'register'])->n
 // We need to register this manually.
 Scramble::registerUiRoute(path: 'docs/api')->name('scramble.docs.ui');
 
-Route::match(['get', 'post'], '/api/v1/{path}', fn (): Factory|View => view('error.v1-is-dead'))
+Route::match(['get', 'post'], '/api/v1/{path}', fn (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View => view('error.v1-is-dead'))
 	->where('path', '.*')
 	->middleware(['migration:complete']);
 
