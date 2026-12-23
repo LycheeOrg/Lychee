@@ -1,6 +1,6 @@
 # Feature 137 Tasks – Live Video as a Size Variant
 
-_Status: Done except T-137-04 (migration run on MySQL) and the browser pass. I11 (T-137-29 … 33) done 2026-12-23_  
+_Status: Done except T-137-04 (migration run on MySQL) and the browser pass. I11 (T-137-29 … 33) done 2026-12-23. I12 (T-137-36 … 39) done 2026-12-23_  
 _Last updated: 2026-12-23_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -113,7 +113,20 @@ _Last updated: 2026-12-23_
 - [x] T-137-35 – Review of `ac7604c42` (PR #5163): `LiveVideo::adopt()` reloaded the two photos after its transaction had committed, so a failed reload made `Create` delete a still that already owned the video. Red test (`LiveVideoAttachTest::testAFailedReloadRollsTheHandOverBack`: the row had changed hands although `adopt()` threw), then the reloads moved inside the transaction (FR-137-13 failure path, S-137-17).  
   _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `make phpstan`.
 
+### I12 – Review of PR #5145 (2026-12-23)
+
+- [x] T-137-36 – Red test: a video then its still uploaded into an album; the album's `size_live` is the LIVE row's file size and its `size_original` the still's original alone (FR-137-13, S-137-19). The queue is `sync` in the suite, so the sizes computed when the still was linked to the album, before the hand-over, are what is read without the fix.  
+  _Verification commands:_ `php artisan test --filter=PhotoAddTest` (red).
+- [x] T-137-37 – Code: `Create::handlePhotoLivePartner()` dispatches `PhotoSaved` for the still once the video photo is deleted (also when that delete fails and is only reported: the row has changed hands either way).  
+  _Verification commands:_ `--filter=PhotoAddTest`, `--filter=LiveVideoAttachTest`, `make phpstan`.
+- [x] T-137-38 – Red test: the download modal of a live photo whose `size_variants` holds a `live` entry shows one live video entry (UI-137-01, S-137-20).  
+  _Verification commands:_ `vp test run resources/js/tests/v8/components/modals/DownloadPhoto.test.ts` (red: two entries).
+- [x] T-137-39 – Code: `isDownloadable()` of `DownloadPhoto.vue` (v8, then v7) answers no for the live type, which has its own entry below the sizes.  
+  _Verification commands:_ the test of T-137-38, `vp check --fix` on the two files, `vp run typecheck`.
+
 ## Notes / TODOs
+- Review of PR #5145 (2026-12-23), left as they are. An upgrade interrupted on MySQL cannot be finished by running the migration again (`size_live` already added, LIVE rows already inserted): true of most migrations here, which are not written to be run twice (23 of 628 files guard with `Schema::hasColumn`). `down()` restores the path and the hash of a live video but not its disk, the old schema having no column for it: a video stored on another disk than its still (a clip encoded again, FR-137-04) is not found by the older code after a rollback.
+- Seen while testing T-137-36, older than this feature and not changed: `SetParent` dispatches `PhotoSaved` before the size variants of a new photo exist, so with the `sync` queue the album sizes computed at an upload do not count the photo just uploaded (in the red run above, `size_original` held the fixture's photos and the video, not the still). A queue worker computes them after the upload and sees the variants.
 - I11: the five new tests and the rewritten `testAppleLivePhoto2` were seen red before the code (LIVE on another row and path; `DispatchNsfwScanJob` not pushed; `adopt()` missing). S-137-17 is tested at the upload (`adopt()` made to throw), not inside the transaction. S-137-16 is tested on the row (`storage_disk` set to `s3` by hand): no S3 in the suite.
 - Not done, from the second review of PR #5163, both on `lychee:extract_motion_photos` and both older than this feature: the staging file `<clip>.part` has one name per clip, so two overlapping runs on the same photo can step on each other (`ExtractMotionPhotosTest` forces a failure through that very name); and a re-encoded clip replaces the old file before its row is updated, so a failure in between leaves the row describing the old clip until the next `--reencode`.
 - `GhostbusterTest`, `GenerateThumbsTest::testThumbRecreation` and the five `testSizeVariantFormat*` tests of the image handler classes read files under `public/uploads` and cannot pass with the scratch `LYCHEE_UPLOADS`: the ghostbuster change (T-137-11) is covered by CI only.

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented 2026-12-21 (migration not run on MySQL, no browser pass). FR-137-13 (Q-137-04 A) implemented 2026-12-23 |
+| Status | Implemented 2026-12-21 (migration not run on MySQL, no browser pass). FR-137-13 (Q-137-04 A) implemented 2026-12-23; its last step (the albums announced again) and UI-137-01 for the download modal follow the review of PR #5145, 2026-12-23 |
 | Last updated | 2026-12-23 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
@@ -54,7 +54,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 | FR-137-10 | API (Q-137-02 B). `SizeVariantsResouce` gains `live` (`SizeVariantResource`: type, URL, file size, the still's dimensions), null when the photo has no live video or the viewer has no full-photo access (FR-137-09), like `raw` and the downgraded `original`. It is returned wherever `size_variants` is: v2 `PhotoResource`, the V3 photo details. Removed: `PhotoResource::$live_photo_url`, `$live_photo_checksum`; the V3 details arrays `live_photo_urls`, `live_photo_checksums`. Kept: `live_photo_content_id` (v2 and V3), `precomputed.is_livephoto`, the V3 `is_live_photos`. The hash of the live video is no longer returned (no client reads it). v7 and v8 read `size_variants.live?.url` where they read `live_photo_url` (photo view, hover playback and its lazy detail load, detail merge); the MCP presenter follows. | — | — | — | — | Q-137-02 |
 | FR-137-11 | Storage figures (Q-137-03 A). The live video counts as its own type: `Spaces` returns a `live` entry per user, per album and in total; `album_size_statistics` gains `size_live` (DO-137-03), filled by `RecomputeAlbumSizeJob`; the storage chart of v7 and v8 shows it, labelled `gallery.live_video` (existing string). Rows migrated with file size `0` count for nothing until their size is filled (FR-137-03: the maintenance page for the local disk, `lychee:variant_filesize` for S3), after which the album sizes are recomputed by the existing maintenance. | — | — | — | — | Q-137-03 |
 | FR-137-12 | Every `match` over `SizeVariantType` and every list of types handles `LIVE` explicitly (naming strategy, watermarker: never; size variant factory: never generated; maintenance "create missing variants": refused for this type; version file download; webhook payload; storage statistics). | — | Maintenance request for type `live` → 422. | — | — | G3 |
-| FR-137-13 | Still after video (Q-137-04 A). The still is imported by the stand-alone pipe list, the same list as any upload (`handleStandalone`): it is announced to its albums, scanned for faces and for NSFW, and hidden on scan, like any photo. Then the video photo's current ORIGINAL row is handed over: in one transaction, both photo rows locked and the rows read again, it takes the still's `photo_id`, type `LIVE` and the dimensions of the still's original. The row keeps its id, so its path, storage disk, file size, hash row and a pending S3 upload stay with it. No file is moved, renamed or read. What is left of the video photo (its other variants and their files, album links, statistics) is then deleted as any photo. The video-partner pipes run only for a video uploaded after its still. | S-137-02, S-137-15, S-137-16. | A still that already has a current LIVE row (a Motion Photo) is not paired: nothing is handed over and the video photo stays (S-137-18). | A failed hand-over is rolled back: the video photo keeps its original and its file, the new still is deleted as today (S-137-17). Once the row is handed over the still owns the video: a failure to delete the video photo is reported and the still is kept. | Spans unchanged. | Q-137-04 |
+| FR-137-13 | Still after video (Q-137-04 A). The still is imported by the stand-alone pipe list, the same list as any upload (`handleStandalone`): it is announced to its albums, scanned for faces and for NSFW, and hidden on scan, like any photo. Then the video photo's current ORIGINAL row is handed over: in one transaction, both photo rows locked and the rows read again, it takes the still's `photo_id`, type `LIVE` and the dimensions of the still's original. The row keeps its id, so its path, storage disk, file size, hash row and a pending S3 upload stay with it. No file is moved, renamed or read. What is left of the video photo (its other variants and their files, album links, statistics) is then deleted as any photo. The still is then announced once more (`PhotoSaved`): its albums were computed while the video was still a photo of its own, before the hand-over, so their sizes held the video under the originals, and their photo count and covers the video photo. The video-partner pipes run only for a video uploaded after its still. | S-137-02, S-137-15, S-137-16, S-137-19. | A still that already has a current LIVE row (a Motion Photo) is not paired: nothing is handed over and the video photo stays (S-137-18). | A failed hand-over is rolled back: the video photo keeps its original and its file, the new still is deleted as today (S-137-17). Once the row is handed over the still owns the video: a failure to delete the video photo is reported and the still is kept. | Spans unchanged. | Q-137-04 |
 
 ## Domain Objects
 
@@ -74,7 +74,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 
 ## UI / Interaction Mock-ups
 
-UI-137-01: no visible change in the photo view, the tiles, the dock or the download modal; they read the URL from `size_variants.live`.
+UI-137-01: no visible change in the photo view, the tiles, the dock or the download modal; they read the URL from `size_variants.live`. The download modal (v7 and v8) keeps its one entry for the live video: the `live` entry of `size_variants` is not listed among the sizes.
 
 UI-137-02: storage statistics, one more series (v7 and v8), in the order of the types:
 
@@ -108,6 +108,8 @@ UI-137-02: storage statistics, one more series (v7 and v8), in the order of the 
 | S-137-16 | Video then still, the video photo's original on `s3`: the LIVE row says `s3`; on `local`, `local`. |
 | S-137-17 | Video then still, the hand-over fails: the video photo still has its original row and its file; no still is left. |
 | S-137-18 | Video then a still that brings its own live video (Motion Photo) with the same content id: two photos, the still keeps its own LIVE row. |
+| S-137-19 | Video then still, in an album: the album's `size_live` is the video's size and its `size_original` the still's original alone. |
+| S-137-20 | Download modal of a live photo: one live video entry. |
 
 ## Test Strategy
 - **Models / Actions:** `PhotoAddTest` (pairing both ways, Motion Photo; the hand-over of FR-137-13, its failure, S-137-15), `LiveVideoAttachTest` (hand-over: disk kept, not paired),  `ExtractMotionPhotosTest`, `PhotosToBeDeletedDTOTest`, `UploadSizeVariantToS3JobTest`, `PhotoVersionUploadTest` (S-134-17), a duplicate test for S-137-04.

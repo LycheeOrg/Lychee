@@ -252,6 +252,31 @@ class PhotoAddTest extends BaseApiWithDataTest
 		}
 	}
 
+	/** Feature 137 (FR-137-13, S-137-19): the album is computed again once the video has changed hands. */
+	public function testAVideoHandedToItsStillCountsAsLiveVideoInTheAlbum(): void
+	{
+		$this->catchFailureSilence = [];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+		$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+		$still_id = DB::table('photos')->whereNotIn('id', [...$existing_ids, $video_id])->sole()->id;
+
+		// What the album holds now, by type: the only live video in it is the one just handed over.
+		$stored = fn (SizeVariantType $type): int => intval(DB::table('size_variants')
+			->join('photo_album', 'photo_album.photo_id', '=', 'size_variants.photo_id')
+			->where('photo_album.album_id', '=', $this->album1->id)
+			->where('size_variants.type', '=', $type->value)
+			->where('size_variants.version', '=', 0)
+			->sum('size_variants.filesize'));
+		$live_size = intval(DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->sole()->filesize);
+		$sizes = DB::table('album_size_statistics')->where('album_id', '=', $this->album1->id)->sole();
+
+		self::assertGreaterThan(0, $live_size);
+		self::assertSame($live_size, $stored(SizeVariantType::LIVE));
+		self::assertSame([$live_size, $stored(SizeVariantType::ORIGINAL)], [intval($sizes->size_live), intval($sizes->size_original)]);
+	}
+
 	/** Feature 137 (FR-137-13, S-137-17): a failed hand-over leaves the video photo as it was and no still. */
 	public function testAFailedHandOverKeepsTheVideoPhotoAndLeavesNoStill(): void
 	{

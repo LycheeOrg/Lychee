@@ -108,6 +108,7 @@ function isDownloadable(sv: number): boolean {
 		case 6: return is_thum2x_download_enabled.value;
 		case 7: return is_thumb_download_enabled.value;
 		case 8: return false; // Placeholder = string => not downloadable.
+		case 9: return false; // Live video (Feature 137): not listed with the sizes, it has its own entry.
 		default: return true;
 	}
 }

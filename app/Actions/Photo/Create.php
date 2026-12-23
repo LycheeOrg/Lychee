@@ -27,6 +27,7 @@ use App\DTO\PhotoCreate\StandaloneDTO;
 use App\DTO\PhotoCreate\VersionDTO;
 use App\DTO\PhotoCreate\VideoPartnerDTO;
 use App\Enum\UserUploadTrustLevel;
+use App\Events\PhotoSaved;
 use App\Exceptions\ConflictingPropertyException;
 use App\Exceptions\Handler;
 use App\Exceptions\Internal\LycheeLogicException;
@@ -466,8 +467,25 @@ class Create
 			// The still owns the video now: it is kept, and the leftover of the video photo is reported.
 			Handler::reportSafely($e);
 		}
+		self::announceAgain($still);
 
 		return $still;
+	}
+
+	/**
+	 * The albums of the still were computed when it was linked to them,
+	 * before the hand-over, while the video was a photo of its own: their
+	 * sizes held it under the originals, their count and covers the video
+	 * photo (FR-137-13). The still is complete by now: a failure here is
+	 * reported and the upload stands.
+	 */
+	private static function announceAgain(Photo $still): void
+	{
+		try {
+			PhotoSaved::dispatch([$still->id]);
+		} catch (\Throwable $e) {
+			Handler::reportSafely($e);
+		}
 	}
 
 	/**
