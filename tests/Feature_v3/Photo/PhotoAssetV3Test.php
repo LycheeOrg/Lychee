@@ -22,6 +22,7 @@ use App\Enum\SizeVariantType;
 use App\Enum\SmartAlbumType;
 use App\Enum\StorageDiskType;
 use App\Http\Responses\XAccelRedirect;
+use App\Models\AccessPermission;
 use App\Models\AlbumUserThumb;
 use App\Models\Configs;
 use App\Models\Face;
@@ -934,6 +935,30 @@ class PhotoAssetV3Test extends BaseApiWithDataTest
 		$this->putBytes($this->thumbVariantOf($this->photo1b));
 
 		$response = $this->actingAs($this->userMayUpload1)->getV3("Asset/{$this->tagAlbum1->id}/{$this->photo1b->id}/thumb");
+
+		$response->assertForbidden();
+	}
+
+	/**
+	 * userMayUpload2 may edit photo1 (through album1).
+	 * Setting it as the cover of their public album2 is refused, so a guest
+	 * still cannot read photo1 through album2.
+	 */
+	public function testPhotoOfAnotherAlbumCannotBePublishedAsCover(): void
+	{
+		Configs::set('temporary_image_link_enabled', '1');
+		AccessPermission::factory()->public()->visible()->for_album($this->album2)->create();
+		$this->putBytes($this->thumbVariantOf($this->photo1));
+
+		// Album::cover is a v2 endpoint: the inherited v2-prefixed helper fits.
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Album::cover', [
+			'album_id' => $this->album2->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$response->assertForbidden();
+
+		Auth::logout();
+		$response = $this->getV3("Asset/{$this->album2->id}/{$this->photo1->id}/thumb", $this->signedHeaders());
 
 		$response->assertForbidden();
 	}
