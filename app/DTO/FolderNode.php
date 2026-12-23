@@ -25,7 +25,7 @@ class FolderNode
 	/** @var array<int,FolderNode> List of child folders */
 	public array $children = [];
 	/** @var ?FolderNode Parent folder node */
-	public ?FolderNode $parent = null;
+	public ?self $parent = null;
 
 	public function __construct(string $name, string $path, ?self $parent = null)
 	{
