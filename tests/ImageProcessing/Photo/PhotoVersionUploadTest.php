@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\Pipes\Version\AbstractVersionPipe;
 use App\Actions\Photo\Pipes\Version\CreateVersionSizeVariants;
@@ -26,6 +27,7 @@ use App\Actions\Photo\XmpData\SaveLightroomEdit;
 use App\Contracts\Models\SizeVariantFactory;
 use App\DTO\PhotoCreate\VersionDTO;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Enum\XmpReadFailure;
 use App\Events\PhotoPersonsChanged;
 use App\Events\PhotoSaved;
@@ -552,6 +554,24 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertSame([0, 1], $this->versions($photo->id));
 	}
 
+	/** Feature 137, FR-137-08, S-137-08 (Q-137-01 A): the live video stays at version 0 through a restore and a version delete. */
+	public function testTheLiveVideoStaysCurrentThroughARestoreAndAVersionDelete(): void
+	{
+		$photo = $this->firstPhoto();
+		$live = resolve(LiveVideo::class)->attach($photo, 'live/kept.mov', StorageDiskType::LOCAL, 1000, str_repeat('a', 40));
+		$this->uploadAs($this->userMayUpload1, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$rows = fn (): array => DB::table('size_variants')->where('photo_id', '=', $photo->id)->where('type', '=', \App\Enum\SizeVariantType::LIVE->value)->get(['id', 'version'])->map(fn (object $row): array => [(int) $row->id, (int) $row->version])->all();
+		self::assertSame([[$live->id, 0]], $rows());
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]);
+		self::assertContains($response->getStatusCode(), [200, 201]);
+		self::assertSame([[$live->id, 0]], $rows());
+
+		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1)]));
+		self::assertSame([[$live->id, 0]], $rows());
+		self::assertSame(str_repeat('a', 40), DB::table('photo_version_checksums')->where('size_variant_id', '=', $live->id)->value('checksum'));
+	}
+
 	/** S-134-17, S-134-18 */
 	public function testTheFileFieldsAreRefreshedAndTheUserFieldsKept(): void
 	{
@@ -559,8 +579,8 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertSame('NIKON D5000', $photo->model);
 		$photo->description = 'my description';
 		$photo->license = \App\Enum\LicenseType::CC0;
-		$photo->live_photo_short_path = 'live/kept.mov';
 		$photo->save();
+		$live = resolve(LiveVideo::class)->attach($photo, 'live/kept.mov', StorageDiskType::LOCAL, 1000, str_repeat('a', 40));
 		$face = Face::factory()->for_photo($photo)->create();
 		DB::table('nsfw_detections')->insert(['photo_id' => $photo->id, 'label' => 'x', 'confidence' => 0.9, 'bbox_x' => 0, 'bbox_y' => 0, 'bbox_width' => 1, 'bbox_height' => 1]);
 		// The upload stored the (empty) edit of the first file; it gets one.
@@ -575,7 +595,8 @@ class PhotoVersionUploadTest extends BaseApiWithDataTest
 		self::assertSame('IMG_1.jpeg', $photo->title);
 		self::assertSame('my description', $photo->description);
 		self::assertSame(\App\Enum\LicenseType::CC0, $photo->license);
-		self::assertSame('live/kept.mov', $photo->live_photo_short_path);
+		// Feature 137, FR-137-08, S-137-08: the same row, still at version 0.
+		self::assertSame([$live->id, 'live/kept.mov', 0], [$photo->size_variants->getLive()?->id, $photo->size_variants->getLive()?->short_path, $photo->size_variants->getLive()?->version]);
 		self::assertNull(Face::query()->find($face->id));
 		self::assertSame(0, DB::table('nsfw_detections')->where('photo_id', '=', $photo->id)->count());
 		self::assertNull(DB::table('photo_lightroom_edits')->where('photo_id', '=', $photo->id)->value('settings'));

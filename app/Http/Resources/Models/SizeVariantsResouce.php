@@ -27,6 +27,8 @@ class SizeVariantsResouce extends Data
 	public ?SizeVariantResource $thumb2x;
 	public ?SizeVariantResource $thumb;
 	public ?SizeVariantResource $placeholder;
+	// The video of a live photo (Feature 137, FR-137-10): part of the original, so only for a viewer with full-photo access (Feature 121, FR-121-01).
+	public ?SizeVariantResource $live;
 
 	public function __construct(Photo $photo, bool $should_downgrade)
 	{
@@ -55,5 +57,6 @@ class SizeVariantsResouce extends Data
 		$this->thumb = $thumb?->toDataResource(is_protected: $downgrade);
 		$this->thumb2x = $thumb2x?->toDataResource(is_protected: $downgrade);
 		$this->placeholder = $placeholder?->toDataResource();
+		$this->live = $should_downgrade ? null : $size_variants?->getLive()?->toDataResource();
 	}
 }

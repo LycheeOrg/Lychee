@@ -41,6 +41,7 @@ const EMPTY_SIZE_VARIANTS: App.Http.Resources.Models.SizeVariantsResouce = {
 	thumb2x: null,
 	thumb: null,
 	placeholder: null,
+	live: null,
 };
 
 /**
@@ -133,9 +134,7 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		// Feature 132: known once the details tier arrives (mergePhotoDetail).
 		has_lightroom_edit: false,
 		license: "none",
-		live_photo_checksum: null,
 		live_photo_content_id: null,
-		live_photo_url: null,
 		original_checksum: "",
 		size_variants: EMPTY_SIZE_VARIANTS,
 		tags: tagNames.map((name, idx) => ({ id: -(idx + 1), name })),
@@ -237,9 +236,7 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.checksum = detail.checksums[i];
 	photo.original_checksum = detail.original_checksums[i];
 	photo.updated_at = detail.updated_ats[i];
-	photo.live_photo_checksum = detail.live_photo_checksums[i];
 	photo.live_photo_content_id = detail.live_photo_content_ids[i];
-	photo.live_photo_url = detail.live_photo_urls[i];
 	photo.palette = detail.palette[i];
 	photo.panorama = detail.panoramas[i];
 	photo.face_count = detail.face_counts[i] ?? 0;

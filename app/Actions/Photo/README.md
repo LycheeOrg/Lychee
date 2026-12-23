@@ -79,11 +79,10 @@ For handling duplicate photo detection and processing:
 - Contains reference to original photo if duplicate found
 - Handles duplicate resolution strategies
 
-#### PhotoPartnerDTO & VideoPartnerDTO
-For processing paired files (e.g., Live Photos):
-- PhotoPartnerDTO: Handles photo file partnerships
-- VideoPartnerDTO: Manages video components of Live Photos
-- Both coordinate processing of related file pairs
+#### VideoPartnerDTO
+For the video of a Live Photo uploaded after its still:
+- Carries the uploaded video file and the still it belongs to
+- A still uploaded after its video needs no DTO of its own: it is a `StandaloneDTO`, then `LiveVideo::adopt()` hands the video photo's original row over (Feature 137, FR-137-13)
 
 ### Pipe Interfaces
 
@@ -144,21 +143,16 @@ interface SharedPipe
 - **Input/Output**: Union type supporting both StandaloneDTO and DuplicateDTO
 - **Use Cases**: Common processing steps, shared validation logic
 
-#### PhotoPartnerPipe & VideoPartnerPipe
+#### VideoPartnerPipe
 ```php
-interface PhotoPartnerPipe
-{
-    public function handle(PhotoPartnerDTO $state, \Closure $next): PhotoPartnerDTO;
-}
-
-interface VideoPartnerPipe  
+interface VideoPartnerPipe
 {
     public function handle(VideoPartnerDTO $state, \Closure $next): VideoPartnerDTO;
 }
 ```
-- **Purpose**: Handle paired file processing (Live Photos)
-- **Input/Output**: Respective partner DTOs
-- **Use Cases**: Paired file coordination, Live Photo processing, RAW workflow
+- **Purpose**: Place the video of a Live Photo uploaded after its still, and write its `LIVE` size variant
+- **Input/Output**: VideoPartnerDTO
+- **Use Cases**: Live Photo pairing, still first
 
 ### Pipeline Flow by Type
 
@@ -168,7 +162,7 @@ The actual pipeline varies based on the type of photo being processed:
 2. **Duplicate Photos**: InitPipe → DuplicatePipe → PhotoPipe
 3. **Paired Files**: It depends whether the file is a photo or video:
    - Video (photo already in Database): InitPipe → VideoPartnerPipe → PhotoPipe
-   - Photo (video already in Database): InitPipe → StandalonePipe → VideoPartnerPipe → PhotoPartnerPipe → PhotoPipe
+   - Photo (video already in Database): InitPipe → StandalonePipe (the list of a standalone photo) → `LiveVideo::adopt()` (the video photo's original row becomes the still's `LIVE` row, no file moved) → the video photo is deleted
 4. **New versions** (Feature 134, ADR-134-01): InitPipe (`FindVersionTarget` finds one photo of the same name in the target album) → under the photo's file lock: `Version\DiscardLeftoverPendingSet`, `Version\StartPendingVersion` (the photo's `size_variants` relation becomes an empty set at version -1), the standalone generation pipes (the smaller sizes through `Version\CreateVersionSizeVariants`, which lets a failing size fail the upload), `Version\PromoteVersion` (one transaction: photo saved, versions shifted by `VersionShifter`, current variants reloaded), then, still under the lock but outside the failure cleanup, `Versions\AfterSwitch` (`Version\ForgetPreviousImageData`, `Shared\StoreLightroomEdit`: rows keyed by the photo only, shared with restore) → after the lock: the resize, S3, geodecode and palette pipes, `Version\AnnounceVersion`, the scans. A failure discards the pending set and never deletes the photo. `Shared\Save` is not used: it would sync the photo's tags to the (empty) pipeline tags. When a version stops being current, the photo row's `checksum` and `original_checksum` are kept in `photo_version_checksums` under its original (`VersionChecksums`, model `PhotoVersionChecksum`), and `FindDuplicate` matches them after the current hashes: a file of any version is a duplicate of its photo, without metadata resync. A file uploaded for a given photo (`POST /api/v2/Photo::version`, FR-134-20) carries `version_of`: a checksum duplicate still goes the duplicate way first, `FindLivePartner` is skipped, `FindVersionTarget` takes that photo (rights and media kind checked again), and the upload fails rather than make a new photo. Restoring or deleting an older version (`Versions\RestoreVersion`, `Versions\DeleteVersion`) names it by its original's `size_variants` id, which `Versions\OlderOriginal` resolves to the current rank under the file lock: ranks shift as versions come and go, ids do not.
 
 During the pipeline execution, when an operation is shared between the different Pipes, the `SharedPipe` can be used at any stage for common logic.

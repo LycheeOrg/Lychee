@@ -31,6 +31,12 @@ class AssertSupportedMedia extends AbstractInitPipe
 	 */
 	protected function execute(InitDTO $state, \Closure $next): InitDTO
 	{
+		// Feature 136, FR-136-06: a RAW already found in the library is not converted, and is not stored again:
+		// the check is for the converted file, which does not exist then.
+		if ($state->duplicate !== null) {
+			return $next($state);
+		}
+
 		$this->file_extension_service->assertIsSupportedMediaOrAcceptedRaw(
 			$state->source_file->getPath(),
 			$state->source_file->getMimeType(),

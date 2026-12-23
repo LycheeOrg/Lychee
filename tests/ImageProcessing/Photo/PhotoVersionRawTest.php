@@ -18,10 +18,19 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\Convert\RawToJpeg;
+use App\Actions\Photo\Create;
+use App\DTO\ImportMode;
 use App\Enum\SizeVariantType;
+use App\Enum\UserUploadTrustLevel;
+use App\Exceptions\PhotoResyncedException;
+use App\Exceptions\PhotoSkippedException;
+use App\Image\Files\NativeLocalFile;
+use App\Image\Files\TemporaryJobFile;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\SizeVariant;
+use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -82,6 +91,87 @@ class PhotoVersionRawTest extends BaseApiWithDataTest
 		self::assertSame([$photo_id], $this->photoIds());
 		self::assertSame($raw->id, $this->variantOf($photo_id, SizeVariantType::RAW, 1)->id);
 		self::assertNotSame($raw->id, $this->variantOf($photo_id, SizeVariantType::RAW, 0)->id);
+	}
+
+	/** Feature 136, S-136-11 (Q-136-01 B): the RAW variant has a row with the hash of the RAW file as uploaded. */
+	public function testTheRawVariantKeepsTheHashOfTheRawFile(): void
+	{
+		$photo_id = $this->uploadFirst();
+		$hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_HEIC));
+
+		$row = DB::table('photo_version_checksums')->where('size_variant_id', '=', $this->variantOf($photo_id, SizeVariantType::RAW, 0)->id)->first();
+
+		self::assertNotNull($row);
+		self::assertSame([$hash, $hash], [$row->checksum, $row->original_checksum]);
+	}
+
+	/** Feature 136, S-136-11: the same RAW is a duplicate by its own hash, whatever its conversion gives. */
+	public function testTheSameRawIsADuplicateByItsOwnHash(): void
+	{
+		$photo_id = $this->uploadFirst();
+		// As if the converter gave other bytes this time: the original's pair matches nothing.
+		DB::table('photo_version_checksums')
+			->where('size_variant_id', '=', $this->variantOf($photo_id, SizeVariantType::ORIGINAL, 0)->id)
+			->update(['checksum' => str_repeat('a', 40), 'original_checksum' => str_repeat('b', 40)]);
+		$album_b = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo_count = DB::table('photos')->count();
+
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_HEIC, album_id: $album_b->id, file_name: 'other.heic'));
+
+		self::assertSame($photo_count, DB::table('photos')->count(), 'no new photo');
+		self::assertSame([$photo_id], DB::table('photo_album')->where('album_id', '=', $album_b->id)->pluck('photo_id')->all());
+	}
+
+	/** Feature 136, S-136-12 (Q-136-03 B): a RAW already in the library is recognised before it is converted. */
+	public function testAKnownRawIsNotConvertedAgain(): void
+	{
+		$photo_id = $this->uploadFirst();
+		$album_b = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$calls = $this->spyOnTheConverter();
+
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_HEIC, album_id: $album_b->id, file_name: 'other.heic'));
+
+		self::assertSame(0, $calls->count, 'no conversion for a duplicate');
+		self::assertSame([$photo_id], DB::table('photo_album')->where('album_id', '=', $album_b->id)->pluck('photo_id')->all());
+	}
+
+	/** Feature 136, S-136-12: a resync reads the metadata of the converted file, so it converts first as before. */
+	public function testAKnownRawIsConvertedForAResync(): void
+	{
+		$this->uploadFirst();
+		$calls = $this->spyOnTheConverter();
+		$create = new Create(new ImportMode(skip_duplicates: true, resync_metadata: true), $this->userMayUpload1->id, UserUploadTrustLevel::TRUSTED);
+
+		try {
+			$create->add(new NativeLocalFile(base_path(TestConstants::SAMPLE_FILE_HEIC)), $this->album);
+			self::fail('A duplicate is skipped or resynced.');
+		} catch (PhotoSkippedException|PhotoResyncedException) {
+			self::assertSame(1, $calls->count);
+		}
+	}
+
+	/**
+	 * @return object{count:int} how often the RAW converter ran from now on
+	 */
+	private function spyOnTheConverter(): object
+	{
+		$calls = new \stdClass();
+		$calls->count = 0;
+		$this->app->instance(RawToJpeg::class, new readonly class(resolve(ConfigManager::class), $calls) extends RawToJpeg {
+			public function __construct(ConfigManager $config_manager, private \stdClass $calls)
+			{
+				parent::__construct($config_manager);
+			}
+
+			public function handle(NativeLocalFile $source_file): TemporaryJobFile
+			{
+				$this->calls->count++;
+
+				return parent::handle($source_file);
+			}
+		});
+
+		return $calls;
 	}
 
 	private function uploadFirst(): string

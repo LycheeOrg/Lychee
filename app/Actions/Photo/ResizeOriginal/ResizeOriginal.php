@@ -9,6 +9,7 @@
 namespace App\Actions\Photo\ResizeOriginal;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\SizeVariant\Delete as DeleteSizeVariants;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\DTO\CreateSizeVariantFlags;
@@ -29,6 +30,7 @@ use App\Image\StreamStat;
 use App\Image\Watermarker;
 use App\Metadata\TagCopier;
 use App\Models\Photo;
+use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -295,8 +297,8 @@ readonly class ResizeOriginal
 
 			// `original_checksum` stays the fingerprint of the upload (Q-126-06 A).
 			if ($settings->update_checksum) {
-				$photo->checksum = $stat->checksum;
-				$photo->save();
+				resolve(VersionChecksums::class)->record($original, $stat->checksum, $original->version_checksum->original_checksum ?? $stat->checksum);
+				$photo->touch();
 			}
 
 			return true;
@@ -304,7 +306,7 @@ readonly class ResizeOriginal
 	}
 
 	/**
-	 * Whether the `ORIGINAL` row and the photo's checksum are still those the
+	 * Whether the `ORIGINAL` row and its stored hash are still those the
 	 * action read; both stay locked until the commit ends (FR-126-15,
 	 * Q-126-16 A). The file lock does not stop every writer: `Rotate`
 	 * rewrites same-checksum duplicates under another photo's lock, and the
@@ -313,13 +315,13 @@ readonly class ResizeOriginal
 	private static function isUnchanged(Photo $photo, SizeVariant $original): bool
 	{
 		$row = SizeVariant::query()->whereKey($original->id)->lockForUpdate()->first();
-		$checksum = Photo::query()->whereKey($photo->id)->lockForUpdate()->value('checksum');
+		$checksum = PhotoVersionChecksum::query()->whereKey($original->id)->lockForUpdate()->value('checksum');
 
 		return $row !== null &&
 			$row->photo_id === $photo->id &&
 			$row->short_path === $original->short_path &&
 			$row->storage_disk === $original->storage_disk &&
-			$checksum === $photo->checksum;
+			$checksum === $original->version_checksum?->checksum;
 	}
 
 	private static function deleteQuietly(FlysystemFile|NativeLocalFile $file): void

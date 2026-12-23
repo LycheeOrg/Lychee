@@ -19,8 +19,10 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\Create;
+use App\Actions\Photo\LiveVideo;
 use App\DTO\ImportMode;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Enum\UserUploadTrustLevel;
 use App\Exceptions\PhotoResyncedException;
 use App\Exceptions\PhotoSkippedException;
@@ -32,16 +34,17 @@ use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 134 (DO-134-09, Q-134-24 A, S-134-49): the hashes of a version
- * that is no longer current are kept, so its file is still recognised: a
- * file of any version is a duplicate of its photo (N6, Q-134-23 A,
- * S-134-48, S-134-50 … 52).
+ * Feature 136 (FR-136-01 … 06, S-136-01 … 05): the hashes of a photo's
+ * file live in `photo_version_checksums`, under the original of each
+ * version, and nowhere on `photos`. Feature 134 (N6, Q-134-23 A, S-134-48,
+ * S-134-50 … 52): a file of any version is a duplicate of its photo.
  */
 class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 {
@@ -66,20 +69,105 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		parent::tearDown();
 	}
 
-	/** S-134-49 */
-	public function testANewVersionKeepsTheHashesOfTheReplacedOne(): void
+	/** S-136-01 */
+	public function testAnUploadWritesThePairUnderItsOriginal(): void
+	{
+		$photo = $this->firstPhoto();
+		$hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE));
+
+		self::assertSame([$this->originalId($photo->id, 0) => [$hash, $hash]], $this->kept());
+		self::assertSame([$hash, $hash], $this->hashesOf($photo->id));
+		self::assertFalse(Schema::hasColumn('photos', 'checksum'));
+		self::assertFalse(Schema::hasColumn('photos', 'original_checksum'));
+	}
+
+	/** S-136-03 */
+	public function testANewVersionLeavesTheHashesOfTheReplacedOneInPlace(): void
 	{
 		$photo = $this->firstPhoto();
 		$first = $this->hashesOf($photo->id);
+		$first_original = $this->originalId($photo->id, 0);
 
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 
-		self::assertSame([$this->originalId($photo->id, 1) => $first], $this->kept());
-		self::assertNotSame($first, $this->hashesOf($photo->id));
+		$train = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_TRAIN_IMAGE));
+		self::assertSame($first_original, $this->originalId($photo->id, 1));
+		self::assertSame([$first_original => $first, $this->originalId($photo->id, 0) => [$train, $train]], $this->kept());
+		self::assertSame([$train, $train], $this->hashesOf($photo->id));
 	}
 
-	/** DO-134-09: the kept pair is a model, reached from the original it belongs to. */
-	public function testTheKeptHashesAreAModelOfTheirOriginal(): void
+	/** S-136-05: a rotation recreates the original, the new row keeps the hash of the file as received. */
+	public function testARotationKeepsTheHashOfTheFileAsReceived(): void
+	{
+		$photo = $this->firstPhoto();
+		[$stored, $received] = $this->hashesOf($photo->id);
+		Configs::set('editor_enabled', true);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
+		Configs::set('editor_enabled', false);
+		$this->assertCreated($response);
+
+		[$new_stored, $new_received] = $this->hashesOf($photo->id);
+		self::assertNotSame($stored, $new_stored);
+		self::assertSame($received, $new_received);
+		self::assertSame([$this->originalId($photo->id, 0) => [$new_stored, $new_received]], $this->kept());
+	}
+
+	/** S-136-05: the photos sharing the stored file follow the rotation, each keeping its own as-received hash. */
+	public function testARotationUpdatesThePhotosSharingTheStoredHash(): void
+	{
+		$photo = $this->firstPhoto();
+		[$stored] = $this->hashesOf($photo->id);
+		$twin = Photo::factory()->owned_by($this->userMayUpload1)->with_checksum($stored)->in($this->album)->create();
+		DB::table(self::TABLE)->where('size_variant_id', '=', $this->originalId($twin->id, 0))->update(['original_checksum' => str_repeat('b', 40)]);
+		Configs::set('editor_enabled', true);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
+		Configs::set('editor_enabled', false);
+		$this->assertCreated($response);
+
+		[$new_stored] = $this->hashesOf($photo->id);
+		self::assertNotSame($stored, $new_stored);
+		self::assertSame([$new_stored, str_repeat('b', 40)], $this->hashesOf($twin->id));
+	}
+
+	/** Feature 137, N4: a live photo sharing the stored file keeps its live video when the other photo is rotated. */
+	public function testARotationLeavesTheLiveVideoOfAPhotoSharingTheStoredHash(): void
+	{
+		$photo = $this->firstPhoto();
+		[$stored] = $this->hashesOf($photo->id);
+		$twin = Photo::factory()->owned_by($this->userMayUpload1)->with_checksum($stored)->in($this->album)->create();
+		$live = resolve(LiveVideo::class)->attach($twin, 'original/ab/cd/twin.mov', StorageDiskType::LOCAL, 1000, str_repeat('c', 40));
+		Configs::set('editor_enabled', true);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
+		Configs::set('editor_enabled', false);
+		$this->assertCreated($response);
+
+		self::assertNotSame($stored, $this->hashesOf($twin->id)[0], 'the twin followed the rotation');
+		self::assertSame($live->id, (int) DB::table('size_variants')->where('photo_id', '=', $twin->id)->where('type', '=', SizeVariantType::LIVE->value)->value('id'));
+		self::assertSame(str_repeat('c', 40), DB::table(self::TABLE)->where('size_variant_id', '=', $live->id)->value('checksum'));
+	}
+
+	/** S-136-10, NFR-136-01: the pairs of a listing come in one query, not one per photo. */
+	public function testAListingReadsThePairsInOneQuery(): void
+	{
+		Photo::factory()->count(3)->owned_by($this->userMayUpload1)->in($this->album)->create();
+		$ids = $this->photosIn($this->album);
+		DB::enableQueryLog();
+
+		$photos = Photo::query()->with('size_variants')->whereIn('id', $ids)->get();
+		$pairs = $photos->map(fn (Photo $photo): array => [$photo->checksum, $photo->original_checksum])->all();
+
+		$queries = DB::getQueryLog();
+		DB::disableQueryLog();
+		self::assertCount(3, $pairs);
+		self::assertNotContains(null, array_merge(...$pairs));
+		self::assertCount(3, $queries, 'photos, size variants, hashes');
+	}
+
+	/** DO-134-09, FR-136-01: the pair is a model, reached from the original it belongs to, current or not. */
+	public function testTheHashesAreAModelOfTheirOriginal(): void
 	{
 		$photo = $this->firstPhoto();
 		$first = $this->hashesOf($photo->id);
@@ -91,25 +179,39 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		self::assertInstanceOf(PhotoVersionChecksum::class, $kept);
 		self::assertSame($older->id, $kept->size_variant_id);
 		self::assertSame($first, [$kept->checksum, $kept->original_checksum]);
-		self::assertNull(SizeVariant::query()->findOrFail($this->originalId($photo->id, 0))->version_checksum, 'the current pair stays on the photo row');
+		$current = SizeVariant::query()->findOrFail($this->originalId($photo->id, 0))->version_checksum;
+		self::assertInstanceOf(PhotoVersionChecksum::class, $current);
+		self::assertSame($this->hashesOf($photo->id), [$current->checksum, $current->original_checksum]);
 	}
 
-	/** S-134-49: the pair goes back onto the photo, no rehash, and the replaced one is kept. */
-	public function testMakingAVersionCurrentTakesItsHashesBack(): void
+	/** S-136-04: no row is written or deleted, the photo reads the pair of the version made current. */
+	public function testMakingAVersionCurrentMovesNoHash(): void
 	{
 		$photo = $this->firstPhoto();
 		// As after a rotation at placement: the file as received differs from the one stored,
-		// so only the kept pair, not a rehash of the stored file, gives both values back.
-		DB::table('photos')->where('id', '=', $photo->id)->update(['original_checksum' => str_repeat('a', 40)]);
+		// so only the row, not a rehash of the stored file, gives both values.
+		DB::table(self::TABLE)->where('size_variant_id', '=', $this->originalId($photo->id, 0))->update(['original_checksum' => str_repeat('a', 40)]);
 		$first = $this->hashesOf($photo->id);
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
-		$second = $this->hashesOf($photo->id);
-		$second_original = $this->originalId($photo->id, 0);
+		$rows = $this->kept();
 
 		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]));
 
 		self::assertSame($first, $this->hashesOf($photo->id));
-		self::assertSame([$second_original => $second], $this->kept());
+		self::assertSame($rows, $this->kept());
+	}
+
+	/** FR-134-16: a version whose original has no row (made before the hashes were kept) gets both from its file. */
+	public function testMakingAVersionWithoutARowCurrentHashesItsFile(): void
+	{
+		$photo = $this->firstPhoto();
+		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		DB::table(self::TABLE)->where('size_variant_id', '=', $this->originalId($photo->id, 1))->delete();
+
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->postJson('Photo::restoreVersion', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1), 'from_id' => $this->album->id]));
+
+		$hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_MONGOLIA_IMAGE));
+		self::assertSame([$hash, $hash], $this->hashesOf($photo->id));
 	}
 
 	/** S-134-49 */
@@ -117,10 +219,11 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 	{
 		$photo = $this->firstPhoto();
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
+		$current = $this->originalId($photo->id, 0);
 
 		$this->assertNoContent($this->actingAs($this->userMayUpload1)->deleteJson('Photo::version', ['photo_id' => $photo->id, 'size_variant_id' => $this->originalId($photo->id, 1)]));
 
-		self::assertSame([], $this->kept());
+		self::assertSame([$current], array_keys($this->kept()));
 	}
 
 	/** S-134-48, the owner's scenario 4: the first file into another album joins the photo there. */
@@ -160,7 +263,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$first = $this->fileFields($photo->id);
 		$this->uploadInto($this->album, TestConstants::SAMPLE_FILE_TRAIN_IMAGE, 'IMG_1.jpg');
 		// A resync only fills empty fields: empty one the first file has, so a resync would refill it.
-		$field = array_key_first(array_filter($first, fn (mixed $value, string $key): bool => $value !== null && $key !== 'checksum', ARRAY_FILTER_USE_BOTH));
+		$field = array_key_first(array_filter($first, fn (mixed $value, string $key): bool => $value !== null, ARRAY_FILTER_USE_BOTH));
 		self::assertNotNull($field, 'the first file carries metadata');
 		DB::table('photos')->where('id', '=', $photo->id)->update([$field => null]);
 		$current = $this->fileFields($photo->id);
@@ -269,7 +372,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 	 */
 	private function fileFields(string $photo_id): array
 	{
-		$row = Photo::query()->toBase()->where('id', '=', $photo_id)->first(['checksum', 'make', 'model', 'iso', 'aperture', 'focal', 'lens', 'taken_at']);
+		$row = Photo::query()->toBase()->where('id', '=', $photo_id)->first(['make', 'model', 'iso', 'aperture', 'focal', 'lens', 'taken_at']);
 
 		return (array) $row;
 	}
@@ -304,7 +407,7 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * @return array{0:string,1:string} the photo row's `checksum` and `original_checksum`
+	 * @return array{0:string|null,1:string|null} the photo's `checksum` and `original_checksum`
 	 */
 	private function hashesOf(string $photo_id): array
 	{
@@ -323,11 +426,13 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * @return array<int,array{0:string,1:string}> size variant id → kept `checksum` and `original_checksum`
+	 * @return array<int,array{0:string,1:string}> size variant id → `checksum` and `original_checksum`, for the album's photos
 	 */
 	private function kept(): array
 	{
 		return DB::table(self::TABLE)
+			->whereIn('size_variant_id', SizeVariant::allVersions()->toBase()->whereIn('photo_id', $this->photosIn($this->album))->select('id'))
+			->orderBy('size_variant_id')
 			->get()
 			->mapWithKeys(fn (object $row): array => [(int) $row->size_variant_id => [$row->checksum, $row->original_checksum]])
 			->all();

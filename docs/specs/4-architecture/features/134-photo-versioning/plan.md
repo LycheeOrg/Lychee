@@ -407,7 +407,7 @@ Lessons: the shared test DB was stale (Feature 129 migration edited after it ran
 | S-134-66 | I37 / T-134-97, T-134-98 | `PhotoVersionRoutesTest` |
 | S-134-67 | I38 / T-134-99, T-134-100 | `PhotoVersionsState.test.ts` |
 | S-134-68 | I39 / T-134-101, T-134-102 | `PhotoVersionRoutesTest` |
-| S-134-69 | I39 / T-134-101, T-134-103 | `UploadSizeVariantToS3JobTest` |
+| S-134-69 | I39 / T-134-101, T-134-103 | `UploadSizeVariantToS3JobTest`; with Feature 137 the scenario is S-137-06 and the two tests of T-134-101 are gone with `handleVideoPartner()` |
 | S-134-70 | I39 / T-134-101, T-134-104 | `PhotoVersionUploadTest` |
 | S-134-71 | I39 / T-134-101, T-134-105 | `PhotoVersionUploadTest`, `ManagedCachePhotoListingInvalidatorTest` |
 

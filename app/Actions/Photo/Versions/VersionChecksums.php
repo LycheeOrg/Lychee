@@ -8,73 +8,96 @@
 
 namespace App\Actions\Photo\Versions;
 
-use App\Enum\SizeVariantType;
 use App\Models\Photo;
 use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 
 /**
- * Feature 134 (DO-134-09, Q-134-23 A, Q-134-24 A): the hashes of older
- * versions. The photo row's `checksum` (file as stored) and
- * `original_checksum` (file as received) describe the current version; when
- * it stops being current, the pair is kept here under its original, so its
- * file is still recognised as the photo's (N6). Version shifts move no row:
- * the original keeps its id. Rows ({@link PhotoVersionChecksum}) go with
- * their original (cascade).
+ * Feature 136 (FR-136-01), Feature 134 (DO-134-09): the hashes of a photo's
+ * files. Each original, of the current version or of an older one, has a
+ * row with the hash of its file as stored (`checksum`) and as received
+ * (`original_checksum`); a RAW variant has one with the hash of the RAW file
+ * in both. A switch of version moves no row: the rows follow their variant.
  */
 class VersionChecksums
 {
 	/**
-	 * Keeps the pair the photo row was loaded with for its current original,
-	 * before that version stops being current (inside the switch).
+	 * Writes the pair of a variant, and hands it to the variant.
 	 */
-	public function keepCurrent(Photo $photo): void
+	public function record(SizeVariant $variant, string $checksum, string $original_checksum): PhotoVersionChecksum
 	{
-		$original_id = SizeVariant::query()
-			->where('photo_id', '=', $photo->id)
-			->where('type', '=', SizeVariantType::ORIGINAL)
-			->value('id');
-		if ($original_id === null) {
-			return;
-		}
-
-		PhotoVersionChecksum::query()->updateOrCreate(
-			['size_variant_id' => $original_id],
-			['checksum' => $photo->getRawOriginal('checksum'), 'original_checksum' => $photo->getRawOriginal('original_checksum')],
+		$row = PhotoVersionChecksum::query()->updateOrCreate(
+			['size_variant_id' => $variant->id],
+			['checksum' => $checksum, 'original_checksum' => $original_checksum],
 		);
+		$variant->setRelation('version_checksum', $row);
+
+		return $row;
 	}
 
 	/**
-	 * The pair kept for an older version's original, null when none was kept.
+	 * The photo one of whose files has one of these hashes (FR-136-06,
+	 * FR-137-06): a file of its current version first (original, RAW, live
+	 * video), a file of an older version otherwise.
+	 *
+	 * @param string[] $checksums
+	 *
+	 * @return array{0:Photo|null,1:bool} the photo, and whether only an older version matched
 	 */
-	public function kept(int $size_variant_id): ?PhotoVersionChecksum
+	public function duplicateOf(array $checksums): array
 	{
-		return PhotoVersionChecksum::query()->find($size_variant_id);
+		$current = $this->photoWithAny($checksums, false);
+		if ($current !== null) {
+			return [$current, false];
+		}
+		$older = $this->photoWithAny($checksums, true);
+
+		return [$older, $older !== null];
 	}
 
 	/**
-	 * Forgets the pair of a version becoming current again: the photo row holds it then.
+	 * @param string[] $checksums
 	 */
-	public function forget(int $size_variant_id): void
+	private function photoWithAny(array $checksums, bool $older_versions): ?Photo
 	{
-		PhotoVersionChecksum::query()->whereKey($size_variant_id)->delete();
+		return Photo::query()->where(function (EloquentBuilder $query) use ($checksums, $older_versions): void {
+			foreach ($checksums as $checksum) {
+				$query->orWhereIn('photos.id', $this->photosWith($checksum, $older_versions));
+			}
+		})->first();
 	}
 
 	/**
-	 * IDs of the photos one of whose older versions is this file. A sold
-	 * original detached from its photo belongs to none.
+	 * IDs of the photos one of whose files is this one: of the current
+	 * version, or of the older ones only. Pending versions and a sold
+	 * original detached from its photo match nothing.
 	 */
-	public function photosWith(string $checksum): Builder
+	public function photosWith(string $checksum, bool $older_versions = false): Builder
 	{
 		$table = PhotoVersionChecksum::TABLE;
 
-		return PhotoVersionChecksum::query()->toBase()
-			->join('size_variants', 'size_variants.id', '=', $table . '.size_variant_id')
-			->whereNotNull('size_variants.photo_id')
+		return $this->rows($older_versions ? '>' : '=')
 			->where(fn (Builder $query): Builder => $query
 				->where($table . '.checksum', '=', $checksum)
-				->orWhere($table . '.original_checksum', '=', $checksum))
+				->orWhere($table . '.original_checksum', '=', $checksum));
+	}
+
+	/**
+	 * IDs of the photos whose current file, as stored, is this one: they share it on disk.
+	 */
+	public function photosStoring(string $checksum): Builder
+	{
+		return $this->rows('=')->where(PhotoVersionChecksum::TABLE . '.checksum', '=', $checksum);
+	}
+
+	private function rows(string $version_operator): Builder
+	{
+		return PhotoVersionChecksum::query()->toBase()
+			->join('size_variants', 'size_variants.id', '=', PhotoVersionChecksum::TABLE . '.size_variant_id')
+			->whereNotNull('size_variants.photo_id')
+			->where('size_variants.version', $version_operator, SizeVariant::CURRENT_VERSION)
 			->select('size_variants.photo_id');
 	}
 }

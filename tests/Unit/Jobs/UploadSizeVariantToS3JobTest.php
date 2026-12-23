@@ -18,6 +18,7 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\PhotoFileLock;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
@@ -37,13 +38,37 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 {
 	use DatabaseTransactions;
 
-	public function testUploadsOriginalVariantAndItsLivePhotoPartner(): void
+	/** Feature 137, FR-137-07, S-137-06: the live video is uploaded as the size variant it is. */
+	public function testUploadsTheLiveVideoAsItsOwnVariant(): void
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 		Storage::fake(StorageDiskType::S3->value);
 
 		$user = User::factory()->create();
-		$photo = Photo::factory()->owned_by($user)->create(['live_photo_short_path' => 'live/foo.mov']);
+		$photo = Photo::factory()->owned_by($user)->create();
+		$live = resolve(LiveVideo::class)->attach($photo, 'live/foo.mov', StorageDiskType::LOCAL, 9, str_repeat('a', 40));
+		Storage::disk(StorageDiskType::LOCAL->value)->put('live/foo.mov', 'live-data');
+
+		new UploadSizeVariantToS3Job($live, $user->id)->handle();
+
+		Storage::disk(StorageDiskType::S3->value)->assertExists('live/foo.mov');
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('live/foo.mov');
+		self::assertEquals(StorageDiskType::S3, $live->refresh()->storage_disk);
+		self::assertEquals(StorageDiskType::LOCAL, SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first()->storage_disk);
+
+		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
+		self::assertEquals(JobStatus::SUCCESS, $history->status);
+	}
+
+	/** Feature 137, FR-137-07: uploading the original no longer drags the live video along. */
+	public function testUploadsTheOriginalWithoutTouchingTheLiveVideo(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+		resolve(LiveVideo::class)->attach($photo, 'live/foo.mov', StorageDiskType::LOCAL, 9, str_repeat('a', 40));
 		Storage::disk(StorageDiskType::LOCAL->value)->put('live/foo.mov', 'live-data');
 
 		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
@@ -53,31 +78,9 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path);
-		Storage::disk(StorageDiskType::S3->value)->assertExists('live/foo.mov');
-		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('live/foo.mov');
-
-		$variant->refresh();
-		self::assertEquals(StorageDiskType::S3, $variant->storage_disk);
-
-		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
-		self::assertEquals(JobStatus::SUCCESS, $history->status);
-	}
-
-	public function testUploadsNonOriginalVariantWithoutTouchingLivePhoto(): void
-	{
-		Storage::fake(StorageDiskType::LOCAL->value);
-		Storage::fake(StorageDiskType::S3->value);
-
-		$user = User::factory()->create();
-		$photo = Photo::factory()->owned_by($user)->create(['live_photo_short_path' => 'live/foo.mov']);
-
-		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::THUMB)->first();
-		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
-
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
-
-		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 		Storage::disk(StorageDiskType::S3->value)->assertMissing('live/foo.mov');
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists('live/foo.mov');
+		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
 	}
 
 	public function testSkipsWatermarkedPathWhenAbsent(): void
@@ -115,72 +118,6 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path_watermarked);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path_watermarked);
-	}
-
-	public function testSkipsLivePhotoPartnerWhenAbsent(): void
-	{
-		Storage::fake(StorageDiskType::LOCAL->value);
-		Storage::fake(StorageDiskType::S3->value);
-
-		$user = User::factory()->create();
-		$photo = Photo::factory()->owned_by($user)->create(['live_photo_short_path' => null]);
-
-		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
-		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
-
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
-
-		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
-	}
-
-	/**
-	 * Feature 134 (FR-134-08, S-134-69): the live video belongs to the photo,
-	 * and its URL is read on the current original's disk. An older version's
-	 * original moves alone.
-	 */
-	public function testAnOlderOriginalLeavesTheLiveVideoWhereItIs(): void
-	{
-		Storage::fake(StorageDiskType::LOCAL->value);
-		Storage::fake(StorageDiskType::S3->value);
-
-		$user = User::factory()->create();
-		$photo = Photo::factory()->owned_by($user)->create(['live_photo_short_path' => 'live/foo.mov']);
-		Storage::disk(StorageDiskType::LOCAL->value)->put('live/foo.mov', 'live-data');
-		$older = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::ORIGINAL)->version(1)->create();
-		Storage::disk(StorageDiskType::LOCAL->value)->put($older->short_path, 'older-data');
-
-		new UploadSizeVariantToS3Job($older, $user->id)->handle();
-
-		Storage::disk(StorageDiskType::S3->value)->assertExists($older->short_path);
-		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($older->short_path);
-		self::assertEquals(StorageDiskType::S3, SizeVariant::allVersions()->findOrFail($older->id)->storage_disk);
-		Storage::disk(StorageDiskType::LOCAL->value)->assertExists('live/foo.mov');
-		Storage::disk(StorageDiskType::S3->value)->assertMissing('live/foo.mov');
-		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
-		self::assertEquals(JobStatus::SUCCESS, $history->status);
-	}
-
-	/**
-	 * Feature 134 (FR-134-08, S-134-69): a new version of a live photo on S3
-	 * uploads a current original whose live video moved with the previous one.
-	 */
-	public function testALiveVideoAlreadyMovedIsLeftAlone(): void
-	{
-		Storage::fake(StorageDiskType::LOCAL->value);
-		Storage::fake(StorageDiskType::S3->value);
-
-		$user = User::factory()->create();
-		$photo = Photo::factory()->owned_by($user)->create(['live_photo_short_path' => 'live/foo.mov']);
-		Storage::disk(StorageDiskType::S3->value)->put('live/foo.mov', 'live-data');
-		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
-		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
-
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
-
-		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
-		self::assertSame('live-data', Storage::disk(StorageDiskType::S3->value)->get('live/foo.mov'));
-		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
-		self::assertEquals(JobStatus::SUCCESS, $history->status);
 	}
 
 	public function testFailedMarksHistoryAndLogs(): void

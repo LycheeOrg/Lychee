@@ -8,9 +8,11 @@
 
 namespace Database\Factories;
 
+use App\Enum\SizeVariantType;
 use App\Models\Album;
 use App\Models\Palette;
 use App\Models\Photo;
+use App\Models\PhotoVersionChecksum;
 use App\Models\SizeVariant;
 use App\Models\Statistics;
 use App\Models\Tag;
@@ -63,8 +65,6 @@ class PhotoFactory extends Factory
 			'initial_taken_at_orig_tz' => null,
 			'is_highlighted' => false,
 			'is_validated' => true,
-			'checksum' => $this->faker->sha1(),
-			'original_checksum' => $this->faker->sha1(),
 			'license' => 'none',
 			'rating_avg' => null,
 			'created_at' => now(),
@@ -162,10 +162,14 @@ class PhotoFactory extends Factory
 	 */
 	public function with_checksum(string $checksum): self
 	{
-		return $this->state(fn (array $attributes): array => [
-			'checksum' => $checksum,
-			'original_checksum' => $checksum,
-		]);
+		// Feature 136: the hashes are a row of the original size variant, created in `configure()`.
+		return $this->afterCreating(function (Photo $photo) use ($checksum): void {
+			PhotoVersionChecksum::query()
+				->whereIn('size_variant_id', SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->select('id'))
+				->update(['checksum' => $checksum, 'original_checksum' => $checksum]);
+			$photo->unsetRelation('size_variants');
+			$photo->load('size_variants');
+		});
 	}
 
 	/**
@@ -197,6 +201,14 @@ class PhotoFactory extends Factory
 			// Creates the size variants
 			if ($this->with_size_variants) {
 				SizeVariant::factory()->count(7)->allSizeVariants()->create(['photo_id' => $photo->id]);
+				$original = SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
+				if ($original !== null) {
+					PhotoVersionChecksum::query()->create([
+						'size_variant_id' => $original->id,
+						'checksum' => $this->faker->sha1(),
+						'original_checksum' => $this->faker->sha1(),
+					]);
+				}
 				$photo->fresh();
 				$photo->load('size_variants');
 			}

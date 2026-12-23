@@ -22,8 +22,9 @@ class PlaceGoogleMotionVideo extends AbstractStandalonePipe
 		if ($state->tmp_video_file !== null) {
 			$video_target_path = GoogleMotionPictureHandler::videoPathNextTo($state->target_file->getRelativePath());
 			$video_target_file = new FlysystemFile($state->target_file->getDisk(), $video_target_path);
-			$video_target_file->write($state->tmp_video_file->read());
-			$state->photo->live_photo_short_path = $video_target_file->getRelativePath();
+			// The photo has no row yet: `CreateLiveSizeVariant` makes the size variant once it has.
+			$state->live_video_stat = $video_target_file->write($state->tmp_video_file->read(), true);
+			$state->live_video_path = $video_target_file->getRelativePath();
 			$state->tmp_video_file->close();
 			$state->tmp_video_file->delete();
 			$state->tmp_video_file = null;

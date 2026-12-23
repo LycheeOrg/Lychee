@@ -18,7 +18,11 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Actions\Photo\LiveVideo;
+use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Models\Configs;
+use App\Models\SizeVariant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -39,8 +43,7 @@ class LivePhotoAccessV3Test extends BaseApiWithDataTest
 		Configs::set('grants_full_photo_access', '1');
 		Configs::set('search_public', '1');
 		Configs::set('timeline_photos_public', '1');
-		$this->subPhoto4->live_photo_short_path = self::LIVE_PATH;
-		$this->subPhoto4->save();
+		resolve(LiveVideo::class)->attach($this->subPhoto4, self::LIVE_PATH, StorageDiskType::LOCAL, 1000, str_repeat('a', 40));
 	}
 
 	public function testRatiosHideTheFlagWithoutFullPhotoAccess(): void
@@ -113,8 +116,7 @@ class LivePhotoAccessV3Test extends BaseApiWithDataTest
 
 	public function testNoGrantsQueryWithoutLivePhotos(): void
 	{
-		$this->subPhoto4->live_photo_short_path = null;
-		$this->subPhoto4->save();
+		SizeVariant::query()->where('photo_id', '=', $this->subPhoto4->id)->where('type', '=', SizeVariantType::LIVE)->delete();
 
 		self::assertSame(0, $this->grantsQueries(fn () => $this->getJsonV3("Albums/{$this->subAlbum4->id}/Photos")->assertOk()));
 		self::assertSame(0, $this->grantsQueries(fn () => $this->getJsonV3('Search/Photos', ['terms' => base64_encode('CR_')])->assertOk()));
@@ -145,7 +147,9 @@ class LivePhotoAccessV3Test extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$index = $this->indexOf($response);
 
-		return $response->json("live_photo_urls.{$index}");
+		self::assertNull($response->json('live_photo_urls'), 'the array is gone (Feature 137, FR-137-10)');
+
+		return $response->json("size_variants.{$index}.live.url");
 	}
 
 	private function indexOf(TestResponse $response): int

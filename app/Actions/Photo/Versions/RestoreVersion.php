@@ -22,7 +22,7 @@ use App\Image\Files\TemporaryLocalFile;
 use App\Image\StreamStat;
 use App\Metadata\Extractor;
 use App\Models\Photo;
-use App\Models\PhotoVersionChecksum;
+use App\Models\SizeVariant;
 use App\Models\User;
 use App\Services\Telemetry\TraceService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -87,14 +87,16 @@ class RestoreVersion
 	}
 
 	/**
-	 * A version kept before its hashes were (DO-134-09): the file as received
-	 * is not known apart, so both are the restored original's.
+	 * A version kept before its hashes were (DO-134-09) has no row: the file
+	 * as received is not known apart, so both are the restored original's.
 	 */
-	private static function hashesOf(NativeLocalFile $file): PhotoVersionChecksum
+	private function hashIfMissing(SizeVariant $original, NativeLocalFile $file): void
 	{
+		if ($original->version_checksum !== null) {
+			return;
+		}
 		$checksum = StreamStat::createFromLocalFile($file)->checksum;
-
-		return new PhotoVersionChecksum(['checksum' => $checksum, 'original_checksum' => $checksum]);
+		$this->checksums->record($original, $checksum, $checksum);
 	}
 
 	/**
@@ -151,15 +153,9 @@ class RestoreVersion
 		]];
 
 		RefreshFileMetadata::refresh($photo, $exif);
-		// FR-134-16, DO-134-09: the pair kept when this version stopped being current; the switch keeps the
-		// replaced one, and this version's leaves the table as it becomes current again.
-		$hashes = $this->checksums->kept($original->id) ?? self::hashesOf($source);
-		$photo->checksum = $hashes->checksum;
-		$photo->original_checksum = $hashes->original_checksum;
-		PromoteVersion::switchVersion($photo, function () use ($photo_id, $version, $original): void {
-			$this->checksums->forget($original->id);
-			$this->shifter->restore($photo_id, $version);
-		});
+		// FR-136-04: the hashes stay under their originals, the switch moves none.
+		$this->hashIfMissing($original, $source);
+		PromoteVersion::switchVersion($photo, fn () => $this->shifter->restore($photo_id, $version));
 
 		return $dto;
 	}

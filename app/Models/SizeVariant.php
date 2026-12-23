@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\Storage;
  * @property int                       $id
  * @property string|null               $photo_id
  * @property Photo|null                $photo
- * @property PhotoVersionChecksum|null $version_checksum       the hashes kept for the original of an older version (Feature 134, DO-134-09)
+ * @property PhotoVersionChecksum|null $version_checksum       the hashes of the file of an original or a RAW (Feature 136, FR-136-01)
  * @property SizeVariantType           $type
  * @property int                       $version                0 current, n ≥ 1 the n-th previous version, -1 pending (Feature 134, DO-134-01)
  * @property string                    $short_path
@@ -180,8 +180,8 @@ class SizeVariant extends Model
 	}
 
 	/**
-	 * The hashes kept for this original while it belongs to an older version
-	 * (Feature 134, DO-134-09); none for a current original or another type.
+	 * The hashes of this variant's file (Feature 136, FR-136-01): for an
+	 * original or a RAW, of any version; none for another type.
 	 *
 	 * @return HasOne<PhotoVersionChecksum,$this>
 	 */

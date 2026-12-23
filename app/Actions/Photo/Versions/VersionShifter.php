@@ -94,8 +94,12 @@ class VersionShifter
 		return $this->rows($photo_id)->where('version', '=', $version)->where('type', '=', SizeVariantType::RAW->value)->exists();
 	}
 
+	/**
+	 * The rows that take part in a shift. The live video does not: it belongs
+	 * to the photo and stays at version 0 (Feature 137, FR-137-08, Q-137-01 A).
+	 */
 	private function rows(string $photo_id): Builder
 	{
-		return DB::table('size_variants')->where('photo_id', '=', $photo_id);
+		return DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '<>', SizeVariantType::LIVE->value);
 	}
 }

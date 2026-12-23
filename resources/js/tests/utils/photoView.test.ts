@@ -22,6 +22,7 @@ const EMPTY: Variants = {
 	thumb2x: null,
 	thumb: null,
 	placeholder: null,
+	live: null,
 };
 
 function variant(name: string, width: number, height: number): Variant {

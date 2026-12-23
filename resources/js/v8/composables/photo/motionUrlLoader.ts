@@ -8,7 +8,7 @@ import type { InjectionKey } from "vue";
 
 /**
  * Loads the tier-3 details (Feature 064) of the given photos, which fills
- * their `live_photo_url` in place through `mergePhotoDetail()`.
+ * their `size_variants.live` in place through `mergePhotoDetail()`.
  *
  * Grid tiles built from the v3 struct-of-arrays payloads only know
  * `is_livephoto`; each view that renders photo thumbnails provides its

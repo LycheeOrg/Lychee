@@ -144,6 +144,11 @@ class Watermarker
 			throw new LycheeLogicException('Cannot get watermark path for raw file.');
 		}
 
+		// The live video is never watermarked (Feature 137, N3).
+		if ($size_variant->type === SizeVariantType::LIVE) {
+			return $size_variant->short_path;
+		}
+
 		// Early return conditions where we should use the original path
 		if (!self::should_use_watermarked_path($size_variant)) {
 			return $size_variant->short_path;
@@ -204,8 +209,7 @@ class Watermarker
 		}
 
 		$config_manager = resolve(ConfigManager::class);
-		if ($size_variant->type === SizeVariantType::PLACEHOLDER ||
-			$size_variant->type === SizeVariantType::RAW ||
+		if (in_array($size_variant->type, [SizeVariantType::PLACEHOLDER, SizeVariantType::RAW, SizeVariantType::LIVE], true) ||
 			($size_variant->type === SizeVariantType::ORIGINAL && !$config_manager->getValueAsBool('watermark_original'))) {
 			return;
 		}
