@@ -158,6 +158,8 @@ $rectorConfig->withRules([
 	__DIR__ . '/tests/*',
 	// Ignore all hprof related files
 	__DIR__ . '/public/vendor/xhprof/*',
+	// keep fully qualified names in routes, imports would double the code there
+	__DIR__ . '/routes',
 
 	// translations come from Weblate
 	SafeDeclareStrictTypesRector::class => [
