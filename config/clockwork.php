@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Container\Container;
+use Illuminate\Foundation\Application;
+
 return [
 	/*
 	|------------------------------------------------------------------------------------------------------------------

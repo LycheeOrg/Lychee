@@ -1,5 +1,10 @@
 <?php
 
+use App\Exceptions\Handler;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Application;
+
 ini_set('user_agent', 'Lychee/6 (https://lycheeorg.dev/)');
 
 /*
