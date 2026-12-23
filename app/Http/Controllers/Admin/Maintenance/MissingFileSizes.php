@@ -42,7 +42,6 @@ class MissingFileSizes extends Controller
 		$saved_photo_ids = [];
 
 		foreach ($variants as $variant) {
-			// @codeCoverageIgnoreStart
 			$variant_file = $variant->getFile();
 			if ($variant_file->exists()) {
 				try {
@@ -59,7 +58,6 @@ class MissingFileSizes extends Controller
 			} else {
 				Log::error($variant->id . ' : No file found at ' . $variant_file->getRelativePath() . '.');
 			}
-			// @codeCoverageIgnoreEnd
 		}
 
 		PhotoSaved::dispatchIf($saved_photo_ids !== [], $saved_photo_ids);

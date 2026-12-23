@@ -54,9 +54,7 @@ return new class() extends Migration {
 		foreach ($this->keys() as ['key' => $key, 'unit_size_in_bytes' => $unit_size_in_bytes, 'description' => $description, 'details' => $details]) {
 			$raw_value = DB::table('configs')->where('key', '=', $key)->value('value');
 			if ($raw_value === null) {
-				// @codeCoverageIgnoreStart
 				continue;
-				// @codeCoverageIgnoreEnd
 			}
 
 			$bytes = intval($raw_value) * $unit_size_in_bytes;
@@ -78,9 +76,7 @@ return new class() extends Migration {
 		foreach ($this->keys() as ['key' => $key, 'unit_size_in_bytes' => $unit_size_in_bytes]) {
 			$raw_value = DB::table('configs')->where('key', '=', $key)->value('value');
 			if ($raw_value === null) {
-				// @codeCoverageIgnoreStart
 				continue;
-				// @codeCoverageIgnoreEnd
 			}
 
 			$bytes = Helpers::humanSizeToBytes($raw_value);

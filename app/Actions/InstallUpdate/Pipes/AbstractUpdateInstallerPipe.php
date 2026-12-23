@@ -17,8 +17,6 @@ abstract class AbstractUpdateInstallerPipe
 	 * @param \Closure(string[] $output): string[] $next
 	 *
 	 * @return string[]
-	 *
-	 * @codeCoverageIgnore
 	 */
 	abstract public function handle(array $output, \Closure $next): array;
 

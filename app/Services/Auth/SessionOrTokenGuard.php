@@ -128,9 +128,7 @@ class SessionOrTokenGuard extends SessionGuard
 		/** @disregard P1013 */
 		$guard->setRequest($app->refresh('request', $guard, 'setRequest'));
 		if (isset($config['remember'])) {
-			// @codeCoverageIgnoreStart
 			$guard->setRememberDuration($config['remember']);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $guard;
@@ -194,9 +192,7 @@ class SessionOrTokenGuard extends SessionGuard
 			// new authentication state explicitly.
 			$this->authState = self::AUTH_STATE_STATELESS;
 		} elseif ($user_by_recaller !== null) {
-			// @codeCoverageIgnoreStart
 			$this->login($user_by_recaller, true);
-		// @codeCoverageIgnoreEnd
 		} else {
 			// In the other cases, `$this->user` has implicitly been set by
 			// `parent::setUser` or `$this->login`.

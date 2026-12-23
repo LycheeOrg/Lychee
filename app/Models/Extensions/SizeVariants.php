@@ -69,17 +69,13 @@ class SizeVariants
 	public function add(SizeVariant $size_variant): void
 	{
 		if ($size_variant->photo_id !== $this->photo->id) {
-			// @codeCoverageIgnoreStart
 			throw new LycheeInvalidArgumentException('ID of owning photo does not match');
-			// @codeCoverageIgnoreEnd
 		}
 		$size_variant->setRelation('photo', $this->photo);
 		$candidate = $this->getSizeVariant($size_variant->type);
 
 		if ($candidate !== null && $candidate->id !== $size_variant->id) {
-			// @codeCoverageIgnoreStart
 			throw new LycheeInvalidArgumentException('Another size variant of the same type has already been added');
-			// @codeCoverageIgnoreEnd
 		}
 
 		match ($size_variant->type) {
@@ -224,9 +220,7 @@ class SizeVariants
 	public function create(SizeVariantType $size_variant_type, string $short_path, ImageDimension $dim, int $filesize): SizeVariant
 	{
 		if (!$this->photo->exists) {
-			// @codeCoverageIgnoreStart
 			throw new IllegalOrderOfOperationException('Cannot create a size variant for a photo whose id is not yet persisted to DB');
-			// @codeCoverageIgnoreEnd
 		}
 		try {
 			$result = SizeVariant::create([
@@ -244,13 +238,11 @@ class SizeVariants
 			$this->add($result);
 
 			return $result;
-			// @codeCoverageIgnoreStart
 		} catch (LycheeInvalidArgumentException $e) {
 			// thrown by ::add(), if  $result->photo_id !==  $this->photo->id,
 			// but we know that we assert that
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

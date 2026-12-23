@@ -21,16 +21,12 @@ class AdminUserExistsCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('users')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$number_of_admin = User::query()->where('may_administrate', '=', true)->count();
 		if ($number_of_admin === 0) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error('User Admin not found in database. Please run: "php lychee:create_user {username} {password}"', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

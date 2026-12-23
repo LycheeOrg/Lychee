@@ -63,10 +63,8 @@ class CleanUpExtraction implements ShouldQueue
 			return;
 		}
 
-		// @codeCoverageIgnoreStart
 		$this->history->status = JobStatus::FAILURE;
 		$this->history->save();
-		// @codeCoverageIgnoreEnd
 	}
 
 	private function is_empty(string $dir): bool

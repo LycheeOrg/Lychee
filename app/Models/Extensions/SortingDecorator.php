@@ -140,7 +140,6 @@ class SortingDecorator
 					$this->base_builder->orderBy($criterion['column'], $criterion['direction']);
 				}
 			}
-			// @codeCoverageIgnoreStart
 		} catch (\InvalidArgumentException) {
 			// Sic! In theory, `\InvalidArgumentException` should be thrown
 			// if the *type* of argument differs from the expected type
@@ -151,7 +150,6 @@ class SortingDecorator
 			// direction does neither equal "asc" nor "desc".
 			throw new InvalidOrderDirectionException();
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $this;
 	}

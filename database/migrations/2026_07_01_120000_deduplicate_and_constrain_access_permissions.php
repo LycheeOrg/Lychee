@@ -47,9 +47,7 @@ return new class() extends Migration {
 	public function up(): void
 	{
 		if (!App::runningUnitTests()) {
-			// @codeCoverageIgnoreStart
 			DB::transaction(fn () => $this->deduplicate());
-		// @codeCoverageIgnoreEnd
 		} else {
 			$this->deduplicate();
 		}

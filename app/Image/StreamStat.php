@@ -56,10 +56,8 @@ class StreamStat implements StreamStats
 			$checksum = hash_file(StreamStatFilter::HASH_ALGO_NAME, $file->getPath());
 
 			return new self($file->getFilesize(), $checksum);
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

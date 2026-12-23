@@ -63,11 +63,9 @@ class ExtractColourPalette extends Command
 				try {
 					$this->line(sprintf('Extracting Color Palette for %s [%s].', $photo->title, $photo->id));
 					ExtractColoursJob::dispatchSync($photo);
-					// @codeCoverageIgnoreStart
 				} catch (\Throwable $e) {
 					$this->error(sprintf('Error extracting color palette for %s [%s]: %s', $photo->title, $photo->id, $e->getMessage()));
 				}
-				// @codeCoverageIgnoreEnd
 			}
 
 			return 0;

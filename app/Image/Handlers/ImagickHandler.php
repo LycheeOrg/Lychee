@@ -330,11 +330,9 @@ class ImagickHandler extends BaseImageHandler
 			$in_memory_buffer->close();
 
 			return $keep_metadata ? $stream_stat : ($this->applyLosslessOptimizationConditionally($file, $collect_statistics) ?? $stream_stat);
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new MediaFileOperationException('Failed to save image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -405,11 +403,9 @@ class ImagickHandler extends BaseImageHandler
 			}
 
 			return $clone;
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new ImageProcessingException('Failed to scale image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -424,11 +420,9 @@ class ImagickHandler extends BaseImageHandler
 			}
 
 			return $clone;
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new ImageProcessingException('Failed to crop image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -457,11 +451,9 @@ class ImagickHandler extends BaseImageHandler
 				$this->im_image->getImageWidth(),
 				$this->im_image->getImageHeight(),
 			);
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new ImageProcessingException('Could not determine dimensions of image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	public function isLoaded(): bool
@@ -485,11 +477,9 @@ class ImagickHandler extends BaseImageHandler
 			);
 
 			return $clone;
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new ImageProcessingException('Failed to compose image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	public function cloneAndChangeOpacity(float $opacity): ImageHandlerInterface
@@ -499,10 +489,8 @@ class ImagickHandler extends BaseImageHandler
 			$clone->im_image->evaluateImage(\Imagick::EVALUATE_MULTIPLY, $opacity, \Imagick::CHANNEL_ALPHA);
 
 			return $clone;
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new ImageProcessingException('Failed to change transparency of image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

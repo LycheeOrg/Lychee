@@ -67,13 +67,11 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 		}
 
 		if (!$is_imagick_loaded) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn(
 				'Watermarker: php imagick extension is not loaded. Watermarking step will be skipped.',
 				self::class,
 				[]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 	}
 

@@ -186,10 +186,8 @@ class Configs extends Model
 					}
 					break;
 				} catch (\Throwable) {
-					// @codeCoverageIgnoreStart
 					$message = 'php-intl extension is missing. Cannot validate currency code.';
 					break;
-					// @codeCoverageIgnoreEnd
 				}
 			case ConfigType::PASSWORD->value:
 				// Empty clears the password, anything else must be at least 4 characters long.
@@ -238,9 +236,7 @@ class Configs extends Model
 			$str_value = match (gettype($value)) {
 				'boolean' => $value ? '1' : '0',
 				'integer', 'string' => strval($value),
-				// @codeCoverageIgnoreStart
 				default => throw new LycheeAssertionError('Unexpected type'),
-				// @codeCoverageIgnoreEnd
 			};
 
 			/**
@@ -252,12 +248,10 @@ class Configs extends Model
 			}
 			$config->value = $str_value;
 			$config->save();
-			// @codeCoverageIgnoreStart
 		} catch (ModelNotFoundException $e) {
 			throw new InvalidConfigOption('key ' . $key . ' not found!', $e);
 		} catch (ModelDBException $e) {
 			throw new InvalidConfigOption('Could not save configuration', $e);
-			// @codeCoverageIgnoreEnd
 		} finally {
 			// invalidate cache.
 			resolve(ConfigManager::class)->invalidateCache();

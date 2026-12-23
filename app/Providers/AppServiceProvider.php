@@ -210,7 +210,6 @@ class AppServiceProvider extends ServiceProvider
 		// Prohibits: db:wipe, migrate:fresh, migrate:refresh, and migrate:reset
 		DB::prohibitDestructiveCommands(config('app.env', 'production') !== 'dev');
 		if (config('database.db_log_sql', false) === true) {
-			// @codeCoverageIgnoreStart
 			// Log queries when they start
 			DB::beforeExecuting(fn ($sql, $bindings, $connection) => $this->logSQLStart($sql, $bindings, $connection));
 
@@ -235,7 +234,6 @@ class AppServiceProvider extends ServiceProvider
 					}
 				}
 			});
-			// @codeCoverageIgnoreEnd
 		}
 
 		/**
@@ -260,9 +258,7 @@ class AppServiceProvider extends ServiceProvider
 			// Allow to bypass when debug is ON and when env is dev
 			// At this point, it is no longer our fault if the Lychee admin have their logs publically accessible.
 			if (config('app.debug', false) === true && config('app.env', 'production') === 'dev') {
-				// @codeCoverageIgnoreStart
 				return true;
-				// @codeCoverageIgnoreEnd
 			}
 
 			// return true to allow viewing the Log Viewer.
@@ -272,8 +268,6 @@ class AppServiceProvider extends ServiceProvider
 
 	/**
 	 * @param array<int|string,mixed> $bindings
-	 *
-	 * @codeCoverageIgnore
 	 */
 	private function logSQLStart(string $sql, array $bindings, Connection $connection): void
 	{
@@ -319,9 +313,6 @@ class AppServiceProvider extends ServiceProvider
 		Log::debug($msg, $context);
 	}
 
-	/**
-	 * @codeCoverageIgnore
-	 */
 	private function logSQL(QueryExecuted $query): void
 	{
 		// Quick exit
@@ -385,9 +376,7 @@ class AppServiceProvider extends ServiceProvider
 		 * We force URL to HTTPS if requested in .env via APP_FORCE_HTTPS.
 		 */
 		if (config('features.force_https') === true) {
-			// @codeCoverageIgnoreStart
 			URL::forceScheme('https');
-			// @codeCoverageIgnoreEnd
 		}
 	}
 

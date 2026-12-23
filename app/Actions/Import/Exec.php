@@ -118,12 +118,10 @@ class Exec
 				->thenReturn();
 
 			$this->report(ImportEventReport::createInfo('complete', null, 'Import complete'));
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {
 			$this->report(ImportEventReport::createFromException($e, null));
 			throw $e;
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $ret->job_bus;
 	}

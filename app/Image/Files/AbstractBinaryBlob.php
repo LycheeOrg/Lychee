@@ -99,11 +99,9 @@ abstract class AbstractBinaryBlob implements BinaryBlob
 				fclose($this->stream);
 				$this->stream = null;
 			}
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

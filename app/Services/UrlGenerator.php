@@ -50,9 +50,7 @@ class UrlGenerator
 		/** @disregard P1013 */
 		$storage_adapter = $image_disk->getAdapter();
 		if ($storage_adapter instanceof AwsS3V3Adapter) {
-			// @codeCoverageIgnoreStart
 			return self::getAwsUrl($short_path, $storage_disk);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (config('features.v8') === true) {
@@ -121,8 +119,6 @@ class UrlGenerator
 
 	/**
 	 * Retrieve the tempary url from AWS if possible.
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function getAwsUrl(string $short_path, string $storage_disk): string
 	{

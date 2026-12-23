@@ -42,13 +42,9 @@ class PHPVersionCheck implements DiagnosticPipe
 		// As we cannot test this as those are just raising warnings which we cannot check via CICD.
 		// I hereby solemnly declare this code as covered !
 		if (floatval(PHP_VERSION) <= self::PHP_ERROR) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error('Upgrade to PHP ' . self::PHP_WARNING . ' or higher', self::class);
-		// @codeCoverageIgnoreEnd
 		} elseif (floatval(PHP_VERSION) < self::PHP_WARNING) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('Upgrade to PHP ' . self::PHP_LATEST . ' or higher', self::class);
-		// @codeCoverageIgnoreEnd
 		} elseif (floatval(PHP_VERSION) < self::PHP_LATEST) {
 			$data[] = DiagnosticData::info('Latest version of PHP is ' . self::PHP_LATEST, self::class);
 		}
@@ -61,9 +57,7 @@ class PHPVersionCheck implements DiagnosticPipe
 	{
 		// 32 or 64 bits ?
 		if (PHP_INT_MAX === 2147483647) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('Using 32 bit PHP, recommended upgrade to 64 bit', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 	}
 
@@ -96,9 +90,7 @@ class PHPVersionCheck implements DiagnosticPipe
 
 		foreach ($extensions as $extension) {
 			if (!extension_loaded($extension)) {
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('PHP ' . $extension . ' extension not activated', self::class);
-				// @codeCoverageIgnoreEnd
 			}
 		}
 	}

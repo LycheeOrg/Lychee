@@ -25,8 +25,6 @@ trait ToArrayThrowsNotImplemented
 	 * @return array<string,mixed>
 	 *
 	 * @throws NotImplementedException
-	 *
-	 * @codeCoverageIgnore We should never reach this code
 	 */
 	final public function toArray(): array
 	{

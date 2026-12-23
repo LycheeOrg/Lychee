@@ -56,10 +56,8 @@ class ResizeOriginals extends Controller
 	{
 		try {
 			ResizeOriginalJob::dispatch($photo);
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			Log::error('Error dispatching the resize of the original of photo ' . $photo->id . ': ' . $e->getMessage());
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

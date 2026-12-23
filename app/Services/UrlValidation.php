@@ -69,7 +69,6 @@ class UrlValidation
 			// Get the URL components.
 			/** @var array{scheme?:string,host?:string,port?:int<0,65535>} $url */
 			$url = parse_url($value);
-			// @codeCoverageIgnoreStart
 			// This is already filtered by the previous filter_var check, but we catch it here
 			// to ensure we handle any unexpected exceptions gracefully.
 		} catch (UrlException) {
@@ -78,7 +77,6 @@ class UrlValidation
 				error: 'is not a valid URL.',
 			);
 		}
-		// @codeCoverageIgnoreEnd
 
 		$scheme = $url['scheme'] ?? '';
 		$host = $url['host'] ?? '';

@@ -38,12 +38,10 @@ class ExecuteBatch implements ImportPipe
 				$path = ($job instanceof ImportImageJob) ? $job->file_path : $job::class;
 				$this->report(ImportEventReport::createDebug('imported', $path, 'Processing... ' . $progress . '%'));
 				dispatch($job);
-				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				$path = ($job instanceof ImportImageJob) ? $job->file_path : $job::class;
 				$this->report(ImportEventReport::createFromException($e, $path));
 			}
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($state);

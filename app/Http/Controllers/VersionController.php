@@ -82,9 +82,7 @@ class VersionController extends Controller
 			return [];
 		}
 
-		// @codeCoverageIgnoreStart
 		return $this->convert($response);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

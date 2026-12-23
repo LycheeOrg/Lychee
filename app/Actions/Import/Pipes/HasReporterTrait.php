@@ -24,8 +24,6 @@ trait HasReporterTrait
 	 * or to the CLI.
 	 *
 	 * @param ImportEventReport $report the report
-	 *
-	 * @codeCoverageIgnore
 	 */
 	final protected function report(ImportEventReport $report): void
 	{

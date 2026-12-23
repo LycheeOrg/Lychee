@@ -87,11 +87,9 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 			/** @var AccessPermission|null $perm */
 			$perm = AccessPermission::query()->where('base_album_id', '=', $id->value)->first();
 			$this->public_permissions = $perm;
-			// @codeCoverageIgnoreStart
 		} catch (BindingResolutionException $e) {
 			throw new FrameworkException("Laravel's service container", $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -206,9 +204,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 		if ($this->config_manager->getValueAsBool('SA_random_thumbs')) {
 			// A random thumb must not be cached in album_user_thumbs, or it
 			// would stop being random after the first request.
-			// @codeCoverageIgnoreStart
 			return Thumb::createFromRandomQueryable($this->photos());
-			// @codeCoverageIgnoreEnd
 		}
 
 		/*

@@ -29,7 +29,6 @@ class IdFactory
 			if ($id[23] === '-') {
 				$id[23] = '0';
 			}
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			throw new InsufficientEntropyException($e);
 		}

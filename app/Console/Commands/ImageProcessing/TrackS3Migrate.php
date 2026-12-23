@@ -53,7 +53,6 @@ class TrackS3Migrate extends Command
 
 			return 0;
 		}
-		// @codeCoverageIgnoreStart
 		try {
 			$limit = (int) $this->argument('limit');
 			$timeout = (int) $this->argument('tm');
@@ -83,6 +82,5 @@ class TrackS3Migrate extends Command
 		} catch (\Throwable $e) {
 			throw new UnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

@@ -38,15 +38,11 @@ readonly class PlaceholderExistsCheck implements DiagnosticPipe
 	{
 		// Size variant reads filter on `version` (Feature 134): skipped until it is migrated, which the migration check reports.
 		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants') || !Schema::hasColumn('size_variants', 'version')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!$this->sv_helpers->isEnabledByConfiguration(SizeVariantType::PLACEHOLDER)) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		/** @var object{num_placeholder:int,max_num_placeholder:int,num_unencoded_placeholder:int} $result */
@@ -76,9 +72,7 @@ readonly class PlaceholderExistsCheck implements DiagnosticPipe
 
 		$num = $result->num_unencoded_placeholder;
 		if ($num > 0) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(sprintf(self::INFO_MSG_UNENCODED, $num), self::class, [sprintf(self::INFO_LINE_UNENCODED, $num)]);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$num = $result->max_num_placeholder - $result->num_placeholder;

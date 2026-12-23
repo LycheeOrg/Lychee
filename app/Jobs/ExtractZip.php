@@ -137,12 +137,10 @@ class ExtractZip implements ShouldQueue
 		foreach ($jobs as $job) {
 			try {
 				dispatch($job);
-				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				// Fail silently if dispatched sync.
 				Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' ' . $e->getMessage(), $e->getTrace());
 			}
-			// @codeCoverageIgnoreEnd
 		}
 
 		CleanUpExtraction::dispatch($path_extracted, $this->user_id);
@@ -233,9 +231,7 @@ class ExtractZip implements ShouldQueue
 			for ($i = 0; $i < $zip->numFiles; $i++) {
 				$name = $zip->getNameIndex($i);
 				if ($name === false) {
-					// @codeCoverageIgnoreStart
 					continue;
-					// @codeCoverageIgnoreEnd
 				}
 				// normalize to forward slashes as per ZIP spec
 				$entry = str_replace('\\', '/', $name);
@@ -274,9 +270,7 @@ class ExtractZip implements ShouldQueue
 
 			return;
 		}
-		// @codeCoverageIgnoreStart
 		throw new ZipExtractionException('Could not open ' . $this->file_path);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -363,10 +357,8 @@ class ExtractZip implements ShouldQueue
 		// count
 		$i = 0;
 		while (Storage::disk('extract-jobs')->exists(date('Ymd') . ' ' . $candidate_name)) {
-			// @codeCoverageIgnoreStart
 			$candidate_name = $orignal_name . ' (' . $i . ')';
 			$i++;
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $candidate_name;

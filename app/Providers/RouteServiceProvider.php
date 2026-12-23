@@ -65,9 +65,7 @@ class RouteServiceProvider extends ServiceProvider
 	protected function configureRateLimiting()
 	{
 		RateLimiter::for('api', function (Request $request) {
-			// @codeCoverageIgnoreStart
 			return Limit::perMinute(60);
-			// @codeCoverageIgnoreEnd
 		});
 
 		// Feature 133, D18: guest comments, five per ten minutes per IP; logged-in writers are not limited.

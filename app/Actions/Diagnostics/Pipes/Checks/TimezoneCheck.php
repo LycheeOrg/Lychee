@@ -24,11 +24,9 @@ class TimezoneCheck implements DiagnosticPipe
 	{
 		$timezone = CarbonTimeZone::create(config('app.timezone'));
 		if ($timezone === null) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error('Could not retrieve timezone; you might experience strange results when importing photos without explicit EXIF timezone', self::class);
 
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 		$timezone_name = $timezone->getName();
 		$tz_array = explode('/', $timezone_name);

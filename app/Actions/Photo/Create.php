@@ -487,8 +487,6 @@ class Create
 	 * Check whether the user has enough quota to upload the file.
 	 *
 	 * @throws QuotaExceededException
-	 *
-	 * @codeCoverageIgnore
 	 */
 	private function checkQuota(NativeLocalFile $source_file): void
 	{

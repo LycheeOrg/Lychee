@@ -194,12 +194,10 @@ class ExtractMotionPhotos extends Command
 			return $original->toLocalFile();
 		}
 
-		// @codeCoverageIgnoreStart
 		$local_file = new TemporaryLocalFile($original->getOriginalExtension(), $photo->title);
 		$local_file->write($original->read(), false, $photo->mime_type);
 
 		return $local_file;
-		// @codeCoverageIgnoreEnd
 	}
 
 	private function extract(Photo $photo, FlysystemFile $original, NativeLocalFile $local_file, int $video_length): void

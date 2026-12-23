@@ -27,10 +27,8 @@ class ArtisanKeyGenerate extends AbstractUpdateInstallerPipe
 			!str_contains(end($output), 'Application key set successfully') ||
 			config('app.key') === null
 		) {
-			// @codeCoverageIgnoreStart
 			$output[] = 'We could not generate the encryption key.';
 			throw new InstallationFailedException('Could not generate encryption key');
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($output);

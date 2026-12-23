@@ -78,10 +78,8 @@ class Takedate extends Command
 		if (App::runningUnitTests()) {
 			return;
 		}
-		// @codeCoverageIgnoreStart
 		// We don't want to have this in the test output
 		$this->msg_section->writeln('<comment>Warning:</comment> Photo "' . $photo->title . '" (ID=' . $photo->id . '): ' . $msg);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -94,10 +92,8 @@ class Takedate extends Command
 		if (App::runningUnitTests()) {
 			return;
 		}
-		// @codeCoverageIgnoreStart
 		// We don't want to have this in the test output
 		$this->msg_section->writeln('<info>Info:</info>    Photo "' . $photo->title . '" (ID=' . $photo->id . '): ' . $msg);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -112,10 +108,8 @@ class Takedate extends Command
 		if (App::runningUnitTests()) {
 			return;
 		}
-		// @codeCoverageIgnoreStart
 		// We don't want to have this in the test output
 		parent::line($string, $style, $verbosity);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -126,10 +120,8 @@ class Takedate extends Command
 		if (App::runningUnitTests()) {
 			return;
 		}
-		// @codeCoverageIgnoreStart
 		// We don't want to have this in the test output
 		$this->progress_bar->advance();
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

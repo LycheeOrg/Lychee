@@ -355,12 +355,10 @@ class SettingsController extends Controller
 	{
 		$js = $request->js;
 		if (Storage::disk(FileSystem::DIST)->put('custom.js', $js) === false) {
-			// @codeCoverageIgnoreStart
 			// We do not test this part as this would require to change the access rights of the file
 			if (Storage::disk(FileSystem::DIST)->get('custom.js') !== $js) {
 				throw new InsufficientFilesystemPermissions('Could not save JS');
 			}
-			// @codeCoverageIgnoreEnd
 		}
 	}
 
@@ -375,12 +373,10 @@ class SettingsController extends Controller
 	{
 		$css = $request->css;
 		if (Storage::disk(FileSystem::DIST)->put('user.css', $css) === false) {
-			// @codeCoverageIgnoreStart
 			// We do not test this part as this would require to change the access rights of the file
 			if (Storage::disk(FileSystem::DIST)->get('user.css') !== $css) {
 				throw new InsufficientFilesystemPermissions('Could not save CSS');
 			}
-			// @codeCoverageIgnoreEnd
 		}
 	}
 

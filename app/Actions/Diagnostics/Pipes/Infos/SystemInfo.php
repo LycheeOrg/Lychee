@@ -66,7 +66,6 @@ class SystemInfo implements DiagnosticStringPipe
 	private function getSqlVersion(): DatabaseVersion
 	{
 		// About SQL version
-		// @codeCoverageIgnoreStart
 		try {
 			$sql = match (DB::getDriverName()) {
 				'mysql' => ['MySQL', 'select version() as version'],
@@ -88,7 +87,6 @@ class SystemInfo implements DiagnosticStringPipe
 			$dbtype = 'Unknown SQL';
 			$dbver = 'unknown';
 		}
-		// @codeCoverageIgnoreEnd
 
 		return new DatabaseVersion($dbtype, $dbver);
 	}

@@ -41,8 +41,6 @@ return new class() extends Migration {
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @codeCoverageIgnore Tested but after CI run...
 	 */
 	final public function down(): void
 	{

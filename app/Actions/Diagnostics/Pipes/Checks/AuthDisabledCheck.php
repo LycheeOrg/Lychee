@@ -24,9 +24,7 @@ class AuthDisabledCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('users') || !Schema::hasTable('oauth_credentials') || !Schema::hasTable('webauthn_credentials')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (AuthServiceProvider::isBasicAuthEnabled()) {

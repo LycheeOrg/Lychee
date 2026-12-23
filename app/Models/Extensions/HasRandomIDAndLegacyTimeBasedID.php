@@ -48,8 +48,6 @@ trait HasRandomIDAndLegacyTimeBasedID
 	 * @param bool $value
 	 *
 	 * @throws NotImplementedException
-	 *
-	 * @codeCoverageIgnore setter should not be used
 	 */
 	public function setIncrementing($value)
 	{
@@ -92,9 +90,7 @@ trait HasRandomIDAndLegacyTimeBasedID
 	protected function performInsert(Builder $query): bool
 	{
 		if ($this->fireModelEvent('creating') === false) {
-			// @codeCoverageIgnoreStart
 			return false;
-			// @codeCoverageIgnoreEnd
 		}
 
 		// First we'll need to create a fresh query instance and touch the creation and
@@ -115,7 +111,6 @@ trait HasRandomIDAndLegacyTimeBasedID
 				$this->generateKey();
 				$attributes = $this->getAttributesForInsert();
 				$result = $query->insert($attributes);
-				// @codeCoverageIgnoreStart
 			} catch (QueryException $e) {
 				$last_exception = $e;
 				$error_code = $e->getCode();
@@ -128,14 +123,11 @@ trait HasRandomIDAndLegacyTimeBasedID
 				} else {
 					throw $e;
 				}
-				// @codeCoverageIgnoreEnd
 			}
 		} while ($retry && $retry_counter > 0);
 
 		if ($retry_counter === 0) {
-			// @codeCoverageIgnoreStart
 			throw new TimeBasedIdException('unable to persist model to DB after 5 unsuccessful attempts', $last_exception);
-			// @codeCoverageIgnoreEnd
 		}
 
 		// We will go ahead and set the exists property to true, so that it is set when

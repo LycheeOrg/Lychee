@@ -46,7 +46,6 @@ class GenSizeVariants extends Controller
 		$processed_photo_ids = [];
 		/** @var Photo $photo */
 		foreach ($photos as $photo) {
-			// @codeCoverageIgnoreStart
 			$size_variant_factory->init($photo);
 			try {
 				$size_variant = $size_variant_factory->createSizeVariantCond($request->kind);
@@ -65,7 +64,6 @@ class GenSizeVariants extends Controller
 			$processed_photo_ids[] = $photo->id;
 
 			AlbumRouteCacheUpdated::dispatch();
-			// @codeCoverageIgnoreEnd
 		}
 
 		// recompute the sizes.

@@ -45,11 +45,9 @@ class H264MOVFormat extends MOVFormat
 			$this
 				->setVideoCodec(self::FFMPEG_VIDEO_CODEC_ID)
 				->setAdditionalParameters(self::ENCODER_PARAMETERS);
-			// @codeCoverageIgnoreStart
 		} catch (InvalidArgumentException $e) {
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

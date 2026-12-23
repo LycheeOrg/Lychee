@@ -23,11 +23,9 @@ final class Propagate
 	public function update(Album $album): void
 	{
 		if (!App::runningUnitTests()) {
-			// @codeCoverageIgnoreStart
 			DB::transaction(fn () => $this->applyUpdate($album));
 
 			return;
-			// @codeCoverageIgnoreEnd
 		}
 
 		$this->applyUpdate($album);
@@ -77,11 +75,9 @@ final class Propagate
 	public function overwrite(Album $album): void
 	{
 		if (!App::runningUnitTests()) {
-			// @codeCoverageIgnoreStart
 			DB::transaction(fn () => $this->applyOverwrite($album));
 
 			return;
-			// @codeCoverageIgnoreEnd
 		}
 
 		$this->applyOverwrite($album);

@@ -251,9 +251,7 @@ class FileExtensionService
 	public function assertIsSupportedOrAcceptedFileExtension(string $extension): void
 	{
 		if (!$this->isSupportedOrAcceptedFileExtension($extension)) {
-			// @codeCoverageIgnoreStart
 			throw new MediaFileUnsupportedException(MediaFileUnsupportedException::DEFAULT_MESSAGE . ' (bad extension: ' . $extension . ')');
-			// @codeCoverageIgnoreEnd
 		}
 	}
 
@@ -290,14 +288,12 @@ class FileExtensionService
 	{
 		try {
 			return in_array(exif_imagetype($path), self::SUPPORTED_PHP_EXIF_IMAGE_TYPES, true);
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException|MediaFileOperationException) {
 			// `exif_imagetype` emit an engine error E_NOTICE, if it is unable
 			// to read enough bytes from the file to determine the image type.
 			// This may happen for short "raw" files.
 			return false;
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -393,9 +389,7 @@ class FileExtensionService
 	public function assertIsSupportedMediaOrAcceptedRaw(string $path, string $mime_type, string $extension): void
 	{
 		if (!$this->isSupportedMediaOrAcceptedRaw($path, $mime_type, $extension)) {
-			// @codeCoverageIgnoreStart
 			throw new MediaFileUnsupportedException();
-			// @codeCoverageIgnoreEnd
 		}
 	}
 }

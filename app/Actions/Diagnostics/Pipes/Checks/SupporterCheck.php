@@ -30,15 +30,11 @@ readonly class SupporterCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if ($this->config_manager->getValueAsBool('disable_se_call_for_actions')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!$this->verify->is_supporter()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info('Have you considered supporting Lychee? :)', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

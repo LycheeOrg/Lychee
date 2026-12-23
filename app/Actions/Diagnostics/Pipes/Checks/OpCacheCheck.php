@@ -24,17 +24,13 @@ class OpCacheCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!$this->isOpcacheGetConfigurationAvailable()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('opcache_get_configuration() is not available.', self::class, ['We are unable to check for performance optimizations.']);
 
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!self::isEnabled(opcache_get_configuration())) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('OPcache is not enabled.', self::class, ['Enabling it will improve performance.']);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);
@@ -60,10 +56,8 @@ class OpCacheCheck implements DiagnosticPipe
 			$disabled_functions = explode(',', ini_get('disable_functions'));
 
 			return function_exists('opcache_get_configuration') && !in_array('opcache_get_configuration', $disabled_functions, true);
-			// @codeCoverageIgnoreStart
 		} catch (InfoException) {
 			return false;
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

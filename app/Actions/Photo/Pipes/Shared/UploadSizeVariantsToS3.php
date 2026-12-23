@@ -32,12 +32,10 @@ class UploadSizeVariantsToS3 implements PhotoPipe
 		}
 
 		if (Features::active('use-s3')) {
-			// @codeCoverageIgnoreStart
 			$state->getPhoto()->size_variants->toCollection()
 				->filter(fn ($v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER)
 				->map(fn (SizeVariant $variant): UploadSizeVariantToS3Job => new UploadSizeVariantToS3Job($variant, $state->getPhoto()->owner_id))
 				->each(fn ($job): PendingDispatch => dispatch($job));
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($state);

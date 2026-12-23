@@ -250,13 +250,11 @@ class Watermarker
 
 			$size_variant->short_path_watermarked = $watermarked_file->getRelativePath();
 			$size_variant->save();
-			// @codeCoverageIgnoreStart
 		} catch (MediaFileOperationException $e) {
 			// Log the error, skip to next size variant
 			Log::error($e->getMessage(), [$e]);
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException('Failed to generate the watermarked image', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

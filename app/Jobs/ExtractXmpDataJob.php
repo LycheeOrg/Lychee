@@ -139,12 +139,10 @@ class ExtractXmpDataJob implements ShouldQueue
 			return $file->toLocalFile();
 		}
 
-		// @codeCoverageIgnoreStart
 		$local = new TemporaryLocalFile($file->getOriginalExtension(), $photo->title);
 		$local->write($file->read(), false, $photo->mime_type);
 
 		return $local;
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
