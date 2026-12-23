@@ -66,6 +66,22 @@ class C2patoolCheckTest extends AbstractTestCase
 		Process::assertNothingRan();
 	}
 
+	public function testWarningNamesTheConfiguredReleasesPage(): void
+	{
+		// A network that cannot reach GitHub points to its own mirror.
+		$this->actAs(true);
+		Configs::set('has_c2patool', 0);
+		config(['c2pa.c2patool_releases_url' => 'https://mirror.example.test/c2patool']);
+		Process::fake();
+
+		$lines = $this->lines();
+
+		self::assertCount(1, $lines);
+		$details = implode("\n", $lines[0]->details);
+		self::assertStringContainsString('Install c2patool (https://mirror.example.test/c2patool)', $details);
+		self::assertStringNotContainsString('github.com', $details);
+	}
+
 	public function testTellsTheVersionWhenTheToolIsThere(): void
 	{
 		$this->actAs(true);

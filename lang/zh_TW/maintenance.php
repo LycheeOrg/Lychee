@@ -59,12 +59,12 @@ return [
         'button' => '建立缺少項目',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => '內容憑證',
+        'description' => '%d 張照片尚未檢查內容憑證（C2PA）。',
+        'note' => '每次執行最多驗證至維護處理上限。此處的檢查讀取已儲存的檔案，而非上傳的檔案。',
+        'button' => '檢查照片',
+        'failed' => '%d 張照片無法檢查（檔案遺失、無法讀取或屬於 c2patool 不支援的類型）。',
+        'retry' => '重試失敗項目',
     ],
     'lightroom-edits' => [
         'title' => 'XMP 資料',

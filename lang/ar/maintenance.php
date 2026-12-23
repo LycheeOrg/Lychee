@@ -59,12 +59,12 @@ return [
         'button' => 'إنشاء المفقود',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'بيانات اعتماد المحتوى',
+        'description' => '%d صورة لم تُفحص بيانات اعتماد المحتوى (C2PA) الخاصة بها بعد.',
+        'note' => 'يتحقق كل تشغيل من عدد من الصور يصل إلى حد معالجة الصيانة. الفحص من هنا يقرأ الملف المخزَّن، لا الملف المرفوع.',
+        'button' => 'فحص الصور',
+        'failed' => 'تعذر فحص %d صورة (الملف مفقود أو غير قابل للقراءة أو من نوع لا يدعمه c2patool).',
+        'retry' => 'إعادة محاولة الفاشلة',
     ],
     'lightroom-edits' => [
         'title' => 'بيانات XMP',

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Implemented |
-| Last updated | 2026-12-22 |
+| Last updated | 2026-12-23 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -107,7 +107,7 @@ Not measured: a file signed by a certificate of the official or interim list (no
 | FR-138-14 | v8 summary panel. | One panel (`C2paPanel.vue`), shown under the badge and as a "Content Credentials" section of the details drawer (`PhotoDetails.vue`, loaded when the drawer opens; both share one cached request), for such photos: the state with its sentence; signer and issuer; signing time; what produced the file; source type, with "Generated with AI" spelled out when `is_ai_generated`; the actions, named when Lychee knows them, else as their label; the number of ingredients; for invalid credentials the failure codes; the time of the check; the notices of FR-138-15 (UI-138-02). | Fields the report lacks are left out. | Error line on a failed request (no toast). | — | R8; Q-138-07 A. |
 | FR-138-15 | The panel is truthful about what was checked. | `is_file_modified` on a `valid` or `trusted` row: "Lychee has since modified the stored file: the download no longer carries verifiable credentials." A row with `is_upload_check = false`: "Checked on the stored file, after upload." `invalid` with `is_upload_check = false`: "Lychee cannot tell whether the file was changed before or after it was uploaded." | — | — | — | R7, R9. |
 | FR-138-16 | Backfill. | `GET /api/v2/Maintenance::c2pa` returns `{ unchecked, failed, is_available }` (photos out of the trash without a row; rows with a failure; D10); `POST` dispatches `ValidateC2paJob` for up to `maintenance_processing_limit` unchecked photos, `POST /Maintenance::c2paRetry` for failed ones, least recently tried first. The job validates the stored file (D2; a temporary local copy for non-local disks) and writes the row with `is_upload_check = false` and, when the checked variant is the ORIGINAL, `is_file_modified = (photos.checksum ≠ photos.original_checksum)`. It only fills: a row without failure written meanwhile is kept. While the validator is not available the two `POST` routes queue nothing. The v8 Maintenance page shows a card with both counts, "Check photos" and "Retry failed" (UI-138-03), hidden when both counts are 0 or the validator is not available. | Admin only (`MaintenanceRequest`). | A file that is gone → failure `missing_file`; one that cannot be read → `unreadable`; the job never throws. | TE-138-01. | R9; Q-138-08 A. |
-| FR-138-17 | Diagnostics. | A warning when `c2pa_enabled` is on and `c2patool` is not found ("Content Credentials are not validated"); an info line with the tool's version when it is. Logged-in admins only, as `ExiftoolVersionCheck`. | — | The version cannot be read: warning. | — | R2. |
+| FR-138-17 | Diagnostics. | A warning when `c2pa_enabled` is on and `c2patool` is not found ("Content Credentials are not validated"); an info line with the tool's version when it is. The warning names the page the tool is downloaded from: `c2patool_releases_url` in `config/c2pa.php`, by default the c2pa-rs releases page, overridable by the environment variable `C2PATOOL_RELEASES_URL` (a mirror on a network that cannot reach GitHub). The address is only shown: Lychee requests nothing from it. Logged-in admins only, as `ExiftoolVersionCheck`. | — | The version cannot be read: warning. | — | R2. |
 | FR-138-18 | `php artisan lychee:validate_c2pa {batches=1} {--retry} {--recheck}`. | As `lychee:extract_xmp_data` (FR-132-20): checks the unchecked photos, or with `--retry` the failed ones; with a `sync` queue it works itself in `batches` batches of `maintenance_processing_limit`, with any other driver it queues one job per candidate. `--recheck` takes instead the rows with state `valid` or `trusted`, `is_file_modified = false` and a `trust_revision` other than the current one, and validates them again, replacing state, list, report and revision. Ends with what it did and the counts left. | `batches` below 1, or `--retry` with `--recheck`: error, exit code 1. Validator not available: says so, exit code 1. | Never stops on a photo. | — | R9; Q-138-02 A; Q-138-08 A. |
 | FR-138-19 | Deleting a photo deletes its row. | The purge deletes it with the photo's other rows (`PhotosToBeDeletedDTO::deleteRowsOfChunk()`); `photo_c2pa.photo_id` also references `photos.id` with `ON DELETE CASCADE`. The trash keeps the row. | — | — | — | — |
 | FR-138-20 | Stored data survives a change of setting. | Turning `c2pa_enabled` off keeps every row; the right is false, the endpoint answers 403 and the flag is false until it is back. | — | — | — | D15. |
@@ -121,7 +121,7 @@ Not measured: a file signed by a certificate of the official or interim list (no
 | NFR-138-03 | Arguments reach the validator as an array, never through a shell; no value from a file reaches the command line. | Command injection (as NFR-059-01). | `Process::run([...])`; a test asserts the command is an array whose only variable parts are the file path and the trust paths. | — | D13. |
 | NFR-138-04 | The validator is pinned: version and SHA-256 (amd64 archive), version and `--locked` in a digest-pinned Rust image (arm64). | Supply chain; AGENTS.md dependency rule. | Dockerfile review; hadolint passes. | FR-138-01. | R2. |
 | NFR-138-05 | The listing cost is one indexed query per page, and none while `c2pa_enabled` is off. | Feature 103 album load. | `QueryPhotoDetails` test counts queries. | FR-138-12. | — |
-| NFR-138-06 | New strings exist in every shipped locale, as English copies until translated. | `LangTest`. | `LangTest`, `ConfigTranslationKeysTest` green. | — | — |
+| NFR-138-06 | New strings exist in every shipped locale and are translated in each of them. | `LangTest`. | `LangTest`, `ConfigTranslationKeysTest` green. | — | — |
 | NFR-138-07 | Text taken from a manifest (signer, issuer, generator, actions) is shown as text, never as HTML or as a link, and cut at 255 characters. | A manifest is attacker-controlled input. | `C2paReport` test with markup and oversized values; Vue interpolation only. | FR-138-14. | — |
 
 ## UI / Interaction Mock-ups
@@ -197,7 +197,7 @@ UI-138-03  Maintenance card (v8)
 | S-138-18 | Purge deletes the row; trash and restore keep it. |
 | S-138-19 | Rights resource and `InitConfig` carry the ability and the level; non-admins without the level get `can_see_c2pa = false`. |
 | S-138-20 | v8: badge states, hidden without right or flag, drawer section fields and notices, error line, maintenance card visibility and buttons. |
-| S-138-21 | Diagnostics: warning when on and missing, info with version when present, nothing when off. |
+| S-138-21 | Diagnostics: warning when on and missing, naming the configured releases page; info with version when present; nothing when off. |
 
 ## Test Strategy
 
@@ -221,7 +221,7 @@ UI-138-03  Maintenance card (v8)
 | DO-138-02 | Enums `App\Enum\C2paState`, `C2paTrustList`, `C2paFailure`, `C2paAccess` (`allows(is_logged_in, is_owner, is_admin)`), `C2paCheckMode` (`unchecked`, `failed`, `recheck`: what a check of stored photos takes). | enum |
 | DO-138-03 | `App\Metadata\C2pa\C2paVerdict` (state, trust list, report, failure, validator version, trust revision); `C2paValidator`; `C2patool` (process runner) and `C2patoolRun`; `TrustStore`; `TrustListRefresher`; `C2paReport` (summary from a report). Actions `SaveC2paVerdict`, `MarkC2paFileModified`, `C2paBackfillCandidates`; job `ValidateC2paJob`. | metadata, actions, jobs |
 | DO-138-04 | `C2paResource`: `state`, `trust_list`, `is_upload_check`, `is_file_modified`, `checked_at`, `signer`, `issuer`, `signed_at`, `generator`, `source_type`, `is_ai_generated`, `actions` (string[]), `ingredients_count`, `failure_codes` (string[]). `C2paResponse { verdict }`. `C2paMaintenanceResource { unchecked, failed, is_available }`. | resources, TS types |
-| DO-138-05 | Settings `c2pa_enabled`, `c2pa_visibility`, `c2pa_trust_refresh_enabled`, `c2patool_path`, `has_c2patool`; `config/c2pa.php` (list URLs, timeouts). | configs |
+| DO-138-05 | Settings `c2pa_enabled`, `c2pa_visibility`, `c2pa_trust_refresh_enabled`, `c2patool_path`, `has_c2patool`; `config/c2pa.php` (list URLs, releases page of the tool, timeouts), each address overridable by environment. | configs |
 
 ### API Routes / Services
 | ID | Transport | Description | Notes |

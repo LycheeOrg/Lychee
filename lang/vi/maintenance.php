@@ -59,12 +59,12 @@ return [
         'button' => 'Tạo phần thiếu',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Thông tin xác thực nội dung',
+        'description' => '%d ảnh chưa được kiểm tra thông tin xác thực nội dung (C2PA).',
+        'note' => 'Mỗi lần chạy kiểm tra tối đa đến giới hạn xử lý bảo trì. Việc kiểm tra tại đây đọc tệp đã lưu, không phải tệp tải lên.',
+        'button' => 'Kiểm tra ảnh',
+        'failed' => '%d ảnh không thể kiểm tra (thiếu tệp, tệp không đọc được hoặc thuộc loại c2patool không hỗ trợ).',
+        'retry' => 'Thử lại mục lỗi',
     ],
     'lightroom-edits' => [
         'title' => 'Dữ liệu XMP',

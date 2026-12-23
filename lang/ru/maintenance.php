@@ -59,12 +59,12 @@ return [
         'button' => 'Создать отсутствующие',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Учётные данные содержимого',
+        'description' => 'Фотографий, у которых учётные данные содержимого (C2PA) ещё не проверены: %d.',
+        'note' => 'Каждый запуск проверяет не больше предела обработки обслуживания. Проверка отсюда читает сохранённый файл, а не загруженный.',
+        'button' => 'Проверить фотографии',
+        'failed' => 'Фотографий, которые не удалось проверить (файл отсутствует, не читается или имеет тип, который c2patool не поддерживает): %d.',
+        'retry' => 'Повторить неудачные',
     ],
     'lightroom-edits' => [
         'title' => 'Данные XMP',

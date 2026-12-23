@@ -90,6 +90,15 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 15. **I15 – Documentation and drift gate**
     - _Goal:_ knowledge map, roadmap, installation note, drift gate report here.
     - _Commands:_ full quality gate of AGENTS.md on the touched test classes; `php8.4 vendor/bin/phpstan`.
+16. **I16 – Releases page of the tool from configuration** (owner request, 2026-12-23)
+    - _Goal:_ `c2patool_releases_url` in `config/c2pa.php` (environment variable `C2PATOOL_RELEASES_URL`), read by `C2patoolCheck` in place of its constant (FR-138-17; S-138-21).
+    - _Commands:_ `php artisan test --filter='C2patoolCheckTest|C2paConfigEnvTest'`, `make phpstan`, `php8.4 vendor/bin/phpstan`.
+17. **I17 – Injection in place of `resolve()`** (owner request, 2026-12-23)
+    - _Goal:_ no service location in the application code the feature added: constructor injection in `ResizeOriginal` and `Rotate`, `handle()` injection in `EmbedMetadataJob`, a container-called filter for the weekly refresh.
+    - _Commands:_ the test classes of the touched code, PHPStan on both PHP versions.
+18. **I18 – Translations** (owner request, 2026-12-23)
+    - _Goal:_ NFR-138-06: the feature's strings translated in every locale.
+    - _Commands:_ `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`.
 
 ## Scenario Tracking
 
@@ -152,6 +161,8 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 - 2026-12-22, spike after the answers: downloaded `c2patool` 0.27.23 (checksum verified against the GitHub release digest) into the session scratchpad, ran it with an isolated `HOME` on its own sample, on a Lychee sample signed with its development certificate, on a tampered copy, on a remote-only copy with a local listener, and on one public C2PA test file; fetched the trust lists with `c2patool init trust --legacy` and from GitHub. Results are in the spec ("Spike results"). Signing the first sample used the time-stamp authority named in the tool's sample manifest (one request to DigiCert); the fixtures are made without it.
 - 2026-12-22, implementation, same session: I1 … I15 in order. Fixtures made with the spike binary (`tests/Samples/c2pa/README.md` has the commands). Tests ran against a scratch SQLite database (`DB_DATABASE=<scratchpad>/test138.sqlite`), never the shared one. The TypeScript transform was run once to read its output, the definitions file restored and the new types applied by hand. Docker: hadolint from the `hadolint/hadolint` image; stages built with the Dockerfile on standard input, so without build context. Local Docker images left behind: `lychee-c2patool-stage:{dockerfile,dockerfile-legacy,source}`, `lychee-c2patool-source-build:test`.
 - Commands used for the survey: `gh api` on `contentauth/c2pa-rs`, `c2pa-org/conformance-public`, `c2pa-org/public-testfiles`; `curl` on Packagist and crates.io; `exiftool -JUMBF:all` on `tests/Samples`.
+- 2026-12-23, after the merge of `master`: owner asked what happens without an internet connection, and for the releases page of `c2patool` to come from configuration, overridable by environment, instead of a constant in `C2patoolCheck`. Answer recorded in `docs/specs/3-reference/image-processing.md` (validation never uses the network; only the trust list refresh does, and a failed refresh keeps the lists in use). Change: FR-138-17, S-138-21 and DO-138-05 updated, increment I16 (T-138-43, T-138-44).
+- 2026-12-23, same day: owner asked to avoid `resolve()` where injection is possible (I17: the four calls the feature had added in application code) and to translate the strings instead of leaving English copies (I18: 69 strings in 24 locales, applied by a script that only replaces values still equal to English and verified by reading the files back through PHP). French keeps `Source` and `Actions`, which are the French words. `AlbumPolicy::canSeeC2pa` keeps `app(ConfigManager::class)` like the rest of that class, which is also built with `new`.
 
 ## Implementation Drift Gate Report
 
@@ -199,7 +210,6 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 
 ## Follow-ups / Backlog
 
-- Translate the new strings (English copies in 24 locales).
 - Search token and album filter by state; badge on album tiles (N4).
 - Leaving signed originals untouched (Q-138-06 B) and signing what Lychee changes (Q-138-06 C).
 - Verdict per photo version once Feature 134 lands (N8).

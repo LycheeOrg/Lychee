@@ -71,6 +71,7 @@ readonly class ResizeOriginal
 		private TagCopier $tag_copier,
 		private SizeVariantDimensionHelpers $dimension_helpers,
 		private PhotoFileLock $file_lock,
+		private MarkC2paFileModified $mark_c2pa,
 	) {
 	}
 
@@ -144,7 +145,7 @@ readonly class ResizeOriginal
 			self::deleteQuietly($old_file);
 			$this->afterResize($photo, $original, $dimension, $old_watermarked);
 			// Feature 138, FR-138-05: the file no longer matches its Content Credentials.
-			resolve(MarkC2paFileModified::class)->do($photo, SizeVariantType::ORIGINAL);
+			$this->mark_c2pa->do($photo, SizeVariantType::ORIGINAL);
 
 			return ResizeOutcome::resized($dimension);
 		} catch (\Throwable $e) {

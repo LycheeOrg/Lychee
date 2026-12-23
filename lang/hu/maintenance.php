@@ -59,12 +59,12 @@ return [
         'button' => 'Hiányzók létrehozása',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Tartalomhitelesítő adatok',
+        'description' => '%d fénykép tartalomhitelesítő adatai (C2PA) még nincsenek ellenőrizve.',
+        'note' => 'Minden futtatás legfeljebb a karbantartási feldolgozási korlátig ellenőriz. Az itt végzett ellenőrzés a tárolt fájlt olvassa, nem a feltöltöttet.',
+        'button' => 'Fényképek ellenőrzése',
+        'failed' => '%d fényképet nem sikerült ellenőrizni (a fájl hiányzik, olvashatatlan, vagy olyan típusú, amelyet a c2patool nem támogat).',
+        'retry' => 'Sikertelenek újrapróbálása',
     ],
     'lightroom-edits' => [
         'title' => 'XMP adatok',

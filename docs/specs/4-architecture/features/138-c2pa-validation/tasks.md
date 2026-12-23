@@ -1,7 +1,7 @@
 # Feature 138 Tasks – C2PA Validation
 
 _Status: Done_
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -104,6 +104,20 @@ _Last updated: 2026-12-22_
 ### I15 – Documentation and drift gate
 - [x] T-138-41 – Knowledge map, roadmap, installation note.
 - [x] T-138-42 – Quality gate (php-cs-fixer, touched test classes, PHPStan on PHP 8.6 and 8.4) and drift gate report in plan.md.
+
+### I16 – Releases page of the tool from configuration (owner request, 2026-12-23)
+- [x] T-138-43 – Tests: the Diagnostics warning names `c2pa.c2patool_releases_url`; the value defaults to the c2pa-rs releases page and follows `C2PATOOL_RELEASES_URL` (FR-138-17, S-138-21).
+  _Verification commands:_ `php artisan test --filter='C2patoolCheckTest|C2paConfigEnvTest'` (red before T-138-44)
+- [x] T-138-44 – `c2patool_releases_url` in `config/c2pa.php`; `C2patoolCheck` reads it, its `RELEASES` constant goes.
+  _Verification commands:_ `php artisan test --filter='C2patoolCheckTest|C2paConfigEnvTest'`, `vendor/bin/php-cs-fixer fix`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+### I17 – Injection in place of `resolve()` (owner request, 2026-12-23)
+- [x] T-138-45 – `MarkC2paFileModified` reaches `ResizeOriginal` and `Rotate` by their constructors and `EmbedMetadataJob` by `handle()`; the scheduler hands `ConfigManager` to the filter of the weekly refresh. No behaviour change.
+  _Verification commands:_ `php artisan test --filter='EmbedMetadataJobTest|C2paTrustRefreshTest|ResizeOriginal|PhotoRotateTest|MarkC2paFileModifiedTest|ImportC2pa'`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
+### I18 – Translations (owner request, 2026-12-23)
+- [x] T-138-46 – The 69 strings of the feature translated in the 24 locales besides English (NFR-138-06), with the wording each locale already uses for the Lightroom and XMP strings.
+  _Verification commands:_ `php -l` on the 72 files, values read back through PHP and compared, `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`
 
 ## Notes / TODOs
 

@@ -61,11 +61,9 @@ class C2paTrustRefresh extends Command
 	 * Whether the weekly run is due at all: Content Credentials are
 	 * validated and the refresh is on (FR-138-07).
 	 */
-	public static function isScheduled(): bool
+	public static function isScheduled(ConfigManager $config_manager): bool
 	{
 		try {
-			$config_manager = resolve(ConfigManager::class);
-
 			return $config_manager->getValueAsBool('c2pa_enabled') && $config_manager->getValueAsBool('c2pa_trust_refresh_enabled');
 		} catch (\Throwable) {
 			// Not installed or not migrated yet.

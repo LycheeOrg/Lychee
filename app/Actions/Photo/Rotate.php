@@ -51,6 +51,7 @@ class Rotate
 	public function __construct(
 		Photo $photo,
 		int $direction,
+		private readonly MarkC2paFileModified $mark_c2pa,
 	) {
 		try {
 			if ($photo->isVideo()) {
@@ -190,7 +191,7 @@ class Rotate
 
 		// Feature 138, FR-138-05: every size variant was re-created, the
 		// files no longer match the Content Credentials that were checked.
-		resolve(MarkC2paFileModified::class)->all([$this->photo->id, ...$duplicates->pluck('id')->all()]);
+		$this->mark_c2pa->all([$this->photo->id, ...$duplicates->pluck('id')->all()]);
 
 		return $this->photo;
 	}

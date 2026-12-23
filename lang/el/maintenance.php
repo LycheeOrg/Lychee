@@ -59,12 +59,12 @@ return [
         'button' => 'Δημιουργία όσων λείπουν',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Διαπιστευτήρια περιεχομένου',
+        'description' => '%d φωτογραφίες δεν έχουν ελεγχθεί ακόμη ως προς τα διαπιστευτήρια περιεχομένου (C2PA).',
+        'note' => 'Κάθε εκτέλεση επικυρώνει έως το όριο επεξεργασίας της συντήρησης. Ένας έλεγχος από εδώ διαβάζει το αποθηκευμένο αρχείο, όχι το αρχείο που μεταφορτώθηκε.',
+        'button' => 'Έλεγχος φωτογραφιών',
+        'failed' => '%d φωτογραφίες δεν ήταν δυνατό να ελεγχθούν (το αρχείο λείπει, δεν είναι αναγνώσιμο ή είναι τύπου που δεν υποστηρίζει το c2patool).',
+        'retry' => 'Επανάληψη αποτυχημένων',
     ],
     'lightroom-edits' => [
         'title' => 'Δεδομένα XMP',

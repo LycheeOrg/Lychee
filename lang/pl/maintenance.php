@@ -60,12 +60,12 @@ return [
         'button' => 'Utwórz brakujące',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Poświadczenia treści',
+        'description' => 'Zdjęcia, których poświadczeń treści (C2PA) jeszcze nie sprawdzono: %d.',
+        'note' => 'Każde uruchomienie weryfikuje zdjęcia do limitu przetwarzania konserwacji. Sprawdzenie wykonane tutaj odczytuje zapisany plik, a nie plik przesłany.',
+        'button' => 'Sprawdź zdjęcia',
+        'failed' => 'Zdjęcia, których nie udało się sprawdzić (brak pliku, plik nieczytelny lub typu nieobsługiwanego przez c2patool): %d.',
+        'retry' => 'Ponów nieudane',
     ],
     'lightroom-edits' => [
         'title' => 'Dane XMP',

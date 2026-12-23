@@ -18,10 +18,11 @@
 
 namespace Tests\Unit\Console\Commands;
 
-use App\Console\Commands\C2paTrustRefresh;
 use App\Metadata\C2pa\TrustStore;
 use App\Models\Configs;
 use App\Repositories\ConfigManager;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -165,27 +166,41 @@ class C2paTrustRefreshTest extends AbstractTestCase
 
 	public function testWeeklyRunFollowsTheTwoSwitches(): void
 	{
-		self::assertTrue(C2paTrustRefresh::isScheduled());
+		self::assertTrue($this->isDue());
 
 		Configs::set('c2pa_trust_refresh_enabled', '0');
-		resolve(ConfigManager::class)->invalidateCache();
-		self::assertFalse(C2paTrustRefresh::isScheduled());
+		self::assertFalse($this->isDue());
 
 		Configs::set('c2pa_trust_refresh_enabled', '1');
 		Configs::set('c2pa_enabled', '0');
-		resolve(ConfigManager::class)->invalidateCache();
-		self::assertFalse(C2paTrustRefresh::isScheduled());
+		self::assertFalse($this->isDue());
 	}
 
 	public function testCommandIsScheduledWeekly(): void
 	{
-		$events = array_filter(
-			resolve(\Illuminate\Console\Scheduling\Schedule::class)->events(),
-			fn ($event): bool => str_contains((string) $event->command, 'lychee:c2pa_trust_refresh'),
-		);
+		self::assertSame('0 0 * * 0', $this->scheduledEvent()->expression);
+	}
 
+	/**
+	 * Asks the scheduler as `schedule:run` does: the container hands the
+	 * filter of the entry its ConfigManager.
+	 */
+	private function isDue(): bool
+	{
+		$this->app->make(ConfigManager::class)->invalidateCache();
+
+		return $this->scheduledEvent()->filtersPass($this->app);
+	}
+
+	private function scheduledEvent(): Event
+	{
+		$events = array_values(array_filter(
+			$this->app->make(Schedule::class)->events(),
+			fn (Event $event): bool => str_contains((string) $event->command, 'lychee:c2pa_trust_refresh'),
+		));
 		self::assertCount(1, $events);
-		self::assertSame('0 0 * * 0', array_values($events)[0]->expression);
+
+		return $events[0];
 	}
 
 	/**

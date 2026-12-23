@@ -59,12 +59,12 @@ return [
         'button' => 'ایجاد موارد گمشده',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'اعتبارنامه‌های محتوا',
+        'description' => 'اعتبارنامه‌های محتوای (C2PA) %d عکس هنوز بررسی نشده‌اند.',
+        'note' => 'هر اجرا تا سقف پردازش نگهداری اعتبارسنجی می‌کند. بررسی از اینجا فایل ذخیره‌شده را می‌خواند، نه فایل بارگذاری‌شده را.',
+        'button' => 'بررسی عکس‌ها',
+        'failed' => '%d عکس قابل بررسی نبودند (فایل وجود ندارد، خواندنی نیست یا از نوعی است که c2patool پشتیبانی نمی‌کند).',
+        'retry' => 'تلاش دوباره برای موارد ناموفق',
     ],
     'lightroom-edits' => [
         'title' => 'داده‌های XMP',

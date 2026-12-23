@@ -59,12 +59,12 @@ return [
         'button' => 'Създай липсващите',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Удостоверения за съдържанието',
+        'description' => 'Удостоверенията за съдържанието (C2PA) на %d снимки все още не са проверени.',
+        'note' => 'Всяко изпълнение проверява до лимита за обработка при поддръжка. Проверката оттук чете съхранения файл, а не качения.',
+        'button' => 'Провери снимките',
+        'failed' => '%d снимки не можаха да бъдат проверени (файлът липсва, нечетим е или е от тип, който c2patool не поддържа).',
+        'retry' => 'Повтори неуспешните',
     ],
     'lightroom-edits' => [
         'title' => 'XMP данни',

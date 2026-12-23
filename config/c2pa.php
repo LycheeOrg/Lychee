@@ -36,6 +36,13 @@ return [
 	'validation_timeout' => (int) env('C2PA_VALIDATION_TIMEOUT', 60),
 
 	/*
+	| Page c2patool is downloaded from, named by Diagnostics when the tool is
+	| missing (FR-138-17). Lychee only shows this address and requests nothing
+	| from it: point it to a mirror on a network that cannot reach GitHub.
+	*/
+	'c2patool_releases_url' => env('C2PATOOL_RELEASES_URL', 'https://github.com/contentauth/c2pa-rs/releases'),
+
+	/*
 	| Where the refreshed official anchors are written (D14). The snapshot
 	| under resources/c2pa/trust is used while this file does not exist.
 	*/

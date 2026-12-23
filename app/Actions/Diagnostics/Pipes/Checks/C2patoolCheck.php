@@ -26,8 +26,6 @@ use Illuminate\Support\Facades\Schema;
  */
 readonly class C2patoolCheck implements DiagnosticPipe
 {
-	public const RELEASES = 'https://github.com/contentauth/c2pa-rs/releases';
-
 	public function __construct(
 		private ConfigManager $config_manager,
 		private C2patool $tool,
@@ -63,7 +61,7 @@ readonly class C2patoolCheck implements DiagnosticPipe
 				'c2patool was not found: Content Credentials are not validated.',
 				self::class,
 				[
-					'Install c2patool (' . self::RELEASES . ') and set `has_c2patool` back to 2, or give its path in `c2patool_path`; or turn `c2pa_enabled` off.',
+					'Install c2patool (' . config('c2pa.c2patool_releases_url') . ') and set `has_c2patool` back to 2, or give its path in `c2patool_path`; or turn `c2pa_enabled` off.',
 					'The Docker images of LycheeOrg ship it.',
 				],
 			);

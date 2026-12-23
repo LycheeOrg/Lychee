@@ -59,12 +59,12 @@ return [
         'button' => 'Eksikleri oluştur',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'İçerik kimlik bilgileri',
+        'description' => '%d fotoğrafın içerik kimlik bilgileri (C2PA) henüz denetlenmedi.',
+        'note' => 'Her çalıştırma bakım işleme sınırına kadar doğrulama yapar. Buradan yapılan denetim yüklenen dosyayı değil, saklanan dosyayı okur.',
+        'button' => 'Fotoğrafları denetle',
+        'failed' => '%d fotoğraf denetlenemedi (dosya eksik, okunamıyor veya c2patool tarafından desteklenmeyen türde).',
+        'retry' => 'Başarısızları yeniden dene',
     ],
     'lightroom-edits' => [
         'title' => 'XMP verileri',

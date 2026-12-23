@@ -175,6 +175,17 @@ Lychee validates the C2PA manifest ("Content Credentials") of each uploaded file
 
 Trust lists live in `resources/c2pa/trust/` (snapshot shipped with Lychee); `php artisan lychee:c2pa_trust_refresh`, scheduled weekly, downloads the official lists into `storage/app/c2pa/`. `php artisan lychee:validate_c2pa` checks the photos imported before, and with `--recheck` applies a newer trust list to those already checked.
 
+**Without an internet connection** validation works as with one: `c2patool` reads local files only (the upload and the trust lists), and Lychee turns its fetching of remote manifests and of OCSP answers off. A manifest that is only stored at a URL is recorded as stored elsewhere, on every server. The one request Lychee makes is the weekly refresh of the trust lists. When it fails, the command exits with code 1 and logs a warning, at once when the name does not resolve or the connection is refused, after 10 seconds when nothing answers; the lists in use (the last refresh, else the snapshot shipped with Lychee) stay as they are and the next week tries again. A signer that joined the official list after those lists is then shown as valid instead of trusted, and one that left it stays trusted. The addresses come from `config/c2pa.php` and follow the environment:
+
+| Variable | Default | Use |
+|----------|---------|-----|
+| `C2PA_TRUST_LIST_URL` | `C2PA-TRUST-LIST.pem` of `c2pa-org/conformance-public` on GitHub | Downloaded by the refresh |
+| `C2PA_TSA_TRUST_LIST_URL` | `C2PA-TSA-TRUST-LIST.pem` of the same repository | Downloaded by the refresh |
+| `C2PATOOL_RELEASES_URL` | The c2pa-rs releases page | Shown by Diagnostics when the tool is missing, never requested |
+| `C2PA_VALIDATION_TIMEOUT` | `60` | Seconds one validation may take |
+
+On a network that cannot reach GitHub, point the two lists to a mirror, or turn the setting `c2pa_trust_refresh_enabled` off to stop the weekly attempt.
+
 ### Timestamp Handling
 
 Lychee carefully handles timestamps from multiple sources:

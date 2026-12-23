@@ -9,6 +9,7 @@
 namespace App\Http\Controllers\Gallery;
 
 use App\Actions\Import\FromUrl;
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\MoveOrDuplicate;
 use App\Actions\Photo\PhotoFileLock;
@@ -385,13 +386,13 @@ class PhotoController extends Controller
 	/**
 	 * Given a photoID and a direction (+1: 90° clockwise, -1: 90° counterclockwise) rotate an image.
 	 */
-	public function rotate(RotatePhotoRequest $request, AlbumRowValues $row_values): PhotoResource
+	public function rotate(RotatePhotoRequest $request, AlbumRowValues $row_values, PhotoFileLock $file_lock, MarkC2paFileModified $mark_c2pa): PhotoResource
 	{
 		if (!$request->configs()->getValueAsBool('editor_enabled')) {
 			throw new ConfigurationException('support for rotation disabled by configuration');
 		}
 
-		$photo = $this->rotateLocked($request->photo, $request->direction);
+		$photo = $this->rotateLocked($request->photo, $request->direction, $file_lock, $mark_c2pa);
 
 		return new PhotoResource(
 			photo: $photo,
@@ -406,12 +407,12 @@ class PhotoController extends Controller
 	 * Rotates under the photo's file lock, on the photo read again once the
 	 * lock is held (Feature 126, FR-126-15, ADR-126-04).
 	 */
-	private function rotateLocked(Photo $photo, int $direction): Photo
+	private function rotateLocked(Photo $photo, int $direction, PhotoFileLock $file_lock, MarkC2paFileModified $mark_c2pa): Photo
 	{
 		try {
-			return resolve(PhotoFileLock::class)->hold($photo->id, function () use ($photo, $direction): Photo {
+			return $file_lock->hold($photo->id, function () use ($photo, $direction, $mark_c2pa): Photo {
 				$photo->refresh();
-				$rotate_strategy = new Rotate($photo, $direction);
+				$rotate_strategy = new Rotate($photo, $direction, $mark_c2pa);
 
 				return $rotate_strategy->do();
 			});

@@ -59,12 +59,12 @@ return [
 		'button' => 'Buat yang hilang',
 	],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Kredensial Konten',
+        'description' => '%d foto belum diperiksa Kredensial Kontennya (C2PA).',
+        'note' => 'Setiap proses memvalidasi hingga batas pemrosesan pemeliharaan. Pemeriksaan dari sini membaca file yang tersimpan, bukan file unggahan.',
+        'button' => 'Periksa foto',
+        'failed' => '%d foto tidak dapat diperiksa (file hilang, tidak dapat dibaca, atau bertipe yang tidak didukung c2patool).',
+        'retry' => 'Coba lagi yang gagal',
     ],
     'lightroom-edits' => [
         'title' => 'Data XMP',

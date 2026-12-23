@@ -59,12 +59,12 @@ return [
         'button' => 'Crea mancanti',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Credenziali del contenuto',
+        'description' => 'Le credenziali del contenuto (C2PA) di %d foto non sono ancora state controllate.',
+        'note' => 'Ogni esecuzione convalida fino al limite di elaborazione della manutenzione. Un controllo eseguito qui legge il file archiviato, non quello caricato.',
+        'button' => 'Controlla foto',
+        'failed' => 'Impossibile controllare %d foto (file mancante, illeggibile o di un tipo non supportato da c2patool).',
+        'retry' => 'Riprova non riuscite',
     ],
     'lightroom-edits' => [
         'title' => 'Dati XMP',

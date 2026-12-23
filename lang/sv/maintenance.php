@@ -59,12 +59,12 @@ return [
         'button' => 'Skapa saknade',
     ],
     'c2pa' => [
-        'title' => 'Content Credentials',
-        'description' => '%d photos have not had their Content Credentials (C2PA) checked yet.',
-        'note' => 'Each run validates up to the maintenance processing limit. A check made here reads the stored file, not the upload.',
-        'button' => 'Check photos',
-        'failed' => '%d photos could not be checked (file missing, unreadable or of a type c2patool does not support).',
-        'retry' => 'Retry failed',
+        'title' => 'Innehållsreferenser',
+        'description' => '%d foton har ännu inte fått sina innehållsreferenser (C2PA) kontrollerade.',
+        'note' => 'Varje körning validerar upp till underhållets bearbetningsgräns. En kontroll som görs här läser den lagrade filen, inte uppladdningen.',
+        'button' => 'Kontrollera foton',
+        'failed' => '%d foton kunde inte kontrolleras (filen saknas, är oläslig eller av en typ som c2patool inte stöder).',
+        'retry' => 'Försök igen med misslyckade',
     ],
     'lightroom-edits' => [
         'title' => 'XMP-data',
