@@ -12,6 +12,7 @@ use App\Actions\Photo\Rename;
 use App\Http\Requests\Photo\RenamePhotoRequest;
 use App\Mcp\Support\RequestBridge;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\StringType;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -29,6 +30,9 @@ class RenamePhotoTool extends BaseTool
 
 	protected string $description = 'Change the title of a photo you may edit.';
 
+	/**
+	 * @return array<string, StringType>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

@@ -13,6 +13,7 @@ use App\Http\Requests\Photo\MovePhotosRequest;
 use App\Mcp\Support\RequestBridge;
 use App\Models\Photo;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -30,6 +31,9 @@ class MovePhotosTool extends BaseTool
 
 	protected string $description = 'Move photos from one album to another. The photos leave from_id (null: unsorted) and go to album_id (null: unsorted).';
 
+	/**
+	 * @return array<string, Type>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

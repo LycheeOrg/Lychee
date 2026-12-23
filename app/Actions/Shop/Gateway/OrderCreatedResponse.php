@@ -22,17 +22,17 @@ class OrderCreatedResponse implements ResponseInterface
 		throw new \Exception('Not implemented');
 	}
 
-	public function isSuccessful()
+	public function isSuccessful(): bool
 	{
 		return true;
 	}
 
-	public function isRedirect()
+	public function isRedirect(): bool
 	{
 		return false;
 	}
 
-	public function isCancelled()
+	public function isCancelled(): bool
 	{
 		return false;
 	}

@@ -299,7 +299,6 @@ class Album extends BaseAlbum implements Node
 	public function descendants(): DescendantsRelation
 	{
 		try {
-			/** @var DescendantsRelation<Album> */
 			return new DescendantsRelation($this->newQuery(), $this);
 			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {

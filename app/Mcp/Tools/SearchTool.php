@@ -14,6 +14,7 @@ use App\Http\Requests\Search\GetSearchV3Request;
 use App\Mcp\Support\Present;
 use App\Mcp\Support\RequestBridge;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\StringType;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -31,6 +32,9 @@ class SearchTool extends BaseTool
 
 	protected string $description = 'Search photos and albums with the gallery search syntax (see the server instructions: plain words, quoted phrases, tag:, date:, rating:, make:, type: …). Returns at most a fixed number of photos; photos_truncated means there are more: narrow the query.';
 
+	/**
+	 * @return array<string, StringType>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

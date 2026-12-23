@@ -19,11 +19,4 @@ return new class() extends Migration {
 		DB::table('albums')->where('license', '=', 'CC-BY-ND')->update(['license' => 'CC-BY-ND-4.0']);
 		DB::table('albums')->where('license', '=', 'CC-BY-NC-ND')->update(['license' => 'CC-BY-NC-ND-4.0']);
 	}
-
-	/**
-	 * Reverse the migrations.
-	 */
-	public function down(): void
-	{
-	}
 };

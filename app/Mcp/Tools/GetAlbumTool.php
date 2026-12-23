@@ -19,6 +19,7 @@ use App\Mcp\Support\Present;
 use App\Mcp\Support\RequestBridge;
 use App\Models\Extensions\BaseAlbum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -37,6 +38,9 @@ class GetAlbumTool extends BaseTool
 
 	protected string $description = 'Read an album (regular, tag, person or smart album id): its sub-albums (paginated), its photos grouped in date buckets (id, label such as "June 2024", count) and its first photos. Pass a bucket_id to get every photo of that bucket instead of the first photos.';
 
+	/**
+	 * @return array<string, Type>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

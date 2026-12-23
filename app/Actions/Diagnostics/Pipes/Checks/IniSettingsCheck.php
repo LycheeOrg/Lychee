@@ -104,9 +104,6 @@ readonly class IniSettingsCheck implements DiagnosticPipe
 				: DiagnosticData::warn('xdebug is enabled. This will generate significant slowdown on your application.', self::class);
 				$data[] = $msg;
 				// @codeCoverageIgnoreEnd
-			}
-
-			if (extension_loaded('xdebug')) {
 				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::info('xdebug mode:' . ini_get('xdebug.mode'), self::class);
 				$data[] = DiagnosticData::info('xdebug start_with_request:' . ini_get('xdebug.start_with_request'), self::class);

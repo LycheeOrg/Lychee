@@ -472,14 +472,13 @@ class GdHandler extends BaseImageHandler
 	 * 4 = Up to 25 times faster.  Almost identical to imagecopyresampled for most images.
 	 * 5 = No speedup. Just uses imagecopyresampled, no advantage over imagecopyresampled.
 	 *
-	 * @param \GdImage $dst_image
 	 * @param \GdImage $src_image
 	 *
 	 * @throws ImageProcessingException
 	 */
 	private function fastImageCopyResampled(
-		$dst_image,
-		$src_image,
+		\GdImage $dst_image,
+		?\GdImage $src_image,
 		int $dst_x,
 		int $dst_y,
 		int $src_x,
@@ -554,7 +553,7 @@ class GdHandler extends BaseImageHandler
 	 *
 	 * @throws ImageException
 	 */
-	private function imagerotate($image, float $angle, int $background_color)
+	private function imagerotate(?\GdImage $image, float $angle, int $background_color)
 	{
 		error_clear_last();
 		// @phpstan-ignore-next-line

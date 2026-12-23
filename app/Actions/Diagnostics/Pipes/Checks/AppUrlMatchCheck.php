@@ -51,9 +51,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 				]
 			);
 			// @codeCoverageIgnoreEnd
-		}
-
-		if ($bad !== '') {
 			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				sprintf('APP_URL (%s) contains a sub-path (%s).', $censored_app_url, $censored_bad),

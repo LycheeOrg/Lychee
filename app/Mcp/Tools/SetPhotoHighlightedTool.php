@@ -13,6 +13,7 @@ use App\Http\Requests\Photo\SetPhotosHighlightedRequest;
 use App\Mcp\Support\RequestBridge;
 use App\Models\Photo;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -30,6 +31,9 @@ class SetPhotoHighlightedTool extends BaseTool
 
 	protected string $description = 'Highlight photos in one album (they also appear in the "highlighted" smart album) or remove the highlight. The highlight belongs to that album only.';
 
+	/**
+	 * @return array<string, Type>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [
