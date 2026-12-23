@@ -132,8 +132,6 @@ class QueryPhotoDetails
 		$licenses = [];
 		$owner_ids = [];
 		$nsfw_statuses = [];
-		$checksums = [];
-		$original_checksums = [];
 		$updated_ats = [];
 		$live_photo_content_ids = [];
 		$panoramas = [];
@@ -170,9 +168,6 @@ class QueryPhotoDetails
 			$licenses[] = $photo->license->value;
 			$owner_ids[] = $photo->owner_id;
 			$nsfw_statuses[] = $photo->nsfw_status?->value;
-			// Feature 136, FR-136-08: '' only while an upload or a rotation is writing the original.
-			$checksums[] = $photo->checksum ?? '';
-			$original_checksums[] = $photo->original_checksum ?? '';
 			$updated_ats[] = $photo->updated_at->toIso8601String();
 			$live_photo_content_ids[] = $photo->live_photo_content_id;
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
@@ -237,8 +232,6 @@ class QueryPhotoDetails
 			licenses: $licenses,
 			owner_ids: $owner_ids,
 			nsfw_statuses: $nsfw_statuses,
-			checksums: $checksums,
-			original_checksums: $original_checksums,
 			updated_ats: $updated_ats,
 			live_photo_content_ids: $live_photo_content_ids,
 			panoramas: $panoramas,

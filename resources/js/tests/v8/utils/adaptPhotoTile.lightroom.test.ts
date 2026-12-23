@@ -25,8 +25,6 @@ function detail(extra: Partial<PhotoDetailResource> = {}): PhotoDetailResource {
 		licenses: one("none"),
 		owner_ids: one(1),
 		nsfw_statuses: one(null),
-		checksums: one("c"),
-		original_checksums: one("c"),
 		updated_ats: one(""),
 		live_photo_content_ids: one(null),
 		panoramas: one(null),

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready: analysis gate passed 2026-12-21, waiting for the owner's go (draft code exists, not approved) |
-| Last updated | 2026-12-21 |
+| Status | Implemented 2026-12-21 after the owner's go; FR-136-08 changed 2026-12-23 (Q-136-04 D: no hash in the photo responses), implemented the same day. Left: T-136-02, `down()` of the migration not run on the development database |
+| Last updated | 2026-12-23 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -14,9 +14,9 @@
 ## Overview
 A photo's two file hashes live in two places since Feature 134: `photos.checksum` and `photos.original_checksum` for the current version, `photo_version_checksums` for older versions, and each switch of version copies the pair from one to the other ([Feature 134](../134-photo-versioning/spec.md) DO-134-09, Q-134-25 C). This feature moves the pair of every version into `photo_version_checksums`, keyed by the version's original size variant, and drops the two columns from `photos`.
 
-Q-136-04 (hashes on the map endpoints) is open. Clarifications Q-136-01 (B), Q-136-02 (B) and Q-136-03 (B) are resolved (owner 2026-12-21); their history is in [open-questions.md](open-questions.md). The decision that every file of a photo is a size variant with its hashes in one table is [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md).
+Clarifications Q-136-01 (B), Q-136-02 (B) and Q-136-03 (B) are resolved (owner 2026-12-21), Q-136-04 (D) on 2026-12-23; their history is in [open-questions.md](open-questions.md). The decision that every file of a photo is a size variant with its hashes in one table is [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md).
 
-Layers: one migration (copy, drop two columns and their indexes); `Photo`, `SizeVariant`, `PhotoVersionChecksum`; the create and version pipelines, `Rotate`, `ResizeOriginal`, `EmbedMetadataJob`, `RestoreVersion`, `PromoteVersion`, `VersionChecksums`; `FindDuplicate` and `DuplicateFinder`; `PhotoResource`, the V3 photo details, the duplicates resource; `PhotoFactory`. No UI change.
+Layers: one migration (copy, drop two columns and their indexes); `Photo`, `SizeVariant`, `PhotoVersionChecksum`; the create and version pipelines, `Rotate`, `ResizeOriginal`, `EmbedMetadataJob`, `RestoreVersion`, `PromoteVersion`, `VersionChecksums`; `FindDuplicate` and `DuplicateFinder`; `PhotoResource`, the V3 photo details, the duplicates resource; `PhotoFactory`; in v8, `adaptPhotoTile.ts` and the generated types. No visible UI change.
 
 ## Owner requirements (2026-12-21)
 
@@ -27,7 +27,7 @@ Layers: one migration (copy, drop two columns and their indexes); `Photo`, `Size
 ## Goals
 - G1: one place for the pair of hashes of a file, whatever the rank of its version.
 - G2: a new version and a restore copy no hash.
-- G3: duplicate detection, the duplicate finder, rotation, resize and the API behave as before for the user.
+- G3: duplicate detection, the duplicate finder, rotation and resize behave as before for the user. The API loses the hashes of a photo, which nothing read (FR-136-08).
 
 ## Non-Goals
 - N1: `photos.live_photo_checksum` stays on `photos` in this feature: the live video becomes a size variant, and its hash a row of this table, in [Feature 137](../137-live-video-size-variant/spec.md).
@@ -46,13 +46,13 @@ Layers: one migration (copy, drop two columns and their indexes); `Photo`, `Size
 | FR-136-05 | Writers. `Rotate` (the photo and the photos sharing its stored hash), `ResizeOriginal` (with `auto_resize_original_update_checksum`; compared under lock, FR-126-15) and `EmbedMetadataJob` write the current original's row. `Rotate` recreates the original's row: the new row takes the new `checksum` and keeps the old `original_checksum`. | — | — | — | — | G3 |
 | FR-136-06 | Duplicate detection (`FindDuplicate`). An upload is a duplicate of a photo when its hash equals `photos.live_photo_checksum`, or a hash in a row of any version (≥ 0) of that photo, original or RAW; the upload is compared by its own hash and, for a convertible RAW, by the hash of the RAW file as well as of its conversion. Current rows are tried first; a match on a version ≥ 1 only is an older-version match (N6 of Feature 134). Pending rows (`-1`) match nothing. Order for a convertible RAW (Q-136-03 B): `DetectAndStoreRaw` hashes the RAW file and looks it up before converting; on a match the duplicate is set, no conversion runs and no JPEG is written, and `FindDuplicate` keeps that result. Without a match the RAW is converted and the conversion's hash is compared as for any upload. One exception: an import asking for `--resync_metadata` converts first, as before, because a resync reads the metadata of the converted file. A detached sold original matches nothing. | — | — | — | — | G3 |
 | FR-136-07 | Duplicate finder. Groups, sorts and returns the stored hash of the current original. | — | — | — | — | G3 |
-| FR-136-08 | API. `PhotoResource::$checksum`, `$original_checksum`, the V3 details `checksums`, `original_checksums` and the duplicates `checksum` keep their names and their `string` type, filled from the current original's row; `''` while the photo has no original row, which happens only during an upload or a rotation (Q-136-02). On the model, `Photo::$checksum` and `$original_checksum` are read-only derived attributes. | — | — | — | — | G3 |
+| FR-136-08 | API (Q-136-04 D). No photo response carries a hash: `PhotoResource` has no `checksum` and no `original_checksum`, the V3 details (`PhotoDetailResource`) no `checksums` and no `original_checksums`; neither frontend read them, and the two map endpoints, which load only the small variants, could not fill them. The duplicates `checksum` (the duplicate finder shows it) keeps its name and its `string` type, filled from the current original's row; `''` while the photo has no original row, which happens only during an upload or a rotation (Q-136-02). On the model, `Photo::$checksum` and `$original_checksum` are read-only derived attributes, for the server. | — | — | — | — | G3, Q-136-04 |
 
 ## Non-Functional Requirements
 
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
-| NFR-136-01 | Listings that return the pair (v2 album and search listings, V3 details) get it in one extra query per load of `size_variants`, never one per photo: the relation loads the rows of the originals it returns. | Hot path (NFR-134-03). | Query count in a listing test. | `Photo`, `CurrentVersionScope`. | — |
+| NFR-136-01 | The rows of the originals come with `size_variants`: one extra query per load of the relation, never one per photo. The server's readers (the model attributes, rotation, resize, restore) find them there; no listing returns them any more (FR-136-08). | Hot path (NFR-134-03). | Query count in a listing test. | `Photo`, `CurrentVersionScope`. | — |
 
 ## Branch & Scenario Matrix
 
@@ -61,7 +61,7 @@ Layers: one migration (copy, drop two columns and their indexes); `Photo`, `Size
 | S-136-01 | Upload: the photo's original has a row with both hashes; `photos` has no such column. |
 | S-136-02 | The same file uploaded again is a duplicate (as received and as stored). |
 | S-136-03 | New version: the new original has its row, the replaced one keeps its own, unchanged. |
-| S-136-04 | Make version `k` current: no row is written or deleted; the API returns version `k`'s pair. |
+| S-136-04 | Make version `k` current: no row is written or deleted; the photo reads version `k`'s pair. |
 | S-136-05 | Rotate: `checksum` changes, `original_checksum` stays; photos sharing the stored hash follow. |
 | S-136-06 | Resize with checksum update: `checksum` changes on the row, `original_checksum` stays. |
 | S-136-07 | Metadata embed with checksum update: both hashes are the rewritten file's. |
@@ -69,10 +69,11 @@ Layers: one migration (copy, drop two columns and their indexes); `Photo`, `Size
 | S-136-09 | Duplicate finder lists two photos with the same stored hash. |
 | S-136-11 | A convertible RAW upload: the RAW variant has a row with the RAW file's hash; the same RAW uploaded again is a duplicate even when its conversion differs. |
 | S-136-12 | A RAW already in the library, uploaded again: a duplicate, and the converter is not called. With `--resync_metadata` it is converted, as before. |
-| S-136-10 | An album listing of N photos returns each pair with a constant number of queries. |
+| S-136-10 | An album listing of N photos loads the rows with a constant number of queries. |
+| S-136-13 | A photo response (`PhotoResource`, V3 details) has no hash field; the duplicate finder still lists the stored hash. |
 
 ## Test Strategy
 - **Models / Actions:** `PhotoVersionChecksumsTest` rewritten for S-136-01 … 08; `ResizeOriginalTest`, `EmbedMetadataJobTest`, `Photo360RotateTest` assert on the row.
-- **REST API (v2/v3):** `PhotoDetailsV3Test`, `DuplicateFinderTest`, a listing query-count test (S-136-10).
-- **Frontend:** none.
-- **Docs/Contracts:** no type change.
+- **REST API (v2/v3):** `PhotoDetailsV3Test` (no hash field in the details and in a v2 photo, S-136-13), `SearchV3ParityTest`, `DuplicateFinderTest`, a listing query-count test (S-136-10).
+- **Frontend:** `adaptPhotoTile.test.ts` (the photo built from the tiers has no hash field).
+- **Docs/Contracts:** `PhotoResource` and `PhotoDetailResource` lose the fields in the generated TypeScript types.

@@ -113,8 +113,10 @@ class DuplicateFinderTest extends BaseApiWithDataTest
 		// `Duplicate::fromModel()` takes the hash as a string.
 		$listed = $rows->whereIn('photo_id', [$photo1->id, $photo2->id])->keyBy('photo_id');
 
-		self::assertSame('', $listed->get($photo1->id)?->checksum);
-		self::assertNotSame('', $listed->get($photo2->id)?->checksum);
+		// Both are listed: a photo missing from the result would read as `null`, which is not `''` either.
+		self::assertEqualsCanonicalizing([$photo1->id, $photo2->id], $listed->keys()->all());
+		self::assertSame('', $listed->get($photo1->id)->checksum);
+		self::assertNotSame('', $listed->get($photo2->id)->checksum);
 	}
 
 	public function testActionCountDuplicates(): void

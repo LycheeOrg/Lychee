@@ -150,8 +150,9 @@ class SearchV3ParityTest extends BaseApiWithDataTest
 			$expected = $v2_by_id[$id];
 
 			self::assertSame($expected['description'] ?? '', $details['descriptions'][$i] ?? '', "description mismatch for {$id}");
-			self::assertSame($expected['checksum'], $details['checksums'][$i], "checksum mismatch for {$id}");
-			self::assertSame($expected['original_checksum'], $details['original_checksums'][$i], "original_checksum mismatch for {$id}");
+			// Feature 136, FR-136-08 (Q-136-04 D): a v2 photo carries no hash either.
+			self::assertArrayNotHasKey('checksum', $expected);
+			self::assertArrayNotHasKey('original_checksum', $expected);
 			self::assertSame($expected['license'], $details['licenses'][$i], "license mismatch for {$id}");
 			self::assertSame(
 				self::withDecryptedImageUrls(self::withoutOriginalUrl($expected['size_variants'])),

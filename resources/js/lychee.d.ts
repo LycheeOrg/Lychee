@@ -1590,14 +1590,12 @@ declare namespace App {
 				export type PhotoResource = {
 					id: string;
 					album_id: string | null;
-					checksum: string;
 					created_at: string;
 					description: string;
 					is_highlighted: boolean;
 					has_lightroom_edit: boolean;
 					license: App.Enum.LicenseType;
 					live_photo_content_id: string | null;
-					original_checksum: string;
 					size_variants: App.Http.Resources.Models.SizeVariantsResouce;
 					tags: App.Http.Resources.Tags.PhotoTagResource[];
 					taken_at: string | null;
@@ -2440,8 +2438,6 @@ declare namespace App {
 					licenses: string[];
 					owner_ids: number[];
 					nsfw_statuses: (string | null)[];
-					checksums: string[];
-					original_checksums: string[];
 					updated_ats: string[];
 					live_photo_content_ids: (string | null)[];
 					panoramas: (App.Http.Resources.Models.PanoramaResource | null)[];

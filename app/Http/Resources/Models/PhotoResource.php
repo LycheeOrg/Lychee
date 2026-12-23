@@ -31,7 +31,6 @@ class PhotoResource extends Data
 {
 	public string $id;
 	public ?string $album_id;
-	public string $checksum;
 	public string $created_at;
 	public string $description;
 	public bool $is_highlighted;
@@ -39,7 +38,6 @@ class PhotoResource extends Data
 	public bool $has_lightroom_edit = false;
 	public LicenseType $license;
 	public ?string $live_photo_content_id;
-	public string $original_checksum;
 	public SizeVariantsResouce $size_variants;
 	/** @var PhotoTagResource[] */
 	#[LiteralTypeScriptType('App.Http.Resources.Tags.PhotoTagResource[]')]
@@ -85,8 +83,6 @@ class PhotoResource extends Data
 	) {
 		$this->id = $photo->id;
 		$this->album_id = $album_id;
-		// Feature 136, FR-136-08: '' only while an upload or a rotation is writing the original.
-		$this->checksum = $photo->checksum ?? '';
 		$this->created_at = $photo->created_at->toIso8601String();
 		$this->description = $photo->description ?? '';
 		// Feature 129, FR-129-01/09: the album row's highlight, else the derived value.
@@ -96,7 +92,6 @@ class PhotoResource extends Data
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
 		$this->live_photo_content_id = $photo->live_photo_content_id;
-		$this->original_checksum = $photo->original_checksum ?? '';
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade_size_variants);
 		$this->tags = $photo->tags->map(fn ($tag): PhotoTagResource => new PhotoTagResource($tag->id, $tag->name))->all();
 		$this->taken_at = $photo->taken_at?->toIso8601String();

@@ -127,7 +127,6 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 	const tile: AdaptedPhotoTile = {
 		id: ratios.ids[i],
 		album_id: album_id,
-		checksum: "",
 		created_at: createdAt,
 		description: description ?? "",
 		is_highlighted: ratios.is_highlighteds[i],
@@ -135,7 +134,6 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		has_lightroom_edit: false,
 		license: "none",
 		live_photo_content_id: null,
-		original_checksum: "",
 		size_variants: EMPTY_SIZE_VARIANTS,
 		tags: tagNames.map((name, idx) => ({ id: -(idx + 1), name })),
 		taken_at: takenAt,
@@ -233,8 +231,6 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.description = detail.descriptions[i] ?? "";
 	photo.tags = detail.tags[i].map((name, idx) => ({ id: -(idx + 1), name }));
 	photo.license = (detail.licenses[i] as App.Enum.LicenseType) ?? "none";
-	photo.checksum = detail.checksums[i];
-	photo.original_checksum = detail.original_checksums[i];
 	photo.updated_at = detail.updated_ats[i];
 	photo.live_photo_content_id = detail.live_photo_content_ids[i];
 	photo.palette = detail.palette[i];
