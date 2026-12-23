@@ -16,7 +16,7 @@ use App\Services\MoneyService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Purchasable>
+ * @extends Factory<Purchasable>
  */
 class PurchasableFactory extends Factory
 {

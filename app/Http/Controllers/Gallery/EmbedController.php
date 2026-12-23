@@ -22,6 +22,7 @@ use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Services\GalleryLockState;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -113,9 +114,9 @@ class EmbedController extends Controller
 	 * @param string        $sort    Sort order ('asc' or 'desc')
 	 * @param string[]|null $authors Optional usernames to filter photos by uploader
 	 *
-	 * @return \Illuminate\Support\Collection<int,Photo> Collection of Photo models with size_variants loaded
+	 * @return Collection<int,Photo> Collection of Photo models with size_variants loaded
 	 */
-	private function findPublicPhotos(int $limit, int $offset, string $sort, ?array $authors = null): \Illuminate\Support\Collection
+	private function findPublicPhotos(int $limit, int $offset, string $sort, ?array $authors = null): Collection
 	{
 		$user = Auth::user();
 		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();

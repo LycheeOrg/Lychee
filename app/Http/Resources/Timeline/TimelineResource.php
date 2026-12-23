@@ -8,14 +8,17 @@
 
 namespace App\Http\Resources\Timeline;
 
+use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\Enum\TimelinePhotoGranularity;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\Utils\TimelineData;
 use App\Http\Resources\Traits\HasPrepPhotoCollection;
 use App\Models\Photo;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -74,9 +77,9 @@ class TimelineResource extends Data
 		// Feature 070 (FR-070-07): per photo, from real permission rows. The
 		// `grants_full_photo_access` config this used to read only seeds newly
 		// created shares; reading it as a gate over-granted.
-		/** @var \App\Models\User|null $user */
-		$user = \Illuminate\Support\Facades\Auth::user();
-		$should_downgrade = resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)
+		/** @var User|null $user */
+		$user = Auth::user();
+		$should_downgrade = resolve(ResolvesPhotoGrants::class)
 			->downgradeMap(collect($photos->items()), $user);
 
 		/** @disregard Undefined method withQueryString() (stupid intelephense) */

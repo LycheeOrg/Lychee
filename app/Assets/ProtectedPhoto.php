@@ -52,7 +52,7 @@ final class ProtectedPhoto
 	private static function stemOf(string $path): ?string
 	{
 		$matches = [];
-		if (\Safe\preg_match(self::STEM_PATTERN, $path, $matches) !== 1) {
+		if (preg_match(self::STEM_PATTERN, $path, $matches) !== 1) {
 			return null;
 		}
 

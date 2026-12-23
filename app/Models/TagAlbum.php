@@ -16,6 +16,7 @@ use App\Models\Extensions\CachesAlbumUserThumb;
 use App\Models\Extensions\Thumb;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Relations\HasManyPhotosByTag;
+use Database\Factories\TagAlbumFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -64,7 +65,7 @@ use Illuminate\Support\Facades\Auth;
 class TagAlbum extends BaseAlbum
 {
 	use ToArrayThrowsNotImplemented;
-	/** @phpstan-use HasFactory<\Database\Factories\TagAlbumFactory> */
+	/** @phpstan-use HasFactory<TagAlbumFactory> */
 	use HasFactory;
 	use CachesAlbumUserThumb;
 

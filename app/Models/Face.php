@@ -11,6 +11,7 @@ namespace App\Models;
 use App\Models\Extensions\HasRandomIDAndLegacyTimeBasedID;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
+use Database\Factories\FaceFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,12 +42,12 @@ use Illuminate\Support\Carbon;
  * @property Collection<int,FaceSuggestion> $suggestions
  * @property string|null                    $crop_url
  *
- * @method static \Illuminate\Database\Eloquent\Builder<Face> notDismissed()
- * @method static \Illuminate\Database\Eloquent\Builder<Face> dismissed()
+ * @method static Builder<Face> notDismissed()
+ * @method static Builder<Face> dismissed()
  */
 class Face extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\FaceFactory> */
+	/** @phpstan-use HasFactory<FaceFactory> */
 	use HasFactory;
 	/** @phpstan-use HasRandomIDAndLegacyTimeBasedID<Face> */
 	use HasRandomIDAndLegacyTimeBasedID;

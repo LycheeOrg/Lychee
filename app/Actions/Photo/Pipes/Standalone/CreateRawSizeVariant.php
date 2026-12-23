@@ -12,6 +12,7 @@ use App\DTO\CreateSizeVariantFlags;
 use App\DTO\ImageDimension;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\Enum\SizeVariantType;
+use App\Exceptions\Handler;
 
 /**
  * Creates the RAW size variant if the upload included a convertible RAW file.
@@ -68,7 +69,7 @@ class CreateRawSizeVariant extends AbstractStandalonePipe
 				$state->raw_source_file->delete();
 			} catch (\Throwable $e) {
 				// Non-fatal: fall back to copy semantics
-				\App\Exceptions\Handler::reportSafely($e);
+				Handler::reportSafely($e);
 			}
 		}
 

@@ -9,6 +9,7 @@
 namespace App\SmartAlbums;
 
 use App\Constants\PhotoAlbum as PA;
+use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
@@ -40,7 +41,7 @@ class UnsortedAlbum extends BaseSmartAlbum
 	 * In the case of unsorted, we cannot determine whether the photo is visible or not from its parent.
 	 * If the Unsorted album is made public, then all the pictures in it are visible (including pictures which are not owned by the current user).
 	 *
-	 * @return \App\Eloquent\FixedQueryBuilder<Photo>
+	 * @return FixedQueryBuilder<Photo>
 	 */
 	public function photos(): Builder
 	{

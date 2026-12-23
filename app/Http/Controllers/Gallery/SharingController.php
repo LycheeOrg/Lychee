@@ -109,7 +109,7 @@ class SharingController extends Controller
 	/**
 	 * List sharing permissions.
 	 *
-	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
+	 * @return Collection<string|int, AccessPermissionResource>
 	 */
 	public function list(ListSharingRequest $request): Collection
 	{
@@ -124,7 +124,7 @@ class SharingController extends Controller
 	/**
 	 * List all sharing permissions.
 	 *
-	 * @return Collection<string|int, \App\Http\Resources\Models\AccessPermissionResource>
+	 * @return Collection<string|int, AccessPermissionResource>
 	 */
 	public function listAll(ListAllSharingRequest $request): Collection
 	{

@@ -14,6 +14,8 @@ use App\Exceptions\Internal\LycheeLogicException;
 use App\Repositories\ConfigManager;
 use Composer\InstalledVersions;
 use Composer\Semver\VersionParser;
+use ZipStream\Option\Archive;
+use ZipStream\Option\File;
 use ZipStream\ZipStream;
 
 /**
@@ -32,7 +34,7 @@ trait Zip21Trait
 	{
 		if (InstalledVersions::satisfies(new VersionParser(), 'maennchen/zipstream-php', '^2.1')) {
 			$config_manager = resolve(ConfigManager::class);
-			$options = new \ZipStream\Option\Archive();
+			$options = new Archive();
 			$options->setContentType('application/octet-stream');
 			$options->setDeflateLevel($this->deflate_level);
 			$options->setZeroHeader(true);
@@ -55,7 +57,7 @@ trait Zip21Trait
 			return;
 		}
 
-		$options = new \ZipStream\Option\File();
+		$options = new File();
 		$options->setComment($zippable_photo->title);
 		$options->setTime($zippable_photo->last_modification_date_time);
 		$zip->addFileFromStream(stream: $zippable_photo->file->read(), name: $zippable_photo->file_name, options: $options);

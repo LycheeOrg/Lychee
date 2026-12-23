@@ -12,6 +12,7 @@ use App\Casts\CalendarDateCast;
 use App\Models\Extensions\HasRandomIDAndLegacyTimeBasedID;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
+use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,7 +43,7 @@ use Illuminate\Support\Carbon;
  */
 class Person extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PersonFactory> */
+	/** @phpstan-use HasFactory<PersonFactory> */
 	use HasFactory;
 	/** @phpstan-use HasRandomIDAndLegacyTimeBasedID<Person> */
 	use HasRandomIDAndLegacyTimeBasedID;

@@ -13,6 +13,7 @@ namespace App\Actions\Search\Strategies;
 use App\Actions\Search\Strategies\Traits\EscapesLikeWildcards;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -26,7 +27,7 @@ class TypeStrategy implements PhotoSearchTokenStrategy
 	use EscapesLikeWildcards;
 
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{

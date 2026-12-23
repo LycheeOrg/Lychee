@@ -9,6 +9,7 @@
 namespace App\Models\Extensions;
 
 use App\Eloquent\FixedQueryBuilder;
+use App\Models\Photo;
 
 /**
  * Provides the upload-validation visibility filter for photo queries.
@@ -21,10 +22,10 @@ trait FiltersUploadValidation
 	/**
 	 * Adds the upload-validation visibility filter to a photo query.
 	 *
-	 * @param \App\Eloquent\FixedQueryBuilder<\App\Models\Photo> $query   the query builder
-	 * @param int|null                                           $user_id the authenticated user's ID, or null for guests
+	 * @param FixedQueryBuilder<Photo> $query   the query builder
+	 * @param int|null                 $user_id the authenticated user's ID, or null for guests
 	 *
-	 * @return \App\Eloquent\FixedQueryBuilder<\App\Models\Photo>
+	 * @return FixedQueryBuilder<Photo>
 	 */
 	private function applyUploadValidationFilter(FixedQueryBuilder $query, ?int $user_id): FixedQueryBuilder
 	{

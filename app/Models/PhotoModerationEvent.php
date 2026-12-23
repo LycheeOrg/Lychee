@@ -12,20 +12,21 @@ use App\Enum\ModerationEvent;
 use App\Enum\ModerationSource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Append-only moderation history of a photo.
  *
  * Rows are written by {@link \App\Services\ModerationHistory} and never updated.
  *
- * @property int                        $id
- * @property string                     $photo_id
- * @property ModerationEvent            $event
- * @property ModerationSource           $source
- * @property int|null                   $user_id
- * @property \Illuminate\Support\Carbon $created_at
- * @property Photo                      $photo
- * @property User|null                  $user
+ * @property int              $id
+ * @property string           $photo_id
+ * @property ModerationEvent  $event
+ * @property ModerationSource $source
+ * @property int|null         $user_id
+ * @property Carbon           $created_at
+ * @property Photo            $photo
+ * @property User|null        $user
  */
 class PhotoModerationEvent extends Model
 {

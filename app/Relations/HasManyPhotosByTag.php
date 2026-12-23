@@ -15,6 +15,7 @@ use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
 use App\Models\TagAlbum;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -81,7 +82,7 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 		$tag_ids = array_values(array_unique($tag_ids));
 
 		$user = $this->resolveUser();
-		$unlocked_album_ids = \App\Policies\AlbumPolicy::getUnlockedAlbumIDs();
+		$unlocked_album_ids = AlbumPolicy::getUnlockedAlbumIDs();
 
 		$config_manager = app(ConfigManager::class);
 
@@ -172,9 +173,9 @@ class HasManyPhotosByTag extends BaseHasManyPhotos
 	 * This method is called by the framework after the unified result of
 	 * photos has been fetched by {@link HasManyPhotosByTag::addEagerConstraints()}.
 	 *
-	 * @param TagAlbum[]                        $albums   the list of owning albums
-	 * @param Collection<int,\App\Models\Photo> $photos   collection of {@link Photo} models which needs to be mapped to the albums
-	 * @param string                            $relation the name of the relation
+	 * @param TagAlbum[]            $albums   the list of owning albums
+	 * @param Collection<int,Photo> $photos   collection of {@link Photo} models which needs to be mapped to the albums
+	 * @param string                $relation the name of the relation
 	 *
 	 * @return array<int,TagAlbum>
 	 *

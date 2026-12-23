@@ -23,6 +23,7 @@ use App\Rules\BooleanRequireSupportRule;
 use App\Rules\DescriptionRule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Validator;
 
 /**
  * FormRequest for bulk-patching album metadata and visibility fields.
@@ -76,12 +77,12 @@ class PatchBulkAlbumRequest extends BaseApiRequest
 	/**
 	 * Ensure at least one optional field (besides album_ids) is present.
 	 *
-	 * @return array<int,\Closure(\Illuminate\Validation\Validator):void>
+	 * @return array<int,\Closure(Validator):void>
 	 */
 	public function after(): array
 	{
 		return [
-			function (\Illuminate\Validation\Validator $validator): void {
+			function (Validator $validator): void {
 				$optional_fields = [
 					'description', 'copyright', 'license', 'photo_layout',
 					'photo_sorting_col', 'photo_sorting_order',

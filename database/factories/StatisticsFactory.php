@@ -12,7 +12,7 @@ use App\Models\Statistics;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Statistics>
+ * @extends Factory<Statistics>
  */
 class StatisticsFactory extends Factory
 {

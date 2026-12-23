@@ -9,6 +9,7 @@
 namespace App\Actions\Sharing;
 
 use App\Constants\PhotoAlbum as PA;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -58,11 +59,11 @@ final class PurgeAlbumUserThumbs
 	 * viewer who reached the album through its *public* permission stores the
 	 * row under their own `user_id` just like everyone else.
 	 *
-	 * @param array<int,string>|\Illuminate\Support\Collection<int,string> $base_album_ids
+	 * @param array<int,string>|Collection<int,string> $base_album_ids
 	 */
-	public function forBaseAlbums(array|\Illuminate\Support\Collection $base_album_ids): void
+	public function forBaseAlbums(array|Collection $base_album_ids): void
 	{
-		$ids = $base_album_ids instanceof \Illuminate\Support\Collection ? $base_album_ids->all() : $base_album_ids;
+		$ids = $base_album_ids instanceof Collection ? $base_album_ids->all() : $base_album_ids;
 		if (count($ids) === 0) {
 			return;
 		}
@@ -84,11 +85,11 @@ final class PurgeAlbumUserThumbs
 	 * so enumerating them is both costlier and easier to get wrong than
 	 * dropping that viewer's handful of cached covers outright.
 	 *
-	 * @param array<int,int>|\Illuminate\Support\Collection<int,int> $user_ids
+	 * @param array<int,int>|Collection<int,int> $user_ids
 	 */
-	public function forUsers(array|\Illuminate\Support\Collection $user_ids): void
+	public function forUsers(array|Collection $user_ids): void
 	{
-		$ids = $user_ids instanceof \Illuminate\Support\Collection ? $user_ids->all() : $user_ids;
+		$ids = $user_ids instanceof Collection ? $user_ids->all() : $user_ids;
 		if (count($ids) === 0) {
 			return;
 		}

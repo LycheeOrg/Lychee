@@ -13,7 +13,7 @@ use App\Models\Photo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Palette>
+ * @extends Factory<Palette>
  */
 class PaletteFactory extends Factory
 {

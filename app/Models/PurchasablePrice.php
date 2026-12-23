@@ -11,9 +11,11 @@ namespace App\Models;
 use App\Casts\MoneyCast;
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
+use Database\Factories\PurchasablePriceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Money\Money;
 
 /**
  * Class PurchasablePrice.
@@ -22,13 +24,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int                        $purchasable_id
  * @property PurchasableSizeVariantType $size_variant
  * @property PurchasableLicenseType     $license_type
- * @property \Money\Money               $price_cents
+ * @property Money                      $price_cents
  *
  * Defines a price for a specific size variant and license type combination.
  */
 class PurchasablePrice extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PurchasablePriceFactory> */
+	/** @phpstan-use HasFactory<PurchasablePriceFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

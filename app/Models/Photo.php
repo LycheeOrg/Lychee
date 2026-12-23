@@ -37,6 +37,7 @@ use App\Models\Scopes\NotTrashedScope;
 use App\Relations\HasManySizeVariants;
 use App\Repositories\ConfigManager;
 use App\Services\Image\FileExtensionService;
+use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -153,7 +154,7 @@ use function Safe\preg_match;
  */
 class Photo extends Model implements HasUTCBasedTimes
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PhotoFactory> */
+	/** @phpstan-use HasFactory<PhotoFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	/** @phpstan-use HasRandomIDAndLegacyTimeBasedID<Photo> */

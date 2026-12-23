@@ -11,11 +11,12 @@ declare(strict_types=1);
 namespace App\Models\Builders;
 
 use App\Eloquent\FixedQueryBuilder;
+use App\Models\UserGroup;
 
 /**
  * Specialized query builder for {@link \App\Models\UserGroup}.
  *
- * @extends FixedQueryBuilder<\App\Models\UserGroup>
+ * @extends FixedQueryBuilder<UserGroup>
  */
 class UserGroupBuilder extends FixedQueryBuilder
 {

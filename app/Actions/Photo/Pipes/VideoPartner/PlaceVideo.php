@@ -21,6 +21,8 @@ use App\Image\Files\FlysystemFile;
 use App\Image\Files\NativeLocalFile;
 use App\Image\StreamStat;
 use Illuminate\Support\Facades\Storage;
+use function Safe\mkdir;
+use function Safe\symlink;
 
 /**
  * Puts the video source file into the final position at video target file.
@@ -82,10 +84,10 @@ class PlaceVideo implements VideoPartnerPipe
 					$target_directory = pathinfo($target_path, PATHINFO_DIRNAME);
 					if (!is_dir($target_directory)) {
 						$umask = \umask(0);
-						\Safe\mkdir($target_directory, BasicPermissionCheck::getConfiguredDirectoryPerm(), true);
+						mkdir($target_directory, BasicPermissionCheck::getConfiguredDirectoryPerm(), true);
 						\umask($umask);
 					}
-					\Safe\symlink($source_path, $target_path);
+					symlink($source_path, $target_path);
 					$stream_stat = StreamStat::createFromLocalFile($state->video_file);
 				} else {
 					$stream_stat = $video_target_file->write($state->video_file->read(), true);

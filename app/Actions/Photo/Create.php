@@ -206,7 +206,7 @@ class Create
 
 	private function handleStandalone(InitDTO $init_dto): Photo
 	{
-		return $this->trace->traceMethod('photo.handle_standalone', function () use ($init_dto): \App\Models\Photo {
+		return $this->trace->traceMethod('photo.handle_standalone', function () use ($init_dto): Photo {
 			$dto = StandaloneDTO::ofInit($init_dto);
 
 			$pipes = [

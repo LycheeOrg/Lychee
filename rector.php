@@ -82,6 +82,8 @@ $rectorConfig = RectorConfig::configure()
 	->withDeadCodeLevel(0)
 	->withCodeQualityLevel(0);
 
+$rectorConfig->withImportNames(importShortClasses: false, removeUnusedImports: false);
+
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,

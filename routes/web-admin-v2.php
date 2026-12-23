@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\DiagnosticsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,4 +23,4 @@ use Illuminate\Support\Facades\Route;
 | contains the "admin" middleware group. Now create something great!
 |
 */
-Route::get('/phpinfo', [Admin\DiagnosticsController::class, 'phpinfo']);
+Route::get('/phpinfo', [DiagnosticsController::class, 'phpinfo']);

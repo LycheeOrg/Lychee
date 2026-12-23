@@ -8,15 +8,19 @@
 
 namespace App\Http\Resources\Search;
 
+use App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants;
 use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\ThumbAlbumResource;
 use App\Http\Resources\Traits\HasPrepPhotoCollection;
 use App\Models\Album;
 use App\Models\Photo;
+use App\Models\User;
 use App\Services\AlbumRowValues;
+use App\Services\ThumbProtection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -75,13 +79,13 @@ class ResultsResource extends Data
 		// per-photo answer. This previously took a single boolean derived from
 		// the `grants_full_photo_access` config - a seed value for new shares,
 		// not an authorization gate - and so over-granted full-resolution access.
-		/** @var \App\Models\User|null $user */
-		$user = \Illuminate\Support\Facades\Auth::user();
-		$should_downgrade = resolve(\App\Actions\Photo\StructOfArrays\ResolvesPhotoGrants::class)
+		/** @var User|null $user */
+		$user = Auth::user();
+		$should_downgrade = resolve(ResolvesPhotoGrants::class)
 			->downgradeMap(collect($photos->items()), $user);
 
 		// One decision for every cover of the page (Feature 121, FR-121-08 C2).
-		resolve(\App\Services\ThumbProtection::class)->decideForAlbums($user, $albums);
+		resolve(ThumbProtection::class)->decideForAlbums($user, $albums);
 
 		// One query for the album rows of the page (Feature 129, Q-129-30).
 		$rows = resolve(AlbumRowValues::class)->of(collect($photos->items())->map(fn (Photo $photo) => $photo->id)->all(), $album_id);

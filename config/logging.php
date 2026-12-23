@@ -94,8 +94,8 @@ return [
 			'level' => 'debug',
 			'processors' => [
 				// Adds extra context
-				\Monolog\Processor\WebProcessor::class,
-				\Monolog\Processor\MemoryUsageProcessor::class,
+				WebProcessor::class,
+				MemoryUsageProcessor::class,
 			],
 		],
 

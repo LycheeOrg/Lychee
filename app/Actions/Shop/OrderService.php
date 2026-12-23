@@ -20,6 +20,8 @@ use App\Models\OrderItem;
 use App\Models\Photo;
 use App\Models\PixelSize;
 use App\Models\PrintSize;
+use App\Models\PurchasablePixelSize;
+use App\Models\PurchasablePrintSize;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
@@ -205,7 +207,7 @@ readonly class OrderService
 			throw new PhotoNotPurchasableException();
 		}
 
-		/** @var \App\Models\PurchasablePrintSize|null $assignment */
+		/** @var PurchasablePrintSize|null $assignment */
 		$assignment = $purchasable->printSizes()
 			->where('print_size_id', $print_size->id)
 			->first();
@@ -265,7 +267,7 @@ readonly class OrderService
 			throw new PhotoNotPurchasableException();
 		}
 
-		/** @var \App\Models\PurchasablePixelSize|null $assignment */
+		/** @var PurchasablePixelSize|null $assignment */
 		$assignment = $purchasable->pixelSizes()
 			->where('pixel_size_id', $pixel_size->id)
 			->where('license_type', $license_type->value)

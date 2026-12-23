@@ -13,7 +13,7 @@ use App\Services\MoneyService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PurchasablePrintSize>
+ * @extends Factory<PurchasablePrintSize>
  */
 class PurchasablePrintSizeFactory extends Factory
 {

@@ -80,7 +80,7 @@ class AcceptContentType
 	/**
 	 * Determine if the request has a URI that should pass through CSRF verification.
 	 *
-	 * @param \Illuminate\Http\Request $request
+	 * @param Request $request
 	 */
 	protected function inExceptArray($request): bool
 	{

@@ -9,6 +9,7 @@
 namespace App\SmartAlbums;
 
 use App\Contracts\Exceptions\InternalLycheeException;
+use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
@@ -47,7 +48,7 @@ class MyRatedPicturesAlbum extends BaseSmartAlbum
 	/**
 	 * Override to add custom ordering: user's rating DESC, then created_at DESC.
 	 *
-	 * @return \App\Eloquent\FixedQueryBuilder<Photo>
+	 * @return FixedQueryBuilder<Photo>
 	 *
 	 * @throws InternalLycheeException
 	 */

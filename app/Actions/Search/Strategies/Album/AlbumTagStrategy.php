@@ -13,6 +13,7 @@ namespace App\Actions\Search\Strategies\Album;
 use App\Actions\Search\Strategies\Traits\EscapesLikeWildcards;
 use App\Contracts\Search\AlbumSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Models\Extensions\BaseAlbum;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -33,7 +34,7 @@ class AlbumTagStrategy implements AlbumSearchTokenStrategy
 	use EscapesLikeWildcards;
 
 	/**
-	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
+	 * @param Builder<covariant BaseAlbum> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{

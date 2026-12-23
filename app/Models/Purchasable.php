@@ -10,6 +10,7 @@ namespace App\Models;
 
 use App\Enum\PurchasableLicenseType;
 use App\Enum\PurchasableSizeVariantType;
+use Database\Factories\PurchasableFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +37,7 @@ use Money\Money;
  */
 class Purchasable extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\PurchasableFactory> */
+	/** @phpstan-use HasFactory<PurchasableFactory> */
 	use HasFactory;
 
 	public $timestamps = false;

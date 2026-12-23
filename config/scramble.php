@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\RestrictApiDocsAccess;
 use App\Http\Resources\OpenApi\DataToResponse;
 use App\Http\Resources\OpenApi\RedirectResponseToResponse;
 
@@ -96,7 +97,7 @@ return [
 
 	'middleware' => [
 		'web',
-		\App\Http\Middleware\RestrictApiDocsAccess::class,
+		RestrictApiDocsAccess::class,
 	],
 
 	'extensions' => [

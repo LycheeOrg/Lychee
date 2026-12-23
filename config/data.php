@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;
 use Spatie\LaravelData\Normalizers\ArrayableNormalizer;
@@ -14,6 +15,7 @@ use Spatie\LaravelData\RuleInferrers\BuiltInTypesRuleInferrer;
 use Spatie\LaravelData\RuleInferrers\NullableRuleInferrer;
 use Spatie\LaravelData\RuleInferrers\RequiredRuleInferrer;
 use Spatie\LaravelData\RuleInferrers\SometimesRuleInferrer;
+use Spatie\LaravelData\Support\Creation\ValidationStrategy;
 use Spatie\LaravelData\Transformers\ArrayableTransformer;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 use Spatie\LaravelData\Transformers\EnumTransformer;
@@ -55,7 +57,7 @@ return [
 	 */
 	'transformers' => [
 		DateTimeInterface::class => DateTimeInterfaceTransformer::class,
-		\Illuminate\Contracts\Support\Arrayable::class => ArrayableTransformer::class,
+		Arrayable::class => ArrayableTransformer::class,
 		BackedEnum::class => EnumTransformer::class,
 	],
 
@@ -142,7 +144,7 @@ return [
 	 * method. By default, only when a request is passed the data is being validated. This
 	 * behaviour can be changed to always validate or to completely disable validation.
 	 */
-	'validation_strategy' => \Spatie\LaravelData\Support\Creation\ValidationStrategy::OnlyRequests->value,
+	'validation_strategy' => ValidationStrategy::OnlyRequests->value,
 
 	/**
 	 * When using an invalid include, exclude, only or except partial, the package will

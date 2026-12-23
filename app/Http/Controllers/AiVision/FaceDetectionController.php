@@ -21,6 +21,7 @@ use App\Models\Photo;
 use App\Services\Image\FaceDetectionService;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -158,7 +159,7 @@ class FaceDetectionController extends Controller
 				/** @var string[] $distinct_person_ids */
 				$distinct_person_ids = array_values(array_unique(array_filter($affected_person_ids, static fn ($person_id): bool => $person_id !== null)));
 				if ($distinct_person_ids !== []) {
-					/** @var \Illuminate\Support\Collection<string,object{person_id:string,face_count:int,photo_count:int}> $stats_by_person */
+					/** @var Collection<string,object{person_id:string,face_count:int,photo_count:int}> $stats_by_person */
 					$stats_by_person = DB::table('faces')
 						->whereIn('person_id', $distinct_person_ids)
 						->where('is_dismissed', '=', false)

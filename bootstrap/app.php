@@ -29,7 +29,7 @@ ini_set('user_agent', 'Lychee/6 (https://lycheeorg.dev/)');
 |
 */
 
-$app = new Illuminate\Foundation\Application(
+$app = new Application(
 	$_ENV['APP_BASE_PATH'] ?? dirname(__DIR__)
 );
 
@@ -45,7 +45,7 @@ $app = new Illuminate\Foundation\Application(
 */
 
 $app->singleton(
-	Illuminate\Contracts\Http\Kernel::class,
+	Kernel::class,
 	App\Http\Kernel::class
 );
 
@@ -55,8 +55,8 @@ $app->singleton(
 );
 
 $app->singleton(
-	Illuminate\Contracts\Debug\ExceptionHandler::class,
-	App\Exceptions\Handler::class
+	ExceptionHandler::class,
+	Handler::class
 );
 
 /*
