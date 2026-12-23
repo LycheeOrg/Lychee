@@ -103,8 +103,6 @@ readonly class IniSettingsCheck implements DiagnosticPipe
 				? DiagnosticData::error('xdebug is enabled although Lychee is not in debug mode. Outside of debugging, xdebug will generate significant slowdown on your application.', self::class)
 				: DiagnosticData::warn('xdebug is enabled. This will generate significant slowdown on your application.', self::class);
 				$data[] = $msg;
-				// @codeCoverageIgnoreEnd
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::info('xdebug mode:' . ini_get('xdebug.mode'), self::class);
 				$data[] = DiagnosticData::info('xdebug start_with_request:' . ini_get('xdebug.start_with_request'), self::class);
 				// @codeCoverageIgnoreEnd
