@@ -15,17 +15,21 @@ use App\Exceptions\Internal\QueryBuilderException;
 use App\Exceptions\UnauthenticatedException;
 use App\Exceptions\UnauthorizedException;
 use App\Factories\AlbumFactory;
+use App\Repositories\ConfigManager;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
+use LycheeVerify\Verify;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
 /**
- * @method \LycheeVerify\Verify            verify()
- * @method \App\Repositories\ConfigManager config()
+ * @method Verify        verify()
+ * @method ConfigManager config()
  */
 abstract class BaseApiRequest extends FormRequest
 {
@@ -150,7 +154,7 @@ abstract class BaseApiRequest extends FormRequest
 	/**
 	 * Returns the validation rules that apply to the request.
 	 *
-	 * @return array<string,string|array<int,string|\Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Validation\Rules\Enum>>
+	 * @return array<string,string|array<int,string|ValidationRule|Enum>>
 	 */
 	abstract public function rules(): array;
 

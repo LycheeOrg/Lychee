@@ -13,7 +13,7 @@ use App\Models\LandingLink;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\LandingLink>
+ * @extends Factory<LandingLink>
  */
 class LandingLinkFactory extends Factory
 {

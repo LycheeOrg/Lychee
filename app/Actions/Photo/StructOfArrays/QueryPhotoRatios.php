@@ -26,6 +26,7 @@ use App\Services\BucketScheme;
 use App\Services\Image\FileExtensionService;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Spatie\LaravelData\Optional;
@@ -188,11 +189,11 @@ class QueryPhotoRatios
 	}
 
 	/**
-	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows
-	 * @param array<string,true>                            $live_ids rows whose live flag the viewer receives
+	 * @param Collection<int,\stdClass> $rows
+	 * @param array<string,true>        $live_ids rows whose live flag the viewer receives
 	 */
 	private function buildResource(
-		\Illuminate\Support\Collection $rows,
+		Collection $rows,
 		array $live_ids,
 		bool $can_read_ratings,
 		bool $is_authenticated,

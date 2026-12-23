@@ -16,6 +16,7 @@ use App\Http\Resources\Models\NsfwFindingResource;
 use App\Models\NsfwDetection;
 use App\Models\Photo;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 
@@ -32,7 +33,7 @@ class NsfwFindingsController extends Controller
 	 */
 	public function index(ListNsfwFindingsRequest $request): PaginatedNsfwFindingsResource
 	{
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,object{photo_id:string,latest_id:int}> $page */
+		/** @var LengthAwarePaginator<int,object{photo_id:string,latest_id:int}> $page */
 		$page = DB::table('nsfw_detections')
 			->select('photo_id', DB::raw('MAX(id) as latest_id'))
 			->groupBy('photo_id')

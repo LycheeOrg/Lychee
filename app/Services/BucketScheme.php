@@ -17,6 +17,8 @@ use App\Enum\TitleBucketMode;
 use App\Exceptions\Internal\LycheeInvalidArgumentException;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Repositories\ConfigManager;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use function Safe\gmmktime;
 use function Safe\preg_match;
@@ -210,7 +212,7 @@ final readonly class BucketScheme
 	/**
 	 * Orders rows by bucket: `unknown` last, then the id in `$order`.
 	 *
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+	 * @param Builder|\Illuminate\Database\Eloquent\Builder<covariant Model> $query
 	 */
 	public function orderRows($query, string $id_sql, OrderSortingType $order): void
 	{
@@ -332,7 +334,7 @@ final readonly class BucketScheme
 	}
 
 	/**
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+	 * @param Builder|\Illuminate\Database\Eloquent\Builder<covariant Model> $query
 	 */
 	private function whereStoredId($query, string $key_column, string $bucket_id): void
 	{
@@ -350,7 +352,7 @@ final readonly class BucketScheme
 	}
 
 	/**
-	 * @param \Illuminate\Database\Query\Builder|\Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+	 * @param Builder|\Illuminate\Database\Eloquent\Builder<covariant Model> $query
 	 */
 	private function whereSourceId($query, string $bucket_id): void
 	{

@@ -9,6 +9,7 @@
 namespace App\Http\Resources\Collections;
 
 use App\Http\Resources\Models\ModerationResource;
+use App\Models\Photo;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
@@ -31,7 +32,7 @@ class PaginatedModerationResource extends Data
 	public bool $is_delete_confirmation_skipped;
 
 	/**
-	 * @param ?LengthAwarePaginator<int,\App\Models\Photo> $paginated_photos
+	 * @param ?LengthAwarePaginator<int,Photo> $paginated_photos
 	 */
 	public function __construct(
 		?LengthAwarePaginator $paginated_photos,

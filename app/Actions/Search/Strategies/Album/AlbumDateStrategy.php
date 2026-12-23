@@ -12,6 +12,7 @@ namespace App\Actions\Search\Strategies\Album;
 
 use App\Contracts\Search\AlbumSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Models\Extensions\BaseAlbum;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
 class AlbumDateStrategy implements AlbumSearchTokenStrategy
 {
 	/**
-	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
+	 * @param Builder<covariant BaseAlbum> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{

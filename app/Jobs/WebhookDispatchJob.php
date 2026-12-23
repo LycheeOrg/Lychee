@@ -16,6 +16,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
@@ -119,7 +120,7 @@ class WebhookDispatchJob implements ShouldQueue
 	/**
 	 * Send an HTTP request using the configured method, avoiding dynamic method calls.
 	 */
-	private function sendRequest(PendingRequest $client, WebhookMethod $method, string $url): \Illuminate\Http\Client\Response
+	private function sendRequest(PendingRequest $client, WebhookMethod $method, string $url): Response
 	{
 		return match ($method) {
 			WebhookMethod::GET => $client->get($url),

@@ -11,6 +11,7 @@ namespace App\Models;
 use App\Models\Builders\TagBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
+use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +27,7 @@ use Illuminate\Database\Query\Builder as BaseBuilder;
  */
 class Tag extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\TagFactory> */
+	/** @phpstan-use HasFactory<TagFactory> */
 	use HasFactory;
 	use ToArrayThrowsNotImplemented;
 	use ThrowsConsistentExceptions {

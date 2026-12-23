@@ -15,7 +15,7 @@ use Database\Factories\Traits\OwnedBy;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\TagAlbum>
+ * @extends Factory<TagAlbum>
  */
 class TagAlbumFactory extends Factory
 {

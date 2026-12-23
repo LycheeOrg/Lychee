@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\Shop;
 
+use App\Enum\OmnipayProviderType;
 use App\Factories\OmnipayFactory;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
@@ -21,7 +22,7 @@ class CheckoutOptionResource extends Data
 	public bool $is_offline;
 	public string $terms_url;
 	public string $privacy_url;
-	/** @var \App\Enum\OmnipayProviderType[] */
+	/** @var OmnipayProviderType[] */
 	#[LiteralTypeScriptType('App.Enum.OmnipayProviderType[]')]
 	public array $payment_providers = [];
 	public string $mollie_profile_id;

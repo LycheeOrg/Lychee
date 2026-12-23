@@ -12,6 +12,7 @@ use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Exceptions\InternalLycheeException;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\PhotoSortingCriterion;
+use App\Eloquent\FixedQueryBuilder;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
@@ -102,7 +103,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 	}
 
 	/**
-	 * @return \App\Eloquent\FixedQueryBuilder<Photo>
+	 * @return FixedQueryBuilder<Photo>
 	 *
 	 * @throws InternalLycheeException
 	 */
@@ -173,7 +174,7 @@ abstract class BaseSmartAlbum implements AbstractAlbum
 		if ($this->photos === null) {
 			$sorting = PhotoSortingCriterion::createDefault();
 
-			/** @var \Illuminate\Pagination\LengthAwarePaginator<int,\App\Models\Photo> $photos */
+			/** @var LengthAwarePaginator<int,Photo> $photos */
 			$photos = new SortingDecorator($this->photos())
 				->orderPhotosBy($sorting->column, $sorting->order)
 				->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));

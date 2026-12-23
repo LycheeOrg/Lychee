@@ -20,6 +20,7 @@ use App\Models\Builders\AlbumBuilder;
 use App\Models\Builders\PersonAlbumBuilder;
 use App\Models\Builders\TagAlbumBuilder;
 use App\Models\PersonAlbum;
+use App\Models\Photo;
 use App\Models\TagAlbum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -667,12 +668,12 @@ class AlbumQueryPolicy
 	/**
 	 * Helper to join the the computed property for the possibly logged-in user.
 	 *
-	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<\App\Models\Photo>|BaseBuilder $query  query to join to
-	 * @param string                                                                                                                    $second id to link with
-	 * @param string                                                                                                                    $type   left|inner
-	 * @param string                                                                                                                    $prefix prefix in the future queries
-	 * @param bool                                                                                                                      $full   Select most columns instead of just restricted
-	 * @param User|null                                                                                                                 $user   the current user, or null if not authenticated
+	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|FixedQueryBuilder<Photo>|BaseBuilder $query  query to join to
+	 * @param string                                                                                                        $second id to link with
+	 * @param string                                                                                                        $type   left|inner
+	 * @param string                                                                                                        $prefix prefix in the future queries
+	 * @param bool                                                                                                          $full   Select most columns instead of just restricted
+	 * @param User|null                                                                                                     $user   the current user, or null if not authenticated
 	 *
 	 * @throws \InvalidArgumentException
 	 */

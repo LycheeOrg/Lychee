@@ -12,9 +12,11 @@ use App\Enum\LandingFeaturedItemType;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\UTCBasedTimes;
 use Carbon\Carbon;
+use Database\Factories\LandingFeaturedItemFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * App\Models\LandingFeaturedItem.
@@ -29,7 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LandingFeaturedItem extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\LandingFeaturedItemFactory> */
+	/** @phpstan-use HasFactory<LandingFeaturedItemFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions;
@@ -61,7 +63,7 @@ class LandingFeaturedItem extends Model
 
 		static::creating(function (LandingFeaturedItem $landing_featured_item): void {
 			if ($landing_featured_item->id === null || $landing_featured_item->id === '') {
-				$landing_featured_item->id = (string) \Illuminate\Support\Str::ulid();
+				$landing_featured_item->id = (string) Str::ulid();
 			}
 		});
 	}

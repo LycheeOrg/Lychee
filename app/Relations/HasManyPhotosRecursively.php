@@ -12,6 +12,7 @@ use App\Contracts\Exceptions\InternalLycheeException;
 use App\Exceptions\Internal\NotImplementedException;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
+use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use App\Services\RejectedPhotosScope;
@@ -109,7 +110,7 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 	}
 
 	/**
-	 * @return Collection<int,\App\Models\Photo>
+	 * @return Collection<int,Photo>
 	 */
 	public function getResults(): Collection
 	{
@@ -125,9 +126,9 @@ class HasManyPhotosRecursively extends BaseHasManyPhotos
 	/**
 	 * Maps a collection of eagerly fetched photos to the given owning albums.
 	 *
-	 * @param Album[]                           $albums   the list of owning albums
-	 * @param Collection<int,\App\Models\Photo> $photos   collection of {@link Photo} models which needs to be mapped to the albums
-	 * @param string                            $relation the name of the relation
+	 * @param Album[]               $albums   the list of owning albums
+	 * @param Collection<int,Photo> $photos   collection of {@link Photo} models which needs to be mapped to the albums
+	 * @param string                $relation the name of the relation
 	 *
 	 * @return array<int,Album>
 	 *

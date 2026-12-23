@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Facades;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -31,7 +32,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static int    humanSizeToBytes(string $size)
  * @method static string decimalToDegreeMinutesSeconds(float $decimal, bool $type)
  * @method static string censor(string $string, float  $percentOfClear = 0.5)
- * @method static string getUriWithQueryString(\Illuminate\Http\Request $request): string
+ * @method static string getUriWithQueryString(Request $request): string
  * @method static void    remove_dir(string $dir): void
  */
 class Helpers extends Facade

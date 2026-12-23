@@ -82,6 +82,8 @@ $rectorConfig = RectorConfig::configure()
 	->withDeadCodeLevel(0)
 	->withCodeQualityLevel(0);
 
+$rectorConfig->withImportNames(importShortClasses: false, removeUnusedImports: false);
+
 $rectorConfig->withRules([
 	VariableCasingRector::class,
 	AddTypeToConstRector::class,
@@ -156,6 +158,8 @@ $rectorConfig->withRules([
 	__DIR__ . '/tests/*',
 	// Ignore all hprof related files
 	__DIR__ . '/public/vendor/xhprof/*',
+	// keep fully qualified names in routes, imports would double the code there
+	__DIR__ . '/routes',
 
 	// translations come from Weblate
 	SafeDeclareStrictTypesRector::class => [

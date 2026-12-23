@@ -12,6 +12,7 @@ use App\Contracts\Models\AbstractAlbum;
 use App\Contracts\PhotoCreate\PhotoDTO;
 use App\Metadata\Extractor;
 use App\Models\Photo;
+use App\Models\Tag;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,7 +23,7 @@ class DuplicateDTO implements PhotoDTO
 {
 	public bool $has_been_resynced;
 
-	/** @var Collection<int,\App\Models\Tag> */
+	/** @var Collection<int,Tag> */
 	public Collection $tags;
 
 	public function __construct(

@@ -12,8 +12,11 @@ use App\Actions\Search\ColourNameMap;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
 use App\Models\Colour;
+use App\Models\Photo;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -44,7 +47,7 @@ readonly class ColourStrategy implements PhotoSearchTokenStrategy
 	}
 
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
@@ -62,9 +65,9 @@ readonly class ColourStrategy implements PhotoSearchTokenStrategy
 			$col_g = $grammar->wrap('c.G');
 			$col_b = $grammar->wrap('c.B');
 
-			$sub->select(\Illuminate\Support\Facades\DB::raw('1'))
+			$sub->select(DB::raw('1'))
 				->from('palettes as p')
-				->join('colours as c', function (\Illuminate\Database\Query\JoinClause $join): void {
+				->join('colours as c', function (JoinClause $join): void {
 					$join->on('c.id', '=', 'p.colour_1')
 						->orOn('c.id', '=', 'p.colour_2')
 						->orOn('c.id', '=', 'p.colour_3')

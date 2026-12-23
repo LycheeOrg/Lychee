@@ -34,6 +34,7 @@ use App\Relations\HasManyChildPhotos;
 use App\Relations\HasManyPhotosRecursively;
 use App\Repositories\ConfigManager;
 use Carbon\Carbon;
+use Database\Factories\AlbumFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -162,7 +163,7 @@ class Album extends BaseAlbum implements Node
 	/** @phpstan-use NodeTrait<Album,string> */
 	use NodeTrait;
 	use ToArrayThrowsNotImplemented;
-	/** @phpstan-use HasFactory<\Database\Factories\AlbumFactory> */
+	/** @phpstan-use HasFactory<AlbumFactory> */
 	use HasFactory;
 
 	/**
@@ -678,7 +679,7 @@ class Album extends BaseAlbum implements Node
 	/**
 	 * Get the purchasable settings for this album.
 	 *
-	 * @return \Illuminate\Database\Eloquent\Relations\HasOne<Purchasable,$this>
+	 * @return HasOne<Purchasable,$this>
 	 */
 	public function purchasable()
 	{

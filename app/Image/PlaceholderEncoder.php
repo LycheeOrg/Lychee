@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Log;
 use Safe\Exceptions\FilesystemException;
 use Safe\Exceptions\ImageException;
 use Safe\Exceptions\StreamException;
+use function Safe\fclose;
+use function Safe\fopen;
+use function Safe\fstat;
 use function Safe\imagecreatefromstring;
 use function Safe\imagewebp;
 use function Safe\rewind;
@@ -129,12 +132,12 @@ class PlaceholderEncoder
 		// But just in case it isn't we try to compress again.
 		do {
 			// ensure buffer is empty before trying to compress again
-			$empty_stream = \Safe\fopen('php://temp', 'w+');
+			$empty_stream = fopen('php://temp', 'w+');
 			$output->write($empty_stream);
-			\Safe\fclose($empty_stream);
+			fclose($empty_stream);
 
 			imagewebp($source, $output->stream(), $quality);
-			$filesize = \Safe\fstat($output->read())['size'];
+			$filesize = fstat($output->read())['size'];
 
 			$quality -= 5;
 			$retries++;
@@ -165,7 +168,7 @@ class PlaceholderEncoder
 	 */
 	private function savePlaceholder(InMemoryBuffer $file, SizeVariant $size_variant): void
 	{
-		$base64_length = \Safe\fstat($file->read())['size'];
+		$base64_length = fstat($file->read())['size'];
 		if ($base64_length <= self::BASE64_SIZE_LIMIT) {
 			$size_variant->filesize = $base64_length;
 			$size_variant->short_path = stream_get_contents($file->read());

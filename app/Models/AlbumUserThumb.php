@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -28,9 +29,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property User|null $user
  * @property Photo     $photo
  *
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumUserThumb newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumUserThumb newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|AlbumUserThumb query()
+ * @method static Builder|AlbumUserThumb newModelQuery()
+ * @method static Builder|AlbumUserThumb newQuery()
+ * @method static Builder|AlbumUserThumb query()
  *
  * @mixin \Eloquent
  */

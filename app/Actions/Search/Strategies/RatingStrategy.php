@@ -12,6 +12,7 @@ namespace App\Actions\Search\Strategies;
 
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +32,7 @@ use Illuminate\Validation\ValidationException;
 class RatingStrategy implements PhotoSearchTokenStrategy
 {
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{

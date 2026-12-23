@@ -13,7 +13,7 @@ use App\Models\RenamerRule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\RenamerRule>
+ * @extends Factory<RenamerRule>
  */
 class RenamerRuleFactory extends Factory
 {

@@ -11,7 +11,10 @@ namespace App\Actions\Search\Strategies;
 use App\Constants\PhotoAlbum as PA;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
+use App\Enum\ColourLabel;
+use App\Enum\CullStatus;
 use App\Enum\VisibilityLevel;
+use App\Models\Photo;
 use App\Models\User;
 use App\Policies\AlbumQueryPolicy;
 use App\Repositories\ConfigManager;
@@ -30,8 +33,8 @@ use Illuminate\Validation\ValidationException;
 readonly class CullingValueStrategy implements PhotoSearchTokenStrategy
 {
 	/**
-	 * @param string                                                              $column `cull_status` or `colour_label`
-	 * @param \Closure(string): (\App\Enum\CullStatus|\App\Enum\ColourLabel|null) $parse  the token value, or null when it is not accepted
+	 * @param string                                          $column `cull_status` or `colour_label`
+	 * @param \Closure(string): (CullStatus|ColourLabel|null) $parse  the token value, or null when it is not accepted
 	 */
 	public function __construct(
 		private string $column,
@@ -40,7 +43,7 @@ readonly class CullingValueStrategy implements PhotoSearchTokenStrategy
 	}
 
 	/**
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{

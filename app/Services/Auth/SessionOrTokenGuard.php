@@ -147,7 +147,7 @@ class SessionOrTokenGuard extends SessionGuard
 	 * @throws BadRequestHeaderException
 	 * @throws \RuntimeException
 	 */
-	public function user(): Authenticatable|null
+	public function user(): AuthenticatableContract|null
 	{
 		// If we've already retrieved the user for the current request we can just
 		// return it back immediately. We do not want to fetch the user data on
@@ -238,7 +238,7 @@ class SessionOrTokenGuard extends SessionGuard
 	 *
 	 * @throws BadRequestHeaderException
 	 */
-	public function setUser(Authenticatable $user): static
+	public function setUser(AuthenticatableContract $user): static
 	{
 		$user_by_token = $this->getUserByToken();
 		if ($user_by_token !== null && $user->getAuthIdentifier() !== $user_by_token->getAuthIdentifier()) {
@@ -310,7 +310,7 @@ class SessionOrTokenGuard extends SessionGuard
 	 *                                   token is set, but no corresponding
 	 *                                   user can be found
 	 */
-	protected function getUserByToken(): ?Authenticatable
+	protected function getUserByToken(): ?AuthenticatableContract
 	{
 		$token = $this->request->headers->get(self::HTTP_TOKEN_HEADER);
 

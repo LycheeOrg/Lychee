@@ -35,7 +35,7 @@ final class InsightsScopeQuery
 		if ($scope->isPublic()) {
 			return $query
 				->where('photos.is_validated', '=', true)
-				->whereExists(fn (Builder $exists): \Illuminate\Database\Query\Builder => self::publicLinks($exists
+				->whereExists(fn (Builder $exists): Builder => self::publicLinks($exists
 					->select(DB::raw(1))
 					->from('photo_album')
 					->whereColumn('photo_album.photo_id', '=', 'photos.id')));

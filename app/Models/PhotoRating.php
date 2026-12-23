@@ -9,6 +9,7 @@
 namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -22,12 +23,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Photo  $photo
  * @property User   $user
  *
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating query()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating wherePhotoId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoRating whereRating($value)
+ * @method static Builder|PhotoRating newModelQuery()
+ * @method static Builder|PhotoRating newQuery()
+ * @method static Builder|PhotoRating query()
+ * @method static Builder|PhotoRating wherePhotoId($value)
+ * @method static Builder|PhotoRating whereUserId($value)
+ * @method static Builder|PhotoRating whereRating($value)
  *
  * @mixin \Eloquent
  */

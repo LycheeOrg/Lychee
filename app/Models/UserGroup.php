@@ -13,6 +13,7 @@ use App\Models\Builders\UserGroupBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\ToArrayThrowsNotImplemented;
 use App\Models\Extensions\UTCBasedTimes;
+use Database\Factories\UserGroupFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
  */
 class UserGroup extends Model
 {
-	/** @phpstan-use HasFactory<\Database\Factories\UserGroupFactory> */
+	/** @phpstan-use HasFactory<UserGroupFactory> */
 	use HasFactory;
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions {

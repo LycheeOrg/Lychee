@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Face>
+ * @extends Factory<Face>
  */
 class FaceFactory extends Factory
 {

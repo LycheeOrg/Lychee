@@ -12,7 +12,7 @@ use App\Models\PrintSize;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PrintSize>
+ * @extends Factory<PrintSize>
  */
 class PrintSizeFactory extends Factory
 {

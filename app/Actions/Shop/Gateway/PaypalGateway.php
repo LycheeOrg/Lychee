@@ -27,6 +27,7 @@ use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
 use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
 use PaypalServerSdkLib\Models\ItemRequest;
 use PaypalServerSdkLib\Models\Order as PaypalOrder;
+use PaypalServerSdkLib\Models\OrderRequest;
 use PaypalServerSdkLib\PaypalServerSdkClient;
 use PaypalServerSdkLib\PaypalServerSdkClientBuilder;
 use function Safe\json_encode;
@@ -203,7 +204,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 *
 	 * @param Order $order The Lychee order to convert to PayPal format
 	 *
-	 * @return array{body: \PaypalServerSdkLib\Models\OrderRequest} PayPal order request structure
+	 * @return array{body: OrderRequest} PayPal order request structure
 	 */
 	public function getOrderDetails(Order $order): array
 	{
@@ -277,7 +278,7 @@ class PaypalGateway extends AbstractGateway implements GatewayInterface
 	 * - API rate limiting
 	 * - PayPal service outage
 	 *
-	 * @param array{body: \PaypalServerSdkLib\Models\OrderRequest} $data Order details from getOrderDetails()
+	 * @param array{body: OrderRequest} $data Order details from getOrderDetails()
 	 *
 	 * @return ResponseInterface OrderCreatedResponse on success, OrderFailedResponse on failure
 	 *

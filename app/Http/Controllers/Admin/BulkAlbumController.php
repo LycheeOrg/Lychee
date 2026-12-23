@@ -26,6 +26,7 @@ use App\Http\Resources\Admin\BulkAlbumIdsResource;
 use App\Http\Resources\Admin\BulkAlbumResource;
 use App\Http\Resources\Admin\PaginatedBulkAlbumResource;
 use App\Models\Album;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 
@@ -70,11 +71,11 @@ class BulkAlbumController extends Controller
 			);
 		}
 
-		/** @var \Illuminate\Pagination\LengthAwarePaginator<int,Album> $paginated */
+		/** @var LengthAwarePaginator<int,Album> $paginated */
 		$paginated = $query->paginate(perPage: $per_page, page: $page);
 
 		$resource_collection = $paginated->getCollection()->map(fn ($row): BulkAlbumResource => $this->rowToResource($row));
-		$mapped = new \Illuminate\Pagination\LengthAwarePaginator(
+		$mapped = new LengthAwarePaginator(
 			$resource_collection,
 			$paginated->total(),
 			$paginated->perPage(),

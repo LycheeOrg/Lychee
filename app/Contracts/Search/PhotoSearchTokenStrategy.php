@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Contracts\Search;
 
 use App\DTO\Search\SearchToken;
+use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -24,7 +25,7 @@ interface PhotoSearchTokenStrategy
 	/**
 	 * Apply the token's filter to the given query builder.
 	 *
-	 * @param Builder<\App\Models\Photo> $query
+	 * @param Builder<Photo> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void;
 }

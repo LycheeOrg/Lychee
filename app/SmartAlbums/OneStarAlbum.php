@@ -14,6 +14,7 @@ use App\Enum\OrderSortingType;
 use App\Enum\SmartAlbumType;
 use App\Exceptions\ConfigurationKeyMissingException;
 use App\Exceptions\Internal\FrameworkException;
+use App\Models\Extensions\SortingDecorator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -58,7 +59,7 @@ class OneStarAlbum extends BaseSmartAlbum
 			order: OrderSortingType::DESC
 		);
 
-		$photos = new \App\Models\Extensions\SortingDecorator($this->photos())
+		$photos = new SortingDecorator($this->photos())
 			->orderPhotosBy($sorting->column, $sorting->order)
 			->paginate($this->config_manager->getValueAsInt('photos_pagination_limit'));
 		$this->photos = $photos;

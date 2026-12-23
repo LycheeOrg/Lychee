@@ -20,6 +20,7 @@ use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Repositories\ConfigManager;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ trait ResolvesMapPhotoSource
 	 * own query-builder passthrough methods (`whereNotNull()` included)
 	 * return `$this`, not the underlying `FixedQueryBuilder`.
 	 *
-	 * @return Relation<Photo,AbstractAlbum&\Illuminate\Database\Eloquent\Model,mixed>|Builder<Photo>
+	 * @return Relation<Photo,AbstractAlbum&Model,mixed>|Builder<Photo>
 	 */
 	private function resolveAlbumQuery(AbstractAlbum $album, bool $include_sub_albums): Relation|Builder
 	{
@@ -101,7 +102,7 @@ trait ResolvesMapPhotoSource
 	 * sqlite) rejects an `ORDER BY` column that is neither grouped nor
 	 * aggregated.
 	 *
-	 * @param Relation<Photo,AbstractAlbum&\Illuminate\Database\Eloquent\Model,mixed>|Builder<Photo> $query
+	 * @param Relation<Photo,AbstractAlbum&Model,mixed>|Builder<Photo> $query
 	 */
 	private function applyBoundingBoxFilter(Relation|Builder $query, MapViewport $snapped): void
 	{
@@ -132,7 +133,7 @@ trait ResolvesMapPhotoSource
 	 * caller can wrap it with `DB::query()->fromSub(...)` before running its
 	 * own `GROUP BY` on top of the now-deduplicated row set.
 	 *
-	 * @param Relation<Photo,AbstractAlbum&\Illuminate\Database\Eloquent\Model,mixed>|Builder<Photo> $query
+	 * @param Relation<Photo,AbstractAlbum&Model,mixed>|Builder<Photo> $query
 	 */
 	private function resolveDistinctPhotoRows(Relation|Builder $query): BaseBuilder
 	{

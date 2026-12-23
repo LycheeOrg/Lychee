@@ -11,7 +11,11 @@ namespace App\Actions\Map;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\MapViewport;
 use App\Http\Resources\V3\MapBucketResource;
+use App\Models\Photo;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -121,9 +125,9 @@ class QueryMapBuckets
 	}
 
 	/**
-	 * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Photo>|\Illuminate\Database\Eloquent\Relations\Relation<\App\Models\Photo,AbstractAlbum&\Illuminate\Database\Eloquent\Model,mixed>
+	 * @return Builder<Photo>|Relation<Photo,AbstractAlbum&Model,mixed>
 	 */
-	private function buildScopedQuery(?AbstractAlbum $album, ?User $user, MapViewport $snapped, bool $include_sub_albums): \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Relations\Relation
+	private function buildScopedQuery(?AbstractAlbum $album, ?User $user, MapViewport $snapped, bool $include_sub_albums): Builder|Relation
 	{
 		$query = $album === null ?
 			$this->resolveRootQuery($user) :

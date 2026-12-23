@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Contracts\Search;
 
 use App\DTO\Search\SearchToken;
+use App\Models\Extensions\BaseAlbum;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -23,7 +24,7 @@ interface AlbumSearchTokenStrategy
 	/**
 	 * Apply the token's filter to the given album query builder.
 	 *
-	 * @param Builder<covariant \App\Models\Extensions\BaseAlbum> $query
+	 * @param Builder<covariant BaseAlbum> $query
 	 */
 	public function apply(Builder $query, SearchToken $token): void;
 }

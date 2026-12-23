@@ -12,6 +12,7 @@ namespace App\Models;
 
 use App\Enum\XmpReadFailure;
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -32,9 +33,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon                   $updated_at
  * @property Photo                    $photo
  *
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoLightroomEdit newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoLightroomEdit newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoLightroomEdit query()
+ * @method static Builder|PhotoLightroomEdit newModelQuery()
+ * @method static Builder|PhotoLightroomEdit newQuery()
+ * @method static Builder|PhotoLightroomEdit query()
  *
  * @mixin \Eloquent
  */

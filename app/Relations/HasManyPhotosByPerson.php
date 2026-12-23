@@ -12,6 +12,7 @@ use App\Contracts\Exceptions\InternalLycheeException;
 use App\Exceptions\Internal\NotImplementedException;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\PersonAlbum;
+use App\Models\Photo;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Services\PersonAlbumMatcher;
@@ -71,9 +72,9 @@ class HasManyPhotosByPerson extends BaseHasManyPhotos
 	/**
 	 * Match the eagerly loaded results to their parents.
 	 *
-	 * @param PersonAlbum[]                     $albums
-	 * @param Collection<int,\App\Models\Photo> $photos
-	 * @param string                            $relation
+	 * @param PersonAlbum[]         $albums
+	 * @param Collection<int,Photo> $photos
+	 * @param string                $relation
 	 *
 	 * @return array<int,PersonAlbum>
 	 *

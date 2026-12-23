@@ -28,6 +28,7 @@ use App\Repositories\ConfigManager;
 use App\Services\Image\FileExtensionService;
 use GrahamCampbell\Markdown\Facades\Markdown;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Spatie\LaravelData\Optional;
 
@@ -187,12 +188,12 @@ class QuerySearchPhotos
 	}
 
 	/**
-	 * @param \Illuminate\Support\Collection<int,\stdClass> $rows
-	 * @param array<string,true>                            $live_ids              rows whose live flag the viewer receives
-	 * @param array<string,string>                          $album_ids_by_photo_id
+	 * @param Collection<int,\stdClass> $rows
+	 * @param array<string,true>        $live_ids              rows whose live flag the viewer receives
+	 * @param array<string,string>      $album_ids_by_photo_id
 	 */
 	private function buildResource(
-		\Illuminate\Support\Collection $rows,
+		Collection $rows,
 		array $live_ids,
 		array $album_ids_by_photo_id,
 		bool $is_truncated,

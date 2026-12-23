@@ -14,31 +14,33 @@ use App\Models\Builders\AccessPermissionBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Models\Extensions\UTCBasedTimes;
 use App\Repositories\ConfigManager;
+use Database\Factories\AccessPermissionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * App\Models\AccessPermission.
  *
- * @property int                             $id
- * @property int|null                        $user_id
- * @property int|null                        $user_group_id
- * @property string|null                     $base_album_id
- * @property bool                            $is_link_required
- * @property string|null                     $password
- * @property bool                            $grants_full_photo_access
- * @property bool                            $grants_download
- * @property bool                            $grants_upload
- * @property bool                            $grants_edit
- * @property bool                            $grants_delete
- * @property bool                            $grants_move
- * @property bool                            $grants_highlight
- * @property bool                            $grants_cull
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \App\Models\BaseAlbumImpl|null  $album
- * @property \App\Models\User|null           $user
+ * @property int                $id
+ * @property int|null           $user_id
+ * @property int|null           $user_group_id
+ * @property string|null        $base_album_id
+ * @property bool               $is_link_required
+ * @property string|null        $password
+ * @property bool               $grants_full_photo_access
+ * @property bool               $grants_download
+ * @property bool               $grants_upload
+ * @property bool               $grants_edit
+ * @property bool               $grants_delete
+ * @property bool               $grants_move
+ * @property bool               $grants_highlight
+ * @property bool               $grants_cull
+ * @property Carbon|null        $created_at
+ * @property Carbon|null        $updated_at
+ * @property BaseAlbumImpl|null $album
+ * @property User|null          $user
  *
  * @method static AccessPermissionBuilder|AccessPermission addSelect($column)
  * @method static AccessPermissionBuilder|AccessPermission join(string $table, string $first, string $operator = null, string $second = null, string $type = 'inner', string $where = false)
@@ -71,7 +73,7 @@ class AccessPermission extends Model
 {
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions;
-	/** @phpstan-use HasFactory<\Database\Factories\AccessPermissionFactory> */
+	/** @phpstan-use HasFactory<AccessPermissionFactory> */
 	use HasFactory;
 
 	protected $casts = [

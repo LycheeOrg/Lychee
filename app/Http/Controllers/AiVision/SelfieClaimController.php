@@ -45,7 +45,7 @@ class SelfieClaimController extends Controller
 	 */
 	public function claimBySelfie(SelfieClaimRequest $request, ConfigManager $config_manager, FacialRecognitionService $facial_recognition_service): PersonResource
 	{
-		/** @var \App\Models\User $user */
+		/** @var User $user */
 		$user = Auth::user();
 
 		if (!$facial_recognition_service->isConfigured()) {

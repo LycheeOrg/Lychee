@@ -23,6 +23,7 @@ use Dedoc\Scramble\Support\Type\ObjectType;
 use Dedoc\Scramble\Support\Type\StringType;
 use Dedoc\Scramble\Support\Type\Type;
 use Dedoc\Scramble\Support\Type\Union;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 
 class DataToResponse extends TypeToSchemaExtension
@@ -101,7 +102,7 @@ class DataToResponse extends TypeToSchemaExtension
 			// @codeCoverageIgnoreStart
 			Data::class => throw new LycheeLogicException('Spatie\LaravelData\Data should not be used as return type.'),
 			// @codeCoverageIgnoreEnd
-			\Illuminate\Support\Collection::class => new ArrayType(), // refactor me later.
+			Collection::class => new ArrayType(), // refactor me later.
 			default => new ObjectType($name),
 		};
 	}

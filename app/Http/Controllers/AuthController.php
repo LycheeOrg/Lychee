@@ -24,6 +24,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use LdapRecord\Connection;
 
 /**
  * Controller responsible for the authentication of the user.
@@ -154,7 +155,7 @@ class AuthController extends Controller
 		return $request->verify()->is_supporter() &&
 			config('ldap.auth.enabled', false) === true &&
 			extension_loaded('ldap') &&
-			class_exists(\LdapRecord\Connection::class);
+			class_exists(Connection::class);
 	}
 
 	/**

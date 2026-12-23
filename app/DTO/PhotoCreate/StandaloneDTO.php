@@ -19,6 +19,7 @@ use App\Image\Files\NativeLocalFile;
 use App\Image\Files\TemporaryLocalFile;
 use App\Metadata\Extractor;
 use App\Models\Photo;
+use App\Models\Tag;
 use Illuminate\Support\Collection;
 
 class StandaloneDTO implements PhotoDTO
@@ -29,7 +30,7 @@ class StandaloneDTO implements PhotoDTO
 	public FlysystemFile $target_file;
 	public StreamStats|null $stream_stat = null;
 	public FlysystemFile|null $backup_file = null;
-	/** @var Collection<int,\App\Models\Tag> */
+	/** @var Collection<int,Tag> */
 	public Collection $tags;
 
 	// If the uploaded file is a RAW format, this holds the original (untouched) source file
