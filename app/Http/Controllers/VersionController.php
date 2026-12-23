@@ -128,7 +128,7 @@ class VersionController extends Controller
 	{
 		$major_versions = preg_split('/\\s## .*/', $changelog);
 		$major_versions = array_map(fn ($mv): array => $this->map_major_version($mv), $major_versions);
-		$major_versions = array_filter($major_versions, fn ($mv): bool => $mv !== []);
+		$major_versions = array_filter($major_versions, fn (array $mv): bool => $mv !== []);
 
 		return array_values($major_versions);
 	}
@@ -146,8 +146,8 @@ class VersionController extends Controller
 	{
 		$minor_versions = preg_split('/\\s### /', $major_version);
 		$minor_version = array_map(fn ($mv): string => trim($mv), $minor_versions);
-		$minor_version = array_filter($minor_version, fn ($mv): bool => $mv !== '');
-		$minor_version = array_map(fn ($mv): ChangeLogInfo => $this->map_minor_version_to_changelog($mv), $minor_version);
+		$minor_version = array_filter($minor_version, fn (string $mv): bool => $mv !== '');
+		$minor_version = array_map(fn (string $mv): ChangeLogInfo => $this->map_minor_version_to_changelog($mv), $minor_version);
 
 		return array_values($minor_version);
 	}

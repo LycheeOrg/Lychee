@@ -99,9 +99,9 @@ class Tag extends Model
 	public static function from(array $tags): Collection
 	{
 		// Trim whitespace from each tag
-		$tags = array_map(fn ($tag): string => trim($tag), $tags);
+		$tags = array_map(fn (string $tag): string => trim($tag), $tags);
 		// Filter out empty tags
-		$tags = array_filter($tags, fn ($tag): bool => $tag !== '');
+		$tags = array_filter($tags, fn (string $tag): bool => $tag !== '');
 
 		// Fetch existing tags
 		$existing_tags = self::whereIn('name', $tags)->get();
@@ -110,10 +110,10 @@ class Tag extends Model
 		// We map all the tags to strtolower to avoid casing conflict.
 		/** @var string[] $normalized_tags */
 		$normalized_tags = $existing_tags->pluck('name')->all();
-		$normalized_tags = array_map(fn ($t): string => strtolower($t), $normalized_tags);
+		$normalized_tags = array_map(fn (string $t): string => strtolower($t), $normalized_tags);
 
 		// we cannot use array_diff here because of the insensitivity case.
-		$missing_tags = array_filter($tags, fn ($t): bool => !in_array(strtolower($t), $normalized_tags, true));
+		$missing_tags = array_filter($tags, fn (string $t): bool => !in_array(strtolower($t), $normalized_tags, true));
 
 		if (count($missing_tags) > 0) {
 			// Create missing tags

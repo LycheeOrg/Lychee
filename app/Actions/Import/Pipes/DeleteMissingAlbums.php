@@ -97,7 +97,7 @@ class DeleteMissingAlbums implements ImportPipe
 	private function findMissingAlbums(FolderNode $node): Collection
 	{
 		// Get all directory names in the node
-		$existing_folders = array_map(fn ($child) => $child->name, $node->children);
+		$existing_folders = array_map(fn (FolderNode $child): string => $child->name, $node->children);
 
 		// get renamed albums
 		if ($this->state->import_mode->shall_rename_album_title) {
