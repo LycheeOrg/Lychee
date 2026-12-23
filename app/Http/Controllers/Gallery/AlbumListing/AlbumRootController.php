@@ -352,7 +352,10 @@ class AlbumRootController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		$key = $this->cache_key_provider->rootAlbumChildrenRightsKey($scope, $user?->id);
+		// A locked album's public grants show once it is unlocked.
+		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
+
+		$key = $this->cache_key_provider->rootAlbumChildrenRightsKey($scope, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');
 		$ttl = $request->configs()->getValueAsInt('managed_cache_ttl');
 
@@ -397,7 +400,7 @@ class AlbumRootController extends Controller
 			);
 		}
 
-		$this->album_query_policy->joinSubComputedAccessPermissions($query, 'albums.id', 'left', 'grants_', true, $user);
+		$this->album_query_policy->joinSubGrantingAccessPermissions($query, 'albums.id', 'grants_', $user, AlbumPolicy::getUnlockedAlbumIDs());
 
 		// PostgreSQL has no `MAX()` aggregate for `boolean` (unlike MySQL/SQLite,
 		// where a boolean is just an int); `bool_or()` is its equivalent.

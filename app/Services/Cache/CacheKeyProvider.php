@@ -422,13 +422,17 @@ class CacheKeyProvider
 	/**
 	 * Cache key for `GET /api/v3/Albums/root/rights`,
 	 * mirrors {@see self::rootAlbumBucketsKey()}.
+	 *
+	 * @param string $unlocked_digest see {@see self::albumChildrenDataKey()} -
+	 *                                a locked root album's public grants
+	 *                                depend on this state
 	 */
-	public function rootAlbumChildrenRightsKey(AlbumListingScope $scope, int|string|null $user_id): string
+	public function rootAlbumChildrenRightsKey(AlbumListingScope $scope, int|string|null $user_id, string $unlocked_digest = ''): string
 	{
 		$album_children_tag = $this->albumChildrenTag(null);
 		$user_tag = $this->userTag($user_id);
 
-		return "{$album_children_tag}:root-children-rights:{$scope->value}:{$user_tag}";
+		return "{$album_children_tag}:root-children-rights:{$scope->value}:{$user_tag}:unlocked:{$unlocked_digest}";
 	}
 
 	// ── Photo listing ────────────────────────────────────────────────

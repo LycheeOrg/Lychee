@@ -12,6 +12,7 @@ use App\Assets\DbBool;
 use App\Http\Resources\V3\AlbumRightsResource;
 use App\Models\Album;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -67,12 +68,13 @@ trait GrantsAlbumRights
 	 * matching grants on the same child would otherwise produce duplicate
 	 * joined rows. `GROUP BY` + `MAX()`/`bool_or()` here correctly OR-merges
 	 * them: any matching group/user/public row granting a right is enough.
+	 * The public row of a password-protected album counts only once it is unlocked.
 	 *
 	 * @param Builder<Album> $query
 	 */
 	final protected function grantsResource(AlbumQueryPolicy $album_query_policy, Builder $query, ?User $user, string|Optional $owner_id, bool $can_delete_children, bool $can_move_children): AlbumRightsResource
 	{
-		$album_query_policy->joinSubComputedAccessPermissions($query, 'albums.id', 'left', 'grants_', true, $user);
+		$album_query_policy->joinSubGrantingAccessPermissions($query, 'albums.id', 'grants_', $user, AlbumPolicy::getUnlockedAlbumIDs());
 
 		// PostgreSQL has no `MAX()` aggregate for `boolean` (unlike MySQL/SQLite,
 		// where a boolean is just an int); `bool_or()` is its equivalent.

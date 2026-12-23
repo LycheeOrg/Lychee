@@ -10,7 +10,6 @@ namespace App\Actions\Photo\StructOfArrays;
 
 use App\Actions\Photo\LiveVideo;
 use App\Assets\DbBool;
-use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoGrants;
 use App\Models\User;
@@ -136,14 +135,7 @@ readonly class ResolvesPhotoGrants
 		};
 
 		$query = DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $photo_ids);
-		$this->album_query_policy->joinSubComputedAccessPermissions($query, PA::ALBUM_ID, 'left', '', true, $user);
-
-		// Like AlbumPolicy::canAccessFullPhoto(): a password-protected public share counts only once unlocked.
-		$query->where(
-			fn ($q) => $q
-				->whereNull(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::PASSWORD)
-				->orWhereIn(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, AlbumPolicy::getUnlockedAlbumIDs())
-		);
+		$this->album_query_policy->joinSubGrantingAccessPermissions($query, PA::ALBUM_ID, '', $user, AlbumPolicy::getUnlockedAlbumIDs());
 
 		$rows = $query
 			->groupBy(PA::PHOTO_ID)

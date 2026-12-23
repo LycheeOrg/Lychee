@@ -17,6 +17,7 @@ use App\Http\Resources\V3\AlbumCategoryRightsResource;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\TagAlbum;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use App\Services\Cache\CacheKeyProvider;
 use App\Services\Cache\ManagedCacheService;
@@ -101,7 +102,7 @@ class AlbumTagController extends Controller
 			);
 		}
 
-		$this->album_query_policy->joinSubComputedAccessPermissions($query, 'tag_albums.id', 'left', 'grants_', true, $user);
+		$this->album_query_policy->joinSubGrantingAccessPermissions($query, 'tag_albums.id', 'grants_', $user, AlbumPolicy::getUnlockedAlbumIDs());
 
 		// PostgreSQL has no `MAX()` aggregate for `boolean` (unlike MySQL/SQLite,
 		// where a boolean is just an int); `bool_or()` is its equivalent.
