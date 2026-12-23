@@ -22,6 +22,10 @@ use Illuminate\Support\Facades\DB;
  * is a size variant of type `LIVE`, with its own path, disk and file size,
  * and its hash in `photo_version_checksums`. It carries the dimensions of
  * the still, as a RAW does, and stays at version 0 (FR-137-08).
+ *
+ * It gets there in two ways: {@see self::attach()} writes the row of a file
+ * just placed; {@see self::adopt()} takes the row the video had as a photo
+ * of its own (FR-137-13).
  */
 class LiveVideo
 {
@@ -68,6 +72,50 @@ class LiveVideo
 		$photo->load('size_variants');
 
 		// The row this call wrote: the reload may hold another writer's, or none (photo deleted since).
+		return $live;
+	}
+
+	/**
+	 * The video of a still uploaded after it (FR-137-13): the original row
+	 * of the video photo becomes the live video of the still. The row keeps
+	 * its id, so its path, disk, file size and hash row stay with it, and a
+	 * pending S3 upload still finds it. No file is moved or read.
+	 *
+	 * The video photo is left without an original: the caller deletes it.
+	 *
+	 * @return SizeVariant|null the row handed over; null when nothing was: the still has a live
+	 *                          video of its own, or the video photo has no original to give
+	 */
+	public function adopt(Photo $still, Photo $video): ?SizeVariant
+	{
+		$live = DB::transaction(function () use ($still, $video): ?SizeVariant {
+			// Both photos in one statement, then their rows read again, as attach() does.
+			Photo::query()->whereKey([$still->id, $video->id])->lockForUpdate()->get();
+			$variants = SizeVariant::query()->whereIn('photo_id', [$still->id, $video->id])->whereIn('type', [SizeVariantType::ORIGINAL, SizeVariantType::LIVE])->get();
+			$find = fn (string $photo_id, SizeVariantType $type): ?SizeVariant => $variants->first(fn (SizeVariant $variant): bool => $variant->photo_id === $photo_id && $variant->type === $type);
+			$row = $find($video->id, SizeVariantType::ORIGINAL);
+			if ($row === null || $find($still->id, SizeVariantType::LIVE) !== null) {
+				return null;
+			}
+
+			$original = $find($still->id, SizeVariantType::ORIGINAL);
+			$row->photo_id = $still->id;
+			$row->type = SizeVariantType::LIVE;
+			$row->width = $original->width ?? 0;
+			$row->height = $original->height ?? 0;
+			$row->ratio = $original->ratio ?? 1;
+			$row->save();
+
+			return $row;
+		});
+		if ($live !== null) {
+			// Both collections were loaded before the row changed hands.
+			$video->unsetRelation('size_variants');
+			$video->load('size_variants');
+			$still->unsetRelation('size_variants');
+			$still->load('size_variants');
+		}
+
 		return $live;
 	}
 

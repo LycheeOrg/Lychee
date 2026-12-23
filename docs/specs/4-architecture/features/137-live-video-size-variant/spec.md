@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implemented 2026-12-21 (not committed; migration not run on MySQL, no browser pass) |
-| Last updated | 2026-12-21 |
+| Status | Implemented 2026-12-21 (migration not run on MySQL, no browser pass). FR-137-13 (Q-137-04 A) implemented 2026-12-23 |
+| Last updated | 2026-12-23 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -14,7 +14,7 @@
 ## Overview
 The video of a live photo (Apple Live Photo partner, Google Motion Photo extract) is not a size variant: its path and hash are two columns of `photos` (`live_photo_short_path`, `live_photo_checksum`), it has no storage disk, file size or row of its own, and every place that handles files treats it apart (the disk of the photo's original is borrowed for its URL, its S3 upload, its download and its deletion). This feature makes it a row of `size_variants` of a new type, with its hash in `photo_version_checksums` like the original's and the RAW's ([Feature 136](../136-move-photo-checksums/spec.md)), and drops the two columns.
 
-Clarifications Q-137-01 (A), Q-137-02 (B) and Q-137-03 (A) are resolved (owner 2026-12-21); their history is in [open-questions.md](open-questions.md), the decision in [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md). No code until the owner says to implement.
+Clarifications Q-137-01 (A), Q-137-02 (B) and Q-137-03 (A) are resolved (owner 2026-12-21); their history is in [open-questions.md](open-questions.md), the decision in [ADR-137-01](../../../6-decisions/ADR-137-01-photo-files-are-size-variants.md). Q-137-04 (A) is resolved (owner 2026-12-23): FR-137-13.
 
 Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing and Motion Photo pipes; `FindLivePartner`, `FindDuplicate`; `Rotate`; `UploadSizeVariantToS3Job`; delete (`PhotosToBeDeletedDTO`); `BaseArchive` and `DownloadVariantType`; `Ghostbuster`, `ExtractMotionPhotos`; the listing queries (`QueryPhotoRatios`, `QuerySearchPhotos`, `ResolvesPhotoGrants`, `QueryPhotoDetails`); `PhotoResource`, the V3 resources; the storage statistics; the version shifter. v7 and v8: the photo view, the hover playback, the detail merge and the storage chart read the new entry (Q-137-02 B, Q-137-03 A).
 
@@ -33,7 +33,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 
 ## Non-Goals
 - N1: `photos.live_photo_content_id` stays on `photos`: it comes from the still's metadata, exists before the video does (a still waiting for its partner), and pairs the two.
-- N2: no file is moved or renamed: existing live videos keep their path (next to the original, under its stem), and new ones are placed as today.
+- N2: no file is moved or renamed: existing live videos keep their path (next to the original, under its stem). New ones are placed next to the original as today, except the video of a still uploaded after it, which keeps the path it had as a photo (FR-137-13).
 - N3: the live video is not for sale (no purchasable type), is never watermarked, and no smaller variant is made from it.
 - N4: rotating a live photo stays refused. Rotating another photo that shares its stored file rebuilds the live photo's image variants, as before, and leaves its live video in place (`SizeVariants::deleteAll()` does not delete the live video).
 - N5: no change to who receives the live video (Feature 121, FR-121-01 … 03).
@@ -45,7 +45,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 | FR-137-01 | Type. `SizeVariantType::LIVE = 9` (name `live`). A photo has at most one current row of it: attaching locks the photo row, reads the LIVE row and the original again and writes the hash under that lock, so two uploads pairing with the same still end with one row holding the second writer's file and hash, and no error that would delete the still. Its `width`, `height` and `ratio` are the original's, as for a RAW; `filesize` is the video's; `storage_disk` is its own. `SizeVariants` exposes it (`getLive()`); `Photo::isLivePhoto()` means "has a current LIVE row". | — | — | — | — | R1 |
 | FR-137-02 | Hash. The LIVE row has a `photo_version_checksums` row, both columns the hash of the video file (Feature 136, FR-136-01 extended to this type). `photos.live_photo_short_path`, `photos.live_photo_checksum` and the index on the latter are gone. | — | — | — | — | R1, G2 |
 | FR-137-03 | Migration. `up()`: for every photo with a non-empty `live_photo_short_path`, one LIVE row (version `0`, that path, the storage disk and dimensions of the photo's current original, `local` and `0 × 0` without one, `filesize` `0`), and, where `live_photo_checksum` is set, its hash row; then the two columns and the index are dropped. File sizes are filled afterwards, not by the migration (no file is read during an upgrade): by the maintenance for missing file sizes for rows on the local disk, and by `php artisan lychee:variant_filesize 0` for every disk, S3 included (the maintenance page reads local files only). `down()`: columns and index back, filled from the LIVE rows, which are then deleted with their hash rows. Run on the development database with the owner's go, no migration test. | — | — | — | — | G1, G2 |
-| FR-137-04 | Creation. The three ways a live video arrives write the LIVE row and its hash row where they wrote the two columns: a video uploaded after its still (`handleVideoLivePartner`), a still uploaded after its video (`handlePhotoLivePartner`: the video photo's original file becomes the LIVE file of the still, hash taken from that photo, which is then deleted), a Google Motion Photo (`PlaceGoogleMotionVideo`, and the `lychee:extract_motion_photos` command for stored photos; these get a hash too, which they lack today; a clip encoded again with `--reencode` stays on the disk its row names, which need not be the original's). | — | — | A failure deletes the photo as today; the LIVE row goes with it. | Spans unchanged. | G4 |
+| FR-137-04 | Creation. The three ways a live video arrives write the LIVE row and its hash row where they wrote the two columns: a video uploaded after its still (`handleVideoLivePartner`), a still uploaded after its video (`handlePhotoLivePartner`, FR-137-13), a Google Motion Photo (`PlaceGoogleMotionVideo`, and the `lychee:extract_motion_photos` command for stored photos; these get a hash too, which they lack today; a clip encoded again with `--reencode` stays on the disk its row names, which need not be the original's). | — | — | A failure deletes the photo as today; the LIVE row goes with it. | Spans unchanged. | G4 |
 | FR-137-05 | Pairing. `FindLivePartner` pairs a video with a still that has the same `live_photo_content_id` and no current LIVE row, and a still with a video photo, as today. | — | — | — | Span `photo.find_live_partner`. | G4 |
 | FR-137-06 | Duplicate detection. A live video uploaded again is a duplicate of its photo through its hash row (Feature 136, FR-136-06); the separate comparison with `photos.live_photo_checksum` is removed. | — | — | — | — | G3 |
 | FR-137-07 | Files. The S3 upload job, photo delete, the orphan clean-up (`lychee:ghostbuster`) and the download of the live video read the LIVE row (its path and its disk) and no longer the photo row and the original's disk. `DownloadVariantType::LIVEPHOTOVIDEO` maps to `SizeVariantType::LIVE`; the album archive still holds no live video, as before. The row records the disk the video was written to (the S3 disk when the pairing writes there directly). A dead symlink of a live video found by `lychee:ghostbuster` removes that row only, never the photo. A sold-original rule does not apply to it. | — | — | — | — | G3 |
@@ -54,6 +54,7 @@ Layers: one migration; `SizeVariantType`, `SizeVariants`, `Photo`; the pairing a
 | FR-137-10 | API (Q-137-02 B). `SizeVariantsResouce` gains `live` (`SizeVariantResource`: type, URL, file size, the still's dimensions), null when the photo has no live video or the viewer has no full-photo access (FR-137-09), like `raw` and the downgraded `original`. It is returned wherever `size_variants` is: v2 `PhotoResource`, the V3 photo details. Removed: `PhotoResource::$live_photo_url`, `$live_photo_checksum`; the V3 details arrays `live_photo_urls`, `live_photo_checksums`. Kept: `live_photo_content_id` (v2 and V3), `precomputed.is_livephoto`, the V3 `is_live_photos`. The hash of the live video is no longer returned (no client reads it). v7 and v8 read `size_variants.live?.url` where they read `live_photo_url` (photo view, hover playback and its lazy detail load, detail merge); the MCP presenter follows. | — | — | — | — | Q-137-02 |
 | FR-137-11 | Storage figures (Q-137-03 A). The live video counts as its own type: `Spaces` returns a `live` entry per user, per album and in total; `album_size_statistics` gains `size_live` (DO-137-03), filled by `RecomputeAlbumSizeJob`; the storage chart of v7 and v8 shows it, labelled `gallery.live_video` (existing string). Rows migrated with file size `0` count for nothing until their size is filled (FR-137-03: the maintenance page for the local disk, `lychee:variant_filesize` for S3), after which the album sizes are recomputed by the existing maintenance. | — | — | — | — | Q-137-03 |
 | FR-137-12 | Every `match` over `SizeVariantType` and every list of types handles `LIVE` explicitly (naming strategy, watermarker: never; size variant factory: never generated; maintenance "create missing variants": refused for this type; version file download; webhook payload; storage statistics). | — | Maintenance request for type `live` → 422. | — | — | G3 |
+| FR-137-13 | Still after video (Q-137-04 A). The still is imported by the stand-alone pipe list, the same list as any upload (`handleStandalone`): it is announced to its albums, scanned for faces and for NSFW, and hidden on scan, like any photo. Then the video photo's current ORIGINAL row is handed over: in one transaction, both photo rows locked and the rows read again, it takes the still's `photo_id`, type `LIVE` and the dimensions of the still's original. The row keeps its id, so its path, storage disk, file size, hash row and a pending S3 upload stay with it. No file is moved, renamed or read. What is left of the video photo (its other variants and their files, album links, statistics) is then deleted as any photo. The video-partner pipes run only for a video uploaded after its still. | S-137-02, S-137-15, S-137-16. | A still that already has a current LIVE row (a Motion Photo) is not paired: nothing is handed over and the video photo stays (S-137-18). | A failed hand-over is rolled back: the video photo keeps its original and its file, the new still is deleted as today (S-137-17). Once the row is handed over the still owns the video: a failure to delete the video photo is reported and the still is kept. | Spans unchanged. | Q-137-04 |
 
 ## Domain Objects
 
@@ -90,7 +91,7 @@ UI-137-02: storage statistics, one more series (v7 and v8), in the order of the 
 | Scenario ID | Description / Expected outcome |
 |-------------|--------------------------------|
 | S-137-01 | Still then video with the same content id: one photo, a LIVE row with the video's path, disk, size and hash; `photos` has no live path or hash column. |
-| S-137-02 | Video then still: the video photo is gone, its file is the still's LIVE variant, the hash is the video's. |
+| S-137-02 | Video then still: the video photo is gone; the still's LIVE row is the row that was the video photo's original (same id, path, disk, file size, hash row), with the still's dimensions; the file has not moved. |
 | S-137-03 | Google Motion Photo upload: a LIVE row and its hash. |
 | S-137-04 | The live video uploaded again: a duplicate of its photo. |
 | S-137-05 | Photo delete: the LIVE file and rows are gone. |
@@ -103,9 +104,13 @@ UI-137-02: storage statistics, one more series (v7 and v8), in the order of the 
 | S-137-09 | A listing page with live photos: same number of queries as today. |
 | S-137-10 | Rotate on a live photo: refused. |
 | S-137-11 | `lychee:ghostbuster`: a live file with a row is not an orphan; a dead symlink removes the row. |
+| S-137-15 | Video then still, face and NSFW scans on: the still is scanned, hidden on scan when the uploader's trust level asks for it, and announced to its album, as a still uploaded alone. |
+| S-137-16 | Video then still, the video photo's original on `s3`: the LIVE row says `s3`; on `local`, `local`. |
+| S-137-17 | Video then still, the hand-over fails: the video photo still has its original row and its file; no still is left. |
+| S-137-18 | Video then a still that brings its own live video (Motion Photo) with the same content id: two photos, the still keeps its own LIVE row. |
 
 ## Test Strategy
-- **Models / Actions:** `PhotoAddTest` (pairing both ways, Motion Photo), `ExtractMotionPhotosTest`, `PhotosToBeDeletedDTOTest`, `UploadSizeVariantToS3JobTest`, `PhotoVersionUploadTest` (S-134-17), a duplicate test for S-137-04.
+- **Models / Actions:** `PhotoAddTest` (pairing both ways, Motion Photo; the hand-over of FR-137-13, its failure, S-137-15), `LiveVideoAttachTest` (hand-over: disk kept, not paired),  `ExtractMotionPhotosTest`, `PhotosToBeDeletedDTOTest`, `UploadSizeVariantToS3JobTest`, `PhotoVersionUploadTest` (S-134-17), a duplicate test for S-137-04.
 - **REST API (v2/v3):** `LivePhotoAccessTest`, `LivePhotoAccessV3Test`, `PhotoRatiosV3Test` (query count), `ProtectedPhotoUrlGuardTest`.
 - **Artisan commands:** ghostbuster, extract motion photos.
 - **Frontend (v7/v8):** Vitest for `adaptPhotoTile` (detail merge), `useMotionHover` / `motionUrlLoader`, `PhotoBox` (v7 and v8) on `size_variants.live`; the storage chart with a `live` entry.

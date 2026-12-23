@@ -18,12 +18,22 @@
 
 namespace Tests\ImageProcessing\Photo;
 
+use App\Actions\Photo\LiveVideo;
 use App\Enum\SizeVariantType;
+use App\Enum\UserUploadTrustLevel;
+use App\Jobs\DispatchFaceScanJob;
+use App\Jobs\DispatchNsfwScanJob;
 use App\Jobs\RecomputeAlbumSizeJob;
 use App\Jobs\RecomputeAlbumStatsJob;
+use App\Models\Configs;
+use App\Models\Photo;
+use App\Notifications\PhotoAdded;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -165,11 +175,18 @@ class PhotoAddTest extends BaseApiWithDataTest
 		self::assertSame(1, DB::table('size_variants')->where('photo_id', '=', $photo_id)->where('type', '=', SizeVariantType::LIVE->value)->count());
 	}
 
+	/** Feature 137 (FR-137-13, S-137-02): the original row of the video photo becomes the live video of the still, where its file is. */
 	public function testAppleLivePhoto2(): void
 	{
 		$this->catchFailureSilence = [];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
 		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO);
 		$this->assertCreated($response);
+		$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$video_row = DB::table('size_variants')->where('photo_id', '=', $video_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->sole();
+		$video_hash = \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_TRAIN_VIDEO));
+		self::assertSame($video_hash, DB::table('photo_version_checksums')->where('size_variant_id', '=', $video_row->id)->value('checksum'));
+
 		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE);
 		$this->assertCreated($response);
 
@@ -178,10 +195,80 @@ class PhotoAddTest extends BaseApiWithDataTest
 		$photo = $response->json('photos.0');
 
 		self::assertEquals('E905E6C6-C747-4805-942F-9904A0281F02', $photo['live_photo_content_id']);
-
+		self::assertNotSame($video_id, $photo['id']);
 		self::assertStringEndsWith('.mov', $photo['size_variants']['live']['url']);
-		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_DIRNAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_DIRNAME));
-		self::assertEquals(pathinfo($photo['size_variants']['live']['url'], PATHINFO_FILENAME), pathinfo($photo['size_variants']['original']['url'], PATHINFO_FILENAME));
+
+		// The same row: its id, path, disk, size and hash row stay; it takes the still's dimensions.
+		$live = DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::LIVE->value)->sole();
+		$original = DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::ORIGINAL->value)->sole();
+		self::assertSame(
+			[$video_row->id, $video_row->short_path, $video_row->storage_disk, (int) $video_row->filesize, 0],
+			[$live->id, $live->short_path, $live->storage_disk, (int) $live->filesize, (int) $live->version]
+		);
+		self::assertSame([(int) $original->width, (int) $original->height], [(int) $live->width, (int) $live->height]);
+		self::assertSame([$video_hash], DB::table('photo_version_checksums')->where('size_variant_id', '=', $live->id)->pluck('checksum')->all());
+
+		// The video photo is gone, the file it brought is not.
+		self::assertSame(0, DB::table('photos')->where('id', '=', $video_id)->count());
+		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $video_id)->count());
+		self::assertTrue(Storage::disk($live->storage_disk)->exists($live->short_path));
+	}
+
+	/** Feature 137 (FR-137-13, S-137-15): a still paired with a video uploaded before it is imported like any photo. */
+	public function testAStillUploadedAfterItsVideoIsScannedHeldAndAnnounced(): void
+	{
+		$keys = ['ai_vision_enabled', 'ai_vision_nsfw_enabled', 'ai_vision_face_enabled', 'ai_vision_nsfw_monitor_hide_on_scan', 'new_photos_notification'];
+		$saved = Configs::query()->whereIn('key', $keys)->pluck('value', 'key')->all();
+		Queue::fake([DispatchNsfwScanJob::class, DispatchFaceScanJob::class]);
+		Notification::fake();
+		$this->catchFailureSilence = [];
+
+		try {
+			foreach ($keys as $key) {
+				Configs::set($key, '1');
+			}
+			$this->admin->email = 'admin@example.com';
+			$this->admin->save();
+			$this->userMayUpload1->upload_trust_level = UserUploadTrustLevel::MONITOR;
+			$this->userMayUpload1->save();
+
+			$existing_ids = DB::table('photos')->pluck('id')->all();
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+			$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+			$still = Photo::query()->whereNotIn('id', [...$existing_ids, $video_id])->sole();
+
+			self::assertTrue($still->isLivePhoto());
+			Queue::assertPushed(DispatchNsfwScanJob::class, fn (DispatchNsfwScanJob $job): bool => $job->photo_id === $still->id);
+			Queue::assertPushed(DispatchFaceScanJob::class, fn (DispatchFaceScanJob $job): bool => $job->photo_id === $still->id);
+			self::assertSame([false, UserUploadTrustLevel::MONITOR], [$still->is_validated, $still->upload_trust_level]);
+			Notification::assertSentTo($this->admin, PhotoAdded::class, fn (PhotoAdded $sent, array $channels, object $to): bool => $sent->toArray($to)['id'] === $still->id);
+		} finally {
+			foreach ($saved as $key => $value) {
+				Configs::set($key, $value);
+			}
+			$this->userMayUpload1->upload_trust_level = UserUploadTrustLevel::TRUSTED;
+			$this->userMayUpload1->save();
+		}
+	}
+
+	/** Feature 137 (FR-137-13, S-137-17): a failed hand-over leaves the video photo as it was and no still. */
+	public function testAFailedHandOverKeepsTheVideoPhotoAndLeavesNoStill(): void
+	{
+		$this->catchFailureSilence = [\RuntimeException::class];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO));
+		$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$video_row = DB::table('size_variants')->where('photo_id', '=', $video_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->sole();
+
+		$this->partialMock(LiveVideo::class, fn (MockInterface $mock) => $mock->shouldReceive('adopt')->once()->andThrow(new \RuntimeException('hand-over failed')));
+		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE);
+		self::assertSame(500, $response->getStatusCode());
+
+		$after = DB::table('size_variants')->where('id', '=', $video_row->id)->sole();
+		self::assertSame([$video_id, SizeVariantType::ORIGINAL->value, $video_row->short_path], [$after->photo_id, (int) $after->type, $after->short_path]);
+		self::assertTrue(Storage::disk($after->storage_disk)->exists($after->short_path));
+		self::assertSame([$video_id], Photo::query()->whereNotIn('id', $existing_ids)->pluck('id')->all());
 	}
 
 	public function testGoogleMotionPicture(): void

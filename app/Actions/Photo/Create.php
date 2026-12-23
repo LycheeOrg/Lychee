@@ -10,7 +10,6 @@ namespace App\Actions\Photo;
 
 use App\Actions\Photo\Pipes\Duplicate;
 use App\Actions\Photo\Pipes\Init;
-use App\Actions\Photo\Pipes\PhotoPartner;
 use App\Actions\Photo\Pipes\Shared;
 use App\Actions\Photo\Pipes\Standalone;
 use App\Actions\Photo\Pipes\Version;
@@ -24,12 +23,12 @@ use App\DTO\ImportMode;
 use App\DTO\ImportParam;
 use App\DTO\PhotoCreate\DuplicateDTO;
 use App\DTO\PhotoCreate\InitDTO;
-use App\DTO\PhotoCreate\PhotoPartnerDTO;
 use App\DTO\PhotoCreate\StandaloneDTO;
 use App\DTO\PhotoCreate\VersionDTO;
 use App\DTO\PhotoCreate\VideoPartnerDTO;
 use App\Enum\UserUploadTrustLevel;
 use App\Exceptions\ConflictingPropertyException;
+use App\Exceptions\Handler;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\PhotoRejectedException;
 use App\Exceptions\PhotoResyncedException;
@@ -239,47 +238,53 @@ class Create
 
 	private function handleStandalone(InitDTO $init_dto): Photo
 	{
-		return $this->trace->traceMethod('photo.handle_standalone', function () use ($init_dto): \App\Models\Photo {
-			$dto = StandaloneDTO::ofInit($init_dto);
+		return $this->trace->traceMethod('photo.handle_standalone', fn (): Photo => $this->importStandalone($init_dto));
+	}
 
-			$pipes = [
-				Standalone\FixTimeStamps::class,
-				Standalone\InitNamingStrategy::class,
-				Standalone\ApplyUserProvidedMetadata::class,
-				Shared\HydrateMetadata::class,
-				Shared\SetOwnership::class,
-				Standalone\SetOriginalChecksum::class,
-				Standalone\FetchSourceImage::class,
-				Standalone\ExtractGoogleMotionPictures::class,
-				Standalone\PlacePhoto::class,
-				Standalone\PlaceGoogleMotionVideo::class,
-				Standalone\AutoRenamer::class,
-				Shared\SetUploadValidated::class,
-				Shared\Save::class,
-				// Feature 132: stored before SetParent announces the photo (FR-132-18).
-				Shared\StoreLightroomEdit::class,
-				Shared\SetParent::class,
-				Shared\SaveStatistics::class,
-				Shared\ApplyXmpData::class,
-				Standalone\CreateOriginalSizeVariant::class,
-				Standalone\CreateRawSizeVariant::class,
-				Standalone\CreateLiveSizeVariant::class,
-				Standalone\CreateSizeVariants::class,
-				Standalone\ApplyWatermark::class,
-				Standalone\EncodePlaceholder::class,
-				Standalone\ReplaceOriginalWithBackup::class,
-				Standalone\DispatchResizeOriginal::class,
-				Shared\UploadSizeVariantsToS3::class,
-				Shared\GeodecodeLocation::class,
-				Shared\ExtractColourPalette::class,
-				Shared\NotifyAlbums::class,
-				Standalone\AutoScanFacesOnUpload::class,
-				Standalone\AutoScanNsfwOnUpload::class,
-				Standalone\RecordUploadHold::class,
-			];
+	/**
+	 * Imports the file as a new photo. One list for every new photo, the
+	 * still of a live photo uploaded after its video included (Feature 137,
+	 * FR-137-13): it is announced, scanned and held like any other.
+	 */
+	private function importStandalone(InitDTO $init_dto): Photo
+	{
+		$pipes = [
+			Standalone\FixTimeStamps::class,
+			Standalone\InitNamingStrategy::class,
+			Standalone\ApplyUserProvidedMetadata::class,
+			Shared\HydrateMetadata::class,
+			Shared\SetOwnership::class,
+			Standalone\SetOriginalChecksum::class,
+			Standalone\FetchSourceImage::class,
+			Standalone\ExtractGoogleMotionPictures::class,
+			Standalone\PlacePhoto::class,
+			Standalone\PlaceGoogleMotionVideo::class,
+			Standalone\AutoRenamer::class,
+			Shared\SetUploadValidated::class,
+			Shared\Save::class,
+			// Feature 132: stored before SetParent announces the photo (FR-132-18).
+			Shared\StoreLightroomEdit::class,
+			Shared\SetParent::class,
+			Shared\SaveStatistics::class,
+			Shared\ApplyXmpData::class,
+			Standalone\CreateOriginalSizeVariant::class,
+			Standalone\CreateRawSizeVariant::class,
+			Standalone\CreateLiveSizeVariant::class,
+			Standalone\CreateSizeVariants::class,
+			Standalone\ApplyWatermark::class,
+			Standalone\EncodePlaceholder::class,
+			Standalone\ReplaceOriginalWithBackup::class,
+			Standalone\DispatchResizeOriginal::class,
+			Shared\UploadSizeVariantsToS3::class,
+			Shared\GeodecodeLocation::class,
+			Shared\ExtractColourPalette::class,
+			Shared\NotifyAlbums::class,
+			Standalone\AutoScanFacesOnUpload::class,
+			Standalone\AutoScanNsfwOnUpload::class,
+			Standalone\RecordUploadHold::class,
+		];
 
-			return $this->executePipeOnDTO($pipes, $dto)->getPhoto();
-		});
+		return $this->executePipeOnDTO($pipes, StandaloneDTO::ofInit($init_dto))->getPhoto();
 	}
 
 	/**
@@ -396,7 +401,7 @@ class Create
 	/**
 	 * Execute the pipes on the DTO.
 	 *
-	 * @template T of VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO
+	 * @template T of VideoPartnerDTO|StandaloneDTO
 	 *
 	 * @param array<int,mixed> $pipes
 	 * @param T                $dto
@@ -405,7 +410,7 @@ class Create
 	 *
 	 * @throws LycheeException
 	 */
-	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO $dto): VideoPartnerDTO|StandaloneDTO|PhotoPartnerDTO
+	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO $dto): VideoPartnerDTO|StandaloneDTO
 	{
 		try {
 			return app(Pipeline::class)
@@ -426,86 +431,43 @@ class Create
 	}
 
 	/**
-	 * Adds a photo as partner to an existing video.
+	 * Adds a photo as partner to an existing video (Feature 137, FR-137-13).
 	 *
-	 * Note the asymmetry to {@link handleVideoLivePartner}.
-	 *
-	 * A photo is always added as if it had no partner, even if the video had
-	 * been added first.
-	 * Then the already existing video is added to the freshly added photo.
-	 * Hence, this strategy works mostly like the stand-alone strategy and also
-	 * requires the photo file to be a native, local file in order to be able to
-	 * extract EXIF data.
+	 * Note the asymmetry to {@link handleVideoLivePartner}: the video is a
+	 * photo of its own here. The still is imported as any new photo, then
+	 * the original row of the video photo becomes its live video, where the
+	 * file is, and what is left of the video photo is deleted.
 	 */
 	private function handlePhotoLivePartner(InitDTO $init_dto): Photo
 	{
-		// Save old video.
-		$old_video = $init_dto->live_partner;
+		$video = $init_dto->live_partner;
+		$still = $this->importStandalone($init_dto);
 
-		// Import Photo as stand alone.
-		$stand_alone_dto = StandaloneDTO::ofInit($init_dto);
-		$stand_alone_pipes = [
-			Standalone\FixTimeStamps::class,
-			Standalone\InitNamingStrategy::class,
-			Standalone\ApplyUserProvidedMetadata::class,
-			Shared\HydrateMetadata::class,
-			Shared\SetOwnership::class,
-			Standalone\SetOriginalChecksum::class,
-			Standalone\FetchSourceImage::class,
-			Standalone\ExtractGoogleMotionPictures::class,
-			Standalone\PlacePhoto::class,
-			Standalone\PlaceGoogleMotionVideo::class,
-			Standalone\AutoRenamer::class,
-			Shared\SetUploadValidated::class,
-			Shared\Save::class,
-			// Feature 132: stored before SetParent announces the photo (FR-132-18).
-			Shared\StoreLightroomEdit::class,
-			Shared\SetParent::class,
-			Shared\ApplyXmpData::class,
-			Standalone\CreateOriginalSizeVariant::class,
-			Standalone\CreateRawSizeVariant::class,
-			Standalone\CreateLiveSizeVariant::class,
-			Standalone\CreateSizeVariants::class,
-			Standalone\ApplyWatermark::class,
-			Standalone\EncodePlaceholder::class,
-			Standalone\ReplaceOriginalWithBackup::class,
-			Standalone\DispatchResizeOriginal::class,
-			Shared\UploadSizeVariantsToS3::class,
-			Shared\GeodecodeLocation::class,
-			Shared\ExtractColourPalette::class,
-			Standalone\RecordUploadHold::class,
-		];
-		$stand_alone_dto = $this->executePipeOnDTO($stand_alone_pipes, $stand_alone_dto);
+		try {
+			$live = resolve(LiveVideo::class)->adopt($still, $video);
+		} catch (\Throwable $e) {
+			// Rolled back: the video photo is as it was. The still goes, as when its own import fails.
+			try {
+				$still->delete();
+			} catch (\Throwable) {
+				// Sic! The original exception is the one to report.
+			}
+			throw $e;
+		}
 
-		// Use file from video as input for Video Partner and import
-		$video_partner_dto = new VideoPartnerDTO(
-			video_file: $old_video->size_variants->getOriginal()->getFile(),
-			shall_delete_imported: true,
-			shall_import_via_symlink: false,
-			photo: $stand_alone_dto->getPhoto()
-		);
-		$video_partner_pipes = [
-			VideoPartner\GetVideoPath::class,
-			VideoPartner\PlaceVideo::class,
-			VideoPartner\UpdateLivePartner::class,
-			Shared\Save::class,
-		];
-		$video_partner_dto = $this->executePipeOnDTO($video_partner_pipes, $video_partner_dto);
+		// Nothing handed over: the still has a live video of its own, and the video stays a photo.
+		if ($live === null) {
+			return $still;
+		}
 
-		$finalize_dto = new PhotoPartnerDTO(
-			photo: $video_partner_dto->photo,
-			old_video: $old_video
-		);
+		try {
+			$video->delete();
+		} catch (\Throwable $e) {
+			// The still owns the video now: it is kept, and the leftover of the video photo is reported.
+			Handler::reportSafely($e);
+		}
 
-		// Finalize
-		$finalize = [
-			PhotoPartner\SetOldChecksum::class,
-			PhotoPartner\DeleteOldVideoPartner::class,
-			Shared\Save::class,
-			Shared\SaveStatistics::class,
-		];
-
-		return $this->executePipeOnDTO($finalize, $finalize_dto)->getPhoto();
+		return $still;
 	}
 
 	/**

@@ -9,6 +9,7 @@ Open questions for [Feature 137](spec.md). Log every high- and medium-impact que
 | ~~Q-137-01~~ | 137 | High | The live video and versions, now that it has a `version` column: it stays at version `0` whatever happens to the still, as today (A); it belongs to the version it was current with and moves with it (B) | Resolved (A; owner 2026-12-21, spec FR-137-08, ADR-137-01) | 2026-12-21 | 2026-12-21 |
 | ~~Q-137-02~~ | 137 | High | Shape of the API: `live_photo_url` and `live_photo_checksum` keep their place on the photo, filled from the row (A); the live video is an entry of `size_variants` like the others and the two fields go, v7 and v8 updated (B) | Resolved (B; owner 2026-12-21, spec FR-137-10, UI-137-01, ADR-137-01) | 2026-12-21 | 2026-12-21 |
 | ~~Q-137-03~~ | 137 | Medium | Storage figures: the live video counts, as its own type (A); it has a row but is left out of the figures, as today (B) | Resolved (A; owner 2026-12-21, spec FR-137-11, DO-137-03, UI-137-02) | 2026-12-21 | 2026-12-21 |
+| ~~Q-137-04~~ | 137 | Medium | A still uploaded after its video (`Create::handlePhotoLivePartner`), now that the video is a row: the video photo's ORIGINAL row becomes the still's LIVE row where the file is, then the rest of the video photo is deleted (A); the same, and the file is still renamed under the still's stem (B); the three passes stay (C); no delete, the video photo itself becomes the live photo (D) | Resolved (A; owner 2026-12-23, spec FR-137-04, FR-137-13, N2, S-137-02, S-137-15 … 18) | 2026-12-23 | 2026-12-23 |
 
 ## Question Details
 
@@ -65,3 +66,37 @@ Owner selected B on 2026-12-21, against the recommendation. Normative outcome: s
 - Cons: the figures keep missing real disk use, now knowingly.
 
 Owner selected A on 2026-12-21. Normative outcome: spec FR-137-11, DO-137-03 (`album_size_statistics.size_live`), UI-137-02.
+
+### ~~Q-137-04~~ — A still uploaded after its video
+
+**Context.** Owner, 2026-12-23: "now that the live variants are different, do we still need the double flow with delete?" `Create::handlePhotoLivePartner()` runs three passes. (1) The still is imported as a new photo, by a copy of the stand-alone pipe list. (2) The video photo's original file goes through the video-partner pipes: `GetVideoPath`, `PlaceVideo` (a rename under the still's stem), `UpdateLivePartner` (a LIVE row with size `0`, no hash, and a disk taken from the `use-s3` flag). (3) `SetOldChecksum` copies the size and the hash from the video photo's ORIGINAL row, `DeleteOldVideoPartner` deletes that photo. Passes 2 and 3 exist because the video used to be two columns of `photos`: the file had to be handed over and described again. It is now a row with its own path, disk and size, and a hash row keyed by the variant id.
+
+Read in the code on 2026-12-23, not reproduced:
+- The copied pipe list lacks `Shared\NotifyAlbums`, `Standalone\AutoScanFacesOnUpload` and `Standalone\AutoScanNsfwOnUpload` (the last one also sets `upload_trust_level` and hides on scan): a still paired this way is not announced, not scanned, not hidden on scan.
+- S3 with a queue that is not `sync`: a video still on `local` is renamed on `local`, its LIVE row says `s3`, and no upload job exists for that row.
+- A failure after the rename leaves the video photo naming a path the file has left; the new still is deleted, with the video file if its LIVE row was written.
+
+**Option A (recommended): the row is handed over, the file stays.**
+- Idea: the still is imported by the stand-alone pipe list (one list, shared with `handleStandalone`). Then, in one transaction under the photo lock, the video photo's ORIGINAL row gets the still's `photo_id`, `type = LIVE` and the still's dimensions. What is left of the video photo (thumbs, album link, statistics) is deleted as today.
+- Spec impact: FR-137-04 (still after video), N2 (a live video paired this way keeps the video's own path), S-137-02. `PhotoAddTest::testAppleLivePhoto2` stops asserting the shared stem. Gone: `PhotoPartner\SetOldChecksum`, `PhotoPartner\DeleteOldVideoPartner`, `PhotoPartnerDTO`, `PhotoPartnerPipe`, the rename branch of `PlaceVideo`.
+- Pros: size, hash, disk and a pending S3 upload follow the row; no storage operation (a rename is a copy and a delete on S3); file and row never disagree; the three missing pipes come back with the shared list.
+- Cons: for these photos the LIVE file is not under the still's stem; the video photo is still deleted (`photo.delete` webhook fires for it, as today).
+
+**Option B: as A, and the file is renamed under the still's stem.**
+- Idea: A, then the rename, then the new path on the row.
+- Spec impact: FR-137-04 only; N2 and the test stay.
+- Pros: one path convention for every live video.
+- Cons: the storage operation stays, and with it a moment where the row names the old path while the file moves.
+
+**Option C: the three passes stay.**
+- Idea: nothing changes; the missing pipes can be fixed alone by sharing the list.
+- Pros: no change to a flow that works on `local`.
+- Cons: the S3 and failure cases above stay; two DTOs, two contracts and two pipes kept for a size and a hash copy.
+
+**Option D: no delete, the video photo becomes the live photo.**
+- Idea: the still replaces the video photo's original and that original is kept as LIVE; the id, album links, title and comments survive.
+- Spec impact: Feature 134: S-134-08 (pairing never makes a version) and Q-134-21 B (a version has the media kind of its photo) reversed; the metadata is read again from the still.
+- Pros: nothing attached to the video photo is lost; no photo deleted.
+- Cons: the largest change; a photo changes media kind; the video is usually seconds old, so little is attached to it.
+
+Owner selected A on 2026-12-23. Normative outcome: spec FR-137-13 (the hand-over), FR-137-04, N2, S-137-02, S-137-15 … 18. Two points of FR-137-13 are the agent's reading, not part of the answer: a still that already has a live video of its own is not paired, and a failed delete of the video photo after the hand-over keeps the still.

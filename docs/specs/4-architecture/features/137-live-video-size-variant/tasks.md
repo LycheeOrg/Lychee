@@ -1,7 +1,7 @@
 # Feature 137 Tasks – Live Video as a Size Variant
 
-_Status: Done except T-137-04 (migration run on MySQL) and the browser pass_  
-_Last updated: 2026-12-21_
+_Status: Done except T-137-04 (migration run on MySQL) and the browser pass. I11 (T-137-29 … 33) done 2026-12-23_  
+_Last updated: 2026-12-23_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -95,7 +95,20 @@ _Last updated: 2026-12-21_
 - [x] T-137-28 – Fourth review (`ad8bf3abd`): `LiveVideo::attach()` returns the row it wrote, never the reloaded one (another writer's, or none). No caller reads the return value. No test: needs a second writer between the commit and the reload.  
   _Verification commands:_ `--filter=LiveVideoAttachTest`, `--filter=PhotoAddTest`, `make phpstan`.
 
+### I11 – Still after video (FR-137-13, Q-137-04 A)
+
+- [x] T-137-29 – Red tests, hand-over: `PhotoAddTest::testAppleLivePhoto2` rewritten (the LIVE row has the id, path, disk, file size and hash row of the video photo's original and the still's dimensions; the video photo is gone; no shared-stem assertion); in `LiveVideoAttachTest`: a row on `s3` stays on `s3`, a still with its own LIVE row is not paired and the video photo stays, a failed hand-over leaves the video photo's original row (S-137-02, S-137-16 … 18).  
+  _Verification commands:_ `php artisan test --filter=PhotoAddTest`, `--filter=LiveVideoAttachTest` (red).
+- [x] T-137-30 – Red test: a still uploaded after its video is scanned for faces and NSFW, hidden on scan for a monitored uploader, and announced (S-137-15).  
+  _Verification commands:_ `--filter=PhotoAddTest` (red): the test is `PhotoAddTest::testAStillUploadedAfterItsVideoIsScannedHeldAndAnnounced`, an upload being needed.
+- [x] T-137-31 – Code: `LiveVideo::adopt(Photo $still, Photo $video): ?SizeVariant` (one transaction, both photo rows locked, rows read again, null when the still has a LIVE row); `Create`: one stand-alone pipe list used by `handleStandalone` and `handlePhotoLivePartner`, then `adopt()`, then the delete of the video photo, reported and not rethrown once the row is handed over.  
+  _Verification commands:_ the classes of T-137-29 and T-137-30 (green), `--filter=ExtractMotionPhotosTest`, `--filter=PhotoVersionUploadTest`, `make phpstan`.
+- [x] T-137-32 – Removal, the four paths approved by the owner on 2026-12-23 ("go, delete the four files"): `app/Actions/Photo/Pipes/PhotoPartner/SetOldChecksum.php`, `app/Actions/Photo/Pipes/PhotoPartner/DeleteOldVideoPartner.php`, `app/DTO/PhotoCreate/PhotoPartnerDTO.php`, `app/Contracts/PhotoCreate/PhotoPartnerPipe.php`. Not files: the `FlysystemFile` branch of `VideoPartner\PlaceVideo`, `VideoPartnerDTO::$video_file` narrowed to `NativeLocalFile`, the union types of `Create::executePipeOnDTO()`.  
+  _Verification commands:_ `--filter=PhotoAddTest`, `--filter=SyncTest`, `make phpstan`.
+- [x] T-137-33 – Close: `app/Actions/Photo/README.md` (partner DTOs and contracts), knowledge map, drift gate, roadmap; `vendor/bin/php-cs-fixer fix`, the classes above on 8.6 and `php8.4`, `make phpstan`.
+
 ## Notes / TODOs
+- I11: the five new tests and the rewritten `testAppleLivePhoto2` were seen red before the code (LIVE on another row and path; `DispatchNsfwScanJob` not pushed; `adopt()` missing). S-137-17 is tested at the upload (`adopt()` made to throw), not inside the transaction. S-137-16 is tested on the row (`storage_disk` set to `s3` by hand): no S3 in the suite.
 - Not done, from the second review of PR #5163, both on `lychee:extract_motion_photos` and both older than this feature: the staging file `<clip>.part` has one name per clip, so two overlapping runs on the same photo can step on each other (`ExtractMotionPhotosTest` forces a failure through that very name); and a re-encoded clip replaces the old file before its row is updated, so a failure in between leaves the row describing the old clip until the next `--reencode`.
 - `GhostbusterTest`, `GenerateThumbsTest::testThumbRecreation` and the five `testSizeVariantFormat*` tests of the image handler classes read files under `public/uploads` and cannot pass with the scratch `LYCHEE_UPLOADS`: the ghostbuster change (T-137-11) is covered by CI only.
 - Test order: only T-137-01 was seen red before its code. The other test changes were made after the code of their increment, then run.
