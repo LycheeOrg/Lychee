@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace App\Assets;
 
+use function Safe\preg_match;
+
 /**
  * When a size variant URL must not show the photo's file stem (Feature 121,
  * FR-121-04, ADR-121-02).

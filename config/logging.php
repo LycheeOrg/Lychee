@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Monolog\Processor\MemoryUsageProcessor;
+use Monolog\Processor\WebProcessor;
+
 return [
 	/*
 	|--------------------------------------------------------------------------
