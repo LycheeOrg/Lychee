@@ -167,6 +167,15 @@ class AlbumPolicy extends BasePolicy
 	}
 
 	/**
+	 * The public permission of the album, when its grants count:
+	 * the album has no password or has been unlocked.
+	 */
+	private function openPublicPermissions(BaseAlbum $album): ?AccessPermission
+	{
+		return $this->isPubliclyOpen($album) ? $album->public_permissions() : null;
+	}
+
+	/**
 	 * Checks whether the current user can access {@see TimelineAlbum} -
 	 * reproduces {@see \App\Http\Requests\Timeline\IdOrDatedTimelineRequest::authorize()}'s
 	 * exact predicate, which is unrelated to (and deliberately does not
@@ -209,6 +218,10 @@ class AlbumPolicy extends BasePolicy
 	/**
 	 * Check if current user can download the album.
 	 *
+	 * The user accesses the album, and owns it or a user, group or public
+	 * permission on it grants download. The public one counts only once a
+	 * password-protected album is unlocked.
+	 *
 	 * @throws ConfigurationKeyMissingException
 	 */
 	public function canDownload(?User $user, ?AbstractAlbum $abstract_album): bool
@@ -233,7 +246,7 @@ class AlbumPolicy extends BasePolicy
 
 		return $this->isOwner($user, $abstract_album) ||
 			$abstract_album->current_user_permissions()?->grants_download === true ||
-			$abstract_album->public_permissions()?->grants_download === true;
+			$this->openPublicPermissions($abstract_album)?->grants_download === true;
 	}
 
 	/**
@@ -285,7 +298,7 @@ class AlbumPolicy extends BasePolicy
 	private function hasUploadGrant(BaseAlbum $album): bool
 	{
 		return $album->current_user_permissions()?->grants_upload === true ||
-			($album->public_permissions()?->grants_upload === true && $this->isPubliclyOpen($album));
+			$this->openPublicPermissions($album)?->grants_upload === true;
 	}
 
 	/**
@@ -453,6 +466,9 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Checks whether the album-user has the full photo access.
+	 *
+	 * A user, group or public permission on the album grants it.
+	 * The public one counts only once a password-protected album is unlocked.
 	 */
 	public function canAccessFullPhoto(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
@@ -467,8 +483,8 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $abstract_album->public_permissions()?->grants_full_photo_access === true ||
-			$abstract_album->current_user_permissions()?->grants_full_photo_access === true;
+		return $abstract_album->current_user_permissions()?->grants_full_photo_access === true ||
+			$this->openPublicPermissions($abstract_album)?->grants_full_photo_access === true;
 	}
 
 	/**
@@ -966,6 +982,7 @@ class AlbumPolicy extends BasePolicy
 	 * Whether the user edits the album ({@see self::canEdit()}: owner with
 	 * `may_edit`, `grants_edit`) or holds `$grant` through their own, a group's
 	 * or the public permission: edit implies highlight and cull (FR-129-07).
+	 * The public one counts only once a password-protected album is unlocked.
 	 *
 	 * @param APC::GRANTS_HIGHLIGHT|APC::GRANTS_CULL $grant
 	 */
@@ -976,7 +993,7 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		$own = $album->current_user_permissions();
-		$public = $album->public_permissions();
+		$public = $this->openPublicPermissions($album);
 
 		return match ($grant) {
 			APC::GRANTS_HIGHLIGHT => $own?->grants_highlight === true || $public?->grants_highlight === true,
