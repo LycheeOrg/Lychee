@@ -181,6 +181,23 @@ class C2paTrustRefreshTest extends AbstractTestCase
 		self::assertSame('previous', file_get_contents($this->refreshed));
 	}
 
+	public function testAListThatCannotBePutInPlaceLeavesNoTemporaryFile(): void
+	{
+		// A directory where the list goes: the rename fails.
+		\Safe\mkdir($this->refreshed, 0o755, true);
+		Http::fake(['*' => Http::response(self::certificates(1))]);
+
+		try {
+			$this->artisan('lychee:c2pa_trust_refresh')->run();
+		} catch (\Throwable) {
+			// How the command reports it is not what is tested here.
+		}
+
+		$left = glob($this->directory . '/nested/*');
+		rmdir($this->refreshed);
+		self::assertSame([$this->refreshed], $left);
+	}
+
 	public function testOversizedListIsRefused(): void
 	{
 		config(['c2pa.refresh_max_bytes' => 100]);

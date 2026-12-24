@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace App\Metadata\C2pa;
 
+use function Safe\fileinode;
+use function Safe\filemtime;
 use function Safe\filesize;
 use function Safe\hash_file;
 
@@ -60,6 +62,18 @@ class TrustStore
 	public function legacyConfigPath(): string
 	{
 		return resource_path('c2pa/trust/legacy-store.cfg');
+	}
+
+	/**
+	 * Tells one file of official anchors from the next, the same content put
+	 * in place again included: every refresh makes a new file.
+	 */
+	public function anchorsIdentity(): string
+	{
+		$path = $this->officialAnchorsPath();
+		clearstatcache(true, $path);
+
+		return implode('|', [$path, fileinode($path), filemtime($path)]);
 	}
 
 	/**

@@ -18,6 +18,7 @@
 
 namespace Tests\ImageProcessing\Commands;
 
+use App\Actions\Photo\C2pa\C2paBackfillCandidates;
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
 use App\Enum\C2paCheckMode;
 use App\Enum\C2paFailure;
@@ -235,6 +236,31 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 		self::assertSame(C2paState::TRUSTED, PhotoC2pa::query()->find($original->id)?->state);
 		self::assertSame(self::OLDER_REVISION, PhotoC2pa::query()->find(self::originalId($this->photo1))?->trust_revision);
 		self::assertSame(self::OLDER_REVISION, PhotoC2pa::query()->find(self::originalId($this->photo2))?->trust_revision);
+	}
+
+	/**
+	 * Files checked at the same second included; read no further than asked.
+	 */
+	public function testRecheckBatchesTakeEachFileOnce(): void
+	{
+		$photos = [$this->photo1, $this->photo1b, $this->photo2, $this->photo3, $this->photo4];
+		foreach ($photos as $photo) {
+			$this->store($photo, new C2paVerdict(C2paState::VALID, trust_revision: self::OLDER_REVISION));
+		}
+		$ids = array_map(self::originalId(...), $photos);
+		sort($ids);
+		DB::table('photo_c2pa')->update(['updated_at' => Carbon::now()->subDay()]);
+		DB::table('photo_c2pa')->where('size_variant_id', '=', $ids[4])->update(['updated_at' => Carbon::now()->subDays(2)]);
+
+		$batches = iterator_to_array(resolve(C2paBackfillCandidates::class)->recheckBatches(2));
+
+		self::assertSame([[$ids[4], $ids[0]], [$ids[1], $ids[2]], [$ids[3]]], array_map(fn ($batch) => $batch->all(), $batches));
+
+		DB::enableQueryLog();
+		DB::flushQueryLog();
+		resolve(C2paBackfillCandidates::class)->recheckBatches(2)->current();
+		self::assertCount(1, DB::getQueryLog());
+		DB::disableQueryLog();
 	}
 
 	public function testReportsWhatIsLeft(): void

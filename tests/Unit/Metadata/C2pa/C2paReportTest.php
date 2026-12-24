@@ -150,6 +150,40 @@ class C2paReportTest extends AbstractTestCase
 		self::assertFalse($report->is_ai_generated);
 	}
 
+	public function testAnyActionCanSayAiWithoutACreatedOne(): void
+	{
+		$base = 'http://cv.iptc.org/newscodes/digitalsourcetype/';
+		$report = fn (string $first): C2paReport => C2paReport::fromArray([
+			'active_manifest' => 'm',
+			'manifests' => ['m' => ['assertions' => [['label' => 'c2pa.actions', 'data' => ['actions' => [
+				['action' => $first, 'digitalSourceType' => $base . 'digitalCapture'],
+				['action' => 'c2pa.placed', 'digitalSourceType' => $base . 'trainedAlgorithmicMedia'],
+			]]]]]],
+		]);
+
+		self::assertSame('digitalCapture', $report('c2pa.opened')->source_type);
+		self::assertTrue($report('c2pa.opened')->is_ai_generated);
+		// What the created action says comes first.
+		self::assertFalse($report('c2pa.created')->is_ai_generated);
+	}
+
+	/**
+	 * The shape c2patool 0.27.23 gives a file whose ingredient was altered: invalid, without a failure of its own.
+	 */
+	public function testFailuresOfIngredientsAreNamed(): void
+	{
+		$report = ['validation_state' => 'Invalid', 'validation_results' => [
+			'activeManifest' => ['success' => [], 'informational' => [], 'failure' => []],
+			'ingredientDeltas' => [
+				['ingredientAssertionURI' => 'self#jumbf=x', 'validationDeltas' => ['success' => [], 'informational' => [], 'failure' => [['code' => 'ingredient.manifest.mismatch']]]],
+				'not an array',
+			],
+		]];
+
+		self::assertSame(['ingredient.manifest.mismatch'], C2paReport::fromArray($report)->failure_codes);
+		self::assertSame([], C2paReport::activeFailureCodes($report));
+	}
+
 	public function testOlderReportsCarryFailuresInValidationStatus(): void
 	{
 		$report = C2paReport::fromArray([

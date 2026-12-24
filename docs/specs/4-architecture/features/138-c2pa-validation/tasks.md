@@ -147,6 +147,12 @@ _Last updated: 2026-12-23_
 - [x] T-138-61 – The 69 strings of the feature in `lang/ko`, the locale master added with PR #5174 (NFR-138-06).
   _Verification commands:_ `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`
 
+### I22 – Second review of PR #5169 (2026-12-24)
+- [x] T-138-62 – AI flag from any eligible action; failures of ingredients in the summary (seen on the real tool: a file altered inside an ingredient is `Invalid` with only `ingredient.manifest.mismatch`, listed under `ingredientDeltas`).
+- [x] T-138-63 – Anchors told apart by file, not by content (`TrustStore::anchorsIdentity()`); `--recheck` reads one batch at a time (`recheckBatches()`); a failed refresh leaves no temporary file.
+- [x] T-138-64 – v8 asks through the album that holds the photo (scoped search); documentation.
+  _Verification commands:_ as T-138-60
+
 ## Notes / TODOs
 
 - No migration test (owner's standing rule): run the migrations up and down on a scratch SQLite database.

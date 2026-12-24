@@ -17,6 +17,7 @@ use function Safe\openssl_x509_read;
 use function Safe\preg_match_all;
 use function Safe\preg_replace;
 use function Safe\rename;
+use function Safe\unlink;
 
 /**
  * Downloads the official C2PA trust lists and puts them in place of the
@@ -119,7 +120,14 @@ class TrustListRefresher
 		}
 
 		$temporary = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
-		file_put_contents($temporary, $anchors);
-		rename($temporary, $path);
+		try {
+			file_put_contents($temporary, $anchors);
+			rename($temporary, $path);
+		} finally {
+			// Still there only when one of the two failed.
+			if (is_file($temporary)) {
+				unlink($temporary);
+			}
+		}
 	}
 }

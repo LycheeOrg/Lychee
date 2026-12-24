@@ -164,6 +164,17 @@ describe("C2paBadge", () => {
 		expect(wrapper.get("[data-part=c2pa-badge]").attributes("data-tone")).toBe("trusted");
 	});
 
+	it("asks through the album that holds the photo in a search scoped to its parent", async () => {
+		setup();
+		usePhotoStore().photo!.album_id = "child";
+		answer(verdict());
+
+		mountBadge();
+		await flushPromises();
+
+		expect(C2paService.get).toHaveBeenCalledWith("child", "p1");
+	});
+
 	it("shows nothing to other users where no album is open", async () => {
 		setup();
 		useAlbumStore().reset();

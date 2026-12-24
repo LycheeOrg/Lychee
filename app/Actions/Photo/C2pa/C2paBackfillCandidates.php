@@ -101,6 +101,36 @@ class C2paBackfillCandidates
 	}
 
 	/**
+	 * The files to check again, oldest check first, one batch at a time: a
+	 * batch is read when it is asked for, after the last file of the one
+	 * before, so none is taken twice whether or not its check succeeded.
+	 *
+	 * @return \Generator<int,Collection<int,int>>
+	 */
+	public function recheckBatches(int $size): \Generator
+	{
+		$last = null;
+		while (true) {
+			$rows = $this->recheckable()
+				->when($last !== null, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+					->where('updated_at', '>', $last?->getRawOriginal('updated_at'))
+					->orWhere(fn (Builder $query) => $query
+						->where('updated_at', '=', $last?->getRawOriginal('updated_at'))
+						->where('size_variant_id', '>', $last?->size_variant_id))))
+				->orderBy('updated_at')
+				->orderBy('size_variant_id')
+				->limit($size)
+				->get(['size_variant_id', 'updated_at']);
+			if ($rows->isEmpty()) {
+				return;
+			}
+			$last = $rows->last();
+
+			yield $rows->toBase()->map(fn (PhotoC2pa $row): int => $row->size_variant_id);
+		}
+	}
+
+	/**
 	 * Every candidate id, read lazily by id: safe while queued jobs already
 	 * change the rows.
 	 *

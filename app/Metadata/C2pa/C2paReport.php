@@ -47,7 +47,7 @@ final readonly class C2paReport
 	 * @param string|null  $signed_at         signing time, ISO 8601; `null` when the manifest has no time stamp
 	 * @param string|null  $generator         the camera or software that made the manifest
 	 * @param string|null  $source_type       IPTC digital source type, last path segment (e.g. `digitalCapture`)
-	 * @param bool         $is_ai_generated   the source type names a generative model
+	 * @param bool         $is_ai_generated   a source type names a generative model; without a `c2pa.created` action, that of any action
 	 * @param list<string> $actions           action labels (e.g. `c2pa.created`), in order, each once
 	 * @param int          $ingredients_count how many files the manifest says this one was made from
 	 * @param list<string> $failure_codes     validation status codes the validator reported as failures
@@ -73,15 +73,15 @@ final readonly class C2paReport
 		$manifest = self::activeManifest($report ?? []);
 		$signature = self::arrayAt($manifest, 'signature_info');
 		$actions = self::actions($manifest);
-		$source_type = self::sourceType($actions);
+		$source_types = self::sourceTypes($actions);
 
 		return new self(
 			signer: self::text($signature['common_name'] ?? null),
 			issuer: self::text($signature['issuer'] ?? null),
 			signed_at: self::time($signature['time'] ?? null),
 			generator: self::generator($manifest),
-			source_type: $source_type,
-			is_ai_generated: in_array($source_type, self::AI_SOURCE_TYPES, true),
+			source_type: $source_types[0] ?? null,
+			is_ai_generated: array_intersect($source_types, self::AI_SOURCE_TYPES) !== [],
 			actions: self::labels(array_column($actions, 'action')),
 			ingredients_count: count(self::arrayAt($manifest, 'ingredients')),
 			failure_codes: self::failureCodes($report ?? []),
@@ -133,21 +133,24 @@ final readonly class C2paReport
 	}
 
 	/**
-	 * The source type of the `c2pa.created` action, else of the first action that has one.
+	 * The source types that say how the file was made: those of the
+	 * `c2pa.created` action, else those of every action, in order.
 	 *
 	 * @param list<array<mixed>> $actions
+	 *
+	 * @return list<string>
 	 */
-	private static function sourceType(array $actions): ?string
+	private static function sourceTypes(array $actions): array
 	{
 		$created = array_filter($actions, fn (array $action): bool => ($action['action'] ?? null) === self::CREATED);
-		foreach ([...$created, ...$actions] as $action) {
-			$source_type = self::lastSegment($action['digitalSourceType'] ?? null);
-			if ($source_type !== null) {
-				return $source_type;
+		foreach ([$created, $actions] as $eligible) {
+			$source_types = array_filter(array_map(fn (array $action): ?string => self::lastSegment($action['digitalSourceType'] ?? null), $eligible), fn (?string $source_type): bool => $source_type !== null);
+			if ($source_types !== []) {
+				return array_values($source_types);
 			}
 		}
 
-		return null;
+		return [];
 	}
 
 	private static function lastSegment(mixed $uri): ?string
@@ -176,16 +179,57 @@ final readonly class C2paReport
 	}
 
 	/**
+	 * The failures of the manifest of the file itself, without those of its ingredients.
+	 *
+	 * @param array<mixed>|null $report
+	 *
+	 * @return list<string>
+	 */
+	public static function activeFailureCodes(?array $report): array
+	{
+		return self::codes(self::activeFailures($report ?? []));
+	}
+
+	/**
+	 * Those of the ingredients come after: a file can be invalid because of
+	 * them alone (e.g. `ingredient.manifest.mismatch`).
+	 *
 	 * @param array<mixed> $report
 	 *
 	 * @return list<string>
 	 */
 	private static function failureCodes(array $report): array
 	{
-		$results = self::arrayAt(self::arrayAt($report, 'validation_results'), 'activeManifest');
-		$entries = array_key_exists('failure', $results) ? self::arrayAt($results, 'failure') : self::arrayAt($report, 'validation_status');
+		$failures = self::activeFailures($report);
+		foreach (self::arrayAt(self::arrayAt($report, 'validation_results'), 'ingredientDeltas') as $ingredient) {
+			if (is_array($ingredient)) {
+				array_push($failures, ...array_values(self::arrayAt(self::arrayAt($ingredient, 'validationDeltas'), 'failure')));
+			}
+		}
 
-		return self::labels(array_map(fn (mixed $entry): mixed => is_array($entry) ? ($entry['code'] ?? null) : null, $entries));
+		return self::codes($failures);
+	}
+
+	/**
+	 * @param array<mixed> $report
+	 *
+	 * @return list<mixed>
+	 */
+	private static function activeFailures(array $report): array
+	{
+		$results = self::arrayAt(self::arrayAt($report, 'validation_results'), 'activeManifest');
+
+		return array_values(array_key_exists('failure', $results) ? self::arrayAt($results, 'failure') : self::arrayAt($report, 'validation_status'));
+	}
+
+	/**
+	 * @param list<mixed> $failures
+	 *
+	 * @return list<string>
+	 */
+	private static function codes(array $failures): array
+	{
+		return self::labels(array_map(fn (mixed $entry): mixed => is_array($entry) ? ($entry['code'] ?? null) : null, $failures));
 	}
 
 	/**

@@ -86,24 +86,29 @@ class C2paValidator
 	 * Checks the file against the official list and names the revision of
 	 * the list that was used (D9). A refresh can replace the list between
 	 * the moment it is hashed and the moment the tool opens it: the run
-	 * counts only when the revision is the same before and after it, else it
-	 * is made once more. A list replaced twice leaves the revision unknown
-	 * (`null`), which a re-check takes.
+	 * counts only when the list is the same file before and after it, else
+	 * it is made once more. A list replaced again leaves the revision
+	 * unknown (`null`), which a re-check takes.
 	 *
 	 * @return array{0:array{0:C2paState,1:array<string,mixed>|null,2:bool}|C2paFailure,1:string|null}
 	 */
 	private function checkOfficial(string $path): array
 	{
-		$before = $this->trust_store->revision();
-		$result = $this->interpret($this->tool->read($path, C2paTrustList::OFFICIAL));
-		$after = $this->trust_store->revision();
-		if ($before === $after) {
-			return [$result, $after];
-		}
+		[$result, $revision] = $this->runOfficial($path);
 
+		return $revision === null ? $this->runOfficial($path) : [$result, $revision];
+	}
+
+	/**
+	 * @return array{0:array{0:C2paState,1:array<string,mixed>|null,2:bool}|C2paFailure,1:string|null} the revision is `null` when the list was replaced meanwhile
+	 */
+	private function runOfficial(string $path): array
+	{
+		$identity = $this->trust_store->anchorsIdentity();
+		$revision = $this->trust_store->revision();
 		$result = $this->interpret($this->tool->read($path, C2paTrustList::OFFICIAL));
 
-		return [$result, $this->trust_store->revision() === $after ? $after : null];
+		return [$result, $this->trust_store->anchorsIdentity() === $identity ? $revision : null];
 	}
 
 	/**
@@ -165,7 +170,7 @@ class C2paValidator
 	 */
 	private static function isSignerUnknown(?array $report): bool
 	{
-		return in_array(self::UNTRUSTED, C2paReport::fromArray($report)->failure_codes, true);
+		return in_array(self::UNTRUSTED, C2paReport::activeFailureCodes($report), true);
 	}
 
 	private function failure(C2paFailure $failure, C2patoolRun $run, bool $is_logged): C2paFailure

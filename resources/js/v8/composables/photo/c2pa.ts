@@ -42,11 +42,12 @@ export function useC2pa(isActive: Ref<boolean> = ref(true)) {
 	);
 
 	/**
-	 * The album the credentials are read through. Without one the viewer is
-	 * an admin, for whom the server ignores it: the photo's own, or
-	 * `unsorted` for a photo in none.
+	 * The album the credentials are read through: the one the photo was
+	 * listed in. That is the open album, except in a search, which gives
+	 * each photo an album that holds it and that the viewer may open. For
+	 * admins the server ignores it.
 	 */
-	const requestAlbumId = computed(() => (albumStore.rights !== undefined ? albumStore.albumId : (photoStore.photo?.album_id ?? "unsorted")));
+	const requestAlbumId = computed(() => photoStore.photo?.album_id ?? albumStore.albumId ?? "unsorted");
 
 	const verdict = ref<C2paVerdict | null>(null);
 	const isLoading = ref(false);

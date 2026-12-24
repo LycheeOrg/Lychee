@@ -218,6 +218,8 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 
 **2026-12-24, I20 (review of PR #5169).** Prompt: "See comments and fix." Every finding of the review was checked against the code. Fixed: the 17 threads, the six smaller documentation and test remarks and the order of `StoreC2paVerdict` (T-138-54 … 60). Choices: a rewrite during the check is noticed by comparing the file before and after (`StoredFileState`) rather than by `PhotoFileLock`, which `EmbedMetadataJob` does not take and which would make an edit wait for a validation; a failed re-check gets no new column, the command goes past it. Not changed: `Rotate` keeps the verdict in memory while it re-creates the variants. Losing it needs the insert to fail right after the variant and its hashes were written, the hash of the upload is handed over the same way, and the photo is then unchecked, which the backfill picks up.
 
+**2026-12-24, I22 (second review of PR #5169).** Prompt: "check comments". Fixed: T-138-62 … 64. Not changed: an owner who edits a photo while its import still runs on a queue could have metadata embedded before the verdict has its row, which would then miss the flag. The reviewer could not establish that such an edit is possible, and it takes embedding (off by default) within the seconds of one import.
+
 ## Follow-ups / Backlog
 
 - Search token and album filter by state; badge on album tiles (N4).

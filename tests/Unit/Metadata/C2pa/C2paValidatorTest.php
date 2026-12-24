@@ -216,20 +216,21 @@ class C2paValidatorTest extends AbstractTestCase
 	public function testAListReplacedDuringTheRunIsUsedForAnotherRun(): void
 	{
 		// D9: the revision stored is the one of the list the verdict was made with.
-		$this->trustStoreWithRevisions('old', 'new', 'new');
+		// The content may even be the same before and after: another file was there in between.
+		$this->trustStoreWithIdentities('a', 'b', 'b', 'b');
 		$answers = ['invalid', 'trusted'];
 		$this->fake(function () use (&$answers) { return self::report(array_shift($answers)); });
 
 		$verdict = $this->validator()->validate(self::FILE);
 
 		self::assertSame(C2paState::TRUSTED, $verdict->state);
-		self::assertSame('new', $verdict->trust_revision);
+		self::assertSame(new TrustStore()->revision(), $verdict->trust_revision);
 		self::assertCount(2, $this->commands);
 	}
 
 	public function testAListReplacedAgainLeavesTheRevisionUnknown(): void
 	{
-		$this->trustStoreWithRevisions('a', 'b', 'c');
+		$this->trustStoreWithIdentities('a', 'b', 'b', 'c');
 		$this->fake(fn () => self::report('trusted'));
 
 		$verdict = $this->validator()->validate(self::FILE);
@@ -239,17 +240,17 @@ class C2paValidatorTest extends AbstractTestCase
 		self::assertCount(2, $this->commands);
 	}
 
-	private function trustStoreWithRevisions(string ...$revisions): void
+	private function trustStoreWithIdentities(string ...$identities): void
 	{
-		$this->app->instance(TrustStore::class, new class(array_values($revisions)) extends TrustStore {
-			/** @param list<string> $revisions */
-			public function __construct(private array $revisions)
+		$this->app->instance(TrustStore::class, new class(array_values($identities)) extends TrustStore {
+			/** @param list<string> $identities */
+			public function __construct(private array $identities)
 			{
 			}
 
-			public function revision(): string
+			public function anchorsIdentity(): string
 			{
-				return (string) array_shift($this->revisions);
+				return (string) array_shift($this->identities);
 			}
 		});
 	}
