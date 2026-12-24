@@ -141,7 +141,7 @@ class WaitForRateLimitTest extends AbstractTestCase
 				parent::__construct($cache);
 			}
 
-			public function hit($key, $decay_seconds = 60)
+			public function increment($key, $decay_seconds = 60, $amount = 1)
 			{
 				Carbon::setTestNow(Carbon::now()->addMilliseconds($this->probe_ms));
 

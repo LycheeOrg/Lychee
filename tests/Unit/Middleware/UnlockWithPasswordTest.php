@@ -125,7 +125,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 		$unlock = \Mockery::mock(Unlock::class);
 		$unlock->shouldReceive('do')->once()->with($album, 'my-password');
 
-		RateLimiter::hit(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
+		RateLimiter::increment(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
 
 		$middleware = new UnlockWithPassword($factory, $unlock);
 		self::assertEquals(1, $middleware->handle($request, fn (): int => 1));
@@ -168,7 +168,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 	public function testSkipsUnlockOnceLimitIsReached(): void
 	{
 		for ($i = 0; $i < UnlockWithPassword::MAX_ATTEMPTS; $i++) {
-			RateLimiter::hit(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
+			RateLimiter::increment(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
 		}
 
 		$album = \Mockery::mock(Album::class);
@@ -184,7 +184,7 @@ class UnlockWithPasswordTest extends AbstractTestCase
 	public function testAllowsUnlockAgainAfterDecayWindow(): void
 	{
 		for ($i = 0; $i < UnlockWithPassword::MAX_ATTEMPTS; $i++) {
-			RateLimiter::hit(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
+			RateLimiter::increment(self::THROTTLE_KEY, UnlockWithPassword::DECAY_SECONDS);
 		}
 
 		$this->travel(UnlockWithPassword::DECAY_SECONDS + 1)->seconds();

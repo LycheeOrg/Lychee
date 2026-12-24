@@ -4,7 +4,7 @@ Lychee is mid-migration from PrimeVue (v7, `resources/js/v7/`) to Nuxt UI (v8, `
 
 ## Seeing your changes
 
-1. Set `V8_ENABLED=true` in `.env` (backs the `v8` key in `config/features.php`) so `resources/views/vueapp.blade.php` serves `app-v8.ts`/`app-v8.css` instead of the v7 bundle; the same switch enables the v8 server features and the v3 struct-of-arrays listings v8 runs on (Feature 109, ADR-109-01).
+1. Leave `V8_ENABLED` unset, or set it to `true`, in `.env` (it backs the `v8` key in `config/features.php`, on by default since 8.0.0) so `resources/views/vueapp.blade.php` serves `app-v8.ts`/`app-v8.css` instead of the v7 bundle; the same switch enables the v8 server features and the v3 struct-of-arrays listings v8 runs on (Feature 109, ADR-109-01).
 2. `vp dev` and open the app — every route resolves to a `v8/views/**` component while the flag is on (route parity is a hard gate; see ADR-0006 item 7).
 3. There is no automated frontend test suite (see the ADR-0005 "Operational Impact" section) — verification is manual/browser-based. Always check both light and dark mode (toggle via Settings → General → dark mode, or add/remove the `.dark` class on `<body>` directly in devtools for a quick check).
 4. Before considering a change done: `vp run typecheck` (vue-tsc), `vp check` (Oxfmt + Oxlint) and `vp run build` — all three run in CI ([.github/workflows/js_check.yml](../../../.github/workflows/js_check.yml)) and cover both `app.ts` and `app-v8.ts`.

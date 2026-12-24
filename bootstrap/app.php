@@ -5,7 +5,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
 
-ini_set('user_agent', 'Lychee/6 (https://lycheeorg.dev/)');
+ini_set('user_agent', 'Lychee/8 (https://lycheeorg.dev/)');
 
 /*
  * Ensure that the umask does not deny any user or group permissions,

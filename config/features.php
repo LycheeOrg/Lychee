@@ -120,8 +120,10 @@ return [
 	 | (`/api/v3/Albums/*`, `/Search/*`, `/Map/*`, `/Flow`, `/Metrics`,
 	 | `/People`, `/Faces/*`), which answer 403 without it (Feature 109,
 	 | ADR-109-01).
+	 |
+	 | On by default since 8.0.0: V8_ENABLED=false keeps serving v7.
 	 */
-	'v8' => (bool) env('V8_ENABLED', false),
+	'v8' => (bool) env('V8_ENABLED', true),
 
 	/*
 	 |--------------------------------------------------------------------------

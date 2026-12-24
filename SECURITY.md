@@ -13,7 +13,7 @@ Those are the versions where we accept vulnerability reports.
 | master           | :heavy_check_mark: |
 | latest release   | :white_check_mark: |
 | < latest release | :x:                |
-| < 7.0            | :x:                |
+| < 8.0            | :x:                |
 
 ## Reporting a Vulnerability
 
