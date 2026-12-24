@@ -41,11 +41,9 @@ class OauthController extends Controller
 	/**
 	 * Function callback from the Oauth server.
 	 *
-	 * @return Redirector|RedirectResponse
-	 *
 	 * @codeCoverageIgnore
 	 */
-	public function redirected(string $provider)
+	public function redirected(string $provider): Redirector|RedirectResponse
 	{
 		$provider_enum = $this->oauth->validateProviderOrDie($provider);
 

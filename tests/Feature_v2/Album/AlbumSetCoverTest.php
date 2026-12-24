@@ -19,6 +19,7 @@
 namespace Tests\Feature_v2\Album;
 
 use App\Events\AlbumSaved;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -105,5 +106,71 @@ class AlbumSetCoverTest extends BaseApiWithDataTest
 				'cover_id' => null,
 			],
 		]);
+	}
+
+	/**
+	 * userMayUpload2 may edit photo1 (through album1)
+	 * but cannot make it the cover of their own album2, where the asset
+	 * endpoint would serve it to everyone who may access album2.
+	 */
+	public function testSetCoverWithPhotoOfAnotherAlbumIsForbidden(): void
+	{
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Album::cover', [
+			'album_id' => $this->album2->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->assertNull($this->album2->refresh()->cover_id);
+	}
+
+	public function testSetCoverWithPhotoOfParentAlbumIsForbidden(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::cover', [
+			'album_id' => $this->subAlbum1->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->assertNull($this->subAlbum1->refresh()->cover_id);
+	}
+
+	public function testSetCoverWithUnsortedPhotoIsForbidden(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::cover', [
+			'album_id' => $this->album1->id,
+			'photo_id' => $this->photoUnsorted->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->assertNull($this->album1->refresh()->cover_id);
+	}
+
+	public function testSetCoverWithPhotoOfDescendantAlbumAllowed(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::cover', [
+			'album_id' => $this->album1->id,
+			'photo_id' => $this->subPhoto1->id,
+		]);
+		$this->assertNoContent($response);
+
+		$this->assertSame($this->subPhoto1->id, $this->album1->refresh()->cover_id);
+	}
+
+	/**
+	 * A cover that is not part of the album (set before the fix) can still
+	 * be removed: removing it shows nothing.
+	 */
+	public function testUnsetCoverOfPhotoOutsideAlbumAllowed(): void
+	{
+		DB::table('albums')->where('id', '=', $this->album2->id)->update(['cover_id' => $this->photo1->id]);
+
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Album::cover', [
+			'album_id' => $this->album2->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$this->assertNoContent($response);
+
+		$this->assertNull($this->album2->refresh()->cover_id);
 	}
 }

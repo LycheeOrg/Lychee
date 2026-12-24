@@ -44,11 +44,4 @@ return new class() extends Migration {
 		$this->fix_thumbs();
 		$this->image_direction();
 	}
-
-	/**
-	 * Reverse the migrations.
-	 */
-	public function down(): void
-	{
-	}
 };

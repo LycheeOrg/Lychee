@@ -14,6 +14,7 @@ use App\Mcp\Support\RequestBridge;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -38,6 +39,9 @@ class SetPhotoRatingTool extends BaseTool
 		return $configs->getValueAsBool('rating_enabled');
 	}
 
+	/**
+	 * @return array<string, Type>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

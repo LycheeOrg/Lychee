@@ -29,7 +29,7 @@ trait HasBidirectionalRelationships
 	{
 		// Run original code from HasAttributes::getRelationshipFromMethod
 
-		$relation = $this->$method(); // @phpstan-ignore-line, PhpStan does not like variadic calls
+		$relation = $this->{$method}(); // @phpstan-ignore-line, PhpStan does not like variadic calls
 
 		if (!$relation instanceof Relation) {
 			if ($relation === null) {

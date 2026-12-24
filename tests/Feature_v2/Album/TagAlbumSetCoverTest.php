@@ -20,6 +20,8 @@ namespace Tests\Feature_v2\Album;
 
 use App\Events\AlbumSaved;
 use App\Events\TagAlbumSaved;
+use App\Models\TagAlbum;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -132,5 +134,68 @@ class TagAlbumSetCoverTest extends BaseApiWithDataTest
 
 		$this->tagAlbum1->refresh();
 		$this->assertNull($this->tagAlbum1->cover_id);
+	}
+
+	/**
+	 * photo1b does not carry the `test` tag, so it is
+	 * not part of tagAlbum1.
+	 */
+	public function testSetCoverWithPhotoNotMatchingTagsIsForbidden(): void
+	{
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::cover', [
+			'album_id' => $this->tagAlbum1->id,
+			'photo_id' => $this->photo1b->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->assertNull($this->tagAlbum1->refresh()->cover_id);
+	}
+
+	/**
+	 * userMayUpload2 may edit photo1 (through album1),
+	 * hence also its tags. Carrying the tag of their own tag album does not
+	 * let them show photo1 as its cover: the photo belongs to userMayUpload1.
+	 */
+	public function testSetCoverWithPhotoOfAnotherOwnerIsForbidden(): void
+	{
+		$tag_album = TagAlbum::factory()->owned_by($this->userMayUpload2)->of_tags([$this->tag_test])->create();
+
+		$response = $this->actingAs($this->userMayUpload2)->postJson('Album::cover', [
+			'album_id' => $tag_album->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$this->assertForbidden($response);
+
+		$this->assertNull($tag_album->refresh()->cover_id);
+	}
+
+	public function testAdminSetsCoverWithPhotoOfAnotherOwner(): void
+	{
+		$tag_album = TagAlbum::factory()->owned_by($this->admin)->of_tags([$this->tag_test])->create();
+
+		$response = $this->actingAs($this->admin)->postJson('Album::cover', [
+			'album_id' => $tag_album->id,
+			'photo_id' => $this->photo1->id,
+		]);
+		$this->assertNoContent($response);
+
+		$this->assertSame($this->photo1->id, $tag_album->refresh()->cover_id);
+	}
+
+	/**
+	 * A cover that is not part of the tag album (set before the fix) can
+	 * still be removed: removing it shows nothing.
+	 */
+	public function testUnsetCoverOfPhotoNotMatchingTagsAllowed(): void
+	{
+		DB::table('tag_albums')->where('id', '=', $this->tagAlbum1->id)->update(['cover_id' => $this->photo1b->id]);
+
+		$response = $this->actingAs($this->userMayUpload1)->postJson('Album::cover', [
+			'album_id' => $this->tagAlbum1->id,
+			'photo_id' => $this->photo1b->id,
+		]);
+		$this->assertNoContent($response);
+
+		$this->assertNull($this->tagAlbum1->refresh()->cover_id);
 	}
 }

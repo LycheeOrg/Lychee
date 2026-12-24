@@ -13,6 +13,7 @@ namespace Tests\Unit\Http\Requests\Album;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\Album\SetAsCoverRequest;
+use App\Models\Album;
 use App\Models\Photo;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoPolicy;
@@ -22,17 +23,27 @@ use Tests\Unit\Http\Requests\Base\BaseRequestTest;
 
 class SetAsCoverRequestTest extends BaseRequestTest
 {
+	/**
+	 * Removing the current cover needs no membership check (no query).
+	 */
 	public function testAuthorization()
 	{
+		$photo = new Photo();
+		$photo->setRawAttributes(['id' => 'ePN3Y_kA16KtZGXmxv-kdBrg']);
+		$album = new Album();
+		$album->cover_id = $photo->id;
+
 		Gate::shouldReceive('check')
-			->with(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, null])
+			->with(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $album])
 			->andReturn(true);
 
 		Gate::shouldReceive('check')
-			->with(PhotoPolicy::CAN_EDIT, [Photo::class, null])
+			->with(PhotoPolicy::CAN_EDIT, [Photo::class, $photo])
 			->andReturn(true);
 
 		$request = new SetAsCoverRequest();
+		new \ReflectionProperty($request, 'album')->setValue($request, $album);
+		new \ReflectionProperty($request, 'photo')->setValue($request, $photo);
 		$this->assertTrue($request->authorize());
 	}
 

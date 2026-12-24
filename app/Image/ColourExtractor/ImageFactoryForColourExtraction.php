@@ -60,8 +60,8 @@ class ImageFactoryForColourExtraction
 
 			return imagecreatefromstring($img_binary);
 			// @codeCoverageIgnoreStart
-		} catch (\ErrorException) {
-			throw new \InvalidArgumentException('Failed to create GD image resource');
+		} catch (\ErrorException $e) {
+			throw new \InvalidArgumentException('Failed to create GD image resource', previous: $e);
 			// @codeCoverageIgnoreEnd
 		} finally {
 			$in_memory_buffer->close();

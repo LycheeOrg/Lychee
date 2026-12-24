@@ -97,7 +97,7 @@ function checkFile(string $filename, array $languages, string $lang_dir): array
 
 // Main execution
 $lang_dir = __DIR__ . '/../lang';
-$languages = ['ar', 'cz', 'de', 'el', 'en', 'es', 'fa', 'fr', 'hu', 'it', 'ja', 'nl', 'no', 'pl', 'pt', 'ru', 'sk', 'sv', 'uk', 'vi', 'zh_CN', 'zh_TW'];
+$languages = ['ar', 'cz', 'de', 'el', 'en', 'es', 'fa', 'fr', 'hu', 'it', 'ja', 'ko', 'nl', 'no', 'pl', 'pt', 'ru', 'sk', 'sv', 'uk', 'vi', 'zh_CN', 'zh_TW'];
 
 $files_to_check = ['gallery.php', 'profile.php'];
 

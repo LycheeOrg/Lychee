@@ -15,6 +15,7 @@ use App\Image\Watermarker;
 use App\Mcp\Support\RequestBridge;
 use App\Models\SizeVariant;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\StringType;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -51,6 +52,9 @@ class GetPhotoImageTool extends BaseTool
 
 	protected string $description = 'Look at a photo: returns one of its sizes as an image (thumb2x by default, up to medium). Use it when you need to see what is in the picture.';
 
+	/**
+	 * @return array<string, StringType>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

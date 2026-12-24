@@ -51,8 +51,4 @@ return new class() extends Migration {
 			$this->optimize->dropIndexIfExists($table, 'sym_links_updated_at_index');
 		});
 	}
-
-	public function down(): void
-	{
-	}
 };

@@ -13,6 +13,7 @@ use App\Exceptions\UnauthenticatedException;
 use App\Http\Requests\Album\AddAlbumRequest;
 use App\Mcp\Support\RequestBridge;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\Types\StringType;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -29,6 +30,9 @@ class CreateAlbumTool extends BaseTool
 
 	protected string $description = 'Create an album at the top level, or inside an album you may edit. Returns the new album id.';
 
+	/**
+	 * @return array<string, StringType>
+	 */
 	public function schema(JsonSchema $schema): array
 	{
 		return [

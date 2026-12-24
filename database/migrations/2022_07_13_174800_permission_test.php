@@ -17,11 +17,4 @@ return new class() extends Migration {
 	{
 		Artisan::call('lychee:fix-permissions', ['--dry-run' => 1]);
 	}
-
-	/**
-	 * Reverse the migrations.
-	 */
-	public function down(): void
-	{
-	}
 };

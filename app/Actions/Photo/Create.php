@@ -225,16 +225,11 @@ class Create
 		$pipes[] = Shared\SetParent::class;
 		$pipes[] = Shared\SaveStatistics::class;
 
-		try {
-			return app(Pipeline::class)
+		return app(Pipeline::class)
 				->send($dto)
 				->through($pipes)
 				->thenReturn()
 				->getPhoto();
-		} catch (PhotoResyncedException|PhotoSkippedException|PhotoRejectedException $e) {
-			// duplicate case. Just rethrow.
-			throw $e;
-		}
 	}
 
 	private function handleStandalone(InitDTO $init_dto): Photo

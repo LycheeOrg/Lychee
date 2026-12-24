@@ -19,11 +19,4 @@ return new class() extends Migration {
 			DB::statement('INSERT INTO statistics (album_id) SELECT a.id FROM base_albums a LEFT JOIN statistics s ON s.album_id = a.id WHERE s.album_id IS NULL;');
 		});
 	}
-
-	/**
-	 * Reverse the migrations.
-	 */
-	public function down(): void
-	{
-	}
 };

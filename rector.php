@@ -12,6 +12,7 @@ use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
 use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
+use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodingStyle\Rector\FuncCall\ClosureFromCallableToFirstClassCallableRector;
@@ -26,6 +27,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\TryCatch\RemoveDeadCatchRector;
@@ -59,6 +61,7 @@ use Rector\TypeDeclaration\Rector\FuncCall\AddArrowFunctionParamArrayWhereDimFet
 use Rector\TypeDeclaration\Rector\Function_\AddFunctionVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
+use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
 use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 use Scripts\Rector\VariableCasingRector;
 
@@ -78,9 +81,7 @@ $rectorConfig = RectorConfig::configure()
 	->withPhpSets(php80: true)
 	// match .php-cs-fixer.php, so reprinted docblocks keep their tabs
 	->withIndent("\t", 1)
-	->withTypeCoverageLevel(0)
-	->withDeadCodeLevel(0)
-	->withCodeQualityLevel(0);
+	->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, typeDeclarationDocblocks: true);
 
 $rectorConfig->withImportNames(importShortClasses: false, removeUnusedImports: false);
 
@@ -161,9 +162,16 @@ $rectorConfig->withRules([
 	// keep fully qualified names in routes, imports would double the code there
 	__DIR__ . '/routes',
 
-	// translations come from Weblate
-	SafeDeclareStrictTypesRector::class => [
-		__DIR__ . '/lang',
+	SafeDeclareStrictTypesRector::class,
+	ExplicitNullableObjectInstanceRector::class,
+	// drops a @var the return type needs
+	RemoveNonExistingVarAnnotationRector::class => [
+		__DIR__ . '/app/Factories/AlbumFactory.php',
+	],
+	// conflicts with the parent array<string, mixed> return type
+	AddReturnDocblockForCommonObjectDenominatorRector::class => [
+		__DIR__ . '/app/Mcp/Tools/GetPhotoTool.php',
+		__DIR__ . '/app/Mcp/Tools/ListAlbumsTool.php',
 	],
 	SimplifyQuoteEscapeRector::class => [
 		__DIR__ . '/lang',

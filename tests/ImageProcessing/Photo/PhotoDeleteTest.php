@@ -28,22 +28,22 @@ class PhotoDeleteTest extends BaseApiWithDataTest
 {
 	public function testForceDeletingPhotoNullifiesCrossAlbumCoverAndDispatchesAlbumSaved(): void
 	{
-		// photo3 is the only photo in album3 (owned by userNoUpload), so deleting
-		// it from album3 will force-delete it. Set it as album2's cover — a
+		// subPhoto2 is only in subAlbum2, so deleting it from subAlbum2 will
+		// force-delete it. Set it as the cover of its parent album2 — a
 		// *different* album than the one the deletion request originates from.
 		$response = $this->actingAs($this->admin)->postJson('Album::cover', [
 			'album_id' => $this->album2->id,
-			'photo_id' => $this->photo3->id,
+			'photo_id' => $this->subPhoto2->id,
 		]);
 		$this->assertNoContent($response);
 		$this->album2->refresh();
-		$this->assertSame($this->photo3->id, $this->album2->cover_id);
+		$this->assertSame($this->subPhoto2->id, $this->album2->cover_id);
 
 		Event::fake([AlbumSaved::class]);
 
 		$response = $this->actingAs($this->admin)->deleteJson('Photo', [
-			'photo_ids' => [$this->photo3->id],
-			'from_id' => $this->album3->id,
+			'photo_ids' => [$this->subPhoto2->id],
+			'from_id' => $this->subAlbum2->id,
 		]);
 		$this->assertNoContent($response);
 
