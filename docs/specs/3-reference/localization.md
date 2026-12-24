@@ -23,6 +23,7 @@ lang/
 ├── hu/          # Hungarian
 ├── it/          # Italian
 ├── ja/          # Japanese
+├── ko/          # Korean
 ├── nl/          # Dutch
 ├── no/          # Norwegian
 ├── pl/          # Polish

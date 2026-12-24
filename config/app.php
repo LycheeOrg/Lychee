@@ -165,7 +165,7 @@ return [
 	|--------------------------------------------------------------------------
 	|
 	| List of locale supported by Lychee.
-	| ['cz', 'de', 'el', 'en', 'es', 'fr', 'it', 'nl', 'no', 'pl', 'pt', 'ru', 'sk', 'sv', 'uk', 'vi', 'zh_CN', 'zh_TW']
+	| ['cz', 'de', 'el', 'en', 'es', 'fr', 'it', 'ko', 'nl', 'no', 'pl', 'pt', 'ru', 'sk', 'sv', 'uk', 'vi', 'zh_CN', 'zh_TW']
 	*/
 
 	'supported_locale' => array_diff(scandir(base_path('lang')), ['..', '.']),
