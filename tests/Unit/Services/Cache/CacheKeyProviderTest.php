@@ -199,6 +199,17 @@ class CacheKeyProviderTest extends AbstractTestCase
 		);
 	}
 
+	public function testRootAlbumChildrenRightsKeyIsUniqueAcrossUnlockedDigest(): void
+	{
+		$key_a = $this->provider->rootAlbumChildrenRightsKey(AlbumListingScope::SHARED, null, 'digest-a');
+		$key_b = $this->provider->rootAlbumChildrenRightsKey(AlbumListingScope::SHARED, null, 'digest-b');
+		$key_empty = $this->provider->rootAlbumChildrenRightsKey(AlbumListingScope::SHARED, null, '');
+
+		self::assertNotSame($key_a, $key_b);
+		self::assertNotSame($key_a, $key_empty);
+		self::assertNotSame($key_b, $key_empty);
+	}
+
 	public function testPersonAlbumsListingKeyIsUniqueAcrossScopeAndIdentityMatrixAndOmitsSuffixWhenScopeIsNull(): void
 	{
 		$sorting = AlbumSortingCriterion::createDefault();

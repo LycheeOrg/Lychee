@@ -13,6 +13,7 @@ use App\Assets\DbBool;
 use App\Constants\PhotoAlbum as PA;
 use App\DTO\PhotoGrants;
 use App\Models\User;
+use App\Policies\AlbumPolicy;
 use App\Policies\AlbumQueryPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +108,9 @@ readonly class ResolvesPhotoGrants
 	}
 
 	/**
+	 * A public permission counts for whoever can access its album, as in
+	 * AlbumPolicy: a password-protected one once unlocked or shared.
+	 *
 	 * @param string[] $photo_ids
 	 *
 	 * @return array<string,PhotoGrants> keyed by photo id; absent means no album grants anything
@@ -132,7 +136,7 @@ readonly class ResolvesPhotoGrants
 		};
 
 		$query = DB::table(PA::PHOTO_ALBUM)->whereIn(PA::PHOTO_ID, $photo_ids);
-		$this->album_query_policy->joinSubComputedAccessPermissions($query, PA::ALBUM_ID, 'left', '', true, $user);
+		$this->album_query_policy->joinSubGrantingAccessPermissions($query, PA::ALBUM_ID, '', $user, AlbumPolicy::getUnlockedAlbumIDs());
 
 		$rows = $query
 			->groupBy(PA::PHOTO_ID)

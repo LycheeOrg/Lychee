@@ -171,11 +171,9 @@ class AlbumChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		// See index() for why the unlocked-album digest must be part of this
-		// key for TagAlbum/PersonAlbum.
-		$unlocked_digest = ($album instanceof TagAlbum || $album instanceof PersonAlbum)
-			? $this->cache_key_provider->unlockedAlbumsDigest()
-			: '';
+		// A locked child's public grants depend on whether it is unlocked; for a
+		// TagAlbum/PersonAlbum the unlocked albums also pick the children (see index()).
+		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 
 		$key = $this->cache_key_provider->albumChildrenRightsKey($album->id, $user?->id, $unlocked_digest);
 		$enabled = $request->configs()->getValueAsBool('managed_cache_albums_enabled');

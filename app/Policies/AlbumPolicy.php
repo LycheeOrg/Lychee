@@ -261,7 +261,7 @@ class AlbumPolicy extends BasePolicy
 		}
 
 		return ($this->isOwner($user, $abstract_album) && $user?->may_upload === true) ||
-			$this->hasUploadGrant($abstract_album);
+			$this->hasUploadGrant($user, $abstract_album);
 	}
 
 	/**
@@ -277,17 +277,18 @@ class AlbumPolicy extends BasePolicy
 			return $abstract_album === null;
 		}
 
-		return $this->isOwner($user, $abstract_album) || $this->hasUploadGrant($abstract_album);
+		return $this->isOwner($user, $abstract_album) || $this->hasUploadGrant($user, $abstract_album);
 	}
 
 	/**
-	 * A user, group or public permission on the album grants upload.
-	 * The public one counts only once a password-protected album is unlocked.
+	 * A user, group or public permission on the album grants upload. The
+	 * public one counts for whoever can access the album: the password guards
+	 * the access only, so a share or an unlock opens the public grant alike.
 	 */
-	private function hasUploadGrant(BaseAlbum $album): bool
+	private function hasUploadGrant(?User $user, BaseAlbum $album): bool
 	{
 		return $album->current_user_permissions()?->grants_upload === true ||
-			($album->public_permissions()?->grants_upload === true && $this->isPubliclyOpen($album));
+			($album->public_permissions()?->grants_upload === true && $this->canAccess($user, $album));
 	}
 
 	/**
@@ -455,6 +456,10 @@ class AlbumPolicy extends BasePolicy
 
 	/**
 	 * Checks whether the album-user has the full photo access.
+	 *
+	 * A user, group or public permission on the album grants it. The public
+	 * one counts for whoever can access the album: the password guards the
+	 * access only, so a share or an unlock opens the public grant alike.
 	 */
 	public function canAccessFullPhoto(?User $user, ?AbstractAlbum $abstract_album): bool
 	{
@@ -469,8 +474,8 @@ class AlbumPolicy extends BasePolicy
 			return true;
 		}
 
-		return $abstract_album->public_permissions()?->grants_full_photo_access === true ||
-			$abstract_album->current_user_permissions()?->grants_full_photo_access === true;
+		return $abstract_album->current_user_permissions()?->grants_full_photo_access === true ||
+			($abstract_album->public_permissions()?->grants_full_photo_access === true && $this->canAccess($user, $abstract_album));
 	}
 
 	/**
