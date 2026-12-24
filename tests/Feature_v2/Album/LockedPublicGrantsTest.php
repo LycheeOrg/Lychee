@@ -28,9 +28,10 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequirePro;
 
 /**
- * The grants of a public, password-protected album count only once the
- * album is unlocked, also for a user who reaches the album through a share
- * that does not carry them.
+ * The grants of a public, password-protected album count for whoever can
+ * access it: the password guards the access only. A share opens them without
+ * the password, even when the share itself does not carry them. A guest or a
+ * user without a share gets them once the album is unlocked.
  */
 class LockedPublicGrantsTest extends BaseApiWithDataTest
 {
@@ -56,21 +57,26 @@ class LockedPublicGrantsTest extends BaseApiWithDataTest
 		parent::tearDown();
 	}
 
-	public function testShareDoesNotOpenLockedGrants(): void
+	public function testShareGetsPublicGrantsWithoutUnlocking(): void
 	{
 		$this->requirePro();
 		$this->actingAs($this->userNoUpload);
 
 		self::assertTrue(Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $this->locked_album]));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $this->locked_album]));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $this->locked_album]));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $this->locked_album]));
+	}
+
+	public function testUserWithoutShareGetsPublicGrantsOnlyOnceUnlocked(): void
+	{
+		$this->requirePro();
+		$this->actingAs($this->userMayUpload1);
+
 		self::assertFalse(Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $this->locked_album]));
 		self::assertFalse(Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $this->locked_album]));
 		self::assertFalse(Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $this->locked_album]));
-	}
 
-	public function testShareGetsLockedGrantsOnceUnlocked(): void
-	{
-		$this->requirePro();
-		$this->actingAs($this->userNoUpload);
 		resolve(AlbumPolicy::class)->unlock($this->locked_album);
 
 		self::assertTrue(Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $this->locked_album]));
@@ -78,7 +84,7 @@ class LockedPublicGrantsTest extends BaseApiWithDataTest
 		self::assertTrue(Gate::check(AlbumPolicy::CAN_CULL, [AbstractAlbum::class, $this->locked_album]));
 	}
 
-	public function testGuestGetsLockedGrantsOnlyOnceUnlocked(): void
+	public function testGuestGetsPublicGrantsOnlyOnceUnlocked(): void
 	{
 		self::assertFalse(Gate::check(AlbumPolicy::CAN_DOWNLOAD, [AbstractAlbum::class, $this->locked_album]));
 		self::assertFalse(Gate::check(AlbumPolicy::CAN_HIGHLIGHT, [AbstractAlbum::class, $this->locked_album]));

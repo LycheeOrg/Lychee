@@ -108,7 +108,8 @@ readonly class ResolvesPhotoGrants
 	}
 
 	/**
-	 * A public share with a password grants nothing until its album is unlocked.
+	 * A public permission counts for whoever can access its album, as in
+	 * AlbumPolicy: a password-protected one once unlocked or shared.
 	 *
 	 * @param string[] $photo_ids
 	 *

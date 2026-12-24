@@ -28,7 +28,9 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
 
 /**
  * The v3 `/rights` listings show the grants of a public, password-protected
- * album only once it is unlocked, as {@see AlbumPolicy} allows them.
+ * album to whoever can access it, as {@see AlbumPolicy} allows them: once it
+ * is unlocked, through a share, or to its owner. The password guards the
+ * access only.
  *
  * The listings are cached: a grant shown after the unlock must not be hidden
  * by the entry cached before it.
@@ -50,9 +52,9 @@ class LockedAlbumRightsV3Test extends BaseApiWithDataTest
 		parent::tearDown();
 	}
 
-	private function lockedAlbum(?Album $parent = null): Album
+	private function lockedAlbum(?Album $parent = null, ?User $owner = null): Album
 	{
-		$factory = Album::factory()->owned_by(User::factory()->create());
+		$factory = Album::factory()->owned_by($owner ?? User::factory()->create());
 		$album = ($parent === null ? $factory->as_root() : $factory->children_of($parent))->create();
 		AccessPermission::factory()->public()->visible()->locked()->grants_download()->for_album($album)->create();
 		new RecomputeAlbumStatsJob($album->id, propagate_to_parent: false)->handle();
@@ -108,6 +110,27 @@ class LockedAlbumRightsV3Test extends BaseApiWithDataTest
 		resolve(AlbumPolicy::class)->unlock($locked);
 
 		$json = $this->getJsonV3("Albums/{$this->album4->id}/rights")->assertOk()->json();
+		self::assertTrue($this->grantsDownload($json, $locked->id));
+	}
+
+	public function testShareShowsPublicDownloadWithoutUnlocking(): void
+	{
+		$locked = $this->lockedAlbum($this->album4);
+		AccessPermission::factory()->for_user($this->userNoUpload)->for_album($locked)->visible()->create();
+		$this->actingAs($this->userNoUpload);
+
+		$json = $this->getJsonV3("Albums/{$this->album4->id}/rights")->assertOk()->json();
+		self::assertTrue($this->grantsDownload($json, $locked->id));
+	}
+
+	public function testOwnerShowsPublicDownloadWithoutUnlocking(): void
+	{
+		// A child album goes to the parent's owner: the owner's album is a root one.
+		$owner = User::factory()->create();
+		$locked = $this->lockedAlbum(null, $owner);
+		$this->actingAs($owner);
+
+		$json = $this->getJsonV3('Albums/root/rights?scope=own')->assertOk()->json();
 		self::assertTrue($this->grantsDownload($json, $locked->id));
 	}
 

@@ -29,8 +29,9 @@ use Illuminate\Support\Facades\Gate;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * The full-photo grant of a public, password-protected album counts only
- * once the album is unlocked, like access to the album itself.
+ * The full-photo grant of a public, password-protected album counts for
+ * whoever can access the album: once it is unlocked, or through a share,
+ * owner aside. The password guards the access only.
  *
  * `subPhoto4` is listed in the public `subAlbum4`, whose share withholds
  * full-photo access, and is also put in `locked_album`, whose public share
@@ -87,13 +88,14 @@ class FullPhotoAccessLockedAlbumTest extends BaseApiWithDataTest
 	 * A share that withholds full-photo access gives no right to the public
 	 * full-photo grant behind the password.
 	 */
-	public function testShareWithoutFullPhotoDoesNotOpenLockedGrant(): void
+	public function testShareOpensPublicFullPhotoWithoutUnlocking(): void
 	{
 		AccessPermission::factory()->for_user($this->userNoUpload)->for_album($this->locked_album)->visible()->create();
 		$this->actingAs($this->userNoUpload);
 
-		self::assertFalse(Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $this->locked_album->fresh()]));
-		self::assertNull($this->originalUrl($this->userNoUpload));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $this->locked_album->fresh()]));
+		self::assertTrue(Gate::check(PhotoPolicy::CAN_ACCESS_FULL_PHOTO, [Photo::class, $this->subPhoto4->fresh()]));
+		self::assertNotNull($this->originalUrl($this->userNoUpload));
 	}
 
 	public function testOwnerKeepsFullPhoto(): void

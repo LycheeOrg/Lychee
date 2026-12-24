@@ -538,11 +538,10 @@ class AlbumQueryPolicy
 	 * - grants_highlight => MAX as the shared setting takes priority
 	 * - grants_cull => MAX as the shared setting takes priority
 	 *
-	 * @param bool          $full               whether to select full columns
-	 * @param User|null     $user               the current user, or null if not authenticated
-	 * @param string[]|null $unlocked_album_ids when given, the public permission of a password-protected album is kept only if the album is in it
+	 * @param bool      $full whether to select full columns
+	 * @param User|null $user the current user, or null if not authenticated
 	 */
-	private function getComputedAccessPermissionSubQuery(bool $full = false, ?User $user = null, ?array $unlocked_album_ids = null): BaseBuilder
+	private function getComputedAccessPermissionSubQuery(bool $full = false, ?User $user = null): BaseBuilder
 	{
 		$select = [
 			APC::BASE_ALBUM_ID,
@@ -562,8 +561,7 @@ class AlbumQueryPolicy
 			$select[] = APC::USER_ID;
 		}
 		if ($user === null) {
-			return DB::table('access_permissions', APC::COMPUTED_ACCESS_PERMISSIONS)->select($select)->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID)
-				->when($unlocked_album_ids !== null, fn (BaseBuilder $q) => $this->whereOpen($q, $unlocked_album_ids ?? []));
+			return DB::table('access_permissions', APC::COMPUTED_ACCESS_PERMISSIONS)->select($select)->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID);
 		}
 
 		// Collect the user groups of the current user.
@@ -603,7 +601,6 @@ class AlbumQueryPolicy
 								$user_groups
 							)
 					)
-					->when($unlocked_album_ids !== null, fn (BaseBuilder $q3) => $this->whereOpen($q3, $unlocked_album_ids ?? []))
 			)->when(!$full, fn (BaseBuilder $q) => $q->groupBy(APC::BASE_ALBUM_ID, APC::IS_LINK_REQUIRED, APC::PASSWORD));
 	}
 
@@ -701,9 +698,8 @@ class AlbumQueryPolicy
 	/**
 	 * Left-joins the permissions whose grants apply to the user, with every grant column.
 	 *
-	 * As in {@see AlbumPolicy}, the public permission of a password-protected
-	 * album grants nothing until the album is unlocked: it is left out, so the
-	 * album joins no grant from it.
+	 * See {@see self::getGrantingAccessPermissionSubQuery()}: the public
+	 * permission counts for whoever can access the album, as in {@see AlbumPolicy}.
 	 *
 	 * @param AlbumBuilder<Album>|FixedQueryBuilder<TagAlbum>|FixedQueryBuilder<Album>|BaseBuilder $query              query to join to
 	 * @param string                                                                               $second             id to link with
@@ -721,7 +717,7 @@ class AlbumQueryPolicy
 		array $unlocked_album_ids,
 	): void {
 		$query->joinSub(
-			query: $this->getComputedAccessPermissionSubQuery(true, $user, $unlocked_album_ids),
+			query: $this->getGrantingAccessPermissionSubQuery($user, $unlocked_album_ids),
 			as: $prefix . APC::COMPUTED_ACCESS_PERMISSIONS,
 			first: $prefix . APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
 			operator: '=',
@@ -731,17 +727,75 @@ class AlbumQueryPolicy
 	}
 
 	/**
-	 * Keeps the permissions without a password, or of an unlocked album.
+	 * The permissions whose grants apply to the user.
+	 *
+	 * The user's own and group permissions are those of
+	 * {@see self::getComputedAccessPermissionSubQuery()}. The public permission
+	 * counts for whoever can access the album ({@see AlbumPolicy::canAccess()}):
+	 * it has no password, the album is unlocked, or the user owns the album or
+	 * holds a user or group permission on it. The password guards the access
+	 * only, so it holds back no public grant from a user who has access.
 	 *
 	 * @param string[] $unlocked_album_ids array of unlocked album IDs
 	 */
-	private function whereOpen(BaseBuilder $query, array $unlocked_album_ids): BaseBuilder
+	private function getGrantingAccessPermissionSubQuery(?User $user, array $unlocked_album_ids): BaseBuilder
 	{
-		return $query->where(
-			fn (BaseBuilder $q) => $q
-				->whereNull(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::PASSWORD)
-				->orWhereIn(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, $unlocked_album_ids)
-		);
+		$query = DB::table('access_permissions', APC::COMPUTED_ACCESS_PERMISSIONS)->select([
+			APC::BASE_ALBUM_ID,
+			APC::GRANTS_DELETE,
+			APC::GRANTS_MOVE,
+			APC::GRANTS_HIGHLIGHT,
+			APC::GRANTS_CULL,
+			APC::GRANTS_EDIT,
+			APC::GRANTS_DOWNLOAD,
+			APC::GRANTS_FULL_PHOTO_ACCESS,
+			APC::GRANTS_UPLOAD,
+		]);
+
+		$open = fn (BaseBuilder $q): BaseBuilder => $q
+			->whereNull(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::PASSWORD)
+			->orWhereIn(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, $unlocked_album_ids);
+
+		if ($user === null) {
+			return $query->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID)->where($open);
+		}
+
+		/** @var int[] $user_groups */
+		$user_groups = $user->user_groups->map(fn ($g) => $g->id)->all();
+
+		return $query
+			->where(APC::USER_ID, '=', $user->id)
+			// The user's own permission comes before their groups', as in getComputedAccessPermissionSubQuery().
+			->orWhere(
+				fn (BaseBuilder $q) => $q->whereIn(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::USER_GROUP_ID, $user_groups)
+					->whereNotIn(
+						APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
+						fn (BaseBuilder $q2) => $q2->select('acc_per.' . APC::BASE_ALBUM_ID)
+							->from('access_permissions', 'acc_per')
+							->where('acc_per.' . APC::USER_ID, '=', $user->id)
+					)
+			)
+			->orWhere(
+				fn (BaseBuilder $q) => $q->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID)
+					->where(
+						fn (BaseBuilder $q2) => $open($q2)
+							// A user or group permission gives access, whatever the password.
+							->orWhereIn(
+								APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
+								fn (BaseBuilder $q3) => $q3->select('held.' . APC::BASE_ALBUM_ID)
+									->from('access_permissions', 'held')
+									->where('held.' . APC::USER_ID, '=', $user->id)
+									->orWhereIn('held.' . APC::USER_GROUP_ID, $user_groups)
+							)
+							// So does owning the album.
+							->orWhereIn(
+								APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
+								fn (BaseBuilder $q3) => $q3->select('owned.id')
+									->from('base_albums', 'owned')
+									->where('owned.owner_id', '=', $user->id)
+							)
+					)
+			);
 	}
 
 	/**

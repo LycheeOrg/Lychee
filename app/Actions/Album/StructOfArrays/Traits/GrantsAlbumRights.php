@@ -68,7 +68,8 @@ trait GrantsAlbumRights
 	 * matching grants on the same child would otherwise produce duplicate
 	 * joined rows. `GROUP BY` + `MAX()`/`bool_or()` here correctly OR-merges
 	 * them: any matching group/user/public row granting a right is enough.
-	 * The public row of a password-protected album counts only once it is unlocked.
+	 * The public row counts for whoever can access the album, a password-protected
+	 * one included once unlocked or shared: see AlbumQueryPolicy::joinSubGrantingAccessPermissions().
 	 *
 	 * @param Builder<Album> $query
 	 */

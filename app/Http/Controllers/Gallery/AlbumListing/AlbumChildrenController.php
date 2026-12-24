@@ -171,7 +171,7 @@ class AlbumChildrenController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		// A locked child's public grants show once it is unlocked; for a
+		// A locked child's public grants depend on whether it is unlocked; for a
 		// TagAlbum/PersonAlbum the unlocked albums also pick the children (see index()).
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 

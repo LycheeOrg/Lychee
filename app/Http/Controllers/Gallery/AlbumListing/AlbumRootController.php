@@ -352,7 +352,7 @@ class AlbumRootController extends Controller
 		/** @var User|null $user */
 		$user = Auth::user();
 
-		// A locked album's public grants show once it is unlocked.
+		// A locked album's public grants depend on whether it is unlocked.
 		$unlocked_digest = $this->cache_key_provider->unlockedAlbumsDigest();
 
 		$key = $this->cache_key_provider->rootAlbumChildrenRightsKey($scope, $user?->id, $unlocked_digest);
