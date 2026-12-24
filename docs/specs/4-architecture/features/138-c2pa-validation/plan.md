@@ -192,7 +192,7 @@ Run after the last task: map every FR and NFR to code and tests in a table appen
 | FR-138-17 | `Diagnostics\Pipes\Checks\C2patoolCheck` | `C2patoolCheckTest` |
 | FR-138-18 | `Console\Commands\ImageProcessing\ValidateC2pa`, `C2paCheckMode` | `ValidateC2paCommandTest`, `ValidateC2paJobTest` |
 | FR-138-19 | `PhotosToBeDeletedDTO`, the table's foreign key | `MarkC2paFileModifiedTest::testTrashKeepsTheRowAndThePurgeDeletesIt` |
-| NFR-138-06 | `lang/<25 locales>/{gallery,maintenance,all_settings}.php` | `LangTest`, `ConfigTranslationKeysTest` |
+| NFR-138-06 | `lang/<26 locales>/{gallery,maintenance,all_settings}.php` | `LangTest`, `ConfigTranslationKeysTest` |
 
 **Results of the last runs.** PHP: the 16 test classes of the feature, 180 passed and, with `c2patool` on the `PATH`, the 13 of `C2patoolRealBinaryTest` and `ImportC2paRealBinaryTest` (a signed upload through the whole pipeline reads as valid, and so does its stored file checked later); with the touched classes of other features 500 passed. With the real tool on the `PATH`, every class under `Tests\ImageProcessing` (what the CI jobs now run with it): 566 passed, 20 skipped as before, and the four local failures already known on a clean tree (`PhotoEditTest` ×2, which pass with `TIMEZONE=UTC`; `PhotoZipUploadTest` ×2). PHPStan clean on PHP 8.6 and 8.4; php-cs-fixer clean. Frontend: 144 files, 1069 tests passed; `vp check --fix` on the changed paths and `vp run typecheck` clean. Both migrations were run down and up on a scratch SQLite database.
 

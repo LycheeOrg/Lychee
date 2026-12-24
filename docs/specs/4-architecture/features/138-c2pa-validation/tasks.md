@@ -143,6 +143,10 @@ _Last updated: 2026-12-23_
 - [x] T-138-60 – Quality gate.
   _Verification commands:_ `php artisan test --filter='C2pa|C2patool|EmbedMetadataJobTest|PhotoRotateTest|ResizeOriginalTest|ManagedCacheSearchListingInvalidatorTest|UpdateSettingsTest|LangTest|ConfigTranslationKeysTest'`, `vp check --fix <changed paths>`, `vp run typecheck`, `make phpstan`, `php8.4 vendor/bin/phpstan`
 
+### I21 – Korean (2026-12-24)
+- [x] T-138-61 – The 69 strings of the feature in `lang/ko`, the locale master added with PR #5174 (NFR-138-06).
+  _Verification commands:_ `php artisan test --filter='LangTest|ConfigTranslationKeysTest'`
+
 ## Notes / TODOs
 
 - No migration test (owner's standing rule): run the migrations up and down on a scratch SQLite database.
