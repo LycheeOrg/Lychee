@@ -53,6 +53,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class ValidateC2paJobTest extends BaseApiWithDataTest
 {
+	/**
+	 * A revision of the trust list other than the current one, 16 hexadecimal
+	 * characters as every revision (D9): `trust_revision` is `char(16)`, which
+	 * PostgreSQL pads with spaces.
+	 */
+	private const OLDER_REVISION = '0000000000000000';
+
 	/** @var list<list<string>> the validation runs, in order */
 	private array $runs = [];
 
@@ -275,7 +282,7 @@ class ValidateC2paJobTest extends BaseApiWithDataTest
 	{
 		// The signer joined the list since: valid becomes trusted. The check stays the one of the upload.
 		$photo = $this->importedBefore();
-		$this->store($photo, new C2paVerdict(C2paState::VALID, trust_revision: 'an-older-list'));
+		$this->store($photo, new C2paVerdict(C2paState::VALID, trust_revision: self::OLDER_REVISION));
 		$this->fake(fn () => self::report('trusted'));
 
 		ValidateC2paJob::dispatchSync(self::originalId($photo), C2paCheckMode::RECHECK);
@@ -291,19 +298,19 @@ class ValidateC2paJobTest extends BaseApiWithDataTest
 	{
 		// The stored file would read as invalid: the verdict of the upload is all there is.
 		$photo = $this->importedBefore();
-		resolve(SaveC2paVerdict::class)->do(self::originalId($photo), new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: 'an-older-list'), is_upload_check: true, is_file_modified: true);
+		resolve(SaveC2paVerdict::class)->do(self::originalId($photo), new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: self::OLDER_REVISION), is_upload_check: true, is_file_modified: true);
 		$this->fake(fn () => self::report('invalid'));
 
 		ValidateC2paJob::dispatchSync(self::originalId($photo), C2paCheckMode::RECHECK);
 
 		$row = PhotoC2pa::query()->findOrFail(self::originalId($photo));
 		self::assertSame(C2paState::TRUSTED, $row->state);
-		self::assertSame('an-older-list', $row->trust_revision);
+		self::assertSame(self::OLDER_REVISION, $row->trust_revision);
 	}
 
 	public function testRecheckThatCannotReadTheFileKeepsTheVerdict(): void
 	{
-		$this->store($this->photo1, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: 'an-older-list'));
+		$this->store($this->photo1, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: self::OLDER_REVISION));
 		$this->fake(fn () => self::report('trusted'));
 
 		ValidateC2paJob::dispatchSync(self::originalId($this->photo1), C2paCheckMode::RECHECK);

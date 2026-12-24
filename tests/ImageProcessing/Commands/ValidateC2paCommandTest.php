@@ -46,6 +46,13 @@ use Tests\Feature_v2\Base\BaseApiWithDataTest;
  */
 class ValidateC2paCommandTest extends BaseApiWithDataTest
 {
+	/**
+	 * A revision of the trust list other than the current one, 16 hexadecimal
+	 * characters as every revision (D9): `trust_revision` is `char(16)`, which
+	 * PostgreSQL pads with spaces.
+	 */
+	private const OLDER_REVISION = '0000000000000000';
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -180,14 +187,14 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 		config(['queue.default' => 'database']);
 		Queue::fake([ValidateC2paJob::class]);
 		$current = new TrustStore()->revision();
-		$this->store($this->photo1, new C2paVerdict(C2paState::VALID, trust_revision: 'an-older-list'));
+		$this->store($this->photo1, new C2paVerdict(C2paState::VALID, trust_revision: self::OLDER_REVISION));
 		$this->store($this->photo1b, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: null));
 		// Left alone: already on the current list; rewritten by Lychee; no manifest; broken manifest; in the trash.
 		$this->store($this->photo2, new C2paVerdict(C2paState::VALID, trust_revision: $current));
-		$this->store($this->photo3, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: 'an-older-list'), is_file_modified: true);
-		$this->store($this->photo4, new C2paVerdict(C2paState::NONE, trust_revision: 'an-older-list'));
-		$this->store($this->photoUnsorted, new C2paVerdict(C2paState::INVALID, trust_revision: 'an-older-list'));
-		$this->store($this->subPhoto1, new C2paVerdict(C2paState::VALID, trust_revision: 'an-older-list'));
+		$this->store($this->photo3, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: self::OLDER_REVISION), is_file_modified: true);
+		$this->store($this->photo4, new C2paVerdict(C2paState::NONE, trust_revision: self::OLDER_REVISION));
+		$this->store($this->photoUnsorted, new C2paVerdict(C2paState::INVALID, trust_revision: self::OLDER_REVISION));
+		$this->store($this->subPhoto1, new C2paVerdict(C2paState::VALID, trust_revision: self::OLDER_REVISION));
 		DB::table('trashed_photos')->insert(['photo_id' => $this->subPhoto1->id, 'trashed_at' => now()]);
 
 		$this->artisan('lychee:validate_c2pa', ['--recheck' => true])->assertExitCode(0);

@@ -130,6 +130,8 @@ _Last updated: 2026-12-23_
 - [x] T-138-51 – Readers: read endpoint, listing flag (FR-138-11, 12), candidates, job by variant, maintenance card, command (FR-138-16, 18).
   _Verification commands:_ `php artisan test --filter='C2paReadTest|PhotoDetailsC2paFlagTest|ValidateC2paJobTest|C2paMaintenanceTest|ValidateC2paCommandTest|SizeVariantVersionGuardTest'`
 - [x] T-138-52 – Quality gate on every touched class (C2PA, version, purge, guard), PHPStan 8.6 and 8.4, php-cs-fixer; knowledge map; drift note in plan.md.
+- [x] T-138-53 – CI on PostgreSQL (2026-12-23): `trust_revision` is `char(16)`, which PostgreSQL pads with spaces, so the 13-character test value `an-older-list` read back as `an-older-list   `. `ValidateC2paJobTest` and `ValidateC2paCommandTest` use a 16-character revision, as every real one is (D9).
+  _Verification commands:_ `php artisan test --filter='ValidateC2paJobTest|ValidateC2paCommandTest'` on SQLite and on a local `postgres:18` container (`DB_CONNECTION=pgsql`), red before on PostgreSQL
 
 ## Notes / TODOs
 
