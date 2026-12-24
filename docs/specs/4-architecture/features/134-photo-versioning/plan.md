@@ -2,7 +2,7 @@
 
 _Linked specification:_ [spec.md](spec.md)  
 _Linked tasks:_ [tasks.md](tasks.md)  
-_Status:_ In progress (every increment done; drift gate complete 2026-12-20; MySQL run and browser pass left to the operator)  
+_Status:_ Implemented, merged with #5145 on 2026-12-23 (every increment done; drift gate complete 2026-12-20; MySQL run and browser pass left to the operator)  
 _Last updated:_ 2026-12-20
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.

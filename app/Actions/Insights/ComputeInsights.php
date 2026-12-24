@@ -154,7 +154,7 @@ class ComputeInsights
 			])
 			->selectRaw('EXISTS (SELECT 1 FROM photo_album WHERE photo_album.photo_id = photos.id) AS in_album')
 			// One row per photo: the current original (Feature 134, FR-134-06).
-			->leftJoin('size_variants as originals', fn (JoinClause $join): \Illuminate\Database\Query\Builder => CurrentVersionScope::only($join
+			->leftJoin('size_variants as originals', fn (JoinClause $join): Builder => CurrentVersionScope::only($join
 				->on('originals.photo_id', '=', 'photos.id')
 				->where('originals.type', '=', SizeVariantType::ORIGINAL->value), 'originals.version'));
 

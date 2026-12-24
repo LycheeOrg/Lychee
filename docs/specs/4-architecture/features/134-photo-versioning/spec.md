@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | In progress (no open question) |
-| Last updated | 2026-12-20 |
+| Status | Implemented ([#5145](https://github.com/LycheeOrg/Lychee/pull/5145), merged 2026-12-23; no open question) |
+| Last updated | 2026-12-24 |
 | Owners | ildyria |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

@@ -12,6 +12,7 @@ use App\Enum\C2paFailure;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -42,9 +43,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon                   $updated_at
  * @property SizeVariant|null         $size_variant
  *
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoC2pa newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoC2pa newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoC2pa query()
+ * @method static Builder|PhotoC2pa newModelQuery()
+ * @method static Builder|PhotoC2pa newQuery()
+ * @method static Builder|PhotoC2pa query()
  *
  * @mixin \Eloquent
  */

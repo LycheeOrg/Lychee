@@ -76,7 +76,7 @@ readonly class LoginWithMagicLink
 			throw new MagicLinkRejectedException(MagicLinkRejection::INACTIVE);
 		}
 
-		if (RateLimiter::hit('magic_link_login:' . $ip, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
+		if (RateLimiter::increment('magic_link_login:' . $ip, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
 			throw new MagicLinkRejectedException(MagicLinkRejection::THROTTLED);
 		}
 

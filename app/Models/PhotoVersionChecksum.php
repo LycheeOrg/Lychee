@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Extensions\ThrowsConsistentExceptions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -24,9 +25,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $checksum          SHA-1 of the file as stored (after rotation, resize, metadata write)
  * @property string $original_checksum SHA-1 of the file as received at upload
  *
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoVersionChecksum newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoVersionChecksum newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PhotoVersionChecksum query()
+ * @method static Builder|PhotoVersionChecksum newModelQuery()
+ * @method static Builder|PhotoVersionChecksum newQuery()
+ * @method static Builder|PhotoVersionChecksum query()
  *
  * @mixin \Eloquent
  */

@@ -78,7 +78,7 @@ class WaitForRateLimit extends RateLimited
 	{
 		$wait = 0;
 		foreach ($limits as $limit) {
-			if ($this->limiter->hit($limit->key, $limit->decaySeconds) > $limit->maxAttempts) {
+			if ($this->limiter->increment($limit->key, $limit->decaySeconds) > $limit->maxAttempts) {
 				$wait = max($wait, $this->limiter->availableIn($limit->key), 1);
 			}
 		}

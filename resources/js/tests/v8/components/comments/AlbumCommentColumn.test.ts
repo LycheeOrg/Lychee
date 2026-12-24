@@ -30,9 +30,12 @@ describe("AlbumCommentColumn", () => {
 		setActivePinia(createPinia());
 		useAlbumStore().modelAlbum = { id: "a1", rights: { can_read_comments: true } } as unknown as App.Http.Resources.Models.HeadAlbumResource;
 		useTogglablesStateStore().openComments();
+		// A narrow screen: no breakpoint query matches (jsdom answers for a 1024px wide one).
+		vi.stubGlobal("matchMedia", (media: string) => ({ matches: false, media, addEventListener: () => {}, removeEventListener: () => {} }));
 	});
 
 	afterEach(() => {
+		vi.unstubAllGlobals();
 		document.documentElement.dir = "";
 	});
 

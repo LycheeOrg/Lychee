@@ -75,7 +75,7 @@ readonly class UnlockWithPassword
 		// The attempt is counted before the password is checked, so that
 		// concurrent requests cannot all pass the limit at the same time.
 		$throttle_key = 'unlock_with_password:' . $request->ip() . '|' . $album_id;
-		if (RateLimiter::hit($throttle_key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
+		if (RateLimiter::increment($throttle_key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
 			Log::warning('Too many album unlock attempts via URL parameter.', ['ip' => $request->ip(), 'album_id' => $album_id]);
 
 			return $next($request);

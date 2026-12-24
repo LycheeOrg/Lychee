@@ -4,6 +4,7 @@
 - **Date:** 2026-11-07
 - **Related features/specs:** Feature 109 (docs/specs/4-architecture/features/109-v8-struct-of-arrays-only/spec.md), Feature 051 (admin setup page), Features 058–069, 079, 093 (v3 struct-of-arrays listings)
 - **Related open questions:** Q-109-01, Q-109-02
+- **Amended:** 2026-12-24 (release 8.0.0, owner's decision): `V8_ENABLED` defaults to `true`; v7 is served only with `V8_ENABLED=false`. The decision below is unchanged.
 
 ## Context
 
@@ -48,6 +49,7 @@ No code tied them together, so every v8 listing view carried a v2 and a v3 branc
 
 - Upgrading installations with `NUXT_UI_ENABLED=true` but `V8_ENABLED` unset fall back to v7 until `V8_ENABLED=true` is set; installations with `V8_ENABLED=true` and `NUXT_UI_ENABLED` unset switch to v8. Release notes must say so.
 - Leftover `NUXT_UI_ENABLED` / `STRUCT_OF_ARRAY_ENABLED` lines in `.env` are ignored.
+- Since 8.0.0 the default of `V8_ENABLED` is `true` (`config/features.php`): an installation without the variable serves v8 after the upgrade, one with `V8_ENABLED=false` keeps v7. Cached configuration and routes must be rebuilt for the new default to apply (ADR-121-02). Release notes must say so.
 
 ## Links
 
