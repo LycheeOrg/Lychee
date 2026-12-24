@@ -27,8 +27,9 @@ use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * The upload grant of a public, password-protected album counts only once
- * the album is unlocked, like access to the album itself.
+ * The upload grant of a public, password-protected album counts for whoever
+ * can access the album: once it is unlocked, or through a share. The password
+ * guards the access only.
  */
 class UploadLockedAlbumTest extends BaseApiWithDataTest
 {
@@ -91,15 +92,19 @@ class UploadLockedAlbumTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * A share that does not grant upload gives no right to the public
-	 * upload grant behind the password.
+	 * A share gives access to the album, so the public upload grant counts
+	 * without the password, even when the share itself does not grant upload.
 	 */
-	public function testShareWithoutUploadDoesNotOpenLockedUploadGrant(): void
+	public function testShareOpensPublicUploadGrantWithoutUnlocking(): void
 	{
 		AccessPermission::factory()->for_user($this->userNoUpload)->for_album($this->locked_album)->visible()->create();
 
 		$response = $this->actingAs($this->userNoUpload)->getJsonWithData('Album::head', ['album_id' => $this->locked_album->id]);
 		$this->assertOk($response);
-		$response->assertJsonPath('resource.rights.can_upload', false);
+		$response->assertJsonPath('resource.rights.can_upload', true);
+
+		$album = $this->locked_album->fresh();
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_UPLOAD, [AbstractAlbum::class, $album]));
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_IMPORT_INTO, [AbstractAlbum::class, $album]));
 	}
 }
