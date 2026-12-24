@@ -180,6 +180,7 @@ function details(fields: Partial<PhotoDetailResource> = {}): PhotoDetailResource
 		size_variants: [null],
 		statistics: [null],
 		has_lightroom_edits: [false],
+		has_c2pa: [false],
 		...fields,
 	};
 }

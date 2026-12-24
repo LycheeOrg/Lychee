@@ -1,0 +1,21 @@
+name: Install c2patool
+description: >-
+  Installs c2patool, the validator of C2PA manifests (Feature 138), from the c2pa-rs release the Docker
+  images ship, checked by SHA-256. The tests that run the real tool are skipped without it. Keep the
+  version and the checksum in step with Dockerfile and Dockerfile-legacy.
+
+runs:
+  using: composite
+  steps:
+    - name: Download, check and install c2patool
+      shell: bash
+      env:
+        C2PATOOL_VERSION: 0.27.23
+        C2PATOOL_SHA256: 7b8a09f85eeb4c8fe96ce00ffb6985209ebbb05fc39d6c13224a8b33547ba2a4
+      run: |
+        archive="${RUNNER_TEMP}/c2patool.tar.gz"
+        curl -fsSL -o "$archive" "https://github.com/contentauth/c2pa-rs/releases/download/c2patool-v${C2PATOOL_VERSION}/c2patool-v${C2PATOOL_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+        echo "${C2PATOOL_SHA256}  ${archive}" | sha256sum -c -
+        tar -xzf "$archive" -C "${RUNNER_TEMP}"
+        sudo install -m 0755 "${RUNNER_TEMP}/c2patool/c2patool" /usr/local/bin/c2patool
+        c2patool --version

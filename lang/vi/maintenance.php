@@ -58,6 +58,14 @@ return [
         'description' => 'Tìm thấy %d bảng màu bị thiếu.',
         'button' => 'Tạo phần thiếu',
     ],
+    'c2pa' => [
+        'title' => 'Thông tin xác thực nội dung',
+        'description' => '%d ảnh chưa được kiểm tra thông tin xác thực nội dung (C2PA).',
+        'note' => 'Mỗi lần chạy kiểm tra tối đa đến giới hạn xử lý bảo trì. Việc kiểm tra tại đây đọc tệp đã lưu, không phải tệp tải lên.',
+        'button' => 'Kiểm tra ảnh',
+        'failed' => '%d ảnh không thể kiểm tra (thiếu tệp, tệp không đọc được hoặc thuộc loại c2patool không hỗ trợ).',
+        'retry' => 'Thử lại mục lỗi',
+    ],
     'lightroom-edits' => [
         'title' => 'Dữ liệu XMP',
         'description' => '%d ảnh chưa được kiểm tra dữ liệu XMP.',

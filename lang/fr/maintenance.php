@@ -58,6 +58,14 @@ return [
         'description' => '%d palettes manquantes trouvées.',
         'button' => 'Créer les palettes manquantes',
     ],
+    'c2pa' => [
+        'title' => 'Identifiants de contenu',
+        'description' => 'Les identifiants de contenu (C2PA) de %d photos n’ont pas encore été vérifiés.',
+        'note' => 'Chaque exécution valide jusqu’à la limite de traitement de la maintenance. Une vérification faite ici lit le fichier stocké, pas le fichier téléversé.',
+        'button' => 'Vérifier les photos',
+        'failed' => '%d photos n’ont pas pu être vérifiées (fichier manquant, illisible ou d’un type que c2patool ne prend pas en charge).',
+        'retry' => 'Réessayer les échecs',
+    ],
     'lightroom-edits' => [
         'title' => 'Données XMP',
         'description' => 'Les données XMP de %d photos n’ont pas encore été vérifiées.',

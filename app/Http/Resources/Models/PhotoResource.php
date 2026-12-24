@@ -36,6 +36,8 @@ class PhotoResource extends Data
 	public bool $is_highlighted;
 	// Feature 132, FR-132-18: filled by v8 from the details tier; v2 never computes it.
 	public bool $has_lightroom_edit = false;
+	// Feature 138 (FR-138-12): set by v8 from the details tier, never computed here.
+	public bool $has_c2pa = false;
 	public LicenseType $license;
 	public ?string $live_photo_content_id;
 	public SizeVariantsResouce $size_variants;

@@ -58,6 +58,14 @@ return [
         'description' => 'Hittade %d saknade paletter.',
         'button' => 'Skapa saknade',
     ],
+    'c2pa' => [
+        'title' => 'Innehållsreferenser',
+        'description' => '%d foton har ännu inte fått sina innehållsreferenser (C2PA) kontrollerade.',
+        'note' => 'Varje körning validerar upp till underhållets bearbetningsgräns. En kontroll som görs här läser den lagrade filen, inte uppladdningen.',
+        'button' => 'Kontrollera foton',
+        'failed' => '%d foton kunde inte kontrolleras (filen saknas, är oläslig eller av en typ som c2patool inte stöder).',
+        'retry' => 'Försök igen med misslyckade',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP-data',
         'description' => '%d foton har ännu inte kontrollerats efter XMP-data.',

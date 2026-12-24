@@ -171,6 +171,11 @@ final class PhotosToBeDeletedDTO
 	 */
 	private function deleteRowsOfChunk(array $chunk): void
 	{
+		// Feature 138, FR-138-19: the verdicts on the files' Content Credentials, of every
+		// version, before the sold variants are detached: a buyer gets the file, not the verdict.
+		DB::table('photo_c2pa')
+			->whereIn('size_variant_id', DB::table('size_variants')->whereIn('photo_id', $chunk)->select('id'))
+			->delete();
 		DB::table('size_variants')
 			->whereIn('photo_id', $chunk)
 			->whereExists(fn (Builder $query): Builder => SizeVariantDelete::orderItemOf($query, 'size_variants.id'))

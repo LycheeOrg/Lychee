@@ -276,6 +276,14 @@
 			</div>
 		</div>
 
+		<!-- Feature 138, FR-138-14: the Content Credentials of the photo's file. -->
+		<div v-if="c2pa.isShown.value" id="photo-details-c2pa">
+			<h2 class="text-highlighted text-base font-bold mt-4 mb-1">
+				{{ $t("gallery.c2pa.title") }}
+			</h2>
+			<C2paPanel :verdict="c2pa.verdict.value" :loading="c2pa.isLoading.value" :failed="c2pa.hasFailed.value" />
+		</div>
+
 		<LinksInclude v-if="is_details_links_enabled" />
 	</USidebar>
 </template>
@@ -288,6 +296,8 @@ import ColourSquare from "@/v8/components/gallery/photoModule/ColourSquare.vue";
 import PhotoRatingWidget from "@/v8/components/gallery/photoModule/PhotoRatingWidget.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import LinksInclude from "@/v8/components/gallery/photoModule/LinksInclude.vue";
+import C2paPanel from "@/v8/components/gallery/photoModule/C2paPanel.vue";
+import { useC2pa } from "@/v8/composables/photo/c2pa";
 import PhotoModerationHistory from "@/v8/components/gallery/photoModule/PhotoModerationHistory.vue";
 import { usePhotoFacesStore } from "@/stores/PhotoFacesState";
 import { formatPersonAge } from "@/utils/personAge";
@@ -316,6 +326,9 @@ const props = defineProps<{
 }>();
 
 const { are_details_open, is_full_screen, is_face_assignment_visible, face_for_assignment } = storeToRefs(togglableStore);
+
+// Feature 138: loaded when the drawer opens; the header badge shares the request.
+const c2pa = useC2pa(are_details_open);
 
 const lycheeState = useLycheeStateStore();
 const { is_details_links_enabled, is_face_recognition_enabled } = storeToRefs(lycheeState);

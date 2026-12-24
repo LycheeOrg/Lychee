@@ -253,6 +253,8 @@ class Create
 			Standalone\SetOriginalChecksum::class,
 			Standalone\FetchSourceImage::class,
 			Standalone\ExtractGoogleMotionPictures::class,
+			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+			Standalone\ValidateC2pa::class,
 			Standalone\PlacePhoto::class,
 			Standalone\PlaceGoogleMotionVideo::class,
 			Standalone\AutoRenamer::class,
@@ -270,6 +272,8 @@ class Create
 			Standalone\ApplyWatermark::class,
 			Standalone\EncodePlaceholder::class,
 			Standalone\ReplaceOriginalWithBackup::class,
+			// Feature 138: on the variant of the checked file, once its bytes are final (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
 			Standalone\DispatchResizeOriginal::class,
 			Shared\UploadSizeVariantsToS3::class,
 			Shared\GeodecodeLocation::class,
@@ -341,6 +345,8 @@ class Create
 			Version\RefreshFileMetadata::class,
 			Standalone\SetOriginalChecksum::class,
 			Standalone\FetchSourceImage::class,
+			// Feature 138: the upload is validated before anything rewrites it (FR-138-04).
+			Standalone\ValidateC2pa::class,
 			Standalone\PlacePhoto::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,
@@ -349,6 +355,8 @@ class Create
 			Standalone\ApplyWatermark::class,
 			Standalone\EncodePlaceholder::class,
 			Standalone\ReplaceOriginalWithBackup::class,
+			// Feature 138: on the pending variant, once its bytes are final; the photo's once switched in (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
 			Version\PromoteVersion::class,
 		];
 

@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo\StructOfArrays;
 
+use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
 use App\Contracts\Models\AbstractAlbum;
 use App\Eloquent\FixedQueryBuilder;
 use App\Enum\MetricsAccess;
@@ -53,6 +54,7 @@ class QueryPhotoDetails
 		private readonly ResolvesPhotoGrants $resolve_photo_grants,
 		// Scoped: the request's instance, even when built with the controller (Feature 132, I14).
 		private readonly VerifyInterface $verify,
+		private readonly C2paVerdictOfPhoto $c2pa_verdicts,
 	) {
 	}
 
@@ -118,6 +120,7 @@ class QueryPhotoDetails
 		$metrics_enabled = $this->config_manager->getValueAsBool('metrics_enabled');
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
 		$with_lightroom_edit = $this->photosWithLightroomEdit($photos);
+		$with_c2pa = $this->photosWithC2pa($photos);
 
 		// One grouped query for the whole page, replacing a per-photo policy
 		// evaluation that lazy-loaded each containing album's
@@ -137,6 +140,7 @@ class QueryPhotoDetails
 		$panoramas = [];
 		$face_counts = [];
 		$has_lightroom_edits = [];
+		$has_c2pa = [];
 		$is_camera_dates = [];
 		$is_taken_at_modifieds = [];
 		$palette = [];
@@ -173,6 +177,7 @@ class QueryPhotoDetails
 			$panoramas[] = PanoramaResource::fromPhoto($photo);
 			$face_counts[] = $photo->face_count;
 			$has_lightroom_edits[] = isset($with_lightroom_edit[$photo->id]);
+			$has_c2pa[] = isset($with_c2pa[$photo->id]);
 			// Same derivation as `PreComputedPhotoData`.
 			$is_camera_dates[] = $photo->taken_at !== null;
 			$is_taken_at_modifieds[] = $photo->taken_at !== null && ($photo->initial_taken_at === null || $photo->taken_at->notEqualTo($photo->initial_taken_at));
@@ -256,6 +261,7 @@ class QueryPhotoDetails
 			is_gps_modifieds: $gps_on ? $is_gps_modifieds : Optional::create(),
 			locations: $location_on ? $locations : Optional::create(),
 			has_lightroom_edits: $has_lightroom_edits,
+			has_c2pa: $has_c2pa,
 		);
 	}
 
@@ -282,5 +288,23 @@ class QueryPhotoDetails
 			->all();
 
 		return array_flip($ids);
+	}
+
+	/**
+	 * Ids of the photos whose verdict (D17) says their file carries Content
+	 * Credentials (Feature 138, FR-138-12): one query for the page while they
+	 * are validated (`c2pa_enabled`), none otherwise, every flag then false.
+	 *
+	 * @param Collection<int,Photo> $photos
+	 *
+	 * @return array<string,int> keyed by photo id
+	 */
+	private function photosWithC2pa(Collection $photos): array
+	{
+		if ($photos->isEmpty() || !$this->config_manager->getValueAsBool('c2pa_enabled')) {
+			return [];
+		}
+
+		return $this->c2pa_verdicts->photosWithManifest($photos->modelKeys());
 	}
 }

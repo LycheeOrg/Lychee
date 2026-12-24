@@ -1,0 +1,1 @@
+Error: must fetch remote manifests from url http://127.0.0.1:9/manifest.c2pa

@@ -11,6 +11,7 @@ namespace App\Policies;
 use App\Constants\AccessPermissionConstants as APC;
 use App\Constants\QueryLimits;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\C2paAccess;
 use App\Enum\FacePermissionMode;
 use App\Enum\LightroomAccess;
 use App\Enum\MetricsAccess;
@@ -66,6 +67,7 @@ class AlbumPolicy extends BasePolicy
 	public const CAN_SEE_HIGHLIGHT = 'canSeeHighlight';
 	public const CAN_SEE_LIGHTROOM = 'canSeeLightroom';
 	public const CAN_EXPORT_LIGHTROOM_PRESET = 'canExportLightroomPreset';
+	public const CAN_SEE_C2PA = 'canSeeC2pa';
 	public const CAN_READ_COMMENTS = 'canReadComments';
 	public const CAN_COMMENT = 'canComment';
 	public const CAN_VIEW_ALBUM_PEOPLE = 'canViewAlbumPeople';
@@ -774,6 +776,11 @@ class AlbumPolicy extends BasePolicy
 			return null;
 		}
 
+		// Feature 138: `c2pa_enabled` off stops admins too (FR-138-09, D15).
+		if ($ability === self::CAN_SEE_C2PA) {
+			return null;
+		}
+
 		// Feature 133: Pro, the instance switch and the album switch stop
 		// admins too (FR-133-01, D10).
 		if (in_array($ability, [self::CAN_READ_COMMENTS, self::CAN_COMMENT], true)) {
@@ -1026,7 +1033,7 @@ class AlbumPolicy extends BasePolicy
 
 		$level = $config_manager->getValueAsEnum($setting, LightroomAccess::class) ?? LightroomAccess::OWNER;
 		// Ownership only matters at level `owner`, and not for admins.
-		$is_owner = $level === LightroomAccess::OWNER && !$is_admin && $this->isLightroomOwner($user, $album, $photo_id);
+		$is_owner = $level === LightroomAccess::OWNER && !$is_admin && $this->ownsAlbumOrPhoto($user, $album, $photo_id);
 
 		return $level->allows($user !== null, $is_owner, $is_admin);
 	}
@@ -1035,7 +1042,7 @@ class AlbumPolicy extends BasePolicy
 	 * The album owner; in an album without owner, the photo owner (Q-132-05 A),
 	 * read by id (only its `owner_id`).
 	 */
-	private function isLightroomOwner(?User $user, ?AbstractAlbum $album, ?string $photo_id): bool
+	private function ownsAlbumOrPhoto(?User $user, ?AbstractAlbum $album, ?string $photo_id): bool
 	{
 		if ($user === null) {
 			return false;
@@ -1052,6 +1059,36 @@ class AlbumPolicy extends BasePolicy
 		$owner_id = Photo::query()->whereKey($photo_id)->value('owner_id');
 
 		return $owner_id !== null && intval($owner_id) === $user->id;
+	}
+
+	/**
+	 * Whether the user may see the Content Credentials of the album's photos
+	 * (Feature 138, FR-138-09): `c2pa_enabled` on, the album accessible, and
+	 * the `c2pa_visibility` level passed. No edition is required.
+	 *
+	 * In an album without owner (smart albums, Unsorted), the `owner` level
+	 * means the photo owner: without a photo id the ability passes for any
+	 * logged-in user and the request that names the photo checks it. Admins
+	 * need no album (the read request loads none for them) and pass every
+	 * level while the switch is on (D15).
+	 */
+	public function canSeeC2pa(?User $user, ?AbstractAlbum $album, ?string $photo_id = null): bool
+	{
+		$config_manager = app(ConfigManager::class);
+		if (!$config_manager->getValueAsBool('c2pa_enabled')) {
+			return false;
+		}
+
+		$is_admin = $user?->may_administrate === true;
+		if (!$is_admin && !$this->canAccess($user, $album)) {
+			return false;
+		}
+
+		$level = C2paAccess::tryFrom($config_manager->getValueAsString('c2pa_visibility')) ?? C2paAccess::OWNER;
+		// Ownership only matters at level `owner`, and not for admins.
+		$is_owner = $level === C2paAccess::OWNER && !$is_admin && $this->ownsAlbumOrPhoto($user, $album, $photo_id);
+
+		return $level->allows($user !== null, $is_owner, $is_admin);
 	}
 
 	private function isPro(): bool

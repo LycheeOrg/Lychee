@@ -93,6 +93,8 @@
 						"
 					/>
 				</UTooltip>
+				<!-- Feature 138, FR-138-13: the Content Credentials of this photo's file. -->
+				<C2paBadge />
 				<!-- Feature 133, FR-133-09: the comments of this photo, on the start side. -->
 				<UTooltip v-if="albumStore.rights?.can_read_comments" :text="$t('comments.title_photo')">
 					<UButton
@@ -197,6 +199,7 @@ import { storeToRefs } from "pinia";
 import { useTogglablesStateStore } from "@/stores/ModalsState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import GoBack from "./GoBack.vue";
+import C2paBadge from "@/v8/components/gallery/photoModule/C2paBadge.vue";
 import { ImageViewMode, usePhotoStore } from "@/stores/PhotoState";
 import { useAlbumStore } from "@/stores/AlbumState";
 import { useUserStore } from "@/stores/UserState";

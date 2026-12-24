@@ -52,3 +52,26 @@ describe("mergePhotoDetail and Lightroom edits (FR-132-18)", () => {
 		expect(p.has_lightroom_edit).toBe(false);
 	});
 });
+
+describe("mergePhotoDetail and Content Credentials (Feature 138, FR-138-12)", () => {
+	it("copies the flag of the photo", () => {
+		const p = photo();
+		mergePhotoDetail(p, detail({ has_c2pa: [true] }), 0);
+		expect(p.has_c2pa).toBe(true);
+	});
+
+	it("reads false as no credentials", () => {
+		const p = photo();
+		p.has_c2pa = true;
+		mergePhotoDetail(p, detail({ has_c2pa: [false] }), 0);
+		expect(p.has_c2pa).toBe(false);
+	});
+
+	it("reads a tier without the flag as no credentials", () => {
+		// A cached tier written before the feature.
+		const p = photo();
+		p.has_c2pa = true;
+		mergePhotoDetail(p, detail(), 0);
+		expect(p.has_c2pa).toBe(false);
+	});
+});

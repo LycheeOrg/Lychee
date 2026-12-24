@@ -58,6 +58,14 @@ return [
 		'description' => 'Ditemukan %d palet yang hilang.',
 		'button' => 'Buat yang hilang',
 	],
+    'c2pa' => [
+        'title' => 'Kredensial Konten',
+        'description' => '%d foto belum diperiksa Kredensial Kontennya (C2PA).',
+        'note' => 'Setiap proses memvalidasi hingga batas pemrosesan pemeliharaan. Pemeriksaan dari sini membaca file yang tersimpan, bukan file unggahan.',
+        'button' => 'Periksa foto',
+        'failed' => '%d foto tidak dapat diperiksa (file hilang, tidak dapat dibaca, atau bertipe yang tidak didukung c2patool).',
+        'retry' => 'Coba lagi yang gagal',
+    ],
     'lightroom-edits' => [
         'title' => 'Data XMP',
         'description' => '%d foto belum diperiksa untuk data XMP.',

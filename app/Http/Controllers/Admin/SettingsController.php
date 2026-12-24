@@ -115,6 +115,8 @@ class SettingsController extends Controller
 		'culling_enabled',
 		// Feature 132, FR-132-18: the details tier sends `has_lightroom_edits` only while it is on.
 		'lightroom_enabled',
+		// Feature 138, FR-138-12: the details tier sends `has_c2pa` only while it is on.
+		'c2pa_enabled',
 	];
 
 	/**
@@ -263,6 +265,8 @@ class SettingsController extends Controller
 		'lightroom_enabled',
 		'lightroom_visibility',
 		'lightroom_preset_export',
+		// Feature 138 (FR-138-08): Content Credentials are shown in v8 only.
+		'c2pa_visibility',
 		'xmp_backfill_rating',
 		// Feature 133 (FR-133-02, R9): comments are v8 only.
 		'comments_enabled',

@@ -232,6 +232,8 @@ class EventServiceProvider extends ServiceProvider
 		Event::listen(AlbumChildrenChanged::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		Event::listen(AlbumComputedDataUpdated::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		Event::listen(AlbumListingCacheFlushRequested::class, ManagedCacheSearchListingInvalidator::class . '@handle');
+		// Settings that change what the details tier sends (e.g. `has_c2pa`): search shares that tier.
+		Event::listen(PhotoListingCacheFlushRequested::class, ManagedCacheSearchListingInvalidator::class . '@handle');
 		// Security-critical rather than merely stale (FR-069-24): a search
 		// entry stores an already-browsability-filtered result, and a cache
 		// hit never re-runs that filter, so a revoked grant has to be evicted

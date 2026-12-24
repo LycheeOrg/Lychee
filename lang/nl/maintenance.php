@@ -58,6 +58,14 @@ return [
         'description' => '%d ontbrekende paletten gevonden.',
         'button' => 'Ontbrekende aanmaken',
     ],
+    'c2pa' => [
+        'title' => 'Inhoudsreferenties',
+        'description' => 'Van %d foto’s zijn de inhoudsreferenties (C2PA) nog niet gecontroleerd.',
+        'note' => 'Elke uitvoering valideert tot de verwerkingslimiet van onderhoud. Een controle hier leest het opgeslagen bestand, niet de upload.',
+        'button' => 'Foto’s controleren',
+        'failed' => '%d foto’s konden niet worden gecontroleerd (bestand ontbreekt, is onleesbaar of heeft een type dat c2patool niet ondersteunt).',
+        'retry' => 'Mislukte opnieuw proberen',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP-gegevens',
         'description' => '%d foto’s zijn nog niet op XMP-gegevens gecontroleerd.',

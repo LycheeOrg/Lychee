@@ -29,6 +29,7 @@ export const DEFAULT_ALBUM_CHILD_RIGHTS: App.Http.Resources.Rights.AlbumRightsRe
 	can_see_highlight: false,
 	can_see_lightroom: false,
 	can_export_lightroom_preset: false,
+	can_see_c2pa: false,
 	can_read_comments: false,
 	can_comment: false,
 };
@@ -115,6 +116,7 @@ export function combineAlbumChildRights(
 		can_see_highlight: false,
 		can_see_lightroom: false,
 		can_export_lightroom_preset: false,
+		can_see_c2pa: false,
 		can_read_comments: false,
 		can_comment: false,
 	};

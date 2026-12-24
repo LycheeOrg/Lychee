@@ -58,6 +58,14 @@ return [
         'description' => 'Fant %d manglende paletter.',
         'button' => 'Opprett manglende',
     ],
+    'c2pa' => [
+        'title' => 'Innholdslegitimasjon',
+        'description' => '%d bilder har ennå ikke fått innholdslegitimasjonen (C2PA) sjekket.',
+        'note' => 'Hver kjøring validerer opptil vedlikeholdets behandlingsgrense. En sjekk som gjøres her, leser den lagrede filen, ikke opplastingen.',
+        'button' => 'Sjekk bilder',
+        'failed' => '%d bilder kunne ikke sjekkes (filen mangler, er uleselig eller av en type c2patool ikke støtter).',
+        'retry' => 'Prøv mislykkede på nytt',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP-data',
         'description' => '%d bilder er ennå ikke sjekket for XMP-data.',

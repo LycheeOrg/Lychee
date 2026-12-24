@@ -18,12 +18,18 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\Photo\C2pa\SaveC2paVerdict;
+use App\Actions\Photo\Versions\VersionChecksums;
+use App\Enum\C2paState;
+use App\Enum\C2paTrustList;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Jobs\EmbedMetadataJob;
+use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Configs;
 use App\Models\JobHistory;
 use App\Models\Photo;
+use App\Models\PhotoC2pa;
 use App\Models\PhotoRating;
 use App\Models\SizeVariant;
 use App\Models\Tag;
@@ -84,6 +90,14 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		return $photo->refresh();
 	}
 
+	/**
+	 * Runs the job as the queue worker does: the container hands `handle()` what it asks for.
+	 */
+	private function runJob(EmbedMetadataJob $job): void
+	{
+		$this->app->call([$job, 'handle']);
+	}
+
 	public function testUniqueIdIncludesPhotoId(): void
 	{
 		$user = User::factory()->create();
@@ -102,7 +116,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertNothingRan();
 		// quickExit() returns before any JobHistory is created, so a
@@ -119,7 +133,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertNothingRan();
 		// quickExit() returns before any JobHistory is created; the missing
@@ -144,7 +158,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$original_checksum = $photo->checksum;
 		$original_filesize = $photo->size_variants->getOriginal()->filesize;
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertRan(function (PendingProcess $process): bool {
 			self::assertContains('-XMP-dc:Title=New Title', $process->command);
@@ -174,7 +188,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$photo = $this->makePhotoWithLocalOriginal($user);
 		$original_checksum = $photo->checksum;
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		$photo->refresh();
 		self::assertEquals($original_checksum, $photo->checksum);
@@ -188,7 +202,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertRan(function (PendingProcess $process): bool {
 			self::assertContains('-EXIF:Rating=', $process->command);
@@ -207,7 +221,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$raw = SizeVariant::factory()->for_photo($photo)->type(SizeVariantType::RAW)->create();
 		Storage::disk('images')->put($raw->short_path, 'raw-bytes');
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertRanTimes(fn (PendingProcess $process): bool => true, 2);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -228,7 +242,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 			return $target === $raw_real_path ? Process::result(exitCode: 1) : Process::result(exitCode: 0);
 		});
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		$photo->refresh();
 		self::assertNotNull($photo->checksum);
@@ -252,7 +266,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 			return $target === $original_real_path ? Process::result(exitCode: 1) : Process::result(exitCode: 0);
 		});
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		// Symmetric to the RAW-failure case: overall status requires both
 		// variants to succeed.
@@ -267,7 +281,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$photo = $this->makePhotoWithLocalOriginal($user);
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
@@ -282,7 +296,7 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$photo->size_variants->getOriginal()->update(['storage_disk' => 's3']);
 		$photo->refresh();
 
-		new EmbedMetadataJob($photo)->handle();
+		$this->runJob(new EmbedMetadataJob($photo));
 
 		Process::assertNothingRan();
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -306,10 +320,55 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		Photo::query()->where('id', $photo->id)->delete();
 
 		// Must not throw.
-		$job->handle();
+		$this->runJob($job);
 
 		Process::assertNothingRan();
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
+	}
+
+	/**
+	 * Feature 138, FR-138-05 (S-138-11): metadata written into the file
+	 * breaks the binding of its Content Credentials; the verdict is kept.
+	 */
+	public function testEmbedFlagsTheContentCredentialsAsModified(): void
+	{
+		Process::fake();
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		$this->runJob(new EmbedMetadataJob($photo));
+
+		$row = PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id);
+		self::assertTrue($row->is_file_modified);
+		self::assertSame(C2paState::TRUSTED, $row->state);
+	}
+
+	public function testEmbedFlagsTheContentCredentialsEvenWhenTheStatisticsFail(): void
+	{
+		Process::fake();
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		$original_id = $photo->size_variants->getOriginal()->id;
+		resolve(SaveC2paVerdict::class)->do($original_id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		$this->mock(VersionChecksums::class)->shouldReceive('record')->andThrow(new \RuntimeException('database gone'));
+
+		$this->runJob(new EmbedMetadataJob($photo));
+
+		self::assertTrue(PhotoC2pa::query()->findOrFail($original_id)->is_file_modified);
+		self::assertEquals(JobStatus::FAILURE, JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first()->status);
+	}
+
+	public function testFailedEmbedLeavesTheContentCredentialsAlone(): void
+	{
+		Process::fake(['*' => Process::result(errorOutput: 'boom', exitCode: 1)]);
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		resolve(SaveC2paVerdict::class)->do($photo->size_variants->getOriginal()->id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+
+		$this->runJob(new EmbedMetadataJob($photo));
+
+		self::assertFalse(PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id)->is_file_modified);
 	}
 }

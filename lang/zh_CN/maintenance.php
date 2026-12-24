@@ -58,6 +58,14 @@ return [
         'description' => '发现 %d 个缺失的调色板。',
         'button' => '创建缺失项',
     ],
+    'c2pa' => [
+        'title' => '内容凭证',
+        'description' => '%d 张照片尚未检查内容凭证（C2PA）。',
+        'note' => '每次运行最多验证到维护处理上限。此处的检查读取已存储的文件，而不是上传的文件。',
+        'button' => '检查照片',
+        'failed' => '%d 张照片无法检查（文件缺失、不可读或属于 c2patool 不支持的类型）。',
+        'retry' => '重试失败项',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP 数据',
         'description' => '%d 张照片尚未检查 XMP 数据。',

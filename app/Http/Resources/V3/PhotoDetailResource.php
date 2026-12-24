@@ -74,6 +74,7 @@ class PhotoDetailResource extends Data
 	 * @param bool[]|Optional                  $is_gps_modifieds          same as `PreComputedPhotoData::$is_gps_modified`, gated like the coordinates (Feature 131)
 	 * @param (string|null)[]|Optional         $locations                 gated by `location_show`(+`_public` for guests)
 	 * @param bool[]                           $has_lightroom_edits       whether the photo has a Lightroom edit; all false unless Supporter Edition with `lightroom_enabled` on (Feature 132, FR-132-18)
+	 * @param bool[]                           $has_c2pa                  whether the photo's file carries Content Credentials; all false while `c2pa_enabled` is off (Feature 138, FR-138-12)
 	 */
 	public function __construct(
 		public array $ids,
@@ -108,6 +109,7 @@ class PhotoDetailResource extends Data
 		public array|Optional $is_gps_modifieds,
 		public array|Optional $locations,
 		public array $has_lightroom_edits,
+		public array $has_c2pa,
 	) {
 	}
 }

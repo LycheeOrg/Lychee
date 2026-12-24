@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null               $photo_id
  * @property Photo|null                $photo
  * @property PhotoVersionChecksum|null $version_checksum       the hashes of the file of an original or a RAW (Feature 136, FR-136-01)
+ * @property PhotoC2pa|null            $c2pa                   the verdict on the Content Credentials of the file, when it was checked (Feature 138, D16)
  * @property SizeVariantType           $type
  * @property int                       $version                0 current, n ≥ 1 the n-th previous version, -1 pending (Feature 134, DO-134-01)
  * @property string                    $short_path
@@ -189,6 +190,18 @@ class SizeVariant extends Model
 	public function version_checksum(): HasOne
 	{
 		return $this->hasOne(PhotoVersionChecksum::class, 'size_variant_id', 'id');
+	}
+
+	/**
+	 * The verdict on the Content Credentials of this variant's file
+	 * (Feature 138, D16): for the RAW or ORIGINAL that was checked, of any
+	 * version; none for another file or one not checked yet.
+	 *
+	 * @return HasOne<PhotoC2pa,$this>
+	 */
+	public function c2pa(): HasOne
+	{
+		return $this->hasOne(PhotoC2pa::class, 'size_variant_id', 'id');
 	}
 
 	/**

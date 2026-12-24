@@ -57,6 +57,14 @@ return [
         'description' => '%d fehlende Paletten gefunden.',
         'button' => 'Fehlendes erstellen',
     ],
+    'c2pa' => [
+        'title' => 'Inhaltsnachweise',
+        'description' => 'Bei %d Fotos wurden die Inhaltsnachweise (C2PA) noch nicht geprüft.',
+        'note' => 'Jeder Durchlauf prüft bis zur Verarbeitungsgrenze der Wartung. Eine Prüfung hier liest die gespeicherte Datei, nicht den Upload.',
+        'button' => 'Fotos prüfen',
+        'failed' => '%d Fotos konnten nicht geprüft werden (Datei fehlt, ist nicht lesbar oder hat einen Typ, den c2patool nicht unterstützt).',
+        'retry' => 'Fehlgeschlagene wiederholen',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP-Daten',
         'description' => '%d Fotos wurden noch nicht auf XMP-Daten geprüft.',

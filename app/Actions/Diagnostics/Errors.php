@@ -17,6 +17,7 @@ use App\Actions\Diagnostics\Pipes\Checks\AlbumTakenAtRangeCheck;
 use App\Actions\Diagnostics\Pipes\Checks\AppUrlMatchCheck;
 use App\Actions\Diagnostics\Pipes\Checks\AuthDisabledCheck;
 use App\Actions\Diagnostics\Pipes\Checks\BasicPermissionCheck;
+use App\Actions\Diagnostics\Pipes\Checks\C2patoolCheck;
 use App\Actions\Diagnostics\Pipes\Checks\ConfigSanityCheck;
 use App\Actions\Diagnostics\Pipes\Checks\CountSizeVariantsCheck;
 use App\Actions\Diagnostics\Pipes\Checks\DBIntegrityCheck;
@@ -88,6 +89,7 @@ class Errors
 		ImagickPdfCheck::class,
 		ImagickJxlCheck::class,
 		ExiftoolVersionCheck::class,
+		C2patoolCheck::class,
 		WatermarkerEnabledCheck::class,
 		AiVisionFaceRecognitionServiceCheck::class,
 		AiVisionFaceRecognitionServiceConfigCheck::class,

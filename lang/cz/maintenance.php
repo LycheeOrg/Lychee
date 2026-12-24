@@ -58,6 +58,14 @@ return [
         'description' => 'Nalezeno %d chybějících palet.',
         'button' => 'Vytvořit chybějící',
     ],
+    'c2pa' => [
+        'title' => 'Pověření obsahu',
+        'description' => 'Fotografie, u nichž pověření obsahu (C2PA) dosud nebylo zkontrolováno: %d.',
+        'note' => 'Každé spuštění ověří fotografie až do limitu zpracování údržby. Kontrola provedená zde čte uložený soubor, ne nahraný.',
+        'button' => 'Zkontrolovat fotografie',
+        'failed' => 'Fotografie, které nešlo zkontrolovat (soubor chybí, je nečitelný nebo je typu, který c2patool nepodporuje): %d.',
+        'retry' => 'Zopakovat neúspěšné',
+    ],
     'lightroom-edits' => [
         'title' => 'Data XMP',
         'description' => 'Fotografie dosud nezkontrolované na data XMP: %d.',

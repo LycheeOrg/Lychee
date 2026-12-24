@@ -57,6 +57,14 @@ return [
         'description' => 'Se encontraron %d paletas faltantes.',
         'button' => 'Crear faltantes',
     ],
+    'c2pa' => [
+        'title' => 'Credenciales de contenido',
+        'description' => 'Aún no se han comprobado las credenciales de contenido (C2PA) de %d fotos.',
+        'note' => 'Cada ejecución valida hasta el límite de procesamiento de mantenimiento. Una comprobación hecha aquí lee el archivo almacenado, no el archivo subido.',
+        'button' => 'Comprobar fotos',
+        'failed' => 'No se han podido comprobar %d fotos (archivo inexistente, ilegible o de un tipo que c2patool no admite).',
+        'retry' => 'Reintentar las fallidas',
+    ],
     'lightroom-edits' => [
         'title' => 'Datos XMP',
         'description' => 'Aún no se han comprobado los datos XMP de %d fotos.',

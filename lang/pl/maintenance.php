@@ -59,6 +59,14 @@ return [
         'description' => 'Znaleziono brakujące palety: %d.',
         'button' => 'Utwórz brakujące',
     ],
+    'c2pa' => [
+        'title' => 'Poświadczenia treści',
+        'description' => 'Zdjęcia, których poświadczeń treści (C2PA) jeszcze nie sprawdzono: %d.',
+        'note' => 'Każde uruchomienie weryfikuje zdjęcia do limitu przetwarzania konserwacji. Sprawdzenie wykonane tutaj odczytuje zapisany plik, a nie plik przesłany.',
+        'button' => 'Sprawdź zdjęcia',
+        'failed' => 'Zdjęcia, których nie udało się sprawdzić (brak pliku, plik nieczytelny lub typu nieobsługiwanego przez c2patool): %d.',
+        'retry' => 'Ponów nieudane',
+    ],
     'lightroom-edits' => [
         'title' => 'Dane XMP',
         'description' => 'Zdjęcia jeszcze niesprawdzone pod kątem danych XMP: %d.',

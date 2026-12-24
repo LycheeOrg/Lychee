@@ -58,6 +58,14 @@ return [
         'description' => '%d eksik palet bulundu.',
         'button' => 'Eksikleri oluştur',
     ],
+    'c2pa' => [
+        'title' => 'İçerik kimlik bilgileri',
+        'description' => '%d fotoğrafın içerik kimlik bilgileri (C2PA) henüz denetlenmedi.',
+        'note' => 'Her çalıştırma bakım işleme sınırına kadar doğrulama yapar. Buradan yapılan denetim yüklenen dosyayı değil, saklanan dosyayı okur.',
+        'button' => 'Fotoğrafları denetle',
+        'failed' => '%d fotoğraf denetlenemedi (dosya eksik, okunamıyor veya c2patool tarafından desteklenmeyen türde).',
+        'retry' => 'Başarısızları yeniden dene',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP verileri',
         'description' => '%d fotoğraf henüz XMP verileri için denetlenmedi.',

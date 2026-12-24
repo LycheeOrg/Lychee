@@ -58,6 +58,14 @@ return [
         'description' => '%d hiányzó paletta található.',
         'button' => 'Hiányzók létrehozása',
     ],
+    'c2pa' => [
+        'title' => 'Tartalomhitelesítő adatok',
+        'description' => '%d fénykép tartalomhitelesítő adatai (C2PA) még nincsenek ellenőrizve.',
+        'note' => 'Minden futtatás legfeljebb a karbantartási feldolgozási korlátig ellenőriz. Az itt végzett ellenőrzés a tárolt fájlt olvassa, nem a feltöltöttet.',
+        'button' => 'Fényképek ellenőrzése',
+        'failed' => '%d fényképet nem sikerült ellenőrizni (a fájl hiányzik, olvashatatlan, vagy olyan típusú, amelyet a c2patool nem támogat).',
+        'retry' => 'Sikertelenek újrapróbálása',
+    ],
     'lightroom-edits' => [
         'title' => 'XMP adatok',
         'description' => '%d fénykép XMP adatai még nincsenek ellenőrizve.',

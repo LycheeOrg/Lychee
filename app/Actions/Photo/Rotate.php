@@ -8,6 +8,7 @@
 
 namespace App\Actions\Photo;
 
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\Versions\VersionChecksums;
 use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
@@ -51,6 +52,7 @@ class Rotate
 	public function __construct(
 		Photo $photo,
 		int $direction,
+		private readonly MarkC2paFileModified $mark_c2pa,
 	) {
 		try {
 			if ($photo->isVideo()) {
@@ -103,6 +105,8 @@ class Rotate
 		// Feature 136, FR-136-05: the hashes go with the original's row, which is recreated below.
 		$old_hashes = $this->photo->size_variants->getOriginal()?->version_checksum;
 		$checksums = resolve(VersionChecksums::class);
+		// Feature 138, FR-138-05: so does the verdict on the Content Credentials (D16).
+		$c2pa_verdict = $this->mark_c2pa->takeVerdict($this->photo);
 
 		// Delete all size variants from current photo, this will also take
 		// care of erasing the actual "physical" files from storage.
@@ -134,6 +138,8 @@ class Rotate
 		);
 		// The checksum has been changed due to rotation; the file as received is the same.
 		$checksums->record($new_original_size_variant, $stream_stat->checksum, $old_hashes->original_checksum ?? $stream_stat->checksum);
+		// The rotated file no longer matches the Content Credentials that were checked.
+		$this->mark_c2pa->carryOver($c2pa_verdict, $new_original_size_variant);
 		$this->photo->touch();
 
 		// Re-create remaining size variants
@@ -162,6 +168,7 @@ class Rotate
 		/** @var Photo $duplicate */
 		foreach ($duplicates as $duplicate) {
 			$received = $duplicate->original_checksum ?? $stream_stat->checksum;
+			$duplicate_c2pa_verdict = $this->mark_c2pa->takeVerdict($duplicate);
 			// Note: It is not correct to simply update the existing size
 			// variants of the duplicates.
 			// Due to rotation the number and type of size variants may have
@@ -188,6 +195,7 @@ class Rotate
 				);
 				if ($created->type === SizeVariantType::ORIGINAL) {
 					$checksums->record($created, $stream_stat->checksum, $received);
+					$this->mark_c2pa->carryOver($duplicate_c2pa_verdict, $created);
 				}
 			}
 			$duplicate->touch();

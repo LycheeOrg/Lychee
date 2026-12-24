@@ -365,6 +365,10 @@ Route::post('/Maintenance::missingPalettes', [Admin\Maintenance\MissingPalettes:
 Route::get('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'check']);
 Route::post('/Maintenance::lightroomEdits', [Admin\Maintenance\LightroomEdits::class, 'do']);
 Route::post('/Maintenance::lightroomEditsRetry', [Admin\Maintenance\LightroomEdits::class, 'retry']);
+// Feature 138, FR-138-16: Content Credentials (C2PA) of photos imported before.
+Route::get('/Maintenance::c2pa', [Admin\Maintenance\C2pa::class, 'check']);
+Route::post('/Maintenance::c2pa', [Admin\Maintenance\C2pa::class, 'do']);
+Route::post('/Maintenance::c2paRetry', [Admin\Maintenance\C2pa::class, 'retry']);
 Route::get('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'check']);
 Route::post('/Maintenance::purgeTrash', [Admin\Maintenance\PurgeTrash::class, 'do']);
 Route::get('/Maintenance::oldOrders', [Admin\Maintenance\FlushOldOrders::class, 'check']);

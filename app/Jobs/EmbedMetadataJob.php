@@ -8,6 +8,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\Versions\VersionChecksums;
 use App\DTO\MetadataWritePayload;
 use App\Enum\JobStatus;
@@ -68,7 +69,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 		return 'embed-metadata:' . $this->photo->id;
 	}
 
-	public function handle(): void
+	public function handle(MarkC2paFileModified $mark_c2pa): void
 	{
 		if ($this->quickExit()) {
 			return;
@@ -81,7 +82,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 		$history->save();
 
 		try {
-			$this->run($history);
+			$this->run($history, $mark_c2pa);
 		} catch (\Throwable $e) {
 			// NFR-059-07: never let an exception escape handle() — under the
 			// default sync queue driver this would otherwise propagate into
@@ -115,7 +116,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 		return false;
 	}
 
-	private function run(JobHistory $history): void
+	private function run(JobHistory $history, MarkC2paFileModified $mark_c2pa): void
 	{
 		/** @var ConfigManager $config_manager */
 		$config_manager = resolve(ConfigManager::class);
@@ -132,10 +133,10 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 		$update_checksum = $config_manager->getValueAsBool('embed_metadata_update_checksum_enabled');
 
 		$raw = $this->photo->size_variants->getRaw();
-		$raw_success = $this->writeSizeVariant($raw, $payload, $exiftool_path, $update_checksum);
+		$raw_success = $this->writeSizeVariant($raw, $payload, $exiftool_path, $update_checksum, $mark_c2pa);
 
 		$original = $this->photo->size_variants->getOriginal();
-		$original_success = $this->writeSizeVariant($original, $payload, $exiftool_path, $update_checksum);
+		$original_success = $this->writeSizeVariant($original, $payload, $exiftool_path, $update_checksum, $mark_c2pa);
 
 		$history->status = ($raw_success && $original_success) ? JobStatus::SUCCESS : JobStatus::FAILURE;
 		$history->save();
@@ -144,7 +145,7 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 	/**
 	 * Write the size variant data.
 	 */
-	private function writeSizeVariant(?SizeVariant $variant, MetadataWritePayload $payload, string $exiftool_path, bool $update_checksum): bool
+	private function writeSizeVariant(?SizeVariant $variant, MetadataWritePayload $payload, string $exiftool_path, bool $update_checksum, MarkC2paFileModified $mark_c2pa): bool
 	{
 		// Quick exit
 		if ($variant === null) {
@@ -166,6 +167,9 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 			/** @var Writer $writer */
 			$writer = resolve(Writer::class);
 			$writer->embed($local_file, $payload, $exiftool_path);
+			// Feature 138, FR-138-05: the file no longer matches its Content Credentials,
+			// even when what follows fails.
+			$mark_c2pa->do($variant);
 			$this->refreshVariantStats($variant, $local_file, $update_checksum);
 
 			return true;
