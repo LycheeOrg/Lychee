@@ -149,7 +149,7 @@ return [
         'xmp_backfill_rating' => 'Appliquer la note XMP lors de la maintenance',
         'c2pa_enabled' => 'Valide le manifeste C2PA (Content Credentials) des fichiers téléversés avec c2patool et affiche le résultat. Nécessite c2patool sur le serveur ; un téléversement n’est jamais refusé.',
         'c2pa_visibility' => 'guest, toute personne pouvant ouvrir l’album ; authenticated, les utilisateurs connectés pouvant l’ouvrir ; owner, le propriétaire de l’album (dans les albums intelligents et Non trié, le propriétaire de la photo) ; admin, les administrateurs uniquement. Les administrateurs les voient toujours.',
-        'c2pa_trust_refresh_enabled' => 'Télécharge les listes de confiance C2PA officielles depuis GitHub une fois par semaine. Si désactivé, les listes fournies avec Lychee sont utilisées.',
+        'c2pa_trust_refresh_enabled' => 'Télécharge les listes de confiance C2PA officielles depuis GitHub une fois par semaine. Si désactivé, les dernières listes téléchargées restent utilisées ou, si aucune ne l’a été, celles fournies avec Lychee.',
         'has_c2patool' => '0 : non disponible, 1 : disponible, 2 : pas encore testé.',
         'c2patool_path' => 'Laisser vide pour trouver c2patool via le PATH du serveur.',
         'photo_versioning_enabled' => 'Un téléversement dans un album qui contient une seule photo du même nom (son nom de fichier sans extension, comparé au titre de la photo) remplace l’image de cette photo et conserve la précédente comme version. Seul le propriétaire de la photo ou un administrateur crée des versions, et seulement par un téléversement de confiance.',

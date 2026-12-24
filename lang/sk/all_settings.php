@@ -724,7 +724,7 @@ return [
         'xmp_backfill_rating' => 'Keď stránka údržby kontroluje staršie fotografie na XMP údaje, použije aj ich hodnotenie: 1 až 5 hviezdičiek sa stane hviezdičkovým hodnotením vlastníka a odmietnutie v aplikácii Lightroom odmietne fotografiu vo všetkých albumoch, v ktorých je. Existujúce hodnotenia a stavy výberu/odmietnutia zostanú zachované.',
         'c2pa_enabled' => 'Overuje manifest C2PA (Content Credentials) nahraných súborov pomocou c2patool a zobrazuje výsledok. Vyžaduje c2patool na serveri; nahranie sa nikdy neodmietne.',
         'c2pa_visibility' => 'guest – ktokoľvek, kto môže album otvoriť; authenticated – prihlásení používatelia, ktorí ho môžu otvoriť; owner – vlastník albumu (v inteligentných albumoch a v albume Nezaradené vlastník fotografie); admin – iba správcovia. Správcovia ich vidia vždy.',
-        'c2pa_trust_refresh_enabled' => 'Raz týždenne sťahuje oficiálne zoznamy dôveryhodnosti C2PA z GitHubu. Ak je vypnuté, použijú sa zoznamy dodané s Lychee.',
+        'c2pa_trust_refresh_enabled' => 'Raz týždenne sťahuje oficiálne zoznamy dôveryhodnosti C2PA z GitHubu. Ak je vypnuté, naďalej sa používajú naposledy stiahnuté zoznamy, alebo zoznamy dodané s Lychee, ak sa ešte žiadne nestiahli.',
         'has_c2patool' => '0: nie je dostupný, 1: je dostupný, 2: zatiaľ netestované.',
         'c2patool_path' => 'Nechajte prázdne, aby sa c2patool hľadal v PATH servera.',
         'photo_versioning_enabled' => 'Nahratie do albumu, ktorý obsahuje práve jednu fotografiu s rovnakým názvom (názov súboru bez prípony porovnaný s názvom fotografie), nahradí obrázok tejto fotografie a predchádzajúci uchová ako verziu. Verzie vytvára iba vlastník fotografie alebo administrátor, a to len pri dôveryhodnom nahratí.',

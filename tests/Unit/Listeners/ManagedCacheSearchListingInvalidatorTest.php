@@ -22,6 +22,7 @@ use App\Events\AlbumSaved;
 use App\Events\AlbumTagsChanged;
 use App\Events\PhotoDeleted;
 use App\Events\PhotoHighlightToggled;
+use App\Events\PhotoListingCacheFlushRequested;
 use App\Events\PhotoLocationDecoded;
 use App\Events\PhotoMoved;
 use App\Events\PhotoRatingChanged;
@@ -100,6 +101,8 @@ class ManagedCacheSearchListingInvalidatorTest extends AbstractTestCase
 			'album children changed' => [AlbumChildrenChanged::class],
 			'album computed data updated' => [AlbumComputedDataUpdated::class],
 			'album listing cache flush requested' => [AlbumListingCacheFlushRequested::class],
+			// A setting that changes the details tier, e.g. `c2pa_enabled` (Feature 138).
+			'photo listing cache flush requested' => [PhotoListingCacheFlushRequested::class],
 			// Access permissions: security-critical, not merely freshness
 			// (FR-069-24) - a cache hit never re-runs the browsability filter.
 			'access permission changed' => [AccessPermissionChanged::class],

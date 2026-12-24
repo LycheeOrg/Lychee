@@ -708,7 +708,7 @@ return [
         'xmp_backfill_rating' => 'When the maintenance page checks older photos for XMP data, also apply their rating: 1 to 5 stars become the owner’s star rating and a Lightroom reject rejects the photo in every album it is in. Existing ratings and cull statuses are kept.',
         'c2pa_enabled' => 'Validate the C2PA manifest (Content Credentials) of uploaded files with c2patool and show the result. Needs c2patool on the server; uploads are never refused.',
         'c2pa_visibility' => 'guest, anyone who can open the album; authenticated, logged-in users who can open it; owner, the album owner (in smart albums and Unsorted, the photo owner); admin, administrators only. Administrators always see them.',
-        'c2pa_trust_refresh_enabled' => 'Download the official C2PA trust lists from GitHub once a week. When off, the lists shipped with Lychee are used.',
+        'c2pa_trust_refresh_enabled' => 'Download the official C2PA trust lists from GitHub once a week. When off, the lists downloaded last stay in use, or those shipped with Lychee if none were downloaded.',
         'has_c2patool' => '0: not available, 1: available, 2: not tested yet.',
         'c2patool_path' => 'Leave empty to find c2patool through the PATH of the server.',
         'photo_versioning_enabled' => 'An upload into an album that holds one photo with the same name (its file name without extension, compared with the photo title) replaces that photo’s image and keeps the previous one as a version. Only the owner of the photo or an administrator, with a trusted upload, creates versions.',

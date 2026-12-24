@@ -724,7 +724,7 @@ return [
         'xmp_backfill_rating' => '维护页面检查旧照片的 XMP 数据时，同时应用其评分：1 到 5 星会成为所有者的星级评分，Lightroom 中的排除标记会在照片所在的每个相册中拒绝该照片。已有的评分和选用/拒绝状态会保留。',
         'c2pa_enabled' => '使用 c2patool 验证上传文件的 C2PA 清单（Content Credentials）并显示结果。服务器上需要安装 c2patool；上传永远不会被拒绝。',
         'c2pa_visibility' => 'guest，任何可以打开相册的人；authenticated，可以打开相册的已登录用户；owner，相册所有者（在智能相册和“未分类”中为照片所有者）；admin，仅管理员。管理员始终可以看到。',
-        'c2pa_trust_refresh_enabled' => '每周从 GitHub 下载一次官方 C2PA 信任列表。关闭时使用 Lychee 自带的列表。',
+        'c2pa_trust_refresh_enabled' => '每周从 GitHub 下载一次官方 C2PA 信任列表。关闭时继续使用上次下载的列表；如果从未下载过，则使用 Lychee 自带的列表。',
         'has_c2patool' => '0：不可用，1：可用，2：尚未测试。',
         'c2patool_path' => '留空则通过服务器的 PATH 查找 c2patool。',
         'photo_versioning_enabled' => '上传到仅包含一张同名照片的相册时（文件名去掉扩展名后与照片标题比较），会替换该照片的图像，并将之前的图像保留为一个版本。只有照片所有者或管理员才能创建版本，且仅限受信任的上传。',

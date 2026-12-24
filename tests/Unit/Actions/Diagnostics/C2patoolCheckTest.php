@@ -26,7 +26,9 @@ use App\Models\User;
 use App\Repositories\ConfigManager;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use Symfony\Component\Process\Exception\LogicException as ProcessLogicException;
 use Tests\AbstractTestCase;
 
 /**
@@ -80,6 +82,8 @@ class C2patoolCheckTest extends AbstractTestCase
 		$details = implode("\n", $lines[0]->details);
 		self::assertStringContainsString('Install c2patool (https://mirror.example.test/c2patool)', $details);
 		self::assertStringNotContainsString('github.com', $details);
+		// The answer of the detection is remembered: both ways need it reset.
+		self::assertStringContainsString('or give its path in `c2patool_path`, then set `has_c2patool` back to 2', $details);
 	}
 
 	public function testTellsTheVersionWhenTheToolIsThere(): void
@@ -116,6 +120,29 @@ class C2patoolCheckTest extends AbstractTestCase
 
 		self::assertSame([], $this->lines());
 		Process::assertNothingRan();
+	}
+
+	public function testSaysNothingBeforeItsSettingsExist(): void
+	{
+		// An upgrade whose migrations are pending: reading the setting would throw and hide every other line.
+		$this->actAs(true);
+		DB::table('configs')->where('key', '=', 'c2pa_enabled')->delete();
+		Process::fake();
+
+		self::assertSame([], $this->lines());
+		Process::assertNothingRan();
+	}
+
+	public function testWarnsWhenPhpCannotStartTheTool(): void
+	{
+		$this->actAs(true);
+		Process::fake(fn () => throw new ProcessLogicException('The Process class relies on proc_open'));
+
+		$lines = $this->lines();
+
+		self::assertCount(1, $lines);
+		self::assertSame(MessageType::WARNING, $lines[0]->type);
+		self::assertStringContainsString('did not tell its version', $lines[0]->message);
 	}
 
 	public function testSaysNothingToOthersThanAdministrators(): void

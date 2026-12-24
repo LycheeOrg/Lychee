@@ -13,7 +13,7 @@
 			/>
 		</UTooltip>
 		<template #content>
-			<div class="p-4 w-80 max-w-[90vw]">
+			<div class="p-4 w-80 max-w-[90vw] max-h-(--reka-popover-content-available-height) overflow-y-auto">
 				<h2 class="text-highlighted text-base font-bold mb-2">{{ $t("gallery.c2pa.title") }}</h2>
 				<C2paPanel :verdict="verdict" :loading="isLoading" :failed="hasFailed" />
 			</div>

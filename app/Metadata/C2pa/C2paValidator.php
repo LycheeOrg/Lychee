@@ -63,9 +63,7 @@ class C2paValidator
 		}
 
 		$version = $this->tool->version();
-		$revision = $this->trust_store->revision();
-
-		$official = $this->interpret($this->tool->read($path, C2paTrustList::OFFICIAL));
+		[$official, $revision] = $this->checkOfficial($path);
 		if ($official instanceof C2paFailure) {
 			return C2paVerdict::failed($official, $version, $revision);
 		}
@@ -82,6 +80,30 @@ class C2paValidator
 		}
 
 		return new C2paVerdict($state, $trust_list, $is_oversized ? null : $report, null, $version, $revision);
+	}
+
+	/**
+	 * Checks the file against the official list and names the revision of
+	 * the list that was used (D9). A refresh can replace the list between
+	 * the moment it is hashed and the moment the tool opens it: the run
+	 * counts only when the revision is the same before and after it, else it
+	 * is made once more. A list replaced twice leaves the revision unknown
+	 * (`null`), which a re-check takes.
+	 *
+	 * @return array{0:array{0:C2paState,1:array<string,mixed>|null,2:bool}|C2paFailure,1:string|null}
+	 */
+	private function checkOfficial(string $path): array
+	{
+		$before = $this->trust_store->revision();
+		$result = $this->interpret($this->tool->read($path, C2paTrustList::OFFICIAL));
+		$after = $this->trust_store->revision();
+		if ($before === $after) {
+			return [$result, $after];
+		}
+
+		$result = $this->interpret($this->tool->read($path, C2paTrustList::OFFICIAL));
+
+		return [$result, $this->trust_store->revision() === $after ? $after : null];
 	}
 
 	/**

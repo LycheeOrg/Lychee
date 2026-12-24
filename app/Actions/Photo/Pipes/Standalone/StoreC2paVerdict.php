@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\Log;
  * 138, FR-138-04) on the size variant of that file (D16): the RAW for a RAW
  * upload Lychee converted, else the ORIGINAL.
  *
- * Must run once that variant has its row, after `CreateRawSizeVariant`.
+ * Must run after `ReplaceOriginalWithBackup`: only then does the stored
+ * original hold its final bytes, and a re-check running meanwhile must not
+ * take the re-encoded ones for the upload.
  * For a new photo `SetParent` announced it before: when the verdict carries
  * a manifest, the photo is announced again, so a listing cached meanwhile
  * learns of `has_c2pa` (FR-138-12). For a new version the variant is

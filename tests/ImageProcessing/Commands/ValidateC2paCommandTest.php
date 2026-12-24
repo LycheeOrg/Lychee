@@ -32,11 +32,14 @@ use App\Models\Photo;
 use App\Models\PhotoC2pa;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use function Safe\file_get_contents;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -202,6 +205,36 @@ class ValidateC2paCommandTest extends BaseApiWithDataTest
 		$queued = Queue::pushed(ValidateC2paJob::class);
 		self::assertEqualsCanonicalizing([self::originalId($this->photo1), self::originalId($this->photo1b)], $queued->map(fn (ValidateC2paJob $job): int => $job->size_variant_id)->all());
 		self::assertTrue($queued->every(fn (ValidateC2paJob $job): bool => $job->mode === C2paCheckMode::RECHECK));
+	}
+
+	/**
+	 * A re-check that fails leaves its row, and so its place, as it was:
+	 * files that are gone must not hold back the others.
+	 */
+	public function testRecheckGoesPastFilesItCannotCheck(): void
+	{
+		config(['queue.default' => 'sync']);
+		Configs::set('maintenance_processing_limit', 1);
+		$original = $this->photo1b->size_variants->getOriginal();
+		foreach ([$this->photo1, $this->photo1b, $this->photo2] as $index => $photo) {
+			$this->store($photo, new C2paVerdict(C2paState::VALID, trust_revision: self::OLDER_REVISION));
+			DB::table('photo_c2pa')->where('size_variant_id', '=', self::originalId($photo))->update(['updated_at' => Carbon::now()->subDays(9 - $index)]);
+		}
+		// Only the second one has a file.
+		$disk = Storage::fake('images');
+		$disk->put($original->short_path, 'bytes');
+		Process::fake(fn (PendingProcess $process) => in_array('--version', (array) $process->command, true)
+			? Process::result(output: 'c2patool 0.27.23')
+			: Process::result(output: file_get_contents(base_path('tests/Samples/c2pa/reports/trusted.json'))));
+
+		$this->artisan('lychee:validate_c2pa', ['batches' => 1, '--recheck' => true])
+			->expectsOutputToContain('1 photos could not be checked again.')
+			->expectsOutputToContain('Batch 1 of 1: 1 photos checked.')
+			->assertExitCode(0);
+
+		self::assertSame(C2paState::TRUSTED, PhotoC2pa::query()->find($original->id)?->state);
+		self::assertSame(self::OLDER_REVISION, PhotoC2pa::query()->find(self::originalId($this->photo1))?->trust_revision);
+		self::assertSame(self::OLDER_REVISION, PhotoC2pa::query()->find(self::originalId($this->photo2))?->trust_revision);
 	}
 
 	public function testReportsWhatIsLeft(): void

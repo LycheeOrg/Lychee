@@ -30,6 +30,7 @@ use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use function Safe\file_get_contents;
+use Symfony\Component\Process\Exception\LogicException as ProcessLogicException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException as SymfonyTimedOutException;
 use Symfony\Component\Process\Process as SymfonyProcess;
 use Tests\AbstractTestCase;
@@ -198,6 +199,59 @@ class C2paValidatorTest extends AbstractTestCase
 
 		self::assertNull($verdict->state);
 		self::assertSame(C2paFailure::TIMEOUT, $verdict->failure);
+	}
+
+	public function testAToolThatCannotBeStartedIsAFailure(): void
+	{
+		// What Symfony Process throws where PHP disables `proc_open`.
+		Process::fake(fn () => throw new ProcessLogicException('The Process class relies on proc_open'));
+
+		$verdict = $this->validator()->validate(self::FILE);
+
+		self::assertNull($verdict->state);
+		self::assertSame(C2paFailure::UNREADABLE, $verdict->failure);
+		self::assertNull($verdict->validator_version);
+	}
+
+	public function testAListReplacedDuringTheRunIsUsedForAnotherRun(): void
+	{
+		// D9: the revision stored is the one of the list the verdict was made with.
+		$this->trustStoreWithRevisions('old', 'new', 'new');
+		$answers = ['invalid', 'trusted'];
+		$this->fake(function () use (&$answers) { return self::report(array_shift($answers)); });
+
+		$verdict = $this->validator()->validate(self::FILE);
+
+		self::assertSame(C2paState::TRUSTED, $verdict->state);
+		self::assertSame('new', $verdict->trust_revision);
+		self::assertCount(2, $this->commands);
+	}
+
+	public function testAListReplacedAgainLeavesTheRevisionUnknown(): void
+	{
+		$this->trustStoreWithRevisions('a', 'b', 'c');
+		$this->fake(fn () => self::report('trusted'));
+
+		$verdict = $this->validator()->validate(self::FILE);
+
+		self::assertSame(C2paState::TRUSTED, $verdict->state);
+		self::assertNull($verdict->trust_revision, 'a re-check takes it');
+		self::assertCount(2, $this->commands);
+	}
+
+	private function trustStoreWithRevisions(string ...$revisions): void
+	{
+		$this->app->instance(TrustStore::class, new class(array_values($revisions)) extends TrustStore {
+			/** @param list<string> $revisions */
+			public function __construct(private array $revisions)
+			{
+			}
+
+			public function revision(): string
+			{
+				return (string) array_shift($this->revisions);
+			}
+		});
 	}
 
 	public function testOversizedReportIsNotKeptButTheStateIs(): void

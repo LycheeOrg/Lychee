@@ -27,4 +27,12 @@ final readonly class C2patoolRun
 	{
 		return new self(exit_code: null, output: '', error_output: '', is_timed_out: true);
 	}
+
+	/**
+	 * The tool could not be started, e.g. because PHP disables `proc_open`.
+	 */
+	public static function notStarted(string $reason): self
+	{
+		return new self(exit_code: null, output: '', error_output: $reason);
+	}
 }

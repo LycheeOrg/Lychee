@@ -272,13 +272,13 @@ class Create
 			Shared\ApplyXmpData::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,
-			// Feature 138: on the variant of the checked file, once it has its row (FR-138-04, D16).
-			Standalone\StoreC2paVerdict::class,
 			Standalone\CreateLiveSizeVariant::class,
 			Standalone\CreateSizeVariants::class,
 			Standalone\ApplyWatermark::class,
 			Standalone\EncodePlaceholder::class,
 			Standalone\ReplaceOriginalWithBackup::class,
+			// Feature 138: on the variant of the checked file, once its bytes are final (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
 			Standalone\DispatchResizeOriginal::class,
 			Shared\UploadSizeVariantsToS3::class,
 			Shared\GeodecodeLocation::class,
@@ -355,13 +355,13 @@ class Create
 			Standalone\PlacePhoto::class,
 			Standalone\CreateOriginalSizeVariant::class,
 			Standalone\CreateRawSizeVariant::class,
-			// Feature 138: on the pending variant, the photo's once switched in (FR-138-04, D16).
-			Standalone\StoreC2paVerdict::class,
 			Standalone\CreateLiveSizeVariant::class,
 			Version\CreateVersionSizeVariants::class,
 			Standalone\ApplyWatermark::class,
 			Standalone\EncodePlaceholder::class,
 			Standalone\ReplaceOriginalWithBackup::class,
+			// Feature 138: on the pending variant, once its bytes are final; the photo's once switched in (FR-138-04, D16).
+			Standalone\StoreC2paVerdict::class,
 			Version\PromoteVersion::class,
 		];
 

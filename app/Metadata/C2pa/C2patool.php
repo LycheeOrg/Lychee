@@ -15,6 +15,7 @@ use App\Repositories\ConfigManager;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\Process;
 use function Safe\preg_match;
+use Symfony\Component\Process\Exception\ExceptionInterface as ProcessException;
 
 /**
  * Runs `c2patool`, the reference validator of C2PA manifests (Feature 138,
@@ -93,6 +94,8 @@ class C2patool
 			$result = Process::timeout((int) config('c2pa.validation_timeout'))->run($command);
 		} catch (ProcessTimedOutException) {
 			return C2patoolRun::timedOut();
+		} catch (ProcessException $e) {
+			return C2patoolRun::notStarted($e->getMessage());
 		}
 
 		return new C2patoolRun($result->exitCode(), $result->output(), $result->errorOutput());

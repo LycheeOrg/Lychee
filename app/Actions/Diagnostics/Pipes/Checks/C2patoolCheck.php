@@ -45,7 +45,11 @@ readonly class C2patoolCheck implements DiagnosticPipe
 
 		/** @var User|null $user */
 		$user = Auth::user();
-		if ($user?->may_administrate !== true || !$this->config_manager->getValueAsBool('c2pa_enabled')) {
+		if ($user?->may_administrate !== true ||
+			// Not there yet while the migrations of an upgrade are pending.
+			!$this->config_manager->hasKey('c2pa_enabled') ||
+			!$this->config_manager->getValueAsBool('c2pa_enabled')
+		) {
 			return $next($data);
 		}
 
@@ -61,7 +65,7 @@ readonly class C2patoolCheck implements DiagnosticPipe
 				'c2patool was not found: Content Credentials are not validated.',
 				self::class,
 				[
-					'Install c2patool (' . config('c2pa.c2patool_releases_url') . ') and set `has_c2patool` back to 2, or give its path in `c2patool_path`; or turn `c2pa_enabled` off.',
+					'Install c2patool (' . config('c2pa.c2patool_releases_url') . ') or give its path in `c2patool_path`, then set `has_c2patool` back to 2; or turn `c2pa_enabled` off.',
 					'The Docker images of LycheeOrg ship it.',
 				],
 			);

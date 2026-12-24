@@ -19,6 +19,7 @@
 namespace Tests\Unit\Jobs;
 
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
+use App\Actions\Photo\Versions\VersionChecksums;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
 use App\Enum\JobStatus;
@@ -342,6 +343,21 @@ class EmbedMetadataJobTest extends AbstractTestCase
 		$row = PhotoC2pa::query()->findOrFail($photo->size_variants->getOriginal()->id);
 		self::assertTrue($row->is_file_modified);
 		self::assertSame(C2paState::TRUSTED, $row->state);
+	}
+
+	public function testEmbedFlagsTheContentCredentialsEvenWhenTheStatisticsFail(): void
+	{
+		Process::fake();
+		$user = User::factory()->create();
+		$photo = $this->makePhotoWithLocalOriginal($user);
+		$original_id = $photo->size_variants->getOriginal()->id;
+		resolve(SaveC2paVerdict::class)->do($original_id, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL), is_upload_check: true, is_file_modified: false);
+		$this->mock(VersionChecksums::class)->shouldReceive('record')->andThrow(new \RuntimeException('database gone'));
+
+		$this->runJob(new EmbedMetadataJob($photo));
+
+		self::assertTrue(PhotoC2pa::query()->findOrFail($original_id)->is_file_modified);
+		self::assertEquals(JobStatus::FAILURE, JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first()->status);
 	}
 
 	public function testFailedEmbedLeavesTheContentCredentialsAlone(): void

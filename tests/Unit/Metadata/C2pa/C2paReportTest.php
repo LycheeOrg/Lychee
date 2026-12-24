@@ -146,7 +146,8 @@ class C2paReportTest extends AbstractTestCase
 		]);
 
 		self::assertSame('algorithmicMedia', $report->source_type);
-		self::assertTrue($report->is_ai_generated);
+		// IPTC: made by an algorithm without training data, e.g. a fractal.
+		self::assertFalse($report->is_ai_generated);
 	}
 
 	public function testOlderReportsCarryFailuresInValidationStatus(): void

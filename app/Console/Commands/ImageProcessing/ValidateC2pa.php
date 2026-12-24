@@ -97,13 +97,29 @@ class ValidateC2pa extends Command
 	 * Checks the photos here, batch after batch, one file each (D16). Their
 	 * ids are taken up front, so a file the job leaves as it is is not
 	 * taken twice.
+	 *
+	 * A re-check that fails keeps the verdict and its time, so its file
+	 * stays among the first ones: a batch in which no file could be checked
+	 * again does not count, or such files would hold back all the others.
 	 */
 	private function checkBatches(C2paBackfillCandidates $candidates, C2paCheckMode $mode, int $batches, int $batch_size): void
 	{
-		$chunks = $candidates->next($mode, $batches * $batch_size)->chunk($batch_size)->values();
-		foreach ($chunks as $index => $size_variant_ids) {
+		$is_recheck = $mode === C2paCheckMode::RECHECK;
+		$chunks = $candidates->next($mode, $is_recheck ? PHP_INT_MAX : $batches * $batch_size)->chunk($batch_size)->values();
+		$total = min($batches, $chunks->count());
+		$done = 0;
+		foreach ($chunks as $size_variant_ids) {
 			$size_variant_ids->each(fn (int $size_variant_id) => ValidateC2paJob::dispatchSync($size_variant_id, $mode));
-			$this->line(sprintf('Batch %d of %d: %d photos checked.', $index + 1, $chunks->count(), $size_variant_ids->count()));
+			if ($is_recheck && $candidates->recheckable()->whereIn('size_variant_id', $size_variant_ids)->count() === $size_variant_ids->count()) {
+				$this->line(sprintf('%d photos could not be checked again.', $size_variant_ids->count()));
+				continue;
+			}
+
+			$done++;
+			$this->line(sprintf('Batch %d of %d: %d photos checked.', $done, $total, $size_variant_ids->count()));
+			if ($done === $batches) {
+				break;
+			}
 		}
 
 		$this->line($chunks->isEmpty() ? 'No photos to check.' : 'Done.');

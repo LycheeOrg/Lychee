@@ -724,7 +724,7 @@ return [
         'xmp_backfill_rating' => 'Khi trang bảo trì kiểm tra dữ liệu XMP của các ảnh cũ, đồng thời áp dụng đánh giá của chúng: 1 đến 5 sao trở thành đánh giá sao của chủ sở hữu, và ảnh bị đánh dấu loại trong Lightroom sẽ bị loại trong mọi album chứa nó. Các đánh giá và trạng thái chọn/loại hiện có được giữ nguyên.',
         'c2pa_enabled' => 'Kiểm tra tệp kê khai C2PA (Content Credentials) của các tệp được tải lên bằng c2patool và hiển thị kết quả. Cần có c2patool trên máy chủ; việc tải lên không bao giờ bị từ chối.',
         'c2pa_visibility' => 'guest, bất kỳ ai có thể mở album; authenticated, người dùng đã đăng nhập có thể mở album; owner, chủ sở hữu album (trong album thông minh và Chưa phân loại là chủ sở hữu ảnh); admin, chỉ quản trị viên. Quản trị viên luôn thấy chúng.',
-        'c2pa_trust_refresh_enabled' => 'Tải các danh sách tin cậy C2PA chính thức từ GitHub mỗi tuần một lần. Khi tắt, các danh sách đi kèm Lychee sẽ được dùng.',
+        'c2pa_trust_refresh_enabled' => 'Tải các danh sách tin cậy C2PA chính thức từ GitHub mỗi tuần một lần. Khi tắt, các danh sách tải về gần nhất vẫn được dùng, hoặc các danh sách đi kèm Lychee nếu chưa tải về lần nào.',
         'has_c2patool' => '0: không có sẵn, 1: có sẵn, 2: chưa kiểm tra.',
         'c2patool_path' => 'Để trống để tìm c2patool qua PATH của máy chủ.',
         'photo_versioning_enabled' => 'Khi tải lên một album chứa đúng một ảnh có cùng tên (tên tệp không có phần mở rộng, so với tiêu đề ảnh), hình ảnh của ảnh đó được thay thế và hình ảnh trước được giữ lại làm một phiên bản. Chỉ chủ sở hữu ảnh hoặc quản trị viên mới tạo phiên bản, và chỉ với lượt tải lên tin cậy.',

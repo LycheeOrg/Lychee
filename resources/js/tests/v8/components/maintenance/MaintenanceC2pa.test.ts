@@ -29,7 +29,7 @@ function mountCard() {
 			stubs: {
 				MaintenanceRow,
 				LycheeLoadingIcon: { template: '<span data-part="loading" />' },
-				UButton: { template: "<button @click=\"$emit('click')\"><slot /></button>" },
+				UButton: { emits: ["click"], template: "<button @click=\"$emit('click')\"><slot /></button>" },
 			},
 		},
 	});

@@ -136,10 +136,12 @@ class C2patoolRealBinaryTest extends AbstractTestCase
 
 	public function testRemoteManifestIsNotFetched(): void
 	{
-		// The fixture points to 127.0.0.1:9, where nothing listens: a fetch would fail differently.
-		$verdict = $this->validate(self::fixture('remote.jpg'));
+		// The fixture points to 127.0.0.1:9, where nothing listens. A fetch that fails reads as
+		// "remote manifest" too: only the error of the tool tells that it did not try.
+		$run = resolve(C2patool::class)->read(self::fixture('remote.jpg'), C2paTrustList::OFFICIAL);
+		self::assertStringContainsString('must fetch remote manifests from url', $run->error_output);
 
-		self::assertSame(C2paState::REMOTE, $verdict->state);
+		self::assertSame(C2paState::REMOTE, $this->validate(self::fixture('remote.jpg'))->state);
 	}
 
 	public function testFileTheToolCannotParse(): void

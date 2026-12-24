@@ -43,6 +43,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use function Safe\chmod;
 use function Safe\file_get_contents;
+use function Safe\file_put_contents;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -192,6 +193,60 @@ class ValidateC2paJobTest extends BaseApiWithDataTest
 		self::assertSame(C2paState::INVALID, $row->state);
 		self::assertTrue($row->is_file_modified);
 		self::assertFalse($row->is_upload_check);
+	}
+
+	public function testAFileRewrittenDuringTheCheckIsFlagged(): void
+	{
+		// The rewrite flags the row, but on a first check there is none yet.
+		$photo = $this->importedBefore();
+		$path = $photo->size_variants->getOriginal()->getFile()->toLocalFile()->getRealPath();
+		$this->fake(function () use ($path) {
+			file_put_contents($path, 'rewritten by Lychee');
+
+			return self::report('trusted');
+		});
+
+		ValidateC2paJob::dispatchSync(self::originalId($photo));
+
+		$row = PhotoC2pa::query()->findOrFail(self::originalId($photo));
+		self::assertSame(C2paState::TRUSTED, $row->state);
+		self::assertTrue($row->is_file_modified);
+	}
+
+	public function testAFileResizedDuringTheCheckIsFlagged(): void
+	{
+		// A resize keeps the variant and gives it another file.
+		$photo = $this->importedBefore();
+		$this->store($photo, C2paVerdict::failed(C2paFailure::TIMEOUT));
+		$this->fake(function () use ($photo) {
+			DB::table('size_variants')->where('id', '=', self::originalId($photo))->update(['short_path' => 'original/resized.jpg']);
+
+			return self::report('valid');
+		});
+
+		ValidateC2paJob::dispatchSync(self::originalId($photo), C2paCheckMode::FAILED);
+
+		$row = PhotoC2pa::query()->findOrFail(self::originalId($photo));
+		self::assertSame(C2paState::VALID, $row->state);
+		self::assertTrue($row->is_file_modified);
+	}
+
+	public function testRecheckOfAFileRewrittenMeanwhileKeepsTheVerdict(): void
+	{
+		$photo = $this->importedBefore();
+		$this->store($photo, new C2paVerdict(C2paState::TRUSTED, C2paTrustList::OFFICIAL, trust_revision: self::OLDER_REVISION));
+		$path = $photo->size_variants->getOriginal()->getFile()->toLocalFile()->getRealPath();
+		$this->fake(function () use ($path) {
+			file_put_contents($path, 'rewritten by Lychee');
+
+			return self::report('invalid');
+		});
+
+		ValidateC2paJob::dispatchSync(self::originalId($photo), C2paCheckMode::RECHECK);
+
+		$row = PhotoC2pa::query()->findOrFail(self::originalId($photo));
+		self::assertSame(C2paState::TRUSTED, $row->state);
+		self::assertSame(self::OLDER_REVISION, $row->trust_revision);
 	}
 
 	public function testChecksumOfTheOriginalSaysNothingAboutARawFile(): void

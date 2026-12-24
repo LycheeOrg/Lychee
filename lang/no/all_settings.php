@@ -722,7 +722,7 @@ return [
         'xmp_backfill_rating' => 'Når vedlikeholdssiden sjekker eldre bilder for XMP-data, brukes også vurderingen deres: 1 til 5 stjerner blir eierens stjernevurdering, og et bilde som er avvist i Lightroom, avvises i alle album det ligger i. Eksisterende vurderinger og valg/avvisninger beholdes.',
         'c2pa_enabled' => 'Validerer C2PA-manifestet (Content Credentials) i opplastede filer med c2patool og viser resultatet. Krever c2patool på serveren; en opplasting avvises aldri.',
         'c2pa_visibility' => 'guest, alle som kan åpne albumet; authenticated, innloggede brukere som kan åpne det; owner, albumets eier (i smarte album og Usortert, bildets eier); admin, bare administratorer. Administratorer ser den alltid.',
-        'c2pa_trust_refresh_enabled' => 'Laster ned de offisielle C2PA-tillitslistene fra GitHub én gang i uken. Når dette er av, brukes listene som følger med Lychee.',
+        'c2pa_trust_refresh_enabled' => 'Laster ned de offisielle C2PA-tillitslistene fra GitHub én gang i uken. Når dette er av, brukes fortsatt listene som sist ble lastet ned, eller de som følger med Lychee hvis ingen er lastet ned.',
         'has_c2patool' => '0: ikke tilgjengelig, 1: tilgjengelig, 2: ikke testet ennå.',
         'c2patool_path' => 'La stå tomt for å finne c2patool via serverens PATH.',
         'photo_versioning_enabled' => 'En opplasting til et album som inneholder ett enkelt bilde med samme navn (filnavnet uten filtype, sammenlignet med bildets tittel), erstatter bildefilen til det bildet og beholder den forrige som en versjon. Bare eieren av bildet eller en administrator oppretter versjoner, og bare med en pålitelig opplasting.',

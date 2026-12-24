@@ -43,10 +43,16 @@ class C2paTrustRefreshTest extends AbstractTestCase
 
 	private string $directory;
 	private string $refreshed;
+	/** @var array<string,string> config values to restore */
+	private array $configs_before = [];
 
 	protected function setUp(): void
 	{
 		parent::setUp();
+		$config_manager = resolve(ConfigManager::class);
+		foreach (['c2pa_enabled', 'c2pa_trust_refresh_enabled'] as $key) {
+			$this->configs_before[$key] = $config_manager->getValueAsString($key);
+		}
 		$this->directory = sys_get_temp_dir() . '/lychee-c2pa-refresh-' . bin2hex(random_bytes(6));
 		$this->refreshed = $this->directory . '/nested/official-anchors.pem';
 		config([
@@ -67,8 +73,9 @@ class C2paTrustRefreshTest extends AbstractTestCase
 			rmdir($this->directory);
 		}
 		// AbstractTestCase does not wrap tests in a DB transaction, so restore explicitly.
-		Configs::set('c2pa_enabled', '1');
-		Configs::set('c2pa_trust_refresh_enabled', '1');
+		foreach ($this->configs_before as $key => $value) {
+			Configs::set($key, $value);
+		}
 		resolve(ConfigManager::class)->invalidateCache();
 		parent::tearDown();
 	}
@@ -149,6 +156,31 @@ class C2paTrustRefreshTest extends AbstractTestCase
 		self::assertFileDoesNotExist($this->refreshed);
 	}
 
+	/**
+	 * A download cut inside its second certificate: the complete one before it does not make it a list.
+	 *
+	 * @param int $cut where the second certificate ends: characters from its start, or from its end when negative
+	 */
+	#[\PHPUnit\Framework\Attributes\TestWith([10])]
+	#[\PHPUnit\Framework\Attributes\TestWith([80])]
+	#[\PHPUnit\Framework\Attributes\TestWith([-8])]
+	public function testTruncatedListIsRefused(int $cut): void
+	{
+		$this->previouslyRefreshed('previous');
+		$first = self::certificates(1);
+		$second = substr(self::certificates(2), strlen($first));
+		Http::fake([
+			self::TRUST_URL => Http::response($first . substr($second, 0, $cut)),
+			self::TSA_URL => Http::response(self::certificates(1)),
+		]);
+
+		$this->artisan('lychee:c2pa_trust_refresh')
+			->expectsOutputToContain('incomplete certificate')
+			->assertExitCode(1);
+
+		self::assertSame('previous', file_get_contents($this->refreshed));
+	}
+
 	public function testOversizedListIsRefused(): void
 	{
 		config(['c2pa.refresh_max_bytes' => 100]);
@@ -166,6 +198,8 @@ class C2paTrustRefreshTest extends AbstractTestCase
 
 	public function testWeeklyRunFollowsTheTwoSwitches(): void
 	{
+		Configs::set('c2pa_enabled', '1');
+		Configs::set('c2pa_trust_refresh_enabled', '1');
 		self::assertTrue($this->isDue());
 
 		Configs::set('c2pa_trust_refresh_enabled', '0');

@@ -9,7 +9,9 @@
 namespace App\Jobs;
 
 use App\Actions\Photo\C2pa\C2paVerdictOfPhoto;
+use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
+use App\Actions\Photo\C2pa\StoredFileState;
 use App\Enum\C2paCheckMode;
 use App\Enum\C2paFailure;
 use App\Enum\SizeVariantType;
@@ -42,6 +44,11 @@ use Illuminate\Support\Facades\Log;
  * (`is_upload_check = false`), and when the hash of an ORIGINAL differs from
  * the one it was uploaded with, that Lychee rewrote it.
  *
+ * Lychee may rewrite the file while it is checked. The rewrite flags the row
+ * right after it wrote the file, but there may be no row yet: the job looks
+ * at the file again once its row is stored and then flags it itself. A
+ * re-check stores nothing for a file rewritten meanwhile.
+ *
  * The backfill only fills: a verdict stored meanwhile is kept. The job
  * never throws for a file it cannot check: it records why.
  */
@@ -58,11 +65,14 @@ class ValidateC2paJob implements ShouldQueue
 	) {
 	}
 
-	public function handle(C2paValidator $validator, SaveC2paVerdict $save_c2pa_verdict, C2paVerdictOfPhoto $verdicts): void
+	public function handle(C2paValidator $validator, SaveC2paVerdict $save_c2pa_verdict, C2paVerdictOfPhoto $verdicts, MarkC2paFileModified $mark_c2pa): void
 	{
 		if (!$validator->isAvailable()) {
 			return;
 		}
+
+		// Taken before the variant and its hashes are read: a rewrite from here on is noticed.
+		$file_before = StoredFileState::of($this->size_variant_id);
 
 		// Current version only (`CurrentVersionScope`); no photo when it is in the trash.
 		$variant = SizeVariant::query()->with(['photo', 'version_checksum'])->find($this->size_variant_id);
@@ -79,9 +89,16 @@ class ValidateC2paJob implements ShouldQueue
 		try {
 			$had_manifest = $verdicts->hasManifest($photo->id);
 			$verdict = $this->validate($variant, $photo, $validator);
+			if ($is_recheck && $file_before->isRewrittenIn(StoredFileState::of($variant->id))) {
+				return;
+			}
+
 			$is_written = $is_recheck
 				? $save_c2pa_verdict->recheck($variant->id, $verdict)
 				: $save_c2pa_verdict->backfill($variant->id, $verdict, self::isKnownToBeRewritten($variant));
+			if ($is_written && $file_before->isRewrittenIn(StoredFileState::of($variant->id))) {
+				$mark_c2pa->do($variant);
+			}
 			// The cached photo tiers carry `has_c2pa` (FR-138-12).
 			PhotoSaved::dispatchIf($is_written && $had_manifest !== $verdicts->hasManifest($photo->id), [$photo->id]);
 		} catch (\Throwable $e) {

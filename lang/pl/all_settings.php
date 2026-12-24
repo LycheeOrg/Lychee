@@ -724,7 +724,7 @@ return [
         'xmp_backfill_rating' => 'Gdy strona konserwacji sprawdza starsze zdjęcia pod kątem danych XMP, stosuje także ich ocenę: od 1 do 5 gwiazdek staje się oceną właściciela w gwiazdkach, a odrzucenie w programie Lightroom odrzuca zdjęcie we wszystkich albumach, w których się znajduje. Istniejące oceny oraz wybory i odrzucenia są zachowywane.',
         'c2pa_enabled' => 'Weryfikuje manifest C2PA (Content Credentials) przesyłanych plików za pomocą c2patool i pokazuje wynik. Wymaga c2patool na serwerze; przesłanie nigdy nie jest odrzucane.',
         'c2pa_visibility' => 'guest – każdy, kto może otworzyć album; authenticated – zalogowani użytkownicy, którzy mogą go otworzyć; owner – właściciel albumu (w inteligentnych albumach i w albumie Nieposortowane: właściciel zdjęcia); admin – tylko administratorzy. Administratorzy widzą je zawsze.',
-        'c2pa_trust_refresh_enabled' => 'Pobiera oficjalne listy zaufania C2PA z GitHuba raz w tygodniu. Gdy wyłączone, używane są listy dostarczone z Lychee.',
+        'c2pa_trust_refresh_enabled' => 'Pobiera oficjalne listy zaufania C2PA z GitHuba raz w tygodniu. Gdy wyłączone, nadal używane są ostatnio pobrane listy, a jeśli żadnych nie pobrano, listy dostarczone z Lychee.',
         'has_c2patool' => '0: niedostępny, 1: dostępny, 2: jeszcze nie sprawdzono.',
         'c2patool_path' => 'Pozostaw puste, aby znaleźć c2patool przez PATH serwera.',
         'photo_versioning_enabled' => 'Przesłanie do albumu, który zawiera dokładnie jedno zdjęcie o tej samej nazwie (nazwa pliku bez rozszerzenia porównywana z tytułem zdjęcia), zastępuje obraz tego zdjęcia, a poprzedni zachowuje jako wersję. Wersje tworzy tylko właściciel zdjęcia lub administrator, i tylko przy zaufanym przesłaniu.',

@@ -19,15 +19,18 @@
 namespace Tests\Feature_v3\C2pa;
 
 use App\Actions\Photo\C2pa\SaveC2paVerdict;
+use App\Constants\PhotoAlbum as PA;
 use App\Enum\C2paFailure;
 use App\Enum\C2paState;
 use App\Enum\C2paTrustList;
+use App\Enum\CullStatus;
 use App\Metadata\C2pa\C2paVerdict;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\PhotoC2pa;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use function Safe\file_get_contents;
 use function Safe\json_decode;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -39,9 +42,13 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
  */
 class C2paReadTest extends BaseApiWithDataTest
 {
+	/** @var array<string,string> */
+	private array $culling_before = [];
+
 	protected function setUp(): void
 	{
 		parent::setUp();
+		$this->culling_before = Configs::query()->whereIn('key', ['culling_enabled', 'rejected_photos_visibility'])->pluck('value', 'key')->all();
 		$this->store($this->photo4, 'trusted', C2paTrustList::OFFICIAL);
 	}
 
@@ -49,6 +56,9 @@ class C2paReadTest extends BaseApiWithDataTest
 	{
 		Configs::set('c2pa_enabled', true);
 		Configs::set('c2pa_visibility', 'owner');
+		foreach ($this->culling_before as $key => $value) {
+			Configs::set($key, $value);
+		}
 		parent::tearDown();
 	}
 
@@ -168,6 +178,44 @@ class C2paReadTest extends BaseApiWithDataTest
 		$response = $this->actingAs($this->userLocked)->getJsonV3($this->uri($this->album4->id, $this->photo1));
 
 		$this->assertForbidden($response);
+	}
+
+	/**
+	 * A photo waiting for moderation is in the album but not in its listing:
+	 * only its owner and admins read its credentials.
+	 */
+	public function testPhotoWaitingForModerationIsForbiddenToVisitors(): void
+	{
+		Configs::set('c2pa_visibility', 'guest');
+		Photo::query()->whereKey($this->photo4->id)->update(['is_validated' => false]);
+		$uri = $this->uri($this->album4->id, $this->photo4);
+
+		$this->assertUnauthorized($this->getJsonV3($uri));
+		$this->assertForbidden($this->actingAs($this->userMayUpload1)->getJsonV3($uri));
+		$this->assertOk($this->actingAs($this->userLocked)->getJsonV3($uri));
+		$this->assertOk($this->actingAs($this->admin)->getJsonV3($uri));
+	}
+
+	/**
+	 * Neither is a reject the instance hides from this viewer (FR-129-18).
+	 */
+	public function testRejectHiddenFromVisitorsIsForbiddenToGuests(): void
+	{
+		Configs::set('c2pa_visibility', 'guest');
+		Configs::set('culling_enabled', true);
+		Configs::set('rejected_photos_visibility', 'hidden_from_visitors');
+		DB::table(PA::PHOTO_ALBUM)->where(PA::PHOTO_ID, '=', $this->photo4->id)->update(['cull_status' => CullStatus::REJECTED->value]);
+		$uri = $this->uri($this->album4->id, $this->photo4);
+
+		$this->assertUnauthorized($this->getJsonV3($uri));
+		$this->assertOk($this->actingAs($this->userMayUpload1)->getJsonV3($uri));
+	}
+
+	/** On the timeline and in a search v8 names no album of the photo: admins need none (FR-138-09). */
+	public function testAdminsReadThroughAnyAlbum(): void
+	{
+		$this->assertOk($this->actingAs($this->admin)->getJsonV3($this->uri('timeline', $this->photo4)));
+		$this->assertOk($this->actingAs($this->admin)->getJsonV3($this->uri('unsorted', $this->photo4)));
 	}
 
 	/**

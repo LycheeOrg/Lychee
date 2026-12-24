@@ -167,9 +167,10 @@ class EmbedMetadataJob implements ShouldQueue, ShouldBeUnique
 			/** @var Writer $writer */
 			$writer = resolve(Writer::class);
 			$writer->embed($local_file, $payload, $exiftool_path);
-			$this->refreshVariantStats($variant, $local_file, $update_checksum);
-			// Feature 138, FR-138-05: the file no longer matches its Content Credentials.
+			// Feature 138, FR-138-05: the file no longer matches its Content Credentials,
+			// even when what follows fails.
 			$mark_c2pa->do($variant);
+			$this->refreshVariantStats($variant, $local_file, $update_checksum);
 
 			return true;
 		} catch (\Throwable $e) {

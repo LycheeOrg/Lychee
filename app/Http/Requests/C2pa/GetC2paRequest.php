@@ -10,18 +10,16 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\C2pa;
 
-use App\Constants\PhotoAlbum as PA;
+use App\Actions\Photo\StructOfArrays\IsPhotoListed;
 use App\Contracts\Http\Requests\HasAbstractAlbum;
 use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\Http\Requests\BaseApiRequest;
-use App\Models\Album;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Rules\AlbumIDRule;
 use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -30,9 +28,10 @@ use Illuminate\Support\Facades\Gate;
  *
  * Works with ids, as {@see \App\Http\Requests\Lightroom\GetLightroomEditRequest}:
  * the photo is never loaded; the album only for the access check, lean, and
- * not at all for admins. For everyone else the photo must be listed in the
- * album, so its credentials are only read through an album the user may
- * open. In an album without owner the `owner` level means the photo owner,
+ * not at all for admins. For everyone else the photo must be in the listing
+ * of the album this user gets, so its credentials are only read through an
+ * album the user may open, and not for a photo waiting for moderation or a
+ * reject hidden from them ({@see IsPhotoListed}). In an album without owner the `owner` level means the photo owner,
  * which the policy checks from the photo id (FR-138-09).
  */
 class GetC2paRequest extends BaseApiRequest implements HasAbstractAlbum
@@ -97,13 +96,9 @@ class GetC2paRequest extends BaseApiRequest implements HasAbstractAlbum
 
 	private function isListedIn(AbstractAlbum $album): bool
 	{
-		if ($album instanceof Album) {
-			return DB::table(PA::PHOTO_ALBUM)
-				->where(PA::ALBUM_ID, '=', $album->id)
-				->where(PA::PHOTO_ID, '=', $this->photo_id)
-				->exists();
-		}
+		/** @var User|null $user */
+		$user = Auth::user();
 
-		return $album->photos()->whereKey($this->photo_id)->exists();
+		return new IsPhotoListed()->do($album, $this->photo_id, $user);
 	}
 }

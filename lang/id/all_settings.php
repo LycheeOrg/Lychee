@@ -708,7 +708,7 @@ return [
 		'xmp_backfill_rating' => 'Saat halaman pemeliharaan memeriksa foto lama untuk data XMP, terapkan juga peringkatnya: 1 hingga 5 bintang menjadi peringkat bintang pemilik dan penolakan Lightroom menolak foto di setiap album tempat foto itu berada. Peringkat serta status pilihan dan penolakan yang sudah ada tetap dipertahankan.',
 		'c2pa_enabled' => 'Memvalidasi manifes C2PA (Content Credentials) dari file yang diunggah dengan c2patool dan menampilkan hasilnya. Memerlukan c2patool di server; unggahan tidak pernah ditolak.',
 		'c2pa_visibility' => 'guest, siapa pun yang dapat membuka album; authenticated, pengguna yang masuk dan dapat membukanya; owner, pemilik album (di album pintar dan Belum Diurutkan, pemilik foto); admin, hanya administrator. Administrator selalu melihatnya.',
-		'c2pa_trust_refresh_enabled' => 'Mengunduh daftar kepercayaan C2PA resmi dari GitHub seminggu sekali. Jika nonaktif, daftar yang disertakan dengan Lychee digunakan.',
+		'c2pa_trust_refresh_enabled' => 'Mengunduh daftar kepercayaan C2PA resmi dari GitHub seminggu sekali. Jika nonaktif, daftar yang terakhir diunduh tetap digunakan, atau daftar yang disertakan dengan Lychee jika belum ada yang diunduh.',
 		'has_c2patool' => '0: tidak tersedia, 1: tersedia, 2: belum diuji.',
 		'c2patool_path' => 'Biarkan kosong untuk menemukan c2patool melalui PATH server.',
 		'photo_versioning_enabled' => 'Unggahan ke album yang berisi tepat satu foto dengan nama yang sama (nama file tanpa ekstensi, dibandingkan dengan judul foto) menggantikan gambar foto tersebut dan menyimpan gambar sebelumnya sebagai versi. Hanya pemilik foto atau administrator yang membuat versi, dan hanya dengan unggahan tepercaya.',

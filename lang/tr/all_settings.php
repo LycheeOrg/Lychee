@@ -723,7 +723,7 @@ return [
         'xmp_backfill_rating' => 'Bakım sayfası eski fotoğrafları XMP verileri için denetlerken puanlarını da uygula: 1 ile 5 arası yıldızlar sahibin yıldız puanı olur ve bir Lightroom reddi fotoğrafı bulunduğu her albümde reddeder. Mevcut puanlar ve ayıklama durumları korunur.',
         'c2pa_enabled' => 'Yüklenen dosyaların C2PA bildirimini (Content Credentials) c2patool ile doğrular ve sonucu gösterir. Sunucuda c2patool gerekir; yüklemeler asla reddedilmez.',
         'c2pa_visibility' => 'guest, albümü açabilen herkes; authenticated, albümü açabilen oturum açmış kullanıcılar; owner, albümün sahibi (akıllı albümlerde ve Sıralanmamış albümünde fotoğrafın sahibi); admin, yalnızca yöneticiler. Yöneticiler bunları her zaman görür.',
-        'c2pa_trust_refresh_enabled' => 'Resmi C2PA güven listelerini haftada bir GitHub’dan indirir. Kapalıyken Lychee ile gelen listeler kullanılır.',
+        'c2pa_trust_refresh_enabled' => 'Resmi C2PA güven listelerini haftada bir GitHub’dan indirir. Kapalıyken en son indirilen listeler kullanılmaya devam eder; hiç indirilmemişse Lychee ile gelen listeler kullanılır.',
         'has_c2patool' => '0: kullanılamıyor, 1: kullanılabilir, 2: henüz sınanmadı.',
         'c2patool_path' => 'c2patool aracını sunucunun PATH değişkeni üzerinden bulmak için boş bırakın.',
         'photo_versioning_enabled' => 'Aynı ada sahip tek bir fotoğraf içeren bir albüme yapılan yükleme (uzantısız dosya adı fotoğraf başlığıyla karşılaştırılır), o fotoğrafın görüntüsünü değiştirir ve öncekini bir sürüm olarak saklar. Sürümleri yalnızca fotoğrafın sahibi veya bir yönetici oluşturur, ve yalnızca güvenilir bir yüklemeyle.',

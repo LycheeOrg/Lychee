@@ -29,7 +29,8 @@ export function useC2pa(isActive: Ref<boolean> = ref(true)) {
 
 	const isShown = computed(() =>
 		c2paIsShown({
-			canSeeC2pa: albumStore.rights?.can_see_c2pa ?? false,
+			// Without an album (timeline, search) there are no album rights: admins need none (FR-138-09).
+			canSeeC2pa: albumStore.rights?.can_see_c2pa ?? userStore.isAdmin,
 			isOwnerlessAlbum: albumStore.smartAlbum !== undefined,
 			visibility: lycheeStore.c2pa_visibility,
 			isAdmin: userStore.isAdmin,
@@ -39,6 +40,13 @@ export function useC2pa(isActive: Ref<boolean> = ref(true)) {
 			hasC2pa: photoStore.photo?.has_c2pa ?? false,
 		}),
 	);
+
+	/**
+	 * The album the credentials are read through. Without one the viewer is
+	 * an admin, for whom the server ignores it: the photo's own, or
+	 * `unsorted` for a photo in none.
+	 */
+	const requestAlbumId = computed(() => (albumStore.rights !== undefined ? albumStore.albumId : (photoStore.photo?.album_id ?? "unsorted")));
 
 	const verdict = ref<C2paVerdict | null>(null);
 	const isLoading = ref(false);
@@ -55,7 +63,7 @@ export function useC2pa(isActive: Ref<boolean> = ref(true)) {
 		isLoading.value = false;
 		hasFailed.value = false;
 
-		const albumId = albumStore.albumId;
+		const albumId = requestAlbumId.value;
 		const photoId = photoStore.photo?.id;
 		if (!isShown.value || !isActive.value || albumId === undefined || photoId === undefined) {
 			return;
@@ -68,7 +76,7 @@ export function useC2pa(isActive: Ref<boolean> = ref(true)) {
 			.finally(() => isLatest() && (isLoading.value = false));
 	}
 
-	watch([isShown, isActive, () => photoStore.photo?.id, () => albumStore.albumId], load, { immediate: true });
+	watch([isShown, isActive, () => photoStore.photo?.id, requestAlbumId], load, { immediate: true });
 
 	return { isShown, verdict, isLoading, hasFailed };
 }

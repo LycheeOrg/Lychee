@@ -133,6 +133,16 @@ _Last updated: 2026-12-23_
 - [x] T-138-53 – CI on PostgreSQL (2026-12-23): `trust_revision` is `char(16)`, which PostgreSQL pads with spaces, so the 13-character test value `an-older-list` read back as `an-older-list   `. `ValidateC2paJobTest` and `ValidateC2paCommandTest` use a 16-character revision, as every real one is (D9).
   _Verification commands:_ `php artisan test --filter='ValidateC2paJobTest|ValidateC2paCommandTest'` on SQLite and on a local `postgres:18` container (`DB_CONNECTION=pgsql`), red before on PostgreSQL
 
+### I20 – Review of PR #5169 (2026-12-24)
+- [x] T-138-54 – Read endpoint: the photo must be in the listing this user gets (`IsPhotoListed`), so not one waiting for moderation nor a hidden reject (FR-138-11).
+- [x] T-138-55 – `ValidateC2paJob` flags a file rewritten while it was checked, a re-check of one stores nothing (`StoredFileState`, FR-138-16); `EmbedMetadataJob` flags before it refreshes the statistics (FR-138-05); `StoreC2paVerdict` runs after `ReplaceOriginalWithBackup` (FR-138-04).
+- [x] T-138-56 – Validator: the revision is that of the list used; a tool PHP cannot start is a failure (FR-138-03). Refresh: a cut certificate is refused (FR-138-07).
+- [x] T-138-57 – `--recheck` goes past files it cannot check (FR-138-18); Diagnostics before the migrations and its advice (FR-138-17); `algorithmicMedia` is not AI; settings that flush the photo listings flush the search cache (FR-138-08).
+- [x] T-138-58 – v8: badge for admins where no album is open, scrolling summary (FR-138-13); the button stub of `MaintenanceC2pa.test.ts` declares its event.
+- [x] T-138-59 – Help of `c2pa_trust_refresh_enabled` in the 25 locales and the migration; documentation.
+- [x] T-138-60 – Quality gate.
+  _Verification commands:_ `php artisan test --filter='C2pa|C2patool|EmbedMetadataJobTest|PhotoRotateTest|ResizeOriginalTest|ManagedCacheSearchListingInvalidatorTest|UpdateSettingsTest|LangTest|ConfigTranslationKeysTest'`, `vp check --fix <changed paths>`, `vp run typecheck`, `make phpstan`, `php8.4 vendor/bin/phpstan`
+
 ## Notes / TODOs
 
 - No migration test (owner's standing rule): run the migrations up and down on a scratch SQLite database.

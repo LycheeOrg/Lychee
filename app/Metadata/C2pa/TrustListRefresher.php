@@ -15,6 +15,7 @@ use function Safe\file_put_contents;
 use function Safe\mkdir;
 use function Safe\openssl_x509_read;
 use function Safe\preg_match_all;
+use function Safe\preg_replace;
 use function Safe\rename;
 
 /**
@@ -23,14 +24,15 @@ use function Safe\rename;
  *
  * The two lists (signing certificates, time-stamp authorities) are stored
  * one after the other in one file, the form `c2patool` takes. Nothing is
- * replaced unless both downloads hold at least one certificate and every
- * certificate parses: a truncated or mistaken download must never empty the
+ * replaced unless both downloads hold at least one certificate, every
+ * certificate is complete and every one parses: a truncated or mistaken download must never empty the
  * trust list, nor a page of HTML become one. The file is replaced by a
  * rename, so a validation running meanwhile reads the old list or the new.
  */
 class TrustListRefresher
 {
 	private const CERTIFICATE = '/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s';
+	private const MARKER = '-----';
 
 	public function __construct(
 		private readonly TrustStore $trust_store,
@@ -82,6 +84,10 @@ class TrustListRefresher
 		$count = preg_match_all(self::CERTIFICATE, $pem, $matches);
 		if ($count === 0) {
 			throw new TrustListRefreshException($name, 'the list holds no certificate');
+		}
+		// A PEM marker outside the complete certificates: one was cut.
+		if (str_contains(preg_replace(self::CERTIFICATE, '', $pem), self::MARKER)) {
+			throw new TrustListRefreshException($name, 'the list holds an incomplete certificate');
 		}
 
 		foreach ($matches[0] as $certificate) {

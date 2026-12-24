@@ -35,8 +35,11 @@ final readonly class C2paReport
 	private const SOURCE_TYPE = '/^[A-Za-z0-9]{1,64}$/';
 	private const ISO_TIME = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/';
 	private const CREATED = 'c2pa.created';
-	/** Digital source types that mean a generative model made the picture, or part of it. */
-	private const AI_SOURCE_TYPES = ['trainedAlgorithmicMedia', 'compositeWithTrainedAlgorithmicMedia', 'algorithmicMedia'];
+	/**
+	 * Digital source types that mean a generative model made the picture, or part of it.
+	 * Not `algorithmicMedia`: IPTC defines it as made by an algorithm without training data.
+	 */
+	private const AI_SOURCE_TYPES = ['trainedAlgorithmicMedia', 'compositeWithTrainedAlgorithmicMedia'];
 
 	/**
 	 * @param string|null  $signer            common name of the signing certificate

@@ -143,6 +143,38 @@ describe("C2paBadge", () => {
 		expect(C2paService.get).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		["timeline", "timeline"],
+		["a9", "a9"],
+		[null, "unsorted"],
+	] as const)("shows the badge to an admin where no album is open (photo of %s)", async (photoAlbumId, requested) => {
+		// Timeline and search: no album, so no album rights (FR-138-09).
+		setup();
+		useAlbumStore().reset();
+		useAlbumStore().albumId = undefined;
+		usePhotoStore().photo!.album_id = photoAlbumId;
+		useUserStore().user = { id: 1, may_administrate: true } as unknown as App.Http.Resources.Models.UserResource;
+		answer(verdict());
+		expect(useUserStore().isAdmin).toBe(true);
+
+		const wrapper = mountBadge();
+		await flushPromises();
+
+		expect(C2paService.get).toHaveBeenCalledWith(requested, "p1");
+		expect(wrapper.get("[data-part=c2pa-badge]").attributes("data-tone")).toBe("trusted");
+	});
+
+	it("shows nothing to other users where no album is open", async () => {
+		setup();
+		useAlbumStore().reset();
+
+		const wrapper = mountBadge();
+		await flushPromises();
+
+		expect(wrapper.find("[data-part=c2pa-badge]").exists()).toBe(false);
+		expect(C2paService.get).not.toHaveBeenCalled();
+	});
+
 	it("stays neutral and tells the panel when the request fails", async () => {
 		setup();
 		vi.mocked(C2paService.get).mockRejectedValue(new Error("Network Error"));

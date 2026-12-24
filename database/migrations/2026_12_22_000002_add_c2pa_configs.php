@@ -55,7 +55,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::CAT,
 				'type_range' => self::BOOL,
 				'description' => 'Refresh the C2PA trust lists',
-				'details' => 'Download the official C2PA trust lists from GitHub once a week. When off, the lists shipped with Lychee are used.',
+				'details' => 'Download the official C2PA trust lists from GitHub once a week. When off, the lists downloaded last stay in use, or those shipped with Lychee if none were downloaded.',
 				'is_expert' => false,
 				'is_secret' => false,
 				'level' => 0,
