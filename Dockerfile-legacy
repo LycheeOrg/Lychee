@@ -238,17 +238,8 @@ ENV PHP_TZ=UTC
 COPY --from=php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
-# ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
-COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
-ENV PATH="/opt/imagemagick/bin:${PATH}"
-
-# ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
-COPY --from=exiftool /opt/exiftool /opt/exiftool
-
-# c2patool (stage 5), the validator of C2PA manifests
-COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
-
-# https://stackoverflow.com/questions/53377176/change-imagemagick-policy-on-a-dockerfile (for the sed on policy.xml)
+# Runs before the COPY of stages 3 to 5: it builds in parallel with them, and
+# stays cached when one of them changes.
 # Install base dependencies, add user and group, clone the repo and install php libraries
 # hadolint ignore=DL3008
 RUN \
@@ -297,14 +288,6 @@ RUN \
 	libwebpmux3 \
 	passwd \
 	libxml2 && \
-	sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml && \
-	echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf && \
-	ldconfig && \
-	ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool && \
-	exiftool -ver && \
-	c2patool --version && \
-	cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" && \
-	docker-php-ext-enable imagick && \
 	install-php-extensions \
 	pdo_mysql \
 	pdo_pgsql \
@@ -323,9 +306,6 @@ RUN \
 	apt-get clean -qy && \
 	rm -rf /var/lib/apt/lists/*
 
-# Fail the build if Imagick cannot round-trip JPEG XL (Feature 101, FR-101-12)
-RUN php -r '$i = new Imagick(); $i->newImage(8, 8, "red"); $i->setImageFormat("jxl"); $j = new Imagick(); $j->readImageBlob($i->getImagesBlob()); exit($j->getImageWidth() === 8 ? 0 : 1);'
-
 # Telemetry flavor: native OpenTelemetry hooks and protobuf encoding.
 # The image's FPM pool already sets clear_env = no, so web requests
 # see the container's OTEL_* variables.
@@ -333,6 +313,30 @@ ARG TELEMETRY=false
 RUN if [ "$TELEMETRY" = "true" ]; then \
 	install-php-extensions opentelemetry protobuf; \
 	fi
+
+# ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
+COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
+ENV PATH="/opt/imagemagick/bin:${PATH}"
+
+# ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
+COPY --from=exiftool /opt/exiftool /opt/exiftool
+
+# c2patool (stage 5), the validator of C2PA manifests
+COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
+
+# Register ImageMagick, imagick and ExifTool, and check that the tools start
+# https://stackoverflow.com/questions/53377176/change-imagemagick-policy-on-a-dockerfile (for the sed on policy.xml)
+RUN sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml && \
+	echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf && \
+	ldconfig && \
+	ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool && \
+	exiftool -ver && \
+	c2patool --version && \
+	cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" && \
+	docker-php-ext-enable imagick
+
+# Fail the build if Imagick cannot round-trip JPEG XL (Feature 101, FR-101-12)
+RUN php -r '$i = new Imagick(); $i->newImage(8, 8, "red"); $i->setImageFormat("jxl"); $j = new Imagick(); $j->readImageBlob($i->getImagesBlob()); exit($j->getImageWidth() === 8 ? 0 : 1);'
 
 WORKDIR /app
 

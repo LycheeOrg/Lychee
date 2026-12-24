@@ -229,20 +229,12 @@ LABEL org.opencontainers.image.documentation="https://lycheeorg.dev/docs"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.base.name="dunglas/frankenphp:php8.5-trixie"
 
-# ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
-COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
-ENV PATH="/opt/imagemagick/bin:${PATH}"
-
-# ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
-COPY --from=exiftool /opt/exiftool /opt/exiftool
-
-# c2patool (stage 5), the validator of C2PA manifests
-COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
-
 # PHP extension installer (stage 6), in place of the one bundled in the base image
 COPY --from=php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
 
-# Install system utilities and PHP extensions
+# Install system utilities and PHP extensions.
+# Runs before the COPY of stages 3 to 5: it builds in parallel with them, and
+# stays cached when one of them changes.
 # hadolint ignore=DL3008,DL3009
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -289,14 +281,6 @@ RUN apt-get update \
     libwebpdemux2 \
     libwebpmux3 \
     libxml2 \
-	&& sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml \
-    && echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf \
-    && ldconfig \
-    && ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool \
-    && exiftool -ver \
-    && c2patool --version \
-    && cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" \
-    && docker-php-ext-enable imagick \
     && install-php-extensions \
     pdo_mysql \
     pdo_pgsql \
@@ -313,14 +297,34 @@ RUN apt-get update \
 	&& apt-get clean -qy \
     && rm -rf /var/lib/apt/lists/*
 
-# Fail the build if Imagick cannot round-trip JPEG XL (Feature 101, FR-101-11)
-RUN php -r '$i = new Imagick(); $i->newImage(8, 8, "red"); $i->setImageFormat("jxl"); $j = new Imagick(); $j->readImageBlob($i->getImagesBlob()); exit($j->getImageWidth() === 8 ? 0 : 1);'
-
 # Telemetry flavor: native OpenTelemetry hooks and protobuf encoding
 ARG TELEMETRY=false
 RUN if [ "$TELEMETRY" = "true" ]; then \
     install-php-extensions opentelemetry protobuf; \
     fi
+
+# ImageMagick with JPEG XL support and the imagick extension built against it (stage 3)
+COPY --from=imagemagick /opt/imagemagick /opt/imagemagick
+ENV PATH="/opt/imagemagick/bin:${PATH}"
+
+# ExifTool 13.68 or later (stage 4), linked from /usr/local/bin below
+COPY --from=exiftool /opt/exiftool /opt/exiftool
+
+# c2patool (stage 5), the validator of C2PA manifests
+COPY --from=c2patool /opt/c2patool/c2patool /usr/local/bin/c2patool
+
+# Register ImageMagick, imagick and ExifTool, and check that the tools start
+RUN sed -i '/<\/policymap>/i \  <policy domain="coder" rights="read|write" pattern="PDF" \/>' /opt/imagemagick/etc/ImageMagick-7/policy.xml \
+    && echo /opt/imagemagick/lib > /etc/ld.so.conf.d/imagemagick.conf \
+    && ldconfig \
+    && ln -s /opt/exiftool/exiftool /usr/local/bin/exiftool \
+    && exiftool -ver \
+    && c2patool --version \
+    && cp /opt/imagemagick/php/imagick.so "$(php-config --extension-dir)/imagick.so" \
+    && docker-php-ext-enable imagick
+
+# Fail the build if Imagick cannot round-trip JPEG XL (Feature 101, FR-101-11)
+RUN php -r '$i = new Imagick(); $i->newImage(8, 8, "red"); $i->setImageFormat("jxl"); $j = new Imagick(); $j->readImageBlob($i->getImagesBlob()); exit($j->getImageWidth() === 8 ? 0 : 1);'
 
 WORKDIR /app
 

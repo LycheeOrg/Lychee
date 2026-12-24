@@ -57,6 +57,7 @@ npm-debug.log
 
 # Mapping for database and config used by docker compose
 lychee/*
+pgdata/
 
 # Python
 ai-vision-service/*
@@ -64,9 +65,12 @@ ai-vision-service/*
 # Laravel
 /storage/logs/*
 /storage/tmp/*
+/storage/clockwork/
+/storage/debugbar/*
 /storage/framework/cache/*
 /storage/framework/sessions/*
 /storage/framework/views/*
+/storage/bootstrap/cache/*.php
 .env
 .env.*
 !.env.example

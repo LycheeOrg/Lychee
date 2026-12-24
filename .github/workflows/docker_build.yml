@@ -23,7 +23,7 @@ on:
       cache-scope:
         required: true
         type: string
-        description: 'GitHub Actions cache scope prefix'
+        description: 'Tag prefix of the build cache in the GHCR package <repository>-cache'
     secrets:
       DOCKERHUB_USERNAME:
         required: true
@@ -103,8 +103,10 @@ jobs:
             ${{ env.DOCKERHUB_IMAGE }}
             ${{ env.GHCR_IMAGE }}
           outputs: type=image,push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ inputs.cache-scope }}-${{ matrix.arch }}
-          cache-to: type=gha,scope=${{ inputs.cache-scope }}-${{ matrix.arch }},mode=max
+          # Kept in its own GHCR package: the GitHub Actions cache is limited to 10 GB for the whole
+          # repository. A failed cache export does not fail the build.
+          cache-from: type=registry,ref=${{ env.GHCR_IMAGE }}-cache:${{ inputs.cache-scope }}-${{ matrix.arch }}
+          cache-to: type=registry,ref=${{ env.GHCR_IMAGE }}-cache:${{ inputs.cache-scope }}-${{ matrix.arch }},mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true
           build-args: |
             NODE_ENV=production
             TELEMETRY=${{ inputs.telemetry }}
