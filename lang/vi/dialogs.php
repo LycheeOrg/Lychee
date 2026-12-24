@@ -177,7 +177,7 @@ return [
     'visibility' => [
         'public' => 'Công khai',
         'public_expl' => 'Người dùng ẩn danh có thể truy cập album này, theo các giới hạn bên dưới.',
-        'full' => 'Original',
+        'full' => 'Ảnh gốc',
         'full_expl' => 'Người dùng ẩn danh có thể xem ảnh ở độ phân giải đầy đủ.',
         'hidden' => 'Ẩn',
         'hidden_expl' => 'Người dùng ẩn danh cần liên kết trực tiếp để truy cập album này.',
@@ -354,7 +354,7 @@ return [
         'preview' => 'Xem trước',
         'preview_title' => 'Xem trước thay đổi',
         'no_changes' => 'Không phát hiện thay đổi nào.',
-        'original' => 'Original',
+        'original' => 'Tên gốc',
         'new_title' => 'Tiêu đề mới',
         'count_changes' => ':count mục sẽ được đổi tên.',
         'back' => 'Quay lại',

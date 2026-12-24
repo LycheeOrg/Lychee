@@ -101,7 +101,7 @@ return [
 
     // Test functionality
     'test_input_placeholder' => 'Nhập tên tệp để thử các quy tắc đổi tên (vd: IMG_1234.jpg)',
-    'test_original' => 'Original',
+    'test_original' => 'Tên gốc',
     'test_result' => 'Kết quả',
     'test_failed' => 'Không thể thử các quy tắc đổi tên',
     'apply_photo_rules' => 'Áp dụng quy tắc ảnh',

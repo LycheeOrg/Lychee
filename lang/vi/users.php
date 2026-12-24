@@ -25,8 +25,8 @@ return [
     'user_updated' => 'Đã cập nhật người dùng',
     'change_saved' => 'Đã lưu thay đổi!',
     'confirm_delete' => [
-        'header' => 'Delete user',
-        'message' => 'Delete the user ":username"? Their albums and photos will be transferred to you. This cannot be undone.',
+        'header' => 'Xóa người dùng',
+        'message' => 'Xóa người dùng ":username"? Album và ảnh của người này sẽ được chuyển cho bạn. Không thể hoàn tác thao tác này.',
     ],
     'create_edit' => [
         'server_path' => 'Đường dẫn nhập trên máy chủ',

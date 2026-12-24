@@ -13,7 +13,7 @@ return [
     'space' => 'Dung lượng',
     'load_space' => 'Tải mức sử dụng dung lượng.',
     'configuration' => 'Cấu hình',
-    'loading' => 'Loading...',
+    'loading' => 'Đang tải…',
     'identical_content' => 'Nội dung giống hệt',
     'toast' => [
         'info' => 'Thông tin',
