@@ -156,9 +156,7 @@ final readonly class BucketScheme
 			self::CREATED => self::createdIdSql($this->sourceColumn(), $this->length ?? 13),
 			self::RATING => 'ROUND(' . $this->sourceColumn() . ')',
 			self::FLAG, self::VALUE => $this->sourceColumn(),
-			// @codeCoverageIgnoreStart
 			default => throw new LycheeLogicException('Bucket scheme has no source column'),
-			// @codeCoverageIgnoreEnd
 		};
 	}
 
@@ -168,9 +166,7 @@ final readonly class BucketScheme
 	public function sourceColumn(): string
 	{
 		if ($this->source_column === '') {
-			// @codeCoverageIgnoreStart
 			throw new LycheeLogicException('Bucket scheme has no source column');
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $this->source_column;
@@ -409,9 +405,7 @@ final readonly class BucketScheme
 		$formats = match ($driver) {
 			'pgsql' => ['YYYY', 'YYYY-MM', 'YYYY-MM-DD', 'YYYY-MM-DD-HH24'],
 			'sqlite', 'mysql', 'mariadb' => ['%Y', '%Y-%m', '%Y-%m-%d', '%Y-%m-%d-%H'],
-			// @codeCoverageIgnoreStart
 			default => throw new LycheeInvalidArgumentException('Unsupported database driver'),
-			// @codeCoverageIgnoreEnd
 		};
 		$format = $formats[(int) array_search($length, self::DATE_LENGTHS, true)];
 
@@ -429,9 +423,7 @@ final readonly class BucketScheme
 			TimelinePhotoGranularity::MONTH => 7,
 			TimelinePhotoGranularity::DAY => 10,
 			TimelinePhotoGranularity::HOUR => 13,
-			// @codeCoverageIgnoreStart
 			TimelinePhotoGranularity::DEFAULT, TimelinePhotoGranularity::DISABLED => throw new LycheeLogicException('DEFAULT/DISABLED is not a valid resolved granularity for photos'),
-			// @codeCoverageIgnoreEnd
 		};
 	}
 
@@ -441,9 +433,7 @@ final readonly class BucketScheme
 			TimelineAlbumGranularity::YEAR => 4,
 			TimelineAlbumGranularity::MONTH => 7,
 			TimelineAlbumGranularity::DAY => 10,
-			// @codeCoverageIgnoreStart
 			TimelineAlbumGranularity::DEFAULT, TimelineAlbumGranularity::DISABLED => throw new LycheeLogicException('DEFAULT/DISABLED is not a valid resolved granularity for albums'),
-			// @codeCoverageIgnoreEnd
 		};
 	}
 

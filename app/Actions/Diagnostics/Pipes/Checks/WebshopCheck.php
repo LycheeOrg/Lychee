@@ -48,7 +48,6 @@ readonly class WebshopCheck implements DiagnosticPipe
 		if (!$this->config_manager->getValueAsBool('webshop_enabled')) {
 			return $next($data);
 		}
-		// @codeCoverageIgnoreStart
 		if (config('omnipay.testMode', false) === true) {
 			$data[] = DiagnosticData::warn(
 				'Webshop is running in test mode.',
@@ -97,7 +96,6 @@ readonly class WebshopCheck implements DiagnosticPipe
 				['Please check and fulfill them in order to mark them as closed.']
 			);
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $next($data);
 	}

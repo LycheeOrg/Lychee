@@ -54,11 +54,9 @@ class MissingPalettes extends Controller
 		foreach ($photos as $photo) {
 			try {
 				ExtractColoursJob::dispatch($photo);
-				// @codeCoverageIgnoreStart
 			} catch (\Exception $e) {
 				Log::error('Error extracting colour palette for photo ID ' . $photo->id . ': ' . $e->getMessage());
 			}
-			// @codeCoverageIgnoreEnd
 		}
 	}
 }

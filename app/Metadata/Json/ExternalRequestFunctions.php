@@ -34,8 +34,6 @@ class ExternalRequestFunctions implements ExternalRequest
 
 	/**
 	 * {@inheritDoc}
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function clear_cache(): void
 	{
@@ -50,29 +48,23 @@ class ExternalRequestFunctions implements ExternalRequest
 	{
 		$age = Cache::get($this->url . '_age');
 		if (!$age instanceof \DateTimeInterface) {
-			// @codeCoverageIgnoreStart
 			return 'unknown';
-			// @codeCoverageIgnoreEnd
 		}
 		try {
 			$text = match (0) {
 				(int) now()->diffInMinutes($age) => (int) -now()->diffInSeconds($age) . ' seconds',
-				// @codeCoverageIgnoreStart
 				(int) now()->diffInHours($age) => (int) -now()->diffInMinutes($age) . ' minutes',
 				(int) now()->diffInDays($age) => (int) -now()->diffInHours($age) . ' hours',
 				(int) now()->diffInWeeks($age) => (int) -now()->diffInDays($age) . ' days',
 				(int) now()->diffInMonths($age) => (int) -now()->diffInWeeks($age) . ' weeks',
 				(int) now()->diffInYears($age) => (int) -now()->diffInMonths($age) . ' months',
 				default => now()->diffInYears($age) . ' years',
-				// @codeCoverageIgnoreEnd
 			};
 
 			return $text . ' ago';
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable) {
 			return 'unknown';
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -85,7 +77,6 @@ class ExternalRequestFunctions implements ExternalRequest
 				$raw_response = $use_cache ? (string) Cache::get($this->url) : '';
 				if ($raw_response === '') {
 					$raw_response = $this->fetchFromServer();
-					// @codeCoverageIgnoreStart
 					Cache::put($this->url, $raw_response, now()->addDays($this->ttl_in_days));
 					Cache::put($this->url . '_age', now(), now()->addDays($this->ttl_in_days));
 				}
@@ -99,7 +90,6 @@ class ExternalRequestFunctions implements ExternalRequest
 		$this->clear_cache();
 
 		return null;
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -115,7 +105,6 @@ class ExternalRequestFunctions implements ExternalRequest
 		if (app()->runningUnitTests()) {
 			throw new RequestFailedException('file_get_contents() failed: "testing" environment detected.');
 		}
-		// @codeCoverageIgnoreStart
 		// we cannot code cov this part. APP_ENV is `testing` in testing mode.
 
 		$opts = [
@@ -137,6 +126,5 @@ class ExternalRequestFunctions implements ExternalRequest
 		}
 
 		return $raw;
-		// @codeCoverageIgnoreEnd
 	}
 }

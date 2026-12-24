@@ -81,11 +81,9 @@ class SizeVariantGroupedWithRandomSuffixNamingStrategy extends BaseSizeVariantNa
 				$cached_rnd_middle_path = $this->getRndMiddleFromPath($existing_rel_path, SizeVariantType::ORIGINAL);
 			}
 			$this->cachedRndMiddlePath = $cached_rnd_middle_path ?? self::createRndMiddlePath();
-			// @codeCoverageIgnoreStart
 		} catch (PcreException $e) {
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -160,10 +158,8 @@ class SizeVariantGroupedWithRandomSuffixNamingStrategy extends BaseSizeVariantNa
 				substr($rnd_str, 2, 2) .
 				DIRECTORY_SEPARATOR .
 				substr($rnd_str, 4);
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			throw new InsufficientEntropyException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

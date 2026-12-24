@@ -112,7 +112,7 @@ class VersionRangeChecker
 			'>' => $installed > $bound,
 			'<' => $installed < $bound,
 			'=' => $installed === $bound,
-			default => true, // @codeCoverageIgnore
+			default => true,
 		};
 	}
 }

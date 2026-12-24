@@ -34,9 +34,7 @@ class ImagickJxlCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('configs')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if ($this->supportsJxl()) {

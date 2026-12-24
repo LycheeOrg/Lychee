@@ -296,8 +296,6 @@ class Photo extends Model implements HasUTCBasedTimes
 	 * Get all ratings for this photo.
 	 *
 	 * @return HasMany<PhotoRating,$this>
-	 *
-	 * @codeCoverageIgnore Just a simple relationship - Not used yet.
 	 */
 	public function ratings(): HasMany
 	{
@@ -425,12 +423,10 @@ class Photo extends Model implements HasUTCBasedTimes
 			}
 
 			return $shutter;
-			// @codeCoverageIgnoreStart
 		} catch (ZeroModuloException $e) {
 			// this should not happen as we covered the case $b = 0;
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -545,9 +541,7 @@ class Photo extends Model implements HasUTCBasedTimes
 	public function isPhoto(): bool
 	{
 		if ($this->mime_type === null || $this->mime_type === '') {
-			// @codeCoverageIgnoreStart
 			throw new IllegalOrderOfOperationException('Photo::isPhoto() must not be called before Photo::$mime_type has been set');
-			// @codeCoverageIgnoreEnd
 		}
 
 		$file_extension_service = resolve(FileExtensionService::class);
@@ -563,9 +557,7 @@ class Photo extends Model implements HasUTCBasedTimes
 	public function isVideo(): bool
 	{
 		if ($this->mime_type === null || $this->mime_type === '') {
-			// @codeCoverageIgnoreStart
 			throw new IllegalOrderOfOperationException('Photo::isVideo() must not be called before Photo::$mime_type has been set');
-			// @codeCoverageIgnoreEnd
 		}
 
 		$file_extension_service = resolve(FileExtensionService::class);

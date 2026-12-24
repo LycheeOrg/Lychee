@@ -40,7 +40,6 @@ readonly class GeodecodeLocation implements PhotoPipe
 			return $next($state);
 		}
 
-		// @codeCoverageIgnoreStart
 		// This is already tested directly in the GeodecodeLocationJobTest.
 		try {
 			GeodecodeLocationJob::dispatch($photo);
@@ -50,6 +49,5 @@ readonly class GeodecodeLocation implements PhotoPipe
 		}
 
 		return $next($state);
-		// @codeCoverageIgnoreEnd
 	}
 }

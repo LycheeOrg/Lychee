@@ -16,8 +16,6 @@ abstract class BaseConfigMigrationReversed extends AbstractBaseConfigMigration
 {
 	/**
 	 * Run the migrations.
-	 *
-	 *  @codeCoverageIgnore Tested but before CI run...
 	 */
 	final public function up(): void
 	{
@@ -27,8 +25,6 @@ abstract class BaseConfigMigrationReversed extends AbstractBaseConfigMigration
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @codeCoverageIgnore Tested but after CI run...
 	 */
 	final public function down(): void
 	{

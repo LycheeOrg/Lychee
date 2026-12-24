@@ -78,8 +78,6 @@ class DiagnosticsController extends Controller
 	/**
 	 * Just call the phpinfo function.
 	 * Cannot be tested.
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function phpinfo(DiagnosticsRequest $_request): void
 	{

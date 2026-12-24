@@ -76,14 +76,11 @@ class Delete
 
 			// After the response on `sync` (FR-112-04).
 			DispatchAfterDelete::dispatch($jobs);
-
-			// @codeCoverageIgnoreStart
 		} catch (QueryBuilderException $e) {
 			throw ModelDBException::create('size variants', 'deleting', $e);
 		} catch (\InvalidArgumentException $e) {
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

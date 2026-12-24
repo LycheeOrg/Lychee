@@ -61,8 +61,6 @@ abstract class BaseArchive
 
 	/**
 	 * @param ZippablePhoto $zippable_photo,
-	 *
-	 * @codeCoverageIgnore
 	 */
 	abstract protected function addFileToZip(
 		ZipStream $zip,

@@ -129,8 +129,6 @@ final class Unicode implements Decorator
 	 * Convert am unicode character code to a character.
 	 *
 	 * @param int $code
-	 *
-	 * @codeCoverageIgnore This is from Laminas. We trust it works.
 	 */
 	// @codingStandardsIgnoreStart
 	private function _uniChar(int $code): string

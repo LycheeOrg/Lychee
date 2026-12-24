@@ -30,15 +30,11 @@ readonly class MigrationCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!self::isUpToDate()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error('Database is behind file version. Please apply the migrations.', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if ($this->isInFuture()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('Database is in advance of file version. Please check your installation.', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

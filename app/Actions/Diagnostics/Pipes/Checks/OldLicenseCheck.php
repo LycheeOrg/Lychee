@@ -49,7 +49,6 @@ readonly class OldLicenseCheck implements DiagnosticPipe
 			return $next($data);
 		}
 
-		// @codeCoverageIgnoreStart
 		/** @var string $api_key */
 		$api_key = config('verify.keygen_api_key', '');
 		if ($api_key !== '') {
@@ -60,7 +59,6 @@ readonly class OldLicenseCheck implements DiagnosticPipe
 				return $next($data);
 			}
 		}
-		// @codeCoverageIgnoreEnd
 
 		$data[] = DiagnosticData::error('Your license has expired. Go to keygen.lycheeorg.dev to retrieve a new one or erase the value in the license field.', self::class);
 

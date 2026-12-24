@@ -89,11 +89,9 @@ final class BucketKeys
 			if (preg_match(self::TITLE_DATE_PATTERN, trim($title), $matches) !== 1) {
 				return null;
 			}
-			// @codeCoverageIgnoreStart
 		} catch (PcreException) {
 			return null;
 		}
-		// @codeCoverageIgnoreEnd
 
 		$year = $matches[1];
 		$month = ($matches[2] ?? '') === '' ? '01' : $matches[2];

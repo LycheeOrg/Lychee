@@ -30,7 +30,6 @@ readonly class ExtractColourPalette implements PhotoPipe
 			return $next($state);
 		}
 
-		// @codeCoverageIgnoreStart
 		// This is already tested directly in the ExtractColoursJobTest.
 		try {
 			ExtractColoursJob::dispatch($state->getPhoto());
@@ -40,6 +39,5 @@ readonly class ExtractColourPalette implements PhotoPipe
 		}
 
 		return $next($state);
-		// @codeCoverageIgnoreEnd
 	}
 }

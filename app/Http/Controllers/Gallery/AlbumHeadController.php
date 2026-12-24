@@ -57,9 +57,7 @@ class AlbumHeadController extends Controller
 			$request->album instanceof PersonAlbum => new HeadPersonAlbumResource($request->album),
 			$request->album instanceof TagAlbum => new HeadTagAlbumResource($request->album),
 			$request->album instanceof Album => new HeadAlbumResource($request->album, $config->is_breadcrumb_enabled ? $this->breadcrumb->do($request->album) : []),
-			// @codeCoverageIgnoreStart
 			default => throw new LycheeLogicException('This should not happen'),
-			// @codeCoverageIgnoreEnd
 		};
 
 		AlbumVisit::dispatchIf((MetricsController::shouldMeasure() && $request->album instanceof BaseAlbum), $this->visitorId(), $request->album->id);

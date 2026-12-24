@@ -135,11 +135,9 @@ class BuildTree implements ImportPipe
 			}
 
 			return $path;
-			// @codeCoverageIgnoreStart
 		} catch (FilesystemException|StringsException) {
 			throw new InvalidDirectoryException('Given path is not a directory (' . $path . ')');
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

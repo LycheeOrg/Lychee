@@ -50,11 +50,9 @@ class Timeline
 		$order = $this->config_manager->getValueAsEnum('timeline_photos_order', ColumnSortingPhotoType::class);
 
 		// Safe default (should not be needed).
-		// @codeCoverageIgnoreStart
 		if (!in_array($order, [ColumnSortingPhotoType::CREATED_AT, ColumnSortingPhotoType::TAKEN_AT], true)) {
 			$order = ColumnSortingPhotoType::TAKEN_AT;
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $this->photo_query_policy->applySearchabilityFilter(
 			query: Photo::query()->with(['statistics', 'size_variants', 'statistics', 'palette', 'tags', 'rating']),
@@ -84,11 +82,9 @@ class Timeline
 		};
 
 		// Safe default (should not be needed).
-		// @codeCoverageIgnoreStart
 		if (!in_array($order, [ColumnSortingPhotoType::CREATED_AT, ColumnSortingPhotoType::TAKEN_AT], true)) {
 			$order = ColumnSortingPhotoType::TAKEN_AT;
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $this->photo_query_policy->applySearchabilityFilter(
 			query: Photo::query()
@@ -112,11 +108,9 @@ class Timeline
 		$order = $this->config_manager->getValueAsEnum('timeline_photos_order', ColumnSortingPhotoType::class);
 
 		// Safe default (should not be needed).
-		// @codeCoverageIgnoreStart
 		if (!in_array($order, [ColumnSortingPhotoType::CREATED_AT, ColumnSortingPhotoType::TAKEN_AT], true)) {
 			$order = ColumnSortingPhotoType::TAKEN_AT;
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $this->photo_query_policy->applySearchabilityFilter(
 			query: Photo::query()
@@ -147,11 +141,9 @@ class Timeline
 		$order = $this->config_manager->getValueAsEnum('timeline_photos_order', ColumnSortingPhotoType::class);
 
 		// Safe default (should not be needed).
-		// @codeCoverageIgnoreStart
 		if (!in_array($order, [ColumnSortingPhotoType::CREATED_AT, ColumnSortingPhotoType::TAKEN_AT], true)) {
 			$order = ColumnSortingPhotoType::TAKEN_AT;
 		}
-		// @codeCoverageIgnoreEnd
 
 		// This is among the ugliest piece of code I had ever to write...
 		$is_driver_pgsql = DB::getDriverName() === 'pgsql';

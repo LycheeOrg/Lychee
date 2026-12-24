@@ -22,7 +22,6 @@ class EncodePlaceholder extends AbstractStandalonePipe
 			if ($placeholder !== null) {
 				$placeholder_encoder->do($placeholder);
 			}
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable $t) {
 			// Don't re-throw the exception, because we do not want the
 			// import to fail completely only due to missing size variants.
@@ -30,7 +29,6 @@ class EncodePlaceholder extends AbstractStandalonePipe
 			// variants may fail.
 			Handler::reportSafely($t);
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $next($state);
 	}

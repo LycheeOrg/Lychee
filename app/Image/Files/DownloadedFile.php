@@ -145,7 +145,6 @@ final class DownloadedFile extends TemporaryLocalFile
 			} finally {
 				fclose($download_stream);
 			}
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException|PcreException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}

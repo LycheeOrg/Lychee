@@ -101,7 +101,6 @@ class FlowItemResource extends Data
 	{
 		if (request()->configs()->getValueAsBool('flow_include_photos_from_children') && ($album->photos === null || $album->photos->isEmpty())) {
 			// Really NOT recommended!
-			// @codeCoverageIgnoreStart
 			$album->load(['all_photos', 'all_photos.size_variants', 'all_photos.palette', 'all_photos.statistics']);
 			$this->photos = $this->toPhotoResources(
 				photos: $album->all_photos,
@@ -110,7 +109,6 @@ class FlowItemResource extends Data
 			);
 
 			return;
-			// @codeCoverageIgnoreEnd
 		}
 
 		if ($album->photos !== null && !$album->photos->isEmpty()) {
@@ -123,13 +121,11 @@ class FlowItemResource extends Data
 			return;
 		}
 
-		// @codeCoverageIgnoreStart
 		if (config('app.debug') === true) {
 			throw new \LogicException(sprintf('Album %s has no photos, but flow_include_photos_from_children is false.', $album->id));
 		}
 
 		$this->photos = resolve(Collection::class);
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

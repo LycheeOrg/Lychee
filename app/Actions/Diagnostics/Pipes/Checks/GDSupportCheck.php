@@ -35,27 +35,19 @@ class GDSupportCheck implements DiagnosticPipe
 		if (function_exists('gd_info')) {
 			$gd_version = gd_info();
 			if (!$gd_version['JPEG Support']) {
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('PHP gd extension without jpeg support', self::class);
-				// @codeCoverageIgnoreEnd
 			}
 			if (!$gd_version['PNG Support']) {
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('PHP gd extension without png support', self::class);
-				// @codeCoverageIgnoreEnd
 			}
 			if (
 				!$gd_version['GIF Read Support'] ||
 				!$gd_version['GIF Create Support']
 			) {
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('PHP gd extension without full gif support', self::class);
-				// @codeCoverageIgnoreEnd
 			}
 			if (!$gd_version['WebP Support']) {
-				// @codeCoverageIgnoreStart
 				$data[] = DiagnosticData::error('PHP gd extension without WebP support', self::class);
-				// @codeCoverageIgnoreEnd
 			}
 			if ($this->isLosslessWebpUnsupported()) {
 				$data[] = DiagnosticData::warn(self::LOSSLESS_WEBP_UNSUPPORTED, self::class);

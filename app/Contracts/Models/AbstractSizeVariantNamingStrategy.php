@@ -70,8 +70,6 @@ abstract class AbstractSizeVariantNamingStrategy
 	 * @return FlysystemFile the file
 	 *
 	 * @throws LycheeException
-	 *
-	 * @codeCoverageIgnore
 	 */
 	abstract public function createFile(SizeVariantType $size_variant, CreateSizeVariantFlags $flags): FlysystemFile;
 }

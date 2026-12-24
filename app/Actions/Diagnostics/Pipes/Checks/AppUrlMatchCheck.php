@@ -30,9 +30,7 @@ class AppUrlMatchCheck implements DiagnosticPipe
 		$config_url = config('app.url');
 		$dir_url = config('app.dir_url');
 		if (config('app.url') === 'http://localhost') {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('APP_URL is still set to default, this will break access to all your images and assets if you are using Lychee behind a sub-domain.', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$bad = $this->splitUrl($config_url)[3];
@@ -42,7 +40,6 @@ class AppUrlMatchCheck implements DiagnosticPipe
 		$censored_current = $this->getCensorCurrentUrl();
 
 		if ($bad !== '') {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				sprintf('APP_URL (%s) contains a sub-path (%s).', $censored_app_url, $censored_bad),
 				self::class,
@@ -55,47 +52,38 @@ class AppUrlMatchCheck implements DiagnosticPipe
 				self::class,
 				['This may impact your WebAuthn authentication.']
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!$this->checkUrlMatchCurrentHost()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				sprintf('APP_URL (%s) does not match the current url (%s).', $censored_app_url, $censored_current),
 				self::class,
 				['This will break WebAuthn authentication.']
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$config_url_imgage = config('filesystems.disks.images.url');
 		if ($config_url_imgage === '') {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				'LYCHEE_UPLOADS_URL is set and empty. This will prevent images to be displayed. Remove the line from your .env',
 				self::class
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!str_starts_with($config_url_imgage, '/') && !str_starts_with($config_url_imgage, 'http')) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				'LYCHEE_UPLOADS_URL is set but starts with neither a / nor http.',
 				self::class,
 				['This will prevent images from being displayed. Remove the line from your .env']
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (($config_url . $dir_url . '/uploads') === $config_url_imgage && !$this->checkUrlMatchCurrentHost()) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::error(
 				sprintf('APP_URL (%s) does not match the current url (%s).', $censored_app_url, $censored_current),
 				self::class,
 				['This will prevent images from being properly displayed.']
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

@@ -23,9 +23,6 @@ use GuzzleHttp\HandlerStack;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Spatie\GuzzleRateLimiterMiddleware\RateLimiterMiddleware;
 
-/**
- * @codeCoverageIgnore We know it works.
- */
 class Geodecoder
 {
 	/**
@@ -128,10 +125,8 @@ class Geodecoder
 			$address = $result_list->first();
 
 			return $address->getDisplayName();
-			// @codeCoverageIgnoreStart
 		} catch (GeocoderException $e) {
 			throw new LocationDecodingFailed('Location (' . $latitude . ', ' . $longitude . ') could not be decoded.', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

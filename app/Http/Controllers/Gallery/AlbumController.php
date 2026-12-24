@@ -111,9 +111,7 @@ class AlbumController extends Controller
 	{
 		$album = $request->album;
 		if ($album === null) {
-			// @codeCoverageIgnoreStart
 			throw new LycheeLogicException('album is null');
-			// @codeCoverageIgnoreEnd
 		}
 		$album->title = $request->title;
 		$album->description = $request->description;
@@ -187,9 +185,7 @@ class AlbumController extends Controller
 	{
 		$album = $request->album;
 		if ($album === null) {
-			// @codeCoverageIgnoreStart
 			throw new LycheeLogicException('album is null');
-			// @codeCoverageIgnoreEnd
 		}
 		$album->title = $request->title;
 		$title_split = TitleSplitter::split($album->title);
@@ -224,9 +220,7 @@ class AlbumController extends Controller
 	{
 		$album = $request->album;
 		if ($album === null) {
-			// @codeCoverageIgnoreStart
 			throw new LycheeLogicException('album is null');
-			// @codeCoverageIgnoreEnd
 		}
 		$album->title = $request->title;
 		$title_split = TitleSplitter::split($album->title);

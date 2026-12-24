@@ -169,7 +169,6 @@ readonly class BasketService
 						$license_type,
 						$notes
 					);
-					// @codeCoverageIgnoreStart
 				} catch (\Exception $e) {
 					// Continue with other photos even if one fails
 					Log::warning('Failed to add photo to basket', [
@@ -179,7 +178,6 @@ readonly class BasketService
 					]);
 					continue;
 				}
-				// @codeCoverageIgnoreEnd
 			}
 		}
 
@@ -289,7 +287,6 @@ readonly class BasketService
 		try {
 			// Delete all items first
 			$basket->items()->delete();
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			Log::error('Failed to delete basket items', [
 				'basket_id' => $basket->id,
@@ -297,12 +294,10 @@ readonly class BasketService
 			]);
 			throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket items');
 		}
-		// @codeCoverageIgnoreEnd
 
 		try {
 			// Then delete the basket
 			$basket->delete();
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			Log::error('Failed to delete basket items', [
 				'basket_id' => $basket->id,
@@ -310,7 +305,6 @@ readonly class BasketService
 			]);
 			throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket record');
 		}
-		// @codeCoverageIgnoreEnd
 
 		return true;
 	}

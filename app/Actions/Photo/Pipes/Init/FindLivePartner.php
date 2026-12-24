@@ -52,11 +52,9 @@ class FindLivePartner extends AbstractInitPipe
 			}
 
 			return $next($state);
-			// @codeCoverageIgnoreStart
 		} catch (IllegalOrderOfOperationException $e) {
 			throw LycheeAssertionError::createFromUnexpectedException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	protected function getSpanName(): string

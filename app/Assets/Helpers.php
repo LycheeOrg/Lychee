@@ -121,10 +121,8 @@ class Helpers
 		$exp = intval(floor(log($bytes) / log(1024.0)));
 
 		if ($exp >= count($symbols)) {
-			// @codeCoverageIgnoreStart
 			// if the number is too large, we fall back to the largest available symbol
 			$exp = count($symbols) - 1;
-			// @codeCoverageIgnoreEnd
 		}
 
 		return sprintf('%.2f %s', ($bytes / 1024 ** $exp), $symbols[$exp]);
@@ -139,11 +137,9 @@ class Helpers
 			$disabled_functions = explode(',', ini_get('disable_functions'));
 
 			return function_exists('exec') && !in_array('exec', $disabled_functions, true);
-			// @codeCoverageIgnoreStart
 		} catch (InfoException) {
 			return false;
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -294,8 +290,6 @@ class Helpers
 
 	/**
 	 * Format exception trace as text.
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function exceptionTraceToText(\Exception $e): string
 	{

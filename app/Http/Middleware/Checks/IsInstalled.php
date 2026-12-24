@@ -24,8 +24,6 @@ class IsInstalled implements MiddlewareCheck
 {
 	/**
 	 * @throws InternalLycheeException
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function assert(): bool
 	{

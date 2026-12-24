@@ -80,9 +80,7 @@ readonly class SetPosition
 		try {
 			GeodecodeLocationJob::dispatch($photo);
 		} catch (\Exception $e) {
-			// @codeCoverageIgnoreStart
 			Log::error('Failed to dispatch GeodecodeLocationJob: ' . $e->getMessage());
-			// @codeCoverageIgnoreEnd
 		}
 
 		$photo->location = $this->decodedLocation($photo);

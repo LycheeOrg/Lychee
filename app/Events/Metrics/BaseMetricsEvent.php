@@ -28,15 +28,11 @@ abstract class BaseMetricsEvent
 
 	/**
 	 * Return the type of key : photo_id or album_id.
-	 *
-	 * @codeCoverageIgnore, abstract method can't be covered
 	 */
 	abstract public function key(): string;
 
 	/**
 	 * Return the column name in the database to update.
-	 *
-	 * @codeCoverageIgnore, abstract method can't be covered
 	 */
 	abstract public function metricAction(): MetricsAction;
 

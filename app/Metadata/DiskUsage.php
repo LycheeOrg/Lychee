@@ -43,7 +43,6 @@ class DiskUsage
 
 				return intval($size);
 			} // If on a Windows Host (WIN32, WINNT, Windows)
-			// @codeCoverageIgnoreStart
 
 			if (extension_loaded('com_dotnet')) {
 				$obj = new \COM('scripting.filesystemobject');
@@ -62,7 +61,6 @@ class DiskUsage
 		}
 
 		return 0;
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**

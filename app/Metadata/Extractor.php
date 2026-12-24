@@ -126,7 +126,6 @@ class Extractor
 			// as `application/octet-stream`, but this work-around only
 			// succeeds if the file has a recognized extension.
 			$exif = $reader->read($file->getRealPath());
-			// @codeCoverageIgnoreStart
 		} catch (PhpExifReaderException $e) {
 			// thrown by $reader->read if EXIF could not be extracted,
 			// don't give up yet, only log the event
@@ -142,7 +141,6 @@ class Extractor
 				throw new MediaFileOperationException('Could not even extract basic EXIF data with the native adapter', $e);
 			}
 		}
-		// @codeCoverageIgnoreEnd
 
 		// Attempt to get sidecar metadata if it exists, make sure to check 'real' path in case of symlinks
 		$sidecar_data = [];
@@ -150,7 +148,6 @@ class Extractor
 		$sidecar_file = new NativeLocalFile($file->getPath() . '.xmp');
 
 		if ($config_manager->hasExiftool() && $sidecar_file->exists()) {
-			// @codeCoverageIgnoreStart
 			try {
 				// Don't use the same reader as the file in case it's a video
 				$sidecar_reader = Reader::factory(ReaderType::EXIFTOOL);
@@ -169,7 +166,6 @@ class Extractor
 			} catch (\Exception $e) {
 				Handler::reportSafely($e);
 			}
-			// @codeCoverageIgnoreEnd
 		}
 
 		$metadata->mime_type = $exif->mimeType ?? $file->getMimeType();
@@ -364,13 +360,11 @@ class Extractor
 							// the beholder (of the video) expects to observe
 							// that timezone.
 
-							// @codeCoverageIgnoreStart
 							$taken_at = new Carbon(
 								$taken_at->format('Y-m-d H:i:s'),
 								new \DateTimeZone('UTC')
 							);
 							$taken_at->setTimezone(new \DateTimeZone(date_default_timezone_get()));
-						// @codeCoverageIgnoreEnd
 						} elseif ($taken_at->getTimezone()->getName() === 'Z') {
 							// This one is correctly in Zulu (UTC).
 							// We change the timezone to the application's default
@@ -403,20 +397,16 @@ class Extractor
 						// location where the video has been recorded and that
 						// the beholder (of the video) expects to observe
 						// that timezone.
-						// @codeCoverageIgnoreStart
 						$taken_at = new Carbon(
 							$taken_at->format('Y-m-d H:i:s'),
 							new \DateTimeZone(date_default_timezone_get())
 						);
-						// @codeCoverageIgnoreEnd
 					}
 				}
 				$metadata->taken_at = $taken_at;
-				// @codeCoverageIgnoreStart
 			} catch (InvalidTimeZoneException|InvalidFormatException $e) {
 				throw new MediaFileOperationException('Could not even extract date/time from EXIF data', $e);
 			}
-		// @codeCoverageIgnoreEnd
 		} else {
 			$metadata->taken_at = null;
 		}
@@ -425,11 +415,9 @@ class Extractor
 		// We set values to null in case we're out of bounds
 		if ($metadata->latitude !== null || $metadata->longitude !== null) {
 			if ($metadata->latitude < -90 || $metadata->latitude > 90 || $metadata->longitude < -180 || $metadata->longitude > 180) {
-				// @codeCoverageIgnoreStart
 				Log::notice(__METHOD__ . ':' . __LINE__ . 'Latitude/Longitude (' . $metadata->latitude . '/' . $metadata->longitude . ') out of bounds (needs to be between -90/90 and -180/180)');
 				$metadata->latitude = null;
 				$metadata->longitude = null;
-				// @codeCoverageIgnoreEnd
 			}
 		}
 
@@ -437,10 +425,8 @@ class Extractor
 		// We set values to null in case we're out of bounds
 		if ($metadata->altitude !== null) {
 			if ($metadata->altitude < -self::ABSOLUTE_ALTITUDE_BOUNDS || $metadata->altitude > self::ABSOLUTE_ALTITUDE_BOUNDS) {
-				// @codeCoverageIgnoreStart
 				Log::notice(__METHOD__ . ':' . __LINE__ . 'Altitude (' . $metadata->altitude . ') out of bounds for database (needs to be between -999999.9999 and 999999.9999)');
 				$metadata->altitude = null;
-				// @codeCoverageIgnoreEnd
 			}
 		}
 
@@ -448,39 +434,27 @@ class Extractor
 		// We set values to null in case we're out of bounds
 		if ($metadata->img_direction !== null) {
 			if ($metadata->img_direction < 0 || $metadata->img_direction > 360) {
-				// @codeCoverageIgnoreStart
 				Log::notice(__METHOD__ . ':' . __LINE__ . 'GPSImgDirection (' . $metadata->img_direction . ') out of bounds (needs to be between 0 and 360)');
 				$metadata->img_direction = null;
-				// @codeCoverageIgnoreEnd
 			}
 		}
 
 		// Position
 		$fields = [];
 		if ($exif->city !== null) {
-			// @codeCoverageIgnoreStart
 			$fields[] = trim($exif->city);
-			// @codeCoverageIgnoreEnd
 		}
 		if ($exif->sublocation !== null) {
-			// @codeCoverageIgnoreStart
 			$fields[] = trim($exif->sublocation);
-			// @codeCoverageIgnoreEnd
 		}
 		if ($exif->state !== null) {
-			// @codeCoverageIgnoreStart
 			$fields[] = trim($exif->state);
-			// @codeCoverageIgnoreEnd
 		}
 		if ($exif->country !== null) {
-			// @codeCoverageIgnoreStart
 			$fields[] = trim($exif->country);
-			// @codeCoverageIgnoreEnd
 		}
 		if (count($fields) !== 0) {
-			// @codeCoverageIgnoreStart
 			$metadata->position = implode(', ', $fields);
-			// @codeCoverageIgnoreEnd
 		}
 
 		if (!$is_supported_video) {

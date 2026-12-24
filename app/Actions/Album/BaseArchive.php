@@ -57,15 +57,11 @@ abstract class BaseArchive
 
 	/**
 	 * @throws ConfigurationKeyMissingException
-	 *
-	 * @codeCoverageIgnore
 	 */
 	abstract protected function createZip(): ZipStream;
 
 	/**
 	 * @param ZippablePhoto $zippable_photo,
-	 *
-	 * @codeCoverageIgnore
 	 */
 	abstract protected function addFileToZip(
 		ZipStream $zip,
@@ -80,13 +76,11 @@ abstract class BaseArchive
 		if (InstalledVersions::satisfies(new VersionParser(), 'maennchen/zipstream-php', '^3.1')) {
 			return new Archive64();
 		}
-		// @codeCoverageIgnoreStart
 		if (InstalledVersions::satisfies(new VersionParser(), 'maennchen/zipstream-php', '^2.1')) {
 			return new Archive32();
 		}
 
 		throw new LycheeLogicException('Unsupported version of maennchen/zipstream-php');
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -221,12 +215,10 @@ abstract class BaseArchive
 		foreach ($photos as $photo) {
 			try {
 				$zippable_photo = $this->toZippablePhoto($photo, $album, $capped[$photo->id] ?? false, $full_name_of_directory, $used_file_names);
-				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				Handler::reportSafely($e);
 				continue;
 			}
-			// @codeCoverageIgnoreEnd
 			if ($zippable_photo !== null) {
 				yield $zippable_photo;
 			}
@@ -247,11 +239,9 @@ abstract class BaseArchive
 		foreach ($sub_albums as $sub_album) {
 			try {
 				yield from $this->zippablePhotosOfAlbum($sub_album, $sub_dirs, $full_name_of_directory);
-				// @codeCoverageIgnoreStart
 			} catch (\Throwable $e) {
 				Handler::reportSafely($e);
 			}
-			// @codeCoverageIgnoreEnd
 		}
 	}
 
@@ -352,11 +342,9 @@ abstract class BaseArchive
 			}
 			$this->addFileToZip($zip, $zippable_photo);
 			$zippable_photo->file->close();
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {
 			Handler::reportSafely($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -382,11 +370,9 @@ abstract class BaseArchive
 			$response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
 			$response->headers->set('Pragma', 'no-cache');
 			$response->headers->set('Expires', '0');
-			// @codeCoverageIgnoreStart
 		} catch (\InvalidArgumentException $e) {
 			throw new FrameworkException("Symfony's response component", $e);
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $response;
 	}
@@ -442,7 +428,6 @@ abstract class BaseArchive
 	private function makeUnique(string $str, array &$used): string
 	{
 		if (count($used) > 0) {
-			// @codeCoverageIgnoreStart
 			$i = 1;
 			$tmp = $str;
 			while (in_array($tmp, $used, true)) {
@@ -450,7 +435,6 @@ abstract class BaseArchive
 				$i++;
 			}
 			$str = $tmp;
-			// @codeCoverageIgnoreEnd
 		}
 		$used[] = $str;
 

@@ -53,7 +53,6 @@ class ApplyWatermark extends AbstractStandalonePipe
 			foreach ($size_variants as $variant) {
 				try {
 					$this->watermarker->do($variant);
-					// @codeCoverageIgnoreStart
 				} catch (\Throwable $t) {
 					// Don't re-throw the exception, because we do not want the
 					// import to fail completely only due to missing size variants.
@@ -61,7 +60,6 @@ class ApplyWatermark extends AbstractStandalonePipe
 					// variants may fail.
 					Handler::reportSafely($t);
 				}
-				// @codeCoverageIgnoreEnd
 			}
 		}
 

@@ -44,9 +44,7 @@ class ImageFactoryForColourExtraction
 	public static function createGdResourceFromFile(FlysystemFile $file): \GdImage
 	{
 		if (!extension_loaded('gd')) {
-			// @codeCoverageIgnoreStart
 			throw new \RuntimeException('GD extension is not available');
-			// @codeCoverageIgnoreEnd
 		}
 
 		try {
@@ -59,10 +57,8 @@ class ImageFactoryForColourExtraction
 			self::assertDecodableCanvas($img_binary);
 
 			return imagecreatefromstring($img_binary);
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException $e) {
 			throw new \InvalidArgumentException('Failed to create GD image resource', previous: $e);
-			// @codeCoverageIgnoreEnd
 		} finally {
 			$in_memory_buffer->close();
 			$file->close();
@@ -96,9 +92,7 @@ class ImageFactoryForColourExtraction
 	private static function createImagickImage(FlysystemFile $file): ImagickImage
 	{
 		if (!extension_loaded('imagick')) {
-			// @codeCoverageIgnoreStart
 			throw new \RuntimeException('Imagick extension is not available');
-			// @codeCoverageIgnoreEnd
 		}
 
 		try {
@@ -111,16 +105,12 @@ class ImageFactoryForColourExtraction
 			$file_extension_service = resolve(FileExtensionService::class);
 			// If the file is a PDF and the user has chosen to support PDF files then try to create an image from the first page
 			if ($file->getExtension() === '.pdf' && $file_extension_service->isSupportedOrAcceptedFileExtension($file->getExtension())) {
-				// @codeCoverageIgnoreStart
 				$image->setIteratorIndex(0);
-				// @codeCoverageIgnoreEnd
 			}
 
 			return new ImagickImage($image);
-			// @codeCoverageIgnoreStart
 		} catch (\ImagickException $e) {
 			throw new MediaFileOperationException('Failed to load image', $e);
-			// @codeCoverageIgnoreEnd
 		} finally {
 			$in_memory_buffer->close();
 			$file->close();
@@ -138,14 +128,12 @@ class ImageFactoryForColourExtraction
 		if (stream_get_meta_data($original_stream)['seekable']) {
 			$input_stream = $original_stream;
 		} else {
-			// @codeCoverageIgnoreStart
 			// We make an in-memory copy of the provided stream,
 			// because we must be able to seek/rewind the stream.
 			// For example, a readable stream from a remote location (i.e.
 			// a "download" stream) is only forward readable once.
 			$in_memory_buffer->write($original_stream);
 			$input_stream = $in_memory_buffer->read();
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $input_stream;

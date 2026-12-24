@@ -300,11 +300,9 @@ class Album extends BaseAlbum implements Node
 	{
 		try {
 			return new DescendantsRelation($this->newQuery(), $this);
-			// @codeCoverageIgnoreStart
 		} catch (\Throwable $e) {
 			throw new QueryBuilderException($e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -421,8 +419,6 @@ class Album extends BaseAlbum implements Node
 	 * For efficiency reasons all descendants are deleted by
 	 * {@link Delete::do()}.
 	 * Hence, we must avoid any attempt to delete the descendants twice.
-	 *
-	 * @codeCoverageIgnore
 	 */
 	protected function deleteDescendants(): void
 	{
@@ -571,8 +567,6 @@ class Album extends BaseAlbum implements Node
 	 *
 	 * @throws ModelDBException
 	 * @throws MediaFileOperationException
-	 *
-	 * @codeCoverageIgnore tested Locally
 	 */
 	public function setTrack(UploadedFile $file): void
 	{
@@ -626,8 +620,6 @@ class Album extends BaseAlbum implements Node
 	 * (Q-055-10 — not automatic, no `ofMany` relation resolves this).
 	 *
 	 * @throws ModelDBException
-	 *
-	 * @codeCoverageIgnore tested Locally
 	 */
 	public function deleteTrack(): void
 	{

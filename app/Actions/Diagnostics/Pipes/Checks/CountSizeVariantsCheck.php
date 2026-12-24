@@ -25,20 +25,16 @@ class CountSizeVariantsCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('size_variants')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$num = DB::table('size_variants')->where('size_variants.filesize', '=', 0)->count();
 		if ($num > 0) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf('Found %d small images without filesizes.', $num),
 				self::class,
 				[sprintf('You can use `php artisan lychee:variant_filesize %d` to compute them.', $num)]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

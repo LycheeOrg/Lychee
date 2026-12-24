@@ -43,7 +43,6 @@ readonly class KeygenApiTokenCheck implements DiagnosticPipe
 			return $next($data);
 		}
 
-		// @codeCoverageIgnoreStart
 		$result = $this->token_extension->extend();
 
 		if (!$result->success) {
@@ -61,7 +60,6 @@ readonly class KeygenApiTokenCheck implements DiagnosticPipe
 				self::class,
 			);
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $next($data);
 	}

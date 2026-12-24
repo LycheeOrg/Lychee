@@ -34,14 +34,10 @@ readonly class ExtensionsInfo implements DiagnosticStringPipe
 			/** @disregard P1009 */
 			$imagick_version = \Imagick::getVersion();
 		} else {
-			// @codeCoverageIgnoreStart
 			$imagick = '-';
-			// @codeCoverageIgnoreEnd
 		}
 		if (!isset($imagick_version, $imagick_version['versionNumber'])) {
-			// @codeCoverageIgnoreStart
 			$imagick_version = '-';
-		// @codeCoverageIgnoreEnd
 		} else {
 			$imagick_version = $imagick_version['versionNumber'];
 		}
@@ -50,9 +46,7 @@ readonly class ExtensionsInfo implements DiagnosticStringPipe
 		if (function_exists('gd_info')) {
 			$gd_version = gd_info();
 		} else {
-			// @codeCoverageIgnoreStart
 			$gd_version = ['GD Version' => '-'];
-			// @codeCoverageIgnoreEnd
 		}
 
 		$data[] = Diagnostics::line('exec() Available:', Helpers::isExecAvailable() ? 'yes' : 'no');

@@ -122,8 +122,6 @@ return new class() extends Migration {
 
 	/**
 	 * Run the migrations.
-	 *
-	 *  @codeCoverageIgnore Tested but before CI run...
 	 */
 	final public function up(): void
 	{
@@ -134,8 +132,6 @@ return new class() extends Migration {
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @codeCoverageIgnore Tested but after CI run...
 	 */
 	final public function down(): void
 	{

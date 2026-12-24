@@ -178,9 +178,7 @@ final readonly class BucketKeyWriter
 			$photo = $photos->get($key->photo_id);
 			$column = $columns->get($key->album_id);
 			if ($photo === null || $column === null) {
-				// @codeCoverageIgnoreStart
 				continue;
-				// @codeCoverageIgnoreEnd
 			}
 
 			// Feature 129, FR-129-06: the highlight of this album row, not of the photo.

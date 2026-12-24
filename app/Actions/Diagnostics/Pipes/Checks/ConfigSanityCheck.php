@@ -31,9 +31,7 @@ readonly class ConfigSanityCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('configs')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$this->sanity($data);
@@ -51,10 +49,8 @@ readonly class ConfigSanityCheck implements DiagnosticPipe
 	{
 		$dropbox = $this->config_manager->getValueAsString('dropbox_key');
 		if ($dropbox === '') {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::warn('Dropbox import not working. dropbox_key is empty.', self::class);
 			$data[] = DiagnosticData::info('To hide this Dropbox warning, set the dropbox_key to "disabled".', self::class);
-			// @codeCoverageIgnoreEnd
 		}
 	}
 
@@ -70,9 +66,7 @@ readonly class ConfigSanityCheck implements DiagnosticPipe
 		foreach ($configs as $config) {
 			$message = $config->sanity($config->value);
 			if ($message !== '') {
-				// @codeCoverageIgnoreStart
 				$return[] = DiagnosticData::error(str_replace('Error: ', '', $message), self::class);
-				// @codeCoverageIgnoreEnd
 			}
 		}
 	}

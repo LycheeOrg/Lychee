@@ -73,9 +73,7 @@ class PermissionsChecker
 
 		// set error if $isSet is positive
 		if ($is_set > 0) {
-			// @codeCoverageIgnoreStart
 			$this->results['errors'] = true;
-			// @codeCoverageIgnoreEnd
 		}
 	}
 

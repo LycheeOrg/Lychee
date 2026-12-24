@@ -40,8 +40,6 @@ class OauthController extends Controller
 
 	/**
 	 * Function callback from the Oauth server.
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function redirected(string $provider): Redirector|RedirectResponse
 	{
@@ -64,8 +62,6 @@ class OauthController extends Controller
 	 * Function called to authenticate a user to an Oauth server.
 	 *
 	 * @return HttpFoundationRedirectResponse
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function authenticate(string $provider)
 	{
@@ -82,8 +78,6 @@ class OauthController extends Controller
 	 * Add some security on registration.
 	 *
 	 * @return HttpFoundationRedirectResponse
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function register(string $provider)
 	{

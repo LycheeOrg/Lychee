@@ -134,11 +134,9 @@ class Thumb
 			$cover = $photo_queryable->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])->first();
 
 			return self::createFromPhoto($cover);
-			// @codeCoverageIgnoreStart
 		} catch (InvalidOrderDirectionException $e) {
 			throw new InvalidPropertyException('Sorting order invalid', $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -147,6 +145,8 @@ class Thumb
 	 *
 	 * Note, this method assumes that the relation is already restricted
 	 * such that it only returns photos which the current user may see.
+	 *
+	 * Note that the inRandomOrder maybe slower than fetching length + random int.
 	 *
 	 * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model
 	 * @template TResult
@@ -157,9 +157,6 @@ class Thumb
 	 *
 	 * @throws InvalidPropertyException thrown, if $sortingOrder neither
 	 *                                  equals `desc` nor `asc`
-	 *
-	 * @codeCoverageIgnore We don't need to test that one.
-	 * Note that the inRandomOrder maybe slower than fetching length + random int.
 	 */
 	public static function createFromRandomQueryable(Relation|Builder $photo_queryable): ?self
 	{
@@ -187,16 +184,12 @@ class Thumb
 	public static function createFromPhoto(?Photo $photo): ?self
 	{
 		if ($photo === null) {
-			// @codeCoverageIgnoreStart
 			return null;
-			// @codeCoverageIgnoreEnd
 		}
 
 		$thumb = $photo->size_variants->getSmall() ?? $photo->size_variants->getThumb();
 		if ($thumb === null) {
-			// @codeCoverageIgnoreStart
 			return null;
-			// @codeCoverageIgnoreEnd
 		}
 
 		$thumb2x = $photo->size_variants->getSmall() !== null
@@ -206,9 +199,7 @@ class Thumb
 		$config_manager = app(ConfigManager::class);
 		$placeholder = ($config_manager->getValueAsBool('low_quality_image_placeholder'))
 			? $photo->size_variants->getPlaceholder()
-			// @codeCoverageIgnoreStart
 			: null;
-		// @codeCoverageIgnoreEnd
 
 		// Read without the strict-mode guard: a row selected without
 		// `owner_id` counts as not owned (deny by default).

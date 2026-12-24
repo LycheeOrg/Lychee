@@ -22,8 +22,6 @@ class Optimize extends Controller
 	 * Apply the indexing and optimization of the database.
 	 *
 	 * @return string[]
-	 *
-	 * @codeCoverageIgnore
 	 */
 	public function do(MaintenanceRequest $request, OptimizeDb $optimize_db, OptimizeTables $optimize_tables): array
 	{

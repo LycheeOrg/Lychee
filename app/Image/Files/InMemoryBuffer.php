@@ -43,11 +43,9 @@ class InMemoryBuffer extends AbstractBinaryBlob
 			rewind($this->stream);
 
 			return $this->stream;
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -75,11 +73,9 @@ class InMemoryBuffer extends AbstractBinaryBlob
 			stream_copy_to_stream($stream, $this->stream);
 
 			return $stream_stat;
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 
 	/**
@@ -102,10 +98,8 @@ class InMemoryBuffer extends AbstractBinaryBlob
 			}
 
 			return $this->stream;
-			// @codeCoverageIgnoreStart
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException($e->getMessage(), $e);
 		}
-		// @codeCoverageIgnoreEnd
 	}
 }

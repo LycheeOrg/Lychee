@@ -55,9 +55,7 @@ class InstalledVersion
 	public function getVersion(): Version
 	{
 		if (!Schema::hasTable('configs')) {
-			// @codeCoverageIgnoreStart
 			return Version::createFromInt(10000);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$config_manager = app(ConfigManager::class);

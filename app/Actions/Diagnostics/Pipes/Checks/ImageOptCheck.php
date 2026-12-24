@@ -37,9 +37,7 @@ readonly class ImageOptCheck implements DiagnosticPipe
 	public function handle(array &$data, \Closure $next): array
 	{
 		if (!Schema::hasTable('configs')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$tools = [];
@@ -53,7 +51,6 @@ readonly class ImageOptCheck implements DiagnosticPipe
 		if (!$this->config_manager->getValueAsBool('lossless_optimization')) {
 			return $next($data);
 		}
-		// @codeCoverageIgnoreStart
 
 		$binary_path = config('image-optimizer.binary_path');
 
@@ -73,6 +70,5 @@ readonly class ImageOptCheck implements DiagnosticPipe
 		}
 
 		return $next($data);
-		// @codeCoverageIgnoreEnd
 	}
 }

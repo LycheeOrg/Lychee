@@ -83,12 +83,10 @@ readonly class ManagedCacheService
 			Cache::put($key, $value, $ttl);
 			$all_tags = $extra_tags === null ? $tags : [...$tags, ...$extra_tags($value)];
 			$this->rememberTags($all_tags, $key);
-			// @codeCoverageIgnoreStart
 		} catch (\Exception $e) {
 			// If we can't cache the value, we will just return the value.
 			Log::error(__METHOD__ . ':' . __LINE__ . ' Could not cache the value.', ['exception' => $e]);
 		}
-		// @codeCoverageIgnoreEnd
 
 		return $value;
 	}

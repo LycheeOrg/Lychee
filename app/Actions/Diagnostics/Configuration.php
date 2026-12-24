@@ -26,9 +26,7 @@ class Configuration
 	public function get(): array
 	{
 		if (!Schema::hasTable('configs')) {
-			// @codeCoverageIgnoreStart
 			return ['Error: migration has not been run yet.'];
-			// @codeCoverageIgnoreEnd
 		}
 
 		// Load settings
@@ -36,9 +34,7 @@ class Configuration
 
 		return $settings->map(function (Configs $setting): string {
 			if ($setting->value === null) {
-				// @codeCoverageIgnoreStart
 				return 'Error: ' . $setting->key . ' has a NULL value!';
-				// @codeCoverageIgnoreEnd
 			}
 
 			return Diagnostics::line($setting->key . ':', $setting->value);
@@ -51,8 +47,6 @@ class Configuration
 	 * @return Collection<int,Configs>
 	 *
 	 * @throws QueryBuilderException
-	 *
-	 * @codeCoverageIgnore
 	 */
 	private function withConfidentiality()
 	{

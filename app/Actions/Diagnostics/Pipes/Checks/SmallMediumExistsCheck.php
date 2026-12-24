@@ -44,9 +44,7 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 	{
 		// Size variant reads filter on `version` (Feature 134): skipped until it is migrated, which the migration check reports.
 		if (!Schema::hasTable('configs') || !Schema::hasTable('size_variants') || !Schema::hasColumn('photos', 'mime_type') || !Schema::hasColumn('size_variants', 'version')) {
-			// @codeCoverageIgnoreStart
 			return $next($data);
-			// @codeCoverageIgnoreEnd
 		}
 
 		/** @var object{num_small:int,num_medium:int,num_small2x:int,num_medium2x:int,max_num_small:int,max_num_medium:int,max_num_small2x:int,max_num_medium2x:int} $result */
@@ -132,46 +130,38 @@ readonly class SmallMediumExistsCheck implements DiagnosticPipe
 
 		$num = $result->{self::MAX_NUM_SMALL} - $result->{self::NUM_SMALL};
 		if ($num > 0) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::SMALL->name()),
 				self::class,
 				[sprintf(self::INFO_LINE, SizeVariantType::SMALL->name(), $num)]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$num = $result->{self::MAX_NUM_SMALL2X} - $result->{self::NUM_SMALL2X};
 		if ($num > 0 && $this->sv_helpers->isEnabledByConfiguration(SizeVariantType::SMALL2X)) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::SMALL2X->name()),
 				self::class,
 				[sprintf(self::INFO_LINE, SizeVariantType::SMALL2X->name(), $num)]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$num = $result->{self::MAX_NUM_MEDIUM} - $result->{self::NUM_MEDIUM};
 		if ($num > 0) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::MEDIUM->name()),
 				self::class,
 				[sprintf(self::INFO_LINE, SizeVariantType::MEDIUM->name(), $num)]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		$num = $result->{self::MAX_NUM_MEDIUM2X} - $result->{self::NUM_MEDIUM2X};
 		if ($num > 0 && $this->sv_helpers->isEnabledByConfiguration(SizeVariantType::MEDIUM2X)) {
-			// @codeCoverageIgnoreStart
 			$data[] = DiagnosticData::info(
 				sprintf(self::INFO_MSG, $num, SizeVariantType::MEDIUM2X->name()),
 				self::class,
 				[sprintf(self::INFO_LINE, SizeVariantType::MEDIUM2X->name(), $num)]
 			);
-			// @codeCoverageIgnoreEnd
 		}
 
 		return $next($data);

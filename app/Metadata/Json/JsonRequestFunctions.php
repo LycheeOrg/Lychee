@@ -22,19 +22,15 @@ class JsonRequestFunctions extends ExternalRequestFunctions implements JsonReque
 	{
 		$data = $this->get_data($use_cache);
 		if ($data === null) {
-			// @codeCoverageIgnoreStart
 			return null;
-			// @codeCoverageIgnoreEnd
 		}
 
 		try {
 			return json_decode($data, false, 512, JSON_THROW_ON_ERROR);
-			// @codeCoverageIgnoreStart
 		} catch (\JsonException $e) {
 			Log::error(__METHOD__ . ':' . __LINE__ . ' ' . $e->getMessage());
 		}
 
 		return null;
-		// @codeCoverageIgnoreEnd
 	}
 }
