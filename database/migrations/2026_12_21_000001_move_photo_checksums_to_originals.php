@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -78,7 +79,7 @@ return new class() extends Migration {
 	/**
 	 * The row of the current original of the photo of the outer query; no bindings, so its SQL can be inlined.
 	 */
-	private function currentRows(): Illuminate\Database\Query\Builder
+	private function currentRows(): Builder
 	{
 		return DB::table(self::TABLE)
 			->join('size_variants', 'size_variants.id', '=', self::TABLE . '.size_variant_id')
@@ -88,7 +89,7 @@ return new class() extends Migration {
 			->limit(1);
 	}
 
-	private function currentOriginals(): Illuminate\Database\Query\Builder
+	private function currentOriginals(): Builder
 	{
 		return DB::table('size_variants')
 			->whereNotNull('photo_id')

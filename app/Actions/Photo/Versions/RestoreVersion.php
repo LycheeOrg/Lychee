@@ -28,6 +28,7 @@ use App\Services\Telemetry\TraceService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
+use function Safe\filemtime;
 
 /**
  * Feature 134 (FR-134-16, API-134-03, TE-134-03): makes an older version of
@@ -134,7 +135,7 @@ class RestoreVersion
 		$this->pending_cleanup->do($photo_id);
 
 		$source = self::toLocalFile($original->getFile(), $photo);
-		$exif = Extractor::createFromFile($source, \Safe\filemtime($source->getRealPath()));
+		$exif = Extractor::createFromFile($source, filemtime($source->getRealPath()));
 		$dto = new VersionDTO(
 			photo: $photo,
 			source_file: $source,

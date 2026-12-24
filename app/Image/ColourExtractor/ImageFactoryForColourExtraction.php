@@ -126,16 +126,14 @@ class ImageFactoryForColourExtraction
 	{
 		$original_stream = $file->read();
 		if (stream_get_meta_data($original_stream)['seekable']) {
-			$input_stream = $original_stream;
-		} else {
-			// We make an in-memory copy of the provided stream,
-			// because we must be able to seek/rewind the stream.
-			// For example, a readable stream from a remote location (i.e.
-			// a "download" stream) is only forward readable once.
-			$in_memory_buffer->write($original_stream);
-			$input_stream = $in_memory_buffer->read();
+			return $original_stream;
 		}
+		// We make an in-memory copy of the provided stream,
+		// because we must be able to seek/rewind the stream.
+		// For example, a readable stream from a remote location (i.e.
+		// a "download" stream) is only forward readable once.
+		$in_memory_buffer->write($original_stream);
 
-		return $input_stream;
+		return $in_memory_buffer->read();
 	}
 }
