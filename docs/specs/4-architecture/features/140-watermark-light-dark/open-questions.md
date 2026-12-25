@@ -49,7 +49,7 @@ None: B is folded into the spec and ADR-140-01 (status Proposed); maintainers co
 - Idea: a "Light / dark" box with auto colour, dark id and threshold; the overlay shows the watermark the server would choose for the preview photo, computed in the browser on a canvas with the same formula; a line shows the area brightness against the threshold; an Automatic / Light / Dark switch compares the images; Save writes the three settings (UI-140-02, UI-140-03).
 - Spec impact: FR-140-10, S-140-13; about eight `watermark.preview.*` strings in every locale; a small pure util with Vitest; frontend gates.
 - Pros: ✅ an administrator can tune the threshold before any photo is watermarked; ✅ shows why a given photo gets the dark or the light logo.
-- Cons: ❌ frontend work in the same feature; ❌ the browser measures the medium variant, the server the photo's largest watermarked size, so values can differ slightly (the existing disclaimer covers it); ❌ cross-origin images (S3 without CORS) cannot be measured in a canvas.
+- Cons: ❌ frontend work in the same feature; ❌ the browser measures the medium variant, the server the photo's largest watermarked size, so values can differ slightly (the existing disclaimer covers it); ❌ images from another origin (S3) cannot be measured in a canvas.
 
 **Option B: follow-up later.**
 - Idea: ship the backend and the settings rows; extend the preview in a separate feature.
@@ -63,6 +63,8 @@ None: A is folded into the spec; maintainers confirm it in the spec PR review wi
 ### ~~Q-140-03~~ — Per size variant or per photo
 
 **Outcome (contributor 2026-12-25): B.** The tone is decided once per photo and used on every size. "Largest variant" is defined as the **reference variant**: the largest size variant the Watermarker would stamp, i.e. the current-version variant with the lowest `type` from `ORIGINAL` to `THUMB` when `watermark_original` is on, from `MEDIUM2X` to `THUMB` when it is off (never `PLACEHOLDER`, `RAW`, `LIVE`); not the original when the original is not watermarked. The tone is not stored: each caller of `Watermarker::do()` resolves it again from the same reference variant and settings, and the Watermarker keeps the last photo id and its tone so the upload pipe measures once per photo. No schema change, no ADR (FR-140-03, FR-140-04, FR-140-05, FR-140-11, NFR-140-03, S-140-14 … 16).
+
+**Amended 2026-12-25 after spec review:** the reference variant is taken from the stamped variant's own version, because a new version is stamped while it is still the pending set; only the measurement of an `auto` photo is kept, keyed by photo id and version, and the field is read on every call, because a web request shares one Watermarker across the jobs it runs on the `sync` queue (FR-140-03, FR-140-11, S-140-38, S-140-39).
 
 **Context.** `Watermarker::do()` handles one size variant at a time: in the upload pipe (`ApplyWatermark` loops over the variants) and in `WatermarkerJob` (one job per variant). Thumbnails are square crops, so the area under the logo differs from the medium variant's. The prototype decides per variant.
 
