@@ -312,6 +312,16 @@ Outcome: the analysis gate passes again (items 1–6).
 
 Outcome: the analysis gate passes again (items 1–6).
 
+2026-12-25, twentieth run (PR author), after an eleventh round of review feedback (two points):
+1. Specification completeness: pass. FR-139-17, FR-139-18 and NFR-139-03 revised. Checked against the code: `RegisterController` stores `$request->key` after the `TrimStrings` middleware and returns only `RegisterData`, and `getAll` leaves `license_key` out for anyone but the owner, so the page sets the trimmed key itself where it is loaded; focus is restored only when it was lost, so a search field focused during a write keeps it.
+2. Open questions review: pass. No `Open` entry; no outcome changed. No ADR.
+3. Plan alignment: pass. No plan change needed beyond this record.
+4. Tasks coverage: pass. Both cases in T-139-26, red before T-139-27.
+5. Working-agreement compliance: pass. No dependency, no fallback code.
+6. Tooling readiness: pass. Commands per task; this record.
+
+Outcome: the analysis gate passes again (items 1–6).
+
 | FR | Tasks |
 |----|-------|
 | FR-139-01 | T-139-08, T-139-09 |
@@ -340,6 +350,7 @@ Outcome: the analysis gate passes again (items 1–6).
 - Roadmap and knowledge map updated; drift gate recorded; open questions resolved and struck through.
 
 ## Intent Log
+- 2026-12-25: an eleventh round of review feedback raised two edges of the previous fixes, both checked against the code: a successful Register returns no configs, so a failed reload left the old `license_key` as the baseline, and focus was moved back to the control that started a write even after the user had focused the search field. The page now sets the trimmed key itself after a successful Register (FR-139-17, T-139-26, T-139-27), and focus returns only when it was lost (FR-139-18, NFR-139-03, T-139-26, T-139-27). Analysis gate run a twentieth time and passed.
 - 2026-12-25: a tenth round of review feedback raised two points, both checked against the code: the success patch copied the sent values although the server trims strings before storing them, and focus could not return to a Save button that is gone after the last pending edit is saved. `setConfigs` already returns the stored configs (`getAll`), so the page applies that response as a load instead of copying (FR-139-17, DO-139-05, T-139-24, T-139-25); focus falls back to the search field (FR-139-18, NFR-139-03, T-139-26, T-139-27). Analysis gate run a nineteenth time and passed.
 - 2026-12-25: a review of the busy page raised eight points, each checked against the code; all held. Focus now returns to the control that started a write, as `useFocusReturn` does, and the existing toasts announce the end (FR-139-18, NFR-139-03, T-139-26, T-139-27, T-139-11); Save sends a copy of each entry, as `update` changes entries in place (FR-139-17, T-139-24, T-139-25); the false sentence about a late `reset` is gone and the open picker's shade slider is named as the one control a busy page does not close (FR-139-18, S-139-30, plan risk); the success patch replaces config objects and renews `hash`, so every field re-reads, and a General write whose reload also fails is an accepted limit (FR-139-16, FR-139-17); General applies dark mode and the language only once its write resolves `true` (FR-139-14 (3), T-139-20, T-139-21); the error toast reads `e.response?.data?.message` (T-139-25, S-139-36); `ConfirmSave.test.ts` covers the new prop (T-139-26). Analysis gate run an eighteenth time and passed.
 - 2026-12-25: two refinements of the busy page, so that no control looks active while doing nothing and no late change is lost: `ConfirmSave` gains one prop, `isSaving`, which puts its Save button into `loading` and `disabled` while a write runs; and a change that arrives during a write, from any field, General's immediate-save fields included, becomes a pending edit that the next Save stores, instead of being dropped in General (FR-139-18, DO-139-05, S-139-30, T-139-20, T-139-21, T-139-26, T-139-27). Analysis gate run a seventeenth time and passed.
