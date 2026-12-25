@@ -48,7 +48,7 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 ## Operational Impact
 
 - Migration: one column with a constant default on `photos`; no data rewrite.
-- Re-stamping writes one job history row per size and, per size, the same image work as stamping it at upload. Replaced copies are deleted, except the old files the lifecycle keeps (steps 5c, 7, 8); those stay on disk without a row naming them, so storage grows by one file per kept copy. No Lychee command removes only those: `lychee:ghostbuster` lists every watermarked copy, live or old, as an orphan and with `--dryrun=0` would delete them all (lifecycle step 9, plan follow-up).
+- Re-stamping writes one job history row per size and, per size, the same image work as stamping it at upload. Replaced copies are deleted, except the old files the lifecycle keeps (steps 5c, 7, 8); those stay on disk, so storage grows by one file per kept copy, and no row names them except a shared derived path step 5c keeps, which another size's row may still name. No Lychee command removes only those: `lychee:ghostbuster` lists every watermarked copy, live or old, as an orphan and with `--dryrun=0` would delete them all (lifecycle step 9, plan follow-up).
 - A deleted old copy can still be named by a cached listing until the entry expires (`managed_cache_ttl`, default 3600 s), because cache eviction is best effort (lifecycle step 5c: a cache error, a listing stored after the eviction, or a worker whose cache the web container does not share, ADR-090-01).
 
 ## Links
