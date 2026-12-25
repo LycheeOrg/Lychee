@@ -7,17 +7,18 @@ _Last updated:_ 2026-12-25
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
 ## Vision & Success Criteria
-An admin types a few words on the v8 Settings page and sees the matching settings, grouped by category, ready to edit and save (G1, G2). Success: S-139-01 … S-139-20 covered by Vitest (helper, `ConfigGroup`, settings fields, results component, Settings view); `LangTest` green; `vp check --fix`, `vp run typecheck`, `vp test` green; browser pass at desktop and 390 px width and in one RTL locale.
+An admin types a few words on the v8 Settings page and sees the matching settings, grouped by category, ready to edit and save (G1, G2). Success: S-139-01 … S-139-22 covered by Vitest (helper, `ConfigGroup`, settings fields, results component, Settings view); `LangTest` green; `vp check --fix`, `vp run typecheck`, `vp test` green; browser pass at desktop and 390 px width and in one RTL locale.
 
 Q-139-01 … Q-139-04 are resolved (contributor 2026-12-25) and folded into the spec; this plan follows those answers.
 
 ## Scope Alignment
-- **In scope:** FR-139-01 … FR-139-12, NFR-139-01 … NFR-139-05: helper, shared visibility rule, results component, field and wiring in `Settings.vue`, toolbar inputs, pending values in the settings fields (at mount and on reload), slider fields below `sm`, password reset, two strings in 26 locales.
+- **In scope:** FR-139-01 … FR-139-13, NFR-139-01 … NFR-139-05: helper, shared visibility rule, results component, field and wiring in `Settings.vue`, toolbar inputs, pending values in the settings fields (at mount and on reload), slider fields below `sm`, password reset (also in Old settings style), General and Custom CSS & JS kept alive while searching, two strings in 26 locales.
 - **Out of scope:** N1 … N5 (v7, backend/API, Spotlight, value/English/fuzzy matching, CSS & JS editors and General-tab labels).
 
 ## Dependencies & Interfaces
-- `resources/js/v8/views/admin/Settings.vue` (state: `configs`, `modified`, `tab`; `load`, `update`, `reset`, `save`).
-- `resources/js/v8/components/settings/ConfigGroup.vue` (`show()` moves to the helper as `isSettingShown`; hover state as optional model; provides the pending lookup), `ConfirmSave.vue` (`isCollapsed`, `hasExperts` inputs, unchanged component), `AllSettings.vue` (unchanged; hidden while searching, FR-139-03).
+- `resources/js/v8/views/admin/Settings.vue` (state: `configs`, `modified`, `tab`; `load`, `update`, `reset`, `save`; `<KeepAlive>` around `General` and `CssJs`, FR-139-13).
+- `resources/js/v8/components/settings/General.vue` and `CssJs.vue` (unchanged; their unsaved local input survives a search through `<KeepAlive>`, FR-139-13).
+- `resources/js/v8/components/settings/ConfigGroup.vue` (`show()` moves to the helper as `isSettingShown`; hover state as optional model; provides the pending lookup; `PasswordField` for password configs in Old settings style, FR-139-12), `ConfirmSave.vue` (`isCollapsed`, `hasExperts` inputs, unchanged component), `AllSettings.vue` (unchanged; unmounted while searching, FR-139-03, FR-139-13).
 - `resources/js/v8/components/forms/settings/` (the eleven field components, all but `ResetField.vue`: start value and `config` watcher from the injected pending lookup, DO-139-04; `SliderField`, `ZipSliderField`: select below `sm`, FR-139-11; `PasswordField`: reset action, FR-139-12; `ResetField`: native button, FR-139-12); the fields are also used without that lookup by `General.vue`, `NsfwConfig.vue`, `LandingConfig.vue`.
 - `resources/js/composables/useTranslation.ts` (`tDoc`, `tDetails`, `tCatName`), `@/stores/LycheeState` (`is_old_style`, `is_expert_mode`).
 - Nuxt UI `UInput`, `UEmpty`; `Fieldset` (`@/v8/components/forms/basic/Fieldset.vue`).
@@ -34,6 +35,9 @@ Q-139-01 … Q-139-04 are resolved (contributor 2026-12-25) and folded into the 
   - Configs reload while an edit is pending (General-tab save → `refresh` → `load()` keeps `modified`) → the `config` watchers take the same lookup as the start value (DO-139-04); `ConfigGroup.test.ts` per field type and one `Settings.test.ts` case with a search started during the reload (S-139-19).
   - Two controls bound to one value in the slider fields (buttons from `sm`, select below) → only one is displayed at a time (`hidden sm:flex` / `sm:hidden`), so the other is neither focusable nor announced.
   - `ResetField` as a native button changes the reset icon of every field that uses it → same icon, tooltip and click handler; Tailwind's preflight leaves the button unstyled; `PasswordField.test.ts` checks its name and focus.
+  - Hiding General with `v-show` would leave its config-key ids twice in the document next to the result fields (labels could then target General's hidden controls, which save at once) → `<KeepAlive>` detaches its DOM; T-139-18 asserts the id is absent while searching.
+  - `<KeepAlive>` also keeps General and Custom CSS & JS alive across switches between the grouped tabs → stated in FR-139-13; switching to All settings drops them as today.
+  - Old settings style rendering `PasswordField` changes how password rows look there (label and badge instead of the key) → accepted: the key still matches in the search (FR-139-02), and the row now masks the password as ADR-074-03 intends.
   - A control that ignores a disabled `fieldset` would stay keyboard-reachable in a locked row → all field controls render native `input`/`button` elements (Nuxt UI, `InputPassword`; the colour picker opens from a native button); T-139-03 asserts that no input or button of a locked row can take focus.
 
 ## Implementation Drift Gate
@@ -62,7 +66,7 @@ Execution order: I1, I2, I7, I8, I3, I4, I5, I6. I7 and I8 were added after revi
    - _Commands:_ `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`.
    - _Exit:_ a field shows the pending edit at mount and after a reload; fields outside `ConfigGroup` unchanged.
 4. **I8 – Password reset, slider fields below `sm`**
-   - _Goal:_ `PasswordField` reset action and `ResetField` as a native button (FR-139-12); `SliderField` and `ZipSliderField` show label and a select below `sm` (FR-139-11).
+   - _Goal:_ `PasswordField` reset action, `ResetField` as a native button and `PasswordField` for password configs in Old settings style (FR-139-12); `SliderField` and `ZipSliderField` show label and a select below `sm` (FR-139-11).
    - _Steps:_ red `resources/js/tests/v8/components/forms/settings/PasswordField.test.ts` (T-139-14), then the reset (T-139-15); red `resources/js/tests/v8/components/forms/settings/SliderField.test.ts` (T-139-16), then the narrow layout (T-139-17).
    - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
    - _Exit:_ both spec files green; the button group from `sm` up unchanged.
@@ -74,8 +78,8 @@ Execution order: I1, I2, I7, I8, I3, I4, I5, I6. I7 and I8 were added after revi
    - _Steps:_ red `resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts` (S-139-06, S-139-09 events, S-139-10 across two groups, S-139-14 mount count); then the component.
    - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
 7. **I5 – Settings page wiring**
-   - _Goal:_ field in `Settings.vue` (FR-139-01), results in place of the sidebar and tab content (FR-139-03), Escape and clearing (FR-139-06), toolbar inputs while searching with the Expert Mode switch enabled (FR-139-09), query kept across Save (FR-139-07), no URL sync (FR-139-08).
-   - _Steps:_ red `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` mocked as in `Users.test.ts`) for S-139-07, 08, 09, 15, plus one case with the results, `ConfigGroup` and a real field mounted for S-139-19 (General-tab save with a pending edit, search started during the reload, Save submits the value on screen); then the wiring.
+   - _Goal:_ field in `Settings.vue` (FR-139-01), results in place of the sidebar and tab content (FR-139-03), Escape and clearing (FR-139-06), toolbar inputs while searching with the Expert Mode switch enabled (FR-139-09), query kept across Save (FR-139-07), no URL sync (FR-139-08), General and Custom CSS & JS kept alive while searching (FR-139-13).
+   - _Steps:_ red `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` mocked as in `Users.test.ts`) for S-139-07, 08, 09, 15, plus one case with the results, `ConfigGroup` and a real field mounted for S-139-19 (General-tab save with a pending edit, search started during the reload, Save submits the value on screen); then the wiring (T-139-08, T-139-09). Red kept-alive and Old-style password Save cases for S-139-21, S-139-22 (T-139-18), then the `<KeepAlive>` (T-139-19).
    - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
 8. **I6 – Quality gate, browser pass, docs**
    - _Goal:_ full frontend gate, `LangTest`, browser pass (desktop, 390 px with slider-type settings, `ar`, keyboard through a locked row and a password reset), roadmap row, knowledge-map line, drift gate record.
@@ -105,6 +109,8 @@ Execution order: I1, I2, I7, I8, I3, I4, I5, I6. I7 and I8 were added after revi
 | S-139-18 | I8 / T-139-16, T-139-17; I6 / T-139-11 | narrow markup (`SliderField.test.ts`); 390 px in the browser pass |
 | S-139-19 | I7, I5 / T-139-12, T-139-13, T-139-08, T-139-09 | per field type (`ConfigGroup.test.ts`); General-tab save plus search during the reload (`Settings.test.ts`) |
 | S-139-20 | I8 / T-139-14, T-139-15; I6 / T-139-11 | `PasswordField.test.ts`; keyboard reset in the browser pass |
+| S-139-21 | I5 / T-139-18, T-139-19; I6 / T-139-11 | `Settings.test.ts` (real `CssJs`, stubbed `General`); browser pass |
+| S-139-22 | I8 / T-139-14, T-139-15; I5 / T-139-18; I6 / T-139-11 | routing in `ConfigGroup.test.ts`, erase in `PasswordField.test.ts`, Save payload in `Settings.test.ts` |
 
 ## Analysis Gate
 
@@ -140,6 +146,16 @@ Outcome: the analysis gate passes again (items 1–6).
 
 Outcome: the analysis gate passes again (items 1–6).
 
+2026-12-25, sixth run (PR author), after a third round of review feedback (unsaved tab input lost when a search starts, password clear in Old settings style), with a re-read of every section changed in rounds 1–3 for gaps of the same kind:
+1. Specification completeness: pass. FR-139-03, FR-139-07, FR-139-12 extended; FR-139-13, S-139-21, S-139-22 added. Sibling paths checked: the only tabs with input outside `modified` are General (licence and Dropbox key) and Custom CSS & JS (editors); category tabs and All settings hold field edits only, covered by FR-139-10; `password` is the only config type whose client value differs from the stored one (`ConfigResource` sends `''` for it), and `gallery_password` its only config, so no other `OldField` row can hold an uncancellable clear (erasing any other value shows the reset icon, or writes the value already stored); in Old settings style slider-type settings render `OldField`, visible at every width, so FR-139-11 needs no Old-style case.
+2. Open questions review: pass. No `Open` entry; no outcome changed. No ADR: FR-139-12 now follows ADR-074-03 in Old settings style too.
+3. Plan alignment: pass. Scope, dependencies, risks, I5, I8, scenario tracking and follow-ups updated.
+4. Tasks coverage: pass. FR-139-13 maps to T-139-18 (red) and T-139-19; the Old-style password routing is red in T-139-14 before T-139-15, and its Save payload is checked in T-139-18; each task planned ≤ 90 minutes (the new page work is its own pair, T-139-18 and T-139-19).
+5. Working-agreement compliance: pass. No dependency (`KeepAlive` is part of Vue), no fallback code; `General.vue` and `CssJs.vue` stay unchanged; the password fix is one condition in `ConfigGroup`.
+6. Tooling readiness: pass. Commands per task; this record.
+
+Outcome: the analysis gate passes again (items 1–6).
+
 | FR | Tasks |
 |----|-------|
 | FR-139-01 | T-139-08, T-139-09 |
@@ -153,7 +169,8 @@ Outcome: the analysis gate passes again (items 1–6).
 | FR-139-09 | T-139-08, T-139-09 |
 | FR-139-10 | T-139-12, T-139-13, T-139-08, T-139-09, T-139-11 |
 | FR-139-11 | T-139-16, T-139-17, T-139-11 |
-| FR-139-12 | T-139-14, T-139-15, T-139-11 |
+| FR-139-12 | T-139-14, T-139-15, T-139-18, T-139-11 |
+| FR-139-13 | T-139-18, T-139-19, T-139-11 |
 
 ## Exit Criteria
 - `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=LangTest` green; `vendor/bin/php-cs-fixer fix` clean on the lang files.
@@ -162,6 +179,7 @@ Outcome: the analysis gate passes again (items 1–6).
 - Roadmap and knowledge map updated; drift gate recorded; open questions resolved and struck through.
 
 ## Intent Log
+- 2026-12-25: a third round of review feedback raised two points, both checked against the code first: (1) `CssJs.vue` keeps its editors in local refs loaded on mount, so replacing the tab content with the results lost unsaved CSS or JS; the same holds for the licence key and Dropbox key inputs of `General.vue` → General and Custom CSS & JS are kept alive with `<KeepAlive>` while searching (DOM detached, so General's config-key ids are not duplicated next to the result fields), category tabs and All settings still remount through FR-139-10 (FR-139-13, S-139-21); (2) Old settings style renders `OldField`, a plain text input, for password configs as well: a typed password shows in clear text, and typing then erasing one leaves an empty pending value that Save stores as a clear, with no reset → password configs use `PasswordField` in Old settings style too (FR-139-12, S-139-22). T-139-18 and T-139-19 added in I5; T-139-14, T-139-15 and T-139-11 extended; analysis gate run a sixth time and passed.
 - 2026-12-25: a second round of review feedback raised three more points, each checked against the code first: (1) `SliderField` and `ZipSliderField` use `hidden sm:flex`, so below `sm` a matching slider-type setting (for example `zip_deflate_level`) shows nothing, in the tab views as well → label at every width and a `USelectMenu` below `sm` (FR-139-11, S-139-18, mock-up); (2) the claim that configs reload only after Save was wrong: `General.vue` saves at once and emits `refresh`, and `Settings.vue` `load()` replaces `configs` but keeps `modified`, so a field's `config` watcher showed the saved value while Save submitted the pending one → the watchers take the pending lookup too (FR-139-10, DO-139-04, S-139-19, with a page test that starts a search during that reload); (3) `PasswordField` has no reset icon and its Clear button is disabled after a clear → a reset action through `ResetField`, which becomes a native button so it works by keyboard (FR-139-12, S-139-20). Tasks T-139-14 … T-139-17 added in the new increment I8; T-139-12 and T-139-13 moved to the new increment I7 and extended to reloads; T-139-08 and T-139-11 extended; analysis gate run a fifth time and passed.
 - 2026-12-25: review feedback on the spec PR raised three points, each checked against the code first: (1) `ConfigGroup` keeps `hoveredRequiredKeys` per instance, so with one group per result category the hover highlight cannot reach a required setting in another category → shared hover model (FR-139-03, DO-139-02, S-139-10 across two groups); (2) `pointer-events-none` blocks only the pointer, and the fields' native inputs and buttons stay focusable and editable by keyboard → locked expert rows put their controls in a disabled `fieldset`, named expert icon, keyboard test (FR-139-04, NFR-139-03, S-139-17; Q-139-01 outcome unchanged); (3) fields start from the saved `config.value` while `modified` holds the edit, so entering or leaving the search showed the saved value while Save submitted the pending one → the contributor chose the real fix, Q-139-04 C added to A (FR-139-07, FR-139-10, DO-139-04, S-139-16; N6 removed). Tasks T-139-03, T-139-04, T-139-06, T-139-07, T-139-11 extended, T-139-12 and T-139-13 added; analysis gate run a fourth time and passed.
 - 2026-12-25: the contributor answered Q-139-03 (A: results in place of the sidebar and tab content, full width, route unchanged) and Q-139-04 (A: result rows stay mounted, non-matching ones hidden with `v-show`). Folded into FR-139-03, FR-139-06, FR-139-07, NFR-139-02, DO-139-02, S-139-14, I2, I5, T-139-03, T-139-06, T-139-08; analysis gate run again and passed.
@@ -172,4 +190,5 @@ Outcome: the analysis gate passes again (items 1–6).
 - A "Settings" group in Spotlight (`SpotlightSearch.vue`) that opens the Settings page with a query (the page reads no query from the URL, Q-139-02 A, so this would have to add one).
 - All settings tab: it also renders one `ConfigGroup` per category, so hovering a dependent there does not highlight a required setting in another category today; binding one ref to the hover model of DO-139-02 in `AllSettings.vue` would fix it.
 - `StringField` and `OldField` draw their own reset icon in the input's trailing slot instead of using `ResetField`, so that icon stays mouse-only (keyboard users can still retype the saved value); moving them to `ResetField` would make every reset keyboard-reachable.
+- General re-reads all its fields on every configs reload (its `hash` watcher), which replaces an unsaved licence or Dropbox key, also today after a Save from the Save bar on the General tab; re-reading only the config-backed fields would end that.
 - Rows whose required keys are off are dimmed with `pointer-events-none` only, so their controls stay editable by keyboard today; the disabled `fieldset` of FR-139-04 would make them really not editable (a change to the tab views).
