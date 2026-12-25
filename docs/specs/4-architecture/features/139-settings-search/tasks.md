@@ -24,7 +24,7 @@ _Last updated: 2026-12-25_
   - `vp check --fix resources/js/v8/utils/settingsSearch.ts resources/js/tests/v8/utils/settingsSearch.test.ts`  
   - `vp run typecheck`
 
-### I2 – One visibility rule, locked rows, shared hover, pending start values
+### I2 – One visibility rule, locked rows, shared hover
 
 - [ ] T-139-03 – Red tests for the shared rule and the new `ConfigGroup` props and model (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
   _Intent:_ helper cases for `isSettingShown` (`email` never; `version` only with Old settings style; expert per `isExpertShown`); `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` pinning today's rows, then `visibleKeys` hiding rows without unmounting them (FR-139-07) and `dimExperts` locking expert rows while Expert Mode is off (`opacity-50 pointer-events-none`, expert icon named `settings.all.expert_settings`, every input and button inside disabled: `focus()` leaves `document.activeElement` unchanged) and unlocking them once it is on, a row with unmet required keys staying greyed out (FR-139-04, S-139-17); `hoveredRequiredKeys` unbound keeps today's local highlight, bound it emits `update:hoveredRequiredKeys` on enter and leave and highlights rows whose key is in the bound value (S-139-10).  
@@ -38,15 +38,43 @@ _Last updated: 2026-12-25_
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
-- [ ] T-139-12 – Red tests for pending start values (FR-139-07, FR-139-10, S-139-16).  
-  _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style): each field shows the pending value and its reset icon; reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; a field mounted without `ConfigGroup` (nothing provided) shows the saved value.  
+### I7 – Pending values in the settings fields
+
+- [ ] T-139-12 – Red tests for pending values at mount and on reload (FR-139-07, FR-139-10, S-139-16, S-139-19).  
+  _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style): each field shows the pending value and its reset icon (`PasswordField`: the masked pending value, or the `Not set` badge for a pending clear; its reset is T-139-14); reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; replacing `configs` with fresh objects while the edit is pending (a reload) keeps the pending value on screen; a field mounted without `ConfigGroup` (nothing provided) shows the saved value, also after a reload.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
 
-- [ ] T-139-13 – Provide the pending lookup and start each field from it (FR-139-10, DO-139-04, S-139-16).  
-  _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `ConfigGroup.vue` from `modified`; in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) only the start value changes (`PasswordField`: value and `is_cleared`), while `changed`, `reset` and the `config` watcher stay.  
+- [ ] T-139-13 – Provide the pending lookup; each field starts and reloads from it (FR-139-10, DO-139-04, S-139-16, S-139-19).  
+  _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `ConfigGroup.vue` from `modified`; in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) the start value and the `config` watcher use the same expression, pending value first (`PasswordField`: value and `is_cleared`), while `changed` and `reset` stay.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
+  - `vp check --fix <changed files>`  
+  - `vp run typecheck`
+
+### I8 – Password reset, slider fields below `sm`
+
+- [ ] T-139-14 – Red tests for the password reset (FR-139-12, S-139-20).  
+  _Intent:_ `resources/js/tests/v8/components/forms/settings/PasswordField.test.ts`: no reset action without a change; after typing a new password, and after Clear, the reset action shows; using it empties the input, restores the badge from `is_set`, re-enables Clear when `is_set` and emits `reset`; nothing in the field ever holds the saved password; `ResetField` renders a `button` named `settings.all.reset_tooltip` that can take focus.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts` (red)
+
+- [ ] T-139-15 – Reset action in `PasswordField`, `ResetField` as a native button (FR-139-12, S-139-20).  
+  _Intent:_ `ResetField` shown while `val !== ""` or `is_cleared`; reset sets `val = ""`, `is_cleared = false` and emits `reset`; `ResetField` wraps its icon in `<button type="button">` with the tooltip text as accessible name, icon and click unchanged.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts`  
+  - `vp check --fix <changed files>`  
+  - `vp run typecheck`
+
+- [ ] T-139-16 – Red tests for slider fields below `sm` (FR-139-11, S-139-18).  
+  _Intent:_ `resources/js/tests/v8/components/forms/settings/SliderField.test.ts` for `SliderField` and `ZipSliderField`: the label is not inside a `hidden` container; the button group carries `hidden sm:flex`, a `USelectMenu` (stubbed) carries `sm:hidden`, has the same options and value and is labelled by the setting's label; choosing an option in the select emits `filled` like a button click; reset sets both back.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/forms/settings/SliderField.test.ts` (red)
+
+- [ ] T-139-17 – Narrow layout of `SliderField` and `ZipSliderField` (FR-139-11, S-139-18).  
+  _Intent:_ root row always shown (`flex flex-wrap`), label visible; `UFieldGroup` `hidden sm:flex`; `USelectMenu` `sm:hidden` bound to the same `val` and `update`, as in `SelectField`; help text unchanged (`hidden sm:block`).  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/forms/settings/SliderField.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
@@ -74,8 +102,8 @@ _Last updated: 2026-12-25_
 
 ### I5 – Settings page wiring
 
-- [ ] T-139-08 – Red tests for the page (FR-139-01, FR-139-06, FR-139-07, FR-139-08, FR-139-09, S-139-07, S-139-08, S-139-09, S-139-12, S-139-13, S-139-15).  
-  _Intent:_ `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` and toast mocked as in `Users.test.ts`): field with accessible name on General, a category tab, CSS & JS and All settings; typing shows the results in place of the sidebar and tab content, route unchanged (FR-139-03); whitespace-only shows the tab; Escape clears, Escape on empty does nothing; toolbar expanded while searching with the Expert Mode switch enabled on every tab; Save keeps the query and reloads; failed Save keeps query and edits; route untouched while typing (FR-139-08).  
+- [ ] T-139-08 – Red tests for the page (FR-139-01, FR-139-06, FR-139-07, FR-139-08, FR-139-09, FR-139-10, S-139-07, S-139-08, S-139-09, S-139-12, S-139-13, S-139-15, S-139-19).  
+  _Intent:_ `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` and toast mocked as in `Users.test.ts`): field with accessible name on General, a category tab, CSS & JS and All settings; typing shows the results in place of the sidebar and tab content, route unchanged (FR-139-03); whitespace-only shows the tab; Escape clears, Escape on empty does nothing; toolbar expanded while searching with the Expert Mode switch enabled on every tab; Save keeps the query and reloads; failed Save keeps query and edits; route untouched while typing (FR-139-08). One deeper case mounts `SettingsSearchResults`, `ConfigGroup` and `StringField` for real (Nuxt UI stubbed, `General` stubbed to emit `refresh`, `getAll` deferred): edit a string setting on its tab, switch to General and save there, type a query before the reload resolves, resolve it with fresh config objects; the result field shows the pending value, and Save sends exactly that value (S-139-19).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red)
 
@@ -94,8 +122,8 @@ _Last updated: 2026-12-25_
   - `vp test`  
   - `php artisan test --filter=LangTest`
 
-- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10, S-139-10, S-139-16, S-139-17).  
-  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
+- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10, FR-139-11, FR-139-12, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20).  
+  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
   _Verification commands:_ manual pass; re-run T-139-10 if anything changed.
 
 ## Notes / TODOs

@@ -7,18 +7,18 @@ _Last updated:_ 2026-12-25
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
 ## Vision & Success Criteria
-An admin types a few words on the v8 Settings page and sees the matching settings, grouped by category, ready to edit and save (G1, G2). Success: S-139-01 … S-139-17 covered by Vitest (helper, `ConfigGroup`, results component, Settings view); `LangTest` green; `vp check --fix`, `vp run typecheck`, `vp test` green; browser pass at desktop and 390 px width and in one RTL locale.
+An admin types a few words on the v8 Settings page and sees the matching settings, grouped by category, ready to edit and save (G1, G2). Success: S-139-01 … S-139-20 covered by Vitest (helper, `ConfigGroup`, settings fields, results component, Settings view); `LangTest` green; `vp check --fix`, `vp run typecheck`, `vp test` green; browser pass at desktop and 390 px width and in one RTL locale.
 
 Q-139-01 … Q-139-04 are resolved (contributor 2026-12-25) and folded into the spec; this plan follows those answers.
 
 ## Scope Alignment
-- **In scope:** FR-139-01 … FR-139-10, NFR-139-01 … NFR-139-05: helper, shared visibility rule, results component, field and wiring in `Settings.vue`, toolbar inputs, pending start values in the settings fields, two strings in 26 locales.
+- **In scope:** FR-139-01 … FR-139-12, NFR-139-01 … NFR-139-05: helper, shared visibility rule, results component, field and wiring in `Settings.vue`, toolbar inputs, pending values in the settings fields (at mount and on reload), slider fields below `sm`, password reset, two strings in 26 locales.
 - **Out of scope:** N1 … N5 (v7, backend/API, Spotlight, value/English/fuzzy matching, CSS & JS editors and General-tab labels).
 
 ## Dependencies & Interfaces
 - `resources/js/v8/views/admin/Settings.vue` (state: `configs`, `modified`, `tab`; `load`, `update`, `reset`, `save`).
 - `resources/js/v8/components/settings/ConfigGroup.vue` (`show()` moves to the helper as `isSettingShown`; hover state as optional model; provides the pending lookup), `ConfirmSave.vue` (`isCollapsed`, `hasExperts` inputs, unchanged component), `AllSettings.vue` (unchanged; hidden while searching, FR-139-03).
-- `resources/js/v8/components/forms/settings/` (the eleven field components, all but `ResetField.vue`: start value from the injected pending lookup, DO-139-04); also used without that lookup by `General.vue`, `NsfwConfig.vue`, `LandingConfig.vue`.
+- `resources/js/v8/components/forms/settings/` (the eleven field components, all but `ResetField.vue`: start value and `config` watcher from the injected pending lookup, DO-139-04; `SliderField`, `ZipSliderField`: select below `sm`, FR-139-11; `PasswordField`: reset action, FR-139-12; `ResetField`: native button, FR-139-12); the fields are also used without that lookup by `General.vue`, `NsfwConfig.vue`, `LandingConfig.vue`.
 - `resources/js/composables/useTranslation.ts` (`tDoc`, `tDetails`, `tCatName`), `@/stores/LycheeState` (`is_old_style`, `is_expert_mode`).
 - Nuxt UI `UInput`, `UEmpty`; `Fieldset` (`@/v8/components/forms/basic/Fieldset.vue`).
 - Vitest (`vite.config.ts`, `test.include: resources/js/tests/**/*.test.ts`, jsdom); `tests/Unit/LangTest.php`.
@@ -30,7 +30,10 @@ Q-139-01 … Q-139-04 are resolved (contributor 2026-12-25) and folded into the 
   - First keystroke mounts all field components (FR-139-07) → the All settings tab already does this; check in the browser pass that typing stays fluid, and fall back to Q-139-04 B only with maintainer approval.
   - Moving `ConfigGroup.show()` into the helper could change the tab views → `ConfigGroup.test.ts` pins `email`, `version` and expert behaviour before the move.
   - Strings in 25 locales by hand → copy with a small script, then `LangTest`.
-  - Fields starting from a pending value (FR-139-10) could change pages that save at once → only `ConfigGroup` provides the lookup; without it a field starts from the saved value as today (pinned in `ConfigGroup.test.ts`).
+  - Fields taking a pending value (FR-139-10) could change pages that save at once → only `ConfigGroup` provides the lookup; without it a field starts from and reloads to the saved value as today (pinned in `ConfigGroup.test.ts`).
+  - Configs reload while an edit is pending (General-tab save → `refresh` → `load()` keeps `modified`) → the `config` watchers take the same lookup as the start value (DO-139-04); `ConfigGroup.test.ts` per field type and one `Settings.test.ts` case with a search started during the reload (S-139-19).
+  - Two controls bound to one value in the slider fields (buttons from `sm`, select below) → only one is displayed at a time (`hidden sm:flex` / `sm:hidden`), so the other is neither focusable nor announced.
+  - `ResetField` as a native button changes the reset icon of every field that uses it → same icon, tooltip and click handler; Tailwind's preflight leaves the button unstyled; `PasswordField.test.ts` checks its name and focus.
   - A control that ignores a disabled `fieldset` would stay keyboard-reachable in a locked row → all field controls render native `input`/`button` elements (Nuxt UI, `InputPassword`; the colour picker opens from a native button); T-139-03 asserts that no input or button of a locked row can take focus.
 
 ## Implementation Drift Gate
@@ -40,30 +43,42 @@ _Drift gate record: pending (implementation not started)._
 
 ## Increment Map
 
+Execution order: I1, I2, I7, I8, I3, I4, I5, I6. I7 and I8 were added after review feedback and keep their numbers.
+
 1. **I1 – Matching helper**
    - _Goal:_ `resources/js/v8/utils/settingsSearch.ts` with `searchTerms`, `normaliseSearchText`, `filterConfigCategories` (DO-139-01; FR-139-02, FR-139-04 filtering part).
    - _Preconditions:_ open questions answered; spec updated.
    - _Steps:_ red tests in `resources/js/tests/v8/utils/settingsSearch.test.ts` for S-139-01 … 05, S-139-07, S-139-11; then the helper (SPDX header as in `descriptionLength.ts`).
    - _Commands:_ `vp test resources/js/tests/v8/utils/settingsSearch.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`.
    - _Exit:_ helper green, no Vue or i18n import in it.
-2. **I2 – One visibility rule, locked rows, shared hover, pending start values**
-   - _Goal:_ `isSettingShown(config, { isOldStyle, isExpertShown })` (DO-139-02) in the helper; `ConfigGroup` uses it, gains optional props `visibleKeys` (applied with `v-show`, FR-139-07) and `dimExperts` (expert rows locked while Expert Mode is off: greyed out, controls in `<fieldset disabled>`, named icon; normal once it is on; FR-139-04), and the optional model `hoveredRequiredKeys` (FR-139-03). Then the pending lookup (DO-139-04): provided by `ConfigGroup`, used for the start value of the eleven field components (FR-139-10).
-   - _Steps:_ red helper cases for the rule and red `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (current behaviour of `email`, `version`, expert rows, then hidden rows via `visibleKeys`, locked expert rows via `dimExperts` with a focus check, the hover model); then the move, props and model (T-139-03, T-139-04). Red pending-value cases per field type (T-139-12), then the injection key and start values (T-139-13).
+2. **I2 – One visibility rule, locked rows, shared hover**
+   - _Goal:_ `isSettingShown(config, { isOldStyle, isExpertShown })` (DO-139-02) in the helper; `ConfigGroup` uses it, gains optional props `visibleKeys` (applied with `v-show`, FR-139-07) and `dimExperts` (expert rows locked while Expert Mode is off: greyed out, controls in `<fieldset disabled>`, named icon; normal once it is on; FR-139-04), and the optional model `hoveredRequiredKeys` (FR-139-03).
+   - _Steps:_ red helper cases for the rule and red `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (current behaviour of `email`, `version`, expert rows, then hidden rows via `visibleKeys`, locked expert rows via `dimExperts` with a focus check, the hover model); then the move, props and model (T-139-03, T-139-04).
    - _Commands:_ `vp test <both spec files>`, `vp check --fix <changed files>`, `vp run typecheck`.
-   - _Exit:_ tab views unchanged except that fields start from pending edits (existing behaviour pinned), new props, model and lookup tested.
-3. **I3 – Strings**
+   - _Exit:_ tab views unchanged (existing behaviour pinned), new props and model tested.
+3. **I7 – Pending values in the settings fields**
+   - _Goal:_ the pending lookup (DO-139-04): provided by `ConfigGroup`, used by the eleven field components for their start value and in their `config` watcher (FR-139-10).
+   - _Steps:_ red pending-value cases per field type in `ConfigGroup.test.ts`, at mount and after a configs reload (T-139-12); then the injection key, start values and watchers (T-139-13).
+   - _Commands:_ `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`, `vp check --fix <changed files>`, `vp run typecheck`.
+   - _Exit:_ a field shows the pending edit at mount and after a reload; fields outside `ConfigGroup` unchanged.
+4. **I8 – Password reset, slider fields below `sm`**
+   - _Goal:_ `PasswordField` reset action and `ResetField` as a native button (FR-139-12); `SliderField` and `ZipSliderField` show label and a select below `sm` (FR-139-11).
+   - _Steps:_ red `resources/js/tests/v8/components/forms/settings/PasswordField.test.ts` (T-139-14), then the reset (T-139-15); red `resources/js/tests/v8/components/forms/settings/SliderField.test.ts` (T-139-16), then the narrow layout (T-139-17).
+   - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
+   - _Exit:_ both spec files green; the button group from `sm` up unchanged.
+5. **I3 – Strings**
    - _Goal:_ `settings.search.placeholder`, `settings.search.no_results` in `lang/en/settings.php`, English copies in the 25 other locales (DO-139-03, NFR-139-05).
    - _Commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
-4. **I4 – Results component**
+6. **I4 – Results component**
    - _Goal:_ `resources/js/v8/components/settings/SettingsSearchResults.vue`: one `Fieldset` + `ConfigGroup` per category, categories without shown matches hidden, `UEmpty` with `role="status"` when nothing is shown, `filled`/`reset` passed up, one hover ref bound to every `ConfigGroup` (FR-139-03 … 05, FR-139-07).
    - _Steps:_ red `resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts` (S-139-06, S-139-09 events, S-139-10 across two groups, S-139-14 mount count); then the component.
    - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
-5. **I5 – Settings page wiring**
+7. **I5 – Settings page wiring**
    - _Goal:_ field in `Settings.vue` (FR-139-01), results in place of the sidebar and tab content (FR-139-03), Escape and clearing (FR-139-06), toolbar inputs while searching with the Expert Mode switch enabled (FR-139-09), query kept across Save (FR-139-07), no URL sync (FR-139-08).
-   - _Steps:_ red `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` mocked as in `Users.test.ts`) for S-139-07, 08, 09, 15; then the wiring.
+   - _Steps:_ red `resources/js/tests/v8/views/admin/Settings.test.ts` (shallow mount, `SettingsService` mocked as in `Users.test.ts`) for S-139-07, 08, 09, 15, plus one case with the results, `ConfigGroup` and a real field mounted for S-139-19 (General-tab save with a pending edit, search started during the reload, Save submits the value on screen); then the wiring.
    - _Commands:_ `vp test <spec file>`, `vp check --fix <changed files>`, `vp run typecheck`.
-6. **I6 – Quality gate, browser pass, docs**
-   - _Goal:_ full frontend gate, `LangTest`, browser pass (desktop, 390 px, `ar`), roadmap row, knowledge-map line, drift gate record.
+8. **I6 – Quality gate, browser pass, docs**
+   - _Goal:_ full frontend gate, `LangTest`, browser pass (desktop, 390 px with slider-type settings, `ar`, keyboard through a locked row and a password reset), roadmap row, knowledge-map line, drift gate record.
    - _Commands:_ `vp check --fix`, `vp run typecheck`, `vp test`, `php artisan test --filter=LangTest`.
 
 ## Scenario Tracking
@@ -85,8 +100,11 @@ _Drift gate record: pending (implementation not started)._
 | S-139-13 | I5 / T-139-08, T-139-09 | nothing written to the route |
 | S-139-14 | I2, I4 / T-139-03, T-139-06 | rows stay mounted (`ConfigGroup.test.ts`, `SettingsSearchResults.test.ts`) |
 | S-139-15 | I5 / T-139-08, T-139-09 | |
-| S-139-16 | I2 / T-139-12, T-139-13; I6 / T-139-11 | per field type (`ConfigGroup.test.ts`); edit, search, clear in the browser pass |
+| S-139-16 | I7 / T-139-12, T-139-13; I6 / T-139-11 | per field type (`ConfigGroup.test.ts`); edit, search, clear in the browser pass |
 | S-139-17 | I2 / T-139-03, T-139-04; I6 / T-139-11 | no focusable control in a locked row (`ConfigGroup.test.ts`); keyboard in the browser pass |
+| S-139-18 | I8 / T-139-16, T-139-17; I6 / T-139-11 | narrow markup (`SliderField.test.ts`); 390 px in the browser pass |
+| S-139-19 | I7, I5 / T-139-12, T-139-13, T-139-08, T-139-09 | per field type (`ConfigGroup.test.ts`); General-tab save plus search during the reload (`Settings.test.ts`) |
+| S-139-20 | I8 / T-139-14, T-139-15; I6 / T-139-11 | `PasswordField.test.ts`; keyboard reset in the browser pass |
 
 ## Analysis Gate
 
@@ -112,6 +130,16 @@ Outcome: the analysis gate passes (items 1–6). Implementation has not started;
 
 Outcome: the analysis gate passes again (items 1–6).
 
+2026-12-25, fifth run (PR author), after a second round of review feedback (slider fields hidden below `sm`, configs reload with pending edits, no password reset):
+1. Specification completeness: pass. FR-139-03 success path, FR-139-10, NFR-139-03, DO-139-04 corrected; FR-139-11, FR-139-12, S-139-18 … S-139-20 and a narrow-width mock-up for slider and password fields added.
+2. Open questions review: pass. No `Open` entry; no outcome changed. No ADR: changes stay inside the v8 settings field components; ADR-074-03 still holds, since the password reset never needs the saved value.
+3. Plan alignment: pass. Scope, dependencies, risks, I5, I6 and scenario tracking updated; I7 (pending values, T-139-12, T-139-13 moved from I2) and I8 added so each increment stays small.
+4. Tasks coverage: pass. FR-139-11 maps to T-139-16 (red) and T-139-17, FR-139-12 to T-139-14 (red) and T-139-15; the reload case is queued red in T-139-12 before T-139-13, and T-139-08 adds the page-level case (General-tab save, search during the reload); increments planned ≤ 90 minutes.
+5. Working-agreement compliance: pass. No dependency, no fallback code; the slider fix reuses `USelectMenu` as `SelectField` does, the password reset reuses `ResetField`, and the watchers reuse the start expression.
+6. Tooling readiness: pass. Commands per task; this record.
+
+Outcome: the analysis gate passes again (items 1–6).
+
 | FR | Tasks |
 |----|-------|
 | FR-139-01 | T-139-08, T-139-09 |
@@ -123,15 +151,18 @@ Outcome: the analysis gate passes again (items 1–6).
 | FR-139-07 | T-139-06 … T-139-09, T-139-12, T-139-13 |
 | FR-139-08 | T-139-08, T-139-09 |
 | FR-139-09 | T-139-08, T-139-09 |
-| FR-139-10 | T-139-12, T-139-13, T-139-11 |
+| FR-139-10 | T-139-12, T-139-13, T-139-08, T-139-09, T-139-11 |
+| FR-139-11 | T-139-16, T-139-17, T-139-11 |
+| FR-139-12 | T-139-14, T-139-15, T-139-11 |
 
 ## Exit Criteria
 - `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=LangTest` green; `vendor/bin/php-cs-fixer fix` clean on the lang files.
 - No change under `resources/js/` outside `v8/` and `tests/v8/` (v7 untouched); no PHP change outside `lang/*/settings.php`.
-- Browser pass (desktop, 390 px, one RTL locale) done or listed as left for the maintainer.
+- Browser pass (desktop, 390 px with slider-type settings, one RTL locale, keyboard) done or listed as left for the maintainer.
 - Roadmap and knowledge map updated; drift gate recorded; open questions resolved and struck through.
 
 ## Intent Log
+- 2026-12-25: a second round of review feedback raised three more points, each checked against the code first: (1) `SliderField` and `ZipSliderField` use `hidden sm:flex`, so below `sm` a matching slider-type setting (for example `zip_deflate_level`) shows nothing, in the tab views as well → label at every width and a `USelectMenu` below `sm` (FR-139-11, S-139-18, mock-up); (2) the claim that configs reload only after Save was wrong: `General.vue` saves at once and emits `refresh`, and `Settings.vue` `load()` replaces `configs` but keeps `modified`, so a field's `config` watcher showed the saved value while Save submitted the pending one → the watchers take the pending lookup too (FR-139-10, DO-139-04, S-139-19, with a page test that starts a search during that reload); (3) `PasswordField` has no reset icon and its Clear button is disabled after a clear → a reset action through `ResetField`, which becomes a native button so it works by keyboard (FR-139-12, S-139-20). Tasks T-139-14 … T-139-17 added in the new increment I8; T-139-12 and T-139-13 moved to the new increment I7 and extended to reloads; T-139-08 and T-139-11 extended; analysis gate run a fifth time and passed.
 - 2026-12-25: review feedback on the spec PR raised three points, each checked against the code first: (1) `ConfigGroup` keeps `hoveredRequiredKeys` per instance, so with one group per result category the hover highlight cannot reach a required setting in another category → shared hover model (FR-139-03, DO-139-02, S-139-10 across two groups); (2) `pointer-events-none` blocks only the pointer, and the fields' native inputs and buttons stay focusable and editable by keyboard → locked expert rows put their controls in a disabled `fieldset`, named expert icon, keyboard test (FR-139-04, NFR-139-03, S-139-17; Q-139-01 outcome unchanged); (3) fields start from the saved `config.value` while `modified` holds the edit, so entering or leaving the search showed the saved value while Save submitted the pending one → the contributor chose the real fix, Q-139-04 C added to A (FR-139-07, FR-139-10, DO-139-04, S-139-16; N6 removed). Tasks T-139-03, T-139-04, T-139-06, T-139-07, T-139-11 extended, T-139-12 and T-139-13 added; analysis gate run a fourth time and passed.
 - 2026-12-25: the contributor answered Q-139-03 (A: results in place of the sidebar and tab content, full width, route unchanged) and Q-139-04 (A: result rows stay mounted, non-matching ones hidden with `v-show`). Folded into FR-139-03, FR-139-06, FR-139-07, NFR-139-02, DO-139-02, S-139-14, I2, I5, T-139-03, T-139-06, T-139-08; analysis gate run again and passed.
 - 2026-12-25: the contributor answered Q-139-01 (variant of A: matching expert settings shown while searching even with Expert Mode off, greyed out and not editable like rows with unmet `required_keys`, marked with the expert icon; the Expert Mode switch stays enabled while searching and turning it on makes them editable) and Q-139-02 (A: no query in the URL). Folded into FR-139-04, FR-139-08, FR-139-09, DO-139-02, S-139-12, S-139-13, the desktop mock-up, I2, I5 and T-139-03, T-139-08; Q-139-03 and Q-139-04 stay open for the maintainers.
@@ -140,4 +171,5 @@ Outcome: the analysis gate passes again (items 1–6).
 ## Follow-ups / Backlog
 - A "Settings" group in Spotlight (`SpotlightSearch.vue`) that opens the Settings page with a query (the page reads no query from the URL, Q-139-02 A, so this would have to add one).
 - All settings tab: it also renders one `ConfigGroup` per category, so hovering a dependent there does not highlight a required setting in another category today; binding one ref to the hover model of DO-139-02 in `AllSettings.vue` would fix it.
+- `StringField` and `OldField` draw their own reset icon in the input's trailing slot instead of using `ResetField`, so that icon stays mouse-only (keyboard users can still retype the saved value); moving them to `ResetField` would make every reset keyboard-reachable.
 - Rows whose required keys are off are dimmed with `pointer-events-none` only, so their controls stay editable by keyboard today; the disabled `fieldset` of FR-139-04 would make them really not editable (a change to the tab views).
