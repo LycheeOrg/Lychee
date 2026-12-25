@@ -125,10 +125,20 @@ _Last updated: 2026-12-25_
   - `php artisan test --filter=ApplyWatermarkTest`  
   - `make phpstan`
 
-- [ ] T-140-23 – History row only for jobs that run (FR-140-12, S-140-26).  
-  _Intent:_ red first in `WatermarkerJobTest`: under `Queue::fake()`, two dispatches of `WatermarkerJob` for one size push one job and write no history row (the fake never runs the first, so its unique lock stays held; the test releases it at the end); handling the pushed job writes exactly one row. Then move the `JobHistory` creation from the constructor to the start of `handle()` (status `STARTED`), keeping `owner_id` on the job, as `ResizeOriginalJob` and `EmbedMetadataJob`; `failed()` writes the row when `handle()` never created it, so `testFailedMarksHistoryAndLogs` and `testFailedReleasesJobWhenExceptionCodeIs999` stay green unchanged.  
+- [ ] T-140-23 – One history row per job that runs (FR-140-12, S-140-26, S-140-28).  
+  _Intent:_ red first in `WatermarkerJobTest`:
+  - under `Queue::fake()`, two dispatches of `WatermarkerJob` for one size push one job and write no history row (the fake never runs the first, so its unique lock stays held; the test releases it at the end); handling the pushed job writes exactly one row (S-140-26);
+  - a mocked `do()` that throws after the job wrote its `STARTED` row: the exception leaves `handle()`; a fresh job for the same size and owner (as a copy restored from the payload) continues that row on `handle()` and, on `failed()`, sets it to `FAILURE`; one row in both cases (S-140-28).
+  Then: the constructor writes no row and keeps the row's text (`Watermark sizeVariant: <short_path>.`) and `owner_id` as job properties; one private method used by `handle()` and `failed()` takes the owner's newest row with that text whose status is `READY` or `STARTED`, else creates one; the job keeps the size's id, photo id and row text instead of the model, as `UploadSizeVariantToS3Job` (`uniqueId()` unchanged), and reads the size by id in `handle()`. `testFailedMarksHistoryAndLogs` and `testFailedReleasesJobWhenExceptionCodeIs999` stay green unchanged (no open row, so `failed()` writes one `FAILURE` row).  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkerJobTest`  
+  - `make phpstan`
+
+- [ ] T-140-24 – Watermark jobs take the photo's file lock (FR-140-14, S-140-27).  
+  _Intent:_ red first in `WatermarkerJobTest`, with `PhotoFileLock` bound with a zero wait and its lock for the photo taken in the test (`Cache::lock(PhotoFileLock::key($photo_id))`): a job, with and without `replace`, does not call `do()`; with `queue.default` set to a worker connection its row is `READY`, on `sync` `FAILURE` with the old path kept; once the lock is free it stamps; a size deleted before `handle()` reads it again, also between two attempts, ends `SKIPPED` with its row closed. Then in `handle()`: `resolve(PhotoFileLock::class)->hold($photo_id, …)` around reading the size again by id, `do()` and the save, as `UploadSizeVariantToS3Job::withPhotoLock()`; `LockTimeoutException` → `jobs` notice, row `READY` and `release(60)` on a worker, row `FAILURE` on `sync` (`config('queue.default') === 'sync'`); `PhotoSaved` and the delete of an old copy stay outside the lock (T-140-15).  
+  _Verification commands:_  
+  - `php artisan test --filter=WatermarkerJobTest`  
+  - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`
 
 - [ ] T-140-14 – Red tests for the re-stamp (FR-140-12, S-140-18, S-140-19, S-140-22, S-140-25).  
@@ -137,8 +147,8 @@ _Last updated: 2026-12-25_
   - `php artisan test --filter=WatermarkerJobTest` (red)  
   - `php artisan test --filter=PhotoWatermarkToneTest` (red)
 
-- [ ] T-140-15 – `replace` flag, rounds and dispatch (FR-140-12, NFR-140-01, NFR-140-02, NFR-140-03, S-140-18, S-140-19, S-140-22, S-140-25).  
-  _Intent:_ `WatermarkerJob::__construct(..., bool $replace = false)`; `handle()` skips a watermarked variant only without `replace`; every job that does not skip runs one private round method, repeated only while `Watermarker::is_tone_choice_enabled()` holds (choice off: one round, no field read): read the photo's `watermark_tone` by `photo_id`, keep the old `short_path_watermarked` (null before a first copy), run `do()` on `getWatermarker()` (a new instance per round), on `true` with an old copy at another path dispatch `PhotoSaved([$photo_id])` and only then delete the old file (`Storage::disk(...)->delete()`, the call `ResizeOriginal::rewatermark()` uses, but after the stamp, never before), save the history row (`SUCCESS` on `true`, `FAILURE` on `false`); as the job's last step read the field again and run another round while it differs; `PhotoController::update()`: when `wasChanged('watermark_tone')` and `Watermarker::is_tone_choice_enabled()`, dispatch `WatermarkerJob($variant, $user_id, replace: true)` for each eager-loaded size variant with `is_watermarked`.  
+- [ ] T-140-15 – `replace` flag, rounds and dispatch (FR-140-12, FR-140-14, NFR-140-01, NFR-140-02, NFR-140-03, S-140-18, S-140-19, S-140-22, S-140-25).  
+  _Intent:_ `WatermarkerJob::__construct(..., bool $replace = false)`; `handle()` skips a watermarked variant only without `replace`; every job that does not skip runs one private round method around the locked stamp of T-140-24, repeated only while `Watermarker::is_tone_choice_enabled()` holds (choice off: one round, no field read): read the photo's `watermark_tone` by `photo_id`, under the lock keep the old `short_path_watermarked` (null before a first copy) and its disk and run `do()` on `getWatermarker()` (a new instance per round); after the lock, on `true` with an old copy at another path, dispatch `PhotoSaved([$photo_id])` and only then delete the old file from that disk (`Storage::disk(...)->delete()`, the call `ResizeOriginal::rewatermark()` uses, but after the stamp, never before), save the history row (`SUCCESS` on `true`, `FAILURE` on `false`); as the job's last step read the field again and run another round while it differs; `PhotoController::update()`: when `wasChanged('watermark_tone')` and `Watermarker::is_tone_choice_enabled()`, dispatch `WatermarkerJob($variant, $user_id, replace: true)` for each eager-loaded size variant with `is_watermarked`.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkerJobTest`  
   - `php artisan test --filter=PhotoWatermarkToneTest`  
@@ -181,7 +191,7 @@ _Last updated: 2026-12-25_
 
 ## Notes / TODOs
 - S-140-11 is existing behaviour, covered by `WatermarkerJobTest::testSkipsWhenAlreadyWatermarked`; it must stay green after T-140-15.
-- T-140-21, T-140-22 and T-140-23 were added after the spec PR reviews and sit where they run (end of I4, start of I5); existing IDs were not renumbered.
+- T-140-21 … T-140-24 were added after the spec PR reviews and sit where they run (end of I4, start of I5); existing IDs were not renumbered.
 - Both migrations' `down()` are reviewed, not run in the suite (NFR-140-05).
 - `php artisan typescript:transform` after T-140-12; commit `resources/js/lychee.d.ts` with it.
 - Never run `php artisan test` unscoped or two test commands at once (shared SQLite test DB).

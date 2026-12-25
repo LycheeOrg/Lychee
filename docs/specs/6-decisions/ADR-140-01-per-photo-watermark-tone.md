@@ -11,7 +11,7 @@ Feature 140 stamps a light or a dark watermark on a photo, chosen once per photo
 
 Q-140-01 weighed two optional tag-name settings (A, no schema change), a per-photo field with a control in the photo edit form (B) and no override (C). The contributor chose B on 2026-12-25: tags are visible metadata (photo details, tag albums) and need a naming convention.
 
-Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoController::update()`, v2 `PhotoResource`, v3 `PhotoDetailResource`, `SettingsController::PHOTO_LISTING_COARSE_FLUSH_CONFIGS`, `Watermarker`, `WatermarkerJob`, v8 photo edit form.
+Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoController::update()`, v2 `PhotoResource`, v3 `PhotoDetailResource`, `SettingsController::PHOTO_LISTING_COARSE_FLUSH_CONFIGS`, `Watermarker`, `WatermarkerJob` (with `PhotoFileLock`), v8 photo edit form.
 
 ## Decision
 
@@ -19,7 +19,7 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 2. It is written only through `PATCH /api/v2/Photo` (optional `watermark_tone`; absent leaves the value unchanged, so v7 and other clients of the endpoint never touch it), under the existing `PhotoPolicy::CAN_EDIT`. Only the v8 photo edit form offers it; no bulk edit.
 3. It is sent (`PhotoResource::$watermark_tone`, `PhotoDetailResource::$watermark_tones`) only to logged-in viewers while the light/dark choice is active (`watermark_enabled`, `watermark_auto_color` on, `watermark_photo_id_dark` set); `null` or absent otherwise. Changing one of the keys of that gate (with `imagick`, read by `is_module_enabled()`) flushes the cached photo listings through `PHOTO_LISTING_COARSE_FLUSH_CONFIGS`, as `lightroom_enabled` and `c2pa_enabled` do, so the cached details follow the gate.
 4. The Watermarker reads it with one single-column query on `photos` by the variant's `photo_id`, once per photo, only after the dark watermark resolved, never through `$size_variant->photo` (`Model::shouldBeStrict()`). `light` and `dark` replace the measurement; `auto` keeps the brightness rule. With the choice inactive, the field has no effect.
-5. Changing the value re-stamps the photo's existing watermarked copies (current version only): one `WatermarkerJob` with a new `replace` flag per copy. The job writes the new copy first: `Watermarker::do()` writes it to a new path, or, when the path stays the same (`watermark_random_path` off), to a temporary file moved onto that path once complete, and returns whether it succeeded. Only after a success with a changed path does the job dispatch `PhotoSaved` (cached listings drop the old URL) and delete the old file; a failure keeps the old copy and is recorded as `FAILURE`. Every Watermark job that stamps, a replacement or a first copy, then reads the field again and stamps another round when it changed meanwhile: the per-variant `ShouldBeUnique` lock drops a dispatch made while a job runs, and a first copy saved after the edit was never seen as a copy to replace. Job history rows are written when a job starts, because Laravel builds a job before it checks the lock and a dropped dispatch would otherwise leave a `READY` row behind. `ResizeOriginal::rewatermark()` (FR-126-05) is not the pattern: it deletes the old file before calling `do()`. This is the only path that redoes existing copies; settings changes still do not (FR-140-07).
+5. Changing the value re-stamps the photo's existing watermarked copies (current version only): one `WatermarkerJob` with a new `replace` flag per copy. The job writes the new copy first: `Watermarker::do()` writes it to a new path, or, when the path stays the same (`watermark_random_path` off), to a temporary file moved onto that path once complete, and returns whether it succeeded. Only after a success with a changed path does the job dispatch `PhotoSaved` (cached listings drop the old URL) and delete the old file; a failure keeps the old copy and is recorded as `FAILURE`. Every Watermark job that stamps, a replacement or a first copy, then reads the field again and stamps another round when it changed meanwhile: the per-variant `ShouldBeUnique` lock drops a dispatch made while a job runs, and a first copy saved after the edit was never seen as a copy to replace. Job history rows are not written in the constructor, because Laravel builds a job before it checks the lock and a dropped dispatch would otherwise leave a `READY` row behind; `handle()` and `failed()`, which run on fresh copies of the job, find the job's open row by its text or create it, so retries and `failed()` keep one row. Every Watermark job, first copy or replacement, holds the photo's file lock (ADR-126-04) around reading its size again, `do()` and the save, so a stamp never interleaves with the S3 upload of the photo, which saves `storage_disk` under that lock; a busy lock sends the job back to the queue (`FAILURE` on the `sync` queue). The upload pipe stamps without a closing read, so a value changed while an upload is still stamping reaches only the sizes that had a copy at the edit (accepted). `ResizeOriginal::rewatermark()` (FR-126-05) is not the pattern: it deletes the old file before calling `do()`. This is the only path that redoes existing copies; settings changes still do not (FR-140-07).
 
 ## Consequences
 
@@ -30,7 +30,7 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 
 ### Negative
 - One more column on `photos`, one more optional field on the edit endpoint and two resources, with generated TypeScript types.
-- Saving a changed value costs one watermark job per watermarked size; on the `sync` queue it runs inside the save request. A job stamps again when the value changed while it ran. Queued Watermark jobs appear in the job history only once they start.
+- Saving a changed value costs one watermark job per watermarked size; on the `sync` queue it runs inside the save request. A job stamps again when the value changed while it ran. Queued Watermark jobs appear in the job history only once they start. A Watermark job waits up to 10 s for another writer of the photo's files, then retries after 60 s.
 - No bulk edit until a follow-up adds it.
 
 ## Alternatives Considered
@@ -53,6 +53,6 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 
 ## Links
 
-- Related spec sections: `docs/specs/4-architecture/features/140-watermark-light-dark/spec.md` FR-140-06, FR-140-09, FR-140-11, FR-140-12, FR-140-13, NFR-140-05
-- Related ADRs: ADR-126-01 (the resize remakes the watermarked original through `Watermarker::do()`), ADR-134-01 (current-version variants)
+- Related spec sections: `docs/specs/4-architecture/features/140-watermark-light-dark/spec.md` FR-140-06, FR-140-09, FR-140-11, FR-140-12, FR-140-13, FR-140-14, NFR-140-05
+- Related ADRs: ADR-126-01 (the resize remakes the watermarked original through `Watermarker::do()`), ADR-126-04 (`WatermarkerJob` becomes a further writer that takes the photo's file lock), ADR-134-01 (current-version variants)
 - Related issues / PRs: –
