@@ -151,6 +151,18 @@ _Last updated: 2026-12-25_
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
+- [ ] T-139-24 – Red tests for Save with edits made while it is open, and Save in the idle rule (FR-139-15, FR-139-17, S-139-28, S-139-30).  
+  _Intent:_ in `Settings.test.ts` with `setConfigs` and `getAll` deferred per call: edit A, click Save, edit B and change A again; resolve Save → `modified` holds A's newer value and B, the Save bar stays, `getAll` was called; the next Save sends exactly those two; with Save rejected instead → both stay pending; reset A while Save is open → after the reload A shows the stored (sent) value; with `dark_mode_enabled` sent and changed again meanwhile, the body class follows the sent value (S-139-30). On a category tab, click Save and type a query: no results while `setConfigs` is open, none while only `getAll` is open, results once both have resolved (S-139-28).  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red for these cases)
+
+- [ ] T-139-25 – Save sends a snapshot and counts in the idle rule (FR-139-15, FR-139-17, S-139-28, S-139-30).  
+  _Intent:_ in `Settings.vue`, `save()` copies `modified` (key and value), raises an open-Save count and sends the copy; on success it removes each entry whose current value equals the sent one, applies the dark-mode switch from the copy, shows the toast, calls `load()` and then lowers the count; on failure it shows the error toast and lowers the count, leaving `modified` as it is; the view of T-139-23 also requires the count to be zero.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/views/admin/Settings.test.ts`  
+  - `vp check --fix <changed files>`  
+  - `vp run typecheck`
+
 ### I6 – Gate and docs
 
 - [ ] T-139-10 – Full quality gate (NFR-139-01, NFR-139-05).  
@@ -160,8 +172,8 @@ _Last updated: 2026-12-25_
   - `vp test`  
   - `php artisan test --filter=LangTest`
 
-- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-15, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-26, S-139-28).  
-  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, in Old settings style a password typed and erased leaves no Save bar, CSS typed on Custom CSS & JS still there after a search, `dropbox_key` edited in the results shown in General after clearing, a Dropbox key typed in General saved together with a result, a query typed right after toggling a General switch (results after the save and its reload, also with a slowed network), empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
+- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-15, FR-139-17, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-26, S-139-28, S-139-30).  
+  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, in Old settings style a password typed and erased leaves no Save bar, CSS typed on Custom CSS & JS still there after a search, `dropbox_key` edited in the results shown in General after clearing, a Dropbox key typed in General saved together with a result, a query typed right after toggling a General switch (results after the save and its reload, also with a slowed network), an edit made while Save is open still pending afterwards (slowed network), empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
   _Verification commands:_ manual pass; re-run T-139-10 if anything changed.
 
 ## Notes / TODOs
