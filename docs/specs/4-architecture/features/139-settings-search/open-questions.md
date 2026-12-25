@@ -9,13 +9,15 @@ Open questions for [Feature 139](spec.md). Log every high- and medium-impact que
 | ~~Q-139-01~~ | 139 | Medium | Expert settings while searching with Expert Mode off: show matches, marked with the expert icon (A); hide them, as the tab views do (B); hide them and show "N more in Expert Mode" with a button to turn it on (C) | Resolved (A, variant: shown greyed out and not editable, switch stays enabled; contributor 2026-12-25, spec FR-139-04, FR-139-09, DO-139-02, S-139-12) | 2026-12-25 | 2026-12-25 |
 | ~~Q-139-02~~ | 139 | Medium | Query in the URL: no, the query is page state only (A); yes, `?q=` kept with `router.replace` and read on load (B) | Resolved (A; contributor 2026-12-25, spec FR-139-08, S-139-13) | 2026-12-25 | 2026-12-25 |
 | ~~Q-139-03~~ | 139 | High | Where results render: in place of the tab area (sidebar and content), route unchanged (A); switch to the All settings tab and filter there, as the prototype does (B); in the content column only, sidebar kept on wide screens (C) | Resolved (A; contributor 2026-12-25, spec FR-139-03, FR-139-06, UI-139-02) | 2026-12-25 | 2026-12-25 |
-| ~~Q-139-04~~ | 139 | Medium | Unsaved edits while the query changes: keep result rows mounted and hide non-matching ones with `v-show` (A); render only matching rows with `v-if` (B); make every settings field start from its pending value (C) | Resolved (A; contributor 2026-12-25, spec FR-139-07, NFR-139-02, DO-139-02, S-139-14) | 2026-12-25 | 2026-12-25 |
+| ~~Q-139-04~~ | 139 | Medium | Unsaved edits while the query changes: keep result rows mounted and hide non-matching ones with `v-show` (A); render only matching rows with `v-if` (B); make every settings field start from its pending value (C) | Resolved (A; contributor 2026-12-25, spec FR-139-07, NFR-139-02, DO-139-02, S-139-14; revised 2026-12-25 after review feedback to A and C, spec FR-139-10, DO-139-04, S-139-16) | 2026-12-25 | 2026-12-25 |
 
 ## Question Details
 
 ### ~~Q-139-01~~ — Expert settings while searching
 
 **Outcome (contributor 2026-12-25): A, variant.** Matching expert settings are shown while searching even with Expert Mode off, greyed out and not editable the way `ConfigGroup` already greys out rows whose `required_keys` are off (`opacity-50 pointer-events-none`), and marked with the expert icon. The Expert Mode switch stays enabled while searching; turning it on makes those rows normal and editable (FR-139-04, FR-139-09, DO-139-02, S-139-12).
+
+**Note (2026-12-25, after review feedback on the spec PR).** `pointer-events-none` blocks only the pointer: the fields render native inputs and buttons that a keyboard user could still reach with Tab and edit. Locked expert rows therefore also put their controls in a disabled `fieldset` (not focusable, announced as unavailable, label and help text still readable) and name the expert icon (FR-139-04, NFR-139-03, S-139-17). The outcome itself is unchanged.
 
 **Context.** `ConfigGroup.vue` hides every setting with `is_expert` while Expert Mode (`LycheeState.is_expert_mode`, switch in `ConfirmSave.vue`) is off. People search for a setting mostly when they do not know where it lives, which is often an expert one.
 
@@ -82,6 +84,8 @@ Open questions for [Feature 139](spec.md). Log every high- and medium-impact que
 ### ~~Q-139-04~~ — Unsaved edits while the query changes
 
 **Outcome (contributor 2026-12-25): A.** Result rows stay mounted for the whole search; non-matching rows and categories are hidden with `v-show`. The existing mismatch after a tab switch stays out of scope (N6) (FR-139-07, NFR-139-02, DO-139-02, S-139-14).
+
+**Revision (contributor 2026-12-25, after review feedback on the spec PR): A and C.** Review pointed out that A covers only query changes inside the search: entering the search mounts every result field from the saved `config.value` while `modified` may still hold an edit made on a tab, so the admin saw the saved value while Save would submit the pending one; leaving the search has the same gap. The contributor chose to add C: every field rendered by `ConfigGroup` starts from its pending value (FR-139-07, FR-139-10, DO-139-04, S-139-16). This also ends the tab-switch mismatch, so N6 was removed from the spec. Reading the fields showed C smaller than the cons below estimate: eleven field components each change only their start value, and `ConfigGroup` provides the lookup by injection, so none of its field call sites change. A stays, so changing the query still mounts nothing (NFR-139-02).
 
 **Context.** The settings field components (`resources/js/v8/components/forms/settings/*Field.vue`) keep the value being edited in local state, initialised from the saved `config.value`; the pending value itself lives in the page's `modified` list. A field that is unmounted and mounted again shows the saved value while `modified` (and the save bar) still holds the edit. This already happens today when switching tabs; a search that adds and removes rows on every keystroke would make it frequent.
 

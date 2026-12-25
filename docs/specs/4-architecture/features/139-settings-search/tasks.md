@@ -24,16 +24,29 @@ _Last updated: 2026-12-25_
   - `vp check --fix resources/js/v8/utils/settingsSearch.ts resources/js/tests/v8/utils/settingsSearch.test.ts`  
   - `vp run typecheck`
 
-### I2 – One visibility rule
+### I2 – One visibility rule, locked rows, shared hover, pending start values
 
-- [ ] T-139-03 – Red tests for the shared rule and the new `ConfigGroup` props (FR-139-04, S-139-11, S-139-12, S-139-14).  
-  _Intent:_ helper cases for `isSettingShown` (`email` never; `version` only with Old settings style; expert per `isExpertShown`); `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` pinning today's rows, then `visibleKeys` hiding rows without unmounting them (FR-139-07) and `dimExperts` showing expert rows greyed out (`opacity-50 pointer-events-none`, expert icon) while Expert Mode is off and normal once it is on, a row with unmet required keys staying greyed out (FR-139-04).  
+- [ ] T-139-03 – Red tests for the shared rule and the new `ConfigGroup` props and model (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
+  _Intent:_ helper cases for `isSettingShown` (`email` never; `version` only with Old settings style; expert per `isExpertShown`); `resources/js/tests/v8/components/settings/ConfigGroup.test.ts` pinning today's rows, then `visibleKeys` hiding rows without unmounting them (FR-139-07) and `dimExperts` locking expert rows while Expert Mode is off (`opacity-50 pointer-events-none`, expert icon named `settings.all.expert_settings`, every input and button inside disabled: `focus()` leaves `document.activeElement` unchanged) and unlocking them once it is on, a row with unmet required keys staying greyed out (FR-139-04, S-139-17); `hoveredRequiredKeys` unbound keeps today's local highlight, bound it emits `update:hoveredRequiredKeys` on enter and leave and highlights rows whose key is in the bound value (S-139-10).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
 
-- [ ] T-139-04 – Move `show()` into `isSettingShown`; add the props (FR-139-04, S-139-11, S-139-12, S-139-14).  
+- [ ] T-139-04 – Move `show()` into `isSettingShown`; add the props, the hover model and the disabled `fieldset` (FR-139-03, FR-139-04, S-139-10, S-139-11, S-139-12, S-139-14, S-139-17).  
+  _Intent:_ the row wrapper that carries `opacity-50 pointer-events-none` becomes an unstyled native `<fieldset>` (`min-w-0`), `disabled` only for locked expert rows; `hoveredRequiredKeys` via `defineModel` (local when unbound).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/settingsSearch.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
+  - `vp check --fix <changed files>`  
+  - `vp run typecheck`
+
+- [ ] T-139-12 – Red tests for pending start values (FR-139-07, FR-139-10, S-139-16).  
+  _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style): each field shows the pending value and its reset icon; reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; a field mounted without `ConfigGroup` (nothing provided) shows the saved value.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
+
+- [ ] T-139-13 – Provide the pending lookup and start each field from it (FR-139-10, DO-139-04, S-139-16).  
+  _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `ConfigGroup.vue` from `modified`; in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) only the start value changes (`PasswordField`: value and `is_cleared`), while `changed`, `reset` and the `config` watcher stay.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
@@ -48,11 +61,12 @@ _Last updated: 2026-12-25_
 ### I4 – Results component
 
 - [ ] T-139-06 – Red tests for the results (FR-139-03, FR-139-05, FR-139-07, S-139-06, S-139-09, S-139-10, S-139-14).  
-  _Intent:_ `resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts`: categories with legends in order; category without shown matches hidden; empty state with `role="status"` and `settings.search.no_results`; `filled`/`reset` passed up; `allConfigs` passed to every `ConfigGroup`; changing the terms does not remount `ConfigGroup` (FR-139-07, NFR-139-02).  
+  _Intent:_ `resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts`: categories with legends in order; category without shown matches hidden; empty state with `role="status"` and `settings.search.no_results`; `filled`/`reset` passed up; `allConfigs` passed to every `ConfigGroup`; two categories where a dependent in one requires a disabled setting in the other: `mouseenter` on the dependent row highlights the required row in the other group, `mouseleave` clears it (S-139-10); changing the terms does not remount `ConfigGroup` (FR-139-07, NFR-139-02).  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts` (red)
 
 - [ ] T-139-07 – `SettingsSearchResults.vue` (FR-139-03, FR-139-04, FR-139-05, FR-139-07, UI-139-02, UI-139-03).  
+  _Intent:_ one hover ref bound with `v-model:hovered-required-keys` to every `ConfigGroup`.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/SettingsSearchResults.test.ts`  
   - `vp check --fix <changed files>`  
@@ -80,8 +94,8 @@ _Last updated: 2026-12-25_
   - `vp test`  
   - `php artisan test --filter=LangTest`
 
-- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, S-139-10).  
-  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting, a greyed-out expert row becoming editable when Expert Mode is turned on, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
+- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10, S-139-10, S-139-16, S-139-17).  
+  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
   _Verification commands:_ manual pass; re-run T-139-10 if anything changed.
 
 ## Notes / TODOs
