@@ -11,15 +11,15 @@ Feature 140 stamps a light or a dark watermark on a photo, chosen once per photo
 
 Q-140-01 weighed two optional tag-name settings (A, no schema change), a per-photo field with a control in the photo edit form (B) and no override (C). The contributor chose B on 2026-12-25: tags are visible metadata (photo details, tag albums) and need a naming convention.
 
-Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoController::update()`, v2 `PhotoResource`, v3 `PhotoDetailResource`, `Watermarker`, `WatermarkerJob`, v8 photo edit form.
+Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoController::update()`, v2 `PhotoResource`, v3 `PhotoDetailResource`, `SettingsController::PHOTO_LISTING_COARSE_FLUSH_CONFIGS`, `Watermarker`, `WatermarkerJob`, v8 photo edit form.
 
 ## Decision
 
 1. `photos` gains `watermark_tone`, `string(5)`, not null, default `auto`, values of `App\Enum\WatermarkTone` (`auto`, `light`, `dark`), cast to that enum. Existing rows read `auto` through the default; no backfill. The migration is reversible: `down()` drops the column.
 2. It is written only through `PATCH /api/v2/Photo` (optional `watermark_tone`; absent leaves the value unchanged, so v7 and other clients of the endpoint never touch it), under the existing `PhotoPolicy::CAN_EDIT`. Only the v8 photo edit form offers it; no bulk edit.
-3. It is sent (`PhotoResource::$watermark_tone`, `PhotoDetailResource::$watermark_tones`) only to logged-in viewers while the light/dark choice is active (`watermark_enabled`, `watermark_auto_color` on, `watermark_photo_id_dark` set); `null` or absent otherwise.
+3. It is sent (`PhotoResource::$watermark_tone`, `PhotoDetailResource::$watermark_tones`) only to logged-in viewers while the light/dark choice is active (`watermark_enabled`, `watermark_auto_color` on, `watermark_photo_id_dark` set); `null` or absent otherwise. Changing one of the keys of that gate (with `imagick`, read by `is_module_enabled()`) flushes the cached photo listings through `PHOTO_LISTING_COARSE_FLUSH_CONFIGS`, as `lightroom_enabled` and `c2pa_enabled` do, so the cached details follow the gate.
 4. The Watermarker reads it with one single-column query on `photos` by the variant's `photo_id`, once per photo, only after the dark watermark resolved, never through `$size_variant->photo` (`Model::shouldBeStrict()`). `light` and `dark` replace the measurement; `auto` keeps the brightness rule. With the choice inactive, the field has no effect.
-5. Changing the value re-stamps the photo's existing watermarked copies (current version only): one `WatermarkerJob` with a new `replace` flag per copy. The job writes the new copy first (`Watermarker::do()`), then deletes the old file when its path differs, as `ResizeOriginal::rewatermark()` does for the original (FR-126-05). This is the only path that redoes existing copies; settings changes still do not (FR-140-07).
+5. Changing the value re-stamps the photo's existing watermarked copies (current version only): one `WatermarkerJob` with a new `replace` flag per copy. The job writes the new copy first: `Watermarker::do()` writes it to a new path, or, when the path stays the same (`watermark_random_path` off), to a temporary file moved onto that path once complete, and returns whether it succeeded. Only after a success with a changed path does the job dispatch `PhotoSaved` (cached listings drop the old URL) and delete the old file; a failure keeps the old copy and is recorded as `FAILURE`. The job then reads the field again and stamps another round when it changed meanwhile, because the per-variant `ShouldBeUnique` lock drops a dispatch made while it runs. `ResizeOriginal::rewatermark()` (FR-126-05) is not the pattern: it deletes the old file before calling `do()`. This is the only path that redoes existing copies; settings changes still do not (FR-140-07).
 
 ## Consequences
 
@@ -30,7 +30,7 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 
 ### Negative
 - One more column on `photos`, one more optional field on the edit endpoint and two resources, with generated TypeScript types.
-- Saving a changed value costs one watermark job per watermarked size; on the `sync` queue it runs inside the save request.
+- Saving a changed value costs one watermark job per watermarked size; on the `sync` queue it runs inside the save request. A job stamps again when the value changed while it ran.
 - No bulk edit until a follow-up adds it.
 
 ## Alternatives Considered
@@ -43,12 +43,12 @@ Affected modules: `photos` schema, `Photo` model, `EditPhotoRequest` / `PhotoCon
 
 - No new route or permission: the field is written under `PhotoPolicy::CAN_EDIT` and validated against the enum.
 - Guests never receive the value.
-- While a copy is re-stamped, the old watermarked copy stays in place until the new one is written: there is no moment where a watermarked size falls back to the unwatermarked file.
+- While a copy is re-stamped, the old watermarked copy stays in place until the new one is completely written, also when the path stays the same (temporary file, then move): there is no moment where a watermarked size falls back to the unwatermarked file or to a partly written one.
 
 ## Operational Impact
 
 - Migration: one column with a constant default on `photos`; no data rewrite.
-- Re-stamping writes one job history row per size and, per size, the same image work as stamping it at upload; old copies are deleted, so storage does not grow.
+- Re-stamping writes one job history row per size and, per size, the same image work as stamping it at upload; old copies and failed temporary files are deleted, so storage does not grow.
 - With `watermark_random_path` off, a re-stamped copy keeps its URL and can be served from browser or proxy caches until they expire.
 
 ## Links
