@@ -41,12 +41,12 @@ _Last updated: 2026-12-25_
 ### I7 – Pending values in the settings fields
 
 - [ ] T-139-12 – Red tests for pending values at mount and on reload (FR-139-07, FR-139-10, S-139-16, S-139-19).  
-  _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style): each field shows the pending value and its reset icon (`PasswordField`: the masked pending value, or the `Not set` badge for a pending clear; its reset is T-139-14); reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; replacing `configs` with fresh objects while the edit is pending (a reload) keeps the pending value on screen; a field mounted without `ConfigGroup` (nothing provided) shows the saved value, also after a reload.  
+  _Intent:_ in `ConfigGroup.test.ts`, mount a group whose `modified` holds a pending value for one config of each field type (bool, string, number, int range, slider, zip slider, select, select options, language, colour, password value, password clear, Old settings style), with the lookup provided by the test as `Settings.vue` provides it: each field shows the pending value and its reset icon (`PasswordField`: the masked pending value, or the `Not set` badge for a pending clear; its reset is T-139-14); reset shows the saved value and emits `reset`; a key without a pending edit shows the saved value; replacing `configs` with fresh objects while the edit is pending (a reload) keeps the pending value on screen; a field mounted without the lookup provided (as on `NsfwConfig.vue` and `LandingConfig.vue`) shows the saved value, also after a reload.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red for the new cases)
 
 - [ ] T-139-13 – Provide the pending lookup; each field starts and reloads from it (FR-139-10, DO-139-04, S-139-16, S-139-19).  
-  _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `ConfigGroup.vue` from `modified`; in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) the start value and the `config` watcher use the same expression, pending value first (`PasswordField`: value and `is_cleared`), while `changed` and `reset` stay.  
+  _Intent:_ `resources/js/v8/composables/settings/pendingConfigValue.ts` (injection key, SPDX header as in `motionUrlLoader.ts`); `provide` in `Settings.vue` from `modified` (the only provider, for every tab, All settings, the results and `General.vue`); in each of the eleven field components in `forms/settings/` (all but `ResetField.vue`) the start value and the `config` watcher use the same expression, pending value first (`PasswordField`: value and `is_cleared`), while `changed` and `reset` stay.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
   - `vp check --fix <changed files>`  
@@ -113,15 +113,29 @@ _Last updated: 2026-12-25_
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
-- [ ] T-139-18 – Red tests for tab content kept alive and the Old-style password Save (FR-139-12, FR-139-13, S-139-21, S-139-22).  
-  _Intent:_ in `Settings.test.ts`: `CssJs` mounted for real (`getCss`/`getJs` mocked, `UTextarea` stubbed): type CSS, type a query, clear it → the editor still holds the typed CSS, `getCss` called once, no `CssJs` element in the document while searching; `General` stubbed with a mount counter and an element carrying a config-key id: a search deactivates it (that id absent from the document) and clearing it activates the same instance; a category tab's `ConfigGroup` is unmounted while searching and mounted again after (S-139-21). Old settings style with the real `ConfigGroup` and `PasswordField`: type a password into `gallery_password` and erase it, edit one other setting, Save → `setConfigs` receives no `gallery_password` entry (S-139-22).  
+- [ ] T-139-18 – Red tests for the tab contents while searching and the Old-style password Save (FR-139-12, FR-139-13, S-139-21, S-139-22).  
+  _Intent:_ in `Settings.test.ts`: `CssJs` mounted for real (`getCss`/`getJs` mocked, `UTextarea` stubbed): type CSS, type a query, clear it → the editor still holds the typed CSS and `getCss` was called once; on the General tab and on a category tab, a query removes their element ids (General's `pp_dialog_nsfw_visible`, a category's config-key id) from the document and clearing it brings them back (S-139-21). Old settings style with the real `ConfigGroup` and `PasswordField`: type a password into `gallery_password` and erase it, edit one other setting, Save → `setConfigs` receives no `gallery_password` entry (S-139-22).  
   _Verification commands:_  
-  - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red for the kept-alive cases)
+  - `vp test resources/js/tests/v8/views/admin/Settings.test.ts` (red for these cases)
 
-- [ ] T-139-19 – Keep General and Custom CSS & JS alive while searching (FR-139-13, S-139-21).  
-  _Intent:_ the grouped-tab container stays mounted while searching and is hidden with `v-show`; `General` and `CssJs` sit in one `<KeepAlive>` with `v-if` conditions that are false while searching; the category fieldsets get `!isSearching` in their `v-if`; All settings stays `v-else` as today.  
+- [ ] T-139-19 – Keep Custom CSS & JS mounted while searching, unmount every other tab content (FR-139-13, S-139-21).  
+  _Intent:_ the grouped-tab container stays mounted while searching and is hidden with `v-show`; `CssJs` keeps `v-if="tab === 'CssJs'"`, so a tab switch still unmounts it; `General` and the category fieldsets get `!isSearching` in their `v-if`; All settings is not rendered while searching (FR-139-03); no `<KeepAlive>`.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/views/admin/Settings.test.ts`  
+  - `vp check --fix <changed files>`  
+  - `vp run typecheck`
+
+### I9 – General follows `modified`
+
+- [ ] T-139-20 – Red tests for General with pending values and its saves through the page (FR-139-10, FR-139-14, S-139-23, S-139-24, S-139-25).  
+  _Intent:_ `resources/js/tests/v8/components/settings/General.test.ts` (`MaintenanceService` and toast mocked, Nuxt UI stubbed with `UCollapsible` rendering its content, the lookup provided as `Settings.vue` provides it): with pending values for `lang`, `nsfw_visible`, `dropbox_key` and `license_key`, General shows them in the field, the switch and both inputs, at mount and after a `hash` change with fresh configs (S-139-23); typing in the Dropbox key or licence key input emits `filled` with the text, typing the saved text back emits `reset`, and a reload keeps the typed text on screen (S-139-24); a field change, a switch toggle and Set key emit `save-now` with key and value and send no request themselves; Register success emits `reset` for `license_key` and `refresh`, Register failure emits neither and shows the error; a reset in a General field emits `reset` (S-139-25). In `Settings.test.ts`, with the real `General` (the same stubs), results, `ConfigGroup` and `StringField`: on General, search `dropbox`, edit `dropbox_key` in the results, clear the query → General's `api_key` input holds the edited value and Save sends exactly that value (S-139-23); type a Dropbox key in General, search, edit a result, Save → `setConfigs` receives both, the reload returns the stored key and General shows it after clearing; with `setConfigs` rejected, both stay pending and General shows the typed key after clearing (S-139-24); with a pending edit of `nsfw_visible`, toggling it in General calls `setConfigs` with that key alone, removes it from `modified` and reloads; rejected, the toggled value is the pending edit; the same outcomes when a query is typed while the request is in flight (S-139-25).  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/settings/General.test.ts resources/js/tests/v8/views/admin/Settings.test.ts` (red for the new cases)
+
+- [ ] T-139-21 – General reads the lookup and leaves unsaved values and config writes to the page (FR-139-14, DO-139-05, S-139-23, S-139-24, S-139-25).  
+  _Intent:_ `General.vue` injects `PENDING_CONFIG_VALUE` (T-139-13) and uses it, pending value first, in `load()` for the three switches and the two inputs; the inputs emit `filled`, or `reset` when the text equals the saved value; `save()` emits `save-now` instead of calling `setConfigs` (the language and dark-mode side effects stay in General); `register()` emits `reset` for `license_key` and `refresh` on success; the fields' `reset` is forwarded; `defineEmits` gains `filled`, `reset` and `save-now`. In `Settings.vue`, `General` gets `@filled="update"`, `@reset="reset"` and `@save-now`, whose handler removes the key from `modified`, sends it alone with `setConfigs`, then shows the saved toast and calls `load()`, or on failure shows the error toast and puts the value back into `modified` with `update`.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/components/settings/General.test.ts resources/js/tests/v8/views/admin/Settings.test.ts`  
   - `vp check --fix <changed files>`  
   - `vp run typecheck`
 
@@ -134,8 +148,8 @@ _Last updated: 2026-12-25_
   - `vp test`  
   - `php artisan test --filter=LangTest`
 
-- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-13, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-22).  
-  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, in Old settings style a password typed and erased leaves no Save bar, CSS typed on Custom CSS & JS still there after a search, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
+- [ ] T-139-11 – Browser pass and docs (NFR-139-02, NFR-139-03, FR-139-10 … FR-139-14, S-139-10, S-139-16, S-139-17, S-139-18, S-139-20 … S-139-25).  
+  _Intent:_ desktop, 390 px and `ar`: field, results, hover highlight of a required setting in another category, a locked expert row (Tab skips its controls, a screen reader reads its label and announces the controls as unavailable) becoming editable when Expert Mode is turned on, an edit made on a tab still shown after starting and after clearing a search, at 390 px `zip_deflate_level` (Expert Mode on) and a generic slider setting with label and select, a password field reset after Clear by keyboard, in Old settings style a password typed and erased leaves no Save bar, CSS typed on Custom CSS & JS still there after a search, `dropbox_key` edited in the results shown in General after clearing, a Dropbox key typed in General saved together with a result, empty state, Save bar, Escape; typing stays fluid after the first keystroke. Roadmap row, knowledge-map line, drift gate record in the plan.  
   _Verification commands:_ manual pass; re-run T-139-10 if anything changed.
 
 ## Notes / TODOs
