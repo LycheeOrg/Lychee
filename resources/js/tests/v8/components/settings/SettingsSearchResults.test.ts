@@ -201,4 +201,39 @@ describe("SettingsSearchResults", () => {
 		expect(shownLegends()).toEqual(["Category Frame"]);
 		expect(document.getElementById("frame_time")).toBe(field);
 	});
+
+	it("mounts the keys a reload adds, during the chunks or after them, in one chain (NFR-139-02)", async () => {
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] });
+		const configs = ["A", "B", "C"].map((cat) =>
+			category(
+				cat,
+				Array.from({ length: 30 }, (_, i) => config(`${cat}_${i}`, "0|1", "0")),
+			),
+		);
+		const shown = (all: typeof configs, query: string) => filterConfigCategories(all, searchTerms(query), useTranslation(), () => true);
+		wrapper = mount(SettingsSearchResults, {
+			props: { configs, matches: shown(configs, "A_0"), modified: [] },
+			global: { mocks: { $t: (key: string) => key }, stubs },
+			attachTo: document.body,
+		});
+		const rows = () => wrapper!.findAll(".relative.flex.gap-2").length;
+		const field = document.getElementById("A_0");
+
+		// A reload while the chunks run: still one chunk scheduled at a time.
+		const reloaded = [...configs, category("D", [config("D_0", "0|1", "0")])];
+		await wrapper.setProps({ configs: reloaded, matches: shown(reloaded, "A_0") });
+		expect(vi.getTimerCount()).toBe(1);
+		while (vi.getTimerCount() > 0) {
+			vi.advanceTimersToNextFrame();
+			vi.advanceTimersToNextTimer();
+		}
+		await nextTick();
+		expect(rows()).toBe(91);
+
+		// A reload after the last chunk, as saving `enable_se_preview` brings the SE settings.
+		const withSe = [...reloaded, category("Se", [config("extract_zip_on_upload", "0|1", "0", { documentation: "Extract zip on upload" })])];
+		await wrapper.setProps({ configs: withSe, matches: shown(withSe, "extract") });
+		expect(document.getElementById("extract_zip_on_upload")).not.toBeNull();
+		expect(document.getElementById("A_0")).toBe(field);
+	});
 });

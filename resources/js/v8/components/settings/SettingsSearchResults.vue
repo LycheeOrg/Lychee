@@ -24,7 +24,7 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { useTranslation } from "@/composables/useTranslation";
@@ -69,11 +69,18 @@ function mountChunk() {
 	}
 }
 
-mountChunk();
-onBeforeUnmount(() => {
+function stop() {
 	cancelAnimationFrame(frame);
 	clearTimeout(timer);
+}
+
+mountChunk();
+// A reload can bring new keys (saving `enable_se_preview` adds the SE settings): the chain starts again, still one.
+watch(allConfigs, () => {
+	stop();
+	mountChunk();
 });
+onBeforeUnmount(stop);
 
 function filled(key: string, value: string) {
 	emits("filled", key, value);
