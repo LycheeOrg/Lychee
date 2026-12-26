@@ -45,6 +45,7 @@ describe("v8 WatermarkPreview", () => {
 		const wrapper = mountPreview();
 		await flushPromises();
 
+		expect(SettingsService.getAll).toHaveBeenCalledTimes(1);
 		expect(wrapper.find('img[alt="Watermark"]').attributes("src")).toBe("/uploads/watermark.jxl");
 		expect(wrapper.text()).not.toContain("watermark.preview.watermark_load_error");
 	});
@@ -73,6 +74,47 @@ function buttonLabelled(wrapper: VueWrapper, label: string) {
 function sentConfigs(call: number) {
 	return vi.mocked(SettingsService.setConfigs).mock.calls[call][0].configs;
 }
+
+describe("v8 WatermarkPreview opened directly (Feature 142, FR-142-01, FR-142-02)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("loads the settings when SE becomes available after mount", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+		expect(SettingsService.getAll).not.toHaveBeenCalled();
+
+		useLycheeStateStore().is_se_enabled = true;
+		await flushPromises();
+
+		expect(SettingsService.getAll).toHaveBeenCalledTimes(1);
+		expect(wrapper.findAllComponents({ name: "Input" })[0].props("modelValue")).toBe("watermark");
+	});
+
+	it("clears nothing on Save before the settings are loaded", async () => {
+		useLycheeStateStore().is_se_enabled = true;
+		let answer: (response: unknown) => void = () => {};
+		vi.mocked(SettingsService.getAll).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)) as never);
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		buttonLabelled(wrapper, "watermark.preview.save").vm.$emit("click");
+		await flushPromises();
+
+		expect(SettingsService.setConfigs).not.toHaveBeenCalled();
+		expect(buttonLabelled(wrapper, "watermark.preview.save").props("disabled")).toBe(true);
+
+		answer({ data: [{ cat: "Mod Watermarker", configs: [{ key: "watermark_photo_id", value: "watermark" }] }] });
+		await flushPromises();
+
+		expect(buttonLabelled(wrapper, "watermark.preview.save").props("disabled")).toBe(false);
+	});
+});
 
 const DARK_ON = { watermark_photo_id: "light", watermark_photo_id_dark: "dark", watermark_auto_color: "1", watermark_dark_threshold: "55" };
 
