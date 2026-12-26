@@ -5,7 +5,7 @@
 				<UChip v-if="chip !== ''" standalone inset :color="chip" size="xl" /> {{ tDoc(props.config) }}
 				<SETag v-if="config.require_se" />
 			</div>
-			<div class="flex gap-2 items-center">
+			<div class="color-field-picker flex gap-2 items-center pe-4 -me-4">
 				<ResetField v-if="changed" @click="reset" />
 				<UInput
 					v-model="hexInput"
@@ -186,5 +186,12 @@ watch(
 }
 .bcp-container svg:nth-child(2) {
 	display: none;
+}
+/* Closed, the picker keeps its invisible petal box laid out around the trigger, past the page edge on narrow
+   screens. Clip it once the collapse animation is over; the open picker places itself inside the viewport.
+   The wrapper's pe-4 -me-4 keep the trigger's focus ring and shadow inside the clip. */
+.color-field-picker:has(.bcp-trigger-btn[aria-expanded="false"]) {
+	overflow-x: clip;
+	transition: overflow-x 0s 0.4s allow-discrete;
 }
 </style>
