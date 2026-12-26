@@ -32,7 +32,7 @@ return [
         ],
         'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
         'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
-        'brightness_unavailable' => 'Brightness not available in the browser for this photo: the light watermark is shown.',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'الحجم (:value%)',
         'opacity' => 'التعتيم (:value%)',
