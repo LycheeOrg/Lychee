@@ -18,16 +18,22 @@
 
 namespace Tests\Feature_v3\Photo;
 
+use App\Enum\SizeVariantType;
 use App\Enum\WatermarkTone;
 use App\Events\PhotoListingCacheFlushRequested;
 use App\Events\PhotoVersionChanged;
+use App\Jobs\WatermarkerJob;
 use App\Models\AccessPermission;
 use App\Models\Album;
 use App\Models\Configs;
 use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
@@ -41,7 +47,7 @@ class PhotoWatermarkToneTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	private const CONFIGS = ['watermark_enabled', 'imagick', 'watermark_auto_color', 'watermark_photo_id_dark'];
+	private const CONFIGS = ['watermark_enabled', 'imagick', 'watermark_auto_color', 'watermark_photo_id_dark', 'watermark_original'];
 
 	private Album $album;
 	private Photo $photo;
@@ -188,6 +194,66 @@ class PhotoWatermarkToneTest extends BaseApiWithDataTest
 
 		$this->assertOk($response);
 		Event::assertDispatched(PhotoListingCacheFlushRequested::class);
+	}
+
+	/**
+	 * S-140-18: a changed value pushes one replace job per current-version
+	 * size the Watermarker stamps, with or without a copy, none for the
+	 * placeholder, the original only with `watermark_original`.
+	 */
+	#[DataProvider('originalProvider')]
+	public function testAChangedTonePushesAReplaceJobPerStampedSize(bool $with_original): void
+	{
+		$this->enableChoice();
+		Configs::set('watermark_original', $with_original ? '1' : '0');
+		SizeVariant::factory()->for_photo($this->photo)->type(SizeVariantType::PLACEHOLDER)->create();
+		SizeVariant::query()->where('photo_id', '=', $this->photo->id)->where('type', '=', SizeVariantType::THUMB)->update(['short_path_watermarked' => 'thumb/aa/bb/copy_wmk.jpeg']);
+		Queue::fake();
+
+		$this->assertOk($this->edit(['watermark_tone' => 'dark']));
+
+		$expected = SizeVariant::query()->where('photo_id', '=', $this->photo->id)
+			->whereBetween('type', [($with_original ? SizeVariantType::ORIGINAL : SizeVariantType::MEDIUM2X)->value, SizeVariantType::THUMB->value])
+			->pluck('id')->map(fn (int $id): string => 'watermark:' . $id . ':replace')->sort()->values()->all();
+		self::assertCount($with_original ? 7 : 6, $expected);
+		self::assertSame($expected, $this->pushedKeys());
+		$this->releaseUniqueLocks();
+	}
+
+	/**
+	 * @return array<string,array{bool}>
+	 */
+	public static function originalProvider(): array
+	{
+		return ['watermark_original off' => [false], 'watermark_original on' => [true]];
+	}
+
+	/** S-140-18: no replace job when the value did not change or the choice is off. */
+	public function testNoReplaceJobWhenTheValueIsUnchangedOrTheChoiceIsOff(): void
+	{
+		$this->enableChoice();
+		$this->photo->forceFill(['watermark_tone' => WatermarkTone::DARK])->save();
+		Queue::fake();
+
+		$this->assertOk($this->edit(['watermark_tone' => 'dark']));
+		Configs::set('watermark_auto_color', '0');
+		$this->assertOk($this->edit(['watermark_tone' => 'light']));
+
+		Queue::assertNotPushed(WatermarkerJob::class);
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function pushedKeys(): array
+	{
+		return Queue::pushed(WatermarkerJob::class)->map(fn (WatermarkerJob $job): string => $job->uniqueId())->sort()->values()->all();
+	}
+
+	/** `Queue::fake()` never runs the pushed jobs: their uniqueness locks are released here. */
+	private function releaseUniqueLocks(): void
+	{
+		Queue::pushed(WatermarkerJob::class)->each(fn (WatermarkerJob $job) => new UniqueLock(Cache::store())->release($job));
 	}
 
 	private function enableChoice(): void

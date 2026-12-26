@@ -57,6 +57,7 @@ use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\UploadStatusResource;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\UploadedFile;
+use App\Image\Watermarker;
 use App\Jobs\EmbedMetadataJob;
 use App\Jobs\ExtractZip;
 use App\Jobs\ProcessImageJob;
@@ -319,6 +320,15 @@ class PhotoController extends Controller
 		// Feature 140 (FR-140-09): the same listings for a changed watermark tone.
 		PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id]);
 
+		// Feature 140 (FR-140-12): after the save, each copy is stamped again with the new tone.
+		if ($photo->wasChanged('watermark_tone') && Watermarker::is_tone_choice_enabled()) {
+			/** @var int $user_id */
+			$user_id = Auth::id();
+			$photo->size_variants->toCollection()
+				->filter(fn (?SizeVariant $v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER && $this->isStampedType($v))
+				->each(fn (SizeVariant $v) => WatermarkerJob::dispatch($v, $user_id, true));
+		}
+
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);
 
 		return new PhotoResource(
@@ -536,13 +546,18 @@ class PhotoController extends Controller
 
 	private function shouldWatermark(?SizeVariant $size_variant): bool
 	{
+		return $this->isStampedType($size_variant) && !$size_variant->is_watermarked;
+	}
+
+	/**
+	 * A size the Watermarker stamps, the placeholder aside (Feature 140, FR-140-12).
+	 */
+	private function isStampedType(SizeVariant $size_variant): bool
+	{
 		if ($size_variant->type === SizeVariantType::ORIGINAL && !request()->configs()->getValueAsBool('watermark_original')) {
 			return false;
 		}
-		if ($size_variant->type === SizeVariantType::LIVE || $size_variant->type === SizeVariantType::RAW) {
-			return false;
-		}
 
-		return !$size_variant->is_watermarked;
+		return $size_variant->type !== SizeVariantType::LIVE && $size_variant->type !== SizeVariantType::RAW;
 	}
 }

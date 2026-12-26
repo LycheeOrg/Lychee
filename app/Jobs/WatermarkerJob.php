@@ -9,7 +9,9 @@
 namespace App\Jobs;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Assets\WatermarkGroupedWithRandomSuffixNamingStrategy;
 use App\Enum\JobStatus;
+use App\Enum\StorageDiskType;
 use App\Events\PhotoSaved;
 use App\Events\PhotoVersionChanged;
 use App\Image\Watermarker;
@@ -17,19 +19,20 @@ use App\Jobs\Traits\HasSharedUniqueLockTrait;
 use App\Models\JobHistory;
 use App\Models\SizeVariant;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * Stamps the watermarked copy of one size variant (Feature 140: the spec's
  * `WatermarkerJob` lifecycle, FR-140-14, FR-140-15).
  */
-class WatermarkerJob implements ShouldQueue, ShouldBeUnique
+class WatermarkerJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
 {
 	use Dispatchable;
 	use HasSharedUniqueLockTrait;
@@ -59,16 +62,19 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUnique
 	 * We use the size variant ID as the unique identifier
 	 * This ensures that only one job per size variant is processed at a time
 	 * The unique ID is prefixed with 'watermark:' to avoid collisions with other jobs
+	 * A replace job has its own key, so a queued first-copy job never drops it (Feature 140, FR-140-15).
 	 */
 	public function uniqueId(): string
 	{
-		return 'watermark:' . $this->variant_id;
+		return 'watermark:' . $this->variant_id . ($this->replace ? ':replace' : '');
 	}
 
 	/**
 	 * Writes nothing: Laravel builds the job before it checks the uniqueness lock (FR-140-15).
+	 *
+	 * @param bool $replace stamp a new copy of a size that has one (Feature 140, FR-140-12)
 	 */
-	public function __construct(SizeVariant $variant, int $owner_id)
+	public function __construct(SizeVariant $variant, int $owner_id, protected bool $replace = false)
 	{
 		$this->variant_id = $variant->id;
 		$this->photo_id = (string) $variant->photo_id;
@@ -106,23 +112,73 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUnique
 	}
 
 	/**
-	 * Lifecycle step 5 (a) and (b): under the photo's file lock (FR-140-14).
+	 * Lifecycle step 5: (a) and (b) under the photo's file lock (FR-140-14), (c) after it.
 	 */
 	private function stamp(): JobStatus
 	{
-		return resolve(PhotoFileLock::class)->hold($this->photo_id, function (): JobStatus {
+		/** @var array{0:SizeVariant,1:string,2:StorageDiskType|null}|null $replaced */
+		$replaced = null;
+		$status = resolve(PhotoFileLock::class)->hold($this->photo_id, function () use (&$replaced): JobStatus {
 			$variant = SizeVariant::query()->find($this->variant_id);
 			if ($variant === null) {
 				return JobStatus::SKIPPED;
 			}
 
-			if ($variant->is_watermarked) {
+			if ($this->replace) {
+				// The choice was turned off, or there is no copy yet: left to the Watermark action (S-140-19, S-140-40).
+				if (!Watermarker::is_tone_choice_enabled() || !$variant->is_watermarked) {
+					return JobStatus::SKIPPED;
+				}
+			} elseif ($variant->is_watermarked) {
 				// Already watermarked, nothing to do.
 				return JobStatus::SUCCESS;
 			}
 
-			return $this->getWatermarker()->do($variant) ? JobStatus::SUCCESS : JobStatus::FAILURE;
+			$old_path = $variant->short_path_watermarked;
+			$old_disk = $variant->storage_disk;
+			if (!$this->getWatermarker()->do($variant)) {
+				return JobStatus::FAILURE;
+			}
+			if ($old_path !== null) {
+				$replaced = [$variant, $old_path, $old_disk];
+			}
+
+			return JobStatus::SUCCESS;
 		});
+
+		if ($replaced !== null) {
+			$this->dispatchCopyReplaced();
+			$this->deleteOldCopy(...$replaced);
+		}
+
+		return $status;
+	}
+
+	/**
+	 * Lifecycle step 5c: the old copy goes, unless it is the copy derived
+	 * from a `short_path` another size variant shares (S-140-32). A failed
+	 * delete is one warning: no row names the file any more.
+	 */
+	private function deleteOldCopy(SizeVariant $variant, string $old_path, ?StorageDiskType $old_disk): void
+	{
+		if ($old_path === new WatermarkGroupedWithRandomSuffixNamingStrategy()->derivedPath($variant) && Watermarker::shares_short_path($variant)) {
+			return;
+		}
+
+		$disk = ($old_disk ?? StorageDiskType::LOCAL)->value;
+		$error = null;
+		try {
+			$deleted = Storage::disk($disk)->delete($old_path);
+		} catch (\Throwable $error) {
+			$deleted = false;
+		}
+		if (!$deleted) {
+			Log::channel('jobs')->warning('Watermark: the replaced copy could not be deleted.', [
+				'disk' => $disk,
+				'path' => $old_path,
+				'exception' => $error,
+			]);
+		}
 	}
 
 	public function failed(\Throwable $th): void
