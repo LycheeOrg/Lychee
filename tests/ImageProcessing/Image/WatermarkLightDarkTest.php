@@ -30,6 +30,7 @@ use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -173,6 +174,24 @@ class WatermarkLightDarkTest extends BaseImageHandler
 		[$white, $black] = $this->uploadWatermarks();
 		$this->enableLightDark($white, $black);
 		Configs::set('watermark_photo_id_dark', 'aaaaaaaaaaaaaaaaaaaaaaaa');
+		Log::spy();
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+		$this->assertWarned($white, 'dark photo not found');
+	}
+
+	/** S-140-07: a dark photo waiting in the trash (Feature 119) is not found: light watermark. */
+	public function testATrashedDarkPhotoGivesTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		// Trashed as a delete does (Feature 119): album links removed, a trashed_photos row.
+		DB::table('photo_album')->where('photo_id', '=', $black->id)->delete();
+		DB::table('trashed_photos')->insert(['photo_id' => $black->id, 'trashed_at' => now()]);
 		Log::spy();
 
 		$this->stampAll($white);

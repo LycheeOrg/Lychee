@@ -139,6 +139,8 @@ class Watermarker
 		$watermark = SizeVariant::query()
 			->where('photo_id', '=', $this->watermark_photo_id)
 			->where('type', '=', SizeVariantType::ORIGINAL->value)
+			// A watermark photo waiting in the trash counts as missing (Feature 119, FR-119-03).
+			->whereHas('photo')
 			->first();
 
 		if ($watermark === null) {
@@ -410,6 +412,7 @@ class Watermarker
 			$this->size_variant_watermark_dark = SizeVariant::query()
 				->where('photo_id', '=', $dark_photo_id)
 				->where('type', '=', SizeVariantType::ORIGINAL->value)
+				->whereHas('photo')
 				->first();
 		}
 
