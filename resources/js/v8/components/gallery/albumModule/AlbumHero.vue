@@ -111,7 +111,7 @@
 							<UIcon name="lucide:monitor" />
 						</RouterLink>
 					</UTooltip>
-					<UTooltip v-if="albumStore.config?.is_map_accessible" :text="$t('left-menu.map')">
+					<UTooltip v-if="albumStore.config?.is_map_link_visible" :text="$t('left-menu.map')">
 						<RouterLink
 							:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"

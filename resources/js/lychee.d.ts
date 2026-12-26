@@ -749,6 +749,7 @@ declare namespace App {
 					is_model_album: boolean;
 					is_password_protected: boolean;
 					is_map_accessible: boolean;
+					is_map_link_visible: boolean;
 					is_mod_frame_enabled: boolean;
 					is_search_accessible: boolean;
 					is_nsfw_warning_visible: boolean;
