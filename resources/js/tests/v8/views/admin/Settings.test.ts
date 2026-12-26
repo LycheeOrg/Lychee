@@ -786,6 +786,30 @@ describe("v8 Settings", () => {
 			expect(useSettingsStore().modified).toEqual([]);
 		});
 
+		for (const late of ["answers", "fails"]) {
+			it(`ignores a load of an earlier visit that ${late} late`, async () => {
+				const earlier = deferred<Answer>();
+				vi.mocked(SettingsService.getAll).mockReturnValueOnce(earlier.promise as never);
+				await mountSettings("Gallery");
+				wrapper!.unmount();
+				await mountSettings("Gallery");
+				// The pending edit equals the earlier visit's value, so applying that load would drop it.
+				await type(document.getElementById("site_title") as HTMLInputElement, "Photos");
+
+				if (late === "answers") {
+					earlier.resolve({ data: freshConfigs({ site_title: "Photos" }) });
+				} else {
+					earlier.reject({ response: { data: { message: "down" } } });
+				}
+				await flushPromises();
+
+				const store = useSettingsStore();
+				expect(store.configs!.flatMap((c) => c.configs).find((c) => c.key === "site_title")?.value).toBe("Lychee");
+				expect(store.modified).toEqual([{ key: "site_title", value: "Photos" }]);
+				expect(toastAdd).not.toHaveBeenCalled();
+			});
+		}
+
 		describe("focus", () => {
 			it("goes back to the control that started a write once it has settled", async () => {
 				await mountSettings("", { General: writerStub });

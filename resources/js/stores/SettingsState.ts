@@ -38,6 +38,8 @@ export const useSettingsStore = defineStore("settings-store", () => {
 	const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
 	/** A write and the reload after it run: the page takes no input. */
 	const is_busy = ref(false);
+	/** Bumped by `reset()`: a load of an earlier visit of the page that settles late is ignored. */
+	let visit = 0;
 
 	/** The pending edit of a key, `undefined` when there is none. */
 	function pendingValue(key: string): string | undefined {
@@ -61,13 +63,22 @@ export const useSettingsStore = defineStore("settings-store", () => {
 	}
 
 	function load(): Promise<void> {
-		return SettingsService.getAll()
-			.then((response) => applyConfigs(response.data))
-			.catch((e) => {
+		const mine = visit;
+		return SettingsService.getAll().then(
+			(response) => {
+				if (mine === visit) {
+					applyConfigs(response.data);
+				}
+			},
+			(e) => {
+				if (mine !== visit) {
+					return;
+				}
 				// Only a failed first load leaves the page without configs; later the configs on screen stay (FR-139-16).
 				configs.value ??= [];
 				throw e;
-			});
+			},
+		);
 	}
 
 	function update(configKey: string, value: string) {
@@ -135,6 +146,7 @@ export const useSettingsStore = defineStore("settings-store", () => {
 
 	// `is_busy` stays: a write still open when the page is left frees the page itself when it settles.
 	function reset() {
+		visit++;
 		configs.value = undefined;
 		hash.value = "";
 		modified.value = [];
