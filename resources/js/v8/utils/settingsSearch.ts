@@ -23,7 +23,14 @@ function fold(text: string): string {
 
 /** A label or help text as matched: HTML tags removed (their attributes never match), then folded. */
 export function normaliseSearchText(text: string): string {
-	return fold(text.replace(/<[^>]*>/g, ""));
+	// Repeated until nothing changes, the form CodeQL accepts; one pass already leaves no `<…>`, so a second only confirms.
+	let stripped = text;
+	let previous: string;
+	do {
+		previous = stripped;
+		stripped = stripped.replace(/<[^>]*>/g, "");
+	} while (stripped !== previous);
+	return fold(stripped);
 }
 
 /** The words of a query, normalised; none for an empty or whitespace-only query. */

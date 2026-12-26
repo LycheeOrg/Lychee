@@ -90,6 +90,10 @@ describe("normaliseSearchText", () => {
 			"shown on the  landing page",
 		);
 	});
+
+	it("removes a nested tag up to its first `>` and keeps a `<` that no `>` follows (S-139-05)", () => {
+		expect(normaliseSearchText("<scr<b>ipt>Rated 1.0 to <2.0 stars")).toBe("ipt>rated 1.0 to <2.0 stars");
+	});
 });
 
 describe("filterConfigCategories", () => {
