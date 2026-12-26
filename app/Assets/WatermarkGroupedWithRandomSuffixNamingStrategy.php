@@ -32,8 +32,10 @@ class WatermarkGroupedWithRandomSuffixNamingStrategy extends SizeVariantGroupedW
 
 	/**
 	 * Get the middle path from the size variant.
+	 *
+	 * @param bool $fresh a fresh random middle path whatever `watermark_random_path` says (Feature 140, FR-140-12)
 	 */
-	public function setFromSizeVariant(SizeVariant $size_variant): void
+	public function setFromSizeVariant(SizeVariant $size_variant, bool $fresh = false): void
 	{
 		$this->extension = self::THUMB_EXTENSION;
 		$this->photo = null;
@@ -41,7 +43,7 @@ class WatermarkGroupedWithRandomSuffixNamingStrategy extends SizeVariantGroupedW
 		// We do not support setting a photo, as this is a watermark strategy.
 		// Instead, we set the random middle path from the size variant.
 		$config_manager = resolve(ConfigManager::class);
-		if ($config_manager->getValueAsBool('watermark_random_path')) {
+		if ($fresh || $config_manager->getValueAsBool('watermark_random_path')) {
 			$this->cachedRndMiddlePath = self::createRndMiddlePath();
 
 			return;

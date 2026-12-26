@@ -77,6 +77,20 @@ class Watermarker
 			$config_manager->getValueAsString('watermark_photo_id_dark') !== '';
 	}
 
+	/**
+	 * Feature 140 (FR-140-12, S-140-31, S-140-32): another size variant, of
+	 * any version, uses the same file (as `Rotate` leaves same-checksum
+	 * duplicates), so the copy derived from it would be shared too.
+	 */
+	public static function shares_short_path(SizeVariant $size_variant): bool
+	{
+		return SizeVariant::allVersions()
+			->where('short_path', '=', $size_variant->short_path)
+			->where('storage_disk', '=', $size_variant->storage_disk)
+			->where('id', '!=', $size_variant->id)
+			->exists();
+	}
+
 	private static function module_enabled(): bool
 	{
 		$config_manager = resolve(ConfigManager::class);
@@ -223,22 +237,26 @@ class Watermarker
 	}
 
 	/**
+	 * Stamps `$size_variant` and saves the path of its copy (Feature 140, FR-140-12 **Paths of `do()`**).
+	 *
 	 * @param SizeVariant $size_variant unencoded placeholder size variant
+	 *
+	 * @return bool true when the copy was written and the row saved
 	 */
-	public function do(SizeVariant $size_variant): void
+	public function do(SizeVariant $size_variant): bool
 	{
 		if (!$this->is_watermark_enabled()) {
-			return;
+			return false;
 		}
 
 		if (!$this->check_watermark_image()) {
-			return;
+			return false;
 		}
 
 		$config_manager = resolve(ConfigManager::class);
 		if (in_array($size_variant->type, [SizeVariantType::PLACEHOLDER, SizeVariantType::RAW, SizeVariantType::LIVE], true) ||
 			($size_variant->type === SizeVariantType::ORIGINAL && !$config_manager->getValueAsBool('watermark_original'))) {
-			return;
+			return false;
 		}
 
 		try {
@@ -267,7 +285,10 @@ class Watermarker
 			$position = $calculator->apply_shift($sv_dimentions, $position);
 
 			$size_variant_handler = $size_variant_handler->cloneAndCompose($watermark_handler, $position->width, $position->height);
-			$this->naming_strategy->setFromSizeVariant($size_variant);
+			// A re-stamp never writes onto the file its row names, nor, while the choice is active, onto a copy another photo shares (FR-140-12).
+			$this->naming_strategy->setFromSizeVariant($size_variant, $size_variant->short_path_watermarked !== null || (
+				!$config_manager->getValueAsBool('watermark_random_path') && self::is_tone_choice_enabled() && self::shares_short_path($size_variant)
+			));
 
 			$watermarked_file = $this->naming_strategy->createFile($size_variant->type, new CreateSizeVariantFlags(
 				is_backup: false,
@@ -278,9 +299,13 @@ class Watermarker
 
 			$size_variant->short_path_watermarked = $watermarked_file->getRelativePath();
 			$size_variant->save();
+
+			return true;
 		} catch (MediaFileOperationException $e) {
 			// Log the error, skip to next size variant
 			Log::error($e->getMessage(), [$e]);
+
+			return false;
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException('Failed to generate the watermarked image', $e);
 		}

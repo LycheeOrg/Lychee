@@ -20,6 +20,7 @@ namespace Tests\ImageProcessing\Image;
 
 use App\DTO\ImageDimension;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Enum\WatermarkTone;
 use App\Exceptions\ImageProcessingException;
 use App\Image\Files\NativeLocalFile;
@@ -31,6 +32,7 @@ use App\Models\SizeVariant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\Constants\TestConstants;
 use Tests\ImageProcessing\Image\Handlers\BaseImageHandler;
 use Tests\Traits\RequireSE;
@@ -292,6 +294,128 @@ class WatermarkLightDarkTest extends BaseImageHandler
 		$this->assertDark($second, $this->centre($second));
 	}
 
+	/** S-140-23: with random paths off a first stamp is named from the short path, as today. */
+	public function testAFirstStampIsNamedAsToday(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		$thumb = $this->variant($white, SizeVariantType::THUMB);
+
+		self::assertTrue(new Watermarker()->do($thumb));
+
+		$thumb->refresh();
+		self::assertSame($this->derived($thumb), $thumb->short_path_watermarked);
+	}
+
+	/** S-140-23: a re-stamp is written to a new random path; the old file stays as it was. */
+	public function testARestampGoesToANewPath(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		$thumb = $this->variant($white, SizeVariantType::THUMB);
+		new Watermarker()->do($thumb);
+		$thumb->refresh();
+		$old = $thumb->short_path_watermarked;
+		$old_hash = $this->hash($thumb, $old);
+		$this->setTone($white, WatermarkTone::LIGHT);
+
+		self::assertTrue(new Watermarker()->do($thumb));
+
+		$thumb->refresh();
+		self::assertNotSame($old, $thumb->short_path_watermarked);
+		self::assertNotSame($this->derived($thumb), $thumb->short_path_watermarked);
+		self::assertSame($old_hash, $this->hash($thumb, $old));
+		$this->assertBright($thumb, $this->centre($thumb));
+	}
+
+	/** S-140-23: a re-stamp the disk refuses keeps the row and the old file. */
+	public function testARefusedRestampKeepsTheOldCopy(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		$thumb = $this->variant($white, SizeVariantType::THUMB);
+		new Watermarker()->do($thumb);
+		$thumb->refresh();
+		$old = $thumb->short_path_watermarked;
+		$old_hash = $this->hash($thumb, $old);
+		$this->refuse('writeStream');
+
+		self::assertFalse(new Watermarker()->do($thumb));
+
+		$thumb->refresh();
+		self::assertSame($old, $thumb->short_path_watermarked);
+		self::assertSame($old_hash, $this->hash($thumb, $old));
+	}
+
+	/**
+	 * S-140-23: choice off, a first stamp onto the derived file another
+	 * photo's row names, refused by the disk: nothing of the other changes.
+	 */
+	public function testARefusedFirstStampOntoASharedPathChangesNothing(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$split = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT);
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		Configs::set('watermark_auto_color', '0');
+		$this->shareFiles($split, $white);
+		$owner = $this->variant($white, SizeVariantType::THUMB);
+		new Watermarker()->do($owner);
+		$owner->refresh();
+		$owner_hash = $this->hash($owner, $owner->short_path_watermarked);
+		$sharer = $this->variant($split, SizeVariantType::THUMB);
+		$this->refuse('writeStream');
+
+		self::assertFalse(new Watermarker()->do($sharer));
+
+		self::assertNull($sharer->refresh()->short_path_watermarked);
+		self::assertSame($this->derived($owner), $owner->refresh()->short_path_watermarked);
+		self::assertSame($owner_hash, $this->hash($owner, $owner->short_path_watermarked));
+	}
+
+	/** S-140-31: two photos sharing their files, one light and one dark: each its own copy in its own tone. */
+	public function testPhotosSharingTheirFilesGetTheirOwnCopies(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$split = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT);
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		$this->shareFiles($split, $white);
+		$this->setTone($white, WatermarkTone::LIGHT);
+		$this->setTone($split, WatermarkTone::DARK);
+		$owner = $this->variant($white, SizeVariantType::THUMB);
+		$sharer = $this->variant($split, SizeVariantType::THUMB);
+
+		new Watermarker()->do($owner);
+		new Watermarker()->do($sharer);
+
+		self::assertNotSame($owner->refresh()->short_path_watermarked, $sharer->refresh()->short_path_watermarked);
+		$this->assertBright($owner, $this->centre($owner));
+		$this->assertDark($sharer, $this->centre($sharer));
+	}
+
+	/** S-140-31: with auto colour off both get the path derived from the shared short path, as today. */
+	public function testWithAutoColourOffSharingPhotosGetTheDerivedPath(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$split = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT);
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_random_path', '0');
+		Configs::set('watermark_auto_color', '0');
+		$this->shareFiles($split, $white);
+		$owner = $this->variant($white, SizeVariantType::THUMB);
+		$sharer = $this->variant($split, SizeVariantType::THUMB);
+
+		new Watermarker()->do($owner);
+		new Watermarker()->do($sharer);
+
+		self::assertSame($this->derived($owner), $owner->refresh()->short_path_watermarked);
+		self::assertSame($this->derived($owner), $sharer->refresh()->short_path_watermarked);
+	}
+
 	/** S-140-08: the measured region is clipped to the image; nothing left is an error. */
 	public function testMeanLumaClipsTheRegion(): void
 	{
@@ -341,6 +465,38 @@ class WatermarkLightDarkTest extends BaseImageHandler
 	private function setTone(Photo $photo, WatermarkTone $tone): void
 	{
 		$photo->forceFill(['watermark_tone' => $tone])->save();
+	}
+
+	/**
+	 * Points the sizes of `$sharer` at the files of `$owner`, as `Rotate`
+	 * leaves same-checksum duplicates (S-140-31).
+	 */
+	private function shareFiles(Photo $sharer, Photo $owner): void
+	{
+		foreach ($this->stampable($owner) as $variant) {
+			SizeVariant::query()->where('photo_id', '=', $sharer->id)->where('type', '=', $variant->type->value)
+				->update(['short_path' => $variant->short_path, 'width' => $variant->width, 'height' => $variant->height]);
+		}
+	}
+
+	/** The watermarked path derived from the size's short path with random paths off (today's naming). */
+	private function derived(SizeVariant $variant): string
+	{
+		return Str::beforeLast($variant->short_path, '.') . '_wmk.jpeg';
+	}
+
+	private function hash(SizeVariant $variant, string $path): string
+	{
+		return md5_file(Storage::disk($variant->storage_disk->value)->path($path));
+	}
+
+	/** The images disk returns false for `$method` (a refused write or delete). */
+	private function refuse(string $method): void
+	{
+		$disk = Storage::disk(StorageDiskType::LOCAL->value);
+		$refusing = \Mockery::mock($disk::class, [$disk->getDriver(), $disk->getAdapter(), $disk->getConfig()])->makePartial();
+		$refusing->shouldReceive($method)->andReturn(false);
+		Storage::set(StorageDiskType::LOCAL->value, $refusing);
 	}
 
 	/**

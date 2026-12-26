@@ -120,7 +120,7 @@ _Last updated: 2026-12-26_
 
 ### I5 – Re-stamp on change (FR-140-12, FR-140-14, FR-140-15)
 
-- [ ] T-140-22 – Fresh path for a re-stamp and the result of `do()` (FR-140-12, NFR-140-02, S-140-23).  
+- [x] T-140-22 – Fresh path for a re-stamp and the result of `do()` (FR-140-12, NFR-140-02, S-140-23).  
   _Intent:_ red first in `WatermarkLightDarkTest`, with `watermark_random_path` off: a first stamp is named as today and returns `true`; stamping a size that already has a copy writes a new random path, the row names it, the old file is byte-identical and the result is `true`; the same on a disk that refuses the write leaves the row and the old file unchanged and returns `false`; with the choice off, a first stamp of a size whose `short_path` a second photo's size shares and whose derived watermarked file that size's row already names, on a disk that refuses the write, returns `false` and leaves the other row and its file unchanged (this case covers only a refused write; one that fails part-way can truncate the shared file, as today, FR-140-12 **Paths of `do()`**). Then `Watermarker::do(): bool` follows FR-140-12 **Paths of `do()`**: a size that already has a copy gets a fresh random middle path from `WatermarkGroupedWithRandomSuffixNamingStrategy::setFromSizeVariant()` (one added `bool` parameter), as with `watermark_random_path` on; a failed write deletes nothing (today's behaviour, so a file another row names is never removed); `true` only after the row is saved. `ApplyWatermark` and `ResizeOriginal` ignore the result (`ResizeOriginal` clears the path before `do()`, so its naming is unchanged).  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest`  
@@ -128,7 +128,7 @@ _Last updated: 2026-12-26_
   - `php artisan test --filter=ApplyWatermarkTest`  
   - `make phpstan`
 
-- [ ] T-140-26 – Own watermarked file for a shared size (FR-140-12, NFR-140-01, NFR-140-03, S-140-31).  
+- [x] T-140-26 – Own watermarked file for a shared size (FR-140-12, NFR-140-01, NFR-140-03, S-140-31).  
   _Intent:_ red first in `WatermarkLightDarkTest`: a second photo whose size variants are pointed at the first photo's `short_path` values (as `Rotate` does for duplicates), `watermark_random_path` off, choice active, one photo `light` and the other `dark`: after `do()` on both, the two sizes have different `short_path_watermarked` and each file shows its photo's tone; with auto colour off both get the path derived from the shared `short_path`, as today. Then the second half of the fresh-path condition of T-140-22 (FR-140-12 **Paths of `do()`**): while `is_tone_choice_enabled()` holds and `watermark_random_path` is off, one `exists()` query on `size_variants` (`SizeVariant::allVersions()`, same `short_path` and `storage_disk`, another id), in one static `Watermarker` method (static as `is_tone_choice_enabled()`, so the fully mocked `Watermarker` of `WatermarkerJobTest` leaves its query real) that T-140-15 reuses, so `Watermarker` stays the only new entry of `OPT_OUTS` (its reason extended: files shared across versions); when it finds one, the same `bool` parameter of `setFromSizeVariant()` draws a fresh random middle path.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest`  
