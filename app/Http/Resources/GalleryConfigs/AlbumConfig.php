@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\GalleryConfigs;
 
+use App\Actions\Map\QueryAlbumMapPoints;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\PhotoSortingCriterion;
 use App\Enum\AspectRatioCSSType;
@@ -72,7 +73,7 @@ class AlbumConfig extends Data
 			$album->is_nsfw &&
 			(Auth::check() ? $config_manager->getValueAsBool('nsfw_warning_admin') : $config_manager->getValueAsBool('nsfw_warning'));
 
-		$this->setIsMapAccessible();
+		$this->setIsMapAccessible($album, $config_manager);
 		$this->setIsSearchAccessible($this->is_base_album);
 		$this->is_mod_frame_enabled = $config_manager->getValueAsBool('mod_frame_enabled') && $this->hasFramePhotos($album, $config_manager);
 		if ($album instanceof Album && $album->album_thumb_aspect_ratio !== null) {
@@ -153,12 +154,17 @@ class AlbumConfig extends Data
 		return $is_date_prefixed_title ? ColumnSortingType::TITLE->value : null;
 	}
 
-	public function setIsMapAccessible(): void
+	/**
+	 * Whether the album has a map to open: the map is shown to the viewer
+	 * and the album holds a geotagged photo in the map's scope. The photo
+	 * tiles of the album carry no coordinates, so the front end cannot tell.
+	 */
+	private function setIsMapAccessible(AbstractAlbum $album, ConfigManager $config_manager): void
 	{
-		$config_manager = app(ConfigManager::class);
 		$map_display = $config_manager->getValueAsBool('map_display');
 		$public_display = Auth::check() || $config_manager->getValueAsBool('map_display_public');
-		$this->is_map_accessible = $map_display && $public_display;
+		$this->is_map_accessible = $map_display && $public_display &&
+			resolve(QueryAlbumMapPoints::class)->hasPoints($album, $config_manager->getValueAsBool('map_include_subalbums'));
 	}
 
 	public function setIsSearchAccessible(bool $is_base_album): void

@@ -31,7 +31,14 @@
 				>
 					{{ $t("dialogs.button.cancel") }}
 				</UButton>
-				<UButton color="primary" variant="solid" class="flex-1 justify-center font-bold" :disabled="!isValid" @click="create">
+				<UButton
+					color="primary"
+					variant="solid"
+					class="flex-1 justify-center font-bold"
+					:loading="isCreating"
+					:disabled="!isValid || isCreating"
+					@click="create"
+				>
 					{{ $t("dialogs.new_tag_album.create") }}
 				</UButton>
 			</div>
@@ -56,14 +63,17 @@ const { is_create_tag_album_visible } = storeToRefs(togglableStore);
 
 const title = ref<string | undefined>(undefined);
 const tags = ref<string[]>([]);
+// Set while the request runs, so a second click does not create a second album.
+const isCreating = ref(false);
 const is_and = ref<boolean>(true);
 
 const isValid = computed(() => title.value !== undefined && title.value.length > 0 && title.value.length <= 100 && tags.value.length > 0);
 
 function create() {
-	if (!isValid.value) {
+	if (!isValid.value || isCreating.value) {
 		return;
 	}
+	isCreating.value = true;
 
 	AlbumService.createTag({
 		title: title.value as string,
@@ -77,6 +87,9 @@ function create() {
 		})
 		.catch((error) => {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: error.message });
+		})
+		.finally(() => {
+			isCreating.value = false;
 		});
 }
 </script>

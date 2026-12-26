@@ -188,3 +188,25 @@ describe("AlbumHero statistics button", () => {
 		expect(tooltipOf(wrapper, "lucide:chart-scatter")).toBe("gallery.album.hero.stats_only_se");
 	});
 });
+
+describe("AlbumHero map button", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("shows the map button from the album config while the photo tiles carry no coordinates", () => {
+		setupFullRow("grid", true);
+		usePhotosStore().photos = [{ precomputed: { latitude: null, longitude: null } }] as App.Http.Resources.Models.PhotoResource[];
+		const wrapper = mountHero();
+
+		expect(tooltipOf(wrapper, "lucide:map")).toBe("left-menu.map");
+	});
+
+	it("hides the map button when the album config has no map", () => {
+		setupFullRow("grid", true);
+		useAlbumStore().config = { is_map_accessible: false } as App.Http.Resources.GalleryConfigs.AlbumConfig;
+		const wrapper = mountHero();
+
+		expect(wrapper.find('[data-icon="lucide:map"]').exists()).toBe(false);
+	});
+});

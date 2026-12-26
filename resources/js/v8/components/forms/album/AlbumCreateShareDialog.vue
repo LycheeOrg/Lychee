@@ -54,7 +54,14 @@
 			>
 				{{ $t("dialogs.button.cancel") }}
 			</UButton>
-			<UButton color="success" variant="solid" class="font-bold w-full justify-center" :disabled="!newShareUser" @click="create">
+			<UButton
+				color="success"
+				variant="solid"
+				class="font-bold w-full justify-center"
+				:loading="isSharing"
+				:disabled="!newShareUser || isSharing"
+				@click="create"
+			>
 				<UIcon name="lucide:user-plus" /><span class="hidden md:inline">{{ $t("sharing.share") }}</span>
 			</UButton>
 		</template>
@@ -89,6 +96,8 @@ const emits = defineEmits<{
 }>();
 
 const newShareUser = ref<UserOrGroup | undefined>(undefined);
+// Set while the request runs, so a second click does not send the share twice.
+const isSharing = ref(false);
 const grantsFullPhotoAccess = ref(false);
 const grantsDownload = ref(false);
 const grantsUpload = ref(false);
@@ -115,9 +124,10 @@ function reset() {
 }
 
 function create() {
-	if (newShareUser.value === undefined) {
+	if (newShareUser.value === undefined || isSharing.value) {
 		return;
 	}
+	isSharing.value = true;
 	const data = {
 		album_ids: [props.album.id],
 		user_ids: [] as number[],
@@ -137,11 +147,15 @@ function create() {
 		data.user_ids = [newShareUser.value.id];
 	}
 
-	SharingService.add(data).then(() => {
-		toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("sharing.permission_created"), life: 3000 });
-		open.value = false;
-		reset();
-		emits("createdPermission");
-	});
+	SharingService.add(data)
+		.then(() => {
+			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("sharing.permission_created"), life: 3000 });
+			open.value = false;
+			reset();
+			emits("createdPermission");
+		})
+		.finally(() => {
+			isSharing.value = false;
+		});
 }
 </script>
