@@ -380,6 +380,12 @@ return [
             'set_title' => 'Cím beállítása',
             'set_description' => 'Leírás beállítása',
             'set_license' => 'Licenc beállítása',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360°-os fénykép',
             'no_tags' => 'Nincsenek címkék',
             'set_tags' => 'Címkék beállítása',

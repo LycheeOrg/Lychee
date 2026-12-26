@@ -380,6 +380,12 @@ return [
             'set_title' => 'Sett Tittel',
             'set_description' => 'Angi beskrivelse',
             'set_license' => 'Angi lisens',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360°-bilde',
             'no_tags' => 'ingen Tagger',
             'set_tags' => 'Angi tagger',

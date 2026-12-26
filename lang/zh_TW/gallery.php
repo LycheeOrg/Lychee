@@ -380,6 +380,12 @@ return [
             'set_title' => '設定標題',
             'set_description' => '設定描述',
             'set_license' => '設定授權',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° 照片',
             'no_tags' => '無標籤',
             'set_tags' => '設定標籤',

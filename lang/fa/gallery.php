@@ -380,6 +380,12 @@ return [
             'set_title' => 'تنظیم عنوان',
             'set_description' => 'تنظیم توضیحات',
             'set_license' => 'تنظیم مجوز',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'عکس ۳۶۰ درجه',
             'no_tags' => 'بدون برچسب',
             'set_tags' => 'تنظیم برچسب‌ها',

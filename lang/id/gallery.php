@@ -380,6 +380,12 @@ return [
             'set_title' => 'Atur Judul',
             'set_description' => 'Atur Deskripsi',
             'set_license' => 'Atur Lisensi',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Foto 360°',
             'no_tags' => 'Tidak Ada Tag',
             'set_tags' => 'Atur Tag',

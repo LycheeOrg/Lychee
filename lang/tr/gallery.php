@@ -380,6 +380,12 @@ return [
             'set_title' => 'Başlığı Ayarla',
             'set_description' => 'Açıklamayı Ayarla',
             'set_license' => 'Lisansı Ayarla',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° fotoğraf',
             'no_tags' => 'Etiket Yok',
             'set_tags' => 'Etiketleri Ayarla',

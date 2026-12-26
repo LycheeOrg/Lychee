@@ -380,6 +380,12 @@ return [
             'set_title' => 'Задати назву',
             'set_description' => 'Задати опис',
             'set_license' => 'Задати ліцензію',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Фото 360°',
             'no_tags' => 'Без тегів',
             'set_tags' => 'Задати теги',

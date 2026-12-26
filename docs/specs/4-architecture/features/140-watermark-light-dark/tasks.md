@@ -188,11 +188,11 @@ _Last updated: 2026-12-26_
 
 ### I6 – Edit form (FR-140-13)
 
-- [ ] T-140-16 – Red Vitest for the detail merge (FR-140-13, S-140-20).  
+- [x] T-140-16 – Red Vitest for the detail merge (FR-140-13, S-140-20).  
   _Intent:_ case in `resources/js/tests/v8/utils/adaptPhotoTile.test.ts`: `mergePhotoDetail()` copies `watermark_tones[i]` into `watermark_tone`; details without `watermark_tones` give `null`; a bare tile has `null`.  
   _Verification commands:_ `vp test resources/js/tests/v8/utils/adaptPhotoTile.test.ts` (red).
 
-- [ ] T-140-17 – Edit-form row and strings (FR-140-08, FR-140-13, UI-140-04, S-140-10, S-140-20).  
+- [x] T-140-17 – Edit-form row and strings (FR-140-08, FR-140-13, UI-140-04, S-140-10, S-140-20).  
   _Intent:_ red first in the existing `resources/js/tests/v8/components/drawers/PhotoEdit.test.ts`, as its save-payload cases (`PhotoService.update` `toHaveBeenCalledWith`): `watermark_tone` is absent from the payload when the loaded value is `null` or unchanged and present when changed (S-140-20). Then `mergePhotoDetail()`; `PhotoUpdateRequest.watermark_tone?`; `PhotoEdit.vue`: form field `watermark_tone`, row "Set Watermark" after the license with a `UFieldGroup` of three `UButton`s (`aria-pressed`, as `GallerySizesPreview.vue`), shown when `photo.watermark_tone !== null` and `!photoStore.isDetailPending`, sent only when shown and different from the loaded value (FR-140-13), never as `null` (the rule `sometimes` without `nullable` would answer 422 on every save while the choice is off); keys `gallery.photo.edit.set_watermark` and `gallery.photo.edit.watermark_tone_options.{auto,light,dark}` in `lang/en/gallery.php` and copied into the 25 other locales; hand check at 390 px and desktop width.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/adaptPhotoTile.test.ts`  

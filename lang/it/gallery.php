@@ -380,6 +380,12 @@ return [
             'set_title' => 'Imposta titolo',
             'set_description' => 'Imposta descrizione',
             'set_license' => 'Imposta licenza',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Foto a 360°',
             'no_tags' => 'Nessun tag',
             'set_tags' => 'Imposta tag',

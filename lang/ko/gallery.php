@@ -381,6 +381,12 @@ return [
             'set_title' => '제목 설정',
             'set_description' => '설명 설정',
             'set_license' => '라이선스 설정',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° 사진',
             'no_tags' => '태그 없음',
             'set_tags' => '태그 설정',

@@ -244,6 +244,8 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.has_lightroom_edit = detail.has_lightroom_edits?.[i] ?? false;
 	// Feature 138, FR-138-12: sent only while Content Credentials are validated.
 	photo.has_c2pa = detail.has_c2pa?.[i] ?? false;
+	// Feature 140, FR-140-13: sent only while the light/dark choice is active.
+	photo.watermark_tone = detail.watermark_tones?.[i] ?? null;
 	photo.precomputed.is_camera_date = detail.is_camera_dates[i] ?? false;
 	photo.precomputed.is_taken_at_modified = detail.is_taken_at_modifieds[i] ?? false;
 	photo.statistics = detail.statistics[i];

@@ -222,3 +222,26 @@ describe("mergePhotoDetail GPS flag (Feature 131, S-131-15)", () => {
 		expect(tile.precomputed.is_gps_modified).toBe(false);
 	});
 });
+
+describe("mergePhotoDetail watermark tone (Feature 140, FR-140-13, S-140-20)", () => {
+	it("starts without a tone on a bare tile", () => {
+		expect(adaptPhotoTile(0, ratios(), "album", FORMATS).watermark_tone).toBeNull();
+	});
+
+	it("copies the tone from the details", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+
+		mergePhotoDetail(tile, details({ watermark_tones: ["dark"] }), 0);
+
+		expect(tile.watermark_tone).toBe("dark");
+	});
+
+	it("reads no tone when the details carry none", () => {
+		const tile = adaptPhotoTile(0, ratios(), "album", FORMATS);
+		tile.watermark_tone = "light";
+
+		mergePhotoDetail(tile, details(), 0);
+
+		expect(tile.watermark_tone).toBeNull();
+	});
+});
