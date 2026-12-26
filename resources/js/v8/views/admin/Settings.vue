@@ -127,7 +127,7 @@
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import LoadingProgress from "@/v8/components/loading/LoadingProgress.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
-import { nextTick, provide, ref } from "vue";
+import { provide, ref } from "vue";
 import { computed } from "vue";
 import SettingsService from "@/services/settings-service";
 import { trans } from "laravel-vue-i18n";
@@ -376,12 +376,12 @@ watch(busy, async (isBusy) => {
 		focusBeforeBusy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		return;
 	}
-	await nextTick();
+	// A task later, once the writer's success state has rendered too: a successful Register removes its own button.
+	await new Promise((resolve) => setTimeout(resolve));
 	const active = document.activeElement;
-	if (active === null || active === document.body || content.value?.contains(active) === true) {
+	if (!busy.value && (active === null || active === document.body || content.value?.contains(active) === true)) {
 		(focusBeforeBusy?.isConnected === true ? focusBeforeBusy : document.getElementById("settingsSearch"))?.focus();
 	}
-	focusBeforeBusy = null;
 });
 
 function setDarkMode(sent: App.Http.Resources.Editable.EditableConfigResource[]) {

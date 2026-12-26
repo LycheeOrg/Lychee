@@ -190,6 +190,12 @@ async function clickSave() {
 	await flushPromises();
 }
 
+/** Every request settled, and a task later, when the page puts focus back (FR-139-18). */
+async function settled() {
+	await flushPromises();
+	await new Promise((resolve) => setTimeout(resolve));
+}
+
 function count(id: string): number {
 	return document.querySelectorAll(`#${id}`).length;
 }
@@ -765,7 +771,7 @@ describe("v8 Settings", () => {
 				control.blur();
 				written.resolve({ data: freshConfigs({ nsfw_visible: "1" }) });
 				reloaded.resolve({ data: freshConfigs({ nsfw_visible: "1" }) });
-				await flushPromises();
+				await settled();
 
 				expect(document.activeElement).toBe(control);
 			});
@@ -776,7 +782,8 @@ describe("v8 Settings", () => {
 				vi.mocked(SettingsService.setConfigs).mockResolvedValueOnce({ data: freshConfigs({ site_title: "Photos" }) } as never);
 				(saveButton()!.element as HTMLButtonElement).focus();
 
-				await clickSave();
+				await saveButton()!.trigger("click");
+				await settled();
 
 				expect(saveButton()).toBeUndefined();
 				expect(document.activeElement).toBe(searchField());
@@ -793,10 +800,26 @@ describe("v8 Settings", () => {
 				searchField().focus();
 				written.resolve({ data: freshConfigs({ nsfw_visible: "1" }) });
 				reloaded.resolve({ data: freshConfigs({ nsfw_visible: "1" }) });
-				await flushPromises();
+				await settled();
 
 				expect(document.activeElement).toBe(searchField());
 			});
+
+			for (const success of [true, false]) {
+				it(`goes ${success ? "to the search field once a successful Register has removed its button" : "back to Register after a refused key"}`, async () => {
+					await mountSettings("", { General: false });
+					await type(document.getElementById("licenseKey") as HTMLInputElement, "KEY");
+					vi.mocked(MaintenanceService.register).mockResolvedValueOnce({ data: { success } } as never);
+					const register = wrapper!.findAll("button").find((b) => b.text() === "dialogs.register.register")!.element as HTMLButtonElement;
+					register.focus();
+
+					register.click();
+					await settled();
+
+					expect(register.isConnected).toBe(!success);
+					expect(document.activeElement).toBe(success ? searchField() : register);
+				});
+			}
 		});
 	});
 
