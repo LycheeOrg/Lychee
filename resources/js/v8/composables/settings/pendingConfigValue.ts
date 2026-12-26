@@ -4,20 +4,16 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { inject, type InjectionKey } from "vue";
-
-export type PendingConfigValue = (key: string) => string | undefined;
-
-export const PENDING_CONFIG_VALUE: InjectionKey<PendingConfigValue> = Symbol("pendingConfigValue");
+import { useSettingsStore } from "@/stores/SettingsState";
 
 /**
  * The value a settings field shows for a config, at mount and when the configs reload: the pending
- * edit of its key, which only the Settings page provides, else the saved value (FR-139-10).
+ * edit of its key, which only the Settings page keeps, else the saved value (FR-139-10).
  */
 export function useConfigStartValue(): (config: { key: string; value: string }) => string {
-	const pendingValue = inject(PENDING_CONFIG_VALUE, undefined);
+	const settingsStore = useSettingsStore();
 
 	return function startValue(config: { key: string; value: string }): string {
-		return pendingValue?.(config.key) ?? config.value;
+		return settingsStore.pendingValue(config.key) ?? config.value;
 	};
 }

@@ -14,8 +14,7 @@ import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
 import SettingsService from "@/services/settings-service";
 import MaintenanceService from "@/services/maintenance-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { CONFIG_WRITE } from "@/v8/composables/settings/configWrite";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore, type ConfigValue } from "@/stores/SettingsState";
 import { category, config, stubs } from "./settingsStubs";
 
 const toastAdd = vi.fn();
@@ -52,39 +51,33 @@ function deferred<T>() {
 	return { promise, resolve, reject };
 }
 
-type Write = { values: { key: string; value: string }[]; send: () => Promise<unknown>; result: ReturnType<typeof deferred<boolean>> };
+type Write = { values: ConfigValue[]; send: () => Promise<unknown>; result: ReturnType<typeof deferred<boolean>> };
 
 const collapsibleStub = { template: '<div><slot /><slot name="content" /></div>' };
 const formFieldStub = { props: ["label"], template: '<div><slot /><slot name="hint" /></div>' };
 
 let wrapper: VueWrapper | undefined;
 let writes: Write[];
-// As the Settings page keeps them: the pending edits, changed by General's `filled` and `reset`.
-let pending: { key: string; value: string }[];
 
 async function mountGeneral(values: Record<string, string> = {}) {
+	// As on the Settings page: `filled` and `reset` change the pending edits in the store; its write is a double that
+	// records each call and settles when the test says.
+	const settingsStore = useSettingsStore();
+	vi.spyOn(settingsStore, "write").mockImplementation((values, send) => {
+		const result = deferred<boolean>();
+		writes.push({ values, send, result });
+		return result.promise;
+	});
 	wrapper = mount(General, {
 		props: {
 			configs: systemConfigs(values),
 			hash: "first",
-			onFilled: (key: string, value: string) => {
-				pending = [...pending.filter((p) => p.key !== key), { key, value }];
-			},
-			onReset: (key: string) => {
-				pending = pending.filter((p) => p.key !== key);
-			},
+			onFilled: settingsStore.update,
+			onReset: settingsStore.revert,
 		},
 		global: {
 			mocks: { $t: (key: string) => key },
 			stubs: { ...stubs, UCollapsible: collapsibleStub, Collapsible: collapsibleStub, UFormField: formFieldStub, FormField: formFieldStub },
-			provide: {
-				[PENDING_CONFIG_VALUE as symbol]: (key: string) => pending.find((p) => p.key === key)?.value,
-				[CONFIG_WRITE as symbol]: (values: Write["values"], send: Write["send"]) => {
-					const result = deferred<boolean>();
-					writes.push({ values, send, result });
-					return result.promise;
-				},
-			},
 		},
 		attachTo: document.body,
 	});
@@ -120,7 +113,6 @@ describe("General (FR-139-14)", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		writes = [];
-		pending = [];
 		vi.mocked(SettingsService.setConfigs).mockResolvedValue({ data: systemConfigs() } as never);
 	});
 
@@ -133,7 +125,7 @@ describe("General (FR-139-14)", () => {
 
 	describe("pending values (FR-139-10, S-139-23)", () => {
 		it("shows them in its field, switch and inputs, at mount and after a reload", async () => {
-			pending = [
+			useSettingsStore().modified = [
 				{ key: "lang", value: "de" },
 				{ key: "nsfw_visible", value: "1" },
 				{ key: "dropbox_key", value: "pending-dbx" },
@@ -248,7 +240,7 @@ describe("General (FR-139-14)", () => {
 		});
 
 		it("forwards a reset and writes nothing", async () => {
-			pending = [{ key: "sorting_photos_col", value: "title" }];
+			useSettingsStore().modified = [{ key: "sorting_photos_col", value: "title" }];
 			await mountGeneral();
 
 			const reset = document.getElementById("sorting_photos_col")!.closest(".flex")!.querySelector("[data-icon='lucide:circle-alert']");

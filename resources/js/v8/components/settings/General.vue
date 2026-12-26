@@ -283,7 +283,7 @@
 	</Fieldset>
 </template>
 <script setup lang="ts">
-import { computed, inject, ref } from "vue";
+import { computed, ref } from "vue";
 import InputPassword from "@/v8/components/forms/basic/InputPassword.vue";
 import SettingsService from "@/services/settings-service";
 import {
@@ -310,8 +310,7 @@ import { onMounted, watch } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { loadLanguageAsync } from "laravel-vue-i18n";
 import ColorField from "../forms/settings/ColorField.vue";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
-import { CONFIG_WRITE } from "@/v8/composables/settings/configWrite";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const toast = useAppToast();
 
@@ -324,9 +323,8 @@ const emits = defineEmits<{
 	reset: [key: string];
 }>();
 
-// One value per key on the page: General shows the pending edit first and hands every write to the page (FR-139-14).
-const pendingValue = inject(PENDING_CONFIG_VALUE, undefined);
-const write = inject(CONFIG_WRITE)!;
+// One value per key on the page: General shows the pending edit first and every write goes through the settings store (FR-139-14).
+const settingsStore = useSettingsStore();
 
 const primary_color = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
 const dropbox_key = ref<string | undefined>(undefined);
@@ -376,7 +374,8 @@ const { is_se_preview_enabled, is_se_enabled, is_se_info_hidden, is_se_expired }
 // (the error overlay reports a failure the server answered).
 function save(configKey: string, value: string): Promise<boolean> {
 	const configs = [{ key: configKey, value: value }];
-	return write(configs, () => SettingsService.setConfigs({ configs }).then((response) => response.data))
+	return settingsStore
+		.write(configs, () => SettingsService.setConfigs({ configs }).then((response) => response.data))
 		.then((done) => {
 			if (done) {
 				toast.add({
@@ -432,7 +431,7 @@ function load(configs: App.Http.Resources.Models.ConfigCategoryResource[]) {
 	const configurations = [] as App.Http.Resources.Models.ConfigResource[];
 	configs.forEach((config) => (config.configs as App.Http.Resources.Models.ConfigResource[]).forEach((value) => configurations.push(value)));
 	savedValues = new Map(configurations.map((config) => [config.key, config.value]));
-	const value = (key: string) => pendingValue?.(key) ?? savedValues.get(key);
+	const value = (key: string) => settingsStore.pendingValue(key) ?? savedValues.get(key);
 
 	lang.value = configurations.find((config) => config.key === "lang");
 	primary_color.value = configurations.find((config) => config.key === "primary_color");
@@ -499,13 +498,14 @@ function register() {
 
 	// Pending first: the server stores the key before checking it and clears it when it is refused (FR-139-14).
 	emits("filled", "license_key", key);
-	write([{ key: "license_key", value: key }], () =>
-		MaintenanceService.register(key).then((response) => {
-			if (!response.data.success) {
-				throw new Error("invalid license key");
-			}
-		}),
-	)
+	settingsStore
+		.write([{ key: "license_key", value: key }], () =>
+			MaintenanceService.register(key).then((response) => {
+				if (!response.data.success) {
+					throw new Error("invalid license key");
+				}
+			}),
+		)
 		.then((done) => {
 			if (!done) {
 				return;

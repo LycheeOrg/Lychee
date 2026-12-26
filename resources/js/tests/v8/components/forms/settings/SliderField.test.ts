@@ -4,8 +4,9 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import SliderField from "@/v8/components/forms/settings/SliderField.vue";
 import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 
@@ -60,6 +61,10 @@ const fields = [
 ];
 
 let wrapper: VueWrapper | undefined;
+
+beforeEach(() => {
+	setActivePinia(createPinia());
+});
 
 afterEach(() => {
 	wrapper?.unmount();

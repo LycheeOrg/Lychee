@@ -5,8 +5,9 @@
  */
 
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import NumberField from "@/v8/components/forms/settings/NumberField.vue";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
@@ -41,6 +42,10 @@ function mountField(value: string) {
  * thousands separator.
  */
 describe("NumberField", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
 	it("shows a year without a thousands separator", () => {
 		const wrapper = mountField("2019");
 

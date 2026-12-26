@@ -31,11 +31,11 @@
 	</div>
 </template>
 <script setup lang="ts">
-import { computed, inject, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import InputPassword from "@/v8/components/forms/basic/InputPassword.vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -45,9 +45,9 @@ const props = defineProps<{
 
 // The stored value never reaches the client: the field starts empty, and `is_set` says whether a password exists.
 // On the Settings page it starts from a pending edit instead: a new password, or "" for a pending clear (FR-139-10).
-const pendingValue = inject(PENDING_CONFIG_VALUE, undefined);
-const val = ref<string>(pendingValue?.(props.config.key) ?? "");
-const is_cleared = ref(pendingValue?.(props.config.key) === "");
+const settingsStore = useSettingsStore();
+const val = ref<string>(settingsStore.pendingValue(props.config.key) ?? "");
+const is_cleared = ref(settingsStore.pendingValue(props.config.key) === "");
 const isSet = computed(() => props.config.is_set && !is_cleared.value);
 const changed = computed(() => val.value !== "" || is_cleared.value);
 
@@ -83,8 +83,8 @@ function clear() {
 watch(
 	() => props.config,
 	(newValue) => {
-		val.value = pendingValue?.(newValue.key) ?? "";
-		is_cleared.value = pendingValue?.(newValue.key) === "";
+		val.value = settingsStore.pendingValue(newValue.key) ?? "";
+		is_cleared.value = settingsStore.pendingValue(newValue.key) === "";
 	},
 );
 </script>

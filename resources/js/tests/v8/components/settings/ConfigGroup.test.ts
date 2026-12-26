@@ -9,13 +9,14 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { config, stubs } from "./settingsStubs";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
 vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { template: "<div />" } }));
 vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
+vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 
 type Config = App.Http.Resources.Models.ConfigResource;
 
@@ -270,13 +271,13 @@ describe("ConfigGroup", () => {
 			{ name: "Old settings style", config: config("o_text", "string", "saved"), pending: "typed", oldStyle: true, shown: input },
 		];
 
-		function mountWith(c: Case, pending: { key: string; value: string }[], provideLookup = true) {
+		function mountWith(c: Case, pending: { key: string; value: string }[], isOnSettingsPage = true) {
 			useLycheeStateStore().is_old_style = c.oldStyle === true;
-			// As the Settings page provides it: the pending edit of a key in `modified`, if any.
-			const lookup = (key: string) => pending.find((m) => m.key === key)?.value;
+			// As the Settings page keeps them: its pending edits in the store; on another page the store holds none.
+			useSettingsStore().modified = isOnSettingsPage ? pending : [];
 			wrapper = mount(ConfigGroup, {
 				props: { configs: [c.config], allConfigs: [c.config], modified: pending },
-				global: { mocks: { $t: (key: string) => key }, stubs, provide: provideLookup ? { [PENDING_CONFIG_VALUE as symbol]: lookup } : {} },
+				global: { mocks: { $t: (key: string) => key }, stubs },
 				attachTo: document.body,
 			});
 			return wrapper.find(".relative").element;
@@ -310,7 +311,7 @@ describe("ConfigGroup", () => {
 				expect(c.shown(row)).toBe(c.name === "bool" ? "true" : c.pending);
 			});
 
-			it(`${c.name}: shows the saved value without a pending edit or without the lookup`, async () => {
+			it(`${c.name}: shows the saved value without a pending edit or outside the Settings page`, async () => {
 				const saved = c.name === "bool" ? "false" : c.config.value;
 				let row = mountWith(c, []);
 				expect(c.shown(row)).toBe(saved);
@@ -380,7 +381,7 @@ describe("ConfigGroup", () => {
 			expect(badge(row)).toContain("settings.password_field.not_set");
 		});
 
-		it("password: shows an empty input and the badge from is_set without a pending edit or the lookup", () => {
+		it("password: shows an empty input and the badge from is_set without a pending edit or outside the Settings page", () => {
 			let row = mountWith(passwordCase, []);
 			expect(input(row)).toBe("");
 			expect(badge(row)).toContain("settings.password_field.set");

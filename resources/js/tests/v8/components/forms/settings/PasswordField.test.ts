@@ -4,8 +4,9 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { mount, type VueWrapper } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import PasswordField from "@/v8/components/forms/settings/PasswordField.vue";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
@@ -80,6 +81,10 @@ const clear = () => wrapper!.find("[data-part='clear']");
 
 /** Feature 139, FR-139-12, S-139-20, S-139-22. */
 describe("PasswordField", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
 	afterEach(() => {
 		wrapper?.unmount();
 		wrapper = undefined;

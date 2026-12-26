@@ -29,7 +29,7 @@
 				:has-experts="hasExperts"
 				:are-all-settings-enabled="tab === 'all' && !isSearching"
 				:is-searching="isSearching"
-				:is-saving="busy"
+				:is-saving="is_busy"
 				@save="save"
 				@ready="isReady = true"
 			/>
@@ -38,9 +38,9 @@
 				v-if="isReady && configs !== undefined"
 				ref="content"
 				class="min-w-0"
-				:class="{ 'pointer-events-none': busy }"
-				:disabled="busy"
-				:role="busy ? undefined : 'none'"
+				:class="{ 'pointer-events-none': is_busy }"
+				:disabled="is_busy"
+				:role="is_busy ? undefined : 'none'"
 			>
 				<SettingsSearchResults
 					v-if="isSearching"
@@ -49,7 +49,7 @@
 					:matches="matches"
 					:modified="modified"
 					@filled="update"
-					@reset="reset"
+					@reset="revert"
 				/>
 				<!-- Hidden, not unmounted, while searching: Custom CSS & JS keeps its unsaved editors (FR-139-13). -->
 				<div v-if="tab !== 'all'" v-show="!isSearching" class="flex gap-4 flex-wrap lg:flex-nowrap mt-2">
@@ -93,7 +93,7 @@
 						</nav>
 					</div>
 					<div class="w-full">
-						<General v-if="tab === '' && !isSearching" :configs="configs" :hash="hash" @filled="update" @reset="reset" />
+						<General v-if="tab === '' && !isSearching" :configs="configs" :hash="hash" @filled="update" @reset="revert" />
 						<CssJs v-if="tab === 'CssJs'" />
 						<template v-for="config in configs" :key="config.cat">
 							<Fieldset
@@ -112,13 +112,13 @@
 									:all-configs="allConfigs"
 									:modified="modified"
 									@filled="update"
-									@reset="reset"
+									@reset="revert"
 								/>
 							</Fieldset>
 						</template>
 					</div>
 				</div>
-				<AllSettings v-else-if="!isSearching" :configs="configs" :hash="hash" :modified="modified" @filled="update" @reset="reset" />
+				<AllSettings v-else-if="!isSearching" :configs="configs" :hash="hash" :modified="modified" @filled="update" @reset="revert" />
 			</fieldset>
 		</div>
 	</div>
@@ -127,7 +127,7 @@
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import LoadingProgress from "@/v8/components/loading/LoadingProgress.vue";
 import { useAppToast } from "@/v8/composables/useAppToast";
-import { provide, ref } from "vue";
+import { onUnmounted, ref } from "vue";
 import { computed } from "vue";
 import SettingsService from "@/services/settings-service";
 import { trans } from "laravel-vue-i18n";
@@ -142,11 +142,10 @@ import { useRoute, useRouter } from "vue-router";
 import { watch } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
-import { CONFIG_WRITE, trimAsStored } from "@/v8/composables/settings/configWrite";
 import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResults.vue";
 import { filterConfigCategories, isSettingShown, searchTerms } from "@/v8/utils/settingsSearch";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { storeToRefs } from "pinia";
 
 const props = defineProps<{
@@ -158,10 +157,10 @@ const tab = ref(props.tab ?? ""); // Default to empty string if props.tab is und
 const router = useRouter();
 const route = useRoute();
 const isReady = ref(false);
-const configs = ref<App.Http.Resources.Models.ConfigCategoryResource[] | undefined>(undefined);
-const hash = ref("");
-const modified = ref<App.Http.Resources.Editable.EditableConfigResource[]>([]);
-const busy = ref(false);
+// The configs, the pending edits and the one write at a time live in the store, which every settings field reads (FR-139-10).
+const settingsStore = useSettingsStore();
+const { configs, hash, modified, is_busy } = storeToRefs(settingsStore);
+const { update, revert } = settingsStore;
 const content = ref<HTMLFieldSetElement>();
 
 const { spliter } = useSplitter();
@@ -176,11 +175,11 @@ const terms = computed(() => searchTerms(query.value));
 // unfinished work (FR-139-15). The results keep the terms of the last query with a word until they close.
 const isSearching = ref(false);
 const resultTerms = ref<string[]>([]);
-watch([terms, busy], () => {
+watch([terms, is_busy], () => {
 	if (terms.value.length > 0) {
 		resultTerms.value = terms.value;
 	}
-	if (!busy.value) {
+	if (!is_busy.value) {
 		isSearching.value = terms.value.length > 0;
 	}
 });
@@ -202,11 +201,6 @@ function clearQuery(event: KeyboardEvent) {
 }
 
 const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []);
-
-// Every settings field on the page starts from the pending edit of its key, so a field mounted again
-// (tab switch) or reloaded shows what Save submits (FR-139-10).
-provide(PENDING_CONFIG_VALUE, (key) => modified.value.find((c) => c.key === key)?.value ?? undefined);
-provide(CONFIG_WRITE, write);
 
 // The sidebar entry of the section currently shown is coloured primary, matching the legend of
 // that section's fieldset on the right.
@@ -265,94 +259,14 @@ const menuGroups = computed(() => {
 	}));
 });
 
-// Configs as stored: from `getAll`, or as a `setConfigs` write returns them (FR-139-17).
-function applyConfigs(stored: App.Http.Resources.Models.ConfigCategoryResource[]) {
-	configs.value = stored;
-	hash.value = Math.random().toString(16).substring(2, 12);
-	// A stored value is no longer pending; a password's stored value never reaches the page, so its edits stay.
-	const values = new Map(
-		stored.flatMap((c) => c.configs.filter((config) => config.type !== "password").map((config) => [config.key, config.value])),
-	);
-	modified.value = modified.value.filter((e) => values.get(e.key) !== e.value);
-}
-
-function load(): Promise<void> {
-	return SettingsService.getAll()
-		.then((response) => applyConfigs(response.data))
-		.catch((e) => {
-			toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
-			// Only a failed first load leaves the page without configs; later the configs on screen stay (FR-139-16).
-			configs.value ??= [];
-		});
-}
-
-function update(configKey: string, value: string) {
-	const config = modified.value.find((c) => c.key === configKey);
-	if (config) {
-		config.value = value;
-	} else {
-		const configData = {
-			key: configKey,
-			value: value,
-		};
-		modified.value.push(configData);
-	}
-}
-
-function reset(configKey: string) {
-	const index = modified.value.findIndex((c) => c.key === configKey);
-	if (index !== -1) {
-		modified.value.splice(index, 1);
-	}
-}
-
-// The loaded configs with the written values, as stored: Register returns no configs (FR-139-17).
-function withWritten(values: { key: string; value: string }[]): App.Http.Resources.Models.ConfigCategoryResource[] {
-	return (configs.value ?? []).map((c) => ({
-		...c,
-		configs: c.configs.map((config) => {
-			const written = values.find((v) => v.key === config.key);
-			return written === undefined ? config : { ...config, value: trimAsStored(written.value) };
-		}),
-	}));
-}
-
-/**
- * One config write at a time (FR-139-18, DO-139-05): while it and the reload after it run, the page is busy and
- * its content takes no input. A change that still arrives (the colour picker's late change) becomes a pending edit.
- */
-async function write(values: { key: string; value: string }[], send: () => Promise<App.Http.Resources.Models.ConfigCategoryResource[] | void>) {
-	if (busy.value) {
-		values.forEach((v) => update(v.key, v.value));
-		return false;
-	}
-	busy.value = true;
-	// A pending edit of a written key takes the written value: success removes it, failure leaves it for Save.
-	values.forEach((v) => {
-		const pending = modified.value.find((e) => e.key === v.key);
-		if (pending !== undefined) {
-			pending.value = v.value;
-		}
-	});
-	try {
-		const stored = await send();
-		modified.value = modified.value.filter((e) => !values.some((v) => v.key === e.key && v.value === e.value));
-		applyConfigs(stored ?? withWritten(values));
-	} finally {
-		// Also after a failure: the server may have stored the values anyway (S-139-36).
-		await load();
-		busy.value = false;
-	}
-	return true;
-}
-
 function save() {
 	if (modified.value.length === 0) {
 		return;
 	}
 	// Copies: `update` changes entries in place, and an edit arriving meanwhile must stay pending (FR-139-17).
 	const sent = modified.value.map((e) => ({ key: e.key, value: e.value ?? "" }));
-	write(sent, () => SettingsService.setConfigs({ configs: sent }).then((response) => response.data))
+	settingsStore
+		.write(sent, () => SettingsService.setConfigs({ configs: sent }).then((response) => response.data))
 		.then((done) => {
 			if (done) {
 				setDarkMode(sent); // This is a hack to set the dark mode immediately
@@ -371,15 +285,15 @@ function save() {
 
 // Focus comes back only where it was lost: to the control that started the write, else to the search field (FR-139-18).
 let focusBeforeBusy: HTMLElement | null = null;
-watch(busy, async (isBusy) => {
+watch(is_busy, async (isBusy) => {
 	if (isBusy) {
 		focusBeforeBusy = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		return;
 	}
-	// A task later, once the writer's success state has rendered too: a successful Register removes its own button.
+	// A task, not `nextTick`: the writer's own `then`, on a promise the page never sees, runs after this flush (Register removes its button).
 	await new Promise((resolve) => setTimeout(resolve));
 	const active = document.activeElement;
-	if (!busy.value && (active === null || active === document.body || content.value?.contains(active) === true)) {
+	if (!is_busy.value && (active === null || active === document.body || content.value?.contains(active) === true)) {
 		(focusBeforeBusy?.isConnected === true ? focusBeforeBusy : document.getElementById("settingsSearch"))?.focus();
 	}
 });
@@ -393,9 +307,12 @@ function setDarkMode(sent: App.Http.Resources.Editable.EditableConfigResource[])
 	}
 }
 
+// A visit starts and ends with no configs and nothing pending, so other pages' fields show the saved value.
 onMounted(() => {
-	load();
+	settingsStore.reset();
+	settingsStore.load();
 });
+onUnmounted(() => settingsStore.reset());
 
 watch(
 	() => route.params.tab,

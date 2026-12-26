@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { inject, nextTick, reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import Settings from "@/v8/views/admin/Settings.vue";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import ConfirmSave from "@/v8/components/settings/ConfirmSave.vue";
@@ -16,8 +16,7 @@ import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
 import SettingsService from "@/services/settings-service";
 import MaintenanceService from "@/services/maintenance-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { CONFIG_WRITE } from "@/v8/composables/settings/configWrite";
-import { PENDING_CONFIG_VALUE } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { category, config, stubs } from "../../components/settings/settingsStubs";
 
 const toastAdd = vi.fn();
@@ -104,12 +103,11 @@ const generalStub = {
 	props: ["configs", "hash"],
 	template: '<div data-general><input id="pp_dialog_nsfw_visible" /></div>',
 };
-// A child that writes through the page as General does: `save` writes one key with `setConfigs`.
+// A child that writes through the store as General does: `save` writes one key with `setConfigs`.
 const writerStub = {
 	props: ["configs", "hash"],
 	setup() {
-		const write = inject(CONFIG_WRITE)!;
-		const pending = inject(PENDING_CONFIG_VALUE)!;
+		const { write, pendingValue: pending } = useSettingsStore();
 		function save(key = "nsfw_visible", value = "1") {
 			return write([{ key, value }], () => SettingsService.setConfigs({ configs: [{ key, value }] }).then((r) => r.data));
 		}
