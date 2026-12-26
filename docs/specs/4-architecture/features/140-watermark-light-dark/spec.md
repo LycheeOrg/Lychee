@@ -215,7 +215,7 @@ Failing tests are written before the code of each increment ([plan.md](plan.md))
 |----|-------------|---------|
 | DO-140-01 | Configs `watermark_auto_color`, `watermark_photo_id_dark`, `watermark_dark_threshold` (FR-140-01). | migration, `ConfigIntegrity`, `lang/*/all_settings.php` |
 | DO-140-02 | Enum `App\Enum\WatermarkTone: string` (`AUTO` = `auto`, `LIGHT` = `light`, `DARK` = `dark`) with the pure static `choose()` (FR-140-06), in the style of `MediaKind::of()`; `choose()` never returns `AUTO`. | enum, `Watermarker`, `Photo` cast, TypeScript |
-| DO-140-03 | `Watermarker`: static `is_tone_choice_enabled()` (config reads only, FR-140-09); `do(SizeVariant): bool` and its paths (FR-140-12 **Paths of `do()`**); `do()` extended: dark lookup (as `check_watermark_image()`); tone per photo (field read on every call, reference-variant query in the stamped variant's own version, the measurement kept per photo id and version, measure through DO-140-04, `WatermarkTone::choose()`); swap of the scaled watermark handler, position for the chosen size, warnings (FR-140-02 … 05, FR-140-09, FR-140-11). | `App\Image\Watermarker` |
+| DO-140-03 | `Watermarker`: `is_tone_choice_enabled()` (config reads only, FR-140-09); `do(SizeVariant): bool` and its paths (FR-140-12 **Paths of `do()`**); `do()` extended: dark lookup (as `check_watermark_image()`); tone per photo (field read on every call, reference-variant query in the stamped variant's own version, the measurement kept per photo id and version, measure through DO-140-04, `WatermarkTone::choose()`); swap of the scaled watermark handler, position for the chosen size, warnings (FR-140-02 … 05, FR-140-09, FR-140-11). | `App\Image\Watermarker` |
 | DO-140-04 | `ImagickHandler::meanLuma(ImageDimension $area, int $x, int $y): float` (0 … 100, region clipped to the image, throws `ImageProcessingException` when nothing is left or Imagick fails). Imagick-only like `cloneAndCompose()`, not added to `ImageHandlerInterface`. | `App\Image\Handlers\ImagickHandler` |
 | DO-140-05 | Column `photos.watermark_tone`, `string(5)`, not null, default `auto`, cast to `WatermarkTone` (FR-140-09, ADR-140-01). | migration, `App\Models\Photo` |
 | DO-140-06 | `WatermarkerJob::__construct(SizeVariant $variant, int $owner_id, bool $replace = false)`, using `HasSharedUniqueLockTrait`; runs the [lifecycle](#watermarkerjob-lifecycle) (FR-140-12, FR-140-14, FR-140-15); keeps the size's id, photo id, owner, `replace` and row text, not the model. Existing callers unchanged. | `App\Jobs\WatermarkerJob` |
@@ -276,7 +276,7 @@ domain_objects:
     method: "choose(WatermarkTone photo_tone, bool auto_color, bool has_dark_watermark, int threshold, Closure(): ?float measure_luma): WatermarkTone (never auto)"
   - id: DO-140-03
     name: Watermarker
-    static: "is_tone_choice_enabled(): bool"
+    method: "is_tone_choice_enabled(): bool"
     do: "do(SizeVariant): bool; paths per FR-140-12 (fresh random path for a size with a copy, and for a shared short_path while the choice is active)"
     tone: "photo field on every call, else (auto) measured once per photo version on the reference variant of the stamped variant's version"
     reference_variant: "lowest type in ORIGINAL..THUMB if watermark_original, else MEDIUM2X..THUMB"

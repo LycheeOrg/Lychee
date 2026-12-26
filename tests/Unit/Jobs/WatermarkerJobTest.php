@@ -30,6 +30,7 @@ use App\Models\JobHistory;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
+use App\Repositories\ConfigManager;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Cache\DatabaseStore;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -41,6 +42,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
@@ -78,7 +80,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
-		$job = $this->makeJob($variant, $user->id, \Mockery::mock(Watermarker::class));
+		$job = $this->makeJob($variant, $user->id, $this->mockWatermarker());
 
 		self::assertEquals('watermark:' . $variant->id, $job->uniqueId());
 	}
@@ -91,7 +93,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		$variant->short_path_watermarked = 'watermarked/foo.jpg';
 		$variant->save();
 
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldNotReceive('do');
 
 		$job = $this->makeJob($variant, $user->id, $watermarker);
@@ -107,7 +109,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldReceive('do')->once()->with(\Mockery::on(function (SizeVariant $v) use ($variant): bool {
 			// The watermarker is expected to actually apply the mark; we simulate
 			// that side effect here since the mock replaces the real implementation.
@@ -129,7 +131,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		// Simulates a no-op watermarker: `do()` is called but leaves the variant unwatermarked.
 		$watermarker->shouldReceive('do')->once()->andReturn(false);
 
@@ -151,7 +153,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		Log::shouldReceive('channel')->once()->with('jobs')->andReturnSelf();
 		Log::shouldReceive('error')->once();
 
-		$job = $this->makeJob($variant, $user->id, \Mockery::mock(Watermarker::class));
+		$job = $this->makeJob($variant, $user->id, $this->mockWatermarker());
 		$job->failed(new \Exception('boom'));
 
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -168,7 +170,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
 		Log::shouldReceive('channel')->never();
 
-		$job = $this->makeJob($variant, $user->id, \Mockery::mock(Watermarker::class));
+		$job = $this->makeJob($variant, $user->id, $this->mockWatermarker());
 		// No underlying queue `$job` is bound, so `release()` is a safe no-op.
 		$job->failed(new \Exception('retry me', 999));
 
@@ -403,7 +405,7 @@ class WatermarkerJobTest extends AbstractTestCase
 	public function testASizeDeletedBeforeTheJobEndsAsSkipped(): void
 	{
 		[$user, $variant] = $this->sizeOfNewPhoto();
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldNotReceive('do');
 		$this->app->instance(Watermarker::class, $watermarker);
 		$job = new WatermarkerJob($variant, $user->id);
@@ -423,7 +425,7 @@ class WatermarkerJobTest extends AbstractTestCase
 		[$user, $variant] = $this->watermarkedSize(self::OLD_COPY);
 		$this->enableToneChoice();
 		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldReceive('do')->once()->with(\Mockery::on(fn (SizeVariant $v): bool => $v->id === $variant->id))
 			->andReturnUsing(fn (SizeVariant $v): bool => $this->saveCopy($v, self::NEW_COPY));
 		$this->app->instance(Watermarker::class, $watermarker);
@@ -492,7 +494,7 @@ class WatermarkerJobTest extends AbstractTestCase
 	{
 		[$user, $variant] = $this->watermarkedSize(self::OLD_COPY);
 		$this->enableToneChoice();
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldNotReceive('do');
 		$this->app->instance(Watermarker::class, $watermarker);
 		$job = new WatermarkerJob($variant, $user->id, replace: true);
@@ -518,7 +520,7 @@ class WatermarkerJobTest extends AbstractTestCase
 	{
 		[$user, $variant] = $this->watermarkedSize(self::OLD_COPY);
 		$this->enableToneChoice();
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldNotReceive('do');
 		$this->app->instance(Watermarker::class, $watermarker);
 		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(0));
@@ -655,7 +657,7 @@ class WatermarkerJobTest extends AbstractTestCase
 	{
 		[$user, $variant] = $this->watermarkedSize(self::OLD_COPY);
 		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldNotReceive('do');
 		$this->app->instance(Watermarker::class, $watermarker);
 		$job = new WatermarkerJob($variant, $user->id)->withFakeQueueInteractions();
@@ -681,6 +683,25 @@ class WatermarkerJobTest extends AbstractTestCase
 
 		self::assertSame(['watermark:' . $variant->id, 'watermark:' . $variant->id . ':replace'], $this->pushed()->map(fn (WatermarkerJob $job): string => $job->uniqueId())->all());
 		$this->releaseUniqueLocks();
+	}
+
+	/**
+	 * A Watermarker mock whose tone choice answers from the configs, as the real one does (FR-140-09).
+	 * It does not construct a real Watermarker, whose constructor logs when no watermark photo is set.
+	 */
+	private function mockWatermarker(): MockInterface
+	{
+		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker->shouldReceive('is_tone_choice_enabled')->andReturnUsing(function (): bool {
+			$config_manager = resolve(ConfigManager::class);
+
+			return $config_manager->getValueAsBool('watermark_enabled') &&
+				$config_manager->getValueAsBool('imagick') &&
+				$config_manager->getValueAsBool('watermark_auto_color') &&
+				$config_manager->getValueAsString('watermark_photo_id_dark') !== '';
+		});
+
+		return $watermarker;
 	}
 
 	private function enableToneChoice(): void
@@ -735,7 +756,7 @@ class WatermarkerJobTest extends AbstractTestCase
 	 */
 	private function bindWatermarker(\Closure $do): void
 	{
-		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker = $this->mockWatermarker();
 		$watermarker->shouldReceive('do')->andReturnUsing($do);
 		$this->app->instance(Watermarker::class, $watermarker);
 	}

@@ -126,7 +126,7 @@ class WatermarkerJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
 
 			if ($this->replace) {
 				// The choice was turned off, or there is no copy yet: left to the Watermark action (S-140-19, S-140-40).
-				if (!Watermarker::is_tone_choice_enabled() || !$variant->is_watermarked) {
+				if (!resolve(Watermarker::class)->is_tone_choice_enabled() || !$variant->is_watermarked) {
 					return JobStatus::SKIPPED;
 				}
 			} elseif ($variant->is_watermarked) {

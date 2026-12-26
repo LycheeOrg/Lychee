@@ -123,7 +123,7 @@ class QueryPhotoDetails
 		$with_lightroom_edit = $this->photosWithLightroomEdit($photos);
 		$with_c2pa = $this->photosWithC2pa($photos);
 		// Feature 140 (FR-140-09): the cache key of this tier carries the user id.
-		$tone_on = $user !== null && Watermarker::is_tone_choice_enabled();
+		$tone_on = $user !== null && resolve(Watermarker::class)->is_tone_choice_enabled();
 
 		// One grouped query for the whole page, replacing a per-photo policy
 		// evaluation that lazy-loaded each containing album's

@@ -33,6 +33,7 @@ class Watermarker
 	/** Feature 140 (FR-140-11): the kept measurement; null when it failed. */
 	private ?float $luma = null;
 	private readonly WatermarkGroupedWithRandomSuffixNamingStrategy $naming_strategy;
+	private readonly ConfigManager $config_manager;
 
 	/**
 	 * Create a watermarker.
@@ -40,6 +41,7 @@ class Watermarker
 	public function __construct()
 	{
 		$this->naming_strategy = new WatermarkGroupedWithRandomSuffixNamingStrategy();
+		$this->config_manager = resolve(ConfigManager::class);
 
 		try {
 			if (!$this->is_watermark_enabled()) {
@@ -60,7 +62,9 @@ class Watermarker
 	 */
 	public function is_module_enabled(): bool
 	{
-		return self::module_enabled();
+		return $this->config_manager->getValueAsBool('watermark_enabled') &&
+			$this->config_manager->getValueAsBool('imagick') &&
+			extension_loaded('imagick');
 	}
 
 	/**
@@ -68,13 +72,11 @@ class Watermarker
 	 * enabled, auto colour is on and a dark watermark id is set. Config reads
 	 * only, no query.
 	 */
-	public static function is_tone_choice_enabled(): bool
+	public function is_tone_choice_enabled(): bool
 	{
-		$config_manager = resolve(ConfigManager::class);
-
-		return self::module_enabled() &&
-			$config_manager->getValueAsBool('watermark_auto_color') &&
-			$config_manager->getValueAsString('watermark_photo_id_dark') !== '';
+		return $this->is_module_enabled() &&
+			$this->config_manager->getValueAsBool('watermark_auto_color') &&
+			$this->config_manager->getValueAsString('watermark_photo_id_dark') !== '';
 	}
 
 	/**
@@ -91,16 +93,6 @@ class Watermarker
 			->exists();
 	}
 
-	private static function module_enabled(): bool
-	{
-		$config_manager = resolve(ConfigManager::class);
-		$is_enabled = $config_manager->getValueAsBool('watermark_enabled');
-		$is_imagick_enabled = $config_manager->getValueAsBool('imagick');
-		$is_imagick_loaded = extension_loaded('imagick');
-
-		return $is_enabled && $is_imagick_enabled && $is_imagick_loaded;
-	}
-
 	/**
 	 * Check if configuration is set to allow watermark.
 	 */
@@ -112,8 +104,7 @@ class Watermarker
 			return false;
 		}
 
-		$config_manager = resolve(ConfigManager::class);
-		$this->watermark_photo_id = $config_manager->getValueAsString('watermark_photo_id');
+		$this->watermark_photo_id = $this->config_manager->getValueAsString('watermark_photo_id');
 		if ($this->watermark_photo_id === '') {
 			// Watermark photo ID is not set, we cannot watermark
 			Log::error('Watermark is enabled but photo id is not set.');
@@ -197,15 +188,13 @@ class Watermarker
 			return $size_variant->short_path;
 		}
 
-		$config_manager = resolve(ConfigManager::class);
-
 		// Apply watermark for public users if enabled
-		if ($config_manager->getValueAsBool('watermark_public') && Auth::guest()) {
+		if ($this->config_manager->getValueAsBool('watermark_public') && Auth::guest()) {
 			return $size_variant->short_path_watermarked;
 		}
 
 		// Apply watermark for authenticated users if enabled
-		if ($config_manager->getValueAsBool('watermark_logged_in_users_enabled') && Auth::check()) {
+		if ($this->config_manager->getValueAsBool('watermark_logged_in_users_enabled') && Auth::check()) {
 			return $size_variant->short_path_watermarked;
 		}
 
@@ -223,9 +212,8 @@ class Watermarker
 	 */
 	private function should_use_watermarked_path(SizeVariant $size_variant): bool
 	{
-		$config_manager = resolve(ConfigManager::class);
 		// Watermarking must be enabled globally
-		if (!$config_manager->getValueAsBool('watermark_enabled')) {
+		if (!$this->config_manager->getValueAsBool('watermark_enabled')) {
 			return false;
 		}
 
@@ -235,7 +223,7 @@ class Watermarker
 		}
 
 		// Special case for original size variants
-		return $size_variant->type !== SizeVariantType::ORIGINAL || $config_manager->getValueAsBool('watermark_original');
+		return $size_variant->type !== SizeVariantType::ORIGINAL || $this->config_manager->getValueAsBool('watermark_original');
 	}
 
 	/**
@@ -255,9 +243,8 @@ class Watermarker
 			return false;
 		}
 
-		$config_manager = resolve(ConfigManager::class);
 		if (in_array($size_variant->type, [SizeVariantType::PLACEHOLDER, SizeVariantType::RAW, SizeVariantType::LIVE], true) ||
-			($size_variant->type === SizeVariantType::ORIGINAL && !$config_manager->getValueAsBool('watermark_original'))) {
+			($size_variant->type === SizeVariantType::ORIGINAL && !$this->config_manager->getValueAsBool('watermark_original'))) {
 			return false;
 		}
 
@@ -289,7 +276,7 @@ class Watermarker
 			$size_variant_handler = $size_variant_handler->cloneAndCompose($watermark_handler, $position->width, $position->height);
 			// A re-stamp never writes onto the file its row names, nor, while the choice is active, onto a copy another photo shares (FR-140-12).
 			$this->naming_strategy->setFromSizeVariant($size_variant, $size_variant->short_path_watermarked !== null || (
-				!$config_manager->getValueAsBool('watermark_random_path') && self::is_tone_choice_enabled() && self::shares_short_path($size_variant)
+				!$this->config_manager->getValueAsBool('watermark_random_path') && $this->is_tone_choice_enabled() && self::shares_short_path($size_variant)
 			));
 
 			$watermarked_file = $this->naming_strategy->createFile($size_variant->type, new CreateSizeVariantFlags(
@@ -327,16 +314,15 @@ class Watermarker
 	 */
 	private function tone(SizeVariant $size_variant, ImagickHandler $variant_handler, ImagickHandler $light_handler, CoordinateCalculator $calculator): WatermarkTone
 	{
-		$config_manager = resolve(ConfigManager::class);
-		$auto_color = $config_manager->getValueAsBool('watermark_auto_color');
+		$auto_color = $this->config_manager->getValueAsBool('watermark_auto_color');
 		$key = $size_variant->photo_id . ':' . $size_variant->version;
 
-		$measure_luma = function () use ($size_variant, $variant_handler, $light_handler, $calculator, $config_manager, $key): ?float {
+		$measure_luma = function () use ($size_variant, $variant_handler, $light_handler, $calculator, $key): ?float {
 			if ($this->luma_key === $key) {
 				return $this->luma;
 			}
 
-			$largest = $config_manager->getValueAsBool('watermark_original') ? SizeVariantType::ORIGINAL : SizeVariantType::MEDIUM2X;
+			$largest = $this->config_manager->getValueAsBool('watermark_original') ? SizeVariantType::ORIGINAL : SizeVariantType::MEDIUM2X;
 			$reference = SizeVariant::allVersions()
 				->where('photo_id', '=', $size_variant->photo_id)
 				->where('version', '=', $size_variant->version)
@@ -367,7 +353,7 @@ class Watermarker
 			$photo_tone,
 			$auto_color,
 			$has_dark_watermark,
-			$config_manager->getValueAsInt('watermark_dark_threshold'),
+			$this->config_manager->getValueAsInt('watermark_dark_threshold'),
 			$measure_luma,
 		);
 	}
@@ -403,7 +389,7 @@ class Watermarker
 	 */
 	private function check_dark_watermark_image(SizeVariant $size_variant): bool
 	{
-		$dark_photo_id = resolve(ConfigManager::class)->getValueAsString('watermark_photo_id_dark');
+		$dark_photo_id = $this->config_manager->getValueAsString('watermark_photo_id_dark');
 		if ($dark_photo_id === '') {
 			return false;
 		}

@@ -321,7 +321,7 @@ class PhotoController extends Controller
 		PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id]);
 
 		// Feature 140 (FR-140-12): after the save, each copy is stamped again with the new tone.
-		if ($photo->wasChanged('watermark_tone') && Watermarker::is_tone_choice_enabled()) {
+		if ($photo->wasChanged('watermark_tone') && resolve(Watermarker::class)->is_tone_choice_enabled()) {
 			/** @var int $user_id */
 			$user_id = Auth::id();
 			$photo->size_variants->toCollection()

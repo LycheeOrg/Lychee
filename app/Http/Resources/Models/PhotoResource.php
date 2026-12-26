@@ -95,7 +95,7 @@ class PhotoResource extends Data
 		$this->is_highlighted = $album_row->is_highlighted ?? $photo->is_highlighted;
 		$this->cull_status = $shows_culling ? $album_row?->cull_status : null;
 		$this->colour_label = $shows_culling ? $album_row?->colour_label : null;
-		$this->watermark_tone = Auth::check() && Watermarker::is_tone_choice_enabled() ? $photo->watermark_tone : null;
+		$this->watermark_tone = Auth::check() && resolve(Watermarker::class)->is_tone_choice_enabled() ? $photo->watermark_tone : null;
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
 		$this->live_photo_content_id = $photo->live_photo_content_id;

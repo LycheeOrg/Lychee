@@ -241,7 +241,7 @@ class PhotoWatermarkToneTest extends BaseApiWithDataTest
 		// The request binds its own Watermarker (`ResolveConfigs`): an extender reaches it.
 		$this->app->forgetInstance(Watermarker::class);
 		$this->app->extend(Watermarker::class, function (): Watermarker {
-			$watermarker = \Mockery::mock(Watermarker::class)->makePartial();
+			$watermarker = \Mockery::mock(Watermarker::class, [])->makePartial();
 			$watermarker->shouldReceive('do')->andReturnUsing(function (SizeVariant $v): bool {
 				$v->short_path_watermarked = 'thumb/aa/bb/new_wmk.jpeg';
 				$v->save();
