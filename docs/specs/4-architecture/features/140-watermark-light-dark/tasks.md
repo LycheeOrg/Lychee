@@ -17,7 +17,7 @@ _Last updated: 2026-12-26_
   _Verification commands:_ `php artisan test --filter=ConfigIntegrityTest` (red).
 
 - [x] T-140-02 – Migration and English strings (FR-140-01, FR-140-08, NFR-140-05, S-140-09, S-140-10).  
-  _Intent:_ `database/migrations/<date>_000001_add_watermark_auto_color_configs.php` (`BaseConfigMigration`, `Mod Watermarker`, rows and texts of the spec, dated after the newest migration on master); `documentation` and `details` keys in `lang/en/all_settings.php` (`ConfigTranslationKeysTest` red before, green after).  
+  _Intent:_ `database/migrations/<date>_000002_add_watermark_auto_color_configs.php` (`BaseConfigMigration`, `Mod Watermarker`, rows and texts of the spec, dated after the newest migration on master); `documentation` and `details` keys in `lang/en/all_settings.php` (`ConfigTranslationKeysTest` red before, green after).  
   _Verification commands:_  
   - `php artisan test --filter=ConfigIntegrityTest`  
   - `php artisan test --filter=ConfigTranslationKeysTest`  
@@ -86,7 +86,7 @@ _Last updated: 2026-12-26_
   _Verification commands:_ `php artisan test --filter=PhotoWatermarkToneTest` (red).
 
 - [x] T-140-11 – Column, request and controller (FR-140-09, NFR-140-05, S-140-17, S-140-21).  
-  _Intent:_ `database/migrations/<date>_000002_add_watermark_tone_to_photos.php` (`string(5)`, not null, default `'auto'`; `down()` drops the column); `Photo` cast to `WatermarkTone` and `@property` line; `RequestAttribute::WATERMARK_TONE_ATTRIBUTE`; `EditPhotoRequest`: `?WatermarkTone $watermark_tone = null`, rule `['sometimes', new Enum(WatermarkTone::class)]`, set only when present; `PhotoController::update()`: `$photo->watermark_tone = $request->watermark_tone ?? $photo->watermark_tone`, `watermark_tone` added to the `wasChanged()` list of `PhotoSaved::dispatchIf`, and `PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id])` next to `PhotoPositionChanged` (FR-140-09); the docblocks of `PhotoVersionChanged` and `ManagedCachePhotoListingInvalidator::handlePhotoVersionChanged()` name this use and the replaced copy of lifecycle step 5c (Feature 140).  
+  _Intent:_ `database/migrations/<date>_000003_add_watermark_tone_to_photos.php` (`string(5)`, not null, default `'auto'`; `down()` drops the column); `Photo` cast to `WatermarkTone` and `@property` line; `RequestAttribute::WATERMARK_TONE_ATTRIBUTE`; `EditPhotoRequest`: `?WatermarkTone $watermark_tone = null`, rule `['sometimes', new Enum(WatermarkTone::class)]`, set only when present; `PhotoController::update()`: `$photo->watermark_tone = $request->watermark_tone ?? $photo->watermark_tone`, `watermark_tone` added to the `wasChanged()` list of `PhotoSaved::dispatchIf`, and `PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id])` next to `PhotoPositionChanged` (FR-140-09); the docblocks of `PhotoVersionChanged` and `ManagedCachePhotoListingInvalidator::handlePhotoVersionChanged()` name this use and the replaced copy of lifecycle step 5c (Feature 140).  
   _Verification commands:_  
   - `php artisan test --filter=PhotoWatermarkToneTest` (S-140-17, S-140-21 green)  
   - `php artisan test --filter=Photo360EditTest`  
