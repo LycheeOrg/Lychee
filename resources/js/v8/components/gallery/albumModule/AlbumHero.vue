@@ -111,7 +111,7 @@
 							<UIcon name="lucide:monitor" />
 						</RouterLink>
 					</UTooltip>
-					<UTooltip v-if="albumStore.config?.is_map_accessible && hasCoordinates" :text="$t('left-menu.map')">
+					<UTooltip v-if="albumStore.config?.is_map_link_visible" :text="$t('left-menu.map')">
 						<RouterLink
 							:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted inline-block transform duration-300 hover:scale-150 hover:text-default"
@@ -255,10 +255,6 @@ const {
 function toggleAlbumView(mode: "grid" | "list") {
 	lycheeStore.album_view_mode = mode;
 }
-
-const hasCoordinates = computed(() =>
-	photosStore.photos.some((photo) => photo.precomputed.latitude !== null && photo.precomputed.longitude !== null),
-);
 
 const isRenamerEnabled = computed(() => rights.value?.modules.is_mod_renamer_enabled && albumStore.rights?.can_edit);
 

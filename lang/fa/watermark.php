@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'شناسه تصویر واترمارک',
         'watermark_photo_id_placeholder' => 'شناسه ۲۴ نویسه‌ای عکس',
         'watermark_photo_id_hint' => 'شناسه عکسی که به‌عنوان واترمارک استفاده می‌شود. یک عکس را باز کنید و ۲۴ نویسه آخر URL را کپی کنید.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'شناسه عکس پس‌زمینه',
         'preview_photo_id_placeholder' => 'شناسه ۲۴ نویسه‌ای عکس',
         'preview_photo_id_hint' => 'شناسه یک عکس را برای استفاده به‌عنوان پس‌زمینه پیش‌نمایش وارد کنید.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'اندازه (:value%)',
         'opacity' => 'شفافیت (:value%)',

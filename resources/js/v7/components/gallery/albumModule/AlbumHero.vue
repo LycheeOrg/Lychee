@@ -78,7 +78,7 @@
 							<i class="pi pi-desktop" />
 						</router-link>
 						<router-link
-							v-if="albumStore.config?.is_map_accessible && hasCoordinates"
+							v-if="albumStore.config?.is_map_link_visible"
 							:to="{ name: 'map', params: { albumId: albumStore.album.id } }"
 							class="shrink-0 px-3 cursor-pointer text-muted-color inline-block transform duration-300 hover:scale-150 hover:text-color"
 						>
@@ -186,10 +186,6 @@ const { is_se_enabled, is_se_preview_enabled, are_nsfw_visible, is_slideshow_ena
 function toggleAlbumView(mode: "grid" | "list") {
 	lycheeStore.album_view_mode = mode;
 }
-
-const hasCoordinates = computed(() =>
-	photosStore.photos.some((photo) => photo.precomputed.latitude !== null && photo.precomputed.longitude !== null),
-);
 
 const isRenamerEnabled = computed(() => rights.value?.modules.is_mod_renamer_enabled && albumStore.rights?.can_edit);
 

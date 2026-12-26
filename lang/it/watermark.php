@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'ID immagine filigrana',
         'watermark_photo_id_placeholder' => 'ID foto di 24 caratteri',
         'watermark_photo_id_hint' => 'ID della foto usata come filigrana. Apri una foto e copia gli ultimi 24 caratteri dell\'URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'ID foto di sfondo',
         'preview_photo_id_placeholder' => 'ID foto di 24 caratteri',
         'preview_photo_id_hint' => 'Inserisci un ID foto da usare come sfondo per l\'anteprima.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Dimensione (:value%)',
         'opacity' => 'Opacità (:value%)',

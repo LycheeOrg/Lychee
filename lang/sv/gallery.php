@@ -380,6 +380,12 @@ return [
             'set_title' => 'Ange titel',
             'set_description' => 'Ange beskrivning',
             'set_license' => 'Ange licens',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360°-foto',
             'no_tags' => 'Inga taggar',
             'set_tags' => 'Ange taggar',

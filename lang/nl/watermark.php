@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'Foto-ID watermerk',
         'watermark_photo_id_placeholder' => 'Foto-ID van 24 tekens',
         'watermark_photo_id_hint' => 'Foto-ID van de afbeelding die als watermerk wordt gebruikt. Open een foto en kopieer de laatste 24 tekens van de URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'Foto-ID achtergrond',
         'preview_photo_id_placeholder' => 'Foto-ID van 24 tekens',
         'preview_photo_id_hint' => 'Voer een foto-ID in om als achtergrond voor het voorbeeld te gebruiken.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Grootte (:value%)',
         'opacity' => 'Dekking (:value%)',

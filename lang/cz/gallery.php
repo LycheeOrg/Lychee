@@ -380,6 +380,12 @@ return [
             'set_title' => 'Nastavit název',
             'set_description' => 'Nastavit popis',
             'set_license' => 'Nastavit licenci',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° fotografie',
             'no_tags' => 'Žádné štítky',
             'set_tags' => 'Nastavit štítky',

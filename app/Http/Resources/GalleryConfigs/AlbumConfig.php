@@ -8,6 +8,7 @@
 
 namespace App\Http\Resources\GalleryConfigs;
 
+use App\Actions\Map\QueryAlbumMapPoints;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\PhotoSortingCriterion;
 use App\Enum\AspectRatioCSSType;
@@ -37,6 +38,12 @@ class AlbumConfig extends Data
 	public bool $is_model_album;
 	public bool $is_password_protected;
 	public bool $is_map_accessible;
+	/**
+	 * Whether the album action bar links to the album's map page: the map is
+	 * shown to the viewer and the album holds a geotagged photo in the map's
+	 * scope. Built-in smart albums have no map page.
+	 */
+	public bool $is_map_link_visible;
 	public bool $is_mod_frame_enabled;
 	public bool $is_search_accessible;
 	public bool $is_nsfw_warning_visible;
@@ -73,6 +80,7 @@ class AlbumConfig extends Data
 			(Auth::check() ? $config_manager->getValueAsBool('nsfw_warning_admin') : $config_manager->getValueAsBool('nsfw_warning'));
 
 		$this->setIsMapAccessible();
+		$this->is_map_link_visible = $this->is_map_accessible && $this->is_base_album && self::hasMapPoints($album, $config_manager);
 		$this->setIsSearchAccessible($this->is_base_album);
 		$this->is_mod_frame_enabled = $config_manager->getValueAsBool('mod_frame_enabled') && $this->hasFramePhotos($album, $config_manager);
 		if ($album instanceof Album && $album->album_thumb_aspect_ratio !== null) {
@@ -159,6 +167,15 @@ class AlbumConfig extends Data
 		$map_display = $config_manager->getValueAsBool('map_display');
 		$public_display = Auth::check() || $config_manager->getValueAsBool('map_display_public');
 		$this->is_map_accessible = $map_display && $public_display;
+	}
+
+	/**
+	 * Whether the album holds a geotagged photo in the map's scope. The photo
+	 * tiles of the album carry no coordinates, so the front end cannot tell.
+	 */
+	private static function hasMapPoints(AbstractAlbum $album, ConfigManager $config_manager): bool
+	{
+		return resolve(QueryAlbumMapPoints::class)->hasPoints($album, $config_manager->getValueAsBool('map_include_subalbums'));
 	}
 
 	public function setIsSearchAccessible(bool $is_base_album): void

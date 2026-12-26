@@ -295,6 +295,7 @@ const configForMenu = computed<App.Http.Resources.GalleryConfigs.AlbumConfig>(()
 		is_model_album: false,
 		is_password_protected: false,
 		is_map_accessible: false,
+		is_map_link_visible: false,
 		is_mod_frame_enabled: false,
 		is_search_accessible: false,
 		is_nsfw_warning_visible: false,

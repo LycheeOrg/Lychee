@@ -493,4 +493,37 @@ class ImagickHandler extends BaseImageHandler
 			throw new ImageProcessingException('Failed to change transparency of image', $e);
 		}
 	}
+
+	/**
+	 * Feature 140 (FR-140-03, DO-140-04): the mean Rec. 709 luma (0 = black,
+	 * 100 = white) of the gamma-encoded sRGB pixels in the box of size
+	 * `$area` at (`$x`, `$y`), clipped to the image. Alpha is ignored.
+	 *
+	 * @throws ImageProcessingException nothing is left after clipping, or Imagick fails
+	 */
+	public function meanLuma(ImageDimension $area, int $x, int $y): float
+	{
+		$dimensions = $this->getDimensions();
+		$left = max(0, $x);
+		$top = max(0, $y);
+		$width = min($dimensions->width, $x + $area->width) - $left;
+		$height = min($dimensions->height, $y + $area->height) - $top;
+		if ($width <= 0 || $height <= 0) {
+			throw new ImageProcessingException('The area to measure lies outside the image');
+		}
+
+		try {
+			$region = clone $this->im_image;
+			if (!$region->cropImage($width, $height, $left, $top) || !$region->transformImageColorspace(\Imagick::COLORSPACE_SRGB)) {
+				throw new \ImagickException('Failed to read the area as sRGB');
+			}
+			$luma = 0.2126 * $region->getImageChannelMean(\Imagick::CHANNEL_RED)['mean'] +
+				0.7152 * $region->getImageChannelMean(\Imagick::CHANNEL_GREEN)['mean'] +
+				0.0722 * $region->getImageChannelMean(\Imagick::CHANNEL_BLUE)['mean'];
+
+			return 100.0 * $luma / \Imagick::getQuantumRange()['quantumRangeLong'];
+		} catch (\ImagickException $e) {
+			throw new ImageProcessingException('Failed to measure the brightness of the image', $e);
+		}
+	}
 }

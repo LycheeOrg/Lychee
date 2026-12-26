@@ -19,7 +19,12 @@
 namespace Tests\ImageProcessing\Commands;
 
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
+use App\Models\Face;
+use App\Models\Track;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\CreatePhoto;
@@ -175,6 +180,74 @@ class GhostbusterTest extends BaseApiWithDataTest
 		self::assertSame(1, DB::table('photos')->where('id', '=', $photo['id'])->count());
 		self::assertSame($others_before, $file_backed());
 		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::ORIGINAL->value)->count());
+	}
+
+	/**
+	 * Feature 141 (FR-141-01, S-141-01): a watermarked copy is not an orphan.
+	 */
+	public function testKeepsWatermarkedCopies(): void
+	{
+		$path = 'medium/ghostbuster-watermarked.jpg';
+		self::assertSame(1, DB::table('size_variants')
+			->where('photo_id', '=', $this->photo1->id)
+			->where('type', '=', SizeVariantType::MEDIUM->value)
+			->update(['short_path_watermarked' => $path]));
+
+		$this->assertKeptNextToAnOrphan($path);
+	}
+
+	/**
+	 * Feature 141 (FR-141-02, S-141-02): an album track is not an orphan.
+	 */
+	public function testKeepsTrackFiles(): void
+	{
+		$track = Track::factory()->for_album($this->album1)->create();
+
+		$this->assertKeptNextToAnOrphan($track->file_name);
+	}
+
+	/**
+	 * Feature 141 (FR-141-03, S-141-03): a face crop is not an orphan.
+	 */
+	public function testKeepsFaceCrops(): void
+	{
+		Face::factory()->for_photo($this->photo1)->create(['crop_token' => 'abcdefghijklmnopqrstuvwx']);
+		$without_face = 'faces/ab/cd/abcdwithoutface.jpg';
+		Storage::disk(StorageDiskType::LOCAL->value)->put($without_face, 'orphan');
+
+		$this->assertKeptNextToAnOrphan('faces/ab/cd/abcdefghijklmnopqrstuvwx.jpg');
+		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($without_face));
+	}
+
+	/**
+	 * Feature 141 (NFR-141-02): the per-file lookups of files in use read an index.
+	 */
+	public function testLookupColumnsAreIndexed(): void
+	{
+		self::assertTrue(Schema::hasIndex('size_variants', ['short_path_watermarked']));
+		self::assertTrue(Schema::hasIndex('tracks', ['file_name']));
+		self::assertTrue(Schema::hasIndex('faces', ['crop_token']));
+	}
+
+	/**
+	 * Feature 141 (S-141-04): the file in use stays, a real orphan next to it goes.
+	 */
+	private function assertKeptNextToAnOrphan(string $path): void
+	{
+		$disk = Storage::disk(StorageDiskType::LOCAL->value);
+		$orphan = dirname($path) . '/orphan-' . basename($path);
+		$disk->put($path, 'in use');
+		$disk->put($orphan, 'orphan');
+
+		$this->artisan(self::COMMAND, [
+			'--dryrun' => 0,
+		])
+			->assertSuccessful();
+
+		$kept = $disk->exists($path);
+		$disk->delete($path);
+		self::assertTrue($kept, $path . ' was removed');
+		self::assertFalse($disk->exists($orphan), $orphan . ' was kept');
 	}
 
 	/**

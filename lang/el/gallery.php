@@ -380,6 +380,12 @@ return [
             'set_title' => 'Ορισμός τίτλου',
             'set_description' => 'Ορισμός περιγραφής',
             'set_license' => 'Ορισμός άδειας χρήσης',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Φωτογραφία 360°',
             'no_tags' => 'Χωρίς ετικέτες',
             'set_tags' => 'Ορισμός ετικετών',

@@ -18,10 +18,21 @@ return [
 		'watermark_photo_id' => 'ID Foto Watermark',
 		'watermark_photo_id_placeholder' => 'ID foto 24 karakter',
 		'watermark_photo_id_hint' => 'ID foto dari gambar yang digunakan sebagai watermark. Buka foto dan salin 24 karakter terakhir dari URL.',
+		'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+		'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
 		'preview_photo_id' => 'ID Foto Latar Belakang',
 		'preview_photo_id_placeholder' => 'ID foto 24 karakter',
 		'preview_photo_id_hint' => 'Masukkan ID foto untuk digunakan sebagai latar belakang pratinjau.',
+		'tone' => 'Watermark in preview',
+		'tone_options' => [
+			'auto' => 'Automatic',
+			'light' => 'Light',
+			'dark' => 'Dark',
+		],
+		'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+		'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+		'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
 		'size' => 'Ukuran (:value%)',
 		'opacity' => 'Opasitas (:value%)',

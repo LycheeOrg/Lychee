@@ -117,6 +117,11 @@ class SettingsController extends Controller
 		'lightroom_enabled',
 		// Feature 138, FR-138-12: the details tier sends `has_c2pa` only while it is on.
 		'c2pa_enabled',
+		// Feature 140, FR-140-09: the details tier sends `watermark_tones` only while the light/dark choice is active.
+		'watermark_enabled',
+		'imagick',
+		'watermark_auto_color',
+		'watermark_photo_id_dark',
 	];
 
 	/**

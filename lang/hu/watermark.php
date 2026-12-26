@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'Vízjelkép azonosítója',
         'watermark_photo_id_placeholder' => '24 karakteres fényképazonosító',
         'watermark_photo_id_hint' => 'A vízjelként használt kép fényképazonosítója. Nyisson meg egy fényképet, és másolja ki az URL utolsó 24 karakterét.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'Háttérfénykép azonosítója',
         'preview_photo_id_placeholder' => '24 karakteres fényképazonosító',
         'preview_photo_id_hint' => 'Adja meg az előnézet hátteréül szolgáló fénykép azonosítóját.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Méret (:value%)',
         'opacity' => 'Átlátszatlanság (:value%)',

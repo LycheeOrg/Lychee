@@ -95,7 +95,7 @@ function setupFullRow(viewMode: App.Enum.AlbumLayoutType, areNsfwVisible: boolea
 	lycheeStore.album_view_mode = viewMode;
 	lycheeStore.are_nsfw_visible = areNsfwVisible;
 	useUserStore().user = { id: 1 } as unknown as App.Http.Resources.Models.UserResource;
-	useAlbumStore().config = { is_map_accessible: true } as App.Http.Resources.GalleryConfigs.AlbumConfig;
+	useAlbumStore().config = { is_map_accessible: true, is_map_link_visible: true } as App.Http.Resources.GalleryConfigs.AlbumConfig;
 	usePhotosStore().photos = [{ precomputed: { latitude: 35.0, longitude: 135.7 } }] as App.Http.Resources.Models.PhotoResource[];
 	useAlbumsStore().albums = [{ id: "c1", is_nsfw: true }] as App.Http.Resources.Models.ThumbAlbumResource[];
 }
@@ -186,5 +186,27 @@ describe("AlbumHero statistics button", () => {
 
 		expect(wrapper.findAll('[data-icon="lucide:chart-scatter"]')).toHaveLength(1);
 		expect(tooltipOf(wrapper, "lucide:chart-scatter")).toBe("gallery.album.hero.stats_only_se");
+	});
+});
+
+describe("AlbumHero map button", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("shows the map button from the album config while the photo tiles carry no coordinates", () => {
+		setupFullRow("grid", true);
+		usePhotosStore().photos = [{ precomputed: { latitude: null, longitude: null } }] as App.Http.Resources.Models.PhotoResource[];
+		const wrapper = mountHero();
+
+		expect(tooltipOf(wrapper, "lucide:map")).toBe("left-menu.map");
+	});
+
+	it("hides the map button when the album config has no map link, even with the map enabled", () => {
+		setupFullRow("grid", true);
+		useAlbumStore().config = { is_map_accessible: true, is_map_link_visible: false } as App.Http.Resources.GalleryConfigs.AlbumConfig;
+		const wrapper = mountHero();
+
+		expect(wrapper.find('[data-icon="lucide:map"]').exists()).toBe(false);
 	});
 });

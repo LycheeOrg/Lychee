@@ -74,6 +74,10 @@ class TestConstants
 	public const SAMPLE_FILE_XMP_SIDECAR_IMAGE = 'tests/Samples/xmp-sidecar/sidecar.jpg';
 	// Feature 138 (FX-138-01): `xmp-rejected.jpg` signed with the development certificate of c2patool.
 	public const SAMPLE_FILE_C2PA_SIGNED = 'tests/Samples/c2pa/signed.jpg';
+	// Feature 140 (FX-140-01 … 03): uniform white, uniform black, black left quarter on white.
+	public const SAMPLE_FILE_WATERMARK_WHITE = 'tests/Samples/watermark/white.jpg';
+	public const SAMPLE_FILE_WATERMARK_BLACK = 'tests/Samples/watermark/black.jpg';
+	public const SAMPLE_FILE_WATERMARK_SPLIT = 'tests/Samples/watermark/split.jpg';
 	public const SAMPLE_FILE_HEIC = 'tests/Samples/classic-car.heic';
 	public const SAMPLE_FILE_HEIF = 'tests/Samples/sewing-threads.heic';
 	public const SAMPLE_FILE_GPX = 'tests/Fixtures/tracks/sample.gpx';
@@ -110,6 +114,9 @@ class TestConstants
 		self::SAMPLE_FILE_XMP_REJECTED => self::MIME_TYPE_IMG_JPEG,
 		self::SAMPLE_FILE_XMP_SIDECAR_IMAGE => self::MIME_TYPE_IMG_JPEG,
 		self::SAMPLE_FILE_C2PA_SIGNED => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_WATERMARK_WHITE => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_WATERMARK_BLACK => self::MIME_TYPE_IMG_JPEG,
+		self::SAMPLE_FILE_WATERMARK_SPLIT => self::MIME_TYPE_IMG_JPEG,
 		self::SAMPLE_FILE_JXL => self::MIME_TYPE_IMG_JXL,
 		self::SAMPLE_FILE_TIFF => self::MIME_TYPE_IMG_TIFF,
 		self::SAMPLE_FILE_TRAIN_IMAGE => self::MIME_TYPE_IMG_JPEG,

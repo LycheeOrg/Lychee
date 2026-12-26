@@ -98,6 +98,11 @@ readonly class ManagedCachePhotoListingInvalidator
 	 * condition show its previous image. The faces of that image are deleted
 	 * by now, so their person albums are evicted by
 	 * {@see self::handlePhotoPersonsChanged()}, not found here.
+	 *
+	 * Also dispatched when the watermark tone of a photo changed and when a
+	 * watermark job replaced a watermarked copy of it (Feature 140, FR-140-09,
+	 * `WatermarkerJob` lifecycle step 5c): the cached listings carry the
+	 * tone and the copy's URL.
 	 */
 	public function handlePhotoVersionChanged(PhotoVersionChanged $event): void
 	{

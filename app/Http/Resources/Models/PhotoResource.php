@@ -12,10 +12,12 @@ use App\DTO\PhotoAlbumRow;
 use App\Enum\ColourLabel;
 use App\Enum\CullStatus;
 use App\Enum\LicenseType;
+use App\Enum\WatermarkTone;
 use App\Http\Resources\Models\Utils\PreComputedPhotoData;
 use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\Models\Utils\TimelineData;
 use App\Http\Resources\Tags\PhotoTagResource;
+use App\Image\Watermarker;
 use App\Models\Photo;
 use App\Policies\PhotoPolicy;
 use Illuminate\Support\Carbon;
@@ -67,6 +69,8 @@ class PhotoResource extends Data
 	// Feature 129, FR-129-08: the album row's values for curators, null otherwise.
 	public ?CullStatus $cull_status;
 	public ?ColourLabel $colour_label;
+	// Feature 140, FR-140-09: for logged-in viewers while the light/dark choice is active, null otherwise.
+	public ?WatermarkTone $watermark_tone;
 
 	/**
 	 * @param PhotoAlbumRow|null $album_row     the photo's row in the regular album `$album_id`, read by
@@ -91,6 +95,7 @@ class PhotoResource extends Data
 		$this->is_highlighted = $album_row->is_highlighted ?? $photo->is_highlighted;
 		$this->cull_status = $shows_culling ? $album_row?->cull_status : null;
 		$this->colour_label = $shows_culling ? $album_row?->colour_label : null;
+		$this->watermark_tone = Auth::check() && resolve(Watermarker::class)->is_tone_choice_enabled() ? $photo->watermark_tone : null;
 		$this->is_validated = $photo->is_validated;
 		$this->license = $photo->license;
 		$this->live_photo_content_id = $photo->live_photo_content_id;

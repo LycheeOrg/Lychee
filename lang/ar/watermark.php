@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'معرف صورة العلامة المائية',
         'watermark_photo_id_placeholder' => 'معرف صورة من 24 حرفًا',
         'watermark_photo_id_hint' => 'معرف الصورة المستخدمة كعلامة مائية. افتح صورة وانسخ آخر 24 حرفًا من الرابط.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'معرف صورة الخلفية',
         'preview_photo_id_placeholder' => 'معرف صورة من 24 حرفًا',
         'preview_photo_id_hint' => 'أدخل معرف صورة لاستخدامها كخلفية للمعاينة.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'الحجم (:value%)',
         'opacity' => 'التعتيم (:value%)',

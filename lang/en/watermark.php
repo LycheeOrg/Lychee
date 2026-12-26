@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'Watermark Image ID',
         'watermark_photo_id_placeholder' => '24-character photo ID',
         'watermark_photo_id_hint' => 'Photo ID of the image used as watermark. Open a photo and copy the last 24 characters from the URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'Background Photo ID',
         'preview_photo_id_placeholder' => '24-character photo ID',
         'preview_photo_id_hint' => 'Enter a photo ID to use as background for the preview.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Size (:value%)',
         'opacity' => 'Opacity (:value%)',

@@ -22,6 +22,8 @@ use App\Image\Watermarker;
 use App\Models\AccessPermission;
 use App\Models\Configs;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Tests\Constants\TestConstants;
 use Tests\ImageProcessing\Image\Handlers\BaseImageHandler;
 use Tests\Traits\InteractsWithRaw;
@@ -86,6 +88,23 @@ class WatermarkerTest extends BaseImageHandler
 		Configs::set('watermark_photo_id', $this->photo1->id);
 		$watermarker = new Watermarker();
 		self::assertEquals(true, $watermarker->can_watermark());
+	}
+
+	/** Feature 119 (FR-119-03): a watermark photo waiting in the trash is treated as missing. */
+	public function testWatermarkerInitWithATrashedImage(): void
+	{
+		Configs::set('watermark_enabled', true);
+		Configs::set('imagick', true);
+		Configs::set('watermark_photo_id', $this->photo1->id);
+		// Trashed as a delete does (Feature 119): album links removed, a trashed_photos row.
+		DB::table('photo_album')->where('photo_id', '=', $this->photo1->id)->delete();
+		DB::table('trashed_photos')->insert(['photo_id' => $this->photo1->id, 'trashed_at' => now()]);
+		Log::spy();
+
+		$watermarker = new Watermarker();
+
+		self::assertFalse($watermarker->can_watermark());
+		Log::shouldHaveReceived('error')->with('Watermark original size_variant not found for id:' . $this->photo1->id)->atLeast()->once();
 	}
 
 	/**

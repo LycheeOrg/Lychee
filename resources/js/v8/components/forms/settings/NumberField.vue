@@ -12,6 +12,7 @@
 					:id="props.config.key"
 					:min="props.min"
 					:max="props?.max ?? undefined"
+					:format-options="{ useGrouping: false }"
 					class="w-28"
 					@update:model-value="update"
 				/>

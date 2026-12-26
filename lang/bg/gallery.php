@@ -380,6 +380,12 @@ return [
             'set_title' => 'Задай заглавие',
             'set_description' => 'Задай описание',
             'set_license' => 'Задай лиценз',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° снимка',
             'no_tags' => 'Без тагове',
             'set_tags' => 'Задай тагове',

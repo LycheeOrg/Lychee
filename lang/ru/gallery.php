@@ -380,6 +380,12 @@ return [
             'set_title' => 'Установить название',
             'set_description' => 'Установить описание',
             'set_license' => 'Установить лицензию',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Фото 360°',
             'no_tags' => 'Нет тегов',
             'set_tags' => 'Установить теги',

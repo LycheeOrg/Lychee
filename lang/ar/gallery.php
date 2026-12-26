@@ -380,6 +380,12 @@ return [
             'set_title' => 'تعيين العنوان',
             'set_description' => 'تعيين الوصف',
             'set_license' => 'تعيين الرخصة',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'صورة 360°',
             'no_tags' => 'لا توجد علامات',
             'set_tags' => 'تعيين العلامات',

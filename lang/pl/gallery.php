@@ -380,6 +380,12 @@ return [
             'set_title' => 'Ustaw tytuł',
             'set_description' => 'Ustaw opis',
             'set_license' => 'Ustaw licencję',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Zdjęcie 360°',
             'no_tags' => 'Brak tagów',
             'set_tags' => 'Ustaw tagi',

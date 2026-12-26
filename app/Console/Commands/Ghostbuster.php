@@ -13,12 +13,15 @@ use App\Console\Commands\Utilities\Colorize;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\UnexpectedException;
+use App\Models\Face;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use App\Models\Track;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use function Safe\preg_match;
 use function Safe\readlink;
 use function Safe\unlink;
 use Symfony\Component\Console\Exception\ExceptionInterface as SymfonyConsoleException;
@@ -141,7 +144,7 @@ class Ghostbuster extends Command
 							$this->removeOwnerOf($size_variant);
 						}
 					}
-				} elseif ($size_variants->count() === 0) {
+				} elseif ($size_variants->count() === 0 && !$this->isInUse($filename)) {
 					// Remove orphaned files
 					$total_files++;
 					if ($dryrun) {
@@ -200,6 +203,24 @@ class Ghostbuster extends Command
 		} catch (SymfonyConsoleException|\LogicException $e) {
 			throw new UnexpectedException($e);
 		}
+	}
+
+	/**
+	 * A file no `short_path` names may still be in use (Feature 141): an album
+	 * track, a face crop or a watermarked copy. One indexed query, no list in memory.
+	 */
+	private function isInUse(string $filename): bool
+	{
+		if (str_starts_with($filename, 'tracks/')) {
+			return Track::query()->where('file_name', '=', $filename)->exists();
+		}
+
+		// The crop layout of FaceDetectionController: faces/<2>/<2>/<token>.jpg, the folders being the token's first four characters.
+		if (preg_match('#^faces/(\w{2})/(\w{2})/(\1\2\w*)\.jpg$#', $filename, $matches) === 1) {
+			return Face::query()->where('crop_token', '=', $matches[3])->exists();
+		}
+
+		return SizeVariant::allVersions()->where('short_path_watermarked', '=', $filename)->exists();
 	}
 
 	/**

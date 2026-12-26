@@ -29,6 +29,7 @@ use App\Enum\UploadStatus;
 use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
+use App\Events\PhotoVersionChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
@@ -56,6 +57,7 @@ use App\Http\Resources\Models\PhotoResource;
 use App\Http\Resources\Models\UploadStatusResource;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Files\UploadedFile;
+use App\Image\Watermarker;
 use App\Jobs\EmbedMetadataJob;
 use App\Jobs\ExtractZip;
 use App\Jobs\ProcessImageJob;
@@ -279,6 +281,9 @@ class PhotoController extends Controller
 		// Feature 082: the manual 360° flag, left untouched when not sent (v7).
 		$photo->is_360 = $request->is_360 ?? $photo->is_360;
 
+		// Feature 140 (FR-140-09): the watermark tone, left untouched when not sent (v7).
+		$photo->watermark_tone = $request->watermark_tone ?? $photo->watermark_tone;
+
 		// Feature 131 (FR-131-03): set, remove or reset the position; untouched without `is_gps_modified`.
 		$set_position->do($photo, $request->gps_edit);
 
@@ -299,9 +304,9 @@ class PhotoController extends Controller
 		// is_360 is not bucket-relevant, but it is part of the cached
 		// listings (`is_360s`), which PhotoSaved also evicts. So is the
 		// position: the Map caches and the cached details (Feature 131,
-		// FR-131-06).
+		// FR-131-06). So is the watermark tone (Feature 140, FR-140-09).
 		PhotoSaved::dispatchIf(
-			$bucket_relevant_changed || $photo->wasChanged(['is_360', 'latitude', 'longitude', 'altitude', 'location']),
+			$bucket_relevant_changed || $photo->wasChanged(['is_360', 'latitude', 'longitude', 'altitude', 'location', 'watermark_tone']),
 			[$photo->id],
 			[$photo->id => $previous_dates],
 		);
@@ -311,6 +316,20 @@ class PhotoController extends Controller
 
 		// Feature 131 (FR-131-06, Q-131-14): the listings PhotoSaved does not reach.
 		PhotoPositionChanged::dispatchIf($photo->wasChanged(['latitude', 'longitude', 'altitude']), [$photo->id]);
+
+		// Feature 140 (FR-140-09): the same listings for a changed watermark tone.
+		PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id]);
+
+		// Feature 140 (FR-140-12): after the save, each copy is stamped again with the new tone.
+		if ($photo->wasChanged('watermark_tone') && resolve(Watermarker::class)->is_tone_choice_enabled()) {
+			/** @var int $user_id */
+			$user_id = Auth::id();
+			$photo->size_variants->toCollection()
+				->filter(fn (?SizeVariant $v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER && $this->isStampedType($v))
+				->each(fn (SizeVariant $v) => WatermarkerJob::dispatch($v, $user_id, true));
+			// On the sync queue the jobs replaced the copies loaded with the request.
+			$photo->load('size_variants');
+		}
 
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);
 
@@ -529,13 +548,18 @@ class PhotoController extends Controller
 
 	private function shouldWatermark(?SizeVariant $size_variant): bool
 	{
+		return $this->isStampedType($size_variant) && !$size_variant->is_watermarked;
+	}
+
+	/**
+	 * A size the Watermarker stamps, the placeholder aside (Feature 140, FR-140-12).
+	 */
+	private function isStampedType(SizeVariant $size_variant): bool
+	{
 		if ($size_variant->type === SizeVariantType::ORIGINAL && !request()->configs()->getValueAsBool('watermark_original')) {
 			return false;
 		}
-		if ($size_variant->type === SizeVariantType::LIVE || $size_variant->type === SizeVariantType::RAW) {
-			return false;
-		}
 
-		return !$size_variant->is_watermarked;
+		return $size_variant->type !== SizeVariantType::LIVE && $size_variant->type !== SizeVariantType::RAW;
 	}
 }

@@ -26,7 +26,14 @@
 				>
 					{{ $t("dialogs.button.cancel") }}
 				</UButton>
-				<UButton color="primary" variant="solid" class="flex-1 justify-center font-bold" :disabled="!isValid" @click="create">
+				<UButton
+					color="primary"
+					variant="solid"
+					class="flex-1 justify-center font-bold"
+					:loading="isCreating"
+					:disabled="!isValid || isCreating"
+					@click="create"
+				>
 					{{ $t("dialogs.new_album.create") }}
 				</UButton>
 			</div>
@@ -56,6 +63,8 @@ const toast = useAppToast();
 const lycheeState = useLycheeStateStore();
 
 const title = ref<string | undefined>(undefined);
+// Set while the request runs, so a second click or Enter does not create a second album.
+const isCreating = ref(false);
 
 const visibilityInfo = computed(() => {
 	const protection = lycheeState.default_album_protection;
@@ -78,9 +87,10 @@ const visibilityInfo = computed(() => {
 const isValid = computed(() => title.value !== undefined && title.value.length > 0 && title.value.length <= 100);
 
 function create() {
-	if (!isValid.value) {
+	if (!isValid.value || isCreating.value) {
 		return;
 	}
+	isCreating.value = true;
 	// TODO later: Add tick boxes for inheriting properties from parent album
 	// (public, visible, download, password, license. sorting etc...)
 
@@ -97,6 +107,9 @@ function create() {
 		})
 		.catch((error) => {
 			toast.add({ severity: "error", summary: trans("toasts.error"), detail: error.message });
+		})
+		.finally(() => {
+			isCreating.value = false;
 		});
 }
 

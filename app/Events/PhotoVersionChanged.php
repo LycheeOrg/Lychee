@@ -23,6 +23,10 @@ use Illuminate\Queue\SerializesModels;
  * image until they expire. Only {@see \App\Listeners\ManagedCachePhotoListingInvalidator}
  * listens. The person albums of the faces deleted with the replaced image
  * are named by {@see PhotoPersonsChanged}.
+ *
+ * Feature 140 (FR-140-09) dispatches it as well for a photo whose watermark
+ * tone changed, and for one whose watermarked copy a watermark job replaced
+ * (`WatermarkerJob` lifecycle step 5c), for the same listings.
  */
 class PhotoVersionChanged
 {

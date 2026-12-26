@@ -19,6 +19,7 @@ use App\Http\Resources\Models\PhotoStatisticsResource;
 use App\Http\Resources\Models\SizeVariantsResouce;
 use App\Http\Resources\Models\Utils\PreformattedPhotoData;
 use App\Http\Resources\V3\PhotoDetailResource;
+use App\Image\Watermarker;
 use App\Models\Photo;
 use App\Models\PhotoLightroomEdit;
 use App\Models\User;
@@ -121,6 +122,8 @@ class QueryPhotoDetails
 		$metrics_access = $this->config_manager->getValueAsEnum('metrics_access', MetricsAccess::class);
 		$with_lightroom_edit = $this->photosWithLightroomEdit($photos);
 		$with_c2pa = $this->photosWithC2pa($photos);
+		// Feature 140 (FR-140-09): the cache key of this tier carries the user id.
+		$tone_on = $user !== null && resolve(Watermarker::class)->is_tone_choice_enabled();
 
 		// One grouped query for the whole page, replacing a per-photo policy
 		// evaluation that lazy-loaded each containing album's
@@ -141,6 +144,7 @@ class QueryPhotoDetails
 		$face_counts = [];
 		$has_lightroom_edits = [];
 		$has_c2pa = [];
+		$watermark_tones = [];
 		$is_camera_dates = [];
 		$is_taken_at_modifieds = [];
 		$palette = [];
@@ -178,6 +182,7 @@ class QueryPhotoDetails
 			$face_counts[] = $photo->face_count;
 			$has_lightroom_edits[] = isset($with_lightroom_edit[$photo->id]);
 			$has_c2pa[] = isset($with_c2pa[$photo->id]);
+			$watermark_tones[] = $photo->watermark_tone;
 			// Same derivation as `PreComputedPhotoData`.
 			$is_camera_dates[] = $photo->taken_at !== null;
 			$is_taken_at_modifieds[] = $photo->taken_at !== null && ($photo->initial_taken_at === null || $photo->taken_at->notEqualTo($photo->initial_taken_at));
@@ -262,6 +267,7 @@ class QueryPhotoDetails
 			locations: $location_on ? $locations : Optional::create(),
 			has_lightroom_edits: $has_lightroom_edits,
 			has_c2pa: $has_c2pa,
+			watermark_tones: $tone_on ? $watermark_tones : Optional::create(),
 		);
 	}
 

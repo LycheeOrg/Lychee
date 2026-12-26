@@ -21,6 +21,7 @@ use App\Contracts\Http\Requests\RequestAttribute;
 use App\Contracts\Models\AbstractAlbum;
 use App\DTO\GpsEdit;
 use App\Enum\LicenseType;
+use App\Enum\WatermarkTone;
 use App\Http\Requests\BaseApiRequest;
 use App\Metadata\Extractor;
 use App\Models\Photo;
@@ -57,6 +58,11 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 	public protected(set) ?bool $is_360 = null;
 
 	/**
+	 * Feature 140 (FR-140-09): the watermark tone, null when the request does not set it.
+	 */
+	public protected(set) ?WatermarkTone $watermark_tone = null;
+
+	/**
 	 * Feature 131: the position change, null when the request does not send
 	 * `is_gps_modified` (FR-131-03, ADR-131-01).
 	 */
@@ -87,6 +93,8 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 			RequestAttribute::FROM_ID_ATTRIBUTE => ['present', new AlbumIDRule(true)],
 			// Optional: the v7 frontend shares this endpoint and never sends it.
 			RequestAttribute::IS_360_ATTRIBUTE => ['sometimes', 'boolean'],
+			// Feature 140 (FR-140-09): optional, absent leaves the tone untouched.
+			RequestAttribute::WATERMARK_TONE_ATTRIBUTE => ['sometimes', new Enum(WatermarkTone::class)],
 			// Feature 131 (FR-131-03): optional, absent leaves the position untouched.
 			// The values only count when the flag is true.
 			RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE => ['sometimes', 'boolean'],
@@ -123,6 +131,10 @@ class EditPhotoRequest extends BaseApiRequest implements HasPhoto, HasTags, HasU
 
 		if (array_key_exists(RequestAttribute::IS_360_ATTRIBUTE, $values)) {
 			$this->is_360 = self::toBoolean($values[RequestAttribute::IS_360_ATTRIBUTE]);
+		}
+
+		if (array_key_exists(RequestAttribute::WATERMARK_TONE_ATTRIBUTE, $values)) {
+			$this->watermark_tone = WatermarkTone::from($values[RequestAttribute::WATERMARK_TONE_ATTRIBUTE]);
 		}
 
 		$this->gps_edit = array_key_exists(RequestAttribute::IS_GPS_MODIFIED_ATTRIBUTE, $values)
