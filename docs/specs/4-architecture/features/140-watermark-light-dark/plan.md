@@ -86,7 +86,7 @@ Every task of tasks.md is done; the gate below was rerun on the last commit of I
 
 **Generated types.** `php artisan typescript:transform` writes `resources/js/lychee.d.ts` and then fails in its `PrettierFormatter` step, as the PHP image has no Node and Prettier is no longer a dependency (Feature 096 moved the frontend to Oxfmt, `vp fmt`, with the former Prettier options). Formatted with `vp fmt`, the generated file equals the committed one on every Feature 140 line (`WatermarkTone`, `watermark_tone`, `watermark_tones`); the only two differing hunks are line breaks in the Lightroom type of Feature 132 that master already carries, so the committed file was kept as it is.
 
-**Hand check.** The edit-form row (UI-140-04) and the preview page (UI-140-02, UI-140-03) at 390 px and desktop width need a running SE instance with the choice active; not done here, left for the maintainers' review.
+**Hand check.** Done in a browser at 390 px and 1280 px, light and dark theme, on a throwaway SE instance with the choice active: the edit-form row (UI-140-04: the three states, save, reload, title-only save) and the preview page (UI-140-02 with a bright, a dark and a portrait photo; UI-140-03 with a photo the canvas cannot read). It found the overlay placement fixed in the last intent-log entry.
 
 **Drift found and folded into the code (low impact).**
 - `WatermarkGroupedWithRandomSuffixNamingStrategy::derivedPath()` names the path a copy would get without a random suffix; the job compares the old copy with it before deleting (lifecycle step 5c).
@@ -95,7 +95,7 @@ Every task of tasks.md is done; the gate below was rerun on the last commit of I
 - The browser measures on the light image's rectangle: re-measuring under the dark image could flip the choice back and forth when the two images differ in shape (FR-140-04 asks for the same aspect ratio).
 - The two migrations are dated `2026_12_26_000002` and `000003`, after Feature 141's `2026_12_26_000001_add_orphan_lookup_indexes`.
 
-**Not verified here.** The v8 pages in a browser (see above). MySQL and PostgreSQL runs of the new test classes (CI). A photo on S3 in the preview (the canvas read is expected to fail there and show the message).
+**Not verified here.** MySQL and PostgreSQL runs of the new test classes (CI). A photo on S3 in the preview (the canvas read is expected to fail there and show the message).
 
 **Lessons.** Language files do not share one indentation: the insert script takes it from the file. A generated file whose formatter is missing from the container is checked by formatting it with the repository's own formatter and comparing, not by committing the raw output.
 
