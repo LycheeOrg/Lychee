@@ -9,6 +9,7 @@
 namespace App\Actions\Sitemap;
 
 use App\DTO\SitemapEntry;
+use App\DTO\SitemapPhotoRow;
 use App\DTO\SitemapRow;
 
 /**
@@ -16,6 +17,7 @@ use App\DTO\SitemapRow;
  *
  * The gallery root comes first, without `<lastmod>`, then one entry per album
  * in the order given. An album is addressed by its slug when it has one.
+ * The photos follow (Feature 141, FR-141-05, FR-141-09).
  * The `sitemap` view writes them as XML (FR-117-07).
  */
 final readonly class SitemapEntries
@@ -44,5 +46,21 @@ final readonly class SitemapEntries
 		}
 
 		return $entries;
+	}
+
+	/**
+	 * @param \Closure(string,string):string            $photo_url absolute URL of a photo from its album's slug or ID and its own ID
+	 * @param (\Closure(SitemapPhotoRow):(string|null)) $image_url absolute URL of the photo's image, or null to list none
+	 * @param list<SitemapPhotoRow>                     $rows      photos to list, in order
+	 *
+	 * @return list<SitemapEntry>
+	 */
+	public function photos(\Closure $photo_url, \Closure $image_url, array $rows): array
+	{
+		return array_map(fn (SitemapPhotoRow $row): SitemapEntry => new SitemapEntry(
+			$photo_url($row->album_key, $row->id),
+			$this->lastmod->ofPhoto($row->updated_at),
+			$image_url($row),
+		), $rows);
 	}
 }
