@@ -22,6 +22,7 @@ use App\Enum\SizeVariantType;
 use App\Enum\WatermarkTone;
 use App\Events\PhotoListingCacheFlushRequested;
 use App\Events\PhotoVersionChanged;
+use App\Image\Watermarker;
 use App\Jobs\WatermarkerJob;
 use App\Models\AccessPermission;
 use App\Models\Album;
@@ -47,7 +48,7 @@ class PhotoWatermarkToneTest extends BaseApiWithDataTest
 {
 	use RequireSE;
 
-	private const CONFIGS = ['watermark_enabled', 'imagick', 'watermark_auto_color', 'watermark_photo_id_dark', 'watermark_original'];
+	private const CONFIGS = ['watermark_enabled', 'imagick', 'watermark_auto_color', 'watermark_photo_id_dark', 'watermark_original', 'watermark_logged_in_users_enabled'];
 
 	private Album $album;
 	private Photo $photo;
@@ -226,6 +227,35 @@ class PhotoWatermarkToneTest extends BaseApiWithDataTest
 	public static function originalProvider(): array
 	{
 		return ['watermark_original off' => [false], 'watermark_original on' => [true]];
+	}
+
+	/**
+	 * S-140-42: on the `sync` queue the replace jobs run inside the save
+	 * request; its response names their new copies, not the ones loaded before.
+	 */
+	public function testTheResponseNamesTheReplacedCopyOnSync(): void
+	{
+		$this->enableChoice();
+		Configs::set('watermark_logged_in_users_enabled', '1');
+		SizeVariant::query()->where('photo_id', '=', $this->photo->id)->where('type', '=', SizeVariantType::THUMB)->update(['short_path_watermarked' => 'thumb/aa/bb/old_wmk.jpeg']);
+		// The request binds its own Watermarker (`ResolveConfigs`): an extender reaches it.
+		$this->app->forgetInstance(Watermarker::class);
+		$this->app->extend(Watermarker::class, function (): Watermarker {
+			$watermarker = \Mockery::mock(Watermarker::class)->makePartial();
+			$watermarker->shouldReceive('do')->andReturnUsing(function (SizeVariant $v): bool {
+				$v->short_path_watermarked = 'thumb/aa/bb/new_wmk.jpeg';
+				$v->save();
+
+				return true;
+			});
+
+			return $watermarker;
+		});
+
+		$response = $this->edit(['watermark_tone' => 'dark']);
+
+		$this->assertOk($response);
+		self::assertStringEndsWith('thumb/aa/bb/new_wmk.jpeg', $response->json('size_variants.thumb.url'));
 	}
 
 	/** S-140-18: no replace job when the value did not change or the choice is off. */

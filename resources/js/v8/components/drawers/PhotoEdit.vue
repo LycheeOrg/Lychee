@@ -370,6 +370,10 @@ function save() {
 		photo.value.panorama = response.data.panorama;
 		copySavedPosition(photo.value, response.data);
 		photo.value.watermark_tone = response.data.watermark_tone;
+		// A changed tone re-stamps the copies: on the sync queue the response names the new files (FR-140-12).
+		if ("watermark_tone" in tone) {
+			photo.value.size_variants = response.data.size_variants;
+		}
 		load(response.data);
 	});
 }

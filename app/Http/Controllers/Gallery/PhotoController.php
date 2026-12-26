@@ -327,6 +327,8 @@ class PhotoController extends Controller
 			$photo->size_variants->toCollection()
 				->filter(fn (?SizeVariant $v): bool => $v !== null && $v->type !== SizeVariantType::PLACEHOLDER && $this->isStampedType($v))
 				->each(fn (SizeVariant $v) => WatermarkerJob::dispatch($v, $user_id, true));
+			// On the sync queue the jobs replaced the copies loaded with the request.
+			$photo->load('size_variants');
 		}
 
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);

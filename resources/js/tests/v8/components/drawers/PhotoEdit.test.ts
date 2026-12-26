@@ -453,6 +453,20 @@ describe("v8 PhotoEdit watermark tone (Feature 140, FR-140-13)", () => {
 		expect(PhotoService.update).toHaveBeenCalledWith("p1", "album1", expect.objectContaining({ watermark_tone: "light" }));
 	});
 
+	it("takes the re-stamped copies of the response into the open photo (S-140-42)", async () => {
+		const restamped = { original: VARIANT, thumb: { url: "https://example.com/p_new_wmk.jpg" } };
+		const saved = { ...photo({ watermark_tone: "light" }), size_variants: restamped };
+		vi.mocked(PhotoService.update).mockResolvedValueOnce({ data: saved } as Awaited<ReturnType<typeof PhotoService.update>>);
+		const wrapper = mountEdit(photo({ watermark_tone: "auto" }));
+
+		toneButton(wrapper, "light").vm.$emit("click");
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(usePhotoStore().photo!.size_variants).toEqual(restamped);
+	});
+
 	it("sends none once changed back to the loaded tone", async () => {
 		const wrapper = mountEdit(photo({ watermark_tone: "auto" }));
 
