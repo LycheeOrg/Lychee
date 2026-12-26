@@ -30,11 +30,11 @@ _Last updated: 2026-12-26_
 
 ### I2 – Decision helper
 
-- [ ] T-140-04 – Red unit tests for the choice (FR-140-05, FR-140-06, S-140-01, S-140-02, S-140-05, S-140-06, S-140-12).  
+- [x] T-140-04 – Red unit tests for the choice (FR-140-05, FR-140-06, S-140-01, S-140-02, S-140-05, S-140-06, S-140-12).  
   _Intent:_ `tests/Unit/Enum/WatermarkToneTest.php` (`AbstractTestCase`), photo tone `AUTO` unless stated: auto off → light, closure not called; no dark watermark → light, closure not called; luma = threshold → light; threshold 100 / luma 100 → light; threshold 0 / luma 0 → light; threshold 0 / luma 0.1 → dark; luma 80 / threshold 55 → dark; closure returns `null` → light; photo `LIGHT` with luma 100 → light, closure not called; photo `DARK` with luma 0 → dark, closure not called; photo `DARK` with auto off or without dark watermark → light; never `AUTO`.  
   _Verification commands:_ `php artisan test --filter=WatermarkToneTest` (red).
 
-- [ ] T-140-05 – `App\Enum\WatermarkTone` with `choose()` (FR-140-06, NFR-140-02).  
+- [x] T-140-05 – `App\Enum\WatermarkTone` with `choose()` (FR-140-06, NFR-140-02).  
   _Intent:_ string enum `AUTO` = `auto`, `LIGHT` = `light`, `DARK` = `dark`; pure static `choose(WatermarkTone $photo_tone, bool $auto_color, bool $has_dark_watermark, int $threshold, \Closure $measure_luma)`, no I/O.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkToneTest`  
