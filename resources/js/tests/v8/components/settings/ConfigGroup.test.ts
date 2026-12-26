@@ -338,6 +338,26 @@ describe("ConfigGroup", () => {
 			expect(hex.value).toBe(colour.pending);
 		});
 
+		it("colour: shows reset by the hex, also for a pending colour that differs only in saturation, and not for an unfinished hex", async () => {
+			const colour = { ...cases.find((c) => c.name === "colour")!, config: config("c_color", "color", "#BF4040") };
+			// Same hue and lightness as the saved #BF4040, full saturation.
+			let row = mountWith(colour, [{ key: "c_color", value: "#FF0000" }]);
+			expect(resetIcon(row)).not.toBeNull();
+			const typeHex = async (text: string) => {
+				const hex = row.querySelector("input") as HTMLInputElement;
+				hex.value = text;
+				hex.dispatchEvent(new Event("input"));
+				await wrapper!.vm.$nextTick();
+			};
+			await typeHex("#AB");
+			expect(resetIcon(row)).not.toBeNull();
+			wrapper!.unmount();
+
+			row = mountWith(colour, []);
+			await typeHex("#AB");
+			expect(resetIcon(row)).toBeNull();
+		});
+
 		const password = config("gallery_password", "password", "", { is_set: true });
 		const passwordCase: Case = { name: "password", config: password, pending: "", shown: input };
 		const badge = (row: Element) => row.textContent ?? "";

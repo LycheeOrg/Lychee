@@ -124,15 +124,10 @@ function normalizeHexCandidate(raw: string): string | null {
 
 const hexInput = ref<string>(startHex(props.config).toUpperCase());
 
-const changed = computed(() => {
-	const originalValue = stringToBlossomColorPickerValue(props.config);
-
-	return (
-		val.value?.hue !== originalValue?.hue ||
-		val.value?.saturation !== originalValue?.saturation ||
-		val.value?.lightness !== originalValue?.lightness
-	);
-});
+// By the hex, as the picker value holds no saturation; while a hex is unfinished, the last committed colour counts.
+const changed = computed(
+	() => (normalizeHexCandidate(hexInput.value) ?? startHex(props.config).toUpperCase()) !== resolveHex(props.config).toUpperCase(),
+);
 
 const emits = defineEmits<{
 	filled: [key: string, value: string];
