@@ -6,6 +6,7 @@ High-level planning document for Lychee features and architectural initiatives.
 
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
+| 141 | Fix Ghostbuster Orphans | Testing | P1 | Siddo987 | 2026-12-26 | 2026-12-26 | Fix and tests ready for review: `lychee:ghostbuster` no longer deletes watermarked copies, album tracks and face crops |
 
 ## Paused Features
 

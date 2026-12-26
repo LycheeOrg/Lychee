@@ -13,8 +13,10 @@ use App\Console\Commands\Utilities\Colorize;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\UnexpectedException;
+use App\Models\Face;
 use App\Models\Photo;
 use App\Models\SizeVariant;
+use App\Models\Track;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -103,6 +105,7 @@ class Ghostbuster extends Command
 
 			/** @var string[] $filenames */
 			$filenames = $upload_disk->allFiles();
+			$in_use = $this->filesInUse();
 
 			$total_dead_sym_links = 0;
 			$total_files = 0;
@@ -141,7 +144,7 @@ class Ghostbuster extends Command
 							$this->removeOwnerOf($size_variant);
 						}
 					}
-				} elseif ($size_variants->count() === 0) {
+				} elseif ($size_variants->count() === 0 && !isset($in_use[$filename])) {
 					// Remove orphaned files
 					$total_files++;
 					if ($dryrun) {
@@ -200,6 +203,25 @@ class Ghostbuster extends Command
 		} catch (SymfonyConsoleException|\LogicException $e) {
 			throw new UnexpectedException($e);
 		}
+	}
+
+	/**
+	 * Files no `short_path` names that are still in use: watermarked copies,
+	 * album tracks and face crops (Feature 141). Loaded once, because
+	 * `short_path_watermarked` has no index: a per-file `orWhere` would scan
+	 * `size_variants` for every file.
+	 *
+	 * @return array<string,int> keyed by path
+	 */
+	private function filesInUse(): array
+	{
+		return array_flip([
+			...SizeVariant::allVersions()->whereNotNull('short_path_watermarked')->pluck('short_path_watermarked')->all(),
+			...Track::query()->pluck('file_name')->all(),
+			...Face::query()->whereNotNull('crop_token')->pluck('crop_token')
+				->map(fn (string $token): string => 'faces/' . substr($token, 0, 2) . '/' . substr($token, 2, 2) . '/' . $token . '.jpg')
+				->all(),
+		]);
 	}
 
 	/**
