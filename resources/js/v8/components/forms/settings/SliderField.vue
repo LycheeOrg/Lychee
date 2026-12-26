@@ -49,7 +49,7 @@
 import { computed, ref, watch } from "vue";
 import ResetField from "./ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -59,7 +59,7 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const startValue = useConfigStartValue();
+const { startValue } = useSettingsStore();
 const val = ref<string>(startValue(props.config));
 const options = ref(props.config.type.split("|"));
 

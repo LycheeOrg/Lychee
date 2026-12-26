@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -30,7 +30,7 @@ const props = defineProps<{
 	config: App.Http.Resources.Models.ConfigResource;
 }>();
 
-const startValue = useConfigStartValue();
+const { startValue } = useSettingsStore();
 const val = ref<string>(startValue(props.config));
 
 const changed = computed(() => val.value !== props.config.value);

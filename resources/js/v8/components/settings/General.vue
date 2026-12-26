@@ -370,7 +370,7 @@ const isValidRegistrationForm = computed(() => {
 const lycheeStore = useLycheeStateStore();
 const { is_se_preview_enabled, is_se_enabled, is_se_info_hidden, is_se_expired } = storeToRefs(lycheeStore);
 
-// Resolves true once the page has written and reloaded; false when it kept the value pending or the write failed
+// Resolves true once the store has written and reloaded; false when it kept the value pending or the write failed
 // (the error overlay reports a failure the server answered).
 function save(configKey: string, value: string): Promise<boolean> {
 	const configs = [{ key: configKey, value: value }];

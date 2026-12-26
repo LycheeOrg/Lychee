@@ -6,16 +6,12 @@
 
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { trans } from "laravel-vue-i18n";
 import SettingsService from "@/services/settings-service";
-import { useAppToast } from "@/v8/composables/useAppToast";
 
 type ConfigCategory = App.Http.Resources.Models.ConfigCategoryResource;
 
 /** A config value as a write sends it. */
 export type ConfigValue = { key: string; value: string };
-
-export type SettingsStore = ReturnType<typeof useSettingsStore>;
 
 // Laravel's Str::trim, which the server's TrimStrings applies: whitespace and the invisible characters Laravel lists.
 const TRIMMED =
@@ -36,7 +32,6 @@ function trimAsStored(value: string): string {
  * `modified` is empty and a field shows the saved value.
  */
 export const useSettingsStore = defineStore("settings-store", () => {
-	const toast = useAppToast();
 	const configs = ref<ConfigCategory[] | undefined>(undefined);
 	/** Changed by every load or write, so General reads its configs again. */
 	const hash = ref("");
@@ -47,6 +42,11 @@ export const useSettingsStore = defineStore("settings-store", () => {
 	/** The pending edit of a key, `undefined` when there is none. */
 	function pendingValue(key: string): string | undefined {
 		return modified.value.find((c) => c.key === key)?.value ?? undefined;
+	}
+
+	/** The value a settings field shows for a config, at mount and when the configs reload: the pending edit, else the saved value. */
+	function startValue(config: { key: string; value: string }): string {
+		return pendingValue(config.key) ?? config.value;
 	}
 
 	// Configs as stored: from `getAll`, or as a `setConfigs` write returns them (FR-139-17).
@@ -64,9 +64,9 @@ export const useSettingsStore = defineStore("settings-store", () => {
 		return SettingsService.getAll()
 			.then((response) => applyConfigs(response.data))
 			.catch((e) => {
-				toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
 				// Only a failed first load leaves the page without configs; later the configs on screen stay (FR-139-16).
 				configs.value ??= [];
+				throw e;
 			});
 	}
 
@@ -105,7 +105,7 @@ export const useSettingsStore = defineStore("settings-store", () => {
 	/**
 	 * One config write at a time (FR-139-18): while it and the reload after it run, the page is busy and its content
 	 * takes no input. A change that still arrives (the colour picker's late change) becomes a pending edit.
-	 * Resolves true once written and reloaded, false when the values were kept pending; rejects when `send` fails.
+	 * Resolves true once written and the reload has settled, false when the values were kept pending; rejects when `send` fails.
 	 */
 	async function write(values: ConfigValue[], send: () => Promise<ConfigCategory[] | void>): Promise<boolean> {
 		if (is_busy.value) {
@@ -125,18 +125,19 @@ export const useSettingsStore = defineStore("settings-store", () => {
 			modified.value = modified.value.filter((e) => !values.some((v) => v.key === e.key && v.value === e.value));
 			applyConfigs(stored ?? withWritten(values));
 		} finally {
-			// Also after a failure: the server may have stored the values anyway (S-139-36).
-			await load();
+			// Also after a failure: the server may have stored the values anyway (S-139-36). A failed reload does not fail
+			// the write: the configs on screen stay and the error overlay reports an answered request (FR-139-16).
+			await load().catch(console.error);
 			is_busy.value = false;
 		}
 		return true;
 	}
 
+	// `is_busy` stays: a write still open when the page is left frees the page itself when it settles.
 	function reset() {
 		configs.value = undefined;
 		hash.value = "";
 		modified.value = [];
-		is_busy.value = false;
 	}
 
 	return {
@@ -145,6 +146,7 @@ export const useSettingsStore = defineStore("settings-store", () => {
 		modified,
 		is_busy,
 		pendingValue,
+		startValue,
 		load,
 		update,
 		revert,

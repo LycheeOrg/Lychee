@@ -16,7 +16,6 @@ vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
 vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { template: "<div />" } }));
 vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
-vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 
 type Config = App.Http.Resources.Models.ConfigResource;
 

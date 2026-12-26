@@ -310,7 +310,9 @@ function setDarkMode(sent: App.Http.Resources.Editable.EditableConfigResource[])
 // A visit starts and ends with no configs and nothing pending, so other pages' fields show the saved value.
 onMounted(() => {
 	settingsStore.reset();
-	settingsStore.load();
+	settingsStore.load().catch((e) => {
+		toast.add({ severity: "error", summary: trans("settings.toasts.error"), detail: e.response?.data?.message, life: 3000 });
+	});
 });
 onUnmounted(() => settingsStore.reset());
 

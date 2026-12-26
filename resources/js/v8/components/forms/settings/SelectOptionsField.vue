@@ -37,7 +37,7 @@ import { trans } from "laravel-vue-i18n";
 import { SelectOption } from "@/config/constants";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -57,7 +57,7 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const startValue = useConfigStartValue();
+const { startValue } = useSettingsStore();
 const val = ref(props.mapper(startValue(props.config))) as Ref<SelectOption<T> | undefined>;
 
 const changed = computed(() => val.value?.value !== props.mapper(props.config.value)?.value);

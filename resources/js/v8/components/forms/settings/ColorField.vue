@@ -32,7 +32,7 @@ import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { BlossomColorPicker, BlossomColorPickerValue, BlossomColorPickerColor } from "@dayflow/blossom-color-picker-vue";
 import { hexToHsl } from "@dayflow/blossom-color-picker";
 import { useLtRorRtL } from "@/utils/Helpers";
@@ -105,7 +105,7 @@ function hexToBlossomValue(hex: string): BlossomColorPickerValue {
 function stringToBlossomColorPickerValue(config: App.Http.Resources.Models.ConfigResource): BlossomColorPickerValue | undefined {
 	return hexToBlossomValue(resolveHex(config));
 }
-const startValue = useConfigStartValue();
+const { startValue } = useSettingsStore();
 
 function startHex(config: App.Http.Resources.Models.ConfigResource): string {
 	return resolveHex({ key: config.key, value: startValue(config) });

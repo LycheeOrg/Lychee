@@ -171,8 +171,8 @@ describe("General (FR-139-14)", () => {
 		});
 	});
 
-	describe("writes through the page (DO-139-05, S-139-25)", () => {
-		it("hands a field change, a switch and Set key to the page's write, sending nothing itself", async () => {
+	describe("writes through the store (DO-139-05, S-139-25)", () => {
+		it("hands a field change, a switch and Set key to the store's write, sending nothing itself", async () => {
 			await mountGeneral();
 
 			await click("map_display");
@@ -253,7 +253,7 @@ describe("General (FR-139-14)", () => {
 	});
 
 	describe("Register (FR-139-14, S-139-25)", () => {
-		it("makes the attempted key pending, also when it is the saved one, and writes it through the page", async () => {
+		it("makes the attempted key pending, also when it is the saved one, and writes it through the store", async () => {
 			await mountGeneral({ license_key: "KEY" });
 
 			await button("dialogs.register.register").trigger("click");

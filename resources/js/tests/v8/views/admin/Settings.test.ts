@@ -503,7 +503,9 @@ describe("v8 Settings", () => {
 
 			await clickSave();
 
-			expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "error" }));
+			// The save succeeded; the failed reload is reported by the error overlay of the request, not by a toast.
+			expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "success" }));
+			expect(toastAdd).not.toHaveBeenCalledWith(expect.objectContaining({ severity: "error" }));
 			expect(checked("mod_frame_enabled")).toBe("true");
 			expect(hasResetIcon("mod_frame_enabled")).toBe(false);
 			expect(saveButton()).toBeUndefined();
@@ -755,6 +757,33 @@ describe("v8 Settings", () => {
 			expect(configs.flatMap((c) => c.configs).find((c) => c.key === "license_key")?.value).toBe("KEY");
 			expect(wrapper!.findComponent(writerStub).props("hash")).not.toBe(hash);
 			expect(saveButton()).toBeUndefined();
+		});
+
+		it("stays busy when the page is left and entered again during a write, until the write has settled", async () => {
+			await mountSettings("Gallery");
+			await type(document.getElementById("site_title") as HTMLInputElement, "Photos");
+			const written = deferred<Answer>();
+			vi.mocked(SettingsService.setConfigs).mockReturnValueOnce(written.promise as never);
+			await saveButton()!.trigger("click");
+
+			wrapper!.unmount();
+			await mountSettings("Gallery");
+			expect(content().disabled).toBe(true);
+
+			written.resolve({ data: freshConfigs({ site_title: "Photos" }) });
+			await flushPromises();
+			expect(content().disabled).toBe(false);
+		});
+
+		it("forgets the pending edits when the page is left", async () => {
+			await mountSettings("Gallery");
+			await type(document.getElementById("site_title") as HTMLInputElement, "Photos");
+			expect(useSettingsStore().modified).toEqual([{ key: "site_title", value: "Photos" }]);
+
+			wrapper!.unmount();
+			wrapper = undefined;
+
+			expect(useSettingsStore().modified).toEqual([]);
 		});
 
 		describe("focus", () => {
@@ -1105,7 +1134,7 @@ describe("v8 Settings", () => {
 			await flushPromises();
 
 			expect(isSearching()).toBe(false);
-			expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "error" }));
+			expect(toastAdd).not.toHaveBeenCalledWith(expect.objectContaining({ severity: "error" }));
 		});
 	});
 });

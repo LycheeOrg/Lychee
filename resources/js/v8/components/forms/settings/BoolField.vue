@@ -23,7 +23,7 @@
 import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
-import { useConfigStartValue } from "@/v8/composables/settings/pendingConfigValue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -33,7 +33,7 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const startValue = useConfigStartValue();
+const { startValue } = useSettingsStore();
 const val = ref<boolean>(startValue(props.config) === "1");
 
 const changed = computed(() => val.value !== (props.config.value === "1"));
