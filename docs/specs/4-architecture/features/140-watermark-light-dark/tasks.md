@@ -42,7 +42,7 @@ _Last updated: 2026-12-26_
 
 ### I3 – Per-photo tone and composition (Q-140-03 B)
 
-- [ ] T-140-06 – Fixtures and red image tests (FR-140-02 … FR-140-05, FR-140-11, S-140-03, S-140-04, S-140-07, S-140-08, S-140-14, S-140-15, S-140-16, S-140-39, S-140-41).  
+- [x] T-140-06 – Fixtures and red image tests (FR-140-02 … FR-140-05, FR-140-11, S-140-03, S-140-04, S-140-07, S-140-08, S-140-14, S-140-15, S-140-16, S-140-39, S-140-41).  
   _Intent:_ `tests/Samples/watermark/white.jpg`, `black.jpg` (uniform, about 800 × 600) and `split.jpg` (about 1200 × 600, black left quarter, white elsewhere), constants in `TestConstants`; `tests/ImageProcessing/Image/WatermarkLightDarkTest.php`: upload with watermarking off; white = light, black = dark watermark, opacity 100, auto colour on;
   - centre position: `Watermarker::do()` on every watermarkable size; pixel at the watermark centre black on every size of the white photo, white on every size of the black photo;
   - top-left position on `split.jpg`: the thumbnail's watermark is not black although its own area is white (S-140-14);
@@ -54,20 +54,20 @@ _Last updated: 2026-12-26_
   - `meanLuma()` on a region half outside the image (value) and fully outside (exception) (S-140-08).  
   _Verification commands:_ `php artisan test --filter=WatermarkLightDarkTest` (red).
 
-- [ ] T-140-07 – `ImagickHandler::meanLuma()` (FR-140-03, S-140-08).  
+- [x] T-140-07 – `ImagickHandler::meanLuma()` (FR-140-03, S-140-08).  
   _Intent:_ crop a clone to the clipped region, read it as sRGB, return the mean Rec. 709 luma 0 … 100; `ImageProcessingException` when the region is empty or Imagick fails.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest` (S-140-08 cases green)  
   - `make phpstan`
 
-- [ ] T-140-08 – Per-photo tone in `Watermarker` (FR-140-02, FR-140-03, FR-140-05, FR-140-11, NFR-140-02, NFR-140-03, S-140-16, S-140-39).  
+- [x] T-140-08 – Per-photo tone in `Watermarker` (FR-140-02, FR-140-03, FR-140-05, FR-140-11, NFR-140-02, NFR-140-03, S-140-16, S-140-39).  
   _Intent:_ one private method: dark lookup like `check_watermark_image()`; reference-variant query in the stamped variant's own version (`SizeVariant::allVersions()` by its `photo_id` and `version`; lowest `type` from `ORIGINAL` when `watermark_original` is on, else from `MEDIUM2X`, to `THUMB`); the measurement kept on the instance by photo id and version, a failed one too; `app/Image/Watermarker.php` added to `SizeVariantVersionGuardTest::OPT_OUTS` with its reason (reference variant of the stamped variant's own version, a pending set included; ADR-134-01 decision 6); measurement on the loaded image when the variant being stamped is the reference, otherwise one read of the reference file, under the light watermark's placed box; `WatermarkTone::choose()` with photo tone `AUTO` (T-140-13 passes the photo's field); TE-140-01 and light tone on any failure.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest` (S-140-16, S-140-39 green)  
   - `php artisan test --filter=SizeVariantVersionGuardTest`  
   - `make phpstan`
 
-- [ ] T-140-09 – Stamp the photo's tone on every size (FR-140-02, FR-140-04, FR-140-05, FR-140-07, FR-140-11, NFR-140-01, S-140-01, S-140-03, S-140-04, S-140-07, S-140-14, S-140-15, S-140-41).  
+- [x] T-140-09 – Stamp the photo's tone on every size (FR-140-02, FR-140-04, FR-140-05, FR-140-07, FR-140-11, NFR-140-01, S-140-01, S-140-03, S-140-04, S-140-07, S-140-14, S-140-15, S-140-41).  
   _Intent:_ in `do()`, one call for the tone and one swap of the watermark handler: for dark, load, scale into the variant's box, opacity, position for its own size; a dark image that cannot be used gives that variant the light watermark and TE-140-01.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest`  

@@ -1,0 +1,346 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2017-2018 Tobias Reich
+ * Copyright (c) 2018-2026 LycheeOrg.
+ */
+
+/**
+ * We don't care for unhandled exceptions in tests.
+ * It is the nature of a test to throw an exception.
+ * Without this suppression we had 100+ Linter warning in this file which
+ * don't help anything.
+ *
+ * @noinspection PhpDocMissingThrowsInspection
+ * @noinspection PhpUnhandledExceptionInspection
+ */
+
+namespace Tests\ImageProcessing\Image;
+
+use App\DTO\ImageDimension;
+use App\Enum\SizeVariantType;
+use App\Exceptions\ImageProcessingException;
+use App\Image\Files\NativeLocalFile;
+use App\Image\Handlers\ImagickHandler;
+use App\Image\Watermarker;
+use App\Models\Configs;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Tests\Constants\TestConstants;
+use Tests\ImageProcessing\Image\Handlers\BaseImageHandler;
+use Tests\Traits\RequireSE;
+use Tests\Traits\RequiresImageHandler;
+
+/**
+ * Feature 140: the light or dark watermark, chosen once per photo on its
+ * reference variant (T-140-06 … T-140-09).
+ *
+ * The white photo (FX-140-01) is the light watermark and the black photo
+ * (FX-140-02) the dark one, at full opacity, so the pixel under the
+ * watermark tells which one was stamped.
+ */
+class WatermarkLightDarkTest extends BaseImageHandler
+{
+	use RequiresImageHandler;
+	use RequireSE;
+
+	private const WARNING = 'Watermark light/dark: using the light watermark';
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+		$this->setUpRequiresImagick();
+		$this->requireSe();
+	}
+
+	protected function tearDown(): void
+	{
+		$this->resetSe();
+		$this->tearDownRequiresImageHandler();
+		parent::tearDown();
+	}
+
+	/** S-140-01: auto colour off, the white photo keeps the light watermark. */
+	public function testAutoColourOffKeepsTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_auto_color', '0');
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-03: bright reference area, dark watermark on every size. */
+	public function testBrightPhotoGetsTheDarkWatermarkOnEverySize(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+
+		$this->stampAll($white);
+
+		$variants = $this->stampable($white);
+		self::assertNotEmpty($variants);
+		foreach ($variants as $variant) {
+			$this->assertDark($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-04: dark reference area, light watermark on every size. */
+	public function testDarkPhotoGetsTheLightWatermarkOnEverySize(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+
+		$this->stampAll($black);
+
+		$variants = $this->stampable($black);
+		self::assertNotEmpty($variants);
+		foreach ($variants as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+	}
+
+	/**
+	 * S-140-14: the reference area of the split photo is mostly black, the
+	 * thumbnail's own area white; the thumbnail still gets the light one.
+	 */
+	public function testThumbnailFollowsTheReferenceVariant(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$split = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT);
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_position', 'top-left');
+
+		$this->stampAll($split);
+
+		$variants = $this->stampable($split);
+		self::assertContains(SizeVariantType::THUMB, $variants->map(fn (SizeVariant $v) => $v->type)->all());
+		foreach ($variants as $variant) {
+			$this->assertBright($variant, new ImageDimension(5, 5));
+		}
+	}
+
+	/** S-140-15: one thumbnail stamped on its own gets the tone of its siblings. */
+	public function testAFreshWatermarkerStampsOneThumbnailLikeItsSiblings(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+
+		$thumb = $this->variant($white, SizeVariantType::THUMB);
+		new Watermarker()->do($thumb);
+
+		$this->assertDark($thumb, $this->centre($thumb));
+	}
+
+	/**
+	 * S-140-16: the reference variant's file is gone: light watermark on every
+	 * other size, a warning, and no copy for the reference size itself.
+	 */
+	public function testAMissingReferenceFileGivesTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		$reference = $this->stampable($white)->first();
+		Storage::disk($reference->storage_disk->value)->delete($reference->short_path);
+		Log::spy();
+
+		$this->stampAll($white);
+
+		$reference->refresh();
+		self::assertNull($reference->short_path_watermarked);
+		$others = $this->stampable($white)->filter(fn (SizeVariant $v) => $v->id !== $reference->id);
+		self::assertNotEmpty($others);
+		foreach ($others as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+		$this->assertWarned($white, 'measurement failed');
+	}
+
+	/** S-140-07: a dark id that resolves to nothing gives the light watermark. */
+	public function testAnUnknownDarkIdGivesTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_photo_id_dark', 'aaaaaaaaaaaaaaaaaaaaaaaa');
+		Log::spy();
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+		$this->assertWarned($white, 'dark photo not found');
+	}
+
+	/** S-140-41: the dark photo's file is gone: light watermark, still watermarked. */
+	public function testAnUnloadableDarkImageGivesTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		$dark_original = $this->variant($black, SizeVariantType::ORIGINAL);
+		Storage::disk($dark_original->storage_disk->value)->delete($dark_original->short_path);
+		Log::spy();
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+		$this->assertWarned($white, 'dark image unusable');
+	}
+
+	/**
+	 * S-140-39: a bright file uploaded as a new version of the black photo is
+	 * measured on its own pending set, not on the black current version.
+	 *
+	 * The split photo is the light watermark here: the white file cannot be
+	 * both a photo and the new version (it would be a duplicate).
+	 */
+	public function testANewVersionIsMeasuredOnItself(): void
+	{
+		$black = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_BLACK);
+		$split = $this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT);
+		$this->enableLightDark($split, $black);
+		Configs::set('photo_versioning_enabled', '1');
+
+		$response = $this->actingAs($this->admin)->upload('Photo::version', data: [
+			'photo_id' => $black->id,
+			'file' => static::createUploadedFile(TestConstants::SAMPLE_FILE_WATERMARK_WHITE),
+			'file_last_modified_time' => 1678824303000,
+			'file_name' => 'white-version.jpg',
+			'uuid_name' => '',
+			'extension' => '',
+			'chunk_number' => 1,
+			'total_chunks' => 1,
+		]);
+		$this->assertCreated($response);
+
+		self::assertSame(1, SizeVariant::allVersions()->where('photo_id', '=', $black->id)->where('version', '=', 1)->where('type', '=', SizeVariantType::ORIGINAL)->count());
+		$variants = $this->stampable($black);
+		self::assertNotEmpty($variants);
+		foreach ($variants as $variant) {
+			$this->assertDark($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-08: the measured region is clipped to the image; nothing left is an error. */
+	public function testMeanLumaClipsTheRegion(): void
+	{
+		$handler = new ImagickHandler();
+		$handler->load(new NativeLocalFile(base_path(TestConstants::SAMPLE_FILE_WATERMARK_SPLIT)));
+
+		// Half outside on the left: only the black quarter is left.
+		self::assertEqualsWithDelta(0.0, $handler->meanLuma(new ImageDimension(400, 600), -200, 0), 2.0);
+		// Half outside on the right: only white is left.
+		self::assertEqualsWithDelta(100.0, $handler->meanLuma(new ImageDimension(400, 600), 1000, 0), 2.0);
+		// Across the edge of the black quarter: a quarter black.
+		self::assertEqualsWithDelta(75.0, $handler->meanLuma(new ImageDimension(400, 600), 200, 0), 3.0);
+
+		$this->expectException(ImageProcessingException::class);
+		$handler->meanLuma(new ImageDimension(400, 600), 1200, 0);
+	}
+
+	/**
+	 * @return array{0:Photo,1:Photo} the white and the black photo
+	 */
+	private function uploadWatermarks(): array
+	{
+		return [
+			$this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_WHITE),
+			$this->uploadSample(TestConstants::SAMPLE_FILE_WATERMARK_BLACK),
+		];
+	}
+
+	private function uploadSample(string $sample): Photo
+	{
+		$response = $this->actingAs($this->admin)->upload('Photo', filename: $sample, album_id: $this->album5->id);
+		$this->assertCreated($response);
+
+		return Photo::query()->findOrFail($response->json('expected_id'));
+	}
+
+	private function enableLightDark(Photo $light, Photo $dark): void
+	{
+		Configs::set('watermark_enabled', '1');
+		Configs::set('imagick', '1');
+		Configs::set('watermark_photo_id', $light->id);
+		Configs::set('watermark_photo_id_dark', $dark->id);
+		Configs::set('watermark_auto_color', '1');
+		Configs::set('watermark_opacity', '100');
+	}
+
+	/**
+	 * One Watermarker for every size, largest first, as the upload pipe does.
+	 */
+	private function stampAll(Photo $photo): void
+	{
+		$watermarker = new Watermarker();
+		foreach ($this->stampable($photo) as $variant) {
+			$watermarker->do($variant);
+		}
+	}
+
+	/**
+	 * The current-version sizes the Watermarker stamps with `watermark_original` off, largest first.
+	 *
+	 * @return Collection<int,SizeVariant>
+	 */
+	private function stampable(Photo $photo): Collection
+	{
+		return SizeVariant::query()
+			->where('photo_id', '=', $photo->id)
+			->whereBetween('type', [SizeVariantType::MEDIUM2X->value, SizeVariantType::THUMB->value])
+			->orderBy('type')
+			->get();
+	}
+
+	private function variant(Photo $photo, SizeVariantType $type): SizeVariant
+	{
+		return SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', $type->value)->firstOrFail();
+	}
+
+	private function centre(SizeVariant $variant): ImageDimension
+	{
+		return new ImageDimension(intdiv($variant->width, 2), intdiv($variant->height, 2));
+	}
+
+	/**
+	 * Rec. 709 luma (0 … 100) of one pixel of the watermarked copy.
+	 */
+	private function luma(SizeVariant $variant, ImageDimension $at): float
+	{
+		$variant->refresh();
+		self::assertNotNull($variant->short_path_watermarked, 'size ' . $variant->type->name() . ' has no watermarked copy');
+		$image = new \Imagick(Storage::disk($variant->storage_disk->value)->path($variant->short_path_watermarked));
+		$colour = $image->getImagePixelColor($at->width, $at->height)->getColor();
+
+		return (0.2126 * $colour['r'] + 0.7152 * $colour['g'] + 0.0722 * $colour['b']) / 2.55;
+	}
+
+	private function assertDark(SizeVariant $variant, ImageDimension $at): void
+	{
+		self::assertLessThan(20.0, $this->luma($variant, $at), 'size ' . $variant->type->name() . ' should have the dark watermark');
+	}
+
+	private function assertBright(SizeVariant $variant, ImageDimension $at): void
+	{
+		self::assertGreaterThan(80.0, $this->luma($variant, $at), 'size ' . $variant->type->name() . ' should have the light watermark');
+	}
+
+	private function assertWarned(Photo $photo, string $reason): void
+	{
+		Log::shouldHaveReceived('warning')->withArgs(
+			fn (string $message, array $context = []): bool => $message === self::WARNING &&
+				($context['photo_id'] ?? null) === $photo->id &&
+				($context['reason'] ?? null) === $reason
+		)->atLeast()->once();
+	}
+}

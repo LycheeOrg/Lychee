@@ -9,9 +9,11 @@
 namespace App\Image;
 
 use App\Assets\WatermarkGroupedWithRandomSuffixNamingStrategy;
+use App\Contracts\Image\ImageHandlerInterface;
 use App\DTO\CreateSizeVariantFlags;
 use App\DTO\ImageDimension;
 use App\Enum\SizeVariantType;
+use App\Enum\WatermarkTone;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\Handlers\ImagickHandler;
@@ -24,6 +26,11 @@ class Watermarker
 {
 	private string $watermark_photo_id = '';
 	private ?SizeVariant $size_variant_watermark = null;
+	private ?SizeVariant $size_variant_watermark_dark = null;
+	/** Feature 140 (FR-140-11): photo id and version of the kept measurement. */
+	private ?string $luma_key = null;
+	/** Feature 140 (FR-140-11): the kept measurement; null when it failed. */
+	private ?float $luma = null;
 	private readonly WatermarkGroupedWithRandomSuffixNamingStrategy $naming_strategy;
 
 	/**
@@ -225,9 +232,10 @@ class Watermarker
 			$sv_dimentions = $size_variant_handler->getDimensions();
 
 			$calculator = new CoordinateCalculator();
-			// resize the watermark
+			// resize the watermark: the light one, or the dark one for a photo whose tone is dark (Feature 140)
 			$scaled_dimentions = $calculator->apply_scaling($sv_dimentions);
-			$watermark_handler = $watermark_handler->cloneAndScale($scaled_dimentions);
+			$tone = $this->tone($size_variant, $size_variant_handler, $watermark_handler, $calculator);
+			$watermark_handler = $this->scaled_watermark($tone, $size_variant, $watermark_handler, $scaled_dimentions);
 			$watermark_dimentions = $watermark_handler->getDimensions();
 
 			$watermark_handler = $watermark_handler->cloneAndChangeOpacity($calculator->get_opacity());
@@ -256,5 +264,141 @@ class Watermarker
 		} catch (\ErrorException $e) {
 			throw new MediaFileOperationException('Failed to generate the watermarked image', $e);
 		}
+	}
+
+	/**
+	 * Feature 140 (FR-140-02 … FR-140-06, FR-140-11): the tone of the photo of
+	 * `$size_variant`, the same for each of its sizes.
+	 *
+	 * Light unless auto colour is on and the dark watermark resolves; then the
+	 * brightness under the light watermark on the reference variant, the
+	 * largest size this Watermarker stamps in the stamped variant's own
+	 * version (a pending set too, Feature 134), decides. The measurement is
+	 * kept for the photo version; the image already loaded is measured when
+	 * the stamped variant is the reference.
+	 */
+	private function tone(SizeVariant $size_variant, ImagickHandler $variant_handler, ImagickHandler $light_handler, CoordinateCalculator $calculator): WatermarkTone
+	{
+		$config_manager = resolve(ConfigManager::class);
+		$auto_color = $config_manager->getValueAsBool('watermark_auto_color');
+		$key = $size_variant->photo_id . ':' . $size_variant->version;
+
+		$measure_luma = function () use ($size_variant, $variant_handler, $light_handler, $calculator, $config_manager, $key): ?float {
+			if ($this->luma_key === $key) {
+				return $this->luma;
+			}
+
+			$largest = $config_manager->getValueAsBool('watermark_original') ? SizeVariantType::ORIGINAL : SizeVariantType::MEDIUM2X;
+			$reference = SizeVariant::allVersions()
+				->where('photo_id', '=', $size_variant->photo_id)
+				->where('version', '=', $size_variant->version)
+				->whereBetween('type', [$largest->value, SizeVariantType::THUMB->value])
+				->orderBy('type')
+				->first();
+
+			// A failed measurement is kept too.
+			$this->luma_key = $key;
+			$this->luma = null;
+			if ($reference === null) {
+				$this->warn_light($size_variant, 'reference variant missing');
+
+				return null;
+			}
+			$this->luma = $this->luma_under_watermark($reference, $size_variant, $variant_handler, $light_handler, $calculator);
+
+			return $this->luma;
+		};
+
+		return WatermarkTone::choose(
+			WatermarkTone::AUTO,
+			$auto_color,
+			$auto_color && $this->check_dark_watermark_image($size_variant),
+			$config_manager->getValueAsInt('watermark_dark_threshold'),
+			$measure_luma,
+		);
+	}
+
+	/**
+	 * Feature 140 (FR-140-03): mean luma of `$reference` under the light
+	 * watermark, scaled and placed as on that size; null when it cannot be measured.
+	 */
+	private function luma_under_watermark(SizeVariant $reference, SizeVariant $size_variant, ImagickHandler $variant_handler, ImagickHandler $light_handler, CoordinateCalculator $calculator): ?float
+	{
+		try {
+			$reference_handler = $variant_handler;
+			if ($reference->id !== $size_variant->id) {
+				$reference_handler = app(ImagickHandler::class);
+				$reference_handler->load($reference->getFile());
+			}
+
+			$dimensions = $reference_handler->getDimensions();
+			$area = $light_handler->cloneAndScale($calculator->apply_scaling($dimensions))->getDimensions();
+			$position = $calculator->apply_shift($dimensions, $calculator->get_coordinates($dimensions, $area));
+
+			return $reference_handler->meanLuma($area, $position->width, $position->height);
+		} catch (\Throwable) {
+			$this->warn_light($size_variant, 'measurement failed');
+
+			return null;
+		}
+	}
+
+	/**
+	 * Feature 140 (FR-140-02): the original of the dark watermark, looked up
+	 * like the light one; false when its id is empty or resolves to nothing.
+	 */
+	private function check_dark_watermark_image(SizeVariant $size_variant): bool
+	{
+		$dark_photo_id = resolve(ConfigManager::class)->getValueAsString('watermark_photo_id_dark');
+		if ($dark_photo_id === '') {
+			return false;
+		}
+
+		if ($this->size_variant_watermark_dark?->photo_id !== $dark_photo_id) {
+			$this->size_variant_watermark_dark = SizeVariant::query()
+				->where('photo_id', '=', $dark_photo_id)
+				->where('type', '=', SizeVariantType::ORIGINAL->value)
+				->first();
+		}
+
+		if ($this->size_variant_watermark_dark === null) {
+			$this->warn_light($size_variant, 'dark photo not found');
+
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Feature 140 (FR-140-04, FR-140-05): the watermark of `$tone` scaled into
+	 * `$box`; the light one when the dark image cannot be loaded or scaled.
+	 */
+	private function scaled_watermark(WatermarkTone $tone, SizeVariant $size_variant, ImagickHandler $light_handler, ImageDimension $box): ImageHandlerInterface
+	{
+		if ($tone === WatermarkTone::DARK) {
+			try {
+				$dark_handler = app(ImagickHandler::class);
+				$dark_handler->load($this->size_variant_watermark_dark->getFile());
+
+				return $dark_handler->cloneAndScale($box);
+			} catch (\Throwable) {
+				$this->warn_light($size_variant, 'dark image unusable');
+			}
+		}
+
+		return $light_handler->cloneAndScale($box);
+	}
+
+	/**
+	 * Feature 140 (TE-140-01): why a size gets the light watermark although the choice is on.
+	 */
+	private function warn_light(SizeVariant $size_variant, string $reason): void
+	{
+		Log::warning('Watermark light/dark: using the light watermark', [
+			'photo_id' => $size_variant->photo_id,
+			'variant_id' => $size_variant->id,
+			'reason' => $reason,
+		]);
 	}
 }
