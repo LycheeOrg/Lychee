@@ -284,32 +284,38 @@
 					</div>
 
 					<!-- Preview canvas -->
-					<div v-else class="relative w-full overflow-hidden rounded" style="min-height: 400px; background: #1e1e1e">
-						<!-- Background photo or placeholder -->
-						<img
-							v-if="previewPhotoUrl"
-							ref="previewImg"
-							:src="previewPhotoUrl"
-							class="w-full h-full object-contain"
-							style="max-height: 600px; display: block"
-							alt="Preview background"
-							@load="measure"
-						/>
-						<div v-else class="flex flex-col items-center justify-center text-muted gap-2" style="min-height: 400px">
-							<UIcon name="lucide:image" class="text-5xl opacity-30" />
-							<p class="text-sm opacity-50">{{ $t("watermark.preview.no_preview_photo") }}</p>
-						</div>
+					<div
+						v-else
+						class="w-full overflow-hidden rounded flex items-center justify-center"
+						style="min-height: 400px; background: #1e1e1e"
+					>
+						<!-- A box the size of the shown photo, so the overlay sits and is measured on the photo, not on the empty area around it. -->
+						<div class="relative w-full overflow-hidden" :style="photoBoxStyle">
+							<!-- Background photo or placeholder -->
+							<img
+								v-if="previewPhotoUrl"
+								ref="previewImg"
+								:src="previewPhotoUrl"
+								class="block w-full h-auto"
+								alt="Preview background"
+								@load="onPhotoLoad"
+							/>
+							<div v-else class="flex flex-col items-center justify-center text-muted gap-2" style="min-height: 400px">
+								<UIcon name="lucide:image" class="text-5xl opacity-30" />
+								<p class="text-sm opacity-50">{{ $t("watermark.preview.no_preview_photo") }}</p>
+							</div>
 
-						<!-- Watermark overlay -->
-						<img
-							ref="overlayImg"
-							:src="overlayUrl ?? undefined"
-							class="absolute pointer-events-none"
-							:style="watermarkStyle"
-							alt="Watermark"
-							@load="onOverlayLoad"
-							@error="onWatermarkImageError"
-						/>
+							<!-- Watermark overlay -->
+							<img
+								ref="overlayImg"
+								:src="overlayUrl ?? undefined"
+								class="absolute pointer-events-none"
+								:style="watermarkStyle"
+								alt="Watermark"
+								@load="onOverlayLoad"
+								@error="onWatermarkImageError"
+							/>
+						</div>
 					</div>
 
 					<p v-if="isToneChoiceShown && previewPhotoUrl" class="text-xs" :class="luma === null ? 'text-warning' : 'text-muted'">
@@ -496,6 +502,16 @@ const brightnessLine = computed(() => {
 	return trans(`watermark.preview.${key}`, { value: String(Math.round(luma.value)), threshold: String(watermarkDarkThreshold.value) });
 });
 
+// Aspect ratio of the shown photo: its box keeps the photo at most 600 px high, as wide as the preview otherwise.
+const photoRatio = ref<number | null>(null);
+const photoBoxStyle = computed(() => (previewPhotoUrl.value && photoRatio.value ? { maxWidth: `${600 * photoRatio.value}px` } : undefined));
+
+function onPhotoLoad() {
+	const photo = previewImg.value;
+	photoRatio.value = photo !== null && photo.naturalHeight > 0 ? photo.naturalWidth / photo.naturalHeight : null;
+	measure();
+}
+
 /** Mean luma of the displayed photo under the overlay (DO-140-07); null when it cannot be read. */
 function measure() {
 	luma.value = null;
@@ -505,16 +521,14 @@ function measure() {
 		return;
 	}
 	try {
-		// The photo is drawn with object-contain: find its scale and offset inside the element.
+		// The photo fills its box with its own aspect ratio: one scale maps the box to the photo's pixels.
 		const box = photo.getBoundingClientRect();
-		const scale = Math.min(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
-		const left = box.left + (box.width - photo.naturalWidth * scale) / 2;
-		const top = box.top + (box.height - photo.naturalHeight * scale) / 2;
+		const scale = box.width / photo.naturalWidth;
 		const area = mark.getBoundingClientRect();
-		const x0 = Math.max(0, Math.floor((area.left - left) / scale));
-		const y0 = Math.max(0, Math.floor((area.top - top) / scale));
-		const x1 = Math.min(photo.naturalWidth, Math.ceil((area.right - left) / scale));
-		const y1 = Math.min(photo.naturalHeight, Math.ceil((area.bottom - top) / scale));
+		const x0 = Math.max(0, Math.floor((area.left - box.left) / scale));
+		const y0 = Math.max(0, Math.floor((area.top - box.top) / scale));
+		const x1 = Math.min(photo.naturalWidth, Math.ceil((area.right - box.left) / scale));
+		const y1 = Math.min(photo.naturalHeight, Math.ceil((area.bottom - box.top) / scale));
 		if (!(x1 > x0 && y1 > y0)) {
 			return;
 		}
@@ -540,7 +554,7 @@ function onOverlayLoad() {
 	}
 }
 
-watch([watermarkStyle, isToneChoiceShown], measure, { flush: "post" });
+watch([watermarkStyle, isToneChoiceShown, photoBoxStyle], measure, { flush: "post" });
 
 function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: Ref<boolean>) {
 	const id = photoId.trim();
