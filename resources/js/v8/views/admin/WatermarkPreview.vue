@@ -318,8 +318,8 @@
 						</div>
 					</div>
 
-					<p v-if="isToneChoiceShown && previewPhotoUrl" class="text-xs" :class="luma === null ? 'text-warning' : 'text-muted'">
-						<UIcon v-if="luma === null" name="lucide:triangle-alert" class="align-middle" />
+					<p v-if="isToneChoiceShown && previewPhotoUrl" class="text-xs" :class="luma === null ? 'text-toned' : 'text-muted'">
+						<UIcon v-if="luma === null" name="lucide:triangle-alert" class="align-middle text-warning" />
 						{{ brightnessLine }}
 					</p>
 
