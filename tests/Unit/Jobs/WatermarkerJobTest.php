@@ -18,15 +18,27 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\Photo\PhotoFileLock;
 use App\Enum\JobStatus;
+use App\Events\PhotoSaved;
+use App\Events\PhotoVersionChanged;
 use App\Image\Watermarker;
 use App\Jobs\WatermarkerJob;
 use App\Models\JobHistory;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\User;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Cache\DatabaseStore;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 class WatermarkerJobTest extends AbstractTestCase
@@ -93,7 +105,7 @@ class WatermarkerJobTest extends AbstractTestCase
 			SizeVariant::where('id', $variant->id)->update(['short_path_watermarked' => 'watermarked/foo.jpg']);
 
 			return $v->id === $variant->id;
-		}));
+		}))->andReturn(true);
 
 		$job = $this->makeJob($variant, $user->id, $watermarker);
 		$job->handle();
@@ -110,7 +122,7 @@ class WatermarkerJobTest extends AbstractTestCase
 
 		$watermarker = \Mockery::mock(Watermarker::class);
 		// Simulates a no-op watermarker: `do()` is called but leaves the variant unwatermarked.
-		$watermarker->shouldReceive('do')->once();
+		$watermarker->shouldReceive('do')->once()->andReturn(false);
 
 		$job = $this->makeJob($variant, $user->id, $watermarker);
 		$job->handle();
@@ -125,6 +137,8 @@ class WatermarkerJobTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
+		// Feature 140 (FR-140-15): failed() dispatches these; a real PhotoSaved would log on the `jobs` channel.
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
 		Log::shouldReceive('channel')->once()->with('jobs')->andReturnSelf();
 		Log::shouldReceive('error')->once();
 
@@ -141,6 +155,8 @@ class WatermarkerJobTest extends AbstractTestCase
 		$photo = Photo::factory()->owned_by($user)->create();
 		$variant = SizeVariant::where('photo_id', $photo->id)->first();
 
+		// Feature 140 (FR-140-15): failed() dispatches these; a real PhotoSaved would log on the `jobs` channel.
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
 		Log::shouldReceive('channel')->never();
 
 		$job = $this->makeJob($variant, $user->id, \Mockery::mock(Watermarker::class));
@@ -167,5 +183,294 @@ class WatermarkerJobTest extends AbstractTestCase
 
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::FAILURE, $history->status);
+	}
+
+	/** S-140-29: on an asynchronous queue the uniqueness lock lives in the database (Feature 140, FR-140-15). */
+	public function testUniqueLockLivesInTheDatabaseOnAsynchronousQueues(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		Config::set('queue.default', 'database');
+
+		self::assertInstanceOf(DatabaseStore::class, new WatermarkerJob($variant, $user->id)->uniqueVia()->getStore());
+	}
+
+	/** S-140-29: on `sync` it lives in the default store. */
+	public function testUniqueLockLivesInTheDefaultStoreOnSync(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		Config::set('queue.default', 'sync');
+
+		self::assertSame(Cache::store(), new WatermarkerJob($variant, $user->id)->uniqueVia());
+	}
+
+	/** S-140-26: a dispatch while the job waits is dropped and writes no row; the job writes one. */
+	public function testADispatchWhileTheJobIsQueuedIsDroppedAndWritesNoRow(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		$this->bindWatermarker(fn (): bool => true);
+		Queue::fake();
+
+		WatermarkerJob::dispatch($variant, $user->id);
+		WatermarkerJob::dispatch($variant, $user->id);
+
+		Queue::assertPushed(WatermarkerJob::class, 1);
+		self::assertCount(0, $this->rows($user));
+
+		$this->pushed()->sole()->handle();
+
+		self::assertSame([JobStatus::SUCCESS], $this->statuses($user));
+		$this->releaseUniqueLocks();
+	}
+
+	/** S-140-30: an exception of the stamp is logged, the row ends as FAILURE, the job is neither released nor failed. */
+	public function testAnExceptionOfTheStampIsLoggedAndEndsAsFailure(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		$this->bindWatermarker(fn (): bool => throw new \RuntimeException('boom'));
+		Log::shouldReceive('channel')->once()->with('jobs')->andReturnSelf();
+		Log::shouldReceive('error')->once();
+		$job = new WatermarkerJob($variant, $user->id)->withFakeQueueInteractions();
+
+		$job->handle();
+
+		$job->assertNotReleased();
+		$job->assertNotFailed();
+		self::assertSame([JobStatus::FAILURE], $this->statuses($user));
+	}
+
+	/**
+	 * S-140-28: every attempt and failed() run on their own copy restored
+	 * from one payload; an attempt the worker ended leaves the row STARTED.
+	 */
+	public function testRestoredCopiesContinueTheJobsRow(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		$this->bindWatermarker(fn (): bool => true);
+		$payload = serialize(new WatermarkerJob($variant, $user->id));
+
+		$this->restore($payload)->handle();
+		$this->reopen($user);
+		$this->restore($payload)->handle();
+
+		self::assertSame([JobStatus::SUCCESS], $this->statuses($user));
+
+		$this->reopen($user);
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
+		$this->restore($payload)->failed(new \Exception('worker gave up'));
+
+		self::assertSame([JobStatus::FAILURE], $this->statuses($user));
+	}
+
+	/**
+	 * S-140-35: a later attempt tells the listings before its stamp, also
+	 * when that stamp fails; the first attempt does not.
+	 *
+	 * @param bool $stamp_throws whether the mocked `do()` throws
+	 */
+	#[DataProvider('stampOutcomeProvider')]
+	public function testALaterAttemptTellsTheListingsBeforeItsStamp(bool $stamp_throws): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
+		$seen = [];
+		$this->bindWatermarker(function () use (&$seen, $stamp_throws): bool {
+			$seen[] = [Event::dispatched(PhotoSaved::class)->count(), Event::dispatched(PhotoVersionChanged::class)->count()];
+
+			return $stamp_throws ? throw new \RuntimeException('boom') : true;
+		});
+		$payload = serialize(new WatermarkerJob($variant, $user->id));
+
+		$this->restore($payload)->handle();
+		$this->reopen($user);
+		$job = $this->restore($payload)->withFakeQueueInteractions();
+		$job->job->attempts = 2;
+		$job->handle();
+
+		self::assertSame([[0, 0], [1, 1]], $seen);
+		Event::assertDispatched(PhotoSaved::class, fn (PhotoSaved $event): bool => $event->photo_ids === [$variant->photo_id]);
+		Event::assertDispatched(PhotoVersionChanged::class, fn (PhotoVersionChanged $event): bool => $event->photo_ids === [$variant->photo_id]);
+	}
+
+	/**
+	 * @return array<string,array{bool}>
+	 */
+	public static function stampOutcomeProvider(): array
+	{
+		return ['stamp saved' => [false], 'stamp threw' => [true]];
+	}
+
+	/**
+	 * S-140-35: failed() tells the listings too, also for exception code 999.
+	 */
+	#[DataProvider('exceptionCodeProvider')]
+	public function testFailedTellsTheListings(int $code): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
+
+		new WatermarkerJob($variant, $user->id)->withFakeQueueInteractions()->failed(new \Exception('worker gave up', $code));
+
+		Event::assertDispatchedTimes(PhotoSaved::class, 1);
+		Event::assertDispatchedTimes(PhotoVersionChanged::class, 1);
+		self::assertSame([JobStatus::FAILURE], $this->statuses($user));
+	}
+
+	/**
+	 * @return array<string,array{int}>
+	 */
+	public static function exceptionCodeProvider(): array
+	{
+		return ['any code' => [0], 'code 999' => [999]];
+	}
+
+	/** S-140-34: two jobs of one owner for two sizes sharing a short path keep their own rows. */
+	public function testJobsOfSizesSharingAShortPathKeepTheirOwnRows(): void
+	{
+		$user = User::factory()->create();
+		$first = SizeVariant::query()->where('photo_id', '=', Photo::factory()->owned_by($user)->create()->id)->firstOrFail();
+		$second = SizeVariant::query()->where('photo_id', '=', Photo::factory()->owned_by($user)->create()->id)->firstOrFail();
+		$second->short_path = $first->short_path;
+		$second->save();
+		$this->bindWatermarker(fn (SizeVariant $v): bool => $v->id === $first->id ? throw new \RuntimeException('boom') : true);
+		$first_job = new WatermarkerJob($first, $user->id);
+		$second_job = new WatermarkerJob($second, $user->id);
+
+		$first_job->handle();
+		$second_job->handle();
+
+		self::assertEqualsCanonicalizing([JobStatus::FAILURE, JobStatus::SUCCESS], $this->statuses($user));
+
+		$this->reopen($user);
+		Event::fake([PhotoSaved::class, PhotoVersionChanged::class]);
+		$first_job->failed(new \Exception('worker gave up'));
+
+		self::assertEqualsCanonicalizing([JobStatus::FAILURE, JobStatus::STARTED], $this->statuses($user));
+	}
+
+	/**
+	 * S-140-27: the photo's file lock is held: no stamp, FAILURE, neither
+	 * released nor failed, on a worker connection as on `sync`; once the
+	 * lock is free the job stamps.
+	 */
+	#[DataProvider('connectionProvider')]
+	public function testABusyPhotoEndsAsFailureWithoutStamping(string $connection): void
+	{
+		Config::set('queue.default', $connection);
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		$calls = 0;
+		$this->bindWatermarker(function () use (&$calls): bool {
+			$calls++;
+
+			return true;
+		});
+		$this->app->instance(PhotoFileLock::class, new PhotoFileLock(0));
+		$lock = Cache::lock(PhotoFileLock::key($variant->photo_id), PhotoFileLock::EXPIRES_SECONDS);
+		self::assertTrue($lock->get());
+		$job = new WatermarkerJob($variant, $user->id)->withFakeQueueInteractions();
+
+		$job->handle();
+
+		self::assertSame(0, $calls);
+		$job->assertNotReleased();
+		$job->assertNotFailed();
+		self::assertSame([JobStatus::FAILURE], $this->statuses($user));
+		self::assertNull($variant->refresh()->short_path_watermarked);
+
+		$lock->release();
+		new WatermarkerJob($variant, $user->id)->handle();
+
+		self::assertSame(1, $calls);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function connectionProvider(): array
+	{
+		return ['worker connection' => ['database'], 'sync' => ['sync']];
+	}
+
+	/** S-140-27: a size deleted before the job reads it again ends as SKIPPED, its row closed. */
+	public function testASizeDeletedBeforeTheJobEndsAsSkipped(): void
+	{
+		[$user, $variant] = $this->sizeOfNewPhoto();
+		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker->shouldNotReceive('do');
+		$this->app->instance(Watermarker::class, $watermarker);
+		$job = new WatermarkerJob($variant, $user->id);
+		DB::table('size_variants')->where('id', '=', $variant->id)->delete();
+
+		$job->handle();
+
+		self::assertSame([JobStatus::SKIPPED], $this->statuses($user));
+	}
+
+	/**
+	 * A photo of a new owner and its first size variant (paths only, no files).
+	 *
+	 * @return array{0:User,1:SizeVariant}
+	 */
+	private function sizeOfNewPhoto(): array
+	{
+		$user = User::factory()->create();
+		$photo = Photo::factory()->owned_by($user)->create();
+
+		return [$user, SizeVariant::query()->where('photo_id', '=', $photo->id)->firstOrFail()];
+	}
+
+	/**
+	 * The Watermarker the real job resolves, its `do()` replaced by `$do`.
+	 *
+	 * @param \Closure(SizeVariant): bool $do
+	 */
+	private function bindWatermarker(\Closure $do): void
+	{
+		$watermarker = \Mockery::mock(Watermarker::class);
+		$watermarker->shouldReceive('do')->andReturnUsing($do);
+		$this->app->instance(Watermarker::class, $watermarker);
+	}
+
+	private function restore(string $payload): WatermarkerJob
+	{
+		$job = unserialize($payload);
+		self::assertInstanceOf(WatermarkerJob::class, $job);
+
+		return $job;
+	}
+
+	/** Sets the owner's rows back to STARTED, as attempts the worker ended leave them. */
+	private function reopen(User $user): void
+	{
+		JobHistory::query()->where('owner_id', '=', $user->id)->update(['status' => JobStatus::STARTED]);
+	}
+
+	/**
+	 * @return Collection<int,JobHistory>
+	 */
+	private function rows(User $user): Collection
+	{
+		return JobHistory::query()->where('owner_id', '=', $user->id)->get();
+	}
+
+	/**
+	 * @return list<JobStatus>
+	 */
+	private function statuses(User $user): array
+	{
+		return $this->rows($user)->map(fn (JobHistory $row): JobStatus => $row->status)->values()->all();
+	}
+
+	/**
+	 * @return Collection<int,WatermarkerJob>
+	 */
+	private function pushed(): Collection
+	{
+		return Queue::pushed(WatermarkerJob::class);
+	}
+
+	/** `Queue::fake()` never runs the pushed jobs: their uniqueness locks are released here. */
+	private function releaseUniqueLocks(): void
+	{
+		$this->pushed()->each(fn (WatermarkerJob $job) => new UniqueLock(Cache::store())->release($job));
 	}
 }

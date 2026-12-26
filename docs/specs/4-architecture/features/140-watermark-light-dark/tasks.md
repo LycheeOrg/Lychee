@@ -136,13 +136,13 @@ _Last updated: 2026-12-26_
   - `php artisan test --filter=SizeVariantVersionGuardTest`  
   - `make phpstan`
 
-- [ ] T-140-25 – Uniqueness lock in the shared store (FR-140-15, S-140-29).  
+- [x] T-140-25 – Uniqueness lock in the shared store (FR-140-15, S-140-29).  
   _Intent:_ red first in `WatermarkerJobTest`, as `RecomputeJobDispatchDedupTest`: with `Config::set('queue.default', 'database')` the job's `uniqueVia()->getStore()` is a `DatabaseStore`; with `sync` it is `Cache::store()`. Then `use HasSharedUniqueLockTrait;` in `WatermarkerJob`; `ShouldBeUnique`, `uniqueId()` and `uniqueFor` unchanged.  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkerJobTest`  
   - `make phpstan`
 
-- [ ] T-140-23 – One history row per job that runs, no retry (FR-140-15, S-140-26, S-140-28, S-140-30, S-140-34, S-140-35).  
+- [x] T-140-23 – One history row per job that runs, no retry (FR-140-15, S-140-26, S-140-28, S-140-30, S-140-34, S-140-35).  
   _Intent:_ red first in `WatermarkerJobTest`:
   - under `Queue::fake()`, two dispatches of `WatermarkerJob` for one size push one job and write no history row (the fake never runs the first, so its unique lock stays held; the test releases it at the end); handling the pushed job writes exactly one row (S-140-26);
   - a mocked `do()` that throws: `handle()` returns, under `withFakeQueueInteractions()` the job is neither released nor failed (`assertNotReleased()`, `assertNotFailed()`), `Log` receives one `jobs` error, and the job's one row is `FAILURE` (S-140-30);
@@ -154,7 +154,7 @@ _Last updated: 2026-12-26_
   - `php artisan test --filter=WatermarkerJobTest`  
   - `make phpstan`
 
-- [ ] T-140-24 – Watermark jobs take the photo's file lock (FR-140-14, FR-140-15, S-140-27).  
+- [x] T-140-24 – Watermark jobs take the photo's file lock (FR-140-14, FR-140-15, S-140-27).  
   _Intent:_ red first in `WatermarkerJobTest`, with `PhotoFileLock` bound with a zero wait and its lock for the photo taken in the test (`Cache::lock(PhotoFileLock::key($photo_id))`): a job does not call `do()`, its row is `FAILURE`, the old path stays, and under `withFakeQueueInteractions()` it is not released, with `queue.default` set to a worker connection and on `sync`; once the lock is free it stamps; a size deleted before `handle()` reads it again ends `SKIPPED` with its row closed. Then in `handle()`: `resolve(PhotoFileLock::class)->hold($photo_id, …)` around reading the size again by id, `do()` and the save, as `UploadSizeVariantToS3Job::withPhotoLock()`; a `LockTimeoutException` is caught like every exception of the stamp (T-140-23): `jobs` log, `FAILURE`, no `release()`; the events and the delete of an old copy stay outside the lock (lifecycle step 5c, T-140-15).  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkerJobTest`  
