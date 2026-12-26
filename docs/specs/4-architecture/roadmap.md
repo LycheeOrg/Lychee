@@ -7,6 +7,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
 | 139 | Settings Search | Planning | P2 | Siddo987 | 2026-12-25 | 2026-12-25 | Spec, plan and tasks ready for review; Q-139-01 … Q-139-04 resolved |
+| 140 | Watermark Light/Dark | Planning | P2 | Siddo987 | 2026-12-25 | 2026-12-25 | Spec, plan, tasks and ADR-140-01 ready for review; all open questions resolved (Q-140-01 B per-photo field, Q-140-02 A preview, Q-140-03 B once per photo) |
 
 ## Paused Features
 
