@@ -21,6 +21,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use function Safe\preg_match;
 use function Safe\readlink;
 use function Safe\unlink;
 use Symfony\Component\Console\Exception\ExceptionInterface as SymfonyConsoleException;
@@ -105,7 +106,6 @@ class Ghostbuster extends Command
 
 			/** @var string[] $filenames */
 			$filenames = $upload_disk->allFiles();
-			$in_use = $this->filesInUse();
 
 			$total_dead_sym_links = 0;
 			$total_files = 0;
@@ -144,7 +144,7 @@ class Ghostbuster extends Command
 							$this->removeOwnerOf($size_variant);
 						}
 					}
-				} elseif ($size_variants->count() === 0 && !isset($in_use[$filename])) {
+				} elseif ($size_variants->count() === 0 && !$this->isInUse($filename)) {
 					// Remove orphaned files
 					$total_files++;
 					if ($dryrun) {
@@ -206,22 +206,21 @@ class Ghostbuster extends Command
 	}
 
 	/**
-	 * Files no `short_path` names that are still in use: watermarked copies,
-	 * album tracks and face crops (Feature 141). Loaded once, because
-	 * `short_path_watermarked` has no index: a per-file `orWhere` would scan
-	 * `size_variants` for every file.
-	 *
-	 * @return array<string,int> keyed by path
+	 * A file no `short_path` names may still be in use (Feature 141): an album
+	 * track, a face crop or a watermarked copy. One indexed query, no list in memory.
 	 */
-	private function filesInUse(): array
+	private function isInUse(string $filename): bool
 	{
-		return array_flip([
-			...SizeVariant::allVersions()->whereNotNull('short_path_watermarked')->pluck('short_path_watermarked')->all(),
-			...Track::query()->pluck('file_name')->all(),
-			...Face::query()->whereNotNull('crop_token')->pluck('crop_token')
-				->map(fn (string $token): string => 'faces/' . substr($token, 0, 2) . '/' . substr($token, 2, 2) . '/' . $token . '.jpg')
-				->all(),
-		]);
+		if (str_starts_with($filename, 'tracks/')) {
+			return Track::query()->where('file_name', '=', $filename)->exists();
+		}
+
+		// The crop layout of FaceDetectionController: faces/<2>/<2>/<token>.jpg, the folders being the token's first four characters.
+		if (preg_match('#^faces/(\w{2})/(\w{2})/(\1\2\w*)\.jpg$#', $filename, $matches) === 1) {
+			return Face::query()->where('crop_token', '=', $matches[3])->exists();
+		}
+
+		return SizeVariant::allVersions()->where('short_path_watermarked', '=', $filename)->exists();
 	}
 
 	/**

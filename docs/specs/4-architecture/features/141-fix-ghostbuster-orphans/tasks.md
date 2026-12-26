@@ -26,5 +26,19 @@ _Last updated: 2026-12-26_
   _Intent:_ roadmap row, drift gate in the plan.  
   _Verification commands:_ —
 
+- [x] T-141-04 – Failing index test, face-layout orphan (NFR-141-02, S-141-03, S-141-05).  
+  _Intent:_ `testLookupColumnsAreIndexed`; `testKeepsFaceCrops` also writes a file in the crop layout without a face row.  
+  _Verification commands:_  
+  - `php artisan test --filter=GhostbusterTest` (1 failed, 7 passed before T-141-05)
+
+- [x] T-141-05 – Per-file indexed lookups (FR-141-01, FR-141-02, FR-141-03, NFR-141-01, NFR-141-02, S-141-01, S-141-02, S-141-03, S-141-05).  
+  _Intent:_ `filesInUse()` replaced by `isInUse()` (one `exists()` query for a file without a `short_path` row); index migration (DO-141-01).  
+  _Verification commands:_  
+  - `php artisan test --filter=GhostbusterTest`  
+  - `php artisan test --filter=SizeVariantVersionGuardTest`  
+  - `php artisan migrate`, `php artisan migrate:rollback --step=1`, `php artisan migrate` (SQLite test database)  
+  - `vendor/bin/php-cs-fixer fix`  
+  - `make phpstan`
+
 ## Notes / TODOs
 - None.

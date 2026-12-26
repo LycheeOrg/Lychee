@@ -23,6 +23,7 @@ use App\Enum\StorageDiskType;
 use App\Models\Face;
 use App\Models\Track;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -211,8 +212,21 @@ class GhostbusterTest extends BaseApiWithDataTest
 	public function testKeepsFaceCrops(): void
 	{
 		Face::factory()->for_photo($this->photo1)->create(['crop_token' => 'abcdefghijklmnopqrstuvwx']);
+		$without_face = 'faces/ab/cd/abcdwithoutface.jpg';
+		Storage::disk(StorageDiskType::LOCAL->value)->put($without_face, 'orphan');
 
 		$this->assertKeptNextToAnOrphan('faces/ab/cd/abcdefghijklmnopqrstuvwx.jpg');
+		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($without_face));
+	}
+
+	/**
+	 * Feature 141 (NFR-141-02): the per-file lookups of files in use read an index.
+	 */
+	public function testLookupColumnsAreIndexed(): void
+	{
+		self::assertTrue(Schema::hasIndex('size_variants', ['short_path_watermarked']));
+		self::assertTrue(Schema::hasIndex('tracks', ['file_name']));
+		self::assertTrue(Schema::hasIndex('faces', ['crop_token']));
 	}
 
 	/**
