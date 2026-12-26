@@ -123,6 +123,14 @@ describe("General (FR-139-14)", () => {
 		document.body.classList.remove("dark");
 	});
 
+	it("colours the System legend with the darker shade in the light theme only", async () => {
+		await mountGeneral();
+
+		const legend = wrapper!.findAll("legend").find((l) => l.text() === "settings.system.header")!;
+		expect(legend.classes()).toEqual(expect.arrayContaining(["text-primary-700", "dark:text-primary"]));
+		expect(legend.classes()).not.toContain("text-primary");
+	});
+
 	describe("pending values (FR-139-10, S-139-23)", () => {
 		it("shows them in its field, switch and inputs, at mount and after a reload", async () => {
 			useSettingsStore().modified = [

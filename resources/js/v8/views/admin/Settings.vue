@@ -100,7 +100,7 @@
 								v-if="tab === config.cat && !isSearching"
 								:legend="tCatName({ key: config.cat, name: config.name })"
 								class="pb-20 h-full"
-								legend-class="text-primary"
+								legend-class="text-primary-700 dark:text-primary"
 							>
 								<div
 									v-if="tCatDesc({ key: config.cat, description: config.description })"
@@ -205,7 +205,7 @@ const allConfigs = computed(() => configs.value?.flatMap((c) => c.configs) ?? []
 // The sidebar entry of the section currently shown is coloured primary, matching the legend of
 // that section's fieldset on the right.
 function navItemClass(cat: string): string {
-	return tab.value === cat ? "text-primary font-semibold" : "";
+	return tab.value === cat ? "text-primary-700 dark:text-primary font-semibold" : "";
 }
 
 const isCollapsed = computed(() => {
