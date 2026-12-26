@@ -19,6 +19,7 @@ use App\Enum\LicenseType;
 use App\Enum\NsfwStatus;
 use App\Enum\SmartAlbumType;
 use App\Enum\UserUploadTrustLevel;
+use App\Enum\WatermarkTone;
 use App\Exceptions\Internal\IllegalOrderOfOperationException;
 use App\Exceptions\Internal\LycheeAssertionError;
 use App\Exceptions\Internal\ZeroModuloException;
@@ -78,6 +79,7 @@ use function Safe\preg_match;
  * @property float|null              $initial_altitude         altitude read from the file
  * @property float|null              $img_direction
  * @property bool|null               $is_360
+ * @property WatermarkTone           $watermark_tone           light, dark or auto watermark (Feature 140, ADR-140-01)
  * @property int|null                $pano_full_width
  * @property int|null                $pano_full_height
  * @property int|null                $pano_crop_left
@@ -190,6 +192,7 @@ class Photo extends Model implements HasUTCBasedTimes
 		'initial_altitude' => 'float',
 		'img_direction' => 'float',
 		'is_360' => 'boolean',
+		'watermark_tone' => WatermarkTone::class,
 		'pano_full_width' => 'integer',
 		'pano_full_height' => 'integer',
 		'pano_crop_left' => 'integer',

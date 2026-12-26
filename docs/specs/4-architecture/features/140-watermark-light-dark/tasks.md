@@ -78,14 +78,14 @@ _Last updated: 2026-12-26_
 
 ### I4 – Per-photo field (Q-140-01 B, ADR-140-01)
 
-- [ ] T-140-10 – Red API tests for the field (FR-140-09, S-140-17, S-140-20, S-140-21).  
+- [x] T-140-10 – Red API tests for the field (FR-140-09, S-140-17, S-140-20, S-140-21).  
   _Intent:_ `tests/Feature_v3/Photo/PhotoWatermarkToneTest.php` (`Tests\Feature_v3\Base\BaseApiWithDataTest`, configs restored in `tearDown()` as `Photo360EditTest`):
   - a factory photo reads `auto` (S-140-21);
   - owner `PATCH /api/v2/Photo` with `light`, `dark`, `auto` → stored and returned; `bright` → 422; payload without the field → value unchanged; with `Event::fake([PhotoVersionChanged::class])` a changed value dispatches it for the photo, the same value does not (S-140-17);
   - with `watermark_enabled`, `watermark_auto_color` on and a dark id set: `watermark_tone` in the PATCH response and `watermark_tones` in `GET /api/v3/Albums/{album_id}/Photos/details` for the owner; as guest (public album) `null` / absent; with auto colour off `null` / absent for the owner too (S-140-20).  
   _Verification commands:_ `php artisan test --filter=PhotoWatermarkToneTest` (red).
 
-- [ ] T-140-11 – Column, request and controller (FR-140-09, NFR-140-05, S-140-17, S-140-21).  
+- [x] T-140-11 – Column, request and controller (FR-140-09, NFR-140-05, S-140-17, S-140-21).  
   _Intent:_ `database/migrations/<date>_000002_add_watermark_tone_to_photos.php` (`string(5)`, not null, default `'auto'`; `down()` drops the column); `Photo` cast to `WatermarkTone` and `@property` line; `RequestAttribute::WATERMARK_TONE_ATTRIBUTE`; `EditPhotoRequest`: `?WatermarkTone $watermark_tone = null`, rule `['sometimes', new Enum(WatermarkTone::class)]`, set only when present; `PhotoController::update()`: `$photo->watermark_tone = $request->watermark_tone ?? $photo->watermark_tone`, `watermark_tone` added to the `wasChanged()` list of `PhotoSaved::dispatchIf`, and `PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id])` next to `PhotoPositionChanged` (FR-140-09); the docblocks of `PhotoVersionChanged` and `ManagedCachePhotoListingInvalidator::handlePhotoVersionChanged()` name this use and the replaced copy of lifecycle step 5c (Feature 140).  
   _Verification commands:_  
   - `php artisan test --filter=PhotoWatermarkToneTest` (S-140-17, S-140-21 green)  
@@ -93,7 +93,7 @@ _Last updated: 2026-12-26_
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`
 
-- [ ] T-140-12 – Resources and types (FR-140-09, S-140-20).  
+- [x] T-140-12 – Resources and types (FR-140-09, S-140-20).  
   _Intent:_ static `Watermarker::is_tone_choice_enabled()` (config reads only); v2 `PhotoResource::$watermark_tone` (`?WatermarkTone`, set when `Auth::check()` and the choice is enabled); v3 `PhotoDetailResource::$watermark_tones` (`array|Optional`, filled in `QueryPhotoDetails::buildResource()` when `$user !== null` and the choice is enabled); `php artisan typescript:transform`; `adaptPhotoTile()` sets `watermark_tone: null` on bare tiles so `vp run typecheck` passes.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoWatermarkToneTest` (S-140-20 API cases green)  
@@ -103,7 +103,7 @@ _Last updated: 2026-12-26_
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`
 
-- [ ] T-140-13 – Watermarker uses the photo's field (FR-140-06, FR-140-09, FR-140-11, NFR-140-03, S-140-12, S-140-38).  
+- [x] T-140-13 – Watermarker uses the photo's field (FR-140-06, FR-140-09, FR-140-11, NFR-140-03, S-140-12, S-140-38).  
   _Intent:_ red first in `WatermarkLightDarkTest`: white photo set to `light` → light on every size; black photo set to `dark` → dark on every size; `dark` with the dark id emptied → light; one `Watermarker` stamping two sizes of the white photo, its field set from `light` to `dark` in between → light, then dark (S-140-38). Then, in the tone method of T-140-08: after the dark watermark resolved, one `value('watermark_tone')` query on `photos` by `$size_variant->photo_id` on every call (never `$size_variant->photo`), a missing row read as `AUTO`, passed to `choose()`; only the measurement is kept (T-140-08).  
   _Verification commands:_  
   - `php artisan test --filter=WatermarkLightDarkTest`  
@@ -111,7 +111,7 @@ _Last updated: 2026-12-26_
   - `php artisan test --filter=WatermarkerTest`  
   - `make phpstan`
 
-- [ ] T-140-21 – Gate settings flush the cached details (FR-140-09, S-140-24).  
+- [x] T-140-21 – Gate settings flush the cached details (FR-140-09, S-140-24).  
   _Intent:_ red first in `PhotoWatermarkToneTest`: for each of `watermark_enabled`, `imagick`, `watermark_auto_color`, `watermark_photo_id_dark`, `Settings::setConfigs` under `Event::fake([PhotoListingCacheFlushRequested::class])` dispatches the event (as `PhotoDetailsC2paFlagTest::testChangingTheSwitchFlushesThePhotoListings`). Then add the four keys to `SettingsController::PHOTO_LISTING_COARSE_FLUSH_CONFIGS` with a `// Feature 140, FR-140-09` comment, as `lightroom_enabled` and `c2pa_enabled`.  
   _Verification commands:_  
   - `php artisan test --filter=PhotoWatermarkToneTest`  

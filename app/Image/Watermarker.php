@@ -20,6 +20,7 @@ use App\Image\Handlers\ImagickHandler;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class Watermarker
@@ -58,6 +59,25 @@ class Watermarker
 	 * and Imagick both on), regardless of whether a watermark photo has been picked yet.
 	 */
 	public function is_module_enabled(): bool
+	{
+		return self::module_enabled();
+	}
+
+	/**
+	 * Feature 140 (FR-140-09): the light/dark choice is active: the module is
+	 * enabled, auto colour is on and a dark watermark id is set. Config reads
+	 * only, no query.
+	 */
+	public static function is_tone_choice_enabled(): bool
+	{
+		$config_manager = resolve(ConfigManager::class);
+
+		return self::module_enabled() &&
+			$config_manager->getValueAsBool('watermark_auto_color') &&
+			$config_manager->getValueAsString('watermark_photo_id_dark') !== '';
+	}
+
+	private static function module_enabled(): bool
 	{
 		$config_manager = resolve(ConfigManager::class);
 		$is_enabled = $config_manager->getValueAsBool('watermark_enabled');
@@ -271,7 +291,8 @@ class Watermarker
 	 * `$size_variant`, the same for each of its sizes.
 	 *
 	 * Light unless auto colour is on and the dark watermark resolves; then the
-	 * brightness under the light watermark on the reference variant, the
+	 * photo's field, and for an `auto` photo the brightness under the light
+	 * watermark on the reference variant, the
 	 * largest size this Watermarker stamps in the stamped variant's own
 	 * version (a pending set too, Feature 134), decides. The measurement is
 	 * kept for the photo version; the image already loaded is measured when
@@ -309,10 +330,16 @@ class Watermarker
 			return $this->luma;
 		};
 
+		$has_dark_watermark = $auto_color && $this->check_dark_watermark_image($size_variant);
+		// The photo's own field (FR-140-09), read on every call once the dark watermark resolved; never through the relation.
+		$photo_tone = $has_dark_watermark
+			? WatermarkTone::tryFrom((string) DB::table('photos')->where('id', '=', $size_variant->photo_id)->value('watermark_tone')) ?? WatermarkTone::AUTO
+			: WatermarkTone::AUTO;
+
 		return WatermarkTone::choose(
-			WatermarkTone::AUTO,
+			$photo_tone,
 			$auto_color,
-			$auto_color && $this->check_dark_watermark_image($size_variant),
+			$has_dark_watermark,
 			$config_manager->getValueAsInt('watermark_dark_threshold'),
 			$measure_luma,
 		);

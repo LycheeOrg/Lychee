@@ -203,6 +203,8 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		// Feature 129, FR-129-08: sent only to curators on Pro, null otherwise.
 		cull_status: ratios.cull_statuses?.[i] ?? null,
 		colour_label: ratios.colour_labels?.[i] ?? null,
+		// Feature 140, FR-140-09: only the details tier carries it.
+		watermark_tone: null,
 	};
 
 	const preformatted = tile.preformatted;

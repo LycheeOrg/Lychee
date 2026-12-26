@@ -20,6 +20,7 @@ namespace Tests\ImageProcessing\Image;
 
 use App\DTO\ImageDimension;
 use App\Enum\SizeVariantType;
+use App\Enum\WatermarkTone;
 use App\Exceptions\ImageProcessingException;
 use App\Image\Files\NativeLocalFile;
 use App\Image\Handlers\ImagickHandler;
@@ -231,6 +232,66 @@ class WatermarkLightDarkTest extends BaseImageHandler
 		}
 	}
 
+	/** S-140-12: a white photo set to light keeps the light watermark on every size. */
+	public function testAPhotoSetToLightGetsTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		$this->setTone($white, WatermarkTone::LIGHT);
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-12: a black photo set to dark gets the dark watermark on every size. */
+	public function testAPhotoSetToDarkGetsTheDarkWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		$this->setTone($black, WatermarkTone::DARK);
+
+		$this->stampAll($black);
+
+		foreach ($this->stampable($black) as $variant) {
+			$this->assertDark($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-12: dark without a dark watermark is light. */
+	public function testAPhotoSetToDarkWithoutADarkIdGetsTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_photo_id_dark', '');
+		$this->setTone($black, WatermarkTone::DARK);
+
+		$this->stampAll($black);
+
+		foreach ($this->stampable($black) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+	}
+
+	/** S-140-38: one Watermarker reads the field on every call. */
+	public function testOneWatermarkerReadsTheFieldOnEveryCall(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		[$first, $second] = $this->stampable($white)->all();
+		$watermarker = new Watermarker();
+
+		$this->setTone($white, WatermarkTone::LIGHT);
+		$watermarker->do($first);
+		$this->setTone($white, WatermarkTone::DARK);
+		$watermarker->do($second);
+
+		$this->assertBright($first, $this->centre($first));
+		$this->assertDark($second, $this->centre($second));
+	}
+
 	/** S-140-08: the measured region is clipped to the image; nothing left is an error. */
 	public function testMeanLumaClipsTheRegion(): void
 	{
@@ -275,6 +336,11 @@ class WatermarkLightDarkTest extends BaseImageHandler
 		Configs::set('watermark_photo_id_dark', $dark->id);
 		Configs::set('watermark_auto_color', '1');
 		Configs::set('watermark_opacity', '100');
+	}
+
+	private function setTone(Photo $photo, WatermarkTone $tone): void
+	{
+		$photo->forceFill(['watermark_tone' => $tone])->save();
 	}
 
 	/**

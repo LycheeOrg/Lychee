@@ -29,6 +29,7 @@ use App\Enum\UploadStatus;
 use App\Events\PhotoPositionChanged;
 use App\Events\PhotoSaved;
 use App\Events\PhotoTagsChanged;
+use App\Events\PhotoVersionChanged;
 use App\Exceptions\ConfigurationException;
 use App\Exceptions\ConflictingPropertyException;
 use App\Factories\IdFactory;
@@ -279,6 +280,9 @@ class PhotoController extends Controller
 		// Feature 082: the manual 360° flag, left untouched when not sent (v7).
 		$photo->is_360 = $request->is_360 ?? $photo->is_360;
 
+		// Feature 140 (FR-140-09): the watermark tone, left untouched when not sent (v7).
+		$photo->watermark_tone = $request->watermark_tone ?? $photo->watermark_tone;
+
 		// Feature 131 (FR-131-03): set, remove or reset the position; untouched without `is_gps_modified`.
 		$set_position->do($photo, $request->gps_edit);
 
@@ -299,9 +303,9 @@ class PhotoController extends Controller
 		// is_360 is not bucket-relevant, but it is part of the cached
 		// listings (`is_360s`), which PhotoSaved also evicts. So is the
 		// position: the Map caches and the cached details (Feature 131,
-		// FR-131-06).
+		// FR-131-06). So is the watermark tone (Feature 140, FR-140-09).
 		PhotoSaved::dispatchIf(
-			$bucket_relevant_changed || $photo->wasChanged(['is_360', 'latitude', 'longitude', 'altitude', 'location']),
+			$bucket_relevant_changed || $photo->wasChanged(['is_360', 'latitude', 'longitude', 'altitude', 'location', 'watermark_tone']),
 			[$photo->id],
 			[$photo->id => $previous_dates],
 		);
@@ -311,6 +315,9 @@ class PhotoController extends Controller
 
 		// Feature 131 (FR-131-06, Q-131-14): the listings PhotoSaved does not reach.
 		PhotoPositionChanged::dispatchIf($photo->wasChanged(['latitude', 'longitude', 'altitude']), [$photo->id]);
+
+		// Feature 140 (FR-140-09): the same listings for a changed watermark tone.
+		PhotoVersionChanged::dispatchIf($photo->wasChanged('watermark_tone'), [$photo->id]);
 
 		EmbedMetadataJob::dispatchIf($request->configs()->getValueAsBool('embed_metadata_in_files_enabled'), $photo);
 
