@@ -1,7 +1,7 @@
 # Feature 140 Tasks – Watermark Light/Dark
 
-_Status: Draft (implementation not started; Q-140-01 … Q-140-03 resolved)_  
-_Last updated: 2026-12-25_
+_Status: Implementation in progress (Q-140-01 … Q-140-03 resolved)_  
+_Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -12,11 +12,11 @@ _Last updated: 2026-12-25_
 
 ### I1 – Settings and strings
 
-- [ ] T-140-01 – Red config test (FR-140-01, S-140-09).  
+- [x] T-140-01 – Red config test (FR-140-01, S-140-09).  
   _Intent:_ add `watermark_auto_color`, `watermark_photo_id_dark`, `watermark_dark_threshold` to `ConfigIntegrity::SE_FIELDS`; `ConfigIntegrityTest::testKeys` fails (keys not in the DB).  
   _Verification commands:_ `php artisan test --filter=ConfigIntegrityTest` (red).
 
-- [ ] T-140-02 – Migration and English strings (FR-140-01, FR-140-08, NFR-140-05, S-140-09, S-140-10).  
+- [x] T-140-02 – Migration and English strings (FR-140-01, FR-140-08, NFR-140-05, S-140-09, S-140-10).  
   _Intent:_ `database/migrations/<date>_000001_add_watermark_auto_color_configs.php` (`BaseConfigMigration`, `Mod Watermarker`, rows and texts of the spec, dated after the newest migration on master); `documentation` and `details` keys in `lang/en/all_settings.php` (`ConfigTranslationKeysTest` red before, green after).  
   _Verification commands:_  
   - `php artisan test --filter=ConfigIntegrityTest`  
@@ -24,7 +24,7 @@ _Last updated: 2026-12-25_
   - `vendor/bin/php-cs-fixer fix`  
   - `make phpstan`
 
-- [ ] T-140-03 – Strings in every locale (FR-140-08, S-140-10).  
+- [x] T-140-03 – Strings in every locale (FR-140-08, S-140-10).  
   _Intent:_ copy the six keys with the English text into the `documentation` and `details` sections of the 25 other `lang/<locale>/all_settings.php`.  
   _Verification commands:_ `php artisan test --filter=LangTest`.
 

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft – specification ready for maintainer review; implementation not started (Q-140-01 … Q-140-03 resolved) |
-| Last updated | 2026-12-25 |
+| Status | Implementation in progress (Q-140-01 … Q-140-03 resolved) |
+| Last updated | 2026-12-26 |
 | Owners | Siddo987 |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |

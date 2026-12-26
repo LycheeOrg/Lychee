@@ -1,8 +1,8 @@
 # Feature Plan 140 – Watermark Light/Dark
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Draft – ready for maintainer review; Q-140-01 … Q-140-03 resolved, implementation not started  
-_Last updated:_ 2026-12-25
+_Status:_ Implementation in progress; Q-140-01 … Q-140-03 resolved  
+_Last updated:_ 2026-12-26
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -335,6 +335,7 @@ Rerun 2026-12-25 after the ninth review of the spec PR (two minor findings and a
 - 2026-12-25: third independent pre-review (six findings, see the last Analysis Gate rerun) checked against the code and folded in: `PhotoVersionChanged` next to every `PhotoSaved` of the job and in `update()` on a changed value, the split worker cache stated as a limit of the eviction, the two `failed()` tests named as changed, the edit form sending the field only when changed, the no-retry claims limited to the stamp, the shared-path check static, the preview's limits stated. No new IDs; nothing renumbered.
 - 2026-12-25: fourth independent pre-review (six minor findings, see the last Analysis Gate rerun) checked against the code and folded in: Vitest cases for the two Save rules, the accepted limits stated per size (mixed tones), the reference size excluded from S-140-16, the code-999 `release()` and the later attempt named, a rollout line on jobs queued before the upgrade. No new IDs; nothing renumbered.
 - 2026-12-25: ninth review of the spec PR (two minor findings and a note, see the last Analysis Gate rerun) checked against the code and folded in by narrowing text: the measurement reused after a resize in the same request, the part-way write onto a shared derived path with the choice off (today's behaviour), and a kept shared file not necessarily an orphan. No new IDs; nothing renumbered.
+- 2026-12-26: I1 implemented (T-140-01 … T-140-03). The three keys were added to `ConfigIntegrity::SE_FIELDS` first (`ConfigIntegrityTest::testKeys` red: keys not in the database), then `2026_12_26_000001_add_watermark_auto_color_configs.php` (`BaseConfigMigration`, `Mod Watermarker`, orders 16 … 18, `required_keys` as FR-140-01) turned it green; `ConfigTranslationKeysTest` was red on the missing `documentation` / `details` keys and went green once the Appendix texts were in `lang/en/all_settings.php`; the same English texts were inserted after `watermark_optout_disabled` in the 25 other locales (`LangTest` green). The lang files are excluded from php-cs-fixer (`.php-cs-fixer.php`), so the fixer is run on the changed files outside `lang/` only. Commands: `php artisan test --filter=ConfigIntegrityTest`, `--filter=ConfigTranslationKeysTest`, `--filter=LangTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 - A prototype patch of the light/dark choice has been running on one instance for at least two months (same three settings and formula, per-variant decision, fixed-tag override, plus a site-specific album rule that is not proposed here). Differences from the prototype in this spec: one decision per photo on its reference variant instead of one per variant (Q-140-03 B); position recomputed for the dark image's own size; per-photo field in the edit form instead of tags, with a re-stamp on change (Q-140-01 B); preview of the choice (Q-140-02 A).
 
 ## Follow-ups / Backlog
