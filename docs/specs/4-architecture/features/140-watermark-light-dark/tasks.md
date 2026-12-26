@@ -222,6 +222,27 @@ _Last updated: 2026-12-26_
   _Intent:_ roadmap row #140; knowledge-map line for the per-photo light/dark choice and the re-stamp; drift gate table in [plan.md](plan.md); note the documentation-site follow-up (Watermarker settings, per-photo field, preview and re-apply note on lycheeorg.dev, separate repository).  
   _Verification commands:_ full PHP and frontend gate of the plan's Implementation Drift Gate.
 
+### I9 – First review of the implementation PR
+
+- [x] T-140-27 – Fresh size variants after a re-stamp (FR-140-12, FR-140-13, S-140-42).  
+  _Intent:_ red case in `PhotoWatermarkToneTest` (sync queue, a mocked `do()` saving a new path: the response named the old one), then `update()` loads `size_variants` again after its replace jobs; red case in `PhotoEdit.test.ts`, then the form takes the response's size variants after a changed value.  
+  _Verification commands:_  
+  - `php artisan test --filter=PhotoWatermarkToneTest`  
+  - `vp test resources/js/tests/v8/components/drawers/PhotoEdit.test.ts`
+
+- [x] T-140-28 – Preview measurement and image loading (FR-140-10, S-140-13).  
+  _Intent:_ red cases in `WatermarkPreview.test.ts`, then the light image's area measured whichever image is shown, a measure after the photo's box resizes, the latest request per image field only, the decode failure routed by the tone shown.  
+  _Verification commands:_  
+  - `vp test resources/js/tests/v8/views/admin/WatermarkPreview.test.ts`  
+  - `vp check`  
+  - `vp run typecheck`
+
+- [x] T-140-29 – Texts and accepted limits (FR-140-08, FR-140-10, FR-140-11, FR-140-12).  
+  _Intent:_ threshold, auto-colour and unavailable texts in 26 locales, the migration and the spec; French labels and help swapped back (all locales checked by script); FR-140-12 **Accepted limits** (6) and lifecycle step 5c updated.  
+  _Verification commands:_  
+  - `php artisan test --filter=LangTest`  
+  - `php artisan test --filter=ConfigTranslationKeysTest`
+
 ## Notes / TODOs
 - S-140-11 is existing behaviour, covered by `WatermarkerJobTest::testSkipsWhenAlreadyWatermarked`; it must stay green after T-140-15.
 - T-140-21 … T-140-26 were added after the spec PR reviews and sit where they run (end of I4, start of I5; T-140-26 after T-140-22, both in `do()`; T-140-25 before T-140-23, which builds on it); existing IDs were not renumbered.
