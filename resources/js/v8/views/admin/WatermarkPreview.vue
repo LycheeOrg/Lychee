@@ -34,6 +34,22 @@
 						<small v-if="watermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>
 					</div>
 
+					<!-- Dark watermark photo ID -->
+					<div class="flex flex-col gap-1">
+						<label class="text-sm font-medium">{{ $t("watermark.preview.watermark_photo_id_dark") }}</label>
+						<div class="flex gap-2">
+							<UInput
+								v-model="watermarkPhotoIdDark"
+								:placeholder="$t('watermark.preview.watermark_photo_id_placeholder')"
+								class="flex-1 text-sm"
+								@keydown.enter="loadDarkWatermarkImage"
+							/>
+							<UButton icon="lucide:refresh-cw" color="neutral" variant="ghost" @click="loadDarkWatermarkImage" />
+						</div>
+						<small class="text-muted text-xs">{{ $t("watermark.preview.watermark_photo_id_dark_hint") }}</small>
+						<small v-if="darkWatermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>
+					</div>
+
 					<!-- Size slider -->
 					<div class="flex flex-col gap-1">
 						<label class="text-sm font-medium">{{ $t("watermark.preview.size", { value: String(watermarkSize) }) }}</label>
@@ -244,6 +260,23 @@
 						<small v-if="previewLoadError" class="text-error text-xs">{{ $t("watermark.preview.photo_load_error") }}</small>
 					</div>
 
+					<!-- Light / dark switch (Feature 140) -->
+					<div v-if="isToneChoiceShown" class="flex flex-col gap-2">
+						<span id="previewTone" class="text-sm font-medium">{{ $t("watermark.preview.tone") }}</span>
+						<UFieldGroup role="group" aria-labelledby="previewTone">
+							<UButton
+								v-for="tone in TONES"
+								:key="tone"
+								size="xs"
+								:color="previewTone === tone ? 'primary' : 'neutral'"
+								:variant="previewTone === tone ? 'solid' : 'outline'"
+								:aria-pressed="previewTone === tone"
+								@click="previewTone = tone"
+								>{{ $t(`watermark.preview.tone_options.${tone}`) }}</UButton
+							>
+						</UFieldGroup>
+					</div>
+
 					<!-- No watermark image configured -->
 					<div v-if="!watermarkImageUrl" class="flex flex-col items-center justify-center py-16 text-muted gap-3">
 						<UIcon name="lucide:image" class="text-4xl" />
@@ -255,10 +288,12 @@
 						<!-- Background photo or placeholder -->
 						<img
 							v-if="previewPhotoUrl"
+							ref="previewImg"
 							:src="previewPhotoUrl"
 							class="w-full h-full object-contain"
 							style="max-height: 600px; display: block"
 							alt="Preview background"
+							@load="measure"
 						/>
 						<div v-else class="flex flex-col items-center justify-center text-muted gap-2" style="min-height: 400px">
 							<UIcon name="lucide:image" class="text-5xl opacity-30" />
@@ -267,13 +302,20 @@
 
 						<!-- Watermark overlay -->
 						<img
-							:src="watermarkImageUrl"
+							ref="overlayImg"
+							:src="overlayUrl ?? undefined"
 							class="absolute pointer-events-none"
 							:style="watermarkStyle"
 							alt="Watermark"
+							@load="onOverlayLoad"
 							@error="onWatermarkImageError"
 						/>
 					</div>
+
+					<p v-if="isToneChoiceShown && previewPhotoUrl" class="text-xs" :class="luma === null ? 'text-warning' : 'text-muted'">
+						<UIcon v-if="luma === null" name="lucide:triangle-alert" class="align-middle" />
+						{{ brightnessLine }}
+					</p>
 
 					<p class="text-muted text-xs text-center">{{ $t("watermark.preview.disclaimer") }}</p>
 				</div>
@@ -297,7 +339,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch, type Ref } from "vue";
 import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
@@ -306,6 +348,7 @@ import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import SettingsService from "@/services/settings-service";
 import ModerationService from "@/services/moderation-service";
+import { chooseTone, meanLuma } from "@/v8/utils/watermarkTone";
 
 const lycheeStore = useLycheeStateStore();
 const toast = useAppToast();
@@ -315,6 +358,11 @@ const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enable
 
 // Settings state
 const watermarkPhotoId = ref("");
+const watermarkPhotoIdDark = ref("");
+// Sent on Save only when changed: changing it flushes every cached photo listing (FR-140-09).
+const loadedPhotoIdDark = ref("");
+const watermarkAutoColor = ref(false);
+const watermarkDarkThreshold = ref(55);
 const watermarkSize = ref(50);
 const watermarkOpacity = ref(75);
 const watermarkPosition = ref<App.Enum.WatermarkPosition>("center");
@@ -364,6 +412,8 @@ const sliderY = computed<number>({
 // Preview state
 const watermarkImageUrl = ref<string | null>(null);
 const watermarkLoadError = ref(false);
+const darkWatermarkImageUrl = ref<string | null>(null);
+const darkWatermarkLoadError = ref(false);
 const previewPhotoId = ref("");
 const previewPhotoUrl = ref<string | null>(null);
 const previewLoadError = ref(false);
@@ -423,32 +473,114 @@ const watermarkStyle = computed(() => {
 	return base + " " + positionMap[pos];
 });
 
-function loadWatermarkImage() {
-	const id = watermarkPhotoId.value.trim();
+// Light / dark choice (Feature 140, FR-140-10). A photo's own field is not applied here.
+const TONES: App.Enum.WatermarkTone[] = ["auto", "light", "dark"];
+const previewTone = ref<App.Enum.WatermarkTone>("auto");
+const previewImg = ref<HTMLImageElement | null>(null);
+const overlayImg = ref<HTMLImageElement | null>(null);
+const luma = ref<number | null>(null);
+
+const isToneChoiceShown = computed(() => watermarkAutoColor.value && watermarkImageUrl.value !== null && darkWatermarkImageUrl.value !== null);
+const shownTone = computed(() => {
+	if (!isToneChoiceShown.value) {
+		return "light";
+	}
+	return previewTone.value === "auto" ? chooseTone(luma.value, watermarkDarkThreshold.value) : previewTone.value;
+});
+const overlayUrl = computed(() => (shownTone.value === "dark" ? darkWatermarkImageUrl.value : watermarkImageUrl.value));
+const brightnessLine = computed(() => {
+	if (luma.value === null) {
+		return trans("watermark.preview.brightness_unavailable");
+	}
+	const key = chooseTone(luma.value, watermarkDarkThreshold.value) === "dark" ? "brightness_dark" : "brightness_light";
+	return trans(`watermark.preview.${key}`, { value: String(Math.round(luma.value)), threshold: String(watermarkDarkThreshold.value) });
+});
+
+/** Mean luma of the displayed photo under the overlay (DO-140-07); null when it cannot be read. */
+function measure() {
+	luma.value = null;
+	const photo = previewImg.value;
+	const mark = overlayImg.value;
+	if (!isToneChoiceShown.value || photo === null || mark === null || photo.naturalWidth === 0) {
+		return;
+	}
+	try {
+		// The photo is drawn with object-contain: find its scale and offset inside the element.
+		const box = photo.getBoundingClientRect();
+		const scale = Math.min(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+		const left = box.left + (box.width - photo.naturalWidth * scale) / 2;
+		const top = box.top + (box.height - photo.naturalHeight * scale) / 2;
+		const area = mark.getBoundingClientRect();
+		const x0 = Math.max(0, Math.floor((area.left - left) / scale));
+		const y0 = Math.max(0, Math.floor((area.top - top) / scale));
+		const x1 = Math.min(photo.naturalWidth, Math.ceil((area.right - left) / scale));
+		const y1 = Math.min(photo.naturalHeight, Math.ceil((area.bottom - top) / scale));
+		if (!(x1 > x0 && y1 > y0)) {
+			return;
+		}
+		const canvas = document.createElement("canvas");
+		canvas.width = x1 - x0;
+		canvas.height = y1 - y0;
+		const context = canvas.getContext("2d");
+		if (context === null) {
+			return;
+		}
+		context.drawImage(photo, x0, y0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+		luma.value = meanLuma(context.getImageData(0, 0, canvas.width, canvas.height));
+	} catch {
+		// A photo from another origin taints the canvas (UI-140-03).
+		luma.value = null;
+	}
+}
+
+/** Measured on the light image's area, as on the server; re-measuring under the dark one could flip back and forth when the two differ in shape. */
+function onOverlayLoad() {
+	if (shownTone.value === "light") {
+		measure();
+	}
+}
+
+watch([watermarkStyle, isToneChoiceShown], measure, { flush: "post" });
+
+function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: Ref<boolean>) {
+	const id = photoId.trim();
 	if (!id) {
-		watermarkImageUrl.value = null;
-		watermarkLoadError.value = false;
+		imageUrl.value = null;
+		loadError.value = false;
 		return;
 	}
 
-	watermarkLoadError.value = false;
+	loadError.value = false;
 	ModerationService.getPhoto(id)
 		.then((resp) => {
 			// The Watermarker stamps the original: a smaller variant may be a square, opaque thumb crop.
 			const url = resp.data.size_variants.original?.url ?? null;
-			watermarkImageUrl.value = url;
+			imageUrl.value = url;
 			if (!url) {
-				watermarkLoadError.value = true;
+				loadError.value = true;
 			}
 		})
 		.catch(() => {
-			watermarkImageUrl.value = null;
-			watermarkLoadError.value = true;
+			imageUrl.value = null;
+			loadError.value = true;
 		});
+}
+
+function loadWatermarkImage() {
+	loadOriginal(watermarkPhotoId.value, watermarkImageUrl, watermarkLoadError);
+}
+
+function loadDarkWatermarkImage() {
+	loadOriginal(watermarkPhotoIdDark.value, darkWatermarkImageUrl, darkWatermarkLoadError);
 }
 
 /** A format the browser cannot decode (e.g. JPEG XL) fails like a missing image instead of showing a broken one. */
 function onWatermarkImageError() {
+	if (overlayUrl.value !== null && overlayUrl.value === darkWatermarkImageUrl.value) {
+		darkWatermarkImageUrl.value = null;
+		darkWatermarkLoadError.value = true;
+		return;
+	}
 	watermarkImageUrl.value = null;
 	watermarkLoadError.value = true;
 }
@@ -485,8 +617,11 @@ function loadPreviewPhoto() {
 
 function save() {
 	saving.value = true;
+	const darkId = watermarkPhotoIdDark.value.trim();
+	const dark = darkId !== loadedPhotoIdDark.value ? [{ key: "watermark_photo_id_dark", value: darkId }] : [];
 	SettingsService.setConfigs({
 		configs: [
+			...dark,
 			{ key: "watermark_photo_id", value: watermarkPhotoId.value.trim() },
 			{ key: "watermark_size", value: String(watermarkSize.value) },
 			{ key: "watermark_opacity", value: String(watermarkOpacity.value) },
@@ -499,6 +634,7 @@ function save() {
 		],
 	})
 		.then(() => {
+			loadedPhotoIdDark.value = darkId;
 			toast.add({ severity: "success", summary: trans("watermark.preview.saved"), life: 3000 });
 		})
 		.catch((e) => {
@@ -522,6 +658,16 @@ function loadSettings() {
 				if (watermarkPhotoId.value) {
 					loadWatermarkImage();
 				}
+			} else if (config.key === "watermark_photo_id_dark") {
+				watermarkPhotoIdDark.value = config.value ?? "";
+				loadedPhotoIdDark.value = watermarkPhotoIdDark.value;
+				if (watermarkPhotoIdDark.value) {
+					loadDarkWatermarkImage();
+				}
+			} else if (config.key === "watermark_auto_color") {
+				watermarkAutoColor.value = config.value === "1";
+			} else if (config.key === "watermark_dark_threshold") {
+				watermarkDarkThreshold.value = Number(config.value ?? "55");
 			} else if (config.key === "watermark_size") {
 				watermarkSize.value = parseInt(config.value ?? "50", 10) || 50;
 			} else if (config.key === "watermark_opacity") {

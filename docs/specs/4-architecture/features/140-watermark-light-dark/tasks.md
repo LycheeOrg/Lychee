@@ -203,11 +203,11 @@ _Last updated: 2026-12-26_
 
 ### I7 – Preview (Q-140-02 A)
 
-- [ ] T-140-18 – Red Vitest for the browser-side choice (FR-140-10, S-140-13).  
+- [x] T-140-18 – Red Vitest for the browser-side choice (FR-140-10, S-140-13).  
   _Intent:_ `resources/js/tests/v8/utils/watermarkTone.test.ts`: `meanLuma()` of a white, black and mixed `ImageData`; `chooseTone()` edges as T-140-04 (equal → light, `null` → light).  
   _Verification commands:_ `vp test resources/js/tests/v8/utils/watermarkTone.test.ts` (red).
 
-- [ ] T-140-19 – Preview page (FR-140-08, FR-140-10, S-140-10, S-140-13, UI-140-02, UI-140-03).  
+- [x] T-140-19 – Preview page (FR-140-08, FR-140-10, S-140-10, S-140-13, UI-140-02, UI-140-03).  
   _Intent:_ red first in the existing `resources/js/tests/v8/views/admin/WatermarkPreview.test.ts`, with `SettingsService.setConfigs` mocked: Save sends `watermark_photo_id_dark` only after the field changed from its loaded value (S-140-13). Then `resources/js/v8/utils/watermarkTone.ts`; `WatermarkPreview.vue`: "Dark Watermark Image ID" under the light id (load like the light image, reuse placeholder and load error), `watermark_photo_id_dark` read with the other settings and sent on Save only when it differs from the loaded value (FR-140-10); `watermark_auto_color` and `watermark_dark_threshold` read only; while auto colour is on and a dark image is loaded, the switch (`UFieldGroup`, default Automatic), the overlay image it selects and the brightness line (canvas read of the displayed photo under the overlay rectangle) or the unreadable message, which any image from another origin gives (the `<img>` keeps no `crossorigin` attribute, FR-140-10); nine `watermark.preview.*` keys of the spec Appendix in `lang/en/watermark.php` and copied into the 25 other locales; hand check at 390 px and desktop width.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/utils/watermarkTone.test.ts`  
