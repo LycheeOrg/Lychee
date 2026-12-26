@@ -100,7 +100,7 @@
 							</UButton>
 						</UFieldGroup>
 					</template>
-					<UButton color="primary" variant="solid" class="w-full col-span-2 justify-center font-bold" @click="save">
+					<UButton color="primary" variant="solid" class="w-full col-span-2 justify-center font-bold mt-4 md:mt-0" @click="save">
 						{{ $t("dialogs.button.save") }}
 					</UButton>
 				</form>
