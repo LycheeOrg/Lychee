@@ -25,6 +25,7 @@ use App\Actions\Sitemap\ListSitemapAlbums;
 use App\Actions\Sitemap\ListSitemapPhotos;
 use App\DTO\SitemapPhotoRow;
 use App\Enum\SizeVariantType;
+use App\Events\PhotoListingCacheFlushRequested;
 use App\Events\PhotoSaved;
 use App\Models\AccessPermission;
 use App\Models\Album;
@@ -333,6 +334,36 @@ class SitemapPhotosTest extends BaseApiWithDataTest
 
 		PhotoSaved::dispatch([$photo->id]);
 		self::assertContains($photo->id, array_column($this->list(), 'id'));
+	}
+
+	/**
+	 * NFR-141-02: changing who sees rejects flushes the photo listings, and the photo rows with them.
+	 */
+	public function testRowsFollowTheVisibilityOfRejects(): void
+	{
+		config(['features.enable-caching' => true]);
+		DB::table('photo_album')->where('photo_id', '=', $this->photo4->id)->update(['cull_status' => -1]);
+
+		$this->withConfigs(['culling_enabled' => '1', 'rejected_photos_visibility' => 'shown'], function (): void {
+			self::assertContains($this->photo4->id, array_column($this->list(), 'id'));
+		});
+		$this->withConfigs(['culling_enabled' => '1', 'rejected_photos_visibility' => 'hidden_from_visitors'], function (): void {
+			PhotoListingCacheFlushRequested::dispatch();
+			self::assertSame([$this->subPhoto4->id], array_column($this->list(), 'id'));
+		});
+	}
+
+	/**
+	 * NFR-141-02: rows cached for one set of albums are not served for another.
+	 */
+	public function testRowsBelongToTheirAlbums(): void
+	{
+		config(['features.enable-caching' => true]);
+		$albums = resolve(ListSitemapAlbums::class)->do(false, true);
+		$action = resolve(ListSitemapPhotos::class);
+
+		self::assertCount(2, $action->do($albums, false, true, false, false));
+		self::assertSame([$this->photo4->id], array_column($action->do([$albums[0]], false, true, false, false), 'id'));
 	}
 
 	/**

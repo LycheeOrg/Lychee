@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\Log;
  * alone decides whether the photo gets an image (ADR-141-01).
  *
  * Read with toBase(), no model is hydrated (NFR-141-01). The rows are cached
- * like the album rows, one entry per combination of settings (NFR-141-02).
+ * like the album rows, one entry per combination of settings and set of albums (NFR-141-02).
  */
 final readonly class ListSitemapPhotos
 {
@@ -67,9 +67,16 @@ final readonly class ListSitemapPhotos
 	 */
 	public function do(array $albums, bool $root_only, bool $hide_nsfw, bool $with_images, bool $watermarked): array
 	{
+		$album_keys = array_map(fn (SitemapRow $album): string => $album->id . ':' . $album->key(), $albums);
+
 		return $this->cache->remember(
-			$this->cache_key_provider->sitemapPhotosKey($root_only, $hide_nsfw, $with_images, $watermarked),
-			[$this->cache_key_provider->sitemapTag(), $this->cache_key_provider->albumListingGlobalTag()],
+			$this->cache_key_provider->sitemapPhotosKey($root_only, $hide_nsfw, $with_images, $watermarked, $album_keys),
+			[
+				$this->cache_key_provider->sitemapTag(),
+				$this->cache_key_provider->albumListingGlobalTag(),
+				// Flushed when the settings that hide rejects change.
+				$this->cache_key_provider->photoListingGlobalTag(),
+			],
 			fn (): array => $this->collect($albums, $with_images, $watermarked),
 		);
 	}

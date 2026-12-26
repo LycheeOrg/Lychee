@@ -43,11 +43,12 @@ Run 2026-12-26 by the agent, after T-141-07.
 | FR-141-10 | cap in `ListSitemapPhotos::collect()` | `testCap`, `testNoWarningAtTheCap` |
 | FR-141-11 | `sitemap.blade.php` | `SitemapViewTest::testImage` |
 | NFR-141-01, NFR-141-04 | chunks of 500 albums, `toBase()` | `testOneQuery`, load test (spec) |
-| NFR-141-02, NFR-141-03 | `CacheKeyProvider::sitemapPhotosKey()` | `testRowsAreCachedUntilAPhotoIsAdded` |
+| NFR-141-02, NFR-141-03 | `CacheKeyProvider::sitemapPhotosKey()` | `testRowsAreCachedUntilAPhotoIsAdded`, `testRowsFollowTheVisibilityOfRejects`, `testRowsBelongToTheirAlbums` |
 
 Findings:
 1. The first version filtered `is_validated` in SQL and needed 24 s for 50,000 URLs on SQLite without table statistics. The check moved into the reading loop (NFR-141-01).
 2. The full-photo grant is read apart from the photos instead of joined to them (ADR-141-01 point 2).
+3. Review of the pull request: the photo rows did not follow the settings that hide rejects, and could outlive a change of the listed albums. Tag and key extended (NFR-141-02).
 
 Outcome: pass.
 
