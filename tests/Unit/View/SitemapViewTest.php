@@ -72,6 +72,28 @@ class SitemapViewTest extends AbstractTestCase
 	}
 
 	/**
+	 * S-141-20: the image namespace is declared only with an image, and image URLs are escaped.
+	 */
+	public function testImage(): void
+	{
+		$without = $this->render([new SitemapEntry(self::ROOT), new SitemapEntry(self::ROOT . '/a/b')]);
+		self::assertStringNotContainsString('image', $without);
+
+		$xml = $this->render([
+			new SitemapEntry(self::ROOT),
+			new SitemapEntry(self::ROOT . '/a/b', '2026-01-02T03:04:05+00:00', 'https://example.com/b.jpg?x=1&y=2'),
+			new SitemapEntry(self::ROOT . '/a/c'),
+		]);
+
+		self::assertStringContainsString('<image:image><image:loc>https://example.com/b.jpg?x=1&amp;y=2</image:loc></image:image>', $xml);
+		$doc = $this->parse($xml);
+		self::assertSame('http://www.google.com/schemas/sitemap-image/1.1', $doc->getDocNamespaces()['image']);
+		self::assertCount(3, $doc->url);
+		self::assertSame('https://example.com/b.jpg?x=1&y=2', (string) $doc->url[1]->children('image', true)->image->loc);
+		self::assertCount(0, $doc->url[2]->children('image', true));
+	}
+
+	/**
 	 * @param list<SitemapEntry> $entries
 	 */
 	private function render(array $entries): string

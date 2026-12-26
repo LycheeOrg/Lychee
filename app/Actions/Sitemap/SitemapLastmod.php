@@ -39,6 +39,16 @@ final class SitemapLastmod
 		return $latest?->toW3cString();
 	}
 
+	/**
+	 * `<lastmod>` of a photo: its last edit (Feature 141, FR-141-09).
+	 *
+	 * @param string|null $updated_at `photos.updated_at` as stored
+	 */
+	public function ofPhoto(?string $updated_at): ?string
+	{
+		return $this->parse($updated_at)?->toW3cString();
+	}
+
 	private function parse(?string $value): ?Carbon
 	{
 		return $value === null ? null : Carbon::parse($value, 'UTC')->startOfSecond();

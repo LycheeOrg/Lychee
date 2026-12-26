@@ -21,6 +21,7 @@ namespace Tests\Unit\Actions\Sitemap;
 use App\Actions\Sitemap\SitemapEntries;
 use App\Actions\Sitemap\SitemapLastmod;
 use App\DTO\SitemapEntry;
+use App\DTO\SitemapPhotoRow;
 use App\DTO\SitemapRow;
 use Tests\AbstractTestCase;
 
@@ -81,6 +82,26 @@ class SitemapEntriesTest extends AbstractTestCase
 		], self::NOW);
 
 		self::assertNull($entries[1]->lastmod);
+	}
+
+	/**
+	 * S-141-09, FR-141-09: one entry per photo, with the image when there is one.
+	 */
+	public function testPhotos(): void
+	{
+		$entries = $this->entries->photos(
+			fn (string $album, string $photo): string => self::ROOT . '/' . $album . '/' . $photo,
+			fn (SitemapPhotoRow $row): ?string => $row->image_path === null ? null : 'https://example.com/uploads/' . $row->image_path,
+			[
+				new SitemapPhotoRow('pppppppppppppppppppppppp', 'summer-2026', '2026-01-02 03:04:05.678', 'medium/a.jpg', 'images', 3),
+				new SitemapPhotoRow('qqqqqqqqqqqqqqqqqqqqqqqq', 'aaaaaaaaaaaaaaaaaaaaaaaa', null),
+			],
+		);
+
+		self::assertEquals([
+			new SitemapEntry(self::ROOT . '/summer-2026/pppppppppppppppppppppppp', '2026-01-02T03:04:05+00:00', 'https://example.com/uploads/medium/a.jpg'),
+			new SitemapEntry(self::ROOT . '/aaaaaaaaaaaaaaaaaaaaaaaa/qqqqqqqqqqqqqqqqqqqqqqqq'),
+		], $entries);
 	}
 
 	private function row(string $id, ?string $slug, ?string $updated_at, ?string $max_taken_at): SitemapRow

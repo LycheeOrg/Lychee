@@ -212,6 +212,19 @@ class CacheKeyProvider
 		return $this->sitemapTag() . ':root_only:' . ($root_only ? '1' : '0') . ':hide_nsfw:' . ($hide_nsfw ? '1' : '0');
 	}
 
+	/**
+	 * Photo rows of the sitemap (Feature 141): the two settings of
+	 * {@see self::sitemapKey()}, with or without images, watermarked or not.
+	 * The albums are part of the key: rows read for albums a guest could browse
+	 * a moment ago are not served once the list of albums has changed.
+	 *
+	 * @param list<string> $album_keys ID and URL key of each listed album
+	 */
+	public function sitemapPhotosKey(bool $root_only, bool $hide_nsfw, bool $with_images, bool $watermarked, array $album_keys): string
+	{
+		return $this->sitemapKey($root_only, $hide_nsfw) . ':photos:images:' . ($with_images ? '1' : '0') . ':watermarked:' . ($watermarked ? '1' : '0') . ':albums:' . hash('xxh3', implode(',', $album_keys));
+	}
+
 	public function albumChildrenPageKey(?string $parent_id, int|string|null $user_id, int $page, int $per_page, SortingCriterion $sorting): string
 	{
 		$album_children_tag = $this->albumChildrenTag($parent_id);
