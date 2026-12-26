@@ -318,6 +318,7 @@ declare namespace App {
 		export type VisibilityLevel = "anonymous" | "authenticated" | "editor";
 		export type VisibilityType = "never" | "always" | "hover";
 		export type WatermarkPosition = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
+		export type WatermarkTone = "auto" | "light" | "dark";
 		export type WebhookMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 		export type WebhookPayloadFormat = "json" | "query_string";
 		export type XmpReadFailure = "missing_file" | "unreadable";
@@ -1650,6 +1651,7 @@ declare namespace App {
 					owner_id?: number;
 					cull_status: App.Enum.CullStatus | null;
 					colour_label: App.Enum.ColourLabel | null;
+					watermark_tone: App.Enum.WatermarkTone | null;
 				};
 				export type PhotoStatisticsResource = {
 					visit_count: number;
@@ -2497,6 +2499,7 @@ declare namespace App {
 					locations?: (string | null)[];
 					has_lightroom_edits: boolean[];
 					has_c2pa: boolean[];
+					watermark_tones?: App.Enum.WatermarkTone[];
 				};
 				export type PhotoPlaceholderResource = {
 					ids: string[];

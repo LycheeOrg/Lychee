@@ -14,6 +14,8 @@ export type PhotoUpdateRequest = {
 	latitude?: number | null;
 	longitude?: number | null;
 	altitude?: number | null;
+	// Feature 140 (FR-140-13): absent leaves the tone untouched; never null.
+	watermark_tone?: App.Enum.WatermarkTone;
 };
 
 export type PhotoMove = {

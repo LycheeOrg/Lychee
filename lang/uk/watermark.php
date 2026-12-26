@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'ID зображення водяного знака',
         'watermark_photo_id_placeholder' => 'ID фото з 24 символів',
         'watermark_photo_id_hint' => 'ID фото зображення, що використовується як водяний знак. Відкрийте фото та скопіюйте останні 24 символи з URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'ID фонового фото',
         'preview_photo_id_placeholder' => 'ID фото з 24 символів',
         'preview_photo_id_hint' => 'Введіть ID фото, яке буде фоном для попереднього перегляду.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Розмір (:value%)',
         'opacity' => 'Непрозорість (:value%)',

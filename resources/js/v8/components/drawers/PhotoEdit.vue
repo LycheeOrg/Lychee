@@ -83,7 +83,24 @@
 						<template #default="{ modelValue }">{{ selectedLabel(modelValue) }}</template>
 						<template #item-label="{ item }">{{ $t(item.label) }}</template>
 					</USelectMenu>
-					<UButton color="primary" variant="solid" class="w-full col-span-2 justify-center font-bold" @click="save">
+
+					<template v-if="is_watermark_tone_shown">
+						<span id="watermarkTone" class="font-bold mt-4 md:mt-0 self-center">{{ $t("gallery.photo.edit.set_watermark") }}</span>
+						<UFieldGroup role="group" aria-labelledby="watermarkTone" class="self-center">
+							<UButton
+								v-for="tone in WATERMARK_TONES"
+								:key="tone"
+								size="sm"
+								:color="watermark_tone === tone ? 'primary' : 'neutral'"
+								:variant="watermark_tone === tone ? 'solid' : 'outline'"
+								:aria-pressed="watermark_tone === tone"
+								@click="watermark_tone = tone"
+							>
+								{{ $t(`gallery.photo.edit.watermark_tone_options.${tone}`) }}
+							</UButton>
+						</UFieldGroup>
+					</template>
+					<UButton color="primary" variant="solid" class="w-full col-span-2 justify-center font-bold mt-4 md:mt-0" @click="save">
 						{{ $t("dialogs.button.save") }}
 					</UButton>
 				</form>
@@ -143,6 +160,11 @@ const is_video = ref<boolean>(false);
 const is_gps_shown = computed(() => lycheeStore.is_gps_coordinate_display_enabled && !photoStore.isDetailPending);
 const is_gps_modified = ref<boolean>(false);
 const gpsFields = ref<GpsFields>({ latitude: "", longitude: "", altitude: "" });
+
+// Feature 140 (FR-140-13): the photo carries a tone only while the light/dark choice is active.
+const WATERMARK_TONES: App.Enum.WatermarkTone[] = ["auto", "light", "dark"];
+const watermark_tone = ref<App.Enum.WatermarkTone | null>(null);
+const is_watermark_tone_shown = computed(() => (photo.value?.watermark_tone ?? null) !== null && !photoStore.isDetailPending);
 function selectedLabel<T>(option: SelectOption<T> | undefined): string {
 	// A single space (matching USelectMenu's own placeholder fallback) keeps the
 	// trigger's line box at its normal height; an empty string collapses it.
@@ -225,6 +247,7 @@ type FormValues = {
 	is_video: boolean;
 	is_gps_modified: boolean;
 	gpsFields: GpsFields;
+	watermark_tone: App.Enum.WatermarkTone | null;
 };
 
 const form: { [K in keyof FormValues]: Ref<FormValues[K]> } = {
@@ -241,6 +264,7 @@ const form: { [K in keyof FormValues]: Ref<FormValues[K]> } = {
 	is_video,
 	is_gps_modified,
 	gpsFields,
+	watermark_tone,
 };
 const FORM_KEYS = Object.keys(form) as (keyof FormValues)[];
 
@@ -266,6 +290,7 @@ function formValuesOf(photoToEdit: App.Http.Resources.Models.PhotoResource): For
 		is_video: photoToEdit.precomputed.is_video,
 		is_gps_modified: photoToEdit.precomputed.is_gps_modified,
 		gpsFields: gpsFieldsOf(photoToEdit),
+		watermark_tone: photoToEdit.watermark_tone ?? null,
 	};
 }
 
@@ -306,6 +331,12 @@ function save() {
 		return;
 	}
 
+	// Sent only when changed: a value from a cached listing sent back would re-stamp the photo (FR-140-13).
+	const tone =
+		is_watermark_tone_shown.value && watermark_tone.value !== null && serialized(watermark_tone.value) !== loaded.watermark_tone
+			? { watermark_tone: watermark_tone.value }
+			: {};
+
 	let takenDate = null;
 	if (takenAtDate.value !== undefined) {
 		takenDate = wallClockString(takenAtDate.value) + (takenAtTz.value ?? "");
@@ -320,6 +351,7 @@ function save() {
 		taken_at: is_taken_at_modified.value ? takenDate : null,
 		is_360: is_video.value ? undefined : is_360.value,
 		...gps,
+		...tone,
 	}).then((response) => {
 		toast.add({ severity: "success", summary: trans("toasts.success"), life: 3000 });
 		// Clear cache of tags just in case we added any.
@@ -337,6 +369,11 @@ function save() {
 		photo.value.precomputed.is_360 = response.data.precomputed.is_360;
 		photo.value.panorama = response.data.panorama;
 		copySavedPosition(photo.value, response.data);
+		photo.value.watermark_tone = response.data.watermark_tone;
+		// A changed tone re-stamps the copies: on the sync queue the response names the new files (FR-140-12).
+		if ("watermark_tone" in tone) {
+			photo.value.size_variants = response.data.size_variants;
+		}
 		load(response.data);
 	});
 }

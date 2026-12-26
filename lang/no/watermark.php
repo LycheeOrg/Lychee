@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'Bilde-ID for vannmerke',
         'watermark_photo_id_placeholder' => '24-tegns bilde-ID',
         'watermark_photo_id_hint' => 'Bilde-ID for bildet som brukes som vannmerke. Åpne et bilde og kopier de siste 24 tegnene fra URL-en.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'Bilde-ID for bakgrunn',
         'preview_photo_id_placeholder' => '24-tegns bilde-ID',
         'preview_photo_id_hint' => 'Skriv inn en bilde-ID som skal brukes som bakgrunn for forhåndsvisningen.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Størrelse (:value%)',
         'opacity' => 'Ugjennomsiktighet (:value%)',

@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'ID изображения водяного знака',
         'watermark_photo_id_placeholder' => 'ID фотографии из 24 символов',
         'watermark_photo_id_hint' => 'ID фотографии, используемой как водяной знак. Откройте фотографию и скопируйте последние 24 символа из URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'ID фоновой фотографии',
         'preview_photo_id_placeholder' => 'ID фотографии из 24 символов',
         'preview_photo_id_hint' => 'Введите ID фотографии, которая будет фоном для предпросмотра.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Размер (:value%)',
         'opacity' => 'Непрозрачность (:value%)',

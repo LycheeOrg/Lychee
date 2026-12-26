@@ -380,6 +380,12 @@ return [
             'set_title' => 'Đặt tiêu đề',
             'set_description' => 'Đặt mô tả',
             'set_license' => 'Đặt giấy phép',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => 'Ảnh 360°',
             'no_tags' => 'Không có thẻ',
             'set_tags' => 'Đặt thẻ',

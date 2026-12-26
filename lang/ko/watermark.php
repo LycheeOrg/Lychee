@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => '워터마크 이미지 ID',
         'watermark_photo_id_placeholder' => '24자리 사진 ID',
         'watermark_photo_id_hint' => '워터마크로 사용할 이미지의 사진 ID입니다. 사진을 열고 URL의 마지막 24자를 복사하세요.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => '배경 사진 ID',
         'preview_photo_id_placeholder' => '24자리 사진 ID',
         'preview_photo_id_hint' => '미리 보기 배경으로 사용할 사진 ID를 입력하세요.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => '크기 (:value%)',
         'opacity' => '불투명도 (:value%)',

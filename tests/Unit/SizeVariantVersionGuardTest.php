@@ -81,6 +81,8 @@ class SizeVariantVersionGuardTest extends TestCase
 		'app/Actions/Photo/Versions/ListPhotoVersions.php',
 		'app/Actions/Photo/Versions/OlderOriginal.php',
 		'app/Http/Controllers/Gallery/PhotoVersionsController.php',
+		// The reference variant of the stamped variant's own version, a pending set included, and files shared across versions (Feature 140, FR-140-03, FR-140-12, ADR-134-01 decision 6).
+		'app/Image/Watermarker.php',
 	];
 
 	public function testEveryRawReadIsFilteredOrReviewed(): void

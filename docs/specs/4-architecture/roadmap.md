@@ -7,7 +7,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | Feature ID | Name | Status | Priority | Assignee | Started | Updated | Progress |
 |------------|------|--------|----------|----------|---------|---------|----------|
 | 139 | Settings Search | Planning | P2 | Siddo987 | 2026-12-25 | 2026-12-25 | Spec, plan and tasks ready for review; Q-139-01 … Q-139-04 resolved |
-| 140 | Watermark Light/Dark | Planning | P2 | Siddo987 | 2026-12-25 | 2026-12-25 | Spec, plan, tasks and ADR-140-01 ready for review; all open questions resolved (Q-140-01 B per-photo field, Q-140-02 A preview, Q-140-03 B once per photo) |
+| 140 | Watermark Light/Dark | Testing | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged in #5181; implementation I1–I8 done, browser check of the edit-form row and the preview page open |
 | 141 | Fix Ghostbuster Orphans | Testing | P1 | Siddo987 | 2026-12-26 | 2026-12-26 | [#5184](https://github.com/LycheeOrg/Lychee/pull/5184): `lychee:ghostbuster` no longer deletes watermarked copies, album tracks and face crops; indexed per-file lookups after review |
 
 ## Paused Features

@@ -203,6 +203,8 @@ export function adaptPhotoTile(i: number, ratios: AdaptablePhotoTierTwo, album_i
 		// Feature 129, FR-129-08: sent only to curators on Pro, null otherwise.
 		cull_status: ratios.cull_statuses?.[i] ?? null,
 		colour_label: ratios.colour_labels?.[i] ?? null,
+		// Feature 140, FR-140-09: only the details tier carries it.
+		watermark_tone: null,
 	};
 
 	const preformatted = tile.preformatted;
@@ -242,6 +244,8 @@ export function mergePhotoDetail(photo: AdaptedPhotoTile, detail: PhotoDetailRes
 	photo.has_lightroom_edit = detail.has_lightroom_edits?.[i] ?? false;
 	// Feature 138, FR-138-12: sent only while Content Credentials are validated.
 	photo.has_c2pa = detail.has_c2pa?.[i] ?? false;
+	// Feature 140, FR-140-13: sent only while the light/dark choice is active.
+	photo.watermark_tone = detail.watermark_tones?.[i] ?? null;
 	photo.precomputed.is_camera_date = detail.is_camera_dates[i] ?? false;
 	photo.precomputed.is_taken_at_modified = detail.is_taken_at_modifieds[i] ?? false;
 	photo.statistics = detail.statistics[i];

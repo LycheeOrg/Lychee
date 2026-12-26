@@ -380,6 +380,12 @@ return [
             'set_title' => 'タイトルを設定',
             'set_description' => '説明を設定',
             'set_license' => 'ライセンスを設定',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360°写真',
             'no_tags' => 'タグなし',
             'set_tags' => 'タグを設定',

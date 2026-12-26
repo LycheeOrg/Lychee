@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\V3;
 
+use App\Enum\WatermarkTone;
 use App\Http\Resources\Models\ColourPaletteResource;
 use App\Http\Resources\Models\PanoramaResource;
 use App\Http\Resources\Models\PhotoStatisticsResource;
@@ -75,6 +76,7 @@ class PhotoDetailResource extends Data
 	 * @param (string|null)[]|Optional         $locations                 gated by `location_show`(+`_public` for guests)
 	 * @param bool[]                           $has_lightroom_edits       whether the photo has a Lightroom edit; all false unless Supporter Edition with `lightroom_enabled` on (Feature 132, FR-132-18)
 	 * @param bool[]                           $has_c2pa                  whether the photo's file carries Content Credentials; all false while `c2pa_enabled` is off (Feature 138, FR-138-12)
+	 * @param WatermarkTone[]|Optional         $watermark_tones           the photo's watermark tone, for logged-in viewers while the light/dark choice is active (Feature 140, FR-140-09)
 	 */
 	public function __construct(
 		public array $ids,
@@ -110,6 +112,7 @@ class PhotoDetailResource extends Data
 		public array|Optional $locations,
 		public array $has_lightroom_edits,
 		public array $has_c2pa,
+		public array|Optional $watermark_tones,
 	) {
 	}
 }

@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'ID на изображението за воден знак',
         'watermark_photo_id_placeholder' => '24-символно ID на снимка',
         'watermark_photo_id_hint' => 'ID на снимката, използвана като воден знак. Отворете снимка и копирайте последните 24 символа от URL адреса.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'ID на фоновата снимка',
         'preview_photo_id_placeholder' => '24-символно ID на снимка',
         'preview_photo_id_hint' => 'Въведете ID на снимка, която да се използва като фон за прегледа.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Размер (:value%)',
         'opacity' => 'Непрозрачност (:value%)',

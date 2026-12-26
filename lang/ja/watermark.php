@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => '透かし画像 ID',
         'watermark_photo_id_placeholder' => '24文字の写真 ID',
         'watermark_photo_id_hint' => '透かしとして使用する画像の写真 ID です。写真を開き、URL の末尾24文字をコピーしてください。',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => '背景写真 ID',
         'preview_photo_id_placeholder' => '24文字の写真 ID',
         'preview_photo_id_hint' => 'プレビューの背景として使用する写真 ID を入力してください。',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'サイズ (:value%)',
         'opacity' => '不透明度 (:value%)',

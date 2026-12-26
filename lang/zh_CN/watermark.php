@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => '水印图片 ID',
         'watermark_photo_id_placeholder' => '24 位照片 ID',
         'watermark_photo_id_hint' => '用作水印的图片的照片 ID。打开一张照片并复制 URL 中的最后 24 个字符。',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => '背景照片 ID',
         'preview_photo_id_placeholder' => '24 位照片 ID',
         'preview_photo_id_hint' => '输入一个照片 ID 作为预览背景。',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => '大小（:value%）',
         'opacity' => '不透明度（:value%）',

@@ -381,6 +381,12 @@ return [
             'set_title' => 'Set Title',
             'set_description' => 'Set Description',
             'set_license' => 'Set License',
+            'set_watermark' => 'Set Watermark',
+            'watermark_tone_options' => [
+                'auto' => 'Automatic',
+                'light' => 'Light',
+                'dark' => 'Dark',
+            ],
             'is_360' => '360° photo',
             'no_tags' => 'No Tags',
             'set_tags' => 'Set Tags',

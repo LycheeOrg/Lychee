@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'ID obrázku vodoznaku',
         'watermark_photo_id_placeholder' => '24místné ID fotografie',
         'watermark_photo_id_hint' => 'ID fotografie obrázku použitého jako vodoznak. Otevřete fotografii a zkopírujte posledních 24 znaků z URL.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'ID fotografie na pozadí',
         'preview_photo_id_placeholder' => '24místné ID fotografie',
         'preview_photo_id_hint' => 'Zadejte ID fotografie, která se použije jako pozadí náhledu.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Velikost (:value%)',
         'opacity' => 'Krytí (:value%)',

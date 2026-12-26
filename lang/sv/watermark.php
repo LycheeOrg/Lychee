@@ -18,10 +18,21 @@ return [
         'watermark_photo_id' => 'Vattenstämpelbildens ID',
         'watermark_photo_id_placeholder' => 'Foto-ID på 24 tecken',
         'watermark_photo_id_hint' => 'Foto-ID för bilden som används som vattenstämpel. Öppna ett foto och kopiera de sista 24 tecknen i URL-adressen.',
+        'watermark_photo_id_dark' => 'Dark Watermark Image ID',
+        'watermark_photo_id_dark_hint' => 'Photo ID of the dark version of the watermark, with the same aspect ratio. Used on photos that are bright under the watermark.',
 
         'preview_photo_id' => 'Bakgrundsfotots ID',
         'preview_photo_id_placeholder' => 'Foto-ID på 24 tecken',
         'preview_photo_id_hint' => 'Ange ett foto-ID att använda som bakgrund för förhandsvisningen.',
+        'tone' => 'Watermark in preview',
+        'tone_options' => [
+            'auto' => 'Automatic',
+            'light' => 'Light',
+            'dark' => 'Dark',
+        ],
+        'brightness_dark' => 'Brightness under the watermark: :value % (threshold :threshold %) → dark watermark',
+        'brightness_light' => 'Brightness under the watermark: :value % (threshold :threshold %) → light watermark',
+        'brightness_unavailable' => 'Brightness not available in the browser for this photo: Automatic uses the light watermark.',
 
         'size' => 'Storlek (:value%)',
         'opacity' => 'Opacitet (:value%)',

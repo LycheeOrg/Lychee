@@ -36,6 +36,7 @@ type PhotoFields = {
 	longitude?: number | null;
 	altitude?: number | null;
 	is_gps_modified?: boolean;
+	watermark_tone?: App.Enum.WatermarkTone | null;
 	// A struct-of-arrays tile whose details are not merged yet (`adaptPhotoTile()`): no size variants.
 	pending?: boolean;
 };
@@ -56,6 +57,7 @@ function photo(fields: PhotoFields = {}) {
 		taken_at_orig_tz: fields.taken_at_orig_tz ?? null,
 		preformatted: { latitude: null, longitude: null, altitude: null, location: null },
 		size_variants: fields.pending === true ? PENDING_SIZE_VARIANTS : MERGED_SIZE_VARIANTS,
+		watermark_tone: fields.watermark_tone ?? null,
 		precomputed: {
 			is_taken_at_modified: fields.is_taken_at_modified ?? true,
 			is_360: false,
@@ -386,5 +388,93 @@ describe("v8 PhotoEdit location (Feature 131)", () => {
 		const open = usePhotoStore().photo!;
 		expect(open.precomputed).toMatchObject({ latitude: 48.8584, longitude: 2.2945, altitude: null, is_gps_modified: true });
 		expect(picker(wrapper).props("modelValue")).toEqual({ latitude: "48.8584", longitude: "2.2945", altitude: "" });
+	});
+});
+
+describe("v8 PhotoEdit watermark tone (Feature 140, FR-140-13)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	function toneButtons(wrapper: ReturnType<typeof mountEdit>) {
+		return wrapper
+			.findAllComponents({ name: "Button" })
+			.filter((button) => button.text().startsWith("gallery.photo.edit.watermark_tone_options."));
+	}
+
+	function toneButton(wrapper: ReturnType<typeof mountEdit>, tone: App.Enum.WatermarkTone) {
+		return toneButtons(wrapper).find((button) => button.text() === `gallery.photo.edit.watermark_tone_options.${tone}`)!;
+	}
+
+	it("hides the row and sends no tone while the photo carries none (S-140-20)", () => {
+		const wrapper = mountEdit(photo());
+
+		expect(wrapper.text()).not.toContain("gallery.photo.edit.set_watermark");
+		expect(toneButtons(wrapper)).toHaveLength(0);
+		save(wrapper);
+
+		expect(vi.mocked(PhotoService.update).mock.calls[0][2]).not.toHaveProperty("watermark_tone");
+	});
+
+	it("hides the row and sends no tone while the photo's details are not merged", () => {
+		const wrapper = mountEdit(photo({ pending: true, watermark_tone: "dark" }));
+
+		expect(toneButtons(wrapper)).toHaveLength(0);
+		save(wrapper);
+
+		expect(vi.mocked(PhotoService.update).mock.calls[0][2]).not.toHaveProperty("watermark_tone");
+	});
+
+	it("shows the loaded tone pressed and sends none while it is unchanged", async () => {
+		const wrapper = mountEdit(photo({ watermark_tone: "dark" }));
+		await wrapper.vm.$nextTick();
+
+		expect(wrapper.text()).toContain("gallery.photo.edit.set_watermark");
+		expect(toneButtons(wrapper)).toHaveLength(3);
+		expect(toneButton(wrapper, "dark").attributes("aria-pressed")).toBe("true");
+		expect(toneButton(wrapper, "auto").attributes("aria-pressed")).toBe("false");
+		save(wrapper);
+
+		expect(vi.mocked(PhotoService.update).mock.calls[0][2]).not.toHaveProperty("watermark_tone");
+	});
+
+	it("sends the tone once changed", async () => {
+		const wrapper = mountEdit(photo({ watermark_tone: "auto" }));
+
+		toneButton(wrapper, "light").vm.$emit("click");
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(toneButton(wrapper, "light").attributes("aria-pressed")).toBe("true");
+		expect(PhotoService.update).toHaveBeenCalledWith("p1", "album1", expect.objectContaining({ watermark_tone: "light" }));
+	});
+
+	it("takes the re-stamped copies of the response into the open photo (S-140-42)", async () => {
+		const restamped = { original: VARIANT, thumb: { url: "https://example.com/p_new_wmk.jpg" } };
+		const saved = { ...photo({ watermark_tone: "light" }), size_variants: restamped };
+		vi.mocked(PhotoService.update).mockResolvedValueOnce({ data: saved } as Awaited<ReturnType<typeof PhotoService.update>>);
+		const wrapper = mountEdit(photo({ watermark_tone: "auto" }));
+
+		toneButton(wrapper, "light").vm.$emit("click");
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(usePhotoStore().photo!.size_variants).toEqual(restamped);
+	});
+
+	it("sends none once changed back to the loaded tone", async () => {
+		const wrapper = mountEdit(photo({ watermark_tone: "auto" }));
+
+		toneButton(wrapper, "dark").vm.$emit("click");
+		toneButton(wrapper, "auto").vm.$emit("click");
+		await wrapper.vm.$nextTick();
+		save(wrapper);
+
+		expect(vi.mocked(PhotoService.update).mock.calls[0][2]).not.toHaveProperty("watermark_tone");
 	});
 });
