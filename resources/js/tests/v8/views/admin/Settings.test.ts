@@ -810,6 +810,34 @@ describe("v8 Settings", () => {
 			});
 		}
 
+		it("applies only the newest load when the reload of a write answers before the mount load of the next visit", async () => {
+			await mountSettings("Gallery");
+			await type(document.getElementById("site_title") as HTMLInputElement, "Photos");
+			const written = deferred<Answer>();
+			vi.mocked(SettingsService.setConfigs).mockReturnValueOnce(written.promise as never);
+			await saveButton()!.trigger("click");
+			wrapper!.unmount();
+			const mountLoad = deferred<Answer>();
+			const reload = deferred<Answer>();
+			vi.mocked(SettingsService.getAll)
+				.mockReturnValueOnce(mountLoad.promise as never)
+				.mockReturnValueOnce(reload.promise as never);
+			await mountSettings("Gallery");
+
+			written.resolve({ data: freshConfigs({ site_title: "Photos" }) });
+			await flushPromises();
+			reload.resolve({ data: freshConfigs({ site_title: "Photos" }) });
+			await flushPromises();
+			// The pending edit equals the older load's value, so applying that load would drop it.
+			await type(document.getElementById("site_title") as HTMLInputElement, "Lychee");
+			mountLoad.resolve({ data: freshConfigs() });
+			await flushPromises();
+
+			const store = useSettingsStore();
+			expect(store.configs!.flatMap((c) => c.configs).find((c) => c.key === "site_title")?.value).toBe("Photos");
+			expect(store.modified).toEqual([{ key: "site_title", value: "Lychee" }]);
+		});
+
 		describe("focus", () => {
 			it("goes back to the control that started a write once it has settled", async () => {
 				await mountSettings("", { General: writerStub });
